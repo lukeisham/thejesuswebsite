@@ -1,10 +1,10 @@
 // page-generator.js — static page generator service.
 //
-// Renders SEO <head> blocks into `[slug].html` templates at publish/unpublish
-// time, driven by config/content-pages.js: reads the shared content-pages
-// config, queries the DB for a published row, renders an escaped <head> SEO
-// block, replaces the template's <!-- SEO --> placeholder, and writes the
-// output file. No HTTP concerns — pure data layer.
+// Writes one real HTML file per published row, so search engines and the first
+// paint read the page head without running a script. routes/publish.js calls it
+// on publish and unpublish, and scripts/regenerate-pages.js calls it at deploy.
+// An edit that is saved without a publish leaves the head as it was until one of
+// those runs. See setup/ARCHITECTURE/publishing-pipeline.md.
 //
 // Exports: { generatePage(type, slug), removePage(type, slug), generateAll() }
 
@@ -20,6 +20,11 @@ const { escapeHTML } = require("../lib/escape-html");
 const SETTINGS_COLUMNS = "id, title, description, og_image";
 
 const BASE_URL = "https://thejesuswebsite.org";
+
+// Must equal the `sizes` of the primary picture in
+// frontend/assets/js/evidence-detail.js, or the browser can preload one file and
+// then fetch another (api/tests/guide-image-display.test.js).
+const PRIMARY_IMAGE_SIZES = "(max-width: 767px) calc(100vw - 32px), 720px";
 
 // ── Site settings (cached after first read) ──────────────────────────────────
 
@@ -39,6 +44,10 @@ function getSettings() {
 
 /**
  * Truncate text to a maximum length, appending an ellipsis if needed.
+ *
+ * @param {string|null} text
+ * @param {number} maxLen
+ * @returns {string}
  */
 function truncate(text, maxLen) {
   if (!text) return "";
@@ -47,6 +56,24 @@ function truncate(text, maxLen) {
 }
 
 // ── SEO block renderer ───────────────────────────────────────────────────────
+
+/**
+ * Preload the primary picture, which the page script draws only after its API
+ * read. The attributes repeat that <img> tag: with a stored size and a display
+ * copy it has a srcset, otherwise only a src.
+ *
+ * @param {string} image - Address of the storage copy.
+ * @param {Object} row - The database row.
+ * @returns {string} One <link> line.
+ */
+function renderImagePreload(image, row) {
+  const width = Number(row.image_width);
+  const source =
+    row.image_display_path && width && row.image_height
+      ? `imagesrcset="${escapeHTML(row.image_display_path)} 720w, ${escapeHTML(image)} ${width}w" imagesizes="${PRIMARY_IMAGE_SIZES}"`
+      : `href="${escapeHTML(image)}"`;
+  return `  <link rel="preload" as="image" fetchpriority="high" ${source}>\n`;
+}
 
 /**
  * Build the complete <head> SEO replacement block for a content item.
@@ -103,6 +130,10 @@ function renderSeoBlock(config, row) {
   // the browser sends a second request. config.type is also the API path
   // (api/tests/guide-publishing-pipeline.test.js checks it for every type).
   html += `  <link rel="preload" as="fetch" crossorigin href="${escapeHTML(`/api/${config.type}/${encodeURIComponent(row.slug)}`)}">\n`;
+
+  if (config.preloadImageColumn && row[config.preloadImageColumn]) {
+    html += renderImagePreload(row[config.preloadImageColumn], row);
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",

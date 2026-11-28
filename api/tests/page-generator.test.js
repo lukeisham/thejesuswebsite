@@ -1,7 +1,7 @@
-// Page generator tests — uses node:test + node:assert with an in-memory
-// SQLite database and a temporary filesystem. Tests that generatePage produces
-// correct escaped SEO metadata, rejects unpublished slugs, and removePage
-// deletes the file.
+// Smoke tests for services/page-generator.js and the orphan cleanup of
+// scripts/regenerate-pages.js. The database is in memory and the output
+// directories are temporary (TEST-4); the config and content-pages modules are
+// replaced in the module cache before the generator is required.
 
 const { test, describe, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -237,6 +237,45 @@ describe("generatePage", () => {
 
     assert.ok(output.includes('href="/api/evidence/odd%20slug%26more"'));
     assert.ok(!output.includes('href="/api/evidence/odd slug'));
+  });
+
+  test("preloads the primary picture of an evidence row with its srcset", () => {
+    seedEvidence({ slug: "pictured" });
+    db.prepare(
+      `UPDATE evidence SET image = ?, image_width = ?, image_height = ?, image_display_path = ?
+       WHERE slug = ?`,
+    ).run("/uploads/a.jpg", 1440, 785, "/uploads/a_720.jpg", "pictured");
+
+    const output = fs.readFileSync(generatePage("evidence", "pictured").path, "utf8");
+
+    assert.ok(
+      output.includes(
+        '<link rel="preload" as="image" fetchpriority="high" imagesrcset="/uploads/a_720.jpg 720w, /uploads/a.jpg 1440w" imagesizes="(max-width: 767px) calc(100vw - 32px), 720px">',
+      ),
+    );
+  });
+
+  test("preloads the storage copy alone, escaped, when there is no display copy", () => {
+    seedEvidence({ slug: "plain-picture" });
+    db.prepare("UPDATE evidence SET image = ? WHERE slug = ?").run('/uploads/a"b.jpg', "plain-picture");
+
+    const output = fs.readFileSync(generatePage("evidence", "plain-picture").path, "utf8");
+
+    assert.ok(
+      output.includes('<link rel="preload" as="image" fetchpriority="high" href="/uploads/a&quot;b.jpg">'),
+    );
+  });
+
+  test("writes no picture preload without a picture, or for another type", () => {
+    seedEvidence({ slug: "no-picture" });
+    db.prepare(
+      "INSERT INTO blog_posts (slug, blog_title, blog_thumbnail, published_draft) VALUES (?, ?, ?, ?)",
+    ).run("thumb-blog", "Blog", "/uploads/t.jpg", 1);
+
+    for (const [type, slug] of [["evidence", "no-picture"], ["blog-posts", "thumb-blog"]]) {
+      const output = fs.readFileSync(generatePage(type, slug).path, "utf8");
+      assert.doesNotMatch(output, /as="image" fetchpriority="high" (href|imagesrcset)="\/uploads/);
+    }
   });
 
   test("rejects an unpublished slug", () => {

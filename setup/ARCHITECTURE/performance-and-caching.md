@@ -3,7 +3,7 @@
 Pages load fast and stay fresh. Visitors get cached copies, with a first view from a stored snapshot that live data then confirms. New code or backend data reaches visitors within a minute. Without such a change, cached copies last a long time.
 
 **Source of truth:** `deploy/nginx.conf`, `api/middleware/security-headers.js` and `api/middleware/auth.js` — win any disagreement with this doc.
-**Spans:** `deploy/nginx.conf`, `.github/workflows/deploy.yml`, `api/scripts/preload-modules.js`, `api/middleware/security-headers.js`, `api/middleware/auth.js`, `api/scripts/version-assets.js`, `api/scripts/generate-maps/index.js`, `api/scripts/check-live-headers.js`, `api/scripts/embed-initial-data.js`, `frontend/assets/js/utils/lazy-load.js`, `frontend/assets/js/utils/data-revalidation.js`, `api/scripts/run-lighthouse.js`, `.github/workflows/performance-check.yml`.
+**Spans:** `deploy/nginx.conf`, `api/services/page-generator.js`, `.github/workflows/deploy.yml`, `api/scripts/preload-modules.js`, `api/middleware/security-headers.js`, `api/middleware/auth.js`, `api/scripts/version-assets.js`, `api/scripts/generate-maps/index.js`, `api/scripts/check-live-headers.js`, `api/scripts/embed-initial-data.js`, `frontend/assets/js/utils/lazy-load.js`, `frontend/assets/js/utils/data-revalidation.js`, `api/scripts/run-lighthouse.js`, `.github/workflows/performance-check.yml`.
 
 ## 1. Invariants
 
@@ -16,8 +16,9 @@ Pages load fast and stay fresh. Visitors get cached copies, with a first view fr
 | `/admin/` always revalidates, and authenticated API responses are `no-store` | Admin pages and private data must never come from a cache | An editor sees an old admin page, or a shared cache holds private data |
 | Every `Cache-Control` value is read where it is set: `deploy/nginx.conf` for static files and HTML, `api/middleware/security-headers.js` for public `/api/` reads, `api/middleware/auth.js` for authenticated responses | This doc states the shape of the policy, not the values | A value copied into a doc or a second file drifts |
 | List and visual pages carry an embedded snapshot, and `utils/data-revalidation.js` re-renders only if the live data differs | The first paint needs no fetch | A change to the renderer that skips the snapshot makes the page flash or jump (`publishing-pipeline.md`) |
-| ES modules stay `defer`red at the bottom of `<body>` (HTML-4). Images use native `loading="lazy"` or `data-src`, which `utils/lazy-load.js` swaps in (`image-display.md`) | A blocking script or an eager image delays the first paint | The page loads slower and no test fails |
+| ES modules stay `defer`red at the bottom of `<body>` (HTML-4). Images use native `loading="lazy"` or `data-src`, which `utils/lazy-load.js` swaps in. The eager exceptions are named in `image-display.md` row 2 | A blocking script or an eager image delays the first paint | The page loads slower and no test fails |
 | Module preload links (`<link rel="modulepreload">`, one per file of the static import chain of the page's scripts) are written at deploy by `api/scripts/preload-modules.js`, after the page generation and before the asset stamp, and only into the pages that `PRELOAD_PAGES` names: the detail pages whose text comes from an API read. Other pages get none. No committed file holds a block (D-073, D-074) | The stamp must see the links, so that each link names the versioned file that the page imports. The links share the network with the render-blocking stylesheets, so on a page that paints without waiting for scripts they delay the first paint and gain nothing | A link with no version, or a committed block with an old one, names a file that the page does not import, and the browser fetches every module twice. A page with static first content becomes slower, and no other test fails. Guide tests: `api/tests/guide-performance-and-caching.test.js` (no committed block, and the list against the real pages) and `api/tests/guide-deployment.test.js` (order) |
+| A generated evidence page preloads its primary picture with the same `srcset` and `sizes` as the `<img>` that its script draws (`image-display.md` row 10) | The picture is the Largest Contentful Paint element, and without the preload the browser asks for it only after the API read | A preload that differs from the tag downloads the picture twice, and one that is missing paints it later. No page breaks |
 
 The guide test `api/tests/guide-performance-and-caching.test.js` (TEST-10) also pins rows 1 to 5: each nginx location keeps its `Cache-Control`, and `/assets/` has no `^~` modifier. For row 3 it holds a hash and a `?v=` for each map SVG (`MAP_STAMPS`). A changed SVG fails the test until a migration bumps `?v=` and the table is updated.
 
@@ -71,7 +72,7 @@ The check is opt-in. `npm test` never runs it, and no deploy step calls it. The 
 - **Static files and HTML:** `deploy/nginx.conf`.
 - **Public API reads:** `api/middleware/security-headers.js`.
 - **Authenticated responses:** `api/middleware/auth.js`.
-- **Page load:** `api/scripts/preload-modules.js` writes the module preloads at deploy (row 9). The page generator writes the preload of the page data (`publishing-pipeline.md`).
+- **Page load:** `api/scripts/preload-modules.js` writes the module preloads at deploy (row 9). The page generator writes the preload of the page data (`publishing-pipeline.md`) and of the evidence picture (row 10).
 - **Edge:** a Cloudflare Cache Rule (one day for a 200 page) and Smart Tiered Cache, purged by the deploy workflow (`deployment.md`).
 - **Live headers:** `api/scripts/check-live-headers.js`, run by the `Check live cache headers` step of `deploy.yml` after the purge (`deployment.md`).
 - **Measurement:**

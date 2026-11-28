@@ -1,6 +1,8 @@
 /* ==========================================================================
    Figures
-   Picture / figure captions, borders, numbering.
+   Every content picture, from static pages and from scripts such as
+   utils/content-markers.js and evidence-detail.js.
+   See setup/ARCHITECTURE/image-display.md.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -90,8 +92,8 @@ figure.figure-full img {
    ratio. A definite `width` breaks this. The browser clips the height to
    the cap but keeps the width, and `object-fit: fill` stretches the image.
 
-   figure-orientation.js adds figure--portrait/--landscape/--square only
-   for the mobile rule below. Never combine this box with the
+   figure-orientation.js adds figure--portrait/--landscape/--square, which
+   the height-bound rules below read. Never combine this box with the
    .figure-align-* or .figure-breakout-* floats on one figure.
    ------------------------------------------------------------------------- */
 

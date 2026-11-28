@@ -1,6 +1,10 @@
 // Evidence data access — all SQL for the `evidence` table lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
+//
+// Called by routes/evidence.js, routes/publish.js and routes/arbor.js.
+// models/timeline.model.js selects ALL_COLUMNS, so a column added here also
+// reaches the timeline response.
 
 const db = require("../config");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
@@ -30,7 +34,7 @@ function validateOffsets(row) {
   // timeline_offset_x: fraction of slot width, clamped -0.5..0.5
   if (row.timeline_offset_x !== undefined) {
     if (row.timeline_offset_x === null) {
-      // null is valid; leave it
+      // null is valid: the node has no manual offset.
     } else if (
       typeof row.timeline_offset_x === "number" &&
       Number.isFinite(row.timeline_offset_x)
@@ -47,7 +51,7 @@ function validateOffsets(row) {
   // timeline_offset_y: fraction of canvas height, clamped -0.4..0.4
   if (row.timeline_offset_y !== undefined) {
     if (row.timeline_offset_y === null) {
-      // null is valid; leave it
+      // null is valid: the node has no manual offset.
     } else if (
       typeof row.timeline_offset_y === "number" &&
       Number.isFinite(row.timeline_offset_y)
@@ -63,9 +67,10 @@ function validateOffsets(row) {
 }
 
 /**
- * Turn a bad stored picture size into null, so the page falls back to its
- * default box. Mutates the row: width and height must be positive integers,
- * the display path must be an upload URL.
+ * Turn a bad stored picture size into null, so that
+ * frontend/assets/js/evidence-detail.js and services/page-generator.js fall
+ * back to a picture with no stored size. Mutates the row: width and height must
+ * be positive integers, and the display path must be an upload URL.
  */
 function validateImageSize(row) {
   for (const key of ["image_width", "image_height"]) {
@@ -147,7 +152,10 @@ function getAllPublished(filters = {}) {
   return paginate(db, itemsSql, countSql, params, { page, limit });
 }
 
-/** Single published item by its public slug, or undefined if not found. */
+/**
+ * Public read by slug. Returns undefined for a draft as well as for a missing
+ * row (API-5).
+ */
 function getBySlug(slug) {
   return cachedStatement(db, "SELECT " + ALL_COLUMNS + " FROM evidence WHERE slug = ? AND published_draft = 1")
     .get(slug);
@@ -159,13 +167,8 @@ function getById(id) {
 }
 
 /**
- * Full detail for public consumption — the base evidence row plus all related
- * pictures, sources, identifiers, and internal links (evidence + context).
- * Filters to published_draft = 1 at the base level.
- *
- * Why composite: the public evidence detail page needs to display pictures,
- * bibliography citations, identifiers, and internal links. Assembling this in
- * one function avoids N+1 query storms on the frontend.
+ * Published row plus its sources, identifiers and internal links, so that the
+ * public detail page needs one request.
  */
 function getDetailBySlug(slug) {
   const evidence = getBySlug(slug);
@@ -174,9 +177,8 @@ function getDetailBySlug(slug) {
 }
 
 /**
- * Full admin detail — the base row regardless of publish state plus all relations.
- * This lets the admin edit form load drafts with their existing pictures, sources,
- * identifiers, and links exactly as they were last saved.
+ * The same detail for any publish state, so that the admin edit form can load a
+ * draft.
  *
  * Why separate: the public slug-based read must never leak drafts. The admin
  * id-based read intentionally skips the publish filter so drafts are editable.
@@ -188,12 +190,8 @@ function getAdminById(id) {
 }
 
 /**
- * Assemble a detail object from a base evidence row by attaching all related
- * child and junction data. This is the shared assembly logic — both public and
- * admin reads route through here so the shape is always consistent.
- *
- * Why prepared statements: each child query is a prepared statement, avoiding
- * query-plan recompilation on every request.
+ * Public and admin reads both build the detail here, so their shapes cannot
+ * drift apart.
  */
 function assembleDetail(evidence) {
   return {

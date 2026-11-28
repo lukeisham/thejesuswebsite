@@ -1,11 +1,15 @@
 // content-pages.js — single source of truth for publishable content types.
 //
 // Every entry maps a URL-friendly type key to its template, output directory,
-// public URL pattern, and DB columns. Both the page generator and the sitemap
-// generator consume this config so they never disagree on URLs or column names.
+// public URL pattern, and DB columns. services/page-generator.js,
+// scripts/regenerate-pages.js and scripts/preload-modules.js read it.
+// scripts/generate-sitemap.js keeps its own list, so a URL changed here must
+// change there too.
 //
 // Adding a new content type: add an entry here, then add its model to
-// routes/publish.js MODELS map, and create its [slug].html template.
+// routes/publish.js MODELS map, and create its [slug].html template. The key
+// is also the API path that the generated page head preloads
+// (setup/ARCHITECTURE/publishing-pipeline.md).
 
 const path = require("path");
 
@@ -25,6 +29,9 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
  * @property {string} sectionLabel  - Human-readable section name for <title> suffix
  * @property {string} jsonLdType    - Schema.org type for JSON-LD
  * @property {string|null} dateColumn - Column for datePublished (null if none)
+ * @property {string} [extraWhere] - SQL appended to the row query; a literal, never user input (SQL-4)
+ * @property {string} [preloadImageColumn] - Column of the page's primary picture, preloaded in the head. The
+ *   row also needs image_width and image_display_path, and the page script must draw the same srcset
  */
 
 /** @type {Record<string, ContentPageConfig>} */
@@ -39,6 +46,7 @@ const CONTENT_PAGES = {
     titleColumn: "title",
     descriptionColumn: "description",
     imageColumn: null,
+    preloadImageColumn: "image",
     sectionLabel: "Evidence",
     jsonLdType: "CreativeWork",
     dateColumn: "created_at",
@@ -146,7 +154,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Popular Challenge",
     jsonLdType: "Article",
     dateColumn: null,
-    // challenges has an academic_popular discriminator
+    // Both challenge types share one table.
     extraWhere: "AND academic_popular = 'popular'",
   },
   "academic-challenges": {

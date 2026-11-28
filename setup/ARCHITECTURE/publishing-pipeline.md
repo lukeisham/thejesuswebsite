@@ -24,7 +24,7 @@ writes its static page, so every URL is a real HTML file that paints stored data
 ## 2. Shape
 
 - **Drafts:** `api/routes/drafts.js` lists the drafts for the admin dashboard. `api/routes/publish.js` publishes, through its `MODELS` map.
-- **Pages:** `api/services/page-generator.js` writes the `[slug]` files, each with the API preload in its head. `api/scripts/regenerate-pages.js` (`npm run pages`) writes all of them. The deploy runs it (`deployment.md`).
+- **Pages:** `api/services/page-generator.js` writes the `[slug]` files, each with the API preload in its head. An evidence page with a picture also preloads that picture (`image-display.md` row 10). `api/scripts/regenerate-pages.js` (`npm run pages`) writes all of them. The deploy runs it (`deployment.md`).
 - **First paint:** `api/scripts/embed-initial-data.js` (`npm run embed-data`) writes the snapshot into list and visual pages at deploy.
 
 ## 3. Extending it

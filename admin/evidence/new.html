@@ -690,6 +690,8 @@
                     { initialSourceIds: [] },
                 );
 
+                // The save payload below reads the picture size and display copy from the
+                // picker (setup/ARCHITECTURE/image-display.md).
                 const imagePicker = AdminImagePicker.mount(
                     document.getElementById("evidence-image-picker-mount"),
                     { initialPath: "", captionField: true },

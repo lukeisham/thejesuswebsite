@@ -319,7 +319,8 @@
                         });
                         populatePeriods(data.timeline_era, data.timeline_period);
 
-                        // Primary image picker, pre-populated with the existing image
+                        // The picker holds the stored size and display copy, so that a save
+                        // that keeps the picture sends them back (setup/ARCHITECTURE/image-display.md).
                         var imagePicker = AdminImagePicker.mount(
                             document.getElementById(
                                 "evidence-image-picker-mount",

@@ -5,7 +5,8 @@
 // the rule, the file and line, and the guide. Each exception has a one-line
 // reason, and a stale exception fails the test.
 //
-// Invariants row 4 (the `*_alt` column) is about meaning, so it has no test here.
+// Invariants row 4 (the `*_alt` column) is about meaning, and the new file name
+// in row 9 is behaviour (backfill-evidence-images.test.js), so neither is here.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -175,12 +176,47 @@ describe(`${GUIDE} row 1: figures.css leaves the box to the tag`, () => {
     );
   });
 
+  test("the evidence primary picture writes no fixed 720 by 480 on its tag", () => {
+    const file = `${JS_DIR}/evidence-detail.js`;
+    const primary = imgTags(file).filter(({ tag }) => tag.includes('fetchpriority="high"'));
+    assert.equal(
+      primary.length,
+      1,
+      `${file} needs one primary <img> with fetchpriority="high". Rule: ${GUIDE}, Invariants row 1.`
+    );
+    assert.doesNotMatch(
+      primary[0].tag,
+      /\s(width="720"|height="480")/,
+      `${file}:${primary[0].line} writes a fixed size on the primary picture, not the stored one. Rule: ${GUIDE}, Invariants row 1.`
+    );
+  });
+});
+
+// ── Row 9: the display copy matches the srcset ───────────────────────────────
+
+describe(`${GUIDE} row 9: the display copy matches the srcset`, () => {
   test("the 720w descriptor equals DISPLAY_COPY_WIDTH", () => {
     const { DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
     const source = read(`${JS_DIR}/evidence-detail.js`);
     assert.ok(
       source.includes(` ${DISPLAY_COPY_WIDTH}w,`),
-      `${JS_DIR}/evidence-detail.js has no "${DISPLAY_COPY_WIDTH}w" srcset descriptor, but api/lib/image-display-copy.js makes the copy ${DISPLAY_COPY_WIDTH} px wide. Rule: ${GUIDE}, Invariants row 1.`
+      `${JS_DIR}/evidence-detail.js has no "${DISPLAY_COPY_WIDTH}w" srcset descriptor, but api/lib/image-display-copy.js makes the copy ${DISPLAY_COPY_WIDTH} px wide. Rule: ${GUIDE}, Invariants row 9.`
+    );
+  });
+
+  test("the head preload repeats the srcset descriptor and sizes of the primary picture", () => {
+    const { DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
+    const generator = "api/services/page-generator.js";
+    const script = `${JS_DIR}/evidence-detail.js`;
+    const sizes = read(script).match(/sizes="([^"]+)"/)?.[1];
+    assert.ok(sizes, `${script} has no sizes attribute on the primary picture. Rule: ${GUIDE}, Invariants row 10.`);
+    assert.ok(
+      read(generator).includes(`PRIMARY_IMAGE_SIZES = "${sizes}"`),
+      `${generator} PRIMARY_IMAGE_SIZES differs from the sizes in ${script} ("${sizes}"). Rule: ${GUIDE}, Invariants row 10.`
+    );
+    assert.ok(
+      read(generator).includes(` ${DISPLAY_COPY_WIDTH}w, `),
+      `${generator} has no "${DISPLAY_COPY_WIDTH}w" descriptor in its preload. Rule: ${GUIDE}, Invariants row 10.`
     );
   });
 });

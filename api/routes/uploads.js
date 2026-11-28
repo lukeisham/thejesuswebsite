@@ -1,7 +1,11 @@
 // Image upload route — the single boundary where untrusted file bytes enter
 // the system. Uses base64 JSON + magic-byte sniffing rather than multer (SR-2).
-// Mounted BEFORE the global 1 MB body limit so we can set our own 8 MB limit
-// (base64 inflates payload size ~33 %).
+//
+// Each upload writes up to three files into public/uploads/: the main file
+// (lib/image-standardize.js), an 80 px thumbnail and a 720 px display copy
+// (lib/image-display-copy.js). Admin.uploadImage (admin/assets/js/admin.js)
+// reads the response keys, and the editors save them on the record. See
+// setup/ARCHITECTURE/image-display.md.
 
 const express = require("express");
 const path = require("path");
@@ -27,14 +31,15 @@ const THUMBNAIL_WIDTH = 80;
 
 const router = express.Router();
 
-// This route needs its own 8 MB limit; the global limit on the rest of the app
-// stays at 1 MB. In server.js this router is mounted *before* the global parser.
+// server.js mounts this router before its 1 MB JSON parser; mounted after it,
+// that parser rejects a larger upload before this limit applies. Base64 makes
+// the body about a third larger than the file.
 router.use(express.json({ limit: "8mb" }));
 
 // ── Magic byte whitelist ──────────────────────────────────────────────────────
-// Each entry maps leading hex bytes to a standard extension.
-// The client-supplied filename and Content-Type are never trusted for extension
-// derivation; only the sniffed magic bytes decide the extension.
+// Only these bytes decide the extension, never the client's filename or
+// Content-Type: nginx serves public/uploads/ from our own origin, so a script
+// stored there would pass the content security policy (security.md).
 
 const MAGIC = [
   { bytes: Buffer.from([0xff, 0xd8, 0xff]), ext: "jpg" },
@@ -42,11 +47,11 @@ const MAGIC = [
   { bytes: Buffer.from([0x47, 0x49, 0x46, 0x38]), ext: "gif" },
 ];
 
-// WEBP: "RIFF" at offset 0 + "WEBP" at offset 8
-const RIFF = Buffer.from([0x52, 0x49, 0x46, 0x46]); // "RIFF"
-const WEBP = Buffer.from([0x57, 0x45, 0x42, 0x50]); // "WEBP"
+// WEBP needs two checks, because "RIFF" alone also starts WAV and AVI files.
+const RIFF = Buffer.from("RIFF");
+const WEBP = Buffer.from("WEBP");
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function sniffExtension(buffer) {
   for (const entry of MAGIC) {
@@ -54,14 +59,12 @@ function sniffExtension(buffer) {
       return entry.ext;
     }
   }
-  // WEBP: first four bytes = RIFF, bytes 8-11 = WEBP
   if (buffer.length >= 12 && buffer.slice(0, 4).equals(RIFF) && buffer.slice(8, 12).equals(WEBP)) {
     return "webp";
   }
   return null;
 }
 
-// POST /uploads — accepts { filename, data } where data is base64-encoded bytes.
 router.post("/", requireAuth, async (req, res) => {
   try {
     const { filename, data } = req.body || {};
@@ -70,11 +73,10 @@ router.post("/", requireAuth, async (req, res) => {
       return sendError(res, ERRORS.MISSING_BODY_FIELD, { field: "data" });
     }
 
-    // Decode base64
     let buffer;
     try {
       buffer = Buffer.from(data, "base64");
-      // Guard against base64 decoding producing an empty buffer from garbage input
+      // Buffer.from does not throw on garbage input; it can decode to nothing.
       if (buffer.length === 0 && data.length > 0) {
         throw new Error("Empty decode");
       }
@@ -82,12 +84,11 @@ router.post("/", requireAuth, async (req, res) => {
       return sendError(res, ERRORS.INVALID_BASE64, { field: "data" });
     }
 
-    // Size guard (after decode — base64 is ~33% larger than raw)
+    // Measured after decoding, so the limit is on the file and not the base64 text.
     if (buffer.length > MAX_FILE_BYTES) {
       return sendError(res, ERRORS.FILE_TOO_LARGE, { maxBytes: MAX_FILE_BYTES });
     }
 
-    // Sniff magic bytes to determine extension
     const ext = sniffExtension(buffer);
     if (!ext) {
       return sendError(res, ERRORS.UNSUPPORTED_FILE_TYPE, {
@@ -95,12 +96,12 @@ router.post("/", requireAuth, async (req, res) => {
       });
     }
 
-    // Standardise to the site's 1440x960 storage bounding box (best-effort —
-    // JS-2: on any Sharp failure the original buffer is used unchanged).
+    // Best-effort (JS-2): on a Sharp failure the original bytes come back, and
+    // the thumbnail and display copy below are made from whatever this returns.
     const standardizedResult = await standardizeImage(buffer, ext);
     buffer = standardizedResult.buffer;
 
-    // Build destination path: public/uploads/<yyyy>/<mm>/<uuid>.<ext>
+    // A new name for every upload: uploads are cached as immutable.
     const now = new Date();
     const year = String(now.getFullYear());
     const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -111,23 +112,18 @@ router.post("/", requireAuth, async (req, res) => {
     const destDir = path.join(uploadsRoot, year, month);
     const destPath = path.join(destDir, destName);
 
-    // Create directory recursively
     const mkdirResult = safeMkdir(destDir);
     if (!mkdirResult.ok) {
       return sendError(res, ERRORS.DIRECTORY_CREATION_FAILURE);
     }
 
-    // Write the file
     const writeResult = safeWriteFile(destPath, buffer);
     if (!writeResult.ok) {
       return sendError(res, ERRORS.FILE_WRITE_FAILURE);
     }
 
-    // Public URL path (relative to the site root, served by express.static)
     const imagePath = `/uploads/${year}/${month}/${destName}`;
 
-    // Thumbnail generation is best-effort: any failure here still lets the
-    // upload succeed with thumb_path: null (JS-2).
     let thumbPath = null;
     if (sharp) {
       try {
@@ -141,8 +137,7 @@ router.post("/", requireAuth, async (req, res) => {
       }
     }
 
-    // Display copy is best-effort like the thumbnail: any failure returns
-    // display_path: null and the page uses the storage copy.
+    // evidence-detail.js falls back to the main file when this is null.
     let displayPath = null;
     const displayCopy = await createDisplayCopy(buffer, ext);
     if (displayCopy) {

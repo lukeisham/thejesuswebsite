@@ -1,5 +1,8 @@
 -- SQLite schema for thejesuswebsite
--- Enable foreign keys on every connection in api/config.js: db.pragma('foreign_keys = ON')
+-- The authoritative schema. deploy.sh builds a fresh database from it, and
+-- api/tests/helpers/db.js builds each test database from it. A migration that
+-- changes the structure changes this file in the same commit (MIG-4).
+-- api/config.js turns foreign keys on for every connection (SQL-8).
 
 -- =====================
 -- MAIN TABLES
@@ -157,8 +160,8 @@ CREATE TABLE blog_posts (
     hero_image           TEXT,
     hero_image_alt       TEXT,
     blog_thumbnail       TEXT,
-    -- Deprecated: no longer written by the admin UI or read by any query.
-    -- Retained for backward compatibility with existing rows only.
+    -- No admin page writes it and no query reads it. It stays because
+    -- existing rows hold values.
     landing_page_display INTEGER DEFAULT 0,
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords    TEXT,
@@ -742,8 +745,7 @@ CREATE INDEX idx_wikipedia_article_signals ON wikipedia_article_signals (wikiped
 CREATE INDEX idx_analytics_page            ON analytics (page);
 CREATE INDEX idx_analytics_visited_at      ON analytics (visited_at);
 CREATE INDEX idx_analytics_is_bot          ON analytics (is_bot);
--- Composite index for getTopPagesWithTrend()'s per-page date-range JOIN
--- (see database/migrations/029_analytics_composite_index.sql).
+-- Composite index for getTopPagesWithTrend()'s per-page date-range JOIN.
 CREATE INDEX idx_analytics_page_visited_at ON analytics (page, visited_at);
 
 -- Map pins
@@ -962,8 +964,7 @@ END;
 -- external-content index is left inconsistent and the next write to an
 -- otherwise-empty column fails with SQLITE_CORRUPT_VTAB ("database disk image is
 -- malformed"). Defining these last makes them fire last, after updated_at has
--- settled, which keeps the index consistent. See migration 033 for the fix
--- applied to existing databases.
+-- settled, which keeps the index consistent.
 
 CREATE TRIGGER evidence_fts_au AFTER UPDATE ON evidence
 WHEN NEW.title IS NOT OLD.title

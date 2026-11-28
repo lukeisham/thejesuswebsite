@@ -250,7 +250,7 @@ describe("evidence: updateComposite", () => {
       title: "Updated",
     });
     assert.equal(updated.title, "Updated");
-    assert.equal(updated.slug, "original"); // slug unchanged
+    assert.equal(updated.slug, "original");
   });
 
   test("replaces mla sources on update", () => {
@@ -409,7 +409,7 @@ describe("evidence: getAllAdmin", () => {
 
     const items = evidenceModel.getAllAdmin();
     assert.equal(items.length, 2);
-    assert.equal(items[0].title, "Draft Item"); // sorted by title
+    assert.equal(items[0].title, "Draft Item");
     assert.equal(items[1].title, "Published Item");
   });
 
@@ -426,7 +426,7 @@ describe("evidence: getAllAdmin", () => {
   });
 });
 
-// Edge-case tests for coverage gaps.
+// Edge-case tests.
 describe("evidence: edge cases", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");

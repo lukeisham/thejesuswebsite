@@ -2,8 +2,8 @@
 // shortcuts. Pure vanilla JS, no framework dependencies (SR-2/SR-3).
 // All API helpers enforce 401 → login redirect and surface structured errors.
 //
-// Raw fetch stays here (JS-5); pages import just this module and call the
-// friendly wrappers.
+// Admin pages load it as a classic script and call `Admin.*`. The raw fetch is
+// in admin-http.js (JS-5), which must load too.
 
 // Runs as a classic script in the browser (window is the global) and via
 // node --test under CommonJS (no window) — fall back to `global` there.
@@ -22,8 +22,8 @@ var Admin = globalScope.Admin;
 
 /**
  * Extract a human-readable message from an error response body.
- * Handles both legacy string bodies ({ error: "..." }) and structured
- * sendError bodies ({ error: { code, message, detail?, context? } }).
+ * Accepts a string body ({ error: "..." }) and the sendError body of
+ * api/lib/error-handler.js ({ error: { code, message, detail?, context? } }).
  *
  * @param {*} body — parsed JSON body (may be {})
  * @param {number} status — HTTP status, used in the fallback message
@@ -187,9 +187,8 @@ Admin.formatDate = function (isoString) {
    ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Convert arbitrary text into a URL-safe slug.
- * Lowercase, strip non-alphanumeric, collapse whitespace to hyphens,
- * deduplicate hyphens, trim leading/trailing hyphens.
+ * Convert arbitrary text into a URL-safe slug. The result must pass the slug
+ * pattern that the API routes check (api/routes/evidence.js).
  * @param {string} text
  * @returns {string}
  */
@@ -235,8 +234,8 @@ Admin.unpublishItem = async function (type, id) {
    ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Merge two challenge arrays, tagging each item with its type.
- * Pure function — no side effects, returns a new array.
+ * Merge two challenge arrays into a new array. It also writes `type` onto each
+ * input item.
  * @param {Array} popularItems
  * @param {Array} academicItems
  * @returns {Array} merged array with `type` property added to each item
@@ -284,8 +283,9 @@ Admin.mergeChallenges = mergeChallenges;
 /**
  * Upload an image file to the server. Client-side size guard (reject > 5 MB
  * before encoding), reads the File via FileReader to base64, POSTs to /uploads.
- * Returns { image_path, thumb_path, display_path, width, height } — thumb_path
- * and display_path are null if that copy failed server-side.
+ * The response comes from api/routes/uploads.js: thumb_path is null if the
+ * thumbnail failed, and display_path is null if that copy failed or was not
+ * needed.
  * @param {File} file
  * @returns {Promise<{ image_path: string, thumb_path: string|null, display_path: string|null, width: number|null, height: number|null }>}
  */

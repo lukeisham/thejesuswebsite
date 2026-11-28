@@ -1,5 +1,7 @@
 /**
  * Evidence detail single-page: read slug, fetch full record, render all sections.
+ * It fills the ids of evidence/[slug].html from GET /api/evidence/<slug>.
+ * See setup/ARCHITECTURE/image-display.md for the picture rules.
  *
  * @module evidence-detail
  */
@@ -36,7 +38,6 @@ const $content = requireNode("evidence-content", "evidence-detail");
 const $h1 = requireNode("page-h1", "evidence-detail");
 const $breadcrumbs = requireNode("breadcrumbs", "evidence-detail");
 
-// Content regions
 const $title = requireNode("evidence-title", "evidence-detail");
 const $verse = requireNode("evidence-verse", "evidence-detail");
 const $desc = requireNode("evidence-description", "evidence-detail");
@@ -44,22 +45,18 @@ const $descSection = requireNode("evidence-description-section", "evidence-detai
 const $sources = requireNode("evidence-sources", "evidence-detail");
 const $sourcesSection = requireNode("evidence-sources-section", "evidence-detail");
 
-// Pictures
 const $picturesSection = requireNode("evidence-pictures-section", "evidence-detail");
 const $pictures = requireNode("evidence-pictures", "evidence-detail");
 
-// Dates
 const $dates = requireNode("evidence-dates", "evidence-detail");
 
-// Page info row — identifiers panel
 const $infoRow = requireNode("evidence-info-row", "evidence-detail");
 const $identifiersPanel = requireNode("evidence-identifiers-panel", "evidence-detail");
 
 // ─── Slug extraction ─────────────────────────────────────────────────────────
 
 function getSlugFromUrl() {
-  // URL pattern: /evidence/{slug}
-  // getSegment(0) = 'evidence', getSegment(1) = slug
+  // Segment 0 of /evidence/<slug> is "evidence".
   const segment = getSegment(1);
   if (!segment) {
     showError("No evidence item specified.");
@@ -147,11 +144,9 @@ function renderDescription(item) {
 }
 
 function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}) {
-  // Pictures are now [figure] shortcodes in body text (migration 006 dropped
-  // evidence_pictures). Extract them from the description for the dedicated
-  // pictures section, and return the cleaned description for renderDescription.
-  // The dedicated primary image (migration 031) renders first, ahead of any
-  // inline [figure] shortcodes, so legacy records keep working unchanged.
+  // The pictures section shows the record's primary picture, then the [figure]
+  // shortcodes of the description. The shortcodes are removed from the returned
+  // text, so renderDescription does not draw them a second time.
   if (!$picturesSection || !$pictures) return description || "";
 
   const figures = parseFigureShortcodes(description || "");
@@ -164,11 +159,8 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
 
   $picturesSection.hidden = false;
 
-  // image_caption is the intended caption; when unset, fall back to
-  // image_alt so every existing published record keeps displaying exactly
-  // what it showed before this field existed. alt always comes from
-  // image_alt regardless — alt and caption are different jobs (HTML-2) and
-  // must not be conflated going forward.
+  // A record with no caption shows its alt text as the caption. The alt
+  // attribute never takes the caption: the two have different jobs (HTML-2).
   const primaryCaption = primaryImageCaption || primaryImageAlt || "";
   const { width, height, displayPath, slug } = primarySize;
   const hasSize = Boolean(width && height);
@@ -177,7 +169,9 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
   }
   // 720w repeats DISPLAY_COPY_WIDTH in api/lib/image-display-copy.js. `sizes`
   // mirrors the figure box in figures.css: 720px on desktop, the viewport minus
-  // the page padding below 768px.
+  // the page padding below 768px. api/services/page-generator.js preloads this
+  // picture with the same srcset and sizes; if they differ, the browser can
+  // download two files.
   const srcset =
     displayPath && hasSize
       ? ` srcset="${html`${displayPath}`} 720w, ${html`${primaryImage}`} ${Number(width)}w" sizes="(max-width: 767px) calc(100vw - 32px), 720px"`
@@ -211,8 +205,6 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
   numberFigures($pictures);
   applyFigureOrientation($pictures);
 
-  // Strip [figure] shortcodes from the description so renderDescription only
-  // processes prose + inline markers (mla/id).
   cleaned = cleaned
     .replace(FIGURE_SHORTCODE_PATTERN(), "")
     .replace(/\n{3,}/g, "\n\n")
@@ -369,14 +361,10 @@ async function init() {
     return;
   }
 
-  // Update hidden h1
   if ($h1) $h1.textContent = data.title || "Evidence Detail";
 
-  // Render all sections
   renderBreadcrumbs(data);
   renderHero(data);
-  // Extract [figure] shortcodes from description for the pictures section;
-  // renderPictures returns the cleaned description for renderDescription.
   const cleanDescription = renderPictures(
     data.description,
     data.image,
@@ -394,14 +382,11 @@ async function init() {
   renderDates(data);
   renderIdentifiersPanel(data.identifiers);
 
-  // Apply SEO metadata
   applySEO(data);
 
-  // Show content
   showContent();
 }
 
-// Run
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init);
 } else {

@@ -1,13 +1,9 @@
-// Upload route tests — uses node:test + node:assert.
-// Tests POST /uploads with valid/invalid/oversized base64 payloads.
+// Upload route tests: POST /uploads with valid, invalid and oversized base64
+// payloads.
 //
-// Mounts the REAL router (routes/uploads.js) rather than a hand-rolled
-// stand-in — a prior version of this file reimplemented the handler
-// inline, which meant it could never catch a regression in the real
-// route (the same defect class logged as Issues.md #104/#110/#128). The
-// route's upload destination (public/uploads/<yyyy>/<mm>/) is not
-// injectable, so every file this suite writes is tracked and removed in
-// `after()`.
+// The suite mounts the real router (routes/uploads.js) (TEST-9). The router
+// writes to public/uploads/<yyyy>/<mm>/, which cannot be injected, so every
+// file the suite writes is tracked and removed in `after()`.
 
 const { test, describe, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");

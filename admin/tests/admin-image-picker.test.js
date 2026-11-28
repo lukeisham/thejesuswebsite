@@ -99,13 +99,13 @@ function makeContainer(fakeDocument) {
   return fakeDocument.createElement("div");
 }
 
-function makeSandbox() {
+function makeSandbox(uploadImage) {
   var fakeDocument = makeDocument();
   var sandbox = {
     window: {},
     document: fakeDocument,
     Element: fakeDocument.Element,
-    Admin: { uploadImage: async function () { return {}; } },
+    Admin: { uploadImage: uploadImage || (async function () { return {}; }) },
     console: { warn: function () {}, error: function () {} },
   };
   vm.runInNewContext(pickerSource, sandbox);
@@ -122,8 +122,7 @@ function findByType(root, type) {
 }
 
 function findCaptionInput(root) {
-  // Caption group is the last appended admin-form-group when present, and
-  // the alt group is the second-to-last.
+  // The picker appends the alt group first and the caption group second.
   var groups = root.children.filter(function (c) {
     return c.className === "admin-form-group";
   });
@@ -260,6 +259,36 @@ describe("AdminImagePicker: picture size", () => {
     assert.equal(value.display_path, null);
   });
 
+  test("an upload result's size and display_path appear in getValue()", async () => {
+    var { AdminImagePicker, document } = makeSandbox(async function () {
+      return {
+        image_path: "/c.jpg",
+        thumb_path: "/c_thumb.jpg",
+        display_path: "/c_720.jpg",
+        width: 1440,
+        height: 785,
+      };
+    });
+    var container = makeContainer(document);
+    var changed;
+    var uploaded = new Promise(function (resolve) {
+      changed = resolve;
+    });
+    var picker = AdminImagePicker.mount(container, { onChange: changed });
+    var fileInput = container.children[0].children.find(function (c) {
+      return c.type === "file";
+    });
+
+    fileInput.files = [{}];
+    fileInput.fireEvent("change");
+    await uploaded;
+
+    var value = picker.getValue();
+    assert.equal(value.image_width, 1440);
+    assert.equal(value.image_height, 785);
+    assert.equal(value.display_path, "/c_720.jpg");
+  });
+
   test("initial size options are returned, and an editor that passes none gets undefined", () => {
     var { AdminImagePicker, document } = makeSandbox();
     var withSize = AdminImagePicker.mount(makeContainer(document), {
@@ -277,4 +306,3 @@ describe("AdminImagePicker: picture size", () => {
     assert.equal(without.display_path, undefined);
   });
 });
-

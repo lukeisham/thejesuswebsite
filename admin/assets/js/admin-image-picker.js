@@ -1,8 +1,10 @@
 // Single-image picker widget — file input + thumbnail preview + optional alt-text
-// + remove button. Uploads via Admin.uploadImage and fires onChange on every change.
-// Used by: blog hero image, challenge picture fields.
+// + remove button. The blog, challenge and evidence editors and the news page
+// mount it and save what getValue() returns. The value keys follow the upload
+// response of api/routes/uploads.js, except `alt` and `caption`.
 //
-// Note: Admin MUST be loaded before this script so Admin.uploadImage is available.
+// admin.js must load before this script: uploads go through Admin.uploadImage.
+// See setup/ARCHITECTURE/image-display.md.
 
 window.AdminImagePicker = {};
 
@@ -38,20 +40,17 @@ AdminImagePicker.mount = function (container, opts) {
   var root = document.createElement("div");
   root.className = "aimg-picker";
 
-  // Hidden file input
   var fileInput = document.createElement("input");
   fileInput.type = "file";
   fileInput.accept = "image/jpeg,image/png,image/gif,image/webp";
   fileInput.className = "aimg-picker__input";
   fileInput.setAttribute("aria-label", "Choose an image file");
 
-  // Upload button (covers the hidden file input)
   var uploadBtn = document.createElement("button");
   uploadBtn.type = "button";
   uploadBtn.className = "admin-btn admin-btn--secondary admin-btn--sm aimg-picker__upload-btn";
   uploadBtn.textContent = "Choose Image";
 
-  // Thumbnail preview
   var thumbnail = document.createElement("img");
   thumbnail.className = "aimg-picker__thumbnail";
   thumbnail.alt = "";
@@ -62,7 +61,6 @@ AdminImagePicker.mount = function (container, opts) {
     thumbnail.hidden = true;
   }
 
-  // Remove button
   var removeBtn = document.createElement("button");
   removeBtn.type = "button";
   removeBtn.className = "admin-btn admin-btn--danger admin-btn--sm aimg-picker__remove-btn";
@@ -71,7 +69,6 @@ AdminImagePicker.mount = function (container, opts) {
     removeBtn.hidden = true;
   }
 
-  // Alt-text field
   var altGroup = document.createElement("div");
   altGroup.className = "admin-form-group";
   altGroup.style.marginTop = "var(--space-sm)";
@@ -135,12 +132,10 @@ AdminImagePicker.mount = function (container, opts) {
     captionGroup.appendChild(captionHint);
   }
 
-  // Status message (for upload errors)
   var statusEl = document.createElement("span");
   statusEl.className = "aimg-picker__status";
   statusEl.setAttribute("role", "alert");
 
-  // Assemble
   root.appendChild(fileInput);
   root.appendChild(uploadBtn);
   root.appendChild(thumbnail);
@@ -150,8 +145,6 @@ AdminImagePicker.mount = function (container, opts) {
   if (captionGroup) root.appendChild(captionGroup);
 
   container.appendChild(root);
-
-  // ── Events ──
 
   function changePayload() {
     var payload = {
@@ -243,8 +236,6 @@ AdminImagePicker.mount = function (container, opts) {
       fireChange();
     });
   }
-
-  // ── Public API ──
 
   return {
     getValue: function () {
