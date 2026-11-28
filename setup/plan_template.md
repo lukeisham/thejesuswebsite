@@ -37,9 +37,10 @@
 
 ### 2.5 Guides and guide tests
 
-<!-- One task per guide the plan edits (including its CORE-6 purpose statement) and one per guide test file the plan adds or updates (TEST-10). Delete the group if the Guide tests section says "None". -->
+<!-- One task per guide the plan edits (including its CORE-6 purpose statement), one per guide test file the plan adds or updates (TEST-10), and one for the MOD-7 step that is due. Delete the group if the plan touches no guide, guide rule or guide test. -->
 
-- [ ] **Update `<guide>`** — add or edit the row, bring the purpose statement to 40 words or fewer (CORE-6), and name the guide test next to the rows that it covers. File: `setup/ARCHITECTURE/<guide>.md`
+- [ ] **Update `<guide>`** — add or edit the row, keep the purpose statement in its CORE-6 cap, and name the guide test next to the rows that it covers. File: `setup/ARCHITECTURE/<guide>.md`
+- [ ] **Make MOD-7 step `<n>` on `<guide>`** — the easiest change that is not done, and only that one. File: `setup/ARCHITECTURE/<guide>.md`
 - [ ] **Add guide test for `<guide>`** — read the source files as text and fail when code breaks the row. Failure messages name the rule, the file and line, and the guide path. Each exception sits in a named list with a one-line reason. File: `api/tests/guide-<guide-name>.test.js`
 
 ### 2.6 Close out

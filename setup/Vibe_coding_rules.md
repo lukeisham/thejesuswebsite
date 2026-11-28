@@ -15,9 +15,9 @@ Here* at the end.
 | 0 | Bring the whole of each file you edit into line with the Core Rules, and check it against its guide. Do this for those files only. | Touch rule, CORE-5 |
 | 1 | Code explains itself. Comments hold only the *why*, for a future AI. | CORE-1, CORE-2 |
 | 2 | No history, dates, names, decisions or issue numbers in a comment. | CORE-2 |
-| 3 | Behaviour that crosses modules is in the right guide. | CORE-3 |
+| 3 | Behaviour that crosses a module or app boundary is in the right guide. | CORE-3 |
 | 4 | An important decision or a rule exception is logged, not commented. | CORE-4 |
-| 5 | Change only what the task names. | AG-1 |
+| 5 | Change only what the task names. A defect you see goes in the issue log. | AG-1 |
 | 6 | Run it and show the output before you say it is done. | AG-2 |
 | 7 | No option, flag, fallback or layer that nobody asked for. | AG-3 |
 | 8 | No new dependency without sign-off. No build step in `frontend/` or `admin/`. | SR-2, JS-8 |
@@ -28,9 +28,12 @@ Here* at the end.
 | 13 | Smoke tests only, and run them. | TEST-2, TEST-2a |
 | 14 | A guide row you edit that a text search can check has a guide test. | TEST-10 |
 | 15 | Each file you edit: comments give the *why* and the links to other files. Its cross-app behaviour is in a guide or README, and the file matches it. | CORE-5 |
-| 16 | A purpose statement states the *why*: input, output, and the essential functions between them. App purpose 60 words or fewer, every other doc 40 or fewer. | CORE-6 |
+| 16 | A purpose statement states the *why*: input, output, and the essential functions between them. App purpose 50 words or fewer, every other doc 40 or fewer. | CORE-6 |
 | 17 | Do not read completed or abandoned plans to write code. Read archived material only while you develop a feature. | AG-6 |
 | 18 | A doc you write or edit opens with a purpose statement, numbers its headings, and puts structured facts in tables. | DOC-1, DOC-2, DOC-3 |
+| 19 | A module is used only through the names its guide exposes, and `modules.json` lists each owner. | MOD-1 to MOD-6 |
+| 20 | A touch of a guide or guide rule makes the easiest change that is not done. | MOD-7 |
+| 21 | An outside call has a timeout. | API-9 |
 
 ---
 
@@ -49,9 +52,11 @@ Rules (DOC-1 to DOC-3). Do not open or edit a file only to clean it.
   SQL and the rest) apply to the lines you write, not to the rest of the file.
 - **Precedence.** For a Core Rule breach in a file you edit, the Touch rule wins over AG-1.
   Every other defect stays under AG-1.
+- **Progressive review.** Guide shape, the intent cap and MOD-1 to MOD-6 follow MOD-7. The
+  Touch rule does not force them.
 
-In a touched doc, keep only purpose, navigation and cross-module behaviour. Delete history,
-dates, status notes and permissions. Move a decision to `setup/Decisions_log.md` and an open
+In a touched doc, keep only what serves its purpose (a guide: the parts of CORE-3, when MOD-7
+reaches it). Delete history, dates, status notes and permissions. Move a decision to `setup/Decisions_log.md` and an open
 problem to `setup/ISSUES/issues.md`, then delete it from the doc. You can move a decision into
 the log without asking first (D-011). Say in your reply which entries you added.
 
@@ -60,7 +65,8 @@ Each kind of information has exactly one home:
 | Home | Holds | Never holds |
 | :--- | :--- | :--- |
 | **The code** | What it does and how, through names and structure (CORE-1). Comments: the non-obvious *why* and the connections (CORE-2). | History, decisions, permissions, or a restatement of a line. |
-| **`setup/ARCHITECTURE/` guides** (`Website_guide.md` first) | Purpose, navigation, and every behaviour that crosses a module, process or file boundary (CORE-3). Present tense, edited in place. | History, status, or anything the code already says. |
+| **`setup/ARCHITECTURE/` guides** (`Website_guide.md` first) | The intent, interfaces and every behaviour that crosses a module or app boundary (CORE-3). Present tense, edited in place. | History, status, or anything the code already says. |
+| **`setup/ARCHITECTURE/modules.json`** | Each module, its files and its guides (MOD-6). | Interfaces, behaviour or history. |
 | **`setup/STYLE_GUIDE/`** | Visual conventions that apply across the site, and navigation to them. | History, status, or decisions. |
 | **This file** | The rules. | Permissions to break a rule (CORE-4). |
 | **`setup/Decisions_log.md`** (classifier rulings: `Wikipedia algorithm/Classifier_decisions.md`) | The dated record of each important decision and standing permission: who, when, why, and what was rejected (CORE-4). One table row per entry. Append only. | Routine edits, how the code works, secrets. |
@@ -99,19 +105,40 @@ the code (Touch rule).
 
 CSS files also follow CSS-6 for section headings.
 
-**CORE-3 — Cross-module behaviour lives in the guides.**
-The guides in `setup/ARCHITECTURE/` (start with `Website_guide.md`) hold three things:
+**CORE-3 — A guide holds intent and boundary behaviour.**
+The guides in `setup/ARCHITECTURE/` (start with `Website_guide.md`) describe what no single
+module can say about itself. "App" means the whole website. A module is a named group of files in
+`modules.json` (MOD-6).
 
-- **Purpose** — what an area is for, above the level of any one function (CORE-6).
-- **Navigation** — an ASCII map of what lives where. Structure only, no per-file commentary.
-- **Cross-boundary behaviour** — everything outside one file that depends on it, or that it
-  depends on: a pm2 process, a port, a cron job, a deploy step in `deploy.sh`, a sidecar, a
-  generated file (static pages, `sitemap.xml`), or an outside API. An ASCII diagram belongs here
-  when a process crosses files.
+| Guide | File | Boundary | Parts, in this order |
+| :-- | :-- | :-- | :-- |
+| App | `Website_guide.md` | The edge of the website | Intent, cross-app behaviour table |
+| Module | the module's `guide` in `modules.json` | The edge of one module | Intent, Receives, Exposes, Uses, cross-module behaviour table |
 
-A behaviour that crosses a boundary and is not in a guide is a defect, even if a comment
-mentions it. A guide never walks through function bodies or restates logic. A folder with its
-own `README.md` (`mcp-server/`, `Wikipedia algorithm/`) keeps its setup steps there.
+| Part | Heading | Holds | Columns |
+| :-- | :-- | :-- | :-- |
+| Intent | none: the first paragraph under the title | The why (CORE-6) | — |
+| Receives | `## 1. Receives` | Each data item or event that arrives from outside the module | Input, Kind, From |
+| Exposes | `## 2. Exposes` | Each name that another module relies on | Name, Kind, Used by |
+| Uses | `## 3. Uses` | Each name of another module or outside service that this module calls | Name, Kind, Owner |
+| Cross-module behaviour | `## 4. Cross-module behaviour` | Each rule that two modules must both obey | #, Must hold, Other side, Breaks silently if violated |
+| Cross-app behaviour | `## 1. Cross-app behaviour` | Each rule shared with something outside the website | #, Must hold, Outside party, Breaks silently if violated |
+
+- A guide has the parts of its level and nothing else. A part with no entry says "None."
+- Data goes in Receives. A thing that the module calls goes in Uses. A kind is one of `export`,
+  `global`, `route`, `table`, `snapshot`, `class`, `element`, `user action` or `service`.
+- Names are exact and in backticks. The module that sets a shared rule holds its row. The other
+  module names the value in Uses. A row lives in one guide only.
+- A boundary behaviour includes a pm2 process, a port, a cron job, a deploy step in
+  `deploy.sh`, a sidecar, a generated file (static pages, `sitemap.xml`) and an outside API.
+- A guide never walks through function bodies or restates logic. An ASCII diagram belongs in a
+  behaviour table's section when a process crosses files.
+- A boundary behaviour that is in no guide is a defect, even if a comment mentions it.
+- A guide that MOD-7 has not converted keeps its present sections until it is converted.
+- A topic guide (one that governs no single module, listed under `topic_guides`) keeps the
+  template in `INDEX.md`.
+- A folder with its own `README.md` (`mcp-server/`, `Wikipedia algorithm/`) keeps its setup
+  steps there.
 
 **CORE-4 — Important decisions and exceptions are logged, never commented.**
 A decision is important when a future agent, who reads only the code and the guides, would
@@ -129,6 +156,9 @@ definition of a standing permission.
 - The guide for the area in `setup/ARCHITECTURE/` describes the resulting design, in the
   present tense.
 - A minor or easily guessed choice is not logged. It lives in the commit message.
+- A standing permission is always logged. No importance test filters it.
+- When one rule has exceptions in three or more places, the agent that finds the third proposes a
+  change to the rule to Luke, and names each exception.
 
 A rule exception or a permission needs Luke's explicit sign-off. Until it is granted and logged,
 a break from a rule is a defect. After it is logged, code that matches it is intentional. Before
@@ -144,7 +174,8 @@ For each file that you edit, do these steps:
 2. **Cross-app behaviour.** Find out whether the file takes part in behaviour that crosses a
    module, process or file boundary (CORE-3 lists the kinds). If it does not, stop here.
 3. **Guide coverage.** Find that behaviour in `setup/ARCHITECTURE/` or in the folder
-   `README.md`. If it is not there, add it to the right guide in the same change.
+   `README.md`. If it is not there, add it to the right guide in the same change, in the part
+   CORE-3 names or, before MOD-7 converts the guide, in its present behaviour table.
 4. **Match.** Compare the file with what the guide or README says. If the code is wrong, fix
    the code. If the guide is wrong, fix the guide. If you cannot tell which one is wrong, ask
    Luke before you change either.
@@ -160,20 +191,77 @@ statement is the *why*. It governs the rest of its document: every other section
 A section that does not serve it belongs in another guide, or nowhere.
 
 - **Place.** The app purpose is the first paragraph of `Website_guide.md`, under the title. A
-  guide purpose is the first paragraph of that guide, under the title.
+  guide purpose is the first paragraph of that guide, under the title. In a guide it is called
+  the intent.
 - **Content.** State the highest-level input and the highest-level output. Then say, in plain
   words, what the one or two essential functions do to turn the input into the output, never
   their code names. Leave out every function that only supports those.
-- **Word cap.** App purpose: 60 words or fewer. Every other doc, guides included: 40 words or
-  fewer. One paragraph, no list. A statement over the cap holds the *how*: cut until it is intent only.
+- **Word cap.** App purpose: 50 words or fewer. Every other doc, guides included: 40 words or
+  fewer. `api/tests/guide-modules.test.js` counts the guides. One paragraph, no list. A statement over the cap holds the *how*: cut until it is intent only.
 - **Never.** No file, function, process or table names, no counts, and no history. Those are
-  navigation or cross-boundary behaviour (CORE-3), and they change when the code changes. The
+  interfaces or boundary behaviour (CORE-3), and they change when the code changes. The
   purpose changes only when the intent changes.
 - **Test.** A refactor that keeps the intent must not force an edit to the statement. If it
   does, the statement holds the *how*.
 
 When you touch a guide, bring its purpose statement into line with this rule (Touch rule).
 Every other doc has a purpose statement too (DOC-1).
+
+---
+
+## Module Rules
+
+How code is divided, and how the guides move towards that division.
+
+| ID | Rule |
+| :-- | :--- |
+| MOD-1 | One job for each module, in one sentence without "and". No new catch-all `utils`, `helpers` or `common` module |
+| MOD-2 | Modules meet only through the names in Exposes. No private import, no shared mutable global |
+| MOD-3 | Expose only what another module uses today (AG-3) |
+| MOD-4 | Divide by what changes together, never by type or size. A file never moves only to fit a module |
+| MOD-5 | Dependencies have no cycle. Shared code never imports a module that uses it |
+| MOD-6 | `setup/ARCHITECTURE/modules.json` is the one list of modules, their files and their guides |
+
+`modules.json` holds `complete` (`true` once each source file has an owner) and `modules`. Each
+module has `name`, `guide` (or `null`), `topic_guides` and `files`. Interfaces and dependencies
+live only in the guide tables.
+
+**MOD-7 — Each touch makes the easiest change.**
+A touch is a task that edits a guide, `modules.json`, a guide rule or a guide test. For each
+touch, make only the easiest change that is not done, so that all guides become current over
+time. One change is one step in the table, applied to one guide.
+
+| Step | Change, easiest first | Check that starts |
+| :-- | :-- | :-- |
+| 1 | Cut the intent to its cap | Intent |
+| 2 | Add the module to `modules.json` with `name`, `guide` and `files` | Coverage |
+| 3 | Number the headings, and rename "Invariants" to "Cross-module behaviour" | Anchors |
+| 4 | Write Exposes from the code as it is | Interface |
+| 5 | Write Uses from the code as it is | Dependencies, Load order, Cycle |
+| 6 | Write Receives | Inputs |
+| 7 | Move the content of the old sections (table below) and remove them | Shape |
+| 8 | Remove one `BASELINE` or known-gap break | Shorter list |
+
+| Touch | Guide that gets the change |
+| :-- | :-- |
+| A guide or its guide test | That guide |
+| A guide rule, `modules.json` or `guide-modules.test.js` | The guide with the lowest step that is not done. If two are equal, the first by file name |
+
+| Old content | New home |
+| :-- | :-- |
+| Navigation, project map, Spans | `files` in `modules.json` |
+| Shape | Receives, Exposes and Uses |
+| Invariants | The behaviour table. Row numbers stay |
+| Extending it | A behaviour row or a code comment, otherwise deleted |
+| Not documented here | Deleted |
+| Source of truth | A comment in that file |
+
+- A change to a guide rule can add a step. Put it in the table by its effort.
+- A risky step moves a file or changes code that no test covers. Do not take it. Record it in
+  `setup/ISSUES/issues.md` and take the next step.
+- Report the step and the guide in your reply.
+- The app guide obeys the same rule. Its step 7 waits until the guides that receive its content
+  exist.
 
 ---
 
@@ -213,10 +301,11 @@ How an agent behaves while it writes code.
 
 **AG-1 — Change only what the task names.**
 No drive-by refactors, renames, reformatting, import reordering or "while I was here" fixes. If
-you see another defect, name it in your reply and leave the code alone.
+you see another defect, leave the code alone, name it in your reply and record it in
+`setup/ISSUES/issues.md`.
 
-The one exception is the Touch rule. In a file you edit, fix each Core Rule breach in the same
-change.
+The exceptions are the Touch rule (in a file you edit, fix each Core Rule breach in the same
+change) and the one step of MOD-7.
 
 **AG-2 — Done means you ran it.**
 Before you report a change as done, run the script, the tests or the page, and show the result.
@@ -260,7 +349,7 @@ Ship no blocking script, no unused CSS, no unbounded query. If a change adds byt
 `frontend/`, say why in the commit message.
 
 **SR-4 — Share, don't copy-paste.**
-Before adding logic to an `admin/<type>/` editor, grep the other editors for it — if it exists, extract to `admin/assets/js/` and have all of them call it. Fixing a bug in one editor means grepping the rest for the same pattern before closing it.
+Before you add logic to a file, grep its siblings for it. A second caller moves single-use code to the shared place in the same task: for admin editors, `admin/assets/js/`. Fixing a bug in one copy means grepping the rest for the same pattern before closing it.
 
 **SR-5 — Secrets never enter the repo.**
 Credentials, tokens, and keys live in `.env` and are read at runtime — never hardcoded, never in a test fixture, never in a comment, never in a log. Confirm `.gitignore` covers a new secret file before writing to it.
@@ -279,6 +368,10 @@ Read the closest existing sibling file before you write a new one, and use its c
 naming, argument handling, error handling, logging format. For an admin editor, read another
 `admin/<type>/` editor. For a route, read another `api/routes/` file and its model. A new file
 that looks nothing like the file next to it is a defect, even if it runs.
+
+**SR-16 — A workflow says what it publishes.**
+A file in `.github/workflows/` starts with a comment that says what it publishes, to where, which
+secret it needs and what that secret can do (SR-5).
 
 ## JS Rules
 
@@ -389,6 +482,7 @@ reported, never hidden (AG-4).
 One test file per source module, named after the module, not the feature. Put it in `<area>/tests/<module>.test.js` — or beside nested modules, mirroring the source tree (`frontend/assets/js/arbor/tests/arbor-render.test.js`).
 
 **TEST-4 — Isolated, in-memory, no network.**
+Fixtures hold invented data, never a copy of a real record.
 API tests build a fresh in-memory database with `createTestDb()` (`api/tests/helpers/db.js`) — never touch the real `database/thejesuswebsite.db`. No real network requests. Reset shared module state (e.g. `clearSessions()`) in `afterEach`.
 
 **TEST-5 — Deterministic, no sleeps.**
@@ -420,16 +514,37 @@ changes and another file that depends on it silently breaks. See
   test in the same change. Two examples: a banned pattern, and a value that two files must
   share. Do not add guide tests for rows that the task did not touch.
 - A rule about meaning or behaviour stays prose, or gets a real behaviour test.
-- Put all the tests for one guide in `api/tests/guide-<guide-name>.test.js`, so `npm test` runs
-  them. The test reads `frontend/` and `admin/` files by path.
+- Put the behaviour rows of one guide in `api/tests/guide-<guide-name>.test.js`, so `npm test`
+  runs them. The test reads `frontend/` and `admin/` files by path.
+- `api/tests/guide-modules.test.js` checks the intent, the tables and `modules.json` for all
+  modules, as the table below sets out.
+- A guide test checks both directions where a text scan can: guide to code, and code to guide.
+- Each scan must find something, so a broken scan cannot pass.
+- Prove each new check can fail: break one fact, see the failure, then restore it.
 - Each failure message names the rule, the file and line, and the guide path.
 - Each allowed exception is in a named list in the test file, with a one-line reason. The test
   fails when an exception names a file that no longer exists. Never add an exception or widen a
   pattern only to make a red test pass (AG-4).
 - The guide names its guide test next to the rows that the test covers.
+- A known break that the task does not correct sits in a `BASELINE` or known-gap list. A new
+  break fails, and so does a fixed break that is still listed. The list only becomes shorter.
 - A section file in `setup/STYLE_GUIDE/` may have a guide test too. It is named
   `api/tests/guide-style-<section-file>.test.js`, scans the CSS under `frontend/` and `admin/`,
   and the section names it next to the rules it covers. Every other bullet above applies.
+
+| Module check | Part | Fails when |
+| :-- | :-- | :-- |
+| Shape | All | A converted guide has a part missing, extra or out of order |
+| Intent | Intent | The statement is over its cap |
+| Anchors | All tables | A name in a table is not in the code that the row points to |
+| Interface | Exposes | Another module takes a name that is not in Exposes |
+| Dependencies | Uses | The module takes an outside name that is not in Uses, or a converted owner does not expose it |
+| Load order | Uses | A page does not load the script that defines a global that it uses |
+| Inputs | Receives | A listed input is not read by the module |
+| Cycle | Uses | Two modules depend on each other |
+| Coverage | `modules.json` | A file has two owners, or no owner while `complete` is `true` |
+
+A check applies to a guide only when the part that it reads exists.
 
 ## CSS Rules
 
@@ -507,6 +622,10 @@ Register `/admin/holding-pen` before `/admin/:list_key` — Express matches in o
 **API-8 — Bounded responses.**
 List endpoints follow SQL-9 and never dump a whole table (SR-3). Paginate anything that grows
 without limit.
+
+**API-9 — Every outside call has a timeout.**
+A `fetch()` or other call from `api/` to another host or process passes a timeout signal, and the
+handler deals with the expiry (API-6).
 
 ## SQL Rules
 **SQL-1 — Prepared statements always.**

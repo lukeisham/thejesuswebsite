@@ -122,7 +122,7 @@ and keep only the tasks and playbook blocks for those tiers. Do not paraphrase t
 | Kind of file | What its row needs |
 | :-- | :-- |
 | Modified file | The rule IDs that the change can break, plus Touch rule + CORE-5 steps 1–4, and a task in the Core Rules pass group. |
-| Modified doc (guide, style guide, README) | The above, plus its purpose statement brought to 40 words or fewer (CORE-6). |
+| Modified doc (guide, style guide, README) | The above, plus its purpose statement in its CORE-6 cap. A guide or guide rule also gets the one MOD-7 step that is due. |
 | Created file | The rule IDs that apply. It meets the Core Rules from the first commit. |
 
 Never add a file to the plan only to clean it (Touch rule).
@@ -131,11 +131,17 @@ Never add a file to the plan only to clean it (Touch rule).
 
 Answer the template's three questions (TEST-10):
 
-1. Which guide rows does the plan add or edit? If none, write "None" with the reason, and stop.
+1. Which guide rows does the plan add or edit, including Receives, Exposes and Uses rows
+   (CORE-3)? If none, write "None" with the reason, and stop.
 2. Which of those rows can a text search check (a banned pattern, or a value that two files
    must share)? Each gets a task to add or update `api/tests/guide-<guide-name>.test.js`, and
-   the guide task names the test next to the rows.
+   the guide task names the test next to the rows. `api/tests/guide-modules.test.js` already
+   checks the interface tables and `setup/ARCHITECTURE/modules.json`.
 3. Which rows stay prose (meaning or behaviour)?
+
+If the plan touches a guide, `modules.json`, a guide rule or a guide test, add one task for the
+step that MOD-7 makes due, and name the step and the guide. A new source file gets a task that
+adds it to `modules.json` (MOD-6).
 
 Never plan an exception or a wider pattern only to make a red test pass (AG-4).
 

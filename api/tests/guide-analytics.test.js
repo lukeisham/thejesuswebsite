@@ -60,7 +60,7 @@ describe(`${GUIDE} row 1: the frontend names /analytics only in api.js`, () => {
       hits,
       [],
       `Analytics endpoint named outside recordPageView() at ${hits.join(", ")}. ` +
-        `Call recordPageView() from ${ANALYTICS_CLIENT} instead. Rule: ${GUIDE}, Invariants row 1.`
+        `Call recordPageView() from ${ANALYTICS_CLIENT} instead. Rule: ${GUIDE}, Cross-module behaviour row 1.`
     );
   });
 });
@@ -84,11 +84,11 @@ describe(`${GUIDE} consent row: a declined visitor is not recorded`, () => {
 
   test("recordPageViewIfAllowed checks getConsent()", () => {
     const body = functionBody(text, CONSENT_WRAPPER);
-    assert.ok(body, `${MAIN} no longer defines ${CONSENT_WRAPPER}(). Rule: ${GUIDE}, Invariants (consent row).`);
+    assert.ok(body, `${MAIN} no longer defines ${CONSENT_WRAPPER}(). Rule: ${GUIDE}, Cross-module behaviour (consent row).`);
     assert.ok(
       body.includes("getConsent()"),
       `${MAIN}:${lineOf(text, text.indexOf(body))} ${CONSENT_WRAPPER}() does not call getConsent(). ` +
-        `Declined visitors would be recorded. Rule: ${GUIDE}, Invariants (consent row).`
+        `Declined visitors would be recorded. Rule: ${GUIDE}, Cross-module behaviour (consent row).`
     );
   });
 
@@ -104,7 +104,7 @@ describe(`${GUIDE} consent row: a declined visitor is not recorded`, () => {
       hits,
       [],
       `recordPageView() called outside ${CONSENT_WRAPPER}() at ${hits.join(", ")}. ` +
-        `Rule: ${GUIDE}, Invariants (consent row).`
+        `Rule: ${GUIDE}, Cross-module behaviour (consent row).`
     );
   });
 
@@ -119,7 +119,7 @@ describe(`${GUIDE} consent row: a declined visitor is not recorded`, () => {
       hits,
       [],
       `recordPageView() called at ${hits.join(", ")}, bypassing the consent check in ${MAIN}. ` +
-        `Rule: ${GUIDE}, Invariants (consent row).`
+        `Rule: ${GUIDE}, Cross-module behaviour (consent row).`
     );
   });
 });
@@ -132,7 +132,7 @@ describe(`${GUIDE} retention row: pruning starts with the server`, () => {
     assert.ok(
       /\bstartAnalyticsPruning\(/.test(text),
       `api/server.js does not call startAnalyticsPruning(). The analytics table would grow without bound. ` +
-        `Rule: ${GUIDE}, Invariants (retention row).`
+        `Rule: ${GUIDE}, Cross-module behaviour (retention row).`
     );
   });
 });
@@ -201,7 +201,7 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
   const functions = topLevelFunctions(text);
 
   test("analytics.model.js defines HUMAN", () => {
-    assert.ok(/^const HUMAN = /m.test(text), `${MODEL} does not define HUMAN. Rule: ${GUIDE}, Invariants (bots row).`);
+    assert.ok(/^const HUMAN = /m.test(text), `${MODEL} does not define HUMAN. Rule: ${GUIDE}, Cross-module behaviour (bots row).`);
   });
 
   test("every export is scanned or listed as a non-query helper", () => {
@@ -212,7 +212,7 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
       unknown,
       [],
       `${MODEL} exports ${unknown.join(", ")}, which the scan cannot read as a function. ` +
-        `Declare it as a top-level function or list it in NON_QUERY_HELPERS. Rule: ${GUIDE}, Invariants (bots row).`
+        `Declare it as a top-level function or list it in NON_QUERY_HELPERS. Rule: ${GUIDE}, Cross-module behaviour (bots row).`
     );
   });
 
@@ -221,7 +221,7 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
     assert.deepEqual(
       missing,
       [],
-      `${MODEL} no longer defines ${missing.join(", ")}. Remove it from HUMAN_EXEMPT. Rule: ${GUIDE}, Invariants (bots row).`
+      `${MODEL} no longer defines ${missing.join(", ")}. Remove it from HUMAN_EXEMPT. Rule: ${GUIDE}, Cross-module behaviour (bots row).`
     );
   });
 
@@ -242,7 +242,7 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
       hits,
       [],
       `Query without \${HUMAN} at ${hits.join(", ")}. Bots would be counted as visitors. ` +
-        `Rule: ${GUIDE}, Invariants (bots row).`
+        `Rule: ${GUIDE}, Cross-module behaviour (bots row).`
     );
   });
 });
@@ -337,11 +337,11 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
     assert.equal(
       writes.length,
       1,
-      `${ROUTE} has ${writes.length} write routes. Rule: ${GUIDE}, Invariants row 4.`
+      `${ROUTE} has ${writes.length} write routes. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
     assert.ok(
       writes[0].method === "post" && writes[0].middleware.includes("analyticsPostLimit"),
-      `${ROUTE}:${writes[0].line} write route has no analyticsPostLimit. Rule: ${GUIDE}, Invariants row 4.`
+      `${ROUTE}:${writes[0].line} write route has no analyticsPostLimit. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
   });
 
@@ -353,7 +353,7 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
       hits,
       [],
       `GET route without requireAuth at ${hits.join(", ")}. Visitor data would be public. ` +
-        `Rule: ${GUIDE}, Invariants row 4.`
+        `Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
   });
 });

@@ -46,25 +46,13 @@ In the API, routes call models, and models run prepared SQL against one SQLite f
 
 ## 2. Modules
 
-A module is a named group of files that one guide governs. Its files can sit in several top-level folders. The table below is the owner list: it assigns each file to one module and does not move any code. A module guide holds the detail, and this guide holds the links between modules (section 3).
+`ARCHITECTURE/modules.json` is the owner list (MOD-6): it assigns files to modules and names the
+guides that govern each one. It moves no code. A module guide holds the detail, and this guide
+holds the links between modules (section 3).
 
-| Module | Owns | Guide |
-|---|---|---|
-| Arbor | `frontend/assets/js/arbor/`, `admin/assets/js/admin-arbor/`, `api/routes/arbor.js`, `api/models/arbor.model.js` | `arbor.md` |
-| Timeline | `frontend/assets/js/timeline/`, `admin/assets/js/admin-timeline/`, `admin/assets/js/admin-timeline-taxonomy.js`, `admin/assets/js/admin-era-utils.js`, `api/routes/timeline.js`, `api/models/timeline.model.js` | `timeline.md` |
-| Maps | `frontend/assets/js/maps/`, `admin/assets/js/admin-maps/`, `api/routes/maps.js`, `api/models/map.model.js`, `api/lib/map-geo.js`, `api/scripts/generate-maps/`, `api/scripts/check-maps/` | `maps.md` |
-| Wikipedia algorithm | Everything that fetches, classifies, scores and ranks Wikipedia articles, and hands the result to the server: `Wikipedia algorithm/`, `setup/SKILLS/!TheJesusWebsite-Wikipedia/`, `database/scoring-export.json`, `api/scripts/import-wikipedia-scoring.js`, `api/lib/vector-sidecar-client.js`, `scripts/sync-vector-stores.sh`, `scripts/sync-vector-sidecar.sh` | `wikipedia-ranking-pipeline.md` |
-| Wikipedia list | The ranking as the site shows it: `frontend/assets/js/wikipedia.js`, `frontend/assets/js/utils/wikipedia-signals.js`, `frontend/debate/wikipedia.html`, `admin/wikipedia/`, `api/routes/wikipedia.js`, `api/models/wikipedia.model.js` | `wikipedia-quality-grid.md` |
-| Public page scripts | One script for each public page, plus the files they all import. Pages: `about.js`, `blog-detail.js`, `blog-list.js`, `challenge-detail.js`, `debate.js`, `essay-detail.js`, `essays-list.js`, `evidence-detail.js`, `evidence-list.js`, `historiography-detail.js`, `historiography-list.js`, `news-and-blog.js`, `news-detail.js`, `news-list.js`, `resources.js`, `response-detail.js`, `responses-list.js`, `search.js`. Shared by every page: `api.js`, `cookies.js`, `donation.js`, `footer.js`, `main.js`, `seo.js`, `sidebar.js`, `sidebar_hamburger.js`, `utils/`. All sit in `frontend/assets/js/` | `publishing-pipeline.md`, `journal-article-fields.md`, `image-display.md`, `error-notification.md`, `accessibility.md`, `performance-and-caching.md` |
-| ESV verses | `frontend/assets/js/esv_verse.js`, `api/routes/esv.js` | `esv-api.md` |
-| Analytics | `admin/analytics.html`, `admin/assets/js/analytics.js`, `api/routes/analytics.js`, `api/models/analytics.model.js` | `analytics.md` |
-| Content records | The record types (evidence, essays, responses, challenges, historiography, blog, news, resources, identifiers): their `api/routes/` and `api/models/` files and their `admin/<type>/` editors | `publishing-pipeline.md` |
-| MCP server | `mcp-server/` | `mcp-server/README.md` |
-| Deploy and server | `deploy.sh`, `deploy/`, `ecosystem.config.js`, `.github/workflows/`, `scripts/`, `dev-proxy.js` | `deployment.md`, `dependencies.md` |
+**Collections is a future module.** Its route, model and admin folder exist (`api/routes/collections.js`, `api/models/collection.model.js`, `admin/collections/`), but it has no public page and no guide. When it is built, write its guide on the module template in `INDEX.md`, then add it to `modules.json`.
 
-**Collections is a future module.** Its route, model and admin folder exist (`api/routes/collections.js`, `api/models/collection.model.js`, `admin/collections/`), but it has no public page and no guide. When it is built, write its guide on the template in `INDEX.md` first, then add its row to this table.
-
-The shared files `frontend/assets/js/cluster-logic/` belong to Arbor, Timeline and Maps together. Guide test: `api/tests/guide-website-guide.test.js` fails when a script in `frontend/assets/js/` is in no row of this table.
+The shared files `frontend/assets/js/cluster-logic/` form the Visual placement module, which Arbor, Timeline and Maps use. Guide test: `api/tests/guide-modules.test.js` fails when a script in `frontend/assets/js/` has no owner.
 
 ---
 

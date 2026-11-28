@@ -42,3 +42,41 @@ describe(`${GUIDE} row 1: both arbor callers pass edge.waypoints`, () => {
     });
   }
 });
+
+// ── Row 2: one list of relationship types ────────────────────────────────────
+
+describe(`${GUIDE} row 2: relationship types match the schema`, () => {
+  const DATA = "frontend/assets/js/arbor/arbor-data.js";
+  const quoted = (list) => [...list.matchAll(/["'](\w+)["']/g)].map((m) => m[1]).sort();
+
+  test(`${DATA} and database/schema.sql list the same values`, () => {
+    const inCode = read(DATA).match(/RELATIONSHIP_TYPES = \[([^\]]*)\]/);
+    const inSchema = read("database/schema.sql").match(/relationship_type IN \(([^)]*)\)/);
+    assert.ok(inCode && inSchema, `${GUIDE} row 2: a list of relationship types was not found.`);
+    assert.deepEqual(
+      quoted(inCode[1]),
+      quoted(inSchema[1]),
+      `${GUIDE} row 2: ${DATA} and database/schema.sql differ. A link type would be refused or drawn as default.`,
+    );
+  });
+});
+
+// ── Row 3: the first-paint snapshot has the live fields ──────────────────────
+
+describe(`${GUIDE} row 3: the arbor-data block has the live fields`, () => {
+  const SCRIPT = "api/scripts/embed-initial-data.js";
+  // Known break. The list only shrinks: a field that the script now selects fails here.
+  const KNOWN_MISSING = ["x", "y", "description", "waypoints"];
+
+  test(`${SCRIPT} selects each field, apart from the known gaps`, () => {
+    const block = blankComments(read(SCRIPT)).match(/scriptId: "arbor-data"[\s\S]*?return \{ nodes, edges \}/);
+    assert.ok(block, `${GUIDE} row 3: the arbor-data block was not found in ${SCRIPT}.`);
+    const selected = [...block[0].matchAll(/SELECT([\s\S]*?)FROM/g)].map((m) => m[1]).join(" ");
+    const missing = KNOWN_MISSING.filter((field) => !new RegExp(`\\b${field}\\b`).test(selected));
+    assert.deepEqual(
+      missing,
+      KNOWN_MISSING,
+      `${GUIDE} row 3: ${SCRIPT} now selects a listed field. Remove it from KNOWN_MISSING.`,
+    );
+  });
+});

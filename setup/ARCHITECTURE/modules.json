@@ -1,0 +1,275 @@
+{
+  "complete": false,
+  "modules": [
+    {
+      "name": "Arbor",
+      "guide": "setup/ARCHITECTURE/arbor.md",
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/arbor/",
+        "admin/assets/js/admin-arbor/",
+        "frontend/evidence/arbor.html",
+        "admin/diagrams/arbor.html",
+        "api/routes/arbor.js",
+        "api/models/arbor.model.js"
+      ]
+    },
+    {
+      "name": "Timeline",
+      "guide": "setup/ARCHITECTURE/timeline.md",
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/timeline/",
+        "admin/assets/js/admin-timeline/",
+        "admin/assets/js/admin-timeline-taxonomy.js",
+        "admin/assets/js/admin-era-utils.js",
+        "api/routes/timeline.js",
+        "api/models/timeline.model.js"
+      ]
+    },
+    {
+      "name": "Maps",
+      "guide": "setup/ARCHITECTURE/maps.md",
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/maps/",
+        "admin/assets/js/admin-maps/",
+        "api/routes/maps.js",
+        "api/models/map.model.js",
+        "api/lib/map-geo.js",
+        "api/scripts/generate-maps/",
+        "api/scripts/check-maps/"
+      ]
+    },
+    {
+      "name": "Visual placement",
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/cluster-logic/",
+        "admin/assets/js/cluster-logic-bridge/"
+      ]
+    },
+    {
+      "name": "Wikipedia algorithm",
+      "guide": "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md",
+      "topic_guides": [],
+      "files": [
+        "Wikipedia algorithm/",
+        "setup/SKILLS/!TheJesusWebsite-Wikipedia/",
+        "database/scoring-export.json",
+        "api/scripts/import-wikipedia-scoring.js",
+        "api/lib/vector-sidecar-client.js",
+        "scripts/sync-vector-stores.sh",
+        "scripts/sync-vector-sidecar.sh"
+      ]
+    },
+    {
+      "name": "Wikipedia list",
+      "guide": "setup/ARCHITECTURE/wikipedia-quality-grid.md",
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/wikipedia.js",
+        "frontend/assets/js/utils/wikipedia-signals.js",
+        "frontend/debate/wikipedia.html",
+        "admin/wikipedia/",
+        "api/routes/wikipedia.js",
+        "api/models/wikipedia.model.js"
+      ]
+    },
+    {
+      "name": "Public page scripts",
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/publishing-pipeline.md",
+        "setup/ARCHITECTURE/journal-article-fields.md",
+        "setup/ARCHITECTURE/image-display.md",
+        "setup/ARCHITECTURE/error-notification.md",
+        "setup/ARCHITECTURE/accessibility.md",
+        "setup/ARCHITECTURE/performance-and-caching.md"
+      ],
+      "files": [
+        "frontend/assets/js/about.js",
+        "frontend/assets/js/blog-detail.js",
+        "frontend/assets/js/blog-list.js",
+        "frontend/assets/js/challenge-detail.js",
+        "frontend/assets/js/debate.js",
+        "frontend/assets/js/essay-detail.js",
+        "frontend/assets/js/essays-list.js",
+        "frontend/assets/js/evidence-detail.js",
+        "frontend/assets/js/evidence-list.js",
+        "frontend/assets/js/historiography-detail.js",
+        "frontend/assets/js/historiography-list.js",
+        "frontend/assets/js/news-and-blog.js",
+        "frontend/assets/js/news-detail.js",
+        "frontend/assets/js/news-list.js",
+        "frontend/assets/js/resources.js",
+        "frontend/assets/js/response-detail.js",
+        "frontend/assets/js/responses-list.js",
+        "frontend/assets/js/search.js",
+        "frontend/assets/js/api.js",
+        "frontend/assets/js/cookies.js",
+        "frontend/assets/js/donation.js",
+        "frontend/assets/js/footer.js",
+        "frontend/assets/js/main.js",
+        "frontend/assets/js/seo.js",
+        "frontend/assets/js/sidebar.js",
+        "frontend/assets/js/sidebar_hamburger.js",
+        "frontend/assets/js/utils/announce.js",
+        "frontend/assets/js/utils/content-markers.js",
+        "frontend/assets/js/utils/data-revalidation.js",
+        "frontend/assets/js/utils/date-format.js",
+        "frontend/assets/js/utils/debounce.js",
+        "frontend/assets/js/utils/dom.js",
+        "frontend/assets/js/utils/escape-html.js",
+        "frontend/assets/js/utils/excerpt.js",
+        "frontend/assets/js/utils/figure-orientation.js",
+        "frontend/assets/js/utils/figure-shortcodes.js",
+        "frontend/assets/js/utils/figures.js",
+        "frontend/assets/js/utils/filter-panel.js",
+        "frontend/assets/js/utils/footnotes.js",
+        "frontend/assets/js/utils/format.js",
+        "frontend/assets/js/utils/lazy-load.js",
+        "frontend/assets/js/utils/markdown.js",
+        "frontend/assets/js/utils/mla.js",
+        "frontend/assets/js/utils/router.js",
+        "frontend/assets/js/utils/safe-url.js",
+        "frontend/assets/js/utils/site-meta.js",
+        "frontend/assets/js/utils/storage.js",
+        "frontend/assets/js/utils/template-nodes.js",
+        "frontend/assets/js/utils/templates.js",
+        "frontend/assets/js/utils/toasts.js"
+      ]
+    },
+    {
+      "name": "ESV verses",
+      "guide": "setup/ARCHITECTURE/esv-api.md",
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/esv_verse.js",
+        "api/routes/esv.js"
+      ]
+    },
+    {
+      "name": "Analytics",
+      "guide": "setup/ARCHITECTURE/analytics.md",
+      "topic_guides": [],
+      "files": [
+        "admin/analytics.html",
+        "admin/assets/js/analytics.js",
+        "api/routes/analytics.js",
+        "api/models/analytics.model.js"
+      ]
+    },
+    {
+      "name": "Content records",
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/publishing-pipeline.md"
+      ],
+      "files": [
+        "api/routes/evidence.js",
+        "api/models/evidence.model.js",
+        "api/routes/essays.js",
+        "api/models/essay.model.js",
+        "api/routes/responses.js",
+        "api/models/response.model.js",
+        "api/routes/academic-challenges.js",
+        "api/models/academic-challenges.model.js",
+        "api/routes/popular-challenges.js",
+        "api/models/popular-challenges.model.js",
+        "api/routes/historiography.js",
+        "api/models/historiography.model.js",
+        "api/routes/blog-posts.js",
+        "api/models/blog-post.model.js",
+        "api/routes/news-articles.js",
+        "api/models/news-article.model.js",
+        "api/routes/resources.js",
+        "api/models/resource.model.js",
+        "api/routes/identifiers.js",
+        "api/models/identifiers.model.js",
+        "admin/evidence/",
+        "admin/essays/",
+        "admin/debate/",
+        "admin/historiography/",
+        "admin/blog/",
+        "admin/news/",
+        "admin/resources/",
+        "admin/identifiers/"
+      ]
+    },
+    {
+      "name": "Publishing",
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/publishing-pipeline.md"
+      ],
+      "files": [
+        "api/scripts/embed-initial-data.js",
+        "api/scripts/generate-sitemap.js",
+        "api/scripts/regenerate-pages.js",
+        "api/services/page-generator.js"
+      ]
+    },
+    {
+      "name": "Server core",
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/api-routes.md",
+        "setup/ARCHITECTURE/security.md"
+      ],
+      "files": [
+        "api/server.js",
+        "api/config.js",
+        "api/config/",
+        "api/middleware/",
+        "api/lib/error-codes.js",
+        "api/lib/error-handler.js",
+        "api/lib/request-params.js",
+        "api/lib/escape-html.js",
+        "api/lib/io-guard.js",
+        "api/models/model-helpers.js",
+        "api/models/relations/"
+      ]
+    },
+    {
+      "name": "Admin shell",
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/assets/js/admin.js",
+        "admin/assets/js/admin-http.js",
+        "admin/assets/js/auth.js",
+        "admin/assets/js/admin-toasts.js",
+        "admin/assets/js/update-record.js",
+        "admin/assets/js/admin-editor-utils.js",
+        "admin/assets/js/admin-layout.js"
+      ]
+    },
+    {
+      "name": "MCP server",
+      "guide": null,
+      "topic_guides": [
+        "mcp-server/README.md"
+      ],
+      "files": [
+        "mcp-server/"
+      ]
+    },
+    {
+      "name": "Deploy and server",
+      "guide": "setup/ARCHITECTURE/deployment.md",
+      "topic_guides": [
+        "setup/ARCHITECTURE/dependencies.md"
+      ],
+      "files": [
+        "deploy.sh",
+        "deploy/",
+        "ecosystem.config.js",
+        ".github/workflows/",
+        "scripts/pm2-apply.js",
+        "dev-proxy.js"
+      ]
+    }
+  ]
+}

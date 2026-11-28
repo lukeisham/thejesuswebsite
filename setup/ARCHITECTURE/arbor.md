@@ -1,29 +1,46 @@
 # Arbor
 
-Evidence is shown as a network, so a reader sees how items connect and support each other. An admin chooses the nodes and the links between them. The editor and the public page then draw the same network.
+An admin links evidence items into a network. The editor and the public page draw the same network, so a reader sees how evidence supports evidence.
 
-**Source of truth:** `frontend/assets/js/cluster-logic/edge-path.js` — wins any disagreement with this doc.
-**Spans:** `frontend/assets/js/cluster-logic/edge-path.js`, `frontend/assets/js/arbor/arbor-render.js`, `admin/assets/js/admin-arbor/arbor-edges.js`, `admin/assets/js/cluster-logic-bridge/edge-path-bridge.js`, `admin/diagrams/arbor.html`.
+## 1. Receives
 
-## Invariants
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `evidence` rows: `id`, `title`, `slug`, `primary_verse`, `description`, `published_draft` | `table` | Content records |
+| `arbor-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
+| Node moves and link edits | `user action` | Admin |
+| Pointer, keyboard and zoom | `user action` | Visitor |
 
-Guide test: `api/tests/guide-arbor.test.js`. Its row numbers match the rows below.
-The rules for how the admin editor reuses the public modules (bridges, pure modules) are in `setup/ARCHITECTURE/Website_guide.md`, under "Cross-module patterns".
+## 2. Exposes
 
-| # | Must hold | Why | Breaks silently if violated |
-|---|---|---|---|
-| 1 | Both arbor callers pass `edge.waypoints` to `computeEdgePath()`: `arbor-render.js` and `arbor-edges.js` (through the `window.AdminArborComputeEdgePath` bridge) | A present `waypoints` array replaces the computed parallel-edge offset | An edge shows one route in the editor and another route on the public page |
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/arbor.js` | `export` | Server core |
+| `GET /arbor` | `route` | Public page scripts |
+| `POST /arbor`, `PUT /arbor/:id`, `DELETE /arbor/:id` | `route` | Admin shell |
+| `PUT /arbor/nodes/:evidenceId`, `DELETE /arbor/nodes/:evidenceId` | `route` | Admin shell |
+| `arbor_edges` | `table` | Publishing |
+| `.arbor-tooltip`, `.arbor-controls`, `.arbor-edges` | `class` | Public page scripts |
 
-## Shape
+## 3. Uses
 
-- **Edge path:** `computeEdgePath` in `cluster-logic/edge-path.js` returns the route of one edge. With no `waypoints` it offsets parallel edges from each other. With a `waypoints` array it follows the points that the admin set.
-- **Public:** `arbor-render.js` imports `computeEdgePath` directly.
-- **Admin:** `arbor-edges.js` reads it through `edge-path-bridge.js`. The bridge publishes the function as `window.AdminArborComputeEdgePath`.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `computeEdgePath`, `AdminArborComputeEdgePath` | `export` | Visual placement |
+| `getArbor`, `readEmbeddedData` | `export` | Public page scripts |
+| `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce`, `formatVerse` | `export` | Public page scripts |
+| `showToast`, `revalidateInBackground` | `export` | Public page scripts |
+| `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell |
+| `getById` | `export` | Content records |
+| `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam` | `export` | Server core |
 
-## Extending it
+## 4. Cross-module behaviour
 
-- **A change to the edge route:** edit `edge-path.js` only. Both sides then show it. Check row 1.
+Guide tests: `api/tests/guide-arbor.test.js` covers these rows, by number. `api/tests/guide-modules.test.js` covers sections 1 to 3.
 
-## Not documented here
-
-The offset distance for parallel edges is in `edge-path.js`. It changes most often.
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Both callers pass `edge.waypoints` to `computeEdgePath()` | Visual placement | One edge takes two routes |
+| 2 | `relationship_type` holds the same values in `RELATIONSHIP_TYPES` and `database/schema.sql` | Content records | A link type is refused or drawn as default |
+| 3 | The `arbor-data` block has the node fields `x`, `y` and `description` and the edge field `waypoints`, as `GET /arbor` does | Publishing | The first view differs from the live view |

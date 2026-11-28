@@ -1,15 +1,16 @@
 # Architecture reference
 
-Load-bearing decisions that span more than one file.
+This index tells an agent which guide covers an area and how to write one. Bring a file or a
+subsystem; leave with the guide to read and the shape it must keep.
 
-`setup/ARCHITECTURE/Website_guide.md` is the entry point: the project map and the
-cross-module patterns. The other files in this directory each cover one subsystem. The same gate applies to all of them.
+`Website_guide.md` is the entry point.
 
 ---
 
 ## 1. The gate
 
-A sentence may live in this directory only if it passes **both** tests:
+A behaviour row may live in this directory only if it passes **both** tests. The Receives,
+Exposes and Uses tables are complete lists, so the gate does not filter them.
 
 1. **Load-bearing** — violating it breaks something, and the break is *silent*.
    No test fails, no error appears; the site is just quietly wrong. If breaking
@@ -41,62 +42,99 @@ belong here, ever:
 **The tell:** if a sentence would still be *interesting* in a retrospective but
 would not *change what you write today*, it is history. Delete it.
 
-## 3. File template
+## 3. File templates
 
-Every subsystem file uses these sections, in this order, with nothing else
-at the top level. If your content doesn't fit the template, that is the template
-telling you it doesn't belong here. Number the `##` headings (DOC-2), as the template
-shows. An older guide gets its numbers when it is next touched.
+CORE-3 in `setup/Vibe_coding_rules.md` sets the parts and their columns. MOD-7 moves each old
+guide to its template, one easiest change at a time.
+
+| Guide | Template | Which files |
+| :-- | :-- | :-- |
+| Module | Section 3.1 | The `guide` of a module in `modules.json` |
+| App | Section 3.2 | `Website_guide.md` |
+| Topic | Section 3.3 | A `topic_guides` entry that governs no single module |
+
+### 3.1 Module guide
 
 ```markdown
-# <Subsystem>
+# <Module>
 
-<Two or three sentences: what it is, what problem it solves. No history.>
+<Intent: 40 words or fewer (CORE-6).>
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+
+## 4. Cross-module behaviour
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+```
+
+Guide tests: `api/tests/guide-modules.test.js` (parts 1 to 3, intent, shape) and
+`api/tests/guide-<guide-name>.test.js` (behaviour rows).
+
+### 3.2 App guide
+
+```markdown
+# <App>
+
+<Intent: 50 words or fewer (CORE-6).>
+
+## 1. Cross-app behaviour
+
+| # | Must hold | Outside party | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+```
+
+### 3.3 Topic guide
+
+```markdown
+# <Topic>
+
+<Intent: 40 words or fewer (CORE-6).>
 
 **Source of truth:** `path/to/file` — wins any disagreement with this doc.
-**Spans:** `fileA`, `fileB`, `fileC` — change one, check the others.
+**Spans:** `fileA`, `fileB` — change one, check the others.
 
 ## 1. Invariants
 
 | Must hold | Why | Breaks silently if violated |
-|---|---|---|
+| :-- | :-- | :-- |
 
 ## 2. Shape
 
-<Which module owns what. Pointers, not contents. Keep under ~10 lines.>
-
 ## 3. Extending it
 
-<Ordered steps for the change people actually make to this subsystem.>
-
 ## 4. Not documented here
-
-<The volatile detail, and where to read it. Deliberately excluded.>
 ```
 
-An Invariants row belongs here only if the constraint is **genuinely
-cross-file**: it spans two or more modules/directories and no single file
-states it. Anything a single file can state moves to that file as a code
-comment instead — that is **SR-6** in `setup/Vibe_coding_rules.md` (code is
-self-explanatory; guides are for the rest). A row that merely echoes what a
-code comment now says gets deleted, not kept as a reminder.
+An Invariants row, like a behaviour row, belongs here only if no single file states it. Anything
+a single file can state moves to that file as a comment (CORE-2).
 
-Two sections carry most of the anti-drift weight:
+The **Breaks silently if violated** column is the gate made into a form field. If you cannot fill
+it in, the row fails test 1: cut the row.
 
-- **Spans** makes staleness *mechanically detectable* — see the checker below.
-- **Not documented here** is the pressure valve. It tells the next reader where
-  the pixel values and the thresholds are, so they don't feel the urge to paste
-  them back in. Without it, detail creeps back within a few sessions.
-
-The **Breaks silently if violated** column is the gate made into a form field.
-If you can't fill it in, the row fails test 1 — cut the row.
+---
 
 ## 4. Keeping it true
 
 Periodic review does not keep a doc true, because reviews get skipped. Tie each
 update to the edit that invalidates it.
 
-**1. The checker.** Run it whenever you touch documented code:
+### 4.1 The checker
+
+Run it whenever you touch documented code:
 
 ```bash
 node setup/scripts/check-architecture-docs.js
@@ -110,12 +148,16 @@ node setup/scripts/check-architecture-docs.js
 
 It cannot verify that a *claim* is true. It verifies only that the anchors resolve.
 
-**2. The workflow hook.** CORE-5 in `setup/Vibe_coding_rules.md` requires each
+### 4.2 The workflow hook
+
+CORE-5 in `setup/Vibe_coding_rules.md` requires each
 guide to match the files you edit. Run `node setup/scripts/check-architecture-docs.js --touched`
 before you call work finished, and update or delete anything it flags as stale. That is the
 enforcement point — not a calendar reminder.
 
-**3. Deletion is maintenance.** A row you can no longer justify gets deleted,
+### 4.3 Deletion is maintenance
+
+A row you can no longer justify gets deleted,
 not marked deprecated or moved to a history section. There is no archive here;
 git already is one.
 
@@ -129,6 +171,7 @@ git already is one.
 
 | File | Covers |
 |---|---|
+| [`modules.json`](modules.json) | Each module, its files and its guides (MOD-6) |
 | [`Website_guide.md`](Website_guide.md) | Entry point — project map, cross-module patterns (visual split, editor bridges, frontend/admin split), running locally |
 | [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish, static pages, first-paint snapshots, partial saves, and the steps to add a content entity |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
@@ -148,5 +191,5 @@ git already is one.
 | [`wikipedia-ranking-pipeline.md`](wikipedia-ranking-pipeline.md) | Scoring pipeline, deploy-time import, vector sidecar and store sync |
 | [`wikipedia-quality-grid.md`](wikipedia-quality-grid.md) | Signal grid, score panel, tooltip and copy button on the Wikipedia list |
 
-Adding a subsystem: new file on the template, new row here. Never a new section
-in `Website_guide.md`.
+Adding a module: new file on template 3.1, new entry in `modules.json`, new row here. Never a new
+section in `Website_guide.md`.

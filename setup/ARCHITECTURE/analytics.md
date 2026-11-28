@@ -5,7 +5,7 @@ Page loads of visitors who have not declined tracking become aggregate statistic
 **Source of truth:** `api/routes/analytics.js` — wins any disagreement with this doc.
 **Spans:** `api/routes/analytics.js`, `api/models/analytics.model.js`, `api/server.js`, `api/services/ua-parser.js`, `api/services/geoip.js`, `api/scripts/import-geoip.js`, `deploy.sh`, `database/schema.sql`, `api/lib/analytics-retention.js`, `frontend/assets/js/api.js`, `frontend/assets/js/main.js`, `frontend/assets/js/cookies.js`, `admin/analytics.html`, `admin/assets/js/analytics.js`.
 
-## Invariants
+## 1. Cross-module behaviour
 
 | Must hold | Why | Breaks silently if violated |
 |---|---|---|
@@ -22,14 +22,14 @@ Page loads of visitors who have not declined tracking become aggregate statistic
 
 Guide test: `api/tests/guide-analytics.test.js` checks that only `api.js` names the endpoint path, that every `recordPageView()` call in `main.js` sits behind the consent check, that the model defines `HUMAN`, that `server.js` starts the pruning, the route gates (row 4), and that the model and route hold no IP column or hash (row 5). It does not check that each statistic query uses `HUMAN`.
 
-## Shape
+## 2. Shape
 
 - `frontend/assets/js/main.js` calls `recordPageViewIfAllowed()` on load and on `popstate`. `recordPageView()` keeps `session_id` in `sessionStorage`, so a session ends with the tab.
 - `api/routes/analytics.js` validates, enriches with `api/services/ua-parser.js` and `api/services/geoip.js`, and calls `api/models/analytics.model.js`. The model owns all SQL for the `analytics` table.
 - `api/server.js` mounts the router at `/analytics` and starts the daily pruning in `api/lib/analytics-retention.js`.
 - `admin/analytics.html` loads `admin/assets/js/analytics.js`, which fetches the read routes with the admin client.
 
-## Extending it
+## 3. Extending it
 
 Adding a recorded field:
 
@@ -37,7 +37,7 @@ Adding a recorded field:
 2. Add the column name to `WRITABLE_COLUMNS` in the model.
 3. Derive the value in the route from the request. Add a client field only when the server cannot know it, and add it to `recordPageView()`.
 
-## Not documented here
+## 4. Not documented here
 
 The rate-limit numbers, the length caps, the bot and search-engine lists, and the dashboard layout are in
 `api/routes/analytics.js`, `api/services/ua-parser.js` and `admin/assets/js/analytics.js`.
