@@ -711,3 +711,38 @@ describe(`${GUIDE} row 15: timeline stylesheets hold no weight, layer, opacity o
     });
   }
 });
+
+// ── Row 16: one era list for the API, the MCP tool and the snapshots ─────────
+
+describe(`${GUIDE} row 16: the era list is the same outside the timeline`, () => {
+  const model = "api/models/timeline.model.js";
+  const tool = "mcp-server/tools/getTimelineEvents.js";
+  const embed = "api/scripts/embed-initial-data.js";
+  const quoted = (text) => [...text.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+
+  function listIn(rel, pattern) {
+    const m = read(rel).match(pattern);
+    assert.ok(m, `${GUIDE} row 16: ${rel} has no match for ${pattern}.`);
+    return quoted(m[1]).sort();
+  }
+
+  const eras = () => listIn(model, /const ERA_ORDER = \[([\s\S]*?)\]/);
+
+  test("the MCP tool accepts each era and no other", () => {
+    assert.ok(eras().length > 0, `${GUIDE} row 16: ${model} lists no era.`);
+    assert.deepEqual(
+      listIn(tool, /const validEras = new Set\(\[([\s\S]*?)\]\)/),
+      eras(),
+      `${GUIDE} row 16: the era list in ${tool} differs from ERA_ORDER in ${model}.`,
+    );
+  });
+
+  test("each era has a first-paint snapshot", () => {
+    const snapshots = [...read(embed).matchAll(/queryTimelineForEra\("([^"]+)"\)/g)].map((m) => m[1]).sort();
+    assert.deepEqual(
+      snapshots,
+      eras(),
+      `${GUIDE} row 16: the queryTimelineForEra calls in ${embed} differ from ERA_ORDER in ${model}.`,
+    );
+  });
+});
