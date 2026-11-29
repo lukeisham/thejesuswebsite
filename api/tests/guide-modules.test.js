@@ -19,12 +19,9 @@ const PARTS = ["1. Receives", "2. Exposes", "3. Uses", "4. Cross-module behaviou
 
 // Module guides that progressive review has not converted. The list only shrinks.
 const NOT_YET_CONVERTED = [
-  "analytics.md",
   "deployment.md",
-  "esv-api.md",
   "maps.md",
   "timeline.md",
-  "wikipedia-quality-grid.md",
   "wikipedia-ranking-pipeline.md",
 ];
 
@@ -40,7 +37,11 @@ const BASELINE = {
 };
 
 const SCAN_ROOTS = ["api", "frontend/assets/js", "admin", "mcp-server", "scripts"];
-const SKIPPED_DIRS = new Set(["node_modules", "tests", ".git"]);
+// The Python folders hold installed packages and caches, in which almost any name
+// is found, so an anchor check that reads them cannot fail.
+const SKIPPED_DIRS = new Set([
+  "node_modules", "tests", ".git", ".venv", ".venv-classifier", "__pycache__", ".pytest_cache",
+]);
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
 const exists = (rel) => fs.existsSync(path.join(REPO, rel));
@@ -161,12 +162,16 @@ function mountedRoutes(m) {
 const matches = (route, called) =>
   new RegExp(`^${route.replace(/:\w+/g, "[^/]+")}$`).test(called);
 
-/** Routes of `m` that one outside file calls, through request() or Admin.api. */
-function calledRoutes(file, routes) {
-  const calls = [...code(file).matchAll(/(?:\.(get|post|put|del|delete)|request)\(\s*[`"'](\/[^`"']*)[`"']/g)];
+/** Routes that one source text calls, through request() or Admin.api. */
+function calledRoutes(text, routes) {
+  const calls = [...text.matchAll(/(?:\.(get|post|put|del|delete)|request)\(\s*[`"'](\/[^`"']*)[`"']/g)];
   return calls.flatMap(([, verb, raw]) => {
     const method = { undefined: "GET", del: "DELETE" }[verb] ?? verb.toUpperCase();
-    let called = raw.replace(/(?<!\/)\$\{[^}]*\}$/, "").replace(/\$\{[^}]*\}/g, "x");
+    // The templates go first, because "?." inside one is not the start of a query.
+    let called = raw
+      .replace(/(?<!\/)\$\{[^}]*\}$/, "")
+      .replace(/\$\{[^}]*\}/g, "x")
+      .replace(/\?.*$/, "");
     if (called.endsWith("/")) called += "x";
     // Literal paths are tried first, so "/admin" is not read as "/:id".
     const candidates = routes.filter((r) => r.method === method && matches(r.route, called));
@@ -175,14 +180,28 @@ function calledRoutes(file, routes) {
   });
 }
 
-function assertBaseline(found, prefix) {
-  const known = Object.keys(BASELINE).filter((key) => key.startsWith(prefix));
-  assert.deepEqual(found.filter((b) => !BASELINE[b]), [], `New break. Rule: ${RULES} TEST-10.`);
-  assert.deepEqual(
-    known.filter((key) => !found.includes(key)),
-    [],
-    "A BASELINE entry is fixed. Remove it from this test.",
-  );
+/** A BASELINE key starts with the page that has the break. */
+function compareBaseline(found, pages, baseline = BASELINE) {
+  const known = Object.keys(baseline).filter((key) => pages.includes(key.split(" ")[0]));
+  return {
+    added: found.filter((b) => !baseline[b]),
+    fixed: known.filter((key) => !found.includes(key)),
+  };
+}
+
+function assertBaseline(found, pages) {
+  const { added, fixed } = compareBaseline(found, pages);
+  assert.deepEqual(added, [], `New break. Rule: ${RULES} TEST-10.`);
+  assert.deepEqual(fixed, [], "A BASELINE entry is fixed. Remove it from this test.");
+}
+
+// CORE-3 lets Uses hold an outside service, which no module owns.
+const OUTSIDE = "Outside";
+
+/** Whether the Used by or Owner cell of one Exposes or Uses row is valid. */
+function namesOwner([, kind, cell], part) {
+  if (part === "3. Uses" && kind === "`service`" && cell.startsWith(OUTSIDE)) return true;
+  return modules.some((o) => cell.startsWith(o.name));
 }
 
 // ── Coverage (MOD-6) ─────────────────────────────────────────────────────────
@@ -256,6 +275,37 @@ describe(`module guides: shape (CORE-3)`, () => {
   }
 });
 
+// ── The scans themselves ─────────────────────────────────────────────────────
+
+describe("guide-modules: each scan can fail", () => {
+  const routes = [
+    { method: "GET", route: "/x" },
+    { method: "GET", route: "/x/top" },
+  ];
+
+  test("a call with a query string matches its route", () => {
+    const sample = 'api.get("/x?days=" + d); api.get("/x/top?since=" + s); request(`/x?q=${a?.b}`); request(`/x${qs}`)';
+    assert.deepEqual(calledRoutes(sample, routes), ["GET /x", "GET /x/top", "GET /x", "GET /x"]);
+    assert.deepEqual(calledRoutes('api.get("/y?days=1")', routes), []);
+  });
+
+  test("only a service row in Uses can name an outside owner", () => {
+    assert.ok(namesOwner(["`u`", "`service`", "Outside (a service)"], "3. Uses"));
+    assert.ok(!namesOwner(["`u`", "`export`", "Outside"], "3. Uses"));
+    assert.ok(!namesOwner(["`u`", "`service`", "Outside"], "2. Exposes"));
+    assert.ok(!namesOwner(["`u`", "`service`", "Nobody"], "3. Uses"));
+  });
+
+  test("a baseline reports a new break and a fixed break of any admin page", () => {
+    const baseline = { "admin/a.html loads no definition of X": "sample" };
+    const pages = ["admin/a.html", "admin/b/index.html"];
+    assert.deepEqual(compareBaseline(["admin/b/index.html loads no definition of Y"], pages, baseline), {
+      added: ["admin/b/index.html loads no definition of Y"],
+      fixed: ["admin/a.html loads no definition of X"],
+    });
+  });
+});
+
 // ── Converted guides: anchors, interface, dependencies, load order ───────────
 
 describe(`converted module guides (TEST-10)`, () => {
@@ -270,7 +320,7 @@ describe(`converted module guides (TEST-10)`, () => {
         const named = modules.filter((o) => row.some((cell) => cell.startsWith(o.name)));
         const corpus = unique([m, ...named].flatMap((o) => o.all)).map(code).join("\n") + schema;
         return row.flatMap(ticked).filter((token, _, tokens) => {
-          if (["export", "global", "route", "table", "snapshot", "class", "service", "user action"].includes(token)) {
+          if (["export", "global", "route", "table", "snapshot", "class", "element", "service", "user action"].includes(token)) {
             return false;
           }
           if (/^(GET|POST|PUT|PATCH|DELETE) /.test(token)) return !routes.includes(token);
@@ -281,9 +331,9 @@ describe(`converted module guides (TEST-10)`, () => {
     });
 
     test(`${m.guide} rows name real modules`, () => {
-      const cells = [...rows(m.guide, "2. Exposes"), ...rows(m.guide, "3. Uses")].map((row) => row[2]);
-      assert.ok(cells.length > 0, `${m.guide} has empty Exposes and Uses tables.`);
-      const bad = cells.filter((cell) => !modules.some((o) => cell.startsWith(o.name)));
+      const found = ["2. Exposes", "3. Uses"].flatMap((part) => rows(m.guide, part).map((row) => ({ row, part })));
+      assert.ok(found.length > 0, `${m.guide} has empty Exposes and Uses tables.`);
+      const bad = found.filter(({ row, part }) => !namesOwner(row, part)).map(({ row, part }) => `${part}: ${row[2]}`);
       assert.deepEqual(bad, [], `${m.guide}: not a module in ${MODULES_FILE}.`);
     });
 
@@ -310,7 +360,7 @@ describe(`converted module guides (TEST-10)`, () => {
         const byTable = ownTables.filter(
           (t) => new RegExp(`(FROM|JOIN|INTO|UPDATE)\\s+${t}\\b`).test(text) && !exposed.includes(t),
         );
-        const byRoute = calledRoutes(file, routes).filter((r) => !exposed.includes(r));
+        const byRoute = calledRoutes(text, routes).filter((r) => !exposed.includes(r));
         const byGlobal = ownGlobals.filter((g) => wordIn(text, g) && !exposed.includes(g));
         return [...byImport, ...byTable, ...byRoute, ...byGlobal].map((name) => `${file}: ${name}`);
       });
@@ -348,12 +398,14 @@ describe(`converted module guides (TEST-10)`, () => {
           .filter(([name, definer]) => ownerOf.get(definer) !== m && wordIn(inPage, name) && !loaded.includes(definer))
           .map(([name]) => `${page} loads no definition of ${name}`);
       });
-      assertBaseline(breaks, `admin/diagrams/${m.name.toLowerCase()}.html`);
+      assertBaseline(breaks, m.all);
     });
   }
 
-  test("every BASELINE page exists", () => {
-    assert.deepEqual(Object.keys(BASELINE).filter((key) => !exists(key.split(" ")[0])), []);
+  test("every BASELINE page exists and is in a converted module", () => {
+    // A page outside these modules is never scanned, so its entry could not fail.
+    const scanned = converted.flatMap((m) => m.all);
+    assert.deepEqual(Object.keys(BASELINE).filter((key) => !scanned.includes(key.split(" ")[0])), []);
   });
 
   test("Uses makes no cycle between converted modules (MOD-5)", () => {

@@ -74,7 +74,10 @@
         "frontend/debate/wikipedia.html",
         "admin/wikipedia/",
         "api/routes/wikipedia.js",
-        "api/models/wikipedia.model.js"
+        "api/models/wikipedia.model.js",
+        "frontend/assets/css/pages/wikipedia-list.css",
+        "frontend/assets/css/pages/wikipedia-quality-grid.css",
+        "admin/assets/css/wikipedia.css"
       ]
     },
     {
@@ -158,7 +161,11 @@
         "admin/analytics.html",
         "admin/assets/js/analytics.js",
         "api/routes/analytics.js",
-        "api/models/analytics.model.js"
+        "api/models/analytics.model.js",
+        "api/services/ua-parser.js",
+        "api/services/geoip.js",
+        "api/scripts/import-geoip.js",
+        "api/lib/analytics-retention.js"
       ]
     },
     {
@@ -208,7 +215,8 @@
         "api/scripts/embed-initial-data.js",
         "api/scripts/generate-sitemap.js",
         "api/scripts/regenerate-pages.js",
-        "api/services/page-generator.js"
+        "api/services/page-generator.js",
+        "api/routes/publish.js"
       ]
     },
     {
@@ -243,7 +251,8 @@
         "admin/assets/js/admin-toasts.js",
         "admin/assets/js/update-record.js",
         "admin/assets/js/admin-editor-utils.js",
-        "admin/assets/js/admin-layout.js"
+        "admin/assets/js/admin-layout.js",
+        "admin/assets/js/admin-ranking.js"
       ]
     },
     {
