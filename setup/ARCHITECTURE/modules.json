@@ -23,6 +23,21 @@
         "admin/assets/js/admin-timeline/",
         "admin/assets/js/admin-timeline-taxonomy.js",
         "admin/assets/js/admin-era-utils.js",
+        "admin/diagrams/timeline.html",
+        "frontend/evidence/timeline/",
+        "frontend/assets/css/pages/timeline.css",
+        "frontend/assets/css/pages/timeline/",
+        "frontend/assets/css/components/timeline-era-headings.css",
+        "admin/assets/css/admin-diagrams/timeline-canvas.css",
+        "admin/assets/css/admin-diagrams/timeline-controls.css",
+        "admin/assets/css/admin-diagrams/timeline-dots.css",
+        "admin/assets/css/admin-diagrams/timeline-era-filter.css",
+        "admin/assets/css/admin-diagrams/timeline-era-headings.css",
+        "admin/assets/css/admin-diagrams/timeline-node-drag.css",
+        "admin/assets/css/admin-diagrams/timeline-panel-form.css",
+        "admin/assets/css/admin-diagrams/timeline-panel.css",
+        "admin/assets/css/admin-diagrams/timeline-tokens.css",
+        "admin/assets/css/admin-diagrams/timeline-toolbar.css",
         "api/routes/timeline.js",
         "api/models/timeline.model.js"
       ]
@@ -33,12 +48,34 @@
       "topic_guides": [],
       "files": [
         "frontend/assets/js/maps/",
+        "frontend/evidence/maps/",
+        "frontend/assets/css/pages/maps.css",
+        "frontend/assets/css/pages/maps-pins.css",
+        "frontend/assets/css/pages/maps/",
+        "admin/assets/css/admin-diagrams/maps-canvas-base.css",
+        "admin/assets/css/admin-diagrams/maps-canvas-responsive.css",
+        "admin/assets/css/admin-diagrams/maps-gallery.css",
+        "admin/assets/css/admin-diagrams/maps-grid.css",
+        "admin/assets/css/admin-diagrams/maps-holding-pen-base.css",
+        "admin/assets/css/admin-diagrams/maps-holding-pen-responsive.css",
+        "admin/assets/css/admin-diagrams/maps-holding-pen-swatches.css",
+        "admin/assets/css/admin-diagrams/maps-loading.css",
+        "admin/assets/css/admin-diagrams/maps-metadata.css",
+        "admin/assets/css/admin-diagrams/maps-panel-form.css",
+        "admin/assets/css/admin-diagrams/maps-panel.css",
+        "admin/assets/css/admin-diagrams/maps-pin-menu.css",
+        "admin/assets/css/admin-diagrams/maps-pins.css",
+        "admin/assets/css/admin-diagrams/maps-tokens.css",
+        "admin/assets/css/admin-diagrams/maps-toolbar.css",
+        "admin/assets/css/admin-diagrams/maps.css",
+        "admin/diagrams/maps.html",
         "admin/assets/js/admin-maps/",
         "api/routes/maps.js",
         "api/models/map.model.js",
         "api/lib/map-geo.js",
         "api/scripts/generate-maps/",
-        "api/scripts/check-maps/"
+        "api/scripts/check-maps/",
+        "api/scripts/reanchor-pins.js"
       ]
     },
     {
@@ -252,7 +289,8 @@
         "admin/assets/js/update-record.js",
         "admin/assets/js/admin-editor-utils.js",
         "admin/assets/js/admin-layout.js",
-        "admin/assets/js/admin-ranking.js"
+        "admin/assets/js/admin-ranking.js",
+        "admin/assets/js/admin-canvas-zoom.js"
       ]
     },
     {

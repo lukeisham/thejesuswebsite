@@ -1,6 +1,6 @@
 # ESV verses
 
-Pages that cite the Bible show readers the ESV text without exposing the publisher credential. The server fetches each cited passage, and the browser swaps it in over readable fallback text.
+Pages that cite the Bible show readers the ESV text.
 
 ## 1. Receives
 

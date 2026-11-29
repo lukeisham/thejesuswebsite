@@ -1,6 +1,6 @@
 # Page-view analytics
 
-Page loads of visitors who have not declined tracking become statistics about human readers, which the admin reads. The browser reports only what it alone knows, and the server derives the rest.
+Page loads of visitors (human or agent) who have not declined tracking become statistics about readers, which the admin reads.
 
 ## 1. Receives
 
