@@ -65,3 +65,32 @@ describe(`${GUIDE} row 2: one feature file for the generator and the checker`, (
     );
   });
 });
+
+// ── Row 3: the first-paint snapshot carries each pin field ───────────────────
+
+// Fields that the renderer reads and the snapshot leaves out. A fixed field
+// must be removed from this list, and a new gap fails (TEST-10).
+const SNAPSHOT_KNOWN_GAPS = ["gospel_category", "timeline_era"];
+
+describe(`${GUIDE} row 3: the map-data block has each pin field that the renderer reads`, () => {
+  const renderer = "frontend/assets/js/maps/maps-render.js";
+  const embed = "api/scripts/embed-initial-data.js";
+
+  test("only the known gaps are missing from the pin SELECT", () => {
+    const readFields = [...new Set(
+      [...blankComments(read(renderer)).matchAll(/\bpin\.(\w+)/g)].map((m) => m[1]),
+    )];
+    assert.ok(readFields.length > 0, `${GUIDE} row 3: found no pin field in ${renderer}.`);
+    const query = blankComments(read(embed)).split("function queryMapForKey")[1] ?? "";
+    const select = query.match(/SELECT(\s+mp\.[\s\S]*?)FROM\s+map_pins/);
+    assert.ok(select, `${GUIDE} row 3: ${embed} has no pin SELECT in queryMapForKey.`);
+    // The alias is the field name when there is one.
+    const selected = select[1].split(",").map((column) => column.trim().split(/\s+AS\s+|\./i).pop());
+    const missing = readFields.filter((field) => !selected.includes(field)).sort();
+    assert.deepEqual(
+      missing,
+      SNAPSHOT_KNOWN_GAPS,
+      `${GUIDE} row 3: ${embed} queryMapForKey and ${renderer} disagree. Add the field to the SELECT, or remove a fixed field from SNAPSHOT_KNOWN_GAPS.`,
+    );
+  });
+});

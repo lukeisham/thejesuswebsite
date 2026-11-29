@@ -10,8 +10,8 @@
  * any finding has severity "error".
  *
  * Run `node api/scripts/generate-maps/index.js` first, so the SVGs match the
- * configs. Reference data is in first-century-reference.json (see the maps
- * guide in setup/ARCHITECTURE/maps.md).
+ * configs. README.md in this folder describes the checks and the reference data.
+ * setup/ARCHITECTURE/maps.md row 2 binds the feature loading to the generator.
  *
  * @module check-maps/index
  */
