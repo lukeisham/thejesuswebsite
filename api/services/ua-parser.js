@@ -1,9 +1,9 @@
 /**
  * Minimal user-agent parser — zero dependencies (SR-2).
  *
- * Extracts device_type, browser, and OS from a user-agent string using
- * regex patterns targeting the top ~95% of web traffic. Exotic browsers
- * and OS versions fall through to `null` — acceptable for a first pass.
+ * Extracts device_type, browser, and OS from a user-agent string by substring
+ * match on the common browsers and systems. An unknown browser or OS gives
+ * `null`. api/routes/analytics.js calls all three exports and stores the results.
  *
  * @module services/ua-parser
  */
@@ -21,7 +21,7 @@ function parse(ua) {
 
   const lower = ua.toLowerCase();
 
-  // ── OS detection (order matters — iOS reports "like Mac OS X") ──────
+  // Order matters: an iOS user agent also says "like Mac OS X".
 
   let os = null;
   if (lower.includes("windows nt")) {
@@ -37,8 +37,6 @@ function parse(ua) {
   } else if (lower.includes("linux") || lower.includes("x11")) {
     os = "Linux";
   }
-
-  // ── Device type ──────────────────────────────────────────────────────
 
   let device_type = "desktop";
   if (
@@ -56,8 +54,6 @@ function parse(ua) {
   } else if (lower.includes("tablet") || lower.includes("playbook")) {
     device_type = "tablet";
   }
-
-  // ── Browser ──────────────────────────────────────────────────────────
 
   let browser = null;
   if (lower.includes("edg/") || lower.includes("edge/")) {
@@ -137,8 +133,6 @@ function isBot(ua) {
  * Yahoo, Yandex). Returns null if the referrer is missing, empty, or not
  * from a recognised search engine.
  *
- * URL-decodes the extracted query string (e.g. "historical+jesus" → "historical jesus").
- *
  * @param {string|null|undefined} referrer - The raw referrer header value.
  * @returns {string|null}
  */
@@ -147,7 +141,6 @@ function parseSearchTerms(referrer) {
 
   const lower = referrer.toLowerCase();
 
-  // Map of search engine hostname fragments to query-param names.
   const engines = [
     { host: "google.", param: "q" },
     { host: "bing.", param: "q" },
@@ -166,15 +159,14 @@ function parseSearchTerms(referrer) {
 
   if (!paramName) return null;
 
-  // Extract the query parameter value.
   try {
     const url = new URL(referrer);
-    const raw = url.searchParams.get(paramName);
-    if (!raw || !raw.trim()) return null;
-    // Decode + and %XX encoding, limit to 200 chars to prevent abuse.
-    return (
-      decodeURIComponent(raw.replace(/\+/g, " ")).slice(0, 200).trim() || null
-    );
+    // searchParams returns the value decoded. A second decode would change a
+    // literal "+" or "%" that the visitor searched for.
+    const terms = url.searchParams.get(paramName);
+    if (!terms) return null;
+    // The cap limits what a forged referrer can store.
+    return terms.slice(0, 200).trim() || null;
   } catch {
     // Malformed URL — not a valid referrer.
     return null;

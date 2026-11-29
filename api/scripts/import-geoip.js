@@ -1,23 +1,14 @@
 /**
  * GeoLite2 Country CSV → SQLite import script.
  *
- * ONE-TIME setup — run after downloading the MaxMind GeoLite2 Country CSV.
+ * deploy.sh runs this (`npm run import-geoip`) when a CSV or this script has
+ * changed, when the database is new, or when `geoip_blocks` is empty. To update
+ * the data, replace the two CSVs in api/data/geoip/ with a newer MaxMind
+ * "GeoLite2 Country CSV" download.
  *
- * Prerequisites:
- *   1. Create a free MaxMind account at https://www.maxmind.com/en/geolite2/signup
- *   2. Download "GeoLite2 Country CSV" from https://www.maxmind.com/en/accounts/current/geoip/downloads
- *   3. Extract the ZIP — you need:
- *      - GeoLite2-Country-Blocks-IPv4.csv
- *      - GeoLite2-Country-Locations-en.csv
- *   4. Place both CSVs in api/data/geoip/
- *
- * Usage:
- *   cd api
- *   node scripts/import-geoip.js
- *
- * The script reads the two CSVs, joins them on geoname_id, converts CIDR
- * network addresses to integer start/end ranges, and bulk-inserts into the
- * `geoip_blocks` table. Run quarterly to pick up MaxMind database updates.
+ * The script joins the two CSVs on geoname_id, converts CIDR networks to integer
+ * start and end ranges, and replaces the rows of `geoip_blocks`, which
+ * api/services/geoip.js reads.
  *
  * No npm dependencies — uses only Node.js built-ins (fs, path, readline).
  */
@@ -52,7 +43,6 @@ function cidrToRange(network) {
     Number(parts[2]) * 256 +
     Number(parts[3]);
 
-  const mask = 0xffffffff >>> (32 - prefix);
   const hosts = 2 ** (32 - prefix) - 1;
   const end = start + hosts;
 
@@ -85,7 +75,6 @@ function parseCsvLine(line) {
 async function importGeoip() {
   console.log("Importing GeoLite2 Country data into geoip_blocks...\n");
 
-  // ── Check files exist ──────────────────────────────────────────────────
   if (!fs.existsSync(BLOCKS_CSV)) {
     console.error(`ERROR: Blocks CSV not found at ${BLOCKS_CSV}`);
     console.error("Download GeoLite2-Country-Blocks-IPv4.csv from MaxMind.");
@@ -97,7 +86,6 @@ async function importGeoip() {
     process.exit(1);
   }
 
-  // ── Ensure geoip_blocks table exists ────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS geoip_blocks (
       network_start_ip INTEGER NOT NULL,
@@ -109,7 +97,6 @@ async function importGeoip() {
     CREATE INDEX IF NOT EXISTS idx_geoip_start ON geoip_blocks (network_start_ip);
   `);
 
-  // ── Load locations into a Map ──────────────────────────────────────────
   const locations = new Map();
   const locRl = readline.createInterface({
     input: fs.createReadStream(LOCATIONS_CSV),
@@ -134,7 +121,6 @@ async function importGeoip() {
   }
   console.log(`Loaded ${locations.size} location records.`);
 
-  // ── Import blocks with a transaction for speed ─────────────────────────
   const insert = db.prepare(`
     INSERT INTO geoip_blocks (network_start_ip, network_end_ip, geoname_id, country_iso_code, country_name)
     VALUES (?, ?, ?, ?, ?)
@@ -149,7 +135,7 @@ async function importGeoip() {
     let count = 0;
     let skipped = 0;
 
-    // We must use a sync approach inside the transaction
+    // A better-sqlite3 transaction cannot await, so the file is read whole.
     const lines = fs.readFileSync(BLOCKS_CSV, "utf8").split("\n");
     for (const line of lines) {
       if (!header) {

@@ -17,6 +17,16 @@ function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
 }
 
+// Comments become blank lines, so line numbers stay true. An opener counts only
+// after a space or at line start, so URLs survive.
+function code(relPath) {
+  const blank = (match) => match.replace(/[^\n]/g, " ");
+  return read(relPath)
+    .replace(/(?<=^|\s)\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(?<=^|\s)\/\/[^\n]*/g, blank)
+    .replace(/<!--[\s\S]*?-->/g, blank);
+}
+
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
@@ -65,7 +75,7 @@ describe(`${GUIDE} row 1: the frontend names /analytics only in api.js`, () => {
   });
 });
 
-// ── Consent row: main.js records a view only behind the consent check ─────────
+// ── Rows 1 and 7: main.js records a view only behind the consent check ────────
 
 const MAIN = "frontend/assets/js/main.js";
 const CONSENT_WRAPPER = "recordPageViewIfAllowed";
@@ -79,16 +89,32 @@ function functionBody(text, name) {
   return text.slice(start, end === -1 ? text.length : end + 2);
 }
 
-describe(`${GUIDE} consent row: a declined visitor is not recorded`, () => {
-  const text = read(MAIN);
+// The check must return early on `false`; a call to getConsent() alone gates nothing.
+const CONSENT_GATE = /if\s*\(\s*getConsent\(\)\s*===\s*false\s*\)\s*(?:return\s*;|\{\s*return\s*;?\s*\})/;
 
-  test("recordPageViewIfAllowed checks getConsent()", () => {
+function gatesBeforeRecording(body) {
+  const gate = body.search(CONSENT_GATE);
+  const call = body.search(/\brecordPageView\(/);
+  return gate !== -1 && call !== -1 && gate < call;
+}
+
+describe(`${GUIDE} row 7: a declined visitor is not recorded`, () => {
+  const text = code(MAIN);
+
+  test("the scan refuses a check that does not gate the call", () => {
+    assert.ok(gatesBeforeRecording("if (getConsent() === false) return;\nrecordPageView(p);"));
+    assert.ok(!gatesBeforeRecording("getConsent();\nrecordPageView(p);"));
+    assert.ok(!gatesBeforeRecording("if (getConsent() === true) return;\nrecordPageView(p);"));
+    assert.ok(!gatesBeforeRecording("recordPageView(p);\nif (getConsent() === false) return;"));
+  });
+
+  test("recordPageViewIfAllowed returns on false before it records", () => {
     const body = functionBody(text, CONSENT_WRAPPER);
-    assert.ok(body, `${MAIN} no longer defines ${CONSENT_WRAPPER}(). Rule: ${GUIDE}, Cross-module behaviour (consent row).`);
+    assert.ok(body, `${MAIN}:1 no longer defines ${CONSENT_WRAPPER}(). Rule: ${GUIDE}, Cross-module behaviour row 7.`);
     assert.ok(
-      body.includes("getConsent()"),
-      `${MAIN}:${lineOf(text, text.indexOf(body))} ${CONSENT_WRAPPER}() does not call getConsent(). ` +
-        `Declined visitors would be recorded. Rule: ${GUIDE}, Cross-module behaviour (consent row).`
+      gatesBeforeRecording(body),
+      `${MAIN}:${lineOf(text, text.indexOf(body))} ${CONSENT_WRAPPER}() does not return on getConsent() === false ` +
+        `before recordPageView(). Declined visitors would be recorded. Rule: ${GUIDE}, Cross-module behaviour row 7.`
     );
   });
 
@@ -104,7 +130,7 @@ describe(`${GUIDE} consent row: a declined visitor is not recorded`, () => {
       hits,
       [],
       `recordPageView() called outside ${CONSENT_WRAPPER}() at ${hits.join(", ")}. ` +
-        `Rule: ${GUIDE}, Cross-module behaviour (consent row).`
+        `Rule: ${GUIDE}, Cross-module behaviour row 1.`
     );
   });
 
@@ -112,32 +138,47 @@ describe(`${GUIDE} consent row: a declined visitor is not recorded`, () => {
     const hits = [];
     for (const file of FRONTEND_JS) {
       if (file === ANALYTICS_CLIENT || file === MAIN) continue;
-      const t = read(file);
+      const t = code(file);
       for (const m of t.matchAll(/\brecordPageView\(/g)) hits.push(`${file}:${lineOf(t, m.index)}`);
     }
     assert.deepEqual(
       hits,
       [],
       `recordPageView() called at ${hits.join(", ")}, bypassing the consent check in ${MAIN}. ` +
-        `Rule: ${GUIDE}, Cross-module behaviour (consent row).`
+        `Rule: ${GUIDE}, Cross-module behaviour row 1.`
     );
   });
 });
 
-// ── Retention row: server.js starts the pruning ───────────────────────────────
+// ── Row 8: server.js starts the pruning when it listens ───────────────────────
 
-describe(`${GUIDE} retention row: pruning starts with the server`, () => {
-  test("server.js calls startAnalyticsPruning(", () => {
-    const text = read("api/server.js");
+describe(`${GUIDE} row 8: pruning starts with the server`, () => {
+  const text = code("api/server.js");
+
+  test("the app.listen callback calls startAnalyticsPruning(", () => {
+    const start = text.search(/\bapp\.listen\(/);
+    assert.ok(start !== -1, `api/server.js:1 has no app.listen call. Rule: ${GUIDE}, Cross-module behaviour row 8.`);
+    const listen = callArguments(text, text.indexOf("(", start)).join(",");
     assert.ok(
-      /\bstartAnalyticsPruning\(/.test(text),
-      `api/server.js does not call startAnalyticsPruning(). The analytics table would grow without bound. ` +
-        `Rule: ${GUIDE}, Cross-module behaviour (retention row).`
+      /\bstartAnalyticsPruning\(\)/.test(listen),
+      `api/server.js:${lineOf(text, start)} app.listen does not call startAnalyticsPruning(). The analytics table ` +
+        `would grow without bound. Rule: ${GUIDE}, Cross-module behaviour row 8.`
+    );
+  });
+
+  test("the pruning runs once and then daily", () => {
+    const lib = code("api/lib/analytics-retention.js");
+    assert.ok(
+      /function startAnalyticsPruning\(\) \{\s*pruneOnce\(\);\s*return setInterval\(pruneOnce, PRUNE_INTERVAL_MS\)/.test(lib) &&
+        /const PRUNE_INTERVAL_MS = 24 \* 60 \* 60 \* 1000;/.test(lib) &&
+        /pruneOlderThan\(RETENTION_DAYS\)/.test(lib),
+      `api/lib/analytics-retention.js:1 no longer prunes at once and daily by RETENTION_DAYS. ` +
+        `Rule: ${GUIDE}, Cross-module behaviour row 8.`
     );
   });
 });
 
-// ── Bots row: the model defines the one HUMAN predicate ───────────────────────
+// ── Row 9: the model defines the one HUMAN predicate ──────────────────────────
 
 // Model functions that read analytics rows but are not human statistics.
 const HUMAN_EXEMPT = {
@@ -196,12 +237,12 @@ function scopeUsesHuman(fnText, { scope, offset }) {
   return false;
 }
 
-describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
+describe(`${GUIDE} row 9: human statistics share one predicate`, () => {
   const text = read(MODEL);
   const functions = topLevelFunctions(text);
 
   test("analytics.model.js defines HUMAN", () => {
-    assert.ok(/^const HUMAN = /m.test(text), `${MODEL} does not define HUMAN. Rule: ${GUIDE}, Cross-module behaviour (bots row).`);
+    assert.ok(/^const HUMAN = /m.test(text), `${MODEL}:1 does not define HUMAN. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
   });
 
   test("every export is scanned or listed as a non-query helper", () => {
@@ -211,8 +252,8 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
     assert.deepEqual(
       unknown,
       [],
-      `${MODEL} exports ${unknown.join(", ")}, which the scan cannot read as a function. ` +
-        `Declare it as a top-level function or list it in NON_QUERY_HELPERS. Rule: ${GUIDE}, Cross-module behaviour (bots row).`
+      `${MODEL}:${lineOf(text, text.indexOf("module.exports"))} exports ${unknown.join(", ")}, which the scan cannot read as a function. ` +
+        `Declare it as a top-level function or list it in NON_QUERY_HELPERS. Rule: ${GUIDE}, Cross-module behaviour row 9.`
     );
   });
 
@@ -221,7 +262,7 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
     assert.deepEqual(
       missing,
       [],
-      `${MODEL} no longer defines ${missing.join(", ")}. Remove it from HUMAN_EXEMPT. Rule: ${GUIDE}, Cross-module behaviour (bots row).`
+      `${MODEL}:1 no longer defines ${missing.join(", ")}. Remove it from HUMAN_EXEMPT. Rule: ${GUIDE}, Cross-module behaviour row 9.`
     );
   });
 
@@ -242,7 +283,7 @@ describe(`${GUIDE} bots row: human statistics share one predicate`, () => {
       hits,
       [],
       `Query without \${HUMAN} at ${hits.join(", ")}. Bots would be counted as visitors. ` +
-        `Rule: ${GUIDE}, Cross-module behaviour (bots row).`
+        `Rule: ${GUIDE}, Cross-module behaviour row 9.`
     );
   });
 });
@@ -298,19 +339,71 @@ function parseRoutes(text) {
   });
 }
 
+// A column or key whose name has "ip" as a whole word, such as ip, ip_hash or client_ip.
+const IP_NAME = /(?<![A-Za-z0-9])(?:ip|ip_\w+|\w+_ip|ipAddress)(?![A-Za-z0-9_])/i;
+
+/** Column names of one table in database/schema.sql. */
+function tableColumns(table) {
+  const body = read("database/schema.sql").match(new RegExp(`CREATE TABLE ${table} \\(([\\s\\S]*?)\\n\\);`))?.[1] ?? "";
+  return [...body.matchAll(/^\s+([a-z_]+)\s/gm)].map((m) => m[1]);
+}
+
+/** Names in `const NAME = [...]` or `const NAME = "a, b"` in the model. */
+function modelColumns(name) {
+  const match = code(MODEL).match(new RegExp(`const ${name} = (\\[[\\s\\S]*?\\]|"[^"]*")`));
+  return match ? match[1].match(/\w+/g) : [];
+}
+
+/** Keys of the object that the route passes to analyticsModel.record(). */
+function recordedKeys() {
+  const body = code(ROUTE).match(/analyticsModel\.record\(\{([\s\S]*?)\}\);/)?.[1] ?? "";
+  return [...body.matchAll(/^\s*(\w+)\s*[:,]/gm)].map((m) => m[1]);
+}
+
 describe(`${GUIDE} row 5: no IP value is stored`, () => {
-  test("the model and the route name no ip_hash and create no hash", () => {
-    for (const file of ["api/models/analytics.model.js", "api/routes/analytics.js"]) {
-      const text = read(file);
-      for (const banned of ["ip_hash", "createHash"]) {
-        const index = text.indexOf(banned);
-        assert.equal(
-          index,
-          -1,
-          `${file}:${lineOf(text, index)} names "${banned}". ${GUIDE} row 5: no IP address, raw or hashed, reaches the database.`,
-        );
-      }
+  test("the scan knows an IP name", () => {
+    for (const name of ["ip", "ip_hash", "client_ip"]) assert.match(name, IP_NAME);
+    for (const name of ["description", "zip", "referrer"]) assert.doesNotMatch(name, IP_NAME);
+  });
+
+  test("no column and no recorded key holds an IP", () => {
+    const lists = {
+      "database/schema.sql": tableColumns("analytics"),
+      [`${MODEL} WRITABLE_COLUMNS`]: modelColumns("WRITABLE_COLUMNS"),
+      [`${MODEL} ALL_COLUMNS`]: modelColumns("ALL_COLUMNS"),
+      [`${ROUTE} record()`]: recordedKeys(),
+    };
+    for (const [where, names] of Object.entries(lists)) {
+      assert.ok(names.length > 0, `${where}:1 gave no names, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 5.`);
+      assert.deepEqual(
+        names.filter((n) => IP_NAME.test(n)),
+        [],
+        `${where} names an IP field. Rule: ${GUIDE}, Cross-module behaviour row 5.`
+      );
     }
+  });
+
+  test("the route reads req.ip only for the country lookup, and makes no hash", () => {
+    const text = code(ROUTE);
+    const uses = [...text.matchAll(/\breq\.ips?\b/g)];
+    assert.ok(uses.length > 0, `${ROUTE}:1 no longer reads req.ip. Rule: ${GUIDE}, Cross-module behaviour row 5.`);
+    const hits = uses
+      .filter((m) => !text.slice(0, m.index).endsWith("geoip.lookup("))
+      .map((m) => `${ROUTE}:${lineOf(text, m.index)}`);
+    assert.deepEqual(hits, [], `req.ip used outside geoip.lookup(). Rule: ${GUIDE}, Cross-module behaviour row 5.`);
+    for (const file of [MODEL, ROUTE]) {
+      const source = code(file);
+      const index = source.indexOf("createHash");
+      assert.equal(index, -1, `${file}:${lineOf(source, index)} makes a hash. Rule: ${GUIDE}, Cross-module behaviour row 5.`);
+    }
+  });
+
+  test("server.js sets trust proxy to 1", () => {
+    assert.match(
+      code("api/server.js"),
+      /app\.set\(\s*["']trust proxy["'],\s*1\s*\)/,
+      `api/server.js:1 does not set trust proxy to 1. Rule: ${GUIDE}, Cross-module behaviour row 5.`
+    );
   });
 });
 
@@ -337,7 +430,7 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
     assert.equal(
       writes.length,
       1,
-      `${ROUTE} has ${writes.length} write routes. Rule: ${GUIDE}, Cross-module behaviour row 4.`
+      `${ROUTE}:${writes[1]?.line ?? 1} has ${writes.length} write routes. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
     assert.ok(
       writes[0].method === "post" && writes[0].middleware.includes("analyticsPostLimit"),
@@ -354,6 +447,145 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
       [],
       `GET route without requireAuth at ${hits.join(", ")}. Visitor data would be public. ` +
         `Rule: ${GUIDE}, Cross-module behaviour row 4.`
+    );
+  });
+});
+
+// ── Rows 2 and 3: the body fields and their caps ──────────────────────────────
+
+const BODY_FIELDS = ["page", "referrer", "session_id"];
+
+describe(`${GUIDE} rows 2 and 3: what the browser sends`, () => {
+  const client = code(ANALYTICS_CLIENT);
+  const route = code(ROUTE);
+
+  test("the client sends, and the route reads, the same three fields", () => {
+    const body = client.match(/BASE \+ "\/analytics"[\s\S]*?JSON\.stringify\(\{([\s\S]*?)\}\)/);
+    assert.ok(body, `${ANALYTICS_CLIENT}:1 has no analytics request body. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
+    const sent = [...body[1].matchAll(/^\s*(\w+)\s*[:,]/gm)].map((m) => m[1]);
+    assert.deepEqual(
+      sent.sort(),
+      BODY_FIELDS,
+      `${ANALYTICS_CLIENT}:${lineOf(client, body.index)} sends other fields. Rule: ${GUIDE}, Cross-module behaviour row 2.`
+    );
+    const reads = [...route.matchAll(/req\.body\.(\w+)/g)];
+    assert.ok(reads.length > 0, `${ROUTE}:1 reads no body field. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
+    const unknown = reads.filter((m) => !BODY_FIELDS.includes(m[1])).map((m) => `${ROUTE}:${lineOf(route, m.index)} ${m[1]}`);
+    assert.deepEqual(unknown, [], `Route reads another body field. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
+  });
+
+  test("the client caps fit MAX_FIELD_LENGTHS", () => {
+    const caps = route.match(/MAX_FIELD_LENGTHS = \{ page: (\d+), referrer: (\d+), session_id: (\d+) \}/);
+    const cut = client.match(/ANALYTICS_MAX_FIELD_LENGTH = (\d+)/);
+    const ids = [...client.matchAll(/randomUUID\(\)[^;]*?\.slice\(0, (\d+)\)/g)];
+    assert.ok(caps, `${ROUTE}:1 has no MAX_FIELD_LENGTHS. Rule: ${GUIDE}, Cross-module behaviour row 3.`);
+    assert.ok(cut && ids.length > 0, `${ANALYTICS_CLIENT}:1 has no client cap. Rule: ${GUIDE}, Cross-module behaviour row 3.`);
+    const where = `${ANALYTICS_CLIENT}:${lineOf(client, cut.index)}`;
+    for (const field of ["page", "document\\.referrer"]) {
+      assert.match(
+        client,
+        new RegExp(`${field}[^;,]*?\\.slice\\(0, ANALYTICS_MAX_FIELD_LENGTH\\)`),
+        `${where} does not cut ${field}. Rule: ${GUIDE}, Cross-module behaviour row 3.`
+      );
+    }
+    assert.ok(
+      Number(cut[1]) <= Number(caps[1]) && Number(cut[1]) <= Number(caps[2]),
+      `${where} cap is above MAX_FIELD_LENGTHS in ${ROUTE}. Rule: ${GUIDE}, Cross-module behaviour row 3.`
+    );
+    for (const id of ids) {
+      assert.ok(
+        Number(id[1]) <= Number(caps[3]),
+        `${ANALYTICS_CLIENT}:${lineOf(client, id.index)} session ID is above its cap. Rule: ${GUIDE}, Cross-module behaviour row 3.`
+      );
+    }
+  });
+});
+
+// ── Row 6: the deploy fills geoip_blocks ──────────────────────────────────────
+
+describe(`${GUIDE} row 6: deploy.sh fills geoip_blocks`, () => {
+  // Shell comments start with "#" at line start or after a space.
+  const deploy = read("deploy.sh").replace(/(^|\s)#[^\n]*/g, "$1");
+  const importer = code("api/scripts/import-geoip.js");
+  const fail = (file, what) => `${file}:1 ${what}. Rule: ${GUIDE}, Cross-module behaviour row 6.`;
+
+  test("deploy.sh runs the import script", () => {
+    assert.match(deploy, /^\s*npm run import-geoip\b/m, fail("deploy.sh", "does not run npm run import-geoip"));
+    assert.equal(
+      JSON.parse(read("api/package.json")).scripts["import-geoip"],
+      "node scripts/import-geoip.js",
+      fail("api/package.json", "import-geoip runs another script")
+    );
+  });
+
+  test("deploy.sh and the import name the same files", () => {
+    const names = (text) => [...new Set(text.match(/GeoLite2-[\w-]+\.csv/g) ?? [])].sort();
+    assert.equal(names(importer).length, 2, fail("api/scripts/import-geoip.js", "does not name two GeoLite2 files"));
+    assert.deepEqual(names(deploy), names(importer), fail("deploy.sh", "names other files than the import"));
+    assert.match(deploy, /data\/geoip\//, fail("deploy.sh", "does not read data/geoip/"));
+  });
+
+  test("the import writes, and the lookup reads, only geoip_blocks", () => {
+    assert.match(importer, /INSERT INTO geoip_blocks\b/, fail("api/scripts/import-geoip.js", "does not fill geoip_blocks"));
+    const tables = [...code("api/services/geoip.js").matchAll(/\bFROM\s+(\w+)/g)].map((m) => m[1]);
+    assert.deepEqual(tables, ["geoip_blocks"], fail("api/services/geoip.js", "reads another table"));
+  });
+});
+
+// ── Row 10: the dashboard and the routes ──────────────────────────────────────
+
+describe(`${GUIDE} row 10: the dashboard reads what the routes return`, () => {
+  const PAGE_SCRIPT = "admin/assets/js/analytics.js";
+  const page = code(PAGE_SCRIPT);
+  const route = code(ROUTE);
+
+  test("every path that the page requests is a route", () => {
+    const declared = parseRoutes(route).map((r) => `/analytics${r.pathName}`.replace(/\/$/, ""));
+    const asked = [...page.matchAll(/["'](\/analytics[^"'?]*)/g)];
+    assert.ok(asked.length > 0, `${PAGE_SCRIPT}:1 requests no analytics path. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+    const unknown = asked.filter((m) => !declared.includes(m[1])).map((m) => `${PAGE_SCRIPT}:${lineOf(page, m.index)} ${m[1]}`);
+    assert.deepEqual(unknown, [], `No such route in ${ROUTE}. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+  });
+
+  test("every key that the page reads from /analytics is sent", () => {
+    const sent = route.match(/res\.json\(\{([^}]*)\}\)/)?.[1].split(",").map((k) => k.split(":")[0].trim()) ?? [];
+    const reads = [...page.matchAll(/\bdata\.(stats|pageViews|referrers)\b/g)];
+    assert.ok(sent.length > 0 && reads.length > 0, `${ROUTE}:1 or ${PAGE_SCRIPT}:1 gave no key. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+    const missing = reads.filter((m) => !sent.includes(m[1])).map((m) => `${PAGE_SCRIPT}:${lineOf(page, m.index)} ${m[1]}`);
+    assert.deepEqual(missing, [], `${ROUTE} does not send this key. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+  });
+
+  // The keys of the sub-routes come from the model's column aliases.
+  test("each row key of the sub-routes comes from the model", () => {
+    const model = code(MODEL);
+    const keys = { term: /\bAS term\b/, country: /SELECT country,/, device_types: /device_types:/, bot_breakdown: /bot_breakdown:/ };
+    for (const [key, source] of Object.entries(keys)) {
+      assert.match(page, new RegExp(`\\.${key}\\b`), `${PAGE_SCRIPT}:1 no longer reads ${key}. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+      assert.match(model, source, `${MODEL}:1 no longer returns ${key}. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+    }
+  });
+});
+
+// ── Row 11: the real client address ───────────────────────────────────────────
+
+describe(`${GUIDE} row 11: nginx resolves the visitor address`, () => {
+  const fail = (file, what) => `${file}:1 ${what}. Rule: ${GUIDE}, Cross-module behaviour row 11.`;
+  const directives = (file) => read(file).replace(/(^|\s)#[^\n]*/g, "$1");
+
+  test("the real-IP snippet reads the Cloudflare header", () => {
+    assert.match(directives("deploy/nginx-realip.conf"), /real_ip_header\s+CF-Connecting-IP;/, fail("deploy/nginx-realip.conf", "sets no CF-Connecting-IP header"));
+  });
+
+  test("nginx.conf names the symlink and forwards the address", () => {
+    assert.match(
+      read("deploy/nginx.conf"),
+      /ln -sf \S+\/deploy\/nginx-realip\.conf \/etc\/nginx\/conf\.d\//,
+      fail("deploy/nginx.conf", "does not give the symlink command")
+    );
+    assert.match(
+      directives("deploy/nginx.conf"),
+      /proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;/,
+      fail("deploy/nginx.conf", "does not forward the address")
     );
   });
 });

@@ -11,12 +11,16 @@
  * bitwise ops — `(a<<24)` overflows the signed 32-bit range for first
  * octets >= 128 and would never match half the internet.
  *
+ * lookup() is called by api/routes/analytics.js. The table is filled by
+ * api/scripts/import-geoip.js, whose cidrToRange() must build integers the same
+ * way as ipToInteger() here, or no address matches a block.
+ *
  * @module services/geoip
  */
 
 const db = require("../config");
 
-/** Prepared statement, cached after first call. */
+/** Prepared on first use, because the table can be absent when this loads. */
 let lookupStmt = null;
 
 /**
@@ -50,13 +54,9 @@ function isPrivateIp(ip) {
   const a = Number(parts[0]);
   const b = Number(parts[1]);
 
-  // 10.x.x.x, 127.x.x.x
   if (a === 10 || a === 127) return true;
-  // 172.16.x.x – 172.31.x.x
   if (a === 172 && b >= 16 && b <= 31) return true;
-  // 192.168.x.x
   if (a === 192 && b === 168) return true;
-  // 0.x.x.x, 169.254.x.x (link-local)
   if (a === 0 || (a === 169 && b === 254)) return true;
 
   return false;
@@ -71,15 +71,14 @@ function isPrivateIp(ip) {
 function lookup(ip) {
   if (!ip || typeof ip !== "string") return { country: null };
 
-  // Express may prefix IPv4 with "::ffff:" when running behind a proxy
+  // A dual-stack socket reports an IPv4 client as "::ffff:a.b.c.d".
   const cleanIp = ip.replace(/^::ffff:/, "");
 
-  // Only handle IPv4 for now — IPv6 returns null (see plan Notes)
+  // geoip_blocks holds IPv4 ranges only, so an IPv6 address has no country.
   if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(cleanIp)) {
     return { country: null };
   }
 
-  // Skip private/local addresses
   if (isPrivateIp(cleanIp)) return { country: null };
 
   const ipInt = ipToInteger(cleanIp);
@@ -104,10 +103,12 @@ function lookup(ip) {
     }
 
     return { country: row.country_name || null };
-  } catch {
-    // geoip_blocks table may not exist yet — never throw from analytics
+  } catch (error) {
+    // geoip_blocks can be absent. A page view must still record, so no throw.
+    // The IP address stays out of the log.
+    console.warn("geoip lookup failed, country left empty:", error.message);
     return { country: null };
   }
 }
 
-module.exports = { lookup, ipToInteger, isPrivateIp };
+module.exports = { lookup };

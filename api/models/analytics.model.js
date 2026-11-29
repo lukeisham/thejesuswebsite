@@ -12,6 +12,10 @@ const { pickWritable } = require("./model-helpers");
 const ALL_COLUMNS = "id, page, referrer, user_agent, session_id, visited_at, device_type, browser, os, country, is_bot, search_terms";
 
 // Only these fields are ever written; `visited_at` defaults in the schema.
+// A new recorded field needs a database/schema.sql column and a migration, an
+// entry here and in ALL_COLUMNS, and a derivation in api/routes/analytics.js.
+// Add it to recordPageView() in frontend/assets/js/api.js only if the server
+// cannot know it.
 const WRITABLE_COLUMNS = [
   "page",
   "referrer",
@@ -25,10 +29,16 @@ const WRITABLE_COLUMNS = [
   "search_terms",
 ];
 
-// Constant SQL, never user input. Rows saved before bot detection have
-// is_bot NULL and count as human. Used by every stat except getBotStats' bot
-// queries and getRecent; a statistic that omits it silently counts crawlers.
+// Constant SQL, never user input. A row with is_bot NULL counts as human. Used
+// by every stat except getBotStats' bot queries and getRecent; a statistic that
+// omits it silently counts crawlers.
 const HUMAN = "(is_bot = 0 OR is_bot IS NULL)";
+
+// visited_at is stored as "YYYY-MM-DD HH:MM:SS" and callers send ISO 8601, which
+// compares wrongly as text. datetime() converts the parameter only, so
+// idx_analytics_visited_at can still serve the filter. Every `since` query uses
+// this constant.
+const SINCE = "visited_at >= datetime(?)";
 
 /** Record a single page view. `page` is required; the rest are best-effort. */
 function record(data) {
@@ -57,9 +67,7 @@ function getTopPages(limit = 20) {
 
 /** Human views and unique sessions, optionally since an ISO date string. */
 function getSummary(since = null) {
-  const where = since
-    ? `WHERE ${HUMAN} AND visited_at >= ?`
-    : `WHERE ${HUMAN}`;
+  const where = since ? `WHERE ${HUMAN} AND ${SINCE}` : `WHERE ${HUMAN}`;
   const params = since ? [since] : [];
   return db
     .prepare(
@@ -145,9 +153,7 @@ function getRecent(limit = 50) {
 
 /** Top countries by human page views, optionally since an ISO date. */
 function getTopCountries(since, limit = 10) {
-  const where = since
-    ? `WHERE ${HUMAN} AND visited_at >= ?`
-    : `WHERE ${HUMAN}`;
+  const where = since ? `WHERE ${HUMAN} AND ${SINCE}` : `WHERE ${HUMAN}`;
   const params = since ? [since] : [];
   params.push(limit);
   return db
@@ -164,9 +170,7 @@ function getTopCountries(since, limit = 10) {
 
 /** Human device-type, browser, and OS breakdowns, optionally since an ISO date. */
 function getDeviceBreakdown(since) {
-  const where = since
-    ? `WHERE ${HUMAN} AND visited_at >= ?`
-    : `WHERE ${HUMAN}`;
+  const where = since ? `WHERE ${HUMAN} AND ${SINCE}` : `WHERE ${HUMAN}`;
   const params = since ? [since] : [];
 
   const deviceTypes = db
@@ -208,7 +212,7 @@ function getDeviceBreakdown(since) {
 /** Top human search terms from search-engine referrers, optionally since an ISO date. */
 function getSearchTerms(since, limit = 20) {
   const where = since
-    ? `WHERE ${HUMAN} AND visited_at >= ? AND search_terms IS NOT NULL AND search_terms <> ''`
+    ? `WHERE ${HUMAN} AND ${SINCE} AND search_terms IS NOT NULL AND search_terms <> ''`
     : `WHERE ${HUMAN} AND search_terms IS NOT NULL AND search_terms <> ''`;
   const params = since ? [since] : [];
   params.push(limit);
@@ -227,7 +231,7 @@ function getSearchTerms(since, limit = 20) {
 /** Bot vs human stats, optionally since an ISO date.
  *  bot_breakdown groups by user_agent for rows flagged as bot. */
 function getBotStats(since) {
-  const whereClause = since ? "WHERE visited_at >= ?" : "";
+  const whereClause = since ? `WHERE ${SINCE}` : "";
   const params = since ? [since] : [];
 
   function buildWhere(existing, extra) {

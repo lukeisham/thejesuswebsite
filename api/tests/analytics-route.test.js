@@ -433,7 +433,46 @@ describe("POST /analytics — bot detection", () => {
   });
 });
 
-// ── GET /analytics — aggregate stats (reconciled Top Referrer) ─────────────
+// ── Input guards ─────────────────────────────────────────────────────────────
+
+describe("analytics input guards", () => {
+  const requireAuth = require("../middleware/auth");
+
+  for (const [field, value] of [
+    ["referrer", 42],
+    ["session_id", { id: "x" }],
+  ]) {
+    test(`POST returns 400 when ${field} is not a string`, async () => {
+      const result = await request(createApp(), {
+        method: "POST",
+        path: "/analytics",
+        body: { page: "/type-guard", [field]: value },
+      });
+
+      assert.equal(result.status, 400);
+      assert.equal(result.body.error.code, "E-INPUT-038");
+      assert.equal(result.body.error.context.field, field);
+    });
+  }
+
+  test("a negative limit returns one row, not the whole table", async () => {
+    const analyticsModel = require("../models/analytics.model");
+    analyticsModel.record({ page: "/limit-a" });
+    analyticsModel.record({ page: "/limit-b" });
+    const cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
+
+    const result = await request(createApp(), {
+      method: "GET",
+      path: "/analytics/recent?limit=-1",
+      headers: { cookie },
+    });
+
+    assert.equal(result.status, 200);
+    assert.equal(result.body.length, 1);
+  });
+});
+
+// ── GET /analytics — aggregate stats ─────────────────────────────────────────
 
 describe("GET /analytics — aggregate stats", () => {
   const requireAuth = require("../middleware/auth");

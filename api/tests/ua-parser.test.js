@@ -86,6 +86,13 @@ describe("isBot()", () => {
 // ── parseSearchTerms() ───────────────────────────────────────────────────────
 
 describe("parseSearchTerms()", () => {
+  test("decodes the query once, so a literal + or % stays", () => {
+    assert.equal(
+      parseSearchTerms("https://www.google.com/search?q=C%2B%2B+100%25+%2541"),
+      "C++ 100% %41",
+    );
+  });
+
   test("extracts query from Google referrer", () => {
     assert.equal(
       parseSearchTerms(

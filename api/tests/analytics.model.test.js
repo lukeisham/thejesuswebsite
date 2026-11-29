@@ -36,7 +36,7 @@ function seedPageView(overrides = {}) {
   });
 }
 
-// ── getTopReferrers() — count field rename ──────────────────────────────────
+// ── getTopReferrers() — count field ─────────────────────────────────────────
 
 describe("model: getTopReferrers()", () => {
   beforeEach(clearTable);
@@ -377,6 +377,26 @@ describe("model: bots are excluded from visitor statistics", () => {
     const result = analyticsModel.getBotStats(null);
     assert.equal(result.human, 1);
     assert.equal(result.bot, 1);
+  });
+});
+
+describe("model: ISO since against stored timestamps", () => {
+  beforeEach(clearTable);
+
+  test("every since query includes the later rows of the cutoff day only", () => {
+    const insert = testDb.prepare(
+      `INSERT INTO analytics (page, user_agent, session_id, visited_at, country, search_terms)
+       VALUES (?, 'agent', ?, ?, 'Nowhere', 'term')`,
+    );
+    insert.run("/before", "s1", "2026-01-10 05:59:59");
+    insert.run("/after", "s2", "2026-01-10 12:00:00");
+    const since = "2026-01-10T06:00:00.000Z";
+
+    assert.equal(analyticsModel.getSummary(since).total_views, 1);
+    assert.equal(analyticsModel.getTopCountries(since)[0].count, 1);
+    assert.equal(analyticsModel.getDeviceBreakdown(since).browsers[0].count, 1);
+    assert.equal(analyticsModel.getSearchTerms(since)[0].count, 1);
+    assert.equal(analyticsModel.getBotStats(since).human, 1);
   });
 });
 

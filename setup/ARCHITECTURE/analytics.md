@@ -1,43 +1,49 @@
 # Page-view analytics
 
-Page loads of visitors who have not declined tracking become aggregate statistics about human readers, which the admin reads. The server derives device, country and bot status itself, so the browser reports only what it alone knows.
+Page loads of visitors who have not declined tracking become statistics about human readers, which the admin reads. The browser reports only what it alone knows, and the server derives the rest.
 
-**Source of truth:** `api/routes/analytics.js` — wins any disagreement with this doc.
-**Spans:** `api/routes/analytics.js`, `api/models/analytics.model.js`, `api/server.js`, `api/services/ua-parser.js`, `api/services/geoip.js`, `api/scripts/import-geoip.js`, `deploy.sh`, `database/schema.sql`, `api/lib/analytics-retention.js`, `frontend/assets/js/api.js`, `frontend/assets/js/main.js`, `frontend/assets/js/cookies.js`, `admin/analytics.html`, `admin/assets/js/analytics.js`.
+## 1. Receives
 
-## 1. Cross-module behaviour
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `page`, `referrer`, `session_id` | `route` | Public page scripts |
+| `user-agent` request header | `route` | Visitor |
+| `req.ip` | `route` | Deploy and server (nginx) |
+| `GeoLite2-Country-Blocks-IPv4.csv`, `GeoLite2-Country-Locations-en.csv` | `snapshot` | Outside (MaxMind), placed on the server by hand |
+| `data-days` range chip | `user action` | Admin |
 
-| Must hold | Why | Breaks silently if violated |
-|---|---|---|
-| The browser records a view only through `recordPageView()` in `api.js` (JS-5), and `recordPageViewIfAllowed()` in `main.js` is its only caller | One client keeps the field names, the length caps and the fire-and-forget behaviour in one place | A second caller double-counts views, or sends fields the route ignores |
-| The browser sends only `page`, `referrer` and `session_id`. The route derives user agent, device, country, bot flag and search terms from the request | A client-supplied value would let any caller forge the statistics | A new field in the client is dropped by the route. No error appears |
-| The client caps match `MAX_FIELD_LENGTHS` in the route (`referrer` is cut to 500 in `recordPageView()`) | The route answers a longer value with a 400, and the client never reads the reply | An over-long `page` path is lost, and no view is recorded |
-| `POST /analytics` is public and has its own rate limit. Every `GET /analytics*` route mounts `requireAuth` (API-5) | Visitors must be able to report a view. Only the admin may read the visitors' data | An open read route shows visitor data to anyone |
-| No IP address reaches the database, raw or hashed. The route reads `req.ip` only for the country lookup, and `req.ip` is the client address only while `server.js` sets `trust proxy` to 1 behind nginx | A hash of an IPv4 address can be reversed, so it counts as a stored IP. Without `trust proxy`, every request carries the proxy address | Every visitor gets the country of the proxy, and the country is empty |
-| `geoip_blocks` is filled at deploy time by `deploy.sh` from the CSV files in `api/data/geoip/` through `api/scripts/import-geoip.js` | `geoip.js` reads only that table. It returns no country for private addresses, for IPv6, and when the table is empty | The country column stays empty. The dashboard shows no country data |
-| The browser records nothing for a visitor who declined the cookie banner. `recordPageViewIfAllowed()` in `main.js` returns when `getConsent()` from `cookies.js` is `false`, and it runs before the only call to `recordPageView()`. No choice yet, or accept, records | The banner offers a Decline, and the site must honour it | A new caller of `recordPageView()` that skips the check records declined visitors. No error appears |
-| The server deletes rows older than `RETENTION_DAYS` (365). `startAnalyticsPruning()` in `api/lib/analytics-retention.js` runs once when `server.js` starts listening and then every 24 hours, in the server process (no cron, no pm2 process) | The table would grow without bound | If the call leaves the `app.listen` callback in `server.js`, nothing prunes and the table grows. No error appears |
-| Bots are recorded with `is_bot` set, but every human statistic filters with the one `HUMAN` predicate in the model. Only `getBotStats()` counts bots, and `getRecent()` lists them with their flag | Crawler hits would inflate the visitor numbers | A new statistic query that omits `HUMAN` counts bots as visitors. No error appears |
-| The admin dashboard reads through `Admin.api.get()` and the route returns the shapes that `admin/assets/js/analytics.js` renders (`/analytics` returns `stats` and `pageViews`; the page reads referrers, countries, devices, search terms and bot stats from the sub-routes) | The page renders from those keys | A renamed key renders an empty card. No error appears |
+## 2. Exposes
 
-Guide test: `api/tests/guide-analytics.test.js` checks that only `api.js` names the endpoint path, that every `recordPageView()` call in `main.js` sits behind the consent check, that the model defines `HUMAN`, that `server.js` starts the pruning, the route gates (row 4), and that the model and route hold no IP column or hash (row 5). It does not check that each statistic query uses `HUMAN`.
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/analytics.js` | `export` | Server core |
+| `startAnalyticsPruning` | `export` | Server core |
+| `POST /analytics` | `route` | Public page scripts |
+| `api/scripts/import-geoip.js` | `export` | Deploy and server |
+| `geoip_blocks` | `table` | Deploy and server |
 
-## 2. Shape
+## 3. Uses
 
-- `frontend/assets/js/main.js` calls `recordPageViewIfAllowed()` on load and on `popstate`. `recordPageView()` keeps `session_id` in `sessionStorage`, so a session ends with the tab.
-- `api/routes/analytics.js` validates, enriches with `api/services/ua-parser.js` and `api/services/geoip.js`, and calls `api/models/analytics.model.js`. The model owns all SQL for the `analytics` table.
-- `api/server.js` mounts the router at `/analytics` and starts the daily pruning in `api/lib/analytics-retention.js`.
-- `admin/analytics.html` loads `admin/assets/js/analytics.js`, which fetches the read routes with the admin client.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `Admin`, `AdminAuth` | `global` | Admin shell |
+| `db`, `pickWritable` | `export` | Server core |
+| `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `sendValidationError` | `export` | Server core |
 
-## 3. Extending it
+## 4. Cross-module behaviour
 
-Adding a recorded field:
+Guide tests: `api/tests/guide-analytics.test.js` covers these rows, by number. `api/tests/guide-modules.test.js` covers sections 1 to 3.
 
-1. Add the column to `database/schema.sql` and a numbered migration.
-2. Add the column name to `WRITABLE_COLUMNS` in the model.
-3. Derive the value in the route from the request. Add a client field only when the server cannot know it, and add it to `recordPageView()`.
-
-## 4. Not documented here
-
-The rate-limit numbers, the length caps, the bot and search-engine lists, and the dashboard layout are in
-`api/routes/analytics.js`, `api/services/ua-parser.js` and `admin/assets/js/analytics.js`.
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The browser records a view only through `recordPageView()` (JS-5), and `recordPageViewIfAllowed()` is its only caller | Public page scripts | Views count twice, or the route ignores new fields |
+| 2 | The browser sends `page`, `referrer` and `session_id`, and the route reads no other body field. It derives the other values from the request | Public page scripts | A new client field is dropped |
+| 3 | The client cuts `page` and `referrer` to the caps in `MAX_FIELD_LENGTHS`, and its session ID fits the `session_id` cap | Public page scripts | The route answers 400, the client does not read the reply, and the view is lost |
+| 4 | `POST /analytics` is public and has its own rate limit. Every `GET` route of this module mounts `requireAuth` (API-5) | Server core | An open read route shows visitor data to anyone |
+| 5 | No IP address reaches the database, raw or hashed. The route reads `req.ip` only for the country lookup. `api/server.js` sets `trust proxy` to 1 behind nginx | Server core, Deploy and server | A stored hash of an IPv4 address can be reversed. Without `trust proxy`, `req.ip` is the proxy address and the country is empty |
+| 6 | `deploy.sh` fills `geoip_blocks` with `npm run import-geoip` from the two GeoLite2 files in the API folder `data/geoip`. `api/services/geoip.js` reads only that table | Deploy and server | The country stays empty |
+| 7 | `recordPageViewIfAllowed()` returns before `recordPageView()` when `getConsent()` is `false`. No choice yet, or accept, records | Public page scripts | A declined visitor is recorded |
+| 8 | The `app.listen` callback in `api/server.js` calls `startAnalyticsPruning()`, which deletes rows older than `RETENTION_DAYS` at once and then daily, in the server process | Server core | The table grows without limit |
+| 9 | Bots are recorded with `is_bot` set. Each human statistic filters with `HUMAN`. `getBotStats()` counts bots, and `getRecent()` lists them | None (inside this module) | Crawlers count as visitors |
+| 10 | The dashboard reads through `Admin.api.get()`, and the routes return the keys that `admin/assets/js/analytics.js` renders | Admin shell | A renamed key gives an empty card |
+| 11 | nginx loads `deploy/nginx-realip.conf` through a symlink made by hand (see `deploy/nginx.conf`), so `req.ip` is the visitor address | Deploy and server | `req.ip` is a Cloudflare edge address: the country is wrong, and visitors share the `POST /analytics` rate limit |
