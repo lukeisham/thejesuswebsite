@@ -28,7 +28,7 @@ Here* at the end.
 | 13 | Smoke tests only, and run them. | TEST-2, TEST-2a |
 | 14 | A guide row you edit that a text search can check has a guide test. | TEST-10 |
 | 15 | Each file you edit: comments give the *why* and the links to other files. Its cross-app behaviour is in a guide or README, and the file matches it. | CORE-5 |
-| 16 | A purpose statement states the *why*: input, output, and the essential functions between them. App purpose 50 words or fewer, every other doc 40 or fewer. | CORE-6 |
+| 16 | A purpose statement states only the intent, the *why*, never the *how*. App purpose 50 words or fewer, every other doc 40 or fewer. | CORE-6 |
 | 17 | Do not read completed or abandoned plans to write code. Read archived material only while you develop a feature. | AG-6 |
 | 18 | A doc you write or edit opens with a purpose statement, numbers its headings, and puts structured facts in tables. | DOC-1, DOC-2, DOC-3 |
 | 19 | A module is used only through the names its guide exposes, and `modules.json` lists each owner. | MOD-1 to MOD-6 |
@@ -193,11 +193,10 @@ A section that does not serve it belongs in another guide, or nowhere.
 - **Place.** The app purpose is the first paragraph of `Website_guide.md`, under the title. A
   guide purpose is the first paragraph of that guide, under the title. In a guide it is called
   the intent.
-- **Content.** State the highest-level input and the highest-level output. Then say, in plain
-  words, what the one or two essential functions do to turn the input into the output, never
-  their code names. Leave out every function that only supports those.
+- **Content.** State the intent only: what the app or document is for, and why that matters.
+  Never say how it works.
 - **Word cap.** App purpose: 50 words or fewer. Every other doc, guides included: 40 words or
-  fewer. `api/tests/guide-modules.test.js` counts the guides. One paragraph, no list. A statement over the cap holds the *how*: cut until it is intent only.
+  fewer. `api/tests/guide-modules.test.js` counts the guides. One paragraph, no list. A statement over the cap holds more than intent: cut it.
 - **Never.** No file, function, process or table names, no counts, and no history. Those are
   interfaces or boundary behaviour (CORE-3), and they change when the code changes. The
   purpose changes only when the intent changes.
@@ -272,9 +271,9 @@ plan, or a reference. Two kinds of file keep their own format: `CLAUDE.md`, whic
 this file, and a `SKILL.md`, whose frontmatter `description` is its purpose statement.
 
 **DOC-1 — Every doc opens with a purpose statement.**
-The first paragraph under the title says why the doc exists: what a reader brings to it and
-what they leave with. CORE-6 sets the content, the word cap and the *never* list. A new doc
-has one from its first commit. An existing doc gets one when you next touch it (Touch rule).
+The first paragraph under the title says why the doc exists. CORE-6 sets the content, the word
+cap and the *never* list. A new doc has one from its first commit. An existing doc gets one when
+you next touch it (Touch rule).
 
 **DOC-2 — Clear headings, numbered.**
 A heading names its topic in a few words, so the list of headings reads as a table of contents.

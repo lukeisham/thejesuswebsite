@@ -1,7 +1,7 @@
 # Architecture reference
 
-This index tells an agent which guide covers an area and how to write one. Bring a file or a
-subsystem; leave with the guide to read and the shape it must keep.
+Agents find the guide that covers their work, and each guide keeps one shape, so that
+rules stay easy to trust.
 
 `Website_guide.md` is the entry point.
 
@@ -184,7 +184,7 @@ git already is one.
 | [`journal-article-fields.md`](journal-article-fields.md) | Abstract, response strength and footnotes: columns, the `[fn:N]` marker, validation limits shared with the admin |
 | [`timeline.md`](timeline.md) | Timeline: offsets and geometry shared by the editor and the public page, era band, zoom stacks, labels, snapshot |
 | [`arbor.md`](arbor.md) | Arbor: the edge route shared by the editor and the public page |
-| [`maps.md`](maps.md) | Maps: pin fanning shared by the editor and the public page, and the check of the maps against AD 30 |
+| [`maps.md`](maps.md) | Maps: pins shared by the editor and the public page, the feature data behind the map images, and the first-paint snapshot |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |

@@ -33,7 +33,7 @@ function withoutHashComments(text) {
     .join("\n");
 }
 
-// Names of the workflow steps, in file order. The four below are the steps
+// Names of the workflow steps, in file order. These are the steps
 // that the guide's order rule is about.
 const STEP_WEBHOOK = "Deploy via webhook";
 const STEP_HEALTH = "Check restart and health";
@@ -53,11 +53,11 @@ describe(`${GUIDE} row 3: the webhook runs deploy.sh with SKIP_RESTART=1`, () =>
     assert.match(
       text,
       /SKIP_RESTART=1[^"'`]*\.\/deploy\.sh/,
-      `${WEBHOOK} must run ./deploy.sh with SKIP_RESTART=1. A pm2 restart inside deploy.sh kills the process that serves the webhook. Rule: ${GUIDE}, Invariants row 3.`
+      `${WEBHOOK} must run ./deploy.sh with SKIP_RESTART=1. A pm2 restart inside deploy.sh kills the process that serves the webhook. Rule: ${GUIDE}, Cross-module behaviour row 3.`
     );
     assert.ok(
       text.includes("scripts/pm2-apply.js"),
-      `${WEBHOOK} must start scripts/pm2-apply.js after it replies. Rule: ${GUIDE}, Invariants row 3.`
+      `${WEBHOOK} must start scripts/pm2-apply.js after it replies. Rule: ${GUIDE}, Cross-module behaviour row 3.`
     );
   });
 
@@ -66,7 +66,7 @@ describe(`${GUIDE} row 3: the webhook runs deploy.sh with SKIP_RESTART=1`, () =>
     assert.match(
       text,
       /"\$\{SKIP_RESTART:-\}"\s*=\s*"1"/,
-      `${DEPLOY_SH} no longer tests SKIP_RESTART. The webhook would restart pm2 inside deploy.sh. Rule: ${GUIDE}, Invariants row 3.`
+      `${DEPLOY_SH} no longer tests SKIP_RESTART. The webhook would restart pm2 inside deploy.sh. Rule: ${GUIDE}, Cross-module behaviour row 3.`
     );
   });
 });
@@ -78,11 +78,11 @@ describe(`${GUIDE} row 4: deploy order`, () => {
     const text = withoutHashComments(read(DEPLOY_SH));
     const stamp = text.indexOf("npm run version-assets");
     const reload = text.indexOf("nginx -s reload");
-    assert.ok(stamp >= 0, `${DEPLOY_SH} has no "npm run version-assets" step. Rule: ${GUIDE}, Invariants row 4.`);
-    assert.ok(reload >= 0, `${DEPLOY_SH} has no "nginx -s reload" step. Rule: ${GUIDE}, Invariants row 4.`);
+    assert.ok(stamp >= 0, `${DEPLOY_SH} has no "npm run version-assets" step. Rule: ${GUIDE}, Cross-module behaviour row 4.`);
+    assert.ok(reload >= 0, `${DEPLOY_SH} has no "nginx -s reload" step. Rule: ${GUIDE}, Cross-module behaviour row 4.`);
     assert.ok(
       stamp < reload,
-      `${DEPLOY_SH}:${lineOf(text, stamp)} stamps the assets after the nginx reload at line ${lineOf(text, reload)}. Rule: ${GUIDE}, Invariants row 4.`
+      `${DEPLOY_SH}:${lineOf(text, stamp)} stamps the assets after the nginx reload at line ${lineOf(text, reload)}. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
   });
 
@@ -91,14 +91,14 @@ describe(`${GUIDE} row 4: deploy order`, () => {
     const pages = text.indexOf("npm run pages");
     const preload = text.indexOf("npm run preload-modules");
     const stamp = text.indexOf("npm run version-assets");
-    assert.ok(preload >= 0, `${DEPLOY_SH} has no "npm run preload-modules" step. Rule: ${GUIDE}, Invariants row 4.`);
+    assert.ok(preload >= 0, `${DEPLOY_SH} has no "npm run preload-modules" step. Rule: ${GUIDE}, Cross-module behaviour row 4.`);
     assert.ok(
       pages >= 0 && pages < preload,
-      `${DEPLOY_SH}:${lineOf(text, preload)} writes the preload links before "npm run pages", so generated pages get none. Rule: ${GUIDE}, Invariants row 4.`
+      `${DEPLOY_SH}:${lineOf(text, preload)} writes the preload links before "npm run pages", so generated pages get none. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
     assert.ok(
       preload < stamp,
-      `${DEPLOY_SH}:${lineOf(text, preload)} writes the preload links after the stamp at line ${lineOf(text, stamp)}, so each link has no version and the browser fetches every module twice. Rule: ${GUIDE}, Invariants row 4.`
+      `${DEPLOY_SH}:${lineOf(text, preload)} writes the preload links after the stamp at line ${lineOf(text, stamp)}, so each link has no version and the browser fetches every module twice. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
   });
 
@@ -111,12 +111,12 @@ describe(`${GUIDE} row 4: deploy order`, () => {
     );
     assert.ok(
       at(STEP_WEBHOOK) < at(STEP_HEALTH) && at(STEP_HEALTH) < at(STEP_PURGE) && at(STEP_PURGE) < at(STEP_HEADERS) && at(STEP_HEADERS) < at(STEP_WARM),
-      `${WORKFLOW} must run "${STEP_WEBHOOK}", "${STEP_HEALTH}", "${STEP_PURGE}", "${STEP_HEADERS}", then "${STEP_WARM}". The header check before the purge would read old edge copies. Found: ${names.join(" | ")}. Rule: ${GUIDE}, Invariants row 4.`
+      `${WORKFLOW} must run "${STEP_WEBHOOK}", "${STEP_HEALTH}", "${STEP_PURGE}", "${STEP_HEADERS}", then "${STEP_WARM}". The header check before the purge would read old edge copies. Found: ${names.join(" | ")}. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
     assert.equal(
       at(STEP_WARM),
       names.length - 1,
-      `${WORKFLOW}: "${STEP_WARM}" must be the last step. It only reads. Any step after the purge that can change the origin would run after the purge. Rule: ${GUIDE}, Invariants row 4.`
+      `${WORKFLOW}: "${STEP_WARM}" must be the last step. It only reads. Any step after the purge that can change the origin would run after the purge. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
   });
 });
@@ -130,7 +130,7 @@ describe(`${GUIDE} row 5: no continue-on-error in the workflow`, () => {
     assert.equal(
       hit,
       null,
-      `${WORKFLOW}:${hit ? lineOf(text, hit.index) : 0} sets continue-on-error. A failed purge, restart or health check must turn the job red. Rule: ${GUIDE}, Invariants row 5.`
+      `${WORKFLOW}:${hit ? lineOf(text, hit.index) : 0} sets continue-on-error. A failed purge, restart or health check must turn the job red. Rule: ${GUIDE}, Cross-module behaviour row 5.`
     );
   });
 });
@@ -163,15 +163,15 @@ describe(`${GUIDE} row 12: the purge lists HTML only`, () => {
     assert.doesNotMatch(
       text,
       /purge_everything/,
-      `${WORKFLOW}:${start} purges everything. That empties the JS, CSS and image copies that never go stale. Rule: ${GUIDE}, Invariants row 12.`
+      `${WORKFLOW}:${start} purges everything. That empties the JS, CSS and image copies that never go stale. Rule: ${GUIDE}, Cross-module behaviour row 12.`
     );
     assert.doesNotMatch(
       text,
       /\/assets\//,
-      `${WORKFLOW}:${start} lists /assets/. Those files never go stale, so a purge only makes the next visitor wait. Rule: ${GUIDE}, Invariants row 12.`
+      `${WORKFLOW}:${start} lists /assets/. Those files never go stale, so a purge only makes the next visitor wait. Rule: ${GUIDE}, Cross-module behaviour row 12.`
     );
-    assert.match(text, /"files"/, `${WORKFLOW}:${start} has no purge by "files". Rule: ${GUIDE}, Invariants row 12.`);
-    assert.match(text, /"prefixes"/, `${WORKFLOW}:${start} has no purge by "prefixes". Rule: ${GUIDE}, Invariants row 12.`);
+    assert.match(text, /"files"/, `${WORKFLOW}:${start} has no purge by "files". Rule: ${GUIDE}, Cross-module behaviour row 12.`);
+    assert.match(text, /"prefixes"/, `${WORKFLOW}:${start} has no purge by "prefixes". Rule: ${GUIDE}, Cross-module behaviour row 12.`);
   });
 
   test("every top-level folder and page file of frontend/ is purged or named as an exception", () => {
@@ -182,14 +182,14 @@ describe(`${GUIDE} row 12: the purge lists HTML only`, () => {
         if (entry.name in PURGE_FOLDER_EXCEPTIONS) continue;
         assert.ok(
           text.includes(`"${ORIGIN_HOST}/${entry.name}/"`),
-          `${WORKFLOW}:${start} does not purge the prefix ${ORIGIN_HOST}/${entry.name}/. Its pages keep their old HTML at the edge for a day after a deploy. Add the prefix, or name the folder in PURGE_FOLDER_EXCEPTIONS with a reason. Rule: ${GUIDE}, Invariants row 12.`
+          `${WORKFLOW}:${start} does not purge the prefix ${ORIGIN_HOST}/${entry.name}/. Its pages keep their old HTML at the edge for a day after a deploy. Add the prefix, or name the folder in PURGE_FOLDER_EXCEPTIONS with a reason. Rule: ${GUIDE}, Cross-module behaviour row 12.`
         );
       } else if (/\.(html|txt|xml)$/.test(entry.name)) {
         if (entry.name in PURGE_FILE_EXCEPTIONS) continue;
         const url = entry.name === "index.html" ? `https://${ORIGIN_HOST}/` : `https://${ORIGIN_HOST}/${entry.name}`;
         assert.ok(
           text.includes(`"${url}"`),
-          `${WORKFLOW}:${start} does not purge ${url}. It keeps its old HTML at the edge for a day after a deploy. Add the URL, or name the file in PURGE_FILE_EXCEPTIONS with a reason. Rule: ${GUIDE}, Invariants row 12.`
+          `${WORKFLOW}:${start} does not purge ${url}. It keeps its old HTML at the edge for a day after a deploy. Add the URL, or name the file in PURGE_FILE_EXCEPTIONS with a reason. Rule: ${GUIDE}, Cross-module behaviour row 12.`
         );
       }
     }
@@ -213,7 +213,7 @@ describe(`${GUIDE} row 8: one deploy at a time`, () => {
     assert.match(
       text,
       /concurrency:\s*\n\s*group:\s*deploy\s*\n\s*cancel-in-progress:\s*false/,
-      `${WORKFLOW} must declare "concurrency" with group "deploy" and cancel-in-progress false. Rule: ${GUIDE}, Invariants row 8.`
+      `${WORKFLOW} must declare "concurrency" with group "deploy" and cancel-in-progress false. Rule: ${GUIDE}, Cross-module behaviour row 8.`
     );
   });
 
@@ -222,7 +222,7 @@ describe(`${GUIDE} row 8: one deploy at a time`, () => {
     assert.match(
       text,
       /status\(409\)/,
-      `${WEBHOOK} no longer sends a 409. Two deploys could run together. Rule: ${GUIDE}, Invariants row 8.`
+      `${WEBHOOK} no longer sends a 409. Two deploys could run together. Rule: ${GUIDE}, Cross-module behaviour row 8.`
     );
   });
 });
@@ -237,12 +237,12 @@ describe(`${GUIDE} row 10: claude branch promotion`, () => {
     assert.match(
       text,
       /branches:\s*\[\s*'claude\/\*\*'\s*\]/,
-      `${PROMOTE_WORKFLOW} must trigger on pushes to claude/**. Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} must trigger on pushes to claude/**. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
     assert.match(
       text,
       /gh workflow run deploy\.yml --ref main/,
-      `${PROMOTE_WORKFLOW} must start deploy.yml with "gh workflow run". A push made with the workflow token never triggers deploy.yml. Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} must start deploy.yml with "gh workflow run". A push made with the workflow token never triggers deploy.yml. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
   });
 
@@ -253,27 +253,27 @@ describe(`${GUIDE} row 10: claude branch promotion`, () => {
     const push = text.indexOf("name: Push main");
     assert.ok(
       api !== -1 && frontend !== -1 && push !== -1,
-      `${PROMOTE_WORKFLOW} must have the steps "Run api tests", "Run admin and frontend tests" and "Push main". Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} must have the steps "Run api tests", "Run admin and frontend tests" and "Push main". Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
     assert.ok(
       api < push && frontend < push,
-      `${PROMOTE_WORKFLOW} line ${lineOf(text, push)}: "Push main" must come after both test steps, or a red test reaches main. Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} line ${lineOf(text, push)}: "Push main" must come after both test steps, or a red test reaches main. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
     const stepText = text.slice(frontend, push);
     assert.match(
       stepText,
       /if: steps\.merge\.outputs\.changed == 'true'/,
-      `${PROMOTE_WORKFLOW} line ${lineOf(text, frontend)}: the admin/frontend step must keep its changed == 'true' condition. Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} line ${lineOf(text, frontend)}: the admin/frontend step must keep its changed == 'true' condition. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
     assert.match(
       stepText,
       /set -euo pipefail/,
-      `${PROMOTE_WORKFLOW} line ${lineOf(text, frontend)}: the admin/frontend step must keep "set -euo pipefail", or a failing node --test behind the pipe is ignored. Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} line ${lineOf(text, frontend)}: the admin/frontend step must keep "set -euo pipefail", or a failing node --test behind the pipe is ignored. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
     assert.match(
       stepText,
       /find admin frontend -name '\*\.test\.js'.*\n?.*xargs -0 node --test/,
-      `${PROMOTE_WORKFLOW} line ${lineOf(text, frontend)}: the admin/frontend step must run every *.test.js with node --test. Rule: ${GUIDE}, Invariants row 10.`
+      `${PROMOTE_WORKFLOW} line ${lineOf(text, frontend)}: the admin/frontend step must run every *.test.js with node --test. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
   });
 
@@ -282,7 +282,7 @@ describe(`${GUIDE} row 10: claude branch promotion`, () => {
     assert.match(
       text,
       /claude\/send-/,
-      `scripts/send-to-main.sh must push to a claude/ branch. ${PROMOTE_WORKFLOW} only runs for claude/**. Rule: ${GUIDE}, Invariants row 10.`
+      `scripts/send-to-main.sh must push to a claude/ branch. ${PROMOTE_WORKFLOW} only runs for claude/**. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
   });
 
@@ -291,7 +291,7 @@ describe(`${GUIDE} row 10: claude branch promotion`, () => {
     assert.match(
       text,
       /workflow_dispatch:/,
-      `${WORKFLOW} lost workflow_dispatch. ${PROMOTE_WORKFLOW} can no longer start a deploy. Rule: ${GUIDE}, Invariants row 10.`
+      `${WORKFLOW} lost workflow_dispatch. ${PROMOTE_WORKFLOW} can no longer start a deploy. Rule: ${GUIDE}, Cross-module behaviour row 10.`
     );
   });
 });
@@ -315,7 +315,7 @@ describe(`${GUIDE} row 11: sync-to-home skill`, () => {
     ]) {
       assert.ok(
         text.includes(needle),
-        `${SYNC_SKILL} must contain "${needle}". Luke copies these steps into Terminal. Rule: ${GUIDE}, Invariants row 11.`
+        `${SYNC_SKILL} must contain "${needle}". Luke copies these steps into Terminal. Rule: ${GUIDE}, Cross-module behaviour row 11.`
       );
     }
   });
@@ -323,13 +323,13 @@ describe(`${GUIDE} row 11: sync-to-home skill`, () => {
   test(`${SYNC_SKILL_LINK} points at the skill folder`, () => {
     assert.ok(
       fs.existsSync(path.join(REPO, SYNC_SKILL_LINK, "SKILL.md")),
-      `${SYNC_SKILL_LINK} does not lead to a SKILL.md. The cloud session cannot find the skill. Rule: ${GUIDE}, Invariants row 11.`
+      `${SYNC_SKILL_LINK} does not lead to a SKILL.md. The cloud session cannot find the skill. Rule: ${GUIDE}, Cross-module behaviour row 11.`
     );
   });
 
   test("the scripts that the skill names exist", () => {
     for (const script of ["scripts/send-to-main.sh", "scripts/pull-from-github.sh"]) {
-      assert.ok(fs.existsSync(path.join(REPO, script)), `${script} is missing. ${SYNC_SKILL} tells Luke to run it. Rule: ${GUIDE}, Invariants row 11.`);
+      assert.ok(fs.existsSync(path.join(REPO, script)), `${script} is missing. ${SYNC_SKILL} tells Luke to run it. Rule: ${GUIDE}, Cross-module behaviour row 11.`);
     }
   });
 });

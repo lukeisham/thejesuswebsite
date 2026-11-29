@@ -1,12 +1,11 @@
 # Deployment
 
-Work that reaches the shared repository becomes the live site, and every working copy receives it. The
-deploy turns committed code into a running site that shows the new content at once.
+Committed work reaches visitors and every working copy safely, so the live site and the code never drift apart.
 
 **Source of truth:** `.github/workflows/deploy.yml` and `deploy.sh` — win any disagreement with this doc.
 **Spans:** `.github/workflows/deploy.yml`, `.github/workflows/promote-claude-branch.yml`, `scripts/send-to-main.sh`, `scripts/pull-from-github.sh`, `setup/SKILLS/!SyncToHome/SKILL.md`, `api/routes/deploy-webhook.js`, `api/routes/deploy-status.js`, `deploy.sh`, `scripts/pm2-apply.js`, `ecosystem.config.js`, `deploy/nginx.conf`, `api/scripts/version-assets.js`, `api/scripts/preload-modules.js`, `api/scripts/check-live-headers.js`, `api/scripts/deploy-step-cache.js`.
 
-## 1. Invariants
+## 1. Cross-module behaviour
 
 | Must hold | Why | Breaks silently if violated |
 |---|---|---|
