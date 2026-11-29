@@ -8,6 +8,7 @@
 // request costs an upstream ESV call. The only browser caller is getEsvPassage()
 // in frontend/assets/js/api.js; renaming the path or the { reference, text }
 // response breaks it. Guide: setup/ARCHITECTURE/esv-api.md.
+// This file wins a disagreement with setup/ARCHITECTURE/esv-api.md.
 
 const express = require("express");
 const ERRORS = require("../lib/error-codes");
@@ -25,9 +26,9 @@ const cache = new Map();
 router.get("/passage", async (req, res) => {
   const reference = String(req.query.q || "").trim().replace(/\s+/g, " ");
 
-  // Allowlist the reference BEFORE it is interpolated into the upstream URL —
-  // book names, chapter:verse, ranges only. Without this gate the `q` param
-  // would make this route an open proxy for arbitrary upstream requests.
+  // URLSearchParams already keeps `q` from changing the upstream host or path.
+  // This gate limits input to passage syntax, so other text costs no upstream
+  // call and makes no cache entry.
   if (!reference || reference.length > 60 || !/^[\w\s.:,–-]+$/.test(reference)) {
     return sendValidationError(res, "q", ERRORS.INVALID_PASSAGE_FORMAT, {
       received: reference,
@@ -65,6 +66,13 @@ router.get("/passage", async (req, res) => {
     }
 
     const body = await upstream.json();
+    // Without this check, join() throws a TypeError, and the catch below reports
+    // a TypeError as a network failure.
+    if (!body || (body.passages && !Array.isArray(body.passages))) {
+      console.error(`GET /esv/passage: ESV API sent an unexpected body for "${reference}"`);
+      return sendError(res, ERRORS.EXTERNAL_API_UPSTREAM_ERROR);
+    }
+
     const text = (body.passages || []).join("\n").trim();
     if (!text) {
       return sendError(res, ERRORS.EXTERNAL_PASSAGE_NOT_FOUND, {

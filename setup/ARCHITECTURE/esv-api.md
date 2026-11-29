@@ -1,39 +1,44 @@
-# ESV API (Bible verse integration)
+# ESV verses
 
-Pages that cite Bible references show readers the authoritative ESV text without exposing the publisher credential. Every verse keeps readable fallback text, so an outage never leaves a gap.
+Pages that cite the Bible show readers the ESV text without exposing the publisher credential. The server fetches each cited passage, and the browser swaps it in over readable fallback text.
 
-**Source of truth:** `api/routes/esv.js` and `frontend/assets/js/esv_verse.js` — win any disagreement with this doc.
-**Spans:** `api/routes/esv.js`, `api/server.js`, `frontend/assets/js/api.js`, `frontend/assets/js/esv_verse.js`, `frontend/assets/js/evidence-detail.js`, `frontend/about.html`, `frontend/assets/js/utils/content-markers.js`, `frontend/assets/js/utils/markdown.js`.
+## 1. Receives
 
-## Invariants
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `data-esv-ref` elements with fallback text | `element` | Public page scripts and static pages |
+| `q` passage reference | `route` | Public page scripts |
+| `passages`, `canonical` | `service` | Outside (ESV API) |
+| `ESV_API_KEY` | `global` | Deploy and server (`.env`) |
 
-| Must hold | Why | Breaks silently if violated |
-|---|---|---|
-| The browser reaches the ESV API only through `getEsvPassage()` in `api.js` (JS-5), which calls `/esv/passage` | The proxy attaches the key. A browser-side call would need the key in the page source | The key is public. The page still works |
-| Every `data-esv-ref` element contains real fallback text | `esv_verse.js` replaces only `textContent` and only after a successful fetch. An outage leaves the fallback | An empty element shows a blank gap during an ESV outage |
-| Markup that a script inserts after page load calls `enhanceEsvVerses(root)` | `esv_verse.js` scans the document once, when it loads. `evidence-detail.js` renders its verse later and calls it | The verse stays as fallback text. No error appears |
-| A citation `<a>` carries an `href` to esv.org | The script never touches `href`. The link is the full-chapter path for readers without the enhancement | The citation text is not a link |
-| ESV citations come from static HTML or script-built markup, not from body fields | The body renderers escape raw HTML, so an `<a data-esv-ref>` typed into a body field shows as literal text | Authors see the markup as text. Nothing is enhanced |
-| Each page that carries a `data-esv-ref` element loads `esv_verse.js` | The script is the only code that reads the attribute | The fallback text stays on the page forever |
+## 2. Exposes
 
-Guide test: `api/tests/guide-esv-api.test.js` checks every row above except the body-field row, which is behaviour.
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/esv.js` | `export` | Server core |
+| `GET /esv/passage` | `route` | Public page scripts |
+| `enhanceEsvVerses` | `export` | Public page scripts |
 
-## Shape
+## 3. Uses
 
-- `api/routes/esv.js` fetches the passage from upstream with the key. `api/server.js` mounts it under `publicReadLimit`.
-- `frontend/assets/js/esv_verse.js` finds `[data-esv-ref]` elements and swaps in the returned text.
-- Two sources produce `data-esv-ref` elements: the static anchor in `frontend/about.html`, and the `<p>` elements that `evidence-detail.js` builds from `primary_verse` and `secondary_verse`.
-- The body renderers are `content-markers.js` and `markdown.js`. Both escape raw HTML.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `getEsvPassage` | `export` | Public page scripts |
+| `ERRORS`, `sendError`, `sendValidationError` | `export` | Server core |
+| `https://api.esv.org/v3/passage/text/` | `service` | Outside (ESV API) |
 
-## Extending it
+## 4. Cross-module behaviour
 
-Adding verses to a new page type:
+Guide tests: `api/tests/guide-esv-api.test.js` covers these rows, by number, except row 5, which is behaviour. `api/tests/guide-modules.test.js` covers sections 1 to 3.
 
-1. Add the element with `data-esv-ref` and real fallback text. For a link, add the `href` to esv.org.
-2. Load `esv_verse.js` on the page.
-3. If a script builds the element after page load, call `enhanceEsvVerses(root)` on the new markup.
-
-## Not documented here
-
-The reference validation, the upstream URL, the cache and the error codes are in
-`api/routes/esv.js`.
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The browser reaches the ESV API only through `getEsvPassage()` (JS-5). No browser file names the upstream or holds `ESV_API_KEY` | Public page scripts | The key is public, and the page still works |
+| 2 | Every `data-esv-ref` element holds real fallback text. The verse script replaces only `textContent`, and only after a successful fetch | Public page scripts and static pages | An ESV outage leaves a blank gap |
+| 3 | A script that inserts `data-esv-ref` markup after page load calls `enhanceEsvVerses()` on the new markup. The first scan runs once | Public page scripts (`frontend/assets/js/evidence-detail.js`) | The verse stays as fallback text |
+| 4 | A citation link has its own address on esv.org. The verse script writes no link address | Static pages (`frontend/about.html`) | The citation is not a link |
+| 5 | ESV citations come from static HTML or script-built markup, not from body fields. The body renderers escape raw HTML | Public page scripts (`frontend/assets/js/utils/markdown.js`, `frontend/assets/js/utils/content-markers.js`) | Authors see the markup as text, and nothing is enhanced |
+| 6 | Each page that carries a `data-esv-ref` element loads `frontend/assets/js/esv_verse.js` with its own script tag | Public page scripts and static pages | The fallback text stays on the page |
+| 7 | `getEsvPassage()` requests `/esv/passage`: the `/esv` mount in `api/server.js`, behind `publicReadLimit`, then the `/passage` route. Each uncached request costs an upstream call | Server core, Public page scripts | The fallback text stays, or the upstream calls have no limit |
+| 8 | `getEsvPassage()` hands the route body to `esv_verse.js` unchanged as `data`. The verse script reads `data.text` | Public page scripts (`frontend/assets/js/api.js`) | The fallback text stays, with only a console warning |
+| 9 | A cited reference passes the length limit and character allowlist of the route. This covers static pages and the `primary_verse` and `secondary_verse` of an evidence record. The test checks static pages only | Content records, Public page scripts | The route refuses the reference, and the fallback text stays |

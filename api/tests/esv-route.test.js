@@ -176,6 +176,17 @@ describe('GET /esv/passage', () => {
     assert.equal(res.body.error.code, 'E-TRANSFORM-007');
   });
 
+  test('GET /passage with non-array passages returns the upstream error', async () => {
+    globalThis.fetch = async () => ({
+      ok: true,
+      json: async () => ({ canonical: 'Luke 1:1', passages: 'not a list' }),
+    });
+
+    const res = await makeRequest(app, 'GET', '/esv/passage?q=Luke+1:1');
+    assert.equal(res.status, 502);
+    assert.equal(res.body.error.code, 'E-PERSIST-014');
+  });
+
   test('GET /passage with empty passages array returns 404', async () => {
     const mockResponse = {
       ok: true,

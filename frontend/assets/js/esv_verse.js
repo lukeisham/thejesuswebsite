@@ -6,6 +6,7 @@
  * Imports getEsvPassage from api.js. Scans the document once, on load;
  * evidence-detail.js imports enhanceEsvVerses for verse markup it inserts later.
  * Guide: setup/ARCHITECTURE/esv-api.md.
+ * This file wins a disagreement with setup/ARCHITECTURE/esv-api.md.
  *
  * @module esv_verse
  */

@@ -18,6 +18,16 @@ function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
 }
 
+// Comments become blank lines, so line numbers stay true. An opener counts only
+// after a space or at line start, so URLs survive.
+function code(relPath) {
+  const blank = (match) => match.replace(/[^\n]/g, " ");
+  return read(relPath)
+    .replace(/(?<=^|\s)\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(?<=^|\s)\/\/[^\n]*/g, blank)
+    .replace(/<!--[\s\S]*?-->/g, blank);
+}
+
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
@@ -65,7 +75,7 @@ describe(`${GUIDE} row 1: browser reaches ESV only through api.js`, () => {
       hits,
       [],
       `ESV API call outside getEsvPassage() at ${hits.join(", ")}. ` +
-        `Call getEsvPassage() from ${ESV_CLIENT} instead. Rule: ${GUIDE}, Invariants row 1.`
+        `Call getEsvPassage() from ${ESV_CLIENT} instead. Rule: ${GUIDE}, Cross-module behaviour row 1.`
     );
   });
 
@@ -79,7 +89,7 @@ describe(`${GUIDE} row 1: browser reaches ESV only through api.js`, () => {
       hits,
       [],
       `ESV_API_KEY found at ${hits.join(", ")}. The key stays on the server. ` +
-        `Rule: ${GUIDE}, Invariants row 1.`
+        `Rule: ${GUIDE}, Cross-module behaviour row 1.`
     );
   });
 });
@@ -89,7 +99,17 @@ describe(`${GUIDE} row 1: browser reaches ESV only through api.js`, () => {
 // An opening tag that carries data-esv-ref. Group 1 is the tag name.
 const ESV_OPEN_TAG = /<([a-z][a-z0-9-]*)\b[^>]*\bdata-esv-ref\b[^>]*>/gi;
 
+// Tags and character references such as &nbsp; show the reader no verse.
+function visibleText(markup) {
+  return markup.replace(/<[^>]*>/g, "").replace(/&(?:#x?[0-9a-f]+|[a-z]+\d*);/gi, "").trim();
+}
+
 describe(`${GUIDE} rows 2 and 4: static data-esv-ref elements`, () => {
+  test("tags and character references are not fallback text", () => {
+    assert.equal(visibleText(" <br> &nbsp;&#8212;&#x2014; "), "");
+    assert.equal(visibleText("<em>In the&nbsp;beginning</em>"), "In thebeginning");
+  });
+
   test("finds frontend HTML to scan", () => {
     assert.ok(FRONTEND_HTML.length > 0, "No .html files found under frontend/.");
     const withRef = FRONTEND_HTML.filter((f) => read(f).includes("data-esv-ref"));
@@ -103,15 +123,14 @@ describe(`${GUIDE} rows 2 and 4: static data-esv-ref elements`, () => {
       for (const m of text.matchAll(ESV_OPEN_TAG)) {
         const rest = text.slice(m.index + m[0].length);
         const close = rest.search(new RegExp(`</${m[1]}\\s*>`, "i"));
-        const inner = (close === -1 ? "" : rest.slice(0, close)).replace(/<[^>]*>/g, "").trim();
-        if (!inner) hits.push(`${file}:${lineOf(text, m.index)}`);
+        if (!visibleText(close === -1 ? "" : rest.slice(0, close))) hits.push(`${file}:${lineOf(text, m.index)}`);
       }
     }
     assert.deepEqual(
       hits,
       [],
       `Empty data-esv-ref element at ${hits.join(", ")}. An ESV outage leaves a blank gap. ` +
-        `Rule: ${GUIDE}, Invariants row 2.`
+        `Rule: ${GUIDE}, Cross-module behaviour row 2.`
     );
   });
 
@@ -130,14 +149,39 @@ describe(`${GUIDE} rows 2 and 4: static data-esv-ref elements`, () => {
       hits,
       [],
       `Citation link without an https://www.esv.org/ href at ${hits.join(", ")}. ` +
-        `Rule: ${GUIDE}, Invariants row 4.`
+        `Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
+  });
+});
+
+// ── Rows 2 and 4: what the verse script may write ─────────────────────────────
+
+const ESV_MODULE = "frontend/assets/js/esv_verse.js";
+const MARKUP_WRITE = /\.(?:inner|outer)HTML\s*=|\binsertAdjacentHTML\b|\breplaceChildren\b/g;
+const HREF_WRITE = /\.href\s*=(?!=)|\b(?:set|remove)Attribute\(\s*["']href["']/g;
+
+describe(`${GUIDE} rows 2 and 4: writes in ${ESV_MODULE}`, () => {
+  const text = code(ESV_MODULE);
+  const hits = (pattern) => [...text.matchAll(pattern)].map((m) => `${ESV_MODULE}:${lineOf(text, m.index)}`);
+
+  test("the one text write follows the error return", () => {
+    const writes = [...text.matchAll(/\.textContent\s*=(?!=)/g)];
+    assert.equal(writes.length, 1, `${ESV_MODULE}:1 has ${writes.length} textContent writes. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
+    const guard = text.search(/if \(error\) return;/);
+    assert.ok(
+      guard !== -1 && guard < writes[0].index,
+      `${ESV_MODULE}:${lineOf(text, writes[0].index)} writes text before the error return. Rule: ${GUIDE}, Cross-module behaviour row 2.`
+    );
+    assert.deepEqual(hits(MARKUP_WRITE), [], `Markup write replaces the fallback. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
+  });
+
+  test("it writes no href", () => {
+    assert.deepEqual(hits(HREF_WRITE), [], `href write. Rule: ${GUIDE}, Cross-module behaviour row 4.`);
   });
 });
 
 // ── Row 3: script-built markup calls enhanceEsvVerses(root) ───────────────────
 
-const ESV_MODULE = "frontend/assets/js/esv_verse.js";
 const ESV_IMPORT = /import\s*\{[^}]*\benhanceEsvVerses\b[^}]*\}\s*from\s*["']\.\/esv_verse\.js["']/;
 
 describe(`${GUIDE} row 3: scripts that build data-esv-ref markup call enhanceEsvVerses()`, () => {
@@ -150,12 +194,12 @@ describe(`${GUIDE} row 3: scripts that build data-esv-ref markup call enhanceEsv
 
   for (const file of builders) {
     test(`${file} imports and calls enhanceEsvVerses`, () => {
-      const text = read(file);
+      const text = code(file);
       assert.ok(
-        ESV_IMPORT.test(text) && text.includes("enhanceEsvVerses("),
-        `${file} builds data-esv-ref markup but does not both import enhanceEsvVerses ` +
+        ESV_IMPORT.test(text) && /\benhanceEsvVerses\(/.test(text),
+        `${file}:${lineOf(read(file), read(file).indexOf("data-esv-ref"))} builds data-esv-ref markup but does not both import enhanceEsvVerses ` +
           `from "./esv_verse.js" and call enhanceEsvVerses(root). The verse stays as fallback text. ` +
-          `Rule: ${GUIDE}, Invariants row 3.`
+          `Rule: ${GUIDE}, Cross-module behaviour row 3.`
       );
     });
   }
@@ -219,10 +263,79 @@ describe(`${GUIDE} row 6: pages with data-esv-ref load esv_verse.js`, () => {
     test(`${file} loads ${ESV_SCRIPT}`, () => {
       assert.ok(
         loadedScripts(read(file)).includes(`frontend${ESV_SCRIPT}`),
-        `${file} carries data-esv-ref, directly or through a script it loads, ` +
+        `${file}:${lineOf(read(file), Math.max(read(file).indexOf("<script"), 0))} carries data-esv-ref, directly or through a script it loads, ` +
           `but has no <script> for ${ESV_SCRIPT}. The fallback text stays forever. ` +
-          `Rule: ${GUIDE}, Invariants row 6.`
+          `Rule: ${GUIDE}, Cross-module behaviour row 6.`
       );
     });
   }
+});
+
+// ── Rows 7 and 8: the path and the response shape ─────────────────────────────
+
+const SERVER = "api/server.js";
+const ROUTE = "api/routes/esv.js";
+
+/** The first match of `pattern` in the code of `file`. A miss fails with the rule. */
+function required(file, pattern, row, what) {
+  const text = code(file);
+  const match = text.match(pattern);
+  assert.ok(match, `${file}:1 has no ${what}. Rule: ${GUIDE}, Cross-module behaviour row ${row}.`);
+  return { match, where: `${file}:${lineOf(text, match.index)}` };
+}
+
+describe(`${GUIDE} row 7: the browser path reaches the route`, () => {
+  test("getEsvPassage requests /esv/passage", () => {
+    required(ESV_CLIENT, /function getEsvPassage\([^)]*\) \{(?:(?!\n\})[\s\S])*?request\(`\/esv\/passage\?q=/, 7, "request of /esv/passage in getEsvPassage()");
+  });
+
+  test("server.js mounts /esv behind publicReadLimit", () => {
+    required(SERVER, /app\.use\(\s*["']\/esv["'],\s*publicReadLimit,\s*require\(["']\.\/routes\/esv["']\)\)/, 7, "/esv mount with publicReadLimit");
+  });
+
+  test("the route answers /passage", () => {
+    required(ROUTE, /router\.get\(\s*["']\/passage["']/, 7, "GET /passage");
+  });
+});
+
+describe(`${GUIDE} row 8: the response reaches the verse script`, () => {
+  test("the route body has a text field", () => {
+    required(ROUTE, /const result = \{[^}]*\btext\b[^}]*\};/, 8, "result object with text");
+    required(ROUTE, /res\.json\(result\)/, 8, "res.json(result)");
+  });
+
+  test("api.js passes the body on as data", () => {
+    required(ESV_CLIENT, /const data = await res\.json\(\);[\s\S]*?return \{ data, error: null \};/, 8, "body returned as data");
+    required(ESV_CLIENT, /function getEsvPassage\([^)]*\) \{(?:(?!\n\})[\s\S])*?return request\(/, 8, "unchanged return of request()");
+  });
+
+  test("the verse script reads data.text", () => {
+    required(ESV_MODULE, /const \{ data, error \} = await getEsvPassage\(/, 8, "read of data from getEsvPassage()");
+    required(ESV_MODULE, /textContent = data\.text\b/, 8, "write of data.text");
+  });
+});
+
+// ── Row 9: static references pass the route allowlist ─────────────────────────
+
+describe(`${GUIDE} row 9: static references pass the route allowlist`, () => {
+  test("every data-esv-ref value in frontend HTML passes", () => {
+    const limit = Number(required(ROUTE, /reference\.length > (\d+)/, 9, "reference length limit").match[1]);
+    const allow = new RegExp(required(ROUTE, /!\/(\^.*?\$)\/\.test\(reference\)/, 9, "reference allowlist").match[1]);
+    let checked = 0;
+    const hits = [];
+    for (const file of FRONTEND_HTML) {
+      const text = code(file);
+      // A value that holds a template expression exists only at run time.
+      for (const m of text.matchAll(/\bdata-esv-ref\s*=\s*"([^"]*)"/g)) {
+        if (m[1].includes("${")) continue;
+        checked++;
+        const reference = m[1].trim().replace(/\s+/g, " ");
+        if (!reference || reference.length > limit || !allow.test(reference)) {
+          hits.push(`${file}:${lineOf(text, m.index)} "${m[1]}"`);
+        }
+      }
+    }
+    assert.ok(checked > 0, `frontend/about.html:1 no static data-esv-ref value found. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
+    assert.deepEqual(hits, [], `${ROUTE} refuses these references. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
+  });
 });
