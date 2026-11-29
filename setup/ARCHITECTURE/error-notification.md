@@ -6,7 +6,7 @@ its code alone, and the frontend branches on the code instead of on message text
 **Source of truth:** `api/lib/error-codes.js` — wins any disagreement with this doc.
 **Spans:** `api/lib/error-codes.js`, `api/lib/error-handler.js`, `api/server.js`, `api/routes/essays.js` (one of the slug routes that return it), `frontend/assets/js/api.js`, `frontend/assets/js/utils/toasts.js`, `frontend/assets/js/evidence-detail.js`, `frontend/assets/js/essay-detail.js`, `frontend/assets/js/blog-detail.js`, `frontend/assets/js/response-detail.js`, `frontend/assets/js/historiography-detail.js`, `frontend/assets/js/challenge-detail.js`, `frontend/assets/js/news-detail.js`, `mcp-server/server.js`.
 
-## Invariants
+## 1. Invariants
 
 | Must hold | Why | Breaks silently if violated |
 |---|---|---|
@@ -16,20 +16,20 @@ its code alone, and the frontend branches on the code instead of on message text
 
 Rows 1 and 2 are enforced by `api/tests/guide-error-notification.test.js` (TEST-10). Row 3 is not.
 
-## Shape
+## 2. Shape
 
 - Codes are grouped by prefix in `error-codes.js`: `E-INPUT-*`, `E-TRANSFORM-*`, `E-PERSIST-*` and `E-EGRESS-*`.
 - `api.js` returns `{ data, error }`. `error` is the full object when the body has one, and a string otherwise. The MCP server's `apiRequest()` in `mcp-server/server.js` reads both shapes.
 - Pages show a failure with `showToast(message, "error")` from `utils/toasts.js`. It is the only error display. To make the technical cause copyable, pass `{ details }`: the toast then shows it and gets a Copy button.
 
-## Extending it
+## 3. Extending it
 
 1. Add the definition to `api/lib/error-codes.js` under the matching category constant, with the next free number.
 2. In the route, call `sendError(res, ERRORS.YOUR_CODE, context)`. For a field-level failure, call `sendValidationError()`.
 3. If the page must behave differently for the new code, compare `error.code` in the page script, as the detail pages do for `E-PERSIST-004`. Otherwise call `showToast(message, "error")`, with `{ details: error.code }` when a reader may need to report it.
 4. If you change the code or the status of a not-found response, update every detail-page script that compares `E-PERSIST-004`.
 
-## Not documented here
+## 4. Not documented here
 
 The code registry, the number of codes per category, the toast durations and the toast styling are in
 `api/lib/error-codes.js`, `frontend/assets/js/utils/toasts.js` and `setup/STYLE_GUIDE/`.
