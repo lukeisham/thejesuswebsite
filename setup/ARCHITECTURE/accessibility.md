@@ -1,14 +1,11 @@
 # Accessibility
 
-Every visitor, including keyboard and screen-reader users, can read the content and use the
-interactive visuals. The shared templates and base styles give the structure. Each visual gives its own keyboard controls.
-
-The target is WCAG ([WAI overview](https://www.w3.org/WAI/standards-guidelines/wcag/)).
+Every visitor, including keyboard and screen-reader users, can read the content and use the interactive visuals. The site must work for people who cannot use a mouse or see the screen. The target is WCAG ([WAI overview](https://www.w3.org/WAI/standards-guidelines/wcag/)).
 
 **Source of truth:** `frontend/assets/css/base/invisible-header.css` and `frontend/assets/css/base/reset.css` — win any disagreement with this doc.
 **Spans:** `frontend/assets/css/base/invisible-header.css`, `frontend/assets/css/base/reset.css`, `frontend/assets/js/utils/toasts.js`, `frontend/assets/js/arbor`, `frontend/assets/js/timeline`, `frontend/assets/js/maps`.
 
-## Invariants
+## 1. Invariants
 
 | Must hold | Why | Breaks silently if violated |
 |---|---|---|
@@ -21,18 +18,18 @@ The target is WCAG ([WAI overview](https://www.w3.org/WAI/standards-guidelines/w
 
 Rows 2, 3, 4 and 5 are enforced by `api/tests/guide-accessibility.test.js` (TEST-10). Rows 1 and 6 are not.
 
-## Shape
+## 2. Shape
 
 - **Page structure:** the page templates and `frontend/assets/css/base/`.
 - **Visual controls:** `frontend/assets/js/arbor/`, `frontend/assets/js/timeline/` and `frontend/assets/js/maps/`.
 - **Messages:** `frontend/assets/js/utils/toasts.js`.
 
-## Extending it
+## 3. Extending it
 
 1. Build the new control with a native element where one exists.
 2. Add the key handling in the `*-interactions.js` file of the visual, and a `*-keyboard.test.js` case.
 3. Test with the keyboard alone and with VoiceOver, and run a Lighthouse accessibility pass. Automated tools find only part of the problems.
 
-## Not documented here
+## 4. Not documented here
 
 Touch-target sizes, the focus ring and colour rules are in `setup/STYLE_GUIDE/`.
