@@ -48,7 +48,7 @@ router.get('/', (req, res) => {
     }
 });
 
-// GET /wikipedia/admin — all articles regardless of publish state (admin only)
+// Registered before /:slug, or the parameter swallows this path (API-7).
 router.get('/admin', requireAuth, (req, res) => {
     try {
         const items = wikipediaModel.getAllAdmin();

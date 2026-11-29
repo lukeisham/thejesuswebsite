@@ -1,12 +1,11 @@
 // Wikipedia quality grid tests — uses node:test + node:assert.
-// wikipedia.js has a DOM-dependent module top level (document.getElementById
-// calls at import time), so its logic is replicated here rather than
-// imported directly — same convention as arbor-data.test.js and
-// announce.test.js.
+// wikipedia.js reads the DOM at import time, so most of its logic is mirrored
+// here (TEST-9). The last block imports the real module over a fake DOM
+// (TEST-8) to check the title link and the copy button.
 //
 // Run with: node --test frontend/assets/js/wikipedia.test.js
 
-const { test, describe } = require("node:test");
+const { test, describe, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 
 // §9 row order — mirrors SIGNAL_DICTIONARY in utils/wikipedia-signals.js.
@@ -217,7 +216,7 @@ describe("grid cell classification", () => {
   });
 });
 
-// ── Copy-text format (§6) ────────────────────────────────────────────────
+// ── Copy-text format ─────────────────────────────────────────────────────
 
 describe("buildClipboardText: §6 format", () => {
   test("scored signals section lists only non-zero contributions in §9 order", () => {
@@ -253,5 +252,95 @@ describe("buildClipboardText: §6 format", () => {
     const agentData = buildAgentData("Test Article", makeRows());
     const text = buildClipboardText(agentData);
     assert.ok(text.startsWith(`Test Article — reliability score ${agentData.net_score}`));
+  });
+});
+
+// ── Real module over a fake DOM ──────────────────────────────────────────
+
+describe("wikipedia.js page script", () => {
+  const listeners = {};
+  const cards = [];
+  let finishRender;
+  const rendered = new Promise((resolve) => { finishRender = resolve; });
+  const saved = {};
+
+  function fakeElement() {
+    return { hidden: false, textContent: "", addEventListener() {}, setAttribute() {} };
+  }
+
+  before(async () => {
+    for (const name of ["document", "Element", "fetch"]) saved[name] = globalThis[name];
+
+    class Element {
+      addEventListener(type, listener) { (listeners[type] ??= []).push(listener); }
+      removeEventListener() {}
+      contains() { return true; }
+    }
+    const list = {
+      querySelectorAll: () => cards,
+      appendChild(li) { cards.push(li); finishRender(); },
+    };
+    globalThis.Element = Element;
+    globalThis.document = {
+      readyState: "complete",
+      body: new Element(),
+      getElementById(id) {
+        if (id === "wikipedia-list") return list;
+        if (id === "agent-data") {
+          return { textContent: JSON.stringify({ article: "A", net_score: 0, max_possible: 0, signals: [] }) };
+        }
+        return id === "scroll-sentinel" ? null : fakeElement();
+      },
+      createElement: () => ({ setAttribute() {}, innerHTML: "" }),
+    };
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: 1, wikipedia_article_title: "Bad", wikipedia_article_url: "javascript:alert(1)" },
+      ],
+    });
+
+    await import(`file://${__dirname}/wikipedia.js`);
+    await rendered;
+  });
+
+  after(() => Object.assign(globalThis, saved));
+
+  test("a javascript: article URL does not reach the href", () => {
+    const markup = String(cards[0].innerHTML);
+    assert.match(markup, /href="#"/);
+    assert.doesNotMatch(markup, /javascript:/);
+  });
+
+  test("a second copy click keeps the first icon for the restore", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async () => {} },
+    });
+    t.after(() => delete navigator.clipboard);
+    const classes = new Set();
+    const button = {
+      innerHTML: "copy-icon",
+      classList: {
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+        contains: (name) => classes.has(name),
+      },
+      getAttribute: (name) => (name === "data-copy-target" ? "agent-data" : "Copy"),
+      setAttribute() {},
+      closest: (selector) => (selector === ".wikipedia-signal-copy" ? button : null),
+    };
+    const click = () => Promise.all(listeners.click.map((listener) => listener({ target: button })));
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+    await click();
+    await settle();
+    await click();
+    await settle();
+    t.mock.timers.runAll();
+
+    assert.equal(button.innerHTML, "copy-icon");
   });
 });

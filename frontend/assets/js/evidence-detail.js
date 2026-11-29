@@ -110,14 +110,17 @@ function renderBreadcrumbs(item) {
 function renderHero(item) {
   if ($title) $title.textContent = item.title || "Untitled";
 
-  if ($verse && item.primary_verse) {
-    const verseText = formatVerse(item.primary_verse);
-    $verse.innerHTML = html`
-      <p data-esv-ref="${verseText}">${verseText}</p>
-      ${item.secondary_verse
-        ? html`<p data-esv-ref="${formatVerse(item.secondary_verse)}">${formatVerse(item.secondary_verse)}</p>`
-        : ""}
-    `;
+  // Filter on the formatted text: a whitespace-only value is truthy but formats
+  // to "", and an empty data-esv-ref element has no fallback if the ESV fetch fails.
+  // A record with no primary verse shows no verse block.
+  const verses = (item.primary_verse ? [item.primary_verse, item.secondary_verse] : [])
+    .map((verse) => formatVerse(verse))
+    .filter(Boolean);
+
+  if ($verse && verses.length > 0) {
+    $verse.innerHTML = verses
+      .map((verse) => html`<p data-esv-ref="${verse}">${verse}</p>`)
+      .join("");
     $verse.hidden = false;
     enhanceEsvVerses($verse);
   } else if ($verse) {

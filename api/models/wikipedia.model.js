@@ -1,6 +1,8 @@
 // Wikipedia articles data access — all SQL for the `wikipedia_articles` table lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
+// Called by api/routes/wikipedia.js. api/scripts/import-wikipedia-scoring.js
+// writes the signal rows that are read here.
 
 const db = require('../config');
 const { pickWritable, generateUniqueSlug, runUpdate, paginate, cachedStatement } = require('./model-helpers');
@@ -22,17 +24,6 @@ const WRITABLE_COLUMNS = [
     'published_draft',
     'metadata_keywords',
 ];
-
-/**
- * The 28 reliability-signal rows for one article (id, signal_key, contribution, cap).
- * Empty array if the article predates this feature or has no scored signals.
- */
-function getSignalsForArticle(articleId) {
-    return cachedStatement(db, 
-            'SELECT id, signal_key, contribution, cap FROM wikipedia_article_signals WHERE wikipedia_article_id = ?'
-        )
-        .all(articleId);
-}
 
 /**
  * Attach a `signals` array to each article via a single query grouped in JS
@@ -68,9 +59,9 @@ function attachSignals(articles) {
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible). Either
- * way, attachSignals() runs only on the returned page's rows, not the whole
- * table.
+ * When they are absent, returns a flat array, which
+ * frontend/assets/js/wikipedia.js reads. Either way, attachSignals() runs only
+ * on the returned rows.
  */
 function getAllPublished(filters = {}) {
     const { page, limit } = filters;
@@ -122,9 +113,9 @@ function create(data) {
     const row = pickWritable(data, WRITABLE_COLUMNS);
     row.slug = generateUniqueSlug(db, 'wikipedia_articles', row.slug);
 
-    // Stamp the website upload time explicitly. `created_at` is not a writable
-    // column (the admin can't override it), and the production DB's migrated
-    // column has no DEFAULT, so we set it here for consistency across DBs.
+    // `created_at` is not writable, so the admin cannot override it. It is set
+    // here because a database upgraded by migration has no DEFAULT on the column
+    // (SQLite cannot add CURRENT_TIMESTAMP as a default to an existing table).
     row.created_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
 
     const columns = Object.keys(row);
@@ -150,7 +141,7 @@ function update(id, data) {
         row.slug = generateUniqueSlug(db, 'wikipedia_articles', row.slug, id);
     }
 
-    if (!runUpdate(db, 'wikipedia_articles', row, id)) return getById(id);
+    runUpdate(db, 'wikipedia_articles', row, id);
     return getById(id);
 }
 
@@ -175,7 +166,6 @@ module.exports = {
     getAllAdmin,
     getBySlug,
     getById,
-    getSignalsForArticle,
     create,
     update,
     remove,

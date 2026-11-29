@@ -8,6 +8,7 @@
  * copy-results button, and an invisible agent-readable JSON block describing
  * the exact scoring behind the grid. The class names built here must exist in
  * wikipedia-quality-grid.css; see setup/ARCHITECTURE/wikipedia-quality-grid.md.
+ * This file wins a disagreement with setup/ARCHITECTURE/wikipedia-quality-grid.md.
  *
  * @module wikipedia
  */
@@ -16,6 +17,7 @@ import { getWikipediaArticles } from './api.js';
 import { html, raw, safeJoin } from './utils/templates.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
+import { safeHref } from './utils/safe-url.js';
 import { SIGNAL_DICTIONARY, fulfilmentRatio, buildStatement } from './utils/wikipedia-signals.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
@@ -301,7 +303,7 @@ function renderArticles(items) {
     const rank = existingCount + index + 1;
 
     const title = item.wikipedia_article_title || 'Untitled';
-    const url = item.wikipedia_article_url || '#';
+    const url = safeHref(item.wikipedia_article_url) || '#';
     const articleId = item.id ?? `${rank}`;
 
     const li = document.createElement('li');
@@ -380,8 +382,9 @@ function bindTooltips() {
 
 // ─── Grid keyboard navigation (roving tabindex) ─────────────────────────────
 
-const ARROW_STEP = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 5, ArrowUp: -5 };
+// Equals the column count of .wikipedia-grid in wikipedia-quality-grid.css.
 const GRID_COLUMNS = 5;
+const ARROW_STEP = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: GRID_COLUMNS, ArrowUp: -GRID_COLUMNS };
 
 function bindGridKeyboard() {
   if (gridKeyboardTeardown) gridKeyboardTeardown();
@@ -451,6 +454,9 @@ function buildClipboardText(agentData) {
 }
 
 function showCopySuccess(button) {
+  // A second call in the success window would save the check icon as the original.
+  if (button.classList.contains('is-copied')) return;
+
   const originalHTML = button.innerHTML;
   const originalTitle = button.getAttribute('title');
   button.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-check"/></svg>`;

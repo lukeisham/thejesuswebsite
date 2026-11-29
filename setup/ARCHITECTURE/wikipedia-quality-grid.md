@@ -1,39 +1,51 @@
 # Wikipedia quality grid
 
-The grid shows, for each ranked Wikipedia article, which scoring signals earned or lost points, and the score. A reader sees why the article ranks where it does. AI agents and the clipboard get the same data.
+A reader sees ranked Wikipedia articles and why each ranks where it does. The page turns stored signal points into a grid and a score, and gives AI agents and the clipboard the same data.
 
-On `/debate/wikipedia/`, each article has one cell per signal, a colour-banded score, a tooltip, a copy button and an invisible JSON block. This guide covers what the page, the script and the style sheets must agree on. The scoring is in `wikipedia-ranking-pipeline.md`.
+## 1. Receives
 
-**Source of truth:** `frontend/assets/js/wikipedia.js` — wins any disagreement with this doc.
-**Spans:** `frontend/assets/js/wikipedia.js`, `frontend/assets/js/utils/wikipedia-signals.js`, `frontend/assets/css/pages/wikipedia-quality-grid.css`, `frontend/assets/css/base/animations.css`, `frontend/debate/wikipedia.html`, `api/routes/wikipedia.js`, `api/models/wikipedia.model.js`, `Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md`.
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `wikipedia_article_signals` rows: `signal_key`, `contribution`, `cap` | `table` | Wikipedia algorithm |
+| `scored_at` and imported article rows | `table` | Wikipedia algorithm |
+| `family`, `text` | `route` | Visitors and AI agents |
+| `wikipedia_article_rank_number`, `published_draft` and article edits | `user action` | Admin |
+| Pointer, keyboard and copy button | `user action` | Visitor |
 
-## Invariants
+## 2. Exposes
 
-| Must hold | Why | Breaks silently if violated |
-|---|---|---|
-| `SIGNAL_DICTIONARY` keeps the signal row order of `Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md` | The grid reads as a gradient: the first cells earn score, the last cells lose it. Position carries the meaning | A re-sorted dictionary draws correct numbers in the wrong cells. No test fails and every score is still right |
-| Every class name that `wikipedia.js` builds exists in `wikipedia-quality-grid.css` (`wikipedia-cell--*`, `wikipedia-score--*`) | The script picks the class, the style sheet owns the colour. There is no inline colour | A renamed class on one side leaves cells or the score panel with no colour. Nothing errors |
-| The grid column count in `wikipedia-quality-grid.css` equals `GRID_COLUMNS` in `wikipedia.js` | Arrow-key movement steps by the column count | Arrow keys land on the wrong cell. The grid still looks right |
-| `frontend/debate/wikipedia.html` links `animations.css` | The tooltip has no reduced-motion rule of its own. The global rule in `animations.css` removes its motion (D-021) | Readers who turned motion off still see the tooltip slide. Nothing errors |
-| The tier and band thresholds in `wikipedia.js` equal the values in `setup/STYLE_GUIDE/content-patterns.md` §9.14 | The style guide is the spec that a designer reads | A changed threshold in the script leaves the spec wrong, and the next edit "fixes" the code back |
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/wikipedia.js` | `export` | Server core |
+| `GET /wikipedia` | `route` | Public page scripts |
+| `wikipediaModel` | `export` | Publishing |
+| `wikipedia_articles` | `table` | Wikipedia algorithm |
 
-## Shape
+## 3. Uses
 
-- **Data:** `api/routes/wikipedia.js` and `api/models/wikipedia.model.js` return each article with its signal rows. A signal with no row is an unfired signal, not a missing one.
-- **Dictionary:** `wikipedia-signals.js` holds the signal order, names and statement text. It is the one source for the order of the grid and of the clipboard text.
-- **Page script:** `wikipedia.js` renders the grid, the score panel and the JSON block for each article. The copy button reads the JSON block of its own article.
-- **Styling:** `wikipedia-quality-grid.css` owns colour and size. Values are in `setup/STYLE_GUIDE/content-patterns.md` §9.14.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `getWikipediaArticles`, `html`, `raw`, `safeJoin`, `showToast`, `delegate` | `export` | Public page scripts |
+| `safeHref` | `export` | Public page scripts |
+| `Admin`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell |
+| `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Server core |
+| `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
+| `queryFamily`, `VectorSidecarError` | `export` | Wikipedia algorithm |
+| `wikipedia_article_signals` | `table` | Wikipedia algorithm |
 
-## Extending it
+## 4. Cross-module behaviour
 
-1. To add or remove a signal, follow "Adding a new scoring signal" in `wikipedia-ranking-pipeline.md`.
-2. Add the entry to `SIGNAL_DICTIONARY` at the position that matches the row order in `ALGORITHM_GUIDE_the_what.md`.
-3. If the grid shape changes, change `GRID_COLUMNS` in `wikipedia.js` and the column count in `wikipedia-quality-grid.css` in the same commit.
-4. If a threshold changes, update `setup/STYLE_GUIDE/content-patterns.md` §9.14 in the same commit.
-5. Run `node --test frontend/assets/js/utils/wikipedia-signals.test.js`.
+Guide tests: `api/tests/guide-wikipedia-quality-grid.test.js` covers these rows, by number. `api/tests/guide-modules.test.js` covers sections 1 to 3. The scoring, and the import that overwrites admin edits, are in `wikipedia-ranking-pipeline.md`.
 
-## Not documented here
-
-Cell and gap sizes, colours and tooltip timing are in `setup/STYLE_GUIDE/content-patterns.md` §9.14
-and `setup/STYLE_GUIDE/animation.md`. Signal weights and caps are in `Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md`. The clipboard
-text layout is in `buildClipboardText()` in `frontend/assets/js/wikipedia.js`.
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `SIGNAL_DICTIONARY` keeps the row order of the weights table in `Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md`. `wikipedia-signals.test.js` holds its own copy of the order, so only the guide test reads the table | Wikipedia algorithm | Correct numbers show in the wrong cells, and the grid gradient is false |
+| 2 | Each `wikipedia-cell` and `wikipedia-score` modifier class that `wikipedia.js` builds exists in `wikipedia-quality-grid.css` | None (inside this module) | A cell or the score panel has no colour |
+| 3 | The grid column count in `wikipedia-quality-grid.css` equals `GRID_COLUMNS`, and the up and down steps in `ARROW_STEP` come from `GRID_COLUMNS` | None (inside this module) | Arrow keys move to the wrong cell |
+| 4 | `frontend/debate/wikipedia.html` links `animations.css`, which has the only reduced-motion rule (D-021) | Shared style sheets (`frontend/assets/css/base/animations.css`) | The tooltip still moves for readers who turned motion off |
+| 5 | The tier and band thresholds in `wikipedia.js` equal the values in `setup/STYLE_GUIDE/content-patterns.md` §9.14 | Style guide | The spec is wrong, and a later edit moves the code back |
+| 6 | `SIGNAL_FAMILY_WHITELIST` equals the keys of `FAMILY_STORE_MAP` in `Wikipedia algorithm/vector-sidecar/families.py` | Wikipedia algorithm | A real family is refused, or an unknown one reaches the sidecar and fails |
+| 7 | Each code that `api/lib/vector-sidecar-client.js` puts in a `VectorSidecarError` has an entry in `api/lib/error-codes.js` | Wikipedia algorithm, Server core | A sidecar failure of that kind gets no registry error, and only that rare path shows it |
+| 8 | `api/routes/publish.js` publishes through `wikipediaModel.update()`, so `published_draft` stays in `WRITABLE_COLUMNS` | Publishing | The publish call succeeds, and the article does not change |
+| 9 | Admin rank rows have the classes `draggable-row` and `drag-handle`, and `admin/assets/css/wikipedia.css` styles the `dragging` and `drop-target` classes that `AdminRanking` sets | Admin shell | Dragging stops, or shows no drop position |
+| 10 | The import writes `scored_at`, the model returns it, and the page reads it for the last-updated line | Wikipedia algorithm | The line stays hidden |

@@ -1,12 +1,11 @@
 // Wikipedia route tests — uses node:test + node:assert/strict.
-// Verifies that every route returns encoded E-* error shapes rather than
-// legacy { error: string } bodies (closes Issues.md #137 and #148).
+// Checks the encoded E-* error shapes and the auth gates of the routes.
 //
-// Stubs model, auth, rate-limit, and vector-sidecar modules so the tests
-// exercise the route-level error-path logic without a real database or
-// passkey session.
+// The model, rate limiter and vector sidecar are stubs, so no test opens a
+// database. Auth is a pass-through stub, except in the auth gate tests, which
+// mount the real middleware.
 
-const { test, describe } = require("node:test");
+const { test, describe, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const express = require("express");
 const http = require("http");
@@ -22,8 +21,10 @@ function stubModule(relativePath, exports) {
   Module._cache[p] = { id: p, filename: p, loaded: true, exports };
 }
 
-// Pass-through auth middleware (no session check).
-stubModule("middleware/auth", (req, res, next) => next());
+// Loaded before the stub replaces it in the module cache.
+const requireAuth = require("../middleware/auth");
+const passThroughAuth = (req, res, next) => next();
+stubModule("middleware/auth", passThroughAuth);
 
 // Pass-through rate limiter factory.
 stubModule("middleware/rate-limit", () => (req, res, next) => next());
@@ -120,6 +121,46 @@ function assertEncodedError(body, expectedCode, expectedStatus) {
 }
 
 // ── Tests ────────────────────────────────────────────────────────────────────
+
+describe("Wikipedia routes — auth gates", () => {
+  const modelStub = {
+    getAllAdmin: () => [],
+    update: () => ({ id: 1 }),
+    deleteAll: () => 0,
+    remove: () => true,
+  };
+
+  function createGatedApp() {
+    stubModule("middleware/auth", requireAuth);
+    const app = createApp(modelStub);
+    stubModule("middleware/auth", passThroughAuth);
+    return app;
+  }
+
+  afterEach(() => requireAuth.clearSessions());
+
+  for (const [method, reqPath, passStatus] of [
+    ["GET", "/wikipedia/admin", 200],
+    ["PUT", "/wikipedia/1", 200],
+    ["DELETE", "/wikipedia", 200],
+    ["DELETE", "/wikipedia/1", 204],
+  ]) {
+    test(`${method} ${reqPath} returns 401 without a session`, async () => {
+      const res = await request(createGatedApp(), { method, path: reqPath });
+      assert.equal(res.status, 401);
+    });
+
+    test(`${method} ${reqPath} passes through with a session`, async () => {
+      const cookie = `sid=${requireAuth.createSession("test")}`;
+      const res = await request(createGatedApp(), {
+        method,
+        path: reqPath,
+        headers: { cookie },
+      });
+      assert.equal(res.status, passStatus);
+    });
+  }
+});
 
 describe("Wikipedia routes — encoded error shapes", () => {
   test("GET /:slug — returns E-PERSIST-004 when article not found", async () => {

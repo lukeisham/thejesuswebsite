@@ -6,10 +6,13 @@
         <title>Wikipedia Ranking — Admin</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
         <link rel="stylesheet" href="../assets/css/wikipedia.css" />
+        <link rel="stylesheet" href="/assets/css/components/toasts.css" />
+        <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
         <script defer src="../assets/js/admin-ranking.js"></script>
+        <script type="module" src="../assets/js/admin-toasts.js"></script>
     </head>
     <body>
         <div class="admin-shell">
@@ -133,6 +136,9 @@
         </div>
 
         <script>
+            // Uses AdminAuth (auth.js), Admin (admin.js) and AdminRanking
+            // (admin-ranking.js). Reads and writes api/routes/wikipedia.js.
+            // admin/tests/wikipedia.test.js runs this script from the file text.
             document.addEventListener('DOMContentLoaded', async function () {
                 const main = document.getElementById("wikipedia-content");
                 const loadingEl = document.getElementById("wiki-loading");
@@ -145,6 +151,7 @@
                 }
 
                 var articles = [];
+                var safeHref;
 
                 function renderError(msg) {
                     if (loadingEl) loadingEl.remove();
@@ -156,6 +163,9 @@
                 }
 
                 try {
+                    // This classic script cannot use a static import, and the
+                    // URL check must not be copied (SR-4).
+                    ({ safeHref } = await import("/assets/js/utils/safe-url.js"));
                     articles = await Admin.api.get("/wikipedia/admin");
                     main.removeChild(loadingEl);
 
@@ -173,7 +183,6 @@
                     return;
                 }
 
-                // Sort by rank number
                 articles.sort(function (a, b) {
                     return (
                         (a.wikipedia_article_rank_number || 0) -
@@ -181,7 +190,6 @@
                     );
                 });
 
-                // Build rank list container
                 var listEl = document.createElement("ul");
                 listEl.className = "rank-list";
                 listEl.id = "rank-list";
@@ -208,7 +216,6 @@
                         row.dataset.id = article.id;
                         row.setAttribute("draggable", "false");
 
-                        // Drag handle
                         var handle = document.createElement("span");
                         handle.className = "drag-handle";
                         handle.setAttribute("tabindex", "0");
@@ -220,13 +227,11 @@
                         handle.textContent = "⠿";
                         row.appendChild(handle);
 
-                        // Rank position
                         var pos = document.createElement("span");
                         pos.className = "rank-position";
                         pos.textContent = idx + 1;
                         row.appendChild(pos);
 
-                        // Info: title + URL
                         var info = document.createElement("div");
                         info.className = "rank-info";
 
@@ -238,21 +243,24 @@
 
                         var urlEl = document.createElement("div");
                         urlEl.className = "rank-url";
-                        if (article.wikipedia_article_url) {
+                        var href = safeHref(article.wikipedia_article_url);
+                        if (href) {
                             var a = document.createElement("a");
-                            a.href = article.wikipedia_article_url;
+                            a.href = href;
                             a.target = "_blank";
                             a.rel = "noopener";
                             a.textContent = article.wikipedia_article_url;
                             urlEl.appendChild(a);
                         } else {
-                            urlEl.textContent = "\u2014";
+                            // A rejected URL stays visible as text, so the
+                            // admin can see and correct it.
+                            urlEl.textContent =
+                                article.wikipedia_article_url || "\u2014";
                         }
                         info.appendChild(urlEl);
 
                         row.appendChild(info);
 
-                        // Meta: date, pluses, minuses
                         var meta = document.createElement("div");
                         meta.className = "rank-meta";
 
@@ -282,7 +290,6 @@
 
                         row.appendChild(meta);
 
-                        // Publish/Draft toggle button
                         var pubBtn = document.createElement("button");
                         pubBtn.type = "button";
                         pubBtn.className = "admin-btn admin-btn--sm publish-toggle-btn";
@@ -298,7 +305,6 @@
                         });
                         row.appendChild(pubBtn);
 
-                        // Delete button
                         var deleteBtn = document.createElement("button");
                         deleteBtn.type = "button";
                         deleteBtn.className =
@@ -333,7 +339,6 @@
 
                 renderRows();
 
-                // Save order function — updates rank numbers
                 async function saveOrder() {
                     var btnSave = document.getElementById("btn-save-order");
                     btnSave.disabled = true;
@@ -361,8 +366,6 @@
                 document
                     .getElementById("btn-save-order")
                     .addEventListener("click", saveOrder);
-
-                // ── Delete All ────────────────────────────────────────────
 
                 document
                     .getElementById("btn-delete-all")
@@ -395,12 +398,12 @@
                         }
                     });
 
-                // Initialize ranking drag module
                 AdminRanking.init("#rank-list", {
                     itemSelector: ".draggable-row",
                     handleSelector: ".drag-handle",
                     save: async function (orders) {
-                        // Reorder articles array to match DOM order
+                        // AdminRanking (admin-ranking.js) moves the rows
+                        // before this call, so the DOM holds the new order.
                         var idMap = {};
                         articles.forEach(function (a) {
                             idMap[a.id] = a;
@@ -414,20 +417,28 @@
                         });
                         articles = reordered;
 
-                        // Re-render to update position numbers
                         renderRows();
 
-                        // Update rank numbers via API
                         var promises = articles.map(function (article, i) {
                             return Admin.api.put("/wikipedia/" + article.id, {
                                 wikipedia_article_rank_number: i + 1,
                             });
                         });
-                        await Promise.all(promises);
+                        try {
+                            await Promise.all(promises);
+                        } catch (err) {
+                            // window.showToast comes from admin-toasts.js. The
+                            // rethrow lets AdminRanking log the cause.
+                            if (typeof window.showToast === "function") {
+                                window.showToast(
+                                    "Failed to save order: " + err.message,
+                                    "error",
+                                );
+                            }
+                            throw err;
+                        }
                     },
                 });
-
-                // ── Add Article inline form ─────────────────────────────────────────
 
                 var addBar = document.createElement("div");
                 addBar.className = "rank-actions-bar";
@@ -490,7 +501,6 @@
 
                     inlineForm.appendChild(fields);
 
-                    // Published checkbox
                     var checkboxRow = document.createElement("div");
                     checkboxRow.style.cssText = "display:flex;align-items:center;gap:var(--space-sm);";
                     var pubCheckbox = document.createElement("input");
@@ -525,7 +535,7 @@
                     actions.appendChild(cancelBtn);
                     inlineForm.appendChild(actions);
 
-                    // Auto slug from title
+                    // The slug follows the title until the admin edits it.
                     var slugAuto = true;
                     titleInput.addEventListener("input", function () {
                         if (slugAuto) {
@@ -579,8 +589,6 @@
                 }
 
                 buildInlineForm();
-
-                // ── Bulk Upload section ──────────────────────────────────────────
 
                 var bulkDetails = document.createElement("details");
                 bulkDetails.style.cssText =
@@ -695,11 +703,14 @@
                             articles.push(result);
                             added++;
                         } catch (err) {
+                            console.warn(
+                                "Bulk upload: line " + (i + 1) + " failed:",
+                                err,
+                            );
                             skipped++;
                         }
                     }
 
-                    // Re-sort by rank so new rows take their correct positions
                     articles.sort(function (a, b) {
                         return (
                             (a.wikipedia_article_rank_number || 0) -

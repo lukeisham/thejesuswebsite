@@ -14,7 +14,9 @@
  *
  * Each `key` is identical, one-to-one, to `KNOWN_SIGNAL_KEYS` in
  * `api/scripts/import-wikipedia-scoring.js` — see the key-parity test in
- * `wikipedia-signals.test.js`.
+ * `wikipedia-signals.test.js`. frontend/assets/js/wikipedia.js imports the
+ * dictionary and both helpers to build the grid, the JSON block and the
+ * clipboard text.
  *
  * @module utils/wikipedia-signals
  */
@@ -62,17 +64,6 @@ export const SIGNAL_DICTIONARY = [
   { key: 'referencing_quality', name: 'Wikipedia referencing', capMagnitude: 9, polarity: 'negative' },
   { key: 'no_bible_verse', name: 'No Bible verse cited', capMagnitude: 10, polarity: 'negative' },
 ];
-
-/** Lookup map built once for O(1) access by `signal_key`. */
-const SIGNAL_BY_KEY = new Map(SIGNAL_DICTIONARY.map((entry) => [entry.key, entry]));
-
-/**
- * @param {string} key
- * @returns {SignalDictEntry|undefined}
- */
-export function getSignalDictEntry(key) {
-  return SIGNAL_BY_KEY.get(key);
-}
 
 /**
  * How fully a signal fired, as a 0..1 ratio of |contribution| to |cap|.
