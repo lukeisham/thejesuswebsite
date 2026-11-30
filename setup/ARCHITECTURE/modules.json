@@ -33,7 +33,22 @@
         "admin/diagrams/arbor.html",
         "api/routes/arbor.js",
         "api/models/arbor.model.js",
-        "admin/assets/js/cluster-logic-bridge/edge-path-bridge.js"
+        "admin/assets/js/cluster-logic-bridge/edge-path-bridge.js",
+        "admin/assets/css/admin-diagrams/arbor-canvas.css",
+        "admin/assets/css/admin-diagrams/arbor-connect-menu.css",
+        "admin/assets/css/admin-diagrams/arbor-edge-menu.css",
+        "admin/assets/css/admin-diagrams/arbor-edge-reroute.css",
+        "admin/assets/css/admin-diagrams/arbor-panel-form.css",
+        "admin/assets/css/admin-diagrams/arbor-panel.css",
+        "admin/assets/css/admin-diagrams/arbor-pen-badges.css",
+        "admin/assets/css/admin-diagrams/arbor-pen-base.css",
+        "admin/assets/css/admin-diagrams/arbor-pen-chips.css",
+        "admin/assets/css/admin-diagrams/arbor-tokens.css",
+        "admin/assets/css/admin-diagrams/arbor-toolbar.css",
+        "admin/assets/css/admin-diagrams/arbor-zoom.css",
+        "admin/assets/css/admin-diagrams/arbor.css",
+        "frontend/assets/css/pages/arbor.css",
+        "frontend/assets/css/pages/arbor/arbor-nodes.css"
       ]
     },
     {
@@ -240,7 +255,8 @@
         "api/services/ua-parser.js",
         "api/services/geoip.js",
         "api/scripts/import-geoip.js",
-        "api/lib/analytics-retention.js"
+        "api/lib/analytics-retention.js",
+        "admin/assets/css/analytics.css"
       ]
     },
     {
@@ -278,7 +294,69 @@
         "admin/blog/",
         "admin/news/",
         "admin/resources/",
-        "admin/identifiers/"
+        "admin/identifiers/",
+        "admin/assets/css/admin-components/evidence-editor-relations.css",
+        "admin/assets/css/admin-components/resources-list.css",
+        "admin/assets/css/evidence-bulk.css",
+        "admin/assets/css/evidence.css",
+        "admin/assets/css/identifiers.css",
+        "admin/assets/css/news.css",
+        "admin/assets/js/admin-identifiers.js",
+        "admin/assets/js/admin-resources-pen.js",
+        "admin/assets/js/admin-resources-topic.js",
+        "api/lib/journal-field-validation.js",
+        "api/models/content.model.js",
+        "api/routes/content.js",
+        "frontend/assets/css/pages/blog.css",
+        "frontend/assets/css/pages/challenge-detail.css",
+        "frontend/assets/css/pages/challenge-list.css",
+        "frontend/assets/css/pages/debate.css",
+        "frontend/assets/css/pages/essays-list.css",
+        "frontend/assets/css/pages/evidence.css",
+        "frontend/assets/css/pages/evidence/evidence-list.css",
+        "frontend/assets/css/pages/journal-body.css",
+        "frontend/assets/css/pages/journal-footer.css",
+        "frontend/assets/css/pages/journal-header.css",
+        "frontend/assets/css/pages/journal-responses.css",
+        "frontend/assets/css/pages/journal-two-column.css",
+        "frontend/assets/css/pages/news-and-blog.css",
+        "frontend/assets/css/pages/news.css",
+        "frontend/assets/css/pages/resources-index.css",
+        "frontend/assets/css/pages/resources.css",
+        "frontend/contextual-essays/[slug].html",
+        "frontend/contextual-essays/index.html",
+        "frontend/debate/academic-challenges.html",
+        "frontend/debate/academic-challenges/[slug].html",
+        "frontend/debate/historiography/[slug].html",
+        "frontend/debate/historiography/index.html",
+        "frontend/debate/index.html",
+        "frontend/debate/popular-challenges.html",
+        "frontend/debate/popular-challenges/[slug].html",
+        "frontend/debate/responses/[slug].html",
+        "frontend/debate/responses/index.html",
+        "frontend/evidence/[slug].html",
+        "frontend/evidence/index.html",
+        "frontend/news-and-blog/blog/[slug].html",
+        "frontend/news-and-blog/blog/index.html",
+        "frontend/news-and-blog/index.html",
+        "frontend/news-and-blog/news/[slug].html",
+        "frontend/news-and-blog/news/index.html",
+        "frontend/resources/apologetics.html",
+        "frontend/resources/events.html",
+        "frontend/resources/external-witnesses.html",
+        "frontend/resources/index.html",
+        "frontend/resources/internal-witnesses.html",
+        "frontend/resources/manuscripts.html",
+        "frontend/resources/miracles.html",
+        "frontend/resources/objects.html",
+        "frontend/resources/ot-verses.html",
+        "frontend/resources/parables.html",
+        "frontend/resources/people.html",
+        "frontend/resources/places.html",
+        "frontend/resources/sermons-and-sayings.html",
+        "frontend/resources/sites.html",
+        "frontend/resources/sources.html",
+        "frontend/resources/world-events.html"
       ]
     },
     {
@@ -332,7 +410,35 @@
         "admin/assets/js/admin-editor-utils.js",
         "admin/assets/js/admin-layout.js",
         "admin/assets/js/admin-ranking.js",
-        "admin/assets/js/admin-canvas-zoom.js"
+        "admin/assets/js/admin-canvas-zoom.js",
+        "admin/assets/css/admin-base/reset.css",
+        "admin/assets/css/admin-base/typography.css",
+        "admin/assets/css/admin-base/variables.css",
+        "admin/assets/css/admin-components/admin-editor-new-forms.css",
+        "admin/assets/css/admin-components/admin-editor-shared-forms.css",
+        "admin/assets/css/admin-components/admin-filter-bar.css",
+        "admin/assets/css/admin-components/admin-list-page.css",
+        "admin/assets/css/admin-components/buttons.css",
+        "admin/assets/css/admin-components/cards.css",
+        "admin/assets/css/admin-components/figure-captions.css",
+        "admin/assets/css/admin-components/footnotes-panel.css",
+        "admin/assets/css/admin-components/forms.css",
+        "admin/assets/css/admin-components/modals.css",
+        "admin/assets/css/admin-components/tables.css",
+        "admin/assets/css/admin-components/toasts.css",
+        "admin/assets/css/admin-diagrams/holding-pen-panel.css",
+        "admin/assets/css/admin-layout/grid.css",
+        "admin/assets/css/admin-layout/sidebar.css",
+        "admin/assets/css/admin-layout/topbar-actions.css",
+        "admin/assets/css/admin.css",
+        "admin/assets/js/admin-editor-scaffold.js",
+        "admin/assets/js/admin-figure-captions.js",
+        "admin/assets/js/admin-figure-shortcodes.js",
+        "admin/assets/js/admin-footnotes-panel.js",
+        "admin/assets/js/admin-form-builder.js",
+        "admin/assets/js/admin-shortcode-help.js",
+        "admin/assets/js/dashboard.js",
+        "admin/index.html"
       ]
     },
     {
@@ -370,7 +476,171 @@
         "scripts/send-to-main.sh",
         "scripts/pull-from-github.sh",
         "setup/SKILLS/!SyncToHome/",
-        "dev-proxy.js"
+        "dev-proxy.js",
+        "api/scripts/run-lighthouse.js"
+      ]
+    },
+    {
+      "name": "Public design tokens",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/css/base/animations.css",
+        "frontend/assets/css/base/invisible-header.css",
+        "frontend/assets/css/base/reset.css",
+        "frontend/assets/css/base/typography.css",
+        "frontend/assets/css/base/variables.css"
+      ]
+    },
+    {
+      "name": "Public components",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/css/components/badges.css",
+        "frontend/assets/css/components/breadcrumbs.css",
+        "frontend/assets/css/components/breakout.css",
+        "frontend/assets/css/components/buttons.css",
+        "frontend/assets/css/components/cards.css",
+        "frontend/assets/css/components/content-table.css",
+        "frontend/assets/css/components/cookie-consent.css",
+        "frontend/assets/css/components/empty-states.css",
+        "frontend/assets/css/components/figures.css",
+        "frontend/assets/css/components/icons.css",
+        "frontend/assets/css/components/inline-citation.css",
+        "frontend/assets/css/components/loading.css",
+        "frontend/assets/css/components/sidebar.css",
+        "frontend/assets/css/components/tables.css",
+        "frontend/assets/css/components/toasts.css",
+        "frontend/assets/css/components/verse-blocks.css",
+        "frontend/assets/css/layout/footer.css",
+        "frontend/assets/css/layout/grid.css",
+        "frontend/assets/css/layout/navigation.css",
+        "frontend/assets/css/layout/navigation/navigation-responsive.css"
+      ]
+    },
+    {
+      "name": "Public page shell",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "api/scripts/stamp-about-dates.js",
+        "api/scripts/strip-void-closing-tags.js",
+        "frontend/404.html",
+        "frontend/about.html",
+        "frontend/assets/css/pages/about.css",
+        "frontend/assets/css/pages/donation.css",
+        "frontend/assets/css/pages/home.css",
+        "frontend/index.html"
+      ]
+    },
+    {
+      "name": "Search",
+      "layer": 3,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "api/models/search.model.js",
+        "api/routes/search.js",
+        "frontend/assets/css/components/filters.css",
+        "frontend/assets/css/components/filters/filter-chips.css",
+        "frontend/assets/css/components/infinite-scroll.css",
+        "frontend/assets/css/components/search.css",
+        "frontend/assets/css/components/search/search-results.css",
+        "frontend/evidence/search.html"
+      ]
+    },
+    {
+      "name": "Sources",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/assets/css/admin-components/mla-sources.css",
+        "admin/assets/js/admin-mla-sources.js",
+        "api/models/mla-source.model.js",
+        "api/routes/sources.js"
+      ]
+    },
+    {
+      "name": "Uploads and images",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/assets/css/admin-components/image-picker.css",
+        "admin/assets/css/admin-components/insert-image.css",
+        "admin/assets/js/admin-image-picker.js",
+        "admin/assets/js/admin-insert-image.js",
+        "api/lib/image-display-copy.js",
+        "api/lib/image-standardize.js",
+        "api/routes/uploads.js",
+        "api/scripts/backfill-evidence-images.js",
+        "api/scripts/standardize-existing-uploads.js"
+      ]
+    },
+    {
+      "name": "Drafts",
+      "layer": 3,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "api/models/drafts.model.js",
+        "api/routes/drafts.js"
+      ]
+    },
+    {
+      "name": "Site settings",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/assets/css/settings.css",
+        "admin/settings/index.html",
+        "api/models/site-settings.model.js",
+        "api/routes/site-settings.js"
+      ]
+    },
+    {
+      "name": "Sign-in",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/assets/js/passkey.js",
+        "admin/auth/login.css",
+        "admin/auth/login.html",
+        "admin/auth/register.css",
+        "admin/auth/register.html",
+        "api/routes/auth.js",
+        "api/routes/dev-bypass.js",
+        "api/routes/passkey.js"
+      ]
+    },
+    {
+      "name": "Credentials",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/assets/css/admin-components/credential-list.css",
+        "admin/assets/js/admin-credentials.js",
+        "api/models/credential.model.js",
+        "api/scripts/cleanup-credentials.js"
+      ]
+    },
+    {
+      "name": "Collections",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "admin/collections/index.html",
+        "api/models/collection.model.js",
+        "api/routes/collections.js"
       ]
     }
   ]
