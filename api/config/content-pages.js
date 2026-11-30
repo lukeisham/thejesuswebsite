@@ -1,8 +1,8 @@
 // content-pages.js — single source of truth for publishable content types.
 //
 // Every entry maps a URL-friendly type key to its template, output directory,
-// public URL pattern, and DB columns. services/page-generator.js,
-// scripts/regenerate-pages.js and scripts/preload-modules.js read it.
+// public URL pattern, and DB columns. services/page-generator.js and
+// scripts/regenerate-pages.js read it.
 // scripts/generate-sitemap.js keeps its own list, so a URL changed here must
 // change there too.
 //

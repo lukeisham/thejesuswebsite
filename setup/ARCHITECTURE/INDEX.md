@@ -187,8 +187,8 @@ not marked deprecated or moved to a history section. There is no archive here;
 git already is one.
 
 > **Not in CI.** These docs and the checker are `.gitignore` exceptions, so
-> they are on GitHub and the VPS. No CI job runs the checker. The Definition
-> of done is the only enforcement point.
+> they are on GitHub and the VPS. No CI job runs the checker. Section 4.2 is
+> the only enforcement point.
 
 ---
 
@@ -206,7 +206,7 @@ git already is one.
 | [`image-display.md`](image-display.md) | Figures vs thumbnails — the two image patterns, figure numbering, lazy loading |
 | [`esv-api.md`](esv-api.md) | ESV verse proxy and the `data-esv-ref` client contract |
 | [`analytics.md`](analytics.md) | Page-view analytics: what the browser sends, what the server derives, the public write route and the admin reads |
-| [`journal-article-fields.md`](journal-article-fields.md) | Abstract, response strength and footnotes: columns, the `[fn:N]` marker, validation limits shared with the admin |
+| [`journal-article-fields.md`](journal-article-fields.md) | Abstract, response strength and footnotes: columns and the `[fn:N]` marker |
 | [`timeline.md`](timeline.md) | Timeline: offsets and geometry shared by the editor and the public page, era band, zoom stacks, labels, snapshot |
 | [`arbor.md`](arbor.md) | Arbor: the edge route shared by the editor and the public page |
 | [`maps.md`](maps.md) | Maps: pins shared by the editor and the public page, the feature data behind the map images, and the first-paint snapshot |

@@ -82,8 +82,8 @@ const HISTORIOGRAPHY_COLUMNS = {
 
 function checkSlug(value, storedSlug) {
   if (value === undefined) return null;
-  // An unchanged slug passes so a row saved before the pattern existed can
-  // still be edited; only a new slug has to match.
+  // A stored slug can break the pattern, and its row must stay editable, so
+  // only a changed slug has to match.
   if (value === storedSlug) return null;
   if (typeof value !== "string" || !SLUG_PATTERN.test(value)) {
     return { field: "slug", errorDef: ERRORS.INVALID_SLUG, extra: {} };
@@ -183,7 +183,7 @@ function checkFootnotes(value) {
  *   `allowStrength` is true only for responses; a `strength` key on any other
  *   type is an error. `columns` is one of the exported column specs; when
  *   omitted only the journal fields and the slug are checked. `storedSlug` is
- *   the row's current slug on PUT, so an unchanged legacy slug is accepted.
+ *   the row's current slug on PUT, so an unchanged slug is accepted.
  * @returns {FieldProblem|null} The first problem found, or null when valid.
  *   Pass `field`, `errorDef` and `extra` to `sendValidationError()`.
  */

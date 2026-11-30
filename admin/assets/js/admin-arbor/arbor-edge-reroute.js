@@ -11,9 +11,10 @@
  * by one grid step, because each pointer control on a visual needs a keyboard
  * equivalent (setup/ARCHITECTURE/accessibility.md).
  *
- * Depends on AdminArborCanvas for coordinate conversion, AdminArborGeometry
- * for node dimensions, and AdminArborEdges for the shared computeEdgePath
- * (exposed there as Edges.computeEdgePath) and edge persistence helper.
+ * arbor-edges.js calls Reroute.enter(). Depends on AdminArborCanvas for
+ * coordinate conversion, AdminArborGeometry for node dimensions,
+ * AdminArborEdges for computeEdgePath and the redraw after a save,
+ * UpdateRecord for the write and window.showToast for messages.
  *
  * @module admin-arbor/arbor-edge-reroute
  */
@@ -23,7 +24,7 @@ window.AdminArborEdgeReroute = {};
 (function () {
   const Reroute = window.AdminArborEdgeReroute;
 
-  /** Grid step (px, diagram space) — matches EDGE_PARALLEL_OFFSET in arbor-edges.js. */
+  /** Grid step (px, diagram space) — matches EDGE_PARALLEL_OFFSET in frontend/assets/js/cluster-logic/edge-path.js. */
   const GRID_SIZE = 12;
 
   /* ── Pure helpers (independently testable — no DOM) ──────────────────────────── */
@@ -104,7 +105,7 @@ window.AdminArborEdgeReroute = {};
   };
 
   /**
-   * Build the PATCH payload for committing a re-route. An empty array clears
+   * Build the PUT payload for committing a re-route. An empty array clears
    * routing back to null (default orthogonal path) rather than persisting an
    * empty array, matching the model's null-means-default contract.
    *
@@ -262,7 +263,7 @@ window.AdminArborEdgeReroute = {};
     var handle = document.createElementNS(ns, "circle");
     handle.setAttribute("cx", String(x));
     handle.setAttribute("cy", String(y));
-    // Both radii keep the hit target >= 12px diameter (CSS-2 minimum).
+    // Both radii keep the pointer target at least 12px across.
     handle.setAttribute("r", isAddHandle ? "6" : "7");
     handle.setAttribute(
       "class",

@@ -12,8 +12,9 @@
 //
 // Used by admin/tests/cluster-logic-bridges.test.js,
 // admin/tests/admin-timeline.test.js, admin-timeline-node-drag.test.js,
-// admin-timeline-node-bounds.test.js and maps.test.js. The guide
-// setup/ARCHITECTURE/visual-placement.md ("Admin editors reuse public code through bridges") says why bridges must stay pure.
+// admin-timeline-node-bounds.test.js and maps.test.js. The Cross-module
+// behaviour table of setup/ARCHITECTURE/visual-placement.md says why bridges
+// must stay pure.
 
 const fs = require("fs");
 const path = require("path");

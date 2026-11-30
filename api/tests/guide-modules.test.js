@@ -590,7 +590,7 @@ const linkFiles = unique([
 ]).filter((f) => /\.(js|html|sh)$/.test(f));
 const layerByName = new Map(modules.map((m) => [m.name, m.layer]));
 
-/** The copy of a /assets/ path that exists. The file's own app is searched first (D-017). */
+/** The copy of a /assets/ path that exists. The file's own app is searched first, because each app has its own /assets/. */
 function assetTarget(fromFile, spec) {
   const roots = fromFile.startsWith("admin/") ? ["admin", "frontend"] : ["frontend", "admin"];
   return roots.map((root) => `${root}${spec}`).find((c) => exists(c) && fs.statSync(path.join(REPO, c)).isFile());

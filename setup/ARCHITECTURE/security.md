@@ -3,7 +3,7 @@
 Visitors and AI agents read public content, while only the signed-in admin changes it. This guide keeps the browser protections, the admin session and the public agent endpoint working as one set.
 
 **Source of truth:** `deploy/nginx-http.conf` — wins any disagreement with this doc about the page policy.
-**Spans:** `deploy/nginx-http.conf`, `deploy/nginx.conf`, `api/middleware/security-headers.js`, `api/middleware/auth.js`, `api/routes/auth.js`, `api/routes/uploads.js`, `mcp-server/server.js`, `scripts/pm2-apply.js`, `README.md`, `mcp-server/README.md`, `mcp-server/.env.example`, `frontend/llms.txt`, `frontend/.well-known/llms.txt`, `api/tests/auth.test.js`, `api/tests/guide-security.test.js` — change one, check the others.
+**Spans:** `deploy/nginx-http.conf`, `deploy/nginx.conf`, `api/middleware/security-headers.js`, `api/middleware/auth.js`, `api/routes/auth.js`, `mcp-server/server.js`, `scripts/pm2-apply.js`, `README.md`, `mcp-server/README.md`, `mcp-server/.env.example`, `frontend/llms.txt`, `frontend/.well-known/llms.txt`, `api/tests/auth.test.js`, `api/tests/guide-security.test.js` — change one, check the others.
 
 ## 1. Invariants
 
@@ -17,7 +17,7 @@ Visitors and AI agents read public content, while only the signed-in admin chang
 | The MCP process listens on `127.0.0.1` only. `location /mcp` in `deploy/nginx.conf` proxies to it and keeps `limit_req`, `limit_conn`, `client_max_body_size` and `access_log` | The rate limits, the body cap and the log exist only in nginx. The Node process has none of them | A listener on every interface lets a client reach the process directly and skip all four |
 | Files that name the MCP or API address for agents use the bare domain. The `www` redirects in `deploy/nginx.conf` use `308` | A `301` lets a client repeat a POST as a GET, and the MCP endpoint takes only POST for tool calls | An agent that follows a `www` link gets a `400`. A GET to the site still works, so nothing else shows it |
 
-Rows 1, 2, 6 and 7 are enforced by `api/tests/guide-security.test.js` (TEST-10). Row 5 is enforced by behaviour tests in `api/tests/auth.test.js`. The upload rule moved to `uploads-and-images.md`. The other rows are not.
+Rows 1, 2, 6 and 7 are enforced by `api/tests/guide-security.test.js` (TEST-10). Row 5 is enforced by behaviour tests in `api/tests/auth.test.js`. The upload rule is in `uploads-and-images.md`. The other rows are not.
 
 ## 2. Shape
 

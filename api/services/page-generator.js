@@ -263,8 +263,6 @@ function removePage(type, slug) {
     return { ok: false, error: "A slug is required." };
   }
 
-  // Reject reserved filenames (JS-2: defensive reject — never unlink static
-  // assets or templates through the remove-page path).
   if (slug === "index" || slug === "[slug]") {
     return {
       ok: false,

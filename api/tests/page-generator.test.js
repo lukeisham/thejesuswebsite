@@ -11,10 +11,8 @@ const os = require("os");
 const Module = require("module");
 const { createTestDb } = require("./helpers/db");
 
-// In-memory database with full schema applied.
 const db = createTestDb();
 
-// Mock the config module so the generator uses our test DB.
 const configPath = require.resolve(path.resolve(__dirname, "..", "config"));
 Module._cache[configPath] = {
   id: configPath,
@@ -23,11 +21,9 @@ Module._cache[configPath] = {
   exports: db,
 };
 
-// We need to mock the content-pages config to point to a temp directory
-// instead of the real frontend/ paths. We'll use Module._cache to override it.
+// Pages are written to a temporary directory, never to frontend/ (TEST-4).
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "page-gen-test-"));
 
-// Copy the real template files to the temp dir so we can use them as templates.
 const realEvidenceTemplate = path.resolve(
   __dirname,
   "..",
@@ -43,7 +39,6 @@ fs.copyFileSync(
   path.join(tempEvidenceDir, "[slug].html"),
 );
 
-// Override the content-pages config to use temp paths.
 const contentPagesPath = require.resolve(
   path.resolve(__dirname, "..", "config", "content-pages"),
 );
@@ -99,7 +94,6 @@ function clearAll() {
 }
 
 afterEach(() => {
-  // Clean up generated files from the output dirs.
   for (const dir of [
     tempEvidenceDir,
     path.join(tmpDir, "contextual-essays"),
@@ -177,11 +171,8 @@ describe("generatePage", () => {
     const result = generatePage("evidence", "test-item");
     const output = fs.readFileSync(result.path, "utf8");
 
-    // Ampersand in title should be escaped.
     assert.ok(output.includes("Test &amp; Evidence"));
-    // Quotes in description should be escaped.
     assert.ok(output.includes("&quot;quotes&quot;"));
-    // Raw ampersand should not appear in the title.
     assert.ok(!output.includes("<title>Test & Evidence"));
   });
 
@@ -309,7 +300,6 @@ describe("generatePage", () => {
     const result = generatePage("evidence", "test-item");
     const output = fs.readFileSync(result.path, "utf8");
 
-    // Count <h1 occurrences (case-insensitive).
     const h1Matches = output.match(/<h1[ >]/gi);
     // The template has exactly one <h1> — the sr-only page heading.
     assert.ok(h1Matches);
@@ -317,7 +307,6 @@ describe("generatePage", () => {
   });
 
   test("generates page for type without description column", () => {
-    // essays don't have a description column — should still work.
     db.prepare(
       `INSERT INTO context_essays (slug, essay_title, published_draft)
        VALUES (?, ?, ?)`,
@@ -328,12 +317,10 @@ describe("generatePage", () => {
 
     const output = fs.readFileSync(result.path, "utf8");
     assert.ok(output.includes("<title>An Essay Title"));
-    // No meta description should be present.
     assert.ok(!output.includes('<meta name="description"'));
   });
 
   test("generates page for type with extraWhere filter", () => {
-    // blog-posts has no extraWhere but we need to test our config
     db.prepare(
       `INSERT INTO blog_posts (slug, blog_title, published_draft)
        VALUES (?, ?, ?)`,
@@ -396,7 +383,6 @@ describe("removePage", () => {
 describe("orphan cleanup (regenerate-pages)", () => {
   beforeEach(() => {
     clearAll();
-    // Ensure output dirs are clean before each test.
     for (const dir of [
       tempEvidenceDir,
       path.join(tmpDir, "contextual-essays"),
@@ -414,7 +400,6 @@ describe("orphan cleanup (regenerate-pages)", () => {
   });
 
   test("index.html is never removed (even with no published rows)", () => {
-    // Place a dummy index.html in the essays output dir.
     const essaysDir = path.join(tmpDir, "contextual-essays");
     if (!fs.existsSync(essaysDir)) fs.mkdirSync(essaysDir, { recursive: true });
     fs.writeFileSync(
@@ -423,19 +408,14 @@ describe("orphan cleanup (regenerate-pages)", () => {
       "utf8",
     );
 
-    // Run the regenerate-pages script (which calls cleanOrphans).
-    // Since there are no published essays, cleanOrphans should skip index.html.
-    // We test this by verifying index.html still exists.
     assert.ok(fs.existsSync(path.join(essaysDir, "index.html")));
 
-    // Now run cleanOrphans equivalent logic to confirm it skips index.html.
-    // We can't call cleanOrphans directly (not exported), but we can verify
-    // the invariant: removePage refuses to delete "index".
+    // cleanOrphans() deletes through removePage(), so this refusal protects
+    // index.html.
     const result = removePage("essays", "index");
     assert.ok(!result.ok);
     assert.ok(result.error.includes("Refusing to remove reserved filename"));
 
-    // index.html must still exist.
     assert.ok(fs.existsSync(path.join(essaysDir, "index.html")));
   });
 
@@ -445,19 +425,14 @@ describe("orphan cleanup (regenerate-pages)", () => {
     assert.ok(genResult.ok);
     assert.ok(fs.existsSync(genResult.path));
 
-    // The invariant: removePage only removes files for slugs not in the
-    // published set. Since "keep-me" is published, its file must survive.
-    // We verify by checking the file still exists.
     assert.ok(fs.existsSync(genResult.path));
   });
 
   test("orphaned slug page is removed (not in published set)", () => {
-    // Create a file for a slug that has NO published row.
     const orphanPath = path.join(tempEvidenceDir, "orphan-slug.html");
     fs.writeFileSync(orphanPath, "<html></html>", "utf8");
     assert.ok(fs.existsSync(orphanPath));
 
-    // removePage for "orphan-slug" should succeed (it's not reserved).
     const result = removePage("evidence", "orphan-slug");
     assert.ok(result.ok);
     assert.ok(!fs.existsSync(orphanPath));
@@ -471,16 +446,14 @@ describe("orphan cleanup (regenerate-pages)", () => {
     assert.ok(!result.ok);
     assert.ok(result.error.includes("Refusing to remove reserved filename"));
 
-    // Template must still exist.
     assert.ok(fs.existsSync(templatePath));
   });
 });
 
-// ── gitTrackedHtml guard regression (JS-2) ───────────────────────────────────
-// These tests verify the git-tracked-file guard added in commit 92016d5
-// (“Fix orphan cleanup deleting static pages”) that prevents cleanOrphans()
-// from deleting hand-authored static .html files (arbor.html, search.html)
-// that have no matching DB row.
+// ── gitTrackedHtml guard (JS-2) ──────────────────────────────────────────────
+// Hand-written pages such as arbor.html and search.html have no database row,
+// so cleanOrphans() in scripts/regenerate-pages.js must skip git-tracked files
+// or it deletes them.
 
 describe("git-tracked file guard (regenerate-pages)", () => {
   const {
@@ -490,7 +463,6 @@ describe("git-tracked file guard (regenerate-pages)", () => {
 
   beforeEach(() => {
     clearAll();
-    // Clean any generated .html files from the evidence output dir.
     if (fs.existsSync(tempEvidenceDir)) {
       const files = fs.readdirSync(tempEvidenceDir);
       for (const f of files) {
@@ -502,8 +474,7 @@ describe("git-tracked file guard (regenerate-pages)", () => {
   });
 
   test("gitTrackedHtml returns git-tracked .html files in a directory", () => {
-    // The temp dir is not a git repo, but the project root is.
-    // Test against the real evidence dir which has arbor.html and search.html tracked.
+    // The temporary directory is outside git, so this reads the real one.
     const realEvidenceDir = path.resolve(
       __dirname,
       "..",
@@ -512,12 +483,9 @@ describe("git-tracked file guard (regenerate-pages)", () => {
       "evidence",
     );
     const tracked = gitTrackedHtml(realEvidenceDir);
-    // git is available in the test environment — should return a Set.
     assert.ok(tracked instanceof Set);
-    // arbor.html and search.html are tracked in git.
     assert.ok(tracked.has("arbor.html"), "arbor.html should be git-tracked");
     assert.ok(tracked.has("search.html"), "search.html should be git-tracked");
-    // [slug].html template is also tracked.
     assert.ok(
       tracked.has("[slug].html"),
       "[slug].html template should be git-tracked",
@@ -525,11 +493,6 @@ describe("git-tracked file guard (regenerate-pages)", () => {
   });
 
   test("cleanOrphans skips git-tracked .html files even with no published row", () => {
-    // Create a dummy file that simulates a git-tracked static page in the temp dir.
-    // We can't use gitTrackedHtml directly on the temp dir (not a repo),
-    // but we can test cleanOrphans behavior by placing a file named like a
-    // git-tracked file and confirming it survives when it has no matching
-    // published DB row.
     const staticFileName = "arbor.html";
     const staticFilePath = path.join(tempEvidenceDir, staticFileName);
     fs.writeFileSync(
@@ -538,17 +501,11 @@ describe("git-tracked file guard (regenerate-pages)", () => {
       "utf8",
     );
 
-    // The file exists.
     assert.ok(fs.existsSync(staticFilePath));
 
-    // At this point there are NO published evidence rows (clearAll was called).
-    // cleanOrphans would normally delete arbor.html as an "orphan" since
-    // "arbor" is not a published slug — but the git-tracked guard should
-    // prevent that. Since the temp dir is not a git repo, gitTrackedHtml
-    // will return null, which triggers the fail-safe: cleanOrphans should
-    // return 0 and delete nothing.
+    // The temporary directory is outside git, so gitTrackedHtml() returns null
+    // and cleanOrphans() must delete nothing.
     const config = require("../config/content-pages").CONTENT_PAGES.evidence;
-    // Override outputDir to point to our temp dir.
     const testConfig = {
       ...config,
       outputDir: tempEvidenceDir,
@@ -556,18 +513,11 @@ describe("git-tracked file guard (regenerate-pages)", () => {
     };
     const removed = cleanOrphans(testConfig, []);
 
-    // When git is unavailable, fail safe: 0 files removed.
     assert.strictEqual(removed, 0);
-    // The static file must survive.
     assert.ok(fs.existsSync(staticFilePath));
   });
 
   test("cleanOrphans removes truly orphaned .html files (not git-tracked)", () => {
-    // This test verifies the happy path: when git IS available and a file
-    // is NOT git-tracked, cleanOrphans should still remove it if it has no
-    // published DB row.
-
-    // Use the real evidence dir from the project (which IS a git repo).
     const realEvidenceDir = path.resolve(
       __dirname,
       "..",
@@ -577,9 +527,8 @@ describe("git-tracked file guard (regenerate-pages)", () => {
     );
     const config = require("../config/content-pages").CONTENT_PAGES.evidence;
 
-    // Temporarily override the content-pages config so that removePage
-    // (called by cleanOrphans) targets the real evidence dir, not the
-    // mocked temp dir.
+    // removePage(), which cleanOrphans() calls, reads the mocked config, so the
+    // mock must name the real directory too.
     const savedEvidence =
       Module._cache[contentPagesPath].exports.CONTENT_PAGES.evidence;
     Module._cache[contentPagesPath].exports.CONTENT_PAGES.evidence = {
@@ -594,43 +543,33 @@ describe("git-tracked file guard (regenerate-pages)", () => {
       type: "evidence",
     };
 
-    // Create a dummy .html file that is NOT git-tracked.
     const orphanFileName = "zzz-test-orphan-do-not-track.html";
     const orphanFilePath = path.join(realEvidenceDir, orphanFileName);
     fs.writeFileSync(orphanFilePath, "<html></html>", "utf8");
 
     try {
-      // Verify the orphan file exists.
       assert.ok(fs.existsSync(orphanFilePath));
 
-      // Confirm it is NOT git-tracked.
       const tracked = gitTrackedHtml(realEvidenceDir);
       assert.ok(
         !tracked.has(orphanFileName),
         "orphan file must not be git-tracked",
       );
 
-      // Run cleanOrphans with an empty published set — the orphan should be deleted.
       const removed = cleanOrphans(testConfig, []);
 
-      // The orphan should have been removed.
       assert.strictEqual(removed, 1);
       assert.ok(!fs.existsSync(orphanFilePath));
     } finally {
-      // Clean up in case the test failed mid-way.
       if (fs.existsSync(orphanFilePath)) {
         fs.unlinkSync(orphanFilePath);
       }
-      // Restore the original mocked config.
       Module._cache[contentPagesPath].exports.CONTENT_PAGES.evidence =
         savedEvidence;
     }
   });
 
   test("git-tracked static files survive cleanOrphans (end-to-end)", () => {
-    // Full integration test: use the real evidence dir, confirm arbor.html
-    // and search.html survive cleanOrphans even though they have no
-    // published DB row with slug "arbor" or "search".
     const realEvidenceDir = path.resolve(
       __dirname,
       "..",
@@ -645,24 +584,19 @@ describe("git-tracked file guard (regenerate-pages)", () => {
       type: "evidence",
     };
 
-    // Verify the static files exist before the test.
     assert.ok(fs.existsSync(path.join(realEvidenceDir, "arbor.html")));
     assert.ok(fs.existsSync(path.join(realEvidenceDir, "search.html")));
 
-    // Confirm they are git-tracked.
     const tracked = gitTrackedHtml(realEvidenceDir);
     assert.ok(tracked.has("arbor.html"));
     assert.ok(tracked.has("search.html"));
 
-    // Run cleanOrphans with an empty published set.
     const removed = cleanOrphans(testConfig, []);
 
-    // The static files must survive.
     assert.ok(fs.existsSync(path.join(realEvidenceDir, "arbor.html")));
     assert.ok(fs.existsSync(path.join(realEvidenceDir, "search.html")));
 
-    // removed count may be >0 if there are other orphan files, but the
-    // key assertion is that the git-tracked files survive.
+    // Other orphans can be present, so the count has no fixed value.
     assert.ok(removed >= 0);
   });
 });

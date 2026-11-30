@@ -20,7 +20,7 @@ node_modules/
 !/setup/scripts/check-architecture-docs.js
 !/setup/plan_template.md
 /scratchpad.md
-# One-off agent scripts and reports. Untracked so they never reach GitHub or the VPS (issue 453).
+# One-off agent scripts and reports. Untracked so they never reach GitHub or the VPS.
 /scratchpad/
 /CLAUDE.local.md
 
@@ -78,8 +78,8 @@ Desktop.ini
 *~
 
 # Generated detail pages (rebuilt on deploy via npm run pages).
-# Brackets are escaped: unescaped [slug] is a glob character class,
-# so the un-ignore patterns silently never matched the template files.
+# Brackets are escaped: unescaped [slug] is a glob character class, and the
+# un-ignore pattern then matches no template file.
 frontend/evidence/single/*.html
 !frontend/evidence/single/\[slug\].html
 frontend/contextual-essays/*.html

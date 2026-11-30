@@ -1,4 +1,4 @@
-// Re-export only — no logic here. See ARCHITECTURE/visual-placement.md, "Admin editors reuse public code through bridges".
+// Re-export only — no logic here. See ARCHITECTURE/visual-placement.md, Cross-module behaviour.
 /**
  * Admin timeline bridge.
  *

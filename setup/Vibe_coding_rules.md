@@ -669,7 +669,7 @@ Columns used in `WHERE`, `JOIN`, or `ORDER BY` are indexed in `schema.sql`. Chec
 `NNN_short_description.sql`, zero-padded, next number up. Never a suffix like `004b`, never two files sharing a number — the runner applies them in `sort` order, so duplicates make that order ambiguous.
 
 **MIG-2 — Applied migrations are immutable.**
-Never edit a migration once it's pushed. `schema_migrations` keys on filename, so the VPS has already recorded it and your edit will never run there — local and production silently diverge. Fix a bad migration with a new one (042 fixes 032).
+Never edit a migration once it's pushed. `schema_migrations` keys on filename, so the VPS has already recorded it and your edit will never run there — local and production silently diverge. Fix a bad migration with a new one.
 
 **MIG-3 — Idempotent and re-runnable.**
 `IF EXISTS` / `IF NOT EXISTS` on every drop and create. Running a migration twice must not error.
@@ -681,7 +681,7 @@ Never edit a migration once it's pushed. `schema_migrations` keys on filename, s
 Open with the bug or need, the fix, and the run command — the style of `042_restore_fts_news_resource_triggers.sql`. The header explains the change. An important schema decision also goes in the decisions log (CORE-4).
 
 **MIG-6 — Verify before you drop.**
-Check `schema.sql` and the migration history for what actually exists before dropping a table, trigger, or column. A dropped trigger that is still in use breaks search re-indexing with no error (032 did this; 042 repaired it).
+Check `schema.sql` and the migration history for what actually exists before dropping a table, trigger, or column. A dropped trigger that is still in use breaks search re-indexing with no error.
 
 **MIG-7 — Destructive changes need explicit confirmation.**
 `DROP TABLE`, `DROP COLUMN`, and bulk `DELETE`/`UPDATE` reach real production content on the next push. Confirm with Luke first — the empty local database is no guide to what's there.

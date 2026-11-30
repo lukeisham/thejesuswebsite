@@ -74,9 +74,9 @@ describe(`${GUIDE} row 1: nginx and the API send the same policy`, () => {
 
 // ── Row 2: inline scripts only in listed pages ────────────────────────────────
 
-// Pages that already carried an inline script when the rule was added. The list
-// only shrinks: move the script into a .js file and remove the page from here.
-const INLINE_SCRIPT_REASON = "page predates this rule";
+// Pages whose inline script has no .js file of its own. The list only shrinks:
+// move the script into a .js file and remove the page from here.
+const INLINE_SCRIPT_REASON = "the inline script is not in a .js file";
 const INLINE_SCRIPT_PAGES = [
   "admin/analytics.html",
   "admin/auth/login.html",
