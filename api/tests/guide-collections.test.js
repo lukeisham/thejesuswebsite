@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -35,6 +35,11 @@ function rowTwoHolds(schemaText, listTexts) {
   );
 }
 
+function rowThreeHolds(modelText) {
+  const publicRead = modelText.match(/function getBySlug\([\s\S]*?\n}\n/)?.[0] ?? "";
+  return /AND e\.published_draft = 1/.test(publicRead);
+}
+
 describe(`${GUIDE} cross-module behaviour`, () => {
   test(`row 1: ${PUBLISH} can publish through ${MODEL}`, () => {
     assert.ok(rowOneHolds(read(MODEL), read(PUBLISH)), `${MODEL} must write published_draft, and ${PUBLISH} must map collections to it. Rule: ${GUIDE}, row 1.`);
@@ -42,6 +47,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 
   test("row 2: the dashboard lists find the table and its columns", () => {
     assert.ok(rowTwoHolds(read(SCHEMA), LISTS.map(read)), `${SCHEMA} or ${LISTS.join(", ")} no longer matches the collections table. Rule: ${GUIDE}, row 2.`);
+  });
+
+  test(`row 3: the public read in ${MODEL} filters draft evidence`, () => {
+    assert.ok(rowThreeHolds(read(MODEL)), `${MODEL} getBySlug must keep only evidence with published_draft = 1. Rule: ${GUIDE}, row 3.`);
   });
 });
 
@@ -54,5 +63,10 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 2: a list that drops the table is rejected", () => {
     const altered = LISTS.map(read).map((text) => text.replace("table: 'collections'", "table: 'other'"));
     assert.ok(!rowTwoHolds(read(SCHEMA), altered));
+  });
+
+  test("row 3: a public read without the evidence filter is rejected", () => {
+    const altered = read(MODEL).replace(" AND e.published_draft = 1", "");
+    assert.ok(!rowThreeHolds(altered));
   });
 });

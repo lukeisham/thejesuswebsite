@@ -31,9 +31,10 @@ Groups evidence records under one title, so that the admin can present related e
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 and 2 by text scan.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 3 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The model lets `update` write `published_draft`, and `api/routes/publish.js` maps `collections` to this model | Publishing | The publish button reports success and the collection keeps its old state |
 | 2 | The `collections` table keeps the columns `id`, `slug`, `title`, `published_draft` and `updated_at`, and the content list and the draft list both name the table | Content index, Drafts | Collections vanish from the dashboard lists, or those lists fail |
+| 3 | The public read by slug returns a linked evidence record only when its `published_draft` is 1 | Evidence records | Visitors and AI agents read draft evidence |

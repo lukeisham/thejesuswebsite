@@ -1,6 +1,8 @@
 // Collection data access — all SQL for the `collections` and `collection_evidence` tables lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
+// routes/collections.js and routes/publish.js call it. publish.js needs `update`
+// to accept published_draft, or publishing a collection has no effect.
 
 const db = require('../config');
 const { pickWritable, generateUniqueSlug, runUpdate, paginate, cachedStatement } = require('./model-helpers');
@@ -23,9 +25,9 @@ const WRITABLE_COLUMNS = [
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible). The
- * count query is a separate, simpler statement — counting post-JOIN rows
- * would inflate the total since collection_evidence fans out per collection.
+ * When they are absent, returns a flat array, so a caller must handle both shapes.
+ * The count query is a separate statement because counting post-JOIN rows would
+ * inflate the total: collection_evidence fans out per collection.
  */
 function getAllPublished(filters = {}) {
     const { page, limit } = filters;
@@ -50,7 +52,8 @@ function getAllPublished(filters = {}) {
 }
 
 /**
- * Single published collection by slug, with all evidence items, or undefined if not found.
+ * Single published collection by slug, with its published evidence, or undefined if not found.
+ * Serves an unauthenticated route, so both published_draft filters must stay (API-5).
  */
 function getBySlug(slug) {
     const collection = cachedStatement(db, 'SELECT ' + ALL_COLUMNS + ' FROM collections WHERE slug = ? AND published_draft = 1')
@@ -72,7 +75,7 @@ function getBySlug(slug) {
             ce.sort_order
         FROM collection_evidence ce
         JOIN evidence e ON ce.evidence_id = e.id
-        WHERE ce.collection_id = ?
+        WHERE ce.collection_id = ? AND e.published_draft = 1
         ORDER BY ce.sort_order, ce.created_at
     `
         )
@@ -82,7 +85,8 @@ function getBySlug(slug) {
 }
 
 /**
- * Single collection by id regardless of publish state — for admin, with evidence.
+ * Single collection by id with all its evidence, drafts included. `create` and `update`
+ * return it, so it must reach signed-in routes only (API-5).
  */
 function getById(id) {
     const collection = db.prepare('SELECT ' + ALL_COLUMNS + ' FROM collections WHERE id = ?').get(id);
@@ -179,7 +183,7 @@ function removeEvidence(collectionId, evidenceId) {
 
 /**
  * Reorder evidence within a collection (drag-to-reorder).
- * Accepts an array of {evidenceId, sortOrder} objects.
+ * Accepts an array of {evidence_id, sort_order} objects: the statement binds those names.
  */
 function reorderEvidence(collectionId, items) {
     const stmt = db.prepare(

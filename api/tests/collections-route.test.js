@@ -1,6 +1,5 @@
-// Collections route tests — uses node:test + node:assert.
-// Minimum coverage proving the API-3 registry conversion: a 404 case and the
-// "slug and title are required" 400 case both return { error: { code, message } }.
+// Collections route tests. Error responses must keep the registry shape
+// { error: { code, message } } (API-3).
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -23,6 +22,7 @@ Module._cache[configPath] = {
 };
 
 const requireAuth = require("../middleware/auth");
+const collectionModel = require("../models/collection.model");
 
 function createApp() {
   const app = express();
@@ -90,6 +90,62 @@ describe("GET /collections/:slug", () => {
 
     assert.equal(result.status, 404);
     assert.equal(result.body.error.code, "E-PERSIST-004");
+  });
+});
+
+describe("GET /collections/:slug published-only evidence", () => {
+  function seedMixedCollection(slug) {
+    const collection = collectionModel.create({ slug, title: "Coll", published_draft: 1 });
+    const insert = testDb.prepare(
+      "INSERT INTO evidence (title, slug, published_draft) VALUES (?, ?, ?)",
+    );
+    for (const [suffix, published] of [["live", 1], ["draft", 0]]) {
+      const evidenceSlug = `${slug}-${suffix}`;
+      collectionModel.addEvidence(collection.id, insert.run(suffix, evidenceSlug, published).lastInsertRowid);
+    }
+    return collection;
+  }
+
+  async function publicEvidenceSlugs(slug) {
+    const result = await request(createApp(), { method: "GET", path: `/collections/${slug}` });
+    assert.equal(result.status, 200);
+    return result.body.evidence.map((item) => item.slug);
+  }
+
+  test("leaves out draft evidence, even with a session cookie", async () => {
+    seedMixedCollection("blocked");
+
+    assert.ok(!(await publicEvidenceSlugs("blocked")).includes("blocked-draft"));
+
+    const signedIn = await request(createApp(), {
+      method: "GET",
+      path: "/collections/blocked",
+      headers: { cookie: authCookie() },
+    });
+    assert.deepEqual(signedIn.body.evidence.map((item) => item.slug), ["blocked-live"]);
+  });
+
+  test("returns published evidence", async () => {
+    seedMixedCollection("permitted");
+
+    assert.deepEqual(await publicEvidenceSlugs("permitted"), ["permitted-live"]);
+  });
+
+  test("the signed-in update response still holds draft evidence", async () => {
+    const collection = seedMixedCollection("admin-read");
+
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: `/collections/${collection.id}`,
+      body: { title: "Renamed" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 200);
+    assert.deepEqual(
+      result.body.evidence.map((item) => item.slug).sort(),
+      ["admin-read-draft", "admin-read-live"],
+    );
   });
 });
 
