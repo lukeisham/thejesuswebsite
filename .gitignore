@@ -20,6 +20,8 @@ node_modules/
 !/setup/scripts/check-architecture-docs.js
 !/setup/plan_template.md
 /scratchpad.md
+# One-off agent scripts and reports. Untracked so they never reach GitHub or the VPS (issue 453).
+/scratchpad/
 /CLAUDE.local.md
 
 # Python build artifacts — placed after the /setup/ re-inclusion block so it

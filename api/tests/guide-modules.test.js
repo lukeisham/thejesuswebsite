@@ -27,13 +27,7 @@ const COVERAGE_TEST_DIR = /(^|\/)(tests?|__tests__)\//;
 // setup/ holds notes, guides and skills, not site code. Its owned parts are listed in modules.json.
 const COVERAGE_EXCLUDED_ROOTS = ["setup/"];
 // Files that no module owns yet. Each entry needs an owner in modules.json. The list only shrinks (AG-4).
-const UNOWNED_KNOWN = [
-  "scratchpad/append_issue_149.py",
-  "scratchpad/append_issue_150.py",
-  "scratchpad/append_issues.py",
-  "scratchpad/fix_v2_path_refs.py",
-  "tools/setup.sh",
-];
+const UNOWNED_KNOWN = [];
 
 const APP_GUIDE = "Website_guide.md";
 const INTENT_CAP = { app: 50, other: 40 };

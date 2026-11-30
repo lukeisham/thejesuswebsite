@@ -1,5 +1,5 @@
 {
-  "complete": false,
+  "complete": true,
   "modules": [
     {
       "name": "API wiring",
@@ -477,6 +477,7 @@
         "scripts/pull-from-github.sh",
         "setup/SKILLS/!SyncToHome/",
         "dev-proxy.js",
+  "tools/setup.sh",
         "api/scripts/run-lighthouse.js"
       ]
     },
