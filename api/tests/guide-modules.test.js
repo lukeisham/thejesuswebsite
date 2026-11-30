@@ -432,7 +432,14 @@ describe(`converted module guides (TEST-10)`, () => {
         }
         return [];
       });
-      assert.ok(taken.length > 0, `${m.name}: the scan found no outside name.`);
+      // A module that takes no outside name writes "None." in Uses. Then the scan must find none,
+      // so a module with no dependency is not forced to name one. Any other module must show one.
+      const claimsNone = /^None\.$/m.test(section(m.guide, "3. Uses") ?? "");
+      if (claimsNone) {
+        assert.deepEqual(taken, [], `${m.guide} Uses says None, but the code takes an outside name.`);
+      } else {
+        assert.ok(taken.length > 0, `${m.name}: the scan found no outside name.`);
+      }
       assert.deepEqual(breaks, [], `MOD-2: ${m.guide} Uses does not match the code.`);
     });
 

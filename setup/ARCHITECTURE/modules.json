@@ -128,7 +128,7 @@
     {
       "name": "Visual placement",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/visual-placement.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/cluster-logic/",
@@ -522,7 +522,7 @@
     {
       "name": "Configuration",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/configuration.md",
       "topic_guides": [],
       "files": [
         "api/config.js",
@@ -532,7 +532,7 @@
     {
       "name": "Database access",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/database-access.md",
       "topic_guides": [],
       "files": [
         "api/models/model-helpers.js",

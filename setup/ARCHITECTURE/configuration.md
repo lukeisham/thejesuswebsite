@@ -1,0 +1,32 @@
+# Configuration
+
+Loads the one environment file, the content-page list and the one SQLite connection. Every part of the API reads its settings and its database from here, so a setting changes in one place.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `.env` | `snapshot` | Operator, at the repo root |
+| `process.env` | `snapshot` | pm2 (`ecosystem.config.js`) and the shell |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `db` | `export` | Analytics, Arbor, Collections, Content index, Credentials, Database access, Debate and historiography records, Deploy and server, Drafts, Essay and response records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `CONTENT_PAGES` | `export` | Publishing |
+| `loadEnv`, `validateProdEnv` | `export` | API wiring |
+
+## 3. Uses
+
+None.
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-configuration.test.js` covers rows 1 to 3 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `loadEnv` runs before the first `require` that reads `process.env`. `api/server.js` calls it on its first code line | API wiring | `DB_PATH` and `RP_ID` keep their defaults, with no error |
+| 2 | `validateProdEnv` stops a production start when `RP_ID` or `ORIGIN` is missing | API wiring | The origin and RP ID checks weaken with no error |
+| 3 | `db` turns foreign keys on for its connection | Every model | Deleting a parent row leaves its child rows behind, with no error |
