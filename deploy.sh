@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # deploy.sh — one-command VPS deploy / setup for thejesuswebsite API + MCP server.
 # Idempotent: safe to run repeatedly. Exits on first error.
+# This script is the source of truth for the deploy order. setup/ARCHITECTURE/deployment.md
+# describes it, and that guide must change when this script changes.
 #
 # Usage: ./deploy.sh
 #

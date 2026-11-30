@@ -19,7 +19,6 @@ const PARTS = ["1. Receives", "2. Exposes", "3. Uses", "4. Cross-module behaviou
 
 // Module guides that progressive review has not converted. The list only shrinks.
 const NOT_YET_CONVERTED = [
-  "deployment.md",
   "wikipedia-ranking-pipeline.md",
 ];
 

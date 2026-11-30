@@ -1,3 +1,5 @@
+# Publishes main to the VPS by calling the deploy webhook, then checks the live site.
+# This file is the source of truth for the step order. setup/ARCHITECTURE/deployment.md describes it.
 name: Deploy to VPS
 
 on:

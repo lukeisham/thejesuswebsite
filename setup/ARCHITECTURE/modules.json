@@ -313,11 +313,19 @@
         "api/scripts/check-live-headers.js",
         "api/scripts/deploy-step-cache.js",
         "api/scripts/import-wikipedia-scoring.js",
+        "api/scripts/version-assets.js",
+        "api/scripts/preload-modules.js",
+        "api/routes/deploy-webhook.js",
+        "api/routes/deploy-status.js",
+        "api/lib/deploy-token.js",
         "deploy.sh",
         "deploy/",
         "ecosystem.config.js",
         ".github/workflows/",
         "scripts/pm2-apply.js",
+        "scripts/send-to-main.sh",
+        "scripts/pull-from-github.sh",
+        "setup/SKILLS/!SyncToHome/",
         "dev-proxy.js"
       ]
     }
