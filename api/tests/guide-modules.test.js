@@ -9,6 +9,7 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
+const { execFileSync } = require("child_process");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
@@ -19,6 +20,202 @@ const PARTS = ["1. Receives", "2. Exposes", "3. Uses", "4. Cross-module behaviou
 
 // Module guides that progressive review has not converted. The list only shrinks.
 const NOT_YET_CONVERTED = [];
+
+// Coverage (MOD-6) scans every tracked source file of these types, outside test folders.
+const COVERAGE_TYPES = /\.(js|mjs|html|css|py|sh|sql|conf|yml)$/;
+const COVERAGE_TEST_DIR = /(^|\/)(tests?|__tests__)\//;
+// setup/ holds notes, guides and skills, not site code. Its owned parts are listed in modules.json.
+const COVERAGE_EXCLUDED_ROOTS = ["setup/"];
+// Files that no module owns yet. Each entry needs an owner in modules.json. The list only shrinks (AG-4).
+const UNOWNED_KNOWN = [
+  "admin/assets/css/admin-base/reset.css",
+  "admin/assets/css/admin-base/typography.css",
+  "admin/assets/css/admin-base/variables.css",
+  "admin/assets/css/admin-components/admin-editor-new-forms.css",
+  "admin/assets/css/admin-components/admin-editor-shared-forms.css",
+  "admin/assets/css/admin-components/admin-filter-bar.css",
+  "admin/assets/css/admin-components/admin-list-page.css",
+  "admin/assets/css/admin-components/buttons.css",
+  "admin/assets/css/admin-components/cards.css",
+  "admin/assets/css/admin-components/credential-list.css",
+  "admin/assets/css/admin-components/evidence-editor-relations.css",
+  "admin/assets/css/admin-components/figure-captions.css",
+  "admin/assets/css/admin-components/footnotes-panel.css",
+  "admin/assets/css/admin-components/forms.css",
+  "admin/assets/css/admin-components/image-picker.css",
+  "admin/assets/css/admin-components/insert-image.css",
+  "admin/assets/css/admin-components/mla-sources.css",
+  "admin/assets/css/admin-components/modals.css",
+  "admin/assets/css/admin-components/resources-list.css",
+  "admin/assets/css/admin-components/tables.css",
+  "admin/assets/css/admin-components/toasts.css",
+  "admin/assets/css/admin-diagrams/arbor-canvas.css",
+  "admin/assets/css/admin-diagrams/arbor-connect-menu.css",
+  "admin/assets/css/admin-diagrams/arbor-edge-menu.css",
+  "admin/assets/css/admin-diagrams/arbor-edge-reroute.css",
+  "admin/assets/css/admin-diagrams/arbor-panel-form.css",
+  "admin/assets/css/admin-diagrams/arbor-panel.css",
+  "admin/assets/css/admin-diagrams/arbor-pen-badges.css",
+  "admin/assets/css/admin-diagrams/arbor-pen-base.css",
+  "admin/assets/css/admin-diagrams/arbor-pen-chips.css",
+  "admin/assets/css/admin-diagrams/arbor-tokens.css",
+  "admin/assets/css/admin-diagrams/arbor-toolbar.css",
+  "admin/assets/css/admin-diagrams/arbor-zoom.css",
+  "admin/assets/css/admin-diagrams/arbor.css",
+  "admin/assets/css/admin-diagrams/holding-pen-panel.css",
+  "admin/assets/css/admin-layout/grid.css",
+  "admin/assets/css/admin-layout/sidebar.css",
+  "admin/assets/css/admin-layout/topbar-actions.css",
+  "admin/assets/css/admin.css",
+  "admin/assets/css/analytics.css",
+  "admin/assets/css/evidence-bulk.css",
+  "admin/assets/css/evidence.css",
+  "admin/assets/css/identifiers.css",
+  "admin/assets/css/news.css",
+  "admin/assets/css/settings.css",
+  "admin/assets/js/admin-credentials.js",
+  "admin/assets/js/admin-editor-scaffold.js",
+  "admin/assets/js/admin-figure-captions.js",
+  "admin/assets/js/admin-figure-shortcodes.js",
+  "admin/assets/js/admin-footnotes-panel.js",
+  "admin/assets/js/admin-form-builder.js",
+  "admin/assets/js/admin-identifiers.js",
+  "admin/assets/js/admin-image-picker.js",
+  "admin/assets/js/admin-insert-image.js",
+  "admin/assets/js/admin-mla-sources.js",
+  "admin/assets/js/admin-resources-pen.js",
+  "admin/assets/js/admin-resources-topic.js",
+  "admin/assets/js/admin-shortcode-help.js",
+  "admin/assets/js/dashboard.js",
+  "admin/assets/js/passkey.js",
+  "admin/auth/login.css",
+  "admin/auth/login.html",
+  "admin/auth/register.css",
+  "admin/auth/register.html",
+  "admin/collections/index.html",
+  "admin/index.html",
+  "admin/settings/index.html",
+  "api/lib/image-display-copy.js",
+  "api/lib/image-standardize.js",
+  "api/lib/journal-field-validation.js",
+  "api/models/collection.model.js",
+  "api/models/content.model.js",
+  "api/models/credential.model.js",
+  "api/models/drafts.model.js",
+  "api/models/mla-source.model.js",
+  "api/models/search.model.js",
+  "api/models/site-settings.model.js",
+  "api/routes/auth.js",
+  "api/routes/collections.js",
+  "api/routes/content.js",
+  "api/routes/dev-bypass.js",
+  "api/routes/drafts.js",
+  "api/routes/passkey.js",
+  "api/routes/search.js",
+  "api/routes/site-settings.js",
+  "api/routes/sources.js",
+  "api/routes/uploads.js",
+  "api/scripts/backfill-evidence-images.js",
+  "api/scripts/cleanup-credentials.js",
+  "api/scripts/run-lighthouse.js",
+  "api/scripts/stamp-about-dates.js",
+  "api/scripts/standardize-existing-uploads.js",
+  "api/scripts/strip-void-closing-tags.js",
+  "frontend/404.html",
+  "frontend/about.html",
+  "frontend/assets/css/base/animations.css",
+  "frontend/assets/css/base/invisible-header.css",
+  "frontend/assets/css/base/reset.css",
+  "frontend/assets/css/base/typography.css",
+  "frontend/assets/css/base/variables.css",
+  "frontend/assets/css/components/badges.css",
+  "frontend/assets/css/components/breadcrumbs.css",
+  "frontend/assets/css/components/breakout.css",
+  "frontend/assets/css/components/buttons.css",
+  "frontend/assets/css/components/cards.css",
+  "frontend/assets/css/components/content-table.css",
+  "frontend/assets/css/components/cookie-consent.css",
+  "frontend/assets/css/components/empty-states.css",
+  "frontend/assets/css/components/figures.css",
+  "frontend/assets/css/components/filters.css",
+  "frontend/assets/css/components/filters/filter-chips.css",
+  "frontend/assets/css/components/icons.css",
+  "frontend/assets/css/components/infinite-scroll.css",
+  "frontend/assets/css/components/inline-citation.css",
+  "frontend/assets/css/components/loading.css",
+  "frontend/assets/css/components/search.css",
+  "frontend/assets/css/components/search/search-results.css",
+  "frontend/assets/css/components/sidebar.css",
+  "frontend/assets/css/components/tables.css",
+  "frontend/assets/css/components/toasts.css",
+  "frontend/assets/css/components/verse-blocks.css",
+  "frontend/assets/css/layout/footer.css",
+  "frontend/assets/css/layout/grid.css",
+  "frontend/assets/css/layout/navigation.css",
+  "frontend/assets/css/layout/navigation/navigation-responsive.css",
+  "frontend/assets/css/pages/about.css",
+  "frontend/assets/css/pages/arbor.css",
+  "frontend/assets/css/pages/arbor/arbor-nodes.css",
+  "frontend/assets/css/pages/blog.css",
+  "frontend/assets/css/pages/challenge-detail.css",
+  "frontend/assets/css/pages/challenge-list.css",
+  "frontend/assets/css/pages/debate.css",
+  "frontend/assets/css/pages/donation.css",
+  "frontend/assets/css/pages/essays-list.css",
+  "frontend/assets/css/pages/evidence.css",
+  "frontend/assets/css/pages/evidence/evidence-list.css",
+  "frontend/assets/css/pages/home.css",
+  "frontend/assets/css/pages/journal-body.css",
+  "frontend/assets/css/pages/journal-footer.css",
+  "frontend/assets/css/pages/journal-header.css",
+  "frontend/assets/css/pages/journal-responses.css",
+  "frontend/assets/css/pages/journal-two-column.css",
+  "frontend/assets/css/pages/news-and-blog.css",
+  "frontend/assets/css/pages/news.css",
+  "frontend/assets/css/pages/resources-index.css",
+  "frontend/assets/css/pages/resources.css",
+  "frontend/contextual-essays/[slug].html",
+  "frontend/contextual-essays/index.html",
+  "frontend/debate/academic-challenges.html",
+  "frontend/debate/academic-challenges/[slug].html",
+  "frontend/debate/historiography/[slug].html",
+  "frontend/debate/historiography/index.html",
+  "frontend/debate/index.html",
+  "frontend/debate/popular-challenges.html",
+  "frontend/debate/popular-challenges/[slug].html",
+  "frontend/debate/responses/[slug].html",
+  "frontend/debate/responses/index.html",
+  "frontend/evidence/[slug].html",
+  "frontend/evidence/index.html",
+  "frontend/evidence/search.html",
+  "frontend/index.html",
+  "frontend/news-and-blog/blog/[slug].html",
+  "frontend/news-and-blog/blog/index.html",
+  "frontend/news-and-blog/index.html",
+  "frontend/news-and-blog/news/[slug].html",
+  "frontend/news-and-blog/news/index.html",
+  "frontend/resources/apologetics.html",
+  "frontend/resources/events.html",
+  "frontend/resources/external-witnesses.html",
+  "frontend/resources/index.html",
+  "frontend/resources/internal-witnesses.html",
+  "frontend/resources/manuscripts.html",
+  "frontend/resources/miracles.html",
+  "frontend/resources/objects.html",
+  "frontend/resources/ot-verses.html",
+  "frontend/resources/parables.html",
+  "frontend/resources/people.html",
+  "frontend/resources/places.html",
+  "frontend/resources/sermons-and-sayings.html",
+  "frontend/resources/sites.html",
+  "frontend/resources/sources.html",
+  "frontend/resources/world-events.html",
+  "scratchpad/append_issue_149.py",
+  "scratchpad/append_issue_150.py",
+  "scratchpad/append_issues.py",
+  "scratchpad/fix_v2_path_refs.py",
+  "tools/setup.sh",
+];
 
 const APP_GUIDE = "Website_guide.md";
 const INTENT_CAP = { app: 50, other: 40 };
@@ -64,6 +261,11 @@ const modules = registry.modules.map((m) => ({ ...m, all: m.files.filter(exists)
 const byName = new Map(modules.map((m) => [m.name, m]));
 const ownerOf = new Map(modules.flatMap((m) => m.all.map((file) => [file, m])));
 const sourceFiles = SCAN_ROOTS.flatMap((root) => filesUnder(`${root}/`)).filter((f) => /\.(js|html)$/.test(f));
+/** Every tracked source file that MOD-6 requires an owner for. */
+const coverageFiles = execFileSync("git", ["ls-files"], { cwd: REPO, encoding: "utf8" })
+  .split("\n")
+  .filter((f) => COVERAGE_TYPES.test(f) && !COVERAGE_TEST_DIR.test(f) && !f.endsWith(".test.js"))
+  .filter((f) => !COVERAGE_EXCLUDED_ROOTS.some((root) => f.startsWith(root)));
 const schema = read("database/schema.sql");
 const tables = [...schema.matchAll(/CREATE (?:VIRTUAL )?TABLE (?:IF NOT EXISTS )?(\w+)/g)].map((m) => m[1]);
 
@@ -237,9 +439,27 @@ describe(`${MODULES_FILE}: coverage (MOD-6)`, () => {
     assert.deepEqual(scripts.filter((f) => !ownerOf.has(f)), [], `MOD-6: add each script to ${MODULES_FILE}.`);
   });
 
+  test("the coverage scan finds the tracked source files", () => {
+    assert.ok(coverageFiles.length > 0, "MOD-6: the coverage scan found no files.");
+  });
+
+  test("every source file without an owner is on the known list", () => {
+    const unowned = coverageFiles.filter((f) => !ownerOf.has(f));
+    assert.deepEqual(
+      unowned.filter((f) => !UNOWNED_KNOWN.includes(f)),
+      [],
+      `MOD-6: these files have no owner. Add each one to ${MODULES_FILE}.`,
+    );
+  });
+
+  test("the known unowned list only holds files that are still unowned", () => {
+    const stale = UNOWNED_KNOWN.filter((f) => ownerOf.has(f) || !exists(f));
+    assert.deepEqual(stale, [], `D-087: remove these from UNOWNED_KNOWN in this test. They have an owner or no longer exist.`);
+  });
+
   test("when complete is true, every source file has an owner", () => {
     if (!registry.complete) return;
-    assert.deepEqual(sourceFiles.filter((f) => !ownerOf.has(f)), [], `MOD-6: unowned files.`);
+    assert.deepEqual(coverageFiles.filter((f) => !ownerOf.has(f)), [], `MOD-6: unowned files.`);
   });
 });
 
