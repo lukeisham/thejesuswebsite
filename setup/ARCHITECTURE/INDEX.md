@@ -234,6 +234,10 @@ git already is one.
 | [`admin-shell.md`](admin-shell.md) | Admin page frame, the shared admin helper, and the canvas zoom for diagram editors |
 | [`admin-components.md`](admin-components.md) | The admin toast bridge and the shared admin component styles |
 | [`public-text-helpers.md`](public-text-helpers.md) | Stored text to page text: markdown, excerpts, citations, footnotes, dates, verse references |
+| [`public-search-page.md`](public-search-page.md) | The search page script, its result types and the filter panel |
+| [`news-and-blog-pages.md`](news-and-blog-pages.md) | The news and blog front page, lists and article pages |
+| [`essay-and-response-pages.md`](essay-and-response-pages.md) | The essay and response lists and article pages |
+| [`evidence-and-challenge-pages.md`](evidence-and-challenge-pages.md) | The evidence and challenge lists and detail pages, and the evidence first-paint data |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |

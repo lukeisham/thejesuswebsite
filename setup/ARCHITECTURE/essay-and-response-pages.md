@@ -1,0 +1,40 @@
+# Essay and response pages
+
+Lets visitors read the contextual essays and the responses to challenges, with their notes and sources.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| The slug in the page address | `snapshot` | Browser address bar |
+| Article fields such as `title`, `body`, `abstract`, `footnotes` and `bibliography` | `service` | Public data access |
+| The `strength`, `challenge_title`, `challenge_slug` and `challenge_type` of a response | `service` | Public data access |
+| Lists saved under `essays_list_items` and `responses_list_items` | `snapshot` | Browser session storage |
+| Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `frontend/assets/js/essays-list.js`, `frontend/assets/js/essay-detail.js`, `frontend/assets/js/responses-list.js`, `frontend/assets/js/response-detail.js` | `export` | Essay and response records |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Public data access |
+| `getSegment` | `export` | Public routing |
+| `html`, `raw`, `renderBadge`, `renderCard`, `showToast`, `delegate`, `requireNode` | `export` | Public DOM helpers |
+| `setSEO` | `export` | Site chrome scripts |
+| `parseContentBody`, `footnoteListHTML`, `formatMlaCitation`, `renderCreatedEditedLine` | `export` | Public text helpers |
+| `numberFigures` | `export` | Public figures |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-essay-and-response-pages.test.js` covers rows 1 to 3 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each page that loads a script of this module has every element id that the script looks up | Essay and response records | A part of the page stays empty or hidden, with at most a console warning |
+| 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
+| 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |

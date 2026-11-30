@@ -1,0 +1,37 @@
+# Public search page
+
+Lets a visitor find content of every type from one box, and fold filters away on a small screen.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| The `q` and `type` values in the page address | `snapshot` | Browser address bar |
+| Typing in `search-input` and a click on a type chip in `type-chips` | `user action` | Visitor |
+| The `result_type`, `slug`, `title`, `snippet` and `thumbnail` of each result | `service` | Public data access |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `frontend/assets/js/search.js` | `export` | Search |
+| `initFilterPanel` | `export` | Evidence and challenge pages |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `search` | `export` | Public data access |
+| `getParams` | `export` | Public routing |
+| `debounce`, `html`, `raw`, `safeJoin`, `renderBadge`, `showToast` | `export` | Public DOM helpers |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-public-search-page.test.js` covers rows 1 to 4 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each page that loads a script of this module has every element id that the script looks up | Search | A part of the page stays empty or hidden, with at most a console warning |
+| 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
+| 3 | The type chips and the result links cover each type in `SEARCHABLE` | Search | A result type cannot be filtered, or its rows link to nothing |
+| 4 | A page that calls `initFilterPanel` has a `data-action="filter-toggle"` button whose `aria-controls` names its panel | Evidence records | The filter button does nothing |

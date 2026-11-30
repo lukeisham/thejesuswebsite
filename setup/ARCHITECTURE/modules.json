@@ -254,7 +254,7 @@
     {
       "name": "Public search page",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-search-page.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/search.js",
@@ -264,7 +264,7 @@
     {
       "name": "News and blog pages",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/news-and-blog-pages.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/news-list.js",
@@ -277,7 +277,7 @@
     {
       "name": "Essay and response pages",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/essay-and-response-pages.md",
       "topic_guides": [
         "setup/ARCHITECTURE/journal-article-fields.md"
       ],
@@ -291,7 +291,7 @@
     {
       "name": "Evidence and challenge pages",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/evidence-and-challenge-pages.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/evidence-list.js",

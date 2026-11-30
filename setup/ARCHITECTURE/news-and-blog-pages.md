@@ -1,0 +1,44 @@
+# News and blog pages
+
+Shows visitors the latest news and the author's posts, as a combined front page, two lists and single articles.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| The slug in the page address | `snapshot` | Browser address bar |
+| News fields such as `news_article_title`, `news_article_url` and `news_article_date` | `service` | Public data access |
+| Post fields such as `blog_title`, `blog_content` and `mla_sources` | `service` | Public data access |
+| Lists saved under `news_list_items` and `blog_list_items_v2` | `snapshot` | Browser session storage |
+| Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `frontend/assets/js/news-list.js` | `export` | News and blog records |
+| `frontend/assets/js/news-detail.js` | `export` | News and blog records |
+| `frontend/assets/js/news-and-blog.js` | `export` | News and blog records |
+| `frontend/assets/js/blog-list.js` | `export` | News and blog records |
+| `frontend/assets/js/blog-detail.js` | `export` | News and blog records |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | Public data access |
+| `getSegment` | `export` | Public routing |
+| `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `safeHref`, `requireNode` | `export` | Public DOM helpers |
+| `setSEO` | `export` | Site chrome scripts |
+| `renderExcerpt`, `formatDateShort`, `parseContentBody`, `formatMlaCitation`, `renderCreatedEditedLine` | `export` | Public text helpers |
+| `numberFigures` | `export` | Public figures |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-news-and-blog-pages.test.js` covers rows 1 to 3 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each page that loads a script of this module has every element id that the script looks up | News and blog records | A part of the page stays empty or hidden, with at most a console warning |
+| 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
+| 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |

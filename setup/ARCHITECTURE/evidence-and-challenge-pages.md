@@ -1,0 +1,46 @@
+# Evidence and challenge pages
+
+Lets visitors browse the evidence, read one record with its pictures and sources, and weigh the challenges made against it.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| The slug in the page address | `snapshot` | Browser address bar |
+| The `timeline_era`, `timeline_period`, `gospel_category`, `map_location` and `category` filters in the page address | `snapshot` | Browser address bar |
+| The `evidence-list-data` block | `snapshot` | Publishing |
+| Evidence and challenge fields such as `primary_verse`, `description`, `mla_sources` and `identifiers` | `service` | Public data access |
+| The list saved under `evidence_list_items` | `snapshot` | Browser session storage |
+| Filter chips, scrolling and the `retry-load` button | `user action` | Visitor |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `frontend/assets/js/evidence-list.js`, `frontend/assets/js/evidence-detail.js` | `export` | Evidence records |
+| `frontend/assets/js/debate.js`, `frontend/assets/js/challenge-detail.js` | `export` | Debate and historiography records |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `getEvidence`, `getEvidenceBySlug`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `readEmbeddedData` | `export` | Public data access |
+| `getParams`, `pushState`, `getSegment` | `export` | Public routing |
+| `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
+| `setSEO` | `export` | Site chrome scripts |
+| `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `EXTERNAL_LINK_ICON`, `renderMarkdown` | `export` | Public text helpers |
+| `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN` | `export` | Public figures |
+| `initFilterPanel` | `export` | Public search page |
+| `enhanceEsvVerses` | `export` | ESV verses |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 5 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each page that loads a script of this module has every element id that the script looks up | Evidence records, Debate and historiography records | A part of the page stays empty or hidden, with at most a console warning |
+| 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
+| 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |
+| 4 | The `evidence-list-data` block carries `slug`, `title` and `primary_verse` under the id that `readEmbeddedData` reads | Publishing | The first paint of the evidence list is empty or shows untitled rows |
+| 5 | Each challenge list page sets `data-type` on `main-content` to `popular` or `academic` | Debate and historiography records | The academic page lists the popular challenges |
