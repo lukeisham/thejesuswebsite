@@ -620,7 +620,7 @@
     },
     {
       "name": "MCP server",
-      "layer": 2,
+      "layer": 3,
       "guide": null,
       "topic_guides": [
         "mcp-server/README.md"
