@@ -27,7 +27,7 @@ const transformedSource = sourceText
  * Build a fake <img> element with just enough surface area for classify():
  *   - img.naturalWidth / img.naturalHeight
  *   - img.closest(selector)
- *   - img.setAttribute(name, value)
+ *   - img.setAttribute / getAttribute / hasAttribute
  * Classify also touches fig.classList and fig (the parent figure).
  *
  * @param {object} opts
@@ -52,6 +52,9 @@ function makeImg(opts) {
     },
     getAttribute: function (name) {
       return attrs[name] || null;
+    },
+    hasAttribute: function (name) {
+      return Object.hasOwn(attrs, name);
     },
     addEventListener: function (event, fn) {
       listeners[event] = fn;
@@ -172,10 +175,8 @@ describe("classify", () => {
       closestReturn: null,
     });
 
-    // Should not throw
     classify(img);
 
-    // width/height should not have been set
     assert.equal(img.getAttribute("width"), null);
   });
 
