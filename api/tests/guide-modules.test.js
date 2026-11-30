@@ -92,6 +92,24 @@ const converted = modules.filter((m) => m.guide && section(m.guide, "2. Exposes"
 const exposedNames = (m) => rows(m.guide, "2. Exposes").flatMap((row) => ticked(row[0]));
 const usedNames = (m) => rows(m.guide, "3. Uses").flatMap((row) => ticked(row[0]));
 
+// Shell scripts call Node scripts by path. Each path below is a process boundary, so the
+// scan reads it as a name, the way it reads an import. `$API_DIR` and `$PROJECT_DIR`
+// are the variables deploy.sh and sync-vector-sidecar.sh set to the two roots.
+const SHELL_PATH = /\$\{?API_DIR\}?\/([\w./-]+\.(?:js|sh))|\$\{?PROJECT_DIR\}?\/([\w./-]+\.(?:js|sh))|\b((?:api|scripts)\/[\w./-]+\.(?:js|sh))/g;
+const SHELL_FILES = ["deploy.sh", ...filesUnder("scripts/").filter((f) => f.endsWith(".sh"))];
+
+/** Paths of the existing `.js` or `.sh` files that one shell file calls. */
+function shellCalls(file) {
+  if (!file.endsWith(".sh")) return [];
+  // A comment names a path for the reader, and runs nothing.
+  const commandText = code(file).split("\n").filter((line) => !line.trimStart().startsWith("#")).join("\n");
+  const found = [...commandText.matchAll(SHELL_PATH)].map((m) => {
+    if (m[1]) return `api/${m[1]}`;
+    return m[2] ?? m[3];
+  });
+  return unique(found).filter((p) => !p.endsWith(".test.js") && exists(p) && fs.statSync(path.join(REPO, p)).isFile());
+}
+
 /** Relative imports and requires of one file, each with the names it takes from the target. */
 function imports(file) {
   if (!file.endsWith(".js")) return [];
@@ -362,16 +380,23 @@ describe(`converted module guides (TEST-10)`, () => {
         const byGlobal = ownGlobals.filter((g) => wordIn(text, g) && !exposed.includes(g));
         return [...byImport, ...byTable, ...byRoute, ...byGlobal].map((name) => `${file}: ${name}`);
       });
+      const byShell = SHELL_FILES.filter((f) => ownerOf.get(f) !== m).flatMap((file) =>
+        shellCalls(file).filter((t) => ownerOf.get(t) === m && !exposed.includes(t)).map((t) => `${file}: ${t}`),
+      );
+      breaks.push(...byShell);
       assert.deepEqual(breaks, [], `MOD-2: ${m.guide} Exposes does not list these names.`);
     });
 
     test(`${m.guide} uses: each outside name is listed and exposed`, () => {
       const used = usedNames(m);
-      const taken = m.all.flatMap((file) =>
-        imports(file)
+      const taken = m.all.flatMap((file) => [
+        ...imports(file)
           .filter((i) => ownerOf.get(i.target) !== m)
           .flatMap((i) => i.names.map((name) => ({ file, name, owner: ownerOf.get(i.target) }))),
-      );
+        ...shellCalls(file)
+          .filter((target) => ownerOf.get(target) !== m)
+          .map((target) => ({ file, name: target, owner: ownerOf.get(target) })),
+      ]);
       const globals = outsideGlobals(m).map(([name, definer]) => ({ file: definer, name, owner: ownerOf.get(definer) }));
       const breaks = [...taken, ...globals].flatMap(({ file, name, owner }) => {
         if (!owner) return [`${file}: ${label(name)} has no owner in ${MODULES_FILE}`];

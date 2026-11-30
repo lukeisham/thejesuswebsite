@@ -95,7 +95,6 @@
         "Wikipedia algorithm/",
         "setup/SKILLS/!TheJesusWebsite-Wikipedia/",
         "database/scoring-export.json",
-        "api/scripts/import-wikipedia-scoring.js",
         "api/lib/vector-sidecar-client.js",
         "scripts/sync-vector-stores.sh",
         "scripts/sync-vector-sidecar.sh"
@@ -266,6 +265,7 @@
       "files": [
         "api/server.js",
         "api/config.js",
+        "api/scripts/reset-credentials.js",
         "api/config/",
         "api/middleware/",
         "api/lib/error-codes.js",
@@ -310,6 +310,9 @@
         "setup/ARCHITECTURE/dependencies.md"
       ],
       "files": [
+        "api/scripts/check-live-headers.js",
+        "api/scripts/deploy-step-cache.js",
+        "api/scripts/import-wikipedia-scoring.js",
         "deploy.sh",
         "deploy/",
         "ecosystem.config.js",

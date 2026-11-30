@@ -24,7 +24,21 @@ Committed work reaches visitors and every working copy safely, so the live site 
 
 Rows 3, 4 (order inside `deploy.sh` and the step order in the workflow), 5, 8 and 12 are enforced by `api/tests/guide-deployment.test.js` (TEST-10). Rows 10 (the `claude/**` promotion, and that both test steps run before `Push main`) and 11 (the skill names both scripts and the folder) are enforced by the same file. The other rows are not.
 
-## 2. Shape
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `scripts/pm2-apply.js` | `service` | Wikipedia algorithm |
+| `wikipedia_articles`, `wikipedia_article_signals` | `table` | Wikipedia list |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `api/scripts/import-geoip.js` | `service` | Analytics |
+| `db` | `export` | Server core |
+
+## 4. Shape
 
 0. A cloud session runs `scripts/send-to-main.sh`. It pushes the committed work to a `claude/**` branch, then waits until `origin/main` contains the commit. The cloud cannot reach the dev machine, so it ends by printing the pull command. `.github/workflows/promote-claude-branch.yml` merges the branch into `main`, runs the `api/` tests and then every `*.test.js` file under `admin/` and `frontend/` on the merged result, pushes `main`, and starts `deploy.yml`. A merge conflict or a failed test fails the job and leaves `main` unchanged.
 1. A push to `main` triggers `.github/workflows/deploy.yml`.
@@ -36,12 +50,12 @@ Rows 3, 4 (order inside `deploy.sh` and the step order in the workflow), 5, 8 an
 
 `deploy.sh` skips its slow steps (`npm install` for `api/` and `mcp-server/`, the GeoIP import, the Wikipedia scoring import) when their input files are unchanged since the step last succeeded. `FORCE_FULL_DEPLOY=1` runs every step. The sitemap, static pages, date stamps, data embedding and asset stamping always run, because they read the production database and the reset restores their tracked outputs.
 
-## 3. Extending it
+## 5. Extending it
 
 - **A new deploy step:** add it to `deploy.sh` before the nginx reload if it changes served files. Keep the purge before the warm-up, and the warm-up last.
 - **A new pm2 process:** define it in `ecosystem.config.js`, and add its health route to `HEALTH_URLS` in `scripts/pm2-apply.js`.
 - **A slow step that can be skipped:** wrap it in `deploy-step-cache.js check` and `record` calls in `deploy.sh`. A step that fails is never recorded, so it runs again.
 
-## 4. Not documented here
+## 6. Not documented here
 
 The migration list is in `database/migrations/`. The nginx rules are in `deploy/nginx.conf`, and the pm2 paths are in `ecosystem.config.js`.

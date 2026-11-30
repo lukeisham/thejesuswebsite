@@ -6,8 +6,8 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `wikipedia_article_signals` rows: `signal_key`, `contribution`, `cap` | `table` | Wikipedia algorithm |
-| `scored_at` and imported article rows | `table` | Wikipedia algorithm |
+| `wikipedia_article_signals` rows: `signal_key`, `contribution`, `cap` | `table` | Deploy and server |
+| `scored_at` and imported article rows | `table` | Deploy and server |
 | `family`, `text` | `route` | Visitors and AI agents |
 | `wikipedia_article_rank_number`, `published_draft` and article edits | `user action` | Admin |
 | Pointer, keyboard and copy button | `user action` | Visitor |
@@ -19,7 +19,7 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 | `api/routes/wikipedia.js` | `export` | Server core |
 | `GET /wikipedia` | `route` | Public page scripts |
 | `wikipediaModel` | `export` | Publishing |
-| `wikipedia_articles` | `table` | Wikipedia algorithm |
+| `wikipedia_articles` | `table` | Deploy and server |
 
 ## 3. Uses
 
@@ -31,7 +31,7 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 | `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Server core |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `queryFamily`, `VectorSidecarError` | `export` | Wikipedia algorithm |
-| `wikipedia_article_signals` | `table` | Wikipedia algorithm |
+| `wikipedia_article_signals` | `table` | Deploy and server |
 
 ## 4. Cross-module behaviour
 
