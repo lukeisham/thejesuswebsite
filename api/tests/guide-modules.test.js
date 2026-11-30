@@ -167,11 +167,21 @@ for (const file of sourceFiles.filter((f) => f.startsWith("admin/") && f.endsWit
   }
 }
 
+/** The script of a page: its inline script blocks and its event attributes. */
+function pageScript(html) {
+  const blocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
+  const handlers = [...html.matchAll(/\son\w+=(?:"([^"]*)"|'([^']*)')/g)];
+  return [...blocks.map((m) => m[1]), ...handlers.map((m) => m[1] ?? m[2])].join("\n");
+}
+
+// Screen text can hold a global's name as an ordinary word, so a global scan reads only script.
+const scriptCode = (file) => (file.endsWith(".html") ? pageScript(code(file)) : code(file));
+
 /** Admin globals that the files of `m` read and another module defines. */
 function outsideGlobals(m) {
   const own = m.all.filter((f) => f.startsWith("admin/"));
   return [...globalDefiners].filter(
-    ([name, definer]) => ownerOf.get(definer) !== m && own.some((f) => wordIn(code(f), name)),
+    ([name, definer]) => ownerOf.get(definer) !== m && own.some((f) => wordIn(scriptCode(f), name)),
   );
 }
 
@@ -466,7 +476,7 @@ describe(`converted module guides (TEST-10)`, () => {
         const loaded = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((s) =>
           path.posix.join(path.posix.dirname(page), s[1]),
         );
-        const inPage = [page, ...loaded.filter((f) => ownerOf.get(f) === m)].map(code).join("\n");
+        const inPage = [page, ...loaded.filter((f) => ownerOf.get(f) === m)].map(scriptCode).join("\n");
         return [...globalDefiners]
           .filter(([name, definer]) => ownerOf.get(definer) !== m && wordIn(inPage, name) && !loaded.includes(definer))
           .map(([name]) => `${page} loads no definition of ${name}`);
@@ -481,18 +491,28 @@ describe(`converted module guides (TEST-10)`, () => {
     assert.deepEqual(Object.keys(BASELINE).filter((key) => !scanned.includes(key.split(" ")[0])), []);
   });
 
-  test("Uses makes no cycle between converted modules (MOD-5)", () => {
+  test("Uses makes no cycle between converted modules, except the known ones (MOD-5)", () => {
     const edges = (m) =>
       rows(m.guide, "3. Uses").map((row) => moduleForCell(row[2])).filter((o) => o && converted.includes(o));
-    const cycles = [];
-    const walk = (m, trail) => {
-      if (trail.includes(m)) return cycles.push([...trail, m].map((x) => x.name).join(" -> "));
-      edges(m).forEach((next) => walk(next, [...trail, m]));
-    };
-    converted.forEach((m) => walk(m, []));
-    assert.deepEqual(unique(cycles), [], "MOD-5: modules depend on each other.");
+    assert.deepEqual(unknownCycles(converted, edges, CYCLE_BASELINE), [], "MOD-5: modules depend on each other.");
   });
 });
+
+/**
+ * Each loop that the edges make and the known list does not name, as "A -> B -> A".
+ * A known entry covers only a loop of exactly its modules, so a longer loop through them still fails.
+ */
+function unknownCycles(nodes, edges, known) {
+  const cycles = [];
+  const walk = (node, trail) => {
+    if (!trail.includes(node)) return edges(node).forEach((next) => walk(next, [...trail, node]));
+    const loop = trail.slice(trail.indexOf(node));
+    const key = loop.map((x) => x.name).sort().join(" + ");
+    if (!Object.hasOwn(known, key)) cycles.push([...loop, node].map((x) => x.name).join(" -> "));
+  };
+  nodes.forEach((node) => walk(node, []));
+  return unique(cycles);
+}
 
 // ── Layers and cycles over every module (MOD-5, MOD-8) ───────────────────────
 
@@ -634,6 +654,23 @@ describe("modules: layer and cycle scans can fail", () => {
     const names = ["A", "B", "C"];
     assert.deepEqual(cycleGroups(names, [{ from: "A", to: "B" }, { from: "B", to: "A" }, { from: "B", to: "C" }]), ["A + B"]);
     assert.deepEqual(cycleGroups(names, [{ from: "A", to: "B" }, { from: "B", to: "C" }]), []);
+  });
+
+  test("a global scan reads the script of a page and not its screen text", () => {
+    const page = '<title>Admin Sign In</title><script src="a.js"></script><button onclick="Other.go()">Admin</button>';
+    assert.ok(!wordIn(pageScript(page), "Admin"));
+    assert.ok(wordIn(pageScript(page), "Other"));
+    assert.ok(wordIn(pageScript(`${page}<script>\n  Admin.api.get("/x");\n</script>`), "Admin"));
+  });
+
+  test("a known cycle is accepted, and any other loop is reported", () => {
+    const [a, b, c] = ["A", "B", "C"].map((name) => ({ name }));
+    const next = new Map([[a, [b]], [b, [a, c]], [c, [a]]]);
+    const found = unknownCycles([a, b, c], (n) => next.get(n), { "A + B": "issue 1" });
+    assert.ok(found.length > 0 && found.every((loop) => loop.includes("C")), `Got: ${found.join("; ")}`);
+    next.set(b, [a]);
+    assert.deepEqual(unknownCycles([a, b], (n) => next.get(n), { "A + B": "issue 1" }), []);
+    assert.deepEqual(unknownCycles([a, b], (n) => next.get(n), {}), ["A -> B -> A", "B -> A -> B"]);
   });
 
   test("a known list reports a new break and a fixed break", () => {

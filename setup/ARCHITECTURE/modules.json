@@ -784,7 +784,7 @@
     {
       "name": "Sign-in",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/sign-in.md",
       "topic_guides": [],
       "files": [
         "admin/assets/js/passkey.js",

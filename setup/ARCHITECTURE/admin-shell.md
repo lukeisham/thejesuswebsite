@@ -13,7 +13,7 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Credentials, Debate and historiography records, Essay and response records, Evidence records, Maps, News and blog records, Resource records, Site settings, Sign-in, Sources, Timeline, Uploads and images, Wikipedia list |
+| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Credentials, Debate and historiography records, Essay and response records, Evidence records, Maps, News and blog records, Resource records, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
 | `AdminLayout` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records |
 | `AdminCanvasZoom` | `global` | Arbor, Timeline |
 

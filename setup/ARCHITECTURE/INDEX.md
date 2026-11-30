@@ -217,6 +217,7 @@ git already is one.
 | [`public-figures.md`](public-figures.md) | Figure numbering and the `[figure]` shortcode grammar shared with the admin parser |
 | [`admin-api-client.md`](admin-api-client.md) | The one admin API client and session check, and the rule that only it calls `fetch()` |
 | [`admin-ranking.md`](admin-ranking.md) | Drag and keyboard reordering of admin lists, and the sort order it saves |
+| [`sign-in.md`](sign-in.md) | Passkey sign-in and enrolment, the session routes, the sign-in pages and the local dev login |
 | [`credentials.md`](credentials.md) | The passkey list the admin manages, and the 64-credential login limit that cleanup keeps |
 | [`uploads-and-images.md`](uploads-and-images.md) | Admin image uploads, the image-only rule, and the copies and paths the pages use |
 | [`sources.md`](sources.md) | The shared bibliography list, its admin panel and the `[mla:N]` marker |
