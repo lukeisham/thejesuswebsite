@@ -26,10 +26,7 @@ const INTENT_EXCEPTIONS = {
   "performance-and-caching.md": { cap: 50, reason: "D-076" },
 };
 
-const BASELINE = {
-  "admin/diagrams/arbor.html loads no definition of showToast":
-    "The page lacks the admin-toasts.js script, so arbor messages never show.",
-};
+const BASELINE = {};
 
 const SCAN_ROOTS = ["api", "frontend/assets/js", "admin", "mcp-server", "scripts"];
 // The Python folders hold installed packages and caches, in which almost any name
