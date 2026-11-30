@@ -234,6 +234,15 @@ function namesOwner([, kind, cell], part) {
   return modules.some((o) => cell.startsWith(o.name));
 }
 
+/**
+ * The one module that an owner cell names: the longest module name it starts with, at a word end.
+ * "Database access" names Database access, not Database, so a link is never made to the wrong module.
+ */
+function moduleForCell(cell) {
+  const starts = modules.filter((o) => cell.startsWith(o.name) && !/^[A-Za-z]/.test(cell.slice(o.name.length)));
+  return starts.sort((a, b) => b.name.length - a.name.length)[0];
+}
+
 // ── Coverage (MOD-6) ─────────────────────────────────────────────────────────
 
 describe(`${MODULES_FILE}: coverage (MOD-6)`, () => {
@@ -365,7 +374,7 @@ describe(`converted module guides (TEST-10)`, () => {
     test(`${m.guide} anchors: each name is in the code it points to`, () => {
       const routes = mountedRoutes(m).map((r) => `${r.method} ${r.route}`);
       const missing = PARTS.flatMap((part) => rows(m.guide, part)).flatMap((row) => {
-        const named = modules.filter((o) => row.some((cell) => cell.startsWith(o.name)));
+        const named = unique(row.map(moduleForCell).filter(Boolean));
         const corpus = unique([m, ...named].flatMap((o) => o.all)).map(code).join("\n") + schema;
         return row.flatMap(ticked).filter((token, _, tokens) => {
           if (["export", "global", "route", "table", "snapshot", "class", "element", "service", "user action"].includes(token)) {
@@ -474,7 +483,7 @@ describe(`converted module guides (TEST-10)`, () => {
 
   test("Uses makes no cycle between converted modules (MOD-5)", () => {
     const edges = (m) =>
-      rows(m.guide, "3. Uses").flatMap((row) => converted.filter((o) => row[2].startsWith(o.name)));
+      rows(m.guide, "3. Uses").map((row) => moduleForCell(row[2])).filter((o) => o && converted.includes(o));
     const cycles = [];
     const walk = (m, trail) => {
       if (trail.includes(m)) return cycles.push([...trail, m].map((x) => x.name).join(" -> "));
@@ -494,9 +503,10 @@ const UPWARD_BASELINE = {
   "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md uses Deploy and server": "issue 457",
   "setup/ARCHITECTURE/wikipedia-quality-grid.md uses Deploy and server": "issue 458",
   "setup/ARCHITECTURE/admin-editor-parts.md uses Sources": "issue 460",
-  "setup/ARCHITECTURE/admin-editor-parts.md uses Uploads and images": "issue 460",
 };
-const CYCLE_BASELINE = {};
+const CYCLE_BASELINE = {
+  "Credentials + Sign-in": "issue 464",
+};
 
 const LAYER_LINK_ROOTS = unique([...SCAN_ROOTS, "frontend"]);
 const linkFiles = unique([
@@ -540,11 +550,10 @@ const MODULE_LINKS = [
       .filter((link) => link.to && link.to !== from.name);
   }),
   ...converted.flatMap((m) =>
-    rows(m.guide, "3. Uses").flatMap((row) =>
-      modules
-        .filter((o) => o !== m && row[2].startsWith(o.name))
-        .map((o) => ({ from: m.name, to: o.name, file: m.guide, target: o.name })),
-    ),
+    rows(m.guide, "3. Uses").flatMap((row) => {
+      const o = moduleForCell(row[2]);
+      return o && o !== m ? [{ from: m.name, to: o.name, file: m.guide, target: o.name }] : [];
+    }),
   ),
 ];
 

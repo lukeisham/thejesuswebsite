@@ -364,7 +364,8 @@
         "frontend/assets/css/pages/evidence/evidence-list.css",
         "frontend/evidence/[slug].html",
         "frontend/evidence/index.html",
-        "admin/assets/js/admin-timeline-taxonomy.js"
+        "admin/assets/js/admin-timeline-taxonomy.js",
+        "api/scripts/backfill-evidence-images.js"
       ]
     },
     {
@@ -604,7 +605,8 @@
         "admin/assets/js/admin-figure-shortcodes.js",
         "admin/assets/js/admin-footnotes-panel.js",
         "admin/assets/js/admin-form-builder.js",
-        "admin/assets/js/admin-shortcode-help.js"
+        "admin/assets/js/admin-shortcode-help.js",
+        "admin/assets/js/admin-insert-image.js"
       ]
     },
     {
@@ -745,17 +747,15 @@
     {
       "name": "Uploads and images",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/uploads-and-images.md",
       "topic_guides": [],
       "files": [
         "admin/assets/css/admin-components/image-picker.css",
         "admin/assets/css/admin-components/insert-image.css",
         "admin/assets/js/admin-image-picker.js",
-        "admin/assets/js/admin-insert-image.js",
         "api/lib/image-display-copy.js",
         "api/lib/image-standardize.js",
         "api/routes/uploads.js",
-        "api/scripts/backfill-evidence-images.js",
         "api/scripts/standardize-existing-uploads.js"
       ]
     },
@@ -800,7 +800,7 @@
     {
       "name": "Credentials",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/credentials.md",
       "topic_guides": [],
       "files": [
         "admin/assets/css/admin-components/credential-list.css",

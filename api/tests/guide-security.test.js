@@ -184,7 +184,7 @@ describe(`${GUIDE} row 2: inline scripts only in listed pages`, () => {
   });
 });
 
-// ── Row 7: the MCP process is reachable only through nginx ────────────────────
+// ── Row 6: the MCP process is reachable only through nginx ────────────────────
 
 // The text of `location /mcp { ... }` with comments removed, and the line where it starts.
 function mcpLocation() {
@@ -195,16 +195,16 @@ function mcpLocation() {
   return { block: text.slice(start, end), line: lineOf(text, start) };
 }
 
-describe(`${GUIDE} row 7: the MCP process is reachable only through nginx`, () => {
+describe(`${GUIDE} row 6: the MCP process is reachable only through nginx`, () => {
   test("mcp-server/server.js binds 127.0.0.1", () => {
     const text = read(MCP_SERVER);
-    assert.match(text, /const HOST = "127\.0\.0\.1";/, `${MCP_SERVER} does not set HOST to 127.0.0.1. Rule: ${GUIDE}, row 7.`);
-    assert.match(text, /\.listen\(PORT, HOST[,)]/, `${MCP_SERVER} calls listen() without HOST. Rule: ${GUIDE}, row 7.`);
+    assert.match(text, /const HOST = "127\.0\.0\.1";/, `${MCP_SERVER} does not set HOST to 127.0.0.1. Rule: ${GUIDE}, row 6.`);
+    assert.match(text, /\.listen\(PORT, HOST[,)]/, `${MCP_SERVER} calls listen() without HOST. Rule: ${GUIDE}, row 6.`);
   });
 
   test("location /mcp proxies to the loopback address and keeps its limits", () => {
     const location = mcpLocation();
-    assert.ok(location, `${NGINX_SITE} has no "location /mcp {" block. Rule: ${GUIDE}, row 7.`);
+    assert.ok(location, `${NGINX_SITE} has no "location /mcp {" block. Rule: ${GUIDE}, row 6.`);
     for (const directive of [
       "proxy_pass http://127.0.0.1:3100",
       "limit_req ",
@@ -214,13 +214,13 @@ describe(`${GUIDE} row 7: the MCP process is reachable only through nginx`, () =
     ]) {
       assert.ok(
         location.block.includes(directive),
-        `${NGINX_SITE}:${location.line} location /mcp lacks "${directive}". Rule: ${GUIDE}, row 7.`,
+        `${NGINX_SITE}:${location.line} location /mcp lacks "${directive}". Rule: ${GUIDE}, row 6.`,
       );
     }
   });
 });
 
-// ── Row 8: agents get the bare domain, and www redirects keep the method ──────
+// ── Row 7: agents get the bare domain, and www redirects keep the method ──────
 
 const AGENT_FACING_FILES = [
   "README.md",
@@ -230,7 +230,7 @@ const AGENT_FACING_FILES = [
   "frontend/.well-known/llms.txt",
 ];
 
-describe(`${GUIDE} row 8: agents get the bare domain`, () => {
+describe(`${GUIDE} row 7: agents get the bare domain`, () => {
   test("no agent-facing file names the www origin", () => {
     const hits = [];
     for (const file of AGENT_FACING_FILES) {
@@ -242,7 +242,7 @@ describe(`${GUIDE} row 8: agents get the bare domain`, () => {
     assert.deepEqual(
       hits,
       [],
-      `These files name www.thejesuswebsite.org: ${hits.join(", ")}. Use https://thejesuswebsite.org. Rule: ${GUIDE}, row 8.`,
+      `These files name www.thejesuswebsite.org: ${hits.join(", ")}. Use https://thejesuswebsite.org. Rule: ${GUIDE}, row 7.`,
     );
   });
 
@@ -250,19 +250,19 @@ describe(`${GUIDE} row 8: agents get the bare domain`, () => {
     assert.equal(
       read("frontend/llms.txt"),
       read("frontend/.well-known/llms.txt"),
-      `frontend/llms.txt and frontend/.well-known/llms.txt differ. Rule: ${GUIDE}, row 8.`,
+      `frontend/llms.txt and frontend/.well-known/llms.txt differ. Rule: ${GUIDE}, row 7.`,
     );
   });
 
   test("the redirects to the bare domain use 308", () => {
     const text = withoutHashComments(read(NGINX_SITE));
     const redirects = [...text.matchAll(/return (\d{3}) https:\/\/thejesuswebsite\.org\$request_uri;/g)];
-    assert.ok(redirects.length >= 2, `${NGINX_SITE} has fewer than two redirects to the bare domain. Rule: ${GUIDE}, row 8.`);
+    assert.ok(redirects.length >= 2, `${NGINX_SITE} has fewer than two redirects to the bare domain. Rule: ${GUIDE}, row 7.`);
     for (const match of redirects) {
       assert.equal(
         match[1],
         "308",
-        `${NGINX_SITE}:${lineOf(text, match.index)} redirects with ${match[1]}, which turns a POST into a GET. Use 308. Rule: ${GUIDE}, row 8.`,
+        `${NGINX_SITE}:${lineOf(text, match.index)} redirects with ${match[1]}, which turns a POST into a GET. Use 308. Rule: ${GUIDE}, row 7.`,
       );
     }
   });

@@ -13,6 +13,7 @@ None.
 | `AdminEditorUtils`, `AdminEditorUtils.parseIdList`, `AdminEditorUtils.validate`, `AdminEditorUtils.wireInsertImageButton`, `AdminEditorUtils.mountFigureCaptionsPanel`, `AdminEditorUtils.mountMlaPanel` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records, Admin editor parts |
 | `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminFigureShortcodes` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records, Admin editor parts |
 | `UpdateRecord` | `global` | Arbor, Timeline, Admin editor parts |
+| `AdminInsertImage` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records |
 
 ## 3. Uses
 
@@ -21,7 +22,7 @@ None.
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
 | `Admin` | `global` | Admin shell |
 | `AdminMlaSources` | `global` | Sources |
-| `AdminInsertImage` | `global` | Uploads and images |
+| `showToast` | `global` | Admin components |
 
 ## 4. Cross-module behaviour
 
