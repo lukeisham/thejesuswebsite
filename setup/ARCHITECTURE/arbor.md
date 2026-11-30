@@ -16,21 +16,21 @@ An admin links evidence items into a network. The editor and the public page dra
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/arbor.js` | `export` | Server core |
-| `GET /arbor` | `route` | Public page scripts |
+| `GET /arbor` | `route` | Public data access |
 | `POST /arbor`, `PUT /arbor/:id`, `DELETE /arbor/:id` | `route` | Admin shell |
 | `PUT /arbor/nodes/:evidenceId`, `DELETE /arbor/nodes/:evidenceId` | `route` | Admin shell |
 | `arbor_edges` | `table` | Publishing |
 | `arbor_nodes` | `table` | Publishing |
-| `.arbor-tooltip`, `.arbor-controls`, `.arbor-edges` | `class` | Public page scripts |
+| `.arbor-tooltip`, `.arbor-controls`, `.arbor-edges` | `class` | Arbor |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `computeEdgePath`, `AdminArborComputeEdgePath` | `export` | Visual placement |
-| `getArbor`, `readEmbeddedData` | `export` | Public page scripts |
-| `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce`, `formatVerse` | `export` | Public page scripts |
-| `showToast`, `revalidateInBackground` | `export` | Public page scripts |
+| `getArbor`, `readEmbeddedData` | `export` | Public data access |
+| `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce`, `formatVerse` | `export` | Public DOM helpers, Public text helpers |
+| `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
 | `getById` | `export` | Content records |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |

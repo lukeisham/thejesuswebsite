@@ -475,14 +475,11 @@ describe(`converted module guides (TEST-10)`, () => {
 // Known breaks of the layer and cycle checks. Each entry names its issue in
 // setup/ISSUES/issues.md. A new break fails, and so does a fixed break still listed.
 const UPWARD_BASELINE = {
-  "frontend/assets/js/evidence-detail.js uses frontend/assets/js/esv_verse.js": "issue 454",
-  "frontend/about.html uses frontend/assets/js/esv_verse.js": "issue 459",
   "scripts/sync-vector-sidecar.sh uses scripts/pm2-apply.js": "issue 457",
   "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md uses Deploy and server": "issue 457",
   "setup/ARCHITECTURE/wikipedia-quality-grid.md uses Deploy and server": "issue 458",
 };
 const CYCLE_BASELINE = {
-  "ESV verses + Public page scripts": "issue 455",
   "Content records + Timeline": "issue 456",
 };
 

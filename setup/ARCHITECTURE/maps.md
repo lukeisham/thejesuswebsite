@@ -16,15 +16,15 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/maps.js` | `export` | Server core |
-| `GET /maps`, `GET /maps/:map_key` | `route` | Public page scripts, MCP server |
+| `GET /maps`, `GET /maps/:map_key` | `route` | Public data access, MCP server |
 | `maps`, `map_pins` | `table` | Publishing |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `getMaps`, `getMapByKey`, `readEmbeddedData` | `export` | Public page scripts |
-| `delegate`, `createElement`, `batchWrite`, `showToast`, `revalidateInBackground` | `export` | Public page scripts |
+| `getMaps`, `getMapByKey`, `readEmbeddedData` | `export` | Public data access |
+| `delegate`, `createElement`, `batchWrite`, `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `computePinOffsets` | `export` | Visual placement |
 | `AdminMapsClusterPins` | `global` | Visual placement |
 | `AdminEraUtils` | `global` | Timeline |

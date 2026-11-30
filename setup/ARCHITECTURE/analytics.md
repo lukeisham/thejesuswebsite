@@ -6,7 +6,7 @@ Page loads of visitors (human or agent) who have not declined tracking become st
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `page`, `referrer`, `session_id` | `route` | Public page scripts |
+| `page`, `referrer`, `session_id` | `route` | Public data access |
 | `user-agent` request header | `route` | Visitor |
 | `req.ip` | `route` | Deploy and server (nginx) |
 | `GeoLite2-Country-Blocks-IPv4.csv`, `GeoLite2-Country-Locations-en.csv` | `snapshot` | Outside (MaxMind), placed on the server by hand |
@@ -18,7 +18,7 @@ Page loads of visitors (human or agent) who have not declined tracking become st
 | :-- | :-- | :-- |
 | `api/routes/analytics.js` | `export` | Server core |
 | `startAnalyticsPruning` | `export` | Server core |
-| `POST /analytics` | `route` | Public page scripts |
+| `POST /analytics` | `route` | Public data access |
 | `api/scripts/import-geoip.js` | `export` | Deploy and server |
 | `geoip_blocks` | `table` | Deploy and server |
 
@@ -36,13 +36,13 @@ Guide tests: `api/tests/guide-analytics.test.js` covers these rows, by number. `
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | The browser records a view only through `recordPageView()` (JS-5), and `recordPageViewIfAllowed()` is its only caller | Public page scripts | Views count twice, or the route ignores new fields |
-| 2 | The browser sends `page`, `referrer` and `session_id`, and the route reads no other body field. It derives the other values from the request | Public page scripts | A new client field is dropped |
-| 3 | The client cuts `page` and `referrer` to the caps in `MAX_FIELD_LENGTHS`, and its session ID fits the `session_id` cap | Public page scripts | The route answers 400, the client does not read the reply, and the view is lost |
+| 1 | The browser records a view only through `recordPageView()` (JS-5), and `recordPageViewIfAllowed()` is its only caller | Site chrome scripts (`frontend/assets/js/main.js`) | Views count twice, or the route ignores new fields |
+| 2 | The browser sends `page`, `referrer` and `session_id`, and the route reads no other body field. It derives the other values from the request | Public data access | A new client field is dropped |
+| 3 | The client cuts `page` and `referrer` to the caps in `MAX_FIELD_LENGTHS`, and its session ID fits the `session_id` cap | Public data access | The route answers 400, the client does not read the reply, and the view is lost |
 | 4 | `POST /analytics` is public and has its own rate limit. Every `GET` route of this module mounts `requireAuth` (API-5) | Server core | An open read route shows visitor data to anyone |
 | 5 | No IP address reaches the database, raw or hashed. The route reads `req.ip` only for the country lookup. `api/server.js` sets `trust proxy` to 1 behind nginx | API wiring, Deploy and server | A stored hash of an IPv4 address can be reversed. Without `trust proxy`, `req.ip` is the proxy address and the country is empty |
 | 6 | `deploy.sh` fills `geoip_blocks` with `npm run import-geoip` from the two GeoLite2 files in the API folder `data/geoip`. `api/services/geoip.js` reads only that table | Deploy and server | The country stays empty |
-| 7 | `recordPageViewIfAllowed()` returns before `recordPageView()` when `getConsent()` is `false`. No choice yet, or accept, records | Public page scripts | A declined visitor is recorded |
+| 7 | `recordPageViewIfAllowed()` returns before `recordPageView()` when `getConsent()` is `false`. No choice yet, or accept, records | Site chrome scripts | A declined visitor is recorded |
 | 8 | The `app.listen` callback in `api/server.js` calls `startAnalyticsPruning()`, which deletes rows older than `RETENTION_DAYS` at once and then daily, in the server process | API wiring | The table grows without limit |
 | 9 | Bots are recorded with `is_bot` set. Each human statistic filters with `HUMAN`. `getBotStats()` counts bots, and `getRecent()` lists them | None (inside this module) | Crawlers count as visitors |
 | 10 | The dashboard reads through `Admin.api.get()`, and the routes return the keys that `admin/assets/js/analytics.js` renders | Admin API client | A renamed key gives an empty card |

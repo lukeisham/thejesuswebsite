@@ -168,68 +168,158 @@
       ]
     },
     {
-      "name": "Public page scripts",
+      "name": "Public text helpers",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/utils/markdown.js",
+        "frontend/assets/js/utils/footnotes.js",
+        "frontend/assets/js/utils/excerpt.js",
+        "frontend/assets/js/utils/mla.js",
+        "frontend/assets/js/utils/format.js",
+        "frontend/assets/js/utils/date-format.js",
+        "frontend/assets/js/utils/content-markers.js"
+      ]
+    },
+    {
+      "name": "Public DOM helpers",
       "layer": 1,
       "guide": null,
       "topic_guides": [
-        "setup/ARCHITECTURE/publishing-pipeline.md",
-        "setup/ARCHITECTURE/journal-article-fields.md",
-        "setup/ARCHITECTURE/image-display.md",
-        "setup/ARCHITECTURE/error-notification.md",
-        "setup/ARCHITECTURE/accessibility.md",
-        "setup/ARCHITECTURE/performance-and-caching.md"
+        "setup/ARCHITECTURE/error-notification.md"
       ],
       "files": [
-        "frontend/assets/js/about.js",
-        "frontend/assets/js/blog-detail.js",
-        "frontend/assets/js/blog-list.js",
-        "frontend/assets/js/challenge-detail.js",
-        "frontend/assets/js/debate.js",
-        "frontend/assets/js/essay-detail.js",
-        "frontend/assets/js/essays-list.js",
-        "frontend/assets/js/evidence-detail.js",
-        "frontend/assets/js/evidence-list.js",
-        "frontend/assets/js/historiography-detail.js",
-        "frontend/assets/js/historiography-list.js",
-        "frontend/assets/js/news-and-blog.js",
-        "frontend/assets/js/news-detail.js",
-        "frontend/assets/js/news-list.js",
-        "frontend/assets/js/resources.js",
-        "frontend/assets/js/response-detail.js",
-        "frontend/assets/js/responses-list.js",
-        "frontend/assets/js/search.js",
-        "frontend/assets/js/api.js",
-        "frontend/assets/js/cookies.js",
-        "frontend/assets/js/donation.js",
-        "frontend/assets/js/footer.js",
-        "frontend/assets/js/main.js",
-        "frontend/assets/js/seo.js",
-        "frontend/assets/js/sidebar.js",
-        "frontend/assets/js/sidebar_hamburger.js",
         "frontend/assets/js/utils/announce.js",
-        "frontend/assets/js/utils/content-markers.js",
-        "frontend/assets/js/utils/data-revalidation.js",
-        "frontend/assets/js/utils/date-format.js",
         "frontend/assets/js/utils/debounce.js",
         "frontend/assets/js/utils/dom.js",
         "frontend/assets/js/utils/escape-html.js",
-        "frontend/assets/js/utils/excerpt.js",
-        "frontend/assets/js/utils/figure-orientation.js",
-        "frontend/assets/js/utils/figure-shortcodes.js",
-        "frontend/assets/js/utils/figures.js",
-        "frontend/assets/js/utils/filter-panel.js",
-        "frontend/assets/js/utils/footnotes.js",
-        "frontend/assets/js/utils/format.js",
         "frontend/assets/js/utils/lazy-load.js",
-        "frontend/assets/js/utils/markdown.js",
-        "frontend/assets/js/utils/mla.js",
-        "frontend/assets/js/utils/router.js",
         "frontend/assets/js/utils/safe-url.js",
-        "frontend/assets/js/utils/site-meta.js",
-        "frontend/assets/js/utils/storage.js",
         "frontend/assets/js/utils/template-nodes.js",
         "frontend/assets/js/utils/templates.js",
         "frontend/assets/js/utils/toasts.js"
+      ]
+    },
+    {
+      "name": "Public figures",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/image-display.md"
+      ],
+      "files": [
+        "frontend/assets/js/utils/figures.js",
+        "frontend/assets/js/utils/figure-shortcodes.js",
+        "frontend/assets/js/utils/figure-orientation.js"
+      ]
+    },
+    {
+      "name": "Public data access",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/performance-and-caching.md"
+      ],
+      "files": [
+        "frontend/assets/js/api.js",
+        "frontend/assets/js/utils/data-revalidation.js",
+        "frontend/assets/js/utils/storage.js"
+      ]
+    },
+    {
+      "name": "Public routing",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/utils/router.js",
+        "frontend/assets/js/sidebar.js",
+        "frontend/assets/js/sidebar_hamburger.js"
+      ]
+    },
+    {
+      "name": "Site chrome scripts",
+      "layer": 1,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/main.js",
+        "frontend/assets/js/footer.js",
+        "frontend/assets/js/cookies.js",
+        "frontend/assets/js/donation.js",
+        "frontend/assets/js/seo.js",
+        "frontend/assets/js/utils/site-meta.js"
+      ]
+    },
+    {
+      "name": "Public search page",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/search.js",
+        "frontend/assets/js/utils/filter-panel.js"
+      ]
+    },
+    {
+      "name": "News and blog pages",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/news-list.js",
+        "frontend/assets/js/news-detail.js",
+        "frontend/assets/js/news-and-blog.js",
+        "frontend/assets/js/blog-list.js",
+        "frontend/assets/js/blog-detail.js"
+      ]
+    },
+    {
+      "name": "Essay and response pages",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [
+        "setup/ARCHITECTURE/journal-article-fields.md"
+      ],
+      "files": [
+        "frontend/assets/js/essays-list.js",
+        "frontend/assets/js/essay-detail.js",
+        "frontend/assets/js/responses-list.js",
+        "frontend/assets/js/response-detail.js"
+      ]
+    },
+    {
+      "name": "Evidence and challenge pages",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/evidence-list.js",
+        "frontend/assets/js/evidence-detail.js",
+        "frontend/assets/js/challenge-detail.js",
+        "frontend/assets/js/debate.js"
+      ]
+    },
+    {
+      "name": "Historiography pages",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/assets/js/historiography-list.js",
+        "frontend/assets/js/historiography-detail.js"
+      ]
+    },
+    {
+      "name": "About and resources pages",
+      "layer": 2,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "frontend/about.html",
+        "frontend/assets/js/about.js",
+        "frontend/assets/js/resources.js"
       ]
     },
     {
@@ -263,9 +353,7 @@
       "name": "Content records",
       "layer": 2,
       "guide": null,
-      "topic_guides": [
-        "setup/ARCHITECTURE/publishing-pipeline.md"
-      ],
+      "topic_guides": [],
       "files": [
         "api/routes/evidence.js",
         "api/models/evidence.model.js",
@@ -573,12 +661,13 @@
       "name": "Public page shell",
       "layer": 1,
       "guide": null,
-      "topic_guides": [],
+      "topic_guides": [
+        "setup/ARCHITECTURE/accessibility.md"
+      ],
       "files": [
         "api/scripts/stamp-about-dates.js",
         "api/scripts/strip-void-closing-tags.js",
         "frontend/404.html",
-        "frontend/about.html",
         "frontend/assets/css/pages/about.css",
         "frontend/assets/css/pages/donation.css",
         "frontend/assets/css/pages/home.css",

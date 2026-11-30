@@ -17,7 +17,7 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/wikipedia.js` | `export` | Server core |
-| `GET /wikipedia` | `route` | Public page scripts |
+| `GET /wikipedia` | `route` | Public data access |
 | `wikipediaModel` | `export` | Publishing |
 | `wikipedia_articles` | `table` | Deploy and server |
 
@@ -25,8 +25,8 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `getWikipediaArticles`, `html`, `raw`, `safeJoin`, `showToast`, `delegate` | `export` | Public page scripts |
-| `safeHref` | `export` | Public page scripts |
+| `getWikipediaArticles`, `html`, `raw`, `safeJoin`, `showToast`, `delegate` | `export` | Public data access, Public DOM helpers |
+| `safeHref` | `export` | Public text helpers |
 | `Admin`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell, Admin API client, Admin ranking, Admin components |
 | `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
