@@ -16,7 +16,7 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `frontend/assets/js/essays-list.js`, `frontend/assets/js/essay-detail.js`, `frontend/assets/js/responses-list.js`, `frontend/assets/js/response-detail.js` | `export` | Essay and response records |
+| `frontend/assets/js/essays-list.js`, `frontend/assets/js/essay-detail.js`, `frontend/assets/js/responses-list.js`, `frontend/assets/js/response-detail.js` | `export` | Essay records, Debate and historiography records |
 
 ## 3. Uses
 
@@ -35,6 +35,6 @@ Guide test: `api/tests/guide-essay-and-response-pages.test.js` covers rows 1 to 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Each page that loads a script of this module has every element id that the script looks up | Essay and response records | A part of the page stays empty or hidden, with at most a console warning |
+| 1 | Each page that loads a script of this module has every element id that the script looks up | Essay records, Debate and historiography records | A part of the page stays empty or hidden, with at most a console warning |
 | 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
 | 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |

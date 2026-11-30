@@ -4,8 +4,8 @@
 // routes/responses.js and routes/historiography.js (API-4: validate before the
 // model). The limits below must equal the `maxLength` values in the admin
 // editors (admin/essays, admin/debate, admin/historiography edit pages) and in
-// admin/assets/js/admin-footnotes-panel.js. api/tests/guide-journal-article-fields.test.js
-// checks that they match. See setup/ARCHITECTURE/journal-article-fields.md.
+// admin/assets/js/admin-footnotes-panel.js. api/tests/guide-essay-records.test.js
+// checks that they match. See setup/ARCHITECTURE/essay-records.md.
 //
 // The column specs below mirror the types and CHECK constraints of
 // context_essays, responses and historiography in database/schema.sql, and the

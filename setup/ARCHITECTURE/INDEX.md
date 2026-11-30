@@ -241,6 +241,10 @@ git already is one.
 | [`historiography-pages.md`](historiography-pages.md) | The historiography list and article pages |
 | [`about-and-resources-pages.md`](about-and-resources-pages.md) | The about page dates, the resource list pages and the list keys they share with the admin |
 | [`evidence-records.md`](evidence-records.md) | Evidence storage, routes and admin editors, and the eras, categories and filters the pages share |
+| [`essay-records.md`](essay-records.md) | Essay storage, routes and admin editors, and the limits shared by long articles |
+| [`debate-and-historiography-records.md`](debate-and-historiography-records.md) | Challenge, response and historiography storage, routes and admin editors |
+| [`news-and-blog-records.md`](news-and-blog-records.md) | News and blog storage, routes and admin editors, and the columns the public lists read |
+| [`resource-records.md`](resource-records.md) | Resource list and identifier storage, routes and admin pages |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |

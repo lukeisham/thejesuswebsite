@@ -10,9 +10,9 @@ None.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Credentials, Debate and historiography records, Essay and response records, Evidence records, Maps, News and blog records, Resource records, Site settings, Sources, Wikipedia list |
-| `getChildren`, `replaceChildren` | `export` | Debate and historiography records, Essay and response records, Evidence records, News and blog records |
-| `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Debate and historiography records, Essay and response records, Evidence records, News and blog records |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Credentials, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Resource records, Site settings, Sources, Wikipedia list |
+| `getChildren`, `replaceChildren` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 
 ## 3. Uses
 

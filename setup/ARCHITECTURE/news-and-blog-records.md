@@ -1,0 +1,45 @@
+# News and blog records
+
+Holds the news links and the author's posts, so that visitors can follow what is new and only published items reach them.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| News and post fields in a `req` body, such as `news_article_title`, `blog_content`, `mla_source_ids` and `link_evidence_ids` | `route` | Signed-in admin |
+| The `page` and `limit` query values | `route` | Visitor and AI agents |
+| Form fields, the publish buttons and the delete buttons of the news and blog pages | `user action` | Admin |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/blog-posts.js`, `api/routes/news-articles.js` | `export` | API wiring |
+| `GET /blog-posts`, `GET /news-articles` | `route` | Public data access |
+| `GET /blog-posts/:slug`, `GET /news-articles/:slug` | `route` | Public data access, MCP server |
+| `GET /blog-posts/admin/:id`, `PUT /blog-posts/:id` | `route` | Admin editor parts |
+| `blogPostModel`, `newsArticleModel` | `export` | Publishing |
+| `blog_posts`, `news_articles` | `table` | Content index, Drafts, Publishing, Search |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `db` | `export` | Configuration |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
+| `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `isIdArray` | `export` | Server core |
+| `Admin`, `AdminLayout` | `global` | Admin shell |
+| `AdminAuth` | `global` | Admin API client |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp` | `global` | Admin editor parts |
+| `AdminImagePicker` | `global` | Uploads and images |
+| `AdminMlaSources` | `global` | Sources |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 and 2 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row | News and blog pages | A list shows no title, date, excerpt or picture |
+| 2 | The public post detail supplies `mla_sources` and `identifiers` under these names, which `blog-detail.js` reads | News and blog pages | The bibliography or an identifier marker shows nothing |

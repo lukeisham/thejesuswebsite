@@ -369,33 +369,28 @@
       ]
     },
     {
-      "name": "Essay and response records",
+      "name": "Essay records",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/essay-records.md",
       "topic_guides": [],
       "files": [
         "api/routes/essays.js",
         "api/models/essay.model.js",
-        "api/routes/responses.js",
-        "api/models/response.model.js",
         "admin/essays/",
         "api/lib/journal-field-validation.js",
         "frontend/assets/css/pages/essays-list.css",
         "frontend/assets/css/pages/journal-body.css",
         "frontend/assets/css/pages/journal-footer.css",
         "frontend/assets/css/pages/journal-header.css",
-        "frontend/assets/css/pages/journal-responses.css",
         "frontend/assets/css/pages/journal-two-column.css",
         "frontend/contextual-essays/[slug].html",
-        "frontend/contextual-essays/index.html",
-        "frontend/debate/responses/[slug].html",
-        "frontend/debate/responses/index.html"
+        "frontend/contextual-essays/index.html"
       ]
     },
     {
       "name": "Debate and historiography records",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/debate-and-historiography-records.md",
       "topic_guides": [],
       "files": [
         "api/routes/academic-challenges.js",
@@ -415,13 +410,18 @@
         "frontend/debate/historiography/index.html",
         "frontend/debate/index.html",
         "frontend/debate/popular-challenges.html",
-        "frontend/debate/popular-challenges/[slug].html"
+        "frontend/debate/popular-challenges/[slug].html",
+        "api/routes/responses.js",
+        "api/models/response.model.js",
+        "frontend/assets/css/pages/journal-responses.css",
+        "frontend/debate/responses/[slug].html",
+        "frontend/debate/responses/index.html"
       ]
     },
     {
       "name": "News and blog records",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/news-and-blog-records.md",
       "topic_guides": [],
       "files": [
         "api/routes/blog-posts.js",
@@ -444,7 +444,7 @@
     {
       "name": "Resource records",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/resource-records.md",
       "topic_guides": [],
       "files": [
         "api/routes/resources.js",

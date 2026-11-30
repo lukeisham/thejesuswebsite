@@ -10,10 +10,10 @@ None.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `AdminEditorUtils`, `AdminEditorUtils.parseIdList`, `AdminEditorUtils.validate`, `AdminEditorUtils.wireInsertImageButton`, `AdminEditorUtils.mountFigureCaptionsPanel`, `AdminEditorUtils.mountMlaPanel` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records, Admin editor parts |
-| `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminFigureShortcodes` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records, Admin editor parts |
+| `AdminEditorUtils`, `AdminEditorUtils.parseIdList`, `AdminEditorUtils.validate`, `AdminEditorUtils.wireInsertImageButton`, `AdminEditorUtils.mountFigureCaptionsPanel`, `AdminEditorUtils.mountMlaPanel` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts |
+| `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminFigureShortcodes` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts |
 | `UpdateRecord` | `global` | Arbor, Timeline, Admin editor parts |
-| `AdminInsertImage` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records |
+| `AdminInsertImage` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 
 ## 3. Uses
 
@@ -31,4 +31,4 @@ Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 and 2 by 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `AdminEditorUtils.esc` escapes the same five characters to the same entities as `escapeHTML` in `frontend/assets/js/utils/escape-html.js` | Public DOM helpers | Text escaped in the editor differs from the public page, and a missed character leaves a page open to injected markup |
-| 2 | `AdminEditorUtils.SLUG_PATTERN` equals the `SLUG_PATTERN` in `api/lib/journal-field-validation.js` | Essay and response records | The form accepts a slug that the API refuses, and the save fails after the editor said it was valid |
+| 2 | `AdminEditorUtils.SLUG_PATTERN` equals the `SLUG_PATTERN` in `api/lib/journal-field-validation.js` | Essay records | The form accepts a slug that the API refuses, and the save fails after the editor said it was valid |

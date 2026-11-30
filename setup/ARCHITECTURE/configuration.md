@@ -13,7 +13,7 @@ Loads the one environment file, the content-page list and the one SQLite connect
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `db` | `export` | Analytics, Arbor, Collections, Content index, Credentials, Database access, Debate and historiography records, Deploy and server, Drafts, Essay and response records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `db` | `export` | Analytics, Arbor, Collections, Content index, Credentials, Database access, Debate and historiography records, Deploy and server, Drafts, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
 | `CONTENT_PAGES` | `export` | Publishing |
 | `loadEnv`, `validateProdEnv` | `export` | API wiring |
 
