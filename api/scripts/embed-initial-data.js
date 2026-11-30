@@ -183,7 +183,8 @@ function queryMapForKey(mapKey) {
   const pins = db
     .prepare(
       `SELECT mp.id, mp.label, mp.x, mp.y, mp.evidence_id,
-              e.slug AS evidence_slug, e.title AS evidence_title
+              e.slug AS evidence_slug, e.title AS evidence_title,
+              e.timeline_era AS timeline_era, e.gospel_category AS gospel_category
        FROM map_pins mp
        LEFT JOIN evidence e ON e.id = mp.evidence_id
        WHERE mp.map_id = ?

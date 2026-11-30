@@ -70,7 +70,7 @@ describe(`${GUIDE} row 2: one feature file for the generator and the checker`, (
 
 // Fields that the renderer reads and the snapshot leaves out. A fixed field
 // must be removed from this list, and a new gap fails (TEST-10).
-const SNAPSHOT_KNOWN_GAPS = ["gospel_category", "timeline_era"];
+const SNAPSHOT_KNOWN_GAPS = [];
 
 describe(`${GUIDE} row 3: the map-data block has each pin field that the renderer reads`, () => {
   const renderer = "frontend/assets/js/maps/maps-render.js";
