@@ -735,7 +735,7 @@
     {
       "name": "Sources",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/sources.md",
       "topic_guides": [],
       "files": [
         "admin/assets/css/admin-components/mla-sources.css",
@@ -772,7 +772,7 @@
     {
       "name": "Site settings",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/site-settings.md",
       "topic_guides": [],
       "files": [
         "admin/assets/css/settings.css",
@@ -813,7 +813,7 @@
     {
       "name": "Collections",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/collections.md",
       "topic_guides": [],
       "files": [
         "admin/collections/index.html",

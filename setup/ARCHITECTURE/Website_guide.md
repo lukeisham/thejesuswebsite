@@ -67,7 +67,7 @@ In the API, routes call models, and models run prepared SQL against one SQLite f
 guides that govern each one. It moves no code. A module guide holds the detail, and this guide
 holds the links between modules (section 4).
 
-**Collections is a future module.** Its route, model and admin folder exist (`api/routes/collections.js`, `api/models/collection.model.js`, `admin/collections/`), but it has no public page and no guide. When it is built, write its guide on the module template in `INDEX.md`, then add it to `modules.json`.
+**Collections has no public page.** Its API and admin page work as `collections.md` describes.
 
 The shared files `frontend/assets/js/cluster-logic/` form the Visual placement module, which Arbor, Timeline and Maps use. Guide test: `api/tests/guide-modules.test.js` fails when a script in `frontend/assets/js/` has no owner.
 
@@ -111,6 +111,6 @@ A module uses only modules in its own layer or a lower one (MOD-8). The layer of
 | Layer | Name | Job |
 | :-- | :-- | :-- |
 | 4 | Wiring | Assembles the app: `API wiring`, `Database`, `Deploy and server` |
-| 3 | Composed features | Reads from several features: `Publishing`, `Content index` |
-| 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `ESV verses`, `Analytics`, `Evidence records`, `Essay and response records`, `Debate and historiography records`, `News and blog records`, `Resource records`, `MCP server`, `Public search page`, `News and blog pages`, `Essay and response pages`, `Evidence and challenge pages`, `Historiography pages`, `About and resources pages` |
+| 3 | Composed features | Reads from several features: `Publishing`, `Content index`, `Search`, `Drafts` |
+| 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `ESV verses`, `Analytics`, `Evidence records`, `Essay and response records`, `Debate and historiography records`, `News and blog records`, `Resource records`, `MCP server`, `Public search page`, `News and blog pages`, `Essay and response pages`, `Evidence and challenge pages`, `Historiography pages`, `About and resources pages`, `Sources`, `Uploads and images`, `Site settings`, `Sign-in`, `Credentials`, `Collections` |
 | 1 | Foundations | Used by features and knows nothing above: `Visual placement`, `Server core`, `Configuration`, `Database access`, `Admin shell`, `Admin API client`, `Admin components`, `Admin editor parts`, `Admin ranking`, `Public text helpers`, `Public DOM helpers`, `Public figures`, `Public data access`, `Public routing`, `Site chrome scripts`, `Public design tokens`, `Public components`, `Public page shell` |

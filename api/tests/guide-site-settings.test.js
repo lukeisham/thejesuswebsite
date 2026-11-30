@@ -1,0 +1,91 @@
+// Guide test for setup/ARCHITECTURE/site-settings.md ("Cross-module behaviour", rows 1 to 3).
+//
+// This file does not test behaviour. It reads source files as text and fails
+// when code breaks a rule that the guide states. Each check is a pure function
+// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const GUIDE = "setup/ARCHITECTURE/site-settings.md";
+const SCHEMA = "database/schema.sql";
+const PATCH = "frontend/assets/js/utils/site-meta.js";
+const MODEL = "api/models/site-settings.model.js";
+const GENERATOR = "api/services/page-generator.js";
+const PAGE = "admin/settings/index.html";
+const FIELDS = ["title", "description", "og_image"];
+
+function read(relPath) {
+  return fs.readFileSync(path.join(REPO, relPath), "utf8");
+}
+
+/** The title, description and image that the schema seeds, or [] when no seed is found. */
+function seedValues(schemaText) {
+  const seed = schemaText.match(/INSERT INTO site_settings[^;]*?VALUES\s*\(\s*1,\s*'([^']*)',\s*'([^']*)',\s*'([^']*)'/);
+  return seed ? seed.slice(1) : [];
+}
+
+function patchDefaults(patchText) {
+  return ["TITLE", "DESCRIPTION", "OG_IMAGE"].map(
+    (name) => patchText.match(new RegExp(`const DEFAULT_${name} =\\s*"([^"]*)"`))?.[1],
+  );
+}
+
+function rowOneHolds(schemaText, patchText) {
+  const seeded = seedValues(schemaText);
+  return seeded.length === 3 && JSON.stringify(seeded) === JSON.stringify(patchDefaults(patchText));
+}
+
+function columnList(text, constant) {
+  const list = text.match(new RegExp(`const ${constant} = ["']([^"']+)["']`))?.[1] ?? "";
+  return list.split(",").map((c) => c.trim());
+}
+
+function rowTwoHolds(modelText, generatorText, patchText) {
+  const read = patchText.match(/const \{([^}]*)\} = settings;/)?.[1] ?? "";
+  return FIELDS.every(
+    (field) =>
+      columnList(modelText, "ALL_COLUMNS").includes(field) &&
+      columnList(generatorText, "SETTINGS_COLUMNS").includes(field) &&
+      new RegExp(`\\b${field}\\b`).test(read),
+  );
+}
+
+function rowThreeHolds(pageText) {
+  const passkey = pageText.indexOf('src="../assets/js/passkey.js"');
+  const credentials = pageText.indexOf('src="../assets/js/admin-credentials.js"');
+  return passkey !== -1 && credentials > passkey;
+}
+
+describe(`${GUIDE} cross-module behaviour`, () => {
+  test(`row 1: ${PATCH} defaults equal the seed in ${SCHEMA}`, () => {
+    assert.ok(rowOneHolds(read(SCHEMA), read(PATCH)), `A default in ${PATCH} differs from the site_settings seed in ${SCHEMA}. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 2: the three setting names match in each reader", () => {
+    assert.ok(rowTwoHolds(read(MODEL), read(GENERATOR), read(PATCH)), `${MODEL}, ${GENERATOR} and ${PATCH} do not all name ${FIELDS.join(", ")}. Rule: ${GUIDE}, row 2.`);
+  });
+
+  test(`row 3: ${PAGE} loads passkey.js before admin-credentials.js`, () => {
+    assert.ok(rowThreeHolds(read(PAGE)), `${PAGE} must load passkey.js, then admin-credentials.js. Rule: ${GUIDE}, row 3.`);
+  });
+});
+
+describe(`${GUIDE} each scan can fail`, () => {
+  test("row 1: a changed default title is rejected", () => {
+    const altered = read(PATCH).replace('DEFAULT_TITLE = "The Jesus Website"', 'DEFAULT_TITLE = "Another"');
+    assert.ok(!rowOneHolds(read(SCHEMA), altered));
+  });
+
+  test("row 2: a column missing from the page generator is rejected", () => {
+    const altered = read(GENERATOR).replace('SETTINGS_COLUMNS = "id, title, description, og_image"', 'SETTINGS_COLUMNS = "id, title"');
+    assert.ok(!rowTwoHolds(read(MODEL), altered, read(PATCH)));
+  });
+
+  test("row 3: a page without passkey.js is rejected", () => {
+    assert.ok(!rowThreeHolds(read(PAGE).replace("js/passkey.js", "js/other.js")));
+  });
+});

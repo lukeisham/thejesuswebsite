@@ -1,0 +1,38 @@
+# Sources
+
+Keeps one shared list of bibliography sources, so that the admin enters a book, article or website once and cites it from any record.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `initialSourceIds`, `hintVariant` | `export` | Admin editor parts, Debate and historiography records, Essay and response records, Evidence records, News and blog records |
+| Citation fields in a `req` body | `route` | Signed-in admin |
+| Attach, Remove, Edit and Save buttons of the bibliography panel | `user action` | Admin record editors |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `AdminMlaSources`, `AdminMlaSources.mount` | `global` | Admin editor parts, Debate and historiography records, Essay and response records, Evidence records, News and blog records |
+| `api/routes/sources.js` | `export` | API wiring |
+| `mla_sources` | `table` | Database access |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `db` | `export` | Configuration |
+| `pickWritable`, `runUpdate` | `export` | Database access |
+| `requireAuth`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
+| `Admin`, `Admin.api` | `global` | Admin shell |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-sources.test.js` covers rows 1 to 3 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The columns of a linked source (`MLA_COLUMNS` in `api/models/relations/junctions.js`) equal the columns of a listed source (`ALL_COLUMNS` in `api/models/mla-source.model.js`) | Database access | A public bibliography lacks a field that the admin panel shows |
+| 2 | The panel shows the marker `[mla:` and the source `id`. The public renderer reads `mla` markers and finds the source by that `id` | Public text helpers | A marker that the admin copies renders as nothing on the public page |
+| 3 | Each page that mounts the panel sends the result of `getSelectedIds` as `mla_source_ids` | Debate and historiography records, Essay and response records, Evidence records, News and blog records | The admin attaches a source, the save succeeds and the link is not stored |

@@ -1,0 +1,39 @@
+# Collections
+
+Groups evidence records under one title, so that the admin can present related evidence together.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `slug`, `title`, `description`, `published_draft` in a `req` body | `route` | Signed-in admin |
+| `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
+| Create, edit, publish and delete buttons | `user action` | Admin on the collections page |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/collections.js` | `export` | API wiring |
+| `collectionModel`, `update` | `export` | Publishing |
+| `collections` | `table` | Content index, Drafts |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `db` | `export` | Configuration |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
+| `requireAuth`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
+| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
+| `Admin`, `Admin.api`, `Admin.publishItem`, `Admin.unpublishItem`, `Admin.statusBadge` | `global` | Admin shell |
+| `evidence` | `table` | Evidence records |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 and 2 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The model lets `update` write `published_draft`, and `api/routes/publish.js` maps `collections` to this model | Publishing | The publish button reports success and the collection keeps its old state |
+| 2 | The `collections` table keeps the columns `id`, `slug`, `title`, `published_draft` and `updated_at`, and the content list and the draft list both name the table | Content index, Drafts | Collections vanish from the dashboard lists, or those lists fail |
