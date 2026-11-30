@@ -81,6 +81,26 @@ beforeEach(() => {
   clearAuthSessions();
 });
 
+describe("GET /news-articles/admin", () => {
+  test("returns 401 without a session cookie", async () => {
+    const result = await request(createApp(), { method: "GET", path: "/news-articles/admin" });
+    assert.equal(result.status, 401);
+  });
+
+  test("with a session cookie lists a draft that the public list leaves out", async () => {
+    const headers = { cookie: authCookie() };
+    await request(createApp(), { method: "POST", path: "/news-articles", body: { slug: "news-draft" }, headers });
+    const slugs = (result) => result.body.map((row) => row.slug);
+
+    const admin = await request(createApp(), { method: "GET", path: "/news-articles/admin", headers });
+    const open = await request(createApp(), { method: "GET", path: "/news-articles" });
+
+    assert.equal(admin.status, 200);
+    assert.ok(slugs(admin).includes("news-draft"));
+    assert.ok(!slugs(open).includes("news-draft"));
+  });
+});
+
 describe("GET /news-articles/:slug", () => {
   test("returns 404 with E-PERSIST-004 for an unknown slug", async () => {
     const result = await request(createApp(), {

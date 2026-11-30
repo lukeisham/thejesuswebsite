@@ -25,11 +25,26 @@ const WRITABLE_COLUMNS = [
 const ALL_COLUMNS = ['id', ...WRITABLE_COLUMNS].join(', ');
 
 /**
+ * Every news article, drafts included, newest first, for the admin page
+ * admin/news/index.html. Its edit modal fills each field from these rows and
+ * saves them all, so a column left out here is cleared on the next save.
+ *
+ * @returns {object[]}
+ */
+function getAllAdmin() {
+    return cachedStatement(db, `SELECT ${ALL_COLUMNS} FROM news_articles ORDER BY news_article_date DESC, id DESC`)
+        .all();
+}
+
+/**
  * Published news articles for the public site, newest first.
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
  * When they are absent, returns a flat array (backward compatible).
+ *
+ * @param {{page?: number, limit?: number}} [filters]
+ * @returns {object[]|{items: object[], total: number, page: number, limit: number, totalPages: number}}
  */
 function getAllPublished(filters = {}) {
     const { page, limit } = filters;
@@ -42,6 +57,8 @@ function getAllPublished(filters = {}) {
  * Published news articles marked for landing page display, newest first.
  * Used for featured/promoted articles on the home page.
  * No LIMIT on purpose: an admin ticks landing_page_display by hand, so the list stays small.
+ *
+ * @returns {object[]}
  */
 function getLandingPageArticles() {
     return cachedStatement(db, 
@@ -52,6 +69,9 @@ function getLandingPageArticles() {
 
 /**
  * Single published news article by slug, or undefined if not found.
+ *
+ * @param {string} slug
+ * @returns {object|undefined}
  */
 function getBySlug(slug) {
     return cachedStatement(db, `SELECT ${ALL_COLUMNS} FROM news_articles WHERE slug = ? AND published_draft = 1`)
@@ -60,6 +80,9 @@ function getBySlug(slug) {
 
 /**
  * Single news article by id regardless of publish state — for admin.
+ *
+ * @param {number} id
+ * @returns {object|undefined}
  */
 function getById(id) {
     return db.prepare(`SELECT ${ALL_COLUMNS} FROM news_articles WHERE id = ?`).get(id);
@@ -68,6 +91,9 @@ function getById(id) {
 /**
  * Insert a new news article. `data.slug` is treated as a desired base slug and
  * de-duplicated automatically. Returns the created row.
+ *
+ * @param {object} data
+ * @returns {object}
  */
 function create(data) {
     const row = pickWritable(data, WRITABLE_COLUMNS);
@@ -87,6 +113,10 @@ function create(data) {
  * Update an existing news article. Only writable fields present in `data` are changed.
  * If the slug changes it is re-de-duplicated. Returns the updated row,
  * or undefined if no row has that id.
+ *
+ * @param {number} id
+ * @param {object} data
+ * @returns {object|undefined}
  */
 function update(id, data) {
     if (!getById(id)) return undefined;
@@ -102,6 +132,9 @@ function update(id, data) {
 
 /**
  * Delete a news article by id. Returns true if a row was removed.
+ *
+ * @param {number} id
+ * @returns {boolean}
  */
 function remove(id) {
     const result = db.prepare('DELETE FROM news_articles WHERE id = ?').run(id);
@@ -109,6 +142,7 @@ function remove(id) {
 }
 
 module.exports = {
+    getAllAdmin,
     getAllPublished,
     getLandingPageArticles,
     getBySlug,

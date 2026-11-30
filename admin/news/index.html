@@ -115,7 +115,7 @@
     }
 
     try {
-      articles = await Admin.api.get('/news-articles');
+      articles = await Admin.api.get('/news-articles/admin');
       main.removeChild(loadingEl);
 
       if (!Array.isArray(articles) || articles.length === 0) {

@@ -31,8 +31,9 @@ function clearAll() {
 // ── Module loading ──────────────────────────────────────────────────────────
 
 describe("model: news-article.model", () => {
-  test("module requires cleanly and exports 6 functions", () => {
+  test("module requires cleanly and exports 8 functions", () => {
     const exports = [
+      "getAllAdmin",
       "getAllPublished",
       "getLandingPageArticles",
       "getBySlug",

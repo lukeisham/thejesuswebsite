@@ -22,6 +22,18 @@ router.get('/', (req, res) => {
     }
 });
 
+// GET /news-articles/admin — drafts and published, for the admin page.
+// Auth-gated so drafts never reach the public routes. Registered before /:slug,
+// or the parameter swallows this path (API-7).
+router.get('/admin', requireAuth, (req, res) => {
+    try {
+        res.json(newsArticleModel.getAllAdmin());
+    } catch (error) {
+        console.error('GET /news-articles/admin failed:', error);
+        sendError(res, ERRORS.SQL_QUERY_FAILURE);
+    }
+});
+
 // GET /news-articles/:slug — public single news article by slug
 router.get('/:slug', (req, res) => {
     try {
