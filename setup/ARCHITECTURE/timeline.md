@@ -6,7 +6,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `evidence` rows: `id`, `slug`, `title`, `timeline_era`, `timeline_period`, `gospel_category`, `timeline_offset_x`, `timeline_offset_y`, `published_draft` | `table` | Content records |
+| `evidence` rows: `id`, `slug`, `title`, `timeline_era`, `timeline_period`, `gospel_category`, `timeline_offset_x`, `timeline_offset_y`, `published_draft` | `table` | Evidence records |
 | `timeline-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Node drags and saves | `user action` | Admin |
 | Pointer, keyboard, era choice and zoom | `user action` | Visitor |
@@ -18,7 +18,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `api/routes/timeline.js` | `export` | Server core |
 | `GET /timeline` | `route` | Public data access, MCP server |
 | `AdminEraUtils` | `global` | Maps |
-| `Admin.timelineTaxonomy` | `global` | Content records |
+| `Admin.timelineTaxonomy` | `global` | Evidence records |
 
 ## 3. Uses
 
@@ -34,7 +34,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `AdminTimelineClusterDensity`, `AdminTimelineClusterPlacement`, `AdminTimelineClusterLabels`, `AdminTimelineClusterLabelLayout` | `global` | Visual placement |
 | `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement` | `global` | Visual placement |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord`, `AdminCanvasZoom` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
-| `ALL_COLUMNS` | `export` | Content records |
+| `ALL_COLUMNS` | `export` | Evidence records |
 | `db`, `requireAuth`, `ERRORS`, `sendError` | `export` | Configuration, Server core |
 
 ## 4. Cross-module behaviour
@@ -44,14 +44,14 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `timeline-render.js` and the admin `timeline-events.js` place labels with `layoutLabelsBesideNodes` and draw leader lines with `computeLeaderLine`, the admin through `window.AdminTimelineClusterLabelLayout`. `cluster-label-layout.js` uses no `document` or `window` | Visual placement | The editor shows a title in one place and the public page in another |
-| 2 | `BASE_PX_PER_PERIOD` and `TIMELINE_CANVAS_HEIGHT_PX` equal the admin `BASE_PX_PER_PERIOD` and `CANVAS_HEIGHT_PX`, and the admin `#timeline-axis` has that height. No other script under `frontend/assets/js/timeline/` or `frontend/assets/js/cluster-logic/` declares `BASE_PX_PER_PERIOD`. `OFFSET_LIMIT_X` and `OFFSET_LIMIT_Y` equal the offset clamps in `api/models/evidence.model.js` | Visual placement, Content records | A node dragged to one spot shows at another, or the API clamps a value that the editor allows |
+| 2 | `BASE_PX_PER_PERIOD` and `TIMELINE_CANVAS_HEIGHT_PX` equal the admin `BASE_PX_PER_PERIOD` and `CANVAS_HEIGHT_PX`, and the admin `#timeline-axis` has that height. No other script under `frontend/assets/js/timeline/` or `frontend/assets/js/cluster-logic/` declares `BASE_PX_PER_PERIOD`. `OFFSET_LIMIT_X` and `OFFSET_LIMIT_Y` equal the offset clamps in `api/models/evidence.model.js` | Visual placement, Evidence records | A node dragged to one spot shows at another, or the API clamps a value that the editor allows |
 | 3 | `timeline-render.js`, `timeline-events.js` and `timeline-node-drag.js` convert offsets only through `timeline-offsets.js` (the admin through `window.AdminTimelineOffsets`), with no inline copy of a mapping or the canvas height. `timeline_offset_x` runs along the time axis and `timeline_offset_y` across it, in both layouts | Visual placement | A mapping drifts from the shared one, or a layout swaps the two offsets |
 | 4 | The timeline heading tokens are equal in the public and admin token files. `ERA_BAND_LANES` equals the lane count in both heading stylesheets | None | A heading sits on the bar, or a third lane is cut off |
 | 5 | `timeline-zoom-stacks.js` uses no `document` or `window`, and no file under `admin/` uses it. `STACK_SPACING_PX` equals `--timeline-stack-spacing` | Visual placement | Stack dots and buttons drift apart, or the editor shows stacks that cannot be dragged |
 | 6 | The `SELECT` in `queryTimelineForEra` holds `timeline_offset_x` and `timeline_offset_y` | Publishing | Nodes sit at the wrong place on an era page until the live data arrives |
 | 7 | `Axis.eraStartX` returns the left edge of the first period slot of an era, as `layoutEraMarkersHorizontal` does. `admin/assets/css/admin-diagrams/timeline-canvas.css` draws no ::after spine on `.admin-timeline-canvas` | None | A divider sits half a slot inside its era bar, or a second spine stays still while the timeline zooms |
 | 8 | `MOBILE_QUERY` is one string in `timeline-render.js`, `timeline-zoom.js` and `timeline-nav.js`. Each width query in `timeline-responsive.css` and `timeline-dots.css` names the same breakpoint (`min-width` is one pixel above) | None | The script builds one layout while the stylesheet styles the other |
-| 9 | The period list is identical, in order, in the `timeline_period` CHECK, `TIMELINE_PERIODS` (public and admin), `PERIOD_ORDER` and `PERIODS_BY_ERA` | Content records | A period is not drawn, or an event sits in a different slot in the editor |
+| 9 | The period list is identical, in order, in the `timeline_period` CHECK, `TIMELINE_PERIODS` (public and admin), `PERIOD_ORDER` and `PERIODS_BY_ERA` | Evidence records | A period is not drawn, or an event sits in a different slot in the editor |
 | 10 | The pages in `frontend/evidence/timeline/` have the same markup apart from the parts that belong to one era and the `timeline-data` block | Publishing | A fix to shared markup reaches some pages only |
 | 11 | `admin/assets/css/admin-diagrams/timeline-canvas.css` has no `html`, `body` or `main` selector without `.admin-diagram-page`. The `<body>` of each admin diagram page carries that class | Admin shell, Arbor, Maps | A bare rule reshapes each admin page, or an editor loses its full-height canvas |
 | 12 | Admin timeline and maps scripts get the era class only from `AdminEraUtils.eraToKebab`, and `admin/diagrams/timeline.html` and `admin/diagrams/maps.html` load `admin-era-utils.js` first | Maps | A dot or pin loses its era colour |

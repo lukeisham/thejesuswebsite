@@ -6,7 +6,7 @@ An admin links evidence items into a network. The editor and the public page dra
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `evidence` rows: `id`, `title`, `slug`, `primary_verse`, `description`, `published_draft` | `table` | Content records |
+| `evidence` rows: `id`, `title`, `slug`, `primary_verse`, `description`, `published_draft` | `table` | Evidence records |
 | `arbor-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Node moves and link edits | `user action` | Admin |
 | Pointer, keyboard and zoom | `user action` | Visitor |
@@ -32,7 +32,7 @@ An admin links evidence items into a network. The editor and the public page dra
 | `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce`, `formatVerse` | `export` | Public DOM helpers, Public text helpers |
 | `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
-| `getById` | `export` | Content records |
+| `getById` | `export` | Evidence records |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam` | `export` | Server core |
 
@@ -43,5 +43,5 @@ Guide tests: `api/tests/guide-arbor.test.js` covers these rows, by number. `api/
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Both callers pass `edge.waypoints` to `computeEdgePath()` | Visual placement | One edge takes two routes |
-| 2 | `relationship_type` holds the same values in `RELATIONSHIP_TYPES` and `database/schema.sql` | Content records | A link type is refused or drawn as default |
+| 2 | `relationship_type` holds the same values in `RELATIONSHIP_TYPES` and `database/schema.sql` | Evidence records | A link type is refused or drawn as default |
 | 3 | The `arbor-data` block has the node fields `x`, `y` and `description` and the edge field `waypoints`, as `GET /arbor` does | Publishing | The first view differs from the live view |

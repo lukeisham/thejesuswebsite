@@ -479,9 +479,7 @@ const UPWARD_BASELINE = {
   "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md uses Deploy and server": "issue 457",
   "setup/ARCHITECTURE/wikipedia-quality-grid.md uses Deploy and server": "issue 458",
 };
-const CYCLE_BASELINE = {
-  "Content records + Timeline": "issue 456",
-};
+const CYCLE_BASELINE = {};
 
 const LAYER_LINK_ROOTS = unique([...SCAN_ROOTS, "frontend"]);
 const linkFiles = unique([
@@ -580,7 +578,7 @@ describe("modules: layers (MOD-8)", () => {
   test("the scan finds links that it must find", () => {
     const has = (from, to) => MODULE_LINKS.some((l) => l.from === from && l.to === to);
     assert.ok(has("Arbor", "Visual placement"), "The scan missed a bridge import (Arbor to Visual placement).");
-    assert.ok(has("Timeline", "Content records"), "The scan missed a model require (Timeline to Content records).");
+    assert.ok(has("Timeline", "Evidence records"), "The scan missed a model require (Timeline to Evidence records).");
   });
 
   test("no module uses a module in a higher layer, except the known breaks", () => {
