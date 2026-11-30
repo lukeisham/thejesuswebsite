@@ -1,0 +1,33 @@
+# Admin editor parts
+
+Shared admin editor helpers: validation, id lists, figure and footnote panels, and the save scaffold. Every record editor uses the same ones.
+
+## 1. Receives
+
+None.
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `AdminEditorUtils`, `AdminEditorUtils.parseIdList`, `AdminEditorUtils.validate`, `AdminEditorUtils.wireInsertImageButton`, `AdminEditorUtils.mountFigureCaptionsPanel`, `AdminEditorUtils.mountMlaPanel` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records, Admin editor parts |
+| `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminFigureShortcodes` | `global` | Debate and historiography records, Essay and response records, Evidence records, News and blog records, Admin editor parts |
+| `UpdateRecord` | `global` | Arbor, Timeline, Admin editor parts |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
+| `Admin` | `global` | Admin shell |
+| `AdminMlaSources` | `global` | Sources |
+| `AdminInsertImage` | `global` | Uploads and images |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 and 2 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `AdminEditorUtils.esc` escapes the same five characters to the same entities as `escapeHTML` in `frontend/assets/js/utils/escape-html.js` | Public DOM helpers | Text escaped in the editor differs from the public page, and a missed character leaves a page open to injected markup |
+| 2 | `AdminEditorUtils.SLUG_PATTERN` equals the `SLUG_PATTERN` in `api/lib/journal-field-validation.js` | Essay and response records | The form accepts a slug that the API refuses, and the save fails after the editor said it was valid |

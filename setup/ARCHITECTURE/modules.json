@@ -184,7 +184,7 @@
     {
       "name": "Public DOM helpers",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-dom-helpers.md",
       "topic_guides": [
         "setup/ARCHITECTURE/error-notification.md"
       ],
@@ -216,7 +216,7 @@
     {
       "name": "Public data access",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-data-access.md",
       "topic_guides": [
         "setup/ARCHITECTURE/performance-and-caching.md"
       ],
@@ -590,7 +590,7 @@
     {
       "name": "Admin editor parts",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/admin-editor-parts.md",
       "topic_guides": [],
       "files": [
         "admin/assets/js/update-record.js",

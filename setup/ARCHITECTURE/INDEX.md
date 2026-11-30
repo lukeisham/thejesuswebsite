@@ -217,6 +217,9 @@ git already is one.
 | [`public-figures.md`](public-figures.md) | Figure numbering and the `[figure]` shortcode grammar shared with the admin parser |
 | [`admin-api-client.md`](admin-api-client.md) | The one admin API client and session check, and the rule that only it calls `fetch()` |
 | [`admin-ranking.md`](admin-ranking.md) | Drag and keyboard reordering of admin lists, and the sort order it saves |
+| [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
+| [`public-dom-helpers.md`](public-dom-helpers.md) | Shared page helpers: the one escaper, safe links, templates, delegation, toasts |
+| [`public-data-access.md`](public-data-access.md) | The one public data client, its error result, and browser storage |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |

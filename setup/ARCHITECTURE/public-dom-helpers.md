@@ -1,0 +1,38 @@
+# Public DOM helpers
+
+Shared helpers for building and changing the public pages: escaping, safe links, templates, event delegation, toasts, announcements and timing. Every page builds its markup through these, so escaping and link checks are the same on every page.
+
+## 1. Receives
+
+None.
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `escapeHTML` | `export` | Public text helpers, Timeline |
+| `safeHref` | `export` | Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list |
+| `createElement`, `batchWrite` | `export` | Arbor, Maps, Timeline |
+| `delegate` | `export` | About and resources pages, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Timeline, Wikipedia list |
+| `debounce`, `throttle` | `export` | Arbor, Public search page, Timeline |
+| `announce` | `export` | Timeline |
+| `initLazyLoad` | `export` | Site chrome scripts |
+| `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list |
+| `safeJoin` | `export` | Public search page, Wikipedia list |
+| `renderCard` | `export` | Essay and response pages, Historiography pages |
+| `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
+| `showToast` | `export` | About and resources pages, Admin components, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list |
+
+## 3. Uses
+
+None.
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-public-dom-helpers.test.js` covers row 1 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | No file defines its own escapeHTML or esc function. Escaping comes from `escape-html.js` only | Every page script, and the admin editor | A local copy misses a character, and database text is written into the page unescaped |
+| 2 | A URL in an `href` goes through `safeHref`, never through `escapeHTML`, because escaping does not stop a javascript: URL | Every module that puts a database URL in a link | An unsafe link renders on the page and runs when a reader clicks it |
