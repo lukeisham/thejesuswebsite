@@ -4,7 +4,24 @@ The site turns historical evidence about Jesus, entered by an admin, into public
 
 ---
 
-## 1. Project Map
+## 1. Cross-app behaviour
+
+| # | Must hold | Outside party | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `ORIGIN` in `.env` is `https://thejesuswebsite.org`. nginx sends `www` and `http` requests to that apex with 308 | Visitor's browser and passkey (WebAuthn) | Passkey login fails with "Client data did not match the challenge" |
+| 2 | nginx strips `/api` before Express, so routes mount without it | Visitor's browser, `dev-proxy.js` | Every `/api` call misses its route |
+| 3 | Public GET routes return published rows only. Unpublished content is served only under `/admin*`, behind `requireAuth` | Visitors and AI agents | Draft evidence appears on public pages and in MCP results |
+| 4 | The MCP server reads no database. It calls the public HTTP API at `API_BASE_URL` | AI agents using `/mcp` | MCP results skip the publishing rules |
+| 5 | `/mcp` listens only on `127.0.0.1:3100`. nginx is its only public path, behind the `api` rate-limit zone | AI agents, the public internet | The MCP process is reachable without rate limits |
+| 6 | nginx rate-limits `/api/`, `/mcp` and `/api/deploy-webhook` with the `api` zone (10 requests a second, burst 20) | Visitors, bots | A flood reaches Node before any limit applies |
+| 7 | HTML is cached at the edge for 60 seconds. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (`npm run version-assets`) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
+| 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
+| 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
+| 10 | The ESV key stays in `.env`. An `api/routes/` proxy reads it, and the browser calls only the proxy | ESV API, visitors | The key is exposed in page source |
+
+---
+
+## 2. Project Map
 
 ```
 thejesuswebsite/
@@ -36,7 +53,7 @@ thejesuswebsite/
 └── dev-proxy.js            # Local-only static server and /api proxy
 ```
 
-### 1.1 How the parts connect
+### 2.1 How the parts connect
 
 Both frontends fetch **relative** `/api/...` URLs. In production, nginx (`deploy/nginx.conf`) serves the static files and proxies `/api/` to Express. nginx strips the `/api` prefix, so Express mounts its routes without it. `dev-proxy.js` does the same locally.
 
@@ -44,11 +61,11 @@ In the API, routes call models, and models run prepared SQL against one SQLite f
 
 ---
 
-## 2. Modules
+## 3. Modules
 
 `ARCHITECTURE/modules.json` is the owner list (MOD-6): it assigns files to modules and names the
 guides that govern each one. It moves no code. A module guide holds the detail, and this guide
-holds the links between modules (section 3).
+holds the links between modules (section 4).
 
 **Collections is a future module.** Its route, model and admin folder exist (`api/routes/collections.js`, `api/models/collection.model.js`, `admin/collections/`), but it has no public page and no guide. When it is built, write its guide on the module template in `INDEX.md`, then add it to `modules.json`.
 
@@ -56,7 +73,7 @@ The shared files `frontend/assets/js/cluster-logic/` form the Visual placement m
 
 ---
 
-## 3. Cross-module patterns
+## 4. Cross-module patterns
 
 Publishing (drafts, static pages, first-paint snapshots, partial saves) is in `publishing-pipeline.md`. The patterns below span the visuals, the admin and the server.
 
@@ -73,7 +90,7 @@ Publishing (drafts, static pages, first-paint snapshots, partial saves) is in `p
 - **Third-party keys stay on the server.** A new outside API follows the ESV pattern: an `api/routes/` proxy reads the key from `.env`, and the browser calls only the proxy (SR-5, `ARCHITECTURE/esv-api.md`).
 - **Uploads are files, never code.** Admin uploads go through `api/routes/uploads.js` (behind `requireAuth`) into `public/uploads/`, and nginx serves that folder as static files at `/uploads/`.
 
-## 4. Running locally
+## 5. Running locally
 
 1. `cd api && npm install`
 2. Create `.env` at the repo root with `NODE_ENV=development`. The API refuses to boot without an explicit `NODE_ENV` (`api/config/load-env.js`).
@@ -84,7 +101,7 @@ Publishing (drafts, static pages, first-paint snapshots, partial saves) is in `p
 
 Useful scripts: `npm run sitemap` (regenerate sitemap.xml), `npm run pages` (regenerate all static SEO pages).
 
-## 5. Binding documents
+## 6. Binding documents
 
 | File | What it governs |
 |---|---|

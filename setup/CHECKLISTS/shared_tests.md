@@ -170,3 +170,39 @@
 - [ ] Touch rule + CORE-5 — `setup/Vibe_coding_rules.md`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: new row only, entries untouched
 - [ ] TEST-10 — `api/tests/guide-dependencies.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Modular Migration
+**Plan:** modular-migration.md
+**Date:** 2026-11-30
+
+### Manual checks
+- [ ] After each stage push, the deploy workflow passes and `https://thejesuswebsite.org` loads as before
+- [ ] After Stage 3, `modules.json` has `complete: true` and the unowned list is empty
+- [ ] After Stage 10, the app guide reads top to bottom as Intent, Receives, Exposes, Uses, Cross-app behaviour, Layers, App laws
+- [ ] After each stage, `git diff` shows no change to application behaviour (comments only in source files)
+
+### Code-review checks
+- [ ] MOD-1 — each module job is one sentence without "and"
+- [ ] MOD-4 — no source file moved
+- [ ] MOD-8 — an upward link added on purpose to a source file makes the test fail
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Vibe_coding_rules.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/INDEX.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/Website_guide.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/<existing guides>`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-modules.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-website-guide.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/<existing guide tests whose rows move>`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/cluster-logic-bridge/timeline-bridge.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/cluster-logic-bridge/edge-path-bridge.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/cluster-logic-bridge/cluster-map-pins-bridge.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/diagrams/timeline.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/helpers/load-bridge.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-arbor/arbor-edge-reroute.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/SKILLS/!GenerateAPlan/SKILL.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `README.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ISSUES/issues.md`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-modules.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-website-guide.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-<new module>.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

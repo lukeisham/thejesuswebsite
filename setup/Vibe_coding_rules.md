@@ -31,7 +31,7 @@ Here* at the end.
 | 16 | A purpose statement states only the intent, the *why*, never the *how*. App purpose 50 words or fewer, every other doc 40 or fewer. | CORE-6 |
 | 17 | Do not read completed or abandoned plans to write code. Read archived material only while you develop a feature. | AG-6 |
 | 18 | A doc you write or edit opens with a purpose statement, numbers its headings, and puts structured facts in tables. | DOC-1, DOC-2, DOC-3 |
-| 19 | A module is used only through the names its guide exposes, and `modules.json` lists each owner. | MOD-1 to MOD-6 |
+| 19 | A module is used only through the names its guide exposes, and `modules.json` lists each owner. A module uses only its own layer or a lower one. | MOD-1 to MOD-8 |
 | 20 | A touch of a guide or guide rule makes the easiest change that is not done. | MOD-7 |
 | 21 | An outside call has a timeout. | API-9 |
 
@@ -112,7 +112,7 @@ module can say about itself. "App" means the whole website. A module is a named 
 
 | Guide | File | Boundary | Parts, in this order |
 | :-- | :-- | :-- | :-- |
-| App | `Website_guide.md` | The edge of the website | Intent, cross-app behaviour table |
+| App | `Website_guide.md` | The edge of the website | Intent, Receives, Exposes, Uses, Cross-app behaviour, Layers, App laws |
 | Module | the module's `guide` in `modules.json` | The edge of one module | Intent, Receives, Exposes, Uses, cross-module behaviour table |
 
 | Part | Heading | Holds | Columns |
@@ -122,8 +122,14 @@ module can say about itself. "App" means the whole website. A module is a named 
 | Exposes | `## 2. Exposes` | Each name that another module relies on | Name, Kind, Used by |
 | Uses | `## 3. Uses` | Each name of another module or outside service that this module calls | Name, Kind, Owner |
 | Cross-module behaviour | `## 4. Cross-module behaviour` | Each rule that two modules must both obey | #, Must hold, Other side, Breaks silently if violated |
-| Cross-app behaviour | `## 1. Cross-app behaviour` | Each rule shared with something outside the website | #, Must hold, Outside party, Breaks silently if violated |
+| Cross-app behaviour | `## 4. Cross-app behaviour` | Each rule shared with something outside the website | #, Must hold, Outside party, Breaks silently if violated |
+| Layers | `## 5. Layers` | The layer of each module, from the top (4) to the foundation (1) | Layer, Name, Job |
+| App laws | `## 6. App laws` | Each rule that two or more modules must obey and no single module sets | #, Must hold, Applies to, Breaks silently if violated |
 
+- The app guide's Receives, Exposes and Uses use the same columns as a module guide's. An app
+  name is listed only if an outside party relies on it.
+- An app law applies to two or more modules, and no single module sets it. A law never repeats a
+  coding rule that this file already states.
 - A guide has the parts of its level and nothing else. A part with no entry says "None."
 - Data goes in Receives. A thing that the module calls goes in Uses. A kind is one of `export`,
   `global`, `route`, `table`, `snapshot`, `class`, `element`, `user action` or `service`.
@@ -220,6 +226,7 @@ How code is divided, and how the guides move towards that division.
 | MOD-4 | Divide by what changes together, never by type or size. A file never moves only to fit a module |
 | MOD-5 | Dependencies have no cycle. Shared code never imports a module that uses it |
 | MOD-6 | `setup/ARCHITECTURE/modules.json` is the one list of modules, their files and their guides |
+| MOD-8 | Each module has a `layer` in `modules.json`. It uses only its own layer or a lower one. Layers are 4 wiring, 3 composed features, 2 features and 1 foundations (Website guide, Layers) |
 
 `modules.json` holds `complete` (`true` once each source file has an owner) and `modules`. Each
 module has `name`, `guide` (or `null`), `topic_guides` and `files`. Interfaces and dependencies

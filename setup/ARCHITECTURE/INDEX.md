@@ -91,9 +91,34 @@ Guide tests: `api/tests/guide-modules.test.js` (parts 1 to 3, intent, shape) and
 
 <Intent: 50 words or fewer (CORE-6).>
 
-## 1. Cross-app behaviour
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+
+## 4. Cross-app behaviour
 
 | # | Must hold | Outside party | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+
+## 5. Layers
+
+| Layer | Name | Job |
+| :-- | :-- | :-- |
+
+## 6. App laws
+
+| # | Must hold | Applies to | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 ```
 
