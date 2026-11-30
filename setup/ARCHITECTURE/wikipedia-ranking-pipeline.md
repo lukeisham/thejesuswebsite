@@ -8,7 +8,7 @@ The `/debate/wikipedia/` page shows the ranking. The list is canonical, not an a
 **Module:** Wikipedia algorithm (`Website_guide.md`, section 2). The list that the site shows is the Wikipedia list module (`wikipedia-quality-grid.md`).
 **Spans:** `setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/{rank_engine.py,extract.js}`, `Wikipedia algorithm/` (CSVs, gold sets, vector stores, paragraph head training in `scripts/`), `Wikipedia algorithm/vector-sidecar/`, `database/scoring-export.json`, `deploy.sh`, `api/scripts/import-wikipedia-scoring.js`, `api/lib/vector-sidecar-client.js`, `api/routes/wikipedia.js`, `ecosystem.config.js`, `scripts/sync-vector-stores.sh`, `scripts/sync-vector-sidecar.sh`, `frontend/assets/js/wikipedia.js`, `database/schema.sql` (`wikipedia_articles`, `wikipedia_article_signals`).
 
-## 1. Invariants
+## 1. Cross-module behaviour
 
 | Must hold | Why | Breaks silently if violated |
 |---|---|---|
