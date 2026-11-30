@@ -1,5 +1,5 @@
 // Guide test for setup/ARCHITECTURE/debate-and-historiography-records.md
-// ("Cross-module behaviour", rows 1 to 3).
+// ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -18,6 +18,8 @@ const route = read("api/routes/responses.js");
 const listPage = read("admin/historiography/index.html");
 const newPage = read("admin/historiography/new.html");
 const editPage = read("admin/historiography/edit-[id].html");
+const adminHelper = read("admin/assets/js/admin.js");
+const challengeModels = ["popular", "academic"].map((kind) => read(`api/models/${kind}-challenges.model.js`));
 
 const found = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
 const block = (text, pattern) => text.match(pattern)?.[1] ?? "";
@@ -92,5 +94,33 @@ describe(`${GUIDE} row 3: a published response has a challenge`, () => {
 
   test("a route without the check is rejected", () => {
     assert.ok(!refusesUnlinkedPublish(route.replace("= isPublishedWithoutChallenge(req.body", "= false"), schema));
+  });
+});
+
+// ── Row 4 ────────────────────────────────────────────────────────────────────
+
+/** Row 4: the helper reads both admin lists, and each list is every row of its kind. */
+function offersEveryChallenge(helperText, modelTexts) {
+  const body = helperText.match(/Admin\.getAllChallenges = [\s\S]*?\n};/)?.[0] ?? "";
+  const reads = found(body, /Admin\.api\.get\("([^"]+)"\)/g);
+  const unfiltered = modelTexts.every((text) => {
+    const list = text.match(/function getAllAdmin\(\) \{[\s\S]*?\n}/)?.[0] ?? "";
+    return list.includes(".all(") && !list.includes("published_draft = 1");
+  });
+  return same(reads, ["/popular-challenges/admin", "/academic-challenges/admin"]) && unfiltered;
+}
+
+describe(`${GUIDE} row 4: the response editors offer every challenge`, () => {
+  test("the helper reads both admin lists", () => {
+    assert.ok(offersEveryChallenge(adminHelper, challengeModels), `The challenge list is incomplete. Rule: ${GUIDE}, row 4.`);
+  });
+
+  test("a public list or a published filter is rejected", () => {
+    const publicRead = adminHelper.replace('"/popular-challenges/admin"', '"/popular-challenges"');
+    assert.ok(!offersEveryChallenge(publicRead, challengeModels));
+    const filtered = challengeModels.map((text) =>
+      text.replace(/(function getAllAdmin\(\) \{)/, "$1 // published_draft = 1\n"),
+    );
+    assert.ok(!offersEveryChallenge(adminHelper, filtered));
   });
 });

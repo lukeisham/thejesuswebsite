@@ -260,16 +260,18 @@ function mergeChallenges(popularItems, academicItems) {
 }
 
 /**
- * Fetch all challenges from both kinds and return a merged array.
- * Each item has `type: 'popular'` or `type: 'academic'`.
+ * Fetch all challenges from both kinds, drafts included, and return a merged
+ * array. Each item has `type: 'popular'` or `type: 'academic'`.
+ *
+ * The response editors under admin/debate/ send `challenge_id: null` when the
+ * stored challenge is not among the options, so the list must hold every
+ * challenge. The public list routes hold published rows only and rename
+ * `challenge_title`. The admin routes send plain arrays of raw rows.
  * @returns {Promise<Array>}
  */
 Admin.getAllChallenges = async function () {
-  var popularData = await Admin.api.get("/popular-challenges");
-  var academicData = await Admin.api.get("/academic-challenges");
-  var popularItems = popularData && popularData.items ? popularData.items : [];
-  var academicItems =
-    academicData && academicData.items ? academicData.items : [];
+  var popularItems = await Admin.api.get("/popular-challenges/admin");
+  var academicItems = await Admin.api.get("/academic-challenges/admin");
   return mergeChallenges(popularItems, academicItems);
 };
 
