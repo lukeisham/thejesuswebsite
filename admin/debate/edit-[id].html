@@ -288,7 +288,8 @@
                         deleteSection.appendChild(deleteBtn);
                         main.appendChild(deleteSection);
 
-                        // Populate the challenge picker from both kinds and pre-select
+                        // admin/tests/debate-edit-page.test.js runs the block from here
+                        // to the title lookup, so keep the two lookups around it.
                         var challengeSelect = document.getElementById(
                             "response-challenge",
                         );
@@ -312,8 +313,25 @@
                                 }
                                 challengeSelect.appendChild(opt);
                             });
-                        } catch (e) {
-                            // Non-fatal: picker stays as just "— None —"
+                        } catch (err) {
+                            console.warn("edit response: challenge list failed to load", err);
+                            // The save sends the selected value, so the stored
+                            // challenge needs its own option or the link is lost.
+                            if (currentChallengeId) {
+                                var storedOption =
+                                    document.createElement("option");
+                                storedOption.value = currentChallengeId;
+                                storedOption.textContent =
+                                    "Current challenge (ID " +
+                                    currentChallengeId +
+                                    ")";
+                                storedOption.selected = true;
+                                challengeSelect.appendChild(storedOption);
+                            }
+                            formError.textContent =
+                                "Could not load the challenge list: " +
+                                err.message;
+                            formError.style.display = "block";
                         }
 
                         var titleInput = document.getElementById(
