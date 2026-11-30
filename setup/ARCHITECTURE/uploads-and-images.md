@@ -31,7 +31,7 @@ Stores the images that the admin uploads, makes the smaller copies that pages ne
 
 ## 4. Cross-module behaviour
 
-Guide test: none. The upload rule is checked by behaviour tests in `api/tests/uploads.test.js`.
+Guide test: `api/tests/guide-uploads-and-images.test.js` covers row 2 by text scan. Row 1 is checked by behaviour tests in `api/tests/uploads.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |

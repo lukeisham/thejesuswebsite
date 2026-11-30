@@ -52,7 +52,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 
 ## 4. Cross-app behaviour
 
-Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
+Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, the shape of this table, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
 
 | # | Must hold | Outside party | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -62,7 +62,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, and 
 | 4 | The MCP server reads no database. It calls the public HTTP API at `API_BASE_URL` | AI agents using `/mcp` | MCP results skip the publishing rules |
 | 5 | `/mcp` listens only on `127.0.0.1:3100`. nginx is its only public path, behind the `api` rate-limit zone | AI agents, the public internet | The MCP process is reachable without rate limits |
 | 6 | nginx rate-limits `/api/`, `/mcp` and `/api/deploy-webhook` with the `api` zone (10 requests a second, burst 20) | Visitors, bots | A flood reaches Node before any limit applies |
-| 7 | HTML is cached at the edge for 60 seconds. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (`npm run version-assets`) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
+| 7 | Browsers keep HTML for 60 seconds. The edge keeps it for one day, and each deploy purges it. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (`performance-and-caching.md`) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
 | 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
 
