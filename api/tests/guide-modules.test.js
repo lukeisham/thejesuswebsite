@@ -1,4 +1,6 @@
-// Guide test for the module guides and setup/ARCHITECTURE/modules.json (TEST-10).
+// Guide test for the module guides, the shape of the app guide and
+// setup/ARCHITECTURE/modules.json (TEST-10). guide-website-guide.test.js checks
+// what the app guide says inside that shape.
 //
 // This file does not test behaviour. It reads the guide tables, modules.json and
 // the source files as text. A check applies to a guide only when the part it
@@ -30,6 +32,11 @@ const COVERAGE_EXCLUDED_ROOTS = ["setup/"];
 const UNOWNED_KNOWN = [];
 
 const APP_GUIDE = "Website_guide.md";
+const APP_PARTS = [
+  "1. Receives", "2. Exposes", "3. Uses", "4. Cross-app behaviour", "5. Layers", "6. App laws",
+];
+// The issue log is local-only, so a clone on GitHub or the VPS does not have it.
+const ISSUE_DIR = "setup/ISSUES";
 const INTENT_CAP = { app: 50, other: 40 };
 const INTENT_EXCEPTIONS = {
   "performance-and-caching.md": { cap: 50, reason: "D-076" },
@@ -357,6 +364,26 @@ describe(`module guides: shape (CORE-3)`, () => {
   }
 });
 
+// ── App guide shape and complete module list (CORE-3) ───────────────────────
+
+const headingsOf = (text) => [...text.matchAll(/^## (.+)$/gm)].map((h) => h[1]);
+
+describe("app guide and module list: complete", () => {
+  test("the app guide has the six parts in order", () => {
+    const guide = `${GUIDE_DIR}/${APP_GUIDE}`;
+    assert.deepEqual(headingsOf(read(guide)), APP_PARTS, `CORE-3: ${guide} must have these parts only: ${APP_PARTS.join(", ")}.`);
+  });
+
+  test("the heading scan reports a missing part", () => {
+    assert.deepEqual(headingsOf("# T\n\n## 1. Receives\n\n### 1.1 Sub\n"), ["1. Receives"]);
+  });
+
+  test("every module has a guide", () => {
+    const bare = registry.modules.filter((m) => !m.guide).map((m) => m.name);
+    assert.deepEqual(bare, [], `MOD-6: ${MODULES_FILE} gives these modules no guide.`);
+  });
+});
+
 // ── The scans themselves ─────────────────────────────────────────────────────
 
 describe("guide-modules: each scan can fail", () => {
@@ -667,6 +694,30 @@ describe("modules: layers (MOD-8)", () => {
     const { added, fixed } = compareKnown(found, CYCLE_BASELINE);
     assert.deepEqual(added, [], `MOD-5: modules depend on each other. Rule: ${RULES} MOD-5.`);
     assert.deepEqual(fixed, [], "A CYCLE_BASELINE entry is fixed. Remove it from this test.");
+  });
+});
+
+/** Known-break entries that name no issue, or an issue that has no row in the log. */
+function unloggedBreaks(lists, log) {
+  return lists.flatMap((list) => Object.entries(list)).filter(([, reason]) => {
+    const number = reason.match(/^issue (\d+)$/)?.[1];
+    return !number || (log !== null && !new RegExp(`^\\| ${number} \\|`, "m").test(log));
+  }).map(([key, reason]) => `${key}: ${reason}`);
+}
+
+describe("modules: known breaks are logged (D-087)", () => {
+  const log = exists(ISSUE_DIR)
+    ? fs.readdirSync(path.join(REPO, ISSUE_DIR)).filter((f) => f.endsWith(".md")).map((f) => read(`${ISSUE_DIR}/${f}`)).join("\n")
+    : null;
+
+  test("each known-break entry names an issue, and the local log holds it", () => {
+    assert.deepEqual(unloggedBreaks([BASELINE, UPWARD_BASELINE, CYCLE_BASELINE], log), [], `D-087: log each known break in ${ISSUE_DIR}.`);
+  });
+
+  test("an entry with no issue, or with an unlogged one, is reported", () => {
+    const sample = [{ a: "later", b: "issue 2", c: "issue 3" }];
+    assert.deepEqual(unloggedBreaks(sample, "| 2 | x |\n"), ["a: later", "c: issue 3"]);
+    assert.deepEqual(unloggedBreaks(sample, null), ["a: later"]);
   });
 });
 

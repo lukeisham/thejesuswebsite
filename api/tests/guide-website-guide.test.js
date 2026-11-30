@@ -1,22 +1,87 @@
-// Guide test for setup/ARCHITECTURE/Website_guide.md (cross-app rows 2, 5 and 9).
-//
+// Guide test for setup/ARCHITECTURE/Website_guide.md: sections 2 to 6.
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when code breaks a rule that the guide states. Each failure message names
+// when code breaks a rule that the guide states. Each check takes text, so a
+// test can feed it a broken copy. guide-modules.test.js checks the section
+// order and the intent of the same guide.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/Website_guide.md";
+const MODULES_FILE = "setup/ARCHITECTURE/modules.json";
 
-function read(relPath) {
-  return fs.readFileSync(path.join(REPO, relPath), "utf8");
+// Routes that the agent files list and no module mounts.
+const UNMOUNTED_ROUTES = { "GET /about": "issue 493" };
+
+// Law 1: the only public script that the admin loads. A folder key ends with "/".
+const ADMIN_SHARED_SCRIPT = {
+  "admin/assets/js/cluster-logic-bridge/": "the visual bridges (D-017)",
+  "admin/assets/js/admin-toasts.js": "the toast module (D-094)",
+};
+// Law 1 known breaks: each public file that admin loads outside those two ways. This list only gets shorter.
+const ADMIN_KNOWN_LOADS = {
+  "/assets/css/components/toasts.css": "issue 497",
+  "/assets/js/utils/safe-url.js": "issue 499",
+};
+
+// Law 2: the public visuals, and the three jobs that each keeps in its own script.
+const VISUALS = ["arbor", "timeline", "maps"];
+const VISUAL_JOBS = ["data", "render", "interactions"];
+
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
+const exists = (rel) => fs.existsSync(path.join(REPO, rel));
+const tracked = (...roots) =>
+  execFileSync("git", ["ls-files", ...roots], { cwd: REPO, encoding: "utf8" })
+    .split("\n")
+    .filter((f) => f && exists(f) && !/(^|\/)tests?\//.test(f));
+
+/** Comment openers count only after a space or at line start, so URLs survive. */
+const stripComments = (text) =>
+  text
+    .replace(/(^|\s)\/\*[\s\S]*?\*\//g, "$1")
+    .replace(/(^|\s)\/\/[^\n]*/g, "$1")
+    .replace(/<!--[\s\S]*?-->/g, "");
+
+const modules = JSON.parse(read(MODULES_FILE)).modules;
+const ownerOf = (file) =>
+  modules.find((m) => m.files.some((f) => (f.endsWith("/") ? file.startsWith(f) : f === file)));
+
+function rows(heading, text = read(GUIDE)) {
+  const body = text.split(`\n## ${heading}\n`)[1]?.split("\n## ")[0] ?? "";
+  return body
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .slice(2)
+    .map((line) => line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim()));
 }
-// Cross-app behaviour rows 2, 5 and 9 of the guide's table. Each check reads the
-// config or code that the row names, so a change to either one fails the test.
+const ticked = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+const sameParams = (route) => route.replace(/:\w+/g, ":x");
+
+// ── Cross-app behaviour ──────────────────────────────────────────────────────
+
+/** Row numbers of section 4 that are missing, repeated, out of order or not a four-cell row. */
+const badRows = (behaviourRows) =>
+  behaviourRows.map((cells, i) => (cells.length === 4 && cells[0] === String(i + 1) ? null : cells.join(" | "))).filter(Boolean);
+
+describe("section 4: table", () => {
+  test("each row has four cells and the next number", () => {
+    const behaviour = rows("4. Cross-app behaviour");
+    assert.ok(behaviour.length > 0, `${GUIDE} section 4 has no rows.`);
+    assert.deepEqual(badRows(behaviour), [], `CORE-3: ${GUIDE} section 4 holds a row that is not one of its rows.`);
+  });
+
+  test("a row from another table is reported", () => {
+    assert.equal(badRows([["4", "Wiring", "Assembles the app"]]).length, 1);
+  });
+});
+
+// Rows 2, 5 and 9 of section 4. Each check reads the config or code that the
+// row names, so a change to either one fails the test.
 describe("cross-app behaviour rows", () => {
   test("row 2: nginx strips /api before Express", () => {
     const nginx = read("deploy/nginx.conf");
@@ -46,5 +111,224 @@ describe("cross-app behaviour rows", () => {
       /if \(process\.env\.NODE_ENV === "production"\)/,
       `${GUIDE} cross-app row 9: api/routes/dev-bypass.js must refuse when NODE_ENV is production.`,
     );
+  });
+});
+
+// ── Exposes ──────────────────────────────────────────────────────────────────
+
+/** Each "METHOD /path" that api/server.js mounts from a router file with an owner. */
+function mountedRoutes() {
+  const server = stripComments(read("api/server.js"));
+  return tracked("api/routes").filter(ownerOf).flatMap((file) => {
+    const name = path.basename(file, ".js");
+    const mount = server.match(new RegExp(`app\\.use\\(\\s*["'](/[^"']*)["'][^;]*routes/${name}["']`))?.[1];
+    if (!mount) return [];
+    return [...stripComments(read(file)).matchAll(/router\.(get|post|put|patch|delete)\(\s*["']([^"']*)["']/g)].map(
+      (r) => `${r[1].toUpperCase()} ${(mount + r[2]).replace(/\/$/, "")}`,
+    );
+  });
+}
+
+/** Names of app Exposes rows that no module owns. */
+function unownedNames(exposesRows, routes) {
+  return exposesRows
+    .flatMap(([name]) => ticked(name))
+    .filter((name) => (/^(GET|POST|PUT|PATCH|DELETE) /.test(name) ? !routes.includes(name) : !ownerOf(name)));
+}
+
+/** The public GET routes that one agent file offers as list items, without the /api prefix. Example lines are not items. */
+const agentRoutes = (text) =>
+  [...new Set([...text.matchAll(/^- `GET \/api(\/[^`?]*)[^`]*`/gm)].map((m) => `GET ${m[1]}`))];
+
+describe("section 2: Exposes", () => {
+  const exposed = rows("2. Exposes");
+  const listed = exposed.flatMap(([name]) => ticked(name)).map(sameParams);
+
+  test("each name belongs to a module", () => {
+    assert.ok(exposed.length > 0, `${GUIDE} section 2 has no rows.`);
+    assert.deepEqual(unownedNames(exposed, mountedRoutes()), [], `${GUIDE} section 2: no module in ${MODULES_FILE} owns these names.`);
+  });
+
+  for (const file of ["frontend/llms.txt", "frontend/.well-known/llms.txt"]) {
+    test(`each route that ${file} names is listed`, () => {
+      const named = agentRoutes(read(file));
+      assert.ok(named.length > 0, `${file}: the scan found no route.`);
+      const missing = named.filter((r) => !listed.includes(sameParams(r)) && !UNMOUNTED_ROUTES[r]);
+      assert.deepEqual(missing, [], `${GUIDE} section 2 does not list routes that ${file} offers to agents.`);
+    });
+  }
+
+  test("each unmounted route exception is still unmounted and still named", () => {
+    const named = agentRoutes(read("frontend/llms.txt"));
+    const routes = mountedRoutes();
+    assert.deepEqual(Object.keys(UNMOUNTED_ROUTES).filter((r) => routes.includes(r) || !named.includes(r)), []);
+  });
+
+  test("an unowned name and an unmounted route are reported", () => {
+    const sample = [["`nowhere/file.js`, `GET /nowhere`, `admin/index.html`"]];
+    assert.deepEqual(unownedNames(sample, []), ["nowhere/file.js", "GET /nowhere"]);
+    assert.deepEqual(agentRoutes("- `GET /api/search?q=term`\n- `GET /api/maps/:key`\n  Example: `GET /api/maps/x`"), ["GET /search", "GET /maps/:key"]);
+  });
+});
+
+// ── Uses ─────────────────────────────────────────────────────────────────────
+
+const OUTSIDE_CALLERS = ["api", "mcp-server", "scripts", "deploy.sh", ".github/workflows", "Wikipedia algorithm"];
+const callerFiles = tracked(...OUTSIDE_CALLERS).filter((f) => /\.(js|py|sh|yml)$/.test(f));
+
+/** The module that a Uses row says is the caller. */
+const callerOf = (cell) => modules.find((m) => cell.endsWith(`called by ${m.name}`));
+
+/** Uses rows whose caller module does not hold the name. */
+function uncalled(usesRows, textOf) {
+  return usesRows.flatMap(([name, , cell]) => {
+    const caller = callerOf(cell);
+    return ticked(name).filter((n) => !caller || !textOf(caller).includes(n)).map((n) => `${n} (${cell})`);
+  });
+}
+
+/** Hosts that code stores as a service address: a URL constant, or a curl call. */
+const calledHosts = (text) =>
+  [...text.matchAll(/(?:(?:URL|ENDPOINT|BASE)\w*\s*=\s*(?:\(\s*)?["']|curl\b[^\n]*?\\?\n?\s*["'])https:\/\/([\w.-]+)/g)]
+    .map((m) => m[1])
+    .filter((host) => !host.endsWith("thejesuswebsite.org"));
+
+describe("section 3: Uses", () => {
+  const used = rows("3. Uses");
+  const textOf = (m) => callerFiles.filter((f) => ownerOf(f) === m).map(read).join("\n");
+
+  test("each caller module holds the name it calls", () => {
+    assert.ok(used.length > 0, `${GUIDE} section 3 has no rows.`);
+    assert.deepEqual(uncalled(used, textOf), [], `${GUIDE} section 3: the caller does not hold this name.`);
+  });
+
+  test("each outside host in the code is listed", () => {
+    const hosts = [...new Set(callerFiles.flatMap((f) => calledHosts(read(f))))];
+    assert.ok(hosts.includes("api.esv.org"), "The host scan missed the ESV address.");
+    const names = used.flatMap(([name]) => ticked(name)).join(" ");
+    assert.deepEqual(hosts.filter((h) => !names.includes(`//${h}`)), [], `${GUIDE} section 3 does not list these outside hosts.`);
+  });
+
+  test("a wrong caller and a new host are reported", () => {
+    const sample = [["`https://a.test/`", "`service`", "Outside (A), called by Maps"]];
+    assert.equal(uncalled(sample, () => "").length, 1);
+    assert.deepEqual(calledHosts('const NEW_URL = "https://new.test/x";'), ["new.test"]);
+  });
+});
+
+// ── Layers ───────────────────────────────────────────────────────────────────
+
+/** Modules whose layer in the table differs from modules.json, in either direction. */
+function layerBreaks(layerRows, list) {
+  const inGuide = layerRows.flatMap(([layer, , job]) => ticked(job).map((name) => `${layer} ${name}`));
+  const inFile = list.map((m) => `${m.layer} ${m.name}`);
+  return [
+    ...inGuide.filter((k) => !inFile.includes(k)).map((k) => `guide only: ${k}`),
+    ...inFile.filter((k) => !inGuide.includes(k)).map((k) => `${MODULES_FILE} only: ${k}`),
+  ];
+}
+
+describe("section 5: Layers", () => {
+  test("the table matches the layer numbers in modules.json", () => {
+    assert.deepEqual(layerBreaks(rows("5. Layers"), modules), [], `MOD-8: ${GUIDE} section 5 and ${MODULES_FILE} differ.`);
+  });
+
+  test("a moved module is reported from both sides", () => {
+    const found = layerBreaks([["2", "Features", "`Maps`"]], [{ name: "Maps", layer: 1 }]);
+    assert.deepEqual(found, ["guide only: 2 Maps", `${MODULES_FILE} only: 1 Maps`]);
+  });
+});
+
+// ── App laws ─────────────────────────────────────────────────────────────────
+
+/** Addresses that one file loads: link and script tags, imports, CSS imports and url(). */
+function loadedAddresses(text) {
+  const code = stripComments(text);
+  return [
+    ...code.matchAll(/<(?:script|img|iframe|source|video|audio)\b[^>]*?\ssrc=["']([^"']+)["']/g),
+    ...code.matchAll(/<link\b(?=[^>]*\brel=["'](?:stylesheet|preload|modulepreload|preconnect)["'])[^>]*?\shref=["']([^"']+)["']/g),
+    ...code.matchAll(/^\s*import\s[^"';]*?["']([^"']+)["']/gm),
+    ...code.matchAll(/^\s*\}\s*from\s*["']([^"']+)["']/gm),
+    ...code.matchAll(/\bimport\(\s*["']([^"']+)["']/g),
+    ...code.matchAll(/\bfetch\(\s*[`"']([^`"']+)/g),
+    ...code.matchAll(/@import\s+(?:url\()?["']([^"']+)["']/g),
+    ...code.matchAll(/\burl\(\s*["']?([^"')\s]+)/g),
+  ].map((m) => m[1]);
+}
+
+const browserFiles = tracked("frontend", "admin").filter((f) => /\.(js|html|css)$/.test(f));
+const sharedScriptKey = (file) =>
+  Object.keys(ADMIN_SHARED_SCRIPT).find((k) => (k.endsWith("/") ? file.startsWith(k) : file === k));
+
+/** Whether an address that `file` loads belongs to the other front end. */
+function crossesFrontEnds(file, address) {
+  const admin = file.startsWith("admin/");
+  const target = address.split(/[?#]/)[0];
+  if (target.startsWith("/assets/")) return admin ? !exists(`admin${target}`) && exists(`frontend${target}`) : false;
+  if (target.startsWith("/admin/")) return !admin;
+  if (!target.startsWith(".")) return false;
+  const resolved = path.posix.join(path.posix.dirname(file), target);
+  return resolved.startsWith(admin ? "frontend/" : "admin/");
+}
+
+/** Loads that break law 1, as "file loads address". Allowed loads are left out. */
+function frontEndBreaks(file, text) {
+  return loadedAddresses(text)
+    .filter((a) => crossesFrontEnds(file, a))
+    .filter((a) => !(a.endsWith(".js") && sharedScriptKey(file)) && !ADMIN_KNOWN_LOADS[a])
+    .map((a) => `${file} loads ${a}`);
+}
+
+const outsideLoads = (file, text) =>
+  loadedAddresses(text).filter((a) => /^(https?:)?\/\//.test(a)).map((a) => `${file} loads ${a}`);
+
+describe("section 6: app laws", () => {
+  const allLoads = browserFiles.map((file) => ({ file, loads: loadedAddresses(read(file)) }));
+
+  test("law 1: neither front end loads the other, except through the named files", () => {
+    const crossing = allLoads.flatMap(({ file, loads }) => loads.filter((a) => crossesFrontEnds(file, a)));
+    assert.ok(crossing.length > 0, "Law 1: the scan found none of the known shared loads.");
+    const breaks = browserFiles.flatMap((f) => frontEndBreaks(f, read(f)));
+    assert.deepEqual(breaks, [], `App law 1 in ${GUIDE}: one front end loads the other.`);
+  });
+
+  test("law 1: each exception and known break is still in use", () => {
+    const used = allLoads.filter(({ file, loads }) => loads.some((a) => crossesFrontEnds(file, a)));
+    const deadScripts = Object.keys(ADMIN_SHARED_SCRIPT).filter((k) => !used.some((u) => sharedScriptKey(u.file) === k));
+    const deadLoads = Object.keys(ADMIN_KNOWN_LOADS).filter((a) => !used.some((u) => u.loads.includes(a)));
+    assert.deepEqual([...deadScripts, ...deadLoads], [], "Law 1: remove these entries from the lists in this test.");
+  });
+
+  test("law 1: a new shared load is reported", () => {
+    const page = '<link rel="stylesheet" href="/assets/css/base/reset.css">';
+    assert.equal(frontEndBreaks("admin/new.html", page).length, 1);
+    assert.equal(frontEndBreaks("admin/assets/js/x.js", 'import { get } from "/assets/js/api.js";').length, 1);
+    assert.equal(frontEndBreaks("frontend/assets/js/x.js", 'import "../../../admin/assets/js/admin-http.js";').length, 1);
+  });
+
+  for (const visual of VISUALS) {
+    test(`law 2: ${visual} keeps data, render and interactions separate`, () => {
+      const missing = VISUAL_JOBS.map((job) => `frontend/assets/js/${visual}/${visual}-${job}.js`).filter((f) => !exists(f));
+      assert.deepEqual(missing, [], `App law 2 in ${GUIDE}: a visual script is missing.`);
+    });
+  }
+
+  test("law 3: a browser file loads only the address of the site", () => {
+    assert.ok(allLoads.some(({ loads }) => loads.length > 0), "Law 3: the scan found no load.");
+    const breaks = browserFiles.flatMap((f) => outsideLoads(f, read(f)));
+    assert.deepEqual(breaks, [], `App law 3 in ${GUIDE}: a browser file loads an outside address.`);
+  });
+
+  test("law 3: no browser file names a key that the API reads", () => {
+    const keys = [...new Set(tracked("api").flatMap((f) => [...read(f).matchAll(/process\.env\.(\w+_(?:KEY|SECRET|TOKEN))/g)].map((m) => m[1])))];
+    assert.ok(keys.includes("ESV_API_KEY"), "Law 3: the scan missed the ESV key.");
+    const breaks = browserFiles.flatMap((f) => keys.filter((k) => stripComments(read(f)).includes(`process.env.${k}`) || new RegExp(`${k}\\s*[:=]\\s*["'\`]`).test(read(f))).map((k) => `${f}: ${k}`));
+    assert.deepEqual(breaks, [], `App law 3 in ${GUIDE}: a key is in a browser file.`);
+  });
+
+  test("law 3: an outside script, fetch and stylesheet are reported", () => {
+    const sample = '<script src="https://a.test/x.js"></script>\n<script>fetch("https://b.test")</script>\n<style>@import "//c.test/y.css";</style>';
+    assert.equal(outsideLoads("frontend/x.html", sample).length, 3);
+    assert.deepEqual(outsideLoads("frontend/x.html", '<a href="https://a.test">A</a>'), []);
   });
 });

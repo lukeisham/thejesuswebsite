@@ -1,10 +1,58 @@
 # Website guide
 
-The site turns historical evidence about Jesus, entered by an admin, into public pages and interactive timelines, arbor diagrams and maps. Two functions make this work: passkey-gated editing with a draft-to-publish step, and read-only access for visitors and AI agents to published content only.
+The site presents historical evidence about Jesus, so that visitors and AI agents can read and examine it, and only reviewed work reaches them.
 
----
+## 1. Receives
 
-## 1. Cross-app behaviour
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Page, API and upload requests to `thejesuswebsite.org` | `service` | Visitors and search engines, through Cloudflare and nginx |
+| `CF-Connecting-IP` request header | `service` | Cloudflare |
+| Passkey sign-in, record edits and image uploads | `user action` | The admin |
+| Tool calls at `/mcp` | `service` | AI agents |
+| A `push` to `main` or a `claude/**` branch | `service` | GitHub, which runs the workflows |
+| `X-Deploy-Token` request header | `service` | GitHub Actions |
+| `ORIGIN`, `RP_ID`, `NODE_ENV`, `SETUP_TOKEN`, `ESV_API_KEY`, `DEPLOY_WEBHOOK_SECRET` | `user action` | A person who writes `.env` on the server |
+| `GeoLite2-Country-Blocks-IPv4.csv`, `GeoLite2-Country-Locations-en.csv` | `snapshot` | MaxMind, placed on the server by hand |
+| Passage text | `service` | ESV API |
+| Article text, paragraph labels and model files | `service` | Wikipedia, Jev, DeepSeek and Hugging Face, to offline scoring |
+| Map shapes | `service` | Natural Earth, to offline map drawing |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `frontend/index.html` | `service` | Visitors and search engines (home address) |
+| `api/config/content-pages.js` | `service` | Visitors and search engines (the address of each record page) |
+| `frontend/sitemap.xml`, `frontend/robots.txt` | `service` | Search engines and crawlers |
+| `frontend/llms.txt`, `frontend/.well-known/llms.txt`, `frontend/.well-known/api-catalog`, `frontend/.well-known/mcp/server-card.json` | `service` | AI agents |
+| `mcp-server/server.js` | `service` | AI agents (`/mcp`) |
+| `GET /evidence`, `GET /evidence/:slug`, `GET /essays`, `GET /essays/:slug` | `route` | AI agents |
+| `GET /responses`, `GET /responses/:slug`, `GET /popular-challenges`, `GET /popular-challenges/:slug` | `route` | AI agents |
+| `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | AI agents |
+| `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | AI agents |
+| `GET /search`, `GET /timeline`, `GET /maps`, `GET /maps/:map_key`, `GET /arbor` | `route` | AI agents |
+| `GET /resources`, `GET /identifiers`, `GET /wikipedia`, `GET /collections`, `GET /sources` | `route` | AI agents |
+| `frontend/.well-known/apple-app-site-association` | `service` | Apple devices (passkey fill) |
+| `admin/index.html` | `service` | The admin (`/admin/`) |
+| `POST /deploy-webhook`, `GET /deploy-status` | `route` | GitHub Actions |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `https://api.esv.org/v3/passage/text/` | `service` | Outside (ESV API), called by ESV verses |
+| `https://api.cloudflare.com/client/v4/zones/` | `service` | Outside (Cloudflare), called by Deploy and server |
+| `npm install` | `service` | Outside (npm registry), called by Deploy and server |
+| `https://en.wikipedia.org/w/api.php` | `service` | Outside (Wikipedia), called by Wikipedia algorithm |
+| `https://api.typesafe.ai/v1/systemone` | `service` | Outside (Jev), called by Wikipedia algorithm |
+| `https://api.deepseek.com` | `service` | Outside (DeepSeek), called by Wikipedia algorithm |
+| `https://huggingface.co/` | `service` | Outside (Hugging Face), called by Wikipedia algorithm |
+| `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/` | `service` | Outside (Natural Earth), called by Maps |
+
+## 4. Cross-app behaviour
+
+Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
 
 | # | Must hold | Outside party | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -17,95 +65,10 @@ The site turns historical evidence about Jesus, entered by an admin, into public
 | 7 | HTML is cached at the edge for 60 seconds. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (`npm run version-assets`) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
 | 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
-| 10 | The ESV key stays in `.env`. An `api/routes/` proxy reads it, and the browser calls only the proxy | ESV API, visitors | The key is exposed in page source |
 
----
+## 5. Layers
 
-## 2. Project Map
-
-```
-thejesuswebsite/
-├── setup/
-│   └── ARCHITECTURE/       # These guides (see INDEX.md)
-├── frontend/               # Public website — static HTML, CSS, JS
-│   ├── evidence/           # Detail pages, search, arbor, timeline, maps
-│   ├── contextual-essays/
-│   ├── debate/             # Challenges, responses, historiography, Wikipedia rankings
-│   ├── resources/
-│   ├── news-and-blog/
-│   └── assets/             # CSS (base/components/layout/pages), JS (ES modules), images, data
-├── admin/                  # CMS — passkey auth, CRUD, visual editors
-│   ├── diagrams/           # Editors for Arbor, Timeline, Maps pins
-│   ├── <entity>/           # One CRUD directory per content type
-│   ├── tests/
-│   └── assets/
-├── api/                    # Express + better-sqlite3
-│                           #   routes, models, middleware, config, lib, services, scripts, tests
-├── database/               # Schema, migrations, seeds, the .db file
-├── mcp-server/             # Read-only MCP tools that call the HTTP API
-├── Wikipedia algorithm/    # Scoring data and the vector sidecar
-├── public/                 # Runtime-served files — uploads/
-├── deploy/                 # nginx configs
-├── deploy.sh               # VPS deploy steps (deployment.md)
-├── ecosystem.config.js     # pm2 process definitions
-├── scripts/                # pm2-apply.js, vector store and sidecar sync
-├── .github/workflows/      # deploy.yml
-└── dev-proxy.js            # Local-only static server and /api proxy
-```
-
-### 2.1 How the parts connect
-
-Both frontends fetch **relative** `/api/...` URLs. In production, nginx (`deploy/nginx.conf`) serves the static files and proxies `/api/` to Express. nginx strips the `/api` prefix, so Express mounts its routes without it. `dev-proxy.js` does the same locally.
-
-In the API, routes call models, and models run prepared SQL against one SQLite file, with no ORM. The MCP server does **not** touch the database. Its tools call the same public HTTP API (`API_BASE_URL`), so they obey the API's publishing rules. On the VPS the default `http://localhost:3000` reaches Express directly, with no `/api` prefix. A client that goes through nginx or `dev-proxy.js` must add `/api` itself.
-
----
-
-## 3. Modules
-
-`ARCHITECTURE/modules.json` is the owner list (MOD-6): it assigns files to modules and names the
-guides that govern each one. It moves no code. A module guide holds the detail, and this guide
-holds the links between modules (section 4).
-
-**Collections has no public page.** Its API and admin page work as `collections.md` describes.
-
-The shared files `frontend/assets/js/cluster-logic/` form the Visual placement module, which Arbor, Timeline and Maps use. Guide test: `api/tests/guide-modules.test.js` fails when a script in `frontend/assets/js/` has no owner.
-
----
-
-## 4. Cross-module patterns
-
-Publishing is in `publishing.md`, and the rules it shares with other modules (drafts, paged lists) are in `publishing-pipeline.md`. The patterns below span the visuals, the admin and the server.
-
-- **Public visuals are split in three.** Arbor, timeline and maps each have `*-data.js`, `*-render.js` and `*-interactions.js` in `frontend/assets/js/<visual>/`. A new public visual uses the same split. The admin editors in `admin/assets/js/admin-*/` are split by task instead (canvas, nodes, edges, zoom).
-- **Admin editors reuse public code through bridges.** The bridge rules and their guide test are in `visual-placement.md`, Cross-module behaviour.
-- **The frontend and the admin stay separate (D-017).** They keep separate stylesheets and separate API clients. The frontend client returns `{ data, error }` and never throws. The admin client throws, and it sends the user to the login page on a 401. Neither side imports CSS from the other. When the two must look the same, each side writes the same spec in its own tokens.
-- **Third-party keys stay on the server.** A new outside API follows the ESV pattern: an `api/routes/` proxy reads the key from `.env`, and the browser calls only the proxy (SR-5, `ARCHITECTURE/esv-api.md`).
-- **Uploads are files, never code.** Admin uploads go through `api/routes/uploads.js` (behind `requireAuth`) into `public/uploads/`, and nginx serves that folder as static files at `/uploads/`.
-
-## 5. Running locally
-
-1. `cd api && npm install`
-2. Create `.env` at the repo root with `NODE_ENV=development`. The API refuses to boot without an explicit `NODE_ENV` (`api/config/load-env.js`).
-3. Start the API: `cd api && npm run dev` (port 3000, override with `PORT`).
-4. Serve a static root with the proxy: `node dev-proxy.js frontend` or `node dev-proxy.js admin` (default root `admin`, default port 4174). It forwards `/api/*` to port 3000 and strips the prefix.
-5. First passkey registration needs `SETUP_TOKEN` in `.env` and no enrolled credential (`api/routes/passkey.js`). Agents that test the admin locally use the `ADMIN_DEV_BYPASS` route instead (`api/routes/dev-bypass.js`).
-6. Run tests: `cd api && npm test` and `cd mcp-server && npm test` (Node's built-in test runner). Admin and frontend tests sit beside their code (`admin/tests/`, `frontend/**/tests/`). Run them with `node --test <path>`.
-
-Useful scripts: `npm run sitemap` (regenerate sitemap.xml), `npm run pages` (regenerate all static SEO pages).
-
-## 6. Binding documents
-
-| File | What it governs |
-|---|---|
-| `setup/Vibe_coding_rules.md` | Code rules, cited throughout the codebase by stable ID (`SR-`, `JS-`, `CSS-`, `API-` and more) |
-| `setup/STYLE_GUIDE/INDEX.md` | CSS and visual conventions (split by section — see the index) |
-| `setup/ARCHITECTURE/INDEX.md` | The guides for each area, and the rules for writing them |
-| `database/schema.sql` | The authoritative database schema |
-
-## 7. Layers
-
-A module uses only modules in its own layer or a lower one (MOD-8). The layer of each module is set in `modules.json`.
+A module uses only modules in its own layer or a lower one (MOD-8). `modules.json` sets the layer of each module.
 
 | Layer | Name | Job |
 | :-- | :-- | :-- |
@@ -113,3 +76,13 @@ A module uses only modules in its own layer or a lower one (MOD-8). The layer of
 | 3 | Composed features | Reads from several features: `Publishing`, `Content index`, `Search`, `Drafts`, `MCP server` |
 | 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `ESV verses`, `Analytics`, `Evidence records`, `Essay records`, `Debate and historiography records`, `News and blog records`, `Resource records`, `Public search page`, `News and blog pages`, `Essay and response pages`, `Evidence and challenge pages`, `Historiography pages`, `About and resources pages`, `Sources`, `Uploads and images`, `Site settings`, `Sign-in`, `Credentials`, `Collections` |
 | 1 | Foundations | Used by features and knows nothing above: `Visual placement`, `Server core`, `Configuration`, `Database access`, `Admin shell`, `Admin API client`, `Admin components`, `Admin editor parts`, `Admin ranking`, `Public text helpers`, `Public DOM helpers`, `Public figures`, `Public data access`, `Public routing`, `Site chrome scripts`, `Public design tokens`, `Public components`, `Public page shell` |
+
+## 6. App laws
+
+Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 3 by text scan. Known breaks of law 1: admin pages load the public stylesheet `frontend/assets/css/components/toasts.css`, and `admin/wikipedia/index.html` loads the public script `frontend/assets/js/utils/safe-url.js`. The test holds both in a list that only gets shorter.
+
+| # | Must hold | Applies to | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The public site and the admin share no stylesheet and no API client. The admin loads public script only through the visual bridges and the toast module. A look that both need is written twice, each in its own tokens (D-017, D-094) | Every public and admin module | A change for one side breaks the other, and no error appears |
+| 2 | Each public visual keeps its data, render and interactions scripts separate | Arbor, Timeline, Maps | A change to loading or drawing breaks the controls of the visual |
+| 3 | A browser page loads and calls only the address of the site. An outside API that needs a key is reached through a route in `api/routes/` that reads the key from `.env` | Every public and admin module, and each module that calls a keyed outside API | The key shows in page source, or the page policy blocks the call in production only |

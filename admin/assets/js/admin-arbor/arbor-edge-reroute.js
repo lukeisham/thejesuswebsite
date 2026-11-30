@@ -8,8 +8,8 @@
  * new waypoint there. Double-click a waypoint handle removes it. Enter or
  * click-away commits the new routing via UpdateRecord; Escape reverts to
  * the edge's last-persisted routing. Arrow keys nudge the selected waypoint
- * by one grid step, mirroring the pointer drag (Website guide Operable
- * mandate).
+ * by one grid step, because each pointer control on a visual needs a keyboard
+ * equivalent (setup/ARCHITECTURE/accessibility.md).
  *
  * Depends on AdminArborCanvas for coordinate conversion, AdminArborGeometry
  * for node dimensions, and AdminArborEdges for the shared computeEdgePath
@@ -406,7 +406,7 @@ window.AdminArborEdgeReroute = {};
 
   /**
    * Click anywhere outside a handle while active commits the re-route
-   * (click-away-to-save, matching the plan's spec).
+   * (click-away-to-save).
    *
    * @param {MouseEvent} e
    */

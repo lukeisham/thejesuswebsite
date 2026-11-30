@@ -197,7 +197,7 @@ git already is one.
 | File | Covers |
 |---|---|
 | [`modules.json`](modules.json) | Each module, its files and its guides (MOD-6) |
-| [`Website_guide.md`](Website_guide.md) | Entry point — project map, cross-module patterns (visual split, editor bridges, frontend/admin split), running locally |
+| [`Website_guide.md`](Website_guide.md) | Entry point — what crosses the edge of the website, the rules shared with outside parties, the layers and the app laws |
 | [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish across modules, and the steps to add a content entity |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
 | [`dependencies.md`](dependencies.md) | Finding, logging and closing dependency updates; how the lock files and `deploy.sh` keep the server in step |

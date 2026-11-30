@@ -35,7 +35,7 @@ template wins for plan content.
 | File | Why |
 | :-- | :-- |
 | `setup/Vibe_coding_rules.md` | Every task must respect it. Read the Checklist and the Core Rules with extra care, and TEST-10, which decides the guide tests. |
-| `setup/ARCHITECTURE/Website_guide.md` | Project map and cross-module patterns. |
+| `setup/ARCHITECTURE/Website_guide.md` | The edge of the website, the layers and the app laws. A plan must obey them. |
 | `setup/ARCHITECTURE/INDEX.md` | Lists the subsystem guides. |
 | `database/schema.sql` | Tables, columns, constraints and foreign keys. |
 | `setup/Decisions_log.md` | A plan must not undo a logged decision. Search it for every file and rule the plan touches (CORE-4). |

@@ -500,7 +500,8 @@
         "api/scripts/generate-sitemap.js",
         "api/scripts/regenerate-pages.js",
         "api/services/page-generator.js",
-        "api/routes/publish.js"
+        "api/routes/publish.js",
+        "frontend/sitemap.xml"
       ]
     },
     {
@@ -626,7 +627,11 @@
         "mcp-server/README.md"
       ],
       "files": [
-        "mcp-server/"
+        "mcp-server/",
+        "frontend/llms.txt",
+        "frontend/.well-known/llms.txt",
+        "frontend/.well-known/api-catalog",
+        "frontend/.well-known/mcp/server-card.json"
       ]
     },
     {
@@ -713,7 +718,8 @@
         "frontend/assets/css/pages/about.css",
         "frontend/assets/css/pages/donation.css",
         "frontend/assets/css/pages/home.css",
-        "frontend/index.html"
+        "frontend/index.html",
+        "frontend/robots.txt"
       ]
     },
     {
@@ -794,7 +800,8 @@
         "admin/auth/register.html",
         "api/routes/auth.js",
         "api/routes/dev-bypass.js",
-        "api/routes/passkey.js"
+        "api/routes/passkey.js",
+        "frontend/.well-known/apple-app-site-association"
       ]
     },
     {
