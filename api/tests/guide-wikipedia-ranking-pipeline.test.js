@@ -104,3 +104,24 @@ describe(`${GUIDE}: only ${WRITER} writes ${LIVE_HEAD_FILE}`, () => {
     );
   });
 });
+
+// ── Shape: the cross-module table has the template columns (CORE-3) ───────────
+
+describe(`${GUIDE} cross-module table: template columns and row numbers`, () => {
+  const section = read(GUIDE).split("## 4. Cross-module behaviour")[1] ?? "";
+  const tableLines = section.split("\n").filter((line) => /^\|/.test(line));
+  const header = tableLines[0];
+  const rows = tableLines.slice(2);
+
+  test("the header is # | Must hold | Other side | Breaks silently if violated", () => {
+    assert.ok(
+      header && header.trim() === "| # | Must hold | Other side | Breaks silently if violated |",
+      `${GUIDE}: the cross-module table header is "${header}". CORE-3 sets the columns to # | Must hold | Other side | Breaks silently if violated. Rule: ${GUIDE}, Cross-module behaviour.`
+    );
+  });
+
+  test("the rows are numbered 1 to N in order", () => {
+    const numbers = rows.map((row) => Number(row.split("|")[1].trim()));
+    assert.deepEqual(numbers, rows.map((_, i) => i + 1), `${GUIDE}: the cross-module rows must be numbered 1 to ${rows.length} in order. Rule: ${GUIDE}, Cross-module behaviour.`);
+  });
+});
