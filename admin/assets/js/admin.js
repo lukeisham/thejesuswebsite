@@ -183,6 +183,30 @@ Admin.formatDate = function (isoString) {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   Link safety
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Whether a stored address is safe to use as an href: only an absolute http or
+ * https URL, so a `javascript:` address never becomes a link. Allows the same
+ * protocols as safeHref in frontend/assets/js/utils/safe-url.js, which admin
+ * pages must not load (D-017). Called by admin-identifiers.js and
+ * admin/wikipedia/index.html.
+ *
+ * @param {*} value
+ * @returns {boolean}
+ */
+Admin.isHttpUrl = function (value) {
+  if (typeof value !== "string") return false;
+  try {
+    var protocol = new URL(value.trim()).protocol;
+    return protocol === "http:" || protocol === "https:";
+  } catch (err) {
+    return false;
+  }
+};
+
+/* ─────────────────────────────────────────────────────────────────────────────
    String helpers
    ───────────────────────────────────────────────────────────────────────────── */
 

@@ -137,6 +137,14 @@
     --admin-z-timeline-controls: 10;
     --admin-z-panel-backdrop: 99;
     --admin-z-panel: 100;
+    --admin-z-toast: 500;
+
+    /* ── Toasts ───────────────────────────────────────────────────────────── */
+    --admin-toast-width: 360px;
+    --admin-toast-rule-width: 4px;
+    --admin-toast-rise: 12px;
+    --admin-toast-leading: 1.4;
+    --admin-toast-fade-duration: 100ms;
 
     /* ── Shadows & Transitions ──────────────────────────────────────────────
        Shadow Tokens: Complete Values

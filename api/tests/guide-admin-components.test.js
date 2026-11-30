@@ -1,9 +1,10 @@
-// Guide test for setup/ARCHITECTURE/admin-components.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/admin-components.md ("Cross-module behaviour", rows 1 and 2).
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when an admin page calls showToast without loading the toast bridge. Each
-// check is a pure function of the page text, so the "each scan can fail" block
-// can feed it a broken page.
+// when an admin page calls showToast without loading the toast bridge, or when
+// the admin toast styles miss a class of the public toast script. Each check is
+// a pure function of file text, so the "each scan can fail" block can feed it a
+// broken copy.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -64,6 +65,31 @@ describe(`${GUIDE} cross-module behaviour: admin pages load the toast bridge`, (
       [],
       `${GUIDE} row 1: these pages call showToast without loading ${BRIDGE_FILE}.`,
     );
+  });
+});
+
+const TOAST_SCRIPT = "frontend/assets/js/utils/toasts.js";
+const TOAST_STYLES = "admin/assets/css/admin-components/toasts.css";
+
+/** Row 2: the toast classes that the script names, with one `toast--` class for each variant. */
+function toastClasses(script) {
+  const named = [...script.matchAll(/['"` ](toast(?:-container|__[\w-]+|--[a-z]+)?)(?=['"` ])/g)].map((m) => m[1]);
+  const variants = script.match(/const VARIANTS = \[([^\]]*)\]/)?.[1].match(/\w+/g) ?? [];
+  return [...new Set([...named, ...variants.map((v) => `toast--${v}`)])];
+}
+
+const unstyled = (script, styles) => toastClasses(script).filter((c) => !new RegExp(`\\.${c}(?![\\w-])`).test(styles));
+
+describe(`${GUIDE} row 2: the admin styles the public toast`, () => {
+  test("each class of the toast script has a rule", () => {
+    const found = toastClasses(read(TOAST_SCRIPT));
+    assert.ok(["toast-container", "toast__copy", "toast--visible", "toast--error"].every((c) => found.includes(c)), `The class scan missed a class: ${found.join(", ")}.`);
+    assert.deepEqual(unstyled(read(TOAST_SCRIPT), read(TOAST_STYLES)), [], `${GUIDE} row 2: ${TOAST_STYLES} has no rule for these classes.`);
+  });
+
+  test("a missing rule is reported", () => {
+    const short = read(TOAST_STYLES).replace(".toast__copy {", ".gone {").replace(/\.toast--warning \{/, ".gone {");
+    assert.deepEqual(unstyled(read(TOAST_SCRIPT), short).sort(), ["toast--warning", "toast__copy"]);
   });
 });
 

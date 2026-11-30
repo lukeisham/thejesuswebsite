@@ -1,9 +1,10 @@
-// Guide test for setup/ARCHITECTURE/admin-shell.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/admin-shell.md ("Cross-module behaviour", rows 1 and 2).
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when an admin page uses the Admin helper without loading admin.js. Each check
-// is a pure function of the page text, so the "each scan can fail" block can
-// feed it a broken page.
+// when an admin page uses the Admin helper without loading admin.js, or when the
+// admin and public link checks allow different protocols. Each check is a pure
+// function of file text, so the "each scan can fail" block can feed it a broken
+// copy.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -64,6 +65,22 @@ describe(`${GUIDE} cross-module behaviour: admin pages load the shell`, () => {
       [],
       `${GUIDE} row 1: these pages use the Admin helper without loading ${SHELL_FILE}.`,
     );
+  });
+});
+
+const protocols = (text) => [...new Set([...text.matchAll(/["'](\w+:)["']/g)].map((m) => m[1]))].sort().join();
+const adminCheck = (text) => text.match(/Admin\.isHttpUrl = function[^{]*\{([\s\S]*?)\n\};/)?.[1] ?? "";
+const linksAgree = (shell, helper) => protocols(helper) !== "" && protocols(adminCheck(shell)) === protocols(helper);
+const PUBLIC_CHECK = "frontend/assets/js/utils/safe-url.js";
+
+describe(`${GUIDE} row 2: link protocols`, () => {
+  test("the admin check allows what the public helper allows", () => {
+    assert.ok(linksAgree(read(SHELL_FILE), read(PUBLIC_CHECK)), `${GUIDE} row 2: ${SHELL_FILE} and ${PUBLIC_CHECK} allow different protocols.`);
+  });
+
+  test("an extra protocol is rejected", () => {
+    const wider = read(SHELL_FILE).replace('protocol === "https:"', 'protocol === "https:" || protocol === "ftp:"');
+    assert.ok(!linksAgree(wider, read(PUBLIC_CHECK)));
   });
 });
 

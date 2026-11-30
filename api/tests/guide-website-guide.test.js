@@ -23,11 +23,6 @@ const ADMIN_SHARED_SCRIPT = {
   "admin/assets/js/cluster-logic-bridge/": "the visual bridges (D-017)",
   "admin/assets/js/admin-toasts.js": "the toast module (D-094)",
 };
-// Law 1 known breaks: each public file that admin loads outside those two ways. This list only gets shorter.
-const ADMIN_KNOWN_LOADS = {
-  "/assets/css/components/toasts.css": "issue 497",
-  "/assets/js/utils/safe-url.js": "issue 499",
-};
 
 // Law 2: the public visuals, and the three jobs that each keeps in its own script.
 const VISUALS = ["arbor", "timeline", "maps"];
@@ -275,7 +270,7 @@ function crossesFrontEnds(file, address) {
 function frontEndBreaks(file, text) {
   return loadedAddresses(text)
     .filter((a) => crossesFrontEnds(file, a))
-    .filter((a) => !(a.endsWith(".js") && sharedScriptKey(file)) && !ADMIN_KNOWN_LOADS[a])
+    .filter((a) => !(a.endsWith(".js") && sharedScriptKey(file)))
     .map((a) => `${file} loads ${a}`);
 }
 
@@ -292,11 +287,10 @@ describe("section 6: app laws", () => {
     assert.deepEqual(breaks, [], `App law 1 in ${GUIDE}: one front end loads the other.`);
   });
 
-  test("law 1: each exception and known break is still in use", () => {
+  test("law 1: each exception is still in use", () => {
     const used = allLoads.filter(({ file, loads }) => loads.some((a) => crossesFrontEnds(file, a)));
     const deadScripts = Object.keys(ADMIN_SHARED_SCRIPT).filter((k) => !used.some((u) => sharedScriptKey(u.file) === k));
-    const deadLoads = Object.keys(ADMIN_KNOWN_LOADS).filter((a) => !used.some((u) => u.loads.includes(a)));
-    assert.deepEqual([...deadScripts, ...deadLoads], [], "Law 1: remove these entries from the lists in this test.");
+    assert.deepEqual(deadScripts, [], "Law 1: remove these entries from the list in this test.");
   });
 
   test("law 1: a new shared load is reported", () => {

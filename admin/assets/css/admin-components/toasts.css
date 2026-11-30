@@ -1,29 +1,127 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Admin Toast Adapter
-   CSS-1: token bridging only — the toast component itself is the shared
-   frontend stylesheet (/assets/css/components/toasts.css), loaded alongside
-   this file. Admin pages don't load frontend variables.css, so the frontend
-   tokens the component consumes are aliased onto admin tokens here, scoped
-   to the toast container so nothing else on the page is affected.
+   Admin Toasts
+   The admin look of the toast that admin-toasts.js shows. The script that
+   builds it is public (frontend/assets/js/utils/toasts.js) but admin pages
+   load no public stylesheet (D-017), so each class that script applies needs
+   a rule here, or the toast shows unstyled.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* ── Container ─────────────────────────────────────────────────────────── */
+
 .toast-container {
-    --bg-surface: var(--admin-surface);
-    --bg-surface-alt: var(--admin-surface-hover);
-    --text-primary: var(--admin-text-primary);
-    --text-muted: var(--admin-text-muted);
-    --success: var(--admin-success);
-    --error: var(--admin-danger);
-    --warning: var(--admin-warning);
-    --info: var(--admin-accent);
-    --radius-md: var(--admin-radius);
-    --radius-sm: var(--admin-radius-sm);
-    --shadow-toast: var(--admin-shadow), var(--shadow-modal);
-    /* No admin equivalent exists for --leading-small/--duration-*/--ease-out;
-       literal values match admin base typography and --admin-transition. */
-    --text-small: var(--text-xs);
-    --leading-small: 1.4;
-    --duration-base: 150ms;
-    --duration-fast: 100ms;
-    --ease-out: ease;
+    position: fixed;
+    bottom: var(--space-lg);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--admin-z-toast);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-sm);
+}
+
+/* ── Item ──────────────────────────────────────────────────────────────── */
+
+/* The script removes a toast on transitionend, so the item keeps a transition. */
+.toast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    width: min(var(--admin-toast-width), calc(100vw - var(--space-xl)));
+    padding: var(--space-md) var(--space-lg);
+    background: var(--admin-surface);
+    border-radius: var(--admin-radius);
+    box-shadow: var(--admin-shadow), var(--shadow-modal);
+    font-size: var(--text-xs);
+    color: var(--admin-text-primary);
+    border-left: var(--admin-toast-rule-width) solid var(--admin-accent);
+    opacity: 0;
+    transform: translateY(var(--admin-toast-rise));
+    transition:
+        opacity var(--admin-transition),
+        transform var(--admin-transition);
+}
+
+.toast--visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast--dismissing {
+    opacity: 0;
+    transition-duration: var(--admin-toast-fade-duration);
+}
+
+/* ── Variants ──────────────────────────────────────────────────────────── */
+
+.toast--success {
+    border-left-color: var(--admin-success);
+}
+
+.toast--error {
+    border-left-color: var(--admin-danger);
+}
+
+.toast--warning {
+    border-left-color: var(--admin-warning);
+}
+
+.toast--info {
+    border-left-color: var(--admin-accent);
+}
+
+/* ── Content ───────────────────────────────────────────────────────────── */
+
+.toast__message {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: var(--admin-toast-leading);
+}
+
+.toast__dismiss {
+    flex-shrink: 0;
+    width: var(--space-lg);
+    height: var(--space-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--admin-text-muted);
+    cursor: pointer;
+    border-radius: var(--admin-radius-sm);
+    transition: background-color var(--admin-transition);
+
+    &:hover {
+        background: var(--admin-surface-hover);
+    }
+}
+
+.toast__dismiss-icon {
+    display: block;
+}
+
+/* ── Error details and copy ────────────────────────────────────────────── */
+
+.toast__details {
+    flex-basis: 100%;
+    order: 3;
+    font-family: var(--admin-font-mono);
+    font-size: var(--text-xs);
+    color: var(--admin-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.toast__copy {
+    order: 4;
+    flex-shrink: 0;
+    padding: var(--space-xs) var(--space-sm);
+    color: var(--admin-text-primary);
+    cursor: pointer;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    transition: background-color var(--admin-transition);
+
+    &:hover {
+        background: var(--admin-surface-hover);
+    }
 }

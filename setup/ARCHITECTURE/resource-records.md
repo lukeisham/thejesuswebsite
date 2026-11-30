@@ -33,10 +33,9 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 and 2 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each admin copy of the list keys equals the `list_key` CHECK: `admin-resources-topic.js` (keys and labels), `admin-resources-pen.js` (labels) and `admin/resources/index.html` | Database | A list cannot be chosen, shows a raw key, or a save is refused |
-| 2 | `isHttpUrl` in `admin-identifiers.js` allows the same protocols as `safeHref` in `frontend/assets/js/utils/safe-url.js`, which the admin script cannot import | Public DOM helpers | An unsafe address becomes a link in the admin, or a safe one stops being a link |
-| 3 | `IDENTIFIER_COLUMNS` in `api/models/relations/junctions.js` equals `ALL_COLUMNS` in `api/models/identifiers.model.js` | Database access | A public record lacks an identifier field that the admin page shows |
+| 2 | `IDENTIFIER_COLUMNS` in `api/models/relations/junctions.js` equals `ALL_COLUMNS` in `api/models/identifiers.model.js` | Database access | A public record lacks an identifier field that the admin page shows |

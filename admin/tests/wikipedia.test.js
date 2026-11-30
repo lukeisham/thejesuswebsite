@@ -1,6 +1,6 @@
 // Smoke test for the inline script of admin/wikipedia/index.html. It runs the
-// real script text over a small fake DOM (TEST-8). The dynamic import of
-// safe-url.js is replaced, because Node cannot resolve the site-root path.
+// real script text over a small fake DOM (TEST-8), with the real link check of
+// admin/assets/js/admin.js.
 //
 // Run with: node --test admin/tests/wikipedia.test.js
 
@@ -10,8 +10,7 @@ const fs = require("fs");
 const path = require("path");
 
 const PAGE = path.join(__dirname, "..", "wikipedia", "index.html");
-const SAFE_URL = path.join(__dirname, "..", "..", "frontend", "assets", "js", "utils", "safe-url.js");
-const IMPORT = 'import("/assets/js/utils/safe-url.js")';
+const { isHttpUrl } = require("../assets/js/admin.js");
 
 function fakeElement(tag) {
   return {
@@ -46,8 +45,6 @@ describe("admin Wikipedia page script", () => {
   before(async () => {
     const html = fs.readFileSync(PAGE, "utf8");
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-    assert.ok(script.includes(IMPORT), "the page no longer imports safe-url.js");
-
     let onReady;
     const document = {
       addEventListener: (_type, listener) => { onReady = listener; },
@@ -68,18 +65,16 @@ describe("admin Wikipedia page script", () => {
       formatDate: () => "",
       formatNumber: String,
       slugify: String,
+      isHttpUrl,
     };
 
-    new Function("document", "window", "console", "Admin", "AdminAuth", "AdminRanking", "loadSafeUrl",
-      script.replace(IMPORT, "loadSafeUrl()"),
-    )(
+    new Function("document", "window", "console", "Admin", "AdminAuth", "AdminRanking", script)(
       document,
       { showToast: (message, type) => toasts.push({ message, type }) },
       { warn: (message) => warnings.push(message) },
       Admin,
       { requireSession: async () => true },
       { init: (_selector, options) => { ranking = options; } },
-      () => import(`file://${SAFE_URL}`),
     );
     await onReady();
   });

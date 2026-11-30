@@ -25,8 +25,9 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-admin-shell.test.js` covers row 1 by text scan.
+Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 and 2 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | An admin page that calls the `Admin` helper loads `admin.js`, directly or in a script it loads | Admin pages and editors | `Admin.api` is undefined, so the page shows no data and no error |
+| 2 | `Admin.isHttpUrl` allows the same protocols as `safeHref` in `frontend/assets/js/utils/safe-url.js`, which admin pages must not load (D-017) | Public DOM helpers | An unsafe address becomes a link in the admin, or a safe one stops being a link |

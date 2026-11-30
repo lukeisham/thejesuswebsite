@@ -1,6 +1,6 @@
 // AdminIdentifiers row-link tests — node:test + node:assert.
 // Runs the real admin-identifiers.js in a vm sandbox with a hand-built fake
-// DOM (TEST-8). The behaviour under test is that a stored external_url only
+// DOM (TEST-8), with the real link check of admin.js. The behaviour under test is that a stored external_url only
 // becomes a link when it is http(s) (JS-6, HTML-6).
 
 const { test, describe } = require("node:test");
@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { isHttpUrl } = require("../assets/js/admin.js");
 
 const source = fs.readFileSync(
   path.resolve(__dirname, "..", "assets", "js", "admin-identifiers.js"),
@@ -35,7 +36,7 @@ function loadBuildRow() {
       createElement: makeElement,
       addEventListener() {},
     },
-    Admin: { statusBadge: () => makeElement("span") },
+    Admin: { statusBadge: () => makeElement("span"), isHttpUrl },
     URL,
     console,
   };

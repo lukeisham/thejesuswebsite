@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 and 2).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -13,8 +13,6 @@ const schema = read("database/schema.sql");
 const topic = read("admin/assets/js/admin-resources-topic.js");
 const pen = read("admin/assets/js/admin-resources-pen.js");
 const indexPage = read("admin/resources/index.html");
-const identifiersScript = read("admin/assets/js/admin-identifiers.js");
-const safeUrl = read("frontend/assets/js/utils/safe-url.js");
 const junctions = read("api/models/relations/junctions.js");
 const identifiersModel = read("api/models/identifiers.model.js");
 
@@ -47,32 +45,15 @@ describe(`${GUIDE} row 1: list keys`, () => {
 
 // ── Row 2 ────────────────────────────────────────────────────────────────────
 
-const protocols = (text) => [...new Set(found(text, /["'](\w+:)["']/g))];
-const adminCheck = (text) => block(text, /function isHttpUrl\([\s\S]*?\{([\s\S]*?)\n}\n/);
-const linksAgree = (script, helper) => same(protocols(adminCheck(script)), protocols(helper));
-
-describe(`${GUIDE} row 2: link protocols`, () => {
-  test("the admin check allows what the public helper allows", () => {
-    assert.ok(linksAgree(identifiersScript, safeUrl), `The protocols differ. Rule: ${GUIDE}, row 2.`);
-  });
-
-  test("an extra protocol is rejected", () => {
-    const wider = identifiersScript.replace('protocol === "https:"', 'protocol === "https:" || protocol === "ftp:"');
-    assert.ok(!linksAgree(wider, safeUrl));
-  });
-});
-
-// ── Row 3 ────────────────────────────────────────────────────────────────────
-
 const columnList = (text, name) =>
   block(text, new RegExp(`const ${name} = ["']([^"']+)["']`)).replace(/\bi\./g, "").split(", ");
 
 const columnsAgree = (joined, listed) =>
   same(columnList(joined, "IDENTIFIER_COLUMNS"), columnList(listed, "ALL_COLUMNS"));
 
-describe(`${GUIDE} row 3: identifier columns`, () => {
+describe(`${GUIDE} row 2: identifier columns`, () => {
   test("the linked read and the listed read name the same columns", () => {
-    assert.ok(columnsAgree(junctions, identifiersModel), `The identifier columns differ. Rule: ${GUIDE}, row 3.`);
+    assert.ok(columnsAgree(junctions, identifiersModel), `The identifier columns differ. Rule: ${GUIDE}, row 2.`);
   });
 
   test("a missing column is rejected", () => {

@@ -6,7 +6,6 @@
         <title>Wikipedia Ranking — Admin</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
         <link rel="stylesheet" href="../assets/css/wikipedia.css" />
-        <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
@@ -151,7 +150,6 @@
                 }
 
                 var articles = [];
-                var safeHref;
 
                 function renderError(msg) {
                     if (loadingEl) loadingEl.remove();
@@ -163,9 +161,6 @@
                 }
 
                 try {
-                    // This classic script cannot use a static import, and the
-                    // URL check must not be copied (SR-4).
-                    ({ safeHref } = await import("/assets/js/utils/safe-url.js"));
                     articles = await Admin.api.get("/wikipedia/admin");
                     main.removeChild(loadingEl);
 
@@ -243,10 +238,9 @@
 
                         var urlEl = document.createElement("div");
                         urlEl.className = "rank-url";
-                        var href = safeHref(article.wikipedia_article_url);
-                        if (href) {
+                        if (Admin.isHttpUrl(article.wikipedia_article_url)) {
                             var a = document.createElement("a");
-                            a.href = href;
+                            a.href = article.wikipedia_article_url.trim();
                             a.target = "_blank";
                             a.rel = "noopener";
                             a.textContent = article.wikipedia_article_url;

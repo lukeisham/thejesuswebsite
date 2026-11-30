@@ -79,7 +79,7 @@ A module uses only modules in its own layer or a lower one (MOD-8). `modules.jso
 
 ## 6. App laws
 
-Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 3 by text scan. Known breaks of law 1: admin pages load the public stylesheet `frontend/assets/css/components/toasts.css`, and `admin/wikipedia/index.html` loads the public script `frontend/assets/js/utils/safe-url.js`. The test holds both in a list that only gets shorter.
+Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 3 by text scan.
 
 | # | Must hold | Applies to | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
