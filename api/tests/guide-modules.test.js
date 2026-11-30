@@ -18,9 +18,7 @@ const MODULES_FILE = `${GUIDE_DIR}/modules.json`;
 const PARTS = ["1. Receives", "2. Exposes", "3. Uses", "4. Cross-module behaviour"];
 
 // Module guides that progressive review has not converted. The list only shrinks.
-const NOT_YET_CONVERTED = [
-  "wikipedia-ranking-pipeline.md",
-];
+const NOT_YET_CONVERTED = [];
 
 const APP_GUIDE = "Website_guide.md";
 const INTENT_CAP = { app: 50, other: 40 };

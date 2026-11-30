@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# The skill file (skill.md) is the source of truth for the steps and the command set.
+# setup/ARCHITECTURE/wikipedia-ranking-pipeline.md describes the wider pipeline and must change when this engine changes.
 """
 The Jesus Website — deterministic scoring/ranking engine.
 
