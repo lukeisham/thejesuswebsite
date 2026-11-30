@@ -66,7 +66,7 @@ describe(`${GUIDE} row 2: relationship types match the schema`, () => {
 describe(`${GUIDE} row 3: the arbor-data block has the live fields`, () => {
   const SCRIPT = "api/scripts/embed-initial-data.js";
   // Known break. The list only shrinks: a field that the script now selects fails here.
-  const KNOWN_MISSING = ["x", "y", "description", "waypoints"];
+  const KNOWN_MISSING = [];
 
   test(`${SCRIPT} selects each field, apart from the known gaps`, () => {
     const block = blankComments(read(SCRIPT)).match(/scriptId: "arbor-data"[\s\S]*?return \{ nodes, edges \}/);

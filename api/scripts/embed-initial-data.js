@@ -54,23 +54,29 @@ const PAGES = [
     file: "evidence/arbor.html",
     scriptId: "arbor-data",
     query: () => {
+      // A node with no arbor_nodes row keeps x and y as NULL. The renderer skips
+      // such nodes, so the LEFT JOIN is correct.
       const nodes = db
         .prepare(
-          `SELECT id, slug, title, timeline_era, gospel_category, map_location,
-                  primary_verse
-           FROM evidence
-           WHERE published_draft = 1
-           ORDER BY id ASC`,
+          `SELECT e.id, e.slug, e.title, e.timeline_era, e.gospel_category,
+                  e.map_location, e.primary_verse, e.description,
+                  an.x AS x, an.y AS y
+           FROM evidence e
+           LEFT JOIN arbor_nodes an ON an.evidence_id = e.id
+           WHERE e.published_draft = 1
+           ORDER BY e.id ASC`,
         )
         .all();
 
+      // waypoints is stored as JSON text; the renderer needs an array (or null).
       const edges = db
         .prepare(
-          `SELECT source_id, target_id, relationship_type, sort_order
+          `SELECT source_id, target_id, relationship_type, sort_order, waypoints
            FROM arbor_edges
            ORDER BY sort_order ASC, id ASC`,
         )
-        .all();
+        .all()
+        .map((edge) => ({ ...edge, waypoints: edge.waypoints ? JSON.parse(edge.waypoints) : null }));
 
       return { nodes, edges };
     },
