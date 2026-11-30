@@ -107,6 +107,27 @@ describe("POST /responses", () => {
   });
 });
 
+describe("GET /responses/admin", () => {
+  test("returns 401 without a session cookie", async () => {
+    const result = await request(createApp(), { method: "GET", path: "/responses/admin" });
+    assert.equal(result.status, 401);
+  });
+
+  test("with a session cookie lists a draft that the public list leaves out", async () => {
+    const app = createApp();
+    const headers = { cookie: authCookie() };
+    await request(app, { method: "POST", path: "/responses", body: { slug: "response-draft" }, headers });
+    const slugs = (result) => result.body.map((row) => row.slug);
+
+    const admin = await request(createApp(), { method: "GET", path: "/responses/admin", headers });
+    const open = await request(createApp(), { method: "GET", path: "/responses" });
+
+    assert.equal(admin.status, 200);
+    assert.ok(slugs(admin).includes("response-draft"));
+    assert.ok(!slugs(open).includes("response-draft"));
+  });
+});
+
 describe("/responses journal article fields validation", () => {
   test("POST with a too-long abstract returns 400 E-INPUT-022 naming abstract", async () => {
     const result = await request(createApp(), {

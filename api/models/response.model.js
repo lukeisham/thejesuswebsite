@@ -47,9 +47,27 @@ const ALL_COLUMNS = ALL_COLUMN_NAMES.join(", ");
 const ALL_COLUMNS_ALIASED = ALL_COLUMN_NAMES.map((name) => `r.${name}`).join(", ");
 
 /**
+ * Every response, drafts included, newest first, for the admin list in
+ * admin/debate/index.html. Rows hold only the columns that table shows. Ordered
+ * by id because it is indexed and rises with creation.
+ *
+ * @returns {object[]}
+ */
+function getAllAdmin() {
+  return cachedStatement(
+    db,
+    `SELECT id, slug, challenge_id, response_title, published_draft, created_at
+     FROM responses ORDER BY id DESC`,
+  ).all();
+}
+
+/**
  * Published responses for the public site, optionally narrowed to one challenge.
  * Only the whitelisted `challenge_id` filter is honoured (JS-2: no stray query
  * key can reach the SQL).
+ *
+ * @param {{challenge_id?: number, page?: number, limit?: number}} [filters]
+ * @returns {object[]|{items: object[], total: number, page: number, limit: number, totalPages: number}}
  */
 function getAllPublished(filters = {}) {
   const { page, limit, ...filterKeys } = filters;
@@ -71,6 +89,9 @@ function getAllPublished(filters = {}) {
 /**
  * Published responses for a specific challenge.
  * Returns responses ordered by creation (oldest first, typically).
+ *
+ * @param {number} challengeId
+ * @returns {object[]}
  */
 function getByChallenge(challengeId) {
   return cachedStatement(
@@ -81,6 +102,9 @@ function getByChallenge(challengeId) {
 
 /**
  * Single published response by its public slug, or undefined if not found.
+ *
+ * @param {string} slug
+ * @returns {object|undefined}
  */
 function getBySlug(slug) {
   return cachedStatement(
@@ -91,6 +115,9 @@ function getBySlug(slug) {
 
 /**
  * Single response by id regardless of publish state — for admin.
+ *
+ * @param {number} id
+ * @returns {object|undefined}
  */
 function getById(id) {
   return db
@@ -135,6 +162,9 @@ function addPublicNames(detail) {
  * `academic_popular` value ('academic' or 'popular'); that function builds the
  * link from it, so renaming a value breaks the link. The join admits only
  * published challenges, so a draft challenge yields null fields and no link.
+ *
+ * @param {string} slug
+ * @returns {object|undefined}
  */
 function getDetailBySlug(slug) {
   const response = cachedStatement(
@@ -156,6 +186,9 @@ function getDetailBySlug(slug) {
  *
  * Why separate: the public slug-based read must never leak drafts. The admin
  * id-based read intentionally skips the publish filter so drafts are editable.
+ *
+ * @param {number} id
+ * @returns {object|undefined}
  */
 function getAdminById(id) {
   const response = getById(id);
@@ -205,8 +238,11 @@ function assembleDetail(response) {
 
 /**
  * Insert a new response. `data.slug` is treated as a desired base slug and
- * de-duplicated automatically. Must be linked to a challenge (via challenge_id).
- * Returns the created row.
+ * de-duplicated automatically. A published response needs a challenge_id (a
+ * schema CHECK). Returns the created row.
+ *
+ * @param {object} data
+ * @returns {object}
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
@@ -236,6 +272,9 @@ function create(data) {
  *   identifier_ids: [id, ...]
  *   link_evidence_ids: [id, ...]
  *   link_context_ids: [id, ...]
+ *
+ * @param {object} data
+ * @returns {object}
  */
 function createComposite(data) {
   const writeRelated = db.transaction((data) => {
@@ -308,6 +347,10 @@ function createComposite(data) {
  * Update an existing response. Only writable fields present in `data` are changed.
  * If the slug changes it is re-de-duplicated. Returns the updated row,
  * or undefined if no row has that id.
+ *
+ * @param {number} id
+ * @param {object} data
+ * @returns {object|undefined}
  */
 function update(id, data) {
   if (!getById(id)) return undefined;
@@ -328,6 +371,10 @@ function update(id, data) {
  *
  * Why transaction: ensures we never end up with half-updated relations if
  * one of the replacements fails.
+ *
+ * @param {number} id
+ * @param {object} data
+ * @returns {object|undefined}
  */
 function updateComposite(id, data) {
   const existing = getById(id);
@@ -409,6 +456,9 @@ function updateComposite(id, data) {
 
 /**
  * Delete a response by id. Returns true if a row was removed.
+ *
+ * @param {number} id
+ * @returns {boolean}
  */
 function remove(id) {
   const result = db.prepare("DELETE FROM responses WHERE id = ?").run(id);
@@ -416,6 +466,7 @@ function remove(id) {
 }
 
 module.exports = {
+  getAllAdmin,
   getAllPublished,
   getByChallenge,
   getBySlug,

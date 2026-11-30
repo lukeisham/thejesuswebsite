@@ -69,9 +69,9 @@ function seedMinimalResponse(overrides = {}) {
 // ── Module loads cleanly ────────────────────────────────────────────────────
 
 describe("response.model", () => {
-  test("exports 11 functions", () => {
+  test("exports 12 functions", () => {
     const keys = Object.keys(responseModel).sort();
-    assert.equal(keys.length, 11);
+    assert.equal(keys.length, 12);
     // Verify expected functions exist (order doesn't matter after sort)
     const expected = [
       "create",
@@ -81,6 +81,7 @@ describe("response.model", () => {
       "getById",
       "getBySlug",
       "getDetailBySlug",
+      "getAllAdmin",
       "getAllPublished",
       "remove",
       "update",

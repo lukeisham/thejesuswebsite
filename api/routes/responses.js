@@ -26,6 +26,18 @@ router.get("/", (req, res) => {
   }
 });
 
+// GET /responses/admin — drafts and published, for the admin list. Auth-gated
+// so drafts never reach the public routes. Registered before /:slug, or the
+// parameter swallows this path (API-7).
+router.get("/admin", requireAuth, (req, res) => {
+  try {
+    res.json(responseModel.getAllAdmin());
+  } catch (error) {
+    console.error("GET /responses/admin failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
 // GET /responses/admin/:id — admin detail by id (must come before /:slug)
 router.get("/admin/:id", requireAuth, (req, res) => {
   try {
