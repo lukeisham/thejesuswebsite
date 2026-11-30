@@ -15,7 +15,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/timeline.js` | `export` | Server core |
+| `api/routes/timeline.js` | `export` | API wiring |
 | `GET /timeline` | `route` | Public data access, MCP server |
 | `AdminEraUtils` | `global` | Maps |
 

@@ -1,0 +1,88 @@
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 4).
+//
+// This file does not test behaviour. It reads source files as text and fails
+// when code breaks a rule that the guide states. Each check is a pure function
+// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const { read } = require("./helpers/page-contract");
+const { CONTENT_PAGES } = require("../config/content-pages");
+const { CONTENT_TYPES } = require("../scripts/generate-sitemap");
+
+const GUIDE = "setup/ARCHITECTURE/publishing.md";
+const PUBLISH = "api/routes/publish.js";
+const GENERATOR = "api/services/page-generator.js";
+const API_CLIENT = "frontend/assets/js/api.js";
+const TYPES = Object.keys(CONTENT_PAGES);
+const PAGES = Object.values(CONTENT_PAGES);
+const TEMPLATES = PAGES.map((page) => page.templatePath);
+const readTemplate = (file) => fs.readFileSync(file, "utf8");
+
+/** Row 1: both page steps follow the model update, and neither result is read. */
+function pageStepsHold(publishText) {
+  const afterUpdate = publishText.split("model.update(")[1] ?? "";
+  return /^\s*generatePage\(pageType, slug\);/m.test(afterUpdate) && /^\s*removePage\(pageType, slug\);/m.test(afterUpdate);
+}
+
+function preloadWritten(generatorText) {
+  return /rel="preload" as="fetch" crossorigin href="\$\{escapeHTML\(`\/api\/\$\{config\.type\}\/\$\{encodeURIComponent\(row\.slug\)\}`\)\}"/.test(generatorText);
+}
+
+const fetchesDetail = (clientText, type) => clientText.includes("request(`/" + type + "/${encodeURIComponent(slug)}`)");
+
+/** Row 3: the types whose template lacks the placeholder, or that `MODELS` does not name. */
+function unreadyTypes(publishText, templateTexts) {
+  const models = publishText.match(/const MODELS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  return TYPES.filter((type, i) => !templateTexts[i].includes("<!-- SEO -->") || !new RegExp(`^\\s+"?${type}"?:`, "m").test(models));
+}
+
+const sorted = (list) => [...list].sort();
+const samePrefixes = (prefixes, patterns) => JSON.stringify(sorted(prefixes)) === JSON.stringify(sorted(patterns));
+
+describe(`${GUIDE} cross-module behaviour`, () => {
+  test(`row 1: ${PUBLISH} writes and removes the page after the update`, () => {
+    assert.ok(pageStepsHold(read(PUBLISH)), `${PUBLISH} must call generatePage and removePage after the update. If it now reads a result, change the row. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 2: the page head preloads the read from config.type", () => {
+    assert.ok(preloadWritten(read(GENERATOR)), `${GENERATOR} no longer writes the API preload with crossorigin. Rule: ${GUIDE}, row 2.`);
+  });
+
+  for (const type of TYPES) {
+    test(`row 2: ${API_CLIENT} fetches /${type}/<slug>`, () => {
+      assert.ok(fetchesDetail(read(API_CLIENT), type), `${API_CLIENT} has no request for /${type}/<slug>, so the browser fetches the row twice. Rule: ${GUIDE}, row 2.`);
+    });
+  }
+
+  test("row 3: each content type has a template and a publish model", () => {
+    assert.ok(TYPES.length > 0, "CONTENT_PAGES is empty.");
+    assert.deepEqual(unreadyTypes(read(PUBLISH), TEMPLATES.map(readTemplate)), [], `A type lacks the SEO placeholder or a MODELS key in ${PUBLISH}. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test("row 4: the sitemap uses the address prefixes of the content types", () => {
+    assert.ok(samePrefixes(CONTENT_TYPES.map((t) => t.urlPrefix), PAGES.map((p) => p.urlPattern)), `api/scripts/generate-sitemap.js and api/config/content-pages.js differ. Rule: ${GUIDE}, row 4.`);
+  });
+});
+
+describe(`${GUIDE} each scan can fail`, () => {
+  test("row 1: a publish route that never removes the page is rejected", () => {
+    assert.ok(!pageStepsHold(read(PUBLISH).replace("removePage(pageType, slug);", "")));
+  });
+
+  test("row 2: a preload without crossorigin, and a missing fetch, are rejected", () => {
+    assert.ok(!preloadWritten(read(GENERATOR).replace('as="fetch" crossorigin', 'as="fetch"')));
+    assert.ok(!fetchesDetail(read(API_CLIENT).replace("request(`/essays/", "request(`/essay/"), "essays"));
+  });
+
+  test("row 3: a type with no model or no placeholder is reported", () => {
+    const templates = TEMPLATES.map(readTemplate);
+    assert.deepEqual(unreadyTypes(read(PUBLISH).replace("essays: essayModel,", ""), templates), ["essays"]);
+    assert.deepEqual(unreadyTypes(read(PUBLISH), ["", ...templates.slice(1)]), [TYPES[0]]);
+  });
+
+  test("row 4: a changed prefix is rejected", () => {
+    assert.ok(!samePrefixes(["/a/"], ["/b/"]));
+  });
+});

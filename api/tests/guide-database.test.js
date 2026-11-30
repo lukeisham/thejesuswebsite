@@ -1,0 +1,84 @@
+// Guide test for setup/ARCHITECTURE/database.md ("Cross-module behaviour", rows 1 to 3).
+//
+// This file does not test behaviour. It reads source files as text and fails
+// when code breaks a rule that the guide states. Each check is a pure function
+// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const { read } = require("./helpers/page-contract");
+const { createTestDb } = require("./helpers/db");
+const { execFileSync } = require("child_process");
+const path = require("path");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const GUIDE = "setup/ARCHITECTURE/database.md";
+const SCHEMA = "database/schema.sql";
+const DEPLOY = "deploy.sh";
+// Tables whose migration rows schema.sql lacks (TEST-10, D-087). The list only shrinks.
+const SEED_GAPS = { maps: "issue 494" };
+
+const migrations = () =>
+  execFileSync("git", ["ls-files", "database/migrations/*.sql"], { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);
+
+// A table rebuild copies rows into "<table>_new", and an "_fts" insert rebuilds an index. Neither adds a row.
+const seededTables = (sql) =>
+  [...sql.matchAll(/^INSERT (?:OR IGNORE )?INTO (\w+)/gm)].map((m) => m[1]).filter((t) => !/_(new|fts)$/.test(t));
+
+const unseeded = (migrationTexts, schemaText) => {
+  const wanted = [...new Set(migrationTexts.flatMap(seededTables))];
+  return wanted.filter((t) => !new RegExp(`^INSERT (?:OR IGNORE )?INTO ${t}\\b`, "m").test(schemaText));
+};
+
+const marksFreshMigrations = (deploy) =>
+  /if \[ "\$DB_IS_NEW" = true \]; then[^\n]*\n(?:[^\n]*\n)??\s*sqlite3 "\$DB_FILE" "INSERT OR IGNORE INTO schema_migrations/.test(deploy);
+
+const skippedPrefixes = (deploy) => [...deploy.matchAll(/\[\[ "\$fname" == (\d{3}_)\* \]\] && continue/g)].map((m) => m[1]);
+
+/** Row 3: tables whose published_draft accepts another value or does not start at 0. */
+function openTables(db) {
+  const tables = db.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND sql LIKE '%published_draft%'").all();
+  return {
+    count: tables.length,
+    bad: tables.filter((t) => !/published_draft\s+INTEGER DEFAULT 0 CHECK \(published_draft IN \(0, 1\)\)/.test(t.sql)).map((t) => t.name),
+  };
+}
+
+describe(`${GUIDE} cross-module behaviour`, () => {
+  test("row 1: deploy.sh records the migrations of a new database without running them", () => {
+    assert.ok(marksFreshMigrations(read(DEPLOY)), `${DEPLOY} changed how it builds a new database. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 1: schema.sql inserts the rows that migrations insert, except the known gaps", () => {
+    assert.ok(migrations().length > 0, "No migration found.");
+    assert.deepEqual(unseeded(migrations().map(read), read(SCHEMA)), Object.keys(SEED_GAPS), `A new database lacks migration rows, or a known gap is fixed. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 2: deploy.sh skips exactly 001_ and 005_", () => {
+    assert.deepEqual(skippedPrefixes(read(DEPLOY)), ["001_", "005_"], `${DEPLOY} skips other migrations. Rule: ${GUIDE}, row 2 and MIG-8.`);
+  });
+
+  test("row 3: each published_draft column is limited and starts at 0", () => {
+    const { count, bad } = openTables(createTestDb());
+    assert.ok(count > 0, "No table has published_draft.");
+    assert.deepEqual(bad, [], `${SCHEMA} leaves these tables open. Rule: ${GUIDE}, row 3.`);
+  });
+});
+
+describe(`${GUIDE} each scan can fail`, () => {
+  test("row 1: a deploy that runs migrations on a new database, and a new seed, are reported", () => {
+    assert.ok(!marksFreshMigrations(read(DEPLOY).replace("INSERT OR IGNORE INTO schema_migrations", "SELECT 1 FROM schema_migrations")));
+    assert.deepEqual(unseeded(["INSERT INTO sources (id) VALUES (1);"], read(SCHEMA)), ["sources"]);
+  });
+
+  test("row 2: a new skip is seen", () => {
+    const altered = `${read(DEPLOY)}\n[[ "$fname" == 009_* ]] && continue\n`;
+    assert.deepEqual(skippedPrefixes(altered), ["001_", "005_", "009_"]);
+  });
+
+  test("row 3: an unlimited column is reported", () => {
+    const db = createTestDb();
+    db.exec("CREATE TABLE loose (published_draft INTEGER)");
+    assert.deepEqual(openTables(db).bad, ["loose"]);
+  });
+});

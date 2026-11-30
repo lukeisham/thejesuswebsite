@@ -16,10 +16,10 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/wikipedia.js` | `export` | Server core |
+| `api/routes/wikipedia.js` | `export` | API wiring |
 | `GET /wikipedia` | `route` | Public data access |
 | `wikipediaModel` | `export` | Publishing |
-| `wikipedia_articles` | `table` | Deploy and server |
+| `wikipedia_articles` | `table` | Deploy and server, Drafts |
 
 ## 3. Uses
 

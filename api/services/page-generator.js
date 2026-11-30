@@ -4,9 +4,7 @@
 // paint read the page head without running a script. routes/publish.js calls it
 // on publish and unpublish, and scripts/regenerate-pages.js calls it at deploy.
 // An edit that is saved without a publish leaves the head as it was until one of
-// those runs. See setup/ARCHITECTURE/publishing-pipeline.md.
-//
-// Exports: { generatePage(type, slug), removePage(type, slug), generateAll() }
+// those runs. See setup/ARCHITECTURE/publishing.md.
 
 const fs = require("fs");
 const path = require("path");
@@ -128,7 +126,7 @@ function renderSeoBlock(config, row) {
   // Preloading it here starts that request when the HTML arrives. The address
   // and `crossorigin` must match the fetch in frontend/assets/js/api.js, or
   // the browser sends a second request. config.type is also the API path
-  // (api/tests/guide-publishing-pipeline.test.js checks it for every type).
+  // (api/tests/guide-publishing.test.js checks it for every type).
   html += `  <link rel="preload" as="fetch" crossorigin href="${escapeHTML(`/api/${config.type}/${encodeURIComponent(row.slug)}`)}">\n`;
 
   if (config.preloadImageColumn && row[config.preloadImageColumn]) {

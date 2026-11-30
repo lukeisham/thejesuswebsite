@@ -1,0 +1,38 @@
+# MCP server
+
+Lets AI assistants read published content through named tools, with the same publishing rules that visitors get.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| A tool call with `arguments` | `service` | Outside (AI agents, through nginx or stdio) |
+| `API_BASE_URL`, `PORT` | `user action` | Process environment |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `mcp-server/server.js` | `service` | Deploy and server |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `GET /search` | `route` | Search |
+| `GET /evidence/:slug` | `route` | Evidence records |
+| `GET /essays/:slug` | `route` | Essay records |
+| `GET /blog-posts/:slug`, `GET /news-articles/:slug` | `route` | News and blog records |
+| `GET /timeline` | `route` | Timeline |
+| `GET /maps/:map_key` | `route` | Maps |
+| `@modelcontextprotocol/sdk` | `service` | Outside (npm package) |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1 and 2 by text scan. Setup steps are in `mcp-server/README.md`. The loopback address and the nginx limits are in `security.md`.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each path that a tool requests is a route in the Uses table | The modules that own the routes | A renamed route makes the tool answer "not found" or fail for every call |
+| 2 | `frontend/llms.txt`, `frontend/.well-known/llms.txt`, `frontend/.well-known/mcp/server-card.json` and `mcp-server/README.md` name every registered tool | AI agents | An agent does not find a tool, or calls one that does not exist |
+| 3 | A record route answers 404 for an unknown or unpublished slug. The tools turn that status into their not-found result | The record modules, Maps | An agent reads a missing record as a server fault, or gets an error body as content |

@@ -4,7 +4,7 @@
     {
       "name": "API wiring",
       "layer": 4,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/api-wiring.md",
       "topic_guides": [],
       "files": [
         "api/server.js"
@@ -13,7 +13,7 @@
     {
       "name": "Database",
       "layer": 4,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/database.md",
       "topic_guides": [],
       "files": [
         "database/schema.sql",
@@ -481,7 +481,7 @@
     {
       "name": "Content index",
       "layer": 3,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/content-index.md",
       "topic_guides": [],
       "files": [
         "api/models/content.model.js",
@@ -491,7 +491,7 @@
     {
       "name": "Publishing",
       "layer": 3,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/publishing.md",
       "topic_guides": [
         "setup/ARCHITECTURE/publishing-pipeline.md"
       ],
@@ -621,7 +621,7 @@
     {
       "name": "MCP server",
       "layer": 3,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/mcp-server.md",
       "topic_guides": [
         "mcp-server/README.md"
       ],
@@ -719,7 +719,7 @@
     {
       "name": "Search",
       "layer": 3,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/search.md",
       "topic_guides": [],
       "files": [
         "api/models/search.model.js",
@@ -762,7 +762,7 @@
     {
       "name": "Drafts",
       "layer": 3,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/drafts.md",
       "topic_guides": [],
       "files": [
         "api/models/drafts.model.js",

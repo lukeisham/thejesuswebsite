@@ -208,7 +208,7 @@ describe("generatePage", () => {
   });
 
   // The address mirrors the fetch in frontend/assets/js/api.js, which
-  // api/tests/guide-publishing-pipeline.test.js checks for every type.
+  // api/tests/guide-publishing.test.js checks for every type.
   test("preloads the API read of the row, with crossorigin", () => {
     seedEvidence({ slug: "test-item", title: "Test Item" });
 

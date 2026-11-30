@@ -17,6 +17,8 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | :-- | :-- | :-- |
 | `scripts/pm2-apply.js` | `service` | Wikipedia algorithm |
 | `wikipedia_articles`, `wikipedia_article_signals` | `table` | Wikipedia list |
+| `api/routes/deploy-webhook.js`, `api/routes/deploy-status.js` | `export` | API wiring |
+| `deploy/nginx.conf` | `service` | API wiring |
 
 ## 3. Uses
 

@@ -15,7 +15,7 @@ Pages that cite the Bible show readers the ESV text.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/esv.js` | `export` | Server core |
+| `api/routes/esv.js` | `export` | API wiring |
 | `GET /esv/passage` | `route` | Public data access |
 | `enhanceEsvVerses` | `export` | Evidence and challenge pages |
 

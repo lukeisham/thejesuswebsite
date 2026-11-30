@@ -1,0 +1,29 @@
+# Database
+
+Holds the shape of every stored record, so that a new database and a migrated one accept the same data.
+
+## 1. Receives
+
+None.
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `database/schema.sql`, `database/migrations/` | `service` | Deploy and server |
+| `evidence`, `identifiers`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `mla_sources`, `news_articles`, `wikipedia_articles`, `wikipedia_article_signals`, `collections`, `site_settings`, `resources`, `maps`, `map_pins`, `credentials`, `analytics`, `geoip_blocks`, `schema_migrations`, `evidence_mla_sources`, `challenge_mla_sources`, `response_mla_sources`, `context_essay_mla_sources`, `blog_post_mla_sources`, `historiography_mla_sources`, `evidence_links_evidence`, `evidence_links_context`, `response_links_evidence`, `response_links_context`, `context_essay_links_evidence`, `context_essay_links_context`, `blog_post_links_evidence`, `blog_post_links_context`, `historiography_links_evidence`, `historiography_links_context`, `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers`, `response_breakouts`, `essay_breakouts`, `blog_breakouts`, `historiography_breakouts`, `essay_footnotes`, `response_footnotes`, `historiography_footnotes`, `arbor_edges`, `arbor_nodes`, `collection_evidence`, `evidence_fts`, `responses_fts`, `context_essays_fts`, `blog_posts_fts`, `news_articles_fts`, `resources_fts` | `table` | Analytics, Arbor, Collections, Content index, Credentials, Debate and historiography records, Deploy and server, Drafts, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Site settings, Sources, Wikipedia list |
+
+## 3. Uses
+
+None.
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-database.test.js` covers rows 1 to 3 by text scan. Row 4 is checked for single lists by the guides of the modules that hold them. Each module that stores a table states its own column rules.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `deploy.sh` builds a new database from `schema.sql` and records every migration as applied without running it. Each row that a migration inserts must also reach a new database | Deploy and server | A new server lacks rows that the live one has: the map pages show no maps (issue 494) |
+| 2 | `deploy.sh` skips the migrations whose names start with `001_` and `005_` | Deploy and server | A change put into one of those files never reaches the live database |
+| 3 | Each table that has `published_draft` limits it to 0 or 1 and starts at 0 | Every model | A new record is public before the admin approves it |
+| 4 | An allowed value list (categories, eras, timeline periods) is a `CHECK` in `database/schema.sql`, and the public and admin lists follow it. A new value needs a migration first | Every module with a value list | A value that one side lists and the other does not cannot be chosen or saved |

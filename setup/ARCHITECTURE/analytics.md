@@ -16,8 +16,8 @@ Page loads of visitors (human or agent) who have not declined tracking become st
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/analytics.js` | `export` | Server core |
-| `startAnalyticsPruning` | `export` | Server core |
+| `api/routes/analytics.js` | `export` | API wiring |
+| `startAnalyticsPruning` | `export` | API wiring |
 | `POST /analytics` | `route` | Public data access |
 | `api/scripts/import-geoip.js` | `export` | Deploy and server |
 | `geoip_blocks` | `table` | Deploy and server |

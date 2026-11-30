@@ -202,9 +202,24 @@ function mountedRoutes(m) {
 const matches = (route, called) =>
   new RegExp(`^${route.replace(/:\w+/g, "[^/]+")}$`).test(called);
 
-/** Routes that one source text calls, through request() or Admin.api. */
+/**
+ * The routes that a route name in one row can point to. A Uses row names a route
+ * of its owner module, and every other part names a route of the guide's module.
+ */
+function anchorRoutes(m, part, named) {
+  const owners = part === "3. Uses" ? named : [m];
+  return owners.flatMap(mountedRoutes).map((r) => `${r.method} ${r.route}`);
+}
+
+/** Routes of other modules that the files of `m` call. */
+function outsideRoutes(m) {
+  const routes = modules.filter((o) => o !== m).flatMap(mountedRoutes);
+  return unique(m.all.flatMap((file) => calledRoutes(code(file), routes)));
+}
+
+/** Routes that one source text calls, through request(), apiRequest() or Admin.api. */
 function calledRoutes(text, routes) {
-  const calls = [...text.matchAll(/(?:\.(get|post|put|del|delete)|request)\(\s*[`"'](\/[^`"']*)[`"']/g)];
+  const calls = [...text.matchAll(/(?:\.(get|post|put|del|delete)|\brequest|\bapiRequest)\(\s*[`"'](\/[^`"']*)[`"']/g)];
   return calls.flatMap(([, verb, raw]) => {
     const method = { undefined: "GET", del: "DELETE" }[verb] ?? verb.toUpperCase();
     // The templates go first, because "?." inside one is not the start of a query.
@@ -356,6 +371,18 @@ describe("guide-modules: each scan can fail", () => {
     assert.deepEqual(calledRoutes('api.get("/y?days=1")', routes), []);
   });
 
+  test("an apiRequest call matches its route", () => {
+    assert.deepEqual(calledRoutes('apiRequest(`/x?q=${a}`); apiRequest("/x/top")', routes), ["GET /x", "GET /x/top"]);
+  });
+
+  test("a Uses row takes route names from its owner, and other parts from their own module", () => {
+    const search = byName.get("Search");
+    const server = byName.get("API wiring");
+    assert.ok(anchorRoutes(server, "3. Uses", [search]).includes("GET /search"));
+    assert.ok(!anchorRoutes(server, "2. Exposes", [search]).includes("GET /search"));
+    assert.ok(!anchorRoutes(search, "3. Uses", [server]).includes("GET /search"));
+  });
+
   test("only a service row in Uses can name an outside owner", () => {
     assert.ok(namesOwner(["`u`", "`service`", "Outside (a service)"], "3. Uses"));
     assert.ok(!namesOwner(["`u`", "`export`", "Outside"], "3. Uses"));
@@ -382,9 +409,9 @@ describe(`converted module guides (TEST-10)`, () => {
 
   for (const m of converted) {
     test(`${m.guide} anchors: each name is in the code it points to`, () => {
-      const routes = mountedRoutes(m).map((r) => `${r.method} ${r.route}`);
-      const missing = PARTS.flatMap((part) => rows(m.guide, part)).flatMap((row) => {
+      const missing = PARTS.flatMap((part) => rows(m.guide, part).map((row) => ({ part, row }))).flatMap(({ part, row }) => {
         const named = unique(row.map(moduleForCell).filter(Boolean));
+        const routes = anchorRoutes(m, part, named);
         const corpus = unique([m, ...named].flatMap((o) => o.all)).map(code).join("\n") + schema;
         return row.flatMap(ticked).filter((token, _, tokens) => {
           if (["export", "global", "route", "table", "snapshot", "class", "element", "service", "user action"].includes(token)) {
@@ -465,7 +492,8 @@ describe(`converted module guides (TEST-10)`, () => {
       if (claimsNone) {
         assert.equal(outside, 0, `${m.guide} Uses says None, but the code takes an outside name.`);
       } else {
-        assert.ok(outside > 0, `${m.name}: the scan found no outside name.`);
+        // A module that reaches others only over HTTP shows its route calls here.
+        assert.ok(outside + outsideRoutes(m).length > 0, `${m.name}: the scan found no outside name.`);
       }
       assert.deepEqual(breaks, [], `MOD-2: ${m.guide} Uses does not match the code.`);
     });

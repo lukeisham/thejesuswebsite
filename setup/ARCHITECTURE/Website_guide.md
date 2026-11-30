@@ -75,7 +75,7 @@ The shared files `frontend/assets/js/cluster-logic/` form the Visual placement m
 
 ## 4. Cross-module patterns
 
-Publishing (drafts, static pages, first-paint snapshots, partial saves) is in `publishing-pipeline.md`. The patterns below span the visuals, the admin and the server.
+Publishing is in `publishing.md`, and the rules it shares with other modules (drafts, paged lists) are in `publishing-pipeline.md`. The patterns below span the visuals, the admin and the server.
 
 - **Public visuals are split in three.** Arbor, timeline and maps each have `*-data.js`, `*-render.js` and `*-interactions.js` in `frontend/assets/js/<visual>/`. A new public visual uses the same split. The admin editors in `admin/assets/js/admin-*/` are split by task instead (canvas, nodes, edges, zoom).
 - **Admin editors reuse public code through bridges.** The bridge rules and their guide test are in `visual-placement.md`, Cross-module behaviour.

@@ -198,7 +198,7 @@ git already is one.
 |---|---|
 | [`modules.json`](modules.json) | Each module, its files and its guides (MOD-6) |
 | [`Website_guide.md`](Website_guide.md) | Entry point — project map, cross-module patterns (visual split, editor bridges, frontend/admin split), running locally |
-| [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish, static pages, first-paint snapshots, and the steps to add a content entity |
+| [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish across modules, and the steps to add a content entity |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
 | [`dependencies.md`](dependencies.md) | Finding, logging and closing dependency updates; how the lock files and `deploy.sh` keep the server in step |
 | [`performance-and-caching.md`](performance-and-caching.md) | Cache lifetimes by file type, edge cache, lazy loading and the first-paint snapshot |
@@ -250,6 +250,13 @@ git already is one.
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |
 | [`wikipedia-ranking-pipeline.md`](wikipedia-ranking-pipeline.md) | Scoring pipeline, deploy-time import, vector sidecar and store sync |
 | [`wikipedia-quality-grid.md`](wikipedia-quality-grid.md) | Signal grid, score panel, tooltip and copy button on the Wikipedia list |
+| [`publishing.md`](publishing.md) | Publish and unpublish, static pages, the sitemap and the first-paint snapshots |
+| [`search.md`](search.md) | The search route, the search indexes it reads and the shared filter and result styles |
+| [`drafts.md`](drafts.md) | The list of records that wait for publication |
+| [`content-index.md`](content-index.md) | The all-content list on the admin dashboard |
+| [`mcp-server.md`](mcp-server.md) | The read-only tools for AI agents and the files that announce them |
+| [`api-wiring.md`](api-wiring.md) | Route mounting, the guards in front of every request and the health route |
+| [`database.md`](database.md) | The schema, the migrations and how a new database is built |
 
 Adding a module: new file on template 3.1, new entry in `modules.json`, new row here. Never a new
 section in `Website_guide.md`.

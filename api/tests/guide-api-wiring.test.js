@@ -1,0 +1,84 @@
+// Guide test for setup/ARCHITECTURE/api-wiring.md ("Cross-module behaviour", rows 1 to 4).
+//
+// This file does not test behaviour. It reads source files as text and fails
+// when code breaks a rule that the guide states. Each check is a pure function
+// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const { read } = require("./helpers/page-contract");
+const { execFileSync } = require("child_process");
+const path = require("path");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const GUIDE = "setup/ARCHITECTURE/api-wiring.md";
+const SERVER = "api/server.js";
+const PM2 = "scripts/pm2-apply.js";
+const ECOSYSTEM = "ecosystem.config.js";
+const NGINX = "deploy/nginx.conf";
+
+const routeFiles = () =>
+  execFileSync("git", ["ls-files", "api/routes/*.js"], { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);
+
+function uploadsFirst(server) {
+  const uploads = server.indexOf('app.use("/uploads", require("./routes/uploads"))');
+  const parser = server.indexOf("app.use(express.json(");
+  return uploads !== -1 && parser !== -1 && uploads < parser;
+}
+
+/** Row 2: route files that the server does not mount, or that the guide does not list. */
+const unwired = (files, server, guide) =>
+  files.filter((f) => !server.includes(`require("./routes/${path.basename(f, ".js")}")`) || !guide.includes(`\`${f}\``));
+
+function healthHolds(server, pm2, nginx, ecosystem) {
+  const port = server.match(/const PORT = process\.env\.PORT \|\| (\d+);/)?.[1];
+  return (
+    port !== undefined &&
+    server.includes('app.get("/health"') &&
+    pm2.includes(`"thejesuswebsite-api": "http://127.0.0.1:${port}/health"`) &&
+    new RegExp(`location /api/ \\{[\\s\\S]*?proxy_pass http://127\\.0\\.0\\.1:${port}/;`).test(nginx) &&
+    ecosystem.includes("/api/server.js")
+  );
+}
+
+const devLoginGuarded = (server) =>
+  /if \(process\.env\.ADMIN_DEV_BYPASS === "1"\) \{\s*if \(process\.env\.NODE_ENV === "production"\) \{[\s\S]*?process\.exit\(1\);\s*\}\s*app\.use\("\/auth", require\("\.\/routes\/dev-bypass"\)\);/.test(server) &&
+  server.split('require("./routes/dev-bypass")').length === 2;
+
+describe(`${GUIDE} cross-module behaviour`, () => {
+  test("row 1: uploads mount before the global body parser", () => {
+    assert.ok(uploadsFirst(read(SERVER)), `${SERVER} must mount /uploads before express.json. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 2: each route file is mounted and listed", () => {
+    assert.ok(routeFiles().length > 0, "No route file found.");
+    assert.deepEqual(unwired(routeFiles(), read(SERVER), read(GUIDE)), [], `Mount each route in ${SERVER} and list it in ${GUIDE}, row 2.`);
+  });
+
+  test("row 3: the health check, the proxy and the process list agree with the server", () => {
+    assert.ok(healthHolds(read(SERVER), read(PM2), read(NGINX), read(ECOSYSTEM)), `${SERVER}, ${PM2}, ${NGINX} and ${ECOSYSTEM} disagree. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test("row 4: the dev login needs the flag and stops in production", () => {
+    assert.ok(devLoginGuarded(read(SERVER)), `${SERVER} must guard the dev-bypass mount. Rule: ${GUIDE}, row 4.`);
+  });
+});
+
+describe(`${GUIDE} each scan can fail`, () => {
+  test("row 1: a parser mounted first is rejected", () => {
+    assert.ok(!uploadsFirst(`app.use(express.json());\n${read(SERVER)}`));
+  });
+
+  test("row 2: an unmounted route is reported", () => {
+    assert.deepEqual(unwired(["api/routes/new-thing.js"], read(SERVER), read(GUIDE)), ["api/routes/new-thing.js"]);
+  });
+
+  test("row 3: another port in the health check is rejected", () => {
+    const pm2 = read(PM2).replace("127.0.0.1:3000/health", "127.0.0.1:3001/health");
+    assert.ok(!healthHolds(read(SERVER), pm2, read(NGINX), read(ECOSYSTEM)));
+  });
+
+  test("row 4: a mount with no production exit is rejected", () => {
+    assert.ok(!devLoginGuarded(read(SERVER).replace("process.exit(1);", "")));
+  });
+});

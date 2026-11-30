@@ -15,7 +15,7 @@ An admin links evidence items into a network. The editor and the public page dra
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/arbor.js` | `export` | Server core |
+| `api/routes/arbor.js` | `export` | API wiring |
 | `GET /arbor` | `route` | Public data access |
 | `POST /arbor`, `PUT /arbor/:id`, `DELETE /arbor/:id` | `route` | Admin shell |
 | `PUT /arbor/nodes/:evidenceId`, `DELETE /arbor/nodes/:evidenceId` | `route` | Admin shell |

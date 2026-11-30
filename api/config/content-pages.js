@@ -9,7 +9,7 @@
 // Adding a new content type: add an entry here, then add its model to
 // routes/publish.js MODELS map, and create its [slug].html template. The key
 // is also the API path that the generated page head preloads
-// (setup/ARCHITECTURE/publishing-pipeline.md).
+// (setup/ARCHITECTURE/publishing.md).
 
 const path = require("path");
 
