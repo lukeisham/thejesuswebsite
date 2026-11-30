@@ -23,7 +23,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
-| `db` | `export` | Server core |
+| `db` | `export` | Configuration |
 
 ## 4. Cross-module behaviour
 

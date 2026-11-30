@@ -33,9 +33,9 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `computeZoomStacks`, `fitStackView`, `offsetXToPixels`, `offsetYToPixels`, `crossAxisToTopPercent`, `crossAxisToVerticalLeftPx` | `export` | Visual placement |
 | `AdminTimelineClusterDensity`, `AdminTimelineClusterPlacement`, `AdminTimelineClusterLabels`, `AdminTimelineClusterLabelLayout` | `global` | Visual placement |
 | `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement` | `global` | Visual placement |
-| `Admin`, `AdminAuth`, `showToast`, `UpdateRecord`, `AdminCanvasZoom` | `global` | Admin shell |
+| `Admin`, `AdminAuth`, `showToast`, `UpdateRecord`, `AdminCanvasZoom` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
 | `ALL_COLUMNS` | `export` | Content records |
-| `db`, `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
+| `db`, `requireAuth`, `ERRORS`, `sendError` | `export` | Configuration, Server core |
 
 ## 4. Cross-module behaviour
 

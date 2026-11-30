@@ -30,7 +30,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `AdminEraUtils` | `global` | Timeline |
 | `Admin` | `global` | Admin shell |
 | `getById` | `export` | Content records |
-| `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Server core |
+| `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `parseIdParam`, `escapeHTML` | `export` | Server core |
 | `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson` | `service` | Outside (Natural Earth data) |
 

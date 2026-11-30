@@ -26,8 +26,8 @@ Page loads of visitors (human or agent) who have not declined tracking become st
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `Admin`, `AdminAuth` | `global` | Admin shell |
-| `db`, `pickWritable` | `export` | Server core |
+| `Admin`, `AdminAuth` | `global` | Admin shell, Admin API client |
+| `db`, `pickWritable` | `export` | Configuration, Database access |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `sendValidationError` | `export` | Server core |
 
 ## 4. Cross-module behaviour
@@ -45,5 +45,5 @@ Guide tests: `api/tests/guide-analytics.test.js` covers these rows, by number. `
 | 7 | `recordPageViewIfAllowed()` returns before `recordPageView()` when `getConsent()` is `false`. No choice yet, or accept, records | Public page scripts | A declined visitor is recorded |
 | 8 | The `app.listen` callback in `api/server.js` calls `startAnalyticsPruning()`, which deletes rows older than `RETENTION_DAYS` at once and then daily, in the server process | API wiring | The table grows without limit |
 | 9 | Bots are recorded with `is_bot` set. Each human statistic filters with `HUMAN`. `getBotStats()` counts bots, and `getRecent()` lists them | None (inside this module) | Crawlers count as visitors |
-| 10 | The dashboard reads through `Admin.api.get()`, and the routes return the keys that `admin/assets/js/analytics.js` renders | Admin shell | A renamed key gives an empty card |
+| 10 | The dashboard reads through `Admin.api.get()`, and the routes return the keys that `admin/assets/js/analytics.js` renders | Admin API client | A renamed key gives an empty card |
 | 11 | nginx loads `deploy/nginx-realip.conf` through a symlink made by hand (see `deploy/nginx.conf`), so `req.ip` is the visitor address | Deploy and server | `req.ip` is a Cloudflare edge address: the country is wrong, and visitors share the `POST /analytics` rate limit |

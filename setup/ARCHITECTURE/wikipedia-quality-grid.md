@@ -27,8 +27,8 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 | :-- | :-- | :-- |
 | `getWikipediaArticles`, `html`, `raw`, `safeJoin`, `showToast`, `delegate` | `export` | Public page scripts |
 | `safeHref` | `export` | Public page scripts |
-| `Admin`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell |
-| `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Server core |
+| `Admin`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell, Admin API client, Admin ranking, Admin components |
+| `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `queryFamily`, `VectorSidecarError` | `export` | Wikipedia algorithm |
 | `wikipedia_article_signals` | `table` | Deploy and server |
@@ -47,5 +47,5 @@ Guide tests: `api/tests/guide-wikipedia-quality-grid.test.js` covers these rows,
 | 6 | `SIGNAL_FAMILY_WHITELIST` equals the keys of `FAMILY_STORE_MAP` in `Wikipedia algorithm/vector-sidecar/families.py` | Wikipedia algorithm | A real family is refused, or an unknown one reaches the sidecar and fails |
 | 7 | Each code that `api/lib/vector-sidecar-client.js` puts in a `VectorSidecarError` has an entry in `api/lib/error-codes.js` | Wikipedia algorithm, Server core | A sidecar failure of that kind gets no registry error, and only that rare path shows it |
 | 8 | `api/routes/publish.js` publishes through `wikipediaModel.update()`, so `published_draft` stays in `WRITABLE_COLUMNS` | Publishing | The publish call succeeds, and the article does not change |
-| 9 | Admin rank rows have the classes `draggable-row` and `drag-handle`, and `admin/assets/css/wikipedia.css` styles the `dragging` and `drop-target` classes that `AdminRanking` sets | Admin shell | Dragging stops, or shows no drop position |
+| 9 | Admin rank rows have the classes `draggable-row` and `drag-handle`, and `admin/assets/css/wikipedia.css` styles the `dragging` and `drop-target` classes that `AdminRanking` sets | Admin ranking | Dragging stops, or shows no drop position |
 | 10 | The import writes `scored_at`, the model returns it, and the page reads it for the last-updated line | Wikipedia algorithm | The line stays hidden |

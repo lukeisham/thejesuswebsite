@@ -119,4 +119,4 @@ A module uses only modules in its own layer or a lower one (MOD-8). The layer of
 | 4 | Wiring | Assembles the app: `API wiring`, `Database`, `Deploy and server` |
 | 3 | Composed features | Reads from several features: `Publishing` |
 | 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `ESV verses`, `Analytics`, `Content records`, `MCP server` |
-| 1 | Foundations | Used by features and knows nothing above: `Visual placement`, `Server core`, `Admin shell`, `Public page scripts` |
+| 1 | Foundations | Used by features and knows nothing above: `Visual placement`, `Server core`, `Configuration`, `Database access`, `Admin shell`, `Admin API client`, `Admin components`, `Admin editor parts`, `Admin ranking`, `Public page scripts` |
