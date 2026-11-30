@@ -437,3 +437,152 @@ describe(`converted module guides (TEST-10)`, () => {
     assert.deepEqual(unique(cycles), [], "MOD-5: modules depend on each other.");
   });
 });
+
+// ── Layers and cycles over every module (MOD-5, MOD-8) ───────────────────────
+
+// Known breaks of the layer and cycle checks. Each entry names its issue in
+// setup/ISSUES/issues.md. A new break fails, and so does a fixed break still listed.
+const UPWARD_BASELINE = {
+  "frontend/assets/js/evidence-detail.js uses frontend/assets/js/esv_verse.js": "issue 454",
+  "scripts/sync-vector-sidecar.sh uses scripts/pm2-apply.js": "issue 457",
+  "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md uses Deploy and server": "issue 457",
+  "setup/ARCHITECTURE/wikipedia-quality-grid.md uses Deploy and server": "issue 458",
+};
+const CYCLE_BASELINE = {
+  "ESV verses + Public page scripts": "issue 455",
+  "Content records + Timeline": "issue 456",
+};
+
+const LAYER_LINK_ROOTS = unique([...SCAN_ROOTS, "frontend"]);
+const linkFiles = unique([
+  ...LAYER_LINK_ROOTS.flatMap((root) => filesUnder(`${root}/`)),
+  ...SHELL_FILES,
+]).filter((f) => /\.(js|html|sh)$/.test(f));
+const layerByName = new Map(modules.map((m) => [m.name, m.layer]));
+
+/** The copy of a /assets/ path that exists. The file's own app is searched first (D-017). */
+function assetTarget(fromFile, spec) {
+  const roots = fromFile.startsWith("admin/") ? ["admin", "frontend"] : ["frontend", "admin"];
+  return roots.map((root) => `${root}${spec}`).find((c) => exists(c) && fs.statSync(path.join(REPO, c)).isFile());
+}
+
+/** Files that one file links to: an import, a script tag or a shell call. */
+function linkTargets(file) {
+  if (file.endsWith(".sh")) return shellCalls(file);
+  const text = code(file);
+  const specs = [
+    ...text.matchAll(/\bfrom\s*["']([^"']+\.js)["']/g),
+    ...text.matchAll(/\bimport\(\s*["']([^"']+\.js)["']\s*\)/g),
+    ...(file.endsWith(".html") ? text.matchAll(/<script[^>]*\bsrc="([^"]+\.js)"/g) : []),
+  ].map((m) => m[1]);
+  const found = imports(file).map((i) => i.target);
+  for (const spec of specs) {
+    const target = spec.startsWith("/assets/")
+      ? assetTarget(file, spec)
+      : path.posix.join(path.posix.dirname(file), spec);
+    if (target && exists(target) && fs.statSync(path.join(REPO, target)).isFile()) found.push(target);
+  }
+  return unique(found);
+}
+
+/** Every link between two different modules: from the code, and from the Uses rows of converted guides. */
+const MODULE_LINKS = [
+  ...linkFiles.flatMap((file) => {
+    const from = ownerOf.get(file);
+    if (!from) return [];
+    return linkTargets(file)
+      .map((target) => ({ from: from.name, to: ownerOf.get(target)?.name, file, target }))
+      .filter((link) => link.to && link.to !== from.name);
+  }),
+  ...converted.flatMap((m) =>
+    rows(m.guide, "3. Uses").flatMap((row) =>
+      modules
+        .filter((o) => o !== m && row[2].startsWith(o.name))
+        .map((o) => ({ from: m.name, to: o.name, file: m.guide, target: o.name })),
+    ),
+  ),
+];
+
+/** Keys "file uses target" of each link that points to a higher layer (MOD-8). */
+function upwardLinks(links, layers) {
+  return unique(links.filter((l) => layers.get(l.to) > layers.get(l.from)).map((l) => `${l.file} uses ${l.target}`));
+}
+
+/** Each group of modules that reach each other through the links, as "A + B" with names sorted (MOD-5). */
+function cycleGroups(names, links) {
+  const reachable = (start) => {
+    const seen = new Set();
+    const stack = [start];
+    while (stack.length) {
+      const node = stack.pop();
+      for (const l of links) {
+        if (l.from === node && !seen.has(l.to)) {
+          seen.add(l.to);
+          stack.push(l.to);
+        }
+      }
+    }
+    return seen;
+  };
+  const reach = new Map(names.map((n) => [n, reachable(n)]));
+  const groups = new Set();
+  for (const a of names) {
+    const group = names.filter((b) => b !== a && reach.get(a).has(b) && reach.get(b).has(a));
+    if (group.length) groups.add([a, ...group].sort().join(" + "));
+  }
+  return [...groups];
+}
+
+/** Keys found that the known list does not hold, and keys known that were not found. */
+function compareKnown(found, known) {
+  return {
+    added: found.filter((key) => !Object.hasOwn(known, key)),
+    fixed: Object.keys(known).filter((key) => !found.includes(key)),
+  };
+}
+
+describe("modules: layers (MOD-8)", () => {
+  test("every module has a layer from 1 to 4", () => {
+    const bad = registry.modules.filter((m) => ![1, 2, 3, 4].includes(m.layer)).map((m) => m.name);
+    assert.deepEqual(bad, [], `MOD-8: ${MODULES_FILE} gives these modules no layer from 1 to 4.`);
+  });
+
+  test("the scan finds links that it must find", () => {
+    const has = (from, to) => MODULE_LINKS.some((l) => l.from === from && l.to === to);
+    assert.ok(has("Arbor", "Visual placement"), "The scan missed a bridge import (Arbor to Visual placement).");
+    assert.ok(has("Timeline", "Content records"), "The scan missed a model require (Timeline to Content records).");
+  });
+
+  test("no module uses a module in a higher layer, except the known breaks", () => {
+    const found = upwardLinks(MODULE_LINKS, layerByName);
+    const { added, fixed } = compareKnown(found, UPWARD_BASELINE);
+    assert.deepEqual(added, [], `MOD-8: a link points up a layer. Rule: ${RULES} MOD-8.`);
+    assert.deepEqual(fixed, [], "An UPWARD_BASELINE entry is fixed. Remove it from this test.");
+  });
+
+  test("no cycle between modules, except the known ones (MOD-5)", () => {
+    const found = cycleGroups(modules.map((m) => m.name), MODULE_LINKS);
+    const { added, fixed } = compareKnown(found, CYCLE_BASELINE);
+    assert.deepEqual(added, [], `MOD-5: modules depend on each other. Rule: ${RULES} MOD-5.`);
+    assert.deepEqual(fixed, [], "A CYCLE_BASELINE entry is fixed. Remove it from this test.");
+  });
+});
+
+describe("modules: layer and cycle scans can fail", () => {
+  test("an upward link is reported, and a downward link is not", () => {
+    const layers = new Map([["A", 1], ["B", 2]]);
+    const up = { from: "A", to: "B", file: "a.js", target: "b.js" };
+    const down = { from: "B", to: "A", file: "b.js", target: "a.js" };
+    assert.deepEqual(upwardLinks([up, down], layers), ["a.js uses b.js"]);
+  });
+
+  test("a cycle is reported, and a one-way chain is not", () => {
+    const names = ["A", "B", "C"];
+    assert.deepEqual(cycleGroups(names, [{ from: "A", to: "B" }, { from: "B", to: "A" }, { from: "B", to: "C" }]), ["A + B"]);
+    assert.deepEqual(cycleGroups(names, [{ from: "A", to: "B" }, { from: "B", to: "C" }]), []);
+  });
+
+  test("a known list reports a new break and a fixed break", () => {
+    assert.deepEqual(compareKnown(["x"], { y: "issue 1" }), { added: ["x"], fixed: ["y"] });
+  });
+});

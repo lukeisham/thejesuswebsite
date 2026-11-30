@@ -17,8 +17,6 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | :-- | :-- | :-- |
 | `api/routes/timeline.js` | `export` | Server core |
 | `GET /timeline` | `route` | Public page scripts, MCP server |
-| `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX` | `export` | Visual placement |
-| `computeEraBandLayout` | `export` | Visual placement |
 | `AdminEraUtils` | `global` | Maps |
 | `Admin.timelineTaxonomy` | `global` | Content records |
 
@@ -29,6 +27,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `getTimeline`, `readEmbeddedData` | `export` | Public page scripts |
 | `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce` | `export` | Public page scripts |
 | `escapeHTML`, `formatVerse`, `renderBadge`, `showToast`, `announce`, `revalidateInBackground` | `export` | Public page scripts |
+| `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX`, `periodX`, `periodY` | `export` | Visual placement |
 | `getClusterDensity`, `computeDotPositions`, `computeLabelModes`, `LABEL_FULL`, `LABEL_TRUNCATED`, `LABEL_HIDDEN` | `export` | Visual placement |
 | `resolveLabelCollisions`, `tierShift`, `layoutLabelsBesideNodes`, `computeLeaderLine`, `DOT_CLEARANCE_PX` | `export` | Visual placement |
 | `computeZoomStacks`, `fitStackView`, `offsetXToPixels`, `offsetYToPixels`, `crossAxisToTopPercent`, `crossAxisToVerticalLeftPx` | `export` | Visual placement |

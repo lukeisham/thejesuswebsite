@@ -109,3 +109,14 @@ Useful scripts: `npm run sitemap` (regenerate sitemap.xml), `npm run pages` (reg
 | `setup/STYLE_GUIDE/INDEX.md` | CSS and visual conventions (split by section — see the index) |
 | `setup/ARCHITECTURE/INDEX.md` | The guides for each area, and the rules for writing them |
 | `database/schema.sql` | The authoritative database schema |
+
+## 7. Layers
+
+A module uses only modules in its own layer or a lower one (MOD-8). The layer of each module is set in `modules.json`.
+
+| Layer | Name | Job |
+| :-- | :-- | :-- |
+| 4 | Wiring | Assembles the app: `API wiring`, `Database`, `Deploy and server` |
+| 3 | Composed features | Reads from several features: `Publishing` |
+| 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `ESV verses`, `Analytics`, `Content records`, `MCP server` |
+| 1 | Foundations | Used by features and knows nothing above: `Visual placement`, `Server core`, `Admin shell`, `Public page scripts` |

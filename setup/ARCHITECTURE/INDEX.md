@@ -81,7 +81,7 @@ guide to its template, one easiest change at a time.
 | :-- | :-- | :-- | :-- |
 ```
 
-Guide tests: `api/tests/guide-modules.test.js` (parts 1 to 3, intent, shape) and
+Guide tests: `api/tests/guide-modules.test.js` (parts 1 to 3, intent, shape, layers and cycles) and
 `api/tests/guide-<guide-name>.test.js` (behaviour rows).
 
 ### 3.2 App guide

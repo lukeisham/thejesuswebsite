@@ -2,7 +2,28 @@
   "complete": false,
   "modules": [
     {
+      "name": "API wiring",
+      "layer": 4,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "api/server.js"
+      ]
+    },
+    {
+      "name": "Database",
+      "layer": 4,
+      "guide": null,
+      "topic_guides": [],
+      "files": [
+        "database/schema.sql",
+        "database/migrations/",
+        "database/seeds/"
+      ]
+    },
+    {
       "name": "Arbor",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/arbor.md",
       "topic_guides": [],
       "files": [
@@ -11,15 +32,25 @@
         "frontend/evidence/arbor.html",
         "admin/diagrams/arbor.html",
         "api/routes/arbor.js",
-        "api/models/arbor.model.js"
+        "api/models/arbor.model.js",
+        "admin/assets/js/cluster-logic-bridge/edge-path-bridge.js"
       ]
     },
     {
       "name": "Timeline",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/timeline.md",
       "topic_guides": [],
       "files": [
-        "frontend/assets/js/timeline/",
+        "frontend/assets/js/timeline/timeline-data.js",
+        "frontend/assets/js/timeline/timeline-era-heading-placement.js",
+        "frontend/assets/js/timeline/timeline-input-guards.js",
+        "frontend/assets/js/timeline/timeline-interactions.js",
+        "frontend/assets/js/timeline/timeline-nav.js",
+        "frontend/assets/js/timeline/timeline-render.js",
+        "frontend/assets/js/timeline/timeline-transform.js",
+        "frontend/assets/js/timeline/timeline-zoom.js",
+        "admin/assets/js/cluster-logic-bridge/timeline-bridge.js",
         "admin/assets/js/admin-timeline/",
         "admin/assets/js/admin-timeline-taxonomy.js",
         "admin/assets/js/admin-era-utils.js",
@@ -44,6 +75,7 @@
     },
     {
       "name": "Maps",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/maps.md",
       "topic_guides": [],
       "files": [
@@ -75,20 +107,23 @@
         "api/lib/map-geo.js",
         "api/scripts/generate-maps/",
         "api/scripts/check-maps/",
-        "api/scripts/reanchor-pins.js"
+        "api/scripts/reanchor-pins.js",
+        "admin/assets/js/cluster-logic-bridge/cluster-map-pins-bridge.js"
       ]
     },
     {
       "name": "Visual placement",
+      "layer": 1,
       "guide": null,
       "topic_guides": [],
       "files": [
         "frontend/assets/js/cluster-logic/",
-        "admin/assets/js/cluster-logic-bridge/"
+        "frontend/assets/js/timeline/timeline-geometry.js"
       ]
     },
     {
       "name": "Wikipedia algorithm",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md",
       "topic_guides": [],
       "files": [
@@ -102,6 +137,7 @@
     },
     {
       "name": "Wikipedia list",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/wikipedia-quality-grid.md",
       "topic_guides": [],
       "files": [
@@ -118,6 +154,7 @@
     },
     {
       "name": "Public page scripts",
+      "layer": 1,
       "guide": null,
       "topic_guides": [
         "setup/ARCHITECTURE/publishing-pipeline.md",
@@ -182,6 +219,7 @@
     },
     {
       "name": "ESV verses",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/esv-api.md",
       "topic_guides": [],
       "files": [
@@ -191,6 +229,7 @@
     },
     {
       "name": "Analytics",
+      "layer": 2,
       "guide": "setup/ARCHITECTURE/analytics.md",
       "topic_guides": [],
       "files": [
@@ -206,6 +245,7 @@
     },
     {
       "name": "Content records",
+      "layer": 2,
       "guide": null,
       "topic_guides": [
         "setup/ARCHITECTURE/publishing-pipeline.md"
@@ -243,6 +283,7 @@
     },
     {
       "name": "Publishing",
+      "layer": 3,
       "guide": null,
       "topic_guides": [
         "setup/ARCHITECTURE/publishing-pipeline.md"
@@ -257,13 +298,13 @@
     },
     {
       "name": "Server core",
+      "layer": 1,
       "guide": null,
       "topic_guides": [
         "setup/ARCHITECTURE/api-routes.md",
         "setup/ARCHITECTURE/security.md"
       ],
       "files": [
-        "api/server.js",
         "api/config.js",
         "api/scripts/reset-credentials.js",
         "api/config/",
@@ -279,6 +320,7 @@
     },
     {
       "name": "Admin shell",
+      "layer": 1,
       "guide": null,
       "topic_guides": [],
       "files": [
@@ -295,6 +337,7 @@
     },
     {
       "name": "MCP server",
+      "layer": 2,
       "guide": null,
       "topic_guides": [
         "mcp-server/README.md"
@@ -305,6 +348,7 @@
     },
     {
       "name": "Deploy and server",
+      "layer": 4,
       "guide": "setup/ARCHITECTURE/deployment.md",
       "topic_guides": [
         "setup/ARCHITECTURE/dependencies.md"
