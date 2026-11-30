@@ -1,0 +1,33 @@
+# Public text helpers
+
+Turns stored text into page text: markdown, figure shortcodes, excerpts, citations, footnotes, dates and verse references. Detail and list pages share these, so one record reads the same on every page.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `text` | `export` | Public detail, list and About pages in `frontend/assets/js/` |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `renderMarkdown` | `export` | Evidence and challenge pages |
+| `parseContentBody`, `EXTERNAL_LINK_ICON`, `getIdentifierLabel` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
+| `formatMlaCitation` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `renderCreatedEditedLine` | `export` | About and resources pages, Essay and response pages, News and blog pages |
+| `formatDateShort` | `export` | News and blog pages |
+| `renderExcerpt` | `export` | News and blog pages |
+| `formatVerse`, `formatDate`, `formatItemsLoaded` | `export` | Arbor, Evidence and challenge pages, Timeline |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `escapeHTML`, `safeHref`, `html` | `export` | Public DOM helpers |
+| `FIGURE_SHORTCODE_PATTERN` | `export` | Public figures |
+
+## 4. Cross-module behaviour
+
+None.

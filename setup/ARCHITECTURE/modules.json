@@ -169,7 +169,7 @@
     {
       "name": "Public text helpers",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-text-helpers.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/utils/markdown.js",
@@ -505,7 +505,7 @@
     {
       "name": "Server core",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/server-core.md",
       "topic_guides": [
         "setup/ARCHITECTURE/api-routes.md",
         "setup/ARCHITECTURE/security.md"
@@ -542,7 +542,7 @@
     {
       "name": "Admin shell",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/admin-shell.md",
       "topic_guides": [],
       "files": [
         "admin/assets/js/admin.js",
@@ -572,7 +572,7 @@
     {
       "name": "Admin components",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/admin-components.md",
       "topic_guides": [],
       "files": [
         "admin/assets/js/admin-toasts.js",

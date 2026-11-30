@@ -31,6 +31,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `getClusterDensity`, `computeDotPositions`, `computeLabelModes`, `LABEL_FULL`, `LABEL_TRUNCATED`, `LABEL_HIDDEN` | `export` | Visual placement |
 | `resolveLabelCollisions`, `tierShift`, `layoutLabelsBesideNodes`, `computeLeaderLine`, `DOT_CLEARANCE_PX` | `export` | Visual placement |
 | `computeZoomStacks`, `fitStackView`, `offsetXToPixels`, `offsetYToPixels`, `crossAxisToTopPercent`, `crossAxisToVerticalLeftPx` | `export` | Visual placement |
+| `DENSITY_SPREAD`, `pixelsToOffsetX`, `pixelsToOffsetY`, `boxPixelsToCrossAxisPixels`, `topPercentToCrossAxis`, `clampDragOffsetX`, `clampOffsetY` | `export` | Visual placement |
 | `AdminTimelineClusterDensity`, `AdminTimelineClusterPlacement`, `AdminTimelineClusterLabels`, `AdminTimelineClusterLabelLayout` | `global` | Visual placement |
 | `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement` | `global` | Visual placement |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord`, `AdminCanvasZoom` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |

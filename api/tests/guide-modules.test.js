@@ -134,7 +134,13 @@ function imports(file) {
   const members = (binding) =>
     unique([...text.matchAll(new RegExp(`(?<![\\w$."'/])${binding}\\.(\\w+)`, "g"))].map((m) => m[1]));
 
+  // An absolute `/assets/` import reaches the copy that exists (assetTarget), as the layer check reads it.
+  const addAsset = (spec, names) => {
+    const target = assetTarget(file, spec);
+    if (target) found.push({ target, names });
+  };
   for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](\.[^"']+)["']/g)) add(m[2], listed(m[1]));
+  for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](\/assets\/[^"']+)["']/g)) addAsset(m[2], listed(m[1]));
   for (const m of text.matchAll(/(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\(\s*["'](\.[^"']+)["']\s*\)/g)) {
     add(m[2], listed(m[1]));
   }

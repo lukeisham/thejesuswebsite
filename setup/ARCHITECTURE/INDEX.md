@@ -220,6 +220,10 @@ git already is one.
 | [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
 | [`public-dom-helpers.md`](public-dom-helpers.md) | Shared page helpers: the one escaper, safe links, templates, delegation, toasts |
 | [`public-data-access.md`](public-data-access.md) | The one public data client, its error result, and browser storage |
+| [`server-core.md`](server-core.md) | Shared API pieces: the sign-in gate, rate limiter, error registry and responses, request checks, safe file access |
+| [`admin-shell.md`](admin-shell.md) | Admin page frame, the shared admin helper, and the canvas zoom for diagram editors |
+| [`admin-components.md`](admin-components.md) | The admin toast bridge and the shared admin component styles |
+| [`public-text-helpers.md`](public-text-helpers.md) | Stored text to page text: markdown, excerpts, citations, footnotes, dates, verse references |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |
