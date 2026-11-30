@@ -213,6 +213,10 @@ git already is one.
 | [`visual-placement.md`](visual-placement.md) | Placement rules shared by the public pages and the admin editors: dot spacing, labels, offsets, edge routes, zoom stacks, and the editor bridges |
 | [`configuration.md`](configuration.md) | The environment file, the production start checks, the content-page list and the one database connection |
 | [`database-access.md`](database-access.md) | Shared query helpers for models: whitelisted writes, unique slugs, paging, child and link rows |
+| [`public-routing.md`](public-routing.md) | Page address reading, and the sidebar and mobile menu class contract with the stylesheets |
+| [`public-figures.md`](public-figures.md) | Figure numbering and the `[figure]` shortcode grammar shared with the admin parser |
+| [`admin-api-client.md`](admin-api-client.md) | The one admin API client and session check, and the rule that only it calls `fetch()` |
+| [`admin-ranking.md`](admin-ranking.md) | Drag and keyboard reordering of admin lists, and the sort order it saves |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |

@@ -203,7 +203,7 @@
     {
       "name": "Public figures",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-figures.md",
       "topic_guides": [
         "setup/ARCHITECTURE/image-display.md"
       ],
@@ -229,7 +229,7 @@
     {
       "name": "Public routing",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-routing.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/utils/router.js",
@@ -562,7 +562,7 @@
     {
       "name": "Admin API client",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/admin-api-client.md",
       "topic_guides": [],
       "files": [
         "admin/assets/js/admin-http.js",
@@ -610,7 +610,7 @@
     {
       "name": "Admin ranking",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/admin-ranking.md",
       "topic_guides": [],
       "files": [
         "admin/assets/js/admin-ranking.js"

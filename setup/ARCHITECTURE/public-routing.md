@@ -1,0 +1,29 @@
+# Public routing
+
+Reads the page address and runs the sidebar and mobile menu on every public page, so that navigation highlights and opens the same way everywhere.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| `window.location` | `snapshot` | Browser address bar |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `getParams`, `getSegment` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page |
+| `pushState` | `export` | Evidence and challenge pages |
+| `initSidebar`, `initHamburger` | `export` | Site chrome scripts |
+
+## 3. Uses
+
+None.
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-public-routing.test.js` covers row 1 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The sidebar marks the current page with `nav-item--active`, and the mobile menu opens with `sidebar--open`. The stylesheets under `frontend/assets/css/` define both class names | Public components (navigation styles) | The current page is not highlighted, or the menu never opens on a phone |
