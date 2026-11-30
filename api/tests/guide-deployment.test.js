@@ -333,3 +333,28 @@ describe(`${GUIDE} row 11: sync-to-home skill`, () => {
     }
   });
 });
+
+// ── Shape: the cross-module table has the template columns (CORE-3) ───────────
+
+describe(`${GUIDE} cross-module table: template columns and row numbers`, () => {
+  const guideText = read(GUIDE);
+  const section = guideText.split("## 4. Cross-module behaviour")[1] ?? "";
+  const rows = section
+    .split("\n")
+    .filter((line) => /^\|/.test(line))
+    .slice(2);
+
+  test("the header is # | Must hold | Other side | Breaks silently if violated", () => {
+    const header = section.split("\n").find((line) => /^\|/.test(line));
+    assert.ok(
+      header && header.trim() === "| # | Must hold | Other side | Breaks silently if violated |",
+      `${GUIDE}: the cross-module table header is "${header}". CORE-3 sets the columns to # | Must hold | Other side | Breaks silently if violated. Rule: ${GUIDE}, Cross-module behaviour.`
+    );
+  });
+
+  test("the rows are numbered 1 to N in order, so the row numbers the tests cite stay valid", () => {
+    const numbers = rows.map((row) => Number(row.split("|")[1].trim()));
+    const expected = rows.map((_, i) => i + 1);
+    assert.deepEqual(numbers, expected, `${GUIDE}: the cross-module rows must be numbered 1 to ${rows.length} in order. Rule: ${GUIDE}, Cross-module behaviour.`);
+  });
+});
