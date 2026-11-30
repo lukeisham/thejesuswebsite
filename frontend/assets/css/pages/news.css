@@ -1,6 +1,7 @@
 /* ==========================================================================
    News Articles
-   Curated external link metadata pages.
+   Curated external link metadata pages. The class names are set in
+   frontend/news-and-blog/news/[slug].html.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -83,16 +84,6 @@
 
 .news-source-link a:hover {
   color: var(--link-hover);
-}
-
-/* -------------------------------------------------------------------------
-   Summary
-   ------------------------------------------------------------------------- */
-
-.news-summary {
-  font-size: var(--text-body);
-  color: var(--text-secondary);
-  line-height: var(--leading-body);
 }
 
 /* -------------------------------------------------------------------------

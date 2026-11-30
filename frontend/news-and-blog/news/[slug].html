@@ -104,7 +104,6 @@
         </nav>
 
         <main id="main-content">
-            <!-- Loading / skeleton state -->
             <div class="skeleton" id="skeleton-state">
                 <div class="skeleton-title"></div>
                 <div class="skeleton-text"></div>
@@ -112,7 +111,6 @@
                 <div class="skeleton-text" style="width: 70%"></div>
             </div>
 
-            <!-- Error state -->
             <div class="error-state" id="error-state" hidden>
                 <p class="error-state__message">
                     Failed to load this news article.
@@ -122,9 +120,7 @@
                 >
             </div>
 
-            <!-- News article content (populated by news-detail.js) -->
             <article class="news-article" id="news-content" hidden>
-                <!-- Back link -->
                 <a
                     class="news-back-link"
                     id="news-back-link"
@@ -138,13 +134,11 @@
                     Back to News &amp; Blog
                 </a>
 
-                <!-- Header -->
                 <header class="news-header">
                     <h1 class="news-title" id="page-h1"></h1>
                     <p class="news-meta" id="news-meta"></p>
                 </header>
 
-                <!-- External link breakout block -->
                 <div class="news-source-link" id="news-source-link" hidden>
                     <span class="news-source-link-label"
                         >Read the full article:</span
@@ -164,10 +158,6 @@
                     </a>
                 </div>
 
-                <!-- Summary -->
-                <div class="news-summary" id="news-summary"></div>
-
-                <!-- Keywords -->
                 <div class="news-keywords" id="news-keywords">
                     <span class="blog-tags-label">Keywords</span>
                     <div id="news-keywords-items"></div>

@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/news-and-blog-pages.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/news-and-blog-pages.md ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" block
@@ -61,5 +61,27 @@ describe(`${GUIDE} row 3: slug position`, () => {
     const [[script, prefix]] = Object.entries(DETAILS);
     const altered = source(script).replace(/getSegment\(\d\)/g, "getSegment(7)");
     assert.notEqual(segmentRead(altered), slugIndex(prefix));
+  });
+});
+
+const MODEL = "api/models/news-article.model.js";
+
+/** Columns that the article page reads and the model does not send. A file name such as "news-article.model.js" is no read. */
+function unsentColumns(script, model) {
+  const writable = model.match(/const WRITABLE_COLUMNS = \[([^\]]*)\]/)?.[1] ?? "";
+  const sent = ["id", ...[...writable.matchAll(/'(\w+)'/g)].map((m) => m[1])];
+  return [...script.matchAll(/(?<![\w-])article\.(\w+)/g)].map((m) => m[1]).filter((column) => !sent.includes(column));
+}
+
+describe(`${GUIDE} row 4: article columns`, () => {
+  test("the article page reads only columns that the model sends", () => {
+    const script = source("news-detail.js");
+    assert.match(script, /\barticle\.news_article_title\b/, `The scan found no column. Rule: ${GUIDE}, row 4.`);
+    assert.deepEqual(unsentColumns(script, read(MODEL)), [], `news-detail.js reads a column that ${MODEL} does not send. Rule: ${GUIDE}, row 4.`);
+  });
+
+  test("a read of an unknown column is rejected", () => {
+    const altered = source("news-detail.js").replace("article.news_article_title", "article.title");
+    assert.deepEqual(unsentColumns(altered, read(MODEL)), ["title"]);
   });
 });

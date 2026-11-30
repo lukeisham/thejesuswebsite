@@ -1,6 +1,7 @@
 /**
- * News article detail page: fetch news article by slug, render back link,
- * header, external link breakout, summary, keywords, and SEO.
+ * News article page. Loaded by frontend/news-and-blog/news/[slug].html, whose
+ * element ids it reads. The article is the raw `news_articles` row that
+ * api/models/news-article.model.js sends, so a renamed column must change here.
  *
  * @module news-detail
  */
@@ -9,33 +10,26 @@ import { getNewsArticleBySlug } from "./api.js";
 import { getSegment } from "./utils/router.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
-import { html } from "./utils/templates.js";
 import { renderBadge } from "./utils/templates.js";
+import { formatDate } from "./utils/format.js";
+import { safeHref } from "./utils/safe-url.js";
 import { showToast } from "./utils/toasts.js";
 
-// ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
 // then keep the rest of the page rendering.
-
 const $skeleton = requireNode("skeleton-state", "news-detail");
 const $error = requireNode("error-state", "news-detail");
 const $content = requireNode("news-content", "news-detail");
-// Content regions
-const $backLink = requireNode("news-back-link", "news-detail");
 const $title = requireNode("page-h1", "news-detail");
 const $meta = requireNode("news-meta", "news-detail");
 const $sourceLink = requireNode("news-source-link", "news-detail");
 const $externalLink = requireNode("news-external-link", "news-detail");
 const $sourceName = requireNode("news-source-name", "news-detail");
-const $summary = requireNode("news-summary", "news-detail");
 const $keywordsSection = requireNode("news-keywords", "news-detail");
 const $keywordsItems = requireNode("news-keywords-items", "news-detail");
 
-// ─── Slug extraction ─────────────────────────────────────────────────────────
-
 function getSlugFromUrl() {
-  // URL pattern: /news-and-blog/news/{slug}
-  // getSegment(0) = 'news-and-blog', getSegment(1) = 'news', getSegment(2) = slug
+  // The address is /news-and-blog/news/{slug}, so the slug is segment 2.
   const segment = getSegment(2);
   if (!segment) {
     showError("No news article specified.");
@@ -43,8 +37,6 @@ function getSlugFromUrl() {
   }
   return segment;
 }
-
-// ─── State helpers ───────────────────────────────────────────────────────────
 
 function showSkeleton() {
   if ($skeleton) $skeleton.hidden = false;
@@ -72,122 +64,66 @@ function showContent() {
   if ($content) $content.hidden = false;
 }
 
-// ─── Render functions ────────────────────────────────────────────────────────
-
 function renderHeader(article) {
-  if ($title) $title.textContent = article.title || "Untitled";
+  if ($title) $title.textContent = article.news_article_title || "Untitled";
 
   if ($meta) {
-    const parts = [];
-    if (article.publisher) parts.push(article.publisher);
-    if (article.author) parts.push(article.author);
-
-    const dateStr = article.published_at || article.created_at;
-    if (dateStr) {
-      const d = new Date(dateStr);
-      parts.push(
-        d.toLocaleDateString("en-GB", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }),
-      );
-    }
-
-    $meta.textContent = parts.join(" · ");
+    $meta.textContent = [
+      article.news_article_publisher,
+      article.news_article_author,
+      formatDate(article.news_article_date, "en-GB"),
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
 }
 
 function renderExternalLink(article) {
-  if (!article.url) {
-    if ($sourceLink) $sourceLink.hidden = true;
-    return;
-  }
+  const url = safeHref(article.news_article_url);
+  if ($sourceLink) $sourceLink.hidden = !url;
+  if (!url) return;
 
-  if ($sourceLink) $sourceLink.hidden = false;
-
-  if ($externalLink) {
-    $externalLink.href = article.url;
-  }
-
-  if ($sourceName) {
-    $sourceName.textContent =
-      article.publisher || article.source_name || article.url;
-  }
+  if ($externalLink) $externalLink.href = url;
+  if ($sourceName) $sourceName.textContent = article.news_article_publisher || url;
 }
 
-function renderSummary(article) {
-  if ($summary) {
-    if (article.summary || article.description) {
-      $summary.textContent = article.summary || article.description;
-      $summary.hidden = false;
-    } else {
-      $summary.hidden = true;
-    }
-  }
+// `metadata_keywords` is one comma-separated string.
+function splitKeywords(text) {
+  return (text ?? "")
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
 }
 
 function renderKeywords(article) {
-  if (
-    !article.keywords ||
-    !Array.isArray(article.keywords) ||
-    article.keywords.length === 0
-  ) {
-    if ($keywordsSection) $keywordsSection.hidden = true;
-    return;
-  }
-
-  if ($keywordsSection) $keywordsSection.hidden = false;
-
+  const keywords = splitKeywords(article.metadata_keywords);
+  if ($keywordsSection) $keywordsSection.hidden = keywords.length === 0;
   if ($keywordsItems) {
-    $keywordsItems.innerHTML = article.keywords
-      .map((kw) => renderBadge(kw))
-      .join("");
+    $keywordsItems.innerHTML = keywords.map((keyword) => renderBadge(keyword)).join("");
   }
 }
 
-// ─── SEO ─────────────────────────────────────────────────────────────────────
-
 function applySEO(article) {
-  const title = article.title
-    ? `${article.title} — News — The Jesus Website`
-    : "News Article — The Jesus Website";
-
-  const description =
-    article.summary || article.description
-      ? truncateText(article.summary || article.description, 160)
-      : "A curated news article from The Jesus Website.";
+  const headline = article.news_article_title;
+  const author = article.news_article_author;
+  const publisher = article.news_article_publisher;
 
   setSEO({
-    title,
-    description,
+    title: headline
+      ? `${headline} — News — The Jesus Website`
+      : "News Article — The Jesus Website",
+    description: "A curated news article from The Jesus Website.",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "NewsArticle",
-      headline: article.title,
-      description: article.summary || article.description,
-      datePublished: article.published_at || article.created_at,
-      dateModified:
-        article.updated_at || article.published_at || article.created_at,
-      url: article.url || undefined,
-      author: article.author
-        ? { "@type": "Person", name: article.author }
-        : undefined,
-      publisher: article.publisher
-        ? { "@type": "Organization", name: article.publisher }
-        : undefined,
+      headline: headline || undefined,
+      datePublished: article.news_article_date || undefined,
+      url: safeHref(article.news_article_url) || undefined,
+      author: author ? { "@type": "Person", name: author } : undefined,
+      publisher: publisher ? { "@type": "Organization", name: publisher } : undefined,
     },
   });
 }
-
-// ─── Utilities ───────────────────────────────────────────────────────────────
-
-function truncateText(text, maxLen) {
-  if (text.length <= maxLen) return text;
-  return text.slice(0, maxLen - 1).trimEnd() + "\u2026";
-}
-
-// ─── Main ────────────────────────────────────────────────────────────────────
 
 async function init() {
   const slug = getSlugFromUrl();
@@ -217,7 +153,6 @@ async function init() {
 
   renderHeader(data);
   renderExternalLink(data);
-  renderSummary(data);
   renderKeywords(data);
   applySEO(data);
   showContent();
