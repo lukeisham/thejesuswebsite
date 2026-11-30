@@ -1,0 +1,70 @@
+// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", row 1).
+//
+// This file does not test behaviour. It reads source files as text and fails
+// when code breaks a rule that the guide states. Each check is a pure function
+// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const GUIDE = "setup/ARCHITECTURE/site-chrome-scripts.md";
+const COOKIES_JS = "frontend/assets/js/cookies.js";
+const COOKIE_CSS = "frontend/assets/css/components/cookie-consent.css";
+
+function read(relPath) {
+  return fs.readFileSync(path.join(REPO, relPath), "utf8");
+}
+
+/** Class names that cookies.js applies to the banner (the row 1 list in the guide). */
+const BANNER_CLASSES = [
+  "cookie-consent",
+  "cookie-consent__text",
+  "cookie-consent__actions",
+  "cookie-consent__accept",
+  "cookie-consent__decline",
+];
+
+/** The class names that cookies.js applies, found as quoted or literal text in its source. */
+function appliedClasses(jsText) {
+  return BANNER_CLASSES.filter((name) => jsText.includes(name));
+}
+
+/** True when the stylesheet has a selector for this class name. */
+function stylesheetDefines(cssText, className) {
+  const selector = new RegExp(`\\.${className.replace(/[-]/g, "\\-")}(?![\\w-])`);
+  return selector.test(cssText);
+}
+
+/** Row 1: every banner class that cookies.js applies is defined by cookie-consent.css. */
+function rowOneHolds(jsText, cssText) {
+  return BANNER_CLASSES.every((name) => !appliedClasses(jsText).includes(name) || stylesheetDefines(cssText, name));
+}
+
+describe(`${GUIDE} cross-module behaviour: the banner classes exist in cookie-consent.css`, () => {
+  test("row 1: every banner class cookies.js applies is defined in cookie-consent.css", () => {
+    const jsText = read(COOKIES_JS);
+    const cssText = read(COOKIE_CSS);
+    assert.deepEqual(
+      appliedClasses(jsText).filter((name) => !stylesheetDefines(cssText, name)),
+      [],
+      `${GUIDE} row 1: ${COOKIE_CSS} does not define a class that ${COOKIES_JS} applies. The banner would have no style.`,
+    );
+  });
+
+  test("row 1: cookies.js applies all five banner classes, so the scan finds something", () => {
+    assert.deepEqual(appliedClasses(read(COOKIES_JS)), BANNER_CLASSES);
+  });
+});
+
+describe(`${GUIDE} each scan can fail`, () => {
+  test("row 1: a stylesheet without one banner class is rejected", () => {
+    const jsText = read(COOKIES_JS);
+    const cssText = read(COOKIE_CSS);
+    const withoutAccept = cssText.replace(/\.cookie-consent__accept(?![\w-])/g, ".cookie-consent__off");
+    assert.ok(rowOneHolds(jsText, cssText));
+    assert.ok(!rowOneHolds(jsText, withoutAccept), "The check accepted a stylesheet with no cookie-consent__accept selector.");
+  });
+});

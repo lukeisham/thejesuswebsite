@@ -220,6 +220,10 @@ git already is one.
 | [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
 | [`public-dom-helpers.md`](public-dom-helpers.md) | Shared page helpers: the one escaper, safe links, templates, delegation, toasts |
 | [`public-data-access.md`](public-data-access.md) | The one public data client, its error result, and browser storage |
+| [`public-design-tokens.md`](public-design-tokens.md) | The public design values in `variables.css`, the skip link and the reduced-motion class |
+| [`public-components.md`](public-components.md) | Public component styles, and the class names the toast, cookie banner and sidebar scripts apply |
+| [`public-page-shell.md`](public-page-shell.md) | Hand-written public pages (home, 404, about, donation) and the about-dates stamp script |
+| [`site-chrome-scripts.md`](site-chrome-scripts.md) | Scripts every public page loads: sidebar wiring, footer, cookie banner, SEO tags, site-name patch |
 | [`server-core.md`](server-core.md) | Shared API pieces: the sign-in gate, rate limiter, error registry and responses, request checks, safe file access |
 | [`admin-shell.md`](admin-shell.md) | Admin page frame, the shared admin helper, and the canvas zoom for diagram editors |
 | [`admin-components.md`](admin-components.md) | The admin toast bridge and the shared admin component styles |

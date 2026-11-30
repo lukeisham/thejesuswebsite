@@ -240,7 +240,7 @@
     {
       "name": "Site chrome scripts",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/site-chrome-scripts.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/main.js",
@@ -659,7 +659,7 @@
     {
       "name": "Public design tokens",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-design-tokens.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/css/base/animations.css",
@@ -672,7 +672,7 @@
     {
       "name": "Public components",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-components.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/css/components/badges.css",
@@ -700,7 +700,7 @@
     {
       "name": "Public page shell",
       "layer": 1,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/public-page-shell.md",
       "topic_guides": [
         "setup/ARCHITECTURE/accessibility.md"
       ],
