@@ -1,6 +1,6 @@
 # Performance and caching
 
-Pages load fast and stay fresh. Visitors get cached copies, with a first view from a stored snapshot that live data then confirms. New code or backend data reaches visitors within a minute. Without such a change, cached copies last a long time.
+Pages load fast and stay fresh. Visitors get cached copies that live data confirms, and new code or data reaches them within a minute. Without such a change, cached copies last a long time.
 
 **Source of truth:** `deploy/nginx.conf`, `api/middleware/security-headers.js` and `api/middleware/auth.js` — win any disagreement with this doc.
 **Spans:** `deploy/nginx.conf`, `api/services/page-generator.js`, `.github/workflows/deploy.yml`, `api/scripts/preload-modules.js`, `api/middleware/security-headers.js`, `api/middleware/auth.js`, `api/scripts/version-assets.js`, `api/scripts/generate-maps/index.js`, `api/scripts/check-live-headers.js`, `api/scripts/embed-initial-data.js`, `frontend/assets/js/utils/lazy-load.js`, `frontend/assets/js/utils/data-revalidation.js`, `api/scripts/run-lighthouse.js`, `.github/workflows/performance-check.yml`.
