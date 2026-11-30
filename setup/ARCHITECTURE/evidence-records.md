@@ -1,0 +1,52 @@
+# Evidence records
+
+Holds each piece of evidence with its picture, place, time and sources, so that the admin enters it once and every page tells the same facts.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Record fields in a `req` body, with `mla_source_ids`, `identifier_ids`, `link_evidence_ids` and `link_context_ids` | `route` | Signed-in admin |
+| The `timeline_era`, `timeline_period`, `gospel_category`, `map_location`, `page` and `limit` query values | `route` | Visitor and AI agents |
+| Form fields, the publish buttons and the bulk actions of the evidence pages | `user action` | Admin |
+| The `apply` switch of the picture backfill script | `user action` | Whoever runs the script |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/evidence.js` | `export` | API wiring |
+| `GET /evidence` | `route` | Public data access |
+| `GET /evidence/:slug` | `route` | Public data access, MCP server |
+| `PUT /evidence/:id` | `route` | Admin editor parts |
+| `evidenceModel`, `getById` | `export` | Publishing, Arbor, Maps |
+| `ALL_COLUMNS` | `export` | Timeline |
+| `evidence` | `table` | Arbor, Collections, Maps, Publishing, Timeline |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `db` | `export` | Configuration |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
+| `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
+| `standardizeImage`, `createDisplayCopy` | `export` | Uploads and images |
+| `Admin`, `AdminLayout` | `global` | Admin shell |
+| `AdminAuth` | `global` | Admin API client |
+| `showToast` | `global` | Admin components |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminInsertImage` | `global` | Admin editor parts |
+| `AdminImagePicker` | `global` | Uploads and images |
+| `AdminMlaSources` | `global` | Sources |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `ALL_COLUMNS` in `api/models/evidence.model.js` names every column of the `evidence` table | Database, Timeline | A new column is saved but never reaches a page |
+| 2 | `updateComposite` rewrites a set of linked sources, identifiers, evidence or context only when the request body holds that array. An empty array clears the set. `UpdateRecord.saveEvent` sends none of these arrays | Admin editor parts, Timeline | A drag in the timeline editor erases the links of the record |
+| 3 | Both editor pages, `admin-timeline-taxonomy.js` and the `timeline_era` CHECK hold the same eras. Each public era chip names one of them | Database, Evidence and challenge pages | An era cannot be chosen, a save fails, or a chip finds nothing |
+| 4 | Both editor pages and the `gospel_category` CHECK hold the same categories. Each public category chip names one of them | Database, Evidence and challenge pages | A category cannot be chosen, a save fails, or a chip finds nothing |
+| 5 | `VALID_FILTERS` in the model equals the filter keys that `evidence-list.js` reads from the page address, and each chip of the evidence list page names one of them or `all` | Evidence and challenge pages | A filter looks active but the list shows every record |

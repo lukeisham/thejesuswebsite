@@ -18,7 +18,6 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `api/routes/timeline.js` | `export` | Server core |
 | `GET /timeline` | `route` | Public data access, MCP server |
 | `AdminEraUtils` | `global` | Maps |
-| `Admin.timelineTaxonomy` | `global` | Evidence records |
 
 ## 3. Uses
 

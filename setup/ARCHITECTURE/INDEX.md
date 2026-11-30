@@ -198,7 +198,7 @@ git already is one.
 |---|---|
 | [`modules.json`](modules.json) | Each module, its files and its guides (MOD-6) |
 | [`Website_guide.md`](Website_guide.md) | Entry point — project map, cross-module patterns (visual split, editor bridges, frontend/admin split), running locally |
-| [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish, static pages, first-paint snapshots, partial saves, and the steps to add a content entity |
+| [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish, static pages, first-paint snapshots, and the steps to add a content entity |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
 | [`dependencies.md`](dependencies.md) | Finding, logging and closing dependency updates; how the lock files and `deploy.sh` keep the server in step |
 | [`performance-and-caching.md`](performance-and-caching.md) | Cache lifetimes by file type, edge cache, lazy loading and the first-paint snapshot |
@@ -238,6 +238,9 @@ git already is one.
 | [`news-and-blog-pages.md`](news-and-blog-pages.md) | The news and blog front page, lists and article pages |
 | [`essay-and-response-pages.md`](essay-and-response-pages.md) | The essay and response lists and article pages |
 | [`evidence-and-challenge-pages.md`](evidence-and-challenge-pages.md) | The evidence and challenge lists and detail pages, and the evidence first-paint data |
+| [`historiography-pages.md`](historiography-pages.md) | The historiography list and article pages |
+| [`about-and-resources-pages.md`](about-and-resources-pages.md) | The about page dates, the resource list pages and the list keys they share with the admin |
+| [`evidence-records.md`](evidence-records.md) | Evidence storage, routes and admin editors, and the eras, categories and filters the pages share |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
 | [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |

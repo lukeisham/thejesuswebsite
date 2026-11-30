@@ -303,7 +303,7 @@
     {
       "name": "Historiography pages",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/historiography-pages.md",
       "topic_guides": [],
       "files": [
         "frontend/assets/js/historiography-list.js",
@@ -313,7 +313,7 @@
     {
       "name": "About and resources pages",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/about-and-resources-pages.md",
       "topic_guides": [],
       "files": [
         "frontend/about.html",
@@ -351,7 +351,7 @@
     {
       "name": "Evidence records",
       "layer": 2,
-      "guide": null,
+      "guide": "setup/ARCHITECTURE/evidence-records.md",
       "topic_guides": [],
       "files": [
         "api/routes/evidence.js",

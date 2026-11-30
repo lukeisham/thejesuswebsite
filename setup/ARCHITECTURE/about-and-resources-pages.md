@@ -1,0 +1,38 @@
+# About and resources pages
+
+Tells visitors who is behind the site and how it was made, and lets them browse its curated reading lists.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
+| The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
+| Resource rows with `item_type`, `resource_title`, `resource_url` and `resource_description` | `service` | Public data access |
+| Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `frontend/assets/js/resources.js` | `export` | Resource records |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `getResources` | `export` | Public data access |
+| `getParams` | `export` | Public routing |
+| `html`, `showToast`, `delegate` | `export` | Public DOM helpers |
+| `setSEO` | `export` | Site chrome scripts |
+| `renderCreatedEditedLine` | `export` | Public text helpers |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 3 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each page that loads `resources.js` has every element id that the script looks up | Resource records | A part of the list page stays empty or hidden |
+| 2 | Each list key has one page in `frontend/resources/`, named for the key, with the key in `data-category` on its body | Resource records | A list page shows no resources |
+| 3 | `VALID_LIST_KEYS` and `LIST_KEY_LABELS` in `resources.js` hold the same keys as `VALID_LIST_KEYS` in `api/models/resource.model.js` and the `list_key` CHECK | Resource records, Database | A list that the admin fills shows as empty, or its title shows the raw key |

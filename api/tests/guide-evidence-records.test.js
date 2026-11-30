@@ -1,0 +1,153 @@
+// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5).
+//
+// This file does not test behaviour. It reads source files as text and fails
+// when code breaks a rule that the guide states. The "each scan can fail" tests
+// feed each check a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const { read } = require("./helpers/page-contract");
+
+const GUIDE = "setup/ARCHITECTURE/evidence-records.md";
+const model = read("api/models/evidence.model.js");
+const schema = read("database/schema.sql");
+const newPage = read("admin/evidence/new.html");
+const editPage = read("admin/evidence/edit-[id].html");
+const taxonomy = read("admin/assets/js/admin-timeline-taxonomy.js");
+const listPage = read("frontend/evidence/index.html");
+const listScript = read("frontend/assets/js/evidence-list.js");
+const updateRecord = read("admin/assets/js/update-record.js");
+
+const sorted = (list) => [...list].sort();
+const same = (a, b) => a.length > 0 && sorted(a).join() === sorted(b).join();
+const quoted = (text) => [...text.matchAll(/["']([\w-]+)["']/g)].map((m) => m[1]);
+const found = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
+
+// ── Row 1 ────────────────────────────────────────────────────────────────────
+
+const tableColumns = (text) => {
+  const body = text.match(/CREATE TABLE evidence \(([\s\S]*?)\n\);/)?.[1] ?? "";
+  return found(body, /^\s{4}([a-z_]+)\s+(?:INTEGER|TEXT|REAL|DATETIME|BLOB)\b/gm);
+};
+const namedColumns = (text) => text.match(/const ALL_COLUMNS = "([^"]+)"/)?.[1].split(", ") ?? [];
+
+describe(`${GUIDE} row 1: named columns`, () => {
+  test("ALL_COLUMNS names every column of the table", () => {
+    assert.ok(same(namedColumns(model), tableColumns(schema)), `ALL_COLUMNS differs from the evidence table. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("a missing column is rejected", () => {
+    assert.ok(!same(namedColumns(model.replace("map_x, ", "")), tableColumns(schema)));
+  });
+});
+
+// ── Row 2 ────────────────────────────────────────────────────────────────────
+
+const LINK_ARRAYS = {
+  mla_source_ids: "mlaSourceIds",
+  identifier_ids: "identifierIds",
+  link_evidence_ids: "linkEvidenceIds",
+  link_context_ids: "linkContextIds",
+};
+
+/** Row 2: each set is rewritten under its own guard, and the timeline save names no set. */
+function rowTwoHolds(modelText, updateText) {
+  const composite = modelText.match(/function updateComposite\([\s\S]*?\n}\n/)?.[0] ?? "";
+  const save = updateText.match(/UpdateRecord\.saveEvent = [\s\S]*?\n};/)?.[0] ?? "";
+  const guarded = Object.values(LINK_ARRAYS).every((name) =>
+    new RegExp(`if \\(${name} !== undefined\\) \\{\\s*replaceLinks\\([^;]*?\\b${name},?\\s*\\);`).test(composite),
+  );
+  return guarded && composite.match(/replaceLinks\(/g).length === 4 && save.includes("payload") && !/_ids\b/.test(save);
+}
+
+describe(`${GUIDE} row 2: partial saves`, () => {
+  test("a save without a link array keeps the links", () => {
+    assert.ok(rowTwoHolds(model, updateRecord), `A partial save can erase links. Rule: ${GUIDE}, row 2.`);
+  });
+
+  test("a rewrite without its guard is rejected", () => {
+    assert.ok(!rowTwoHolds(model.replace("if (identifierIds !== undefined)", "if (true)"), updateRecord));
+    assert.ok(!rowTwoHolds(model, updateRecord.replace("var payload = {};", "var payload = { identifier_ids: [] };")));
+  });
+});
+
+// ── Rows 3 and 4 ─────────────────────────────────────────────────────────────
+
+const checkValues = (text, column) =>
+  quoted(text.match(new RegExp(`${column}\\s+TEXT CHECK \\(${column} IN \\(([^)]*)\\)`))?.[1] ?? "");
+const selectValues = (html, id) =>
+  found(html.match(new RegExp(`id="${id}"[\\s\\S]*?</select>`))?.[0] ?? "", /<option value="([^"]+)"/g);
+const listValues = (html, variable) =>
+  found(html.match(new RegExp(`var ${variable} = \\[([\\s\\S]*?)\\];`))?.[1] ?? "", /v: "([^"]+)"/g);
+const taxonomyEras = (text) => found(text.match(/var ERAS = \[([\s\S]*?)\];/)?.[1] ?? "", /value: "([^"]+)"/g);
+const periodEras = (text) => {
+  const body = text.match(/var PERIODS_BY_ERA = \{([\s\S]*?)\n  \};/)?.[1] ?? "";
+  return found(body, /^    "?([\w-]+)"?: \[/gm);
+};
+const chips = (html) => [...html.matchAll(/data-filter="([^"]+)"(?:\s+data-value="([^"]+)")?/g)].map((m) => m.slice(1));
+const strayChips = (html, filter, allowed) =>
+  chips(html).filter(([name, value]) => name === filter && !allowed.includes(value));
+
+/** Rows 3 and 4: each list equals the CHECK, and each chip of the filter names a value in it. */
+function choicesHold(column, lists, html, schemaText) {
+  const allowed = checkValues(schemaText, column);
+  const used = chips(html).some(([name]) => name === column);
+  return lists.every((list) => same(list, allowed)) && used && strayChips(html, column, allowed).length === 0;
+}
+
+const eraLists = (a, b, c) => [
+  selectValues(a, "evidence-timeline-era"), listValues(b, "eras"), taxonomyEras(c), periodEras(c),
+];
+const categoryLists = (a, b) => [selectValues(a, "evidence-gospel-category"), listValues(b, "gospelCats")];
+
+describe(`${GUIDE} row 3: eras`, () => {
+  test("the editors, the taxonomy, the chips and the CHECK agree", () => {
+    assert.ok(
+      choicesHold("timeline_era", eraLists(newPage, editPage, taxonomy), listPage, schema),
+      `The eras differ. Rule: ${GUIDE}, row 3.`,
+    );
+  });
+
+  test("a missing or unknown era is rejected", () => {
+    const short = newPage.replace('<option value="PassionWeek">', "<option>");
+    assert.ok(!choicesHold("timeline_era", eraLists(short, editPage, taxonomy), listPage, schema));
+    const stray = listPage.replace('data-value="PassionWeek"', 'data-value="Easter"');
+    assert.ok(!choicesHold("timeline_era", eraLists(newPage, editPage, taxonomy), stray, schema));
+  });
+});
+
+describe(`${GUIDE} row 4: categories`, () => {
+  test("the editors, the chips and the CHECK agree", () => {
+    assert.ok(
+      choicesHold("gospel_category", categoryLists(newPage, editPage), listPage, schema),
+      `The categories differ. Rule: ${GUIDE}, row 4.`,
+    );
+  });
+
+  test("a missing category is rejected", () => {
+    const short = editPage.replace('v: "miracles"', 'v: ""');
+    assert.ok(!choicesHold("gospel_category", categoryLists(newPage, short), listPage, schema));
+  });
+});
+
+// ── Row 5 ────────────────────────────────────────────────────────────────────
+
+/** Row 5: the model and the list script share the filter keys, and the chips use only those. */
+function rowFiveHolds(modelText, scriptText, html) {
+  const filters = quoted(modelText.match(/const VALID_FILTERS = \[([^\]]*)\]/)?.[1] ?? "");
+  const read = quoted(scriptText.match(/function parseUrlFilters[\s\S]*?for \(const key of \[([^\]]*)\]/)?.[1] ?? "");
+  const names = chips(html).map(([name]) => name);
+  return same(filters, read) && names.length > 0 && names.every((n) => n === "all" || filters.includes(n));
+}
+
+describe(`${GUIDE} row 5: filter keys`, () => {
+  test("the model, the list script and the chips agree", () => {
+    assert.ok(rowFiveHolds(model, listScript, listPage), `The filter keys differ. Rule: ${GUIDE}, row 5.`);
+  });
+
+  test("a key that one side lacks is rejected", () => {
+    const short = model.replace(/(const VALID_FILTERS = \[[^\]]*?)"timeline_period",/, "$1");
+    assert.ok(!rowFiveHolds(short, listScript, listPage));
+    assert.ok(!rowFiveHolds(model, listScript, listPage.replace('data-filter="map_location"', 'data-filter="place"')));
+  });
+});
