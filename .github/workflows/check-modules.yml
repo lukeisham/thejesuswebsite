@@ -1,0 +1,26 @@
+# Publishes nothing and needs no secret.
+# A direct push to main runs no other tests, and the published module map reads modules.json
+# from main, so a red run here is the signal that the map is wrong. It runs beside deploy.yml
+# and does not stop a deploy. These two test files use only Node built-ins, so no npm install.
+name: Check module map
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Run the module map tests
+        working-directory: api
+        run: node --test tests/guide-modules.test.js tests/guide-deployment.test.js

@@ -400,3 +400,19 @@ describe(`${GUIDE} row 15: the module map`, () => {
     assert.deepEqual(inPage, inGuide, `${MODULE_MAP} and ${APP_GUIDE} disagree on the layers. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 });
+
+// ── Row 16: a push to main checks the module map ──────────────────────────────
+
+const CHECK_WORKFLOW = ".github/workflows/check-modules.yml";
+
+describe(`${GUIDE} row 16: the module map check`, () => {
+  test(`${CHECK_WORKFLOW} runs both test files on a push to main`, () => {
+    const text = withoutHashComments(read(CHECK_WORKFLOW));
+    assert.match(text, /push:\s*\n\s*branches:\s*\[main\]/, `${CHECK_WORKFLOW} must run on a push to main. Rule: ${GUIDE}, Cross-module behaviour row 16.`);
+    assert.match(
+      text,
+      /node --test tests\/guide-modules\.test\.js tests\/guide-deployment\.test\.js/,
+      `${CHECK_WORKFLOW} must run both test files. Rule: ${GUIDE}, Cross-module behaviour row 16.`
+    );
+  });
+});
