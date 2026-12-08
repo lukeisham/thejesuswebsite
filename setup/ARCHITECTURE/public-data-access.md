@@ -4,7 +4,9 @@ The one client for public data: API reads, the page-view record, site settings, 
 
 ## 1. Receives
 
-None.
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| The visitor session id saved under `_ajs_session_id` | `snapshot` | Browser session storage |
 
 ## 2. Exposes
 

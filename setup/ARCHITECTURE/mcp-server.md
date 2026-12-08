@@ -7,7 +7,7 @@ Lets AI assistants read published content through named tools, with the same pub
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | A tool call with `arguments` | `service` | Outside (AI agents, through nginx or stdio) |
-| `API_BASE_URL`, `PORT` | `user action` | Process environment |
+| `API_BASE_URL` (default `http://localhost:3000`), `PORT` | `user action` | Process environment |
 
 ## 2. Exposes
 

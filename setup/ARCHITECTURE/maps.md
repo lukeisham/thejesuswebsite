@@ -10,6 +10,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `map-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Pin placement and map detail edits | `user action` | Admin |
 | Region choice, pointer, keyboard and zoom | `user action` | Visitor |
+| `first-century-reference.json`, the AD 30 places, roads and boundaries that the map checker reads | `snapshot` | `api/scripts/check-maps/` |
 
 ## 2. Exposes
 

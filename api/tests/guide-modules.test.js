@@ -43,6 +43,8 @@ const INTENT_EXCEPTIONS = {
 };
 
 const BASELINE = {};
+// Names that a module uses and its guide does not list yet.
+const FOOTPRINT_BASELINE = {};
 
 const SCAN_ROOTS = ["api", "frontend/assets/js", "admin", "mcp-server", "scripts"];
 // The Python folders hold installed packages and caches, in which almost any name
@@ -697,6 +699,88 @@ describe("modules: layers (MOD-8)", () => {
   });
 });
 
+// ── Footprint (TEST-10) ──────────────────────────────────────────────────────
+
+// HTML and CSS are not read: a link in a page is content, not a connection that the code makes.
+const FOOTPRINT_TYPES = /\.(js|mjs|py|sh|conf|yml)$/;
+// Names in these hosts are XML namespaces, vocabularies, samples or the site itself.
+const NOT_OUTSIDE_HOSTS = /(^|\.)(w3\.org|schema\.org|sitemaps\.org|example\.(com|org)|thejesuswebsite\.(com|org))$/;
+// Hits that are not a store, file or connection. Each key is "<file> <kind> <name>".
+const FOOTPRINT_EXCEPTIONS = {
+  "frontend/assets/js/utils/safe-url.js host relative.invalid": "a placeholder base that is never requested",
+  "frontend/assets/js/cookies.js host eur-lex.europa.eu": "a link shown to the reader",
+  "frontend/assets/js/cookies.js host www.legislation.gov.uk": "a link shown to the reader",
+  "frontend/assets/js/utils/storage.js storage __storage_test__": "a probe key, removed as soon as it is written",
+  "api/scripts/run-lighthouse.js file warm-up.json": "a report in a temporary folder that the same run removes",
+};
+
+/** The text of one file without its comments, so that a name in a comment is not a use. */
+function footprintText(file) {
+  if (/\.(js|mjs)$/.test(file)) return code(file);
+  return read(file).replace(/"""[\s\S]*?"""/g, "").replace(/(^|\s)#[^\n]*/g, "$1");
+}
+
+/** Each table, environment value, browser store key, data file and outside host in one source text. */
+function footprint(text) {
+  const found = [];
+  const add = (kind, pattern) => {
+    for (const m of text.matchAll(pattern)) found.push(`${kind} ${m.slice(1).find(Boolean)}`);
+  };
+  for (const table of tables) {
+    const use = new RegExp(`\\b(?:FROM|JOIN|INTO|UPDATE)\\s+${table}\\b`);
+    if (use.test(text)) found.push(`table ${table}`);
+  }
+  add("env", /process\.env\.(\w+)|os\.environ(?:\.get\(|\[)\s*["'](\w+)/g);
+  add("file", /["'`/]([\w.-]+\.(?:db|json|jsonl|xml|csv|mmdb|txt|svg))["'`]/g);
+  add("host", /https?:\/\/((?:[a-zA-Z0-9-]+\.)+[a-z]{2,}|localhost:\d+|127\.0\.0\.1:\d+)/g);
+  for (const m of text.matchAll(/(?:local|session)Storage\.(?:get|set|remove)Item\(\s*(?:["']([^"']+)["']|(\w+))/g)) {
+    const key = m[1] ?? text.match(new RegExp(`\\b${m[2]}\\s*=\\s*["']([^"']+)["']`))?.[1];
+    if (key) found.push(`storage ${key}`);
+  }
+  return unique(found).filter((hit) => !(hit.startsWith("host ") && NOT_OUTSIDE_HOSTS.test(hit.slice(5))));
+}
+
+/** The hits whose name is in no backticked span of the guide. */
+function unrecorded(hits, guideText) {
+  const spans = [...guideText.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
+  return hits.filter((hit) => !spans.some((span) => wordIn(span, hit.slice(hit.indexOf(" ") + 1))));
+}
+
+const footprintOf = (m) =>
+  m.all
+    .filter((file) => FOOTPRINT_TYPES.test(file) && !file.startsWith("database/"))
+    .flatMap((file) => footprint(footprintText(file)).map((hit) => ({ file, hit })));
+
+describe("module guides: footprint (TEST-10)", () => {
+  const seen = modules.filter((m) => m.guide).map((m) => ({ m, uses: footprintOf(m) }));
+
+  test("the scan finds each kind", () => {
+    const kinds = unique(seen.flatMap(({ uses }) => uses.map(({ hit }) => hit.split(" ")[0])));
+    assert.deepEqual(kinds.sort(), ["env", "file", "host", "storage", "table"]);
+  });
+
+  test("a hit that the guide does not name is reported", () => {
+    const hits = footprint('db.prepare("SELECT id FROM evidence"); process.env.SAMPLE_KEY; const K = "seen"; localStorage.getItem(K)');
+    assert.deepEqual(hits, ["table evidence", "env SAMPLE_KEY", "storage seen"]);
+    assert.deepEqual(unrecorded(hits, "| `evidence` | `SAMPLE_KEY` |"), ["storage seen"]);
+  });
+
+  test("every exception still matches a use", () => {
+    const all = seen.flatMap(({ uses }) => uses.map(({ file, hit }) => `${file} ${hit}`));
+    assert.deepEqual(Object.keys(FOOTPRINT_EXCEPTIONS).filter((key) => !all.includes(key)), []);
+  });
+
+  for (const { m, uses } of seen) {
+    test(`${m.guide} footprint: each store, file and connection is in the guide`, () => {
+      const wanted = uses.filter(({ file, hit }) => !FOOTPRINT_EXCEPTIONS[`${file} ${hit}`]).map(({ hit }) => hit);
+      const found = unrecorded(unique(wanted), read(m.guide)).map((hit) => `${m.guide} ${hit}`);
+      const { added, fixed } = compareBaseline(found, [m.guide], FOOTPRINT_BASELINE);
+      assert.deepEqual(added, [], `TEST-10 Footprint: ${m.guide} does not name these. Add each one to the guide.`);
+      assert.deepEqual(fixed, [], "A FOOTPRINT_BASELINE entry is fixed. Remove it from this test.");
+    });
+  }
+});
+
 /** Known-break entries that name no issue, or an issue that has no row in the log. */
 function unloggedBreaks(lists, log) {
   return lists.flatMap((list) => Object.entries(list)).filter(([, reason]) => {
@@ -711,7 +795,7 @@ describe("modules: known breaks are logged (D-087)", () => {
     : null;
 
   test("each known-break entry names an issue, and the local log holds it", () => {
-    assert.deepEqual(unloggedBreaks([BASELINE, UPWARD_BASELINE, CYCLE_BASELINE], log), [], `D-087: log each known break in ${ISSUE_DIR}.`);
+    assert.deepEqual(unloggedBreaks([BASELINE, FOOTPRINT_BASELINE, UPWARD_BASELINE, CYCLE_BASELINE], log), [], `D-087: log each known break in ${ISSUE_DIR}.`);
   });
 
   test("an entry with no issue, or with an unlogged one, is reported", () => {

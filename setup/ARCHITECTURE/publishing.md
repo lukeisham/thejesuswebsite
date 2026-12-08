@@ -20,6 +20,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `arbor-data` | `snapshot` | Arbor |
 | `timeline-data` | `snapshot` | Timeline |
 | `map-data` | `snapshot` | Maps |
+| `frontend/sitemap.xml` | `snapshot` | Deploy and server |
 
 ## 3. Uses
 

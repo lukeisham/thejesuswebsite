@@ -9,6 +9,7 @@ Stores the passkeys that let the admin sign in, so the signed-in admin can enrol
 | `public_key`, `credential_id`, `user_handle`, `sign_count` | `export` | Sign-in (`create`, `updateSignCount`) |
 | Delete button on a passkey row | `user action` | Site settings (`admin/settings/index.html`) |
 | `--confirm` and `DRY_RUN` | `user action` | Operator running `api/scripts/reset-credentials.js` and `api/scripts/cleanup-credentials.js` by hand |
+| `DB_PATH`, or the file `thejesuswebsite.db` when it is not set, which the cleanup script opens | `snapshot` | Operator running `api/scripts/cleanup-credentials.js` |
 
 ## 2. Exposes
 

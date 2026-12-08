@@ -9,6 +9,7 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 | `DOMContentLoaded` event | snapshot | Browser |
 | `popstate` event (back and forward buttons) | user action | Browser |
 | `cookie_consent` key in browser storage | snapshot | Browser storage |
+| `cookie_consent_seen` key in browser session storage | snapshot | Browser session storage |
 
 ## 2. Exposes
 

@@ -10,6 +10,16 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `workflow_dispatch` | `service` | GitHub, started by `.github/workflows/promote-claude-branch.yml` |
 | `SKIP_RESTART` | `service` | `api/routes/deploy-webhook.js`, which sets it before it runs `deploy.sh` |
 | `FORCE_FULL_DEPLOY` | `user action` | A person at the VPS shell, as an environment variable |
+| `scoring-export.json`, the Wikipedia ranking that the import reads | `snapshot` | `database/scoring-export.json` |
+| `thejesuswebsite.db`, with its `schema_migrations` and `geoip_blocks` rows | `table` | The production database |
+| `package.json` and `package-lock.json` | `snapshot` | `api/` and `mcp-server/` |
+| `GeoLite2-Country-Blocks-IPv4.csv` and `GeoLite2-Country-Locations-en.csv` | `snapshot` | `api/data/geoip/`, on the VPS |
+| `DEPLOY_WEBHOOK_SECRET`, `ASSET_VERSION` and `HEALTH_TIMEOUT_MS` | `snapshot` | Process environment |
+| `DEPLOY_ID`, the id of one deploy run | `snapshot` | `api/routes/deploy-webhook.js` |
+| `deploy-status.json`, the result of the restart and health check | `snapshot` | `scripts/pm2-apply.js` |
+| Health replies from `http://127.0.0.1:3000/health`, `http://127.0.0.1:3100/health` and `http://127.0.0.1:8901/health` | `service` | The API, MCP server and vector sidecar processes |
+| `sitemap.xml`, whose addresses the warm-up requests, and `llms.txt` and `robots.txt`, which the purge names | `snapshot` | The live site |
+| `API_PORT` and `PROXY_PORT` | `user action` | A person who runs `dev-proxy.js` on the local copy |
 
 ## 2. Exposes
 
@@ -26,6 +36,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
 | `db` | `export` | Configuration |
+| `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
 
 ## 4. Cross-module behaviour
 

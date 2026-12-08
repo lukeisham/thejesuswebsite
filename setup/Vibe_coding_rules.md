@@ -552,6 +552,18 @@ changes and another file that depends on it silently breaks. See
 
 A check applies to a guide only when the part that it reads exists.
 
+`node setup/scripts/guide-drift.js` runs the four drift checks of the module guides together.
+
+| Drift check | What it checks | Result |
+| :-- | :-- | :-- |
+| Fingerprint | Whether the guide, its `modules.json` entry or its file list changed since the last accept | CHANGED or UNCHANGED |
+| Anchors | Each name in the guide tables is in the code | PASS or FAIL |
+| Footprint | Each outside name, table, environment value, browser store key, data file and outside host that the module uses is in the guide | PASS or FAIL |
+| Stale eval | The intent of a skill is the same in each copy. A module has no eval | SKIP |
+
+Luke reviews each CHANGED guide and runs the command with `--accept`. An agent runs `--accept`
+only when Luke asks, so a change cannot pass without a review.
+
 **TEST-11 — Each rule has a test mark.**
 The mark names the kind of test a rule can have. It does not promise that a script exists: the
 *Rule Checks* table says which test file checks the rule, or `none`.

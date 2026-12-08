@@ -4,7 +4,10 @@ Shared query helpers for the models: whitelisted writes, unique slugs, paging, a
 
 ## 1. Receives
 
-None.
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Rows of `mla_sources`, joined to the sources of a record | `table` | Sources |
+| Rows of `identifiers`, joined to the identifiers of a record | `table` | Resource records |
 
 ## 2. Exposes
 

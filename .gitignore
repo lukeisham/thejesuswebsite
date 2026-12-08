@@ -18,6 +18,7 @@ node_modules/
 !/setup/scripts
 /setup/scripts/*
 !/setup/scripts/check-architecture-docs.js
+!/setup/scripts/guide-drift.js
 !/setup/plan_template.md
 /scratchpad.md
 # One-off agent scripts and reports. Untracked so they never reach GitHub or the VPS.
