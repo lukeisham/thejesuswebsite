@@ -9,7 +9,7 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 | The slug in the page address | `snapshot` | Browser address bar |
 | Article fields such as `title`, `body`, `abstract`, `footnotes` and `bibliography` | `service` | Public data access |
 | The `strength`, `challenge_title`, `challenge_slug` and `challenge_type` of a response | `service` | Public data access |
-| Lists saved under `essays_list_items` and `responses_list_items` | `snapshot` | Browser session storage |
+| Lists saved under `essays_list_items` and `responses_list_items`, and scroll positions under `essays_list_scroll` and `responses_list_scroll` | `snapshot` | Browser session storage |
 | Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes

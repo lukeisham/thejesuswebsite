@@ -7,10 +7,23 @@ The pipeline ranks a fixed list of Wikipedia articles on Jesus by how well each 
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `https://en.wikipedia.org/w/api.php` | `service` | Wikipedia, the public API that `rank_engine.py` reads article text from |
-| `JEV_URL` | `service` | Jev, an outside API that labels each paragraph (`jev_pilot_label.py`) |
-| `DEEPSEEK_URL` | `service` | DeepSeek, an outside API that gives a second set of paragraph labels (`jev_pilot_label.py`) |
+| `JEV_URL`, on `https://api.typesafe.ai` | `service` | Jev, an outside API that labels each paragraph (`jev_pilot_label.py`) |
+| `DEEPSEEK_URL`, on `https://api.deepseek.com` | `service` | DeepSeek, an outside API that gives a second set of paragraph labels (`jev_pilot_label.py`) |
 | `/query` | `service` | The Node API, through `api/lib/vector-sidecar-client.js`, which sends free text to the sidecar |
 | `/var/www/thejesuswebsite-vector-store/` | `snapshot` | `scripts/sync-vector-stores.sh`, which copies the stores and the model to the VPS by rsync |
+| `DEEPSEEK_API_KEY` | `snapshot` | Process environment, for the labelling scripts |
+| `VECTOR_SIDECAR_URL` (default `http://127.0.0.1:8901`) | `snapshot` | Process environment, for `api/lib/vector-sidecar-client.js` |
+| `VECTOR_STORE_DIR`, `MODEL_DIR`, `MAX_TEXT_LENGTH`, `VECTOR_SIDECAR_THREADS` and `VECTOR_SIDECAR_MAX_CONCURRENT` | `snapshot` | Process environment, for the sidecar |
+| `vocab.txt`, the tokenizer word list beside the model | `snapshot` | The model folder |
+| Gold sets: `gold-set-section-classifier.csv`, `gold-set-three-tier.csv` and `gold-set-vector-families.csv` | `snapshot` | Hand labels in `Wikipedia algorithm/` |
+| Exemplars: `data-bucket-positive.jsonl`, `data-bucket-negative.jsonl`, `close-analysis-positive.jsonl`, `close-analysis-negative.jsonl`, `interpretation-bucket-positive.jsonl`, `interpretation-bucket-negative.jsonl`, `register-positive.jsonl`, `register-negative.jsonl`, `literary-analysis-positive.jsonl` and `literary-analysis-negative.jsonl` | `snapshot` | `Wikipedia algorithm/exemplars/` |
+| `excluded-titles.txt`, the titles that stay off the list | `snapshot` | The `exclude` command of `rank_engine.py` |
+| Label files: `labels-corpus.json`, `labels-requests.jsonl` with its `.stats.json` file, and `bucket-labels.json` | `snapshot` | An earlier labelling or classifier run |
+| Results: `held-out-calibration-result.json`, `paragraph-head-result.json` and `vector-family-scores.json` | `snapshot` | An earlier calibration, training or scoring run |
+| Audit files: `audit-sample.json`, `audit-articles.json` and `claude-labels-first4.json` | `snapshot` | `Wikipedia algorithm/audit/` |
+| `.calibrate-fetch-cache.json` and `.extract-gold-cache.json`, saved article fetches | `snapshot` | An earlier run |
+| `wiki-bulk-paste.txt`, which `verify` compares with the article list | `snapshot` | An earlier `rank_engine.py` run |
+| `.rescore-progress.jsonl`, from which an interrupted rescore resumes | `snapshot` | An earlier `rank_engine.py` run |
 
 ## 2. Exposes
 
@@ -23,6 +36,7 @@ The pipeline ranks a fixed list of Wikipedia articles on Jesus by how well each 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `scripts/pm2-apply.js` | `service` | Deploy and server |
+| `https://huggingface.co` | `service` | Outside (Hugging Face model download) |
 
 ## 4. Cross-module behaviour
 
@@ -41,3 +55,4 @@ The pipeline ranks a fixed list of Wikipedia articles on Jesus by how well each 
 | 11 | A vector family threshold is set only by re-running calibration against the frozen gold set. A gold-set label is never changed to fit a threshold. Why: the gold set is the fixed test that the threshold must pass | The frozen gold set, the calibration run | The vector signals pass the test because the test moved. No error appears |
 | 12 | The sidecar listens on `127.0.0.1` only, so the Node API, through `api/lib/vector-sidecar-client.js`, is the only way in. Why: the sidecar has no network listener of its own | `api/lib/vector-sidecar-client.js`, the sidecar process | A bind to another address exposes the sidecar to the network with no error |
 | 13 | Raw output from Jev and DeepSeek stays outside git. `jev_pilot_label.py` writes it to files that `.gitignore` excludes. Why: the output holds paragraph text from outside sources | `jev_pilot_label.py`, `.gitignore` | Raw label output lands in a commit |
+| 14 | `tier-calibration-sweep.json` and `gold-set-parse-paragraphs.json` are reports for a person. No script reads them back | The person who calibrates | A script that starts to read one takes values from a run that can be out of date |

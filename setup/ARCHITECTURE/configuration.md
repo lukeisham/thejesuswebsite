@@ -8,6 +8,8 @@ Loads the one environment file, the content-page list and the one SQLite connect
 | :-- | :-- | :-- |
 | `.env` | `snapshot` | Operator, at the repo root |
 | `process.env` | `snapshot` | pm2 (`ecosystem.config.js`) and the shell |
+| `NODE_ENV`, `ADMIN_DEV_BYPASS`, `ADMIN_DEV_BYPASS_SECRET` and `SETUP_TOKEN`, which the start checks read | `snapshot` | The environment file |
+| `thejesuswebsite.db`, the database file when `DB_PATH` is not set | `snapshot` | `database/` |
 
 ## 2. Exposes
 

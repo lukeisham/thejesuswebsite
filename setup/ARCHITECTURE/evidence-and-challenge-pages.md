@@ -10,7 +10,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | The `timeline_era`, `timeline_period`, `gospel_category`, `map_location` and `category` filters in the page address | `snapshot` | Browser address bar |
 | The `evidence-list-data` block | `snapshot` | Publishing |
 | Evidence and challenge fields such as `primary_verse`, `description`, `mla_sources` and `identifiers` | `service` | Public data access |
-| The list saved under `evidence_list_items` | `snapshot` | Browser session storage |
+| The list saved under `evidence_list_items`, and the scroll position under `evidence_list_scroll` | `snapshot` | Browser session storage |
 | Filter chips, scrolling and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes

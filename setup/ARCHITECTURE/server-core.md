@@ -7,6 +7,7 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `req` | `route` | Express, for each request to a route that `api/server.js` mounts |
+| `NODE_ENV` | `snapshot` | Process environment |
 
 ## 2. Exposes
 

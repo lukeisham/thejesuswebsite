@@ -10,6 +10,7 @@ Lets only the admin into the admin area, with a passkey instead of a password.
 | `SETUP_TOKEN`, `RP_ID`, `ORIGIN`, `ADMIN_DEV_BYPASS`, `ADMIN_DEV_BYPASS_SECRET` | `snapshot` | The environment file |
 | `setupToken` and `signedout` in the page address | `user action` | Admin |
 | `login-btn` and `register-btn` buttons | `user action` | Admin |
+| `NODE_ENV`, which closes the dev bypass and marks the cookie secure in production | `snapshot` | The environment file |
 
 ## 2. Exposes
 

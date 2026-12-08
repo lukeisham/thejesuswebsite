@@ -9,6 +9,7 @@ Lets a visitor find content of every type from one box, and fold filters away on
 | The `q` and `type` values in the page address | `snapshot` | Browser address bar |
 | Typing in `search-input` and a click on a type chip in `type-chips` | `user action` | Visitor |
 | The `result_type`, `slug`, `title`, `snippet` and `thumbnail` of each result | `service` | Public data access |
+| The open state of the filter panel, saved under `filter_panel_open` | `snapshot` | Browser session storage |
 
 ## 2. Exposes
 

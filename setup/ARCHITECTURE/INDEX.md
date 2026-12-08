@@ -180,7 +180,17 @@ guide to match the files you edit. Run `node setup/scripts/check-architecture-do
 before you call work finished, and update or delete anything it flags as stale. That is the
 enforcement point — not a calendar reminder.
 
-### 4.3 Deletion is maintenance
+### 4.3 Guide drift
+
+Run the drift checks of the module guides (TEST-10):
+
+```bash
+node setup/scripts/guide-drift.js
+```
+
+Review each CHANGED guide, then run the same command with `--accept`.
+
+### 4.4 Deletion is maintenance
 
 A row you can no longer justify gets deleted,
 not marked deprecated or moved to a history section. There is no archive here;

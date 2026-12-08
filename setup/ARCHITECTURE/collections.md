@@ -9,6 +9,7 @@ Groups evidence records under one title, so that the admin can present related e
 | `slug`, `title`, `description`, `published_draft` in a `req` body | `route` | Signed-in admin |
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Create, edit, publish and delete buttons | `user action` | Admin on the collections page |
+| Rows of `collection_evidence`: the evidence of each collection and its order | `table` | The database |
 
 ## 2. Exposes
 
