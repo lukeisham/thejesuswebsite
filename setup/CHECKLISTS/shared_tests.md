@@ -206,3 +206,22 @@
 - [ ] TEST-10 — `api/tests/guide-modules.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [ ] TEST-10 — `api/tests/guide-website-guide.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [ ] TEST-10 — `api/tests/guide-<new module>.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Vibe rule checks
+**Plan:** vibe-rule-checks.md
+**Date:** 2026-12-09
+
+### Manual checks
+- [ ] `cd api && npm test` passes, and the output shows the warn-level notes without a failure.
+- [ ] Put a syntax error in a copy of one script: the run fails and names the file. Restore it.
+- [ ] Read the mark table: each rule has the mark you expect.
+
+### Code-review checks
+- [ ] SR-2 — no new package in any `package.json`.
+- [ ] AG-4 — each known-list and allowed-list entry names a reason or an issue row.
+- [ ] Touch rule + CORE-5 — `setup/Vibe_coding_rules.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `.github/workflows/promote-claude-branch.yml`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/deployment.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-deployment.test.js`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-deployment.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
