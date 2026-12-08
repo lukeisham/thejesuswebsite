@@ -296,6 +296,22 @@ describe(`${GUIDE} row 10: claude branch promotion`, () => {
   });
 });
 
+// ── Row 10: the Python of the merge tests ─────────────────────────────────────
+
+const setsPythonBeforeTests = (workflow) =>
+  /python-version: '3\.14'[\s\S]*npm test/.test(workflow);
+
+describe(`${GUIDE} row 10: the merge tests run with Python 3.14`, () => {
+  test("row 10: the tests that gate a merge run with Python 3.14", () => {
+    const workflow = read(".github/workflows/promote-claude-branch.yml");
+    assert.ok(
+      setsPythonBeforeTests(workflow),
+      `.github/workflows/promote-claude-branch.yml does not set Python 3.14 before the tests. Rule: ${GUIDE}, Cross-module behaviour row 10.`
+    );
+    assert.ok(!setsPythonBeforeTests(workflow.replace("'3.14'", "'3.12'")), "The scan cannot fail.");
+  });
+});
+
 // ── Row 11: the sync-to-home skill leads the manual pull ──────────────────────
 
 const SYNC_SKILL = "setup/SKILLS/!SyncToHome/SKILL.md";

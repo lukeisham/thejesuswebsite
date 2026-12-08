@@ -1,3 +1,5 @@
+# Publishes a claude/** branch: merges it into main, once the tests pass, and starts deploy.yml.
+# Secret: only the workflow token, which can push main and start workflows.
 name: Promote claude branch to main
 
 on:
@@ -56,6 +58,13 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: api/package-lock.json
+
+      # api/tests/rules-syntax.test.js parses each Python file with python3. The
+      # code targets 3.14 (PY-11), and the runner's own Python can reject it.
+      - uses: actions/setup-python@v5
+        if: steps.merge.outputs.changed == 'true'
+        with:
+          python-version: '3.14'
 
       - name: Run api tests
         if: steps.merge.outputs.changed == 'true'

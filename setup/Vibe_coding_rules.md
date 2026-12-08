@@ -552,6 +552,31 @@ changes and another file that depends on it silently breaks. See
 
 A check applies to a guide only when the part that it reads exists.
 
+**TEST-11 — Each rule has a test mark.**
+The mark names the kind of test a rule can have. It does not promise that a script exists: the
+*Rule Checks* table says which test file checks the rule, or `none`.
+
+| Mark | Meaning |
+| :-- | :-- |
+| `pointer` | Named paths, IDs and links resolve |
+| `syntax` | The parser of the language accepts the file |
+| `style` | Formatting check |
+| `nomenclature` | Naming check |
+| `bug` | One code-reading check for each rule |
+| `practice` | Advice |
+| `drift` | Guide values equal the code |
+| `boundary` | Connections between pieces of code are right |
+| `unit` | A behaviour test |
+| `hand` | No script can decide it, so the editor reads the change |
+
+- A new rule gets a row in *Rule Checks* in the same change. `api/tests/rules-marks.test.js` checks it.
+- A `rules-*.test.js` file is named after its kind of check, not after a source module.
+- A `fail` check stops the run. A `warn` check prints and passes.
+- A check can be partial: it fails on the breaks it can see, and the rest of the rule is read by hand.
+- A known break sits in a list in the test with its file, count and reason or issue number. A new
+  break fails, and so does a fixed break that is still listed. The list only becomes shorter.
+- Each check proves that it can fail.
+
 ## CSS Rules
 
 Visual values and design choices come from `setup/STYLE_GUIDE/`. These rules govern how the CSS
@@ -688,6 +713,112 @@ Check `schema.sql` and the migration history for what actually exists before dro
 
 **MIG-8 — Never special-case the runner.**
 Don't fix a broken migration by adding a skip to `deploy.sh`. The `001_`/`005_` skips are legacy, not a pattern — new exceptions make deploy behavior unreproducible locally.
+
+---
+
+## Rule Checks
+
+The mark of each rule and the test that checks it (TEST-11). `cd api && npm test` runs every file
+named here. Syntax of JavaScript, Python, shell, JSON and `database/schema.sql` is checked by
+`rules-syntax.test.js`, and relative imports by `rules-boundary.test.js`.
+
+| Rule | Mark | Check file | Level |
+| :-- | :-- | :-- | :-- |
+| CORE-1 | `practice` | none | none |
+| CORE-2 | `bug` | `rules-comments.test.js` | fail |
+| CORE-3 | `pointer` | `guide-modules.test.js`, `rules-pointer.test.js` | fail |
+| CORE-4 | `hand` | `guide-decisions-log.test.js` | fail |
+| CORE-5 | `hand` | none | none |
+| CORE-6 | `drift` | `guide-modules.test.js` | fail |
+| MOD-1 | `hand` | none | none |
+| MOD-2 | `boundary` | `guide-modules.test.js` | fail |
+| MOD-3 | `hand` | none | none |
+| MOD-4 | `hand` | none | none |
+| MOD-5 | `boundary` | `guide-modules.test.js` | fail |
+| MOD-6 | `pointer` | `guide-modules.test.js` | fail |
+| MOD-7 | `hand` | none | none |
+| MOD-8 | `boundary` | `guide-modules.test.js` | fail |
+| DOC-1 | `style` | none | none |
+| DOC-2 | `pointer` | `rules-practice.test.js` | warn |
+| DOC-3 | `style` | none | none |
+| AG-1 | `hand` | none | none |
+| AG-2 | `hand` | none | none |
+| AG-3 | `hand` | none | none |
+| AG-4 | `bug` | `rules-bugs.test.js` | fail |
+| AG-5 | `hand` | none | none |
+| AG-6 | `hand` | none | none |
+| SR-1 | `hand` | none | none |
+| SR-2 | `boundary` | none | none |
+| SR-3 | `practice` | none | none |
+| SR-4 | `hand` | none | none |
+| SR-5 | `bug` | `rules-bugs.test.js` | fail |
+| SR-7 | `hand` | none | none |
+| SR-8 | `hand` | none | none |
+| SR-16 | `drift` | none | none |
+| JS-2 | `practice` | none | none |
+| JS-3 | `practice` | none | none |
+| JS-5 | `bug` | `guide-public-data-access.test.js`, `guide-admin-api-client.test.js` | fail |
+| JS-6 | `bug` | `guide-public-dom-helpers.test.js` | fail |
+| JS-7 | `unit` | none | none |
+| JS-8 | `boundary` | none | none |
+| PY-1 | `boundary` | none | none |
+| PY-2 | `hand` | none | none |
+| PY-3 | `practice` | none | none |
+| PY-4 | `practice` | none | none |
+| PY-5 | `bug` | `rules-bugs.test.js` | fail |
+| PY-6 | `bug` | `rules-bugs.test.js` | fail |
+| PY-8 | `bug` | none | none |
+| PY-9 | `practice` | none | none |
+| PY-10 | `style` | none | none |
+| PY-11 | `syntax` | `rules-syntax.test.js` | fail |
+| TEST-1 | `boundary` | none | none |
+| TEST-2 | `unit` | none | none |
+| TEST-2a | `unit` | none | none |
+| TEST-3 | `nomenclature` | none | none |
+| TEST-4 | `unit` | none | none |
+| TEST-5 | `practice` | none | none |
+| TEST-6 | `practice` | none | none |
+| TEST-7 | `unit` | none | none |
+| TEST-8 | `unit` | none | none |
+| TEST-9 | `unit` | none | none |
+| TEST-10 | `drift` | none | none |
+| TEST-11 | `pointer` | `rules-marks.test.js` | fail |
+| CSS-1 | `hand` | none | none |
+| CSS-2 | `drift` | `guide-style-foundations.test.js` | fail |
+| CSS-3 | `hand` | none | none |
+| CSS-4 | `nomenclature` | none | none |
+| CSS-5 | `bug` | `rules-bugs.test.js` | fail |
+| CSS-6 | `style` | none | none |
+| HTML-6 | `bug` | none | none |
+| SVG-1 | `bug` | `rules-practice.test.js` | warn |
+| SVG-6 | `hand` | none | none |
+| API-1 | `boundary` | `guide-api-routes.test.js` | fail |
+| API-2 | `boundary` | none | none |
+| API-3 | `bug` | `rules-bugs.test.js` | fail |
+| API-4 | `unit` | none | none |
+| API-5 | `bug` | `guide-api-routes.test.js` | fail |
+| API-6 | `unit` | none | none |
+| API-7 | `boundary` | none | none |
+| API-8 | `practice` | none | none |
+| API-9 | `bug` | `rules-boundary.test.js` | fail |
+| SQL-1 | `bug` | none | none |
+| SQL-2 | `hand` | none | none |
+| SQL-3 | `hand` | none | none |
+| SQL-4 | `hand` | `guide-api-routes.test.js` | fail |
+| SQL-5 | `unit` | none | none |
+| SQL-6 | `unit` | none | none |
+| SQL-7 | `unit` | none | none |
+| SQL-8 | `unit` | none | none |
+| SQL-9 | `bug` | `guide-api-routes.test.js` | fail |
+| SQL-10 | `practice` | none | none |
+| MIG-1 | `nomenclature` | none | none |
+| MIG-2 | `hand` | none | none |
+| MIG-3 | `unit` | none | none |
+| MIG-4 | `drift` | none | none |
+| MIG-5 | `hand` | none | none |
+| MIG-6 | `hand` | none | none |
+| MIG-7 | `hand` | none | none |
+| MIG-8 | `hand` | `guide-database.test.js` | fail |
 
 ---
 
