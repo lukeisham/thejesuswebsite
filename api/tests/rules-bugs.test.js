@@ -4,10 +4,7 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { read, tracked, source, stripComments, matches, assertOnlyListed } = require("./helpers/rule-scan");
 
-const KNOWN_EMPTY_CATCH = {
-  "admin/assets/js/admin-ranking.js": [1, "issue 511"],
-  "api/lib/io-guard.js": [1, "issue 511"],
-};
+const KNOWN_EMPTY_CATCH = {};
 const KNOWN_INLINE_ERRORS = {
   "api/routes/auth.js": [1, "issue 513"],
   "api/routes/deploy-status.js": [4, "issue 512"],

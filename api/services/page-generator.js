@@ -24,20 +24,15 @@ const BASE_URL = "https://thejesuswebsite.org";
 // then fetch another (api/tests/guide-image-display.test.js).
 const PRIMARY_IMAGE_SIZES = "(max-width: 767px) calc(100vw - 32px), 720px";
 
-// ── Site settings (cached after first read) ──────────────────────────────────
-
-let cachedSettings = null;
+// ── Site settings ────────────────────────────────────────────────────────────
 
 /**
- * Read the singleton site_settings row, caching after the first call —
- * generateAll() may render hundreds of pages in one run and the row rarely
- * changes.
+ * Read the singleton site_settings row. Not cached: the API process lives
+ * across settings saves, and a page published after a save must use the new
+ * values.
  */
 function getSettings() {
-  if (!cachedSettings) {
-    cachedSettings = db.prepare("SELECT " + SETTINGS_COLUMNS + " FROM site_settings WHERE id = 1").get();
-  }
-  return cachedSettings;
+  return db.prepare("SELECT " + SETTINGS_COLUMNS + " FROM site_settings WHERE id = 1").get();
 }
 
 /**

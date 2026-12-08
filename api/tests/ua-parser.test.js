@@ -1,9 +1,43 @@
 // ua-parser tests — uses node:test + node:assert.
-// Tests isBot() and parseSearchTerms() functions.
+// Tests parse(), isBot() and parseSearchTerms() functions.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
-const { isBot, parseSearchTerms } = require("../services/ua-parser");
+const { parse, isBot, parseSearchTerms } = require("../services/ua-parser");
+
+// ── parse() device_type ──────────────────────────────────────────────────────
+
+describe("parse() device_type", () => {
+  test("Android phone UA (with Mobile token) is mobile", () => {
+    const ua =
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+    assert.equal(parse(ua).device_type, "mobile");
+  });
+
+  test("Android tablet UA (no Mobile token) is tablet", () => {
+    const ua =
+      "Mozilla/5.0 (Linux; Android 14; SM-X810) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    assert.equal(parse(ua).device_type, "tablet");
+  });
+
+  test("iPad UA is tablet", () => {
+    const ua =
+      "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/604.1";
+    assert.equal(parse(ua).device_type, "tablet");
+  });
+
+  test("iPhone UA is mobile", () => {
+    const ua =
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+    assert.equal(parse(ua).device_type, "mobile");
+  });
+
+  test("Windows desktop UA is desktop", () => {
+    const ua =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0";
+    assert.equal(parse(ua).device_type, "desktop");
+  });
+});
 
 // ── isBot() ──────────────────────────────────────────────────────────────────
 
@@ -174,5 +208,37 @@ describe("parseSearchTerms()", () => {
       parseSearchTerms("https://www.google.com/search?q=who+was+jesus"),
       "who was jesus",
     );
+  });
+
+  test("extracts terms from country domains and engine subdomains", () => {
+    const urls = [
+      "https://google.de/search?q=a",
+      "https://www.google.co.uk/search?q=a",
+      "https://google.com.au/search?q=a",
+      "https://images.google.cat/search?q=a",
+      "https://cn.bing.com/search?q=a",
+      "https://start.duckduckgo.com/?q=a",
+      "https://uk.search.yahoo.com/search?p=a",
+      "https://yandex.com.tr/search/?text=a",
+    ];
+    for (const url of urls) {
+      assert.equal(parseSearchTerms(url), "a", url);
+    }
+  });
+
+  test("returns null for a look-alike host", () => {
+    const urls = [
+      "https://evil-google.com/search?q=a",
+      "https://google.evil/search?q=a",
+      "https://google.co.evil/search?q=a",
+      "https://google.com.evil.com/search?q=a",
+      "https://google.com.xyz/search?q=a",
+      "https://notbing.com/search?q=a",
+      "https://search.yahoo.evil/search?p=a",
+      "https://evil.example/?next=google.com&q=a",
+    ];
+    for (const url of urls) {
+      assert.equal(parseSearchTerms(url), null, url);
+    }
   });
 });

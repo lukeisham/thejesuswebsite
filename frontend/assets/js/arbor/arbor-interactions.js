@@ -72,6 +72,22 @@ let savedEdges = null;
 let tooltipTimer = null;
 
 /**
+ * Build one tooltip line. The text goes in as textContent, so node data
+ * (titles, verses, descriptions) is never parsed as HTML (JS-6).
+ *
+ * @param {string} tag
+ * @param {string} text
+ * @param {Partial<CSSStyleDeclaration>} styles
+ * @returns {HTMLElement}
+ */
+function tooltipLine(tag, text, styles) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  Object.assign(el.style, styles);
+  return el;
+}
+
+/**
  * Show the tooltip for a node.
  *
  * @param {MouseEvent} e
@@ -84,23 +100,32 @@ function showTooltip(e, nodeEl) {
   const description = nodeEl.dataset.description || "";
   const verse = nodeEl.dataset.verse ? formatVerse(nodeEl.dataset.verse) : "";
 
-  let html = "";
+  const lines = [];
   if (title)
-    html += `<strong style="display:block;margin-bottom:4px">${title}</strong>`;
+    lines.push(tooltipLine("strong", title, { display: "block", marginBottom: "4px" }));
   if (verse)
-    html += `<em style="display:block;margin-bottom:4px;color:var(--text-muted)">${verse}</em>`;
+    lines.push(
+      tooltipLine("em", verse, {
+        display: "block",
+        marginBottom: "4px",
+        color: "var(--text-muted)",
+      }),
+    );
   if (description)
-    html += `<span style="font-size:var(--text-2xs);color:var(--text-secondary)">${description}</span>`;
+    lines.push(
+      tooltipLine("span", description, {
+        fontSize: "var(--text-2xs)",
+        color: "var(--text-secondary)",
+      }),
+    );
 
-  tooltipEl.innerHTML = html;
+  tooltipEl.replaceChildren(...lines);
   tooltipEl.hidden = false;
 
-  // Position relative to the canvas
   const canvasRect = canvasEl.getBoundingClientRect();
   let left = e.clientX - canvasRect.left + 12;
   let top = e.clientY - canvasRect.top + 12;
 
-  // Clamp within canvas
   const tooltipRect = tooltipEl.getBoundingClientRect();
   if (left + tooltipRect.width > canvasRect.width) {
     left = e.clientX - canvasRect.left - tooltipRect.width - 12;
@@ -222,7 +247,6 @@ function onPanEnd() {
  * Bootstrap the arbor page: fetch data, render, wire interactions.
  */
 async function init() {
-  // Cache DOM references
   renderInit();
   canvasEl = document.getElementById("arbor-canvas");
   diagramEl = document.getElementById("arbor-diagram");
@@ -266,10 +290,8 @@ async function init() {
 
   renderArbor(savedNodes, savedEdges);
 
-  // Revalidate against live data in the background (Issues.md #64): an
-  // embedded snapshot is only as fresh as the last deploy, so always
-  // check for changes after first paint and re-render if the graph
-  // actually changed. Not awaited — must not delay interaction wiring.
+  // An embedded snapshot is only as fresh as the last deploy, so check the live
+  // graph after first paint. Not awaited: it must not delay the event wiring.
   revalidateInBackground({
     embeddedData: { nodes: savedNodes, edges: savedEdges },
     fetchLive: fetchArborGraph,
@@ -415,7 +437,6 @@ async function init() {
   window.addEventListener("orientationchange", onBreakpointChange);
 }
 
-// Run on DOM ready
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init);
 } else {

@@ -18,8 +18,9 @@ export function isActivationKey(key) {
 /**
  * True when a pointer event comes from a real mouse. A tap makes the browser
  * fire compatibility mouse events after the touch; the pointer events keep
- * their `touch` type, so only they can tell the two apart. The tooltip uses
- * this guard so a tap opens the detail panel and never leaves a tooltip behind.
+ * their `touch` type, so only they can tell the two apart. The tooltip and the
+ * cluster glow use this guard so a tap opens the detail panel and leaves
+ * neither behind.
  *
  * @param {{pointerType?: string}} e - a `pointerover`, `pointerout` or `pointermove` event
  * @returns {boolean}

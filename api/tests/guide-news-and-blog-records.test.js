@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -12,6 +12,8 @@ const GUIDE = "setup/ARCHITECTURE/news-and-blog-records.md";
 const model = read("api/models/blog-post.model.js");
 const listScripts = ["blog-list.js", "news-and-blog.js"].map((name) => read(`frontend/assets/js/${name}`));
 const detailScript = read("frontend/assets/js/blog-detail.js");
+const newsRoute = read("api/routes/news-articles.js");
+const safeUrl = read("frontend/assets/js/utils/safe-url.js");
 
 // ── Row 1 ────────────────────────────────────────────────────────────────────
 
@@ -59,5 +61,51 @@ describe(`${GUIDE} row 2: detail sets`, () => {
 
   test("a renamed set is rejected", () => {
     assert.ok(!detailSupplies(model.replace("    identifiers: ", "    ids: "), detailScript));
+  });
+});
+
+// ── Row 3 ────────────────────────────────────────────────────────────────────
+
+/** Scheme names in `new Set([...])` for a named constant, or "" when absent. */
+function schemesOf(text, constName) {
+  const list = text.match(new RegExp(`${constName} = new Set\\(\\[([^\\]]*)\\]\\)`))?.[1] ?? "";
+  return list.replace(/["'\s]/g, "");
+}
+
+/** True when the handler span from `router.<verb>(` to the next route names the check. */
+function handlerChecksUrl(routeText, verb) {
+  const start = routeText.indexOf(`router.${verb}(`);
+  if (start === -1) return false;
+  const next = routeText.indexOf("\nrouter.", start + 1);
+  const span = routeText.slice(start, next === -1 ? undefined : next);
+  return span.includes("isAllowedNewsUrl(req.body.news_article_url)");
+}
+
+/** Row 3: the write routes check the URL, with the scheme list that the render side uses. */
+function urlGateHolds(routeText, safeUrlText) {
+  const writeScheme = schemesOf(routeText, "ALLOWED_URL_PROTOCOLS");
+  const renderScheme = schemesOf(safeUrlText, "ALLOWED_PROTOCOLS");
+  return (
+    writeScheme !== "" &&
+    writeScheme === renderScheme &&
+    handlerChecksUrl(routeText, "post") &&
+    handlerChecksUrl(routeText, "put")
+  );
+}
+
+describe(`${GUIDE} row 3: news URL scheme`, () => {
+  test("the write routes check news_article_url against the render scheme list", () => {
+    assert.ok(urlGateHolds(newsRoute, safeUrl), `The URL gate or its scheme list differs. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test("a missing PUT check is rejected", () => {
+    const putAt = newsRoute.indexOf("router.put(");
+    const withoutPut = newsRoute.slice(0, putAt) + newsRoute.slice(putAt).replace("isAllowedNewsUrl(", "skip(");
+    assert.notEqual(withoutPut, newsRoute);
+    assert.ok(!urlGateHolds(withoutPut, safeUrl));
+  });
+
+  test("a scheme list that differs from the render side is rejected", () => {
+    assert.ok(!urlGateHolds(newsRoute.replace("new Set(['http:', 'https:'])", "new Set(['http:'])"), safeUrl));
   });
 });

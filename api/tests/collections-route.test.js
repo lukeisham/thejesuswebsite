@@ -149,6 +149,37 @@ describe("GET /collections/:slug published-only evidence", () => {
   });
 });
 
+describe("GET /collections evidence_count", () => {
+  function seedLink(collectionId, slug, published) {
+    const evidence = testDb
+      .prepare("INSERT INTO evidence (title, slug, published_draft) VALUES (?, ?, ?)")
+      .run(slug, slug, published);
+    collectionModel.addEvidence(collectionId, evidence.lastInsertRowid);
+  }
+
+  async function listedCount(slug) {
+    const result = await request(createApp(), { method: "GET", path: "/collections" });
+    assert.equal(result.status, 200);
+    return result.body.find((item) => item.slug === slug).evidence_count;
+  }
+
+  test("does not count a draft evidence link", async () => {
+    const collection = collectionModel.create({ slug: "count-draft", title: "Draft", published_draft: 1 });
+    seedLink(collection.id, "count-draft-live", 1);
+    seedLink(collection.id, "count-draft-hidden", 0);
+
+    assert.equal(await listedCount("count-draft"), 1);
+  });
+
+  test("counts each published evidence link", async () => {
+    const collection = collectionModel.create({ slug: "count-live", title: "Live", published_draft: 1 });
+    seedLink(collection.id, "count-live-one", 1);
+    seedLink(collection.id, "count-live-two", 1);
+
+    assert.equal(await listedCount("count-live"), 2);
+  });
+});
+
 describe("POST /collections", () => {
   test("returns 400 with E-INPUT-001 when slug and title are missing", async () => {
     const result = await request(createApp(), {

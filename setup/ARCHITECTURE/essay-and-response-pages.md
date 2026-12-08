@@ -26,7 +26,7 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 | `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `renderCard`, `showToast`, `delegate`, `requireNode` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `parseContentBody`, `footnoteListHTML`, `formatMlaCitation`, `renderCreatedEditedLine` | `export` | Public text helpers |
+| `formatDate`, `parseContentBody`, `footnoteListHTML`, `formatMlaCitation`, `renderCreatedEditedLine` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
 
 ## 4. Cross-module behaviour

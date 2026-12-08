@@ -162,7 +162,7 @@ function getResultUrl(item, type) {
     case "news":
       return `/news-and-blog/news/${encodeURIComponent(slug)}`;
     case "bible-verses":
-      return "/resources/list.html?key=ot-verses";
+      return "/resources/ot-verses.html";
     default:
       return "#";
   }

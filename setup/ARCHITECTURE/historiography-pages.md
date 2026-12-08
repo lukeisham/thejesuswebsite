@@ -25,7 +25,7 @@ Lets visitors find an article about how Jesus has been studied, and read it with
 | `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `renderCard`, `showToast`, `delegate`, `requireNode` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `parseContentBody`, `footnoteListHTML`, `formatMlaCitation` | `export` | Public text helpers |
+| `formatDate`, `parseContentBody`, `footnoteListHTML`, `formatMlaCitation` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
 
 ## 4. Cross-module behaviour

@@ -78,10 +78,10 @@ let tooltipTimer = null;
 
 /**
  * True when the pointer moved into or out of `dot` itself, not between two
- * of its children. `mouseenter`/`mouseleave` do not bubble, so delegation
- * listens for `mouseover`/`mouseout`, which fire again on every child.
+ * of its children. `pointerenter`/`pointerleave` do not bubble, so delegation
+ * listens for `pointerover`/`pointerout`, which fire again on every child.
  *
- * @param {MouseEvent|PointerEvent} e - a `mouseover`, `mouseout`, `pointerover` or `pointerout` event
+ * @param {PointerEvent} e - a `pointerover` or `pointerout` event
  * @param {Element} dot - the matched `.timeline-dot`
  * @returns {boolean}
  */
@@ -370,14 +370,15 @@ function wireDotInteractions() {
     zoomToStack(stack);
   });
 
-  // Hovering one dot lights every dot of its period.
-  delegate(container, ".timeline-dot", "mouseover", (e, dot) => {
-    if (!crossesDotBoundary(e, dot)) return;
+  // Hovering one dot lights every dot of its period. A real mouse only, as for
+  // the tooltip, so a tap never leaves a period lit.
+  delegate(container, ".timeline-dot", "pointerover", (e, dot) => {
+    if (!isMousePointer(e) || !crossesDotBoundary(e, dot)) return;
     setClusterGlow(dot, true);
   });
 
-  delegate(container, ".timeline-dot", "mouseout", (e, dot) => {
-    if (!crossesDotBoundary(e, dot)) return;
+  delegate(container, ".timeline-dot", "pointerout", (e, dot) => {
+    if (!isMousePointer(e) || !crossesDotBoundary(e, dot)) return;
     setClusterGlow(dot, false);
   });
 }

@@ -30,7 +30,9 @@ const PAGES = [
     file: "evidence/index.html",
     scriptId: "evidence-list-data",
     // frontend/assets/js/evidence-list.js paints these rows first. A field that it
-    // shows but this SELECT omits is blank until its live fetch ends.
+    // shows but this SELECT omits is blank until its live fetch ends. The order
+    // must equal that of getAllPublished in api/models/evidence.model.js, or the
+    // first paint shows different rows from the live list.
     query: () => {
       return db
         .prepare(
@@ -38,7 +40,7 @@ const PAGES = [
                   gospel_category, map_location, thumbnail_path
            FROM evidence
            WHERE published_draft = 1
-           ORDER BY id ASC`,
+           ORDER BY created_at DESC`,
         )
         .all();
     },

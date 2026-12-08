@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -40,6 +40,14 @@ function rowThreeHolds(modelText) {
   return /AND e\.published_draft = 1/.test(publicRead);
 }
 
+function rowFourHolds(modelText) {
+  const publicList = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
+  return (
+    /LEFT JOIN evidence e ON ce\.evidence_id = e\.id AND e\.published_draft = 1/.test(publicList) &&
+    /COUNT\(e\.id\) AS evidence_count/.test(publicList)
+  );
+}
+
 describe(`${GUIDE} cross-module behaviour`, () => {
   test(`row 1: ${PUBLISH} can publish through ${MODEL}`, () => {
     assert.ok(rowOneHolds(read(MODEL), read(PUBLISH)), `${MODEL} must write published_draft, and ${PUBLISH} must map collections to it. Rule: ${GUIDE}, row 1.`);
@@ -51,6 +59,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 
   test(`row 3: the public read in ${MODEL} filters draft evidence`, () => {
     assert.ok(rowThreeHolds(read(MODEL)), `${MODEL} getBySlug must keep only evidence with published_draft = 1. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test(`row 4: the public list in ${MODEL} counts only published evidence`, () => {
+    assert.ok(rowFourHolds(read(MODEL)), `${MODEL} getAllPublished must join evidence with published_draft = 1 and count e.id. Rule: ${GUIDE}, row 4.`);
   });
 });
 
@@ -66,7 +78,12 @@ describe(`${GUIDE} each scan can fail`, () => {
   });
 
   test("row 3: a public read without the evidence filter is rejected", () => {
-    const altered = read(MODEL).replace(" AND e.published_draft = 1", "");
+    const altered = read(MODEL).replace("WHERE ce.collection_id = ? AND e.published_draft = 1", "WHERE ce.collection_id = ?");
     assert.ok(!rowThreeHolds(altered));
+  });
+
+  test("row 4: a list that counts draft links is rejected", () => {
+    const altered = read(MODEL).replace("ON ce.evidence_id = e.id AND e.published_draft = 1", "ON ce.evidence_id = e.id");
+    assert.ok(!rowFourHolds(altered));
   });
 });

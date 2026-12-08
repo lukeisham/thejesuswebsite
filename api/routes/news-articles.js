@@ -5,10 +5,31 @@ const express = require('express');
 const newsArticleModel = require('../models/news-article.model');
 const requireAuth = require('../middleware/auth');
 const ERRORS = require('../lib/error-codes');
-const { sendError } = require('../lib/error-handler');
+const { sendError, sendValidationError } = require('../lib/error-handler');
 const { parseIdParam, validatePageParams } = require('../lib/request-params');
 
 const router = express.Router();
+
+// A stored javascript: link would run when a reader clicks it. This list must
+// equal the one in frontend/assets/js/utils/safe-url.js, which the pages use.
+const ALLOWED_URL_PROTOCOLS = new Set(['http:', 'https:']);
+
+// Lets a relative value parse, so it passes. Nothing is ever sent to this address.
+const URL_PARSE_BASE = 'http://localhost';
+
+// A missing, null or blank value passes, because the admin must be able to leave
+// the URL as it is or clear it.
+function isAllowedNewsUrl(value) {
+    if (value === undefined || value === null) return true;
+    if (typeof value !== 'string') return false;
+    const trimmed = value.trim();
+    if (!trimmed) return true;
+    try {
+        return ALLOWED_URL_PROTOCOLS.has(new URL(trimmed, URL_PARSE_BASE).protocol);
+    } catch {
+        return false;
+    }
+}
 
 // GET /news-articles — public list of published news articles
 router.get('/', (req, res) => {
@@ -53,6 +74,9 @@ router.post('/', requireAuth, (req, res) => {
         if (!req.body.slug) {
             return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: ['slug'] });
         }
+        if (!isAllowedNewsUrl(req.body.news_article_url)) {
+            return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
+        }
         const created = newsArticleModel.create(req.body);
         res.status(201).json(created);
     } catch (error) {
@@ -66,6 +90,9 @@ router.put('/:id', requireAuth, (req, res) => {
     try {
         const id = parseIdParam(req, res);
         if (id === null) return;
+        if (!isAllowedNewsUrl(req.body.news_article_url)) {
+            return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
+        }
         const updated = newsArticleModel.update(id, req.body);
         if (!updated)
             return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: 'news article', id: req.params.id });

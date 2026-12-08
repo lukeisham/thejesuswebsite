@@ -37,9 +37,10 @@ Holds the news links and the author's posts, so that visitors can follow what is
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 and 2 by text scan.
+Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 3 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row | News and blog pages | A list shows no title, date, excerpt or picture |
 | 2 | The public post detail supplies `mla_sources` and `identifiers` under these names, which `blog-detail.js` reads | News and blog pages | The bibliography or an identifier marker shows nothing |
+| 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` whose scheme is not `http:` or `https:`. The scheme list in `api/routes/news-articles.js` equals the one in `frontend/assets/js/utils/safe-url.js` | News and blog pages | A stored javascript link runs when a reader clicks it |

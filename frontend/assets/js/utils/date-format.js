@@ -4,9 +4,8 @@
  * Every function here returns a string and never "Invalid Date", so a caller
  * can put the result straight into DOM content. Use these instead of
  * `new Date(x).toLocaleDateString(...)`, which prints "Invalid Date" for a
- * null or un-parseable input. Imported by essay-detail.js, response-detail.js,
- * blog-detail.js, about.js and blog-list.js; changing a format changes every
- * page that imports it.
+ * null or un-parseable input. Changing a format changes every page that
+ * imports this module.
  *
  * @module utils/date-format
  */

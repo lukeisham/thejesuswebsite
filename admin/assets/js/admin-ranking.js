@@ -191,7 +191,9 @@ AdminRanking.init = function (containerSelector, options) {
 
     try {
       draggedEl.releasePointerCapture(e.pointerId);
-    } catch (_) { /* ignore */ }
+    } catch (err) {
+      console.warn('AdminRanking: pointer capture was not released after a drop:', err);
+    }
 
     draggedEl = null;
     currentIndex = -1;
@@ -211,7 +213,11 @@ AdminRanking.init = function (containerSelector, options) {
       draggedEl.style.position = '';
       draggedEl.style.transition = '';
       clearDropTarget();
-      try { draggedEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      try {
+        draggedEl.releasePointerCapture(e.pointerId);
+      } catch (err) {
+        console.warn('AdminRanking: pointer capture was not released on cancel:', err);
+      }
       draggedEl = null;
       currentIndex = -1;
       startY = 0;

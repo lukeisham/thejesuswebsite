@@ -40,9 +40,10 @@ function getAllPublished(filters = {}) {
             c.published_draft,
             c.created_at,
             c.updated_at,
-            COUNT(ce.evidence_id) AS evidence_count
+            COUNT(e.id) AS evidence_count
         FROM collections c
         LEFT JOIN collection_evidence ce ON c.id = ce.collection_id
+        LEFT JOIN evidence e ON ce.evidence_id = e.id AND e.published_draft = 1
         WHERE c.published_draft = 1
         GROUP BY c.id
         ORDER BY c.created_at DESC

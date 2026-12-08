@@ -6,7 +6,7 @@
  * the live data in the background and re-render only if it actually
  * changed. Without this, a page that has any embedded data at all never
  * reflects a later admin edit until the next deploy regenerates the
- * snapshot (Issues.md #64).
+ * snapshot.
  *
  * @module utils/data-revalidation
  */

@@ -108,7 +108,8 @@
     var evidenceData = [];
 
     try {
-      evidenceData = await Admin.api.get('/evidence');
+      // The admin list includes drafts, which this page must be able to publish.
+      evidenceData = await Admin.api.get('/evidence/admin');
       main.removeChild(loadingEl);
     } catch (err) {
       if (loadingEl) loadingEl.remove();

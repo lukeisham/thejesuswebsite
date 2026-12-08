@@ -3,10 +3,11 @@
 // directories are temporary (TEST-4); the config and content-pages modules are
 // replaced in the module cache before the generator is required.
 
-const { test, describe, beforeEach, afterEach } = require("node:test");
+const { test, describe, before, after, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 const os = require("os");
 const Module = require("module");
 const { createTestDb } = require("./helpers/db");
@@ -64,6 +65,11 @@ Module._cache[contentPagesPath] = {
         templatePath: path.join(tempEvidenceDir, "[slug].html"),
         outputDir: path.join(tmpDir, "news-and-blog", "blog"),
       },
+      "popular-challenges": {
+        ...realContentPages.CONTENT_PAGES["popular-challenges"],
+        templatePath: path.join(tempEvidenceDir, "[slug].html"),
+        outputDir: path.join(tmpDir, "popular-challenges"),
+      },
     },
   },
 };
@@ -91,6 +97,7 @@ function clearAll() {
   db.exec("DELETE FROM evidence");
   db.exec("DELETE FROM context_essays");
   db.exec("DELETE FROM blog_posts");
+  db.exec("DELETE FROM challenges");
 }
 
 afterEach(() => {
@@ -321,19 +328,34 @@ describe("generatePage", () => {
   });
 
   test("generates page for type with extraWhere filter", () => {
-    db.prepare(
-      `INSERT INTO blog_posts (slug, blog_title, published_draft)
-       VALUES (?, ?, ?)`,
-    ).run("test-blog", "Blog Title", 1);
-
-    const result = generatePage("blog-posts", "test-blog");
-    assert.ok(result.ok);
-
-    const output = fs.readFileSync(result.path, "utf8");
-    assert.ok(
-      output.includes("<title>Blog Title — Blog — The Jesus Website</title>"),
+    const insert = db.prepare(
+      `INSERT INTO challenges (slug, challenge_title, academic_popular, published_draft)
+       VALUES (?, ?, ?, 1)`,
     );
-    assert.ok(output.includes('"@type":"BlogPosting"'));
+    insert.run("popular-one", "Popular One", "popular");
+    insert.run("academic-one", "Academic One", "academic");
+
+    const result = generatePage("popular-challenges", "popular-one");
+    assert.ok(result.ok);
+    assert.ok(
+      fs.readFileSync(result.path, "utf8").includes("<title>Popular One — Popular Challenge"),
+    );
+    // The same table holds both kinds, so only extraWhere refuses this row.
+    assert.ok(!generatePage("popular-challenges", "academic-one").ok);
+  });
+
+  // The API process lives across settings saves.
+  test("uses a site name that was saved after an earlier page was built", () => {
+    seedEvidence({ slug: "renamed", title: "Renamed" });
+    const before = db.prepare("SELECT title FROM site_settings WHERE id = 1").get().title;
+    generatePage("evidence", "renamed");
+    try {
+      db.prepare("UPDATE site_settings SET title = ? WHERE id = 1").run("New Name");
+      const output = fs.readFileSync(generatePage("evidence", "renamed").path, "utf8");
+      assert.ok(output.includes('og:site_name" content="New Name"'));
+    } finally {
+      db.prepare("UPDATE site_settings SET title = ? WHERE id = 1").run(before);
+    }
   });
 });
 
@@ -377,76 +399,43 @@ describe("removePage", () => {
 });
 
 // ── Orphan cleanup regression (JS-2) ─────────────────────────────────────────
-// These tests verify that cleanOrphans in regenerate-pages.js protects
-// index.html, [slug].html, and published slugs from deletion.
+// cleanOrphans() in regenerate-pages.js must protect index.html, [slug].html and
+// published slugs. It deletes nothing outside a git repository, so these tests
+// run it in an empty temporary one.
 
 describe("orphan cleanup (regenerate-pages)", () => {
-  beforeEach(() => {
-    clearAll();
-    for (const dir of [
-      tempEvidenceDir,
-      path.join(tmpDir, "contextual-essays"),
-      path.join(tmpDir, "news-and-blog", "blog"),
-    ]) {
-      if (fs.existsSync(dir)) {
-        const files = fs.readdirSync(dir);
-        for (const f of files) {
-          if (f !== "[slug].html") {
-            fs.unlinkSync(path.join(dir, f));
-          }
-        }
-      }
+  const { cleanOrphans } = require("../scripts/regenerate-pages");
+  const pages = Module._cache[contentPagesPath].exports.CONTENT_PAGES;
+  const repoDir = path.join(tmpDir, "orphan-repo");
+  const KEPT = ["index.html", "[slug].html", "keep-me.html"];
+  let savedEvidence;
+  let removed;
+
+  before(() => {
+    fs.mkdirSync(repoDir);
+    execFileSync("git", ["init", "-q"], { cwd: repoDir });
+    for (const file of [...KEPT, "orphan-slug.html"]) {
+      fs.writeFileSync(path.join(repoDir, file), "<html></html>", "utf8");
     }
+    // removePage(), which cleanOrphans() calls, reads the mocked config.
+    savedEvidence = pages.evidence;
+    pages.evidence = { ...savedEvidence, outputDir: repoDir };
+    removed = cleanOrphans(pages.evidence, ["keep-me"]);
   });
 
-  test("index.html is never removed (even with no published rows)", () => {
-    const essaysDir = path.join(tmpDir, "contextual-essays");
-    if (!fs.existsSync(essaysDir)) fs.mkdirSync(essaysDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(essaysDir, "index.html"),
-      "<html></html>",
-      "utf8",
-    );
-
-    assert.ok(fs.existsSync(path.join(essaysDir, "index.html")));
-
-    // cleanOrphans() deletes through removePage(), so this refusal protects
-    // index.html.
-    const result = removePage("essays", "index");
-    assert.ok(!result.ok);
-    assert.ok(result.error.includes("Refusing to remove reserved filename"));
-
-    assert.ok(fs.existsSync(path.join(essaysDir, "index.html")));
+  after(() => {
+    pages.evidence = savedEvidence;
   });
 
-  test("published slug page survives orphan cleanup", () => {
-    seedEvidence({ slug: "keep-me", title: "Keep Me" });
-    const genResult = generatePage("evidence", "keep-me");
-    assert.ok(genResult.ok);
-    assert.ok(fs.existsSync(genResult.path));
-
-    assert.ok(fs.existsSync(genResult.path));
-  });
+  for (const file of KEPT) {
+    test(`${file} survives orphan cleanup`, () => {
+      assert.ok(fs.existsSync(path.join(repoDir, file)));
+    });
+  }
 
   test("orphaned slug page is removed (not in published set)", () => {
-    const orphanPath = path.join(tempEvidenceDir, "orphan-slug.html");
-    fs.writeFileSync(orphanPath, "<html></html>", "utf8");
-    assert.ok(fs.existsSync(orphanPath));
-
-    const result = removePage("evidence", "orphan-slug");
-    assert.ok(result.ok);
-    assert.ok(!fs.existsSync(orphanPath));
-  });
-
-  test("[slug].html template is never removed", () => {
-    const templatePath = path.join(tempEvidenceDir, "[slug].html");
-    assert.ok(fs.existsSync(templatePath));
-
-    const result = removePage("evidence", "[slug]");
-    assert.ok(!result.ok);
-    assert.ok(result.error.includes("Refusing to remove reserved filename"));
-
-    assert.ok(fs.existsSync(templatePath));
+    assert.equal(removed, 1);
+    assert.ok(!fs.existsSync(path.join(repoDir, "orphan-slug.html")));
   });
 });
 

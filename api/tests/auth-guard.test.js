@@ -7,6 +7,13 @@ const { test, describe, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const http = require('http');
+const Module = require('module');
+const { createTestDb } = require('./helpers/db');
+
+// The routes reach the database through ../config. Replacing it in the module
+// cache before any of them loads keeps the real database file closed (TEST-4).
+const configPath = require.resolve('../config');
+Module._cache[configPath] = { id: configPath, filename: configPath, loaded: true, exports: createTestDb() };
 
 const requireAuth = require('../middleware/auth');
 const { createSession, clearSessions } = requireAuth;

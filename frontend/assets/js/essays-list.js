@@ -9,6 +9,7 @@ import { getEssays } from "./api.js";
 import { renderCard } from "./utils/templates.js";
 import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
+import { formatDate } from "./utils/date-format.js";
 
 const SENTINEL_ID = "scroll-sentinel";
 const CARD_GRID_ID = "card-grid";
@@ -22,8 +23,8 @@ const PAGE_SIZE = 20;
 const SCROLL_THRESHOLD = 300;
 
 // One entry holds the items with the paging state, so a restored list can keep
-// loading where it stopped. An entry that is a bare array is the older format
-// without paging state; restoreFromCache() discards it.
+// loading where it stopped. restoreFromCache() discards an entry of any other
+// shape, which a tab can still hold in sessionStorage.
 const STORAGE_KEY_ITEMS = "essays_list_items";
 const STORAGE_KEY_SCROLL = "essays_list_scroll";
 
@@ -117,13 +118,7 @@ function renderCards(items) {
 
   items.forEach((item) => {
     const date = item.published_at || item.created_at;
-    const dateStr = date
-      ? new Date(date).toLocaleDateString("en-GB", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
-      : "";
+    const dateStr = formatDate(date, "");
     const byline = item.author
       ? `${item.author}${dateStr ? ` \u00B7 ${dateStr}` : ""}`
       : dateStr;

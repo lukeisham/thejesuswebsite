@@ -362,6 +362,15 @@ const CATEGORY_1 = {
       "A body field had the wrong type, was blank, or held too many items. The context field names the field.",
     severity: "error",
   },
+
+  INVALID_ARTICLE_URL: {
+    code: "E-INPUT-039",
+    category: 1,
+    httpStatus: 400,
+    message: "The Article URL must be an http or https address.",
+    detail: "The news_article_url field was not a string, did not parse, or used another scheme.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

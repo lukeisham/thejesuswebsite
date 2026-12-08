@@ -19,7 +19,7 @@ Turns stored text into page text: markdown, figure shortcodes, excerpts, citatio
 | `renderCreatedEditedLine` | `export` | About and resources pages, Essay and response pages, News and blog pages |
 | `formatDateShort` | `export` | News and blog pages |
 | `renderExcerpt` | `export` | News and blog pages |
-| `formatVerse`, `formatDate`, `formatItemsLoaded` | `export` | Arbor, Evidence and challenge pages, News and blog pages, Timeline |
+| `formatVerse`, `formatDate`, `formatItemsLoaded` | `export` | Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Timeline |
 
 ## 3. Uses
 

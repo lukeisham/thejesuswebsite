@@ -14,8 +14,9 @@ const GUIDE = "setup/ARCHITECTURE/dependencies.md";
 const DEPLOY_SH = "deploy.sh";
 
 // The walk skips folders that hold no npm package of this site: installed
-// packages, git data, and the Python tooling that deploy.sh never installs.
-const SKIPPED_DIRS = new Set(["node_modules", ".git", "Wikipedia algorithm"]);
+// packages, git data, agent worktrees (whole copies of the repo under
+// .claude/), and the Python tooling that deploy.sh never installs.
+const SKIPPED_DIRS = new Set(["node_modules", ".git", ".claude", "Wikipedia algorithm"]);
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");

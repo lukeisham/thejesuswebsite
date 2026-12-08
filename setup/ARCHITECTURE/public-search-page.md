@@ -33,6 +33,6 @@ Guide test: `api/tests/guide-public-search-page.test.js` covers rows 1 to 4 by t
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each page that loads a script of this module has every element id that the script looks up | Search | A part of the page stays empty or hidden, with at most a console warning |
-| 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
+| 2 | Each detail link that this module builds starts with the `urlPattern` of a content type, and each plain link it returns names an existing file | Configuration | A list row or a link leads to the 404 page |
 | 3 | The type chips and the result links cover each type in `SEARCHABLE` | Search | A result type cannot be filtered, or its rows link to nothing |
 | 4 | A page that calls `initFilterPanel` has a `data-action="filter-toggle"` button whose `aria-controls` names its panel | Evidence records | The filter button does nothing |

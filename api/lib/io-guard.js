@@ -60,7 +60,9 @@ function safeWriteFile(filePath, data) {
     // A failed cleanup must not hide the original write error.
     try {
       if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-    } catch (_cleanupErr) {}
+    } catch (cleanupErr) {
+      console.error(`Failed to remove temp file "${tmpPath}":`, cleanupErr.message);
+    }
 
     console.error(`Failed to write "${filePath}":`, err.message);
     return { ok: false, code: mapFsError(err) };

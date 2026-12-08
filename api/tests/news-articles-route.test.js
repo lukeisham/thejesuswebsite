@@ -148,3 +148,56 @@ describe("PUT /news-articles/:id clears a field sent as null", () => {
     assert.equal(cleared.body.news_article_author, null);
   });
 });
+
+describe("news_article_url scheme check", () => {
+  const stored = async (slug) => {
+    const admin = await request(createApp(), { method: "GET", path: "/news-articles/admin", headers: { cookie: authCookie() } });
+    return admin.body.find((row) => row.slug === slug);
+  };
+
+  test("POST with a javascript: URL returns 400 E-INPUT-039 and stores nothing", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/news-articles",
+      body: { slug: "js-url-post", news_article_url: "javascript:alert(1)" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-039");
+    assert.equal(await stored("js-url-post"), undefined);
+  });
+
+  test("PUT with a javascript: URL returns 400 and keeps the stored URL", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/news-articles",
+      body: { slug: "js-url-put", news_article_url: "https://example.org/story" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: `/news-articles/${created.body.id}`,
+      body: { news_article_url: "  JavaScript:alert(1)" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-039");
+    assert.equal((await stored("js-url-put")).news_article_url, "https://example.org/story");
+  });
+
+  test("POST with an https URL passes and stores it", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/news-articles",
+      body: { slug: "https-url", news_article_url: "https://example.org/story" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 201);
+    assert.equal(result.body.news_article_url, "https://example.org/story");
+  });
+});
