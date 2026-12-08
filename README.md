@@ -4,6 +4,8 @@ Archival style webapp organising and presenting historical information about Jes
 
 [thejesuswebsite.org](https://thejesuswebsite.org)
 
+[Module map](https://lukeisham.github.io/thejesuswebsite/): the code's modules and files, by layer.
+
 ---
 
 ## 1. For AI assistants (MCP)
