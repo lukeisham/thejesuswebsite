@@ -11,6 +11,7 @@ const { read } = require("./helpers/page-contract");
 const GUIDE = "setup/ARCHITECTURE/search.md";
 const MODEL = "api/models/search.model.js";
 const SCHEMA = "database/schema.sql";
+const PAGE = "frontend/assets/js/search.js";
 const FIELDS = ["source.id,", "AS slug", "AS title", "AS result_type", "AS snippet", "AS thumbnail", "'<mark>'"];
 
 const indexNames = (modelText) => [...modelText.matchAll(/fts: "(\w+)"/g)].map((m) => m[1]);
@@ -25,6 +26,9 @@ function brokenIndexes(names, schemaText) {
 }
 
 const missingFields = (modelText) => FIELDS.filter((field) => !modelText.includes(field));
+
+/** Row 2: the page puts the snippet on the screen only through renderSnippet. */
+const escapesSnippet = (pageText) => pageText.includes("${renderSnippet(snippet)}") && !pageText.includes("raw(snippet)");
 
 const exposedClasses = (guideText) =>
   guideText.split("\n").filter((line) => /\| `class` \|/.test(line)).flatMap((line) => [...line.split("|")[1].matchAll(/`\.([\w-]+)`/g)].map((m) => m[1]));
@@ -48,6 +52,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     assert.deepEqual(missingFields(read(MODEL)), [], `${MODEL} no longer selects these result fields. Rule: ${GUIDE}, row 2.`);
   });
 
+  test("row 2: the search page escapes the snippet", () => {
+    assert.ok(escapesSnippet(read(PAGE)), `${PAGE} shows the snippet without renderSnippet. Rule: ${GUIDE}, row 2.`);
+  });
+
   test("row 3: the stylesheets define each exposed class", () => {
     const classes = exposedClasses(read(GUIDE));
     assert.ok(classes.length > 0, `${GUIDE} lists no class.`);
@@ -63,6 +71,10 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 2: a dropped result field is reported", () => {
     assert.deepEqual(missingFields(read(MODEL).replace("AS thumbnail", "AS picture").replace("AS thumbnail", "AS picture")), ["AS thumbnail"]);
+  });
+
+  test("row 2: a snippet passed to raw() is reported", () => {
+    assert.equal(escapesSnippet(read(PAGE).replace("renderSnippet(snippet)", "raw(snippet)")), false);
   });
 
   test("row 3: a class that no stylesheet defines is reported", () => {

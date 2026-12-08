@@ -348,4 +348,18 @@ describe("POST /publish/:type/:id", () => {
         newcomers.join(", "),
     );
   });
+
+  test("a failed page step is logged and the publish still succeeds", async (t) => {
+    const log = t.mock.method(console, "error", () => {});
+    const template = path.join(tempEvidenceDir, "[slug].html");
+    fs.renameSync(template, template + ".off");
+    t.after(() => fs.renameSync(template + ".off", template));
+
+    const id = seedEvidence({ slug: "no-template" });
+    const res = await doReq("POST", "/publish/evidence/" + id);
+
+    assert.equal(res.status, 200);
+    assert.equal(getPublishedDraft(id), 1);
+    assert.match(log.mock.calls[0].arguments.join(" "), /evidence\/no-template.*Template not found/);
+  });
 });

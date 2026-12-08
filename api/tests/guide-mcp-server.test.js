@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2 and 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -21,7 +21,16 @@ const ANNOUNCERS = [
 const toolFiles = () =>
   execFileSync("git", ["ls-files", "mcp-server/tools/*.js"], { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);
 
+const SERVER = "mcp-server/server.js";
+
 const toolName = (source) => source.match(/export const name = ["'](\w+)["']/)?.[1];
+
+/** True when the fetch limit in server.js is the number of seconds that row 4 states. */
+const timeoutMatches = (serverText, guideText) => {
+  const ms = serverText.match(/AbortSignal\.timeout\((\d+)\)/)?.[1];
+  const seconds = guideText.match(/^\| 4 \|.*?after (\d+) s\b/m)?.[1];
+  return Boolean(ms && seconds) && Number(ms) === Number(seconds) * 1000;
+};
 
 /** One route shape for a requested path or a route name: parameters become ":x" and the query goes. */
 const shape = (route) => route.replace(/\$\{[^}]*\}|:\w+/g, ":x").replace(/\?.*$/, "");
@@ -51,6 +60,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     assert.ok(names.length > 0 && names.every(Boolean), "A tool file exports no name.");
     assert.deepEqual(unannounced(names, ANNOUNCERS.map((f) => [f, read(f)])), [], `Add the tool to these files. Rule: ${GUIDE}, row 2.`);
   });
+
+  test("row 4: apiRequest has the time limit that the guide states", () => {
+    assert.ok(timeoutMatches(read(SERVER), read(GUIDE)), `${SERVER} and row 4 disagree. Rule: ${GUIDE}, row 4.`);
+  });
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
@@ -60,5 +73,9 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 2: a file that omits a tool is reported", () => {
     assert.deepEqual(unannounced(["getMapData"], [["a.txt", "getMapDatum"]]), ["a.txt: getMapData"]);
+  });
+
+  test("row 4: another time limit is reported", () => {
+    assert.ok(!timeoutMatches("AbortSignal.timeout(9000)", read(GUIDE)));
   });
 });

@@ -65,7 +65,7 @@ describe(`${GUIDE} row 3: slug position`, () => {
 });
 
 const EMBED = "api/scripts/embed-initial-data.js";
-const ROW_FIELDS = ["slug", "title", "primary_verse"];
+const ROW_FIELDS = ["slug", "title", "primary_verse", "thumbnail_path"];
 
 /** Row 4: both sides name the block, and its query selects the fields that a row shows. */
 function rowFourHolds(embedText, scriptText, pageTexts) {

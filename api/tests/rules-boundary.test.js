@@ -9,9 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const { REPO, read, source, stripComments, lineOf, compareList, assertOnlyListed } = require("./helpers/rule-scan");
 
-const KNOWN_NO_TIMEOUT = {
-  "mcp-server/server.js": [1, "issue 507"],
-};
+const KNOWN_NO_TIMEOUT = {};
 
 const IMPORT = /(?:^\s*(?:import|export)\b[^"'`;]*?\bfrom\s*|^\s*import\s*|\brequire\(\s*|\bimport\(\s*)["'](\.{1,2}\/[^"'?#]+)/gm;
 

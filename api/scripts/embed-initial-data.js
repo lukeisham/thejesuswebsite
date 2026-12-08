@@ -29,11 +29,13 @@ const PAGES = [
   {
     file: "evidence/index.html",
     scriptId: "evidence-list-data",
+    // frontend/assets/js/evidence-list.js paints these rows first. A field that it
+    // shows but this SELECT omits is blank until its live fetch ends.
     query: () => {
       return db
         .prepare(
           `SELECT id, slug, title, primary_verse, timeline_era,
-                  gospel_category, map_location
+                  gospel_category, map_location, thumbnail_path
            FROM evidence
            WHERE published_draft = 1
            ORDER BY id ASC`,

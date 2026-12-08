@@ -1,10 +1,9 @@
 /**
- * Admin Shortcode Help — Formatting Reference Panel & Per-Row Marker Hints
+ * Admin Shortcode Help — the formatting reference panel.
  *
- * Attaches to window.Admin so edit pages can include it. Provides:
- * 1. A collapsible "Formatting Reference" panel showing copy-paste marker examples.
- * 2. Per-row `[mla:N]` hints next to each linked source in the AdminMlaSources panel.
- * 3. Per-row `[id:N]` hints next to each linked identifier (when an identifiers panel exists).
+ * Sets window.AdminShortcodeHelp, which editor pages call. Each example must
+ * match the marker grammar that the public pages read, or an author copies a
+ * marker that shows as plain text.
  *
  * @module admin-shortcode-help
  */
@@ -34,7 +33,6 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
   wrapper.className = "admin-form-card";
   wrapper.style.marginTop = "var(--space-md)";
 
-  // Collapsible header
   var header = document.createElement("div");
   header.className = "admin-form-card__title";
   header.style.cursor = "pointer";
@@ -131,7 +129,6 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
     body.appendChild(section);
   });
 
-  // Toggle on click
   header.addEventListener("click", function () {
     var expanded = body.style.display !== "none";
     body.style.display = expanded ? "none" : "block";
@@ -139,7 +136,6 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
     header.textContent = (expanded ? "▸ " : "▾ ") + "Formatting Reference";
   });
 
-  // Keyboard support
   header.addEventListener("keydown", function (e) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -150,81 +146,4 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
   wrapper.appendChild(header);
   wrapper.appendChild(body);
   container.appendChild(wrapper);
-};
-
-/**
- * Attach per-row marker hints to an AdminMlaSources panel after it's mounted.
- *
- * Watches the panel's list for changes (DOM mutations) and appends a
- * `Marker: [mla:N]` hint next to each linked source row. This lets authors
- * copy the exact marker text for the item they're editing.
- *
- * Call this after `AdminMlaSources.mount()`.
- *
- * @param {Element} panelRoot - The root element returned/appended by AdminMlaSources.mount
- */
-AdminShortcodeHelp.wireMlaMarkerHints = function (panelRoot) {
-  if (!(panelRoot instanceof Element)) {
-    console.warn("AdminShortcodeHelp.wireMlaMarkerHints: panelRoot must be a DOM element.");
-    return;
-  }
-
-  function addHints() {
-    var items = panelRoot.querySelectorAll(".amla-panel__item");
-    items.forEach(function (li) {
-      // Skip if already has a hint
-      if (li.querySelector(".ash-marker-hint")) return;
-
-      var sourceId = li.dataset.sourceId;
-      if (!sourceId) return;
-
-      var hint = document.createElement("span");
-      hint.className = "ash-marker-hint";
-      hint.style.cssText = "display:block;font-size:0.75rem;color:var(--admin-text-secondary, #5a6472);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;";
-      hint.textContent = "Marker: [mla:" + sourceId + "]";
-
-      li.appendChild(hint);
-    });
-  }
-
-  // Run now and watch for changes
-  addHints();
-
-  var observer = new MutationObserver(function () {
-    addHints();
-  });
-
-  observer.observe(panelRoot, {
-    childList: true,
-    subtree: true,
-  });
-};
-
-/**
- * Attach per-row marker hints to a list of linked identifiers.
- *
- * Finds all `<li>` elements inside the given container that have a
- * `data-identifier-id` attribute and appends a `Marker: [id:N]` hint.
- *
- * Call this after rendering the identifiers panel.
- *
- * @param {Element} container - The container element holding identifier <li> elements
- */
-AdminShortcodeHelp.wireIdentifierMarkerHints = function (container) {
-  if (!(container instanceof Element)) return;
-
-  var items = container.querySelectorAll("li[data-identifier-id]");
-  items.forEach(function (li) {
-    if (li.querySelector(".ash-marker-hint")) return;
-
-    var identifierId = li.dataset.identifierId;
-    if (!identifierId) return;
-
-    var hint = document.createElement("span");
-    hint.className = "ash-marker-hint";
-    hint.style.cssText = "display:block;font-size:0.75rem;color:var(--admin-text-secondary, #5a6472);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;";
-    hint.textContent = "Marker: [id:" + identifierId + "]";
-
-    li.appendChild(hint);
-  });
 };

@@ -169,14 +169,18 @@
         tr.appendChild(tdTitle);
 
         var tdUrl = document.createElement('td');
-        if (a.news_article_url) {
+        // Only an http(s) address becomes a link (Admin.isHttpUrl in admin.js). Other
+        // text stays visible so the admin can correct it, but it cannot run.
+        if (Admin.isHttpUrl(a.news_article_url)) {
           var urlLink = document.createElement('a');
-          urlLink.href = a.news_article_url;
+          urlLink.href = a.news_article_url.trim();
           urlLink.target = '_blank';
           urlLink.rel = 'noopener';
           urlLink.textContent = a.news_article_url;
           urlLink.style.cssText = 'color:var(--admin-accent);text-decoration:none;font-size:12px;word-break:break-all;';
           tdUrl.appendChild(urlLink);
+        } else if (a.news_article_url && a.news_article_url.trim()) {
+          tdUrl.textContent = a.news_article_url;
         } else {
           tdUrl.textContent = '\u2014';
         }

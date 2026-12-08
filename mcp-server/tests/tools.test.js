@@ -340,6 +340,27 @@ describe("server.js apiRequest", () => {
       globalThis.fetch = realFetch;
     }
   });
+
+  it("gives each request a 5 s limit, and the expiry carries no status", async () => {
+    const realFetch = globalThis.fetch;
+    const realTimeout = AbortSignal.timeout;
+    // An expired signal stands in for the 5 s wait (TEST-5).
+    AbortSignal.timeout = (ms) => AbortSignal.abort(new DOMException(`${ms}`, "TimeoutError"));
+    globalThis.fetch = async (_url, { signal }) => {
+      throw signal.reason;
+    };
+    try {
+      await assert.rejects(apiRequest("/essays/x"), (err) => {
+        assert.equal(err.name, "TimeoutError");
+        assert.equal(err.message, "5000");
+        assert.equal(err.status, undefined);
+        return true;
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+      AbortSignal.timeout = realTimeout;
+    }
+  });
 });
 
 // --- HTTP server integration test --------------------------------------------
@@ -414,8 +435,8 @@ describe("HTTP server", () => {
     assert.deepEqual(JSON.parse(response.body), { status: "ok" });
   });
 
-  // A POST with a real JSON-RPC message must reach the tool registry. The
-  // server once passed the body as a string, so every POST failed to parse.
+  // A POST with a real JSON-RPC message must reach the tool registry, so
+  // server.js must pass the transport a parsed body, not a string.
   function postMcp(rawBody) {
     return fetch(`http://127.0.0.1:${TEST_PORT}/`, {
       method: "POST",
@@ -427,8 +448,8 @@ describe("HTTP server", () => {
     });
   }
 
-  // A stateless transport serves one request. When server.js reused one
-  // transport, the first POST answered 200 and every later one answered 500.
+  // A stateless transport serves one request. If server.js reuses one, every
+  // POST after the first answers 500.
   it("answers a second tools/list POST with 200", async () => {
     const body = JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" });
     const first = await postMcp(body);

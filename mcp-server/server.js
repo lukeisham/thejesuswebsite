@@ -2,9 +2,8 @@
 // read-only tool declaratively: each tool module exports
 // { name, description, inputSchema, handler }, and the registration loop below
 // derives the tool list from that shape, so adding a tool never touches the
-// loop itself. Serves via Streamable HTTP transport (the 2025 MCP spec
-// addition), with a stdio mode for local development — see the --stdio flag
-// below. The API base URL is read from the API_BASE_URL environment variable.
+// loop itself. Serves via Streamable HTTP transport, with a stdio mode for
+// local development — see the --stdio flag below. The API base URL is read from the API_BASE_URL environment variable.
 // The default is Express itself, which has no /api prefix. Only nginx and
 // dev-proxy.js add and strip /api, so a client that goes through them must
 // set API_BASE_URL with the /api suffix.
@@ -57,7 +56,10 @@ const toolModules = [
  */
 export async function apiRequest(path) {
   const url = `${API_BASE_URL}${path}`;
-  const res = await fetch(url);
+  // The signal limits the wait and the body read (API-9). Its TimeoutError has
+  // no `status`, so no tool reads it as a 404. The CallTool handler below turns
+  // it into the MCP error result.
+  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
 
   if (!res.ok) {
     // API errors are JSON, either { error: "..." } or the sendError shape

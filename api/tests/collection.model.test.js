@@ -77,19 +77,10 @@ describe("collection: create() and getById() round-trip", () => {
   });
 
   test("create() requires title field", () => {
-    // This should fail at the DB level (NOT NULL constraint)
-    // or be handled gracefully. Let's test it throws or returns something falsy.
-    try {
-      collectionModel.create({
-        slug: "no-title",
-        // title omitted
-      });
-      // If it didn't throw, the DB should have rejected it with a constraint error
-      assert.fail("Expected an error for missing required title");
-    } catch (err) {
-      // Expected: either a database constraint error or a validation error
-      assert.ok(err);
-    }
+    assert.throws(
+      () => collectionModel.create({ slug: "no-title" }),
+      /NOT NULL constraint failed: collections\.title/,
+    );
   });
 
   test("getById() returns undefined for non-existent id", () => {

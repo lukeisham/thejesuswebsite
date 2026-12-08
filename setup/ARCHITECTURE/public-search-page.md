@@ -24,7 +24,7 @@ Lets a visitor find content of every type from one box, and fold filters away on
 | :-- | :-- | :-- |
 | `search` | `export` | Public data access |
 | `getParams` | `export` | Public routing |
-| `debounce`, `html`, `raw`, `safeJoin`, `renderBadge`, `showToast` | `export` | Public DOM helpers |
+| `debounce`, `html`, `raw`, `safeJoin`, `renderBadge`, `renderSnippet`, `showToast` | `export` | Public DOM helpers |
 
 ## 4. Cross-module behaviour
 

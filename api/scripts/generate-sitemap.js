@@ -2,15 +2,14 @@
 // generate-sitemap.js — database-driven sitemap.xml generator.
 //
 // Queries every published content table for its slug + modification date,
-// builds absolute https://www.thejesuswebsite.org/… URLs for all list and
+// builds absolute https://thejesuswebsite.org/… URLs for all list and
 // detail pages, and writes frontend/sitemap.xml. Uses only Node built-ins
 // plus the existing better-sqlite3 config.
 //
 // Run:  npm run sitemap   or   node scripts/generate-sitemap.js
 //
-// This script is the source of truth for the sitemap. After this runs,
-// the hand-maintained sitemap is replaced. robots.txt already points
-// crawlers at /sitemap.xml.
+// This script is the source of truth for the sitemap: it overwrites the file,
+// so a hand edit is lost. robots.txt points crawlers at /sitemap.xml.
 
 const fs = require("fs");
 const path = require("path");

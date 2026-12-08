@@ -40,6 +40,9 @@ const SOURCES = [
   { remote: "ne_10m_rivers_lake_centerlines", local: "rivers.geojson" },
 ];
 
+// For one request. The largest layer is tens of megabytes, so this is generous.
+const FETCH_TIMEOUT_MS = 120_000;
+
 // Generous margin (degrees) added around the union of all map bboxes, so
 // per-map clipping at generation time always has data to work with.
 const UNION_MARGIN_DEGREES = 3;
@@ -89,7 +92,7 @@ function fetchURL(url, redirectsLeft) {
   const remaining = redirectsLeft == null ? 5 : redirectsLeft;
   return new Promise((resolve, reject) => {
     https
-      .get(url, (res) => {
+      .get(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           res.resume();
           if (remaining <= 0) {

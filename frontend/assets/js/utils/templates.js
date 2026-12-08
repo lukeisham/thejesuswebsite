@@ -29,15 +29,27 @@ class SafeString {
 
 /**
  * Mark a value as safe HTML. Use this as an escape-hatch **only** for strings
- * the code itself produced (via `html` or `renderBadge`) or a server value
- * already known to be safe (e.g. an FTS `<mark>` snippet). Never pass raw
- * user-supplied values to `raw()`.
+ * the code itself produced (via `html` or `renderBadge`). Never pass a value
+ * from the database or the user to `raw()`.
  *
  * @param {string} value
  * @returns {SafeString}
  */
 export function raw(value) {
   return new SafeString(value);
+}
+
+/**
+ * Render a full-text search snippet. `api/models/search.model.js` puts `<mark>`
+ * tags around each match but does not escape the stored text, so escape all of
+ * it and restore only those two tags. Another tag in that query shows as text
+ * until it is added here.
+ *
+ * @param {string} snippet
+ * @returns {SafeString}
+ */
+export function renderSnippet(snippet) {
+  return raw(escapeHTML(snippet).replace(/&lt;(\/?mark)&gt;/g, "<$1>"));
 }
 
 /**

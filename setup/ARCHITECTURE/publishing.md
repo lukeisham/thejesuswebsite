@@ -48,7 +48,7 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 4 by text scan
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Publishing writes the static page of the row, and unpublishing removes it. A failed page step does not undo the publish. `api/routes/publish.js` does not read the result, so no log line records the failure | Every record module | A published row has no page, or an old one, until `api/scripts/regenerate-pages.js` runs again |
+| 1 | Publishing writes the static page of the row, and unpublishing removes it. A failed page step does not undo the publish. `api/routes/publish.js` writes the failure to the log | Every record module | A published row has no page, or an old one, until `api/scripts/regenerate-pages.js` runs again |
 | 2 | The head of each generated page preloads the API read of its row: a `preload` link with `crossorigin` for the address `/api/`, the type and the slug. `renderSeoBlock()` builds the address from `config.type`, and `frontend/assets/js/api.js` fetches the same address for that type (D-073) | Public data access | A different address, or a preload without `crossorigin`, makes the browser fetch the row twice. No page breaks |
 | 3 | Each key of `CONTENT_PAGES` has a `[slug].html` template that holds the SEO placeholder comment, and `MODELS` in `api/routes/publish.js` has the same key. There is no script router: each slug gets one real file | Configuration, every record module | A type has no page and no SEO head, or it cannot be published |
 | 4 | The address prefixes in `api/scripts/generate-sitemap.js` are the `urlPattern` values of `CONTENT_PAGES` | Configuration | The sitemap sends search engines to addresses that no page serves |

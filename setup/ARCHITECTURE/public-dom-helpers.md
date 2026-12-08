@@ -20,6 +20,7 @@ None.
 | `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
 | `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list |
 | `safeJoin` | `export` | Public search page, Wikipedia list |
+| `renderSnippet` | `export` | Public search page |
 | `renderCard` | `export` | Essay and response pages, Historiography pages |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
 | `showToast` | `export` | About and resources pages, Admin components, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list |

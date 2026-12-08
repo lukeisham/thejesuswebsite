@@ -6,7 +6,7 @@
 
 import { search as apiSearch } from "./api.js";
 import { debounce } from "./utils/debounce.js";
-import { html, renderBadge, raw, safeJoin } from "./utils/templates.js";
+import { html, renderBadge, renderSnippet, raw, safeJoin } from "./utils/templates.js";
 import { getParams } from "./utils/router.js";
 import { showToast } from "./utils/toasts.js";
 
@@ -83,7 +83,6 @@ const debouncedSearch = debounce((query) => performSearch(query), DEBOUNCE_MS);
 function renderResults(items) {
   if (!$results) return;
 
-  // Group by result_type
   const grouped = groupBy(items, "result_type");
 
   const groupLabels = {
@@ -122,7 +121,7 @@ function renderResultRow(item, type) {
   const thumbnail = item.thumbnail || "";
 
   const thumbnailHTML = thumbnail
-    ? raw(`<img
+    ? html`<img
         class="search-result-row__thumb-img"
         data-src="${thumbnail}"
         src=""
@@ -130,7 +129,7 @@ function renderResultRow(item, type) {
         width="64"
         height="64"
         loading="lazy"
-      />`)
+      />`
     : raw(
         '<div class="search-result-row__thumb-placeholder" aria-hidden="true"></div>',
       );
@@ -143,7 +142,7 @@ function renderResultRow(item, type) {
           <span class="search-result-row__title">${title}</span>
           <span class="search-result-row__badge">${badge}</span>
         </div>
-        <p class="search-result-row__snippet">${raw(snippet)}</p>
+        <p class="search-result-row__snippet">${renderSnippet(snippet)}</p>
       </div>
     </a>
   `;
@@ -198,7 +197,6 @@ function bindTypeChips() {
     const chip = e.target.closest(".filter-chip");
     if (!chip) return;
 
-    // Update active state
     $typeChips.querySelectorAll(".filter-chip").forEach((c) => {
       c.classList.remove("filter-chip--active");
     });
@@ -206,7 +204,6 @@ function bindTypeChips() {
 
     activeType = chip.dataset.type || "all";
 
-    // Re-run search with new type filter
     if ($input && $input.value.trim()) {
       performSearch($input.value.trim());
     }
@@ -253,7 +250,6 @@ function init() {
     }
   });
 
-  // Initial load from URL params
   initFromUrl();
 }
 

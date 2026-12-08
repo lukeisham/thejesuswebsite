@@ -137,11 +137,6 @@ All endpoints are GET-only public reads. Append the path to
 
 - `GET /api/resources` — List curated resource items by topic.
 
-### About
-
-- `GET /api/about` — Published about sections (site purpose,
-  contributors, methodology).
-
 ### Identifiers
 
 - `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.).
@@ -153,10 +148,6 @@ All endpoints are GET-only public reads. Append the path to
 ### Collections
 
 - `GET /api/collections` — List published content collections.
-
-### Sources (MLA)
-
-- `GET /api/sources` — List published MLA-cited sources.
 
 ### Arbor Diagram
 

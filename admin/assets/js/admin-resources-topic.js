@@ -16,7 +16,7 @@
   ];
 
   const CATEGORY_LABELS = {
-    "sermons-and-sayings": "Sermons &amp; Sayings",
+    "sermons-and-sayings": "Sermons & Sayings",
     "parables": "Parables",
     "objects": "Objects",
     "people": "People",

@@ -1,6 +1,7 @@
-// Tests the timeline era-page snapshot built by api/scripts/embed-initial-data.js.
-// The era pages paint this snapshot first, so it must carry the node offsets
-// that timeline-render.js reads. Uses an in-memory SQLite DB for isolation.
+// Tests the timeline era-page and evidence-list snapshots built by
+// api/scripts/embed-initial-data.js. Those pages paint the snapshot first, so it
+// must carry the fields they render (node offsets, thumbnail_path). Uses an
+// in-memory SQLite DB for isolation.
 
 process.env.DB_PATH = ":memory:";
 
@@ -69,5 +70,25 @@ describe("embed-initial-data: timeline era snapshot", () => {
     insertLifeEvent({ slug: "unplaced-event", timeline_period: null });
 
     assert.deepEqual(lifeSnapshot(), []);
+  });
+});
+
+describe("embed-initial-data: evidence list snapshot", () => {
+  beforeEach(() => {
+    db.exec("DELETE FROM evidence");
+  });
+
+  test("carries the stored thumbnail_path of a published record", () => {
+    evidenceModel.create({
+      title: "Thumbed Record",
+      slug: "thumbed-record",
+      published_draft: 1,
+      thumbnail_path: "/assets/images/thumbed.webp",
+    });
+
+    const page = PAGES.find((p) => p.file === "evidence/index.html");
+    const [row] = page.query();
+
+    assert.equal(row.thumbnail_path, "/assets/images/thumbed.webp");
   });
 });

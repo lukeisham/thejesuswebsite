@@ -23,7 +23,7 @@ const readTemplate = (file) => fs.readFileSync(file, "utf8");
 /** Row 1: both page steps follow the model update, and neither result is read. */
 function pageStepsHold(publishText) {
   const afterUpdate = publishText.split("model.update(")[1] ?? "";
-  return /^\s*generatePage\(pageType, slug\);/m.test(afterUpdate) && /^\s*removePage\(pageType, slug\);/m.test(afterUpdate);
+  return [/\? generatePage\(pageType, slug\)/, /: removePage\(pageType, slug\);/, /if \(!page\.ok\)\s*console\.error\(/].every((step) => step.test(afterUpdate));
 }
 
 function preloadWritten(generatorText) {
@@ -43,7 +43,7 @@ const samePrefixes = (prefixes, patterns) => JSON.stringify(sorted(prefixes)) ==
 
 describe(`${GUIDE} cross-module behaviour`, () => {
   test(`row 1: ${PUBLISH} writes and removes the page after the update`, () => {
-    assert.ok(pageStepsHold(read(PUBLISH)), `${PUBLISH} must call generatePage and removePage after the update. If it now reads a result, change the row. Rule: ${GUIDE}, row 1.`);
+    assert.ok(pageStepsHold(read(PUBLISH)), `${PUBLISH} must call generatePage and removePage after the update, and log a failed step. Rule: ${GUIDE}, row 1.`);
   });
 
   test("row 2: the page head preloads the read from config.type", () => {
@@ -69,6 +69,7 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: a publish route that never removes the page is rejected", () => {
     assert.ok(!pageStepsHold(read(PUBLISH).replace("removePage(pageType, slug);", "")));
+    assert.ok(!pageStepsHold(read(PUBLISH).replace("!page.ok", "false")));
   });
 
   test("row 2: a preload without crossorigin, and a missing fetch, are rejected", () => {

@@ -199,8 +199,7 @@ function renderRows(items) {
  * Render a single evidence row as a safe HTML string.
  *
  * Emits an <li> row with:
- *   - thumbnail placeholder (evidence_pictures was dropped by migration 006;
- *     pictures are now [figure] shortcodes in body text)
+ *   - thumbnail from `thumbnail_path`, or a placeholder box when the row has none
  *   - title (linked to /evidence/<slug>)
  *   - primary_verse in muted monospace style
  *
@@ -221,7 +220,7 @@ function renderEvidenceRow(item) {
       <a class="evidence-row__link" href="${url}">
         <div class="evidence-row__thumbnail">
           ${thumbnail
-            ? raw(`<img
+            ? html`<img
                 class="evidence-row__thumb-img"
                 data-src="${thumbnail}"
                 src=""
@@ -229,7 +228,7 @@ function renderEvidenceRow(item) {
                 width="80"
                 height="80"
                 loading="lazy"
-              />`)
+              />`
             : raw(
                 '<div class="evidence-row__thumb-placeholder" aria-hidden="true"></div>',
               )}
@@ -370,10 +369,8 @@ function restoreFromCache() {
       const parsed = JSON.parse(cached);
       // Handle both versioned and legacy (flat array) cache formats
       const cachedItems = parsed.items || parsed;
-      // Legacy caches (written before filter-tagging) have no `filters` key —
-      // treat that as "unfiltered" so old sessionStorage entries aren't
-      // rejected outright, but still require an exact match against the
-      // current URL's filters (parsed into activeFilters before this runs).
+      // A cache with no `filters` key counts as unfiltered. It must still match
+      // the current URL's filters, parsed into activeFilters before this runs.
       const cachedFilters = parsed.filters || {};
 
       if (!filtersEqual(cachedFilters, activeFilters)) {
@@ -433,7 +430,6 @@ function bindFilterChips() {
     const newFilters = { ...activeFilters };
 
     if (newFilters[filterKey] === filterValue) {
-      // Toggle off
       delete newFilters[filterKey];
     } else {
       newFilters[filterKey] = filterValue;
@@ -477,7 +473,7 @@ function init() {
 
   // A filtered URL (direct visit or back-navigation) must always render live
   // filtered data — the cached/embedded paths below only ever hold the
-  // unfiltered default listing, so skip straight to the live fetch (#65).
+  // unfiltered default listing, so skip straight to the live fetch.
   const hasActiveFilters = Object.keys(activeFilters).length > 0;
 
   if (!hasActiveFilters) {
@@ -507,10 +503,9 @@ function init() {
       cacheItems();
       initInfiniteScroll();
 
-      // Revalidate against live data in the background (Issues.md #64): an
+      // Revalidate against live data in the background: an
       // embedded snapshot is only as fresh as the last deploy, so always
-      // check for changes after first paint. Reuses the same silent
-      // revalidation already used by the cache-restore path above.
+      // check for changes after first paint.
       silentlyRefreshPage1();
 
       return;

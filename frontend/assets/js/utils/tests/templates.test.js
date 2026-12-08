@@ -26,3 +26,13 @@ describe("renderCard", () => {
     assert.ok(!out.includes("href="), out);
   });
 });
+
+describe("renderSnippet", () => {
+  test("keeps the match marks and escapes the stored text", async () => {
+    const { renderSnippet } = await import(MODULE);
+    assert.equal(
+      String(renderSnippet('<mark>A</mark> <img src=x onerror=alert(1)> <mark class="x">')),
+      '<mark>A</mark> &lt;img src=x onerror=alert(1)&gt; &lt;mark class=&quot;x&quot;&gt;',
+    );
+  });
+});

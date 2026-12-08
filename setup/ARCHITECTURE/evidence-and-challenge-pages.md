@@ -42,5 +42,5 @@ Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1
 | 1 | Each page that loads a script of this module has every element id that the script looks up | Evidence records, Debate and historiography records | A part of the page stays empty or hidden, with at most a console warning |
 | 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
 | 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |
-| 4 | The `evidence-list-data` block carries `slug`, `title` and `primary_verse` under the id that `readEmbeddedData` reads | Publishing | The first paint of the evidence list is empty or shows untitled rows |
+| 4 | The `evidence-list-data` block carries `slug`, `title`, `primary_verse` and `thumbnail_path` under the id that `readEmbeddedData` reads | Publishing | The first paint of the evidence list is empty or shows untitled rows |
 | 5 | Each challenge list page sets `data-type` on `main-content` to `popular` or `academic` | Debate and historiography records | The academic page lists the popular challenges |

@@ -16,7 +16,7 @@ const GUIDE = "setup/ARCHITECTURE/Website_guide.md";
 const MODULES_FILE = "setup/ARCHITECTURE/modules.json";
 
 // Routes that the agent files list and no module mounts.
-const UNMOUNTED_ROUTES = { "GET /about": "issue 493" };
+const UNMOUNTED_ROUTES = {};
 
 // Law 1: the only public script that the admin loads. A folder key ends with "/".
 const ADMIN_SHARED_SCRIPT = {

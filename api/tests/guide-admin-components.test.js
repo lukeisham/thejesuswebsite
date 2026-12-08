@@ -51,6 +51,10 @@ function missingBridge(page, html, readScript = read) {
   return callsToast && !scripts.includes(BRIDGE_FILE);
 }
 
+/** Row 1: a page that loads the bridge links the toast styles, which admin.css does not import. */
+const missingStyles = (page, html) =>
+  loadedScripts(page, html).includes(BRIDGE_FILE) && !/<link[^>]*\/admin-components\/toasts\.css"/.test(html);
+
 describe(`${GUIDE} cross-module behaviour: admin pages load the toast bridge`, () => {
   const pages = htmlFilesUnder("admin");
 
@@ -65,6 +69,11 @@ describe(`${GUIDE} cross-module behaviour: admin pages load the toast bridge`, (
       [],
       `${GUIDE} row 1: these pages call showToast without loading ${BRIDGE_FILE}.`,
     );
+  });
+
+  test("row 1: every admin page that loads the bridge links the toast styles", () => {
+    const offenders = pages.filter((page) => missingStyles(page, read(page)));
+    assert.deepEqual(offenders, [], `${GUIDE} row 1: these pages show an unstyled toast.`);
   });
 });
 
@@ -102,6 +111,10 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: a page that loads the bridge is not found", () => {
     const fine = '<script src="../assets/js/admin-toasts.js"></script><script>showToast("Saved");</script>';
     assert.ok(!missingBridge("admin/x/index.html", fine, () => ""));
+  });
+
+  test("row 1: a page with the bridge and no toast styles is found", () => {
+    assert.ok(missingStyles("admin/x/index.html", '<script src="../assets/js/admin-toasts.js"></script>'));
   });
 
   test("row 1: a page with no toast call is not found", () => {

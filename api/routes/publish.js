@@ -14,6 +14,7 @@ const popularChallengesModel = require("../models/popular-challenges.model");
 const academicChallengesModel = require("../models/academic-challenges.model");
 const collectionModel = require("../models/collection.model");
 const requireAuth = require("../middleware/auth");
+const { CONTENT_PAGES } = require("../config/content-pages");
 const { generatePage, removePage } = require("../services/page-generator");
 const ERRORS = require("../lib/error-codes");
 const { sendError } = require("../lib/error-handler");
@@ -58,17 +59,21 @@ function setPublished(req, res, publishedDraft) {
       id,
     });
 
-  // Generate or remove the static page for this content item (JS-2: failure
-  // to generate the static page is logged but does not roll back the publish
-  // — the item is live; the page can be regenerated via npm run pages).
+  // A failed page step does not roll back the publish: the row is live, and
+  // `npm run pages` writes the page again. Only types in CONTENT_PAGES have a
+  // page, so the others must not log a failure.
   const pageType = req.params.type;
-  const slug = updated.slug;
-  if (slug) {
-    if (publishedDraft === 1) {
-      generatePage(pageType, slug);
-    } else {
-      removePage(pageType, slug);
-    }
+  const { slug } = updated;
+  if (slug && Object.hasOwn(CONTENT_PAGES, pageType)) {
+    const page =
+      publishedDraft === 1
+        ? generatePage(pageType, slug)
+        : removePage(pageType, slug);
+    if (!page.ok)
+      console.error(
+        `${req.method} /publish: page step failed for ${pageType}/${slug}:`,
+        page.error,
+      );
   }
 
   return res.json(updated);

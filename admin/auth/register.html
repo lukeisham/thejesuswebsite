@@ -46,10 +46,10 @@
       const setupToken = params.get("setupToken") || "";
 
       if (!setupToken) {
-        showMessage(
-          "No setup token provided. Add <code>?setupToken=…</code> to the URL.",
-          "error",
-        );
+        showMessage("No setup token provided. Add ", "error");
+        const tokenExample = document.createElement("code");
+        tokenExample.textContent = "?setupToken=…";
+        status.append(tokenExample, " to the URL.");
         button.disabled = true;
         return;
       }
@@ -59,12 +59,11 @@
         showMessage("Contacting your authenticator…", "loading");
 
         try {
+          // From passkey.js. It is deferred, so it exists only after parsing; call
+          // it from this click handler, not while this script first runs.
           await Passkey.registerPasskey(setupToken);
 
-          showMessage(
-            '<p>Registration successful!</p><p><a href="login.html">Go to the login page</a> to sign in.</p>',
-            "success",
-          );
+          showSuccessMessage();
           button.remove();
         } catch (error) {
           showMessage(error.message, "error");
@@ -72,10 +71,23 @@
         }
       });
 
+      function showSuccessMessage() {
+        showMessage("", "success");
+        const heading = document.createElement("p");
+        heading.textContent = "Registration successful!";
+        const loginLink = document.createElement("a");
+        loginLink.href = "login.html";
+        loginLink.textContent = "Go to the login page";
+        const next = document.createElement("p");
+        next.append(loginLink, " to sign in.");
+        status.append(heading, next);
+      }
+
+      // textContent, because an error message can hold server text (JS-6). A caller
+      // that needs markup appends nodes after this call.
       function showMessage(message, type) {
         status.className = "auth-card__status auth-card__status--" + type;
-        // message may contain safe HTML (a link on success) — we control the source.
-        status.innerHTML = message;
+        status.textContent = message;
       }
     })();
   </script>
