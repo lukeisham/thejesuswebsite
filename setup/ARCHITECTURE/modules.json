@@ -660,7 +660,8 @@
         "setup/SKILLS/!SyncToHome/",
         "dev-proxy.js",
         "tools/setup.sh",
-        "api/scripts/run-lighthouse.js"
+        "api/scripts/run-lighthouse.js",
+        "modules.html"
       ]
     },
     {

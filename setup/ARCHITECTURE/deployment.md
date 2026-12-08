@@ -19,6 +19,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `deploy-status.json`, the result of the restart and health check | `snapshot` | `scripts/pm2-apply.js` |
 | Health replies from `http://127.0.0.1:3000/health`, `http://127.0.0.1:3100/health` and `http://127.0.0.1:8901/health` | `service` | The API, MCP server and vector sidecar processes |
 | `sitemap.xml`, whose addresses the warm-up requests, and `llms.txt` and `robots.txt`, which the purge names | `snapshot` | The live site |
+| `modules.json`, which the module map reads from `main` each time someone opens it | `snapshot` | `setup/ARCHITECTURE/modules.json`, through `https://raw.githubusercontent.com` |
 | `API_PORT` and `PROXY_PORT` | `user action` | A person who runs `dev-proxy.js` on the local copy |
 
 ## 2. Exposes
@@ -37,6 +38,8 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `api/scripts/import-geoip.js` | `service` | Analytics |
 | `db` | `export` | Configuration |
 | `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
+| `https://raw.githubusercontent.com` | `service` | Outside (the module list for the module map) |
+| `https://github.com` | `service` | Outside (the file links on the module map) |
 
 ## 4. Cross-module behaviour
 
@@ -56,5 +59,6 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | 12 | The purge lists HTML only, as `files` and `prefixes`. It never uses purge_everything and never lists `/assets/`. Every top-level folder and page file of `frontend/` is in a list, or in the guide test's exception list with a reason. Why: Cloudflare keeps an HTML page for one day (D-070). A JS, CSS or image copy never goes stale, because its URL changes when it does | Cloudflare, `.github/workflows/deploy.yml` | A purge of everything makes the next visitor and the performance check wait for the VPS. A section that is missing from the list keeps its old HTML for up to a day |
 | 13 | `deploy.sh` skips `npm install` for `api/` and `mcp-server/`, the GeoIP import and the Wikipedia scoring import when their input files are unchanged since that step last succeeded. `FORCE_FULL_DEPLOY=1` runs every step. The sitemap, static pages, date stamps, data embedding and asset stamping always run. Why: they read the production database, and the reset restores their tracked outputs, so a skipped run would publish stale output. A step that fails is never recorded, so it runs again | `deploy.sh`, the production database | A skipped import keeps old data on the VPS, and no error appears |
 | 14 | A cloud session runs `scripts/send-to-main.sh`. It pushes the committed work to a `claude/**` branch and waits until `origin/main` holds the commit, then prints the pull command, because the cloud cannot reach the dev machine. Luke runs `scripts/pull-from-github.sh` there, led by the sync-to-home skill. Why: only the dev machine can fast-forward its own working copy | `scripts/send-to-main.sh`, the dev machine | The cloud reports success while the dev machine stays behind `origin/main` |
+| 15 | `.github/workflows/pages.yml` publishes `modules.html`, and no other file, to GitHub Pages. The page reads `modules.json` from `main` when someone opens it, and its layer names match the Layers table of the app guide. Why: the map stays current with no republish, and no other repository file reaches the Pages site (D-102) | GitHub Pages, `setup/ARCHITECTURE/modules.json`, the app guide | The map shows old or wrong layers, or Pages publishes the whole repository |
 
-Rows 3, 4 (order inside `deploy.sh` and the step order in the workflow), 5, 8 and 12 are enforced by `api/tests/guide-deployment.test.js` (TEST-10). Rows 10 (the `claude/**` promotion, and that both test steps run before `Push main`) and 11 (the skill names both scripts and the folder) are enforced by the same file. The other rows are not.
+Rows 3, 4 (order inside `deploy.sh` and the step order in the workflow), 5, 8 and 12 are enforced by `api/tests/guide-deployment.test.js` (TEST-10). Rows 10 (the `claude/**` promotion, and that both test steps run before `Push main`) and 11 (the skill names both scripts and the folder) are enforced by the same file. Row 15 is enforced by the same file. The other rows are not.

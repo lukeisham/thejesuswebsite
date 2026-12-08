@@ -374,3 +374,29 @@ describe(`${GUIDE} cross-module table: template columns and row numbers`, () => 
     assert.deepEqual(numbers, expected, `${GUIDE}: the cross-module rows must be numbered 1 to ${rows.length} in order. Rule: ${GUIDE}, Cross-module behaviour.`);
   });
 });
+
+// ── Row 15: the module map publishes one page with the guide's layer names ────
+
+const PAGES_WORKFLOW = ".github/workflows/pages.yml";
+const MODULE_MAP = "modules.html";
+const APP_GUIDE = "setup/ARCHITECTURE/Website_guide.md";
+
+const layerPairs = (text, pattern) =>
+  [...text.matchAll(pattern)].map((m) => `${m[1]} ${m[2]}`).sort();
+
+describe(`${GUIDE} row 15: the module map`, () => {
+  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}`, () => {
+    const text = withoutHashComments(read(PAGES_WORKFLOW));
+    const copies = [...text.matchAll(/^\s*cp\s+(.+?)\s*$/gm)].map((m) => m[1]);
+    assert.deepEqual(copies, [`${MODULE_MAP} _site/index.html`], `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+    assert.match(text, /path:\s*_site\s*$/m, `${PAGES_WORKFLOW} must upload _site, not the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+  });
+
+  test(`${MODULE_MAP} has the layer numbers and names of ${APP_GUIDE}`, () => {
+    const table = read(APP_GUIDE).split("\n## 5. Layers\n")[1]?.split("\n## ")[0] ?? "";
+    const inGuide = layerPairs(table, /^\| (\d) \| ([^|]+?) \|/gm);
+    const inPage = layerPairs(read(MODULE_MAP), /layer: (\d), name: "([^"]+)"/g);
+    assert.ok(inGuide.length > 0, `${APP_GUIDE}: no layer rows found, so this scan cannot work.`);
+    assert.deepEqual(inPage, inGuide, `${MODULE_MAP} and ${APP_GUIDE} disagree on the layers. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+  });
+});

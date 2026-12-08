@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  Published to GitHub Pages as index.html by .github/workflows/pages.yml. nginx never serves it,
+  so it shares no stylesheet or script with frontend/ or admin/.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Modules — The Jesus Website</title>
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────── */
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#1f1d1a, #ece8df);
+      --muted: light-dark(#6b655b, #a49d90);
+      --paper: light-dark(#faf8f3, #171614);
+      --card: light-dark(#ffffff, #201e1b);
+      --line: light-dark(#ddd7cb, #37332d);
+      --link: light-dark(#7a3e12, #e0a06a);
+      --space-s: 0.5rem;
+      --space-m: 1rem;
+      --space-l: 2rem;
+      --radius: 6px;
+      --page-width: 70rem;
+      --card-min: 17rem;
+      --text-small: 0.85rem;
+      --font: system-ui, sans-serif;
+      --font-mono: ui-monospace, monospace;
+    }
+
+    /* ── Page ───────────────────────────────────────────────── */
+    body {
+      margin: 0 auto;
+      max-inline-size: var(--page-width);
+      padding: var(--space-l) var(--space-m);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.5;
+    }
+
+    a { color: var(--link); }
+    .summary, .layer-job { color: var(--muted); }
+
+    /* ── Layers ─────────────────────────────────────────────── */
+    .layer {
+      border-block-start: 2px solid var(--line);
+      margin-block-start: var(--space-l);
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr));
+      gap: var(--space-s);
+      align-items: start;
+    }
+
+    /* ── Module card ────────────────────────────────────────── */
+    .module {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--space-s) var(--space-m);
+
+      & summary { cursor: pointer; }
+    }
+
+    .file-count { color: var(--muted); font-size: var(--text-small); }
+
+    .file-list {
+      padding-inline-start: var(--space-m);
+      font-family: var(--font-mono);
+      font-size: var(--text-small);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Modules</h1>
+    <p class="summary" id="summary" role="status">Loading the module list…</p>
+    <div id="layers"></div>
+  </main>
+
+  <script type="module">
+    const REPO = "lukeisham/thejesuswebsite";
+    // Read from main at view time, so a change to modules.json needs no republish.
+    const SOURCE = `https://raw.githubusercontent.com/${REPO}/main/setup/ARCHITECTURE/modules.json`;
+    // Mirrors the Layers table in setup/ARCHITECTURE/Website_guide.md, top layer first.
+    const LAYERS = [
+      { layer: 4, name: "Wiring", job: "Assembles the app" },
+      { layer: 3, name: "Composed features", job: "Reads from several features" },
+      { layer: 2, name: "Features", job: "One thing a user can name" },
+      { layer: 1, name: "Foundations", job: "Used by features and knows nothing above" },
+    ];
+
+    const element = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+
+    // A modules.json entry that ends in "/" is a folder, which GitHub serves under /tree/.
+    const repoLink = (file, text = file) => {
+      const kind = file.endsWith("/") ? "tree" : "blob";
+      const encoded = file.split("/").map(encodeURIComponent).join("/");
+      return element("a", { href: `https://github.com/${REPO}/${kind}/main/${encoded}`, textContent: text });
+    };
+
+    const moduleCard = ({ name, guide, files }) => {
+      const card = element("details", { className: "module" },
+        element("summary", {},
+          element("strong", { textContent: name }), " ",
+          element("span", { className: "file-count", textContent: `${files.length} ${files.length === 1 ? "entry" : "entries"}` })));
+      if (guide) card.append(element("p", {}, repoLink(guide, "Read the guide")));
+      card.append(element("ul", { className: "file-list" }, ...files.map((file) => element("li", {}, repoLink(file)))));
+      return card;
+    };
+
+    const layerSection = ({ layer, name, job }, modules) =>
+      element("section", { className: "layer" },
+        element("h2", { textContent: `Layer ${layer}: ${name} (${modules.length})` }),
+        element("p", { className: "layer-job", textContent: job }),
+        element("div", { className: "module-grid" }, ...modules.map(moduleCard)));
+
+    const summary = document.getElementById("summary");
+    try {
+      const response = await fetch(SOURCE, { signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const { modules } = await response.json();
+      document.getElementById("layers").append(
+        ...LAYERS.map((layer) => layerSection(layer, modules.filter((m) => m.layer === layer.layer))));
+      summary.textContent =
+        `${modules.length} modules in ${LAYERS.length} layers. A module uses only its own layer or a lower one. Select a module to see its files.`;
+    } catch (error) {
+      console.error(`modules.html could not load ${SOURCE}:`, error);
+      summary.textContent = "The module list did not load. Reload the page to try again.";
+    }
+  </script>
+</body>
+</html>

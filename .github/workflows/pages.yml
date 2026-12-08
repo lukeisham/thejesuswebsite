@@ -1,0 +1,47 @@
+# Publishes modules.html, and no other file, to GitHub Pages as the public index page (D-102).
+# Needs no repository secret. The built-in workflow token gets pages:write and id-token:write,
+# which can only replace the Pages site.
+# A merge by promote-claude-branch.yml does not start this workflow, because a push made with
+# the workflow token starts no other workflow. Run it by hand after such a change to the page.
+name: Publish module map
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - modules.html
+      - .github/workflows/pages.yml
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Copy the page
+        run: |
+          mkdir _site
+          cp modules.html _site/index.html
+
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
