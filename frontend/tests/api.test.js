@@ -46,3 +46,26 @@ test("returns the API error string for a non-ok response", async () => {
 
   assert.deepEqual(result, { data: null, error: "boom" });
 });
+
+test("getAboutDates returns the stamped dates on success", async () => {
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(url);
+    return { ok: true, status: 200, json: async () => ({ created: "2026-01-01", edited: "2026-02-02" }) };
+  };
+  const { getAboutDates } = await load();
+
+  const result = await getAboutDates();
+
+  assert.equal(calls[0], "/assets/data/about-dates.json");
+  assert.deepEqual(result, { data: { created: "2026-01-01", edited: "2026-02-02" }, error: null });
+});
+
+test("getAboutDates reports a missing file without throwing", async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+  const { getAboutDates } = await load();
+
+  const result = await getAboutDates();
+
+  assert.deepEqual(result, { data: null, error: "Request failed (404)" });
+});

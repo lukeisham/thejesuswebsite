@@ -24,6 +24,8 @@ var Admin = globalScope.Admin;
  * Extract a human-readable message from an error response body.
  * Accepts a string body ({ error: "..." }) and the sendError body of
  * api/lib/error-handler.js ({ error: { code, message, detail?, context? } }).
+ * A field name from context is appended when the message does not name it,
+ * because the toast shows only the message and the field would be lost.
  *
  * @param {*} body — parsed JSON body (may be {})
  * @param {number} status — HTTP status, used in the fallback message
@@ -33,9 +35,27 @@ function extractErrorMessage(body, status) {
   const err = body && body.error;
   if (typeof err === "string" && err) return err;
   if (err && typeof err === "object" && typeof err.message === "string" && err.message) {
-    return err.message;
+    return withFieldName(err.message, err.context);
   }
   return "Request failed (" + status + ")";
+}
+
+/**
+ * Append " (field: <name>)" to a message that does not already name the field.
+ * Underscores are shown as spaces, because an admin reads this, and the message
+ * is searched for both spellings, ignoring case.
+ *
+ * @param {string} message
+ * @param {*} context — the error's context object (may be undefined)
+ * @returns {string}
+ */
+function withFieldName(message, context) {
+  const field = context && context.field;
+  if (typeof field !== "string" || !field) return message;
+  const lower = message.toLowerCase();
+  const spaced = field.replace(/_/g, " ").toLowerCase();
+  if (lower.includes(field.toLowerCase()) || lower.includes(spaced)) return message;
+  return message + " (field: " + field.replace(/_/g, " ") + ")";
 }
 
 Admin.api = {

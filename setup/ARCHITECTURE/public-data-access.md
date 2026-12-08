@@ -7,6 +7,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | The visitor session id saved under `_ajs_session_id` | `snapshot` | Browser session storage |
+| The `about-dates.json` file written by the deploy stamp script | `snapshot` | Public page shell |
 
 ## 2. Exposes
 
@@ -24,6 +25,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getArbor` | `export` | Arbor |
 | `getEsvPassage` | `export` | ESV verses |
 | `getSiteSettings`, `recordPageView` | `export` | Site chrome scripts |
+| `getAboutDates` | `export` | About and resources pages |
 | `readEmbeddedData` | `export` | Arbor, Evidence and challenge pages, Maps, Timeline |
 | `revalidateInBackground` | `export` | Arbor, Maps, Timeline |
 | `get`, `set` | `export` | Site chrome scripts |
@@ -38,5 +40,5 @@ Guide test: `api/tests/guide-public-data-access.test.js` covers rows 1 and 2 by 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | `frontend/assets/js/api.js` is the only frontend file that calls fetch() for data. `frontend/assets/js/about.js` is the one known exception, held in a list that only gets shorter | Every public page script (JS-5) | A request skips the shared error result, so a failed call looks like empty data |
+| 1 | `frontend/assets/js/api.js` is the only frontend file that calls fetch() for data | Every public page script (JS-5) | A request skips the shared error result, so a failed call looks like empty data |
 | 2 | The helpers in `frontend/assets/js/api.js` return a result with `data` and `error` and never throw (D-017) | Every public page script | A failed request throws in a page script that does not catch it, and the page stops drawing |

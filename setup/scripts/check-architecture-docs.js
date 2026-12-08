@@ -12,6 +12,8 @@
  *   node setup/scripts/check-architecture-docs.js --touched
  *     Reads your uncommitted changes and prints which docs make claims about
  *     the files you edited — i.e. your re-read list before calling work done.
+ *     A doc claims a file by naming its path, or by being a guide of the module
+ *     that lists it in modules.json (a converted guide names no paths).
  *
  * It cannot verify that a claim is TRUE, only that its anchors resolve. That is
  * deliberate: a checker that pretends to verify prose would be worse than none.
@@ -180,6 +182,15 @@ function changedFiles() {
   }
 }
 
+/** Guides of each module in modules.json that owns `file`, by name or by folder. */
+function moduleGuides(file, modules) {
+  const owns = (entry) => (entry.endsWith("/") ? file.startsWith(entry) : file === entry);
+  return modules
+    .filter((m) => m.files.some(owns))
+    .flatMap((m) => [m.guide, ...(m.topic_guides || [])])
+    .filter(Boolean);
+}
+
 function checkTouched() {
   const changed = changedFiles().filter((f) => !f.startsWith("setup/"));
   if (!changed.length) {
@@ -192,10 +203,13 @@ function checkTouched() {
     text: fs.readFileSync(doc, "utf8"),
   }));
 
+  const { modules } = JSON.parse(fs.readFileSync(path.join(DOCS_DIR, "modules.json"), "utf8"));
+
   const hits = new Map();
   for (const file of changed) {
+    const owned = moduleGuides(file, modules);
     for (const doc of docs) {
-      if (doc.text.includes(file)) {
+      if (doc.text.includes(file) || owned.includes(doc.rel)) {
         if (!hits.has(doc.rel)) hits.set(doc.rel, []);
         hits.get(doc.rel).push(file);
       }

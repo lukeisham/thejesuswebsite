@@ -4,9 +4,10 @@
 
 process.env.DB_PATH = ":memory:"; // not used, but suppress db config side effects
 
-const { test, describe } = require("node:test");
+const { test, describe, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const { execSync } = require("child_process");
 
@@ -18,15 +19,21 @@ const GENERATOR_PATH = path.resolve(
   "index.js",
 );
 
-const OUTPUT_DIR = path.resolve(
-  __dirname,
-  "..",
-  "..",
-  "frontend",
-  "assets",
-  "images",
-  "maps",
-);
+// The command line has no output option: it writes to ../../../frontend from its
+// own folder. A copy of the generator and the lib/ modules it requires therefore
+// writes inside the temp folder.
+function copyGenerator(root) {
+  for (const dir of ["scripts/generate-maps", "lib"]) {
+    fs.cpSync(path.resolve(__dirname, "..", dir), path.join(root, "api", dir), { recursive: true });
+  }
+  return path.join(root, "api", "scripts", "generate-maps", "index.js");
+}
+
+// The generator reads only the committed data/ and overlays/ files, so these
+// tests never download anything. Output goes to a temp folder: the tracked
+// SVGs in frontend/assets/images/maps are deployed artwork and must not change.
+const OUTPUT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "generate-maps-test-"));
+after(() => fs.rmSync(OUTPUT_DIR, { recursive: true, force: true }));
 
 const {
   projectPoint,
@@ -36,25 +43,14 @@ const {
   clipGeometryToBBox,
 } = require("../scripts/generate-maps/project");
 const { MAP_CONFIGS } = require("../scripts/generate-maps/map-configs");
+const { generateMap } = require("../scripts/generate-maps/index");
 
 describe("generate-maps smoke test", () => {
   test("generator produces a well-formed SVG for galilee", () => {
     const outPath = path.join(OUTPUT_DIR, "galilee.svg");
 
-    // Remove existing output so we can verify it was created fresh
-    if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
+    generateMap("galilee", OUTPUT_DIR);
 
-    // Run the generator for a single map
-    const result = execSync(`node "${GENERATOR_PATH}" galilee`, {
-      cwd: path.resolve(__dirname, ".."),
-      encoding: "utf8",
-      timeout: 15000,
-    });
-
-    assert.ok(
-      result.includes("galilee"),
-      "Generator output should mention the map key",
-    );
     assert.ok(fs.existsSync(outPath), "Generator should produce galilee.svg");
 
     const svg = fs.readFileSync(outPath, "utf8");
@@ -109,40 +105,30 @@ describe("generate-maps smoke test", () => {
   });
 
   test("generator rejects an unknown map key", () => {
-    let threw = false;
-    try {
-      execSync(`node "${GENERATOR_PATH}" atlantis`, {
-        cwd: path.resolve(__dirname, ".."),
-        encoding: "utf8",
-        timeout: 10000,
-        stdio: "pipe",
-      });
-    } catch (e) {
-      threw = true;
-      assert.ok(
-        e.stderr.includes("Unknown map key") ||
-          e.stdout.includes("Unknown map key") ||
-          e.status !== 0,
-        "Generator should error on unknown map key",
-      );
-    }
-    assert.ok(threw, "Generator should throw/exit for unknown map key");
+    assert.throws(
+      () =>
+        execSync(`node "${GENERATOR_PATH}" atlantis`, {
+          encoding: "utf8",
+          timeout: 10000,
+          stdio: "pipe",
+        }),
+      (error) => error.status === 1 && error.stderr.includes('Unknown map key: "atlantis"'),
+    );
+  });
+
+  test("the command line writes the named map", () => {
+    const root = path.join(OUTPUT_DIR, "cli");
+    execSync(`node "${copyGenerator(root)}" galilee`, { timeout: 15000, stdio: "pipe" });
+
+    const outPath = path.join(root, "frontend", "assets", "images", "maps", "galilee.svg");
+    assert.match(fs.readFileSync(outPath, "utf8"), /^<svg/);
   });
 
   test("all five canonical maps can be generated", () => {
-    // Remove all outputs first
     const keys = ["roman-empire", "levant", "judea", "galilee", "jerusalem"];
     for (const key of keys) {
-      const outPath = path.join(OUTPUT_DIR, `${key}.svg`);
-      if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
+      generateMap(key, OUTPUT_DIR);
     }
-
-    // Run without arguments to generate all
-    const result = execSync(`node "${GENERATOR_PATH}"`, {
-      cwd: path.resolve(__dirname, ".."),
-      encoding: "utf8",
-      timeout: 30000,
-    });
 
     for (const key of keys) {
       const outPath = path.join(OUTPUT_DIR, `${key}.svg`);
@@ -159,11 +145,6 @@ describe("generate-maps smoke test", () => {
         `${key}.svg (${sizeKB.toFixed(1)} KB) should be under 200 KB`,
       );
     }
-
-    assert.ok(
-      result.includes("Done"),
-      "Generator should print 'Done' after generating all maps",
-    );
   });
 });
 
@@ -308,12 +289,7 @@ describe("bbox clipping", () => {
 
 describe("jerusalem map — first-century plan", () => {
   test("regenerated jerusalem SVG contains wall paths and attribution", () => {
-    // Regenerate jerusalem only
-    execSync(`node "${GENERATOR_PATH}" jerusalem`, {
-      cwd: path.resolve(__dirname, ".."),
-      encoding: "utf8",
-      timeout: 15000,
-    });
+    generateMap("jerusalem", OUTPUT_DIR);
 
     const svgPath = path.join(OUTPUT_DIR, "jerusalem.svg");
     assert.ok(fs.existsSync(svgPath), "jerusalem.svg should exist");
@@ -353,11 +329,9 @@ describe("jerusalem map — first-century plan", () => {
 
 describe("generated SVG coordinate bounds", () => {
   test("no polygon/polyline coordinate falls outside viewBox + clip margin", () => {
-    execSync(`node "${GENERATOR_PATH}"`, {
-      cwd: path.resolve(__dirname, ".."),
-      encoding: "utf8",
-      timeout: 30000,
-    });
+    for (const key of Object.keys(MAP_CONFIGS)) {
+      generateMap(key, OUTPUT_DIR);
+    }
 
     // Matches CLIP_MARGIN_FRACTION in index.js, plus slack for label/hill
     // decorations that are placed by hand rather than projected.

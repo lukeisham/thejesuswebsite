@@ -123,13 +123,17 @@ function loadOverlay(mapKey) {
 /**
  * Generate a single map SVG.
  *
+ * The output directory is a parameter so the test suite can write to a temp
+ * folder instead of the tracked files in frontend/assets/images/maps.
+ *
  * @param {string} mapKey
+ * @param {string} [outputDir=OUTPUT_DIR] - Folder that receives `<mapKey>.svg`.
+ * @returns {void}
  */
-function generateMap(mapKey) {
+function generateMap(mapKey, outputDir = OUTPUT_DIR) {
   console.log(`Generating ${mapKey}...`);
   const cfg = getConfig(mapKey);
 
-  // Project data layers
   const projected = {};
   if (cfg.dataLayers) {
     const tolerance = cfg.simplifyTolerance != null ? cfg.simplifyTolerance : 0.01;
@@ -148,12 +152,10 @@ function generateMap(mapKey) {
   // Hand-drawn pixel overlay first, then the roads, boundaries and lakes projected from lon/lat.
   const overlaySVG = [loadOverlay(mapKey), buildGeoOverlay(mapKey, cfg)].filter(Boolean).join("\n");
 
-  // Build SVG
   const svg = buildSVG(cfg, mapped, overlaySVG);
 
-  // Write output
-  const outPath = path.join(OUTPUT_DIR, `${mapKey}.svg`);
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const outPath = path.join(outputDir, `${mapKey}.svg`);
+  fs.mkdirSync(outputDir, { recursive: true });
   fs.writeFileSync(outPath, svg, "utf8");
 
   const sizeKB = (Buffer.byteLength(svg, "utf8") / 1024).toFixed(1);
@@ -162,21 +164,26 @@ function generateMap(mapKey) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
-const args = process.argv.slice(2);
+// Guarded so that requiring this module (the tests do) never writes the tracked SVGs.
+if (require.main === module) {
+  const args = process.argv.slice(2);
 
-if (args.length > 0) {
-  const mapKey = args[0];
-  if (!MAP_CONFIGS[mapKey]) {
-    console.error(`Unknown map key: "${mapKey}".`);
-    console.error(`Valid keys: ${Object.keys(MAP_CONFIGS).join(", ")}`);
-    process.exit(1);
+  if (args.length > 0) {
+    const mapKey = args[0];
+    if (!MAP_CONFIGS[mapKey]) {
+      console.error(`Unknown map key: "${mapKey}".`);
+      console.error(`Valid keys: ${Object.keys(MAP_CONFIGS).join(", ")}`);
+      process.exit(1);
+    }
+    generateMap(mapKey);
+  } else {
+    console.log("Generating all five canonical map SVGs...\n");
+    const keys = Object.keys(MAP_CONFIGS);
+    for (const key of keys) {
+      generateMap(key);
+    }
+    console.log("\nDone.");
   }
-  generateMap(mapKey);
-} else {
-  console.log("Generating all five canonical map SVGs...\n");
-  const keys = Object.keys(MAP_CONFIGS);
-  for (const key of keys) {
-    generateMap(key);
-  }
-  console.log("\nDone.");
 }
+
+module.exports = { generateMap };

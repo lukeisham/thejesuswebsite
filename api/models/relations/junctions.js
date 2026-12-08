@@ -4,6 +4,7 @@
 // so they participate in the caller's transactions.
 
 const db = require("../../config");
+const { cachedStatement } = require("../model-helpers");
 
 // Aliased lists for the joins below: the junction row `j` also has an `id`.
 // Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
@@ -71,16 +72,6 @@ function assertWhitelisted(value, allowedSet, label) {
   }
 }
 
-// SQL-1: prepared statements are compiled on every db.prepare() call, so each
-// helper below caches its compiled statement in a module-scope Map keyed by
-// the validated (table, column...) combination — built lazily on first use
-// since the whitelist-validated combinations aren't known until called with
-// real arguments. Whitelist assertions still run on every call, unchanged,
-// before the cache is consulted.
-const getLinkedStatements = new Map();
-const getLinkedMlaSourcesStatements = new Map();
-const getLinkedIdentifiersStatements = new Map();
-
 /**
  * Fetch all linked rows for a given source, ordered by the order column then id.
  *
@@ -99,15 +90,10 @@ function getLinked(table, sourceColumn, orderColumn, sourceId) {
   assertWhitelisted(sourceColumn, JUNCTION_SOURCE_COLUMNS, "junction source column");
   assertWhitelisted(orderColumn, JUNCTION_ORDER_COLUMNS, "junction order column");
 
-  const key = `${table}|${sourceColumn}|${orderColumn}`;
-  let stmt = getLinkedStatements.get(key);
-  if (!stmt) {
-    stmt = db.prepare(
-      `SELECT * FROM ${table} WHERE ${sourceColumn} = ? ORDER BY ${orderColumn} ASC, id ASC`,
-    );
-    getLinkedStatements.set(key, stmt);
-  }
-  return stmt.all(sourceId);
+  return cachedStatement(
+    db,
+    `SELECT * FROM ${table} WHERE ${sourceColumn} = ? ORDER BY ${orderColumn} ASC, id ASC`,
+  ).all(sourceId);
 }
 
 /**
@@ -132,15 +118,10 @@ function getLinkedMlaSources(table, sourceColumn, orderColumn, sourceId) {
   assertWhitelisted(sourceColumn, JUNCTION_SOURCE_COLUMNS, "junction source column");
   assertWhitelisted(orderColumn, JUNCTION_ORDER_COLUMNS, "junction order column");
 
-  const key = `${table}|${sourceColumn}|${orderColumn}`;
-  let stmt = getLinkedMlaSourcesStatements.get(key);
-  if (!stmt) {
-    stmt = db.prepare(
-      `SELECT ${MLA_COLUMNS} FROM ${table} j JOIN mla_sources m ON j.mla_source_id = m.id WHERE j.${sourceColumn} = ? ORDER BY j.${orderColumn} ASC, j.id ASC`,
-    );
-    getLinkedMlaSourcesStatements.set(key, stmt);
-  }
-  return stmt.all(sourceId);
+  return cachedStatement(
+    db,
+    `SELECT ${MLA_COLUMNS} FROM ${table} j JOIN mla_sources m ON j.mla_source_id = m.id WHERE j.${sourceColumn} = ? ORDER BY j.${orderColumn} ASC, j.id ASC`,
+  ).all(sourceId);
 }
 
 /**
@@ -164,15 +145,10 @@ function getLinkedIdentifiers(table, sourceColumn, orderColumn, sourceId) {
   assertWhitelisted(sourceColumn, JUNCTION_SOURCE_COLUMNS, "junction source column");
   assertWhitelisted(orderColumn, JUNCTION_ORDER_COLUMNS, "junction order column");
 
-  const key = `${table}|${sourceColumn}|${orderColumn}`;
-  let stmt = getLinkedIdentifiersStatements.get(key);
-  if (!stmt) {
-    stmt = db.prepare(
-      `SELECT ${IDENTIFIER_COLUMNS} FROM ${table} j JOIN identifiers i ON j.identifier_id = i.id WHERE j.${sourceColumn} = ? ORDER BY j.${orderColumn} ASC, j.id ASC`,
-    );
-    getLinkedIdentifiersStatements.set(key, stmt);
-  }
-  return stmt.all(sourceId);
+  return cachedStatement(
+    db,
+    `SELECT ${IDENTIFIER_COLUMNS} FROM ${table} j JOIN identifiers i ON j.identifier_id = i.id WHERE j.${sourceColumn} = ? ORDER BY j.${orderColumn} ASC, j.id ASC`,
+  ).all(sourceId);
 }
 
 /**
@@ -202,12 +178,12 @@ function replaceLinks(
   assertWhitelisted(targetColumn, JUNCTION_TARGET_COLUMNS, "junction target column");
   assertWhitelisted(orderColumn, JUNCTION_ORDER_COLUMNS, "junction order column");
 
-  // Delete existing links.
-  db.prepare(`DELETE FROM ${table} WHERE ${sourceColumn} = ?`).run(sourceId);
+  cachedStatement(db, `DELETE FROM ${table} WHERE ${sourceColumn} = ?`).run(sourceId);
 
   if (!rows || rows.length === 0) return;
 
-  const insert = db.prepare(
+  const insert = cachedStatement(
+    db,
     `INSERT INTO ${table} (${sourceColumn}, ${targetColumn}, ${orderColumn})
      VALUES (@source, @target, @order)`,
   );

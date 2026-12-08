@@ -12,6 +12,8 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const { isAuthorized } = require("../lib/deploy-token");
+const ERRORS = require("../lib/error-codes");
+const { sendError } = require("../lib/error-handler");
 
 const router = express.Router();
 
@@ -21,10 +23,10 @@ router.get("/", (req, res) => {
   res.set("Cache-Control", "no-store");
 
   if (!process.env.DEPLOY_WEBHOOK_SECRET) {
-    return res.status(503).json({ error: "Deploy webhook not configured." });
+    return sendError(res, ERRORS.MISSING_ENV_VARIABLE);
   }
   if (!isAuthorized(req)) {
-    return res.status(401).json({ error: "Unauthorized." });
+    return sendError(res, ERRORS.MISSING_AUTH_TOKEN);
   }
 
   let status;
@@ -32,9 +34,10 @@ router.get("/", (req, res) => {
     status = JSON.parse(fs.readFileSync(STATUS_FILE, "utf8"));
   } catch (err) {
     if (err.code === "ENOENT") {
-      return res.status(404).json({ error: "No deploy status yet." });
+      return sendError(res, ERRORS.FILE_NOT_FOUND);
     }
-    return res.status(500).json({ error: `Cannot read deploy status: ${err.message}` });
+    console.error("GET /deploy-status failed to read deploy-status.json:", err);
+    return sendError(res, ERRORS.FILE_READ_FAILURE);
   }
   res.json(status);
 });

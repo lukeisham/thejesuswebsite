@@ -37,6 +37,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
 | `db` | `export` | Configuration |
+| `ERRORS`, `sendError` | `export` | Server core |
 | `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
 | `https://raw.githubusercontent.com` | `service` | Outside (the module list for the module map) |
 | `https://github.com` | `service` | Outside (the file links on the module map) |

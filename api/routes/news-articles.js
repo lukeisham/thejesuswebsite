@@ -24,6 +24,8 @@ function isAllowedNewsUrl(value) {
     if (typeof value !== 'string') return false;
     const trimmed = value.trim();
     if (!trimmed) return true;
+    // A value with no scheme parses as a relative path, so the scheme check alone would pass it.
+    if (/^www\./i.test(trimmed)) return false;
     try {
         return ALLOWED_URL_PROTOCOLS.has(new URL(trimmed, URL_PARSE_BASE).protocol);
     } catch {

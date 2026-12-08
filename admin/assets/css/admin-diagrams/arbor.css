@@ -1,22 +1,10 @@
 /* ==========================================================================
    Arbor Editor — Page Shell (Admin)
-   A full-height flex-column page shell so the arbor canvas fills the
-   viewport. The frontend palette tokens that arbor-canvas.css reads are in
+   Keyboard focus and connection states of the arbor editor. The full-height
+   page shell comes from timeline-canvas.css, through the `admin-diagram-page`
+   class on the <body> of arbor.html. The frontend palette tokens that arbor-canvas.css reads are in
    arbor-tokens.css, which admin/diagrams/arbor.html loads before this file.
    ========================================================================== */
-
-/* ── Page Shell ─────────────────────────────────────────────────────────────── */
-
-html,
-body {
-    height: 100%;
-    margin: 0;
-}
-
-body {
-    display: flex;
-    flex-direction: column;
-}
 
 /* ── Keyboard Accessibility: Focus Styling ──────────────────────────────────── */
 

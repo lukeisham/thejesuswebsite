@@ -11,8 +11,7 @@ const path = require("path");
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/public-data-access.md";
 const CLIENT = "frontend/assets/js/api.js";
-// Known break (JS-5): about.js fetches its dates file directly. Log it in the issue list before it is fixed.
-const BASELINE = ["frontend/assets/js/about.js"];
+const BASELINE = [];
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");

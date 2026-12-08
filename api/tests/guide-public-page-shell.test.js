@@ -12,24 +12,25 @@ const path = require("path");
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/public-page-shell.md";
 const STAMP_SCRIPT = "api/scripts/stamp-about-dates.js";
-const ABOUT_JS = "frontend/assets/js/about.js";
+// about.js reads the dates through api.js; the fetch URL lives there.
+const DATES_FETCHER = "frontend/assets/js/api.js";
 const DATES_NAME = "about-dates.json";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
 }
 
-/** Row 1: the stamp script writes the file that about.js fetches, under the same name. */
-function rowOneHolds(stampText, aboutText) {
+/** Row 1: the stamp script writes the file that the dates fetcher requests, under the same name. */
+function rowOneHolds(stampText, fetcherText) {
   const writesDates = stampText.includes(DATES_NAME) && /"frontend",\s*"assets",\s*"data"/.test(stampText);
-  const fetchesDates = aboutText.includes(`/assets/data/${DATES_NAME}`);
+  const fetchesDates = fetcherText.includes(`/assets/data/${DATES_NAME}`);
   return writesDates && fetchesDates;
 }
 
 describe(`${GUIDE} cross-module behaviour: the about dates file has one name`, () => {
-  test("row 1: stamp-about-dates.js writes the file that about.js fetches", () => {
+  test("row 1: stamp-about-dates.js writes the file that api.js fetches", () => {
     const stampText = read(STAMP_SCRIPT);
-    const aboutText = read(ABOUT_JS);
+    const fetcherText = read(DATES_FETCHER);
     assert.ok(
       stampText.includes(DATES_NAME),
       `${GUIDE} row 1: ${STAMP_SCRIPT} does not name ${DATES_NAME}.`,
@@ -39,8 +40,8 @@ describe(`${GUIDE} cross-module behaviour: the about dates file has one name`, (
       `${GUIDE} row 1: ${STAMP_SCRIPT} does not write under frontend/assets/data/.`,
     );
     assert.ok(
-      aboutText.includes(`/assets/data/${DATES_NAME}`),
-      `${GUIDE} row 1: ${ABOUT_JS} does not fetch /assets/data/${DATES_NAME}. The About page would lose its dates.`,
+      fetcherText.includes(`/assets/data/${DATES_NAME}`),
+      `${GUIDE} row 1: ${DATES_FETCHER} does not fetch /assets/data/${DATES_NAME}. The About page would lose its dates.`,
     );
   });
 });
@@ -48,9 +49,9 @@ describe(`${GUIDE} cross-module behaviour: the about dates file has one name`, (
 describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: a stamp script with another file name is rejected", () => {
     const stampText = read(STAMP_SCRIPT);
-    const aboutText = read(ABOUT_JS);
-    assert.ok(rowOneHolds(stampText, aboutText));
+    const fetcherText = read(DATES_FETCHER);
+    assert.ok(rowOneHolds(stampText, fetcherText));
     const renamed = stampText.split(DATES_NAME).join("about-dates-renamed.json");
-    assert.ok(!rowOneHolds(renamed, aboutText), "The check accepted a stamp script that writes another file name.");
+    assert.ok(!rowOneHolds(renamed, fetcherText), "The check accepted a stamp script that writes another file name.");
   });
 });

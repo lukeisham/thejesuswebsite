@@ -219,11 +219,9 @@ describe(`${GUIDE} row 8: one deploy at a time`, () => {
 
   test(`${WEBHOOK} answers 409 while a deploy runs`, () => {
     const text = read(WEBHOOK);
-    assert.match(
-      text,
-      /status\(409\)/,
-      `${WEBHOOK} no longer sends a 409. Two deploys could run together. Rule: ${GUIDE}, Cross-module behaviour row 8.`
-    );
+    const message = `${WEBHOOK} no longer sends a 409. Two deploys could run together. Rule: ${GUIDE}, Cross-module behaviour row 8.`;
+    assert.match(text, /ERRORS\.DEPLOY_IN_PROGRESS/, message);
+    assert.equal(require("../lib/error-codes").DEPLOY_IN_PROGRESS.httpStatus, 409, message);
   });
 });
 

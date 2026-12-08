@@ -367,8 +367,8 @@ const CATEGORY_1 = {
     code: "E-INPUT-039",
     category: 1,
     httpStatus: 400,
-    message: "The Article URL must be an http or https address.",
-    detail: "The news_article_url field was not a string, did not parse, or used another scheme.",
+    message: "The news article URL must start with http:// or https://.",
+    detail: "The news_article_url field was not a string, did not parse, used another scheme, or started with www. and no scheme.",
     severity: "error",
   },
 };
@@ -871,6 +871,26 @@ const CATEGORY_3 = {
     detail:
       "The global cap on sidecar requests was full (all slots running and the wait queue full), so the request was refused without calling the sidecar.",
     severity: "warning",
+  },
+
+  DEPLOY_IN_PROGRESS: {
+    code: "E-PERSIST-030",
+    category: 3,
+    httpStatus: 409,
+    message: "A deploy is already in progress. Try again when it finishes.",
+    detail:
+      "The deploy webhook refused a second deploy while one holds the deploy lock (api/routes/deploy-webhook.js).",
+    severity: "warning",
+  },
+
+  DEPLOY_SCRIPT_FAILURE: {
+    code: "E-PERSIST-031",
+    category: 3,
+    httpStatus: 500,
+    message: "The deploy failed. Check the deploy log on the server.",
+    detail:
+      "The git reset or deploy.sh run exited non-zero or could not start. context.output holds the captured log, context.exitCode the exit code and context.spawnError why a run could not start.",
+    severity: "error",
   },
 };
 

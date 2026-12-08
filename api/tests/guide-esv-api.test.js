@@ -49,7 +49,8 @@ const BROWSER_FILES = [
   ...listFiles("admin", [".js", ".html"]),
 ];
 const FRONTEND_HTML = listFiles("frontend", [".html"]);
-const FRONTEND_JS = listFiles("frontend", [".js"]);
+// Shipped scripts only: a test that names data-esv-ref builds no page markup.
+const FRONTEND_JS = listFiles("frontend", [".js"]).filter((f) => !f.includes("/tests/"));
 
 // ── Row 1: the browser reaches ESV only through getEsvPassage() ───────────────
 
@@ -60,8 +61,8 @@ const ESV_KEY = /ESV_API_KEY/g;
 
 describe(`${GUIDE} row 1: browser reaches ESV only through api.js`, () => {
   test("finds browser files to scan", () => {
-    assert.ok(BROWSER_FILES.length > 0, "No .js or .html files found under frontend/ or admin/.");
-    assert.ok(BROWSER_FILES.includes(ESV_CLIENT), `${ESV_CLIENT} not found.`);
+    assert.ok(BROWSER_FILES.length > 0, `frontend/:1 holds no .js or .html file. Rule: ${GUIDE}, Cross-module behaviour row 1.`);
+    assert.ok(BROWSER_FILES.includes(ESV_CLIENT), `${ESV_CLIENT}:1 not found. Rule: ${GUIDE}, Cross-module behaviour row 1.`);
   });
 
   test("only api.js names api.esv.org or /esv/", () => {
@@ -111,9 +112,9 @@ describe(`${GUIDE} rows 2 and 4: static data-esv-ref elements`, () => {
   });
 
   test("finds frontend HTML to scan", () => {
-    assert.ok(FRONTEND_HTML.length > 0, "No .html files found under frontend/.");
+    assert.ok(FRONTEND_HTML.length > 0, `frontend/:1 holds no .html file. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
     const withRef = FRONTEND_HTML.filter((f) => read(f).includes("data-esv-ref"));
-    assert.ok(withRef.length > 0, "No frontend HTML file contains data-esv-ref, so the scan is empty.");
+    assert.ok(withRef.length > 0, `frontend/:1 has no data-esv-ref page, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
   });
 
   test("every data-esv-ref element has fallback text", () => {
@@ -188,8 +189,8 @@ describe(`${GUIDE} row 3: scripts that build data-esv-ref markup call enhanceEsv
   const builders = FRONTEND_JS.filter((f) => f !== ESV_MODULE && read(f).includes("data-esv-ref"));
 
   test("finds scripts to scan", () => {
-    assert.ok(FRONTEND_JS.includes(ESV_MODULE), `${ESV_MODULE} not found.`);
-    assert.ok(builders.length > 0, "No frontend script builds data-esv-ref markup, so the scan is empty.");
+    assert.ok(FRONTEND_JS.includes(ESV_MODULE), `${ESV_MODULE}:1 not found. Rule: ${GUIDE}, Cross-module behaviour row 3.`);
+    assert.ok(builders.length > 0, `frontend/assets/js/:1 has no data-esv-ref builder, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 3.`);
   });
 
   for (const file of builders) {
@@ -256,7 +257,7 @@ describe(`${GUIDE} row 6: pages with data-esv-ref load esv_verse.js`, () => {
   });
 
   test("finds pages to scan", () => {
-    assert.ok(needsScript.length > 0, "No frontend page carries data-esv-ref, so the scan is empty.");
+    assert.ok(needsScript.length > 0, `frontend/:1 has no page that needs the script, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 6.`);
   });
 
   for (const file of needsScript) {

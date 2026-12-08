@@ -6,9 +6,10 @@
 // Runs `git log --follow --format=%aI` against the file (newest-first),
 // taking the last line (oldest commit) as "created" and the first line
 // (most recent commit) as "edited". Writes both as ISO dates to
-// frontend/assets/data/about-dates.json, which about.js fetches at runtime
-// and feeds into the same shared renderCreatedEditedLine util used by the
-// DB-backed detail pages.
+// frontend/assets/data/about-dates.json. getAboutDates() in
+// frontend/assets/js/api.js fetches that path for about.js, which feeds the
+// dates into the renderCreatedEditedLine util that the DB-backed detail pages
+// also use.
 //
 // Run:  npm run stamp-about-dates   or   node scripts/stamp-about-dates.js
 

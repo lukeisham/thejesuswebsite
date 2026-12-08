@@ -1,9 +1,9 @@
-// Arbor edges data access — all SQL for the `arbor_edges` table lives here.
+// Arbor data access — all SQL for `arbor_edges` and `arbor_nodes` lives here.
+// It also reads `evidence` (Evidence records) for node text and publish state.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
-const evidenceModel = require("./evidence.model");
 const { pickWritable, runUpdate, cachedStatement } = require("./model-helpers");
 const ERRORS = require("../lib/error-codes");
 
@@ -257,17 +257,14 @@ function reorderEdges(edges) {
 function getNodesAndEdges({ includeDrafts } = {}) {
   const edges = getAllEdges();
 
-  // Collect unique evidence IDs from both sides of edges
   const idSet = new Set();
   for (const edge of edges) {
     idSet.add(edge.source_id);
     idSet.add(edge.target_id);
   }
 
-  // Also include evidence placed on the canvas without any edges yet
-  // (e.g. a holding-pen chip dropped standalone). Without this, such
-  // nodes have an arbor_nodes row — so they leave the pen — but never
-  // render on the canvas, becoming invisible "ghost" nodes.
+  // A node placed with no edge has left the holding pen, so without these rows
+  // it would show nowhere.
   const placedRows = cachedStatement(
     db,
     "SELECT evidence_id FROM arbor_nodes",
@@ -276,54 +273,28 @@ function getNodesAndEdges({ includeDrafts } = {}) {
     idSet.add(row.evidence_id);
   }
 
-  // For admin (includeDrafts), also include all evidence that has NOT been placed
-  // or connected yet, so editors can see everything available in the holding pen
-  // conceptually, even when viewing the canvas. This ensures unplaced evidence
-  // isn't silently hidden. The holding pen endpoint (getUnplacedEvidence) will
-  // show these explicitly, but having them here prevents blind spots.
+  // The admin canvas also gets unplaced evidence, so nothing is hidden from an editor.
   if (includeDrafts) {
-    const allEvidence = db
-      .prepare("SELECT id FROM evidence")
-      .all();
-    for (const row of allEvidence) {
+    for (const row of cachedStatement(db, "SELECT id FROM evidence").all()) {
       idSet.add(row.id);
     }
   }
 
-  // Fetch all node positions in one query
-  const positions = new Map();
-  if (idSet.size > 0) {
-    const posRows = db
-      .prepare(
-        `SELECT evidence_id, x, y FROM arbor_nodes WHERE evidence_id IN (${[...idSet].map(() => "?").join(",")})`,
-      )
-      .all(...idSet);
-    for (const row of posRows) {
-      positions.set(row.evidence_id, { x: row.x, y: row.y });
-    }
-  }
+  // The ids go in as one JSON value, so the statement text is fixed and cacheable.
+  const rows = cachedStatement(
+    db,
+    `SELECT e.id, e.title, e.slug, e.primary_verse, e.description, e.published_draft, an.x, an.y
+       FROM evidence e
+       LEFT JOIN arbor_nodes an ON an.evidence_id = e.id
+      WHERE e.id IN (SELECT value FROM json_each(?))`,
+  ).all(JSON.stringify([...idSet]));
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
 
-  // Fetch full evidence rows for each unique ID
-  const nodes = [];
-  for (const id of idSet) {
-    const evidence = evidenceModel.getById(id);
-    // Public: only published evidence. Admin: drafts included.
-    if (evidence && (includeDrafts || evidence.published_draft === 1)) {
-      const pos = positions.get(id) || null;
-      nodes.push({
-        id: evidence.id,
-        title: evidence.title,
-        slug: evidence.slug,
-        primary_verse: evidence.primary_verse,
-        description: evidence.description,
-        published_draft: evidence.published_draft,
-        x: pos ? pos.x : null,
-        y: pos ? pos.y : null,
-      });
-    }
-  }
+  // Node order follows idSet (edge ends first), not the order of the query.
+  const nodes = [...idSet]
+    .map((id) => rowsById.get(id))
+    .filter((row) => row && (includeDrafts || row.published_draft === 1));
 
-  // Filter edges to only those where both source and target are included
   const nodeIds = new Set(nodes.map((n) => n.id));
   const filteredEdges = edges.filter(
     (e) => nodeIds.has(e.source_id) && nodeIds.has(e.target_id),

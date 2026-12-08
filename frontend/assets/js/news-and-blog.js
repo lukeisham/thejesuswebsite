@@ -42,7 +42,9 @@ async function init() {
 
   const [newsResult, blogResult] = await Promise.all([
     getNewsArticles(),
-    getBlogPosts(),
+    // With `limit`, the route answers { items, ... } and not a bare array
+    // (paginate() in api/models/model-helpers.js).
+    getBlogPosts({ limit: 3 }),
   ]);
 
   if (newsResult.error || blogResult.error) {
@@ -54,7 +56,7 @@ async function init() {
   hideLoading();
 
   const latestNews = (newsResult.data || []).slice(0, 5);
-  const latestBlog = (blogResult.data || []).slice(0, 3);
+  const latestBlog = blogResult.data?.items || [];
 
   if (latestNews.length > 0) renderNewsRows(latestNews);
   if (latestBlog.length > 0) renderBlogRows(latestBlog);

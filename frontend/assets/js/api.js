@@ -284,6 +284,25 @@ export async function getSiteSettings() {
   return request("/site-settings");
 }
 
+// ─── Static data files ────────────────────────────────────────────────────────
+
+/**
+ * Git-stamped Created and Edited dates for the static About page. The file is
+ * written by the deploy-time stamp script, so it is missing on local dev until
+ * the first deploy; the caller must render the page without it.
+ *
+ * @returns {Promise<ApiResult>} `data` is `{ created, edited }` on success.
+ */
+export async function getAboutDates() {
+  try {
+    const res = await fetch("/assets/data/about-dates.json");
+    if (!res.ok) return { data: null, error: `Request failed (${res.status})` };
+    return { data: await res.json(), error: null };
+  } catch (err) {
+    return { data: null, error: err.message || "Network error" };
+  }
+}
+
 // ─── Embedded Data (SR-3: first-paint content) ───────────────────────────────
 
 /**

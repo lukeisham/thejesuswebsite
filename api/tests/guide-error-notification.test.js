@@ -31,8 +31,6 @@ const RAW_ERROR_BODY = /\.json\(\s*\{[^}]*?\berror\s*:/g;
 
 // Routes that may send a raw `{ error: "text" }` body, with the reason.
 const RAW_ERROR_EXCEPTIONS = {
-  "deploy-webhook.js": "Deploy route, not a content or admin route (guide row 3).",
-  "deploy-status.js": "Deploy route, not a content or admin route (guide row 3).",
   "dev-bypass.js": "Dev-login route, not a content or admin route (guide row 3).",
 };
 

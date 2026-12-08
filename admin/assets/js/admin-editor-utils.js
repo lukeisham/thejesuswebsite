@@ -30,9 +30,10 @@ AdminEditorUtils.parseIdList = function (str) {
     });
 };
 
-// Admin scripts are classic scripts and cannot import the ES module
-// frontend/assets/js/utils/escape-html.js, so this is the admin's one escaper
-// (JS-6). It must produce the same output as that module; the test in
+// Admin scripts are classic scripts, so they cannot statically import the ES
+// module frontend/assets/js/utils/escape-html.js, and the editors need an
+// escaper before a dynamic import() could resolve. This is the admin's one
+// escaper (JS-6). It must produce the same output as that module; the test in
 // admin/tests/admin-editor-utils.test.js compares the two.
 var ESCAPE_MAP = {
   "&": "&amp;",

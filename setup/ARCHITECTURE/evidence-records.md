@@ -19,7 +19,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence` | `route` | Public data access |
 | `GET /evidence/:slug` | `route` | Public data access, MCP server |
 | `PUT /evidence/:id` | `route` | Admin editor parts |
-| `evidenceModel`, `getById` | `export` | Publishing, Arbor, Maps |
+| `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `ALL_COLUMNS` | `export` | Timeline |
 | `evidence` | `table` | Arbor, Collections, Maps, Publishing, Timeline |
 

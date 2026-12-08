@@ -28,6 +28,8 @@ const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 const { isAuthorized } = require("../lib/deploy-token");
+const ERRORS = require("../lib/error-codes");
+const { sendError } = require("../lib/error-handler");
 
 const router = express.Router();
 
@@ -72,15 +74,15 @@ router.post("/", (req, res) => {
     console.error(
       "POST /deploy-webhook: DEPLOY_WEBHOOK_SECRET is not set — refusing all requests.",
     );
-    return res.status(503).json({ error: "Deploy webhook not configured." });
+    return sendError(res, ERRORS.MISSING_ENV_VARIABLE);
   }
 
   if (!isAuthorized(req)) {
-    return res.status(401).json({ error: "Unauthorized." });
+    return sendError(res, ERRORS.MISSING_AUTH_TOKEN);
   }
 
   if (deployInProgress) {
-    return res.status(409).json({ error: "A deploy is already in progress." });
+    return sendError(res, ERRORS.DEPLOY_IN_PROGRESS);
   }
   deployInProgress = true;
 
@@ -107,7 +109,13 @@ router.post("/", (req, res) => {
       `\n--- deploy ${new Date().toISOString()} spawn error ---\n${err.stack}\n`,
     );
     if (!res.headersSent) {
-      res.status(500).json({ status: "failed", error: err.message, output });
+      // A spawn failure leaves output empty, so the cause must travel with it
+      // for the Actions log (.github/workflows/deploy.yml prints the body).
+      sendError(res, ERRORS.DEPLOY_SCRIPT_FAILURE, {
+        output,
+        exitCode: null,
+        spawnError: err.message,
+      });
     }
   });
 
@@ -125,7 +133,7 @@ router.post("/", (req, res) => {
     if (res.headersSent) return;
 
     if (code !== 0) {
-      res.status(500).json({ status: "failed", exitCode: code, output });
+      sendError(res, ERRORS.DEPLOY_SCRIPT_FAILURE, { output, exitCode: code });
       return;
     }
 

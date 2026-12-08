@@ -189,6 +189,40 @@ describe("news_article_url scheme check", () => {
     assert.equal((await stored("js-url-put")).news_article_url, "https://example.org/story");
   });
 
+  test("POST with a www. URL that has no scheme returns 400 E-INPUT-039 and stores nothing", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/news-articles",
+      body: { slug: "www-url-post", news_article_url: "www.example.org/story" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-039");
+    assert.equal(await stored("www-url-post"), undefined);
+  });
+
+  test("PUT with a www. URL that has no scheme returns 400 and keeps the stored URL", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/news-articles",
+      body: { slug: "www-url-put", news_article_url: "https://example.org/story" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: `/news-articles/${created.body.id}`,
+      body: { news_article_url: "  WWW.example.org/story" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-039");
+    assert.equal((await stored("www-url-put")).news_article_url, "https://example.org/story");
+  });
+
   test("POST with an https URL passes and stores it", async () => {
     const result = await request(createApp(), {
       method: "POST",

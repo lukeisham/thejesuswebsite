@@ -72,6 +72,7 @@ describe("POST /deploy-webhook", () => {
     const app = buildApp();
     const res = await makeRequest(app, "/deploy-webhook", { token: "anything" });
     assert.equal(res.status, 503);
+    assert.equal(res.body.error.code, "E-PERSIST-008");
   });
 
   test("401 when no token is provided", async () => {
@@ -79,6 +80,7 @@ describe("POST /deploy-webhook", () => {
     const app = buildApp();
     const res = await makeRequest(app, "/deploy-webhook");
     assert.equal(res.status, 401);
+    assert.equal(res.body.error.code, "E-INPUT-012");
   });
 
   test("401 when the token is wrong (same length)", async () => {
@@ -88,6 +90,7 @@ describe("POST /deploy-webhook", () => {
       token: "wrong-horse-battery-staplex",
     });
     assert.equal(res.status, 401);
+    assert.equal(res.body.error.code, "E-INPUT-012");
   });
 
   test("401 when the token is wrong (different length)", async () => {
@@ -95,6 +98,7 @@ describe("POST /deploy-webhook", () => {
     const app = buildApp();
     const res = await makeRequest(app, "/deploy-webhook", { token: "short" });
     assert.equal(res.status, 401);
+    assert.equal(res.body.error.code, "E-INPUT-012");
   });
 
   // Only one deploy at a time. spawn is replaced by a fake child
@@ -146,10 +150,14 @@ describe("POST /deploy-webhook", () => {
 
       const second = await post();
       assert.equal(second.status, 409);
+      assert.equal(second.body.error.code, "E-PERSIST-030");
       assert.equal(children.length, 1);
 
       children[0].emit("close", 1);
-      assert.equal((await first).status, 500);
+      const failed = await first;
+      assert.equal(failed.status, 500);
+      assert.equal(failed.body.error.code, "E-PERSIST-031");
+      assert.equal(failed.body.error.context.exitCode, 1);
 
       const third = post();
       while (children.length === 1) await new Promise((r) => setTimeout(r, 5));

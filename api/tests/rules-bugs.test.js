@@ -7,8 +7,6 @@ const { read, tracked, source, stripComments, matches, assertOnlyListed } = requ
 const KNOWN_EMPTY_CATCH = {};
 const KNOWN_INLINE_ERRORS = {
   "api/routes/auth.js": [1, "issue 513"],
-  "api/routes/deploy-status.js": [4, "issue 512"],
-  "api/routes/deploy-webhook.js": [5, "issue 512"],
   "api/routes/dev-bypass.js": [5, "issue 513"],
   "api/server.js": [2, "issue 513"],
 };

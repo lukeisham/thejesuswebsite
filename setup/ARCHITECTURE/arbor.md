@@ -32,7 +32,6 @@ An admin links evidence items into a network. The editor and the public page dra
 | `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce`, `formatVerse` | `export` | Public DOM helpers, Public text helpers |
 | `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
-| `getById` | `export` | Evidence records |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam` | `export` | Server core |
 

@@ -20,10 +20,17 @@ function makeRequest(app, urlPath, { token } = {}) {
       const req = http.request(
         { hostname: "localhost", port, path: urlPath, method: "GET", headers },
         (res) => {
-          res.resume();
+          let data = "";
+          res.on("data", (chunk) => {
+            data += chunk;
+          });
           res.on("end", () => {
             closeTestServer(server).then(() =>
-              resolve({ status: res.statusCode, cache: res.headers["cache-control"] }),
+              resolve({
+                status: res.statusCode,
+                cache: res.headers["cache-control"],
+                body: JSON.parse(data),
+              }),
             );
           });
         },
@@ -62,6 +69,7 @@ describe("GET /deploy-status", () => {
     delete process.env.DEPLOY_WEBHOOK_SECRET;
     const res = await makeRequest(buildApp(), "/deploy-status", { token: "x" });
     assert.equal(res.status, 503);
+    assert.equal(res.body.error.code, "E-PERSIST-008");
   });
 
   test("401 when no token is provided, and never cached", async () => {
@@ -69,6 +77,7 @@ describe("GET /deploy-status", () => {
     const res = await makeRequest(buildApp(), "/deploy-status");
     assert.equal(res.status, 401);
     assert.equal(res.cache, "no-store");
+    assert.equal(res.body.error.code, "E-INPUT-012");
   });
 
   test("401 when the token is wrong", async () => {
@@ -77,6 +86,7 @@ describe("GET /deploy-status", () => {
       token: "wrong-horse-battery-staplex",
     });
     assert.equal(res.status, 401);
+    assert.equal(res.body.error.code, "E-INPUT-012");
   });
 });
 

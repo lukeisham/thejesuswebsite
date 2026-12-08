@@ -22,6 +22,7 @@ describe("createTestServer", () => {
 
     assert.ok(typeof port === "number");
     assert.ok(port > 0);
+    assert.equal(server.address().address, "127.0.0.1", "the tests connect to 127.0.0.1");
 
     // Verify the server is actually responding
     const body = await new Promise((resolve, reject) => {

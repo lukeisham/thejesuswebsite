@@ -52,10 +52,10 @@ const ANALYTICS_PATH = /["'`]\/analytics\b/g;
 
 describe(`${GUIDE} row 1: the frontend names /analytics only in api.js`, () => {
   test("finds frontend scripts to scan", () => {
-    assert.ok(FRONTEND_JS.includes(ANALYTICS_CLIENT), `${ANALYTICS_CLIENT} not found.`);
+    assert.ok(FRONTEND_JS.includes(ANALYTICS_CLIENT), `${ANALYTICS_CLIENT}:1 not found. Rule: ${GUIDE}, Cross-module behaviour row 1.`);
     assert.ok(
       read(ANALYTICS_CLIENT).includes("/analytics"),
-      `${ANALYTICS_CLIENT} no longer names /analytics, so the scan is empty.`
+      `${ANALYTICS_CLIENT}:1 no longer names /analytics, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 1.`
     );
   });
 
@@ -247,7 +247,7 @@ describe(`${GUIDE} row 9: human statistics share one predicate`, () => {
 
   test("every export is scanned or listed as a non-query helper", () => {
     const exported = text.match(/module\.exports\s*=\s*\{([^}]*)\}/)?.[1].split(",").map((n) => n.trim()).filter(Boolean) ?? [];
-    assert.ok(exported.length > 0, `${MODEL} module.exports not found, so the scan is empty.`);
+    assert.ok(exported.length > 0, `${MODEL}:1 has no module.exports, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
     const unknown = exported.filter((n) => !functions[n] && !(n in NON_QUERY_HELPERS));
     assert.deepEqual(
       unknown,
@@ -278,7 +278,7 @@ describe(`${GUIDE} row 9: human statistics share one predicate`, () => {
         }
       }
     }
-    assert.ok(selects > 0, `${MODEL} has no SELECT outside HUMAN_EXEMPT, so the scan is empty.`);
+    assert.ok(selects > 0, `${MODEL}:1 has no SELECT outside HUMAN_EXEMPT, so the scan is empty. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
     assert.deepEqual(
       hits,
       [],
@@ -421,8 +421,8 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
   });
 
   test("finds routes to scan", () => {
-    assert.ok(routes.some((r) => r.method === "post"), `No POST route found in ${ROUTE}.`);
-    assert.ok(routes.some((r) => r.method === "get"), `No GET route found in ${ROUTE}.`);
+    assert.ok(routes.some((r) => r.method === "post"), `${ROUTE}:1 has no POST route. Rule: ${GUIDE}.`);
+    assert.ok(routes.some((r) => r.method === "get"), `${ROUTE}:1 has no GET route. Rule: ${GUIDE}.`);
   });
 
   test("the only POST route is rate limited and public", () => {

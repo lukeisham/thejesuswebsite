@@ -1,9 +1,12 @@
 // Shared server lifecycle helper for the API test suite.
 //
-// Eliminates the three root causes of intermittent test flakiness:
+// Removes four causes of intermittent test flakiness:
 //   1. Synchronous server.address() before the listener is ready
 //   2. server.close() without awaiting the close callback
 //   3. Port collisions from back-to-back listen(0) calls
+//   4. A listen with no host. macOS lets it take a port that another process
+//      holds on 127.0.0.1, and that process then answers the requests that the
+//      tests send to 127.0.0.1 (often with a 404)
 //
 // Usage (per-test pattern):
 //   const { createTestServer, closeTestServer } = require("./helpers/test-server");
@@ -33,7 +36,7 @@ const http = require("http");
 function createTestServer(app) {
   return new Promise((resolve, reject) => {
     const server = http.createServer(app);
-    server.listen(0, () => {
+    server.listen(0, "127.0.0.1", () => {
       const port = server.address().port;
       resolve({ server, port });
     });

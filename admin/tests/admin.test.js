@@ -176,7 +176,6 @@ test("computeSparkline with all-zero values maps all to bottom", function () {
    ───────────────────────────────────────────────────────────────────────────── */
 
 test("AdminAuth.getToken returns null (cookie auth)", function () {
-  // Simulate the trivial getter
   var getToken = function () {
     return null;
   };
@@ -308,4 +307,33 @@ test("Admin.slugify handles realistic Wikipedia titles", function () {
     "historical-jesus-scholar-overview",
   );
   assert.strictEqual(Admin.slugify("Resurrection of Jesus"), "resurrection-of-jesus");
+});
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Error messages thrown by Admin.api
+   ───────────────────────────────────────────────────────────────────────────── */
+
+// admin.js calls the AdminHttp global from admin-http.js, so a fake one stands in.
+async function postError(error) {
+  global.AdminHttp = {
+    request: async () => ({ ok: false, status: 400, json: async () => ({ error }) }),
+  };
+  try {
+    await Admin.api.post("/things", {});
+  } catch (err) {
+    return err.message;
+  } finally {
+    delete global.AdminHttp;
+  }
+  assert.fail("Admin.api.post should have thrown");
+}
+
+test("an error message gains the field that it does not name", async function () {
+  const message = await postError({ message: "Invalid value.", context: { field: "challenge_id" } });
+  assert.strictEqual(message, "Invalid value. (field: challenge id)");
+});
+
+test("an error message that names the field is left alone", async function () {
+  const message = await postError({ message: "Display name is required.", context: { field: "display_name" } });
+  assert.strictEqual(message, "Display name is required.");
 });
