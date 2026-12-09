@@ -17,7 +17,6 @@ const KNOWN_HISTORY = {
   "Wikipedia algorithm/classifier/export.py": [1, "issue 510"],
   "Wikipedia algorithm/families/export.py": [1, "issue 510"],
   "Wikipedia algorithm/scripts/rank_diff.py": [2, "issue 510"],
-  "Wikipedia algorithm/vector-sidecar/app.py": [2, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/embedder.py": [1, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/store.py": [1, "issue 510"],
   "api/lib/vector-sidecar-client.js": [2, "issue 510"],

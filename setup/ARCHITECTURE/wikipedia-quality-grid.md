@@ -1,6 +1,6 @@
 # Wikipedia quality grid
 
-A reader sees ranked Wikipedia articles and why each ranks where it does. The page turns stored signal points into a grid and a score, and gives AI agents and the clipboard the same data.
+A reader sees ranked Wikipedia articles and why each ranks where it does. AI agents and readers who copy it get the same evidence.
 
 ## 1. Receives
 
@@ -44,7 +44,7 @@ Guide tests: `api/tests/guide-wikipedia-quality-grid.test.js` covers these rows,
 | 3 | The grid column count in `wikipedia-quality-grid.css` equals `GRID_COLUMNS`, and the up and down steps in `ARROW_STEP` come from `GRID_COLUMNS` | None (inside this module) | Arrow keys move to the wrong cell |
 | 4 | `frontend/debate/wikipedia.html` links `animations.css`, which has the only reduced-motion rule (D-021) | Shared style sheets (`frontend/assets/css/base/animations.css`) | The tooltip still moves for readers who turned motion off |
 | 5 | The tier and band thresholds in `wikipedia.js` equal the values in `setup/STYLE_GUIDE/content-patterns.md` §9.14 | Style guide | The spec is wrong, and a later edit moves the code back |
-| 6 | `SIGNAL_FAMILY_WHITELIST` equals the keys of `FAMILY_STORE_MAP` in `Wikipedia algorithm/vector-sidecar/families.py` | Wikipedia algorithm | A real family is refused, or an unknown one reaches the sidecar and fails |
+| 6 | `SIGNAL_FAMILY_WHITELIST` equals the keys of `FAMILY_STORE_MAP` in `Wikipedia algorithm/vector-sidecar/family_registry.py` | Wikipedia algorithm | A real family is refused, or an unknown one reaches the sidecar and fails |
 | 7 | Each code that `api/lib/vector-sidecar-client.js` puts in a `VectorSidecarError` has an entry in `api/lib/error-codes.js` | Wikipedia algorithm, Server core | A sidecar failure of that kind gets no registry error, and only that rare path shows it |
 | 8 | `api/routes/publish.js` publishes through `wikipediaModel.update()`, so `published_draft` stays in `WRITABLE_COLUMNS` | Publishing | The publish call succeeds, and the article does not change |
 | 9 | Admin rank rows have the classes `draggable-row` and `drag-handle`, and `admin/assets/css/wikipedia.css` styles the `dragging` and `drop-target` classes that `AdminRanking` sets | Admin ranking | Dragging stops, or shows no drop position |

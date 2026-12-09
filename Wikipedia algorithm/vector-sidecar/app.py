@@ -1,13 +1,13 @@
 """Vector sidecar — live nearest-neighbour signal classification.
 
-Serves Plan 4/5's FAISS vector stores over localhost HTTP so the Node API
+Serves the FAISS vector stores over localhost HTTP so the Node API
 can classify arbitrary text against a signal family live, instead of only
 during the offline scoring pipeline. Binds to 127.0.0.1 only — never a
 public interface — since only the Node API on the same host should reach
-it (see wikipedia-v2-09-vps-vector-store-serving.md).
+it. api/lib/vector-sidecar-client.js is that caller.
 
-Note on scope (repurposed from the original plan draft): the FAISS stores
-built by Plans 4/5 hold hand-authored *calibration exemplars* per family
+Scope: the FAISS stores
+hold hand-authored *calibration exemplars* per family
 (a few dozen reference passages each), not per-article embeddings — there
 is no "find Wikipedia articles related to this one" capability here, and
 building one would need a new per-article embedding store that doesn't
@@ -32,17 +32,17 @@ the pm2 process.
                           correct in production — see above)
   MODEL_DIR               default <this file's dir>/../model (same caveat)
   MAX_TEXT_LENGTH         default 2000 (characters; bounds embedding cost)
-  VECTOR_SIDECAR_THREADS  default 1 (CPU threads per embedding; issue #240)
+  VECTOR_SIDECAR_THREADS  default 1 (CPU threads per embedding)
   VECTOR_SIDECAR_MAX_CONCURRENT
                           default 2 (embeddings that run at the same time;
-                          other requests wait their turn; issue #242)
+                          other requests wait their turn)
 """
 
 import os
 
 # Limit the OpenMP/BLAS thread pools of numpy and FAISS. These variables are
 # read only when those libraries load, so they must be set before the imports
-# below. setdefault lets the pm2 environment override them (issue #240).
+# below. setdefault lets the pm2 environment override them.
 _THREADS = os.environ.get("VECTOR_SIDECAR_THREADS", "1")
 for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_var, _THREADS)
@@ -58,7 +58,7 @@ from fastapi import FastAPI, HTTPException  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from embedder import Embedder  # noqa: E402
-from families import FAMILY_STORE_MAP, FLAT_STORES, NN_NEGATIVE_THRESHOLD, T_FIRE, T_STRONG  # noqa: E402
+from family_registry import FAMILY_STORE_MAP, FLAT_STORES, NN_NEGATIVE_THRESHOLD, T_FIRE, T_STRONG  # noqa: E402
 from store import VectorStore  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -86,8 +86,8 @@ _stores: dict[str, VectorStore] = {}
 _init_lock = threading.Lock()
 
 # Caps how many embed+search runs happen at the same time. /query runs in a
-# threadpool of about 40 threads, so without this cap a burst of requests ran
-# in parallel and fought for the same cores (issue #242).
+# threadpool of about 40 threads, so without this cap a burst of requests runs
+# in parallel and fights for the same cores.
 _compute_slots = threading.BoundedSemaphore(MAX_CONCURRENT)
 
 
@@ -107,7 +107,7 @@ def get_embedder() -> Embedder:
 
 
 def get_store(store_name: str) -> VectorStore:
-    """Lazily load a store on first request for it (per the plan's task)."""
+    """Lazily load a store on first request for it."""
     with _init_lock:
         if store_name not in _stores:
             if store_name in FLAT_STORES:
@@ -150,7 +150,7 @@ class QueryResponse(BaseModel):
 
 
 def compute_verdict(results: list[dict]) -> Verdict:
-    """Nearest-neighbour-label rule (Wikipedia_alogrithm_refractor.md:379):
+    """Nearest-neighbour-label rule:
     a query whose nearest neighbour is a negative exemplar (above the
     negative threshold) never fires, regardless of cosine value.
     """

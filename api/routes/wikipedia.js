@@ -13,7 +13,7 @@ const vectorSidecarClient = require('../lib/vector-sidecar-client');
 const router = express.Router();
 
 // Public family names the vector sidecar knows how to classify against.
-// Mirrors vector-sidecar/families.py's FAMILY_STORE_MAP keys — keep in sync.
+// Mirrors vector-sidecar/family_registry.py's FAMILY_STORE_MAP keys — keep in sync.
 const SIGNAL_FAMILY_WHITELIST = new Set([
     'data-bucket',
     'interpretation-bucket',
