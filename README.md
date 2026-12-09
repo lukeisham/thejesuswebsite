@@ -1,6 +1,6 @@
 # The Jesus Website
 
-Archival style webapp organising and presenting historical information about Jesus.
+This page introduces an archive of historical information about Jesus, and helps people use it, run it and contribute to it.
 
 [thejesuswebsite.org](https://thejesuswebsite.org)
 
@@ -38,6 +38,44 @@ See [mcp-server/README.md](mcp-server/README.md) for setup and usage.
 
 ---
 
-## 3. License
+## 3. Branches and pull requests
+
+A branch is a separate line of work, so you can make changes without a change to `main`, the shared version. A pull request (PR) asks to add those changes to `main`.
+
+### 3.1 Submit a pull request
+
+1. Create a branch from `main`. If you cannot write to the repository, first make a fork (your own copy on GitHub).
+2. Make your changes and commit them (save them in Git).
+3. Push the branch (upload it to GitHub).
+4. On GitHub, open a pull request from your branch into `main`. Say what you changed and why.
+
+### 3.2 Review and merge
+
+A reviewer reads the changes and chooses a result. To answer comments, push more commits to the same branch. The pull request updates itself.
+
+| Result | Meaning | What happens next |
+| :-- | :-- | :-- |
+| Comment | Feedback without a decision | The pull request stays open |
+| Approve | The reviewer accepts the changes | A person with write access can merge |
+| Request changes | The reviewer wants fixes | You push fixes and ask for a new review |
+| Close (a button, not a review) | The changes are declined | Nothing goes into `main` |
+
+A merge adds the changes to `main`. If both sides changed the same lines (a conflict), someone must resolve it before the merge. After the merge, you can delete the branch.
+
+### 3.3 Rules in this repository
+
+| Topic | Rule |
+| :-- | :-- |
+| Merge button | **Rebase and merge** only: it copies each commit onto `main` |
+| Review | GitHub does not enforce an approval |
+| Tests | A pull request starts no tests, so run them first (section 2.1) |
+| Deploy | A merge into `main` updates the live website |
+| `claude/**` branches | **No pull request or review.** A push merges into `main` and deploys, if the API, admin and frontend tests pass and there is no conflict |
+
+Do not start a branch name with `claude/` if you want a review.
+
+---
+
+## 4. License
 
 [CC BY-NC 4.0](LICENSE). You can share and adapt this work for non-commercial use, with credit.
