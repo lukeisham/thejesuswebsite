@@ -378,8 +378,10 @@ describe(`${GUIDE} row 8: the mobile breakpoint is one value`, () => {
     "frontend/assets/js/timeline/timeline-nav.js",
   ];
   const CSS_FILES = [
-    "frontend/assets/css/pages/timeline/timeline-responsive.css",
+    "frontend/assets/css/pages/timeline.css",
     "frontend/assets/css/pages/timeline/timeline-dots.css",
+    "frontend/assets/css/pages/timeline/timeline-labels.css",
+    "frontend/assets/css/pages/timeline/timeline-detail-panel.css",
   ];
 
   function mobileQuery(rel) {
@@ -672,7 +674,6 @@ describe(`${GUIDE} row 15: timeline stylesheets hold no weight, layer, opacity o
     "frontend/assets/css/pages/timeline/timeline-dots.css",
     "frontend/assets/css/pages/timeline/timeline-stacks.css",
     "frontend/assets/css/pages/timeline/timeline-labels.css",
-    "frontend/assets/css/pages/timeline/timeline-responsive.css",
     "frontend/assets/css/pages/timeline/timeline-detail-panel.css",
     "frontend/assets/css/components/timeline-era-headings.css",
     ...fs

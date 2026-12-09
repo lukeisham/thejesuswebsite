@@ -96,9 +96,8 @@ describe(`${GUIDE} §2.1: font-family is a token`, () => {
 describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {
   const LITERAL_WEIGHT = /font-weight:\s*(500|600|700)\b/g;
 
-  // Stylesheets that keep literal weights. The timeline styles are not yet on tokens.
-  const WEIGHT_EXEMPT = (rel) => /timeline/i.test(rel) || rel.endsWith("variables.css");
-  const WEIGHT_FILES = ALL_CSS.filter((rel) => !WEIGHT_EXEMPT(rel));
+  // The token files define the weights, so they hold the numbers.
+  const WEIGHT_FILES = ALL_CSS.filter((rel) => !rel.endsWith("variables.css"));
 
   test("the weight scan finds stylesheets", () => {
     assert.ok(WEIGHT_FILES.length > 0, `No stylesheets were scanned for font-weight. Rule: ${GUIDE} §2.6 (CSS-2).`);
