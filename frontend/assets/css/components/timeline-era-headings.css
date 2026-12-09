@@ -10,7 +10,6 @@
      --timeline-heading-* tokens in variables.css.
    - Vertical (mobile): headings are placed by JS inside .timeline-inner, left of
      the spine (the base rule below).
-   timeline-responsive.css overrides the heading colour in print.
    ========================================================================== */
 
 /* ── Vertical (mobile) headings ─────────────────────────────────────────── */
@@ -138,5 +137,11 @@
     .timeline-heading-band .timeline-era-bar,
     .timeline-heading-band .timeline-era-leader {
         --timeline-era-color: var(--color-black);
+    }
+
+    /* Ties the specificity of the era colour rules above, so it wins only
+       because it comes after them. */
+    .timeline-container .timeline-era-heading {
+        color: var(--color-black);
     }
 }

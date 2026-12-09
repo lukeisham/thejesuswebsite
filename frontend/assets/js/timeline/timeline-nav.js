@@ -16,7 +16,7 @@
 import { computePanForEra, getEraWorldBounds } from "./timeline-transform.js";
 import { setTransform } from "./timeline-zoom.js";
 
-/** Same query as timeline-zoom.js, timeline-render.js and the 767px rules in timeline-responsive.css. */
+/** Same query as timeline-zoom.js, timeline-render.js and the 767px rules in the timeline stylesheets. */
 const MOBILE_QUERY = "(max-width: 767px)";
 
 /**

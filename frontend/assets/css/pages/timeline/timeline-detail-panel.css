@@ -3,8 +3,7 @@
    Fixed-position overlay panel and hover tooltip.
    The markup is in evidence/timeline/*.html. timeline-interactions.js fills
    both elements and shows them by toggling `hidden`, and sets the tooltip's
-   inline `left` and `top`. The mobile placement of the panel is in
-   timeline-responsive.css.
+   inline `left` and `top`.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -81,4 +80,29 @@
 
 .timeline-detail-panel__link {
     display: inline-block;
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .timeline-tooltip,
+    .timeline-detail-panel,
+    .timeline-detail-panel__close {
+        display: none;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Mobile
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .timeline-detail-panel {
+        right: var(--space-sm);
+        bottom: var(--space-sm);
+        width: auto;
+        left: var(--space-sm);
+    }
 }

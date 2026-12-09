@@ -18,8 +18,8 @@
    rounds away to nothing — the tradeoff is that very-high-zoom lines render
    marginally thicker than their nominal 2px/1px.
    The `, 1` fallback keeps thickness correct even if JS hasn't set
-   the property yet (e.g. before first paint, or in mobile mode — see
-   timeline-responsive.css).
+   the property yet (e.g. before first paint, or in mobile mode). The
+   vertical era marker overrides its width in timeline.css.
    ------------------------------------------------------------------------- */
 
 .timeline-spine {
@@ -29,10 +29,6 @@
 .timeline-era-marker {
     width: max(1px, calc(1px / var(--timeline-zoom-scale, 1)));
 }
-
-/* Counter-scaling only touches thickness — color and opacity are untouched:
-   .timeline-spine keeps its var(--border-strong) background (timeline.css),
-   .timeline-era-marker keeps var(--border) at opacity: 0.6 (timeline.css). */
 
 /* -------------------------------------------------------------------------
    Pan Transition Suppression

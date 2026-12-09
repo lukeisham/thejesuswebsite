@@ -2,7 +2,7 @@
    Timeline Labels
    Event labels, leader lines, clustering modes, and label inner content.
    timeline-render.js (createLabel) builds each label and its title and meta
-   spans. Mobile (vertical) label placement is in timeline-responsive.css.
+   spans.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -104,4 +104,46 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .timeline-label-title,
+    .timeline-label-meta {
+        color: var(--color-black);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Mobile
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .timeline-label {
+        font-size: var(--timeline-label-font-size-mobile);
+        max-width: var(--timeline-label-max-width-mobile);
+    }
+
+    /* createLabel (timeline-render.js) adds .left or .right from the event's
+       X offset in vertical mode; the label sits beside the spine on that side. */
+    .timeline-label.left,
+    .timeline-label.right {
+        max-width: calc(50% - var(--space-lg));
+        white-space: normal;
+    }
+
+    .timeline-label.left {
+        transform: translate(-100%, -50%);
+        text-align: right;
+        padding-right: var(--space-sm);
+    }
+
+    .timeline-label.right {
+        transform: translate(0, -50%);
+        text-align: left;
+        padding-left: var(--space-sm);
+    }
 }

@@ -5,6 +5,9 @@
    pages/timeline/ and components/timeline-era-headings.css style the pieces
    it adds. The files under pages/timeline/ load after this one (see
    evidence/timeline/*.html) and override it at equal specificity.
+   The 767px breakpoint of each timeline stylesheet must match MOBILE_QUERY in
+   timeline-render.js, timeline-zoom.js and timeline-nav.js, which decide when
+   the vertical layout is built.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -77,7 +80,6 @@
 /* -------------------------------------------------------------------------
    Timeline World — Transform Wrapper (for Arbor-style zoom/pan)
    timeline-zoom.js writes the inline transform and --timeline-zoom-scale.
-   timeline-responsive.css turns the transform off in vertical mode.
    ------------------------------------------------------------------------- */
 
 .timeline-world {
@@ -142,4 +144,99 @@
     width: 1px;
     background: var(--border);
     opacity: var(--opacity-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .timeline-era-filters {
+        display: none;
+    }
+
+    .timeline-container {
+        overflow: visible;
+        cursor: auto;
+    }
+
+    .timeline-spine {
+        background: var(--color-black);
+    }
+
+    .timeline-era-marker {
+        background: var(--text-muted);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Mobile
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .timeline-header {
+        padding: var(--space-lg) var(--space-md) var(--space-sm);
+    }
+
+    .timeline-era-filters {
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    /* ---------------------------------------------------------------------
+       Vertical mode — spine runs top-to-bottom, natural page scroll.
+       timeline-render.js adds the --vertical classes when MOBILE_QUERY
+       matches.
+       --------------------------------------------------------------------- */
+
+    .timeline-container--vertical {
+        overflow-x: visible;
+        overflow-y: visible;
+        cursor: default;
+    }
+
+    .timeline-container--vertical:active {
+        cursor: default;
+    }
+
+    /* timeline-zoom.js does not scale the world on mobile, so the
+       counter-scaled sizes in timeline-line-stability.css use their fallback
+       of 1. */
+    .timeline-world {
+        transform: none;
+        transition: none;
+        /* Absolute above, which would collapse the width:100% vertical inner
+           built by timeline-render.js to 0 and leave the container at its
+           min-height. In flow, the container grows to the full height of the
+           vertical layout. */
+        position: relative;
+    }
+
+    .timeline-controls {
+        display: none;
+    }
+
+    .timeline-inner--vertical {
+        width: 100%;
+        min-height: 0;
+    }
+
+    /* buildVerticalLayout (timeline-render.js) sets the spine height inline. */
+    .timeline-spine--vertical {
+        top: 0;
+        left: 50%;
+        width: var(--timeline-rule-width);
+        transform: translateX(-50%);
+    }
+
+    /* The doubled class beats the counter-scaled `width` of
+       timeline-line-stability.css, which loads after this file. With one
+       class the divider would be 1px wide. */
+    .timeline-era-marker.timeline-era-marker--vertical {
+        top: auto;
+        bottom: auto;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 1px;
+    }
 }

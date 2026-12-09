@@ -237,8 +237,8 @@ export const initialEra =
   (typeof document !== "undefined" && document.body?.dataset?.initialEra) ||
   null;
 
-/** Same breakpoint as the 767px media queries in timeline-responsive.css and
- * timeline-dots.css, and as `MOBILE_QUERY` in timeline-zoom.js and
+/** Same breakpoint as the 767px media queries in the timeline stylesheets,
+ * and as `MOBILE_QUERY` in timeline-zoom.js and
  * timeline-nav.js. If they differ, the script builds one layout while the
  * stylesheet styles the other. */
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -343,7 +343,7 @@ export function showEmpty() {
  * Determine label side for vertical mode based on X offset.
  *
  * @param {number} xOffset - cross-axis pixels of the dot (`offsetYToPixels` or a cluster offset)
- * @returns {string} "left" or "right"; timeline-responsive.css styles both classes
+ * @returns {string} "left" or "right"; timeline-labels.css styles both classes
  */
 function labelSide(xOffset) {
   return xOffset <= 0 ? "left" : "right";
@@ -433,7 +433,7 @@ function createDot(event, style, isFiltered) {
  *
  * @param {Object} event
  * @param {string} posClass - "left" or "right" on the vertical layout (the side
- *   classes of timeline-responsive.css); "" on the horizontal layout, where
+ *   classes of timeline-labels.css); "" on the horizontal layout, where
  *   `layoutHorizontalLabels` sets `timeline-label--left` instead
  * @param {string} style - inline positioning style
  * @param {boolean} isFiltered
