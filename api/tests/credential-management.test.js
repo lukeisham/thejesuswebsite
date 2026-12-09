@@ -39,6 +39,7 @@ Module._cache[configPath] = {
 // Now it's safe to require modules that depend on ../config.
 const credentialModel = require("../models/credential.model");
 const auth = require("../middleware/auth");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 let server;
@@ -51,16 +52,16 @@ function startServer() {
     app.use(express.json());
     app.use("/passkey", passkeyRouter);
 
-    server = http.createServer(app);
-    server.listen(0, () => {
-      baseUrl = `http://localhost:${server.address().port}`;
+    createTestServer(app).then(({ server: running, port }) => {
+      server = running;
+      baseUrl = `http://127.0.0.1:${port}`;
       resolve();
     });
   });
 }
 
 function stopServer() {
-  return new Promise((resolve) => server.close(resolve));
+  return closeTestServer(server);
 }
 
 function req(method, urlPath, { body, cookie } = {}) {

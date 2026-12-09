@@ -167,6 +167,8 @@ The admin root is `14px`. Admin tokens are in px.
 | `--leading-heading` | 1.3 | Headings drawn at a fixed size |
 | `--tracking-caps` | 0.08em | Uppercase headings |
 
+Weights use these tokens, never a literal 500, 600 or 700. The guide test is `api/tests/guide-style-foundations.test.js` (§2.6).
+
 ---
 
 ## §3 Layout & Spacing

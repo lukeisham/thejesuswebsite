@@ -17,7 +17,7 @@
 .inline-citation a {
   color: var(--link);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .inline-citation a:hover {
@@ -41,7 +41,7 @@
   display: inline;
   padding: 1px 6px;
   font-size: var(--text-2xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--text-secondary);
   background: var(--bg-surface-alt);
   border: 1px solid var(--border);

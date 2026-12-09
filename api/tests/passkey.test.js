@@ -47,6 +47,7 @@ Module._cache[configPath] = {
 
 const credentialModel = require("../models/credential.model");
 const passkey = require("../routes/passkey");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 const validateHandle = passkey.validateHandle;
 const issueChallenge = passkey._issueChallenge;
@@ -303,16 +304,16 @@ function startIntServer() {
     app.use(express.json());
     app.use("/passkey", passkeyRouter);
 
-    intServer = http.createServer(app);
-    intServer.listen(0, () => {
-      intBaseUrl = `http://localhost:${intServer.address().port}`;
+    createTestServer(app).then(({ server: running, port }) => {
+      intServer = running;
+      intBaseUrl = `http://127.0.0.1:${port}`;
       resolve();
     });
   });
 }
 
 function stopIntServer() {
-  return new Promise((resolve) => intServer.close(resolve));
+  return closeTestServer(intServer);
 }
 
 function clearCreds() {

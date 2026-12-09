@@ -13,5 +13,5 @@
     border-radius: 10px;
     background: var(--admin-accent);
     color: var(--admin-accent-text);
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
 }

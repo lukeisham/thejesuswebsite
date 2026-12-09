@@ -43,7 +43,7 @@
 .news-title {
   font-family: var(--font-heading);
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--text-primary);
   margin-bottom: var(--space-sm);
 }
@@ -75,7 +75,7 @@
 
 .news-source-link a {
   font-size: var(--text-body);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--link);
   display: inline-flex;
   align-items: center;

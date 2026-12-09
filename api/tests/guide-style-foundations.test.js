@@ -91,6 +91,29 @@ describe(`${GUIDE} §2.1: font-family is a token`, () => {
   }
 });
 
+// ── §2.6: font-weight is a token, never a literal 500, 600 or 700 (CSS-2) ────
+
+describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {
+  const LITERAL_WEIGHT = /font-weight:\s*(500|600|700)\b/g;
+
+  // Stylesheets that keep literal weights. The timeline styles are not yet on tokens.
+  const WEIGHT_EXEMPT = (rel) => /timeline/i.test(rel) || rel.endsWith("variables.css");
+  const WEIGHT_FILES = ALL_CSS.filter((rel) => !WEIGHT_EXEMPT(rel));
+
+  test("the weight scan finds stylesheets", () => {
+    assert.ok(WEIGHT_FILES.length > 0, `No stylesheets were scanned for font-weight. Rule: ${GUIDE} §2.6 (CSS-2).`);
+  });
+
+  for (const rel of WEIGHT_FILES) {
+    test(`${rel} uses weight tokens, not literals`, () => {
+      const css = stripped(rel);
+      for (const m of css.matchAll(LITERAL_WEIGHT)) {
+        assert.fail(`${rel}:${lineOf(css, m.index)} has the literal "${m[0]}". Use var(--font-weight-…) or var(--admin-font-weight-…) from variables.css. Rule: ${GUIDE} §2.6, CSS-2.`);
+      }
+    });
+  }
+});
+
 // ── §4.1: media widths are the documented set ────────────────────────────────
 
 describe(`${GUIDE} §4.1: @media widths are the documented breakpoints`, () => {

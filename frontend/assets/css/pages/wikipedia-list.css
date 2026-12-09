@@ -51,7 +51,7 @@
   padding-bottom: var(--space-xs);
   border-bottom: 1px solid var(--border-strong);
   font-size: var(--text-2xs);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -101,7 +101,7 @@
 
 .wikipedia-rank-title {
   font-size: var(--text-h3);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   min-width: 0;
 }
 

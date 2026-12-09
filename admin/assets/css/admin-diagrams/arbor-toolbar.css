@@ -19,7 +19,7 @@
 }
 .admin-arbor-topbar h1 {
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
     margin: 0;
 }

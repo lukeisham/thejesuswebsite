@@ -516,15 +516,100 @@ describe("GET /analytics — aggregate stats", () => {
 
     assert.equal(result.status, 200);
     const topReferrerStat = result.body.stats.find(
-      (s) => s.label === "Top Referrer",
+      (s) => s.label === "Top Referrer Visits",
     );
-    assert.ok(topReferrerStat, "should have a Top Referrer stat");
+    assert.ok(topReferrerStat, "should have a Top Referrer Visits stat");
     // The external referrer (google.com) has 1 visit; the internal one
     // (thejesuswebsite.org) has 2 but should be excluded.
     assert.equal(
       topReferrerStat.value,
       1,
-      "Top Referrer value should match external-only count, not combined total",
+      "Top Referrer Visits value should match external-only count, not combined total",
     );
   });
+
+  test("returns the window start as since, at 00:00:00 UTC", async () => {
+    const app = createApp();
+    const cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
+
+    const result = await request(app, {
+      method: "GET",
+      path: "/analytics?days=7",
+      headers: { cookie },
+    });
+
+    assert.equal(result.status, 200);
+    assert.match(result.body.since, /^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/);
+    const sinceMs = Date.parse(result.body.since);
+    const todayMs = Date.parse(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
+    assert.equal(todayMs - sinceMs, 6 * 24 * 60 * 60 * 1000, "7 days include today and 6 days before it");
+  });
+});
+
+// ── ?since= input guard ─────────────────────────────────────────────────────
+
+describe("analytics ?since= input guard", () => {
+  const requireAuth = require("../middleware/auth");
+  const { INVALID_DATE_FORMAT } = require("../lib/error-codes");
+
+  const SINCE_ROUTES = [
+    "/analytics/summary",
+    "/analytics/top-referrers",
+    "/analytics/top-countries",
+    "/analytics/device-breakdown",
+    "/analytics/search-terms",
+    "/analytics/bot-stats",
+  ];
+
+  test("a since with no zone is read as UTC", async () => {
+    testDb.exec("DELETE FROM analytics");
+    testDb
+      .prepare("INSERT INTO analytics (page, session_id, visited_at) VALUES ('/p', 's1', '2026-01-10 01:00:00')")
+      .run();
+    const app = createApp();
+    const cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
+    const zone = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      const result = await request(app, {
+        method: "GET",
+        path: "/analytics/summary?since=2026-01-10T00:00:00",
+        headers: { cookie },
+      });
+      assert.equal(result.body.total_views, 1);
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
+  });
+
+  for (const route of SINCE_ROUTES) {
+    test(`GET ${route} returns 400 for an unreadable since`, async () => {
+      const app = createApp();
+      const cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
+
+      const result = await request(app, {
+        method: "GET",
+        path: `${route}?since=not-a-date`,
+        headers: { cookie },
+      });
+
+      assert.equal(result.status, 400);
+      assert.equal(result.body.error.code, INVALID_DATE_FORMAT.code);
+      assert.equal(result.body.error.context.field, "since");
+    });
+
+    test(`GET ${route} returns 200 for a valid since`, async () => {
+      const app = createApp();
+      const cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
+
+      const result = await request(app, {
+        method: "GET",
+        path: `${route}?since=2026-01-01T00:00:00Z`,
+        headers: { cookie },
+      });
+
+      assert.equal(result.status, 200);
+    });
+  }
 });

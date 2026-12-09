@@ -339,7 +339,8 @@ describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
 
     assert.equal(container.children.length, 1, "expected one card appended");
     var card = container.children[0];
-    assert.equal(card.className, "admin-form-card");
+    assert.equal(card.className, "admin-form-card admin-form-card--stacked");
+    assert.equal(card.style.marginTop, undefined);
 
     var title = card.children.find((c) => c.textContent === "Images");
     assert.notEqual(title, undefined, "expected an Images title element");

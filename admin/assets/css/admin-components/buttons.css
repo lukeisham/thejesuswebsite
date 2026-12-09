@@ -12,7 +12,7 @@
     gap: var(--space-xs);
     padding: var(--space-sm) var(--space-md);
     font-size: var(--text-sm, 14px);
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     line-height: 1.4;
     border: 1px solid transparent;
     border-radius: var(--admin-radius);

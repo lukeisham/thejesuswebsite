@@ -44,11 +44,11 @@
 .wikipedia-cell--blue-1 { color: var(--grid-blue-1); }
 .wikipedia-cell--blue-2 { color: var(--grid-blue-2); }
 .wikipedia-cell--blue-3 { color: var(--grid-blue-3); }
-.wikipedia-cell--blue-4 { color: var(--grid-blue-4); font-weight: 700; }
+.wikipedia-cell--blue-4 { color: var(--grid-blue-4); font-weight: var(--font-weight-bold); }
 
 .wikipedia-cell--negative {
   color: var(--error);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 /* -------------------------------------------------------------------------
@@ -61,7 +61,7 @@
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-sm);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   text-align: center;
   white-space: nowrap;
 }

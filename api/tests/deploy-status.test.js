@@ -8,17 +8,16 @@ const express = require("express");
 const http = require("http");
 const path = require("path");
 
-const { closeTestServer } = require("./helpers/test-server");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 function makeRequest(app, urlPath, { token } = {}) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const headers = {};
       if (token !== undefined) headers["X-Deploy-Token"] = token;
 
       const req = http.request(
-        { hostname: "localhost", port, path: urlPath, method: "GET", headers },
+        { hostname: "127.0.0.1", port, path: urlPath, method: "GET", headers },
         (res) => {
           let data = "";
           res.on("data", (chunk) => {

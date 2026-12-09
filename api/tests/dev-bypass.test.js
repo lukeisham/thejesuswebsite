@@ -10,6 +10,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const http = require("http");
 const auth = require("../middleware/auth");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Helpers
@@ -33,8 +34,7 @@ function createApp() {
  */
 function makeGet(app, path, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const options = {
         hostname: "127.0.0.1",
         port,
@@ -50,7 +50,7 @@ function makeGet(app, path, extraHeaders = {}) {
           data += chunk;
         });
         res.on("end", () => {
-          server.close();
+          closeTestServer(server);
           try {
             resolve({
               status: res.statusCode,
@@ -67,7 +67,7 @@ function makeGet(app, path, extraHeaders = {}) {
         });
       });
       req.on("error", (e) => {
-        server.close();
+        closeTestServer(server);
         reject(e);
       });
       req.end();

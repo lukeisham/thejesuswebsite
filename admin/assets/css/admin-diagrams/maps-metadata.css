@@ -35,7 +35,7 @@
 }
 .admin-maps-metadata__field label {
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-secondary);
 }
 .admin-maps-metadata__input {
@@ -88,7 +88,7 @@
     display: inline-block;
     padding: var(--space-xs) var(--space-md);
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     border: 1px solid var(--admin-border);
     border-radius: 6px;
     background: var(--admin-surface);

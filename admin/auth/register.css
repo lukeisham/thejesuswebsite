@@ -1,7 +1,7 @@
 /* ── Admin Registration Page ──────────────────────────────────────────────────
    Centred card layout using admin design tokens. Clean, minimal — a single
-   purpose page for first-time passkey enrolment.
-   Tokens imported from admin-base/variables.css via admin.css. */
+   purpose page for first-time passkey enrolment. register.html links this file
+   only, so it imports the admin tokens itself. */
 
 @import "../assets/css/admin-base/variables.css";
 
@@ -43,7 +43,7 @@ body {
 
 .auth-card h1 {
     font-size: 1.75rem;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     margin-bottom: var(--space-sm);
 }
 
@@ -59,7 +59,7 @@ body {
     display: inline-block;
     padding: var(--space-sm) var(--space-xl);
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     line-height: 1.5;
     color: var(--admin-accent-text);
     background: var(--admin-accent);
@@ -115,7 +115,7 @@ body {
 
 .auth-card__status a {
     color: var(--admin-accent);
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
 }
 
 .auth-card__status code {

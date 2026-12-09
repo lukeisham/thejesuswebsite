@@ -75,7 +75,7 @@
 
 .map-card__title {
     font-size: var(--text-h4);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     margin-bottom: var(--space-xs);
 }
 

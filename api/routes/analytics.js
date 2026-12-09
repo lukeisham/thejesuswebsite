@@ -27,6 +27,20 @@ function boundedLimit(raw, fallback, max) {
   return Math.max(1, Math.min(Math.trunc(Number(raw)) || fallback, max));
 }
 
+// Reads ?since=. Returns null when absent or empty, the ISO string when it parses,
+// and undefined when it cannot be read. The caller answers undefined with 400.
+// A time with no zone is UTC, like the stored visited_at values. Date.parse alone
+// would read it as the server's local time.
+// A date that does not parse would otherwise match nothing and look like "no data".
+function readSince(raw) {
+  if (raw === undefined || raw === "") return null;
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(raw)) return undefined;
+  const zoneless = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(raw);
+  const ms = Date.parse(zoneless ? `${raw.replace(" ", "T")}Z` : raw);
+  if (Number.isNaN(ms)) return undefined;
+  return new Date(ms).toISOString();
+}
+
 router.post("/", analyticsPostLimit, (req, res) => {
   try {
     if (!req.body.page || typeof req.body.page !== "string") {
@@ -108,9 +122,14 @@ router.post("/", analyticsPostLimit, (req, res) => {
 });
 
 // ?since= takes an ISO 8601 date. The model converts it to the stored format.
+// Every route that reads since answers an unreadable date with 400 (readSince).
 router.get("/summary", requireAuth, (req, res) => {
   try {
-    res.json(analyticsModel.getSummary(req.query.since || null));
+    const since = readSince(req.query.since);
+    if (since === undefined) {
+      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
+    }
+    res.json(analyticsModel.getSummary(since));
   } catch (error) {
     console.error("GET /analytics/summary failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
@@ -132,10 +151,15 @@ router.get("/top-pages", requireAuth, (req, res) => {
 router.get("/top-referrers", requireAuth, (req, res) => {
   try {
     const external = req.query.external === "true";
+    const since = readSince(req.query.since);
+    if (since === undefined) {
+      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
+    }
     res.json(
       analyticsModel.getTopReferrers(
         boundedLimit(req.query.limit, 20, 100),
         external,
+        since,
       ),
     );
   } catch (error) {
@@ -144,7 +168,9 @@ router.get("/top-referrers", requireAuth, (req, res) => {
   }
 });
 
-// ?days= accepts only the values that getTopPagesWithTrend() allows.
+// ?days= accepts only the values that getTopPagesWithTrend() allows. The response
+// `since` is the window start every query used; the dashboard sends it back to
+// the other reads so they all cover the same window.
 router.get("/", requireAuth, (req, res) => {
   try {
     const daysParam = req.query.days;
@@ -157,21 +183,19 @@ router.get("/", requireAuth, (req, res) => {
       }
     }
 
-    const since = new Date(
-      Date.now() - days * 24 * 60 * 60 * 1000,
-    ).toISOString();
+    const since = analyticsModel.windowStart(days);
     const summary = analyticsModel.getSummary(since);
-    const pageViews = analyticsModel.getTopPagesWithTrend(days, 5);
-    const referrers = analyticsModel.getTopReferrers(20, true);
+    const pageViews = analyticsModel.getTopPagesWithTrend(days, 5, since);
+    const referrers = analyticsModel.getTopReferrers(20, true, since);
 
     const stats = [
       { label: "Total Page Views", value: summary.total_views },
       { label: "Unique Sessions", value: summary.unique_sessions },
-      { label: "Top Page", value: pageViews[0]?.views || 0 },
-      { label: "Top Referrer", value: referrers[0]?.count || 0 },
+      { label: "Top Page Views", value: pageViews[0]?.views || 0 },
+      { label: "Top Referrer Visits", value: referrers[0]?.count || 0 },
     ];
 
-    res.json({ stats, pageViews, referrers });
+    res.json({ stats, pageViews, referrers, since });
   } catch (error) {
     console.error("GET /analytics failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
@@ -191,11 +215,12 @@ router.get("/recent", requireAuth, (req, res) => {
 
 router.get("/top-countries", requireAuth, (req, res) => {
   try {
+    const since = readSince(req.query.since);
+    if (since === undefined) {
+      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
+    }
     res.json(
-      analyticsModel.getTopCountries(
-        req.query.since || null,
-        boundedLimit(req.query.limit, 10, 50),
-      ),
+      analyticsModel.getTopCountries(since, boundedLimit(req.query.limit, 10, 50)),
     );
   } catch (error) {
     console.error("GET /analytics/top-countries failed:", error);
@@ -205,7 +230,11 @@ router.get("/top-countries", requireAuth, (req, res) => {
 
 router.get("/device-breakdown", requireAuth, (req, res) => {
   try {
-    res.json(analyticsModel.getDeviceBreakdown(req.query.since || null));
+    const since = readSince(req.query.since);
+    if (since === undefined) {
+      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
+    }
+    res.json(analyticsModel.getDeviceBreakdown(since));
   } catch (error) {
     console.error("GET /analytics/device-breakdown failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
@@ -214,11 +243,12 @@ router.get("/device-breakdown", requireAuth, (req, res) => {
 
 router.get("/search-terms", requireAuth, (req, res) => {
   try {
+    const since = readSince(req.query.since);
+    if (since === undefined) {
+      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
+    }
     res.json(
-      analyticsModel.getSearchTerms(
-        req.query.since || null,
-        boundedLimit(req.query.limit, 20, 100),
-      ),
+      analyticsModel.getSearchTerms(since, boundedLimit(req.query.limit, 20, 100)),
     );
   } catch (error) {
     console.error("GET /analytics/search-terms failed:", error);
@@ -228,7 +258,11 @@ router.get("/search-terms", requireAuth, (req, res) => {
 
 router.get("/bot-stats", requireAuth, (req, res) => {
   try {
-    res.json(analyticsModel.getBotStats(req.query.since || null));
+    const since = readSince(req.query.since);
+    if (since === undefined) {
+      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
+    }
+    res.json(analyticsModel.getBotStats(since));
   } catch (error) {
     console.error("GET /analytics/bot-stats failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

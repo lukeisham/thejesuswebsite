@@ -30,6 +30,7 @@ const arborModel = require("../models/arbor.model");
 const timelineModel = require("../models/timeline.model");
 const mapModel = require("../models/map.model");
 const requireAuth = require("../middleware/auth");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -79,8 +80,7 @@ function makeRequest(method, path, { cookie, body } = {}) {
     app.use("/timeline", require("../routes/timeline"));
     app.use("/maps", require("../routes/maps"));
 
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const options = {
         hostname: "127.0.0.1",
         port,
@@ -94,7 +94,7 @@ function makeRequest(method, path, { cookie, body } = {}) {
         let data = "";
         res.on("data", (chunk) => (data += chunk));
         res.on("end", () => {
-          server.close();
+          closeTestServer(server);
           try {
             resolve({ status: res.statusCode, body: JSON.parse(data) });
           } catch {
@@ -103,7 +103,7 @@ function makeRequest(method, path, { cookie, body } = {}) {
         });
       });
       req.on("error", (err) => {
-        server.close();
+        closeTestServer(server);
         reject(err);
       });
       if (body) req.write(JSON.stringify(body));

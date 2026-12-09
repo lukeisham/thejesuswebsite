@@ -35,7 +35,7 @@
 
 .news-blog-section-header {
   font-size: var(--text-h3);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   margin-bottom: var(--space-md);
   padding-bottom: var(--space-xs);
   border-bottom: 1px solid var(--border);
@@ -108,7 +108,7 @@
 
 .news-blog-row-title {
   font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
   margin-bottom: var(--space-xs);
   line-height: var(--leading-small);
@@ -132,7 +132,7 @@
 .news-blog-row-excerpt strong {
   /* Cap at the row title's weight (600) — browser-default <strong> bold
      (700) reads heavier than the title above it. */
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* -------------------------------------------------------------------------

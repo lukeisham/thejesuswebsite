@@ -25,7 +25,7 @@
 .blog-title {
     font-family: var(--font-heading);
     font-size: var(--text-h1);
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--text-primary);
     margin-bottom: var(--space-md);
 }
@@ -60,7 +60,7 @@
 .blog-body h2 {
     font-family: var(--font-heading);
     font-size: var(--text-h2);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-top: var(--space-xl);
     margin-bottom: var(--space-md);
@@ -69,7 +69,7 @@
 .blog-body h3 {
     font-family: var(--font-heading);
     font-size: var(--text-h3);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-top: var(--space-lg);
     margin-bottom: var(--space-sm);

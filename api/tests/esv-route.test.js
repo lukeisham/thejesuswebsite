@@ -5,7 +5,7 @@ const { test, describe, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const http = require('http');
-const { closeTestServer } = require('./helpers/test-server');
+const { createTestServer, closeTestServer } = require('./helpers/test-server');
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Helpers
@@ -20,10 +20,9 @@ const originalEnv = process.env.ESV_API_KEY;
  */
 function makeRequest(app, method, path, { body } = {}) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const options = {
-        hostname: 'localhost',
+        hostname: '127.0.0.1',
         port,
         path,
         method,

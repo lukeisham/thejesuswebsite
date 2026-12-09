@@ -2,8 +2,11 @@
 // single HTML escaper, required/slug validation, and mounting of the image and
 // bibliography panels. One copy here means a fix reaches every editor.
 //
-// Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html
-// and the new.html pages of essays, blog, debate and historiography.
+// Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
+// the popular and academic challenge edit-[id].html pages, and the new.html
+// pages of essays, blog, debate and historiography. The mounted cards take
+// their spacing from forms.css, which every one of these pages gets through
+// admin.css.
 // Tested by: admin/tests/admin-editor-utils.test.js
 
 window.AdminEditorUtils = {};
@@ -178,8 +181,7 @@ AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaId) {
   }
 
   var imagesCard = document.createElement("div");
-  imagesCard.className = "admin-form-card";
-  imagesCard.style.marginTop = "var(--space-md)";
+  imagesCard.className = "admin-form-card admin-form-card--stacked";
 
   var imagesTitle = document.createElement("div");
   imagesTitle.className = "admin-form-card__title";
@@ -220,8 +222,7 @@ AdminEditorUtils.mountMlaPanel = function (containerEl, mlaSources, opts) {
   }
 
   var mlaCard = document.createElement("div");
-  mlaCard.className = "admin-form-card";
-  mlaCard.style.marginTop = "var(--space-md)";
+  mlaCard.className = "admin-form-card admin-form-card--stacked";
 
   var mlaTitle = document.createElement("div");
   mlaTitle.className = "admin-form-card__title";

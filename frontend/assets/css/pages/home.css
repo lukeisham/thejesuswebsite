@@ -37,7 +37,7 @@
 .home-title {
     font-family: var(--font-heading);
     font-size: var(--text-h1);
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--text-primary);
 }
 

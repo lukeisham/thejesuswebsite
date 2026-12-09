@@ -17,7 +17,7 @@
     align-items: center;
     padding: var(--space-xs) var(--space-sm);
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-secondary);
     background: var(--admin-surface);
     border: 1px solid var(--admin-border);
@@ -87,7 +87,7 @@
 
 .analytics-section__title {
     font-size: 1.1rem;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
     margin-bottom: var(--space-md);
 }
@@ -96,7 +96,7 @@
 
 .analytics-table__group-header {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--admin-text-secondary);
@@ -120,11 +120,11 @@
 
 .analytics-bot-stats__label {
     color: var(--admin-text-secondary);
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
 }
 
 .analytics-bot-stats__value {
     color: var(--admin-text-primary);
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     font-variant-numeric: tabular-nums;
 }

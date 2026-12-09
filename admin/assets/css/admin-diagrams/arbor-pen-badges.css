@@ -10,7 +10,7 @@
 .admin-arbor-pen__badge {
     display: inline-block;
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     padding: 2px 8px;
     border-radius: var(--admin-radius);
     line-height: 1.4;
@@ -77,7 +77,7 @@
 .admin-arbor-node-draft-label {
     font-size: 9px;
     font-family: var(--admin-font-sans);
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     fill: var(--admin-white);
     text-anchor: middle;
     pointer-events: none;

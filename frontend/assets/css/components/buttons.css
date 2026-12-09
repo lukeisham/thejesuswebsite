@@ -14,7 +14,7 @@
     gap: var(--space-xs);
     padding: var(--space-sm) var(--space-md);
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition:

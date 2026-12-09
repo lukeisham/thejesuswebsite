@@ -17,7 +17,7 @@
 
 .admin-card__title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -33,7 +33,7 @@
 
 .admin-card__stat-value {
     font-size: 2rem;
-    font-weight: 700;
+    font-weight: var(--admin-font-weight-bold);
     color: var(--admin-accent);
     line-height: 1.2;
     margin-bottom: var(--space-xs);

@@ -107,7 +107,7 @@
     background: var(--bg-surface-alt);
     border-left: 3px solid var(--accent);
     padding-left: calc(var(--space-lg) - 3px);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
 }
 
 /* -------------------------------------------------------------------------

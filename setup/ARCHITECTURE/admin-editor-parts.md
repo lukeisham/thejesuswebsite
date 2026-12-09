@@ -23,6 +23,7 @@ None.
 | `Admin` | `global` | Admin shell |
 | `AdminMlaSources` | `global` | Sources |
 | `showToast` | `global` | Admin components |
+| `.admin-form-card--stacked` | `class` | Admin components |
 
 ## 4. Cross-module behaviour
 

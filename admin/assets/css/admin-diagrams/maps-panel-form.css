@@ -22,7 +22,7 @@
 }
 .admin-pin-panel__field label {
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-secondary);
 }
 .admin-pin-panel__input {

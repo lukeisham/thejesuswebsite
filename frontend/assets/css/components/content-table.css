@@ -25,7 +25,7 @@
 .content-table thead th {
     background: var(--bg-surface-alt);
     border-bottom: 2px solid var(--border-strong);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-align: left;
 }
 

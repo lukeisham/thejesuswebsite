@@ -10,6 +10,10 @@
  * start and end ranges, and replaces the rows of `geoip_blocks`, which
  * api/services/geoip.js reads.
  *
+ * The table and its index come from database/schema.sql and migration 012, which
+ * deploy.sh applies before this script runs. The script does not create them, so
+ * a missing table is a failed deploy step, not a silent empty import.
+ *
  * No npm dependencies — uses only Node.js built-ins (fs, path, readline).
  */
 
@@ -85,17 +89,6 @@ async function importGeoip() {
     console.error("Download GeoLite2-Country-Locations-en.csv from MaxMind.");
     process.exit(1);
   }
-
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS geoip_blocks (
-      network_start_ip INTEGER NOT NULL,
-      network_end_ip   INTEGER NOT NULL,
-      geoname_id       INTEGER,
-      country_iso_code TEXT,
-      country_name     TEXT
-    );
-    CREATE INDEX IF NOT EXISTS idx_geoip_start ON geoip_blocks (network_start_ip);
-  `);
 
   const locations = new Map();
   const locRl = readline.createInterface({

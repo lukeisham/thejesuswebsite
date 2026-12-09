@@ -30,6 +30,7 @@ db.exec(schema);
 
 const mapModel = require("../models/map.model");
 const evidenceModel = require("../models/evidence.model");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -55,17 +56,16 @@ function seedPublishedEvidence(overrides = {}) {
 /** Make an HTTP request against a mounted Express app, resolve { status, body }. */
 function makeRequest(app, method, reqPath) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const req = http.request(
-        { hostname: "localhost", port, path: reqPath, method },
+        { hostname: "127.0.0.1", port, path: reqPath, method },
         (res) => {
           let data = "";
           res.on("data", (chunk) => {
             data += chunk;
           });
           res.on("end", () => {
-            server.close();
+            closeTestServer(server);
             try {
               resolve({
                 status: res.statusCode,
@@ -78,7 +78,7 @@ function makeRequest(app, method, reqPath) {
         },
       );
       req.on("error", (e) => {
-        server.close();
+        closeTestServer(server);
         reject(e);
       });
       req.end();

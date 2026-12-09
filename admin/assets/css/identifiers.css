@@ -15,7 +15,7 @@
 
 .identifier-fieldset__legend {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
     padding: 0 var(--space-xs);
 }

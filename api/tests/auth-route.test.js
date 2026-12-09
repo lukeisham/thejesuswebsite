@@ -11,6 +11,7 @@ const express = require("express");
 const http = require("http");
 
 const auth = require("../middleware/auth");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 function createApp() {
   const app = express();
@@ -25,8 +26,7 @@ function createApp() {
 
 function request(app, { method, path: reqPath, headers }) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const req = http.request(
         { hostname: "127.0.0.1", port, path: reqPath, method, headers },
         (res) => {

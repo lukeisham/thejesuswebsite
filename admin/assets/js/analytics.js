@@ -649,9 +649,8 @@ AdminAnalytics.render = async function (days) {
 
   try {
     const data = await Admin.api.get("/analytics?days=" + days);
-    const since = new Date(
-      Date.now() - days * 24 * 60 * 60 * 1000,
-    ).toISOString();
+    // The server's window start, so every section covers the same days.
+    const since = data.since;
 
     // Build all sections
     let sectionContainer;
@@ -672,7 +671,7 @@ AdminAnalytics.render = async function (days) {
     container.appendChild(sectionContainer);
     try {
       const externalReferrers = await Admin.api.get(
-        "/analytics/top-referrers?external=true&limit=20",
+        "/analytics/top-referrers?external=true&limit=20&since=" + encodeURIComponent(since),
       );
       renderReferrers(
         externalReferrers,

@@ -40,7 +40,7 @@
 }
 .admin-arbor-panel__title {
     font-size: 1.125rem;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     margin: 0;
     color: var(--admin-text-primary);
 }
@@ -71,7 +71,7 @@
 .admin-arbor-panel__btn {
     padding: var(--space-xs) var(--space-md);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     border: none;
     border-radius: 6px;
     cursor: pointer;

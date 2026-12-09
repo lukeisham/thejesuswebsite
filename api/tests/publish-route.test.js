@@ -118,6 +118,7 @@ const contentPagesPath = require.resolve(
   path.resolve(__dirname, "..", "config", "content-pages"),
 );
 const realContentPages = require("../config/content-pages");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 Module._cache[contentPagesPath] = {
   id: contentPagesPath,
   filename: contentPagesPath,
@@ -158,16 +159,16 @@ function startServer() {
     app.use(express.json());
     app.use("/publish", publishRouter);
 
-    server = http.createServer(app);
-    server.listen(0, () => {
-      baseUrl = `http://localhost:${server.address().port}`;
+    createTestServer(app).then(({ server: running, port }) => {
+      server = running;
+      baseUrl = `http://127.0.0.1:${port}`;
       resolve();
     });
   });
 }
 
 function stopServer() {
-  return new Promise((resolve) => server.close(resolve));
+  return closeTestServer(server);
 }
 
 function doReq(method, urlPath, opts = {}) {

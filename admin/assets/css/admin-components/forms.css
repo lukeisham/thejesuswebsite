@@ -9,12 +9,22 @@
     margin-bottom: var(--space-md);
 }
 
+/* ── Stacked Card ─────────────────────────────────────────────────────────── */
+
+/* A card that follows another card in the sidebar column. It is here, and not
+   beside .admin-form-card, because the new.html pages and the cards that
+   AdminEditorUtils mounts need it, and challenge editors link neither editor
+   sheet. */
+.admin-form-card--stacked {
+    margin-top: var(--space-md);
+}
+
 /* ── Label ────────────────────────────────────────────────────────────────── */
 
 .admin-form-group__label {
     display: block;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     margin-bottom: var(--space-xs);
     color: var(--admin-text-secondary);
 }

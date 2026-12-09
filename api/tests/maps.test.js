@@ -27,6 +27,7 @@ db.exec(schema);
 
 const mapModel = require("../models/map.model");
 const requireAuth = require("../middleware/auth");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 const { createSession } = requireAuth;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -68,10 +69,9 @@ function seedPin(mapId, overrides = {}) {
 /** Make an HTTP request against a mounted Express app, resolve { status, body }. */
 function makeRequest(app, method, path, { cookie, body } = {}) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const options = {
-        hostname: "localhost",
+        hostname: "127.0.0.1",
         port,
         path,
         method,
@@ -85,7 +85,7 @@ function makeRequest(app, method, path, { cookie, body } = {}) {
           data += chunk;
         });
         res.on("end", () => {
-          server.close();
+          closeTestServer(server);
           try {
             resolve({
               status: res.statusCode,
@@ -97,7 +97,7 @@ function makeRequest(app, method, path, { cookie, body } = {}) {
         });
       });
       req.on("error", (e) => {
-        server.close();
+        closeTestServer(server);
         reject(e);
       });
       if (body) req.write(JSON.stringify(body));

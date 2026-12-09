@@ -82,7 +82,7 @@
 
 .info-panel__heading {
     font-size: var(--text-small);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
     margin: 0 0 var(--space-sm);
 }

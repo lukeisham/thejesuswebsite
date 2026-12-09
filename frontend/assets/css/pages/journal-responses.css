@@ -19,7 +19,7 @@
 }
 
 .challenge-reference-label {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .challenge-reference a {

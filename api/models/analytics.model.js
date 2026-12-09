@@ -40,6 +40,19 @@ const HUMAN = "(is_bot = 0 OR is_bot IS NULL)";
 // this constant.
 const SINCE = "visited_at >= datetime(?)";
 
+/**
+ * The ISO start of the dashboard window: 00:00:00 UTC, `days - 1` days ago, so
+ * `days` whole UTC days are included. The route computes it once and passes it
+ * to every query, so the cards, tables and trend share one window start.
+ * @param {number} days
+ * @returns {string} ISO 8601 timestamp
+ */
+function windowStart(days) {
+  const now = new Date();
+  const startOfToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return new Date(startOfToday - (days - 1) * 24 * 60 * 60 * 1000).toISOString();
+}
+
 /** Record a single page view. `page` is required; the rest are best-effort. */
 function record(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
@@ -78,14 +91,20 @@ function getSummary(since = null) {
 
 /** Top human referrers, ignoring direct (null/empty) traffic.
  *  When `external` is truthy, also excludes same-site referrers
- *  (thejesuswebsite.org) so only outside traffic sources are shown. */
-function getTopReferrers(limit = 20, external = false) {
+ *  (thejesuswebsite.org) so only outside traffic sources are shown.
+ *  When `since` is set, only rows visited at or after it are counted. */
+function getTopReferrers(limit = 20, external = false, since = null) {
   let sql =
     `SELECT referrer, COUNT(*) AS count FROM analytics WHERE ${HUMAN} AND referrer IS NOT NULL AND referrer <> ''`;
   const params = [];
 
   if (external) {
     sql += " AND LOWER(referrer) NOT LIKE '%thejesuswebsite.org%'";
+  }
+
+  if (since) {
+    sql += ` AND ${SINCE}`;
+    params.push(since);
   }
 
   sql += " GROUP BY referrer ORDER BY count DESC LIMIT ?";
@@ -99,9 +118,10 @@ function getTopReferrers(limit = 20, external = false) {
  * and a daily trend array (oldest first, zero-filled for missing days).
  * @param {number} days
  * @param {number} limit
+ * @param {string} since ISO start of the window, from windowStart(days)
  * @returns {{ page: string, views: number, unique: number, trend: number[] }[]}
  */
-function getTopPagesWithTrend(days, limit = 5) {
+function getTopPagesWithTrend(days, limit = 5, since = windowStart(days)) {
   // JS-2 / SQL-safety: `days` cannot be bound as a parameter inside SQLite's
   // datetime modifier syntax, so it is validated against a strict allow-list
   // here rather than trusting route-level validation.
@@ -114,13 +134,13 @@ function getTopPagesWithTrend(days, limit = 5) {
       `
         SELECT page, COUNT(*) AS views, COUNT(DISTINCT session_id) AS unique_sessions
         FROM analytics
-        WHERE ${HUMAN} AND visited_at >= datetime('now', '-${days} days')
+        WHERE ${HUMAN} AND ${SINCE}
         GROUP BY page
         ORDER BY views DESC
         LIMIT ?
     `,
     )
-    .all(limit);
+    .all(since, limit);
 
   const trendStmt = db.prepare(`
         WITH RECURSIVE dates(d) AS (
@@ -292,6 +312,7 @@ function pruneOlderThan(days) {
 
 module.exports = {
   record,
+  windowStart,
   pruneOlderThan,
   getTopPages,
   getSummary,

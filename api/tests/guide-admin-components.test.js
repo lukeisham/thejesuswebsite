@@ -1,10 +1,10 @@
-// Guide test for setup/ARCHITECTURE/admin-components.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/admin-components.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when an admin page calls showToast without loading the toast bridge, or when
-// the admin toast styles miss a class of the public toast script. Each check is
-// a pure function of file text, so the "each scan can fail" block can feed it a
-// broken copy.
+// when an admin page calls showToast without loading the toast bridge, when
+// the admin toast styles miss a class of the public toast script, or when the
+// stacked card class is not in a sheet that every admin page gets. Each check is
+// a pure function of file text, so a test can feed it a broken copy.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -99,6 +99,27 @@ describe(`${GUIDE} row 2: the admin styles the public toast`, () => {
   test("a missing rule is reported", () => {
     const short = read(TOAST_STYLES).replace(".toast__copy {", ".gone {").replace(/\.toast--warning \{/, ".gone {");
     assert.deepEqual(unstyled(read(TOAST_SCRIPT), short).sort(), ["toast--warning", "toast__copy"]);
+  });
+});
+
+const ADMIN_CSS = "admin/assets/css/admin.css";
+const FORM_STYLES = "admin/assets/css/admin-components/forms.css";
+
+/** Row 3: true when the entry sheet imports forms.css and forms.css defines the class. */
+const stackedCardIsGlobal = (entry, forms) =>
+  entry.includes('@import "./admin-components/forms.css"') && /^\.admin-form-card--stacked\s*\{/m.test(forms);
+
+describe(`${GUIDE} row 3: every admin page gets the stacked card spacing`, () => {
+  test("forms.css defines the class and admin.css imports it", () => {
+    assert.ok(
+      stackedCardIsGlobal(read(ADMIN_CSS), read(FORM_STYLES)),
+      `${GUIDE} row 3: ${FORM_STYLES} must define .admin-form-card--stacked and ${ADMIN_CSS} must import it.`,
+    );
+  });
+
+  test("a missing rule is reported", () => {
+    const short = read(FORM_STYLES).replace(".admin-form-card--stacked {", ".gone {");
+    assert.ok(!stackedCardIsGlobal(read(ADMIN_CSS), short));
   });
 });
 

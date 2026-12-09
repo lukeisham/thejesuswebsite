@@ -20,13 +20,8 @@
     padding: var(--space-lg);
 }
 
-/* A card that follows another card in the sidebar column. */
-.admin-form-card--stacked {
-    margin-top: var(--space-md);
-}
-
 .admin-form-card__title {
-    font-size: 13px;
+    font-size: var(--admin-text-label);
     font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-secondary);
     text-transform: uppercase;
@@ -41,13 +36,13 @@
 }
 
 .admin-checkbox-group input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
+    width: var(--admin-checkbox-size);
+    height: var(--admin-checkbox-size);
     accent-color: var(--admin-accent);
 }
 
 .admin-checkbox-group label {
-    font-size: 14px;
+    font-size: var(--admin-text-button);
     color: var(--admin-text-primary);
     cursor: pointer;
 }

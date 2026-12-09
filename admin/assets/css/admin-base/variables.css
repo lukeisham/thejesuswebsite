@@ -94,17 +94,16 @@
     --admin-font-mono: "SF Mono", "Fira Code", "Consolas", monospace;
     --admin-font-weight-medium: 500;
     --admin-font-weight-semibold: 600;
-    /* The admin root is .admin-app { font-size: 14px } (typography.css).
-       These three sizes are in px, not rem, so the value shown here is the
-       size that renders. Each is the old rem value x 14, rounded to the
-       nearest whole px (8.75 -> 9, 11.375 -> 11, 12.25 -> 12). This keeps the
-       look of the admin UI to within 0.75px of what it was before. */
+    --admin-font-weight-bold: 700;
+    /* In px because .admin-app sets font-size: 14px (typography.css) but rem
+       still follows the browser root, so a rem value would not show the size
+       that renders. */
     --text-2xs: 9px;
     --text-xs: 11px;
     --text-small: 12px;
 
-    /* Rem sizes for the diagram editors' panels, forms and toolbars. Named
-       --admin-text-* because the frontend --text-* names hold other values. */
+    /* Rem sizes for panels, forms and toolbars. Named --admin-text-* because
+       the frontend --text-* names hold other values. */
     --admin-text-label: 0.8125rem;
     --admin-text-button: 0.875rem;
     --admin-text-input: 0.9375rem;
@@ -118,6 +117,7 @@
     --admin-radius-pill: 999px;
 
     /* ── Controls, Focus Ring, Rings, Layers ──────────────────────────────── */
+    --admin-checkbox-size: 18px;
     --admin-control-height: 36px;
     --admin-control-height-sm: 32px;
     --admin-touch-target: 44px;

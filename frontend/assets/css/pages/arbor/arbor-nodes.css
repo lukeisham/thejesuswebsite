@@ -40,7 +40,7 @@
     display: block;
     font-family: var(--font-serif);
     font-size: var(--text-h4);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-bottom: var(--space-xs);
 }

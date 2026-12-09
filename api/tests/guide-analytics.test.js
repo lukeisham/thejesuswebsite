@@ -589,3 +589,23 @@ describe(`${GUIDE} row 11: nginx resolves the visitor address`, () => {
     );
   });
 });
+
+// ── Row 12: one window start for the dashboard ────────────────────────────────
+
+describe(`${GUIDE} row 12: the dashboard shares one window start`, () => {
+  const ROUTE = "api/routes/analytics.js";
+  const CLIENT = "admin/assets/js/analytics.js";
+  const fail = (file, what) => `${file}:1 ${what}. Rule: ${GUIDE}, Cross-module behaviour row 12.`;
+
+  test("GET / computes the window start once and returns it as since", () => {
+    const text = code(ROUTE);
+    assert.match(text, /const since = analyticsModel\.windowStart\(days\);/, fail(ROUTE, "does not compute since with windowStart(days)"));
+    assert.match(text, /res\.json\(\{ stats, pageViews, referrers, since \}\);/, fail(ROUTE, "does not return since"));
+  });
+
+  test("the dashboard takes since from the response, not from the browser clock", () => {
+    const text = code(CLIENT);
+    assert.match(text, /const since = data\.since;/, fail(CLIENT, "does not read data.since"));
+    assert.doesNotMatch(text, /Date\.now\(\)/, fail(CLIENT, "computes its own window from Date.now()"));
+  });
+});

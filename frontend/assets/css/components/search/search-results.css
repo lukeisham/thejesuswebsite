@@ -17,7 +17,7 @@
 
 .search-results__group-heading {
     font-size: var(--text-small);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -94,7 +94,7 @@
 
 .search-result-row__title {
     font-size: var(--text-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     color: var(--text-primary);
     line-height: var(--leading-small);
 }

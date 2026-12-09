@@ -120,7 +120,8 @@ else
 fi
 
 # ---- 3. Import GeoIP data (only when its inputs changed) ----------------------
-# An empty geoip_blocks table always imports, so a lost or new table refills.
+# An empty geoip_blocks table always imports, so a new or emptied table refills.
+# A missing table fails the import: only schema.sql and the migrations create it.
 GEOIP_CSV="$API_DIR/data/geoip/GeoLite2-Country-Blocks-IPv4.csv"
 GEOIP_INPUTS=("$GEOIP_CSV" "$API_DIR/data/geoip/GeoLite2-Country-Locations-en.csv" "$API_DIR/scripts/import-geoip.js")
 if [ -f "$GEOIP_CSV" ]; then

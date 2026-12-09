@@ -52,7 +52,7 @@
 
 .rank-position {
     width: var(--space-xl);
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     text-align: center;
     flex-shrink: 0;
     color: var(--admin-text-secondary);
@@ -65,7 +65,7 @@
 }
 
 .rank-title {
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-primary);
 }
 

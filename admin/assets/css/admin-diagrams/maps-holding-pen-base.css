@@ -103,7 +103,7 @@
     background: var(--white-overlay);
     border-radius: var(--admin-radius-sm);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: var(--admin-font-weight-bold);
     line-height: 1;
     opacity: 0.7;
 }

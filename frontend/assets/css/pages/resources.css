@@ -33,7 +33,7 @@
   max-width: var(--measure-list);
   margin: 0 auto var(--space-sm);
   font-size: var(--text-h3);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
 }
 
@@ -78,7 +78,7 @@
 
 .resource-title {
   font-size: var(--text-body);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--text-primary);
   margin-bottom: var(--space-xs);
 }

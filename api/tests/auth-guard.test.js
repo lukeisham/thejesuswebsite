@@ -17,7 +17,7 @@ Module._cache[configPath] = { id: configPath, filename: configPath, loaded: true
 
 const requireAuth = require('../middleware/auth');
 const { createSession, clearSessions } = requireAuth;
-const { closeTestServer } = require('./helpers/test-server');
+const { createTestServer, closeTestServer } = require('./helpers/test-server');
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Helpers
@@ -33,10 +33,9 @@ const { closeTestServer } = require('./helpers/test-server');
  */
 function makeRequest(app, method, path, { cookie, body } = {}) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const options = {
-        hostname: 'localhost',
+        hostname: '127.0.0.1',
         port,
         path,
         method,

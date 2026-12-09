@@ -400,6 +400,43 @@ describe("model: ISO since against stored timestamps", () => {
   });
 });
 
+describe("model: one window start for the dashboard", () => {
+  beforeEach(clearTable);
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const insertAt = (page, referrer, session, visitedAt) =>
+    testDb
+      .prepare(
+        `INSERT INTO analytics (page, referrer, user_agent, session_id, visited_at)
+         VALUES (?, ?, 'agent', ?, ?)`,
+      )
+      .run(page, referrer, session, visitedAt);
+
+  test("windowStart(days) is 00:00:00 UTC, days - 1 days before today", () => {
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const todayMs = Date.parse(`${todayUtc}T00:00:00.000Z`);
+
+    assert.equal(analyticsModel.windowStart(1), new Date(todayMs).toISOString());
+    assert.equal(analyticsModel.windowStart(7), new Date(todayMs - 6 * DAY_MS).toISOString());
+  });
+
+  test("getTopReferrers(since) excludes a row one second before the window start", () => {
+    insertAt("/p", "https://old.example", "s1", "2026-01-09 23:59:59");
+    insertAt("/p", "https://new.example", "s2", "2026-01-10 00:00:00");
+
+    const result = analyticsModel.getTopReferrers(10, false, "2026-01-10T00:00:00.000Z");
+    assert.deepEqual(result.map((r) => r.referrer), ["https://new.example"]);
+  });
+
+  test("getTopPagesWithTrend(since) excludes a row one second before the window start", () => {
+    insertAt("/before", null, "s1", "2026-01-09 23:59:59");
+    insertAt("/after", null, "s2", "2026-01-10 00:00:00");
+
+    const result = analyticsModel.getTopPagesWithTrend(7, 5, "2026-01-10T00:00:00.000Z");
+    assert.deepEqual(result.map((r) => r.page), ["/after"]);
+  });
+});
+
 describe("model: pruneOlderThan()", () => {
   beforeEach(clearTable);
 
@@ -420,6 +457,7 @@ describe("model: pruneOlderThan()", () => {
 
 const http = require("http");
 const express = require("express");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 function startAnalyticsServer() {
   return new Promise((resolve) => {
@@ -429,10 +467,7 @@ function startAnalyticsServer() {
     const analyticsRouter = require("../routes/analytics");
     app.use("/analytics", analyticsRouter);
 
-    const server = http.createServer(app);
-    server.listen(0, () => {
-      resolve({ server, port: server.address().port });
-    });
+    createTestServer(app).then(resolve);
   });
 }
 
@@ -440,7 +475,7 @@ function analyticsReq(method, path, { body, port } = {}) {
   return new Promise((resolve, reject) => {
     const options = {
       method,
-      hostname: "localhost",
+      hostname: "127.0.0.1",
       port,
       path,
       headers: { "content-type": "application/json" },
@@ -472,7 +507,7 @@ describe("route: POST /analytics field validation", () => {
     port = s.port;
   });
 
-  after(() => server.close());
+  after(() => closeTestServer(server));
 
   test("accepts valid request with 204", async () => {
     const res = await analyticsReq("POST", "/analytics", {

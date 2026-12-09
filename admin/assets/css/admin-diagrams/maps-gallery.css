@@ -74,7 +74,7 @@
 
 .admin-map-card__title {
     font-size: var(--text-h4);
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     color: var(--text-primary);
     margin: 0;
 }

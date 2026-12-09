@@ -10,17 +10,16 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const http = require("http");
 
-const { closeTestServer } = require("./helpers/test-server");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 function makeRequest(app, path, { token } = {}) {
   return new Promise((resolve, reject) => {
-    const server = app.listen(0, () => {
-      const port = server.address().port;
+    createTestServer(app).then(({ server, port }) => {
       const headers = {};
       if (token !== undefined) headers["X-Deploy-Token"] = token;
 
       const req = http.request(
-        { hostname: "localhost", port, path, method: "POST", headers },
+        { hostname: "127.0.0.1", port, path, method: "POST", headers },
         (res) => {
           let data = "";
           res.on("data", (chunk) => {
@@ -117,7 +116,6 @@ describe("POST /deploy-webhook", () => {
       return child;
     };
 
-    const { createTestServer } = require("./helpers/test-server");
     const fs = require("fs");
     const realAppend = fs.appendFileSync;
     fs.appendFileSync = () => {};

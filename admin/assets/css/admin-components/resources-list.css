@@ -54,7 +54,7 @@
 }
 
 .draggable-row--subheading .res-title {
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
 }
 
 .draggable-row.drop-target {
@@ -146,7 +146,7 @@
 .admin-resources-pen__heading {
     margin: 0 0 var(--space-sm);
     font-size: 15px;
-    font-weight: 600;
+    font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
 }
 
@@ -181,7 +181,7 @@
 
 .admin-resources-pen__chip-title {
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
