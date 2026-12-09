@@ -124,11 +124,11 @@ describe("AdminEditorUtils.parseIdList", () => {
     assert.deepEqual(Array.from(AdminEditorUtils.parseIdList("1, foo, 3")), [1, 3]);
   });
 
-  test("returns undefined for blank input", () => {
+  test("returns an empty list for blank input, so a save clears the links", () => {
     var { AdminEditorUtils } = makeSandbox();
-    assert.equal(AdminEditorUtils.parseIdList(""), undefined);
-    assert.equal(AdminEditorUtils.parseIdList("   "), undefined);
-    assert.equal(AdminEditorUtils.parseIdList(undefined), undefined);
+    assert.deepEqual(Array.from(AdminEditorUtils.parseIdList("")), []);
+    assert.deepEqual(Array.from(AdminEditorUtils.parseIdList("   ")), []);
+    assert.deepEqual(Array.from(AdminEditorUtils.parseIdList(undefined)), []);
   });
 });
 

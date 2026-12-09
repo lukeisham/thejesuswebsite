@@ -15,14 +15,15 @@ var AdminEditorUtils = window.AdminEditorUtils;
 
 /**
  * Parse a comma-separated string of IDs into an array of integers.
- * Non-numeric entries are dropped. Returns undefined for empty/blank input
- * so callers can omit the field from a PUT payload rather than sending [].
+ * Non-numeric entries are dropped. Blank input gives [], not undefined: the
+ * models rewrite a link set only when its key is present, so an omitted key
+ * would keep the links that the admin has just emptied.
  *
  * @param {string} str
- * @returns {number[]|undefined}
+ * @returns {number[]}
  */
 AdminEditorUtils.parseIdList = function (str) {
-  if (!str || !str.trim()) return undefined;
+  if (!str || !str.trim()) return [];
   return str
     .split(",")
     .map(function (s) {

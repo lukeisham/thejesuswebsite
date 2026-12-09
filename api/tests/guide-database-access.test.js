@@ -33,6 +33,9 @@ const NULL_SENDERS = {
   "admin/assets/js/admin-mla-sources.js": /existingSource \? null : undefined/,
 };
 
+const ID_PARSER = "admin/assets/js/admin-editor-utils.js";
+const BLANK_GIVES_EMPTY_LIST = /if \(!str \|\| !str\.trim\(\)\) return \[\];/;
+
 /** The line numbers where an empty value becomes `undefined`. */
 const omittedLines = (text) =>
   text.split("\n").flatMap((line, i) => (/\|\|\s*undefined\b/.test(line) ? [i + 1] : []));
@@ -52,6 +55,15 @@ describe(`${GUIDE} row 3: an emptied field is sent as null`, () => {
       .filter(([file, pattern]) => !pattern.test(read(file)))
       .map(([file]) => file);
     assert.deepEqual(offenders, [], `${GUIDE} row 3: these editors no longer send null.`);
+  });
+
+  test("a blank linked-ID field is sent as an empty list", () => {
+    assert.match(read(ID_PARSER), BLANK_GIVES_EMPTY_LIST, `${GUIDE} row 3: send [], or the old links stay.`);
+  });
+
+  test("a parser that omits a blank list is reported", () => {
+    const broken = read(ID_PARSER).replace("return [];", "return undefined;");
+    assert.ok(!BLANK_GIVES_EMPTY_LIST.test(broken));
   });
 
   test("an omitted value is reported", () => {
