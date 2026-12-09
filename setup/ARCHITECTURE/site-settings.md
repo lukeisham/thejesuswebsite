@@ -25,7 +25,7 @@ Holds the site name, description and sharing image, so that the admin changes th
 | `pickWritable`, `runUpdate` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
-| `Admin`, `Admin.api` | `global` | Admin shell |
+| `Admin`, `Admin.api`, `AdminLayout` | `global` | Admin shell |
 | `Admin.Credentials` | `global` | Credentials |
 
 ## 4. Cross-module behaviour

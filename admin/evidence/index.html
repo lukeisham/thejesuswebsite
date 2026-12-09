@@ -9,127 +9,10 @@
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
+        <script defer src="../assets/js/admin-layout.js"></script>
     </head>
     <body>
         <div class="admin-shell">
-            <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
-            <nav class="admin-sidebar" aria-label="Admin navigation">
-                <div class="admin-sidebar__brand">⚡ Admin</div>
-                <div class="admin-sidebar__nav">
-                    <a class="admin-sidebar__link" href="../index.html">
-                        <span class="admin-sidebar__icon">📊</span> Dashboard
-                    </a>
-                    <a
-                        class="admin-sidebar__link admin-sidebar__link--active"
-                        href="index.html"
-                    >
-                        <span class="admin-sidebar__icon">📋</span> Evidence
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../collections/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📁</span> Collections
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../resources/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📚</span> Resources
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../wikipedia/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📖</span> Wikipedia
-                    </a>
-                    <a class="admin-sidebar__link" href="../essays/index.html">
-                        <span class="admin-sidebar__icon">✍️</span> Essays
-                    </a>
-                    <a class="admin-sidebar__link" href="../debate/index.html">
-                        <span class="admin-sidebar__icon">🗣️</span> Responses
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../debate/popular-challenges/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📢</span> Popular
-                        Challenges
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../debate/academic-challenges/index.html"
-                    >
-                        <span class="admin-sidebar__icon">🎓</span> Academic
-                        Challenges
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../historiography/index.html"
-                    >
-                        <span class="admin-sidebar__icon">🏛️</span>
-                        Historiography
-                    </a>
-                    <a class="admin-sidebar__link" href="../blog/index.html">
-                        <span class="admin-sidebar__icon">📰</span> Blog
-                    </a>
-                    <a class="admin-sidebar__link" href="../identifiers/index.html">
-                        <span class="admin-sidebar__icon">🏷️</span> Identifiers
-                    </a>
-                    <a class="admin-sidebar__link" href="../news/index.html">
-                        <span class="admin-sidebar__icon">📡</span> News
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/maps.html">
-                        <span class="admin-sidebar__icon">🗺️</span> Maps Editor
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../diagrams/arbor.html"
-                    >
-                        <span class="admin-sidebar__icon">🌳</span> Arbor Editor
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../diagrams/timeline.html"
-                    >
-                        <span class="admin-sidebar__icon">⏳</span> Timeline
-                        Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../analytics.html">
-                        <span class="admin-sidebar__icon">📈</span> Analytics
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../settings/index.html"
-                    >
-                        <span class="admin-sidebar__icon">⚙️</span> Settings
-                    </a>
-                </div>
-                <div class="admin-sidebar__bottom">
-                    <a class="admin-sidebar__link" href="../auth/login.html">
-                        <span class="admin-sidebar__icon">🚪</span> Logout
-                    </a>
-                </div>
-            </nav>
-
-            <!-- ── Topbar ───────────────────────────────────────────────────────── -->
-            <header class="admin-topbar">
-                <h1 class="admin-topbar__title">Evidence</h1>
-                <div class="admin-topbar__actions admin-evidence-actions">
-                    <a
-                        class="admin-btn admin-btn--primary admin-btn--sm"
-                        href="new.html"
-                        >+ New Evidence</a
-                    >
-                    <a
-                        class="admin-btn admin-btn--sm admin-btn--ghost"
-                        href="bulk.html"
-                        >Bulk Ops</a
-                    >
-                </div>
-            </header>
-
-            <!-- ── Main Content ─────────────────────────────────────────────────── -->
             <main class="admin-main" id="evidence-content">
                 <div class="admin-loading" id="evidence-loading" role="status">
                     Loading evidence…
@@ -139,6 +22,23 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const adminShell = document.querySelector(".admin-shell");
+                AdminLayout.injectSidebar(adminShell, "evidence");
+                AdminLayout.injectTopbar(
+                    adminShell,
+                    "Evidence",
+                    null,
+                    null,
+                    [
+                        { label: "+ New Evidence", href: "new.html", variant: "primary" },
+                        { label: "Bulk Ops", href: "bulk.html", variant: "ghost" },
+                    ],
+                );
+                // evidence.css wraps these two actions on narrow screens.
+                adminShell
+                    .querySelector(".admin-topbar__actions")
+                    .classList.add("admin-evidence-actions");
+
                 const main = document.getElementById("evidence-content");
                 const loadingEl = document.getElementById("evidence-loading");
 
@@ -157,7 +57,6 @@
 
                     if (!Array.isArray(evidenceData)) evidenceData = [];
 
-                    // Sort by title
                     evidenceData.sort(function (a, b) {
                         return (a.title || "").localeCompare(b.title || "");
                     });
@@ -172,11 +71,9 @@
                     return;
                 }
 
-                // Filter bar
                 var filterBar = document.createElement("div");
                 filterBar.className = "admin-evidence-filters";
 
-                // Collect unique values for filters
                 var categories = new Set();
                 var eras = new Set();
                 var locations = new Set();
@@ -235,7 +132,6 @@
                 );
                 main.appendChild(filterBar);
 
-                // Clear filters button
                 var clearBtn = document.createElement("button");
                 clearBtn.type = "button";
                 clearBtn.className = "admin-btn admin-btn--sm admin-btn--ghost";
@@ -243,7 +139,6 @@
                 clearBtn.style.marginBottom = "var(--space-md)";
                 main.appendChild(clearBtn);
 
-                // Build table wrapper
                 var wrapper = document.createElement("div");
                 wrapper.className = "admin-table-wrapper";
                 wrapper.id = "evidence-table-wrapper";
@@ -286,7 +181,6 @@
                     filteredData.forEach(function (e) {
                         var tr = document.createElement("tr");
 
-                        // Title (link to edit)
                         var tdTitle = document.createElement("td");
                         var link = document.createElement("a");
                         link.href = "edit-[id].html?id=" + e.id;
@@ -296,7 +190,6 @@
                         tdTitle.appendChild(link);
                         tr.appendChild(tdTitle);
 
-                        // Category badge
                         var tdCat = document.createElement("td");
                         if (e.gospel_category) {
                             tdCat.appendChild(
@@ -307,29 +200,24 @@
                         }
                         tr.appendChild(tdCat);
 
-                        // Timeline era
                         var tdEra = document.createElement("td");
                         tdEra.textContent = e.timeline_era || "\u2014";
                         tr.appendChild(tdEra);
 
-                        // Timeline period
                         var tdPeriod = document.createElement("td");
                         tdPeriod.textContent = e.timeline_period || "\u2014";
                         tr.appendChild(tdPeriod);
 
-                        // Map location
                         var tdMap = document.createElement("td");
                         tdMap.textContent = e.map_location || "\u2014";
                         tr.appendChild(tdMap);
 
-                        // Status
                         var tdStatus = document.createElement("td");
                         tdStatus.appendChild(
                             Admin.statusBadge(e.published_draft),
                         );
                         tr.appendChild(tdStatus);
 
-                        // Edit button
                         var tdEdit = document.createElement("td");
                         var editBtn = document.createElement("a");
                         editBtn.className =
@@ -349,7 +237,6 @@
                 renderTable(evidenceData);
                 main.appendChild(wrapper);
 
-                // Filter logic
                 function applyFilters() {
                     var catVal =
                         document.getElementById("filter-category").value;
@@ -385,7 +272,6 @@
                     renderTable(evidenceData);
                 });
 
-                // ── Bulk Upload section ──────────────────────────────────────────────
 
                 var bulkDetails = document.createElement("details");
                 bulkDetails.style.cssText =
@@ -489,7 +375,6 @@
                         return (a.title || "").localeCompare(b.title || "");
                     });
 
-                    // Re-render with current filter state
                     applyFilters();
 
                     bulkTextarea.value = "";

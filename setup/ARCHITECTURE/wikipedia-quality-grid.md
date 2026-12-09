@@ -27,7 +27,7 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. The pa
 | :-- | :-- | :-- |
 | `getWikipediaArticles`, `html`, `raw`, `safeJoin`, `showToast`, `delegate` | `export` | Public data access, Public DOM helpers |
 | `safeHref` | `export` | Public text helpers |
-| `Admin`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell, Admin API client, Admin ranking, Admin components |
+| `Admin`, `AdminLayout`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell, Admin API client, Admin ranking, Admin components |
 | `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `queryFamily`, `VectorSidecarError` | `export` | Wikipedia algorithm |

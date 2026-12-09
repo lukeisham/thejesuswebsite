@@ -30,8 +30,9 @@ Stores the passkeys that let the admin sign in, so the signed-in admin can enrol
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-credentials.test.js` covers row 1 by text scan.
+Guide test: `api/tests/guide-credentials.test.js` covers rows 1 and 2 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Passkey login reads at most 64 credentials for one user handle (`LIMIT 64` in `getByUserHandleForLogin`), and the cleanup script keeps the same 64 (`KEEP` in `api/scripts/cleanup-credentials.js`) | Sign-in (login options build `allowCredentials` from this read) | Cleanup keeps a different number from the one login reads, so the stored list and the login list drift apart |
+| 2 | The passkey script declares no top-level `Admin`: it adds `Admin.Credentials` to the global that `admin.js` declares | Admin shell | The browser drops the whole script, and the settings page shows no passkey section |

@@ -51,7 +51,9 @@ describe("admin Wikipedia page script", () => {
       getElementById: (id) => (id === "wikipedia-content" ? main : fakeElement("div")),
       createElement: (tag) => { const el = fakeElement(tag); created.push(el); return el; },
       createTextNode: () => fakeElement("#text"),
+      querySelector: () => fakeElement("div"),
     };
+    const AdminLayout = { injectSidebar() {}, injectTopbar() {} };
     const fail = async () => { throw new Error("server down"); };
     const Admin = {
       api: {
@@ -68,13 +70,14 @@ describe("admin Wikipedia page script", () => {
       isHttpUrl,
     };
 
-    new Function("document", "window", "console", "Admin", "AdminAuth", "AdminRanking", script)(
+    new Function("document", "window", "console", "Admin", "AdminAuth", "AdminRanking", "AdminLayout", script)(
       document,
       { showToast: (message, type) => toasts.push({ message, type }) },
       { warn: (message) => warnings.push(message) },
       Admin,
       { requireSession: async () => true },
       { init: (_selector, options) => { ranking = options; } },
+      AdminLayout,
     );
     await onReady();
   });

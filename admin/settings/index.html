@@ -9,118 +9,23 @@
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
+        <script defer src="../assets/js/admin-layout.js"></script>
         <script defer src="../assets/js/passkey.js"></script>
         <script defer src="../assets/js/admin-credentials.js"></script>
     </head>
     <body>
         <div class="admin-shell">
-            <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
-            <nav class="admin-sidebar">
-                <div class="admin-sidebar__brand">⚡ Admin</div>
-                <div class="admin-sidebar__nav">
-                    <a class="admin-sidebar__link" href="../index.html">
-                        <span class="admin-sidebar__icon">📊</span> Dashboard
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../evidence/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📋</span> Evidence
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../collections/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📁</span> Collections
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../resources/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📚</span> Resources
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../wikipedia/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📖</span> Wikipedia
-                    </a>
-                    <a class="admin-sidebar__link" href="../essays/index.html">
-                        <span class="admin-sidebar__icon">✍️</span> Essays
-                    </a>
-                    <a class="admin-sidebar__link" href="../debate/index.html">
-                        <span class="admin-sidebar__icon">🗣️</span> Responses
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../debate/popular-challenges/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📢</span> Popular
-                        Challenges
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../debate/academic-challenges/index.html"
-                    >
-                        <span class="admin-sidebar__icon">🎓</span> Academic
-                        Challenges
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../historiography/index.html"
-                    >
-                        <span class="admin-sidebar__icon">🏛️</span>
-                        Historiography
-                    </a>
-                    <a class="admin-sidebar__link" href="../blog/index.html">
-                        <span class="admin-sidebar__icon">📰</span> Blog
-                    </a>
-                    <a class="admin-sidebar__link" href="../identifiers/index.html">
-                        <span class="admin-sidebar__icon">🏷️</span> Identifiers
-                    </a>
-                    <a class="admin-sidebar__link" href="../news/index.html">
-                        <span class="admin-sidebar__icon">📡</span> News
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/maps.html">
-                        <span class="admin-sidebar__icon">🗺️</span> Maps Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/arbor.html">
-                        <span class="admin-sidebar__icon">🌳</span> Arbor Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/timeline.html">
-                        <span class="admin-sidebar__icon">⏳</span> Timeline Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../analytics.html">
-                        <span class="admin-sidebar__icon">📈</span> Analytics
-                    </a>
-                    <a
-                        class="admin-sidebar__link admin-sidebar__link--active"
-                        href="index.html"
-                    >
-                        <span class="admin-sidebar__icon">⚙️</span> Settings
-                    </a>
-                </div>
-                <div class="admin-sidebar__bottom">
-                    <a class="admin-sidebar__link" href="../auth/login.html">
-                        <span class="admin-sidebar__icon">🚪</span> Logout
-                    </a>
-                </div>
-            </nav>
-
-            <!-- ── Topbar ───────────────────────────────────────────────────────── -->
-            <header class="admin-topbar">
-                <h1 class="admin-topbar__title">Settings</h1>
-            </header>
-
-            <!-- ── Main Content ─────────────────────────────────────────────────── -->
             <main class="admin-main" id="settings-content">
                 <div class="admin-loading">Loading settings…</div>
             </main>
         </div>
 
-        <!-- ── Inline page script ────────────────────────────────────────────── -->
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const adminShell = document.querySelector(".admin-shell");
+                AdminLayout.injectSidebar(adminShell, "settings");
+                AdminLayout.injectTopbar(adminShell, "Settings");
+
                 const main = document.getElementById("settings-content");
 
                 const ok = await AdminAuth.requireSession();
@@ -149,7 +54,6 @@
                         ),
                     );
 
-                    // Site Description (+ character counter)
                     var descGroup = buildFormGroup(
                         "Site Description",
                         "siteDescription",
@@ -170,7 +74,6 @@
                     updateCharCounter(counter, descInput.value.length);
                     form.appendChild(descGroup);
 
-                    // Default OG Image URL (+ preview thumbnail)
                     var ogImageValue = settings.og_image || "";
                     var ogGroup = buildFormGroup(
                         "Default OG Image URL",
@@ -213,10 +116,8 @@
 
                     main.appendChild(form);
 
-                    // Show the preview immediately if a URL is already saved.
                     updateImagePreview(preview, ogImageValue);
 
-                    // ── Passkeys section ───────────────────────────────────
                     var passkeysContainer = document.createElement("section");
                     passkeysContainer.id = "settings-passkeys";
                     passkeysContainer.className = "settings-passkeys";
@@ -246,7 +147,6 @@
                     main.appendChild(loadError);
                 }
 
-                /* ── Helpers ─────────────────────────────────────────────────────── */
 
                 function buildFormGroup(labelText, id, type, value, hintText) {
                     var div = document.createElement("div");

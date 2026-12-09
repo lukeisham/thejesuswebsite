@@ -1,20 +1,15 @@
-// Passkey management UI — lists, adds, and deletes credentials for the
-// currently authenticated admin. Loaded with defer on the Settings page.
-// Renders everything with textContent (JS-6: never innerHTML with API data).
-// Reuses Passkey ceremony helpers for WebAuthn registration flows.
+// Passkey management for the signed-in admin, on the Settings page.
+// All API data goes in through textContent (JS-6).
 //
-// Exported as Admin.Credentials to match the shared Admin namespace pattern.
-
-window.Admin = window.Admin || {};
-const Admin = window.Admin;
+// Classic script: admin.js declares the global Admin and must load first. A
+// top-level `Admin` here would be a second declaration, and the browser would
+// then drop this whole file. admin/settings/index.html calls
+// Admin.Credentials.init(), and passkey.js supplies the WebAuthn helpers.
 
 Admin.Credentials = {};
 const Cred = Admin.Credentials;
 
-/** DOM container the component renders into (set by init). */
 let container = null;
-
-/* ── API helpers ──────────────────────────────────────────────────────────── */
 
 async function fetchCredentials() {
   return Admin.api.get("/passkey/credentials");
@@ -32,10 +27,7 @@ async function deleteCredential(id) {
   return Admin.api.del("/passkey/credentials/" + id);
 }
 
-/* ── Render ──────────────────────────────────────────────────────────────── */
-
 /**
- * Format a last-used timestamp for display.
  * @param {string|null} isoString
  * @returns {string}
  */
@@ -52,27 +44,22 @@ function formatLastUsed(isoString) {
 }
 
 /**
- * Render the full passkey-management section into the container.
  * @param {Array} credentials — from GET /api/passkey/credentials
  */
 function renderCredentials(credentials) {
-  // Clear the container.
   container.innerHTML = "";
 
-  // Section heading
   const heading = document.createElement("h2");
   heading.className = "admin-section-heading";
   heading.textContent = "Passkeys";
   container.appendChild(heading);
 
-  // Description
   const desc = document.createElement("p");
   desc.className = "admin-section-desc";
   desc.textContent =
     "Manage your registered passkeys. You can add a second device or remove a lost one — at least one passkey must remain.";
   container.appendChild(desc);
 
-  // Add button
   const addBtn = document.createElement("button");
   addBtn.type = "button";
   addBtn.className = "admin-btn admin-btn--primary cred-add-btn";
@@ -80,7 +67,6 @@ function renderCredentials(credentials) {
   addBtn.addEventListener("click", handleAddPasskey);
   container.appendChild(addBtn);
 
-  // Message area for inline errors/success
   const msg = document.createElement("div");
   msg.id = "cred-message";
   msg.className = "cred-message";
@@ -96,7 +82,6 @@ function renderCredentials(credentials) {
     return;
   }
 
-  // Credential list
   const list = document.createElement("ul");
   list.className = "cred-list";
   credentials.forEach(function (cred) {
@@ -106,7 +91,6 @@ function renderCredentials(credentials) {
 }
 
 /**
- * Build a single credential row.
  * @param {object} cred
  * @returns {HTMLLIElement}
  */
@@ -114,7 +98,6 @@ function buildCredentialRow(cred) {
   const li = document.createElement("li");
   li.className = "cred-row";
 
-  // Credential ID excerpt (first 12 + last 4 chars).
   const idSpan = document.createElement("span");
   idSpan.className = "cred-row__id";
   const cid = cred.credential_id || "";
@@ -125,14 +108,11 @@ function buildCredentialRow(cred) {
   idSpan.textContent = excerpt;
   li.appendChild(idSpan);
 
-  // Last used
   const dateSpan = document.createElement("span");
   dateSpan.className = "cred-row__date";
   dateSpan.textContent = formatLastUsed(cred.last_used_at);
   li.appendChild(dateSpan);
 
-  // Delete button — hidden when there's only one credential (the server would
-  // reject it anyway, so don't show an action that will always fail).
   const delBtn = document.createElement("button");
   delBtn.type = "button";
   delBtn.className = "admin-btn admin-btn--danger admin-btn--sm cred-row__delete";
@@ -145,12 +125,6 @@ function buildCredentialRow(cred) {
   return li;
 }
 
-/* ── Actions ──────────────────────────────────────────────────────────────── */
-
-/**
- * Handle the "Add a Passkey" button: request options, run WebAuthn ceremony,
- * verify and refresh the list.
- */
 async function handleAddPasskey() {
   const msg = document.getElementById("cred-message");
   if (!msg) return;
@@ -165,12 +139,11 @@ async function handleAddPasskey() {
       );
     }
 
-    // 1 — Request server-side options (session-gated, not setup-token-gated).
+    // These routes need a session, not the setup token that registration uses.
     const options = await requestAddOptions();
 
     msg.textContent = "Contacting your authenticator\u2026";
 
-    // 2 — WebAuthn ceremony (reuse Passkey helpers for buffer/pem conversion).
     let credential;
     try {
       credential = await navigator.credentials.create({
@@ -209,7 +182,6 @@ async function handleAddPasskey() {
       );
     }
 
-    // 3 — Verify on the server.
     msg.textContent = "Verifying credential\u2026";
     await verifyAddCredential({
       attemptId: options.attemptId,
@@ -218,7 +190,6 @@ async function handleAddPasskey() {
       publicKeyPem: Passkey.arrayBufferToPem(publicKeyBuffer),
     });
 
-    // 4 — Refresh the list.
     msg.className = "cred-message cred-message--success";
     msg.textContent = "Passkey added successfully.";
     await refresh();
@@ -229,7 +200,6 @@ async function handleAddPasskey() {
 }
 
 /**
- * Delete a credential after a browser confirmation.
  * @param {number} id — primary key
  * @param {string} credentialId — WebAuthn credential ID (for the confirm message)
  */
@@ -258,11 +228,6 @@ async function handleDeleteCredential(id, credentialId) {
   }
 }
 
-/* ── Lifecycle ────────────────────────────────────────────────────────────── */
-
-/**
- * Reload the credential list from the server and re-render.
- */
 async function refresh() {
   try {
     const credentials = await fetchCredentials();
@@ -278,9 +243,9 @@ async function refresh() {
 }
 
 /**
- * Initialise the passkey management component inside the given DOM element.
- * Call once after the Settings page renders its shell.
+ * Call once, after the page has built the element.
  * @param {HTMLElement} el
+ * @returns {void}
  */
 Cred.init = function (el) {
   container = el;

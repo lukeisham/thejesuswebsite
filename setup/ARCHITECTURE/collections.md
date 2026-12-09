@@ -27,7 +27,7 @@ Groups evidence records under one title, so that the admin can present related e
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
-| `Admin`, `Admin.api`, `Admin.publishItem`, `Admin.unpublishItem`, `Admin.statusBadge` | `global` | Admin shell |
+| `Admin`, `Admin.api`, `Admin.publishItem`, `Admin.unpublishItem`, `Admin.statusBadge`, `AdminLayout` | `global` | Admin shell |
 | `evidence` | `table` | Evidence records |
 
 ## 4. Cross-module behaviour

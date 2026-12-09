@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/credentials.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/credentials.md ("Cross-module behaviour", rows 1 and 2).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The check is a pure function
@@ -13,6 +13,7 @@ const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/credentials.md";
 const MODEL = "api/models/credential.model.js";
 const CLEANUP = "api/scripts/cleanup-credentials.js";
+const PAGE_SCRIPT = "admin/assets/js/admin-credentials.js";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -37,6 +38,17 @@ function rowOneHolds(modelText, cleanupText) {
   return limit !== null && keep !== null && limit === keep;
 }
 
+/** Row 2: the script adds to the Admin global and never declares it. */
+function rowTwoHolds(scriptText) {
+  return /^Admin\.Credentials = /m.test(scriptText) && !/^(?:const|let|var|class|function) Admin\b/m.test(scriptText);
+}
+
+describe(`${GUIDE} cross-module behaviour: one declaration of Admin`, () => {
+  test(`row 2: ${PAGE_SCRIPT} adds to Admin and does not declare it`, () => {
+    assert.ok(rowTwoHolds(read(PAGE_SCRIPT)), `${PAGE_SCRIPT} must set Admin.Credentials and declare no top-level Admin. Rule: ${GUIDE}, row 2.`);
+  });
+});
+
 describe(`${GUIDE} cross-module behaviour: login limit matches cleanup keep`, () => {
   test(`row 1: ${MODEL} and ${CLEANUP} use the same count of 64`, () => {
     const modelText = read(MODEL);
@@ -51,6 +63,11 @@ describe(`${GUIDE} cross-module behaviour: login limit matches cleanup keep`, ()
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
+  test("row 2: a second declaration of Admin is rejected", () => {
+    const altered = `const Admin = window.Admin;\n${read(PAGE_SCRIPT)}`;
+    assert.ok(!rowTwoHolds(altered), "The check accepted a script that declares Admin.");
+  });
+
   test("row 1: a login LIMIT that differs from KEEP is rejected", () => {
     const modelText = read(MODEL);
     const cleanupText = read(CLEANUP);

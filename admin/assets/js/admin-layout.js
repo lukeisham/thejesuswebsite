@@ -1,40 +1,22 @@
-// Builds the admin-shell sidebar and topbar for the record edit pages. The nav
-// markup is the same on every page except which item is active, so it is built
-// here from one table. Built via DOM factories (JS-6) — no innerHTML with
-// computed data.
+// Builds the admin-shell sidebar and topbar. The menu is one table here, so a
+// menu change is one edit for each page that calls these functions. Built with
+// DOM factories (JS-6).
 //
-// Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html
+// Used by the list, create and edit pages one directory below admin/. Every
+// relative href assumes that depth, so a page at another depth gets dead links.
 
 window.AdminLayout = {};
 
 var AdminLayout = window.AdminLayout;
 
-// Every editor this module serves lives at admin/<section>/edit-[id].html,
-// i.e. the same directory depth, so a single relative-href table works for
-// all of them. The two "popular/academic challenges" items are nested one
-// level under admin/debate/, so their href changes depending on whether
-// "debate" itself is the active section (see hrefFor below).
+// A `self` item owns the directory admin/<key>/. The two challenge items are
+// nested under admin/debate/, so their href is shorter from a debate page.
 var NAV_ITEMS = [
   { key: "dashboard", icon: "📊", label: "Dashboard", href: "../index.html" },
   { key: "evidence", icon: "📋", label: "Evidence", self: true },
-  {
-    key: "collections",
-    icon: "📁",
-    label: "Collections",
-    href: "../collections/index.html",
-  },
-  {
-    key: "resources",
-    icon: "📚",
-    label: "Resources",
-    href: "../resources/index.html",
-  },
-  {
-    key: "wikipedia",
-    icon: "📖",
-    label: "Wikipedia",
-    href: "../wikipedia/index.html",
-  },
+  { key: "collections", icon: "📁", label: "Collections", self: true },
+  { key: "resources", icon: "📚", label: "Resources", self: true },
+  { key: "wikipedia", icon: "📖", label: "Wikipedia", self: true },
   { key: "essays", icon: "✍️", label: "Essays", self: true },
   { key: "debate", icon: "🗣️", label: "Responses", self: true },
   {
@@ -53,13 +35,8 @@ var NAV_ITEMS = [
   },
   { key: "historiography", icon: "🏛️", label: "Historiography", self: true },
   { key: "blog", icon: "📰", label: "Blog", self: true },
-  {
-    key: "identifiers",
-    icon: "🏷️",
-    label: "Identifiers",
-    href: "../identifiers/index.html",
-  },
-  { key: "news", icon: "📡", label: "News", href: "../news/index.html" },
+  { key: "identifiers", icon: "🏷️", label: "Identifiers", self: true },
+  { key: "news", icon: "📡", label: "News", self: true },
   {
     key: "maps",
     icon: "🗺️",
@@ -84,12 +61,7 @@ var NAV_ITEMS = [
     label: "Analytics",
     href: "../analytics.html",
   },
-  {
-    key: "settings",
-    icon: "⚙️",
-    label: "Settings",
-    href: "../settings/index.html",
-  },
+  { key: "settings", icon: "⚙️", label: "Settings", self: true },
 ];
 
 function hrefFor(item, activeSection) {
@@ -108,8 +80,7 @@ function hrefFor(item, activeSection) {
 
 function buildLink(item, activeSection) {
   var a = document.createElement("a");
-  var isActive = (item.self || item.key === "dashboard") &&
-    item.key === activeSection;
+  var isActive = item.self && item.key === activeSection;
   a.className =
     "admin-sidebar__link" + (isActive ? " admin-sidebar__link--active" : "");
   a.href = hrefFor(item, activeSection);
@@ -123,12 +94,35 @@ function buildLink(item, activeSection) {
   return a;
 }
 
+// The shell grid places the frame by column, but tab and reading order follow
+// the DOM, so the frame goes ahead of the page's <main>.
+function placeBeforeMain(parentEl, element) {
+  parentEl.insertBefore(element, parentEl.querySelector("main"));
+}
+
+function buildTopbarAction(action) {
+  var el = document.createElement(action.href ? "a" : "button");
+  if (action.href) {
+    el.href = action.href;
+  } else {
+    el.type = "button";
+  }
+  // Page scripts find their buttons by this id.
+  if (action.id) {
+    el.id = action.id;
+  }
+  el.className = "admin-btn admin-btn--sm admin-btn--" + action.variant;
+  el.textContent = action.label;
+  return el;
+}
+
 /**
- * Build and append the admin sidebar nav into `parentEl`.
+ * Build the admin sidebar nav into `parentEl`, ahead of its <main>.
  *
  * @param {HTMLElement} parentEl
  * @param {string} activeSection  one of the NAV_ITEMS `key` values, e.g.
  *   "evidence" | "essays" | "blog" | "debate" | "historiography"
+ * @returns {HTMLElement|null}
  */
 AdminLayout.injectSidebar = function (parentEl, activeSection) {
   if (!parentEl) {
@@ -165,23 +159,29 @@ AdminLayout.injectSidebar = function (parentEl, activeSection) {
   bottom.appendChild(logout);
   nav.appendChild(bottom);
 
-  parentEl.appendChild(nav);
+  placeBeforeMain(parentEl, nav);
   return nav;
 };
 
 /**
- * Build and append the admin topbar (title + back link) into `parentEl`.
+ * Build the admin topbar (title, then an optional back link and action
+ * controls) into `parentEl`, ahead of its <main>. A page calls this before it
+ * looks up an action control by id.
  *
  * @param {HTMLElement} parentEl
- * @param {string} title            e.g. "Edit Evidence"
- * @param {string} backLinkHref     e.g. "index.html"
- * @param {string} backLinkLabel    e.g. "Evidence" -> renders "← Back to Evidence"
+ * @param {string} title             e.g. "Edit Evidence"
+ * @param {string|null} backLinkHref  e.g. "index.html"; null for no back link
+ * @param {string|null} backLinkLabel e.g. "Evidence" -> renders "← Back to Evidence"
+ * @param {Array<{label: string, variant: string, href?: string, id?: string}>} [actions]
+ *   an item with `href` is a link, any other is a button
+ * @returns {HTMLElement|null}
  */
 AdminLayout.injectTopbar = function (
   parentEl,
   title,
   backLinkHref,
   backLinkLabel,
+  actions = [],
 ) {
   if (!parentEl) {
     console.warn("AdminLayout.injectTopbar: parentEl is required.");
@@ -196,15 +196,20 @@ AdminLayout.injectTopbar = function (
   h1.textContent = title;
   header.appendChild(h1);
 
-  var actions = document.createElement("div");
-  actions.className = "admin-topbar__actions";
-  var backLink = document.createElement("a");
-  backLink.className = "admin-btn admin-btn--sm admin-btn--ghost";
-  backLink.href = backLinkHref;
-  backLink.textContent = "← Back to " + backLinkLabel;
-  actions.appendChild(backLink);
-  header.appendChild(actions);
+  var actionBar = document.createElement("div");
+  actionBar.className = "admin-topbar__actions";
+  if (backLinkHref) {
+    var backLink = document.createElement("a");
+    backLink.className = "admin-btn admin-btn--sm admin-btn--ghost";
+    backLink.href = backLinkHref;
+    backLink.textContent = "← Back to " + backLinkLabel;
+    actionBar.appendChild(backLink);
+  }
+  actions.forEach(function (action) {
+    actionBar.appendChild(buildTopbarAction(action));
+  });
+  header.appendChild(actionBar);
 
-  parentEl.appendChild(header);
+  placeBeforeMain(parentEl, header);
   return header;
 };

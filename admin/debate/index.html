@@ -8,115 +8,10 @@
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
+        <script defer src="../assets/js/admin-layout.js"></script>
     </head>
     <body>
         <div class="admin-shell">
-            <nav class="admin-sidebar" aria-label="Admin navigation">
-                <div class="admin-sidebar__brand">⚡ Admin</div>
-                <div class="admin-sidebar__nav">
-                    <a class="admin-sidebar__link" href="../index.html">
-                        <span class="admin-sidebar__icon">📊</span> Dashboard
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../evidence/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📋</span> Evidence
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../collections/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📁</span> Collections
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../resources/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📚</span> Resources
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../wikipedia/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📖</span> Wikipedia
-                    </a>
-                    <a class="admin-sidebar__link" href="../essays/index.html">
-                        <span class="admin-sidebar__icon">✍️</span> Essays
-                    </a>
-                    <a
-                        class="admin-sidebar__link admin-sidebar__link--active"
-                        href="index.html"
-                    >
-                        <span class="admin-sidebar__icon">🗣️</span> Responses
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="popular-challenges/index.html"
-                    >
-                        <span class="admin-sidebar__icon">📢</span> Popular
-                        Challenges
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="academic-challenges/index.html"
-                    >
-                        <span class="admin-sidebar__icon">🎓</span> Academic
-                        Challenges
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../historiography/index.html"
-                    >
-                        <span class="admin-sidebar__icon">🏛️</span>
-                        Historiography
-                    </a>
-                    <a class="admin-sidebar__link" href="../blog/index.html">
-                        <span class="admin-sidebar__icon">📰</span> Blog
-                    </a>
-                    <a class="admin-sidebar__link" href="../identifiers/index.html">
-                        <span class="admin-sidebar__icon">🏷️</span> Identifiers
-                    </a>
-                    <a class="admin-sidebar__link" href="../news/index.html">
-                        <span class="admin-sidebar__icon">📡</span> News
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/maps.html">
-                        <span class="admin-sidebar__icon">🗺️</span> Maps Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/arbor.html">
-                        <span class="admin-sidebar__icon">🌳</span> Arbor Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../diagrams/timeline.html">
-                        <span class="admin-sidebar__icon">⏳</span> Timeline Editor
-                    </a>
-                    <a class="admin-sidebar__link" href="../analytics.html">
-                        <span class="admin-sidebar__icon">📈</span> Analytics
-                    </a>
-                    <a
-                        class="admin-sidebar__link"
-                        href="../settings/index.html"
-                    >
-                        <span class="admin-sidebar__icon">⚙️</span> Settings
-                    </a>
-                </div>
-                <div class="admin-sidebar__bottom">
-                    <a class="admin-sidebar__link" href="../auth/login.html">
-                        <span class="admin-sidebar__icon">🚪</span> Logout
-                    </a>
-                </div>
-            </nav>
-
-            <header class="admin-topbar">
-                <h1 class="admin-topbar__title">Debate Responses</h1>
-                <div class="admin-topbar__actions">
-                    <a
-                        class="admin-btn admin-btn--primary admin-btn--sm"
-                        href="new.html"
-                        >+ New Response</a
-                    >
-                </div>
-            </header>
-
             <main class="admin-main" id="debate-content">
                 <div class="admin-loading" id="debate-loading" role="status">
                     Loading responses…
@@ -126,6 +21,18 @@
 
         <script>
             document.addEventListener('DOMContentLoaded', async function () {
+                const adminShell = document.querySelector('.admin-shell');
+                AdminLayout.injectSidebar(adminShell, 'debate');
+                AdminLayout.injectTopbar(
+                    adminShell,
+                    'Debate Responses',
+                    null,
+                    null,
+                    [
+                        { label: '+ New Response', href: 'new.html', variant: 'primary' },
+                    ],
+                );
+
                 var main = document.getElementById("debate-content");
                 var loadingEl = document.getElementById("debate-loading");
 
@@ -139,7 +46,6 @@
                 try {
                     var responses = await Admin.api.get("/responses/admin");
 
-                    // Fetch challenge lookup for linked titles
                     var challengeMap = {};
                     try {
                         var allChallenges = await Admin.getAllChallenges();

@@ -1,7 +1,7 @@
-// Sandbox test for Admin.Credentials — verifies the credential-management
-// module loads, exports init(), and calls refresh() without throwing.
-// init() calls refresh() internally but doesn't await it, so tests use a
-// short settled-promise tick to let the async chain complete.
+// Loads admin-credentials.js beside the scripts it shares the Settings page with.
+// Each file runs as its own classic script in one context, because a browser
+// drops a whole script that declares a top-level name a second time.
+// init() does not await refresh(), so the tests wait a tick for the chain.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -13,18 +13,22 @@ function readModule(relPath) {
   return fs.readFileSync(path.resolve(__dirname, "..", relPath), "utf8");
 }
 
-const combinedSource = [
-  "{ " + readModule("assets/js/admin-http.js") + "\n}",
-  "{ " + readModule("assets/js/admin.js") + "\n}",
-  "{ " + readModule("assets/js/passkey.js") + "\n}",
-  "{ " + readModule("assets/js/admin-credentials.js") + "\n}",
-].join("\n");
+// The script order of admin/settings/index.html.
+const SCRIPTS = [
+  "assets/js/admin-http.js",
+  "assets/js/auth.js",
+  "assets/js/admin.js",
+  "assets/js/admin-layout.js",
+  "assets/js/passkey.js",
+  "assets/js/admin-credentials.js",
+];
 
 function freshSandbox() {
   return {
     window: {},
     document: {
       getElementById: () => null,
+      addEventListener() {},
       createElement: (tag) => ({
         tagName: tag.toUpperCase(),
         className: "",
@@ -45,13 +49,18 @@ function freshSandbox() {
 }
 
 function loadModules(sb) {
-  sb.window.AdminHttp = {
-    request: async () => ({ status: 200, json: async () => [] }),
-  };
-  vm.runInNewContext(combinedSource, sb);
+  const context = vm.createContext(sb);
+  for (const script of SCRIPTS) {
+    // admin-http.js sets the real request function, so the fake replaces it after.
+    vm.runInContext(readModule(script), context, { filename: script });
+    if (script === "assets/js/admin-http.js") {
+      sb.window.AdminHttp = {
+        request: async () => ({ status: 200, json: async () => [] }),
+      };
+    }
+  }
 }
 
-// init() calls async refresh() without awaiting — wait a tick for the chain
 async function waitForRefresh() {
   await new Promise((r) => setTimeout(r, 20));
 }
@@ -155,7 +164,6 @@ describe("Admin.Credentials sandbox", () => {
     assert.ok(list, "should have list");
     const row = list.children[0];
 
-    // Find the Remove button — always rendered regardless of credential count
     let found = false;
     for (const c of row.children) {
       if (c.tagName === "BUTTON" && c.textContent === "Remove") {

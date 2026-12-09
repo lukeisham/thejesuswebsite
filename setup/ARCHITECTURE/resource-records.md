@@ -26,7 +26,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `db` | `export` | Configuration |
 | `pickWritable`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
-| `Admin` | `global` | Admin shell |
+| `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
 | `AdminRanking` | `global` | Admin ranking |

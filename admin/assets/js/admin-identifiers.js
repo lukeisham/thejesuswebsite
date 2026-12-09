@@ -465,6 +465,13 @@ AdminIdentifiers.init = async function () {
   }
 };
 
+// The page has no inline script, so its frame is built here, from
+// admin-layout.js. It comes first because init() binds the topbar button by id.
 document.addEventListener("DOMContentLoaded", function () {
+  const adminShell = document.querySelector(".admin-shell");
+  AdminLayout.injectSidebar(adminShell, "identifiers");
+  AdminLayout.injectTopbar(adminShell, "Identifiers", null, null, [
+    { label: "+ New Identifier", id: "btn-new-identifier", variant: "primary" },
+  ]);
   AdminIdentifiers.init();
 });

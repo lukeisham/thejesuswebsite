@@ -1,8 +1,9 @@
-// Guide test for setup/ARCHITECTURE/admin-shell.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/admin-shell.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when an admin page uses the Admin helper without loading admin.js, or when the
-// admin and public link checks allow different protocols. Each check is a pure
+// when an admin page uses the Admin helper without loading admin.js, when the
+// admin and public link checks allow different protocols, or when a page copies
+// the sidebar markup. Each check is a pure
 // function of file text, so the "each scan can fail" block can feed it a broken
 // copy.
 
@@ -81,6 +82,52 @@ describe(`${GUIDE} row 2: link protocols`, () => {
   test("an extra protocol is rejected", () => {
     const wider = read(SHELL_FILE).replace('protocol === "https:"', 'protocol === "https:" || protocol === "ftp:"');
     assert.ok(!linksAgree(wider, read(PUBLIC_CHECK)));
+  });
+});
+
+// Row 3. Known breaks (issue 537 in setup/ISSUES/issues.md). The list only
+// becomes shorter.
+const HAND_COPIED_SIDEBAR = [
+  "admin/analytics.html",
+  "admin/debate/academic-challenges/edit-[id].html",
+  "admin/debate/academic-challenges/index.html",
+  "admin/debate/academic-challenges/new.html",
+  "admin/debate/popular-challenges/edit-[id].html",
+  "admin/debate/popular-challenges/index.html",
+  "admin/debate/popular-challenges/new.html",
+  "admin/evidence/bulk.html",
+  "admin/index.html",
+  "admin/resources/apologetics.html",
+  "admin/resources/events.html",
+  "admin/resources/external-witnesses.html",
+  "admin/resources/internal-witnesses.html",
+  "admin/resources/manuscripts.html",
+  "admin/resources/miracles.html",
+  "admin/resources/objects.html",
+  "admin/resources/ot-verses.html",
+  "admin/resources/parables.html",
+  "admin/resources/people.html",
+  "admin/resources/places.html",
+  "admin/resources/sermons-and-sayings.html",
+  "admin/resources/sites.html",
+  "admin/resources/sources.html",
+  "admin/resources/world-events.html",
+];
+const copiesSidebar = (html) => /class="admin-sidebar["\s]/.test(html);
+
+describe(`${GUIDE} row 3: one sidebar`, () => {
+  test("only the listed pages hold sidebar markup", () => {
+    const found = htmlFilesUnder("admin").filter((page) => copiesSidebar(read(page)));
+    assert.deepEqual(
+      found.sort(),
+      HAND_COPIED_SIDEBAR,
+      `${GUIDE} row 3: call AdminLayout.injectSidebar, and remove a converted page from the list.`,
+    );
+  });
+
+  test("a copied sidebar is found", () => {
+    assert.ok(copiesSidebar('<nav class="admin-sidebar" aria-label="Admin navigation">'));
+    assert.ok(!copiesSidebar('<div class="admin-shell"><main></main></div>'));
   });
 });
 
