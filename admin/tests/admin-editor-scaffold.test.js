@@ -80,7 +80,7 @@ function makeDocument() {
 function makeSandbox(overrides) {
   overrides = overrides || {};
   var warnings = [];
-  var calls = { get: [], put: [], del: [], publish: [], unpublish: [] };
+  var calls = { get: [], post: [], put: [], del: [], publish: [], unpublish: [] };
 
   var apiGet =
     overrides.get ||
@@ -93,6 +93,12 @@ function makeSandbox(overrides) {
     (async function (url, body) {
       calls.put.push({ url, body });
       return {};
+    });
+  var apiPost =
+    overrides.post ||
+    (async function (url, body) {
+      calls.post.push({ url, body });
+      return { id: 9 };
     });
   var apiDel =
     overrides.del ||
@@ -116,12 +122,16 @@ function makeSandbox(overrides) {
     window: fakeWindow,
     document: fakeDocument,
     URLSearchParams: URLSearchParams,
+    // Runs the redirect at once, so no test sleeps (TEST-5).
+    setTimeout: function (fn) {
+      fn();
+    },
     AdminAuth: {
       requireSession:
         overrides.requireSession || (async function () { return true; }),
     },
     Admin: {
-      api: { get: apiGet, put: apiPut, del: apiDel },
+      api: { get: apiGet, post: apiPost, put: apiPut, del: apiDel },
       publishItem: overrides.publishItem || (async function (type, id) {
         calls.publish.push({ type, id });
       }),
@@ -467,5 +477,105 @@ describe("AdminEditorScaffold.wireFormHandlers", () => {
     AdminEditorScaffold.wireFormHandlers({ formError: makeElement() });
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /missing required config keys/);
+  });
+});
+
+// ── New-record pages ─────────────────────────────────────────────────────
+
+describe("AdminEditorScaffold new-record wiring", () => {
+  function createConfig(overrides) {
+    var submitStatus = makeElement();
+    submitStatus.classList = { add: function () {}, remove: function () {} };
+    return Object.assign(
+      {
+        formError: makeElement(),
+        submitStatus: submitStatus,
+        saveBtn: makeElement(),
+        publishBtn: makeElement(),
+        validateForm: function () {
+          return true;
+        },
+        buildPayload: function (publish) {
+          return { published_draft: publish ? 1 : 0 };
+        },
+        postPath: "/essays",
+        entityLabel: "essay",
+      },
+      overrides,
+    );
+  }
+
+  const settle = () => new Promise((r) => setImmediate(r));
+
+  test("publish posts the published payload and opens the edit page", async () => {
+    var { AdminEditorScaffold, calls, fakeWindow } = makeSandbox();
+    var config = createConfig();
+    AdminEditorScaffold.wireCreateHandlers(config);
+
+    config.publishBtn.click();
+    await settle();
+
+    assert.equal(calls.post.length, 1);
+    assert.equal(calls.post[0].url, "/essays");
+    assert.equal(calls.post[0].body.published_draft, 1);
+    assert.equal(config.submitStatus.textContent, "Essay created successfully!");
+    assert.equal(fakeWindow.location.href, "edit-[id].html?id=9");
+  });
+
+  test("Ctrl+Enter saves a draft", async () => {
+    var { AdminEditorScaffold, calls, fakeDocument } = makeSandbox();
+    AdminEditorScaffold.wireCreateHandlers(createConfig());
+
+    fakeDocument.dispatchKeydown({
+      ctrlKey: true,
+      key: "Enter",
+      preventDefault: function () {},
+    });
+    await settle();
+
+    assert.equal(calls.post[0].body.published_draft, 0);
+  });
+
+  test("a failed create shows the error and re-enables the buttons", async () => {
+    var { AdminEditorScaffold } = makeSandbox({
+      post: async function () {
+        throw new Error("boom");
+      },
+    });
+    var config = createConfig();
+    AdminEditorScaffold.wireCreateHandlers(config);
+
+    config.saveBtn.click();
+    await settle();
+
+    assert.equal(config.formError.textContent, "Failed to save essay: boom");
+    assert.equal(config.saveBtn.disabled, false);
+    assert.equal(config.publishBtn.disabled, false);
+  });
+
+  test("an invalid form posts nothing", async () => {
+    var { AdminEditorScaffold, calls } = makeSandbox();
+    var config = createConfig({
+      validateForm: function () {
+        return false;
+      },
+    });
+    AdminEditorScaffold.wireCreateHandlers(config);
+
+    config.saveBtn.click();
+    await settle();
+
+    assert.equal(calls.post.length, 0);
+  });
+
+  test("a failed session check shows the banner", async () => {
+    var { AdminEditorScaffold } = makeSandbox({
+      requireSession: async () => false,
+    });
+    var formError = makeElement();
+
+    assert.equal(await AdminEditorScaffold.requireNewRecordSession(formError), false);
+    assert.match(formError.textContent, /Unable to verify session/);
+    assert.equal(formError.style.display, "block");
   });
 });

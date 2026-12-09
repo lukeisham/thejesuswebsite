@@ -265,19 +265,9 @@
                                     input: slugInput,
                                     errEl: slugErr,
                                     label: "Slug",
+                                    slug: true,
                                 },
                             ]);
-                            var slug = slugInput.value.trim();
-                            if (
-                                slug &&
-                                !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
-                            ) {
-                                slugErr.textContent =
-                                    "Slug must be lowercase letters, numbers, and hyphens.";
-                                slugErr.style.display = "block";
-                                slugInput.classList.add("admin-input--error");
-                                valid = false;
-                            }
                             if (!valid) titleInput.focus();
                             return valid;
                         }

@@ -1,12 +1,13 @@
-// Shared editor scaffold for the admin edit pages: the session-check / id-param /
-// data-load / loading-error boundary and the save/publish/delete/Ctrl+Enter
-// button wiring. Per-type form assembly and payload building stay in each
-// editor file via callbacks (JS-5: only goes through Admin.api.* / AdminHttp,
-// never fetch() directly).
+// Shared editor scaffold. Edit pages: the session-check / id-param / data-load
+// boundary and the save/publish/delete/Ctrl+Enter wiring. New pages: the
+// session check and the create/publish/Ctrl+Enter wiring. Per-type form
+// assembly and payload building stay in each editor file via callbacks (JS-5:
+// only goes through Admin.api.*, never fetch() directly).
 //
-// Called by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
-// which must load admin.js (Admin.api, Admin.publishItem) and the auth script
-// (AdminAuth.requireSession) before this file.
+// Called by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html
+// and admin/{essays,debate,historiography}/new.html, which must load admin.js
+// (Admin.api, Admin.publishItem) and the auth script (AdminAuth.requireSession)
+// before this file.
 
 window.AdminEditorScaffold = {};
 
@@ -251,4 +252,113 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
       }
     });
   }
+};
+
+/**
+ * Session check for a new-record page, whose form is already in the markup.
+ *
+ * @param {HTMLElement} formError  banner that shows the failure
+ * @returns {Promise<boolean>} false when the page must not wire its form
+ */
+AdminEditorScaffold.requireNewRecordSession = async function (formError) {
+  var ok = await AdminAuth.requireSession();
+  if (!ok) {
+    console.warn(
+      "AdminEditorScaffold.requireNewRecordSession: session check failed; form not initialised",
+    );
+    formError.textContent =
+      "Unable to verify session. Please check your connection and try again.";
+    formError.style.display = "block";
+  }
+  return ok;
+};
+
+/**
+ * Wire the draft button, the publish button, Ctrl+Enter (draft) and
+ * Ctrl+Shift+Enter (publish) of a new-record page. On success it opens
+ * edit-[id].html beside that page.
+ *
+ * @param {{
+ *   formError: HTMLElement,
+ *   submitStatus: HTMLElement,
+ *   saveBtn: HTMLElement,
+ *   publishBtn: HTMLElement,
+ *   validateForm: function(): boolean,   shows field errors and focuses
+ *   buildPayload: function(boolean): object,  argument is true to publish
+ *   postPath: string,             e.g. "/essays"
+ *   entityLabel: string,          lowercase noun, e.g. "essay"
+ * }} config
+ * @returns {void}
+ */
+AdminEditorScaffold.wireCreateHandlers = function (config) {
+  config = config || {};
+  var required = [
+    "formError",
+    "submitStatus",
+    "saveBtn",
+    "publishBtn",
+    "validateForm",
+    "buildPayload",
+    "postPath",
+    "entityLabel",
+  ];
+  var missing = required.filter(function (key) {
+    return config[key] === undefined || config[key] === null;
+  });
+  if (missing.length) {
+    console.warn(
+      "AdminEditorScaffold.wireCreateHandlers: missing required config keys: " +
+        missing.join(", "),
+    );
+    return;
+  }
+
+  var formError = config.formError;
+  var submitStatus = config.submitStatus;
+  var saveBtn = config.saveBtn;
+  var publishBtn = config.publishBtn;
+
+  async function submit(publish) {
+    submitStatus.textContent = "";
+    submitStatus.classList.remove("admin-submit-status--success");
+    if (!config.validateForm()) {
+      return;
+    }
+
+    var payload = config.buildPayload(publish);
+    saveBtn.disabled = true;
+    publishBtn.disabled = true;
+    submitStatus.textContent = "Saving…";
+
+    try {
+      var result = await Admin.api.post(config.postPath, payload);
+      submitStatus.textContent =
+        capitalize(config.entityLabel) + " created successfully!";
+      submitStatus.classList.add("admin-submit-status--success");
+      setTimeout(function () {
+        window.location.href = "edit-[id].html?id=" + result.id;
+      }, 800);
+    } catch (err) {
+      formError.textContent =
+        "Failed to save " + config.entityLabel + ": " + err.message;
+      formError.style.display = "block";
+      submitStatus.textContent = "";
+    } finally {
+      saveBtn.disabled = false;
+      publishBtn.disabled = false;
+    }
+  }
+
+  saveBtn.addEventListener("click", function () {
+    submit(false);
+  });
+  publishBtn.addEventListener("click", function () {
+    submit(true);
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      submit(e.shiftKey);
+    }
+  });
 };

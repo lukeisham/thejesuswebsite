@@ -1,5 +1,5 @@
 // Form helpers shared by the admin record editors: id-list parsing, the admin's
-// single HTML escaper, required/slug validation, and mounting of the image and
+// single HTML escaper, required/slug validation, auto-slug, and mounting of the image and
 // bibliography panels. One copy here means a fix reaches every editor.
 //
 // Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
@@ -116,6 +116,35 @@ AdminEditorUtils.validate = function (formError, fields) {
     }
   });
   return valid;
+};
+
+function slugify(title) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Fill the slug from the title as the editor types, until the slug field is
+ * edited by hand. A slug that is already filled when this is called is never
+ * rewritten: it is the public URL of a saved record, so call this after the
+ * stored value is in the field.
+ *
+ * @param {HTMLInputElement} titleInput
+ * @param {HTMLInputElement} slugInput
+ * @returns {void}
+ */
+AdminEditorUtils.wireAutoSlug = function (titleInput, slugInput) {
+  var slugAuto = !slugInput.value.trim();
+  titleInput.addEventListener("input", function () {
+    if (slugAuto) slugInput.value = slugify(titleInput.value);
+  });
+  slugInput.addEventListener("input", function () {
+    slugAuto = false;
+  });
 };
 
 /**

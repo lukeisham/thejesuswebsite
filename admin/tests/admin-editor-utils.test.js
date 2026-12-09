@@ -387,3 +387,41 @@ describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
     assert.match(warnings[0], /AdminFigureCaptions is not loaded/);
   });
 });
+
+describe("AdminEditorUtils.wireAutoSlug", () => {
+  function makeInput(value) {
+    const handlers = [];
+    return {
+      value,
+      addEventListener: (type, fn) => handlers.push(fn),
+      type: (text, input) => {
+        input.value = text;
+        handlers.forEach((fn) => fn());
+      },
+    };
+  }
+
+  test("builds the slug from the title until the slug is edited by hand", () => {
+    const { AdminEditorUtils } = makeSandbox();
+    const title = makeInput("");
+    const slug = makeInput("");
+    AdminEditorUtils.wireAutoSlug(title, slug);
+
+    title.type("  The Historical Jesus: A.D. 30! ", title);
+    assert.equal(slug.value, "the-historical-jesus-ad-30");
+
+    slug.type("my-slug", slug);
+    title.type("Another title", title);
+    assert.equal(slug.value, "my-slug");
+  });
+
+  test("never rewrites a slug that is already filled", () => {
+    const { AdminEditorUtils } = makeSandbox();
+    const title = makeInput("Old title");
+    const slug = makeInput("published-url");
+    AdminEditorUtils.wireAutoSlug(title, slug);
+
+    title.type("New title", title);
+    assert.equal(slug.value, "published-url");
+  });
+});

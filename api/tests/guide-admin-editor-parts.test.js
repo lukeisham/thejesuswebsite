@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when a copy in the admin drifts from the file it mirrors. Each check is a pure
@@ -14,6 +14,16 @@ const GUIDE = "setup/ARCHITECTURE/admin-editor-parts.md";
 const ADMIN_UTILS = "admin/assets/js/admin-editor-utils.js";
 const PUBLIC_ESCAPE = "frontend/assets/js/utils/escape-html.js";
 const JOURNAL_VALIDATION = "api/lib/journal-field-validation.js";
+
+// Row 3: each editor, and whether it fills the slug from the title.
+const SLUG_EDITORS = {
+  "admin/essays/new.html": true,
+  "admin/essays/edit-[id].html": false,
+  "admin/debate/new.html": true,
+  "admin/debate/edit-[id].html": true,
+  "admin/historiography/new.html": true,
+  "admin/historiography/edit-[id].html": true,
+};
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -45,6 +55,13 @@ function rowTwoHolds(adminText, apiText) {
   return a !== null && b !== null && a === b;
 }
 
+/** Row 3: the page uses the shared auto-slug (if it has one) and no copy of it. */
+function rowThreeHolds(pageText, autoSlugs) {
+  const copies = /\[\^a-z0-9|slugAuto|SLUG_PATTERN|a-z0-9\]\+/.test(pageText);
+  const shared = pageText.includes("AdminEditorUtils.wireAutoSlug(");
+  return !copies && shared === autoSlugs;
+}
+
 describe(`${GUIDE} cross-module behaviour: the admin copies match the shared rules`, () => {
   test("row 1: AdminEditorUtils.esc escapes as escapeHTML does", () => {
     assert.ok(
@@ -58,6 +75,15 @@ describe(`${GUIDE} cross-module behaviour: the admin copies match the shared rul
       rowTwoHolds(read(ADMIN_UTILS), read(JOURNAL_VALIDATION)),
       `${GUIDE} row 2: SLUG_PATTERN in ${ADMIN_UTILS} differs from ${JOURNAL_VALIDATION}. The form and the API would disagree on a slug.`,
     );
+  });
+
+  test("row 3: no record editor builds or checks a slug itself", () => {
+    for (const [page, autoSlugs] of Object.entries(SLUG_EDITORS)) {
+      assert.ok(
+        rowThreeHolds(read(page), autoSlugs),
+        `${GUIDE} row 3: ${page} must use AdminEditorUtils for its slug.`,
+      );
+    }
   });
 });
 
@@ -74,5 +100,12 @@ describe(`${GUIDE} each scan can fail`, () => {
     const broken = adminText.replace("SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;", "SLUG_PATTERN = /^[a-z0-9-]+$/;");
     assert.ok(rowTwoHolds(adminText, read(JOURNAL_VALIDATION)));
     assert.ok(!rowTwoHolds(broken, read(JOURNAL_VALIDATION)), "The check accepted a different slug pattern.");
+  });
+
+  test("row 3: a page with its own slug code is rejected", () => {
+    const page = "admin/debate/new.html";
+    const broken = read(page) + 'value.replace(/[^a-z0-9\\s-]/g, "")';
+    assert.ok(rowThreeHolds(read(page), true));
+    assert.ok(!rowThreeHolds(broken, true), "The check accepted a copied slug builder.");
   });
 });
