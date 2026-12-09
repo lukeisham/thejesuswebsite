@@ -8,11 +8,15 @@
 // request costs an upstream ESV call. The only browser caller is getEsvPassage()
 // in frontend/assets/js/api.js; renaming the path or the { reference, text }
 // response breaks it. Guide: setup/ARCHITECTURE/esv-api.md.
+// The reference check is api/lib/passage-reference.js, which the evidence save
+// also uses for primary_verse and secondary_verse. A change to its length limit
+// or character set changes both, and the guide test reads that file.
 // This file wins a disagreement with setup/ARCHITECTURE/esv-api.md.
 
 const express = require("express");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
+const { isPassageReference } = require("../lib/passage-reference");
 
 const router = express.Router();
 
@@ -29,7 +33,7 @@ router.get("/passage", async (req, res) => {
   // URLSearchParams already keeps `q` from changing the upstream host or path.
   // This gate limits input to passage syntax, so other text costs no upstream
   // call and makes no cache entry.
-  if (!reference || reference.length > 60 || !/^[\w\s.:,–-]+$/.test(reference)) {
+  if (!isPassageReference(reference)) {
     return sendValidationError(res, "q", ERRORS.INVALID_PASSAGE_FORMAT, {
       received: reference,
     });

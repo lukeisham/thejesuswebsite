@@ -1,4 +1,4 @@
-// Maps pin-embed verification (Issues.md #31).
+// Maps pin-embed verification.
 //
 // Proves, at the HTTP layer, that GET /maps/:map_key embeds a map's
 // map_pins rows (joined with their linked evidence) rather than returning

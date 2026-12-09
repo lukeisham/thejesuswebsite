@@ -5,8 +5,8 @@
 //
 // The real functions live in a frontend ES module and are loaded via
 // dynamic import() so tests always run against the live implementation
-// (see Issues.md #110/#128 for the anti-pattern this avoids: a hand-copied
-// "synced copy" that keeps passing after the real implementation changes).
+// (a hand-copied "synced copy" would keep passing after the real
+// implementation changes, so tests import the real module).
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");

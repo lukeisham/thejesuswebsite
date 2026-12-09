@@ -25,7 +25,7 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
  * @property {string} slugColumn    - Column for the slug
  * @property {string} titleColumn   - Column for the page title
  * @property {string|null} descriptionColumn - Column for meta description (null if none)
- * @property {string|null} imageColumn - Column for OG image (null if none)
+ * @property {string|null} imageColumn - Column for OG image (null if none). The value may be a relative path such as `/uploads/...`; the generator makes it absolute.
  * @property {string} sectionLabel  - Human-readable section name for <title> suffix
  * @property {string} jsonLdType    - Schema.org type for JSON-LD
  * @property {string|null} dateColumn - Column for datePublished (null if none)
@@ -45,7 +45,7 @@ const CONTENT_PAGES = {
     slugColumn: "slug",
     titleColumn: "title",
     descriptionColumn: "description",
-    imageColumn: null,
+    imageColumn: "image",
     preloadImageColumn: "image",
     sectionLabel: "Evidence",
     jsonLdType: "CreativeWork",

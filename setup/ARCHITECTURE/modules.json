@@ -268,6 +268,7 @@
       "topic_guides": [],
       "files": [
         "frontend/assets/js/news-list.js",
+        "frontend/assets/js/news-row-link.js",
         "frontend/assets/js/news-detail.js",
         "frontend/assets/js/news-and-blog.js",
         "frontend/assets/js/blog-list.js",
@@ -328,7 +329,8 @@
       "topic_guides": [],
       "files": [
         "frontend/assets/js/esv_verse.js",
-        "api/routes/esv.js"
+        "api/routes/esv.js",
+        "api/lib/passage-reference.js"
       ]
     },
     {

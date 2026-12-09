@@ -28,7 +28,8 @@ describe(`${GUIDE} row 1: page ids`, () => {
   });
 });
 
-const LINKING = ["news-list.js", "news-and-blog.js", "blog-list.js"];
+// news-list.js takes its row link from news-row-link.js and builds none itself.
+const LINKING = ["news-row-link.js", "news-and-blog.js", "blog-list.js"];
 
 describe(`${GUIDE} row 2: detail links`, () => {
   test("each detail link uses the address prefix of a content type", () => {

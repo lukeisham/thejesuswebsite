@@ -1,12 +1,16 @@
 /**
  * Challenge detail page: fetch challenge by slug, render title, body,
- * category badge, and linked response cards at page bottom.
+ * and linked response cards at page bottom.
  * Supports both popular and academic challenge types.
  *
  * @module challenge-detail
  */
 
-import { getChallengeBySlug, getAcademicChallengeBySlug } from "./api.js";
+import {
+  getChallengeBySlug,
+  getAcademicChallengeBySlug,
+  getResponses,
+} from "./api.js";
 import { getSegment } from "./utils/router.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
@@ -28,7 +32,6 @@ const $h1 = requireNode("page-h1", "challenge-detail");
 const $breadcrumbs = requireNode("breadcrumbs", "challenge-detail");
 
 const $title = requireNode("challenge-title", "challenge-detail");
-const $category = requireNode("challenge-category", "challenge-detail");
 const $picture = requireNode("challenge-picture", "challenge-detail");
 const $body = requireNode("challenge-body", "challenge-detail");
 const $responses = requireNode("challenge-responses", "challenge-detail");
@@ -47,7 +50,6 @@ function getChallengeType() {
 }
 
 function getSlugFromUrl() {
-  // getSegment(2) is the slug
   const segment = getSegment(2);
   if (!segment) {
     showError("No challenge specified.");
@@ -122,15 +124,6 @@ function renderBreadcrumbs(challenge) {
 
 function renderHeader(challenge) {
   if ($title) $title.textContent = challenge.title || "Untitled Challenge";
-
-  if ($category) {
-    if (challenge.category) {
-      $category.textContent = challenge.category;
-      $category.hidden = false;
-    } else {
-      $category.hidden = true;
-    }
-  }
 }
 
 function renderPicture(challenge) {
@@ -206,45 +199,69 @@ function renderReferences(challenge) {
   }
 }
 
-function renderResponses(challenge) {
-  if (
-    !challenge.responses ||
-    !Array.isArray(challenge.responses) ||
-    challenge.responses.length === 0
-  ) {
-    if ($responses) $responses.hidden = true;
+/**
+ * Response dates are free text (for example "Spring 2020"). Text that does not
+ * parse as a date is shown as written.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function formatResponseDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function renderResponseCard(response) {
+  const responseUrl = `/debate/responses/${encodeURIComponent(response.slug || "")}`;
+  const date = formatResponseDate(response.response_date || response.created_at);
+
+  return html`
+    <div class="response-card">
+      <a class="response-card-title" href="${responseUrl}"
+        >${response.response_title || "Untitled Response"}</a
+      >
+      ${date ? html`<div class="response-card-meta">${date}</div>` : ""}
+      ${response.response_author
+        ? html`<div class="response-card-meta">${response.response_author}</div>`
+        : ""}
+    </div>
+  `;
+}
+
+/**
+ * @param {object[]} responses Published responses of one challenge.
+ */
+function renderResponses(responses) {
+  if (!$responses || !$responsesList) return;
+
+  if (responses.length === 0) {
+    $responses.hidden = true;
     return;
   }
 
-  if ($responses) $responses.hidden = false;
+  $responsesList.innerHTML = responses.map(renderResponseCard).join("");
+  $responses.hidden = false;
+}
 
-  if ($responsesList) {
-    $responsesList.innerHTML = challenge.responses
-      .map((resp) => {
-        const responseUrl = `/debate/responses/${encodeURIComponent(resp.slug || "")}`;
-        const dateStr = resp.published_at || resp.created_at;
-        const meta = dateStr
-          ? new Date(dateStr).toLocaleDateString("en-GB", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })
-          : "";
+async function loadResponses(challengeId) {
+  const { data, error } = await getResponses({ challenge_id: challengeId });
 
-        return html`
-          <div class="response-card">
-            <a class="response-card-title" href="${responseUrl}"
-              >${resp.title || "Untitled Response"}</a
-            >
-            ${meta ? html`<div class="response-card-meta">${meta}</div>` : ""}
-            ${resp.author
-              ? html`<div class="response-card-meta">${resp.author}</div>`
-              : ""}
-          </div>
-        `;
-      })
-      .join("");
+  if (error || !Array.isArray(data)) {
+    console.warn(
+      "challenge-detail: responses did not load for challenge",
+      challengeId,
+      error,
+    );
+    return;
   }
+
+  renderResponses(data);
 }
 
 // ─── SEO ─────────────────────────────────────────────────────────────────────
@@ -311,11 +328,13 @@ async function init() {
   renderPicture(data);
   renderBodyContent(data);
   renderReferences(data);
-  renderResponses(data);
 
   applySEO(data);
 
   showContent();
+
+  // Not awaited: the responses list loads after the page content shows.
+  loadResponses(data.id);
 }
 
 if (document.readyState === "loading") {

@@ -368,7 +368,17 @@ const CATEGORY_1 = {
     category: 1,
     httpStatus: 400,
     message: "The news article URL must start with http:// or https://.",
-    detail: "The news_article_url field was not a string, did not parse, used another scheme, or started with www. and no scheme.",
+    detail: "The news_article_url field was not a string, did not parse, used another scheme, or had no scheme and a dot in its first segment (a bare host such as example.com/x).",
+    severity: "error",
+  },
+
+  INVALID_VERSE_REFERENCE: {
+    code: "E-INPUT-040",
+    category: 1,
+    httpStatus: 400,
+    message: "The primary or secondary verse reference format is invalid.",
+    detail:
+      "The primary_verse or secondary_verse field was not a string, was longer than 60 characters, or held a character outside letters, digits, spaces, and . : , – -. The context field names the field.",
     severity: "error",
   },
 };

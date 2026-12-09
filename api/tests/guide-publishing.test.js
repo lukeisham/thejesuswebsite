@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -38,6 +38,11 @@ function unreadyTypes(publishText, templateTexts) {
   return TYPES.filter((type, i) => !templateTexts[i].includes("<!-- SEO -->") || !new RegExp(`^\\s+"?${type}"?:`, "m").test(models));
 }
 
+/** Row 5: the social image goes through absoluteAddress(), and evidence reads its picture from `image`. */
+function socialImageAbsolute(generatorText, evidenceImageColumn) {
+  return /const ogImage = absoluteAddress\(/.test(generatorText) && evidenceImageColumn === "image";
+}
+
 const sorted = (list) => [...list].sort();
 const samePrefixes = (prefixes, patterns) => JSON.stringify(sorted(prefixes)) === JSON.stringify(sorted(patterns));
 
@@ -64,6 +69,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
   test("row 4: the sitemap uses the address prefixes of the content types", () => {
     assert.ok(samePrefixes(CONTENT_TYPES.map((t) => t.urlPrefix), PAGES.map((p) => p.urlPattern)), `api/scripts/generate-sitemap.js and api/config/content-pages.js differ. Rule: ${GUIDE}, row 4.`);
   });
+
+  test("row 5: the social image is made absolute, and evidence reads it from image", () => {
+    assert.ok(socialImageAbsolute(read(GENERATOR), CONTENT_PAGES.evidence.imageColumn), `${GENERATOR} no longer makes the og:image absolute, or evidence has no imageColumn "image". Rule: ${GUIDE}, row 5.`);
+  });
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
@@ -85,5 +94,10 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 4: a changed prefix is rejected", () => {
     assert.ok(!samePrefixes(["/a/"], ["/b/"]));
+  });
+
+  test("row 5: removing the absolute step, or the evidence column, is rejected", () => {
+    assert.ok(!socialImageAbsolute(read(GENERATOR).replace("const ogImage = absoluteAddress(", "const ogImage = ("), "image"));
+    assert.ok(!socialImageAbsolute(read(GENERATOR), null));
   });
 });

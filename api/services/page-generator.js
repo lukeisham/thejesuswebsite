@@ -19,6 +19,20 @@ const SETTINGS_COLUMNS = "id, title, description, og_image";
 
 const BASE_URL = "https://thejesuswebsite.org";
 
+/**
+ * Make a site-relative picture path absolute. Social previews need a full URL.
+ * Pictures are stored as `/uploads/...` (routes/uploads.js), so this is the
+ * usual case. A full URL, or a protocol-relative `//host` address, is kept as it is.
+ *
+ * @param {string} address - A stored picture path or URL, or "".
+ * @returns {string}
+ */
+function absoluteAddress(address) {
+  return address.startsWith("/") && !address.startsWith("//")
+    ? `${BASE_URL}${address}`
+    : address;
+}
+
 // Must equal the `sizes` of the primary picture in
 // frontend/assets/js/evidence-detail.js, or the browser can preload one file and
 // then fetch another (api/tests/guide-image-display.test.js).
@@ -83,10 +97,11 @@ function renderSeoBlock(config, row) {
   const description = config.descriptionColumn
     ? row[config.descriptionColumn] || ""
     : "";
-  const ogImage =
+  const ogImage = absoluteAddress(
     (config.imageColumn ? row[config.imageColumn] || "" : "") ||
-    settings.og_image ||
-    "";
+      settings.og_image ||
+      "",
+  );
   const canonicalUrl = `${BASE_URL}${config.urlPattern}${encodeURIComponent(row.slug)}`;
   const datePublished = config.dateColumn ? row[config.dateColumn] : null;
 

@@ -103,3 +103,73 @@ describe("PUT /evidence/:id clears a field sent as null", () => {
     assert.equal(cleared.body.map_x, null);
   });
 });
+
+describe("evidence verse fields are checked on save", () => {
+  const storedRow = (slug) =>
+    testDb.prepare("SELECT primary_verse FROM evidence WHERE slug = ?").get(slug);
+
+  test("POST with a bad primary_verse returns 400 naming the field and writes no row", async () => {
+    const res = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: { title: "Bad primary", slug: "bad-primary", primary_verse: "Luke!1@1" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "E-INPUT-040");
+    assert.equal(res.body.error.context.field, "primary_verse");
+    assert.equal(storedRow("bad-primary"), undefined);
+  });
+
+  test("POST with a bad secondary_verse returns 400 naming the field and writes no row", async () => {
+    const res = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: { title: "Bad secondary", slug: "bad-secondary", secondary_verse: "x".repeat(61) },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "E-INPUT-040");
+    assert.equal(res.body.error.context.field, "secondary_verse");
+    assert.equal(storedRow("bad-secondary"), undefined);
+  });
+
+  test("PUT with a bad primary_verse returns 400 and keeps the stored value", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: { title: "Keep verse", slug: "keep-verse", primary_verse: "John 3:16" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const res = await request(createApp(), {
+      method: "PUT",
+      path: `/evidence/${created.body.id}`,
+      body: { primary_verse: "Luke!1@1" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "E-INPUT-040");
+    assert.equal(res.body.error.context.field, "primary_verse");
+    assert.equal(storedRow("keep-verse").primary_verse, "John 3:16");
+  });
+
+  test("PUT with only timeline keys still returns 200", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: { title: "Timeline only", slug: "timeline-only", primary_verse: "John 3:16" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const res = await request(createApp(), {
+      method: "PUT",
+      path: `/evidence/${created.body.id}`,
+      body: { timeline_era: "GalileeMinistry", timeline_period: "GalileeCallingTwelve" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(res.status, 200);
+  });
+});

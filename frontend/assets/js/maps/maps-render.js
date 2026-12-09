@@ -374,7 +374,7 @@ export async function initFromDataAttributes() {
   // Wire zoom/pan interactions
   setupInteractions();
 
-  // Revalidate against live data in the background (Issues.md #64): an
+  // Revalidate against live data in the background: an
   // embedded snapshot is only as fresh as the last deploy, so always
   // check for changes after first paint and re-render if the map
   // actually changed. Not awaited. Re-renders via renderRegion only —

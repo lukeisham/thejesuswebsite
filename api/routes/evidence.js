@@ -7,10 +7,15 @@ const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams } = require("../lib/request-params");
+const { validatePassageFields } = require("../lib/passage-reference");
 
 const router = express.Router();
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// Checked by api/lib/passage-reference.js on save. The same check guards the
+// ESV lookup in routes/esv.js, so a saved verse always renders.
+const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
 
 // GET /evidence — public list of published items, with optional filters.
 // e.g. /evidence?timeline_era=beginning&map_location=Galilee&page=1&limit=20
@@ -77,6 +82,7 @@ router.post("/", requireAuth, (req, res) => {
         received: req.body.slug,
       });
     }
+    if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -95,6 +101,7 @@ router.put("/:id", requireAuth, (req, res) => {
         received: req.body.slug,
       });
     }
+    if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
     const updated = evidenceModel.updateComposite(id, req.body);
     if (!updated) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id });
     res.json(updated);

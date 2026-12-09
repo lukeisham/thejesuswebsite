@@ -29,7 +29,7 @@ function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
 
-// Rows 1 to 5: the Cache-Control of each static location in nginx. A year is
+// Rows 1 to 5 and 11: the Cache-Control of each static location in nginx. A year is
 // safe only where the URL changes when the file changes: JS and CSS carry a
 // deploy stamp, and a replaced image gets a new filename. Cloudflare holds an
 // HTML page for longer by a Cache Rule in the dashboard, which no test can see
@@ -42,9 +42,10 @@ const LOCATION_RULES = [
   { row: 3, header: NGINX_ASSET_MAPS, expect: "must-revalidate and no immutable", holds: (value) => /must-revalidate/.test(value) && !/immutable/.test(value), why: "A map SVG keeps its filename when the generator rewrites it, so a browser must revalidate." },
   { row: 4, header: NGINX_HTML, expect: 'exactly "public, max-age=60"', holds: (value) => value === "public, max-age=60", why: "A browser copy cannot be purged, so a longer value keeps old HTML after a deploy." },
   { row: 5, header: "/admin/", expect: 'exactly "no-cache"', holds: (value) => value === "no-cache", why: "Admin pages always revalidate, so an editor never sees an old admin page." },
+  { row: 11, header: "/assets/data/", expect: 'exactly "no-cache"', holds: (value) => value === "no-cache", why: "A deploy rewrites this JSON at the same URL, so a year-long cache would keep old data in browsers." },
 ];
 
-describe(`${GUIDE} rows 1 to 5: each nginx location keeps its Cache-Control`, () => {
+describe(`${GUIDE} rows 1 to 5 and 11: each nginx location keeps its Cache-Control`, () => {
   const text = read(NGINX);
 
   for (const { row, header, expect, holds, why } of LOCATION_RULES) {

@@ -17,7 +17,8 @@ const RELATIVE_BASE = "https://relative.invalid";
 /**
  * Return the URL when it is a relative path or an `http` or `https` URL.
  * Return an empty string for any other scheme (`javascript:`, `data:`,
- * `vbscript:`) and for a value that is not a string or does not parse.
+ * `vbscript:`), for a bare host with no scheme (`example.com/x`), and for a
+ * value that is not a string or does not parse.
  *
  * @param {*} value
  * @returns {string}
@@ -26,6 +27,11 @@ export function safeHref(value) {
   if (typeof value !== "string") return "";
   const trimmed = value.trim();
   if (!trimmed) return "";
+  // With no scheme, a dot in the first segment (before the first `/`, `?` or `#`)
+  // marks a bare host. Without this check the value parses as a relative path and
+  // the link breaks. This regex must equal the one in api/routes/news-articles.js,
+  // the server gate for the same field.
+  if (/^(?![/#?]|\.{1,2}\/)[^/?#]*\./.test(trimmed)) return "";
   try {
     const { protocol } = new URL(trimmed, RELATIVE_BASE);
     return ALLOWED_PROTOCOLS.has(protocol) ? trimmed : "";

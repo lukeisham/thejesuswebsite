@@ -276,6 +276,8 @@ describe(`${GUIDE} row 6: pages with data-esv-ref load esv_verse.js`, () => {
 
 const SERVER = "api/server.js";
 const ROUTE = "api/routes/esv.js";
+const HELPER = "api/lib/passage-reference.js";
+const EVIDENCE_ROUTE = "api/routes/evidence.js";
 
 /** The first match of `pattern` in the code of `file`. A miss fails with the rule. */
 function required(file, pattern, row, what) {
@@ -320,8 +322,8 @@ describe(`${GUIDE} row 8: the response reaches the verse script`, () => {
 
 describe(`${GUIDE} row 9: static references pass the route allowlist`, () => {
   test("every data-esv-ref value in frontend HTML passes", () => {
-    const limit = Number(required(ROUTE, /reference\.length > (\d+)/, 9, "reference length limit").match[1]);
-    const allow = new RegExp(required(ROUTE, /!\/(\^.*?\$)\/\.test\(reference\)/, 9, "reference allowlist").match[1]);
+    const limit = Number(required(HELPER, /MAX_PASSAGE_REFERENCE_LENGTH = (\d+);/, 9, "reference length limit").match[1]);
+    const allow = new RegExp(required(HELPER, /PASSAGE_REFERENCE_PATTERN = \/(\^.*?\$)\/;/, 9, "reference allowlist").match[1]);
     let checked = 0;
     const hits = [];
     for (const file of FRONTEND_HTML) {
@@ -337,6 +339,28 @@ describe(`${GUIDE} row 9: static references pass the route allowlist`, () => {
       }
     }
     assert.ok(checked > 0, `frontend/about.html:1 no static data-esv-ref value found. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
-    assert.deepEqual(hits, [], `${ROUTE} refuses these references. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
+    assert.deepEqual(hits, [], `${HELPER} refuses these references. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
+  });
+});
+
+// The route and the evidence save must both use the one check in the helper.
+// A copy of the pattern in either file would let the two drift apart.
+describe(`${GUIDE} row 9: one passage check for the route and the evidence save`, () => {
+  test("esv.js and evidence.js import the helper", () => {
+    required(ROUTE, /const \{[^}]*\bisPassageReference\b[^}]*\} = require\(["']\.\.\/lib\/passage-reference["']\)/, 9, "import of isPassageReference from the helper");
+    required(EVIDENCE_ROUTE, /const \{[^}]*\bvalidatePassageFields\b[^}]*\} = require\(["']\.\.\/lib\/passage-reference["']\)/, 9, "import of validatePassageFields from the helper");
+  });
+
+  test("the pattern text exists only in the helper", () => {
+    const pattern = /\\w\\s\.:,/;
+    const sources = listFiles("api", [".js"]).filter((f) => !f.includes("/tests/"));
+    const hits = sources.filter((f) => pattern.test(code(f)));
+    assert.ok(hits.includes(HELPER), `${HELPER}:1 does not hold the passage pattern. Rule: ${GUIDE}, Cross-module behaviour row 9.`);
+    assert.deepEqual(
+      hits,
+      [HELPER],
+      `The passage pattern is copied outside ${HELPER} in ${hits.filter((f) => f !== HELPER).join(", ")}. ` +
+        `Use the helper instead. Rule: ${GUIDE}, Cross-module behaviour row 9.`
+    );
   });
 });

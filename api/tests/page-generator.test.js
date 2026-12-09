@@ -276,6 +276,62 @@ describe("generatePage", () => {
     }
   });
 
+  // Social previews need a full URL, so a stored `/uploads/...` path is made
+  // absolute with the canonical site base.
+  describe("social preview image", () => {
+    const metaImage = (output, name) =>
+      output.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)">`))?.[1];
+
+    test("an absolute evidence picture is used unchanged for og:image and twitter:image", () => {
+      seedEvidence({ slug: "abs-picture" });
+      db.prepare("UPDATE evidence SET image = ? WHERE slug = ?").run(
+        "https://cdn.example.test/abs.webp",
+        "abs-picture",
+      );
+
+      const output = fs.readFileSync(generatePage("evidence", "abs-picture").path, "utf8");
+
+      assert.equal(metaImage(output, "og:image"), "https://cdn.example.test/abs.webp");
+      assert.equal(metaImage(output, "twitter:image"), "https://cdn.example.test/abs.webp");
+    });
+
+    test("a relative evidence picture becomes an absolute URL on the site", () => {
+      seedEvidence({ slug: "rel-picture" });
+      db.prepare("UPDATE evidence SET image = ? WHERE slug = ?").run("/uploads/x.webp", "rel-picture");
+
+      const output = fs.readFileSync(generatePage("evidence", "rel-picture").path, "utf8");
+
+      assert.equal(metaImage(output, "og:image"), "https://thejesuswebsite.org/uploads/x.webp");
+      assert.equal(metaImage(output, "twitter:image"), "https://thejesuswebsite.org/uploads/x.webp");
+    });
+
+    test("an evidence row without a picture falls back to the site og_image", () => {
+      const previous = db.prepare("SELECT og_image FROM site_settings WHERE id = 1").get().og_image;
+      db.prepare("UPDATE site_settings SET og_image = ? WHERE id = 1").run("https://example.test/site-share.jpg");
+      try {
+        seedEvidence({ slug: "no-image" });
+
+        const output = fs.readFileSync(generatePage("evidence", "no-image").path, "utf8");
+
+        assert.equal(metaImage(output, "og:image"), "https://example.test/site-share.jpg");
+        assert.equal(metaImage(output, "twitter:image"), "https://example.test/site-share.jpg");
+      } finally {
+        db.prepare("UPDATE site_settings SET og_image = ? WHERE id = 1").run(previous);
+      }
+    });
+
+    test("a relative blog thumbnail becomes an absolute URL on the site", () => {
+      db.prepare(
+        "INSERT INTO blog_posts (slug, blog_title, blog_thumbnail, published_draft) VALUES (?, ?, ?, ?)",
+      ).run("abs-thumb-blog", "Blog", "/uploads/2026/01/thumb.jpg", 1);
+
+      const output = fs.readFileSync(generatePage("blog-posts", "abs-thumb-blog").path, "utf8");
+
+      assert.equal(metaImage(output, "og:image"), "https://thejesuswebsite.org/uploads/2026/01/thumb.jpg");
+      assert.equal(metaImage(output, "twitter:image"), "https://thejesuswebsite.org/uploads/2026/01/thumb.jpg");
+    });
+  });
+
   test("rejects an unpublished slug", () => {
     seedEvidence({
       slug: "draft-item",

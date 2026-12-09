@@ -18,6 +18,8 @@ Pages that cite the Bible show readers the ESV text.
 | `api/routes/esv.js` | `export` | API wiring |
 | `GET /esv/passage` | `route` | Public data access |
 | `enhanceEsvVerses` | `export` | Evidence and challenge pages |
+| `api/lib/passage-reference.js` | `export` | Evidence records |
+| `validatePassageFields` | `export` | Evidence records |
 
 ## 3. Uses
 
@@ -41,4 +43,4 @@ Guide tests: `api/tests/guide-esv-api.test.js` covers these rows, by number, exc
 | 6 | Each page that carries a `data-esv-ref` element loads `frontend/assets/js/esv_verse.js` with its own script tag | ESV verses and static pages | The fallback text stays on the page |
 | 7 | `getEsvPassage()` requests `/esv/passage`: the `/esv` mount in `api/server.js`, behind `publicReadLimit`, then the `/passage` route. Each uncached request costs an upstream call | API wiring, Public data access | The fallback text stays, or the upstream calls have no limit |
 | 8 | `getEsvPassage()` hands the route body to `frontend/assets/js/esv_verse.js` unchanged as `data`. The verse script reads `data.text` | ESV verses (`frontend/assets/js/esv_verse.js`) | The fallback text stays, with only a console warning |
-| 9 | A cited reference passes the length limit and character allowlist of the route. This covers static pages and the `primary_verse` and `secondary_verse` of an evidence record. The test checks static pages only | Evidence records, Evidence and challenge pages | The route refuses the reference, and the fallback text stays |
+| 9 | A cited reference passes the length limit and character allowlist of `api/lib/passage-reference.js`. The route and the evidence save both use that file. The guide test checks static pages | Evidence records, Evidence and challenge pages | The route refuses the reference, and the fallback text stays; or the evidence save refuses a verse the page cannot show |

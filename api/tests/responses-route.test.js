@@ -377,3 +377,31 @@ describe("/responses published needs a challenge", () => {
     assert.equal(changed.body.error.code, "E-INPUT-006");
   });
 });
+
+describe("GET /responses?challenge_id", () => {
+  test("returns only published rows of that challenge and omits a draft", async () => {
+    const challengeId = testDb
+      .prepare("INSERT INTO challenges (slug, academic_popular, challenge_title, published_draft) VALUES ('c-filter', 'popular', 'T', 1)")
+      .run().lastInsertRowid;
+    const otherId = testDb
+      .prepare("INSERT INTO challenges (slug, academic_popular, challenge_title, published_draft) VALUES ('c-other', 'popular', 'U', 1)")
+      .run().lastInsertRowid;
+    const insert = testDb.prepare(
+      "INSERT INTO responses (slug, published_draft, challenge_id) VALUES (?, ?, ?)",
+    );
+    insert.run("filter-live", 1, challengeId);
+    insert.run("filter-draft", 0, challengeId);
+    insert.run("filter-other", 1, otherId);
+
+    const result = await request(createApp(), {
+      method: "GET",
+      path: `/responses?challenge_id=${challengeId}`,
+    });
+
+    assert.equal(result.status, 200);
+    const slugs = result.body.map((row) => row.slug);
+    assert.ok(slugs.includes("filter-live"));
+    assert.ok(!slugs.includes("filter-draft"));
+    assert.ok(!slugs.includes("filter-other"));
+  });
+});

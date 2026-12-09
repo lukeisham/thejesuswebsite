@@ -9,7 +9,7 @@
 import { getBlogPosts, getNewsArticles } from './api.js';
 import { showToast } from './utils/toasts.js';
 import { renderExcerpt } from './utils/excerpt.js';
-import { safeHref } from './utils/safe-url.js';
+import { resolveRowLink } from './news-row-link.js';
 
 // ─── DOM refs (JS-6: cached queries) ──────────────────────────────────────────
 
@@ -68,16 +68,14 @@ function renderNewsRows(articles) {
   if (!$newsList) return;
 
   articles.forEach((article) => {
-    // safeHref turns a javascript: URL into '', so buildRow treats the article as
-    // one with no URL: href "#" and no new tab (JS-6).
-    const url = safeHref(article.news_article_url);
+    const { href, external } = resolveRowLink(article);
     const row = buildRow({
       title: article.news_article_title,
       meta: buildNewsMeta(article),
       thumbnail: article.news_article_thumbnail || null,
-      url,
+      url: href,
     });
-    if (url) {
+    if (external) {
       row.setAttribute('target', '_blank');
       row.setAttribute('rel', 'noopener noreferrer');
     }

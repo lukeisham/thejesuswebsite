@@ -81,10 +81,10 @@ function handlerChecksUrl(routeText, verb) {
   return span.includes("isAllowedNewsUrl(req.body.news_article_url)");
 }
 
-/** True when isAllowedNewsUrl refuses a trimmed value that starts with "www.". */
-function refusesBareWww(routeText) {
+/** True when isAllowedNewsUrl refuses a trimmed bare host (a dot in the first segment, no scheme). */
+function refusesBareHost(routeText) {
   const body = routeText.match(/function isAllowedNewsUrl\([\s\S]*?\n}\n/)?.[0] ?? "";
-  return body.includes("/^www\\./i.test(");
+  return body.includes("/^(?![/#?]|\\.{1,2}\\/)[^/?#]*\\./.test(trimmed)");
 }
 
 /** Row 3: the write routes check the URL, with the scheme list that the render side uses. */
@@ -96,7 +96,7 @@ function urlGateHolds(routeText, safeUrlText) {
     writeScheme === renderScheme &&
     handlerChecksUrl(routeText, "post") &&
     handlerChecksUrl(routeText, "put") &&
-    refusesBareWww(routeText)
+    refusesBareHost(routeText)
   );
 }
 
@@ -112,10 +112,10 @@ describe(`${GUIDE} row 3: news URL scheme`, () => {
     assert.ok(!urlGateHolds(withoutPut, safeUrl));
   });
 
-  test("a missing www. refusal is rejected", () => {
-    const withoutWww = newsRoute.replace("/^www\\./i.test(trimmed)", "false");
-    assert.notEqual(withoutWww, newsRoute);
-    assert.ok(!urlGateHolds(withoutWww, safeUrl), `The www. refusal is missing. Rule: ${GUIDE}, row 3.`);
+  test("a missing bare-host refusal is rejected", () => {
+    const withoutBareHost = newsRoute.replace("/^(?![/#?]|\\.{1,2}\\/)[^/?#]*\\./.test(trimmed)", "false");
+    assert.notEqual(withoutBareHost, newsRoute);
+    assert.ok(!urlGateHolds(withoutBareHost, safeUrl), `The bare-host refusal is missing. Rule: ${GUIDE}, row 3.`);
   });
 
   test("a scheme list that differs from the render side is rejected", () => {

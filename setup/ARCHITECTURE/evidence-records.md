@@ -31,6 +31,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
+| `validatePassageFields` | `export` | ESV verses |
 | `standardizeImage`, `createDisplayCopy` | `export` | Uploads and images |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
@@ -41,7 +42,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan. Row 6 is a behaviour rule, covered by `api/tests/evidence-route.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -50,3 +51,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by tex
 | 3 | Both editor pages, `admin-timeline-taxonomy.js` and the `timeline_era` CHECK hold the same eras. Each public era chip names one of them | Database, Evidence and challenge pages | An era cannot be chosen, a save fails, or a chip finds nothing |
 | 4 | Both editor pages and the `gospel_category` CHECK hold the same categories. Each public category chip names one of them | Database, Evidence and challenge pages | A category cannot be chosen, a save fails, or a chip finds nothing |
 | 5 | `VALID_FILTERS` in the model equals the filter keys that `evidence-list.js` reads from the page address, and each chip of the evidence list page names one of them or `all` | Evidence and challenge pages | A filter looks active but the list shows every record |
+| 6 | A `primary_verse` or `secondary_verse` that is not a valid reference gets a 400 that names the field, and no record is written. Absent, null or blank values are skipped | ESV verses (`api/lib/passage-reference.js`) | A bad reference is saved, and the verse stays as fallback text |

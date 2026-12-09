@@ -44,7 +44,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 4 by text scan. The steps to add a content type are in `publishing-pipeline.md`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 by text scan. The steps to add a content type are in `publishing-pipeline.md`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -52,3 +52,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 4 by text scan
 | 2 | The head of each generated page preloads the API read of its row: a `preload` link with `crossorigin` for the address `/api/`, the type and the slug. `renderSeoBlock()` builds the address from `config.type`, and `frontend/assets/js/api.js` fetches the same address for that type (D-073) | Public data access | A different address, or a preload without `crossorigin`, makes the browser fetch the row twice. No page breaks |
 | 3 | Each key of `CONTENT_PAGES` has a `[slug].html` template that holds the SEO placeholder comment, and `MODELS` in `api/routes/publish.js` has the same key. There is no script router: each slug gets one real file | Configuration, every record module | A type has no page and no SEO head, or it cannot be published |
 | 4 | The address prefixes in `api/scripts/generate-sitemap.js` are the `urlPattern` values of `CONTENT_PAGES` | Configuration | The sitemap sends search engines to addresses that no page serves |
+| 5 | The `og:image` and `twitter:image` of a generated page are the record's picture as a full URL, or the site settings `og_image` when the record has no picture. `renderSeoBlock()` makes a `/` path absolute on the site base, and the evidence `imageColumn` is `image` | Site settings, Evidence records, News and blog records | A relative address gives social previews no picture, or the site default shows for a record that has one |

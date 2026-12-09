@@ -17,6 +17,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `frontend/assets/js/news-list.js` | `export` | News and blog records |
+| `frontend/assets/js/news-row-link.js` | `export` | News and blog records |
 | `frontend/assets/js/news-detail.js` | `export` | News and blog records |
 | `frontend/assets/js/news-and-blog.js` | `export` | News and blog records |
 | `frontend/assets/js/blog-list.js` | `export` | News and blog records |

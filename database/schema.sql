@@ -735,6 +735,8 @@ CREATE INDEX idx_responses_challenge_id     ON responses (challenge_id);
 
 -- Historiography period grouping
 CREATE INDEX idx_historiography_period     ON historiography (historiography_period);
+-- Admin list sorts with no WHERE and mixed directions; the index must match both (see getAllAdmin()).
+CREATE INDEX idx_historiography_admin_sort ON historiography (period_sort_order ASC, created_at DESC);
 
 -- Ranking queries
 CREATE INDEX idx_challenges_rank           ON challenges (challenge_rank_number);

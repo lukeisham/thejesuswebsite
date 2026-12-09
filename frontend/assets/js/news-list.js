@@ -10,7 +10,7 @@
 import { getNewsArticles } from './api.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
-import { safeHref } from './utils/safe-url.js';
+import { resolveRowLink } from './news-row-link.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
 const CARD_GRID_ID = 'card-grid';
@@ -174,21 +174,6 @@ async function loadPage() {
 }
 
 // ─── Rendering (JS-6: DOM construction, no innerHTML for user data) ───────────
-
-/**
- * Choose where a row links. A stored article URL opens in a new tab only when
- * safeHref accepts it as an absolute http(s) URL; any other value (a
- * `javascript:` URL, a relative path, junk) falls back to the site's own
- * article page.
- *
- * @param {{news_article_url?: *, slug?: string}} item
- * @returns {{href: string, external: boolean}}
- */
-export function resolveRowLink(item) {
-  const articleUrl = safeHref(item.news_article_url);
-  if (/^https?:/i.test(articleUrl)) return { href: articleUrl, external: true };
-  return { href: `/news-and-blog/news/${encodeURIComponent(item.slug || '')}`, external: false };
-}
 
 function renderCards(items) {
   if (!$grid) return;

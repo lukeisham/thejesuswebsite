@@ -24,8 +24,12 @@ function isAllowedNewsUrl(value) {
     if (typeof value !== 'string') return false;
     const trimmed = value.trim();
     if (!trimmed) return true;
-    // A value with no scheme parses as a relative path, so the scheme check alone would pass it.
-    if (/^www\./i.test(trimmed)) return false;
+    // A value with no scheme parses as a relative path, so the scheme check alone
+    // passes it and the link breaks. A dot in the first segment (before the first
+    // `/`, `?` or `#`) marks a bare host such as `example.com/x`. A leading `/`, `#`,
+    // `?`, `./` or `../` is a real relative path. This regex must equal the one in
+    // frontend/assets/js/utils/safe-url.js, which the pages use.
+    if (/^(?![/#?]|\.{1,2}\/)[^/?#]*\./.test(trimmed)) return false;
     try {
         return ALLOWED_URL_PROTOCOLS.has(new URL(trimmed, URL_PARSE_BASE).protocol);
     } catch {

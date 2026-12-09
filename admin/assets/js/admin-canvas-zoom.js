@@ -6,9 +6,9 @@
  * scale(scale) with transform-origin: 0 0, drag deltas added directly to pan
  * (no scale division), two button controls (zoom-in/zoom-out, no reset).
  *
- * Created for the admin timeline editor as first consumer; admin arbor keeps
- * its own separate zoom/pan implementation (admin/assets/js/admin-arbor/arbor-canvas.js)
- * as accepted duplication, not pending consolidation (Issues.md #171/#185) -
+ * Admin arbor keeps its own separate zoom/pan implementation
+ * (admin/assets/js/admin-arbor/arbor-canvas.js) as accepted duplication, not
+ * pending consolidation -
  * any zoom/pan bug fixed here MUST also be checked against arbor-canvas.js,
  * and vice versa.
  *
@@ -28,12 +28,6 @@
  *   immediately), while still animating button-driven zoom smoothly.
  *   The class is opt-in: callers that don't pass it behave exactly as before
  *   (JS-2).
- *
- * Pre-fix state (Issues.md #194): applyTransform() at the original line ~69
- * wrote raw panX/panY directly into the translate() string with no rounding;
- * onPanStart()/onPanEnd() at the original lines ~93-125 toggled viewport
- * cursor but never added/removed a CSS class on worldEl.  Both gaps are now
- * closed by this module.
  *
  * @module admin-canvas-zoom
  */

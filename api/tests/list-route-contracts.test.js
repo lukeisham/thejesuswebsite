@@ -113,9 +113,8 @@ const FIELD_MANIFESTS = {
   // item.published_at / item.created_at
   "/historiography": ["slug", "title", "historiography_period"],
 
-  // No dedicated list-page frontend consumer calls GET /responses today
-  // (challenge-detail.js reads responses embedded on the challenge detail
-  // object instead, via challenge.responses). Assert bare-array shape only;
+  // frontend/assets/js/challenge-detail.js calls GET /responses?challenge_id=N
+  // for its response cards. Assert bare-array shape only;
   // field names below reflect the DB columns so a future consumer has a
   // documented baseline to react to.
   "/responses": ["slug", "response_title"],
