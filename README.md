@@ -1,6 +1,6 @@
 # The Jesus Website
 
-This page introduces an archive of historical information about Jesus, and helps people use it, run it and contribute to it.
+This page introduces an archive of historical information about Jesus, and explains how people can help build it as editors.
 
 [thejesuswebsite.org](https://thejesuswebsite.org)
 
@@ -18,61 +18,34 @@ See [mcp-server/README.md](mcp-server/README.md) for setup and usage.
 
 ---
 
-## 2. Running locally
+## 2. Contribute as an editor
 
-1. `cd api && npm install`
-2. Create `.env` at the repo root with `NODE_ENV=development`. The API refuses to boot without an explicit `NODE_ENV` (`api/config/load-env.js`).
-3. Start the API: `cd api && npm run dev` (port 3000, override with `PORT`).
-4. Serve a static root with the proxy: `node dev-proxy.js frontend` or `node dev-proxy.js admin` (default root `admin`, default port 4174). It forwards `/api/*` to port 3000 and strips the prefix.
-5. First passkey registration needs `SETUP_TOKEN` in `.env` and no enrolled credential (`api/routes/passkey.js`). Agents that test the admin locally use the dev login instead (`api/routes/dev-bypass.js`).
+Editors add and change the archive's records, essays, lists, news and blog posts. The site owner invites each editor. No public accounts exist.
 
-### 2.1 Tests and scripts
+### 2.1 How an editor joins
 
-| Command | Does |
+| Step | Who | What happens |
+| :-- | :-- | :-- |
+| 1 | Editor | Contacts the owner (section 3) and gives a name, called a handle |
+| 2 | Owner | Creates a one-time invite link for that handle in the admin settings |
+| 3 | Owner | Sends the link to the editor. It works for 48 hours and can be used once |
+| 4 | Editor | Opens the link on the device they will use and creates a passkey (a sign-in key stored on that device) |
+| 5 | Editor | Signs in to the admin with that passkey |
+
+### 2.2 Notes for editors
+
+| Topic | Detail |
 | :-- | :-- |
-| `cd api && npm test` | API and guide tests |
-| `cd mcp-server && npm test` | MCP server tests |
-| `node --test <path>` | One admin or frontend test file |
-| `cd api && npm run sitemap` | Writes `sitemap.xml` |
-| `cd api && npm run pages` | Writes all static record pages |
+| Devices | Each invite registers one device. To add a second device, ask the owner to remove you and invite you again |
+| Sign-in | Passkeys only. There is no password |
+| Rights | Every editor has the same rights. There is no separate publisher role yet |
+| Removal | The owner can remove an editor at any time. This ends their passkeys and sessions |
 
 ---
 
-## 3. Branches and pull requests
+## 3. Contact
 
-A branch is a separate line of work, so you can make changes without a change to `main`, the shared version. A pull request (PR) asks to add those changes to `main`.
-
-### 3.1 Submit a pull request
-
-1. Create a branch from `main`. If you cannot write to the repository, first make a fork (your own copy on GitHub).
-2. Make your changes and commit them (save them in Git).
-3. Push the branch (upload it to GitHub).
-4. On GitHub, open a pull request from your branch into `main`. Say what you changed and why.
-
-### 3.2 Review and merge
-
-A reviewer reads the changes and chooses a result. To answer comments, push more commits to the same branch. The pull request updates itself.
-
-| Result | Meaning | What happens next |
-| :-- | :-- | :-- |
-| Comment | Feedback without a decision | The pull request stays open |
-| Approve | The reviewer accepts the changes | A person with write access can merge |
-| Request changes | The reviewer wants fixes | You push fixes and ask for a new review |
-| Close (a button, not a review) | The changes are declined | Nothing goes into `main` |
-
-A merge adds the changes to `main`. If both sides changed the same lines (a conflict), someone must resolve it before the merge. After the merge, you can delete the branch.
-
-### 3.3 Rules in this repository
-
-| Topic | Rule |
-| :-- | :-- |
-| Merge button | **Rebase and merge** only: it copies each commit onto `main` |
-| Review | GitHub does not enforce an approval |
-| Tests | A pull request starts no tests, so run them first (section 2.1) |
-| Deploy | A merge into `main` updates the live website |
-| `claude/**` branches | **No pull request or review.** A push merges into `main` and deploys, if the API, admin and frontend tests pass and there is no conflict |
-
-Do not start a branch name with `claude/` if you want a review.
+Email **luke@balacalvapc.org** to ask about becoming an editor, or about the archive.
 
 ---
 
