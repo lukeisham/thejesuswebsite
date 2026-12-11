@@ -355,6 +355,16 @@ CREATE TABLE credentials (
 
 CREATE INDEX idx_credentials_user_handle ON credentials(user_handle);
 
+-- One pending invite per handle. Only the SHA-256 of the link token is stored,
+-- so a copy of the database cannot be used to accept an invite.
+CREATE TABLE editor_invites (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    token_hash  TEXT UNIQUE NOT NULL,
+    user_handle TEXT UNIQUE NOT NULL,
+    expires_at  TEXT NOT NULL,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE analytics (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     page       TEXT NOT NULL,
