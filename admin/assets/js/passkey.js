@@ -1,14 +1,9 @@
-// WebAuthn utility functions for admin auth pages.
-// Bundles base64url conversion, PEM export, sign-count extraction, and the full
-// registration / login ceremony flows. All five functions share the same domain
-// and form a single linear sequence during auth ceremonies (SR-1: related by
-// purpose / type). Pure vanilla JS — no external dependencies (SR-2).
+// WebAuthn helpers and ceremonies for the sign-in, registration, invite and
+// settings pages, which call them through the global `Passkey`.
 //
 // Every fetch-targeting URL MUST go through /api (the nginx proxy strips the
 // prefix before forwarding to the Express server). Bare paths like
 // /passkey/register/options will fail in production — never add one.
-//
-// Exported as a global "Passkey" namespace so both pages can call the same code.
 
 window.Passkey = {};
 const Passkey = window.Passkey;
@@ -157,39 +152,20 @@ Passkey.readErrorMessage = async function (res, step) {
 /* ── Ceremony flows ──────────────────────────────────────────────────────── */
 
 /**
- * Full passkey registration ceremony.
+ * Ask this device to create a passkey for the server's registration options.
+ * admin-credentials.js calls it too.
  *
- * 1. POST /api/passkey/register/options  (with x-setup-token)
- * 2. navigator.credentials.create()
- * 3. Export public key as SPKI PEM
- * 4. POST /api/passkey/register/verify
- *
- * @param {string} setupToken — from ?setupToken= in the URL
- * @returns {Promise<{success: true}>}  Resolves on success, rejects on failure.
+ * @param {object} serverOptions — from one of the three options routes
+ * @returns {Promise<{id: string, clientDataJSON: string, publicKeyPem: string}>}
+ *   The fields that each verify route reads.
  */
-Passkey.registerPasskey = async function (setupToken) {
+Passkey.createCredential = async function (serverOptions) {
   if (!navigator.credentials || !window.PublicKeyCredential) {
     throw new Error(
       "This browser does not support passkeys. Use a recent browser over HTTPS (or localhost).",
     );
   }
 
-  // 1 — Request registration challenge from the server.
-  const optionsRes = await Passkey.postJson(
-    "/api/passkey/register/options",
-    { handle: "admin" },
-    { "x-setup-token": setupToken },
-  );
-
-  if (!optionsRes.ok) {
-    throw new Error(
-      await Passkey.readErrorMessage(optionsRes, "Starting registration"),
-    );
-  }
-
-  const serverOptions = await optionsRes.json();
-
-  // 2 — Ask the platform authenticator to create a credential.
   let credential;
   try {
     credential = await navigator.credentials.create({
@@ -214,9 +190,7 @@ Passkey.registerPasskey = async function (setupToken) {
     throw new Error(Passkey.describeCredentialError(error, "registration"));
   }
   if (!credential) {
-    throw new Error(
-      "The authenticator did not return a credential. Try again.",
-    );
+    throw new Error("The authenticator did not return a credential. Try again.");
   }
 
   const response = credential.response;
@@ -227,9 +201,7 @@ Passkey.registerPasskey = async function (setupToken) {
     throw new Error("Unexpected credential response type.");
   }
 
-  // 3 — Wrap the credential's public key as SPKI PEM. getPublicKey() returns
-  // the SPKI DER bytes directly (an ArrayBuffer, not a CryptoKey), so no
-  // SubtleCrypto conversion is needed — or possible.
+  // getPublicKey() returns the SPKI DER bytes, which the server takes as PEM.
   const publicKeyBuffer =
     typeof response.getPublicKey === "function"
       ? response.getPublicKey()
@@ -239,21 +211,80 @@ Passkey.registerPasskey = async function (setupToken) {
       "This browser did not expose the credential's public key. Try a recent Chrome, Safari, or Edge.",
     );
   }
-  const publicKeyPem = Passkey.arrayBufferToPem(publicKeyBuffer);
 
-  // 4 — Send the registration payload to the server for verification.
-  const verifyRes = await Passkey.postJson(
-    "/api/passkey/register/verify",
-    {
-      handle: "admin",
-      attemptId: serverOptions.attemptId,
-      id: credential.id,
-      clientDataJSON: Passkey.bufferToBase64url(response.clientDataJSON),
-      publicKeyPem,
-    },
+  return {
+    id: credential.id,
+    clientDataJSON: Passkey.bufferToBase64url(response.clientDataJSON),
+    publicKeyPem: Passkey.arrayBufferToPem(publicKeyBuffer),
+  };
+};
+
+/**
+ * Full passkey registration ceremony.
+ *
+ * 1. POST /api/passkey/register/options  (with x-setup-token)
+ * 2. Passkey.createCredential()
+ * 3. POST /api/passkey/register/verify
+ *
+ * @param {string} setupToken — from ?setupToken= in the URL
+ * @returns {Promise<{success: true}>}  Resolves on success, rejects on failure.
+ */
+Passkey.registerPasskey = async function (setupToken) {
+  const optionsRes = await Passkey.postJson(
+    "/api/passkey/register/options",
+    // "admin" is the owner's handle (OWNER_HANDLE in api/middleware/auth.js).
+    { handle: "admin" },
     { "x-setup-token": setupToken },
   );
 
+  if (!optionsRes.ok) {
+    throw new Error(
+      await Passkey.readErrorMessage(optionsRes, "Starting registration"),
+    );
+  }
+
+  const serverOptions = await optionsRes.json();
+  const created = await Passkey.createCredential(serverOptions);
+
+  const verifyRes = await Passkey.postJson(
+    "/api/passkey/register/verify",
+    { handle: "admin", attemptId: serverOptions.attemptId, ...created },
+    { "x-setup-token": setupToken },
+  );
+
+  if (!verifyRes.ok) {
+    throw new Error(
+      await Passkey.readErrorMessage(verifyRes, "Registration verification"),
+    );
+  }
+
+  return { success: true };
+};
+
+/**
+ * Register an invited editor's passkey. admin/assets/js/invite-page.js calls it.
+ *
+ * @param {string} token — from the invite link
+ * @returns {Promise<{success: true}>}
+ */
+Passkey.acceptInvite = async function (token) {
+  const optionsRes = await Passkey.postJson("/api/passkey/invite/options", {
+    token,
+  });
+  if (!optionsRes.ok) {
+    throw new Error(
+      await Passkey.readErrorMessage(optionsRes, "Opening the invite"),
+    );
+  }
+
+  const serverOptions = await optionsRes.json();
+  const created = await Passkey.createCredential(serverOptions);
+
+  const verifyRes = await Passkey.postJson("/api/passkey/invite/verify", {
+    token,
+    attemptId: serverOptions.attemptId,
+    ...created,
+  });
   if (!verifyRes.ok) {
     throw new Error(
       await Passkey.readErrorMessage(verifyRes, "Registration verification"),
@@ -280,9 +311,7 @@ Passkey.loginWithPasskey = async function () {
   }
 
   // 1 — Request an assertion challenge.
-  const optionsRes = await Passkey.postJson("/api/passkey/login/options", {
-    handle: "admin",
-  });
+  const optionsRes = await Passkey.postJson("/api/passkey/login/options", {});
 
   if (!optionsRes.ok) {
     throw new Error(
@@ -325,7 +354,6 @@ Passkey.loginWithPasskey = async function () {
 
   // 3 — Send the assertion to the server.
   const verifyRes = await Passkey.postJson("/api/passkey/login/verify", {
-    handle: "admin",
     attemptId: serverOptions.attemptId,
     id: credential.id,
     clientDataJSON: Passkey.bufferToBase64url(response.clientDataJSON),

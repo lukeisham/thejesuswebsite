@@ -66,6 +66,8 @@ const PUBLIC_WRITES = {
   "deploy-webhook.js POST /": "Called by GitHub; refuses every request without DEPLOY_WEBHOOK_SECRET.",
   "passkey.js POST /register/options": "Gated by requireSetupToken before any credential exists.",
   "passkey.js POST /register/verify": "Gated by requireSetupToken before any credential exists.",
+  "passkey.js POST /invite/options": "Gated by a one-time invite token that the owner issued.",
+  "passkey.js POST /invite/verify": "Gated by a one-time invite token that the owner issued.",
   "passkey.js POST /login/options": "The sign-in itself.",
   "passkey.js POST /login/verify": "The sign-in itself.",
   "wikipedia.js POST /signal-check": "Public read-only scoring, rate-limited.",

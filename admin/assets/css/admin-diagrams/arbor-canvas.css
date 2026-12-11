@@ -91,7 +91,7 @@
     user-select: none;
 }
 .admin-arbor-node-verse {
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     font-family: var(--font-serif);
     fill: var(--text-muted);
     font-style: italic;

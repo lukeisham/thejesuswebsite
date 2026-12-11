@@ -212,6 +212,33 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  OWNER_ONLY: {
+    code: "E-INPUT-041",
+    category: 1,
+    httpStatus: 403,
+    message: "Only the owner can do this.",
+    detail: "The session belongs to an editor, and the route needs the owner.",
+    severity: "error",
+  },
+
+  INVALID_INVITE: {
+    code: "E-INPUT-042",
+    category: 1,
+    httpStatus: 404,
+    message: "This invite link is not valid. Ask the owner for a new one.",
+    detail: "The invite token is unknown, already used or expired.",
+    severity: "error",
+  },
+
+  HANDLE_TAKEN: {
+    code: "E-INPUT-043",
+    category: 1,
+    httpStatus: 409,
+    message: "That name is already in use.",
+    detail: "The handle is the owner's, or it already has a passkey.",
+    severity: "error",
+  },
+
   // ── Input format / constraints ─────────────────────────────────────────────
 
   EMPTY_SEARCH_QUERY: {

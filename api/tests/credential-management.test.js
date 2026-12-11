@@ -1,6 +1,8 @@
 // Credential management tests — uses node:test + node:assert with an in-memory
 // SQLite database. Mocking the config module via Module._cache lets us test the
 // real model and route handlers without touching the production database.
+// The management routes are the owner's alone, so route tests sign in as "admin".
+// editors-route.test.js holds their 403 tests.
 
 const { test, describe, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -231,11 +233,11 @@ describe("route: GET /passkey/credentials", () => {
   });
 
   test("returns an array for an authenticated user", async () => {
-    const token = auth.createSession("authtest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
-    seedCredential("authtest");
-    seedCredential("authtest");
+    seedCredential("admin");
+    seedCredential("admin");
 
     const res = await req("GET", "/passkey/credentials", { cookie });
     assert.equal(res.status, 200);
@@ -244,7 +246,7 @@ describe("route: GET /passkey/credentials", () => {
   });
 
   test("returns an empty array when the user has no credentials", async () => {
-    const token = auth.createSession("emptytest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     const res = await req("GET", "/passkey/credentials", { cookie });
@@ -271,7 +273,7 @@ describe("route: DELETE /passkey/credentials/:id", () => {
   });
 
   test("returns 404 when the credential id does not exist", async () => {
-    const token = auth.createSession("deletetest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     const res = await req("DELETE", "/passkey/credentials/9999", { cookie });
@@ -280,7 +282,7 @@ describe("route: DELETE /passkey/credentials/:id", () => {
   });
 
   test("returns 400 for an invalid id (non-numeric)", async () => {
-    const token = auth.createSession("deletetest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     const res = await req("DELETE", "/passkey/credentials/abc", { cookie });
@@ -289,27 +291,27 @@ describe("route: DELETE /passkey/credentials/:id", () => {
   });
 
   test("deletes a credential when the user has more than one", async () => {
-    const token = auth.createSession("multitest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
-    const c1 = seedCredential("multitest");
-    const c2 = seedCredential("multitest");
-    assert.equal(credentialModel.countByUserHandle("multitest"), 2);
+    const c1 = seedCredential("admin");
+    const c2 = seedCredential("admin");
+    assert.equal(credentialModel.countByUserHandle("admin"), 2);
 
     const res = await req("DELETE", `/passkey/credentials/${c1.id}`, {
       cookie,
     });
     assert.equal(res.status, 204);
-    assert.equal(credentialModel.countByUserHandle("multitest"), 1);
+    assert.equal(credentialModel.countByUserHandle("admin"), 1);
     assert.ok(credentialModel.getById(c2.id));
   });
 
   test("returns 400 when trying to delete the last credential", async () => {
-    const token = auth.createSession("lasttest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
-    const c = seedCredential("lasttest");
-    assert.equal(credentialModel.countByUserHandle("lasttest"), 1);
+    const c = seedCredential("admin");
+    assert.equal(credentialModel.countByUserHandle("admin"), 1);
 
     const res = await req("DELETE", `/passkey/credentials/${c.id}`, { cookie });
     assert.equal(res.status, 400);
@@ -375,7 +377,7 @@ describe("route: POST /passkey/credentials/add/options", () => {
   });
 
   test("returns a challenge for an authenticated user", async () => {
-    const token = auth.createSession("addtest");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     const res = await req("POST", "/passkey/credentials/add/options", {
@@ -410,7 +412,7 @@ describe("route: POST /passkey/credentials/add/verify", () => {
   });
 
   test("returns 400 when required fields are missing", async () => {
-    const token = auth.createSession("addverify");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     const res = await req("POST", "/passkey/credentials/add/verify", {
@@ -422,7 +424,7 @@ describe("route: POST /passkey/credentials/add/verify", () => {
   });
 
   test("returns 409 when credential already registered", async () => {
-    const token = auth.createSession("dupcred");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     // Seed an existing credential.
@@ -430,13 +432,13 @@ describe("route: POST /passkey/credentials/add/verify", () => {
     credentialModel.create({
       credential_id: existingId,
       public_key: "-----BEGIN PUBLIC KEY-----\nFAKE\n-----END PUBLIC KEY-----",
-      user_handle: "dupcred",
+      user_handle: "admin",
       sign_count: 0,
     });
 
     // Create a challenge.
     const passkey = require("../routes/passkey");
-    const { attemptId, challenge } = passkey._issueChallenge("dupcred");
+    const { attemptId, challenge } = passkey._issueChallenge("admin");
 
     // Build a valid clientDataJSON.
     const clientDataJSON = Buffer.from(
@@ -463,7 +465,7 @@ describe("route: POST /passkey/credentials/add/verify", () => {
   });
 
   test("successful round trip creates a credential", async () => {
-    const token = auth.createSession("roundtrip");
+    const token = auth.createSession("admin");
     const cookie = `sid=${token}`;
 
     const passkey = require("../routes/passkey");
@@ -502,6 +504,6 @@ describe("route: POST /passkey/credentials/add/verify", () => {
     // 3 — The credential should now exist in the DB.
     const stored = credentialModel.getByCredentialId(newCredId);
     assert.ok(stored, "credential should be stored");
-    assert.equal(stored.user_handle, "roundtrip");
+    assert.equal(stored.user_handle, "admin");
   });
 });

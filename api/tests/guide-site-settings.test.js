@@ -60,7 +60,21 @@ function rowThreeHolds(pageText) {
   return passkey !== -1 && credentials > passkey;
 }
 
+/** Row 4: the editors script is loaded, and the event fires only for the owner. */
+function rowFourHolds(pageText) {
+  return (
+    pageText.includes('src="../assets/js/admin-editors.js"') &&
+    /if \(me\.owner\) \{[\s\S]*?new CustomEvent\("settings:owner"/.test(pageText)
+  );
+}
+
 describe(`${GUIDE} cross-module behaviour`, () => {
+  test(`row 4: the settings page shows editors to the owner only`, () => {
+    const page = read("admin/settings/index.html");
+    assert.ok(rowFourHolds(page), `admin/settings/index.html must load admin-editors.js and fire settings:owner for the owner. Rule: ${GUIDE}, row 4.`);
+    assert.ok(!rowFourHolds(page.replace("if (me.owner)", "if (true)")), "The check accepted a page that shows editors to everyone.");
+  });
+
   test(`row 1: ${PATCH} defaults equal the seed in ${SCHEMA}`, () => {
     assert.ok(rowOneHolds(read(SCHEMA), read(PATCH)), `A default in ${PATCH} differs from the site_settings seed in ${SCHEMA}. Rule: ${GUIDE}, row 1.`);
   });

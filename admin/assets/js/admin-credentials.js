@@ -1,10 +1,11 @@
-// Passkey management for the signed-in admin, on the Settings page.
+// The owner's own passkeys, on the Settings page.
 // All API data goes in through textContent (JS-6).
 //
 // Classic script: admin.js declares the global Admin and must load first. A
 // top-level `Admin` here would be a second declaration, and the browser would
 // then drop this whole file. admin/settings/index.html calls
-// Admin.Credentials.init(), and passkey.js supplies the WebAuthn helpers.
+// Admin.Credentials.init() for the owner only, because the routes answer 403 to
+// an editor. passkey.js supplies the WebAuthn helpers.
 
 Admin.Credentials = {};
 const Cred = Admin.Credentials;
@@ -133,61 +134,18 @@ async function handleAddPasskey() {
   msg.textContent = "Requesting registration challenge\u2026";
 
   try {
-    if (!navigator.credentials || !window.PublicKeyCredential) {
-      throw new Error(
-        "This browser does not support passkeys. Use a recent browser over HTTPS (or localhost).",
-      );
-    }
-
     // These routes need a session, not the setup token that registration uses.
     const options = await requestAddOptions();
 
     msg.textContent = "Contacting your authenticator\u2026";
-
-    let credential;
-    try {
-      credential = await navigator.credentials.create({
-        publicKey: {
-          challenge: Passkey.base64urlToBuffer(options.challenge),
-          rp: { id: options.rp.id, name: options.rp.name },
-          user: {
-            id: Passkey.base64urlToBuffer(options.user.id),
-            name: options.user.name,
-            displayName: options.user.displayName,
-          },
-          pubKeyCredParams: options.pubKeyCredParams,
-          timeout: options.timeout,
-          attestation: "none",
-          authenticatorSelection: {
-            authenticatorAttachment: "platform",
-            userVerification: "preferred",
-          },
-        },
-      });
-    } catch (error) {
-      throw new Error(Passkey.describeCredentialError(error, "registration"));
-    }
-    if (!credential) {
-      throw new Error("The authenticator did not return a credential. Try again.");
-    }
-
-    const response = credential.response;
-    const publicKeyBuffer =
-      typeof response.getPublicKey === "function"
-        ? response.getPublicKey()
-        : null;
-    if (!publicKeyBuffer) {
-      throw new Error(
-        "This browser did not expose the credential's public key. Try a recent Chrome, Safari, or Edge.",
-      );
-    }
+    const created = await Passkey.createCredential(options);
 
     msg.textContent = "Verifying credential\u2026";
     await verifyAddCredential({
       attemptId: options.attemptId,
-      id: credential.id,
-      clientDataJSON: Passkey.bufferToBase64url(response.clientDataJSON),
-      publicKeyPem: Passkey.arrayBufferToPem(publicKeyBuffer),
+      id: created.id,
+      clientDataJSON: created.clientDataJSON,
+      publicKeyPem: created.publicKeyPem,
     });
 
     msg.className = "cred-message cred-message--success";

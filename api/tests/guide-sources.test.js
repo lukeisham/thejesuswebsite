@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/sources.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/sources.md ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -15,6 +15,7 @@ const MODEL = "api/models/mla-source.model.js";
 const JUNCTIONS = "api/models/relations/junctions.js";
 const PANEL = "admin/assets/js/admin-mla-sources.js";
 const RENDERER = "frontend/assets/js/utils/content-markers.js";
+const ROUTE = "api/routes/sources.js";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -53,7 +54,29 @@ function rowThreeHolds(pageText) {
   return pageText.includes("getSelectedIds()") && pageText.includes("mla_source_ids");
 }
 
+/** The panel's blank-save message, and the route checks POST and PUT with the model's rule. */
+function rowFourHolds(panelText, routeText, modelText) {
+  const routeChecks = routeText.split("hasCitationContent(").length - 1;
+  return (
+    panelText.includes('"Enter at least one field before saving."') &&
+    routeChecks >= 2 &&
+    modelText.includes("function hasCitationContent(")
+  );
+}
+
+/** Row 4: the panel's field keys are the model's citation columns. */
+function panelCoversColumns(panelText, modelText) {
+  const keys = [...panelText.matchAll(/key: "(mla_\w+)"/g)].map((m) => m[1]).sort();
+  const writable = modelText.match(/const WRITABLE_COLUMNS = \[([\s\S]*?)\];/)?.[1] ?? "";
+  const content = [...writable.matchAll(/'(mla_\w+)'/g)].map((m) => m[1]).sort();
+  return content.length > 0 && keys.join() === content.join();
+}
+
 describe(`${GUIDE} cross-module behaviour`, () => {
+  test(`row 4: ${PANEL} has a field for each citation column of ${MODEL}`, () => {
+    assert.ok(panelCoversColumns(read(PANEL), read(MODEL)), `FIELD_GROUPS in ${PANEL} differs from WRITABLE_COLUMNS in ${MODEL}. Rule: ${GUIDE}, row 4.`);
+  });
+
   test(`row 1: ${JUNCTIONS} and ${MODEL} list the same source columns`, () => {
     assert.ok(rowOneHolds(read(MODEL), read(JUNCTIONS)), `MLA_COLUMNS in ${JUNCTIONS} differs from ALL_COLUMNS in ${MODEL}. Rule: ${GUIDE}, row 1.`);
   });
@@ -66,6 +89,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     const pages = mountingPages();
     assert.ok(pages.length > 0, `No admin page mounts the panel. Rule: ${GUIDE}, row 3.`);
     assert.deepEqual(pages.filter((p) => !rowThreeHolds(read(p))), [], `A page mounts the panel and does not send mla_source_ids. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test(`row 4: ${PANEL}, ${ROUTE} and ${MODEL} each refuse a blank save`, () => {
+    assert.ok(rowFourHolds(read(PANEL), read(ROUTE), read(MODEL)), `The blank-save check is missing from ${PANEL}, ${ROUTE} or ${MODEL}. Rule: ${GUIDE}, row 4.`);
   });
 });
 
@@ -82,5 +109,20 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 3: a page that renames the payload key is rejected", () => {
     assert.ok(!rowThreeHolds("x.getSelectedIds(); body = { source_ids: [] };"));
+  });
+
+  test("row 4: a panel that lacks a citation column is rejected", () => {
+    const altered = read(PANEL).replace('key: "mla_website_url"', 'key: "website_url"');
+    assert.ok(!panelCoversColumns(altered, read(MODEL)));
+  });
+
+  test("row 4: a route with only one blank check is rejected", () => {
+    const altered = read(ROUTE).replace("if (!mlaSourceModel.hasCitationContent({ ...current, ...req.body }))", "if (false)");
+    assert.ok(!rowFourHolds(read(PANEL), altered, read(MODEL)));
+  });
+
+  test("row 4: a panel without the blank-save message is rejected", () => {
+    const altered = read(PANEL).replace("Enter at least one field before saving.", "Saving.");
+    assert.ok(!rowFourHolds(altered, read(ROUTE), read(MODEL)));
   });
 });

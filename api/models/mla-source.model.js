@@ -32,6 +32,37 @@ const WRITABLE_COLUMNS = [
   'published_draft',
 ];
 
+// Citation text only. published_draft is a visibility flag, so it cannot make a
+// source citable on its own.
+const CONTENT_COLUMNS = WRITABLE_COLUMNS.filter((column) => column !== 'published_draft');
+
+/**
+ * The first writable column in `data` whose JSON value cannot be stored, or
+ * undefined. Text columns take a string or null; published_draft is the one
+ * numeric column (database/schema.sql) and also takes a number. The routes call
+ * this first: hasCitationContent() would count `false` or `[]` as text, and the
+ * insert would then throw.
+ */
+function findWrongTypeField(data) {
+  return WRITABLE_COLUMNS.find((column) => {
+    const value = data[column];
+    if (value === undefined || value === null || typeof value === 'string') return false;
+    return !(column === 'published_draft' && typeof value === 'number');
+  });
+}
+
+/**
+ * True when at least one citation field in `data` holds non-blank text. Null,
+ * undefined and whitespace-only values count as blank. Called by the create and
+ * update routes before they write, so a blank source never reaches the table.
+ */
+function hasCitationContent(data) {
+  return CONTENT_COLUMNS.some((column) => {
+    const value = data[column];
+    return value !== undefined && value !== null && String(value).trim() !== '';
+  });
+}
+
 /**
  * All MLA sources, newest first.
  */
@@ -83,4 +114,4 @@ function remove(id) {
   return result.changes > 0;
 }
 
-module.exports = { getAll, getById, create, update, remove };
+module.exports = { getAll, getById, create, update, remove, findWrongTypeField, hasCitationContent };

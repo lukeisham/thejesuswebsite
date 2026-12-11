@@ -1,11 +1,14 @@
 # Credentials
 
-Stores the passkeys that let the admin sign in, so the signed-in admin can enrol a new device or remove a lost one.
+Keeps the list of who can sign in, so the owner can add a device, invite an editor, or remove either.
 
 ## 1. Receives
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
+| `handle` in a `req` body, and `:handle` in the address | `route` | The owner's browser |
+| `settings:owner` | `user action` | Site settings |
+| The invite form and its Remove buttons | `user action` | Owner |
 | `public_key`, `credential_id`, `user_handle`, `sign_count` | `export` | Sign-in (`create`, `updateSignCount`) |
 | Delete button on a passkey row | `user action` | Site settings (`admin/settings/index.html`) |
 | `--confirm` and `DRY_RUN` | `user action` | Operator running `api/scripts/reset-credentials.js` and `api/scripts/cleanup-credentials.js` by hand |
@@ -15,8 +18,11 @@ Stores the passkeys that let the admin sign in, so the signed-in admin can enrol
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `getByCredentialId`, `getByUserHandle`, `getByUserHandleForLogin`, `getAllByUserHandle`, `countAll`, `countByUserHandle`, `getById`, `create`, `updateSignCount`, `remove` | `export` | Sign-in, API wiring |
+| `getByCredentialId`, `getByUserHandle`, `getForLogin`, `getAllByUserHandle`, `countAll`, `countByUserHandle`, `getById`, `create`, `updateSignCount`, `remove` | `export` | Sign-in, API wiring |
+| `getLiveByTokenHash`, `removeByHandle` | `export` | Sign-in |
+| `api/routes/editors.js` | `export` | API wiring |
 | `Admin.Credentials` | `global` | Site settings |
+| `admin/assets/js/admin-editors.js` | `export` | Site settings |
 
 ## 3. Uses
 
@@ -24,6 +30,9 @@ Stores the passkeys that let the admin sign in, so the signed-in admin can enrol
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `pickWritable` | `export` | Database access |
+| `requireOwner`, `OWNER_HANDLE`, `destroySessionsForHandle`, `ERRORS`, `sendError` | `export` | Server core |
+| `validateHandle`, `hashInviteToken` | `export` | Sign-in |
+| `admin/auth/invite.html` | `element` | Sign-in |
 | `Admin.api` | `global` | Admin shell |
 | `Admin` | `global` | Admin shell |
 | `Passkey` | `global` | Sign-in |
@@ -34,5 +43,5 @@ Guide test: `api/tests/guide-credentials.test.js` covers rows 1 and 2 by text sc
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Passkey login reads at most 64 credentials for one user handle (`LIMIT 64` in `getByUserHandleForLogin`), and the cleanup script keeps the same 64 (`KEEP` in `api/scripts/cleanup-credentials.js`) | Sign-in (login options build `allowCredentials` from this read) | Cleanup keeps a different number from the one login reads, so the stored list and the login list drift apart |
+| 1 | Passkey login offers at most 64 credentials in all (`LIMIT 64` in `getForLogin`), and the cleanup script keeps at most the same 64 for each handle (`KEEP` in `api/scripts/cleanup-credentials.js`). The editors' invite records are in `editor_invites` | Sign-in (login options build `allowCredentials` from this read) | A browser rejects a longer list, so no one can sign in |
 | 2 | The passkey script declares no top-level `Admin`: it adds `Admin.Credentials` to the global that `admin.js` declares | Admin shell | The browser drops the whole script, and the settings page shows no passkey section |

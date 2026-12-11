@@ -33,16 +33,30 @@ function getByUserHandle(userHandle) {
 }
 
 /**
- * Most-recently-used credentials for a user handle, capped at 64.
- * WebAuthn browsers reject allowCredentials > 64 entries, so this
- * function is the safe variant for login/assertion ceremonies.
+ * The credentials that sign-in offers to the browser, most recently used first.
+ * The browser does not know who is signing in, so this reads every handle.
+ * WebAuthn browsers reject more than 64 `allowCredentials` entries.
  */
-function getByUserHandleForLogin(userHandle) {
+function getForLogin() {
   return db
     .prepare(
-      "SELECT " + ALL_COLUMNS + " FROM credentials WHERE user_handle = ? ORDER BY last_used_at DESC LIMIT 64",
+      "SELECT " + ALL_COLUMNS + " FROM credentials ORDER BY COALESCE(last_used_at, created_at) DESC LIMIT 64",
     )
-    .all(userHandle);
+    .all();
+}
+
+/**
+ * @param {string} ownerHandle
+ * @returns {Array<{ user_handle: string, passkeys: number, last_used_at: string|null }>}
+ *   One row for each handle other than the owner's.
+ */
+function listEditors(ownerHandle) {
+  return db
+    .prepare(
+      "SELECT user_handle, COUNT(*) AS passkeys, MAX(last_used_at) AS last_used_at FROM credentials " +
+        "WHERE user_handle <> ? GROUP BY user_handle ORDER BY user_handle LIMIT 100",
+    )
+    .all(ownerHandle);
 }
 
 /**
@@ -115,10 +129,17 @@ function remove(credentialId) {
   return result.changes > 0;
 }
 
+/** Delete every credential of one handle. Returns true if a row was removed. */
+function removeByUserHandle(userHandle) {
+  return db.prepare("DELETE FROM credentials WHERE user_handle = ?").run(userHandle).changes > 0;
+}
+
 module.exports = {
   getByCredentialId,
   getByUserHandle,
-  getByUserHandleForLogin,
+  getForLogin,
+  listEditors,
+  removeByUserHandle,
   getAllByUserHandle,
   countAll,
   countByUserHandle,

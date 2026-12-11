@@ -9,7 +9,7 @@
 
 .admin-arbor-pen__badge {
     display: inline-block;
-    font-size: var(--text-xs);
+    font-size: var(--admin-text-xs);
     font-weight: var(--admin-font-weight-semibold);
     padding: 2px 8px;
     border-radius: var(--admin-radius);
@@ -38,7 +38,7 @@
     justify-content: center;
     padding: var(--space-md);
     color: var(--admin-text-muted);
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     font-style: italic;
     text-align: center;
 }
@@ -47,7 +47,7 @@
 .admin-arbor-pen__error {
     padding: var(--space-md);
     color: var(--admin-text-muted);
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     text-align: center;
 }
 

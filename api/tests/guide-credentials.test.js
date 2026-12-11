@@ -21,7 +21,7 @@ function read(relPath) {
 
 /** The LIMIT that the login read puts on its query, or null when none is found. */
 function loginLimit(modelText) {
-  const match = modelText.match(/getByUserHandleForLogin[\s\S]*?LIMIT (\d+)/);
+  const match = modelText.match(/getForLogin[\s\S]*?LIMIT (\d+)/);
   return match ? Number(match[1]) : null;
 }
 
@@ -53,7 +53,7 @@ describe(`${GUIDE} cross-module behaviour: login limit matches cleanup keep`, ()
   test(`row 1: ${MODEL} and ${CLEANUP} use the same count of 64`, () => {
     const modelText = read(MODEL);
     const cleanupText = read(CLEANUP);
-    assert.ok(loginLimit(modelText) !== null, `${MODEL} has no LIMIT after getByUserHandleForLogin. Rule: ${GUIDE}, row 1.`);
+    assert.ok(loginLimit(modelText) !== null, `${MODEL} has no LIMIT after getForLogin. Rule: ${GUIDE}, row 1.`);
     assert.ok(cleanupKeep(cleanupText) !== null, `${CLEANUP} has no "const KEEP = n;". Rule: ${GUIDE}, row 1.`);
     assert.ok(
       rowOneHolds(modelText, cleanupText),
@@ -71,7 +71,7 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: a login LIMIT that differs from KEEP is rejected", () => {
     const modelText = read(MODEL);
     const cleanupText = read(CLEANUP);
-    const altered = modelText.replace(/(getByUserHandleForLogin[\s\S]*?LIMIT )64/, "$132");
+    const altered = modelText.replace(/(getForLogin[\s\S]*?LIMIT )64/, "$132");
     assert.ok(rowOneHolds(modelText, cleanupText));
     assert.ok(!rowOneHolds(altered, cleanupText), "The check accepted a login LIMIT of 32 against KEEP 64.");
   });

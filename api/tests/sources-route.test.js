@@ -1,6 +1,6 @@
 // Sources (MLA bibliography) route tests — uses node:test + node:assert.
-// Minimum coverage proving the API-3 registry conversion: a 404 case and the
-// "No valid fields provided" 400 case both return { error: { code, message } }.
+// Covers the error registry (API-3), the rule that a source must hold some
+// citation text on create and on update, and the write gate (TEST-7).
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -77,6 +77,14 @@ function authCookie() {
   return `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
 }
 
+function countSources() {
+  return testDb.prepare("SELECT COUNT(*) AS n FROM mla_sources").get().n;
+}
+
+function storedSource(id) {
+  return testDb.prepare("SELECT mla_website_title, mla_website_author FROM mla_sources WHERE id = ?").get(id);
+}
+
 beforeEach(() => {
   clearAuthSessions();
 });
@@ -106,6 +114,74 @@ describe("POST /sources", () => {
     assert.equal(result.status, 400);
     assert.equal(result.body.error.code, "E-INPUT-001");
   });
+
+  test("returns 400 and stores nothing when every citation field is blank", async () => {
+    const before = countSources();
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/sources",
+      body: { mla_website_title: null, mla_book_title: "   ", published_draft: 1 },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-001");
+    assert.equal(countSources(), before);
+  });
+});
+
+describe("PUT /sources/:id with no citation text", () => {
+  test("returns 400 and keeps the stored row when every field is cleared", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/sources",
+      body: { mla_website_title: "Site", mla_website_author: "Smith" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const cleared = await request(createApp(), {
+      method: "PUT",
+      path: `/sources/${created.body.id}`,
+      body: { mla_website_title: null, mla_website_author: " " },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(cleared.status, 400);
+    assert.equal(cleared.body.error.code, "E-INPUT-001");
+    assert.deepEqual(storedSource(created.body.id), { mla_website_title: "Site", mla_website_author: "Smith" });
+  });
+
+  test("returns 404 for an unknown id even when the body is blank", async () => {
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: "/sources/999999",
+      body: { mla_website_title: null },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 404);
+    assert.equal(result.body.error.code, "E-PERSIST-004");
+  });
+
+  test("passes through with a valid session and saves a valid change", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/sources",
+      body: { mla_website_title: "Site" },
+      headers: { cookie: authCookie() },
+    });
+
+    const renamed = await request(createApp(), {
+      method: "PUT",
+      path: `/sources/${created.body.id}`,
+      body: { mla_website_title: "Renamed" },
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(renamed.status, 200);
+    assert.equal(renamed.body.mla_website_title, "Renamed");
+  });
 });
 
 describe("PUT /sources/:id clears a field sent as null", () => {
@@ -127,5 +203,29 @@ describe("PUT /sources/:id clears a field sent as null", () => {
     });
     assert.equal(cleared.status, 200);
     assert.equal(cleared.body.mla_website_author, null);
+  });
+});
+
+describe("POST and PUT /sources with a value that is not text", () => {
+  test("returns 400 E-INPUT-038, names the field and writes nothing", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/sources",
+      body: { mla_website_title: "Site" },
+      headers: { cookie: authCookie() },
+    });
+    const before = countSources();
+
+    for (const [method, path, body, field] of [
+      ["POST", "/sources", { mla_website_title: false }, "mla_website_title"],
+      ["POST", "/sources", { mla_book_title: "Book", published_draft: true }, "published_draft"],
+      ["PUT", `/sources/${created.body.id}`, { mla_website_author: {} }, "mla_website_author"],
+    ]) {
+      const result = await request(createApp(), { method, path, body, headers: { cookie: authCookie() } });
+      assert.equal(result.status, 400);
+      assert.equal(result.body.error.code, "E-INPUT-038");
+      assert.equal(result.body.error.context.field, field);
+    }
+    assert.equal(countSources(), before);
   });
 });

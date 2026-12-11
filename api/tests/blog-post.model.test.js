@@ -63,6 +63,19 @@ describe("blog-post model", () => {
     assert.equal(result.totalPages, 2);
   });
 
+  test("a bare getAllPublished returns the newest 100 posts as a flat array", () => {
+    for (let n = 1; n <= 101; n += 1) {
+      model.create({ slug: `bulk-${n}`, blog_title: `Bulk ${n}`, published_draft: 1 });
+      testDb
+        .prepare("UPDATE blog_posts SET created_at = datetime('2026-01-01', '+' || ? || ' minutes') WHERE slug = ?")
+        .run(n, `bulk-${n}`);
+    }
+    const posts = model.getAllPublished();
+    assert.equal(posts.length, 100);
+    assert.equal(posts[0].slug, "bulk-101");
+    assert.equal(posts[99].slug, "bulk-2");
+  });
+
   test("getAllPublished rows carry list columns and a body prefix, getAllAdmin the full body", () => {
     const body = "x".repeat(3000);
     model.create({

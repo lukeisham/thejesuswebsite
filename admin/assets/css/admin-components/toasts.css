@@ -2,7 +2,7 @@
    Admin Toasts
    The admin look of the toast that admin-toasts.js shows. The script that
    builds it is public (frontend/assets/js/utils/toasts.js) but admin pages
-   load no public stylesheet (D-017), so each class that script applies needs
+   load no public stylesheet, so each class that script applies needs
    a rule here, or the toast shows unstyled.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -32,7 +32,7 @@
     background: var(--admin-surface);
     border-radius: var(--admin-radius);
     box-shadow: var(--admin-shadow), var(--shadow-modal);
-    font-size: var(--text-xs);
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-primary);
     border-left: var(--admin-toast-rule-width) solid var(--admin-accent);
     opacity: 0;
@@ -106,7 +106,7 @@
     flex-basis: 100%;
     order: 3;
     font-family: var(--admin-font-mono);
-    font-size: var(--text-xs);
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
     overflow-wrap: anywhere;
 }

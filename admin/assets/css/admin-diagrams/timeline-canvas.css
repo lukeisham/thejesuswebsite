@@ -97,7 +97,7 @@
     margin: 0;
     padding: var(--space-sm) var(--space-md);
     font-family: var(--admin-font-sans);
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     color: var(--admin-text-secondary);
 }
 .admin-timeline-load-status[role="alert"] {

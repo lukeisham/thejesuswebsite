@@ -51,7 +51,7 @@
 .admin-map-pin-label {
     position: absolute;
     transform: translate(-50%, 8px);
-    font-size: var(--text-2xs);
+    font-size: var(--admin-text-2xs);
     color: var(--text-primary);
     background: var(--bg-surface);
     border: 1px solid var(--border);

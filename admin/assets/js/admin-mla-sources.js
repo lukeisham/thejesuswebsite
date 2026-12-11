@@ -365,10 +365,26 @@ AdminMlaSources.mount = function (container, opts) {
     }
 
     saveBtn.addEventListener("click", async function () {
+      // The /sources route refuses a save with no citation text (api/routes/sources.js).
+      // This check gives the admin the reason before any request is sent. It
+      // judges the row as it will be after the save, as the route does: a kind
+      // that is not on screen keeps its stored text.
+      var anyFilled = Object.values(FIELD_GROUPS)
+        .flat()
+        .some(function (field) {
+          var input = inputs[field.key];
+          var value = input
+            ? input.value
+            : existingSource && existingSource[field.key];
+          return String(value || "").trim() !== "";
+        });
+      if (!anyFilled) {
+        setStatus("Enter at least one field before saving.", true);
+        return;
+      }
+
       var payload = {};
-      // An emptied field on edit must be null so the column clears. On create,
-      // undefined keeps an all-empty form out of the POST body, which the
-      // /sources route rejects; null would insert a blank source.
+      // An emptied field on edit must be null so the column clears.
       var emptyValue = existingSource ? null : undefined;
       Object.keys(inputs).forEach(function (key) {
         payload[key] = inputs[key].value.trim() || emptyValue;

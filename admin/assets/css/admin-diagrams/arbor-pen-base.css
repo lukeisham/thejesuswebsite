@@ -33,7 +33,7 @@
 }
 
 .admin-arbor-pen__subtitle {
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     color: var(--text-muted);
     margin: var(--space-xs) 0 0;
 }

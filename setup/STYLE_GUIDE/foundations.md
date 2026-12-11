@@ -152,10 +152,12 @@ The admin root is `14px`. Admin tokens are in px.
 |---|---|
 | Headings | `system-ui` stack as body, never serif. Weight 600. `h1` 1.5rem, `h2` 1.25rem, `h3` 1.1rem, `h4` 1rem |
 | Body | 14px, line height 1.5 |
-| `--text-small` | 12px |
-| `--text-xs` | 11px |
-| `--text-2xs` | 9px |
+| `--admin-text-small` | 12px |
+| `--admin-text-xs` | 11px |
+| `--admin-text-2xs` | 9px |
 | Sidebar section labels | 11px, weight 600, uppercase, `letter-spacing: 0.05em` |
+
+A token name that both `variables.css` files define must resolve to the same value (1rem = 16px). The `--admin-text-*` px rows match the admin token file. The guide test is `api/tests/guide-style-foundations.test.js` (§2.5).
 
 ### §2.6 Weight, leading, tracking
 

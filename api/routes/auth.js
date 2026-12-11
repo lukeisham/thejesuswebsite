@@ -16,7 +16,12 @@ router.get("/me", (req, res) => {
     const token = auth.readToken(req);
     const session = token && auth.getSession(token);
     if (!session) return res.status(401).json({ authenticated: false });
-    res.json({ authenticated: true, handle: session.userHandle });
+    // admin/settings/index.html shows passkeys and editors only when `owner` is true.
+    res.json({
+      authenticated: true,
+      handle: session.userHandle,
+      owner: session.userHandle === auth.OWNER_HANDLE,
+    });
   } catch (error) {
     console.error("GET /auth/me failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

@@ -26,7 +26,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
+| `MAX_PAGE_LIMIT`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `isIdArray` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
@@ -37,10 +37,11 @@ Holds the news links and the author's posts, so that visitors can follow what is
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row | News and blog pages | A list shows no title, date, excerpt or picture |
 | 2 | The public post detail supplies `mla_sources` and `identifiers` under these names, which `blog-detail.js` reads | News and blog pages | The bibliography or an identifier marker shows nothing |
 | 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` whose scheme is not `http:` or `https:`, and a value with no scheme whose first segment has a dot (a bare host such as example.com/x). The scheme list in `api/routes/news-articles.js` equals the one in `frontend/assets/js/utils/safe-url.js` | News and blog pages | A stored javascript link runs when a reader clicks it |
+| 4 | A bare `GET /blog-posts` (no `page` or `limit`) returns the newest 100 posts as a flat array. Both the bare call in `getAllPublished` and the `limit` clamp in `paginate()` use `MAX_PAGE_LIMIT` from `api/models/model-helpers.js` | Public data access, visitors and AI agents | A bare request dumps every published post, and the two caps drift apart |

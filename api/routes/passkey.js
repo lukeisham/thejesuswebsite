@@ -1,7 +1,8 @@
-// Passkey (WebAuthn) HTTP routes — challenge generation and credential
-// verification for admin sign-in. Uses only Node's built-in `crypto` (SR-2: no
-// external dependencies for non-visual concerns). Credential records live in
-// credential.model.js; sessions in middleware/auth.js.
+// Passkey (WebAuthn) HTTP routes: sign-in, first-run registration, an editor's
+// registration from an invite, and the owner's own passkeys. Uses only Node's
+// `crypto` (SR-2). Passkeys live in credential.model.js, invites in
+// editor-invite.model.js and sessions in middleware/auth.js. routes/editors.js
+// creates the invites and shares hashInviteToken and validateHandle.
 //
 // Scope note: WebAuthn's cryptographic core — challenge issuance, clientDataJSON
 // validation, assertion signature verification, and the sign-count replay check —
@@ -16,6 +17,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const credentialModel = require("../models/credential.model");
+const inviteModel = require("../models/editor-invite.model");
 const auth = require("../middleware/auth");
 const rateLimit = require("../middleware/rate-limit");
 const ERRORS = require("../lib/error-codes");
@@ -33,13 +35,10 @@ const RP_ID = process.env.RP_ID || "localhost";
 const RP_NAME = "The Jesus Website";
 const CHALLENGE_TTL_MS = 1000 * 60 * 5; // 5 minutes to complete a ceremony
 
-// Short-lived challenges keyed by a random per-attempt ID — NOT by handle.
-// Keying by handle alone meant a second ceremony for the same handle (a
-// second tab, a second browser, a retry) silently overwrote the first
-// ceremony's pending challenge, failing it with a confusing "Client data did
-// not match the challenge." This lets any number of concurrent attempts for
-// the same handle coexist. In-memory is fine for a single admin on one VPS
-// and clears any half-finished ceremony on restart.
+// Short-lived challenges keyed by a random per-attempt ID, not by handle, so
+// that two tabs or devices can run ceremonies for one handle at once. A sign-in
+// challenge has a null handle, so no registration can spend it, or the reverse.
+// In memory: a restart drops each half-finished ceremony.
 const challenges = new Map();
 
 const base64url = (buffer) => buffer.toString("base64url");
@@ -68,6 +67,31 @@ function consumeChallenge(attemptId, handle) {
   if (!record || record.expiresAt < Date.now()) return null;
   if (record.handle !== handle) return null;
   return record.challenge;
+}
+
+/** The options that navigator.credentials.create() needs, with a new challenge. */
+function creationOptions(handle) {
+  const { attemptId, challenge } = issueChallenge(handle);
+  return {
+    attemptId,
+    challenge,
+    rp: { id: RP_ID, name: RP_NAME },
+    user: {
+      id: base64url(Buffer.from(handle)),
+      name: handle,
+      displayName: handle,
+    },
+    pubKeyCredParams: [
+      { type: "public-key", alg: -7 }, // ES256
+      { type: "public-key", alg: -257 }, // RS256
+    ],
+    timeout: CHALLENGE_TTL_MS,
+  };
+}
+
+/** Invites are stored and looked up by this hash, never by the token itself. */
+function hashInviteToken(token) {
+  return crypto.createHash("sha256").update(String(token)).digest("hex");
 }
 
 /**
@@ -155,6 +179,8 @@ const registerOptionsLimit = rateLimit({ maxAttempts: 3, windowMs: 60_000 });
 const registerVerifyLimit = rateLimit({ maxAttempts: 3, windowMs: 60_000 });
 const addOptionsLimit = rateLimit({ maxAttempts: 10, windowMs: 60_000 });
 const addVerifyLimit = rateLimit({ maxAttempts: 5, windowMs: 60_000 });
+const inviteOptionsLimit = rateLimit({ maxAttempts: 10, windowMs: 60_000 });
+const inviteVerifyLimit = rateLimit({ maxAttempts: 5, windowMs: 60_000 });
 
 // POST /passkey/register/options — begin enrolment for an admin credential
 router.post(
@@ -163,24 +189,7 @@ router.post(
   registerOptionsLimit,
   (req, res) => {
     try {
-      const handle = validateHandle(req.body.handle || "");
-      const { attemptId, challenge } = issueChallenge(handle);
-
-      res.json({
-        attemptId,
-        challenge,
-        rp: { id: RP_ID, name: RP_NAME },
-        user: {
-          id: base64url(Buffer.from(handle)),
-          name: handle,
-          displayName: handle,
-        },
-        pubKeyCredParams: [
-          { type: "public-key", alg: -7 }, // ES256
-          { type: "public-key", alg: -257 }, // RS256
-        ],
-        timeout: CHALLENGE_TTL_MS,
-      });
+      res.json(creationOptions(validateHandle(req.body.handle || "")));
     } catch (error) {
       console.error("POST /passkey/register/options failed:", error);
       if (error.errorDef) {
@@ -247,20 +256,13 @@ router.post(
 // POST /passkey/login/options — begin an assertion ceremony
 router.post("/login/options", loginOptionsLimit, (req, res) => {
   try {
-    // Defaulting to "admin" here is intentional: login/verify re-resolves the
-    // real handle from the credential id, so this default never grants access
-    // on its own.
-    const handle = validateHandle(req.body.handle || "admin");
-    // Restrict the browser to credentials the server actually has enrolled for
-    // this handle, so a stale passkey left over from a credential reset is
-    // never offered (and can't produce a confusing "Unknown credential.").
-    const allowCredentials = credentialModel
-      .getByUserHandleForLogin(handle)
-      .map((credential) => ({
-        type: "public-key",
-        id: credential.credential_id,
-      }));
-    const { attemptId, challenge } = issueChallenge(handle);
+    // Restrict the browser to enrolled credentials, so a stale passkey left over
+    // from a credential reset is never offered.
+    const allowCredentials = credentialModel.getForLogin().map((credential) => ({
+      type: "public-key",
+      id: credential.credential_id,
+    }));
+    const { attemptId, challenge } = issueChallenge(null);
     res.json({
       attemptId,
       challenge,
@@ -304,19 +306,15 @@ router.post("/login/verify", loginVerifyLimit, (req, res) => {
       });
     }
 
-    // Resolve the credential first so we key the challenge by the actual
-    // enrolled user_handle, not the client-supplied handle (JS-2: the client
-    // controls the handle field and could name a different user's challenge).
+    // The session's handle comes from the stored credential, never from the
+    // client (JS-2).
     const credential = credentialModel.getByCredentialId(id);
     if (!credential)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {
         entity: "credential",
       });
 
-    const expectedChallenge = consumeChallenge(
-      attemptId,
-      credential.user_handle,
-    );
+    const expectedChallenge = consumeChallenge(attemptId, null);
     if (!expectedChallenge) return sendError(res, ERRORS.CHALLENGE_EXPIRED);
     if (
       !verifyClientData(
@@ -417,9 +415,71 @@ router.post("/login/verify", loginVerifyLimit, (req, res) => {
   }
 });
 
+// POST /passkey/invite/options — an invited editor begins registration.
+// No session: the one-time token from the invite link is the proof. The handle
+// comes from the invite, so the editor cannot choose it.
+router.post("/invite/options", inviteOptionsLimit, (req, res) => {
+  try {
+    const invite = inviteModel.getLiveByTokenHash(hashInviteToken(req.body.token));
+    if (!invite) return sendError(res, ERRORS.INVALID_INVITE);
+    res.json(creationOptions(invite.user_handle));
+  } catch (error) {
+    console.error("POST /passkey/invite/options failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// POST /passkey/invite/verify — store the editor's passkey and spend the invite.
+// Expects: { token, attemptId, id, clientDataJSON, publicKeyPem }
+router.post("/invite/verify", inviteVerifyLimit, (req, res) => {
+  try {
+    const { token, id, clientDataJSON, publicKeyPem, attemptId } = req.body;
+    if (!token || !id || !clientDataJSON || !publicKeyPem || !attemptId) {
+      return sendError(res, ERRORS.MISSING_BODY_FIELD, {
+        fields: ["token", "id", "clientDataJSON", "publicKeyPem", "attemptId"],
+      });
+    }
+
+    const invite = inviteModel.getLiveByTokenHash(hashInviteToken(token));
+    if (!invite) return sendError(res, ERRORS.INVALID_INVITE);
+
+    const expectedChallenge = consumeChallenge(attemptId, invite.user_handle);
+    if (!expectedChallenge) return sendError(res, ERRORS.CHALLENGE_EXPIRED);
+    if (
+      !verifyClientData(
+        clientDataJSON,
+        "webauthn.create",
+        expectedChallenge,
+        process.env.ORIGIN || null,
+      )
+    ) {
+      return sendError(res, ERRORS.INVALID_WEBAUTHN_ASSERTION, {
+        reason: "challenge_mismatch",
+      });
+    }
+    if (credentialModel.getByCredentialId(id)) {
+      return sendError(res, ERRORS.DUPLICATE_CREDENTIAL);
+    }
+
+    // No await between the lookup above and these two writes, so a second
+    // request cannot spend the same invite.
+    inviteModel.removeByHandle(invite.user_handle);
+    credentialModel.create({
+      credential_id: id,
+      public_key: publicKeyPem,
+      user_handle: invite.user_handle,
+      sign_count: 0,
+    });
+    res.status(201).json({ registered: true });
+  } catch (error) {
+    console.error("POST /passkey/invite/verify failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
 // GET /passkey/credentials — list all credentials for the authenticated user.
-// Returns metadata only (no public_key). Requires a valid session cookie.
-router.get("/credentials", auth, (req, res) => {
+// Returns metadata only (no public_key). Owner only.
+router.get("/credentials", auth.requireOwner, (req, res) => {
   try {
     const credentials = credentialModel.getAllByUserHandle(req.user.handle);
     res.json(credentials);
@@ -431,7 +491,7 @@ router.get("/credentials", auth, (req, res) => {
 
 // DELETE /passkey/credentials/:id — revoke a credential by primary key.
 // Guards against removing the last credential (user would be locked out).
-router.delete("/credentials/:id", auth, (req, res) => {
+router.delete("/credentials/:id", auth.requireOwner, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
@@ -460,29 +520,11 @@ router.delete("/credentials/:id", auth, (req, res) => {
   }
 });
 
-// POST /passkey/credentials/add/options — begin adding a passkey for the
-// currently authenticated admin. Behind the auth middleware and a rate limiter;
-// reuses the same issueChallenge/ceremony pattern as registration, but gated
-// by the session cookie instead of the setup token.
-router.post("/credentials/add/options", auth, addOptionsLimit, (req, res) => {
+// POST /passkey/credentials/add/options — begin adding a passkey for the owner.
+// Gated by the session cookie instead of the setup token.
+router.post("/credentials/add/options", auth.requireOwner, addOptionsLimit, (req, res) => {
   try {
-    const { attemptId, challenge } = issueChallenge(req.user.handle);
-
-    res.json({
-      attemptId,
-      challenge,
-      rp: { id: RP_ID, name: RP_NAME },
-      user: {
-        id: base64url(Buffer.from(req.user.handle)),
-        name: req.user.handle,
-        displayName: req.user.handle,
-      },
-      pubKeyCredParams: [
-        { type: "public-key", alg: -7 }, // ES256
-        { type: "public-key", alg: -257 }, // RS256
-      ],
-      timeout: CHALLENGE_TTL_MS,
-    });
+    res.json(creationOptions(req.user.handle));
   } catch (error) {
     console.error("POST /passkey/credentials/add/options failed:", error);
     if (error.errorDef) {
@@ -493,10 +535,8 @@ router.post("/credentials/add/options", auth, addOptionsLimit, (req, res) => {
 });
 
 // POST /passkey/credentials/add/verify — finish adding a passkey for the
-// currently authenticated admin. Reuses the same clientData/duplicate-credential
-// checks as the first-run registration endpoint, but gated by the session cookie
-// instead of the setup token.
-router.post("/credentials/add/verify", auth, addVerifyLimit, (req, res) => {
+// owner, with the same checks as first-run registration.
+router.post("/credentials/add/verify", auth.requireOwner, addVerifyLimit, (req, res) => {
   try {
     const { id, clientDataJSON, publicKeyPem, attemptId } = req.body;
     if (!id || !clientDataJSON || !publicKeyPem || !attemptId) {
@@ -540,8 +580,9 @@ router.post("/credentials/add/verify", auth, addVerifyLimit, (req, res) => {
 });
 
 module.exports = router;
-// Exported for testing.
+// routes/editors.js uses the first two. The rest are for tests.
 module.exports.validateHandle = validateHandle;
+module.exports.hashInviteToken = hashInviteToken;
 module.exports._issueChallenge = issueChallenge;
 module.exports._consumeChallenge = consumeChallenge;
 module.exports._verifyClientData = verifyClientData;

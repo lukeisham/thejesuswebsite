@@ -26,6 +26,13 @@ before(() => {
       updated_at     DATETIME DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX idx_credentials_user_handle ON credentials(user_handle);
+    CREATE TABLE editor_invites (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      token_hash  TEXT UNIQUE NOT NULL,
+      user_handle TEXT UNIQUE NOT NULL,
+      expires_at  TEXT NOT NULL,
+      created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   // Replace the real database with our in-memory copy.
@@ -180,5 +187,16 @@ describe("reset-credentials — deletion", () => {
     const result = runResetInProcess(true);
     const combined = [...result.logs, ...result.errors].join(" ");
     assert.ok(combined.includes("No credentials"), "should report empty table");
+  });
+});
+
+describe("reset-credentials — editor invites", () => {
+  test("--confirm also removes open invites", () => {
+    seedCredentials(1);
+    testDb
+      .prepare("INSERT INTO editor_invites (token_hash, user_handle, expires_at) VALUES (?, ?, ?)")
+      .run("hash", "sam", "2999-01-01T00:00:00.000Z");
+    runResetInProcess(true);
+    assert.equal(testDb.prepare("SELECT COUNT(*) AS count FROM editor_invites").get().count, 0);
   });
 });

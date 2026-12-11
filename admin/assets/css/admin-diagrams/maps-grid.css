@@ -47,7 +47,7 @@
 
 .admin-map-grid-label {
     position: absolute;
-    font-size: var(--text-2xs);
+    font-size: var(--admin-text-2xs);
     color: var(--text-muted);
     background: var(--bg-surface);
     opacity: 0.8;

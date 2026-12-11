@@ -24,15 +24,17 @@ Keeps one shared list of bibliography sources, so that the admin enters a book, 
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `pickWritable`, `runUpdate` | `export` | Database access |
-| `requireAuth`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam` | `export` | Server core |
 | `Admin`, `Admin.api` | `global` | Admin shell |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-sources.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-sources.test.js` covers rows 1 to 4 by text scan. `api/tests/sources-route.test.js` covers row 5.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The columns of a linked source (`MLA_COLUMNS` in `api/models/relations/junctions.js`) equal the columns of a listed source (`ALL_COLUMNS` in `api/models/mla-source.model.js`) | Database access | A public bibliography lacks a field that the admin panel shows |
 | 2 | The panel shows the marker `[mla:` and the source `id`. The public renderer reads `mla` markers and finds the source by that `id` | Public text helpers | A marker that the admin copies renders as nothing on the public page |
 | 3 | Each page that mounts the panel sends the result of `getSelectedIds` as `mla_source_ids` | Debate and historiography records, Essay records, Evidence records, News and blog records | The admin attaches a source, the save succeeds and the link is not stored |
+| 4 | A save with every citation field blank is refused twice. The panel shows `Enter at least one field before saving.` and sends no request. `api/routes/sources.js` answers 400 with error code E-INPUT-001 to a POST, and to a PUT whose resulting row is blank, using `hasCitationContent` in `api/models/mla-source.model.js`. The panel judges the row as it will be after the save, so the keys of its `FIELD_GROUPS` equal the model's writable columns without `published_draft` | API wiring | A blank source row is stored and shows as an empty bibliography entry |
+| 5 | A citation field is sent as text or null. `api/routes/sources.js` answers 400 with error code E-INPUT-038 and names the field for any other value. Only `published_draft` also takes a number | Admin record editors, through the bibliography panel | The save fails with a server error that names no field |

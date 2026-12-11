@@ -15,7 +15,7 @@
     border-radius: var(--admin-radius-sm);
     cursor: grab;
     font-family: var(--admin-font-sans);
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     color: var(--admin-text-primary);
     text-align: left;
     transition:

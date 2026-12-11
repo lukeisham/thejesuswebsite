@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// reset-credentials.js — delete all rows from the `credentials` table so the
+// reset-credentials.js — delete all passkeys and pending editor invites so the
 // real admin can enrol a fresh passkey on a production deploy. WebAuthn
 // credentials are re-enrollable (not recoverable secrets), so deletion is safe.
 //
@@ -21,7 +21,7 @@ const confirmed = args.includes("--confirm");
 if (!confirmed) {
   console.error(
     "[reset-credentials] Refusing to run without --confirm flag.\n" +
-      "  This script deletes ALL passkey credentials from the database.\n" +
+      "  This script deletes ALL passkeys and editor invites from the database.\n" +
       "  Run with:  node scripts/reset-credentials.js --confirm",
   );
   process.exit(1);
@@ -29,6 +29,9 @@ if (!confirmed) {
 
 const before = db.prepare("SELECT COUNT(*) AS count FROM credentials").get()
   .count;
+
+// A link that is still open would let its holder register after the reset.
+db.prepare("DELETE FROM editor_invites").run();
 
 if (before === 0) {
   console.log("[reset-credentials] No credentials to remove — table is empty.");

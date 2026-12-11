@@ -6,7 +6,7 @@ const express = require('express');
 const mlaSourceModel = require('../models/mla-source.model');
 const requireAuth = require('../middleware/auth');
 const ERRORS = require('../lib/error-codes');
-const { sendError } = require('../lib/error-handler');
+const { sendError, sendValidationError } = require('../lib/error-handler');
 const { parseIdParam } = require('../lib/request-params');
 
 const router = express.Router();
@@ -39,8 +39,10 @@ router.get('/:id', requireAuth, (req, res) => {
 // POST /sources — create new MLA source (admin only)
 router.post('/', requireAuth, (req, res) => {
   try {
+    const badField = mlaSourceModel.findWrongTypeField(req.body);
+    if (badField) return sendValidationError(res, badField, ERRORS.INVALID_BODY_FIELD);
+    if (!mlaSourceModel.hasCitationContent(req.body)) return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: [] });
     const created = mlaSourceModel.create(req.body);
-    if (!created) return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: [] });
     res.status(201).json(created);
   } catch (error) {
     console.error('POST /sources failed:', error);
@@ -53,6 +55,13 @@ router.put('/:id', requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    const current = mlaSourceModel.getById(id);
+    if (!current) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: 'source', id: req.params.id });
+    const badField = mlaSourceModel.findWrongTypeField(req.body);
+    if (badField) return sendValidationError(res, badField, ERRORS.INVALID_BODY_FIELD);
+    // Checks the row as it will be after the save, so a partial update that
+    // clears one field still passes while the stored citation stays non-blank.
+    if (!mlaSourceModel.hasCitationContent({ ...current, ...req.body })) return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: [] });
     const updated = mlaSourceModel.update(id, req.body);
     if (!updated) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: 'source', id: req.params.id });
     res.json(updated);

@@ -35,6 +35,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/site-settings.js` | `export` | Site settings |
 | `api/routes/uploads.js` | `export` | Uploads and images |
 | `api/routes/auth.js`, `api/routes/passkey.js`, `api/routes/dev-bypass.js` | `export` | Sign-in |
+| `api/routes/editors.js` | `export` | Credentials |
 | `api/routes/deploy-webhook.js`, `api/routes/deploy-status.js` | `export` | Deploy and server |
 | `api/routes/search.js` | `export` | Search |
 | `api/routes/drafts.js` | `export` | Drafts |

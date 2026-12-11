@@ -16,7 +16,7 @@
     display: inline-flex;
     align-items: center;
     padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-secondary);
     background: var(--admin-surface);

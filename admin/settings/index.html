@@ -12,6 +12,7 @@
         <script defer src="../assets/js/admin-layout.js"></script>
         <script defer src="../assets/js/passkey.js"></script>
         <script defer src="../assets/js/admin-credentials.js"></script>
+        <script type="module" src="../assets/js/admin-editors.js"></script>
     </head>
     <body>
         <div class="admin-shell">
@@ -118,25 +119,40 @@
 
                     updateImagePreview(preview, ogImageValue);
 
-                    var passkeysContainer = document.createElement("section");
-                    passkeysContainer.id = "settings-passkeys";
-                    passkeysContainer.className = "settings-passkeys";
-                    main.appendChild(passkeysContainer);
+                    // Passkeys and editors are the owner's alone: their
+                    // routes answer 403 to an editor.
+                    var me = await Admin.api.get("/auth/me");
+                    if (me.owner) {
+                        var passkeysContainer = document.createElement("section");
+                        passkeysContainer.id = "settings-passkeys";
+                        passkeysContainer.className = "settings-passkeys";
+                        main.appendChild(passkeysContainer);
 
-                    // Initialise the credential-management component when its
-                    // module has loaded (it is deferred, so it may arrive after
-                    // DOMContentLoaded).
-                    if (window.Admin && window.Admin.Credentials) {
-                        window.Admin.Credentials.init(passkeysContainer);
-                    } else {
-                        var checkInterval = setInterval(function () {
-                            if (window.Admin && window.Admin.Credentials) {
-                                clearInterval(checkInterval);
-                                window.Admin.Credentials.init(
-                                    passkeysContainer,
-                                );
-                            }
-                        }, 50);
+                        // Initialise the credential-management component when
+                        // its module has loaded (it is deferred, so it may
+                        // arrive after DOMContentLoaded).
+                        if (window.Admin && window.Admin.Credentials) {
+                            window.Admin.Credentials.init(passkeysContainer);
+                        } else {
+                            var checkInterval = setInterval(function () {
+                                if (window.Admin && window.Admin.Credentials) {
+                                    clearInterval(checkInterval);
+                                    window.Admin.Credentials.init(
+                                        passkeysContainer,
+                                    );
+                                }
+                            }, 50);
+                        }
+
+                        var editorsContainer = document.createElement("section");
+                        editorsContainer.className = "settings-passkeys";
+                        main.appendChild(editorsContainer);
+                        // admin-editors.js listens for this.
+                        document.dispatchEvent(
+                            new CustomEvent("settings:owner", {
+                                detail: editorsContainer,
+                            }),
+                        );
                     }
                 } catch (err) {
                     var loadError = document.createElement("div");

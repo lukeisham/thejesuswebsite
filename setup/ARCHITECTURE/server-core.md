@@ -15,9 +15,11 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | :-- | :-- | :-- |
 | `requireAuth` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, Drafts, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
 | `createSession`, `getSession`, `destroySession`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS` | `export` | Sign-in |
+| `requireOwner`, `OWNER_HANDLE` | `export` | Credentials, Sign-in |
+| `destroySessionsForHandle` | `export` | Credentials |
 | `rateLimit` | `export` | API wiring, Analytics, Search, Sign-in, Wikipedia list |
-| `ERRORS` | `export` | API wiring, Analytics, Arbor, Collections, Content index, Database access, Debate and historiography records, Drafts, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
-| `sendError` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, Drafts, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `ERRORS` | `export` | API wiring, Analytics, Arbor, Collections, Content index, Credentials, Database access, Debate and historiography records, Drafts, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `sendError` | `export` | Analytics, Arbor, Collections, Content index, Credentials, Debate and historiography records, Drafts, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
 | `sendValidationError` | `export` | Analytics, Arbor, Debate and historiography records, ESV verses, Essay records, Evidence records, News and blog records, Resource records |
 | `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Sign-in, Sources, Wikipedia list |
 | `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |

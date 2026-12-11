@@ -102,7 +102,7 @@ All endpoints are GET-only public reads. Append the path to
 
 ### Blog Posts
 
-- `GET /api/blog-posts` — List published blog posts.
+- `GET /api/blog-posts` — List published blog posts. With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`.
 - `GET /api/blog-posts/:slug` — Full blog post with hero image,
   body (with figures/pull-quotes), further reading, and tags.
   Example: `GET /api/blog-posts/easter-apologetics`

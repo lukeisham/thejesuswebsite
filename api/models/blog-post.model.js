@@ -7,6 +7,7 @@
 
 const db = require("../config");
 const {
+  MAX_PAGE_LIMIT,
   pickWritable,
   generateUniqueSlug,
   runUpdate,
@@ -88,7 +89,8 @@ function getAllAdmin() {
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible).
+ * When they are absent, returns a flat array of the newest MAX_PAGE_LIMIT rows
+ * (API-8). The bare call is the one a reader gets with no query, so it must stay bounded.
  *
  * @param {{page?: number, limit?: number}} [filters] Optional page and limit.
  * @returns {object[]|{items: object[], total: number, page: number, limit: number, totalPages: number}}
@@ -98,6 +100,9 @@ function getAllPublished(filters = {}) {
   const itemsSql = `SELECT ${LIST_COLUMNS} FROM blog_posts WHERE published_draft = 1 ORDER BY created_at DESC`;
   const countSql =
     "SELECT COUNT(*) AS total FROM blog_posts WHERE published_draft = 1";
+  if (page === undefined && limit === undefined) {
+    return cachedStatement(db, `${itemsSql} LIMIT ?`).all(MAX_PAGE_LIMIT);
+  }
   return paginate(db, itemsSql, countSql, [], { page, limit });
 }
 

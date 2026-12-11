@@ -4,6 +4,11 @@
 
 const ERRORS = require("../lib/error-codes");
 
+// API-8: the largest page a public list returns. paginate() clamps `limit` to it,
+// and a bare list call (no page or limit) returns this many newest rows. Shared so
+// the two caps cannot drift apart.
+const MAX_PAGE_LIMIT = 100;
+
 // SQL-4: generateUniqueSlug interpolates `table` directly into raw SQL, so it
 // must come from this hardcoded whitelist — every table that has a `slug`
 // column and calls this shared helper.
@@ -73,26 +78,11 @@ function pickWritable(data, columns) {
 }
 
 /**
- * Build a slug guaranteed unique against a given table.
- * The shared slug-collision handler used by every slug-carrying model on
- * create/update.
- * If `baseSlug` is taken, append a number: `slug`, `slug-2`, `slug-3`, ...
- * `excludeId` lets an update keep its own slug without colliding with itself.
- *
- * @param {object} db        - better-sqlite3 database instance.
- * @param {string} table     - Table name.
- * @param {string} baseSlug   - Desired base slug.
- * @param {number|null} [excludeId=null] - Row id to exclude from the
- *                                         uniqueness check.
- * @returns {string} A unique slug.
- */
-/**
- * Validate a slug for unsafe characters (path separators, directory traversal,
- * and non-slug characters). Throws an Error with `code` set to the error-code
- * constant so routes can catch it and use sendValidationError.
- *
- * Rejects slugs containing `/`, `\`, or `..` (directory traversal), plus any
- * character outside the safe set: lowercase letters, numbers, and hyphens.
+ * Refuse an empty slug and one with `/`, `\` or `..`, which could escape the
+ * folder of a generated page. Other characters pass: some slugs carry uppercase
+ * letters. The stricter pattern is a request check, checkSlug in
+ * lib/journal-field-validation.js. The thrown Error carries a registry `code`,
+ * so a route can catch it and use sendValidationError.
  *
  * @param {string} slug
  * @throws {Error} with `.code === ERRORS.INVALID_SLUG.code` on invalid input
@@ -103,8 +93,7 @@ function validateSlug(slug) {
     err.code = ERRORS.INVALID_SLUG.code;
     throw err;
   }
-  // Reject path separators and directory traversal (JS-2: explicit rejection,
-  // never silently mangle input).
+  // Rejected, never rewritten: a silently changed slug would change the URL (JS-2).
   if (slug.includes("/") || slug.includes("\\") || slug.includes("..")) {
     const err = new Error(ERRORS.INVALID_SLUG.message);
     err.code = ERRORS.INVALID_SLUG.code;
@@ -112,6 +101,18 @@ function validateSlug(slug) {
   }
 }
 
+/**
+ * Build a slug guaranteed unique against a given table. Models call it on create
+ * and update. If `baseSlug` is taken, it appends a number: `slug-2`, `slug-3`.
+ * `excludeId` lets an update keep its own slug without colliding with itself.
+ *
+ * @param {object} db        - better-sqlite3 database instance.
+ * @param {string} table     - Table name.
+ * @param {string} baseSlug   - Desired base slug.
+ * @param {number|null} [excludeId=null] - Row id to exclude from the
+ *                                         uniqueness check.
+ * @returns {string} A unique slug.
+ */
 function generateUniqueSlug(db, table, baseSlug, excludeId = null) {
   if (!SLUG_UNIQUE_TABLES.has(table)) {
     throw new Error(`Unknown table in generateUniqueSlug: ${table}`);
@@ -159,13 +160,13 @@ function runUpdate(db, table, row, id) {
 }
 
 /**
- * Shared bounded-list pattern for public `getAllPublished`-style model
- * functions (API-8). Every list endpoint clamps its response the same way
- * through this one function (SR-4).
+ * Shared paged read for public `getAllPublished`-style model functions, so that
+ * the paged lists clamp `limit` the same way (API-8, SR-4).
  *
- * No `page`/`limit` in `options` → runs `itemsSql` unmodified and returns a
- * flat array (backward compatible with every existing caller). `page`/`limit`
- * given → validates `page`, clamps `limit` to 1–100, and returns
+ * No `page`/`limit` in `options` → runs `itemsSql` unmodified and returns a flat
+ * array with no cap. A caller that needs a cap on that bare call adds its own,
+ * as getAllPublished in blog-post.model.js does. `page`/`limit` given →
+ * validates `page`, clamps `limit` to 1..MAX_PAGE_LIMIT, and returns
  * `{ items, total, page, limit, totalPages }`. Statements come from
  * cachedStatement(), so `itemsSql` and `countSql` must be fixed strings.
  *
@@ -175,7 +176,7 @@ function runUpdate(db, table, row, id) {
  * @param {Array} params     - Positional params shared by itemsSql and countSql.
  * @param {object} [options]
  * @param {*} [options.page]  - 1-based page number. Omit (with limit) for a flat array.
- * @param {*} [options.limit] - Page size, clamped to 1–100. Defaults to 20 when page is given.
+ * @param {*} [options.limit] - Page size, clamped to 1..MAX_PAGE_LIMIT. Defaults to 20 when page is given.
  * @throws {Error} with `.code === ERRORS.INVALID_NUMERIC_PARAM.code` and
  *                 `.field === "page"` when `page` is not a positive integer.
  */
@@ -197,7 +198,7 @@ function paginate(db, itemsSql, countSql, params, options = {}) {
     }
   }
 
-  const limitNum = Math.min(Math.max(Number(limit) || 20, 1), 100);
+  const limitNum = Math.min(Math.max(Number(limit) || 20, 1), MAX_PAGE_LIMIT);
 
   const { total } = cachedStatement(db, countSql).get(...params);
   const offset = (pageNum - 1) * limitNum;
@@ -217,6 +218,7 @@ function paginate(db, itemsSql, countSql, params, options = {}) {
 }
 
 module.exports = {
+  MAX_PAGE_LIMIT,
   pickWritable,
   generateUniqueSlug,
   runUpdate,

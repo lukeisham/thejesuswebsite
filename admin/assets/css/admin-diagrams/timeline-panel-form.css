@@ -50,7 +50,7 @@
     min-height: var(--admin-control-height);
 }
 .admin-timeline-panel__info {
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     color: var(--admin-text-secondary);
 }
 

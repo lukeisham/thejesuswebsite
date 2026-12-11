@@ -67,7 +67,6 @@
     --admin-success-bg: #edf7ed;
     --admin-success-border: #c3e6c3;
     --admin-loading-bg: #f2f5f7;
-    --admin-accent-text: #ffffff;
 
     /* ── Colors: Era tint tokens (mirror frontend variables.css) ─────────── */
     --era-pre-incarnation: #c4acd4;
@@ -95,15 +94,15 @@
     --admin-font-weight-medium: 500;
     --admin-font-weight-semibold: 600;
     --admin-font-weight-bold: 700;
-    /* In px because .admin-app sets font-size: 14px (typography.css) but rem
-       still follows the browser root, so a rem value would not show the size
-       that renders. */
-    --text-2xs: 9px;
-    --text-xs: 11px;
-    --text-small: 12px;
+    /* Px, not rem: .admin-app sets font-size: 14px (typography.css), but rem
+       follows the browser root, so a rem value would not show the size that
+       renders. Named --admin-text-* so the names never match the frontend
+       --text-* tokens, which hold other sizes. */
+    --admin-text-2xs: 9px;
+    --admin-text-xs: 11px;
+    --admin-text-small: 12px;
 
-    /* Rem sizes for panels, forms and toolbars. Named --admin-text-* because
-       the frontend --text-* names hold other values. */
+    /* Rem sizes for panels, forms and toolbars. */
     --admin-text-label: 0.8125rem;
     --admin-text-button: 0.875rem;
     --admin-text-input: 0.9375rem;

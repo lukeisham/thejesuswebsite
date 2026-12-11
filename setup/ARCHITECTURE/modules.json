@@ -797,6 +797,8 @@
       "topic_guides": [],
       "files": [
         "admin/assets/js/passkey.js",
+        "admin/assets/js/invite-page.js",
+        "admin/auth/invite.html",
         "admin/auth/login.css",
         "admin/auth/login.html",
         "admin/auth/register.css",
@@ -815,7 +817,10 @@
       "files": [
         "admin/assets/css/admin-components/credential-list.css",
         "admin/assets/js/admin-credentials.js",
+        "admin/assets/js/admin-editors.js",
         "api/models/credential.model.js",
+        "api/models/editor-invite.model.js",
+        "api/routes/editors.js",
         "api/scripts/cleanup-credentials.js",
         "api/scripts/reset-credentials.js"
       ]

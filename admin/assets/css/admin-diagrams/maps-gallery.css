@@ -80,7 +80,7 @@
 }
 
 .admin-map-card__description {
-    font-size: var(--text-small);
+    font-size: var(--admin-text-small);
     color: var(--text-secondary);
     line-height: var(--leading-small);
     margin: 0;
@@ -88,14 +88,14 @@
 }
 
 .admin-map-card__pin-count {
-    font-size: var(--text-2xs);
+    font-size: var(--admin-text-2xs);
     color: var(--text-muted);
     margin: 0;
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────────── */
 
-/* 767px is --bp-md-max; @media cannot read the token (D-005), so the number is written out. */
+/* 767px is --bp-md-max; @media cannot read a custom property, so the number is written out. */
 @media (max-width: 767px) {
     .admin-maps-gallery__grid {
         grid-template-columns: 1fr;

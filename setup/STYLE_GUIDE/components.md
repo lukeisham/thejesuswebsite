@@ -237,7 +237,7 @@ One shared colour scheme for every admin surface that shows publish state, inclu
 
 #### §8.14.1 Chip Type Classification
 
-All four chip and badge variants at a glance. Admin `--text-xs` is `11px`; admin `--text-small` is `12px`.
+All four chip and badge variants at a glance. Admin `--admin-text-xs` is `11px`; admin `--admin-text-small` is `12px`. `api/tests/guide-style-foundations.test.js` checks both.
 
 | Type | Font-size | Padding | Radius | Font-weight | Frontend selector | Admin selector |
 |---|---|---|---|---|---|---|

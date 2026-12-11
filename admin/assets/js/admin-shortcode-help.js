@@ -46,7 +46,7 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
   body.className = "ash-panel__body";
   body.style.display = "none";
   body.style.padding = "var(--space-sm) 0 0 0";
-  body.style.fontSize = "var(--text-small)";
+  body.style.fontSize = "var(--admin-text-small)";
   body.style.lineHeight = "1.6";
 
   var examples = [

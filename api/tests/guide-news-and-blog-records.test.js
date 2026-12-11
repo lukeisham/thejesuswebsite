@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -14,6 +14,7 @@ const listScripts = ["blog-list.js", "news-and-blog.js"].map((name) => read(`fro
 const detailScript = read("frontend/assets/js/blog-detail.js");
 const newsRoute = read("api/routes/news-articles.js");
 const safeUrl = read("frontend/assets/js/utils/safe-url.js");
+const modelHelpers = read("api/models/model-helpers.js");
 
 // ── Row 1 ────────────────────────────────────────────────────────────────────
 
@@ -120,5 +121,46 @@ describe(`${GUIDE} row 3: news URL scheme`, () => {
 
   test("a scheme list that differs from the render side is rejected", () => {
     assert.ok(!urlGateHolds(newsRoute.replace("new Set(['http:', 'https:'])", "new Set(['http:'])"), safeUrl));
+  });
+});
+
+// ── Row 4 ────────────────────────────────────────────────────────────────────
+
+/** The statement that getAllPublished returns when it gets no page and no limit. */
+function bareStatement(modelText) {
+  const body = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
+  return body.match(/if \(page === undefined && limit === undefined\) \{\s*return ([^;]*);/)?.[1] ?? "";
+}
+
+/** Row 4: the bare list and the paginate clamp both read the one shared cap. */
+function capIsShared(modelText, helpersText) {
+  const bare = bareStatement(modelText);
+  return (
+    modelText.includes("  MAX_PAGE_LIMIT,") &&
+    bare.includes("LIMIT ?") &&
+    bare.endsWith(".all(MAX_PAGE_LIMIT)") &&
+    helpersText.includes("module.exports = {\n  MAX_PAGE_LIMIT,") &&
+    helpersText.includes("1), MAX_PAGE_LIMIT);")
+  );
+}
+
+describe(`${GUIDE} row 4: shared bare-list cap`, () => {
+  test("the bare list and the paginate clamp use MAX_PAGE_LIMIT", () => {
+    assert.ok(capIsShared(model, modelHelpers), `The cap is not shared. Rule: ${GUIDE}, row 4.`);
+  });
+
+  test("a literal cap in the bare list is rejected", () => {
+    const literal = model.replace(".all(MAX_PAGE_LIMIT)", ".all(500)");
+    assert.notEqual(literal, model);
+    assert.ok(!capIsShared(literal, modelHelpers));
+  });
+
+  test("the shared cap in another statement does not count", () => {
+    const elsewhere = model.replace(".all(MAX_PAGE_LIMIT)", ".all(500)") + "other.all(MAX_PAGE_LIMIT);\n";
+    assert.ok(!capIsShared(elsewhere, modelHelpers));
+  });
+
+  test("a literal clamp in paginate is rejected", () => {
+    assert.ok(!capIsShared(model, modelHelpers.replace("1), MAX_PAGE_LIMIT);", "1), 500);")));
   });
 });

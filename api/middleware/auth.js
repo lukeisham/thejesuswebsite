@@ -11,6 +11,10 @@ const crypto = require("crypto");
 const ERRORS = require("../lib/error-codes");
 const { sendError } = require("../lib/error-handler");
 
+// The one handle that manages passkeys and editors. First-run registration in
+// admin/assets/js/passkey.js sends this value; if the two differ, no session
+// can invite anyone. Every other handle is an editor.
+const OWNER_HANDLE = "admin";
 const SESSION_COOKIE = "sid";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
@@ -56,6 +60,16 @@ function getSession(token) {
 /** Destroy a session (logout). Returns true if one existed. */
 function destroySession(token) {
   return sessions.delete(token);
+}
+
+/**
+ * End every session of one handle. routes/editors.js calls it on removal, so a
+ * removed editor cannot keep working until the session expires.
+ */
+function destroySessionsForHandle(handle) {
+  for (const [token, session] of sessions) {
+    if (session.userHandle === handle) sessions.delete(token);
+  }
 }
 
 /** Clear all sessions. Used by the test suite to isolate test files from
@@ -104,10 +118,21 @@ function requireAuth(req, res, next) {
   next();
 }
 
+/** requireAuth, then 403 unless the session is the owner's. */
+function requireOwner(req, res, next) {
+  requireAuth(req, res, () => {
+    if (req.user.handle !== OWNER_HANDLE) return sendError(res, ERRORS.OWNER_ONLY);
+    next();
+  });
+}
+
 // The default export is the guard itself, so routes can write
 // `const requireAuth = require('../middleware/auth')`. Session helpers used by
 // the auth/passkey routes hang off it.
 module.exports = requireAuth;
+module.exports.requireOwner = requireOwner;
+module.exports.OWNER_HANDLE = OWNER_HANDLE;
+module.exports.destroySessionsForHandle = destroySessionsForHandle;
 module.exports.createSession = createSession;
 module.exports.getSession = getSession;
 module.exports.destroySession = destroySession;

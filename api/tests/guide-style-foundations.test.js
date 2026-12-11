@@ -4,7 +4,8 @@
 // frontend/ and admin/ as text and fails when a stylesheet breaks a rule that
 // the style guide states. Each failure message names the rule, the file and
 // line, and the style guide section. Each exception has a one-line reason, and
-// a stale exception fails the test.
+// a stale exception fails the test. The §2.5 block also compares the admin text
+// sizes written in foundations.md and components.md with the admin token file.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -89,6 +90,112 @@ describe(`${GUIDE} §2.1: font-family is a token`, () => {
       }
     });
   }
+});
+
+// ── §2.5: a shared token name has one value, and the admin sizes match ────────
+
+describe(`${GUIDE} §2.5: a name shared by both token files resolves to one value`, () => {
+  const DECLARATION = /(--[\w-]+)\s*:\s*([^;]+);/g;
+  const FRONTEND_TOKENS = "frontend/assets/css/base/variables.css";
+  const ADMIN_TOKENS = "admin/assets/css/admin-base/variables.css";
+  const COMPONENTS = "setup/STYLE_GUIDE/components.md";
+
+  /** A rem length as px (1rem = 16px); any other value as its text, spaces removed. */
+  function comparable(value) {
+    const compact = value.replace(/\s+/g, "");
+    const rem = /^(-?[\d.]+)rem$/.exec(compact);
+    return rem ? `${Number(rem[1]) * 16}px` : compact;
+  }
+
+  /**
+   * Custom properties of one token file: `tokens` maps name -> { value, line }.
+   * `conflicts` lists each name declared again with another value, because the
+   * map keeps one value only and would hide the other from every check below.
+   */
+  function declarations(css) {
+    const tokens = new Map();
+    const conflicts = [];
+    for (const m of css.matchAll(DECLARATION)) {
+      const [name, value, line] = [m[1], m[2].trim(), lineOf(css, m.index)];
+      const first = tokens.get(name);
+      if (first && comparable(first.value) !== comparable(value)) conflicts.push(`${name} (lines ${first.line} and ${line})`);
+      tokens.set(name, { value, line });
+    }
+    return { tokens, conflicts };
+  }
+
+  const frontendFile = declarations(stripped(FRONTEND_TOKENS));
+  const adminFile = declarations(stripped(ADMIN_TOKENS));
+  const frontend = frontendFile.tokens;
+  const admin = adminFile.tokens;
+  const shared = [...admin.keys()].filter((name) => frontend.has(name));
+
+  test("no token file declares a name with two values", () => {
+    assert.deepEqual(frontendFile.conflicts, [], `${FRONTEND_TOKENS} declares a name twice with different values. Rule: ${GUIDE} §2.5.`);
+    assert.deepEqual(adminFile.conflicts, [], `${ADMIN_TOKENS} declares a name twice with different values. Rule: ${GUIDE} §2.5.`);
+  });
+
+  test("a second value for one name is rejected", () => {
+    assert.deepEqual(declarations("--a: 1px;\n--a: 2px;").conflicts, ["--a (lines 1 and 2)"]);
+    assert.deepEqual(declarations("--a: 1rem;\n--a: 16px;").conflicts, []);
+  });
+
+  test("the shared-name scan finds names defined in both token files", () => {
+    assert.ok(shared.length > 0, `No custom property is defined in both token files. Rule: ${GUIDE} §2.5.`);
+  });
+
+  for (const name of shared) {
+    test(`${name} resolves to the same value in both token files`, () => {
+      const a = admin.get(name);
+      const f = frontend.get(name);
+      assert.equal(
+        comparable(a.value),
+        comparable(f.value),
+        `${ADMIN_TOKENS}:${a.line} sets ${name} to ${a.value}, but ${FRONTEND_TOKENS}:${f.line} sets it to ${f.value}. Rename the admin token with an --admin- prefix, or make the values equal. Rule: ${GUIDE} §2.5.`,
+      );
+    });
+  }
+
+  // The admin px sizes are written out in two guide files.
+  const foundationsText = fs.readFileSync(path.join(REPO, GUIDE), "utf8");
+  const componentsText = fs.readFileSync(path.join(REPO, COMPONENTS), "utf8");
+
+  /** [name, value] pairs of the `--admin-text-*` px rows in the §2.5 table. */
+  function tableSizes(guideText) {
+    const section = guideText.split("### §2.5")[1]?.split("### §2.6")[0] ?? "";
+    return [...section.matchAll(/^\| `(--admin-text-[\w-]+)` \| ([\d.]+px) \|/gm)].map((m) => [m[1], m[2]]);
+  }
+
+  /** [name, value] pairs of each "`--admin-text-x` is `Npx`" statement. */
+  function sentenceSizes(guideText) {
+    return [...guideText.matchAll(/`(--admin-text-[\w-]+)` is `([\d.]+px)`/g)].map((m) => [m[1], m[2]]);
+  }
+
+  /** The guide pairs whose value differs from the token file. */
+  function wrongSizes(pairs) {
+    return pairs.filter(([name, value]) => admin.get(name)?.value !== value);
+  }
+
+  test(`the §2.5 rows and ${ADMIN_TOKENS} list the same px text sizes`, () => {
+    const rows = tableSizes(foundationsText);
+    const pxTokens = [...admin].filter(([name, t]) => name.startsWith("--admin-text-") && t.value.endsWith("px")).map(([name]) => name);
+    assert.ok(rows.length > 0, `No --admin-text-* px row was found. Rule: ${GUIDE} §2.5.`);
+    assert.deepEqual(wrongSizes(rows), [], `A row differs from ${ADMIN_TOKENS}. Rule: ${GUIDE} §2.5.`);
+    assert.deepEqual(rows.map(([name]) => name).sort(), pxTokens.sort(), `A px text token has no row, or a row has no token. Rule: ${GUIDE} §2.5.`);
+  });
+
+  test(`the sizes that ${COMPONENTS} states match ${ADMIN_TOKENS}`, () => {
+    const stated = sentenceSizes(componentsText);
+    assert.ok(stated.length > 0, `No --admin-text-* size was found in ${COMPONENTS}. Rule: ${GUIDE} §2.5.`);
+    assert.deepEqual(wrongSizes(stated), [], `${COMPONENTS} differs from ${ADMIN_TOKENS}. Rule: ${GUIDE} §2.5.`);
+  });
+
+  test("a wrong size in either guide file is rejected", () => {
+    const row = foundationsText.replace("| `--admin-text-xs` | 11px |", "| `--admin-text-xs` | 10px |");
+    assert.deepEqual(wrongSizes(tableSizes(row)), [["--admin-text-xs", "10px"]]);
+    const sentence = componentsText.replace("`--admin-text-small` is `12px`", "`--admin-text-small` is `13px`");
+    assert.deepEqual(wrongSizes(sentenceSizes(sentence)), [["--admin-text-small", "13px"]]);
+  });
 });
 
 // ── §2.6: font-weight is a token, never a literal 500, 600 or 700 (CSS-2) ────
