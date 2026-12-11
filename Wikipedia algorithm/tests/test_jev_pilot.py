@@ -8,7 +8,32 @@ _ALGO_DIR = Path(__file__).resolve().parent.parent
 if str(_ALGO_DIR) not in sys.path:
     sys.path.insert(0, str(_ALGO_DIR))
 
-from scripts import jev_pilot_label, jev_pilot_report
+from scripts import jev_pilot_label, jev_pilot_report, llm_prompts
+
+# Cue words that both labellers must be told (wikipedia-ranking-pipeline.md, row 10).
+SHARED_CUES = (
+    "observes",
+    "notes",
+    "interpretive school",
+    "ancient Christian tradition",
+    "unanimously recognized",
+    "modern scholar",
+    "AD 451",
+)
+
+
+def missing_cues(text: str) -> list[str]:
+    flat = " ".join(text.split())
+    return [cue for cue in SHARED_CUES if cue not in flat]
+
+
+class TestRubricAndJevCriteriaAgree(unittest.TestCase):
+    def test_both_rule_sets_hold_every_shared_cue(self) -> None:
+        self.assertEqual(missing_cues(llm_prompts.RUBRIC), [])
+        self.assertEqual(missing_cues(jev_pilot_label.JEV_CRITERIA["interpretation"] + jev_pilot_label.JEV_CRITERIA["data"]), [])
+
+    def test_a_dropped_cue_is_reported(self) -> None:
+        self.assertEqual(missing_cues(llm_prompts.RUBRIC.replace("observes", "")), ["observes"])
 
 
 class TestJevParsing(unittest.TestCase):

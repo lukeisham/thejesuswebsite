@@ -49,7 +49,8 @@ LABELS = ("data", "interpretation")
 
 # The two definitions repeat the production rubric (llm_prompts.RUBRIC) in the
 # short form a Jev choice option takes. If the rubric changes, change these too,
-# or the engines label different tasks.
+# or the engines label different tasks. tests/test_jev_pilot.py checks that both
+# hold the same cue words; add a new cue there.
 JEV_QUESTION = (
     "Is this paragraph from a Wikipedia article about Jesus and the New Testament "
     "data (a reader can check it in a text or record) or interpretation (a claim "
@@ -69,14 +70,16 @@ JEV_CRITERIA = {
         "A claim about meaning or about the sources: theology or doctrine; what "
         "Christians believe; what scholars or commentators hold, date, assume, "
         "debate or agree on; a modern author's opinion or inference (argued, "
-        "suggests, believes, may have); hedged guesses about a date, meaning or "
+        "suggests, observes, notes, believes, may have); hedged guesses about a date, meaning or "
         "motive (most likely, perhaps, might) and approximate dates (c., circa, "
         "\"AD 30 or 33\"); identifications, theories, "
         "hypotheses, criteria; claims about who wrote a text, when, from which "
         "sources or to which genre it belongs; what later writers (after AD 451), "
         "legends, tradition, art or fiction say; a quotation of a later commentator "
         "(after AD 451) who explains a passage, or of a modern scholar; church practice, rites, devotions, sainthood; what "
-        "people locally believe; claims of significance with no source quoted. A "
+        "people locally believe; claims of significance with no source quoted; a "
+        "phrase that names an interpretive school (\"ancient Christian tradition\") "
+        "or judges (\"unanimously recognized\"), even beside ancient authors. A "
         "paragraph with any interpretation in it, even beside data or a find report, "
         "is interpretation. Only a paragraph with data alone is data."
     ),
