@@ -25,10 +25,9 @@
 # through GitHub Actions, so it does not have access to repo secrets):
 #   VPS_HOST          e.g. example.com
 #   VPS_USER          SSH user
-#   VPS_SSH_KEY_PATH  path to the local private key file (NOT key contents —
-#                     unlike the GitHub Actions VPS_SSH_KEY secret, this
-#                     script shells out to the local `ssh`/`rsync` binaries,
-#                     which need a file path via `-i`)
+#   VPS_SSH_KEY_PATH  path to the local private key file, not its contents:
+#                     the script shells out to the local `ssh`/`rsync`
+#                     binaries, which need a file path via `-i`
 #
 # Usage:
 #   ./scripts/sync-vector-stores.sh              # sync stores + model
