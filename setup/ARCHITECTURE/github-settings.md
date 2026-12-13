@@ -38,6 +38,8 @@ The repository's protections live in GitHub's settings, outside the code. This g
 
 The deploy reaches the server over HTTPS with the webhook secret, not over SSH (`deployment.md`). No workflow needs a server key.
 
+The only installed GitHub App with access to this repository is Claude. The account's Cloudflare Workers and Pages app is limited to another repository. GitHub shows this on the account's Applications page only, so `api/scripts/check-github-settings.js` lists it as a check by hand.
+
 ## 3. Extending it
 
 1. **A change to a setting:** make it on GitHub, then edit the table in section 2 and `api/scripts/check-github-settings.js` in the same session, and run the script. A change that a future agent would undo goes in `setup/Decisions_log.md` (CORE-4).
