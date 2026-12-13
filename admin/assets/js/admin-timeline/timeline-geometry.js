@@ -23,7 +23,14 @@ window.AdminTimelineGeometry = {
   /** Canonical chronological order of timeline_period values. */
   TIMELINE_PERIODS: [
     "PreIncarnation",
-    "OldTestament",
+    "OldTestamentLaw",
+    "OldTestamentHistory",
+    "OldTestamentPsalmsEarly",
+    "OldTestamentPsalmsLater",
+    "OldTestamentIsaiahEarly",
+    "OldTestamentIsaiahLater",
+    "OldTestamentMajorProphets",
+    "OldTestamentMinorProphets",
     "EarlyLifeUnborn",
     "EarlyLifeBirth",
     "EarlyLifeInfancy",
@@ -89,7 +96,7 @@ window.AdminTimelineGeometry = {
   /** Era boundaries: each era's first period in TIMELINE_PERIODS. */
   ERA_STARTS: {
     PreIncarnation: "PreIncarnation",
-    OldTestament: "OldTestament",
+    OldTestament: "OldTestamentLaw",
     EarlyLife: "EarlyLifeUnborn",
     Life: "LifeTradie",
     GalileeMinistry: "GalileeCallingTwelve",

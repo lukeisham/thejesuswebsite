@@ -24,7 +24,14 @@ const ERA_ORDER = [
 // CHECK constraint in schema.sql — keep the two in sync if either changes.
 const PERIOD_ORDER = [
   "PreIncarnation",
-  "OldTestament",
+  "OldTestamentLaw",
+  "OldTestamentHistory",
+  "OldTestamentPsalmsEarly",
+  "OldTestamentPsalmsLater",
+  "OldTestamentIsaiahEarly",
+  "OldTestamentIsaiahLater",
+  "OldTestamentMajorProphets",
+  "OldTestamentMinorProphets",
   "EarlyLifeUnborn",
   "EarlyLifeBirth",
   "EarlyLifeInfancy",

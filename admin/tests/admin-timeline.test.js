@@ -91,15 +91,16 @@ describe("periodOrdinal", function () {
   });
 
   test("returns correct ordinals for known periods", function () {
-    assert.equal(periodOrdinal("OldTestament"), 1);
-    assert.equal(periodOrdinal("EarlyLifeBirth"), 3);
-    assert.equal(periodOrdinal("GalileeSermonMount"), 10);
+    assert.equal(periodOrdinal("OldTestamentLaw"), 1);
+    assert.equal(periodOrdinal("OldTestamentMinorProphets"), 8);
+    assert.equal(periodOrdinal("EarlyLifeBirth"), 10);
+    assert.equal(periodOrdinal("GalileeSermonMount"), 17);
   });
 
   test("returns last index for unknown periods (sorts last)", function () {
     var ord = periodOrdinal("NonExistentPeriod");
     // Should equal PERIOD_ORDER.length since it's unknown
-    assert.ok(ord >= 37, "unknown period should sort at or after the end");
+    assert.ok(ord >= 44, "unknown period should sort at or after the end");
   });
 });
 
@@ -137,18 +138,18 @@ describe("periodToX", function () {
   });
 
   test("scales with basePx", function () {
-    // OldTestament at index 1 with scale 100: 1*100 + 100/2 = 150
-    var x = periodToX("OldTestament", 100);
+    // OldTestamentLaw at index 1 with scale 100: 1*100 + 100/2 = 150
+    var x = periodToX("OldTestamentLaw", 100);
     assert.equal(x, 150);
 
     // Same period at scale 160: 1*160 + 160/2 = 240
-    x = periodToX("OldTestament", 160);
+    x = periodToX("OldTestamentLaw", 160);
     assert.equal(x, 240);
   });
 
   test("defaults to 100 px/period when no scale given", function () {
-    // OldTestament default: 1*100 + 50 = 150
-    var x = periodToX("OldTestament");
+    // OldTestamentLaw default: 1*100 + 50 = 150
+    var x = periodToX("OldTestamentLaw");
     assert.equal(x, 150);
   });
 
@@ -183,19 +184,19 @@ describe("xToPeriod", function () {
     assert.equal(period, "PreIncarnation");
   });
 
-  test("maps x = 150 to OldTestament at default scale", function () {
+  test("maps x = 150 to OldTestamentLaw at default scale", function () {
     var period = xToPeriod(150, 100);
-    assert.equal(period, "OldTestament");
+    assert.equal(period, "OldTestamentLaw");
   });
 
   test("snaps to the nearest period", function () {
-    // x = 110 is between OldTestament (centre 150) and EarlyLifeUnborn (centre 250) → closer to OldTestament
+    // x = 110 is between OldTestamentLaw (centre 150) and OldTestamentHistory (centre 250) → closer to OldTestamentLaw
     var period = xToPeriod(110, 100);
-    assert.equal(period, "OldTestament");
+    assert.equal(period, "OldTestamentLaw");
 
-    // x = 200 is closer to EarlyLifeUnborn (centre 250)
+    // x = 200 is closer to OldTestamentHistory (centre 250)
     period = xToPeriod(200, 100);
-    assert.equal(period, "EarlyLifeUnborn");
+    assert.equal(period, "OldTestamentHistory");
   });
 
   test("clamps to the valid range", function () {
@@ -217,7 +218,7 @@ describe("xToPeriod", function () {
     // At scale 100, period 0 centre = 50, period 1 centre = 150, boundary = 100.
     // x = 99 should snap to period 0, x = 101 should snap to period 1.
     assert.equal(xToPeriod(99, 100), "PreIncarnation");
-    assert.equal(xToPeriod(101, 100), "OldTestament");
+    assert.equal(xToPeriod(101, 100), "OldTestamentLaw");
   });
 });
 
@@ -272,17 +273,17 @@ describe("eraStartX", function () {
   });
 
   test("maps GalileeMinistry era to the left edge of GalileeCallingTwelve", function () {
-    // GalileeCallingTwelve is period index 9.
-    assert.equal(eraStartX("GalileeMinistry", 100), 900);
+    // GalileeCallingTwelve is period index 16.
+    assert.equal(eraStartX("GalileeMinistry", 100), 1600);
   });
 
   test("maps PassionWeek era to the left edge of PassionPalmSunday", function () {
-    // PassionPalmSunday is period index 18.
-    assert.equal(eraStartX("PassionWeek", 100), 1800);
+    // PassionPalmSunday is period index 25.
+    assert.equal(eraStartX("PassionWeek", 100), 2500);
   });
 
   test("handles different basePx values", function () {
-    assert.equal(eraStartX("GalileeMinistry", 120), 9 * 120);
+    assert.equal(eraStartX("GalileeMinistry", 120), 16 * 120);
   });
 
   test("returns 0 for an unknown era", function () {
@@ -301,8 +302,8 @@ describe("totalWidth", function () {
 
   test("defaults to 100 px/period when no scale given", function () {
     var w = totalWidth();
-    // 38 periods * 100px = 3800
-    assert.ok(w > 3500);
+    // 45 periods * 100px = 4500
+    assert.equal(w, 4500);
   });
 });
 
@@ -345,7 +346,14 @@ describe("period ordering consistency", function () {
     // PERIOD_ORDER is captured via periodOrdinal on each value
     var periods = [
       "PreIncarnation",
-      "OldTestament",
+      "OldTestamentLaw",
+      "OldTestamentHistory",
+      "OldTestamentPsalmsEarly",
+      "OldTestamentPsalmsLater",
+      "OldTestamentIsaiahEarly",
+      "OldTestamentIsaiahLater",
+      "OldTestamentMajorProphets",
+      "OldTestamentMinorProphets",
       "EarlyLifeUnborn",
       "EarlyLifeBirth",
       "EarlyLifeInfancy",
@@ -384,7 +392,7 @@ describe("era-for-period mapping matches schema CHECK groupings", function () {
   test("era boundaries match expected periods", function () {
     var expectedBoundaries = {
       PreIncarnation: "PreIncarnation",
-      OldTestament: "OldTestament",
+      OldTestament: "OldTestamentLaw",
       EarlyLife: "EarlyLifeUnborn",
       Life: "LifeTradie",
       GalileeMinistry: "GalileeCallingTwelve",
@@ -439,7 +447,14 @@ describe("drag-snap round-trip identity for every period", function () {
     // so world coordinates are always at the fixed BASE_PX_PER_PERIOD = 100.
     var periods = [
       "PreIncarnation",
-      "OldTestament",
+      "OldTestamentLaw",
+      "OldTestamentHistory",
+      "OldTestamentPsalmsEarly",
+      "OldTestamentPsalmsLater",
+      "OldTestamentIsaiahEarly",
+      "OldTestamentIsaiahLater",
+      "OldTestamentMajorProphets",
+      "OldTestamentMinorProphets",
       "EarlyLifeUnborn",
       "EarlyLifeBirth",
       "EarlyLifeInfancy",
@@ -690,8 +705,12 @@ describe("eraForPeriod", function () {
     assert.equal(eraForPeriod("PreIncarnation"), "PreIncarnation");
   });
 
-  test("maps OldTestament to OldTestament", function () {
-    assert.equal(eraForPeriod("OldTestament"), "OldTestament");
+  test("maps OldTestamentLaw to OldTestament", function () {
+    assert.equal(eraForPeriod("OldTestamentLaw"), "OldTestament");
+  });
+
+  test("maps OldTestamentMinorProphets to OldTestament", function () {
+    assert.equal(eraForPeriod("OldTestamentMinorProphets"), "OldTestament");
   });
 
   test("maps EarlyLifeUnborn to EarlyLife", function () {

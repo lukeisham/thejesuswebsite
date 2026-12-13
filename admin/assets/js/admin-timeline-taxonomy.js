@@ -19,7 +19,25 @@
   // TIMELINE_PERIODS in timeline-data.js.
   var PERIODS_BY_ERA = {
     PreIncarnation: [{ value: "PreIncarnation", label: "Pre-Incarnation" }],
-    OldTestament: [{ value: "OldTestament", label: "Old Testament" }],
+    OldTestament: [
+      { value: "OldTestamentLaw", label: "Old Testament — Law" },
+      { value: "OldTestamentHistory", label: "Old Testament — History and Job" },
+      { value: "OldTestamentPsalmsEarly", label: "Old Testament — Psalms 1–41" },
+      {
+        value: "OldTestamentPsalmsLater",
+        label: "Old Testament — Psalms 42–150 and Wisdom",
+      },
+      { value: "OldTestamentIsaiahEarly", label: "Old Testament — Isaiah 1–39" },
+      { value: "OldTestamentIsaiahLater", label: "Old Testament — Isaiah 40–66" },
+      {
+        value: "OldTestamentMajorProphets",
+        label: "Old Testament — Jeremiah, Ezekiel and Daniel",
+      },
+      {
+        value: "OldTestamentMinorProphets",
+        label: "Old Testament — Minor Prophets",
+      },
+    ],
     EarlyLife: [
       { value: "EarlyLifeUnborn", label: "Early Life — Unborn" },
       { value: "EarlyLifeBirth", label: "Early Life — Birth" },
