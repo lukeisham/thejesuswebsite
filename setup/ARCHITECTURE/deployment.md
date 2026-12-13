@@ -20,6 +20,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | Health replies from `http://127.0.0.1:3000/health`, `http://127.0.0.1:3100/health` and `http://127.0.0.1:8901/health` | `service` | The API, MCP server and vector sidecar processes |
 | `sitemap.xml`, whose addresses the warm-up requests, and `llms.txt` and `robots.txt`, which the purge names | `snapshot` | The live site |
 | `modules.json`, which the module map reads from `main` each time someone opens it | `snapshot` | `setup/ARCHITECTURE/modules.json`, through `https://raw.githubusercontent.com` |
+| Replies from `gh`, the repository's settings on GitHub | `service` | GitHub, read by `api/scripts/check-github-settings.js` when a person runs it |
 | `API_PORT` and `PROXY_PORT` | `user action` | A person who runs `dev-proxy.js` on the local copy |
 
 ## 2. Exposes
@@ -38,6 +39,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `api/scripts/import-geoip.js` | `service` | Analytics |
 | `db` | `export` | Configuration |
 | `ERRORS`, `sendError` | `export` | Server core |
+| `gh` | `service` | Outside (GitHub's command line tool and API) |
 | `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
 | `https://raw.githubusercontent.com` | `service` | Outside (the module list for the module map) |
 | `https://github.com` | `service` | Outside (the file links on the module map) |

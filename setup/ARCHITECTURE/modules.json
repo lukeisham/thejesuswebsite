@@ -646,6 +646,7 @@
         "setup/ARCHITECTURE/github-settings.md"
       ],
       "files": [
+        "api/scripts/check-github-settings.js",
         "api/scripts/check-live-headers.js",
         "api/scripts/deploy-step-cache.js",
         "api/scripts/import-wikipedia-scoring.js",

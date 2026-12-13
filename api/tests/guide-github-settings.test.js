@@ -3,12 +3,15 @@
 // This file does not test behaviour. It reads the workflow files as text and
 // fails when one breaks a rule that the guide states. Each failure message
 // names the rule, the file and line, and the guide. GitHub's own settings are
-// not in the repository, so the guide's other rows are checked by hand.
+// not in the repository: api/scripts/check-github-settings.js reads them, and
+// this file only checks that the script covers each setting the guide lists.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+
+const { SETTINGS } = require("../scripts/check-github-settings");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/github-settings.md";
@@ -90,4 +93,20 @@ describe(`${GUIDE} row 2: every workflow declares its token permissions`, () => 
       );
     });
   }
+});
+
+describe(`${GUIDE} section 2: the settings check covers each row`, () => {
+  test("api/scripts/check-github-settings.js and the table name the same settings", () => {
+    const section = read(GUIDE).split("## 2. Shape")[1].split("## 3.")[0];
+    const rows = section
+      .split("\n")
+      .filter((line) => line.startsWith("|") && !/^\| (Setting|:--)/.test(line))
+      .map((line) => line.split("|")[1].trim());
+    assert.ok(rows.length > 0, `No settings row found. The scan is broken. Rule: ${GUIDE}, section 2.`);
+    assert.deepEqual(
+      [...SETTINGS].sort(),
+      rows.sort(),
+      `api/scripts/check-github-settings.js and ${GUIDE}, section 2, must list the same settings.`
+    );
+  });
 });

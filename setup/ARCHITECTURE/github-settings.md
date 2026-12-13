@@ -3,7 +3,7 @@
 The repository's protections live in GitHub's settings, outside the code. This guide keeps them in view, so that a change to a workflow or a habit does not quietly undo one.
 
 **Source of truth:** the repository's Settings pages on GitHub — they win any disagreement with this doc.
-**Spans:** `.github/workflows/`, `scripts/send-to-main.sh`, `SECURITY.md`, `setup/ARCHITECTURE/deployment.md`, `setup/ARCHITECTURE/dependencies.md` — change one, check the others.
+**Spans:** `.github/workflows/`, `api/scripts/check-github-settings.js`, `scripts/send-to-main.sh`, `SECURITY.md`, `setup/ARCHITECTURE/deployment.md`, `setup/ARCHITECTURE/dependencies.md` — change one, check the others.
 
 ## 1. Invariants
 
@@ -17,7 +17,9 @@ The repository's protections live in GitHub's settings, outside the code. This g
 | Private vulnerability reporting stays on, and `SECURITY.md` points to it | A reporter needs a private way in | A reporter opens a public issue that describes the hole |
 | An installed GitHub App with access to this repository is one that the site or its tooling uses | An app keeps its access whether or not anything calls it | An unused app keeps read or write access, and nothing shows it |
 
-`api/tests/guide-github-settings.test.js` checks the workflow side of rows 1 and 2: every `uses:` in `.github/workflows/` comes from an allowed owner, and every workflow has a top-level `permissions:` block. No test reads GitHub's settings themselves, because they are not in the repository. Each row is also checked by hand, on the settings page in section 2.
+`api/tests/guide-github-settings.test.js` checks the workflow side of rows 1 and 2: every `uses:` in `.github/workflows/` comes from an allowed owner, and every workflow has a top-level `permissions:` block. No test reads GitHub's settings themselves, because they are not in the repository.
+
+`node api/scripts/check-github-settings.js` compares GitHub with section 2 and row 3. It is run by hand, with the owner's `gh` sign-in, and never in CI: a CI run would need a stored admin token. It lists what GitHub's API does not show, to check on the settings page.
 
 ## 2. Shape
 
@@ -38,7 +40,7 @@ The deploy reaches the server over HTTPS with the webhook secret, not over SSH (
 
 ## 3. Extending it
 
-1. **A change to a setting:** make it on GitHub, then edit the table in section 2 in the same session. A change that a future agent would undo goes in `setup/Decisions_log.md` (CORE-4).
+1. **A change to a setting:** make it on GitHub, then edit the table in section 2 and `api/scripts/check-github-settings.js` in the same session, and run the script. A change that a future agent would undo goes in `setup/Decisions_log.md` (CORE-4).
 2. **A new workflow:** use GitHub's own actions, declare `permissions:`, and open the file with the comment that SR-16 asks for.
 3. **A new secret:** add it only with the workflow that reads it. Remove it with that workflow.
 4. **A settings page that asks for a password:** the owner enters it. An agent never does.
