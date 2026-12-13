@@ -145,8 +145,7 @@
         "setup/SKILLS/!TheJesusWebsite-Wikipedia/",
         "database/scoring-export.json",
         "api/lib/vector-sidecar-client.js",
-        "scripts/sync-vector-stores.sh",
-        "scripts/sync-vector-sidecar.sh"
+        "scripts/sync-vector-stores.sh"
       ]
     },
     {
@@ -660,6 +659,7 @@
         "ecosystem.config.js",
         ".github/workflows/",
         "scripts/pm2-apply.js",
+        "scripts/sync-vector-sidecar.sh",
         "scripts/send-to-main.sh",
         "scripts/pull-from-github.sh",
         "setup/SKILLS/!SyncToHome/",
@@ -767,8 +767,7 @@
         "admin/assets/js/admin-image-picker.js",
         "api/lib/image-display-copy.js",
         "api/lib/image-standardize.js",
-        "api/routes/uploads.js",
-        "api/scripts/standardize-existing-uploads.js"
+        "api/routes/uploads.js"
       ]
     },
     {

@@ -514,13 +514,14 @@ describe(`converted module guides (TEST-10)`, () => {
         return [];
       });
       // A module that takes no outside name writes "None." in Uses. Then the scan must find none,
-      // so a module with no dependency is not forced to name one. Any other module must show one.
+      // so a module with no dependency is not forced to name one. A module whose Uses rows all name
+      // outside services takes no module name either. Any other module must show one.
       // Globals count as outside names too: a module that uses only globals has no import.
       const outside = taken.length + outsideGlobals(m).length;
       const claimsNone = /^None\.$/m.test(section(m.guide, "3. Uses") ?? "");
       if (claimsNone) {
         assert.equal(outside, 0, `${m.guide} Uses says None, but the code takes an outside name.`);
-      } else {
+      } else if (!rows(m.guide, "3. Uses").every((r) => r[2].startsWith("Outside"))) {
         // A module that reaches others only over HTTP shows its route calls here.
         assert.ok(outside + outsideRoutes(m).length > 0, `${m.name}: the scan found no outside name.`);
       }
@@ -580,9 +581,6 @@ function unknownCycles(nodes, edges, known) {
 // Known breaks of the layer and cycle checks. Each entry names its issue in
 // setup/ISSUES/issues.md. A new break fails, and so does a fixed break still listed.
 const UPWARD_BASELINE = {
-  "scripts/sync-vector-sidecar.sh uses scripts/pm2-apply.js": "issue 457",
-  "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md uses Deploy and server": "issue 457",
-  "setup/ARCHITECTURE/admin-editor-parts.md uses Sources": "issue 460",
 };
 const CYCLE_BASELINE = {
   "Credentials + Sign-in": "issue 464",

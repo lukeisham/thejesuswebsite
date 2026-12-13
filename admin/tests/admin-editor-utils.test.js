@@ -17,6 +17,8 @@ const utilsPath = path.resolve(
   "admin-editor-utils.js",
 );
 const utilsSource = fs.readFileSync(utilsPath, "utf8");
+// The real Admin, so wireAutoSlug's slug rule is the one the pages use.
+const RealAdmin = require("../assets/js/admin.js");
 
 // ── Minimal fake DOM ──────────────────────────────────────────────────────
 
@@ -94,6 +96,7 @@ function makeSandbox(elementsById) {
   var sandbox = {
     window: {},
     document: fakeDocument,
+    Admin: RealAdmin,
     AdminInsertImage: AdminInsertImage,
     AdminMlaSources: AdminMlaSources,
     AdminFigureCaptions: AdminFigureCaptions,
@@ -108,7 +111,7 @@ function makeSandbox(elementsById) {
 
   vm.runInNewContext(utilsSource, sandbox);
 
-  return { AdminEditorUtils: sandbox.window.AdminEditorUtils, warnings, calls };
+  return { AdminEditorUtils: sandbox.window.AdminEditorUtils, AdminMlaSources, warnings, calls };
 }
 
 // ── parseIdList ───────────────────────────────────────────────────────────
@@ -299,7 +302,7 @@ describe("AdminEditorUtils.wireInsertImageButton", () => {
 
 describe("AdminEditorUtils.mountMlaPanel", () => {
   test("reads link.id, not link.mla_source_id, from the mla_sources fixture", () => {
-    var { AdminEditorUtils, calls } = makeSandbox();
+    var { AdminEditorUtils, AdminMlaSources, calls } = makeSandbox();
     var container = makeElement();
 
     // Fixture shaped like the API response: each link carries both an `id`
@@ -310,21 +313,30 @@ describe("AdminEditorUtils.mountMlaPanel", () => {
       { id: 12, mla_source_id: 998 },
     ];
 
-    AdminEditorUtils.mountMlaPanel(container, mlaSourcesFixture);
+    AdminEditorUtils.mountMlaPanel(container, mlaSourcesFixture, { sourcesPanel: AdminMlaSources });
 
     assert.deepEqual(Array.from(calls.mlaMount.opts.initialSourceIds), [11, 12]);
   });
 
   test("passes hintVariant through when provided", () => {
-    var { AdminEditorUtils, calls } = makeSandbox();
-    AdminEditorUtils.mountMlaPanel(makeElement(), [], { hintVariant: "blog" });
+    var { AdminEditorUtils, AdminMlaSources, calls } = makeSandbox();
+    AdminEditorUtils.mountMlaPanel(makeElement(), [], { hintVariant: "blog", sourcesPanel: AdminMlaSources });
     assert.equal(calls.mlaMount.opts.hintVariant, "blog");
   });
 
   test("omits hintVariant when not provided", () => {
-    var { AdminEditorUtils, calls } = makeSandbox();
-    AdminEditorUtils.mountMlaPanel(makeElement(), []);
+    var { AdminEditorUtils, AdminMlaSources, calls } = makeSandbox();
+    AdminEditorUtils.mountMlaPanel(makeElement(), [], { sourcesPanel: AdminMlaSources });
     assert.equal("hintVariant" in calls.mlaMount.opts, false);
+  });
+
+  test("returns null and warns when opts.sourcesPanel is missing, even if a global exists", () => {
+    var { AdminEditorUtils, calls, warnings } = makeSandbox();
+    var result = AdminEditorUtils.mountMlaPanel(makeElement(), []);
+    assert.equal(result, null);
+    assert.equal(calls.mlaMount, null);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /opts\.sourcesPanel is required/);
   });
 });
 

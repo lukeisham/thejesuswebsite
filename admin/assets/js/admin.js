@@ -232,7 +232,8 @@ Admin.isHttpUrl = function (value) {
 
 /**
  * Convert arbitrary text into a URL-safe slug. The result must pass the slug
- * pattern that the API routes check (api/routes/evidence.js).
+ * pattern that the API checks: SLUG_PATTERN in api/routes/evidence.js and
+ * api/lib/journal-field-validation.js.
  * @param {string} text
  * @returns {string}
  */

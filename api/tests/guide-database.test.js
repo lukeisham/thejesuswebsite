@@ -15,8 +15,9 @@ const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/database.md";
 const SCHEMA = "database/schema.sql";
 const DEPLOY = "deploy.sh";
-// Tables whose migration rows schema.sql lacks (TEST-10, D-087). The list only shrinks.
-const SEED_GAPS = { maps: "issue 494" };
+// Tables whose migration rows schema.sql lacks (TEST-10). Empty: every such table is seeded.
+// A new entry here must be a known, listed gap, and the list only shrinks.
+const SEED_GAPS = {};
 
 const migrations = () =>
   execFileSync("git", ["ls-files", "database/migrations/*.sql"], { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);

@@ -266,6 +266,20 @@ describe("news-article: getAllPublished() pagination", () => {
     assert.equal(result.length, 3);
   });
 
+  test("a bare getAllPublished returns at most 100 articles as a flat array", () => {
+    for (let n = 1; n <= 101; n += 1) {
+      newsArticleModel.create({
+        slug: `bulk-article-${n}`,
+        news_article_title: `Bulk Article ${n}`,
+        published_draft: 1,
+        news_article_date: "2024-01-01",
+      });
+    }
+    const result = newsArticleModel.getAllPublished();
+    assert.ok(Array.isArray(result));
+    assert.equal(result.length, 100);
+  });
+
   test("page/limit given returns the paginated envelope", () => {
     seedThree();
     const result = newsArticleModel.getAllPublished({ page: 1, limit: 2 });

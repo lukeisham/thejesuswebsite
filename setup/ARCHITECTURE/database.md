@@ -23,7 +23,7 @@ Guide test: `api/tests/guide-database.test.js` covers rows 1 to 3 by text scan. 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | `deploy.sh` builds a new database from `schema.sql` and records every migration as applied without running it. Each row that a migration inserts must also reach a new database | Deploy and server | A new server lacks rows that the live one has: the map pages show no maps (issue 494) |
+| 1 | `deploy.sh` builds a new database from `schema.sql` and records every migration as applied without running it. Each row that a migration inserts must also reach a new database | Deploy and server | A new server lacks rows that the live one has: the map pages show no maps |
 | 2 | `deploy.sh` skips the migrations whose names start with `001_` and `005_` | Deploy and server | A change put into one of those files never reaches the live database |
 | 3 | Each table that has `published_draft` limits it to 0 or 1 and starts at 0 | Every model | A new record is public before the admin approves it |
 | 4 | An allowed value list (categories, eras, timeline periods) is a `CHECK` in `database/schema.sql`, and the public and admin lists follow it. A new value needs a migration first | Every module with a value list | A value that one side lists and the other does not cannot be chosen or saved |

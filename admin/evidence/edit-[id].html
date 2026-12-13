@@ -202,6 +202,7 @@
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                             rightCol,
                             data.mla_sources,
+                            { sourcesPanel: AdminMlaSources },
                         );
 
                         var mapCard = document.createElement("div");
@@ -392,7 +393,7 @@
                         var deleteHint = document.createElement("p");
                         deleteHint.className = "admin-text--muted";
                         deleteHint.style.cssText =
-                            "font-size:12px;margin-bottom:var(--space-sm);";
+                            "font-size:var(--admin-text-small);margin-bottom:var(--space-sm);";
                         deleteHint.textContent =
                             "Permanently delete this evidence item and all its relations.";
                         deleteSection.appendChild(deleteHint);

@@ -23,7 +23,10 @@ const RETRY_ID = 'retry-load';
 const PAGE_SIZE = 20;
 const SCROLL_THRESHOLD = 300;
 
-const STORAGE_KEY_ITEMS = 'news_list_items';
+// Versioned key: the entry holds the items with the paging state. A bare array
+// under this key is the older format without paging state, and
+// restoreFromCache() discards it.
+const STORAGE_KEY_ITEMS = 'news_list_items_v2';
 const STORAGE_KEY_SCROLL = 'news_list_scroll';
 
 let currentPage = 1;
@@ -115,12 +118,55 @@ function buildMetaElement(parts) {
 
 // ─── Data fetching (JS-5: async/await, centralized fetch) ─────────────────────
 
+// Called by loadPage inside its try/catch, so a bad record shows the error
+// state instead of leaving the loading state on screen. `data` is the
+// { items, totalPages } envelope the API sends when page and limit are given.
+function handleLoadedArticles(data) {
+  const articles = data?.items ?? [];
+
+  if (articles.length === 0) {
+    if (allItems.length === 0) {
+      showState('empty');
+    } else {
+      hasMore = false;
+      $sentinel && ($sentinel.hidden = true);
+      showEndOfList();
+    }
+    return;
+  }
+
+  allItems = [...allItems, ...articles];
+  renderCards(articles);
+
+  hasMore = currentPage < data.totalPages;
+  if (hasMore) currentPage++;
+  cacheItems();
+
+  if (!hasMore) {
+    $sentinel && ($sentinel.hidden = true);
+    showEndOfList();
+  } else {
+    hideAllStates();
+    $sentinel && ($sentinel.hidden = false);
+    if (observer && $sentinel) observer.observe($sentinel);
+  }
+}
+
+function showEndOfList() {
+  showState('end');
+  const total = allItems.length;
+  if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
+}
+
 async function loadPage() {
   if (isLoading || !hasMore) return;
   isLoading = true;
   showState('loading');
 
-  const { data, error } = await getNewsArticles();
+  const { data, error } = await getNewsArticles({
+    page: currentPage,
+    limit: PAGE_SIZE,
+  });
 
   isLoading = false;
 
@@ -130,46 +176,12 @@ async function loadPage() {
     return;
   }
 
-  if (!data || data.length === 0) {
-    if (allItems.length === 0) {
-      showState('empty');
-    } else {
-      hasMore = false;
-      $sentinel && ($sentinel.hidden = true);
-      showState('end');
-      const total = allItems.length;
-      if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
-    }
-    return;
-  }
-
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = data.slice(start, start + PAGE_SIZE);
-
-  if (pageItems.length === 0) {
-    hasMore = false;
-    $sentinel && ($sentinel.hidden = true);
-    showState('end');
-    const total = allItems.length;
-    if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
-    return;
-  }
-
-  allItems = [...allItems, ...pageItems];
-  renderCards(pageItems);
-  cacheItems();
-
-  if (pageItems.length < PAGE_SIZE || start + pageItems.length >= data.length) {
-    hasMore = false;
-    $sentinel && ($sentinel.hidden = true);
-    showState('end');
-    const total = allItems.length;
-    if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
-  } else {
-    currentPage++;
-    hideAllStates();
-    $sentinel && ($sentinel.hidden = false);
-    if (observer && $sentinel) observer.observe($sentinel);
+  try {
+    handleLoadedArticles(data);
+  } catch (err) {
+    console.error('news-list loadPage: failed to render fetched articles', err);
+    showState('error');
+    showToast('Failed to load news articles', 'error');
   }
 }
 
@@ -243,7 +255,10 @@ function initInfiniteScroll() {
 
 function cacheItems() {
   try {
-    sessionStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(allItems));
+    sessionStorage.setItem(
+      STORAGE_KEY_ITEMS,
+      JSON.stringify({ items: allItems, currentPage, hasMore }),
+    );
     sessionStorage.setItem(STORAGE_KEY_SCROLL, String(window.scrollY));
   } catch { /* quota exceeded — non-critical */ }
 }
@@ -259,17 +274,32 @@ function restoreFromCache() {
   try {
     const cached = sessionStorage.getItem(STORAGE_KEY_ITEMS);
     if (cached) {
-      allItems = JSON.parse(cached);
-      hasMore = false;
-      $sentinel && ($sentinel.hidden = true);
+      const state = JSON.parse(cached);
+      if (!Array.isArray(state?.items) || !Number.isInteger(state.currentPage)) {
+        clearCachedItems();
+        return false;
+      }
+      allItems = state.items;
+      currentPage = state.currentPage;
+      hasMore = state.hasMore === true;
       if ($grid) $grid.innerHTML = '';
       renderCards(allItems);
-      showState('end');
-      const total = allItems.length;
-      if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
+      if (hasMore) {
+        hideAllStates();
+        $sentinel && ($sentinel.hidden = false);
+      } else {
+        $sentinel && ($sentinel.hidden = true);
+        showEndOfList();
+      }
       return true;
     }
-  } catch { /* ignore */ }
+  } catch (err) {
+    console.warn('news-list restoreFromCache: discarding unreadable cache', err);
+    clearCachedItems();
+    allItems = [];
+    currentPage = 1;
+    hasMore = true;
+  }
   return false;
 }
 

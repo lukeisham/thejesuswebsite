@@ -26,7 +26,7 @@ Groups evidence records under one title, so that the admin can present related e
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
 | `AdminEditorUtils`, `AdminEditorUtils.wireAutoSlug` | `global` | Admin editor parts |
@@ -37,7 +37,7 @@ Groups evidence records under one title, so that the admin can present related e
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -46,3 +46,4 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 5 by text sca
 | 3 | The public read by slug returns a linked evidence record only when its `published_draft` is 1 | Evidence records | Visitors and AI agents read draft evidence |
 | 4 | The public list counts in `evidence_count` only linked evidence with `published_draft` 1 | Evidence records | Visitors and AI agents see evidence counts that include drafts |
 | 5 | The rows of the evidence pop-up set `dataset.id` and the classes `draggable-row` and `drag-handle`, which `AdminRanking` reads and the resource list stylesheet styles | Admin ranking, Resource records | A row cannot be dragged, or Save sends the wrong order |
+| 6 | `getAllPublished` in `api/models/collection.model.js` calls `pagedOrBoundedList()` from `api/models/model-helpers.js`, so a bare `GET /collections` (no `page` or `limit`) returns the newest 100 rows as a flat array | Visitors and AI agents | A bare request dumps every published collection |

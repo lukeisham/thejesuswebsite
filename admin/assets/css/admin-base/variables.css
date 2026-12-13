@@ -101,6 +101,8 @@
     --admin-text-2xs: 9px;
     --admin-text-xs: 11px;
     --admin-text-small: 12px;
+    --admin-text-caption: 13px;
+    --admin-text-body: 14px;
 
     /* Rem sizes for panels, forms and toolbars. */
     --admin-text-label: 0.8125rem;

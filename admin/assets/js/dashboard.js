@@ -198,7 +198,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 link.textContent =
                     item.title || item.slug || "(untitled)";
                 link.style.cssText =
-                    "color:var(--admin-accent);text-decoration:none;font-weight:500;";
+                    "color:var(--admin-accent);text-decoration:none;font-weight:var(--admin-font-weight-medium);";
                 tdTitle.appendChild(link);
                 tr.appendChild(tdTitle);
 

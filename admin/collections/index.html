@@ -119,7 +119,7 @@
       pubGroup.innerHTML =
         '<div style="display:flex;align-items:center;gap:var(--space-sm)">' +
         '<input type="checkbox" id="col-publish" name="published_draft" value="1" style="width:18px;height:18px;accent-color:var(--admin-accent)">' +
-        '<label for="col-publish" style="font-size:14px;cursor:pointer">Publish immediately</label>' +
+        '<label for="col-publish" style="font-size:var(--admin-text-body);cursor:pointer">Publish immediately</label>' +
         '</div>';
       createSection.appendChild(pubGroup);
 
@@ -341,10 +341,10 @@
         '<div class="admin-form-group">' +
         '<div style="display:flex;align-items:center;gap:var(--space-sm)">' +
         '<input type="checkbox" id="edit-col-publish" value="1" style="width:18px;height:18px;accent-color:var(--admin-accent)">' +
-        '<label for="edit-col-publish" style="font-size:14px;cursor:pointer">Published</label>' +
+        '<label for="edit-col-publish" style="font-size:var(--admin-text-body);cursor:pointer">Published</label>' +
         '</div>' +
         '</div>' +
-        '<div id="edit-col-error" style="color:var(--admin-danger);font-size:13px;display:none;" role="alert"></div>' +
+        '<div id="edit-col-error" style="color:var(--admin-danger);font-size:var(--admin-text-caption);display:none;" role="alert"></div>' +
         '</div>' +
         '<div class="admin-modal__actions">' +
         '<button class="admin-btn admin-btn--primary" id="btn-edit-save">Save</button>' +
@@ -398,7 +398,6 @@
     const loaded = await loadCollections();
     if (loadingEl) loadingEl.remove();
     if (loaded) renderAll();
-    else if (loadingEl) loadingEl.remove();
   });
 </script>
 </body>

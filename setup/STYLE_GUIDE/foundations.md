@@ -152,6 +152,8 @@ The admin root is `14px`. Admin tokens are in px.
 |---|---|
 | Headings | `system-ui` stack as body, never serif. Weight 600. `h1` 1.5rem, `h2` 1.25rem, `h3` 1.1rem, `h4` 1rem |
 | Body | 14px, line height 1.5 |
+| `--admin-text-body` | 14px |
+| `--admin-text-caption` | 13px |
 | `--admin-text-small` | 12px |
 | `--admin-text-xs` | 11px |
 | `--admin-text-2xs` | 9px |

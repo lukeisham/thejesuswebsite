@@ -5,7 +5,7 @@
 // to accept published_draft, or publishing a collection has no effect.
 
 const db = require('../config');
-const { pickWritable, generateUniqueSlug, runUpdate, paginate, cachedStatement } = require('./model-helpers');
+const { pickWritable, generateUniqueSlug, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -25,7 +25,8 @@ const WRITABLE_COLUMNS = [
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array, so a caller must handle both shapes.
+ * When they are absent, returns a flat array of the newest MAX_PAGE_LIMIT rows (API-8),
+ * so a caller must handle both shapes.
  * The count query is a separate statement because counting post-JOIN rows would
  * inflate the total: collection_evidence fans out per collection.
  */
@@ -49,7 +50,7 @@ function getAllPublished(filters = {}) {
         ORDER BY c.created_at DESC
     `;
     const countSql = `SELECT COUNT(*) AS total FROM collections WHERE published_draft = 1`;
-    return paginate(db, itemsSql, countSql, [], { page, limit });
+    return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 }
 
 /**

@@ -5,7 +5,9 @@
 // Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
 // the popular and academic challenge edit-[id].html pages, and the new.html
 // pages of essays, blog, debate, historiography, evidence and the challenges.
-// admin/collections/index.html and admin/news/index.html use wireAutoSlug only.
+// admin/collections/index.html, admin/news/index.html and admin/wikipedia/index.html
+// use wireAutoSlug only. The slug rule itself is Admin.slugify in admin.js, which
+// must load first (the other admin scripts load it the same way).
 // The mounted cards take
 // their spacing from forms.css, which every one of these pages gets through
 // admin.css.
@@ -120,15 +122,6 @@ AdminEditorUtils.validate = function (formError, fields) {
   return valid;
 };
 
-function slugify(title) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 /**
  * Fill the slug from the title as the editor types, until the slug field is
  * edited by hand. A slug that is already filled when this is called is never
@@ -142,7 +135,7 @@ function slugify(title) {
 AdminEditorUtils.wireAutoSlug = function (titleInput, slugInput) {
   var slugAuto = !slugInput.value.trim();
   titleInput.addEventListener("input", function () {
-    if (slugAuto) slugInput.value = slugify(titleInput.value);
+    if (slugAuto) slugInput.value = Admin.slugify(titleInput.value);
   });
   slugInput.addEventListener("input", function () {
     slugAuto = false;
@@ -229,15 +222,17 @@ AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaId) {
 };
 
 /**
- * Build the "Bibliography" card (title + mount point) and mount
- * AdminMlaSources into it, seeded from this record's existing MLA source
- * links. Always reads `link.id`, the field the API returns for a linked MLA
- * source, so no editor reads a different key.
+ * Build the "Bibliography" card (title + mount point) and mount the Sources
+ * panel into it, seeded from this record's existing MLA source links. Always
+ * reads `link.id`, the field the API returns for a linked MLA source, so no
+ * editor reads a different key.
  *
  * @param {HTMLElement} containerEl   element to append the Bibliography card to
  * @param {Array<{id: number}>} mlaSources  the record's existing mla_sources links
- * @param {{hintVariant?: string}} [opts]
- * @returns {{getSelectedIds: function}|null} the mounted AdminMlaSources panel
+ * @param {{hintVariant?: string, sourcesPanel: {mount: function(HTMLElement, object): object}}} opts
+ *   `sourcesPanel` is the Sources panel module, passed in by the page. It is
+ *   required: without it the function warns and returns null.
+ * @returns {{getSelectedIds: function}|null} the mounted Sources panel
  */
 AdminEditorUtils.mountMlaPanel = function (containerEl, mlaSources, opts) {
   opts = opts || {};
@@ -246,9 +241,10 @@ AdminEditorUtils.mountMlaPanel = function (containerEl, mlaSources, opts) {
     console.warn("AdminEditorUtils.mountMlaPanel: containerEl is required.");
     return null;
   }
-  if (typeof AdminMlaSources === "undefined") {
+  // Passed in rather than read as a global: this module sits below Sources (MOD-8).
+  if (!opts.sourcesPanel) {
     console.warn(
-      "AdminEditorUtils.mountMlaPanel: AdminMlaSources is not loaded.",
+      "AdminEditorUtils.mountMlaPanel: opts.sourcesPanel is required.",
     );
     return null;
   }
@@ -274,5 +270,5 @@ AdminEditorUtils.mountMlaPanel = function (containerEl, mlaSources, opts) {
   };
   if (opts.hintVariant) mountOpts.hintVariant = opts.hintVariant;
 
-  return AdminMlaSources.mount(mlaMount, mountOpts);
+  return opts.sourcesPanel.mount(mlaMount, mountOpts);
 };

@@ -30,19 +30,19 @@ The pipeline ranks a fixed list of Wikipedia articles on Jesus by how well each 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `queryFamily`, `VectorSidecarError` | `export` | Wikipedia list |
+| `Wikipedia algorithm/vector-sidecar/requirements.txt`, the sidecar's Python packages | `snapshot` | Deploy and server |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `scripts/pm2-apply.js` | `service` | Deploy and server |
 | `https://huggingface.co` | `service` | Outside (Hugging Face model download) |
 
 ## 4. Cross-module behaviour
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Scoring never runs on the VPS (D-018). Why: `deploy.sh` is Node-only, with no Python, pip, or venv in the deploy path | `deploy.sh`, the VPS | Someone wires a Python step into deploy and the next VPS provisioning silently lacks the runtime to run it |
+| 1 | Scoring never runs on the VPS (D-018). Why: `deploy.sh` is Node-only, with no Python, pip, or venv in the deploy path. Guide test: `api/tests/guide-wikipedia-ranking-pipeline.test.js` | `deploy.sh`, the VPS | Someone wires a Python step into deploy and the next VPS provisioning silently lacks the runtime to run it |
 | 2 | The article list only changes when Luke names an article (D-012). Why: an automatic top-up would re-pool and re-score articles that nobody asked to touch | The article list, `database/scoring-export.json` | The fixed list quietly drifts every time someone runs the wrong command |
 | 3 | The vector classifier's paragraph labels are the *only* section buckets used by placement-sensitive signals (D-012). Why: there is no heading-based fallback | Placement-sensitive signals in `rank_engine.py` | Reintroducing heading-based bucketing anywhere silently double-defines "what counts as data vs. interpretation" |
 | 4 | `database/scoring-export.json` is the complete article list for the VPS. Why: `deploy.sh` runs the import with `--purge-missing` whenever the export or the import script changed, and the import deletes articles whose URL is not in the export and overwrites title and rank | `deploy.sh`, `api/scripts/import-wikipedia-scoring.js` | An article added or re-ranked in the admin is deleted or reset at the next deploy that re-imports. No error appears |
@@ -53,9 +53,11 @@ The pipeline ranks a fixed list of Wikipedia articles on Jesus by how well each 
 | 9 | A new scoring signal is added in this order: the weights table in `ALGORITHM_GUIDE_the_what.md`, the detector in `rank_engine.py` and `extract.js`, then `KNOWN_SIGNAL_KEYS` in `import-wikipedia-scoring.js`. Why: the doc, the engine and the import must agree on the valid signal keys | `ALGORITHM_GUIDE_the_what.md`, `rank_engine.py`, `extract.js`, `import-wikipedia-scoring.js` | An article with a key the import does not know is rejected, so the new signal never reaches the site |
 | 10 | `RUBRIC` in `llm_prompts.py` and `JEV_CRITERIA` in `jev_pilot_label.py` say the same thing. Why: `jev_pilot_label.py` repeats the production rubric in short form, so the head labels match what the scorer applies | `llm_prompts.py`, `jev_pilot_label.py` | The head is trained on labels that the production rubric does not define. No error appears |
 | 11 | A vector family threshold is set only by re-running calibration against the frozen gold set. A gold-set label is never changed to fit a threshold. Why: the gold set is the fixed test that the threshold must pass | The frozen gold set, the calibration run | The vector signals pass the test because the test moved. No error appears |
-| 12 | The sidecar listens on `127.0.0.1` only, so the Node API, through `api/lib/vector-sidecar-client.js`, is the only way in. Why: the sidecar has no network listener of its own | `api/lib/vector-sidecar-client.js`, the sidecar process | A bind to another address exposes the sidecar to the network with no error |
+| 12 | The sidecar listens on `127.0.0.1` only, so the Node API, through `api/lib/vector-sidecar-client.js`, is the only way in. Why: the sidecar has no network listener of its own. Guide test: `api/tests/guide-wikipedia-ranking-pipeline.test.js` | `api/lib/vector-sidecar-client.js`, the sidecar process | A bind to another address exposes the sidecar to the network with no error |
 | 13 | Raw output from Jev and DeepSeek stays outside git. `jev_pilot_label.py` writes it to files that `.gitignore` excludes. Why: the output holds paragraph text from outside sources | `jev_pilot_label.py`, `.gitignore` | Raw label output lands in a commit |
 | 14 | `tier-calibration-sweep.json` and `gold-set-parse-paragraphs.json` are reports for a person. No script reads them back | The person who calibrates | A script that starts to read one takes values from a run that can be out of date |
 | 15 | The signal-check route answers 502, 503 or 504 while the sidecar is down. A 5xx reply from the sidecar counts as down, not as a malformed reply. The other routes keep working, so the page degrades only where the sidecar is needed. Why: the sidecar is the only path to the vectors | `api/routes/wikipedia.js`, `api/lib/vector-sidecar-client.js` | A later "graceful degradation" claim is made for the whole site, and an outage looks like a site-wide failure |
 | 16 | The client runs at most 2 sidecar calls at once and queues up to 8. Its 2-second timeout starts only when a queued call gets a slot. The signal-check route also allows 20 calls per minute per IP and 2000 characters of text | `api/lib/vector-sidecar-client.js`, `api/routes/wikipedia.js` | A higher limit lets a burst of callers fill the queue, and the rest get a busy reply with no clear cause |
 | 17 | `ecosystem.config.js` starts the sidecar only when its venv Python exists. Without the venv, the sidecar is left out and the deploy does not fail | `ecosystem.config.js`, `scripts/sync-vector-sidecar.sh` | The sidecar stays missing on a new VPS, and the signal-check route fails with no deploy error |
+| 18 | The signal-check route accepts the same family names as `FAMILY_STORE_MAP`. Guide test: `api/tests/guide-wikipedia-ranking-pipeline.test.js` | `api/routes/wikipedia.js`, `Wikipedia algorithm/vector-sidecar/family_registry.py` | The route refuses a family that the sidecar knows, or passes on one that the sidecar rejects |
+| 19 | The sidecar port is `8901` wherever it is named. Guide test: `api/tests/guide-wikipedia-ranking-pipeline.test.js` | `ecosystem.config.js`, `scripts/pm2-apply.js`, `api/lib/vector-sidecar-client.js` | The sidecar listens where nothing calls it, and the signal check reports it as down |

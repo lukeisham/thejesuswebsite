@@ -109,7 +109,7 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
     section.style.marginBottom = "var(--space-sm)";
 
     var label = document.createElement("div");
-    label.style.fontWeight = "600";
+    label.style.fontWeight = "var(--admin-font-weight-semibold)";
     label.style.marginBottom = "2px";
     label.textContent = ex.label;
 

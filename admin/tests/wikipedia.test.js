@@ -39,6 +39,7 @@ describe("admin Wikipedia page script", () => {
   const created = [];
   const warnings = [];
   const toasts = [];
+  const autoSlugWiring = [];
   const main = fakeElement("main");
   let ranking;
 
@@ -54,6 +55,7 @@ describe("admin Wikipedia page script", () => {
       querySelector: () => fakeElement("div"),
     };
     const AdminLayout = { injectSidebar() {}, injectTopbar() {} };
+    const AdminEditorUtils = { wireAutoSlug: (titleInput, slugInput) => autoSlugWiring.push([titleInput, slugInput]) };
     const fail = async () => { throw new Error("server down"); };
     const Admin = {
       api: {
@@ -70,7 +72,7 @@ describe("admin Wikipedia page script", () => {
       isHttpUrl,
     };
 
-    new Function("document", "window", "console", "Admin", "AdminAuth", "AdminRanking", "AdminLayout", script)(
+    new Function("document", "window", "console", "Admin", "AdminAuth", "AdminRanking", "AdminLayout", "AdminEditorUtils", script)(
       document,
       { showToast: (message, type) => toasts.push({ message, type }) },
       { warn: (message) => warnings.push(message) },
@@ -78,6 +80,7 @@ describe("admin Wikipedia page script", () => {
       { requireSession: async () => true },
       { init: (_selector, options) => { ranking = options; } },
       AdminLayout,
+      AdminEditorUtils,
     );
     await onReady();
   });
@@ -90,6 +93,13 @@ describe("admin Wikipedia page script", () => {
   test("a failed ranking save shows an error toast and rejects", async () => {
     await assert.rejects(ranking.save([]), /server down/);
     assert.deepEqual(toasts, [{ message: "Failed to save order: server down", type: "error" }]);
+  });
+
+  test("the inline form wires its slug once, from the title to the slug", () => {
+    assert.equal(autoSlugWiring.length, 1);
+    const [titleInput, slugInput] = autoSlugWiring[0];
+    assert.equal(titleInput.id, "inline-title");
+    assert.equal(slugInput.id, "inline-slug");
   });
 
   test("a failed bulk upload line is logged and counted", async () => {

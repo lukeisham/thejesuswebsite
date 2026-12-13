@@ -136,7 +136,7 @@
     var selectAllLabel = document.createElement('label');
     selectAllLabel.setAttribute('for', 'select-all');
     selectAllLabel.textContent = 'Select All';
-    selectAllLabel.style.cssText = 'font-size:13px;cursor:pointer;';
+    selectAllLabel.style.cssText = 'font-size:var(--admin-text-caption);cursor:pointer;';
 
     var publishBtn = document.createElement('button');
     publishBtn.type = 'button';
@@ -157,7 +157,7 @@
     statusEl.id = 'bulk-status';
     statusEl.setAttribute('role', 'status');
     statusEl.setAttribute('aria-live', 'polite');
-    statusEl.style.cssText = 'font-size:13px;color:var(--admin-text-secondary);';
+    statusEl.style.cssText = 'font-size:var(--admin-text-caption);color:var(--admin-text-secondary);';
 
     actionBar.appendChild(selectAllCheckbox);
     actionBar.appendChild(selectAllLabel);

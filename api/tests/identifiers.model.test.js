@@ -87,6 +87,15 @@ describe("identifiers: getAllPublished pagination", () => {
     assert.equal(result.length, 3);
   });
 
+  test("a bare getAllPublished returns at most 100 identifiers as a flat array", () => {
+    for (let n = 1; n <= 101; n += 1) {
+      seedIdentifier({ isbn_book_title: `Bulk Book ${n}` });
+    }
+    const result = identifiersModel.getAllPublished();
+    assert.ok(Array.isArray(result));
+    assert.equal(result.length, 100);
+  });
+
   test("page/limit given returns the paginated envelope", () => {
     seedIdentifier({ isbn_book_title: "Book 1" });
     seedIdentifier({ isbn_book_title: "Book 2" });

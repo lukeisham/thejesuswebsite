@@ -143,7 +143,7 @@
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                             sidebar,
                             data.mla_sources,
-                            { hintVariant: "blog" },
+                            { hintVariant: "blog", sourcesPanel: AdminMlaSources },
                         );
 
                         var thumbCard = document.createElement("div");
@@ -231,18 +231,9 @@
                         );
 
                         // A loaded post keeps its slug: it is the published URL,
-                        // so retitling must not rewrite it.
-                        var slugAuto = !data.slug;
-                        titleInput.addEventListener("input", function () {
-                            if (slugAuto) {
-                                slugInput.value = Admin.slugify(
-                                    titleInput.value,
-                                );
-                            }
-                        });
-                        slugInput.addEventListener("input", function () {
-                            slugAuto = false;
-                        });
+                        // so retitling must not rewrite it. wireAutoSlug reads the
+                        // filled slug, so it must run after the slug field is set.
+                        AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
                         function validateForm() {
                             var valid = AdminEditorUtils.validate(formError, [

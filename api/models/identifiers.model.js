@@ -3,7 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require('../config');
-const { pickWritable, runUpdate, paginate } = require('./model-helpers');
+const { pickWritable, runUpdate, pagedOrBoundedList } = require('./model-helpers');
 
 // Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -41,13 +41,13 @@ const WRITABLE_COLUMNS = [
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible).
+ * When they are absent, returns a flat array of the newest MAX_PAGE_LIMIT rows (API-8).
  */
 function getAllPublished(filters = {}) {
     const { page, limit } = filters;
     const itemsSql = 'SELECT ' + ALL_COLUMNS + ' FROM identifiers WHERE published_draft = 1 ORDER BY id DESC';
     const countSql = 'SELECT COUNT(*) AS total FROM identifiers WHERE published_draft = 1';
-    return paginate(db, itemsSql, countSql, [], { page, limit });
+    return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 }
 
 /**

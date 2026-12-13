@@ -7,11 +7,10 @@
 
 const db = require("../config");
 const {
-  MAX_PAGE_LIMIT,
   pickWritable,
   generateUniqueSlug,
   runUpdate,
-  paginate,
+  pagedOrBoundedList,
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
@@ -100,10 +99,7 @@ function getAllPublished(filters = {}) {
   const itemsSql = `SELECT ${LIST_COLUMNS} FROM blog_posts WHERE published_draft = 1 ORDER BY created_at DESC`;
   const countSql =
     "SELECT COUNT(*) AS total FROM blog_posts WHERE published_draft = 1";
-  if (page === undefined && limit === undefined) {
-    return cachedStatement(db, `${itemsSql} LIMIT ?`).all(MAX_PAGE_LIMIT);
-  }
-  return paginate(db, itemsSql, countSql, [], { page, limit });
+  return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 }
 
 /**

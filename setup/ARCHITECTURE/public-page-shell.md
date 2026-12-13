@@ -21,8 +21,9 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-public-page-shell.test.js` covers row 1 by text scan.
+Guide test: `api/tests/guide-public-page-shell.test.js` covers rows 1 and 2 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `api/scripts/stamp-about-dates.js` writes the file under `frontend/assets/data/` that has the name `about-dates.json`, which `getAboutDates` in `frontend/assets/js/api.js` fetches from /assets/data/ for `frontend/assets/js/about.js` | Public data access | The About page loses its Created and Edited line, and the console warns that the file could not load |
+| 2 | The root location in `deploy/nginx.conf` answers an unknown URL with status 404 and serves the 404 page as the body, through an error page set in that location only. No other location block matches the 404 page's path, so the internal redirect reaches it | Routing (`deploy/nginx.conf`) | An unknown URL returns status 200 with the 404 page, and search engines index it as a real page |

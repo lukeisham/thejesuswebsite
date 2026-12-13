@@ -10,6 +10,7 @@ const { read } = require("./helpers/page-contract");
 
 const GUIDE = "setup/ARCHITECTURE/news-and-blog-records.md";
 const model = read("api/models/blog-post.model.js");
+const newsModel = read("api/models/news-article.model.js");
 const listScripts = ["blog-list.js", "news-and-blog.js"].map((name) => read(`frontend/assets/js/${name}`));
 const detailScript = read("frontend/assets/js/blog-detail.js");
 const newsRoute = read("api/routes/news-articles.js");
@@ -126,41 +127,53 @@ describe(`${GUIDE} row 3: news URL scheme`, () => {
 
 // ── Row 4 ────────────────────────────────────────────────────────────────────
 
-/** The statement that getAllPublished returns when it gets no page and no limit. */
-function bareStatement(modelText) {
-  const body = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
+/** The statement that pagedOrBoundedList runs when it gets no page and no limit. */
+function bareStatement(helpersText) {
+  const body = helpersText.match(/function pagedOrBoundedList\([\s\S]*?\n}\n/)?.[0] ?? "";
   return body.match(/if \(page === undefined && limit === undefined\) \{\s*return ([^;]*);/)?.[1] ?? "";
 }
 
-/** Row 4: the bare list and the paginate clamp both read the one shared cap. */
-function capIsShared(modelText, helpersText) {
-  const bare = bareStatement(modelText);
+/** A list model's getAllPublished hands both its bare and its paged read to the shared helper. */
+function usesSharedHelper(modelText) {
+  const publicList = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
+  return /\bpagedOrBoundedList,/.test(modelText) && /return pagedOrBoundedList\(/.test(publicList);
+}
+
+/** Row 4: each list model and the paginate clamp read the one shared cap. */
+function capIsShared(modelTexts, helpersText) {
+  const bare = bareStatement(helpersText);
   return (
-    modelText.includes("  MAX_PAGE_LIMIT,") &&
-    bare.includes("LIMIT ?") &&
-    bare.endsWith(".all(MAX_PAGE_LIMIT)") &&
+    modelTexts.every(usesSharedHelper) &&
     helpersText.includes("module.exports = {\n  MAX_PAGE_LIMIT,") &&
+    bare.includes("LIMIT ?") &&
+    bare.endsWith(".all(...params, MAX_PAGE_LIMIT)") &&
     helpersText.includes("1), MAX_PAGE_LIMIT);")
   );
 }
 
 describe(`${GUIDE} row 4: shared bare-list cap`, () => {
-  test("the bare list and the paginate clamp use MAX_PAGE_LIMIT", () => {
-    assert.ok(capIsShared(model, modelHelpers), `The cap is not shared. Rule: ${GUIDE}, row 4.`);
+  test("the bare lists and the paginate clamp use MAX_PAGE_LIMIT", () => {
+    assert.ok(capIsShared([model, newsModel], modelHelpers), `The cap is not shared. Rule: ${GUIDE}, row 4.`);
   });
 
   test("a literal cap in the bare list is rejected", () => {
-    const literal = model.replace(".all(MAX_PAGE_LIMIT)", ".all(500)");
-    assert.notEqual(literal, model);
-    assert.ok(!capIsShared(literal, modelHelpers));
+    const literal = modelHelpers.replace(".all(...params, MAX_PAGE_LIMIT)", ".all(...params, 500)");
+    assert.notEqual(literal, modelHelpers);
+    assert.ok(!capIsShared([model, newsModel], literal));
   });
 
   test("the shared cap in another statement does not count", () => {
-    const elsewhere = model.replace(".all(MAX_PAGE_LIMIT)", ".all(500)") + "other.all(MAX_PAGE_LIMIT);\n";
-    assert.ok(!capIsShared(elsewhere, modelHelpers));
+    const elsewhere = modelHelpers.replace(".all(...params, MAX_PAGE_LIMIT)", ".all(...params, 500)") + "other.all(MAX_PAGE_LIMIT);\n";
+    assert.ok(!capIsShared([model, newsModel], elsewhere));
+  });
+
+  test("a list model that bypasses the shared helper is rejected", () => {
+    const bypass = newsModel.replace("return pagedOrBoundedList(", "return paginate(");
+    assert.notEqual(bypass, newsModel);
+    assert.ok(!capIsShared([model, bypass], modelHelpers));
   });
 
   test("a literal clamp in paginate is rejected", () => {
-    assert.ok(!capIsShared(model, modelHelpers.replace("1), MAX_PAGE_LIMIT);", "1), 500);")));
+    assert.ok(!capIsShared([model, newsModel], modelHelpers.replace("1), MAX_PAGE_LIMIT);", "1), 500);")));
   });
 });

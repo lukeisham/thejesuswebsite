@@ -78,6 +78,10 @@ function request(app, { method, path: reqPath, body }) {
             port,
             path: reqPath,
             method,
+            // A fresh server per request reuses ephemeral ports. The global agent
+            // keeps idle sockets keyed by host:port, so it could hand a stale socket
+            // to a new server on the same port.
+            agent: false,
             headers: {
               "Content-Type": "application/json",
               "Content-Length": Buffer.byteLength(bodyStr),
@@ -178,19 +182,24 @@ describe("POST /wikipedia/signal-check", () => {
     assert.equal(res.body.error.code, "E-PERSIST-027");
   });
 
-  test("429 after exceeding the rate limit", async () => {
+  test("429 after exceeding the rate limit", async (t) => {
+    // Pin Date so the limiter's 60s window cannot expire mid-test.
+    t.mock.timers.enable({ apis: ["Date"], now: 0 });
     const app = createApp(async () => SAMPLE_SIDECAR_RESPONSE);
-    let lastStatus;
+    let lastRes;
     // The route's limiter allows 20/min; fire past that against one app instance.
     for (let i = 0; i < 21; i++) {
       // eslint-disable-next-line no-await-in-loop
-      const res = await request(app, {
+      lastRes = await request(app, {
         method: "POST",
         path: "/wikipedia/signal-check",
         body: { family: "register", text: "Some paragraph text." },
       });
-      lastStatus = res.status;
     }
-    assert.equal(lastStatus, 429);
+    assert.equal(
+      lastRes.status,
+      429,
+      `request 21 expected 429, got ${lastRes.status}: ${JSON.stringify(lastRes.body)}`,
+    );
   });
 });

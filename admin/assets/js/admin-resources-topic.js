@@ -68,7 +68,7 @@
     if (!currentListKey) {
       const hint = document.createElement("p");
       hint.className = "admin-text--muted";
-      hint.style.cssText = "font-size:13px;margin-top:var(--space-sm);";
+      hint.style.cssText = "font-size:var(--admin-text-caption);margin-top:var(--space-sm);";
       hint.textContent = "No resource category selected.";
       main.appendChild(hint);
       return;

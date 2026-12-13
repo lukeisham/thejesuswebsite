@@ -251,15 +251,7 @@
                 var titleError = document.getElementById("title-error");
                 var slugError = document.getElementById("slug-error");
 
-                var slugAuto = true;
-                titleInput.addEventListener("input", function () {
-                    if (slugAuto) {
-                        slugInput.value = Admin.slugify(titleInput.value);
-                    }
-                });
-                slugInput.addEventListener("input", function () {
-                    slugAuto = false;
-                });
+                AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
                 var mlaSourcesPanel = AdminMlaSources.mount(
                     document.getElementById("mla-sources-mount"),

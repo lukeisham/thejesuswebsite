@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 5).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 6).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -19,6 +19,7 @@ const POPUP = "admin/assets/js/admin-collection-evidence.js";
 const RANKING = "admin/assets/js/admin-ranking.js";
 const ROW_CSS = "admin/assets/css/admin-components/resources-list.css";
 const COLUMNS = ["id", "slug", "title", "published_draft", "updated_at"];
+const CAP_HELPER = "pagedOrBoundedList";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -49,6 +50,12 @@ function rowFourHolds(modelText) {
     /LEFT JOIN evidence e ON ce\.evidence_id = e\.id AND e\.published_draft = 1/.test(publicList) &&
     /COUNT\(e\.id\) AS evidence_count/.test(publicList)
   );
+}
+
+/** Row 6: the public list imports the shared helper and returns through it, so the bare call is capped. */
+function rowSixHolds(modelText) {
+  const publicList = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
+  return new RegExp(`\\b${CAP_HELPER},`).test(modelText) && new RegExp(`return ${CAP_HELPER}\\(`).test(publicList);
 }
 
 /** Row 5: the pop-up, AdminRanking and the stylesheet share the row hooks. */
@@ -82,6 +89,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
   test(`row 5: the rows of ${POPUP} carry what ${RANKING} reads`, () => {
     assert.ok(rowFiveHolds(read(POPUP), read(RANKING), read(ROW_CSS)), `${POPUP}, ${RANKING} and ${ROW_CSS} must share data-id and the row classes. Rule: ${GUIDE}, row 5.`);
   });
+
+  test(`row 6: the public list in ${MODEL} caps its bare call through ${CAP_HELPER}`, () => {
+    assert.ok(rowSixHolds(read(MODEL)), `${MODEL} getAllPublished must return through ${CAP_HELPER}. Rule: ${GUIDE}, row 6.`);
+  });
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
@@ -108,5 +119,11 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 5: a pop-up that renames the handle class is rejected", () => {
     const altered = read(POPUP).replace("'drag-handle'", "'handle'");
     assert.ok(!rowFiveHolds(altered, read(RANKING), read(ROW_CSS)));
+  });
+
+  test("row 6: a public list that bypasses the shared helper is rejected", () => {
+    const altered = read(MODEL).replace("return pagedOrBoundedList(", "return paginate(");
+    assert.notEqual(altered, read(MODEL));
+    assert.ok(!rowSixHolds(altered));
   });
 });

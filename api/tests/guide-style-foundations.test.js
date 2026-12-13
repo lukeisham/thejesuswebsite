@@ -220,6 +220,55 @@ describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {
   }
 });
 
+// ── §2.5, §2.6: admin HTML and JS use the admin font tokens (CSS-2) ──────────
+
+describe(`${GUIDE} §2.5, §2.6: admin HTML and JS hold no literal weight or px size`, () => {
+  // Covers CSS text (font-weight: 600) and JS style assignments (style.fontWeight = '600').
+  // rem sizes are not matched: §2.5 keeps them out of the px scan.
+  const LITERAL_FONT = /font-weight\s*:\s*(500|600|700)\b|fontWeight\s*=\s*["']?(500|600|700)\b|font-size\s*:\s*[\d.]+px|fontSize\s*=\s*["'][\d.]+px/g;
+
+  /** Every .html and .js file below `relDir`, skipping tests, as repo-relative paths. */
+  function sourceFilesUnder(relDir) {
+    const out = [];
+    for (const entry of fs.readdirSync(path.join(REPO, relDir), { withFileTypes: true })) {
+      const rel = path.posix.join(relDir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === "node_modules" || entry.name === "tests") continue;
+        out.push(...sourceFilesUnder(rel));
+      } else if (/\.(html|js)$/.test(entry.name)) {
+        out.push(rel);
+      }
+    }
+    return out;
+  }
+
+  /** The literal weight or px size in a piece of text, in order. */
+  function literalsIn(text) {
+    return [...text.matchAll(LITERAL_FONT)].map((m) => m[0]);
+  }
+
+  const ADMIN_SOURCE = sourceFilesUnder("admin");
+
+  test("the admin scan finds HTML and JS files", () => {
+    assert.ok(ADMIN_SOURCE.length > 0, `No admin HTML or JS file was scanned. Rule: ${GUIDE} §2.6 (CSS-2).`);
+  });
+
+  for (const rel of ADMIN_SOURCE) {
+    test(`${rel} uses admin font tokens, not literals`, () => {
+      const text = fs.readFileSync(path.join(REPO, rel), "utf8");
+      for (const m of text.matchAll(LITERAL_FONT)) {
+        assert.fail(`${rel}:${lineOf(text, m.index)} has the literal "${m[0]}". Use var(--admin-font-weight-…) or a --admin-text-… size from admin/assets/css/admin-base/variables.css. Rule: ${GUIDE} §2.5, §2.6 (CSS-2).`);
+      }
+    });
+  }
+
+  test("a literal weight or px size is caught, and a token is not", () => {
+    assert.deepEqual(literalsIn("s.style.cssText = 'font-size:13px;font-weight:600;';"), ["font-size:13px", "font-weight:600"]);
+    assert.deepEqual(literalsIn("t.style.fontWeight = '500'; u.style.fontSize = \"12px\";"), ["fontWeight = '500", 'fontSize = "12px']);
+    assert.deepEqual(literalsIn("font-weight:var(--admin-font-weight-medium);font-size:var(--admin-text-small);"), []);
+  });
+});
+
 // ── §4.1: media widths are the documented set ────────────────────────────────
 
 describe(`${GUIDE} §4.1: @media widths are the documented breakpoints`, () => {

@@ -164,8 +164,8 @@ function runUpdate(db, table, row, id) {
  * the paged lists clamp `limit` the same way (API-8, SR-4).
  *
  * No `page`/`limit` in `options` → runs `itemsSql` unmodified and returns a flat
- * array with no cap. A caller that needs a cap on that bare call adds its own,
- * as getAllPublished in blog-post.model.js does. `page`/`limit` given →
+ * array with no cap. A public list calls pagedOrBoundedList(), which adds the
+ * cap on that bare call. `page`/`limit` given →
  * validates `page`, clamps `limit` to 1..MAX_PAGE_LIMIT, and returns
  * `{ items, total, page, limit, totalPages }`. Statements come from
  * cachedStatement(), so `itemsSql` and `countSql` must be fixed strings.
@@ -217,6 +217,30 @@ function paginate(db, itemsSql, countSql, params, options = {}) {
   };
 }
 
+/**
+ * Public list read for the models whose list routes take ?page= and ?limit=.
+ * With neither one, returns the first MAX_PAGE_LIMIT rows of `itemsSql` as a flat
+ * array, so a bare GET cannot dump a whole table (API-8). With either one, defers
+ * to paginate() and returns the envelope. The ORDER BY in `itemsSql` decides which
+ * rows the bare call keeps, so every caller keeps its own.
+ *
+ * @param {object} db        - better-sqlite3 database instance.
+ * @param {string} itemsSql  - SELECT statement (no LIMIT/OFFSET), ending in its ORDER BY.
+ * @param {string} countSql  - SELECT COUNT(*) AS total statement matching itemsSql's WHERE clause.
+ * @param {Array} params     - Positional params shared by itemsSql and countSql.
+ * @param {object} [options]
+ * @param {*} [options.page]  - 1-based page number. See paginate().
+ * @param {*} [options.limit] - Page size. See paginate().
+ * @returns {object[]|{items: object[], total: number, page: number, limit: number, totalPages: number}}
+ */
+function pagedOrBoundedList(db, itemsSql, countSql, params, options = {}) {
+  const { page, limit } = options;
+  if (page === undefined && limit === undefined) {
+    return cachedStatement(db, `${itemsSql} LIMIT ?`).all(...params, MAX_PAGE_LIMIT);
+  }
+  return paginate(db, itemsSql, countSql, params, options);
+}
+
 module.exports = {
   MAX_PAGE_LIMIT,
   pickWritable,
@@ -224,5 +248,6 @@ module.exports = {
   runUpdate,
   validateSlug,
   paginate,
+  pagedOrBoundedList,
   cachedStatement,
 };

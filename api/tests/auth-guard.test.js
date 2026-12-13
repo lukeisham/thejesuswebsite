@@ -260,6 +260,18 @@ describe('auth guard: popular-challenges routes', () => {
     });
     assert.notEqual(res.status, 401);
   });
+
+  test('GET /popular-challenges/admin returns 401 without auth', async () => {
+    const res = await makeRequest(app, 'GET', '/popular-challenges/admin');
+    assert.equal(res.status, 401);
+  });
+
+  test('GET /popular-challenges/admin passes through with valid session', async () => {
+    const res = await makeRequest(app, 'GET', '/popular-challenges/admin', {
+      cookie: authCookie(),
+    });
+    assert.equal(res.status, 200);
+  });
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -629,6 +641,18 @@ describe('auth guard: academic-challenges routes', () => {
       body: {}, // missing slug → 400
     });
     assert.notEqual(res.status, 401);
+  });
+
+  test('GET /academic-challenges/admin returns 401 without auth', async () => {
+    const res = await makeRequest(app, 'GET', '/academic-challenges/admin');
+    assert.equal(res.status, 401);
+  });
+
+  test('GET /academic-challenges/admin passes through with valid session', async () => {
+    const res = await makeRequest(app, 'GET', '/academic-challenges/admin', {
+      cookie: authCookie(),
+    });
+    assert.equal(res.status, 200);
   });
 });
 

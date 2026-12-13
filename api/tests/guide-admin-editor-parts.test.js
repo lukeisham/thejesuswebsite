@@ -23,7 +23,15 @@ const SLUG_EDITORS = {
   "admin/debate/edit-[id].html": true,
   "admin/historiography/new.html": true,
   "admin/historiography/edit-[id].html": true,
+  "admin/blog/new.html": true,
+  "admin/blog/edit-[id].html": true,
+  "admin/wikipedia/index.html": true,
 };
+
+// The one slug rule under admin/ (SR-4): Admin.slugify in admin.js. Any other file
+// with the same character class is a second copy.
+const SLUG_OWNER = "admin/assets/js/admin.js";
+const SLUG_RULE = /\[\^a-z0-9\\s-\]/;
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -110,7 +118,42 @@ describe(`${GUIDE} cross-module behaviour: one slug builder`, () => {
   });
 });
 
+/** Row 3: the files under admin/ that hold the slug rule, as a list of paths. */
+function slugRuleOwners(files) {
+  return files.filter(([, text]) => SLUG_RULE.test(text)).map(([file]) => file);
+}
+
+describe(`${GUIDE} cross-module behaviour: one slug function under admin/`, () => {
+  test("row 3: only Admin.slugify in admin.js holds the slug rule", () => {
+    const files = [];
+    const walk = (rel) => {
+      for (const name of fs.readdirSync(path.join(REPO, rel))) {
+        const child = `${rel}/${name}`;
+        if (fs.statSync(path.join(REPO, child)).isDirectory()) walk(child);
+        else if (/\.(js|html)$/.test(name)) files.push([child, read(child)]);
+      }
+    };
+    walk("admin");
+    assert.ok(files.length > 20, "The scan found too few admin files.");
+    assert.deepEqual(
+      slugRuleOwners(files),
+      [SLUG_OWNER],
+      `${GUIDE} row 3: the slug rule must live only in ${SLUG_OWNER} (Admin.slugify). Call it from the page instead.`,
+    );
+  });
+});
+
 describe(`${GUIDE} each scan can fail`, () => {
+  test("row 3: a second slug function under admin/ is found", () => {
+    const copy = "function slugify(title) { return title.replace(/[^a-z0-9\\s-]/g, \"\"); }";
+    const files = [
+      [SLUG_OWNER, read(SLUG_OWNER)],
+      ["admin/assets/js/admin-editor-utils.js", copy],
+    ];
+    assert.deepEqual(slugRuleOwners(files), [SLUG_OWNER, "admin/assets/js/admin-editor-utils.js"]);
+    assert.notDeepEqual(slugRuleOwners(files), [SLUG_OWNER], "The check missed a second slug function.");
+  });
+
   test("row 1: an admin map with one entity changed is rejected", () => {
     const adminText = read(ADMIN_UTILS);
     const broken = adminText.replace('"&": "&amp;"', '"&": "&"');

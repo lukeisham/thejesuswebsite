@@ -22,12 +22,12 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `modules.json`, which the module map reads from `main` each time someone opens it | `snapshot` | `setup/ARCHITECTURE/modules.json`, through `https://raw.githubusercontent.com` |
 | Replies from `gh`, the repository's settings on GitHub | `service` | GitHub, read by `api/scripts/check-github-settings.js` when a person runs it |
 | `API_PORT` and `PROXY_PORT` | `user action` | A person who runs `dev-proxy.js` on the local copy |
+| `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY_PATH` | `user action` | A person who runs `scripts/sync-vector-sidecar.sh`, from the shell or `.env` |
 
 ## 2. Exposes
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `scripts/pm2-apply.js` | `service` | Wikipedia algorithm |
 | `wikipedia_articles`, `wikipedia_article_signals` | `table` | Wikipedia list |
 | `api/routes/deploy-webhook.js`, `api/routes/deploy-status.js` | `export` | API wiring |
 | `deploy/nginx.conf` | `service` | API wiring |
@@ -40,6 +40,8 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `db` | `export` | Configuration |
 | `ERRORS`, `sendError` | `export` | Server core |
 | `gh` | `service` | Outside (GitHub's command line tool and API) |
+| `Wikipedia algorithm/vector-sidecar/requirements.txt`, the sidecar's Python packages | `snapshot` | Wikipedia algorithm |
+| `ssh` | `service` | Outside (SSH into the VPS, from `scripts/sync-vector-sidecar.sh`) |
 | `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
 | `https://raw.githubusercontent.com` | `service` | Outside (the module list for the module map) |
 | `https://github.com` | `service` | Outside (the file links on the module map) |

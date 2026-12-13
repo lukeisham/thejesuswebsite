@@ -40,10 +40,10 @@ function hideLoading() {
 async function init() {
   showLoading();
 
+  // With `limit`, both routes answer { items, ... } and not a bare array
+  // (paginate() in api/models/model-helpers.js).
   const [newsResult, blogResult] = await Promise.all([
-    getNewsArticles(),
-    // With `limit`, the route answers { items, ... } and not a bare array
-    // (paginate() in api/models/model-helpers.js).
+    getNewsArticles({ limit: 5 }),
     getBlogPosts({ limit: 3 }),
   ]);
 
@@ -55,7 +55,7 @@ async function init() {
 
   hideLoading();
 
-  const latestNews = (newsResult.data || []).slice(0, 5);
+  const latestNews = newsResult.data?.items || [];
   const latestBlog = blogResult.data?.items || [];
 
   if (latestNews.length > 0) renderNewsRows(latestNews);

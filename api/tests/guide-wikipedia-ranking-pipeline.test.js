@@ -62,7 +62,7 @@ describe(`${GUIDE}: exceptions name files that exist`, () => {
     for (const file of [...Object.keys(MAY_NAME_HEAD_PATH), ...Object.keys(MAY_QUOTE_HEAD_FILE)]) {
       assert.ok(
         fs.existsSync(path.join(REPO, file)),
-        `${file} is in an exception list of this test but does not exist. Remove or rename the entry. Rule: ${GUIDE}, Invariants (live head).`
+        `${file} is in an exception list of this test but does not exist. Remove or rename the entry. Rule: ${GUIDE}, Cross-module behaviour row 6.`
       );
     }
   });
@@ -77,7 +77,7 @@ describe(`${GUIDE}: only ${WRITER} writes ${LIVE_HEAD_FILE}`, () => {
       assert.equal(
         at,
         -1,
-        `${file}:${lineOf(text, at)} names PARAGRAPH_HEAD_PATH. Only ${WRITER} writes the head that scoring_rule="head" loads. Write experiment output to another file. Rule: ${GUIDE}, Invariants (live head).`
+        `${file}:${lineOf(text, at)} names PARAGRAPH_HEAD_PATH. Only ${WRITER} writes the head that scoring_rule="head" loads. Write experiment output to another file. Rule: ${GUIDE}, Cross-module behaviour row 6.`
       );
     }
   });
@@ -91,7 +91,7 @@ describe(`${GUIDE}: only ${WRITER} writes ${LIVE_HEAD_FILE}`, () => {
       assert.equal(
         hit,
         null,
-        `${file}:${hit ? lineOf(text, hit.index) : 0} quotes "${LIVE_HEAD_FILE}". A second path to the live head lets a script overwrite it with no logged decision. Rule: ${GUIDE}, Invariants (live head).`
+        `${file}:${hit ? lineOf(text, hit.index) : 0} quotes "${LIVE_HEAD_FILE}". A second path to the live head lets a script overwrite it with no logged decision. Rule: ${GUIDE}, Cross-module behaviour row 6.`
       );
     }
   });
@@ -100,8 +100,45 @@ describe(`${GUIDE}: only ${WRITER} writes ${LIVE_HEAD_FILE}`, () => {
     const text = read(EXPERIMENT_TRAINER);
     assert.ok(
       text.includes(EXPERIMENT_PREFIX),
-      `${EXPERIMENT_TRAINER} no longer builds output names that start with "${EXPERIMENT_PREFIX}". Rule: ${GUIDE}, Invariants (live head).`
+      `${EXPERIMENT_TRAINER} no longer builds output names that start with "${EXPERIMENT_PREFIX}". Rule: ${GUIDE}, Cross-module behaviour row 6.`
     );
+  });
+});
+
+// ── Values that two modules must share ────────────────────────────────────────
+
+const SIDECAR_PORT_FILES = ["ecosystem.config.js", "scripts/pm2-apply.js", "api/lib/vector-sidecar-client.js"];
+
+// The quoted names between a declaration and the brace that closes it.
+function quotedNames(file, declaration) {
+  const block = read(file).match(new RegExp(`${declaration}[^\\n]*\\n([\\s\\S]*?)\\n[\\]})]`));
+  assert.ok(block, `${file}: "${declaration}" was not found, so this test cannot read it. Guide: ${GUIDE}.`);
+  return [...block[1].matchAll(/^\s*["']([a-z-]+)["']/gm)].map((match) => match[1]).sort();
+}
+
+describe(`${GUIDE}: values that two files share`, () => {
+  test("the signal-check route and the sidecar accept the same family names", () => {
+    const route = quotedNames("api/routes/wikipedia.js", "SIGNAL_FAMILY_WHITELIST = new Set");
+    const sidecar = quotedNames(`${ALGO}/vector-sidecar/family_registry.py`, "FAMILY_STORE_MAP:");
+    assert.ok(route.length > 0, `api/routes/wikipedia.js: no family names found. Guide: ${GUIDE}.`);
+    assert.deepEqual(route, sidecar, `The family names differ, so one side refuses a family the other offers. Rule: ${GUIDE}, Cross-module behaviour row 18.`);
+  });
+
+  test("every file that reaches the sidecar uses one port", () => {
+    const ports = SIDECAR_PORT_FILES.map((file) => {
+      const hit = read(file).match(/(?:--port |127\.0\.0\.1:)(89\d\d)/);
+      assert.ok(hit, `${file}: no sidecar port found. Rule: ${GUIDE}, Cross-module behaviour row 19.`);
+      return hit[1];
+    });
+    assert.equal(new Set(ports).size, 1, `${SIDECAR_PORT_FILES.join(", ")} name ports ${ports.join(", ")}. Rule: ${GUIDE}, Cross-module behaviour row 19.`);
+  });
+
+  test("the sidecar binds to the loopback address only", () => {
+    assert.match(read("ecosystem.config.js"), /uvicorn app:app --host 127\.0\.0\.1 /, `ecosystem.config.js does not bind the sidecar to 127.0.0.1. Rule: ${GUIDE}, Cross-module behaviour row 12.`);
+  });
+
+  test("the deploy script runs no Python", () => {
+    assert.doesNotMatch(read("deploy.sh"), /\b(python3?|pip3?|venv)\b/i, `deploy.sh names Python, pip or a venv. Rule: ${GUIDE}, Cross-module behaviour row 1.`);
   });
 });
 

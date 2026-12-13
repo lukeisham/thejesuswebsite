@@ -1,5 +1,6 @@
 // Guide test for setup/ARCHITECTURE/public-data-access.md ("Cross-module behaviour", rows 1 and 2).
-// It also checks that section 3 (Uses) lists every route that api.js calls.
+// It also checks section 3 (Uses) both ways: every route that api.js calls is listed,
+// and every listed route is still called by api.js.
 //
 // This file does not test behaviour. It reads source files as text. The known
 // exception list (BASELINE) only gets shorter: an entry that is fixed fails the test.
@@ -57,7 +58,11 @@ function shape(route) {
 
 /** Each route that api.js calls, as shape(). request() is GET; the analytics POST is a direct fetch(). */
 function routesCalled(text) {
-  const requested = [...text.matchAll(/\brequest\(\s*([`"])([^`"]+)\1/g)].map((m) => `GET ${m[2]}`);
+  // search() builds its path in a `let url` variable and then passes it to request(url).
+  const requested = [
+    ...text.matchAll(/\brequest\(\s*([`"])([^`"]+)\1/g),
+    ...text.matchAll(/\blet\s+url\s*=\s*([`"])([^`"]+)\1/g),
+  ].map((m) => `GET ${m[2]}`);
   const posted = [...text.matchAll(/\bfetch\(\s*BASE\s*\+\s*"([^"]+)"\s*,\s*\{\s*method:\s*"(\w+)"/g)].map(
     (m) => `${m[2]} ${m[1]}`,
   );
@@ -105,6 +110,17 @@ describe(`${GUIDE} section 3 (Uses): every route api.js calls is listed`, () => 
       `${GUIDE} section 3 (Uses) does not list these routes that ${CLIENT} calls. Add each one to its owner module's row.`,
     );
   });
+
+  test("every route that Uses lists is still called by api.js", () => {
+    const listed = unique(routesListed(read(GUIDE)));
+    const called = routesCalled(read(CLIENT));
+    const stale = listed.filter((route) => !called.includes(route));
+    assert.deepEqual(
+      stale,
+      [],
+      `${GUIDE} section 3 (Uses) lists these routes that ${CLIENT} no longer calls. Remove each row, or restore the call.`,
+    );
+  });
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
@@ -112,6 +128,18 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.deepEqual(routesCalled("request(`/evidence/${encodeURIComponent(slug)}`)"), ["GET /evidence/:x"]);
     assert.deepEqual(routesCalled('fetch(BASE + "/analytics", {\n  method: "POST",\n})'), ["POST /analytics"]);
     assert.ok(!routesListed("## 3. Uses\n\nNone.\n\n## 4. x").includes("GET /evidence/:x"));
+  });
+
+  test("section 3: a listed route that api.js no longer calls is found stale", () => {
+    const listed = routesListed("\n## 3. Uses\n\n| Name | Kind | Owner |\n| :-- | :-- | :-- |\n| `GET /gone` | `route` | X |\n\n## 4. x");
+    assert.deepEqual(listed, ["GET /gone"]);
+    assert.ok(!routesCalled("request(`/evidence${qs}`)").includes("GET /gone"));
+  });
+
+  test("section 3: the search route built in a let url variable is found", () => {
+    assert.deepEqual(routesCalled("let url = `/search?q=${encodeURIComponent(query)}`;\nreturn request(url);"), [
+      "GET /search",
+    ]);
   });
 
   test("row 1: a new fetch caller would differ from the known list", () => {

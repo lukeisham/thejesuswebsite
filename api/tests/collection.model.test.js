@@ -190,6 +190,19 @@ describe("collection: getAllPublished() pagination", () => {
     assert.equal(result.length, 3);
   });
 
+  test("a bare getAllPublished returns at most 100 collections as a flat array", () => {
+    for (let i = 1; i <= 101; i += 1) {
+      collectionModel.create({
+        slug: `bulk-col-${i}`,
+        title: `Bulk Collection ${i}`,
+        published_draft: 1,
+      });
+    }
+    const result = collectionModel.getAllPublished();
+    assert.ok(Array.isArray(result));
+    assert.equal(result.length, 100);
+  });
+
   test("total reflects distinct collections, not post-JOIN evidence rows", () => {
     // One collection with 3 evidence rows (a LEFT JOIN count would report 3
     // here); two other collections with none. The correct total is 3

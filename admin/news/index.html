@@ -106,7 +106,7 @@
         var tdTitle = document.createElement('td');
         var titleText = document.createElement('span');
         titleText.textContent = a.news_article_title || '(untitled)';
-        titleText.style.fontWeight = '500';
+        titleText.style.fontWeight = 'var(--admin-font-weight-medium)';
         tdTitle.appendChild(titleText);
         tr.appendChild(tdTitle);
 
@@ -119,7 +119,7 @@
           urlLink.target = '_blank';
           urlLink.rel = 'noopener';
           urlLink.textContent = a.news_article_url;
-          urlLink.style.cssText = 'color:var(--admin-accent);text-decoration:none;font-size:12px;word-break:break-all;';
+          urlLink.style.cssText = 'color:var(--admin-accent);text-decoration:none;font-size:var(--admin-text-small);word-break:break-all;';
           tdUrl.appendChild(urlLink);
         } else if (a.news_article_url && a.news_article_url.trim()) {
           tdUrl.textContent = a.news_article_url;

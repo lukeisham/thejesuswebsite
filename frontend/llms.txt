@@ -109,7 +109,7 @@ All endpoints are GET-only public reads. Append the path to
 
 ### News Articles
 
-- `GET /api/news-articles` — List published news articles.
+- `GET /api/news-articles` — List published news articles. With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`.
 - `GET /api/news-articles/:slug` — Full news article with external
   source link, summary, and keywords.
   Example: `GET /api/news-articles/new-dead-sea-scroll-fragments`
@@ -139,7 +139,7 @@ All endpoints are GET-only public reads. Append the path to
 
 ### Identifiers
 
-- `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.).
+- `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.). With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`.
 
 ### Wikipedia
 
@@ -147,7 +147,7 @@ All endpoints are GET-only public reads. Append the path to
 
 ### Collections
 
-- `GET /api/collections` — List published content collections.
+- `GET /api/collections` — List published content collections. With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`.
 
 ### Arbor Diagram
 
