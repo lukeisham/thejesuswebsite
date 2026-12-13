@@ -79,3 +79,26 @@
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/deployment.md`: purpose statement 40 words or fewer, numbered headings, citations of old headings fixed
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/performance-and-caching.md`: purpose statement 40 words or fewer, the warm-up and median text from the performance-check commit kept
 - [ ] TEST-10 — `api/tests/guide-deployment.test.js` and `api/tests/guide-performance-and-caching.test.js`: fail with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: GitHub security code fixes
+**Plan:** github-security-code-fixes.md
+**Date:** 2026-12-13
+
+### Manual checks
+- [ ] `npm audit` in `api/` and in `mcp-server/` shows no critical or high finding.
+- [ ] `cd api && npm test` and `cd mcp-server && npm test` pass before the push.
+- [ ] The update went to `main` through a `claude/**` branch and `scripts/send-to-main.sh`, not the GitHub merge button, and the Dependabot pull request is closed.
+- [ ] After the deploy, the home page returns `200` and a tool list call to `/mcp` returns a JSON reply.
+- [ ] After the deploy, `npm ls` on the server shows the new versions in both folders, and only then are the dependency log rows marked `resolved`.
+- [ ] `git ls-files .claude/settings.local.json` prints nothing, and the file is still on the dev machine.
+- [ ] The Security tab shows fewer open Dependabot alerts than before the fix.
+- [ ] Luke has deleted the three unused `VPS_*` Actions secrets, and the server key was removed only after checking it is not the vector store sync key.
+
+### Code-review checks
+- [ ] SR-2 — no new direct dependency; a new major version has Luke's sign-off.
+- [ ] SR-5 — no secret, key path, host or advisory detail in a workflow, comment, log line or this checklist.
+- [ ] D-108 — the `main` ruleset still blocks only deletion and force pushes, and promotion still reaches `main`.
+- [ ] Touch rule + CORE-5 — `.github/workflows/deploy.yml`: top-level `permissions:` is read-only, the SR-16 comment kept, the guide matches the file
+- [ ] Touch rule + CORE-5 — `scripts/sync-vector-stores.sh`: the stale secret comment is gone, nothing put in its place but the why
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/github-settings.md`: purpose statement 40 words or fewer, the workflow token row names its test
+- [ ] TEST-10 — `api/tests/guide-github-settings.test.js`: fails with the rule, file, line and guide path, and each check was shown to fail
