@@ -96,6 +96,14 @@
   color: var(--text-secondary);
 }
 
+.resource-verse a {
+  color: inherit;
+
+  &:hover {
+    color: var(--link-hover);
+  }
+}
+
 .resource-description {
   font-size: var(--text-small);
   color: var(--text-secondary);

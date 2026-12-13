@@ -159,6 +159,17 @@ export function buildRenderPlan(rows) {
   return plan;
 }
 
+/**
+ * The passage's own page on esv.org, in the address form that the citation
+ * link in frontend/about.html uses.
+ *
+ * @param {string} reference - For example "Psalm 40:6-8".
+ * @returns {string}
+ */
+export function esvPassageUrl(reference) {
+  return `https://www.esv.org/${encodeURI(reference.trim().replace(/\s+/g, "+"))}/`;
+}
+
 // ─── State management ────────────────────────────────────────────────────────
 
 function showState(name) {
@@ -297,22 +308,20 @@ function buildResourceItem(item, ordinal) {
         href="${item.resource_url}"
         target="_blank"
         rel="noopener noreferrer"
-        >${item.resource_title}
-        <svg
-          width="14"
-          height="14"
-          aria-hidden="true"
-          style="display:inline;vertical-align:middle;"
-        >
-          <use
-            href="/assets/images/feather-sprite.svg#icon-external-link"
-          /></svg
-      ></a>`
+        >${item.resource_title}</a
+      >`
     : html`${item.resource_title}`;
 
   // Only a row linked to an evidence record has a verse.
   const verseHTML = item.primary_verse
-    ? html` <span class="resource-verse">(${item.primary_verse})</span>`
+    ? html` <span class="resource-verse"
+        >(<a
+          href="${esvPassageUrl(item.primary_verse)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          >${item.primary_verse}</a
+        >)</span
+      >`
     : "";
 
   const li = document.createElement("li");
