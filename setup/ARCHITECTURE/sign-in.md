@@ -33,7 +33,7 @@ Lets only the owner and invited editors into the admin area, with a passkey inst
 | :-- | :-- | :-- |
 | `countAll`, `countByUserHandle`, `getById`, `getByCredentialId`, `getForLogin`, `getAllByUserHandle`, `create`, `updateSignCount`, `remove` | `export` | Credentials |
 | `getLiveByTokenHash`, `removeByHandle` | `export` | Credentials |
-| `requireAuth`, `requireOwner`, `OWNER_HANDLE`, `createSession`, `getSession`, `destroySession`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
+| `requireAuth`, `requireOwner`, `OWNER_HANDLE`, `createSession`, `getSession`, `destroySession`, `destroySessionsForCredential`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
 | `AdminHttp`, `AdminHttp.postJson` | `global` | Admin API client |
 
 ## 4. Cross-module behaviour

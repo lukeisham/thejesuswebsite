@@ -129,6 +129,9 @@ AdminRanking.init = function (containerSelector, options) {
     draggedEl.classList.add('dragging');
     draggedEl.setPointerCapture(e.pointerId);
     draggedEl.style.transition = 'none';
+    // The row follows the pointer, so without this elementFromPoint() only ever
+    // finds the dragged row and no drop target is set.
+    draggedEl.style.pointerEvents = 'none';
   });
 
   container.addEventListener('pointermove', function (e) {
@@ -169,6 +172,7 @@ AdminRanking.init = function (containerSelector, options) {
     draggedEl.style.zIndex = '';
     draggedEl.style.position = '';
     draggedEl.style.transition = '';
+    draggedEl.style.pointerEvents = '';
 
     // If we have a drop target, reorder the DOM
     if (dropTargetEl) {
@@ -212,6 +216,7 @@ AdminRanking.init = function (containerSelector, options) {
       draggedEl.style.zIndex = '';
       draggedEl.style.position = '';
       draggedEl.style.transition = '';
+      draggedEl.style.pointerEvents = '';
       clearDropTarget();
       try {
         draggedEl.releasePointerCapture(e.pointerId);

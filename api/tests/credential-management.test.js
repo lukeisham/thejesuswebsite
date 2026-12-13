@@ -306,6 +306,21 @@ describe("route: DELETE /passkey/credentials/:id", () => {
     assert.ok(credentialModel.getById(c2.id));
   });
 
+  test("ends the sessions of the removed passkey and keeps the others", async () => {
+    const kept = seedCredential("admin");
+    const lost = seedCredential("admin");
+    const keptToken = auth.createSession("admin", kept.credential_id);
+    const lostToken = auth.createSession("admin", lost.credential_id);
+
+    const res = await req("DELETE", `/passkey/credentials/${lost.id}`, {
+      cookie: `sid=${keptToken}`,
+    });
+
+    assert.equal(res.status, 204);
+    assert.equal(auth.getSession(lostToken), null);
+    assert.ok(auth.getSession(keptToken));
+  });
+
   test("returns 400 when trying to delete the last credential", async () => {
     const token = auth.createSession("admin");
     const cookie = `sid=${token}`;

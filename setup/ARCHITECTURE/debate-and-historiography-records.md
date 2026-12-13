@@ -20,9 +20,9 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `GET /popular-challenges/:slug`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Public data access |
 | `GET /responses/admin/:id`, `PUT /responses/:id`, `GET /historiography/admin/:id`, `PUT /historiography/:id` | `route` | Admin editor parts |
 | `popularChallengesModel`, `academicChallengesModel`, `responseModel`, `historiographyModel` | `export` | Publishing |
-| `challenges` | `table` | Content index, Drafts, Publishing |
-| `responses` | `table` | Content index, Drafts, Publishing, Search |
-| `historiography` | `table` | Content index, Drafts, Publishing |
+| `challenges` | `table` | Content index, Publishing |
+| `responses` | `table` | Content index, Publishing, Search |
+| `historiography` | `table` | Content index, Publishing |
 
 ## 3. Uses
 

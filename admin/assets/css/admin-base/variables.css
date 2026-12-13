@@ -175,6 +175,9 @@
     --selected-glow: rgba(231, 76, 60, 0.4);
     --admin-white: #ffffff;
     --admin-transition: 150ms ease;
+    --duration-base: 250ms;
+    --timeline-dot-hover-scale: 1.3;
+    --timeline-dot-selected-scale: 1.5;
     --shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.15);
     --shadow-xs: 0 1px 4px rgba(0, 0, 0, 0.06);
     --accent-subtle: rgba(92, 64, 51, 0.1);

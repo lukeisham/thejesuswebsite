@@ -12,7 +12,7 @@ Lets an admin list be reordered by drag or by keyboard, and works out the new so
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `AdminRanking`, `AdminRanking.computeSortOrders`, `AdminRanking.init` | `global` | Resource records, Wikipedia list |
+| `AdminRanking`, `AdminRanking.computeSortOrders`, `AdminRanking.init` | `global` | Collections, Resource records, Wikipedia list |
 
 ## 3. Uses
 

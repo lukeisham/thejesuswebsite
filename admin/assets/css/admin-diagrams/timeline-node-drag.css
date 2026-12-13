@@ -7,6 +7,6 @@
 
 .admin-timeline-event--dragging {
     cursor: grabbing;
-    transform: translate(-50%, -50%) scale(1.3);
+    transform: translate(-50%, -50%) scale(var(--timeline-dot-hover-scale));
     box-shadow: 0 0 0 var(--admin-ring-drag) var(--canvas-drag-shadow);
 }

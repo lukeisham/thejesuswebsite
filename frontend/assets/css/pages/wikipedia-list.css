@@ -92,7 +92,7 @@
 
 .wikipedia-rank-number {
   font-size: var(--wikipedia-rank-number-size);
-  font-weight: 300;
+  font-weight: var(--font-weight-light);
   color: var(--text-muted);
   text-align: right;
   line-height: 1;

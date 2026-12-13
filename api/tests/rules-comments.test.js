@@ -13,7 +13,6 @@ const KNOWN_HISTORY = {
   "Wikipedia algorithm/families/stores.py": [1, "issue 510"],
   "scripts/sync-vector-stores.sh": [1, "issue 510"],
   "Wikipedia algorithm/calibrate.py": [1, "issue 510"],
-  "Wikipedia algorithm/classifier/config.py": [6, "issue 510"],
   "Wikipedia algorithm/classifier/export.py": [1, "issue 510"],
   "Wikipedia algorithm/families/export.py": [1, "issue 510"],
   "Wikipedia algorithm/scripts/rank_diff.py": [2, "issue 510"],

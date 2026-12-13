@@ -9,6 +9,7 @@
   <script defer src="../assets/js/admin-http.js"></script>
   <script defer src="../assets/js/auth.js"></script>
   <script defer src="../assets/js/admin.js"></script>
+  <script defer src="../assets/js/admin-editor-utils.js"></script>
   <script defer src="../assets/js/admin-layout.js"></script>
   <script defer src="../assets/js/admin-image-picker.js"></script>
 </head>
@@ -304,18 +305,7 @@
 
       var titleInput = modal.querySelector('#modal-title');
       var slugInput = modal.querySelector('#modal-slug');
-      var slugAuto = !articleData;
-      titleInput.addEventListener('input', function () {
-        if (slugAuto) {
-          slugInput.value = titleInput.value
-            .toLowerCase()
-            .replace(/[^a-z0-9\s-]/g, '')
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-')
-            .replace(/^-|-$/g, '');
-        }
-      });
-      slugInput.addEventListener('input', function () { slugAuto = false; });
+      AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
       // Thumbnail picker instance (mounted after modal is in DOM)
       var thumbnailPicker = null;

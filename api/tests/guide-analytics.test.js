@@ -453,7 +453,7 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
 
 // ── Rows 2 and 3: the body fields and their caps ──────────────────────────────
 
-const BODY_FIELDS = ["page", "referrer", "session_id"];
+const BODY_FIELDS = ["page", "referrer", "session_id", "touch"];
 
 describe(`${GUIDE} rows 2 and 3: what the browser sends`, () => {
   const client = code(ANALYTICS_CLIENT);

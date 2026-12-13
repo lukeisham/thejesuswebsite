@@ -8,7 +8,9 @@
   <script defer src="../assets/js/admin-http.js"></script>
   <script defer src="../assets/js/auth.js"></script>
   <script defer src="../assets/js/admin.js"></script>
+  <script defer src="../assets/js/admin-editor-utils.js"></script>
   <script defer src="../assets/js/admin-layout.js"></script>
+  <script defer src="../assets/js/admin-ranking.js"></script>
 </head>
 <body>
 <div class="admin-shell">
@@ -19,7 +21,9 @@
 
 </div>
 
-<script>
+<script type="module">
+  import { openEvidenceModal } from '../assets/js/admin-collection-evidence.js';
+
   document.addEventListener('DOMContentLoaded', async function () {
     const adminShell = document.querySelector('.admin-shell');
     AdminLayout.injectSidebar(adminShell, 'collections');
@@ -46,7 +50,7 @@
 
     async function loadCollections() {
       try {
-        collections = await Admin.api.get('/collections');
+        collections = await Admin.api.get('/collections/admin');
         return true;
       } catch (err) {
         showError('Failed to load collections: ' + err.message);
@@ -141,6 +145,53 @@
       createSection.appendChild(createActions);
       main.appendChild(createSection);
 
+      // Wired before the empty-list return, or the first collection cannot be created.
+      var titleInput = document.getElementById('col-title');
+      var slugInput = document.getElementById('col-slug');
+      AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
+
+      document.getElementById('btn-create-collection').addEventListener('click', async function () {
+        clearError();
+        var titleErr = document.getElementById('col-title-error');
+        var slugErr = document.getElementById('col-slug-error');
+        titleErr.style.display = 'none';
+        slugErr.style.display = 'none';
+        titleInput.classList.remove('admin-input--error');
+        slugInput.classList.remove('admin-input--error');
+
+        var valid = true;
+        if (!titleInput.value.trim()) {
+          titleErr.textContent = 'Title is required.';
+          titleErr.style.display = 'block';
+          titleInput.classList.add('admin-input--error');
+          valid = false;
+        }
+        if (!slugInput.value.trim()) {
+          slugErr.textContent = 'Slug is required.';
+          slugErr.style.display = 'block';
+          slugInput.classList.add('admin-input--error');
+          valid = false;
+        }
+        if (!valid) return;
+
+        createBtn.disabled = true;
+        createBtn.textContent = 'Creating…';
+        try {
+          await Admin.api.post('/collections', {
+            title: titleInput.value.trim(),
+            slug: slugInput.value.trim(),
+            description: document.getElementById('col-desc').value.trim() || undefined,
+            published_draft: document.getElementById('col-publish').checked ? 1 : 0
+          });
+          await loadCollections();
+          renderAll();
+        } catch (err) {
+          showError('Failed to create collection: ' + err.message);
+          createBtn.disabled = false;
+          createBtn.textContent = 'Create Collection';
+        }
+      });
+
       if (!Array.isArray(collections) || collections.length === 0) {
         var emptyEl = document.createElement('div');
         emptyEl.className = 'admin-empty';
@@ -199,6 +250,18 @@
         editBtn.addEventListener('click', function () { openEditModal(c); });
         tdActions.appendChild(editBtn);
 
+        var evidenceBtn = document.createElement('button');
+        evidenceBtn.type = 'button';
+        evidenceBtn.className = 'admin-btn admin-btn--sm admin-btn--secondary';
+        evidenceBtn.textContent = 'Evidence';
+        evidenceBtn.addEventListener('click', function () {
+          openEvidenceModal(c, async function () {
+            await loadCollections();
+            renderAll();
+          });
+        });
+        tdActions.appendChild(evidenceBtn);
+
         var pubBtn = document.createElement('button');
         pubBtn.type = 'button';
         pubBtn.className = 'admin-btn admin-btn--sm admin-btn--ghost';
@@ -244,59 +307,6 @@
       table.appendChild(tbody);
       wrapper.appendChild(table);
       main.appendChild(wrapper);
-
-      var titleInput = document.getElementById('col-title');
-      var slugInput = document.getElementById('col-slug');
-      var slugAuto = true;
-
-      titleInput.addEventListener('input', function () {
-        if (slugAuto) {
-          slugInput.value = titleInput.value.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-        }
-      });
-      slugInput.addEventListener('input', function () { slugAuto = false; });
-
-      document.getElementById('btn-create-collection').addEventListener('click', async function () {
-        clearError();
-        var titleErr = document.getElementById('col-title-error');
-        var slugErr = document.getElementById('col-slug-error');
-        titleErr.style.display = 'none';
-        slugErr.style.display = 'none';
-        titleInput.classList.remove('admin-input--error');
-        slugInput.classList.remove('admin-input--error');
-
-        var valid = true;
-        if (!titleInput.value.trim()) {
-          titleErr.textContent = 'Title is required.';
-          titleErr.style.display = 'block';
-          titleInput.classList.add('admin-input--error');
-          valid = false;
-        }
-        if (!slugInput.value.trim()) {
-          slugErr.textContent = 'Slug is required.';
-          slugErr.style.display = 'block';
-          slugInput.classList.add('admin-input--error');
-          valid = false;
-        }
-        if (!valid) return;
-
-        createBtn.disabled = true;
-        createBtn.textContent = 'Creating…';
-        try {
-          await Admin.api.post('/collections', {
-            title: titleInput.value.trim(),
-            slug: slugInput.value.trim(),
-            description: document.getElementById('col-desc').value.trim() || undefined,
-            published_draft: document.getElementById('col-publish').checked ? 1 : 0
-          });
-          await loadCollections();
-          renderAll();
-        } catch (err) {
-          showError('Failed to create collection: ' + err.message);
-          createBtn.disabled = false;
-          createBtn.textContent = 'Create Collection';
-        }
-      });
     }
 
     function openEditModal(c) {

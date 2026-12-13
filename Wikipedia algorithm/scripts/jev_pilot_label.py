@@ -195,6 +195,21 @@ def load_corpus_rows() -> list[dict]:
     ]
 
 
+ENV_FILE = ALGO_DIR.parent / ".env"
+
+
+def load_env_file(path: Path) -> None:
+    """Set KEY=VALUE pairs from a .env file. A variable already set in the shell wins."""
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = line.split("=", 1)
+        os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+
+
 def require_key(name: str) -> str:
     key = os.environ.get(name)
     if not key:
@@ -203,6 +218,7 @@ def require_key(name: str) -> str:
 
 
 def main() -> None:
+    load_env_file(ENV_FILE)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--engine", choices=("jev", "deepseek"), required=True)
     parser.add_argument("--source", choices=("gold", "corpus"), default="gold")

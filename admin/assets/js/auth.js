@@ -35,9 +35,9 @@ AdminAuth._loginUrl = function () {
 };
 
 /**
- * Validate the sid cookie session by fetching GET /api/auth/me (a dedicated
- * session-status endpoint — JS-2: never rely on a side-effect like /drafts
- * returning 200 for its static fallback page in production).
+ * Validate the sid cookie session by fetching GET /api/auth/me, a dedicated
+ * session-status endpoint: another route's 200 can be a static fallback page
+ * in production, so it proves nothing (JS-2).
  * On 401, redirect to the login page via AdminAuth._loginUrl() which is
  * environment-aware (production uses /admin/auth/login.html; local dev
  * behind dev-proxy.js uses /auth/login.html).

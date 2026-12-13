@@ -242,3 +242,16 @@ describe("parseSearchTerms()", () => {
     }
   });
 });
+
+describe("parse() iPad with a Macintosh user agent", () => {
+  const ua =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
+
+  test("is a tablet when the browser reports touch", () => {
+    assert.deepEqual(parse(ua, true), { device_type: "tablet", browser: "Safari", os: "iPadOS" });
+  });
+
+  test("stays a Mac desktop without touch", () => {
+    assert.deepEqual(parse(ua), { device_type: "desktop", browser: "Safari", os: "macOS" });
+  });
+});

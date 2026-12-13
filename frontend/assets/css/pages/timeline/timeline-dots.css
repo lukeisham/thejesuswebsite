@@ -30,7 +30,7 @@
 
 .timeline-dot:hover {
     box-shadow: var(--timeline-hover-shadow);
-    transform: translate(-50%, -50%) scale(1.3);
+    transform: translate(-50%, -50%) scale(var(--timeline-dot-hover-scale));
 }
 
 /* WCAG 44×44px minimum touch target (--timeline-hit-area) — transparent,
@@ -139,5 +139,11 @@
     .timeline-container .timeline-dot:not(.dot-cat--place, .dot-cat--person, .dot-cat--object) {
         background: var(--color-black);
         border-color: var(--color-white);
+    }
+
+    /* navigation.css hides every button in print; dots are buttons, so show them again. */
+    .timeline-container .timeline-dot,
+    .timeline-container .timeline-stack {
+        display: block;
     }
 }

@@ -397,7 +397,7 @@ router.post("/login/verify", loginVerifyLimit, (req, res) => {
     }
     credentialModel.updateSignCount(id, parsedSignCount);
 
-    const token = auth.createSession(credential.user_handle);
+    const token = auth.createSession(credential.user_handle, credential.credential_id);
     res.cookie(auth.SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "strict",
@@ -513,6 +513,7 @@ router.delete("/credentials/:id", auth.requireOwner, (req, res) => {
     }
 
     credentialModel.remove(credential.credential_id);
+    auth.destroySessionsForCredential(credential.credential_id);
     res.status(204).end();
   } catch (error) {
     console.error("DELETE /passkey/credentials/:id failed:", error);

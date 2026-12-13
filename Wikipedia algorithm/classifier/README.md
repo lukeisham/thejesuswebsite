@@ -25,7 +25,7 @@ file in this directory (`vocab.txt`, `config.py`, `tokenizer.py`, `scorer.py`,
 
 ```bash
 # From the repo root:
-bash setup/Wikipedia\ algorithm/scripts/fetch-classifier-model.sh
+bash Wikipedia\ algorithm/scripts/fetch-classifier-model.sh
 ```
 
 This downloads the pinned ONNX export from the Hugging Face Hub and verifies

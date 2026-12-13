@@ -56,6 +56,11 @@ router.post("/", analyticsPostLimit, (req, res) => {
       }
     }
 
+    const { touch } = req.body;
+    if (touch !== undefined && typeof touch !== "boolean") {
+      return sendValidationError(res, "touch", ERRORS.INVALID_BODY_FIELD);
+    }
+
     // JS-2: cap field lengths before they reach the database.
     for (const field of ["page", "referrer", "session_id"]) {
       const value = req.body[field];
@@ -68,14 +73,15 @@ router.post("/", analyticsPostLimit, (req, res) => {
     }
 
     // The server derives the values below from the request, so the client has no
-    // body field for them. Each one is optional: a failure is logged and the
+    // body field for them. `touch` is the one hint the request headers lack: it
+    // goes to the parser and is not stored. Each one is optional: a failure is logged and the
     // view is still recorded. The logs leave out the IP address and the
     // referrer, which identify a visitor.
     const ua = req.get("user-agent") || null;
     let device = { device_type: null, browser: null, os: null };
     if (ua) {
       try {
-        device = uaParser.parse(ua);
+        device = uaParser.parse(ua, touch);
       } catch (error) {
         console.warn("POST /analytics: user-agent parse failed:", error);
       }
@@ -123,30 +129,6 @@ router.post("/", analyticsPostLimit, (req, res) => {
 
 // ?since= takes an ISO 8601 date. The model converts it to the stored format.
 // Every route that reads since answers an unreadable date with 400 (readSince).
-router.get("/summary", requireAuth, (req, res) => {
-  try {
-    const since = readSince(req.query.since);
-    if (since === undefined) {
-      return sendValidationError(res, "since", ERRORS.INVALID_DATE_FORMAT);
-    }
-    res.json(analyticsModel.getSummary(since));
-  } catch (error) {
-    console.error("GET /analytics/summary failed:", error);
-    sendError(res, ERRORS.SQL_QUERY_FAILURE);
-  }
-});
-
-router.get("/top-pages", requireAuth, (req, res) => {
-  try {
-    res.json(
-      analyticsModel.getTopPages(boundedLimit(req.query.limit, 20, 100)),
-    );
-  } catch (error) {
-    console.error("GET /analytics/top-pages failed:", error);
-    sendError(res, ERRORS.SQL_QUERY_FAILURE);
-  }
-});
-
 // ?external=true excludes same-site referrers (thejesuswebsite.org).
 router.get("/top-referrers", requireAuth, (req, res) => {
   try {
@@ -198,17 +180,6 @@ router.get("/", requireAuth, (req, res) => {
     res.json({ stats, pageViews, referrers, since });
   } catch (error) {
     console.error("GET /analytics failed:", error);
-    sendError(res, ERRORS.SQL_QUERY_FAILURE);
-  }
-});
-
-router.get("/recent", requireAuth, (req, res) => {
-  try {
-    res.json(
-      analyticsModel.getRecent(boundedLimit(req.query.limit, 50, 200)),
-    );
-  } catch (error) {
-    console.error("GET /analytics/recent failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });

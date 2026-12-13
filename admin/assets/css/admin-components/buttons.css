@@ -11,7 +11,7 @@
     justify-content: center;
     gap: var(--space-xs);
     padding: var(--space-sm) var(--space-md);
-    font-size: var(--text-sm, 14px);
+    font-size: var(--admin-text-button);
     font-weight: var(--admin-font-weight-semibold);
     line-height: 1.4;
     border: 1px solid transparent;
@@ -35,13 +35,14 @@
 
 /* ── Variants ─────────────────────────────────────────────────────────────── */
 
-.admin-btn--primary {
+/* Two classes outrank `.admin-app button { color: inherit }` in reset.css (CSS-5, no !important). */
+.admin-btn.admin-btn--primary {
     background: var(--admin-accent);
     color: var(--admin-accent-text);
     border-color: var(--admin-accent);
 }
 
-.admin-btn--primary:hover:not(:disabled) {
+.admin-btn.admin-btn--primary:hover:not(:disabled) {
     background: var(--admin-accent-hover);
     border-color: var(--admin-accent-hover);
 }
@@ -82,11 +83,11 @@
 
 .admin-btn--sm {
     padding: var(--space-xs) 10px;
-    font-size: var(--admin-text-xs, 12px);
+    font-size: var(--admin-text-xs);
     border-radius: var(--admin-radius-sm);
 }
 
 .admin-btn--lg {
     padding: var(--space-md) var(--space-lg);
-    font-size: var(--text-base, 16px);
+    font-size: var(--admin-text-control);
 }

@@ -15,6 +15,8 @@ Shared styles for the parts of the public site: cards, buttons, tables, badges, 
 | `toast`, `toast-container`, `toast--visible` | class | Public DOM helpers (toast script) |
 | `cookie-consent`, `cookie-consent__text`, `cookie-consent__actions`, `cookie-consent__accept`, `cookie-consent__decline` | class | Site chrome scripts (cookie script) |
 | `sidebar--open`, `nav-item--active` | class | Public routing (sidebar script) |
+| `.filter-bar`, `.filter-bar__chips`, `.filter-bar__toggle`, `.filter-bar__toggle-label` | `class` | Evidence records, Debate and historiography records |
+| `.scroll-sentinel` | `class` | Evidence and challenge pages, Essay and response pages, News and blog pages, Historiography pages, About and resources pages, Wikipedia list |
 
 ## 3. Uses
 

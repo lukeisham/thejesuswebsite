@@ -20,7 +20,7 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `GET /essays/admin/:id`, `PUT /essays/:id` | `route` | Admin editor parts |
 | `essayModel` | `export` | Publishing |
 | `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS` | `export` | Debate and historiography records |
-| `context_essays` | `table` | Content index, Drafts, Publishing, Search |
+| `context_essays` | `table` | Content index, Publishing, Search |
 
 ## 3. Uses
 

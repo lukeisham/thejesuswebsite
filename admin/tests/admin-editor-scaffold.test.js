@@ -536,6 +536,21 @@ describe("AdminEditorScaffold new-record wiring", () => {
     assert.equal(calls.post[0].body.published_draft, 0);
   });
 
+  test("a second Ctrl+Enter makes no second record", async () => {
+    var { AdminEditorScaffold, calls, fakeDocument } = makeSandbox();
+    AdminEditorScaffold.wireCreateHandlers(createConfig());
+    var press = () =>
+      fakeDocument.dispatchKeydown({ ctrlKey: true, key: "Enter", preventDefault: function () {} });
+
+    press();
+    press();
+    await settle();
+    press();
+    await settle();
+
+    assert.equal(calls.post.length, 1);
+  });
+
   test("a failed create shows the error and re-enables the buttons", async () => {
     var { AdminEditorScaffold } = makeSandbox({
       post: async function () {

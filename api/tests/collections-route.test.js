@@ -215,3 +215,64 @@ describe("PUT /collections/:id clears a field sent as null", () => {
     assert.equal(cleared.body.description, null);
   });
 });
+
+describe("GET /collections/admin", () => {
+  test("returns draft collections with a count of all linked evidence", async () => {
+    const collection = collectionModel.create({ slug: "admin-list-draft", title: "Draft", published_draft: 0 });
+    const evidence = testDb
+      .prepare("INSERT INTO evidence (title, slug, published_draft) VALUES (?, ?, 0)")
+      .run("Hidden", "admin-list-hidden");
+    collectionModel.addEvidence(collection.id, evidence.lastInsertRowid);
+
+    const result = await request(createApp(), {
+      method: "GET",
+      path: "/collections/admin",
+      headers: { cookie: authCookie() },
+    });
+
+    assert.equal(result.status, 200);
+    assert.equal(result.body.find((item) => item.slug === "admin-list-draft").evidence_count, 1);
+  });
+});
+
+describe("collection evidence routes", () => {
+  function send(method, reqPath, body) {
+    return request(createApp(), { method, path: reqPath, body, headers: { cookie: authCookie() } });
+  }
+
+  function seedEvidence(slug) {
+    return Number(testDb.prepare("INSERT INTO evidence (title, slug) VALUES (?, ?)").run(slug, slug).lastInsertRowid);
+  }
+
+  test("add, reorder and remove change the linked list", async () => {
+    const collection = collectionModel.create({ slug: "links", title: "Links" });
+    const base = `/collections/${collection.id}/evidence`;
+    const first = seedEvidence("links-first");
+    const second = seedEvidence("links-second");
+
+    assert.equal((await send("POST", base, { evidence_id: first, sort_order: 0 })).status, 201);
+    assert.equal((await send("POST", base, { evidence_id: second, sort_order: 1 })).status, 201);
+    const reordered = await send("POST", `${base}/reorder`, {
+      items: [{ evidence_id: second, sort_order: 0 }, { evidence_id: first, sort_order: 1 }],
+    });
+    assert.equal(reordered.status, 200);
+    assert.deepEqual((await send("GET", base)).body.map((item) => item.id), [second, first]);
+
+    assert.equal((await send("DELETE", `${base}/${second}`)).status, 204);
+    assert.deepEqual((await send("GET", base)).body.map((item) => item.id), [first]);
+  });
+
+  test("rejects a bad id, a repeated link, a missing record and a missing collection", async () => {
+    const collection = collectionModel.create({ slug: "links-bad", title: "Bad" });
+    const base = `/collections/${collection.id}/evidence`;
+    const evidenceId = seedEvidence("links-bad-evidence");
+
+    assert.equal((await send("POST", base, { evidence_id: "1" })).status, 400);
+    assert.equal((await send("POST", `${base}/reorder`, { items: [] })).status, 400);
+    await send("POST", base, { evidence_id: evidenceId });
+    assert.equal((await send("POST", base, { evidence_id: evidenceId })).body.error.code, "E-PERSIST-007");
+    assert.equal((await send("POST", base, { evidence_id: 999999 })).body.error.code, "E-PERSIST-006");
+    assert.equal((await send("POST", "/collections/999999/evidence", { evidence_id: evidenceId })).status, 404);
+    assert.equal((await send("DELETE", `${base}/999999`)).status, 404);
+  });
+});

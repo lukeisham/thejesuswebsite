@@ -7,7 +7,7 @@
 const db = require('../config');
 const { pickWritable, generateUniqueSlug, runUpdate, paginate, cachedStatement } = require('./model-helpers');
 
-// Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
+// Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
 const ALL_COLUMNS = 'id, slug, title, description, published_draft, created_at, updated_at';
 const LINK_COLUMNS = 'id, collection_id, evidence_id, sort_order, created_at';
@@ -50,6 +50,29 @@ function getAllPublished(filters = {}) {
     `;
     const countSql = `SELECT COUNT(*) AS total FROM collections WHERE published_draft = 1`;
     return paginate(db, itemsSql, countSql, [], { page, limit });
+}
+
+/**
+ * Every collection, drafts included, with the count of all linked evidence. Called by
+ * GET /collections/admin, the list of the admin Collections page, so it must reach
+ * signed-in routes only (API-5).
+ */
+function getAllAdmin() {
+    return cachedStatement(db, `
+        SELECT
+            c.id,
+            c.slug,
+            c.title,
+            c.description,
+            c.published_draft,
+            c.created_at,
+            c.updated_at,
+            COUNT(ce.id) AS evidence_count
+        FROM collections c
+        LEFT JOIN collection_evidence ce ON c.id = ce.collection_id
+        GROUP BY c.id
+        ORDER BY c.created_at DESC
+    `).all();
 }
 
 /**
@@ -203,6 +226,7 @@ function reorderEvidence(collectionId, items) {
 
 module.exports = {
     getAllPublished,
+    getAllAdmin,
     getBySlug,
     getById,
     create,

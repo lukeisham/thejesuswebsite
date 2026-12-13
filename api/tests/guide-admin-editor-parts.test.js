@@ -87,6 +87,29 @@ describe(`${GUIDE} cross-module behaviour: the admin copies match the shared rul
   });
 });
 
+/** Row 3: the page holds no copy of the slug-building code. */
+const SLUG_BUILDER = /\[\^a-z0-9/;
+
+function adminPages() {
+  return fs
+    .readdirSync(path.join(REPO, "admin"), { recursive: true })
+    .filter((f) => f.endsWith(".html"))
+    .map((f) => `admin/${f}`);
+}
+
+describe(`${GUIDE} cross-module behaviour: one slug builder`, () => {
+  test("row 3: no admin page copies the slug-building code", () => {
+    const pages = adminPages();
+    assert.ok(pages.length > 20, "The scan found too few admin pages.");
+    assert.deepEqual(
+      pages.filter((p) => SLUG_BUILDER.test(read(p))),
+      [],
+      `${GUIDE} row 3: use AdminEditorUtils.wireAutoSlug.`,
+    );
+    assert.ok(SLUG_BUILDER.test('t.replace(/[^a-z0-9]/g, "")'), "The check accepted a copied slug builder.");
+  });
+});
+
 describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: an admin map with one entity changed is rejected", () => {
     const adminText = read(ADMIN_UTILS);

@@ -219,6 +219,8 @@ describe("POST and PUT /sources with a value that is not text", () => {
     for (const [method, path, body, field] of [
       ["POST", "/sources", { mla_website_title: false }, "mla_website_title"],
       ["POST", "/sources", { mla_book_title: "Book", published_draft: true }, "published_draft"],
+      ["POST", "/sources", { mla_book_title: "Book", published_draft: 2 }, "published_draft"],
+      ["PUT", `/sources/${created.body.id}`, { published_draft: "1" }, "published_draft"],
       ["PUT", `/sources/${created.body.id}`, { mla_website_author: {} }, "mla_website_author"],
     ]) {
       const result = await request(createApp(), { method, path, body, headers: { cookie: authCookie() } });

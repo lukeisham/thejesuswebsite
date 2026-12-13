@@ -362,6 +362,53 @@ describe("authData length check (integration)", () => {
 
   beforeEach(clearCreds);
 
+  test("a sign-in session ends when the passkey that opened it is removed", async () => {
+    const auth = require("../middleware/auth");
+    const crypto = require("node:crypto"); // the global `crypto` is WebCrypto
+    const { publicKey, privateKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
+    credentialModel.create({
+      credential_id: "signed-in-device",
+      public_key: publicKey.export({ type: "spki", format: "pem" }),
+      user_handle: "admin",
+      sign_count: 0,
+    });
+
+    const { body } = await intReq("POST", "/passkey/login/options", {});
+    const clientData = Buffer.from(
+      JSON.stringify({ type: "webauthn.get", challenge: body.challenge, origin: "http://localhost" }),
+    );
+    // RP ID hash, the user-present flag, then a zero sign counter.
+    const authData = Buffer.concat([
+      crypto.createHash("sha256").update(process.env.RP_ID || "localhost").digest(),
+      Buffer.from([0x01, 0, 0, 0, 0]),
+    ]);
+    const signature = crypto.sign(
+      "sha256",
+      Buffer.concat([authData, crypto.createHash("sha256").update(clientData).digest()]),
+      privateKey,
+    );
+
+    const original = auth.createSession;
+    let token;
+    auth.createSession = (...args) => (token = original(...args));
+    try {
+      const res = await intReq("POST", "/passkey/login/verify", {
+        id: "signed-in-device",
+        clientDataJSON: clientData.toString("base64url"),
+        authenticatorData: authData.toString("base64url"),
+        signature: signature.toString("base64url"),
+        attemptId: body.attemptId,
+      });
+      assert.equal(res.status, 200);
+    } finally {
+      auth.createSession = original;
+    }
+
+    assert.ok(auth.getSession(token));
+    auth.destroySessionsForCredential("signed-in-device");
+    assert.equal(auth.getSession(token), null);
+  });
+
   test("truncated authenticatorData (< 37 bytes) returns 401, not 500", async () => {
     // Seed a credential so the lookup passes.
     const credId = "short-authdata-" + Math.random().toString(36).slice(2, 10);

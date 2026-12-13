@@ -19,19 +19,19 @@ separation ratio, and assigns the row-3 tier contribution.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install onnxruntime numpy faiss-cpu
 ```
 
 ### 2. Download the MiniLM ONNX model
 
 ```bash
-cd Wikipedia\ algorithm/classifier
-python download_model.py
+cd Wikipedia\ algorithm
+python3 classifier/download_model.py
 ```
 
-This downloads a quantized ONNX export of `all-MiniLM-L6-v2` (~23 MB) plus
-its `vocab.txt` (~110 KB) into `classifier/model/`. This is a **one-time**
-setup step.
+This downloads the FP32 ONNX export of `all-MiniLM-L6-v2` (~87 MB) plus its
+`vocab.txt` (~226 KB) into `classifier/model/`. This is a **one-time** setup
+step.
 
 ### 3. Run the unit tests
 
@@ -39,9 +39,9 @@ setup step.
 python -m pytest classifier/tests/ -v
 ```
 
-All three test suites (separation ratio, tier assignment, positional
-assignment) are deterministic and require no model. They must pass before
-any store-building or gold-set validation.
+The unit tests (separation ratio, tier assignment, positional assignment and
+the rest) are deterministic and require no model. They must pass before any
+store-building or gold-set validation.
 
 ### 4. Build the vector stores
 
@@ -53,7 +53,7 @@ mgr.build_all()
 "
 ```
 
-This embeds the seed exemplars, builds three FAISS indexes, and saves them
+This embeds the seed exemplars, builds four FAISS indexes, and saves them
 to `vector-stores/`.
 
 ### 5. Classify an article

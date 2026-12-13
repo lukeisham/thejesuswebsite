@@ -18,7 +18,7 @@ const OWNER_HANDLE = "admin";
 const SESSION_COOKIE = "sid";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
-// token -> { userHandle, createdAt, expiresAt }
+// token -> { userHandle, credentialId, createdAt, expiresAt }
 // Held in process memory only: a restart, including every deploy, ends all
 // sessions. If this moves to disk, the guide row on sessions must change too.
 const sessions = new Map();
@@ -34,12 +34,17 @@ function _evictExpired() {
 // Hourly sweep to prevent unbounded memory growth.
 setInterval(_evictExpired, 60 * 60 * 1000).unref();
 
-/** Mint a session for a verified user and return its opaque token. */
-function createSession(userHandle) {
+/**
+ * Mint a session for a verified user and return its opaque token. A passkey
+ * sign-in passes its WebAuthn credential id, so that removing that passkey ends
+ * the session. The dev bypass has no passkey and passes none.
+ */
+function createSession(userHandle, credentialId = null) {
   const token = crypto.randomBytes(32).toString("hex");
   const now = Date.now();
   sessions.set(token, {
     userHandle,
+    credentialId,
     createdAt: now,
     expiresAt: now + SESSION_TTL_MS,
   });
@@ -69,6 +74,17 @@ function destroySession(token) {
 function destroySessionsForHandle(handle) {
   for (const [token, session] of sessions) {
     if (session.userHandle === handle) sessions.delete(token);
+  }
+}
+
+/**
+ * End the sessions that one passkey opened. routes/passkey.js calls it when the
+ * passkey is removed, so a lost device cannot stay signed in. The owner's other
+ * devices keep their sessions.
+ */
+function destroySessionsForCredential(credentialId) {
+  for (const [token, session] of sessions) {
+    if (session.credentialId === credentialId) sessions.delete(token);
   }
 }
 
@@ -133,6 +149,7 @@ module.exports = requireAuth;
 module.exports.requireOwner = requireOwner;
 module.exports.OWNER_HANDLE = OWNER_HANDLE;
 module.exports.destroySessionsForHandle = destroySessionsForHandle;
+module.exports.destroySessionsForCredential = destroySessionsForCredential;
 module.exports.createSession = createSession;
 module.exports.getSession = getSession;
 module.exports.destroySession = destroySession;

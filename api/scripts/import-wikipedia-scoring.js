@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Wikipedia scoring import — loads database/scoring-export.json (255 articles ×
- * 25 signal contributions; the signal set is the weights table in
+ * Wikipedia scoring import — loads database/scoring-export.json (one entry per
+ * article, each with its signal contributions; the signal set is the weights table in
  * "Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md") into
  * wikipedia_articles + wikipedia_article_signals.
  *

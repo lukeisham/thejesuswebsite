@@ -80,10 +80,7 @@ function getAllPublished(filters = {}) {
  * Requires auth at the route level.
  */
 function getAllAdmin() {
-    return db
-        .prepare(
-            'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles ORDER BY wikipedia_article_rank_number ASC'
-        )
+    return cachedStatement(db, 'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles ORDER BY wikipedia_article_rank_number ASC')
         .all();
 }
 
@@ -102,7 +99,7 @@ function getBySlug(slug) {
  * Single Wikipedia article by id regardless of publish state — for admin.
  */
 function getById(id) {
-    return db.prepare('SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles WHERE id = ?').get(id);
+    return cachedStatement(db, 'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles WHERE id = ?').get(id);
 }
 
 /**
@@ -149,7 +146,7 @@ function update(id, data) {
  * Delete a Wikipedia article by id. Returns true if a row was removed.
  */
 function remove(id) {
-    const result = db.prepare('DELETE FROM wikipedia_articles WHERE id = ?').run(id);
+    const result = cachedStatement(db, 'DELETE FROM wikipedia_articles WHERE id = ?').run(id);
     return result.changes > 0;
 }
 
@@ -157,7 +154,7 @@ function remove(id) {
  * Delete every Wikipedia article. Returns the number of rows removed.
  */
 function deleteAll() {
-    const result = db.prepare('DELETE FROM wikipedia_articles').run();
+    const result = cachedStatement(db, 'DELETE FROM wikipedia_articles').run();
     return result.changes;
 }
 

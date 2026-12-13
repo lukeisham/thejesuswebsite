@@ -455,21 +455,6 @@ describe("analytics input guards", () => {
     });
   }
 
-  test("a negative limit returns one row, not the whole table", async () => {
-    const analyticsModel = require("../models/analytics.model");
-    analyticsModel.record({ page: "/limit-a" });
-    analyticsModel.record({ page: "/limit-b" });
-    const cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
-
-    const result = await request(createApp(), {
-      method: "GET",
-      path: "/analytics/recent?limit=-1",
-      headers: { cookie },
-    });
-
-    assert.equal(result.status, 200);
-    assert.equal(result.body.length, 1);
-  });
 });
 
 // ── GET /analytics — aggregate stats ─────────────────────────────────────────
@@ -553,7 +538,6 @@ describe("analytics ?since= input guard", () => {
   const { INVALID_DATE_FORMAT } = require("../lib/error-codes");
 
   const SINCE_ROUTES = [
-    "/analytics/summary",
     "/analytics/top-referrers",
     "/analytics/top-countries",
     "/analytics/device-breakdown",
@@ -573,10 +557,10 @@ describe("analytics ?since= input guard", () => {
     try {
       const result = await request(app, {
         method: "GET",
-        path: "/analytics/summary?since=2026-01-10T00:00:00",
+        path: "/analytics/device-breakdown?since=2026-01-10T00:00:00",
         headers: { cookie },
       });
-      assert.equal(result.body.total_views, 1);
+      assert.equal(result.body.browsers.reduce((total, row) => total + row.count, 0), 1);
     } finally {
       if (zone === undefined) delete process.env.TZ;
       else process.env.TZ = zone;

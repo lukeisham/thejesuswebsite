@@ -453,7 +453,6 @@ the kappa of the tier states. The test split is used once.
 | Cross-validation accuracy (train split) | {result['chosen']['cv_tier_accuracy']:.3f} |
 | Train accuracy (in-sample) | {result['train_accuracy']:.3f} |
 {baseline_row}| Always guess the most common tier | {result['majority_tier_accuracy']:.3f} |
-| Activation gate | 0.850 |
 
 Paragraph level, on the test split ({para['paragraphs']} paragraphs; the most
 common class is {para['majority_share']:.3f} of them). Overall accuracy is
@@ -479,8 +478,7 @@ Test articles by (gold tier, predicted tier):
 {confusion}
 
 **Interpretation:** the gold tiers come from an LLM labeller, not from a
-human, so this result measures agreement with that labeller. The gate is
-not met if the test accuracy is below 0.850. Read the accuracy next to the
+human, so this result measures agreement with that labeller. Read the accuracy next to the
 "always guess" row: when one tier is most of the corpus, the raw accuracy
 is a weak measure. The head is not the default scoring rule. Activation is
 a separate decision (issue #231).

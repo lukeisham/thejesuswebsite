@@ -23,7 +23,7 @@
 
 .admin-form-group__label {
     display: block;
-    font-size: 13px;
+    font-size: var(--admin-text-label);
     font-weight: var(--admin-font-weight-semibold);
     margin-bottom: var(--space-xs);
     color: var(--admin-text-secondary);
@@ -36,7 +36,7 @@
 .admin-textarea {
     width: 100%;
     padding: 8px 12px;
-    font-size: 14px;
+    font-size: var(--admin-text-button);
     font-family: var(--admin-font-sans);
     color: var(--admin-text-primary);
     background: var(--admin-surface);
@@ -105,6 +105,6 @@
 .admin-form-hint {
     display: block;
     margin-top: var(--space-xs);
-    font-size: 11px;
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
 }

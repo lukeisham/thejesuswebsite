@@ -19,11 +19,9 @@ all of them — name the files if you want to be explicit:
 5. 🏅 **Gold-set CSVs** — re-verify acceptance gates against frozen labels.
 6. 🗂️ **`vector-stores/`** — only if the store's firing criteria change, not just its weight.
 
-**Then:**
-```
-python3 "setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py" rescore
-```
-Re-harvests and rescores every article under the new rubric. Resumable via `.rescore-progress.jsonl`.
+**Then:** do not run `rank_engine.py rescore` until the weights table in
+`ALGORITHM_GUIDE_the_what.md` matches `classifier/config.py` and `rank_engine.py`.
+That guide says so too.
 
 ---
 

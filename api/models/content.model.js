@@ -8,12 +8,9 @@ const db = require('../config');
 // Every content entity the viewer should list. `type` matches the URL slug used
 // by the matching route and by /publish.
 //
-// Deliberately separate from drafts.model.js's DRAFTABLE:
-//   - Excludes wikipedia and news-articles entirely (deliberate exclusion).
-//   - Splits challenges into popular-challenges/academic-challenges via
-//     the academic_popular column (DRAFTABLE's single `challenges` entry
-//     doesn't express a per-row WHERE).
-//   - Includes resources (which DRAFTABLE omits) with a `list_key` in output.
+// Wikipedia articles and news articles are left out on purpose. The challenges
+// table gives two types, split on academic_popular, because /publish takes the
+// two names. Resources have no slug, so their rows carry `list_key`.
 const CONTENT_ENTITIES = [
     { type: 'evidence',            table: 'evidence',       title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'essays',              table: 'context_essays', title: 'essay_title',         hasSlug: true,  hasUpdated: true,  hasListKey: false },

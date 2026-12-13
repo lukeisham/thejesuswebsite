@@ -38,7 +38,6 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/editors.js` | `export` | Credentials |
 | `api/routes/deploy-webhook.js`, `api/routes/deploy-status.js` | `export` | Deploy and server |
 | `api/routes/search.js` | `export` | Search |
-| `api/routes/drafts.js` | `export` | Drafts |
 | `api/routes/content.js` | `export` | Content index |
 | `api/routes/publish.js` | `export` | Publishing |
 | `loadEnv`, `validateProdEnv` | `export` | Configuration |

@@ -38,16 +38,17 @@ const CONTENT_COLUMNS = WRITABLE_COLUMNS.filter((column) => column !== 'publishe
 
 /**
  * The first writable column in `data` whose JSON value cannot be stored, or
- * undefined. Text columns take a string or null; published_draft is the one
- * numeric column (database/schema.sql) and also takes a number. The routes call
- * this first: hasCitationContent() would count `false` or `[]` as text, and the
- * insert would then throw.
+ * undefined. Text columns take a string or null. published_draft takes 0, 1 or
+ * null, because its CHECK in database/schema.sql fails the save on any other
+ * value. The routes call this first: hasCitationContent() would count `false`
+ * or `[]` as text, and the insert would then throw.
  */
 function findWrongTypeField(data) {
   return WRITABLE_COLUMNS.find((column) => {
     const value = data[column];
-    if (value === undefined || value === null || typeof value === 'string') return false;
-    return !(column === 'published_draft' && typeof value === 'number');
+    if (value === undefined || value === null) return false;
+    if (column === 'published_draft') return value !== 0 && value !== 1;
+    return typeof value !== 'string';
   });
 }
 

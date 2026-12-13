@@ -206,10 +206,6 @@ function buildAgentData(title, signalRows) {
       statement: buildStatement(entry, contribution, cap),
     };
 
-    // Explainability fields — only present when the DB row carries them.
-    if (row && row.matched_exemplar_id != null) signal.matched_exemplar_id = row.matched_exemplar_id;
-    if (row && row.similarity != null) signal.similarity = row.similarity;
-
     return signal;
   });
 

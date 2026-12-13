@@ -10,7 +10,7 @@
 body {
     font-family: var(--font-body);
     font-size: var(--text-body);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--leading-body);
     color: var(--text-primary);
     background-color: var(--bg-primary);
@@ -150,7 +150,7 @@ li {
     h5,
     h6 {
         color: var(--color-black);
-        font-weight: bold;
+        font-weight: var(--font-weight-bold);
     }
 
     /* Links — plain text, no underlines, no URLs */

@@ -16,8 +16,6 @@ Finds published content of every type from one query, so that visitors and AI ag
 | `api/routes/search.js` | `export` | API wiring |
 | `GET /search` | `route` | Public data access, MCP server |
 | `.filter-chip`, `.filter-chip--active` | `class` | Public search page, Evidence and challenge pages, Evidence records, Debate and historiography records, Timeline |
-| `.filter-bar`, `.filter-bar__chips`, `.filter-bar__toggle`, `.filter-bar__toggle-label` | `class` | Evidence records, Debate and historiography records |
-| `.scroll-sentinel` | `class` | Evidence and challenge pages, Essay and response pages, News and blog pages, Historiography pages, About and resources pages, Wikipedia list |
 | `.search-input`, `.search-results`, `.search-result-row` | `class` | Public search page |
 
 ## 3. Uses

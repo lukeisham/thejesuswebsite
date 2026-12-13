@@ -421,18 +421,7 @@
       AdminShortcodeHelp.mountFormattingReference(formattingRefMount);
     }
 
-    var slugAuto = true;
-    titleInput.addEventListener('input', function () {
-      if (slugAuto) {
-        slugInput.value = titleInput.value
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^-|-$/g, '');
-      }
-    });
-    slugInput.addEventListener('input', function () { slugAuto = false; });
+    AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
     function clearErrors() {
       formError.style.display = 'none';

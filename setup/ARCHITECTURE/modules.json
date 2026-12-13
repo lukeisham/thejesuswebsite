@@ -694,7 +694,9 @@
         "frontend/assets/css/components/cookie-consent.css",
         "frontend/assets/css/components/empty-states.css",
         "frontend/assets/css/components/figures.css",
+        "frontend/assets/css/components/filters.css",
         "frontend/assets/css/components/icons.css",
+        "frontend/assets/css/components/infinite-scroll.css",
         "frontend/assets/css/components/inline-citation.css",
         "frontend/assets/css/components/loading.css",
         "frontend/assets/css/components/sidebar.css",
@@ -733,9 +735,7 @@
       "files": [
         "api/models/search.model.js",
         "api/routes/search.js",
-        "frontend/assets/css/components/filters.css",
         "frontend/assets/css/components/filters/filter-chips.css",
-        "frontend/assets/css/components/infinite-scroll.css",
         "frontend/assets/css/components/search.css",
         "frontend/assets/css/components/search/search-results.css",
         "frontend/evidence/search.html"
@@ -766,16 +766,6 @@
         "api/lib/image-standardize.js",
         "api/routes/uploads.js",
         "api/scripts/standardize-existing-uploads.js"
-      ]
-    },
-    {
-      "name": "Drafts",
-      "layer": 3,
-      "guide": "setup/ARCHITECTURE/drafts.md",
-      "topic_guides": [],
-      "files": [
-        "api/models/drafts.model.js",
-        "api/routes/drafts.js"
       ]
     },
     {
@@ -831,6 +821,7 @@
       "guide": "setup/ARCHITECTURE/collections.md",
       "topic_guides": [],
       "files": [
+        "admin/assets/js/admin-collection-evidence.js",
         "admin/collections/index.html",
         "api/models/collection.model.js",
         "api/routes/collections.js"

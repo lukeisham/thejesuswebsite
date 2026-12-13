@@ -12,14 +12,17 @@
  * Parse a user-agent string and return device/browser/OS details.
  *
  * @param {string|null|undefined} ua - The raw user-agent header value.
+ * @param {boolean} [hasTouch=false] - Whether the browser reports a touch screen.
+ *   An iPad can send a Macintosh user agent, and no Mac has a touch screen.
  * @returns {{ device_type: 'mobile'|'desktop'|'tablet'|null, browser: string|null, os: string|null }}
  */
-function parse(ua) {
+function parse(ua, hasTouch = false) {
   if (!ua || typeof ua !== "string") {
     return { device_type: null, browser: null, os: null };
   }
 
   const lower = ua.toLowerCase();
+  const isDesktopModeIpad = hasTouch && lower.includes("macintosh");
 
   // Order matters: an iOS user agent also says "like Mac OS X".
 
@@ -28,7 +31,7 @@ function parse(ua) {
     os = "Windows";
   } else if (lower.includes("iphone") || lower.includes("ipod")) {
     os = "iOS";
-  } else if (lower.includes("ipad")) {
+  } else if (lower.includes("ipad") || isDesktopModeIpad) {
     os = "iPadOS";
   } else if (lower.includes("mac os x")) {
     os = "macOS";
@@ -43,6 +46,7 @@ function parse(ua) {
   let device_type = "desktop";
   if (
     lower.includes("ipad") ||
+    isDesktopModeIpad ||
     (lower.includes("android") && !lower.includes("mobile"))
   ) {
     device_type = "tablet";

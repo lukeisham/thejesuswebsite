@@ -262,7 +262,6 @@ git already is one.
 | [`wikipedia-quality-grid.md`](wikipedia-quality-grid.md) | Signal grid, score panel, tooltip and copy button on the Wikipedia list |
 | [`publishing.md`](publishing.md) | Publish and unpublish, static pages, the sitemap and the first-paint snapshots |
 | [`search.md`](search.md) | The search route, the search indexes it reads and the shared filter and result styles |
-| [`drafts.md`](drafts.md) | The list of records that wait for publication |
 | [`content-index.md`](content-index.md) | The all-content list on the admin dashboard |
 | [`mcp-server.md`](mcp-server.md) | The read-only tools for AI agents and the files that announce them |
 | [`api-wiring.md`](api-wiring.md) | Route mounting, the guards in front of every request and the health route |

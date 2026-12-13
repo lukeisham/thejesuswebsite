@@ -19,7 +19,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `GET /blog-posts/:slug`, `GET /news-articles/:slug` | `route` | Public data access, MCP server |
 | `GET /blog-posts/admin/:id`, `PUT /blog-posts/:id` | `route` | Admin editor parts |
 | `blogPostModel`, `newsArticleModel` | `export` | Publishing |
-| `blog_posts`, `news_articles` | `table` | Content index, Drafts, Publishing, Search |
+| `blog_posts`, `news_articles` | `table` | Content index, Publishing, Search |
 
 ## 3. Uses
 

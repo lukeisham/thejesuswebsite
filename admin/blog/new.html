@@ -321,6 +321,9 @@
                 }
 
                 async function submit(publish) {
+                    // Ctrl+Enter ignores the disabled state of a button, and a
+                    // second POST makes a second record.
+                    if (document.getElementById("btn-save-draft").disabled) return;
                     submitStatus.textContent = "";
                     submitStatus.classList.remove("admin-submit-status--success");
                     if (!validate()) {
@@ -353,7 +356,6 @@
                             "Failed to save blog post: " + err.message;
                         formError.style.display = "block";
                         submitStatus.textContent = "";
-                    } finally {
                         btnSave.disabled = false;
                         btnPublish.disabled = false;
                     }

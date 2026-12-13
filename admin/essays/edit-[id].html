@@ -253,6 +253,9 @@
                         var slugErr = document.getElementById(
                             "essay-slug-error",
                         );
+                        // Format is checked only when the editor changes the slug, so an
+                        // old slug that the API accepted still saves unchanged.
+                        var originalSlug = slugInput.value.trim();
 
                         function validateForm() {
                             var valid = AdminEditorUtils.validate(formError, [
@@ -265,7 +268,7 @@
                                     input: slugInput,
                                     errEl: slugErr,
                                     label: "Slug",
-                                    slug: true,
+                                    slug: slugInput.value.trim() !== originalSlug,
                                 },
                             ]);
                             if (!valid) titleInput.focus();

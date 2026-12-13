@@ -9,6 +9,7 @@
   <script defer src="../../assets/js/admin-http.js"></script>
   <script defer src="../../assets/js/auth.js"></script>
   <script defer src="../../assets/js/admin.js"></script>
+  <script defer src="../../assets/js/admin-editor-utils.js"></script>
   <script defer src="../../assets/js/admin-image-picker.js"></script>
   <script defer src="../../assets/js/admin-figure-shortcodes.js"></script>
   <script defer src="../../assets/js/admin-figure-captions.js"></script>
@@ -280,18 +281,7 @@
       AdminShortcodeHelp.mountFormattingReference(formattingRefMount);
     }
 
-    var slugAuto = true;
-    titleInput.addEventListener('input', function () {
-      if (slugAuto) {
-        slugInput.value = titleInput.value
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^-|-$/g, '');
-      }
-    });
-    slugInput.addEventListener('input', function () { slugAuto = false; });
+    AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
     function clearErrors() {
       formError.style.display = 'none';
@@ -345,6 +335,9 @@
     }
 
     async function submit(publish) {
+        // Ctrl+Enter ignores the disabled state of a button, and a
+        // second POST makes a second record.
+        if (document.getElementById("btn-save-draft").disabled) return;
       clearErrors();
       submitStatus.textContent = '';
       if (!validate()) { titleInput.focus(); return; }
@@ -366,9 +359,8 @@
         formError.textContent = 'Failed to save popular challenge: ' + err.message;
         formError.style.display = 'block';
         submitStatus.textContent = '';
-      } finally {
-        btnSave.disabled = false;
-        btnPublish.disabled = false;
+          btnSave.disabled = false;
+          btnPublish.disabled = false;
       }
     }
 

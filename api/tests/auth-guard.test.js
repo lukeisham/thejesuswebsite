@@ -348,36 +348,6 @@ describe('auth guard: sources routes', () => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// Drafts — entirely admin-only
-// ═══════════════════════════════════════════════════════════════════════════════
-
-describe('auth guard: drafts routes', () => {
-  let app;
-  beforeEach(() => {
-    app = express();
-    app.use(express.json());
-    app.use('/drafts', require('../routes/drafts'));
-  });
-
-  test('GET /drafts returns 401 without auth', async () => {
-    const res = await makeRequest(app, 'GET', '/drafts');
-    assert.equal(res.status, 401);
-  });
-
-  test('GET /drafts passes through with valid session', async () => {
-    const res = await makeRequest(app, 'GET', '/drafts', {
-      cookie: authCookie(),
-    });
-    assert.notEqual(res.status, 401);
-  });
-
-  test('GET /drafts/counts returns 401 without auth', async () => {
-    const res = await makeRequest(app, 'GET', '/drafts/counts');
-    assert.equal(res.status, 401);
-  });
-});
-
-// ═══════════════════════════════════════════════════════════════════════════════
 // Publish
 // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -431,28 +401,6 @@ describe('auth guard: analytics routes', () => {
       body: { page: '/test' },
     });
     assert.notEqual(res.status, 401);
-  });
-
-  test('GET /analytics/summary returns 401 without auth', async () => {
-    const res = await makeRequest(app, 'GET', '/analytics/summary');
-    assert.equal(res.status, 401);
-  });
-
-  test('GET /analytics/summary passes through with valid session', async () => {
-    const res = await makeRequest(app, 'GET', '/analytics/summary', {
-      cookie: authCookie(),
-    });
-    assert.notEqual(res.status, 401);
-  });
-
-  test('GET /analytics/top-pages returns 401 without auth', async () => {
-    const res = await makeRequest(app, 'GET', '/analytics/top-pages');
-    assert.equal(res.status, 401);
-  });
-
-  test('GET /analytics/recent returns 401 without auth', async () => {
-    const res = await makeRequest(app, 'GET', '/analytics/recent');
-    assert.equal(res.status, 401);
   });
 
   test('GET /analytics returns 401 without auth', async () => {
@@ -634,6 +582,26 @@ describe('auth guard: collections routes', () => {
     });
     assert.notEqual(res.status, 401);
   });
+
+  const collectionGates = [
+    ['GET', '/collections/admin'],
+    ['GET', '/collections/1/evidence'],
+    ['POST', '/collections/1/evidence'],
+    ['POST', '/collections/1/evidence/reorder'],
+    ['DELETE', '/collections/1/evidence/1'],
+  ];
+
+  for (const [method, path] of collectionGates) {
+    test(`${method} ${path} returns 401 without auth`, async () => {
+      const res = await makeRequest(app, method, path, { body: {} });
+      assert.equal(res.status, 401);
+    });
+
+    test(`${method} ${path} passes through with valid session`, async () => {
+      const res = await makeRequest(app, method, path, { cookie: authCookie(), body: {} });
+      assert.notEqual(res.status, 401);
+    });
+  }
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════

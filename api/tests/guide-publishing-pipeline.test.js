@@ -19,7 +19,6 @@ function read(relPath) {
 // Each entry: the file that holds a list, and the text that registers a blog post in it.
 const BLOG_REGISTRATIONS = [
   { file: "api/routes/publish.js", needle: '"blog-posts": blogPostModel' },
-  { file: "api/models/drafts.model.js", needle: "table: 'blog_posts'" },
   { file: "api/config/content-pages.js", needle: 'table: "blog_posts"' },
   { file: "api/scripts/generate-sitemap.js", needle: 'table: "blog_posts"' },
   { file: "api/models/search.model.js", needle: 'fts: "blog_posts_fts"' },

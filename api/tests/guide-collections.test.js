@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 5).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -14,7 +14,10 @@ const GUIDE = "setup/ARCHITECTURE/collections.md";
 const MODEL = "api/models/collection.model.js";
 const PUBLISH = "api/routes/publish.js";
 const SCHEMA = "database/schema.sql";
-const LISTS = ["api/models/content.model.js", "api/models/drafts.model.js"];
+const LISTS = ["api/models/content.model.js"];
+const POPUP = "admin/assets/js/admin-collection-evidence.js";
+const RANKING = "admin/assets/js/admin-ranking.js";
+const ROW_CSS = "admin/assets/css/admin-components/resources-list.css";
 const COLUMNS = ["id", "slug", "title", "published_draft", "updated_at"];
 
 function read(relPath) {
@@ -48,12 +51,23 @@ function rowFourHolds(modelText) {
   );
 }
 
+/** Row 5: the pop-up, AdminRanking and the stylesheet share the row hooks. */
+function rowFiveHolds(popupText, rankingText, cssText) {
+  return (
+    /row\.dataset\.id = /.test(popupText) &&
+    /dataset\.id/.test(rankingText) &&
+    ["draggable-row", "drag-handle"].every(
+      (name) => popupText.includes(`'${name}'`) && rankingText.includes(`'.${name}'`) && cssText.includes(`.${name} {`),
+    )
+  );
+}
+
 describe(`${GUIDE} cross-module behaviour`, () => {
   test(`row 1: ${PUBLISH} can publish through ${MODEL}`, () => {
     assert.ok(rowOneHolds(read(MODEL), read(PUBLISH)), `${MODEL} must write published_draft, and ${PUBLISH} must map collections to it. Rule: ${GUIDE}, row 1.`);
   });
 
-  test("row 2: the dashboard lists find the table and its columns", () => {
+  test("row 2: the dashboard list finds the table and its columns", () => {
     assert.ok(rowTwoHolds(read(SCHEMA), LISTS.map(read)), `${SCHEMA} or ${LISTS.join(", ")} no longer matches the collections table. Rule: ${GUIDE}, row 2.`);
   });
 
@@ -63,6 +77,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 
   test(`row 4: the public list in ${MODEL} counts only published evidence`, () => {
     assert.ok(rowFourHolds(read(MODEL)), `${MODEL} getAllPublished must join evidence with published_draft = 1 and count e.id. Rule: ${GUIDE}, row 4.`);
+  });
+
+  test(`row 5: the rows of ${POPUP} carry what ${RANKING} reads`, () => {
+    assert.ok(rowFiveHolds(read(POPUP), read(RANKING), read(ROW_CSS)), `${POPUP}, ${RANKING} and ${ROW_CSS} must share data-id and the row classes. Rule: ${GUIDE}, row 5.`);
   });
 });
 
@@ -85,5 +103,10 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 4: a list that counts draft links is rejected", () => {
     const altered = read(MODEL).replace("ON ce.evidence_id = e.id AND e.published_draft = 1", "ON ce.evidence_id = e.id");
     assert.ok(!rowFourHolds(altered));
+  });
+
+  test("row 5: a pop-up that renames the handle class is rejected", () => {
+    const altered = read(POPUP).replace("'drag-handle'", "'handle'");
+    assert.ok(!rowFiveHolds(altered, read(RANKING), read(ROW_CSS)));
   });
 });

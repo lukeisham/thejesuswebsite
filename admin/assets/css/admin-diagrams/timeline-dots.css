@@ -28,13 +28,13 @@
 }
 .admin-timeline-event:hover {
     box-shadow: 0 0 0 var(--admin-ring-hover) var(--canvas-hover-shadow);
-    transform: translate(-50%, -50%) scale(1.3);
+    transform: translate(-50%, -50%) scale(var(--timeline-dot-hover-scale));
     z-index: var(--admin-z-timeline-dot-active);
 }
 .admin-timeline-event--selected {
     background: var(--accent);
     border-color: var(--accent);
-    transform: translate(-50%, -50%) scale(1.5);
+    transform: translate(-50%, -50%) scale(var(--timeline-dot-selected-scale));
     box-shadow: 0 0 0 var(--admin-ring-selected) var(--canvas-selection-shadow);
     z-index: var(--admin-z-timeline-dot-active);
 }

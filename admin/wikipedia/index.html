@@ -568,15 +568,18 @@
                         var line = lines[i].trim();
                         if (!line) continue;
 
-                        var parts = line.split(",");
+                        // Rank and URL come from the end of the line, so a title may hold commas.
+                        var parts = line.split(",").map(function (part) {
+                            return part.trim();
+                        });
                         if (parts.length < 3) {
                             skipped++;
                             continue;
                         }
 
-                        var title = parts[0].trim();
-                        var url = parts[1].trim();
-                        var rankStr = parts[2].trim();
+                        var rankStr = parts.pop();
+                        var url = parts.pop();
+                        var title = parts.join(",");
 
                         if (!title || !url) {
                             skipped++;
@@ -615,7 +618,8 @@
                         );
                     });
                     renderRows();
-                    bulkTextarea.value = "";
+                    // Keep the text when any line was skipped, so the editor can fix it.
+                    if (skipped === 0) bulkTextarea.value = "";
                     bulkBtn.disabled = false;
                     bulkBtn.textContent = "Upload";
                     bulkSummaryEl.textContent =

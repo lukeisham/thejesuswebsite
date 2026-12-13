@@ -368,8 +368,8 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 
 | Path | Contents |
 |---|---|
-| `exemplars/` | 22 JSONL files, 333 hand-authored exemplar passages (205 positive, 128 negative) |
-| `vector-stores/` | FAISS indexes + JSONL sidecars (8 family stores + 3 utility stores). ~700 KB. |
+| `exemplars/` | 24 JSONL files, 693 hand-authored exemplar passages |
+| `vector-stores/` | FAISS indexes + JSONL sidecars (8 family stores + 4 utility stores). ~700 KB. |
 | `vector-family-thresholds.yaml` | Calibrated thresholds per family (currently all defaults: t_fire=0.55, precision=0.0) |
 | `calibration-sweep.json` | Grid-search results from calibrate.py |
 
@@ -680,22 +680,13 @@ interpretation), and assigns a tier: +10 for a clean split, −5 when both are
 present but interleaved (the worst outcome), 0 when only one side is present
 or there aren't enough class-bearing paragraphs.
 
-**Status — live, but on the weaker of two available label sources.** As of
-2026-07-31 `data_interp_split` is genuinely live: the classifier ran on the
-full corpus, `bucket-labels.json` holds real per-article tiers, and
-`rank_engine.py`/`import-wikipedia-scoring.js` score it correctly (previously
-a stale int→state table silently zeroed every `clear_split` article — fixed,
-see setup/issues.md #162). However, the classifier's own tier accuracy
-(0.641, `CLASSIFIER_CALIBRATION.md`) is still below the ≥0.85 accuracy gate. A
-separately-built and separately-validated LLM labelling pipeline
-(`scripts/llm_label_corpus.py`, DeepSeek `deepseek-v4-flash`) reaches 0.926
-agreement against human gold labels — well above the gate — and has already
-labelled the full corpus into `labels-corpus.json`. Nothing currently converts
-those LLM labels into `bucket-labels.json`'s schema, so Signal 3 ships from
-the lower-accuracy classifier output, not the validated LLM labels — see
-setup/issues.md #163. Deciding whether to wire the LLM labels in (or replace
-the classifier's role for this signal outright) is a scope decision, not a
-documentation gap.
+**Status — live, on the LLM-labelled corpus.** `data_interp_split` is live.
+The LLM labelling pipeline (`scripts/llm_label_corpus.py`, DeepSeek
+`deepseek-v4-flash`) labels the corpus into `labels-corpus.json`. It reaches
+0.926 agreement against human gold labels. `classifier/llm_labels.py` and
+`export.py` convert those labels into `bucket-labels.json` with `label_source`
+set to `llm`, so Signal 3 scores from them. The embedding classifier (tier
+accuracy 0.641, `CLASSIFIER_CALIBRATION.md`) is kept as a cross-check only.
 
 **Weight propagation status.** The tier weights above (+10/−5/0/0) are the
 settled target and, as of 2026-07-31, are what the code actually implements

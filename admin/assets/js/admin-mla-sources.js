@@ -180,8 +180,6 @@ AdminMlaSources.mount = function (container, opts) {
 
       var markerHint = document.createElement("span");
       markerHint.className = "amla-panel__item-marker";
-      markerHint.style.cssText =
-        "display:block;font-size:0.75rem;color:var(--admin-text-secondary, #5a6472);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;";
       markerHint.textContent = "Marker: [mla:" + id + "]";
       li.appendChild(markerHint);
 

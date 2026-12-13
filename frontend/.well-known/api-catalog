@@ -16,7 +16,6 @@
     { "anchor": "https://thejesuswebsite.org/api/resources",          "rel": "service-desc" },
     { "anchor": "https://thejesuswebsite.org/api/timeline",           "rel": "service-desc" },
     { "anchor": "https://thejesuswebsite.org/api/search",             "rel": "service-desc" },
-    { "anchor": "https://thejesuswebsite.org/api",                    "rel": "service-doc"  },
     { "anchor": "https://thejesuswebsite.org/api/health",             "rel": "status"       }
   ]
 }

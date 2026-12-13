@@ -1,8 +1,7 @@
 // SQL-4 whitelist tests — verifies that the identifier-interpolating helpers
 // in api/models/relations/junctions.js, api/models/relations/child-rows.js,
-// api/models/model-helpers.js (generateUniqueSlug), and api/models/drafts.model.js
-// (getDraftsFor/getDraftCounts) accept known table/column names and throw a
-// clear error for anything else. Structural SQL-injection hardening (SQL-4).
+// and api/models/model-helpers.js (generateUniqueSlug) accept known
+// table/column names and throw a clear error for anything else. Structural SQL-injection hardening (SQL-4).
 
 process.env.DB_PATH = ":memory:";
 
@@ -26,7 +25,6 @@ const {
 } = require("../models/relations/junctions");
 const { getChildren, replaceChildren } = require("../models/relations/child-rows");
 const { generateUniqueSlug } = require("../models/model-helpers");
-const { getDraftCounts } = require("../models/drafts.model");
 
 // junctions.js and child-rows.js close over a module-scoped `db` from
 // ../../config rather than accepting it as a parameter, so DB_PATH is set to
@@ -131,14 +129,5 @@ describe("model-helpers.js generateUniqueSlug identifier whitelisting", () => {
       () => generateUniqueSlug(db, "evidence; DROP TABLE evidence;--", "some-slug"),
       /Unknown table in generateUniqueSlug/,
     );
-  });
-});
-
-describe("drafts.model.js identifier whitelisting", () => {
-  test("getDraftCounts runs cleanly over every entry in DRAFTABLE", () => {
-    // Every DRAFTABLE entry must pass its own whitelist check (built from the
-    // same array) — this is a regression guard against DRAFTABLE and the
-    // whitelist Sets drifting apart.
-    assert.doesNotThrow(() => getDraftCounts());
   });
 });

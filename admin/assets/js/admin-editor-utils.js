@@ -4,7 +4,9 @@
 //
 // Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
 // the popular and academic challenge edit-[id].html pages, and the new.html
-// pages of essays, blog, debate and historiography. The mounted cards take
+// pages of essays, blog, debate, historiography, evidence and the challenges.
+// admin/collections/index.html and admin/news/index.html use wireAutoSlug only.
+// The mounted cards take
 // their spacing from forms.css, which every one of these pages gets through
 // admin.css.
 // Tested by: admin/tests/admin-editor-utils.test.js

@@ -103,3 +103,13 @@
         flex-direction: column;
     }
 }
+
+/* Marker hint under each attached source. Its class is the only styling hook,
+   so the JS does not set inline styles (see admin-mla-sources.js). */
+.amla-panel__item-marker {
+    display: block;
+    font-size: var(--admin-text-small);
+    color: var(--admin-text-secondary);
+    margin-top: 2px;
+    font-family: var(--admin-font-mono);
+}

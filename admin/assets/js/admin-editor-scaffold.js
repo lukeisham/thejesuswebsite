@@ -319,6 +319,9 @@ AdminEditorScaffold.wireCreateHandlers = function (config) {
   var publishBtn = config.publishBtn;
 
   async function submit(publish) {
+    // Ctrl+Enter ignores the disabled state of a button, and a second POST
+    // makes a second record.
+    if (saveBtn.disabled) return;
     submitStatus.textContent = "";
     submitStatus.classList.remove("admin-submit-status--success");
     if (!config.validateForm()) {
@@ -343,7 +346,6 @@ AdminEditorScaffold.wireCreateHandlers = function (config) {
         "Failed to save " + config.entityLabel + ": " + err.message;
       formError.style.display = "block";
       submitStatus.textContent = "";
-    } finally {
       saveBtn.disabled = false;
       publishBtn.disabled = false;
     }

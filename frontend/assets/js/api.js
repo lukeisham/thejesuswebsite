@@ -373,7 +373,7 @@ function getOrCreateSessionId() {
 /**
  * Record a page view. Fire and forget — never throws, never blocks the page.
  *
- * Sends page path, referrer, and a persistent session_id to the analytics
+ * Sends page path, referrer, a persistent session_id and a touch-screen flag to the analytics
  * endpoint. The server enriches the record with geo and device data from
  * the request headers — the client never sends its own location or user-agent.
  *
@@ -400,6 +400,9 @@ export async function recordPageView(page) {
         page: page.slice(0, ANALYTICS_MAX_FIELD_LENGTH),
         referrer: referrer || null,
         session_id: sessionId,
+        // An iPad can send a Mac user agent. api/services/ua-parser.js needs
+        // this flag to count it as a tablet.
+        touch: navigator.maxTouchPoints > 1,
       }),
     });
   } catch {
