@@ -23,7 +23,14 @@ import { getTimeline } from "../api.js";
  */
 export const TIMELINE_PERIODS = [
   "PreIncarnation",
-  "OldTestament",
+  "OldTestamentLaw",
+  "OldTestamentHistory",
+  "OldTestamentPsalmsEarly",
+  "OldTestamentPsalmsLater",
+  "OldTestamentIsaiahEarly",
+  "OldTestamentIsaiahLater",
+  "OldTestamentMajorProphets",
+  "OldTestamentMinorProphets",
   "EarlyLifeUnborn",
   "EarlyLifeBirth",
   "EarlyLifeInfancy",
@@ -93,14 +100,14 @@ export const ERA_LABELS = {
  */
 export const ERA_BOUNDARIES = {
   PreIncarnation: { start: 0, end: 0, label: ERA_LABELS.PreIncarnation },
-  OldTestament: { start: 1, end: 1, label: ERA_LABELS.OldTestament },
-  EarlyLife: { start: 2, end: 5, label: ERA_LABELS.EarlyLife },
-  Life: { start: 6, end: 8, label: ERA_LABELS.Life },
-  GalileeMinistry: { start: 9, end: 12, label: ERA_LABELS.GalileeMinistry },
-  JudeanMinistry: { start: 13, end: 17, label: ERA_LABELS.JudeanMinistry },
-  PassionWeek: { start: 18, end: 33, label: ERA_LABELS.PassionWeek },
+  OldTestament: { start: 1, end: 8, label: ERA_LABELS.OldTestament },
+  EarlyLife: { start: 9, end: 12, label: ERA_LABELS.EarlyLife },
+  Life: { start: 13, end: 15, label: ERA_LABELS.Life },
+  GalileeMinistry: { start: 16, end: 19, label: ERA_LABELS.GalileeMinistry },
+  JudeanMinistry: { start: 20, end: 24, label: ERA_LABELS.JudeanMinistry },
+  PassionWeek: { start: 25, end: 40, label: ERA_LABELS.PassionWeek },
   "Post-Passion": {
-    start: 34,
+    start: 41,
     end: TIMELINE_PERIODS.length - 1,
     label: ERA_LABELS["Post-Passion"],
   },

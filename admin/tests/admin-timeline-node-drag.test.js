@@ -135,8 +135,8 @@ function drag(env, dot, from, points) {
   env.document.dispatch("pointerup", pointer("pointerup", last[0], last[1]));
 }
 
-// "OldTestament" is period 1, so its slot centre is x = 150.
-const EVENTS = { 7: { id: 7, timeline_period: "OldTestament" } };
+// "OldTestamentLaw" is period 1, so its slot centre is x = 150.
+const EVENTS = { 7: { id: 7, timeline_period: "OldTestamentLaw" } };
 
 // ── Tests ────────────────────────────────────────────────────────────────────
 

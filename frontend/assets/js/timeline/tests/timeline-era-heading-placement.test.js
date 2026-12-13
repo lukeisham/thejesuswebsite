@@ -12,13 +12,13 @@ const MODULE = path.resolve(__dirname, "..", "timeline-era-heading-placement.js"
 // Same eras and spans as ERA_BOUNDARIES in timeline-data.js.
 const ERA_BOUNDARIES = {
   PreIncarnation: { start: 0, end: 0, label: "Pre-Incarnation" },
-  OldTestament: { start: 1, end: 1, label: "Old Testament" },
-  EarlyLife: { start: 2, end: 5, label: "Early Life" },
-  Life: { start: 6, end: 8, label: "Life" },
-  GalileeMinistry: { start: 9, end: 12, label: "Galilee Ministry" },
-  JudeanMinistry: { start: 13, end: 17, label: "Judean Ministry" },
-  PassionWeek: { start: 18, end: 33, label: "Passion Week" },
-  "Post-Passion": { start: 34, end: 37, label: "Post-Passion" },
+  OldTestament: { start: 1, end: 8, label: "Old Testament" },
+  EarlyLife: { start: 9, end: 12, label: "Early Life" },
+  Life: { start: 13, end: 15, label: "Life" },
+  GalileeMinistry: { start: 16, end: 19, label: "Galilee Ministry" },
+  JudeanMinistry: { start: 20, end: 24, label: "Judean Ministry" },
+  PassionWeek: { start: 25, end: 40, label: "Passion Week" },
+  "Post-Passion": { start: 41, end: 44, label: "Post-Passion" },
 };
 
 // Heading widths in px, as a browser measures them at the fixed heading size.
@@ -67,7 +67,7 @@ describe("computeEraBandLayout", () => {
     const { computeEraBandLayout } = await load();
     const layout = computeEraBandLayout(ERA_BOUNDARIES, 50, TEXT_WIDTHS);
     const early = layout.find((e) => e.era === "EarlyLife");
-    assert.equal(early.x, 100);
+    assert.equal(early.x, 450);
     assert.equal(early.width, 200);
   });
 
@@ -157,13 +157,13 @@ describe("computeEraHeadingPositions (mobile layout)", () => {
     assert.equal(result.length, 8);
     const early = result.find((h) => h.era === "EarlyLife");
     assert.equal(early.x, 8);
-    assert.equal(early.y, 2 * 100 + 8);
+    assert.equal(early.y, 9 * 100 + 8);
     assert.equal(early.tier, 0);
   });
 
   test("an event box over a heading moves the heading along x", async () => {
     const { computeEraHeadingPositions } = await load();
-    const blocker = [{ era: "EarlyLife", x: 8, y: 208, width: 150, height: 30 }];
+    const blocker = [{ era: "EarlyLife", x: 8, y: 908, width: 150, height: 30 }];
     const result = computeEraHeadingPositions(ERA_BOUNDARIES, blocker, 1);
     const early = result.find((h) => h.era === "EarlyLife");
     assert.ok(early.tier > 0 || early.x !== 8, "the heading did not move");

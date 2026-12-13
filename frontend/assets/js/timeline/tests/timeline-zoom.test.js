@@ -150,11 +150,11 @@ describe("timeline zoom: setTransform", () => {
     assert.equal(zoom.getScale(), zoom.SCALE_MIN);
   });
 
-  test("keeps part of the 3800 px world in view", () => {
+  test("keeps part of the 4500 px world in view", () => {
     zoom.setTransform(-5000, 0, 1);
-    assert.deepEqual(zoom.getPan(), { x: -3420, y: 0 });
+    assert.deepEqual(zoom.getPan(), { x: -4050, y: 0 });
     zoom.setTransform(2000, 0, 1);
-    assert.deepEqual(zoom.getPan(), { x: 380, y: 0 });
+    assert.deepEqual(zoom.getPan(), { x: 450, y: 0 });
   });
 
   test("ignores a non-finite value and warns", () => {
