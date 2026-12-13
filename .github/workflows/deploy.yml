@@ -194,7 +194,7 @@ jobs:
       # read from that file, not copied. It checks out main, not the pushed
       # commit: a deploy that waited in the queue deploys the newest main.
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
