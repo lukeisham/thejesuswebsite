@@ -641,7 +641,8 @@
       "layer": 4,
       "guide": "setup/ARCHITECTURE/deployment.md",
       "topic_guides": [
-        "setup/ARCHITECTURE/dependencies.md"
+        "setup/ARCHITECTURE/dependencies.md",
+        "setup/ARCHITECTURE/github-settings.md"
       ],
       "files": [
         "api/scripts/check-live-headers.js",
