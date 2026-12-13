@@ -32,7 +32,21 @@ The one client for public data: API reads, the page-view record, site settings, 
 
 ## 3. Uses
 
-None.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `GET /evidence`, `GET /evidence/:slug` | `route` | Evidence records |
+| `GET /essays`, `GET /essays/:slug` | `route` | Essay records |
+| `GET /popular-challenges`, `GET /popular-challenges/:slug`, `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Debate and historiography records |
+| `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |
+| `GET /resources` | `route` | Resource records |
+| `GET /timeline` | `route` | Timeline |
+| `GET /maps`, `GET /maps/:map_key` | `route` | Maps |
+| `GET /arbor` | `route` | Arbor |
+| `GET /search` | `route` | Search |
+| `GET /esv/passage` | `route` | ESV verses |
+| `POST /analytics` | `route` | Analytics |
+| `GET /site-settings` | `route` | Site settings |
+| `GET /wikipedia` | `route` | Wikipedia list |
 
 ## 4. Cross-module behaviour
 

@@ -9,7 +9,6 @@ const { read, source, lineOf, assertOnlyListed } = require("./helpers/rule-scan"
 const KNOWN_HISTORY = {
   "Wikipedia algorithm/audit/audit-labeller.html": [1, "issue 510"],
   "Wikipedia algorithm/audit/audit-labeller.template.html": [1, "issue 510"],
-  "Wikipedia algorithm/families/config.py": [2, "issue 510"],
   "Wikipedia algorithm/families/stores.py": [1, "issue 510"],
   "scripts/sync-vector-stores.sh": [1, "issue 510"],
   "Wikipedia algorithm/calibrate.py": [1, "issue 510"],

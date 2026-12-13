@@ -80,7 +80,7 @@ Ranking is separate from selection: a title is on the *list* because it passed S
 
 **Method:** score every listed article against the weights below, sum to a net score, sort all 255 by net score (highest first), apply the tie-break rules on ties, and number 1–255.
 
-**Source of truth:** the weights table below is authoritative for weight/cap values; `ALGORITHM_GUIDE_the_how.md` §3 is authoritative for detection method and code location per signal. After any change to this table, run `rank_engine.py rescore` so every article is re-scored under the corrected rubric.
+**Source of truth:** the weights table below is authoritative for weight/cap values; `ALGORITHM_GUIDE_the_how.md` §3 is authoritative for detection method and code location per signal. After any change to this table, do not run `rank_engine.py rescore` until the table has been brought into line with the actual code, as the source-of-truth note at the top of this document requires.
 
 **Weight-cell convention:** a cell reading "+N per X, capped at ±M" means the underlying signal is a real count, multiplied and capped as stated. A cell with a bare "+N"/"−N" and no "per"/"capped" language means the signal is flat and binary — it either fires once or not at all, regardless of how many times the underlying condition is true in the article.
 

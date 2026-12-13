@@ -1,18 +1,19 @@
-"""Mythicist-framing vector family (§3.1.5).
+"""Mythicist-framing vector family.
 
 Detects Christ-myth-theory framing (denial of Jesus' historical existence).
 Uses a fixed name list (Carrier, Price, Doherty) for count, plus vector store
-for framing detection. Placement multiplier from Plan 4's section labels.
+for framing detection. Placement multiplier comes from the paragraph labels.
 
-Max −7×2−2 = −16. Raised sensitivity on is_passion.
+Signed arithmetic and caps live in config.py. Worst case is MYTHICIST_MAX
+(-16): a name cap of -7 doubled, then the -2 imbalance surcharge.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     MYTHICIST_NAMES,
-    MYTHICIST_CAP_PER_AUTHOR,
+    MYTHICIST_PER_AUTHOR,
+    MYTHICIST_NAME_CAP,
     MYTHICIST_MAX,
     IMBALANCE_SURCHARGE,
     PLACEMENT_DATA_MULTIPLIER,
@@ -44,13 +45,13 @@ def score(
 
     Args:
         article_text: Full article body text.
-        paragraph_labels: Per-paragraph labels from Plan 4 ('data', 'interpretation', etc.).
+        paragraph_labels: Per-paragraph section labels ('data', 'interpretation', etc.).
         category_flags: Category flags dict (is_passion, etc.).
         balanced_debate_score: The balanced-debate family's contribution.
         embedder: Shared Embedder instance.
         store: Pre-loaded VectorStore. Loaded if not provided.
         t_fire: Fire threshold.
-        passion_margin: Additional margin for Passion-category articles (§3.9).
+        passion_margin: Additional margin for Passion-category articles.
 
     Returns:
         Dict with contribution and breakdown.
@@ -77,11 +78,12 @@ def score(
         result = score_span(article_text, store, embedder, t_fire=t_fire)
         framing_fires = result["fires"]
 
-    # Shape B: name count + placement multiplier + imbalance surcharge.
+    # Shape B: signed per-author weight, clamped at the name cap, then placement
+    # and the imbalance surcharge. The name cap is a total, not per author.
     sb = shape_b_score(
         name_count=name_count,
-        per_name_weight=MYTHICIST_CAP_PER_AUTHOR,
-        name_cap=MYTHICIST_CAP_PER_AUTHOR * name_count,
+        per_name_weight=MYTHICIST_PER_AUTHOR,
+        name_cap=MYTHICIST_NAME_CAP,
         total_cap=MYTHICIST_MAX,
         placement_multiplier=multiplier,
         balanced_debate_score=balanced_debate_score,
@@ -90,7 +92,7 @@ def score(
 
     contribution = sb["contribution"]
 
-    # Apply Passion margin (§3.9).
+    # The margin is added after shape_b's caps, so clamp again to MYTHICIST_MAX below.
     is_passion = category_flags.get("is_passion", False)
     if is_passion and passion_margin != 0:
         contribution += passion_margin

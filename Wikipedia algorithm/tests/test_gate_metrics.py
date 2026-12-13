@@ -41,6 +41,10 @@ class TestGateCandidates(unittest.TestCase):
         self.assertLessEqual(low, metrics["kappa"])
         self.assertGreaterEqual(high, metrics["kappa"])
 
+    def test_provisional_gate_values_are_pinned(self):
+        self.assertEqual(gate_metrics.KAPPA_PASS, 0.40)
+        self.assertEqual(gate_metrics.MINORITY_RECALL_FLOOR, 0.50)
+
     def test_no_minority_articles_gives_zero_minority_recall(self):
         self.assertEqual(gate_metrics.minority_recall(["clear_split"] * 3, ["clear_split"] * 3), 0.0)
 

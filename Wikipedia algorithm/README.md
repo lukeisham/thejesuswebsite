@@ -1,62 +1,60 @@
 # Section Classifier — Wikipedia v2 Ranking Pipeline
 
-Offline Python tool that semantically labels every Wikipedia article body
-paragraph as **data**, **interpretation**, or **neither**, computes the
-separation ratio, and assigns the row-3 tier contribution.
+Sets up and runs the offline section classifier that labels each Wikipedia article paragraph as data, interpretation or neither. Its labels let the ranking reward articles that keep evidence apart from interpretation.
 
-> **Entry point:** the skill `setup/SKILLS/!TheJesusWebsite-Wikipedia/skill.md`
-> runs the whole Wikipedia list (check/add/exclude/rescore). The reference
-> docs in this folder are `ALGORITHM_GUIDE_the_what.md` (what qualifies for
-> the list, and the §9 weights table) and `ALGORITHM_GUIDE_the_how.md` (the
-> pipeline and per-signal detection methods). For plain "what do I say to
-> make X happen" instructions (adjust a weight, add/remove an article,
-> report a scoring error), see `OPERATOR_GUIDE.md`.
+> **Entry point:** the skill `setup/SKILLS/!TheJesusWebsite-Wikipedia/skill.md` runs the whole Wikipedia list (check/add/exclude/rescore). The reference docs in this folder are `ALGORITHM_GUIDE_the_what.md` (what qualifies for the list, and the weights table in Stage 3) and `ALGORITHM_GUIDE_the_how.md` (the pipeline and per-signal detection methods). For plain "what do I say to make X happen" instructions (adjust a weight, add/remove an article, report a scoring error), see `OPERATOR_GUIDE.md`.
 
-## Quickstart
+## 1. Quickstart
 
-### 1. Create a virtual environment and install dependencies
+Every step runs from the `Wikipedia algorithm/` folder, the folder that holds this README. Each step names its working directory.
+
+### 1.1 Create a virtual environment and install dependencies
+
+**Run from:** `Wikipedia algorithm/`
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install onnxruntime numpy faiss-cpu
+pip install -r ../requirements.txt -r vector-sidecar/requirements.txt pytest
 ```
 
-### 2. Download the MiniLM ONNX model
+### 1.2 Download the MiniLM ONNX model
+
+**Run from:** `Wikipedia algorithm/`
 
 ```bash
-cd Wikipedia\ algorithm
 python3 classifier/download_model.py
 ```
 
-This downloads the FP32 ONNX export of `all-MiniLM-L6-v2` (~87 MB) plus its
-`vocab.txt` (~226 KB) into `classifier/model/`. This is a **one-time** setup
-step.
+This is a one-time setup step. It downloads the FP32 ONNX export of `all-MiniLM-L6-v2` (`model.onnx`, ~87 MB) and its `vocab.txt` (~226 KB) into `classifier/model/`. To fetch the model with its pinned SHA-256 check instead, see `classifier/README.md`.
 
-### 3. Run the unit tests
+### 1.3 Run the tests
+
+**Run from:** `Wikipedia algorithm/`
 
 ```bash
-python -m pytest classifier/tests/ -v
+.venv/bin/python -m pytest -q
 ```
 
-The unit tests (separation ratio, tier assignment, positional assignment and
-the rest) are deterministic and require no model. They must pass before any
-store-building or gold-set validation.
+This runs every Python test in the folder, including `vector-sidecar/tests/`. The tests are deterministic and need no model. They must pass before any store-building or gold-set validation.
 
-### 4. Build the vector stores
+### 1.4 Build the vector stores
+
+**Run from:** `Wikipedia algorithm/`
 
 ```bash
-python -c "
+python3 -c "
 from classifier.stores import StoreManager
 mgr = StoreManager()
 mgr.build_all()
 "
 ```
 
-This embeds the seed exemplars, builds four FAISS indexes, and saves them
-to `vector-stores/`.
+This embeds the seed exemplars from `exemplars/` and saves the four shared stores to `vector-stores/`.
 
-### 5. Classify an article
+### 1.5 Classify an article
+
+**Run from:** `Wikipedia algorithm/`
 
 ```python
 from classifier.stores import StoreManager
@@ -78,53 +76,35 @@ print(f"Separation: {result['separation']:.3f}")
 print(f"Labels: {labels}")
 ```
 
-### 6. Export bucket labels
+### 1.6 Export bucket labels
 
-```
+**Run from:** `Wikipedia algorithm/`
+
+```bash
 python3 scripts/export_bucket_labels.py
 ```
 
-## Directory structure
+## 2. Directory structure
+
+Paths are relative to `Wikipedia algorithm/`.
 
 ```
-classifier/
-├── __init__.py          # Package init
-├── config.py            # Thresholds, constants, paths
-├── tokenizer.py         # Hand-rolled WordPiece tokenizer (no huggingface)
-├── stores.py            # FAISS store management + ONNX inference
-├── labeler.py           # Paragraph classification logic
-├── scorer.py            # Separation ratio + tier assignment
-├── export.py            # bucket-labels.json export
-├── download_model.py    # One-time model download script
-├── model/               # Vendored ONNX model + vocab.txt
-│   ├── model.onnx
-│   └── vocab.txt
-└── tests/
-    ├── __init__.py
-    ├── test_separation.py
-    ├── test_tiers.py
-    └── test_positional.py
-
-../exemplars/
-├── data-bucket-positive.jsonl
-├── data-bucket-negative.jsonl
-├── interpretation-bucket-positive.jsonl
-├── interpretation-bucket-negative.jsonl
-├── register-positive.jsonl
-└── register-negative.jsonl
-
-../vector-stores/          # FAISS indexes + sidecars (regenerable)
-├── data-bucket.index
-├── data-bucket.jsonl
-├── interpretation-bucket.index
-├── interpretation-bucket.jsonl
-├── register.index
-└── register.jsonl
+Wikipedia algorithm/
+├── classifier/        # Section classifier: config, tokenizer, stores, labeler, scorer,
+│                      #   paragraph_head.py, llm_labels.py, download_model.py
+│   └── model/         # vocab.txt, plus model.onnx after the download
+├── exemplars/         # 24 JSONL files: positive and negative examples for each store
+├── vector-stores/     # Built FAISS indexes: 4 shared stores and 8 family folders
+├── families/          # One module per signal family, plus registry.py
+├── scripts/           # Export, calibration, gold-set and labelling tools
+├── tests/             # Tests for scripts and calibration (validate-gold-set.test.js runs under node)
+├── vector-sidecar/    # FastAPI service that serves the stores, with its own requirements.txt
+└── *.csv, *.json      # Gold sets, scoring exports and calibration results
 ```
 
-## Regenerating vector stores
+## 3. Regenerating vector stores
 
-Whenever an exemplar file changes, regenerate the stores:
+Whenever an exemplar file changes, regenerate the stores. **Run from:** `Wikipedia algorithm/`
 
 ```python
 from classifier.stores import StoreManager
@@ -132,18 +112,14 @@ mgr = StoreManager()
 mgr.force_rebuild()
 ```
 
-## Dependency footprint
+## 4. Dependency footprint
 
-- `onnxruntime` ~75 MB
-- `numpy` ~34 MB
-- `faiss-cpu` ~69 MB
-- Vendored model ~23 MB **if quantized** (the currently vendored export is
-  full FP32, ~87–96 MB — see below)
-- **This table's ~201 MB total assumes a quantized model and is not the
-  measured figure.** For the actual dev-machine install size, see
-  `CLASSIFIER_CALIBRATION.md`'s "Dependency Footprint Measurement" section,
-  which reports ~235–265 MB (two measurements, different methodology/dates,
-  reconciled there).
+| Item | Source | Detail |
+| :-- | :-- | :-- |
+| Runtime packages | `../requirements.txt` (repo root) | onnxruntime, faiss-cpu and numpy; openai is for offline LLM labelling only |
+| Sidecar packages | `vector-sidecar/requirements.txt` | Adds fastapi and uvicorn |
+| Classifier model | `classifier/model/model.onnx` | FP32 ONNX, ~87 MB, excluded from git |
+| Vocabulary | `classifier/model/vocab.txt` | ~226 KB, tracked in git |
+| Measured install size | `CLASSIFIER_CALIBRATION.md` | See its "Dependency Footprint Measurement" section |
 
-No `torch`, `sentence-transformers`, `lancedb`, `scikit-learn`, or
-`tokenizers` are installed.
+The requirements do not include torch, sentence-transformers, lancedb, scikit-learn or tokenizers.

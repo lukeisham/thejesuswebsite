@@ -1,31 +1,26 @@
 #!/usr/bin/env python3
-"""Download and vendor a quantized MiniLM ONNX model for the section classifier.
+"""Download and vendor the FP32 MiniLM ONNX model for the section classifier.
 
-This script is a ONE-TIME setup step. It downloads the all-MiniLM-L6-v2 model
-in ONNX format and its vocabulary file, placing them in the classifier's model/
-directory.
+This script is a ONE-TIME setup step. It places model.onnx (FP32, about 87 MB)
+and vocab.txt (about 226 KB) for all-MiniLM-L6-v2 in the classifier's model/
+directory. The classifier reads both files at runtime.
 
 Usage:
-    python download_model.py
+    python download_model.py [--method auto|direct|optimum] [--force]
 
-Requirements (for this script only, in a throwaway environment):
+The default method tries the direct Hugging Face download first, then a local
+optimum export. The optimum method needs these packages, which the runtime
+requirements.txt does not include:
     pip install optimum[exporters] onnx onnxruntime sentence-transformers
-
-The plan's runtime requirements.txt does NOT include these — the throwaway
-environment is discarded after the export. The vendored ONNX file (~23 MB)
-and vocab.txt (~110 KB) are all the runtime needs.
-
-Alternatively, if optimum is not available, this script can download a
-pre-exported ONNX model directly from the Hugging Face Hub.
 """
 
 import argparse
 import json
 import logging
 import shutil
+import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
 from urllib.request import urlretrieve
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -64,7 +59,6 @@ def export_via_optimum(model_dir: Path) -> bool:
     Returns True on success, False if the tool is not available.
     """
     try:
-        import subprocess
         result = subprocess.run(
             [
                 sys.executable, "-m", "optimum.exporters.onnx",

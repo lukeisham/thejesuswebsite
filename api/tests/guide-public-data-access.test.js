@@ -1,4 +1,5 @@
 // Guide test for setup/ARCHITECTURE/public-data-access.md ("Cross-module behaviour", rows 1 and 2).
+// It also checks that section 3 (Uses) lists every route that api.js calls.
 //
 // This file does not test behaviour. It reads source files as text. The known
 // exception list (BASELINE) only gets shorter: an entry that is fixed fails the test.
@@ -43,6 +44,37 @@ function codeOnly(text) {
 
 const callsFetch = (text) => /\bfetch\s*\(/.test(codeOnly(text));
 const throws = (text) => /\bthrow\b/.test(codeOnly(text));
+const unique = (list) => [...new Set(list)];
+
+/** A route as "METHOD /path": a query string is dropped, and each ${...} or :name is written as :x. */
+function shape(route) {
+  return route
+    .replace(/\?.*$/, "")
+    .replace(/\$\{qs\}/, "")
+    .replace(/\$\{[^}]*\}/g, ":x")
+    .replace(/\/:\w+/g, "/:x");
+}
+
+/** Each route that api.js calls, as shape(). request() is GET; the analytics POST is a direct fetch(). */
+function routesCalled(text) {
+  const requested = [...text.matchAll(/\brequest\(\s*([`"])([^`"]+)\1/g)].map((m) => `GET ${m[2]}`);
+  const posted = [...text.matchAll(/\bfetch\(\s*BASE\s*\+\s*"([^"]+)"\s*,\s*\{\s*method:\s*"(\w+)"/g)].map(
+    (m) => `${m[2]} ${m[1]}`,
+  );
+  return [...requested, ...posted].map(shape);
+}
+
+/** Each route named in the Name cells of section 3 (Uses), as shape(). */
+function routesListed(guideText) {
+  const body = guideText.split("\n## 3. Uses\n")[1]?.split("\n## ")[0] ?? "";
+  return body
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .slice(2)
+    .flatMap((line) => [...(line.split("|")[1] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1]))
+    .filter((name) => /^(GET|POST|PUT|PATCH|DELETE) /.test(name))
+    .map(shape);
+}
 
 describe(`${GUIDE} cross-module behaviour: data calls go through api.js`, () => {
   test("row 1: only api.js, and the known exceptions, call fetch()", () => {
@@ -61,7 +93,27 @@ describe(`${GUIDE} cross-module behaviour: data calls go through api.js`, () => 
   });
 });
 
+describe(`${GUIDE} section 3 (Uses): every route api.js calls is listed`, () => {
+  test("every route that api.js calls has a route name in Uses", () => {
+    const listed = routesListed(read(GUIDE));
+    const called = unique(routesCalled(read(CLIENT)));
+    assert.ok(called.includes("POST /analytics"), "The route scan missed POST /analytics.");
+    const missing = called.filter((route) => !listed.includes(route));
+    assert.deepEqual(
+      missing,
+      [],
+      `${GUIDE} section 3 (Uses) does not list these routes that ${CLIENT} calls. Add each one to its owner module's row.`,
+    );
+  });
+});
+
 describe(`${GUIDE} each scan can fail`, () => {
+  test("section 3: a called route that Uses lacks is found missing", () => {
+    assert.deepEqual(routesCalled("request(`/evidence/${encodeURIComponent(slug)}`)"), ["GET /evidence/:x"]);
+    assert.deepEqual(routesCalled('fetch(BASE + "/analytics", {\n  method: "POST",\n})'), ["POST /analytics"]);
+    assert.ok(!routesListed("## 3. Uses\n\nNone.\n\n## 4. x").includes("GET /evidence/:x"));
+  });
+
   test("row 1: a new fetch caller would differ from the known list", () => {
     assert.ok(callsFetch("export async function x() { return fetch('/a'); }"));
     assert.ok(!callsFetch("// fetch('/a') is only a comment\nexport const x = 1;"));

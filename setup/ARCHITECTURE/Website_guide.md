@@ -68,7 +68,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, the 
 
 ## 5. Layers
 
-A module uses only modules in its own layer or a lower one (MOD-8). `modules.json` sets the layer of each module.
+A module uses only modules in its own layer or a lower one (MOD-8). `modules.json` sets the layer of each module. A link is an import, a global, a script tag or a shell call. A route or table name in a Uses table is not a link, for layers or for cycles.
 
 | Layer | Name | Job |
 | :-- | :-- | :-- |

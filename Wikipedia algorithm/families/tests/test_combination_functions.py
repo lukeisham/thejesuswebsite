@@ -102,14 +102,33 @@ class TestShapeB(unittest.TestCase):
         # 3 × 0.5 = 1.5 → truncate → 1
         self.assertEqual(result["contribution"], 1)
 
-    def test_negative_total_cap(self) -> None:
+    def test_negative_name_cap_clamps_penalty(self) -> None:
+        """Signed penalty: -3 × 5 = -15 clamps at a name cap of -10 → -10."""
         result = shape_b_score(
-            name_count=5, per_name_weight=3, name_cap=10,
-            total_cap=-16, placement_multiplier=1.0,
+            name_count=5, per_name_weight=-3, name_cap=-10,
+            total_cap=0, placement_multiplier=1.0,
             balanced_debate_score=5,
         )
-        # 5×3 = 15, capped at 10, no placement mod, capped at -16 → stays 10
-        # Actually total_cap is -16, so max() → 10 since 10 > -16
+        self.assertEqual(result["raw_sum"], -10)
+        self.assertEqual(result["contribution"], -10)
+
+    def test_negative_total_cap_clamps_penalty(self) -> None:
+        """Signed penalty: -3 × 6 = -18 under a -30 name cap, ×2 = -36, clamps at -16."""
+        result = shape_b_score(
+            name_count=6, per_name_weight=-3, name_cap=-30,
+            total_cap=-16, placement_multiplier=2.0,
+            balanced_debate_score=5,
+        )
+        self.assertEqual(result["after_placement"], -36.0)
+        self.assertEqual(result["contribution"], -16)
+
+    def test_positive_name_cap_still_clamps_bonus(self) -> None:
+        """A positive cap keeps clamping from above: 5 × 3 = 15, capped at 10."""
+        result = shape_b_score(
+            name_count=5, per_name_weight=3, name_cap=10,
+            total_cap=0, placement_multiplier=1.0,
+            balanced_debate_score=5,
+        )
         self.assertEqual(result["contribution"], 10)
 
     def test_imbalance_surcharge(self) -> None:

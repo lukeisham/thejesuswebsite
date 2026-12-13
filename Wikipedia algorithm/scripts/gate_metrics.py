@@ -1,9 +1,10 @@
-"""Candidate gate metrics for the paragraph head (issue #231).
+"""Candidate gate metrics for the paragraph head.
 
 Called by train_agreement_head.py, which scores tier-state predictions against
 tier-state targets. The gate is Cohen's kappa plus a floor on minority recall
-(minority = every article whose target state is not clear_split). The pass
-value and the floor are not set here; they are Luke's decision.
+(minority = every article whose target state is not clear_split). The values
+in this file are provisional and activate no head; the ruling is in
+Wikipedia algorithm/Classifier_decisions.md.
 
 kappa and accuracy come from jev_pilot_report.py, so one definition of kappa
 serves the labeller comparison and the gate.
@@ -16,6 +17,13 @@ from scripts.jev_pilot_report import accuracy, cohen_kappa
 BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 42
 MAJORITY_STATE = "clear_split"
+
+# Provisional pass values. Kappa, not accuracy, is the gate because always
+# guessing clear_split scores high accuracy and 0 kappa. Change these only
+# with a new ruling in Classifier_decisions.md, or reports will judge heads by
+# a different bar.
+KAPPA_PASS = 0.40
+MINORITY_RECALL_FLOOR = 0.50
 
 
 def macro_f1(gold: list[str], predicted: list[str]) -> float:

@@ -227,7 +227,7 @@ balanced-debate presence are used as indirect signals.
 
 ### 🥇 2.7 Gold set — frozen, single-rater, segmentation-mismatched
 
-- **39 classifier articles** with per-paragraph data/interpretation/neither labels
+- **36 classifier articles** with per-paragraph data/interpretation/neither labels
 - **197 vector-family rows** across 10 families
 - **37 negative controls** (old keyword detector misfires the vector system must not repeat)
 - Labelled by 14 independent agents reading rendered Wikipedia pages
@@ -377,7 +377,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 
 | File | Contents |
 |---|---|
-| `gold-set-section-classifier.csv` | 39 articles with per-paragraph labels + tier assignments |
+| `gold-set-section-classifier.csv` | 36 articles with per-paragraph labels + tier assignments |
 | `gold-set-vector-families.csv` | 197 rows across 10 families: per-article signal-fires judgement |
 | `gold-set-negative-controls.csv` | 37 cases where old keyword detector misfired — regression test set |
 

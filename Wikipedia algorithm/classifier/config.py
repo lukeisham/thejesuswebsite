@@ -87,7 +87,7 @@ t_register: float = 0.15
 
 # Clean-split threshold: an article whose separation ratio >= t_sep
 # is treated as having a clear data/interpretation split.
-# Placeholder until calibrate.py sets it on the gold set.
+# Comes from the centroid calibration sweep (CLASSIFIER_DIAGNOSIS.md §D.4).
 t_sep: float = 0.50
 
 # Minimum number of labelled paragraphs (data or interpretation, not other)

@@ -382,7 +382,7 @@
       <div class="when">Issue #231</div>
       <div class="what">
         <h3>Trained paragraph head reaches 0.776–0.788<span class="flag warn">Not active</span></h3>
-        <p>A linear probe trained on raw embeddings beats the 0.671 store-scoring baseline, but still falls short of the 0.85 gate. It is not turned on. A decision on its scope is still open.</p>
+        <p>A linear probe trained on raw embeddings beats the 0.671 store-scoring baseline. It is not turned on. The 0.85 accuracy gate it was first judged by is retired (D-046). A decision on its scope is still open.</p>
       </div>
     </div>
 
@@ -405,8 +405,8 @@
 
     <div class="issue">
       <span class="id">#163</span>
-      <strong>Classifier accuracy still fails its gate.</strong>
-      <p>The classifier's own tier accuracy (0.641–0.667) stays under the 0.85 gate. <code>ALGORITHM_GUIDE_the_what.md</code> and <code>ALGORITHM_GUIDE_the_how.md</code> call this resolved by the LLM-label switch, but <code>VALIDATION_REPORT.md</code> and <code>OPERATOR_GUIDE.md</code> still describe the classifier as what ships. These documents need to agree.</p>
+      <strong>No trained paragraph head is active.</strong>
+      <p>The classifier's own tier accuracy was measured at 0.641–0.667. The 0.85 accuracy gate is retired (D-046). A paragraph head now needs tier kappa 0.40 or more, and recall 0.50 or more on articles that are not <code>clear_split</code>. These values are provisional, and no head is activated. <code>ALGORITHM_GUIDE_the_what.md</code> and <code>ALGORITHM_GUIDE_the_how.md</code> call this resolved by the LLM-label switch, but <code>VALIDATION_REPORT.md</code> and <code>OPERATOR_GUIDE.md</code> still describe the classifier as what ships. These documents need to agree.</p>
     </div>
 
     <div class="issue">

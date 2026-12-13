@@ -5,6 +5,8 @@
 > (how to run a calibration, what the live thresholds are), see
 > `ALGORITHM_GUIDE_the_how.md` instead — this file is historical/diagnostic,
 > not a maintained reference.
+>
+> Gold-set size: the gold set had 39 rows at the run recorded below. It now has 36 rows. The result numbers are not restated.
 
 ## Dependency Footprint Measurement
 

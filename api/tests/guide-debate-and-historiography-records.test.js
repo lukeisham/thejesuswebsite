@@ -18,7 +18,7 @@ const route = read("api/routes/responses.js");
 const listPage = read("admin/historiography/index.html");
 const newPage = read("admin/historiography/new.html");
 const editPage = read("admin/historiography/edit-[id].html");
-const adminHelper = read("admin/assets/js/admin.js");
+const challengeListHelper = read("admin/debate/challenge-list.js");
 const challengeModels = ["popular", "academic"].map((kind) => read(`api/models/${kind}-challenges.model.js`));
 
 const found = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
@@ -112,15 +112,15 @@ function offersEveryChallenge(helperText, modelTexts) {
 
 describe(`${GUIDE} row 4: the response editors offer every challenge`, () => {
   test("the helper reads both admin lists", () => {
-    assert.ok(offersEveryChallenge(adminHelper, challengeModels), `The challenge list is incomplete. Rule: ${GUIDE}, row 4.`);
+    assert.ok(offersEveryChallenge(challengeListHelper, challengeModels), `The challenge list is incomplete. Rule: ${GUIDE}, row 4.`);
   });
 
   test("a public list or a published filter is rejected", () => {
-    const publicRead = adminHelper.replace('"/popular-challenges/admin"', '"/popular-challenges"');
+    const publicRead = challengeListHelper.replace('"/popular-challenges/admin"', '"/popular-challenges"');
     assert.ok(!offersEveryChallenge(publicRead, challengeModels));
     const filtered = challengeModels.map((text) =>
       text.replace(/(function getAllAdmin\(\) \{)/, "$1 // published_draft = 1\n"),
     );
-    assert.ok(!offersEveryChallenge(adminHelper, filtered));
+    assert.ok(!offersEveryChallenge(challengeListHelper, filtered));
   });
 });

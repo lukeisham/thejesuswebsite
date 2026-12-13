@@ -273,56 +273,6 @@ Admin.unpublishItem = async function (type, id) {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Cross-type challenge helpers (used by Response forms/list to resolve
-   challenge_id → title + type when a response can reference either kind)
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Merge two challenge arrays into a new array. It also writes `type` onto each
- * input item.
- * @param {Array} popularItems
- * @param {Array} academicItems
- * @returns {Array} merged array with `type` property added to each item
- */
-function mergeChallenges(popularItems, academicItems) {
-  var merged = [];
-  if (Array.isArray(popularItems)) {
-    for (var i = 0; i < popularItems.length; i++) {
-      var item = popularItems[i];
-      item.type = "popular";
-      merged.push(item);
-    }
-  }
-  if (Array.isArray(academicItems)) {
-    for (var j = 0; j < academicItems.length; j++) {
-      var aItem = academicItems[j];
-      aItem.type = "academic";
-      merged.push(aItem);
-    }
-  }
-  return merged;
-}
-
-/**
- * Fetch all challenges from both kinds, drafts included, and return a merged
- * array. Each item has `type: 'popular'` or `type: 'academic'`.
- *
- * The response editors under admin/debate/ send `challenge_id: null` when the
- * stored challenge is not among the options, so the list must hold every
- * challenge. The public list routes hold published rows only and rename
- * `challenge_title`. The admin routes send plain arrays of raw rows.
- * @returns {Promise<Array>}
- */
-Admin.getAllChallenges = async function () {
-  var popularItems = await Admin.api.get("/popular-challenges/admin");
-  var academicItems = await Admin.api.get("/academic-challenges/admin");
-  return mergeChallenges(popularItems, academicItems);
-};
-
-// Expose the pure mergeChallenges helper for tests (JS-2).
-Admin.mergeChallenges = mergeChallenges;
-
-/* ─────────────────────────────────────────────────────────────────────────────
    Image upload helper
    ───────────────────────────────────────────────────────────────────────────── */
 

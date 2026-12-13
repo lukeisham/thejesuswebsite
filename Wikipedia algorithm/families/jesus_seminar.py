@@ -1,20 +1,20 @@
-"""Jesus-Seminar vector family (§3.1.6).
+"""Jesus-Seminar vector family.
 
 Detects Jesus-Seminar-affiliated framing (critical-but-historicist scholarship
 presented as settled rather than contested). Uses a fixed name list (Funk,
-Crossan, Borg) for count. Same modifiers as mythicist but lighter cap:
-−3 per author capped at −6. Placement multiplier and imbalance surcharge apply.
+Crossan, Borg) for count. Same arithmetic as mythicist with a lighter name cap.
+Placement multiplier and imbalance surcharge apply.
 
-Max −6×2−2 = −14.
+Signed arithmetic and caps live in config.py. Worst case is JESUS_SEMINAR_MAX
+(-14): a name cap of -6 doubled, then the -2 imbalance surcharge.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     JESUS_SEMINAR_NAMES,
-    JESUS_SEMINAR_CAP_PER_AUTHOR,
-    JESUS_SEMINAR_TOTAL_CAP,
+    JESUS_SEMINAR_PER_AUTHOR,
+    JESUS_SEMINAR_NAME_CAP,
     JESUS_SEMINAR_MAX,
     IMBALANCE_SURCHARGE,
     PLACEMENT_DATA_MULTIPLIER,
@@ -43,7 +43,7 @@ def score(
 
     Args:
         article_text: Full article body text.
-        paragraph_labels: Per-paragraph labels from Plan 4.
+        paragraph_labels: Per-paragraph section labels ('data', 'interpretation', etc.).
         balanced_debate_score: The balanced-debate family's contribution.
         embedder: Shared Embedder instance.
         store: Pre-loaded VectorStore. Loaded if not provided.
@@ -70,11 +70,11 @@ def score(
         result = score_span(article_text, store, embedder, t_fire=t_fire)
         framing_fires = result["fires"]
 
-    # Shape B with Jesus-Seminar-specific caps.
+    # Shape B with signed Jesus-Seminar weight and name cap. The name cap is a total.
     sb = shape_b_score(
         name_count=name_count,
-        per_name_weight=JESUS_SEMINAR_CAP_PER_AUTHOR,
-        name_cap=JESUS_SEMINAR_TOTAL_CAP,
+        per_name_weight=JESUS_SEMINAR_PER_AUTHOR,
+        name_cap=JESUS_SEMINAR_NAME_CAP,
         total_cap=JESUS_SEMINAR_MAX,
         placement_multiplier=multiplier,
         balanced_debate_score=balanced_debate_score,

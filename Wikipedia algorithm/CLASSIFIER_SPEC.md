@@ -44,9 +44,11 @@ If both thresholds are met, the stronger score wins.
 ### Thresholds
 | Parameter | Default | Calibrated | Description |
 |---|---|---|---|
-| `t_data` | 0.60 | After calibration | Minimum similarity for data labelling |
-| `t_interp` | 0.60 | After calibration | Minimum similarity for interpretation labelling |
-| `t_sep` | 0.70 | After calibration | Clean-split threshold for tier assignment |
+| `t_data` | 0.60 | 0.60, centroid rule (CLASSIFIER_DIAGNOSIS.md §D.4) | Minimum similarity for data labelling |
+| `t_close` | 0.60 | 0.60, centroid rule (CLASSIFIER_DIAGNOSIS.md §D.4) | Minimum similarity for close labelling |
+| `t_interp` | 0.45 | 0.45, centroid rule (CLASSIFIER_DIAGNOSIS.md §D.4) | Minimum similarity for interpretation labelling |
+| `t_register` | 0.15 | 0.15, centroid rule (CLASSIFIER_DIAGNOSIS.md §D.4) | Minimum register score for a paragraph to be class-bearing |
+| `t_sep` | 0.50 | 0.50, centroid rule (CLASSIFIER_DIAGNOSIS.md §D.4) | Clean-split threshold for tier assignment |
 | `N_min` | 3 | — | Minimum class-bearing paragraphs for classification |
 | `k` | 5 | — | Nearest neighbours to retrieve per store |
 

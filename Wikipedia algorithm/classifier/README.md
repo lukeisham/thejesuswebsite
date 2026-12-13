@@ -1,6 +1,8 @@
 # Classifier model
 
-## Provenance
+Records where the classifier's ONNX model comes from, and how to restore the one file that git excludes. Pinning the source and hash keeps every checkout on the same model.
+
+## 1. Provenance
 
 | Field       | Value                                                                 |
 |-------------|-----------------------------------------------------------------------|
@@ -9,22 +11,22 @@
 | Upstream    | <https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2>       |
 | ONNX export | <https://huggingface.co/optimum/all-MiniLM-L6-v2>                     |
 | File        | `model.onnx`                                                          |
-| Size        | 87 MB                                                                 |
+| Size        | 87 MB (FP32)                                                          |
 | SHA-256     | `4a64cee3d4134bbdc86eed96e1a660efec58975417204ecfcf134140edb6e0e2`    |
 | Vocab       | `vocab.txt` (226 KB, tracked in git)                                  |
 
-## Why `model.onnx` is the only excluded file
+## 2. Why `model.onnx` is the only excluded file
 
 At 87 MB, `model.onnx` is a third-party binary blob. It is fully reproducible
-from the upstream Hugging Face Hub sources — it is not a hand-authored asset.
-Shipping it via git would permanently bloat repository history. Every other
-file in this directory (`vocab.txt`, `config.py`, `tokenizer.py`, `scorer.py`,
-`labeler.py`, etc.) is human-authored source code under ~20 KB and is tracked.
+from the upstream Hugging Face Hub sources, so it is not a hand-authored asset.
+Committing it would permanently bloat the repository history. The other files
+in `classifier/model/`, including `vocab.txt`, are tracked in git.
 
-## Recovery
+## 3. Recovery
+
+**Run from:** the repo root, the folder that contains `Wikipedia algorithm/`.
 
 ```bash
-# From the repo root:
 bash Wikipedia\ algorithm/scripts/fetch-classifier-model.sh
 ```
 

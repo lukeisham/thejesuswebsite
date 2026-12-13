@@ -587,7 +587,7 @@ def calibrate_with_held_out(
 ) -> dict:
     """Calibrate on a train split and evaluate on a held-out test split.
 
-    This addresses the overfitting concern with the 39-article gold set:
+    This addresses the overfitting concern with the small gold set:
     `choose_best()` picks the highest in-sample accuracy and reports it as
     the result, which is an optimistic estimate. With ~255 LLM-labelled
     articles, we can finally calibrate on one split and report accuracy on
@@ -726,7 +726,7 @@ def _build_calibration_appendix(best: dict, all_results: list[dict],
 Article-tier calibration (below) is the primary acceptance measure — see
 CLASSIFIER_DIAGNOSIS.md §C for the standing, automatic paragraph-level
 evaluation harness (Phase 2), which reports confusion matrices, per-class
-precision/recall/F1, and `neither`-rate against 39 gold-set articles plus
+precision/recall/F1, and `neither`-rate against the gold-set articles plus
 `gold-set-three-tier.csv`, with its coverage limits stated explicitly.
 Full corpus-wide (1,219-label) per-paragraph agreement remains unmeasurable
 directly — see CLASSIFIER_DIAGNOSIS.md §C.4 for why — so §C's aligned-6 and
@@ -1162,6 +1162,7 @@ def run_paragraph_level_evaluation(
         "corpus_wide": corpus_wide,
         "aligned_six": aligned_result,
         "three_tier": three_tier_result,
+        "n_gold_articles": len(gold_paragraph_labels),
     }
 
 
@@ -1185,6 +1186,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
     cw = result["corpus_wide"]
     a6 = result["aligned_six"]
     tt = result["three_tier"]
+    n_gold = result["n_gold_articles"]
 
     lines: list[str] = []
     lines.append(DIAGNOSIS_C_HEADER)
@@ -1223,7 +1225,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
         f"paragraph labels ({a6['n_paragraphs']}/1219 = "
         f"{a6['n_paragraphs']/1219:.1%}) — the only paragraphs where the classifier's "
         f"own segmentation exactly matches gold's paragraph count "
-        f"({a6['n_articles']}/39 articles: {', '.join(ALIGNED_ARTICLES)}). "
+        f"({a6['n_articles']}/{n_gold} articles: {', '.join(ALIGNED_ARTICLES)}). "
         "The remaining gold labels cannot be index-aligned; see §C.4 for why."
     )
     lines.append("")
@@ -1262,7 +1264,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
         "validates the close-analysis (Tier 2) store directly against a human "
         "label, since gold-set-section-classifier.csv only distinguishes "
         "data/interpretation/neither. Coverage caveat: only 9 of "
-        "gold-set-three-tier.csv's 45 article titles overlap with the 39-article "
+        f"gold-set-three-tier.csv's 45 article titles overlap with the {n_gold}-article "
         "gold-set-section-classifier.csv, and 130/136 rows are paragraph_index "
         "0-2 (ledes/openings) — this is a different, opening-skewed sample, not "
         "a text-bearing subset of the 1,219-label corpus."
@@ -1307,7 +1309,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
     lines.append(
         "`gold-set-section-classifier.csv`'s `per_paragraph_labels` column carries "
         "labels only, no paragraph text — so there is nothing to text-match "
-        "against for the 33/39 articles whose classifier-side paragraph count "
+        f"against for the 33/{n_gold} articles whose classifier-side paragraph count "
         "doesn't match gold's (see CLASSIFIER_DIAGNOSIS.md §A.1, "
         "VALIDATION_REPORT.md). Re-deriving the original labellers' paragraph "
         "segmentation is not reproducible after the fact: "
@@ -1317,7 +1319,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
         "paragraphs at different points (e.g. infobox/caption text, collapsed "
         "sections) with no recorded mapping between them. `gold-set-three-tier.csv` "
         "(§C.3) was checked as a text-matching bridge — it carries `paragraph_text` "
-        "— but for the 9 article titles it shares with the 39-article gold set, "
+        f"— but for the 9 article titles it shares with the {n_gold}-article gold set, "
         "none of its 31 paragraph texts appear verbatim, as a substring, or as a "
         "close fuzzy match (difflib, cutoff=0.6) in the corresponding live-fetched "
         "paragraphs; Wikipedia article text has drifted since the gold set was "

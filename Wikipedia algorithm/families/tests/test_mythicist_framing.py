@@ -34,6 +34,33 @@ class TestMythicistFraming(unittest.TestCase):
         )
         self.assertTrue(result.get("imbalance_applied", False))
 
+    def test_one_name_doubled_debate_nonzero_is_minus_six(self) -> None:
+        """One name: -3, ×2 (data label) = -6, no surcharge."""
+        result = score(
+            "Richard Carrier argues that Jesus was a mythical figure.", ["data"],
+            {}, 3, embedder=None,
+        )
+        self.assertEqual(result["placement_multiplier"], 2.0)
+        self.assertEqual(result["contribution"], -6)
+
+    def test_three_names_doubled_no_debate_is_minus_sixteen(self) -> None:
+        """Three names: -9 clamps at -7, ×2 = -14, surcharge -2 = -16 (MYTHICIST_MAX)."""
+        result = score(
+            "Richard Carrier, Robert M. Price and Earl Doherty all argue the point.",
+            ["data"], {}, 0, embedder=None,
+        )
+        self.assertEqual(result["name_count"], 3)
+        self.assertEqual(result["contribution"], -16)
+
+    def test_one_name_halved_debate_nonzero_is_minus_one(self) -> None:
+        """One name in interpretation only: -3 × 0.5 = -1.5, truncated toward zero to -1."""
+        result = score(
+            "Richard Carrier argues that Jesus was a mythical figure.",
+            ["interpretation"], {}, 3, embedder=None,
+        )
+        self.assertEqual(result["placement_multiplier"], 0.5)
+        self.assertEqual(result["contribution"], -1)
+
 
 if __name__ == "__main__":
     unittest.main()

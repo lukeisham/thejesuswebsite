@@ -1,7 +1,6 @@
 # Wikipedia Ranking — Operator Guide
 
-What to say to an LLM to operate the scoring pipeline. For how it works, see
-`ALGORITHM_GUIDE_the_what.md` and `ALGORITHM_GUIDE_the_how.md`.
+Tells an operator which words to say to an LLM to change weights, articles or scoring rules, and how to report a scoring error, without reading the code.
 
 ---
 
@@ -12,9 +11,9 @@ What to say to an LLM to operate the scoring pipeline. For how it works, see
 Six places must move together. An LLM following `skill.md` STEP 0b will touch
 all of them — name the files if you want to be explicit:
 
-1. 📖 **`ALGORITHM_GUIDE_the_what.md` §9** — the weight value. Single source of truth.
-2. 🔍 **`scripts/extract.js`** — only if the change alters what counts as a hit.
-3. 🧮 **`scripts/rank_engine.py`** — the scoring formula. For row 3, also `classifier/config.py`, `classifier/llm_labels.py` (LLM-to-bucket-labels conversion), and `labels-corpus.json` (the LLM-labelled corpus). Regenerate bucket labels with `python3 scripts/export_bucket_labels.py`.
+1. 📖 **Weights table in `ALGORITHM_GUIDE_the_what.md`** (Stage 3 — Ranking criteria) — the weight value. Single source of truth.
+2. 🔍 **`setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/extract.js`** — only if the change alters what counts as a hit.
+3. 🧮 **`setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py`** — the scoring formula. For row 3, also `classifier/config.py`, `classifier/llm_labels.py` (LLM-to-bucket-labels conversion), and `labels-corpus.json` (the LLM-labelled corpus). Regenerate bucket labels from `Wikipedia algorithm/` with `python3 scripts/export_bucket_labels.py`.
 4. 📐 **`vector-family-thresholds.yaml`** — for any vector-scored signal.
 5. 🏅 **Gold-set CSVs** — re-verify acceptance gates against frozen labels.
 6. 🗂️ **`vector-stores/`** — only if the store's firing criteria change, not just its weight.
@@ -43,7 +42,7 @@ You'll get a review gate before anything is written.
 
 ## 3. 🐛 Spot-checking and reporting bugs
 
-### 🔎 Spot-check an article
+### 3.1 🔎 Spot-check an article
 
 1. Open `Wikipedia Articles - Scoring Detail.csv`, find the article.
 2. Compare each signal's **contribution** against its **cap**. Full cap where it
@@ -53,7 +52,7 @@ You'll get a review gate before anything is written.
 4. For vector signals, check raw counts in the CSV: non-zero raw + zero capped =
    threshold too strict; zero raw + non-zero capped = dormant fallback firing.
 
-### 🚨 False positive
+### 3.2 🚨 False positive
 
 Signal fired when it shouldn't have.
 
@@ -66,7 +65,7 @@ Signal fired when it shouldn't have.
 
 **Report:** *"Row 1 (manuscripts) is +6 on 'X' but it names no manuscripts — false positive."*
 
-### 🤫 Silent failure
+### 3.3 🤫 Silent failure
 
 Signal didn't fire when it should have. Harder to spot — no error, just grey.
 
@@ -79,16 +78,16 @@ Signal didn't fire when it should have. Harder to spot — no error, just grey.
 
 **Report:** *"Row 4 (commentaries) is 0 on 'Sermon on the Mount' but it cites commentaries — silent failure."*
 
-### 📝 What happens next
+### 3.4 📝 What happens next
 
-Logged as a row in `setup/issues.md` (file, description, rule, date, status).
+Logged as a row in `setup/ISSUES/issues.md`.
 
 - **Obvious fix** (typo, missing keyword): fix + log as `resolved`.
 - **Needs digging** (thresholds, classifier): log as `open` with the article URL.
 
-### 🩺 Check first
+### 3.5 🩺 Check first
 
 - `PENDING_SIGNAL_KEYS` in `api/scripts/import-wikipedia-scoring.js` — grey on a pending signal is expected.
 - `vector-family-thresholds.yaml` — `precision: 0.0` = dormant fallback, not broken.
-- `setup/issues.md` — may already be logged.
-- `classifier/config.py` — muddled scores -5 (the worst outcome), one_sided/unclassifiable score 0. This is the settled target weight (propagated 2026-07-31), not a bug. The classifier's own tier accuracy (0.641) is still below its 0.85 gate — see `setup/issues.md` #163.
+- `setup/ISSUES/issues.md` — may already be logged.
+- `classifier/config.py` — muddled scores -5 (the worst outcome), one_sided/unclassifiable score 0. This is the settled target weight, not a bug. The paragraph head's gate is provisional: tier kappa 0.40 and recall 0.50 on non-clear_split articles (D-046 in `Classifier_decisions.md`). No head is activated.

@@ -549,8 +549,12 @@ describe(`converted module guides (TEST-10)`, () => {
   });
 
   test("Uses makes no cycle between converted modules, except the known ones (MOD-5)", () => {
+    // Route and table rows are no code link (D-107), the same as the layer check.
     const edges = (m) =>
-      rows(m.guide, "3. Uses").map((row) => moduleForCell(row[2])).filter((o) => o && converted.includes(o));
+      rows(m.guide, "3. Uses")
+        .filter(countsForLayers)
+        .map((row) => moduleForCell(row[2]))
+        .filter((o) => o && converted.includes(o));
     assert.deepEqual(unknownCycles(converted, edges, CYCLE_BASELINE), [], "MOD-5: modules depend on each other.");
   });
 });
@@ -578,7 +582,6 @@ function unknownCycles(nodes, edges, known) {
 const UPWARD_BASELINE = {
   "scripts/sync-vector-sidecar.sh uses scripts/pm2-apply.js": "issue 457",
   "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md uses Deploy and server": "issue 457",
-  "setup/ARCHITECTURE/wikipedia-quality-grid.md uses Deploy and server": "issue 458",
   "setup/ARCHITECTURE/admin-editor-parts.md uses Sources": "issue 460",
 };
 const CYCLE_BASELINE = {
@@ -617,6 +620,23 @@ function linkTargets(file) {
   return unique(found);
 }
 
+// A route or a table is not an import or a global, so its Uses row is no code link (D-107).
+const NON_CODE_KINDS = new Set(["route", "table"]);
+
+/** Whether one Uses row, as `[name, kind, owner]`, is a code link for the layer and cycle checks. */
+function countsForLayers([, kind]) {
+  const names = ticked(kind);
+  return !(names.length === 1 && NON_CODE_KINDS.has(names[0]));
+}
+
+/** The links from one module to the owners named in its Uses rows that count as code links (D-107). */
+function usesLinks(m, usesRows) {
+  return usesRows.filter(countsForLayers).flatMap((row) => {
+    const o = moduleForCell(row[2]);
+    return o && o !== m ? [{ from: m.name, to: o.name, file: m.guide, target: o.name }] : [];
+  });
+}
+
 /** Every link between two different modules: from the code, and from the Uses rows of converted guides. */
 const MODULE_LINKS = [
   ...linkFiles.flatMap((file) => {
@@ -626,12 +646,7 @@ const MODULE_LINKS = [
       .map((target) => ({ from: from.name, to: ownerOf.get(target)?.name, file, target }))
       .filter((link) => link.to && link.to !== from.name);
   }),
-  ...converted.flatMap((m) =>
-    rows(m.guide, "3. Uses").flatMap((row) => {
-      const o = moduleForCell(row[2]);
-      return o && o !== m ? [{ from: m.name, to: o.name, file: m.guide, target: o.name }] : [];
-    }),
-  ),
+  ...converted.flatMap((m) => usesLinks(m, rows(m.guide, "3. Uses"))),
 ];
 
 /** Keys "file uses target" of each link that points to a higher layer (MOD-8). */
@@ -682,6 +697,21 @@ describe("modules: layers (MOD-8)", () => {
     const has = (from, to) => MODULE_LINKS.some((l) => l.from === from && l.to === to);
     assert.ok(has("Arbor", "Visual placement"), "The scan missed a bridge import (Arbor to Visual placement).");
     assert.ok(has("Timeline", "Evidence records"), "The scan missed a model require (Timeline to Evidence records).");
+  });
+
+  test("D-107: a route or table Uses row is not a layer link; an export row is", () => {
+    const from = { name: "Public data access", guide: "setup/ARCHITECTURE/public-data-access.md" };
+    const usesRows = [
+      ["`GET /evidence`", "`route`", "Evidence records"],
+      ["`wikipedia_article_signals`", "`table`", "Deploy and server"],
+      ["`getEvidence`", "`export`", "Evidence records"],
+    ];
+    const targets = usesLinks(from, usesRows).map((l) => l.target);
+    assert.deepEqual(
+      targets,
+      ["Evidence records"],
+      "D-107: a route or table row made a layer link, or an export row was dropped.",
+    );
   });
 
   test("no module uses a module in a higher layer, except the known breaks", () => {

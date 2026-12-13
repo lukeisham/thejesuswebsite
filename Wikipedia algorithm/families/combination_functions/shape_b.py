@@ -1,15 +1,18 @@
-"""Shape B — List counts with modifiers (§3.4.1).
+"""Shape B: list counts with modifiers.
 
-Takes a fixed-name-list count, applies the placement multiplier from Plan 4's
-classifier labels (×2 outside interpretation, ×0.5 interpretation-only), then
-the imbalance surcharge (−2 if balanced-debate = 0). Truncates fractional results
-toward zero (§12.1).
+Takes a fixed-name-list count, applies the placement multiplier from the
+classifier's paragraph labels (×2 outside interpretation, ×0.5
+interpretation-only), then the imbalance surcharge (−2 if balanced-debate = 0).
+Truncates fractional results toward zero.
 
-Used by: mythicist-framing, jesus-seminar.
+All caps and weights are signed. Penalty families pass negative values, so
+the clamps work in the penalty direction.
+
+Used by: mythicist_framing.py, jesus_seminar.py. Their signed constants live
+in config.py; a sign error in either place flips every penalty to a bonus.
 """
 
 import math
-from typing import Optional
 
 
 def shape_b_score(
@@ -23,21 +26,23 @@ def shape_b_score(
 ) -> dict:
     """Compute a Shape B contribution from name-list counts plus modifiers.
 
-    Order of operations (§12.1):
-      1. Count names × per-name weight, capped per name.
-      2. Apply placement multiplier (×2 or ×0.5).
-      3. Truncate toward zero.
-      4. Apply total cap.
-      5. Apply imbalance surcharge if balanced-debate = 0.
+    Order of operations:
+      1. Multiply the name count by the per-name weight.
+      2. Clamp that sum at the name cap (signed: a positive cap clamps from
+         above, a negative cap clamps from below).
+      3. Apply the placement multiplier.
+      4. Truncate toward zero.
+      5. Clamp at the total cap (signed, same direction rule).
+      6. Apply the imbalance surcharge if balanced-debate = 0.
 
     Args:
         name_count: Number of distinct named authors detected.
-        per_name_weight: Points per named author.
-        name_cap: Maximum per-author contribution before summation.
-        total_cap: Maximum total contribution (absolute value).
+        per_name_weight: Signed points per named author (negative for penalties).
+        name_cap: Signed cap on the summed per-name contribution. Zero means no cap.
+        total_cap: Signed cap on the contribution after truncation. Zero means no cap.
         placement_multiplier: ×2 outside interpretation, ×0.5 interpretation-only.
         balanced_debate_score: The balanced-debate family's contribution (0 = no debate).
-        imbalance_surcharge: Additional penalty when balanced-debate = 0.
+        imbalance_surcharge: Signed extra amount added when balanced-debate = 0.
 
     Returns:
         Dict with:
@@ -51,10 +56,12 @@ def shape_b_score(
     raw_sum = name_count * per_name_weight
     if name_cap > 0:
         raw_sum = min(raw_sum, name_cap)
+    elif name_cap < 0:
+        raw_sum = max(raw_sum, name_cap)
 
     after_placement = raw_sum * placement_multiplier
 
-    # Truncate toward zero (§12.1): remove the fractional part toward zero.
+    # Truncate toward zero: floor for positives, ceil for negatives.
     if after_placement > 0:
         after_truncation = math.floor(after_placement)
     elif after_placement < 0:
@@ -62,7 +69,6 @@ def shape_b_score(
     else:
         after_truncation = 0
 
-    # Apply total cap.
     if total_cap != 0:
         if total_cap > 0:
             after_truncation = min(after_truncation, total_cap)
@@ -72,7 +78,6 @@ def shape_b_score(
     contribution = after_truncation
     imbalance_applied = False
 
-    # Imbalance surcharge: if balanced-debate = 0, apply extra penalty.
     if balanced_debate_score == 0:
         contribution += imbalance_surcharge
         imbalance_applied = True
