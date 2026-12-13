@@ -8,7 +8,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | :-- | :-- | :-- |
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
-| Resource rows with `item_type`, `resource_title`, `resource_url` and `resource_description` | `service` | Public data access |
+| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description` and `primary_verse` | `service` | Public data access |
 | Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes

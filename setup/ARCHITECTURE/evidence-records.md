@@ -22,7 +22,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence/admin` | `route` | Collections |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `ALL_COLUMNS` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Publishing, Timeline |
+| `evidence` | `table` | Arbor, Collections, Maps, Publishing, Resource records, Timeline |
 
 ## 3. Uses
 

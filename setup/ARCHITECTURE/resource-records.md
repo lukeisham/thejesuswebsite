@@ -28,6 +28,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
+| `evidence` | `table` | Evidence records |
 | `pickWritable`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |

@@ -52,20 +52,25 @@ const VALID_ITEM_TYPES = ['item', 'subheading'];
 // database/schema.sql), so an edit here would last only until the next change.
 const EVIDENCE_OWNED_COLUMNS = ['resource_title', 'resource_url', 'published_draft', 'item_type'];
 
+// The verse stays on the evidence record, so a linked row reads it at request
+// time. frontend/assets/js/resources.js prints it after the title.
+const PRIMARY_VERSE =
+    '(SELECT primary_verse FROM evidence WHERE evidence.id = resources.evidence_id) AS primary_verse';
+
 /**
  * Get all resources for a specific list, ordered by sort_order.
  * Parked items are excluded — list_key alone is not proof of membership.
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible).
+ * When they are absent, returns a flat array.
  */
 function getByListKey(listKey, filters = {}) {
     if (!VALID_LIST_KEYS.includes(listKey)) return [];
 
     const { page, limit } = filters;
     const itemsSql =
-        'SELECT ' + ALL_COLUMNS + ' FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id';
+        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
     const countSql =
         'SELECT COUNT(*) AS total FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0';
 

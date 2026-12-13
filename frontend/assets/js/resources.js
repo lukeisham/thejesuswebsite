@@ -13,7 +13,6 @@ import { setSEO } from "./seo.js";
 import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
 
-// Valid list keys from the schema
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
   "parables",
@@ -32,7 +31,6 @@ const VALID_LIST_KEYS = [
   "sources",
 ];
 
-// Human-readable labels for each key
 const LIST_KEY_LABELS = {
   "sermons-and-sayings": "Sermons & Sayings",
   parables: "Parables",
@@ -312,12 +310,17 @@ function buildResourceItem(item, ordinal) {
       ></a>`
     : html`${item.resource_title}`;
 
+  // Only a row linked to an evidence record has a verse.
+  const verseHTML = item.primary_verse
+    ? html` <span class="resource-verse">(${item.primary_verse})</span>`
+    : "";
+
   const li = document.createElement("li");
   li.className = "resource-item";
   li.innerHTML = html`
     <span class="resource-ordinal">${ordinal}</span>
     <div class="resource-content">
-      <div class="resource-title">${titleHTML}</div>
+      <div class="resource-title">${titleHTML}${verseHTML}</div>
       ${item.resource_description
         ? html`<p class="resource-description">
             ${item.resource_description}

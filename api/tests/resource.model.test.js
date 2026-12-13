@@ -1,8 +1,7 @@
 // Resource model tests — uses node:test + node:assert with an in-memory
 // SQLite database. Tests getByListKey filtering/ordering, getByListKey
-// pagination (API-8), and confirms getAllPublishedByListKey (untouched by
-// API-8 — see the plan's note on grouped-summary rows) still returns its
-// grouped-summary shape.
+// pagination (API-8) and the grouped-summary shape of
+// getAllPublishedByListKey.
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -161,6 +160,19 @@ function seedEvidence(published = 1) {
 const rowsOf = (listKey) => resourceModel.getByListKeyAdmin(listKey);
 
 describe("resource: rows linked to an evidence record", () => {
+  test("a public list row carries its record's primary verse, and an unlinked row none", () => {
+    clearAll();
+    testDb.exec("DELETE FROM evidence");
+    const { lastInsertRowid: id } = testDb
+      .prepare("INSERT INTO evidence (title, slug, primary_verse, published_draft) VALUES ('Verse record', 'verse-record', 'Psalm 1:1', 1)")
+      .run();
+    resourceModel.setEvidenceLists({ id, title: "Verse record", slug: "verse-record", published_draft: 1 }, ["miracles"]);
+    resourceModel.create({ list_key: "miracles", resource_title: "Plain", sort_order: 9, published_draft: 1 });
+
+    const verses = resourceModel.getByListKey("miracles").map((row) => row.primary_verse);
+    assert.deepStrictEqual(verses, ["Psalm 1:1", null]);
+  });
+
   beforeEach(() => {
     clearAll();
     testDb.exec("DELETE FROM evidence");
