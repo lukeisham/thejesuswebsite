@@ -19,6 +19,7 @@
         <script defer src="../assets/js/admin-image-picker.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
+        <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
     </head>
     <body>
         <div class="admin-shell">
@@ -275,6 +276,10 @@
                                 >
                             </div>
                         </div>
+
+                        <resource-lists-field
+                            id="evidence-resource-lists"
+                        ></resource-lists-field>
 
                         <div
                             class="admin-form-card"
@@ -594,6 +599,11 @@
 
                 AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
+                const listsField = document.getElementById(
+                    "evidence-resource-lists",
+                );
+                listsField.show();
+
                 function clearErrors() {
                     formError.style.display = "none";
                     formError.textContent = "";
@@ -723,6 +733,7 @@
                                 .value,
                         ),
                         mla_source_ids: mlaSourcesPanel.getSelectedIds(),
+                        resource_list_keys: listsField.selectedKeys,
                     };
                 }
 

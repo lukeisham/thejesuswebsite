@@ -16,6 +16,11 @@ function isInvalidListKeyError(error) {
   return error && error.code === ERRORS.INVALID_LIST_KEY.code;
 }
 
+// Same mapping for a move that would list one evidence record twice.
+function isDuplicateMemberError(error) {
+  return error && error.code === ERRORS.DUPLICATE_LIST_MEMBER.code;
+}
+
 // Same mapping for an invalid item_type ('item'/'subheading' only).
 function isInvalidItemTypeError(error) {
   return error && error.code === ERRORS.INVALID_RESOURCE_ITEM_TYPE.code;
@@ -37,7 +42,7 @@ router.get("/", (req, res) => {
 });
 
 // GET /resources/admin/holding-pen — every parked resource, across all lists
-// (admin only). Registered above /admin/:list_key... so it isn't shadowed.
+// (admin only).
 router.get("/admin/holding-pen", requireAuth, (req, res) => {
   try {
     const items = resourceModel.getHoldingPen();
@@ -132,6 +137,9 @@ router.put("/:id", requireAuth, (req, res) => {
     }
     if (isInvalidItemTypeError(error)) {
       return sendValidationError(res, "item_type", ERRORS.INVALID_RESOURCE_ITEM_TYPE);
+    }
+    if (isDuplicateMemberError(error)) {
+      return sendValidationError(res, "list_key", ERRORS.DUPLICATE_LIST_MEMBER);
     }
     console.error("PUT /resources/:id failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

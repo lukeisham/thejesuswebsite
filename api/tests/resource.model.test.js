@@ -148,3 +148,75 @@ describe("resource: getAllPublishedByListKey grouped-summary shape", () => {
     assert.equal(peopleGroup.count, 1);
   });
 });
+
+// ── Rows linked to an evidence record ───────────────────────────────────────
+
+function seedEvidence(published = 1) {
+  const result = testDb
+    .prepare("INSERT INTO evidence (title, slug, published_draft) VALUES ('Old Title', 'old-slug', ?)")
+    .run(published);
+  return testDb.prepare("SELECT id, title, slug, published_draft FROM evidence WHERE id = ?").get(result.lastInsertRowid);
+}
+
+const rowsOf = (listKey) => resourceModel.getByListKeyAdmin(listKey);
+
+describe("resource: rows linked to an evidence record", () => {
+  beforeEach(() => {
+    clearAll();
+    testDb.exec("DELETE FROM evidence");
+  });
+
+  test("each list gets one row at its end, and saving again keeps the row", () => {
+    seedResource({ list_key: "ot-verses", sort_order: 4 });
+    const evidence = seedEvidence();
+
+    resourceModel.setEvidenceLists(evidence, ["ot-verses", "miracles"]);
+    const [, linked] = rowsOf("ot-verses");
+    assert.equal(linked.sort_order, 5);
+    assert.equal(linked.resource_url, "/evidence/old-slug");
+
+    resourceModel.setEvidenceLists(evidence, ["ot-verses"]);
+    assert.equal(rowsOf("ot-verses")[1].id, linked.id);
+    assert.deepStrictEqual(resourceModel.getListKeysForEvidence(evidence.id), ["ot-verses"]);
+  });
+
+  test("title, slug and publish state follow the record", () => {
+    const evidence = seedEvidence();
+    resourceModel.setEvidenceLists(evidence, ["miracles"]);
+
+    testDb.prepare("UPDATE evidence SET title = 'New Title', slug = 'new-slug' WHERE id = ?").run(evidence.id);
+    const [row] = resourceModel.getByListKey("miracles");
+    assert.equal(row.resource_title, "New Title");
+    assert.equal(row.resource_url, "/evidence/new-slug");
+
+    testDb.prepare("UPDATE evidence SET published_draft = 0 WHERE id = ?").run(evidence.id);
+    assert.deepStrictEqual(resourceModel.getByListKey("miracles"), []);
+  });
+
+  test("an edit of the row keeps the record's values", () => {
+    resourceModel.setEvidenceLists(seedEvidence(0), ["miracles"]);
+    const [row] = rowsOf("miracles");
+
+    const updated = resourceModel.update(row.id, {
+      resource_title: "Typed",
+      published_draft: 1,
+      resource_description: "A note",
+    });
+    assert.equal(updated.resource_title, "Old Title");
+    assert.equal(updated.published_draft, 0);
+    assert.equal(updated.resource_description, "A note");
+  });
+
+  test("a move onto a list that holds the record is refused", () => {
+    resourceModel.setEvidenceLists(seedEvidence(), ["miracles", "events"]);
+    const [row] = rowsOf("miracles");
+    assert.throws(() => resourceModel.update(row.id, { list_key: "events" }), { code: "E-INPUT-044" });
+  });
+
+  test("deleting the record removes its rows", () => {
+    const evidence = seedEvidence();
+    resourceModel.setEvidenceLists(evidence, ["miracles"]);
+    testDb.prepare("DELETE FROM evidence WHERE id = ?").run(evidence.id);
+    assert.deepStrictEqual(rowsOf("miracles"), []);
+  });
+});

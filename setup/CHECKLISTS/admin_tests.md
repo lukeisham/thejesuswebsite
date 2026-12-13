@@ -937,3 +937,39 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 - [ ] TEST-10 — `api/tests/guide-node-cluster-logic.test.js` has the six rows, the failure messages name rule, file, line and guide, and every exception has a reason.
 - [ ] CSS and SQL rules — not touched.
 
+## Validation: Show evidence records in resource lists
+**Plan:** evidence-resource-lists.md
+**Date:** 2026-12-13
+
+### Manual checks
+- [ ] Tick OT Verses and one other list on a record, save, reload: both stay ticked
+- [ ] Each ticked list shows one row, titled as the record, marked "From evidence"
+- [ ] Drag the row under a subheading, save: the public page keeps that place
+- [ ] Rename the record: the list row and its link follow
+- [ ] Unpublish the record: the row leaves the public page
+- [ ] Untick a list: the row leaves that list only
+- [ ] Drag the record in the timeline editor: its ticks stay
+- [ ] "+ Add Item" rows still edit and publish as before
+
+### Code-review checks
+- [ ] SQL-6 — the evidence sync trigger has a `WHEN` guard
+- [ ] API-3 — the duplicate and bad-key failures use the registry
+- [ ] Touch rule + CORE-5 — `database/schema.sql`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/resource.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/evidence.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/evidence.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/resources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/error-codes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/evidence/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/evidence/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-resources-topic.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resource.model.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/evidence-route.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-resource-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-evidence-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/resource-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/evidence-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-resource-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: one new row, no earlier row changed

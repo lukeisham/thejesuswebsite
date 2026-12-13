@@ -1,6 +1,10 @@
 // Resource data access — all SQL for the `resources` table lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
+//
+// Called by routes/resources.js. models/evidence.model.js calls the two
+// evidence list functions, and routes/evidence.js checks keys against
+// VALID_LIST_KEYS.
 
 const db = require('../config');
 const { pickWritable, runUpdate, paginate, cachedStatement } = require('./model-helpers');
@@ -8,7 +12,7 @@ const ERRORS = require('../lib/error-codes');
 
 // Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, list_key, resource_title, resource_url, resource_description, sort_order, published_draft, in_holding_pen, item_type';
+const ALL_COLUMNS = 'id, list_key, resource_title, resource_url, resource_description, sort_order, published_draft, in_holding_pen, item_type, evidence_id';
 
 // Valid resource list keys as defined in schema.
 const VALID_LIST_KEYS = [
@@ -30,6 +34,7 @@ const VALID_LIST_KEYS = [
 ];
 
 // Columns the admin is allowed to write for resource creation/updates.
+// evidence_id is absent: only setEvidenceLists links a row to a record.
 const WRITABLE_COLUMNS = [
     'list_key',
     'resource_title',
@@ -42,6 +47,10 @@ const WRITABLE_COLUMNS = [
 ];
 
 const VALID_ITEM_TYPES = ['item', 'subheading'];
+
+// A linked row takes these from its evidence record (resources_evidence_sync in
+// database/schema.sql), so an edit here would last only until the next change.
+const EVIDENCE_OWNED_COLUMNS = ['resource_title', 'resource_url', 'published_draft', 'item_type'];
 
 /**
  * Get all resources for a specific list, ordered by sort_order.
@@ -143,7 +152,8 @@ function create(data) {
  * Returns the updated resource, or undefined if not found.
  */
 function update(id, data) {
-    if (!getById(id)) return undefined;
+    const existing = getById(id);
+    if (!existing) return undefined;
 
     const row = pickWritable(data, WRITABLE_COLUMNS);
 
@@ -159,8 +169,67 @@ function update(id, data) {
         throw err;
     }
 
-    if (!runUpdate(db, 'resources', row, id)) return getById(id);
+    if (existing.evidence_id !== null) {
+        for (const column of EVIDENCE_OWNED_COLUMNS) delete row[column];
+
+        const target = row.list_key ?? existing.list_key;
+        if (target !== existing.list_key && getListKeysForEvidence(existing.evidence_id).includes(target)) {
+            const err = new Error(`Evidence ${existing.evidence_id} is already in ${target}`);
+            err.code = ERRORS.DUPLICATE_LIST_MEMBER.code;
+            throw err;
+        }
+    }
+
+    runUpdate(db, 'resources', row, id);
     return getById(id);
+}
+
+/**
+ * List keys that hold a row for one evidence record, parked rows included.
+ *
+ * @param {number} evidenceId
+ * @returns {string[]}
+ */
+function getListKeysForEvidence(evidenceId) {
+    return db
+        .prepare('SELECT list_key FROM resources WHERE evidence_id = ? ORDER BY list_key')
+        .all(evidenceId)
+        .map((row) => row.list_key);
+}
+
+/**
+ * Make the record's linked rows match `listKeys`. A new list gets a row at its
+ * end, a dropped list loses its row, and a kept row stays as the admin arranged
+ * it. The caller owns the transaction and passes only valid keys.
+ *
+ * @param {{id: number, title: string, slug: string, published_draft: number}} evidence
+ * @param {string[]} listKeys
+ * @returns {void}
+ */
+function setEvidenceLists(evidence, listKeys) {
+    const current = getListKeysForEvidence(evidence.id);
+    const wanted = new Set(listKeys);
+
+    const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
+    for (const listKey of current) {
+        if (!wanted.has(listKey)) drop.run(evidence.id, listKey);
+    }
+
+    const add = db.prepare(`
+        INSERT INTO resources (list_key, resource_title, resource_url, published_draft, evidence_id, sort_order)
+        SELECT @list_key, @title, @url, @published, @evidence_id, COALESCE(MAX(sort_order), -1) + 1
+        FROM resources WHERE list_key = @list_key
+    `);
+    for (const listKey of wanted) {
+        if (current.includes(listKey)) continue;
+        add.run({
+            list_key: listKey,
+            title: evidence.title,
+            url: `/evidence/${evidence.slug}`,
+            published: evidence.published_draft,
+            evidence_id: evidence.id,
+        });
+    }
 }
 
 /**
@@ -187,6 +256,9 @@ function reorderList(items) {
 }
 
 module.exports = {
+    VALID_LIST_KEYS,
+    getListKeysForEvidence,
+    setEvidenceLists,
     getByListKey,
     getByListKeyAdmin,
     getHoldingPen,

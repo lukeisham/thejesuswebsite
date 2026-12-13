@@ -173,3 +173,34 @@ describe("evidence verse fields are checked on save", () => {
     assert.equal(res.status, 200);
   });
 });
+
+describe("evidence: resource lists", () => {
+  const send = (method, reqPath, body) =>
+    request(createApp(), { method, path: reqPath, body, headers: { Cookie: authCookie() } });
+
+  test("lists are saved, kept by a body without them, and cleared by an empty array", async () => {
+    const created = await send("POST", "/evidence", {
+      title: "Listed",
+      slug: "listed",
+      resource_list_keys: ["ot-verses"],
+    });
+    assert.deepStrictEqual(created.body.resource_list_keys, ["ot-verses"]);
+
+    const url = `/evidence/${created.body.id}`;
+    const kept = await send("PUT", url, { title: "Renamed" });
+    assert.deepStrictEqual(kept.body.resource_list_keys, ["ot-verses"]);
+
+    const cleared = await send("PUT", url, { resource_list_keys: [] });
+    assert.deepStrictEqual(cleared.body.resource_list_keys, []);
+  });
+
+  test("an unknown list key gets 400 and writes nothing", async () => {
+    const res = await send("POST", "/evidence", {
+      title: "Refused",
+      slug: "refused",
+      resource_list_keys: ["nowhere"],
+    });
+    assert.equal(res.status, 400);
+    assert.equal(testDb.prepare("SELECT COUNT(*) AS n FROM evidence WHERE slug = 'refused'").get().n, 0);
+  });
+});

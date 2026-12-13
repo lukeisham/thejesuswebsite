@@ -23,6 +23,7 @@
         <script defer src="../assets/js/admin-mla-sources.js"></script>
         <script defer src="../assets/js/admin-shortcode-help.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
+        <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
     </head>
     <body>
         <h1 class="sr-only" id="static-title">Edit Evidence</h1>
@@ -191,6 +192,12 @@
                         });
 
                         rightCol.appendChild(classCard);
+
+                        var listsField = document.createElement(
+                            "resource-lists-field",
+                        );
+                        listsField.show(data.resource_list_keys);
+                        rightCol.appendChild(listsField);
 
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                             rightCol,
@@ -506,6 +513,7 @@
                                 ),
                                 mla_source_ids:
                                     mlaSourcesPanel.getSelectedIds(),
+                                resource_list_keys: listsField.selectedKeys,
                             };
                         }
 

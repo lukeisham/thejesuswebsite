@@ -408,6 +408,15 @@ const CATEGORY_1 = {
       "The primary_verse or secondary_verse field was not a string, was longer than 60 characters, or held a character outside letters, digits, spaces, and . : , – -. The context field names the field.",
     severity: "error",
   },
+
+  DUPLICATE_LIST_MEMBER: {
+    code: "E-INPUT-044",
+    category: 1,
+    httpStatus: 400,
+    message: "That evidence record is already in this list.",
+    detail: "A linked row was moved to a list that already holds a row for the same evidence record.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

@@ -458,6 +458,7 @@
         "admin/assets/css/admin-components/resources-list.css",
         "admin/assets/css/identifiers.css",
         "admin/assets/js/admin-identifiers.js",
+        "admin/assets/js/admin-resource-lists-field.js",
         "admin/assets/js/admin-resources-pen.js",
         "admin/assets/js/admin-resources-topic.js",
         "frontend/assets/css/pages/resources-index.css",

@@ -317,10 +317,16 @@ CREATE TABLE resources (
     sort_order           INTEGER,
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     in_holding_pen       INTEGER NOT NULL DEFAULT 0 CHECK (in_holding_pen IN (0, 1)),
-    item_type            TEXT NOT NULL DEFAULT 'item' CHECK (item_type IN ('item', 'subheading'))
+    item_type            TEXT NOT NULL DEFAULT 'item' CHECK (item_type IN ('item', 'subheading')),
+    -- Set on a row made from an evidence record. resources_evidence_sync below
+    -- then keeps its title, URL and publish state equal to the record's.
+    evidence_id          INTEGER REFERENCES evidence(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_resources_holding_pen ON resources (in_holding_pen);
+-- One row for each record in each list. Also serves the cascade and the sync trigger.
+CREATE UNIQUE INDEX idx_resources_evidence_list ON resources (evidence_id, list_key)
+    WHERE evidence_id IS NOT NULL;
 
 CREATE TABLE maps (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -918,6 +924,21 @@ END;
 
 -- updated_at: only fires when the caller did not explicitly set a new updated_at value,
 -- preventing a redundant write on the auto-update itself.
+
+-- Linked resource rows copy these three values, so that the public list, the
+-- search and the counts read resources alone.
+CREATE TRIGGER resources_evidence_sync
+AFTER UPDATE OF title, slug, published_draft ON evidence
+WHEN NEW.title IS NOT OLD.title
+   OR NEW.slug IS NOT OLD.slug
+   OR NEW.published_draft IS NOT OLD.published_draft
+BEGIN
+    UPDATE resources
+    SET resource_title = NEW.title,
+        resource_url = '/evidence/' || NEW.slug,
+        published_draft = NEW.published_draft
+    WHERE evidence_id = NEW.id;
+END;
 
 CREATE TRIGGER evidence_updated_at
 AFTER UPDATE ON evidence

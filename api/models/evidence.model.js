@@ -5,6 +5,9 @@
 // Called by routes/evidence.js, routes/publish.js and routes/arbor.js.
 // models/timeline.model.js selects ALL_COLUMNS, so a column added here also
 // reaches the timeline response.
+//
+// models/resource.model.js owns the rows that put a record in resource lists.
+// The composite writes and the admin read call it.
 
 const db = require("../config");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
@@ -21,6 +24,7 @@ const {
   paginate,
   cachedStatement,
 } = require("./model-helpers");
+const resourceModel = require("./resource.model");
 
 // Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -186,7 +190,11 @@ function getDetailBySlug(slug) {
 function getAdminById(id) {
   const evidence = getById(id);
   if (!evidence) return undefined;
-  return assembleDetail(evidence);
+  // Admin only: the public detail does not say which lists hold the record.
+  return {
+    ...assembleDetail(evidence),
+    resource_list_keys: resourceModel.getListKeysForEvidence(evidence.id),
+  };
 }
 
 /**
@@ -265,6 +273,7 @@ function create(data) {
  *   identifier_ids: [id, ...]
  *   link_evidence_ids: [id, ...]
  *   link_context_ids: [id, ...]
+ *   resource_list_keys: [key, ...]
  */
 function createComposite(data) {
   const writeRelated = db.transaction((data) => {
@@ -309,6 +318,9 @@ function createComposite(data) {
       evidenceId,
       linkContextIds,
     );
+    if (data.resource_list_keys !== undefined) {
+      resourceModel.setEvidenceLists(evidence, data.resource_list_keys);
+    }
 
     return getAdminById(evidenceId);
   });
@@ -341,7 +353,8 @@ function update(id, data) {
  * junction sets inside a single transaction. Accepts the same optional arrays
  * as createComposite.
  *
- * A junction set is rewritten only when its array key is in `data`. The
+ * A junction set, or the set of resource lists, is rewritten only when its
+ * array key is in `data`. The
  * timeline editor saves through `PUT /evidence/:id` with only the timeline
  * fields (`UpdateRecord.saveEvent` in admin/assets/js/update-record.js), and
  * `replaceLinks` deletes before it checks for rows. Without the guard, every
@@ -404,6 +417,9 @@ function updateComposite(id, data) {
         id,
         linkContextIds,
       );
+    }
+    if (data.resource_list_keys !== undefined) {
+      resourceModel.setEvidenceLists(evidence, data.resource_list_keys);
     }
 
     return getAdminById(id);

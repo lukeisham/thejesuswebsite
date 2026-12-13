@@ -3,6 +3,12 @@
  * Reads document.body.dataset.resourceCategory to determine which
  * resource list to load. Provides full CRUD with drag-to-reorder.
  *
+ * A row with an evidence_id was made by the evidence editor. The API ignores
+ * edits to its title, URL and publish state (api/models/resource.model.js).
+ *
+ * Every page under admin/resources/ except index.html loads this file. It
+ * saves through /resources and hosts the panel of admin-resources-pen.js.
+ *
  * @module admin-resources/topic
  */
 (function () {
@@ -274,7 +280,11 @@
         row.remove();
         isDirty = true;
       } else {
-        if (!confirm('Delete resource "' + (res.resource_title || "untitled") + '"?')) return;
+        const name = '"' + (res.resource_title || "untitled") + '"';
+        const question = res.evidence_id
+          ? "Remove " + name + " from this list? The evidence record stays."
+          : "Delete resource " + name + "?";
+        if (!confirm(question)) return;
         deleteResource(res.id, row);
       }
     });
@@ -429,6 +439,16 @@
       fields.appendChild(descInput);
     }
 
+    if (r.evidence_id) {
+      titleInput.readOnly = true;
+      if (urlInput) urlInput.readOnly = true;
+      const source = document.createElement("a");
+      source.className = "admin-text--muted";
+      source.href = "../evidence/edit-[id].html?id=" + encodeURIComponent(r.evidence_id);
+      source.textContent = "From evidence";
+      fields.appendChild(source);
+    }
+
     row.appendChild(fields);
 
     const actions = document.createElement("div");
@@ -442,6 +462,10 @@
     pubBtn.setAttribute("aria-label", r.published_draft ? "Unpublish resource" : "Publish resource");
     pubBtn.style.background = r.published_draft ? "var(--admin-success)" : "var(--admin-text-muted)";
     pubBtn.style.color = "#fff";
+    if (r.evidence_id) {
+      pubBtn.disabled = true;
+      pubBtn.title = "Publish or unpublish the evidence record.";
+    }
     actions.appendChild(pubBtn);
 
     if (!r._isNew) {

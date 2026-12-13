@@ -6,7 +6,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Record fields in a `req` body, with `mla_source_ids`, `identifier_ids`, `link_evidence_ids` and `link_context_ids` | `route` | Signed-in admin |
+| Record fields in a `req` body, with `mla_source_ids`, `identifier_ids`, `link_evidence_ids`, `link_context_ids` and `resource_list_keys` | `route` | Signed-in admin |
 | The `timeline_era`, `timeline_period`, `gospel_category`, `map_location`, `page` and `limit` query values | `route` | Visitor and AI agents |
 | Form fields, the publish buttons and the bulk actions of the evidence pages | `user action` | Admin |
 | The `apply` switch of the picture backfill script | `user action` | Whoever runs the script |
@@ -33,6 +33,8 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
 | `validatePassageFields` | `export` | ESV verses |
+| `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Resource records |
+| `resource-lists-field` | `element` | Resource records |
 | `standardizeImage`, `createDisplayCopy` | `export` | Uploads and images |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
@@ -48,7 +50,7 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by tex
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `ALL_COLUMNS` in `api/models/evidence.model.js` names every column of the `evidence` table | Database, Timeline | A new column is saved but never reaches a page |
-| 2 | `updateComposite` rewrites a set of linked sources, identifiers, evidence or context only when the request body holds that array. An empty array clears the set. `UpdateRecord.saveEvent` sends none of these arrays | Admin editor parts, Timeline | A drag in the timeline editor erases the links of the record |
+| 2 | `updateComposite` rewrites a set of linked sources, identifiers, evidence, context or resource lists only when the request body holds that array. An empty array clears the set. `UpdateRecord.saveEvent` sends none of these arrays | Admin editor parts, Timeline | A drag in the timeline editor erases the links or list rows of the record |
 | 3 | Both editor pages, `admin-timeline-taxonomy.js` and the `timeline_era` CHECK hold the same eras. Each public era chip names one of them | Database, Evidence and challenge pages | An era cannot be chosen, a save fails, or a chip finds nothing |
 | 4 | Both editor pages and the `gospel_category` CHECK hold the same categories. Each public category chip names one of them | Database, Evidence and challenge pages | A category cannot be chosen, a save fails, or a chip finds nothing |
 | 5 | `VALID_FILTERS` in the model equals the filter keys that `evidence-list.js` reads from the page address, and each chip of the evidence list page names one of them or `all` | Evidence and challenge pages | A filter looks active but the list shows every record |

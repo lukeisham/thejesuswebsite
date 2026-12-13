@@ -3,6 +3,7 @@
 
 const express = require("express");
 const evidenceModel = require("../models/evidence.model");
+const { VALID_LIST_KEYS } = require("../models/resource.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
@@ -17,8 +18,14 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // ESV lookup in routes/esv.js, so a saved verse always renders.
 const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
 
+/** True when the body names no lists, or only lists that exist. */
+function hasValidListKeys(body) {
+  const keys = body.resource_list_keys;
+  return keys === undefined || (Array.isArray(keys) && keys.every((key) => VALID_LIST_KEYS.includes(key)));
+}
+
 // GET /evidence — public list of published items, with optional filters.
-// e.g. /evidence?timeline_era=beginning&map_location=Galilee&page=1&limit=20
+// e.g. /evidence?timeline_era=GalileeMinistry&map_location=Galilee&page=1&limit=20
 router.get("/", (req, res) => {
   try {
     if (!validatePageParams(req, res)) return;
@@ -83,6 +90,9 @@ router.post("/", requireAuth, (req, res) => {
       });
     }
     if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
+    if (!hasValidListKeys(req.body)) {
+      return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
+    }
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -102,6 +112,9 @@ router.put("/:id", requireAuth, (req, res) => {
       });
     }
     if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
+    if (!hasValidListKeys(req.body)) {
+      return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
+    }
     const updated = evidenceModel.updateComposite(id, req.body);
     if (!updated) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id });
     res.json(updated);

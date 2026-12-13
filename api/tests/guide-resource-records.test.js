@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -13,6 +13,8 @@ const schema = read("database/schema.sql");
 const topic = read("admin/assets/js/admin-resources-topic.js");
 const pen = read("admin/assets/js/admin-resources-pen.js");
 const indexPage = read("admin/resources/index.html");
+const listsField = read("admin/assets/js/admin-resource-lists-field.js");
+const migration = read("database/migrations/055_add_resource_evidence_link.sql");
 const junctions = read("api/models/relations/junctions.js");
 const identifiersModel = read("api/models/identifiers.model.js");
 
@@ -26,9 +28,11 @@ const checkKeys = found(block(schema, /list_key IN \(([\s\S]*?)\)/), /'([\w-]+)'
 const arrayKeys = (text) => found(block(text, /const VALID_LIST_KEYS = \[([\s\S]*?)\];/), /"([\w-]+)"/g);
 const labelKeys = (text) => found(block(text, /const CATEGORY_LABELS = \{([\s\S]*?)\};/), /"([\w-]+)":/g);
 
-const keySources = { topic, pen, indexPage };
-const keysAgree = ({ topic: t, pen: p, indexPage: i }) =>
-  [arrayKeys(t), labelKeys(t), labelKeys(p), arrayKeys(i)].every((list) => same(list, checkKeys));
+const fieldKeys = (text) => found(block(text, /const LIST_LABELS = \{([\s\S]*?)\};/), /"([\w-]+)":/g);
+
+const keySources = { topic, pen, indexPage, listsField };
+const keysAgree = ({ topic: t, pen: p, indexPage: i, listsField: f }) =>
+  [arrayKeys(t), labelKeys(t), labelKeys(p), arrayKeys(i), fieldKeys(f)].every((list) => same(list, checkKeys));
 
 describe(`${GUIDE} row 1: list keys`, () => {
   test("each admin copy equals the CHECK", () => {
@@ -58,5 +62,24 @@ describe(`${GUIDE} row 2: identifier columns`, () => {
 
   test("a missing column is rejected", () => {
     assert.ok(!columnsAgree(junctions.replace("i.isbn_book_title, ", ""), identifiersModel));
+  });
+});
+
+// ── Row 3 ────────────────────────────────────────────────────────────────────
+
+const linkStatements = (text) =>
+  [/CREATE UNIQUE INDEX (?:IF NOT EXISTS )?idx_resources_evidence_list[^;]*;/, /CREATE TRIGGER (?:IF NOT EXISTS )?resources_evidence_sync[\s\S]*?END;/]
+    .map((pattern) => (text.match(pattern)?.[0] ?? "").replace("IF NOT EXISTS ", ""));
+
+const linkAgrees = (schemaText, migrationText) =>
+  linkStatements(schemaText).every((statement, i) => statement !== "" && statement === linkStatements(migrationText)[i]);
+
+describe(`${GUIDE} row 3: linked rows`, () => {
+  test("schema.sql and the migration hold the same index and trigger", () => {
+    assert.ok(linkAgrees(schema, migration), `The evidence link differs. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test("a changed trigger is rejected", () => {
+    assert.ok(!linkAgrees(schema, migration.replace("published_draft = NEW.published_draft", "published_draft = 1")));
   });
 });
