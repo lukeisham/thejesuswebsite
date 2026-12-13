@@ -14,6 +14,7 @@ const fs = require("fs");
 const path = require("path");
 
 const STATIC_ROOT = path.join(__dirname, process.argv[2] || "admin");
+const FRONTEND_ROOT = path.join(__dirname, "frontend");
 const API_TARGET = {
   host: "127.0.0.1",
   port: Number(process.env.API_PORT || 3000),
@@ -28,6 +29,23 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
 };
+
+/**
+ * Maps a decoded URL path to a file under `root`, or returns null when the
+ * path climbs out of it (`/../`), so a request can never read the rest of the
+ * machine. Exported for api/tests/dev-proxy.test.js.
+ * @param {string} root - Absolute directory that may be served.
+ * @param {string} urlPath - Decoded request path, starting with "/".
+ * @returns {string|null} Absolute file path inside `root`, or null.
+ */
+function resolveInside(root, urlPath) {
+  let filePath = path.join(root, urlPath);
+  if (filePath.endsWith(path.sep)) filePath = path.join(filePath, "index.html");
+  const relative = path.relative(root, filePath);
+  const climbsOut = relative === ".." || relative.startsWith(".." + path.sep);
+  if (climbsOut || path.isAbsolute(relative)) return null;
+  return filePath;
+}
 
 const server = http.createServer((req, res) => {
   // Mirror nginx: requests to /api/* are proxied to the Express server with
@@ -60,36 +78,40 @@ const server = http.createServer((req, res) => {
   }
 
   const urlPath = decodeURIComponent(req.url.split("?")[0]);
-  let filePath = path.join(STATIC_ROOT, urlPath);
-  if (filePath.endsWith("/")) filePath = path.join(filePath, "index.html");
-  const serveFile = (fp, fallback) =>
+  const filePath = resolveInside(STATIC_ROOT, urlPath);
+  const notFound = () => {
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    res.end("Not found");
+  };
+  const serveFile = (fp, fallback) => {
+    if (!fp) return fallback ? serveFile(fallback, null) : notFound();
     fs.readFile(fp, (err, data) => {
-      if (err) {
-        if (fallback) return serveFile(fallback, null);
-        res.writeHead(404, { "Content-Type": "text/plain" });
-        res.end("Not found");
-        return;
-      }
+      if (err) return fallback ? serveFile(fallback, null) : notFound();
       res.writeHead(200, {
         "Content-Type": MIME[path.extname(fp)] || "application/octet-stream",
       });
       res.end(data);
     });
+  };
   // Mirror nginx: /assets/* always resolves against frontend/, even when the
   // static root is admin/ (see deploy/nginx.conf).
   serveFile(
     filePath,
     urlPath.startsWith("/assets/")
-      ? path.join(__dirname, "frontend", urlPath)
+      ? resolveInside(FRONTEND_ROOT, urlPath)
       : null,
   );
 });
 
-server.listen(PROXY_PORT, () => {
-  console.log(
-    "Dev proxy on http://localhost:" +
-      PROXY_PORT +
-      " -> API on :" +
-      API_TARGET.port,
-  );
-});
+if (require.main === module) {
+  server.listen(PROXY_PORT, () => {
+    console.log(
+      "Dev proxy on http://localhost:" +
+        PROXY_PORT +
+        " -> API on :" +
+        API_TARGET.port,
+    );
+  });
+}
+
+module.exports = { resolveInside };
