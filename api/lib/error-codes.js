@@ -895,7 +895,7 @@ const CATEGORY_3 = {
     httpStatus: 502,
     message: "The signal-classification service is temporarily unavailable.",
     detail:
-      "A fetch() to the localhost vector sidecar failed at the network level (connection refused).",
+      "A fetch() to the localhost vector sidecar failed at the network level (connection refused), or the sidecar answered with a 5xx status.",
     severity: "error",
   },
 

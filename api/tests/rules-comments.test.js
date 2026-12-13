@@ -18,7 +18,6 @@ const KNOWN_HISTORY = {
   "Wikipedia algorithm/scripts/rank_diff.py": [2, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/embedder.py": [1, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/store.py": [1, "issue 510"],
-  "api/lib/vector-sidecar-client.js": [2, "issue 510"],
   "api/scripts/generate-maps/svg-builder.js": [1, "issue 510"],
   "ecosystem.config.js": [1, "issue 510"],
   "frontend/assets/js/arbor/arbor-render.js": [1, "issue 510"],

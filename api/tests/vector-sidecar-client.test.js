@@ -81,10 +81,27 @@ describe("vector-sidecar-client", () => {
     );
   });
 
-  test("throws VECTOR_SIDECAR_MALFORMED_RESPONSE on a non-2xx status", async () => {
+  test("throws VECTOR_SIDECAR_UNREACHABLE on a 5xx status", async () => {
     globalThis.fetch = async () => ({
       ok: false,
-      status: 500,
+      status: 503,
+      json: async () => ({ detail: "Store 'register' has no vectors loaded." }),
+    });
+
+    await assert.rejects(
+      () => client.queryFamily("register", "no-store text", 5),
+      (err) => {
+        assert.ok(err instanceof client.VectorSidecarError);
+        assert.equal(err.errorCode, "VECTOR_SIDECAR_UNREACHABLE");
+        return true;
+      },
+    );
+  });
+
+  test("throws VECTOR_SIDECAR_MALFORMED_RESPONSE on a 4xx status", async () => {
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 400,
       json: async () => ({}),
     });
 

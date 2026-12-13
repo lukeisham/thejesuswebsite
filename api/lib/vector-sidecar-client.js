@@ -1,7 +1,9 @@
 // Centralized helper for calling the Python vector sidecar (JS-5: one place
 // for this fetch, not ad-hoc calls scattered across routes). The sidecar
-// serves Plan 4/5's FAISS stores for live signal classification — see
-// Wikipedia algorithm/vector-sidecar/app.py and setup/PLANS/.../wikipedia-v2-09-vps-vector-store-serving.md.
+// serves the FAISS stores for live signal classification — see
+// Wikipedia algorithm/vector-sidecar/app.py.
+// routes/wikipedia.js looks up each errorCode thrown here in error-codes.js, so
+// a new code needs a registry entry there.
 //
 // Sidecar is localhost-only (127.0.0.1), so this module never needs auth.
 
@@ -10,7 +12,7 @@ const SIDECAR_BASE_URL =
 const TIMEOUT_MS = 2000;
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
-// Global cap on sidecar calls, shared by all clients (issue #242). The
+// Global cap on sidecar calls, shared by all clients. The
 // per-IP rate limit on /wikipedia/signal-check does not stop many IPs at
 // once. At most MAX_IN_FLIGHT calls run; up to MAX_QUEUED more wait their
 // turn; any request past that gets VECTOR_SIDECAR_BUSY at once.
@@ -124,6 +126,14 @@ async function fetchAndCache(key, family, text, k) {
     clearTimeout(timeout);
   }
 
+  // The sidecar answers 503 when a store is missing or empty, so a 5xx means it
+  // cannot serve, not that its reply is wrong.
+  if (response.status >= 500) {
+    throw new VectorSidecarError(
+      "VECTOR_SIDECAR_UNREACHABLE",
+      `Vector sidecar unavailable: HTTP ${response.status}.`,
+    );
+  }
   if (!response.ok) {
     throw new VectorSidecarError(
       "VECTOR_SIDECAR_MALFORMED_RESPONSE",
