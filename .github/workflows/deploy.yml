@@ -7,6 +7,12 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+# Read-only token: the job only checks out main to read deploy/nginx.conf.
+# It reaches the VPS and Cloudflare with its own secrets, not this token
+# (setup/ARCHITECTURE/github-settings.md).
+permissions:
+  contents: read
+
 # One deploy at a time. A second push waits for the running
 # deploy to finish instead of starting a second deploy.sh on the VPS. The
 # webhook also returns 409 while a deploy runs (api/routes/deploy-webhook.js).

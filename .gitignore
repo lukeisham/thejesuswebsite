@@ -74,6 +74,8 @@ Desktop.ini
 # Editor / IDE
 .vscode/
 .idea/
+# Claude Code settings for one machine (local paths and permissions).
+.claude/settings.local.json
 *.swp
 *.swo
 *~

@@ -10,14 +10,14 @@ The repository's protections live in GitHub's settings, outside the code. This g
 | Must hold | Why | Breaks silently if violated |
 | :-- | :-- | :-- |
 | A workflow uses only actions from `actions/` or `github/`, or from a `lukeisham` repository | The Actions setting allows nothing else (D-108). CodeQL and the Pages deploy run GitHub's own actions | A third-party action is refused when the run starts, and a workflow that only runs on a schedule fails where nobody looks |
-| The default workflow token is read-only. A workflow that writes declares its own `permissions:` block | A workflow gets only what it names | A wider default gives every workflow write access to the repository, and nothing fails |
+| The default workflow token is read-only, and every workflow declares its own `permissions:` block | A workflow gets only what it names, even if the default changes | A wider default gives every workflow write access to the repository, and nothing fails |
 | Every Actions secret is read by a workflow in `.github/workflows/`. A secret that no workflow reads is deleted, and so is the key it opens | A secret nobody reads is still a working credential | A leaked old key still opens the server, and no workflow shows that it exists |
 | Secret scanning and push protection stay on | Secrets live in `.env` and Actions secrets only (SR-5), and the repository is public | A pushed key is public before anyone sees it |
 | A Dependabot pull request follows `dependencies.md` before it merges, and is never merged unread | A merge into `main` deploys to the live site | An update reaches the server without a test run or a check of the installed version |
 | Private vulnerability reporting stays on, and `SECURITY.md` points to it | A reporter needs a private way in | A reporter opens a public issue that describes the hole |
 | An installed GitHub App with access to this repository is one that the site or its tooling uses | An app keeps its access whether or not anything calls it | An unused app keeps read or write access, and nothing shows it |
 
-No guide test reads GitHub's settings: they are not in the repository. Each row is checked by hand, on the settings page in section 2.
+`api/tests/guide-github-settings.test.js` checks the workflow side of rows 1 and 2: every `uses:` in `.github/workflows/` comes from an allowed owner, and every workflow has a top-level `permissions:` block. No test reads GitHub's settings themselves, because they are not in the repository. Each row is also checked by hand, on the settings page in section 2.
 
 ## 2. Shape
 
