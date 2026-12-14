@@ -549,7 +549,7 @@ describe(`converted module guides (TEST-10)`, () => {
   });
 
   test("Uses makes no cycle between converted modules, except the known ones (MOD-5)", () => {
-    // Route and table rows are no code link (D-107), the same as the layer check.
+    // Route and table rows are no code link, the same as the layer check.
     const edges = (m) =>
       rows(m.guide, "3. Uses")
         .filter(countsForLayers)
@@ -582,7 +582,8 @@ function unknownCycles(nodes, edges, known) {
 const UPWARD_BASELINE = {
 };
 const CYCLE_BASELINE = {
-  "Credentials + Sign-in": "issue 464",
+  // The server mounts the deploy routes, and the deploy starts and health-checks the server.
+  "API wiring + Deploy and server": "issue 605",
 };
 
 const LAYER_LINK_ROOTS = unique([...SCAN_ROOTS, "frontend"]);
@@ -617,7 +618,7 @@ function linkTargets(file) {
   return unique(found);
 }
 
-// A route or a table is not an import or a global, so its Uses row is no code link (D-107).
+// A route or a table is not an import or a global, so its Uses row is no code link.
 const NON_CODE_KINDS = new Set(["route", "table"]);
 
 /** Whether one Uses row, as `[name, kind, owner]`, is a code link for the layer and cycle checks. */
@@ -626,7 +627,7 @@ function countsForLayers([, kind]) {
   return !(names.length === 1 && NON_CODE_KINDS.has(names[0]));
 }
 
-/** The links from one module to the owners named in its Uses rows that count as code links (D-107). */
+/** The links from one module to the owners named in its Uses rows that count as code links. */
 function usesLinks(m, usesRows) {
   return usesRows.filter(countsForLayers).flatMap((row) => {
     const o = moduleForCell(row[2]);

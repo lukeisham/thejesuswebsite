@@ -37,12 +37,14 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
+| `api/server.js` | `service` | API wiring |
 | `db` | `export` | Configuration |
 | `ERRORS`, `sendError` | `export` | Server core |
 | `gh` | `service` | Outside (GitHub's command line tool and API) |
 | `Wikipedia algorithm/vector-sidecar/requirements.txt`, the sidecar's Python packages | `snapshot` | Wikipedia algorithm |
 | `ssh` | `service` | Outside (SSH into the VPS, from `scripts/sync-vector-sidecar.sh`) |
 | `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
+| `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
 | `https://raw.githubusercontent.com` | `service` | Outside (the module list for the module map) |
 | `https://github.com` | `service` | Outside (the file links on the module map) |
 

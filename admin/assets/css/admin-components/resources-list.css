@@ -29,6 +29,14 @@
     min-width: 220px;
 }
 
+.admin-resources-paste {
+    margin-bottom: var(--space-md);
+}
+
+.admin-resources-paste .admin-textarea {
+    margin-bottom: var(--space-sm);
+}
+
 .draggable-row {
     display: flex;
     align-items: center;

@@ -160,7 +160,11 @@ function renderSeoBlock(config, row) {
   ) {
     jsonLd.author = { "@type": "Person", name: "Luke Isham" };
   }
-  html += `  <script type="application/ld+json">\n  ${JSON.stringify(jsonLd)}\n  </script>\n`;
+  // escapeHTML() cannot be used inside a script, and JSON.stringify leaves `<` as
+  // it is, so a title with `</script>` would end the block. \u003c is the same
+  // character to a JSON reader (HTML-6).
+  const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+  html += `  <script type="application/ld+json">\n  ${jsonLdText}\n  </script>\n`;
 
   return html;
 }
@@ -227,7 +231,8 @@ function generatePage(type, slug) {
 
   const seoBlock = renderSeoBlock(config, row);
 
-  const output = template.replace("<!-- SEO -->", seoBlock);
+  // A function, because a string replacement reads `$&` in a title as a pattern.
+  const output = template.replace("<!-- SEO -->", () => seoBlock);
   const outputPath = path.join(config.outputDir, `${slug}.html`);
 
   if (!fs.existsSync(config.outputDir)) {

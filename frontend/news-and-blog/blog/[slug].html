@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- page-generator.js replaces the SEO placeholder below, so keep its exact text. -->
   <!-- SEO -->
   <meta name="description" content="A blog post from The Jesus Website.">
 
@@ -26,6 +27,8 @@
   <link rel="stylesheet" href="/assets/css/components/badges.css">
   <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css">
   <link rel="stylesheet" href="/assets/css/components/figures.css">
+  <!-- blog-detail.js builds the video boxes that this styles. -->
+  <link rel="stylesheet" href="/assets/css/components/video-embed.css">
     <link rel="stylesheet" href="/assets/css/components/inline-citation.css">
     <link rel="stylesheet" href="/assets/css/components/content-table.css">
     <link rel="stylesheet" href="/assets/css/components/loading.css">
@@ -72,7 +75,6 @@
   <main id="main-content">
     <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
 
-    <!-- Loading / skeleton state -->
     <div class="skeleton" id="skeleton-state" role="status">
       <span class="sr-only">Loading…</span>
       <div class="skeleton-title"></div>
@@ -82,21 +84,18 @@
       <div class="skeleton-text"></div>
     </div>
 
-    <!-- Error state -->
     <div class="error-state" id="error-state" hidden>
       <p class="error-state__message">Failed to load this blog post.</p>
       <a href="/news-and-blog/" class="btn btn--secondary">Back to News &amp; Blog</a>
     </div>
 
-    <!-- Empty state (post coming soon) -->
     <div class="empty-state" id="empty-state" hidden>
       <p class="empty-state__message">This post is coming soon.</p>
       <a href="/news-and-blog/" class="btn btn--secondary">Back to News &amp; Blog</a>
     </div>
 
-    <!-- Blog post content (populated by blog-detail.js) -->
+    <!-- blog-detail.js looks up these ids; renaming one leaves that part empty. -->
     <article class="blog-article" id="blog-content" hidden>
-      <!-- Header: left-aligned -->
       <header class="blog-header">
         <h1 class="blog-title" id="page-h1"></h1>
         <div class="blog-byline">
@@ -104,10 +103,8 @@
         </div>
       </header>
 
-      <!-- Body: reading column -->
       <div class="blog-body" id="blog-body"></div>
 
-            <!-- Bibliography (MLA sources) -->
       <section class="blog-bibliography journal-references" id="blog-bibliography" hidden>
         <h2 class="unnumbered">Bibliography</h2>
         <ol id="blog-bibliography-list"></ol>

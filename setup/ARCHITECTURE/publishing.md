@@ -7,7 +7,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `type`, `id` in `req.params` | `route` | Signed-in admin |
-| Published rows of each content table | `table` | Evidence records, Essay records, Debate and historiography records, News and blog records |
+| Published rows of each content table | `table` | Evidence records, Essay records, Debate and historiography records, News and blog records, Collections |
 
 ## 2. Exposes
 
@@ -38,13 +38,14 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `context_essays` | `table` | Essay records |
 | `responses`, `historiography`, `challenges` | `table` | Debate and historiography records |
 | `blog_posts`, `news_articles` | `table` | News and blog records |
+| `collections` | `table` | Collections |
 | `arbor_nodes`, `arbor_edges` | `table` | Arbor |
 | `maps`, `map_pins` | `table` | Maps |
 | `site_settings` | `table` | Site settings |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 and 8 by text scan. `api/tests/page-generator.test.js` covers the preload that row 8 writes. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 to 9 by text scan. `api/tests/page-generator.test.js` covers the preload that row 8 writes. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -56,3 +57,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 and 8 by 
 | 6 | List and visual pages carry an embedded snapshot, and `frontend/assets/js/utils/data-revalidation.js` draws again only if the live data differs | Public data access, Arbor, Maps, Timeline, Evidence and challenge pages | A renderer that skips the snapshot makes the page flash or jump |
 | 7 | A blog post is registered in `MODELS` in `api/routes/publish.js`, in `CONTENT_PAGES`, in `api/scripts/generate-sitemap.js`, in `api/models/search.model.js` and in its `blog_posts_fts` triggers | News and blog records, Search, Database | A post publishes with no page, no sitemap entry or no search result |
 | 8 | A generated evidence page with a picture preloads it. `renderImagePreload()` repeats the `srcset` and `sizes` of the primary picture in `frontend/assets/js/evidence-detail.js`, or its `src` when there is no display copy. `preloadImageColumn` turns it on | Evidence and challenge pages | The picture paints late, or the browser downloads an extra file |
+| 9 | `POST` and `PUT` of a record write no page, so the record editors of essay, blog, response, historiography, challenge and evidence call `Admin.syncPublicPage` after they create a published record or save one. A failed page step is not reported as a failed save | Admin shell, Admin editor parts, the record modules | A published record has no page, or an old one, until the next deploy. A retry of a create makes a second record |

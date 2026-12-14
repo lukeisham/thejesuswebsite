@@ -34,8 +34,8 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/sources.js` | `export` | Sources |
 | `api/routes/site-settings.js` | `export` | Site settings |
 | `api/routes/uploads.js` | `export` | Uploads and images |
-| `api/routes/auth.js`, `api/routes/passkey.js`, `api/routes/dev-bypass.js` | `export` | Sign-in |
-| `api/routes/editors.js` | `export` | Credentials |
+| `api/routes/auth.js`, `api/routes/passkey.js`, `api/routes/dev-bypass.js`, `api/routes/editors.js` | `export` | Sign-in |
+| `api/services/record-saves.js`, `api/routes/record-saves.js` | `export` | Save records |
 | `api/routes/deploy-webhook.js`, `api/routes/deploy-status.js` | `export` | Deploy and server |
 | `api/routes/search.js` | `export` | Search |
 | `api/routes/content.js` | `export` | Content index |
@@ -43,7 +43,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `loadEnv`, `validateProdEnv` | `export` | Configuration |
 | `rateLimit`, `ERRORS`, `api/middleware/security-headers.js` | `export` | Server core |
 | `startAnalyticsPruning` | `export` | Analytics |
-| `countAll` | `export` | Credentials |
+| `countAll` | `export` | Sign-in |
 | `deploy/nginx.conf` | `service` | Deploy and server |
 | `express` | `service` | Outside (npm package) |
 

@@ -13,6 +13,7 @@ import { html, raw } from "./utils/templates.js";
 import { numberFigures } from "./utils/figures.js";
 import { showToast } from "./utils/toasts.js";
 import { parseContentBody } from "./utils/content-markers.js";
+import { embedVideos } from "./utils/video-embed.js";
 import { formatMlaCitation } from "./utils/mla.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
@@ -143,6 +144,8 @@ function renderBody(post) {
   $body.innerHTML = htmlContent;
 
   numberFigures($body);
+  // Works on the finished paragraphs, so it has to follow the innerHTML write.
+  embedVideos($body);
 }
 
 /**

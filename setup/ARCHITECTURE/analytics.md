@@ -26,7 +26,7 @@ Page loads of visitors (human or agent) who have not declined tracking become st
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `Admin`, `AdminAuth` | `global` | Admin shell, Admin API client |
+| `Admin`, `AdminLayout`, `AdminAuth` | `global` | Admin shell, Admin API client |
 | `db`, `pickWritable` | `export` | Configuration, Database access |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `sendValidationError` | `export` | Server core |
 

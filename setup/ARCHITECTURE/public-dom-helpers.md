@@ -17,13 +17,13 @@ None.
 | `debounce`, `throttle` | `export` | Arbor, Public search page, Timeline |
 | `announce` | `export` | Timeline |
 | `initLazyLoad` | `export` | Site chrome scripts |
-| `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
-| `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list |
-| `safeJoin` | `export` | Public search page, Wikipedia list |
+| `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Collections |
+| `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list, Collections |
+| `safeJoin` | `export` | Public search page, Wikipedia list, Collections |
 | `renderSnippet` | `export` | Public search page |
 | `renderCard` | `export` | Essay and response pages, Historiography pages |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
-| `showToast` | `export` | About and resources pages, Admin components, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list |
+| `showToast` | `export` | About and resources pages, Admin components, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections |
 
 ## 3. Uses
 

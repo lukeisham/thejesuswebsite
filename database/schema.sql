@@ -384,6 +384,20 @@ CREATE TABLE editor_invites (
     created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Who last saved each content record. A separate table, so that no public read
+-- of a content table can carry a sign-in name. created_by is NULL for a record
+-- that was saved before it was made through the admin.
+CREATE TABLE record_saves (
+    record_type TEXT NOT NULL,
+    record_id   INTEGER NOT NULL,
+    created_by  TEXT,
+    updated_by  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (record_type, record_id)
+);
+
+CREATE INDEX idx_record_saves_updated_at ON record_saves (updated_at);
+
 CREATE TABLE analytics (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     page       TEXT NOT NULL,

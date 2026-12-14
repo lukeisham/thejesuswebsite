@@ -168,7 +168,8 @@ describe("section 2: Exposes", () => {
 
 // ── Uses ─────────────────────────────────────────────────────────────────────
 
-const OUTSIDE_CALLERS = ["api", "mcp-server", "scripts", "deploy.sh", ".github/workflows", "Wikipedia algorithm"];
+// video-embed.js is the one browser file that calls an outside host (app law 3).
+const OUTSIDE_CALLERS = ["frontend/assets/js/utils/video-embed.js", "api", "mcp-server", "scripts", "deploy.sh", ".github/workflows", "Wikipedia algorithm"];
 const callerFiles = tracked(...OUTSIDE_CALLERS).filter((f) => /\.(js|py|sh|yml)$/.test(f));
 
 /** The module that a Uses row says is the caller. */
@@ -432,15 +433,9 @@ const INLINE_SCRIPT_PAGES = [
   "admin/blog/index.html",
   "admin/blog/new.html",
   "admin/collections/index.html",
-  "admin/debate/academic-challenges/edit-[id].html",
-  "admin/debate/academic-challenges/index.html",
-  "admin/debate/academic-challenges/new.html",
   "admin/debate/edit-[id].html",
   "admin/debate/index.html",
   "admin/debate/new.html",
-  "admin/debate/popular-challenges/edit-[id].html",
-  "admin/debate/popular-challenges/index.html",
-  "admin/debate/popular-challenges/new.html",
   "admin/diagrams/arbor.html",
   "admin/diagrams/maps.html",
   "admin/diagrams/timeline.html",

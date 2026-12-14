@@ -273,6 +273,24 @@ Admin.unpublishItem = async function (type, id) {
   return Admin.api.del("/publish/" + type + "/" + id);
 };
 
+/**
+ * Write the public page of a record that was saved as published. POST and PUT
+ * write no page (setup/ARCHITECTURE/publishing.md). It never throws: the record
+ * is already saved, and a caller that reports a failed save invites a retry,
+ * which makes a second record on a new-record page.
+ * @param {string} type  a key of CONTENT_PAGES in api/config/content-pages.js
+ * @param {number|string} id
+ * @returns {Promise<string>} "" on success, else the message to show
+ */
+Admin.syncPublicPage = async function (type, id) {
+  try {
+    await Admin.publishItem(type, id);
+    return "";
+  } catch (err) {
+    return "The record is saved, but its public page was not updated: " + err.message;
+  }
+};
+
 /* ─────────────────────────────────────────────────────────────────────────────
    Image upload helper
    ───────────────────────────────────────────────────────────────────────────── */

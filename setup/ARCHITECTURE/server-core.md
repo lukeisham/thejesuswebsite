@@ -13,14 +13,14 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `requireAuth` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `requireAuth` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
 | `createSession`, `getSession`, `destroySession`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS` | `export` | Sign-in |
-| `requireOwner`, `OWNER_HANDLE` | `export` | Credentials, Sign-in |
-| `destroySessionsForHandle` | `export` | Credentials |
+| `requireOwner`, `OWNER_HANDLE` | `export` | Sign-in |
+| `destroySessionsForHandle` | `export` | Sign-in |
 | `destroySessionsForCredential` | `export` | Sign-in |
 | `rateLimit` | `export` | API wiring, Analytics, Search, Sign-in, Wikipedia list |
-| `ERRORS` | `export` | API wiring, Analytics, Arbor, Collections, Content index, Credentials, Database access, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
-| `sendError` | `export` | Analytics, Arbor, Collections, Content index, Credentials, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `ERRORS` | `export` | API wiring, Analytics, Arbor, Collections, Content index, Database access, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
+| `sendError` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Search, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
 | `sendValidationError` | `export` | Analytics, Arbor, Debate and historiography records, ESV verses, Essay records, Evidence records, News and blog records, Resource records |
 | `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Sign-in, Sources, Wikipedia list |
 | `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |
@@ -32,6 +32,7 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 ## 3. Uses
 
 None.
+| `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
 
 ## 4. Cross-module behaviour
 
@@ -39,7 +40,7 @@ Guide test: `api/tests/guide-server-core.test.js` covers rows 1 and 3 by text sc
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | A missing or unpublished slug returns `SQL_RECORD_NOT_FOUND`, code E-PERSIST-004. Each detail-page script compares that code to show "not found": `frontend/assets/js/evidence-detail.js`, `frontend/assets/js/essay-detail.js`, `frontend/assets/js/blog-detail.js`, `frontend/assets/js/response-detail.js`, `frontend/assets/js/historiography-detail.js`, `frontend/assets/js/challenge-detail.js` and `frontend/assets/js/news-detail.js` | The record modules and their public pages | A missing page shows a load-failure toast instead of "not found" |
+| 1 | A missing or unpublished slug returns `SQL_RECORD_NOT_FOUND`, code E-PERSIST-004. Each detail-page script compares that code to show "not found": `frontend/assets/js/evidence-detail.js`, `frontend/assets/js/essay-detail.js`, `frontend/assets/js/blog-detail.js`, `frontend/assets/js/response-detail.js`, `frontend/assets/js/historiography-detail.js`, `frontend/assets/js/challenge-detail.js`, `frontend/assets/js/news-detail.js` and `frontend/assets/js/collection-detail.js` | The record modules and their public pages | A missing page shows a load-failure toast instead of "not found" |
 | 2 | Every reader of an error body accepts an `error` that is text, and an `error` object with `code` and `message`. `sendError()` sends the object. The dev login and the 404 fallthrough send text | Public data access, MCP server, Admin API client | A reader that handles one shape shows a blank or wrong message for the other |
 | 3 | The page policy `$page_csp` in `deploy/nginx-http.conf` and the policy string in `api/middleware/security-headers.js` are equal | Deploy and server | One side is edited and the other keeps the old rules. No page breaks |
-| 4 | Passkey and editor management routes pass `requireOwner`. Removing a person ends their sessions, and removing one passkey ends the sessions that it opened | Sign-in, Credentials | An editor adds a passkey of their own, or a removed person keeps working |
+| 4 | Passkey and editor management routes pass `requireOwner`. Removing a person ends their sessions, and removing one passkey ends the sessions that it opened | Sign-in | An editor adds a passkey of their own, or a removed person keeps working |

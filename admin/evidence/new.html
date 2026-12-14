@@ -760,6 +760,14 @@
                             "/evidence",
                             payload,
                         );
+                        if (publish) {
+                            const pageError = await Admin.syncPublicPage(
+                                "evidence",
+                                result.id,
+                            );
+                            // An alert, because the redirect below would remove a banner.
+                            if (pageError) alert(pageError);
+                        }
                         submitStatus.innerHTML =
                             '<span style="color:var(--admin-success)">Evidence saved successfully!</span>';
                         setTimeout(function () {

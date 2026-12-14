@@ -29,6 +29,8 @@ function stripToPlainText(markdown) {
 
   // Shortcode markers
   text = text.replace(/\[figure[^\]]*\]/g, "");
+  // Same marker as VIDEO_SHORTCODE in video-embed.js.
+  text = text.replace(/\[video [^\]]*\]/g, "");
   text = text.replace(/\[(?:mla|id|fn):\d+\]/g, "");
   text = text.replace(/\[pullquote\]([\s\S]*?)\[\/pullquote\]/g, "$1");
 

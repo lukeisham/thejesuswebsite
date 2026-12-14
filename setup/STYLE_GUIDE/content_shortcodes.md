@@ -12,6 +12,7 @@ Body text splits into paragraphs on blank lines. Inside a paragraph, a single li
 |---|---|---|---|---|
 | `[figure …]` | Block | All | A numbered figure | 14.1.1 |
 | `[pullquote]…[/pullquote]` | Block | Blog only | A pull quote | 14.1.2 |
+| `[video …]` | Block | Blog only | A click-to-play YouTube video | 14.1.3 |
 | `[mla:N]` | Inline | All | Superscript link (blog: `(Author)`) | 14.2.1 |
 | `[fn:N]` | Inline | Essay, response, historiography | Superscript link to a footnote | 14.2.2 |
 | `[id:N]` | Inline | All | Identifier badge | 14.2.3 |
@@ -51,6 +52,21 @@ Evidence descriptions: figures move to the Pictures section above the descriptio
 ```
 
 Blog posts only. Look: §9.10.
+
+#### §14.1.3 Video — `[video]`
+
+```
+[video id="XXXXXXXXXXX" title="What the video shows"]
+```
+
+Blog posts only for now. Collections take videos too, but have no public page yet.
+
+| Attribute | Required | Rule |
+|---|---|---|
+| `id` | Yes | The 11 characters after `v=` in the YouTube address |
+| `title` | Yes | Shown on the play button and read by screen readers. No double quotes inside it |
+
+Leave a blank line before and after the marker. A marker inside other text stays as text.
 
 ### §14.2 Inline markers
 

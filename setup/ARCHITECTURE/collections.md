@@ -12,14 +12,17 @@ Groups evidence records under one title, so that the admin can present related e
 | Create, edit, publish and delete buttons | `user action` | Admin on the collections page |
 | The evidence pop-up: add, remove, drag to reorder and Save | `user action` | Admin on the collections page |
 | Rows of `collection_evidence`: the evidence of each collection and its order | `table` | The database |
+| The slug in the page address | `snapshot` | Browser address bar |
+| Collection fields `title`, `description` and `evidence` | `service` | Public data access |
 
 ## 2. Exposes
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/collections.js` | `export` | API wiring |
+| `GET /collections/:slug` | `route` | Public data access |
 | `collectionModel`, `update` | `export` | Publishing |
-| `collections` | `table` | Content index |
+| `collections` | `table` | Content index, Publishing |
 
 ## 3. Uses
 
@@ -34,10 +37,16 @@ Groups evidence records under one title, so that the admin can present related e
 | `AdminRanking`, `AdminRanking.init` | `global` | Admin ranking |
 | `GET /evidence/admin` | `route` | Evidence records |
 | `evidence` | `table` | Evidence records |
+| `getCollectionBySlug` | `export` | Public data access |
+| `getSegment` | `export` | Public routing |
+| `html`, `raw`, `safeJoin`, `requireNode`, `showToast` | `export` | Public DOM helpers |
+| `setSEO` | `export` | Site chrome scripts |
+| `renderExcerpt`, `renderCreatedEditedLine` | `export` | Public text helpers |
+| `embedVideos`, `frontend/assets/css/components/video-embed.css` | `export` | Video embed |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 6 by text scan.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 9 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -47,3 +56,6 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 6 by text sca
 | 4 | The public list counts in `evidence_count` only linked evidence with `published_draft` 1 | Evidence records | Visitors and AI agents see evidence counts that include drafts |
 | 5 | The rows of the evidence pop-up set `dataset.id` and the classes `draggable-row` and `drag-handle`, which `AdminRanking` reads and the resource list stylesheet styles | Admin ranking, Resource records | A row cannot be dragged, or Save sends the wrong order |
 | 6 | `getAllPublished` in `api/models/collection.model.js` calls `pagedOrBoundedList()` from `api/models/model-helpers.js`, so a bare `GET /collections` (no `page` or `limit`) returns the newest 100 rows as a flat array | Visitors and AI agents | A bare request dumps every published collection |
+| 7 | `frontend/collections/[slug].html` has every element id that `frontend/assets/js/collection-detail.js` looks up | Publishing, which writes each public page from that template | A part of the page stays empty or hidden, with at most a console warning |
+| 8 | `frontend/assets/js/collection-detail.js` reads the slug from the path segment that follows the `urlPattern` of `collections` | Configuration | Every collection page reports that the collection is missing |
+| 9 | After the create form or the edit form saves a collection, `admin/collections/index.html` calls `Admin.publishItem` or `Admin.unpublishItem`, because `POST` and `PUT` on `/collections` write no page | Publishing | A collection published by the checkbox has no page, so its address gives a 404 until the next deploy |

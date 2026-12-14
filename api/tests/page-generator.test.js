@@ -205,6 +205,27 @@ describe("generatePage", () => {
     assert.ok(output.includes('"headline":"Test Item"'));
   });
 
+  test("a title that holds </script> stays inside the JSON-LD block", () => {
+    const title = "A </script><script>alert(1)</script> <!--<script> B";
+    seedEvidence({ slug: "hostile", title });
+
+    const output = fs.readFileSync(generatePage("evidence", "hostile").path, "utf8");
+    const block = output.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+
+    assert.ok(!block.includes("<"));
+    assert.equal(JSON.parse(block).headline, title);
+  });
+
+  test("a title that holds replacement patterns is written as it is", () => {
+    const title = "Cost $& and $' and $` and $$";
+    seedEvidence({ slug: "dollars", title });
+
+    const output = fs.readFileSync(generatePage("evidence", "dollars").path, "utf8");
+    const block = output.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+
+    assert.equal(JSON.parse(block).headline, title);
+  });
+
   // The address mirrors the fetch in frontend/assets/js/api.js, which
   // api/tests/guide-publishing.test.js checks for every type.
   test("preloads the API read of the row, with crossorigin", () => {
@@ -454,7 +475,7 @@ describe("removePage", () => {
   });
 });
 
-// ── Orphan cleanup regression (JS-2) ─────────────────────────────────────────
+// ── Orphan cleanup (JS-2) ────────────────────────────────────────────────────
 // cleanOrphans() in regenerate-pages.js must protect index.html, [slug].html and
 // published slugs. It deletes nothing outside a git repository, so these tests
 // run it in an empty temporary one.

@@ -9,6 +9,7 @@
   <script defer src="../../assets/js/admin-http.js"></script>
   <script defer src="../../assets/js/auth.js"></script>
   <script defer src="../../assets/js/admin.js"></script>
+  <script defer src="../../assets/js/admin-layout.js"></script>
   <script defer src="../../assets/js/admin-editor-utils.js"></script>
   <script defer src="../../assets/js/admin-image-picker.js"></script>
   <script defer src="../../assets/js/admin-figure-shortcodes.js"></script>
@@ -19,73 +20,8 @@
   <script type="module" src="../../assets/js/admin-toasts.js"></script>
   <link rel="stylesheet" href="../../assets/css/admin-components/admin-editor-new-forms.css">
 </head>
-<body>
+<body data-challenge-type="academic">
 <div class="admin-shell">
-
-  <nav class="admin-sidebar" aria-label="Admin navigation">
-    <div class="admin-sidebar__brand">⚡ Admin</div>
-    <div class="admin-sidebar__nav">
-      <a class="admin-sidebar__link" href="../../index.html">
-        <span class="admin-sidebar__icon">📊</span> Dashboard
-      </a>
-      <a class="admin-sidebar__link" href="../../evidence/index.html">
-        <span class="admin-sidebar__icon">📋</span> Evidence
-      </a>
-      <a class="admin-sidebar__link" href="../../collections/index.html">
-        <span class="admin-sidebar__icon">📁</span> Collections
-      </a>
-      <a class="admin-sidebar__link" href="../../resources/index.html">
-        <span class="admin-sidebar__icon">📚</span> Resources
-      </a>
-      <a class="admin-sidebar__link" href="../../wikipedia/index.html">
-        <span class="admin-sidebar__icon">📖</span> Wikipedia
-      </a>
-      <a class="admin-sidebar__link" href="../../essays/index.html">
-        <span class="admin-sidebar__icon">✍️</span> Essays
-      </a>
-      <a class="admin-sidebar__link" href="../index.html">
-        <span class="admin-sidebar__icon">🗣️</span> Responses
-      </a>
-      <a class="admin-sidebar__link" href="../popular-challenges/index.html">
-        <span class="admin-sidebar__icon">📢</span> Popular Challenges
-      </a>
-      <a class="admin-sidebar__link admin-sidebar__link--active" href="index.html">
-        <span class="admin-sidebar__icon">🎓</span> Academic Challenges
-      </a>
-      <a class="admin-sidebar__link" href="../../historiography/index.html">
-        <span class="admin-sidebar__icon">🏛️</span> Historiography
-      </a>
-      <a class="admin-sidebar__link" href="../../blog/index.html">
-        <span class="admin-sidebar__icon">📰</span> Blog
-      </a>
-      <a class="admin-sidebar__link" href="../../identifiers/index.html">
-        <span class="admin-sidebar__icon">🏷️</span> Identifiers
-      </a>
-      <a class="admin-sidebar__link" href="../../news/index.html">
-        <span class="admin-sidebar__icon">📡</span> News
-      </a>
-      <a class="admin-sidebar__link" href="../../diagrams/maps.html">
-        <span class="admin-sidebar__icon">🗺️</span> Maps Editor
-      </a>
-      <a class="admin-sidebar__link" href="../../diagrams/arbor.html">
-          <span class="admin-sidebar__icon">🌳</span> Arbor Editor
-      </a>
-      <a class="admin-sidebar__link" href="../../diagrams/timeline.html">
-          <span class="admin-sidebar__icon">⏳</span> Timeline Editor
-      </a>
-      <a class="admin-sidebar__link" href="../../analytics.html">
-        <span class="admin-sidebar__icon">📈</span> Analytics
-      </a>
-      <a class="admin-sidebar__link" href="../../settings/index.html">
-        <span class="admin-sidebar__icon">⚙️</span> Settings
-      </a>
-    </div>
-    <div class="admin-sidebar__bottom">
-      <a class="admin-sidebar__link" href="../../auth/login.html">
-        <span class="admin-sidebar__icon">🚪</span> Logout
-      </a>
-    </div>
-  </nav>
 
   <header class="admin-topbar">
     <h1 class="admin-topbar__title">New Academic Challenge</h1>
@@ -200,135 +136,6 @@
 
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', async function () {
-    var ok = await AdminAuth.requireSession();
-    if (!ok) return;
-
-    var titleInput = document.getElementById('challenge-title');
-    var slugInput = document.getElementById('challenge-slug');
-    var formError = document.getElementById('form-error');
-    var submitStatus = document.getElementById('submit-status');
-    var titleError = document.getElementById('title-error');
-    var slugError = document.getElementById('slug-error');
-    var challengePicker = AdminImagePicker.mount(document.getElementById('challenge-picker'), { initialPath: '', captionField: true });
-
-    AdminInsertImage.wire('#insert-image-btn', '#challenge-body');
-
-    // Images panel — mounted after the insert flow so inserts and the
-    // panel share one textarea
-    if (typeof AdminFigureCaptions !== 'undefined') {
-      AdminFigureCaptions.mount(
-        document.getElementById('challenge-images-mount'),
-        { textareaId: 'challenge-body' },
-      );
-    }
-
-    var mlaSourcesPanel = AdminMlaSources.mount(
-      document.getElementById('mla-sources-mount'),
-      { initialSourceIds: [] }
-    );
-
-    var formattingRefMount = document.createElement('div');
-    var sidebarEl = document.querySelector('.admin-form-grid__sidebar');
-    if (sidebarEl) {
-      sidebarEl.appendChild(formattingRefMount);
-      AdminShortcodeHelp.mountFormattingReference(formattingRefMount);
-    }
-
-    AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
-
-    function clearErrors() {
-      formError.style.display = 'none';
-      formError.textContent = '';
-      titleError.style.display = 'none';
-      titleError.textContent = '';
-      slugError.style.display = 'none';
-      slugError.textContent = '';
-      titleInput.classList.remove('admin-input--error');
-      slugInput.classList.remove('admin-input--error');
-    }
-
-    function showFieldError(input, errorEl, message) {
-      input.classList.add('admin-input--error');
-      errorEl.textContent = message;
-      errorEl.style.display = 'block';
-    }
-
-    function validate() {
-      clearErrors();
-      var valid = true;
-      if (!titleInput.value.trim()) {
-        showFieldError(titleInput, titleError, 'Title is required.');
-        valid = false;
-      }
-      if (!slugInput.value.trim()) {
-        showFieldError(slugInput, slugError, 'Slug is required.');
-        valid = false;
-      } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugInput.value.trim())) {
-        showFieldError(slugInput, slugError, 'Slug must be lowercase letters, numbers, and hyphens.');
-        valid = false;
-      }
-      return valid;
-    }
-
-    function buildPayload(publish) {
-      var rankVal = document.getElementById('challenge-rank').value.trim();
-      return {
-        challenge_title: titleInput.value.trim(),
-        slug: slugInput.value.trim(),
-        challenge_summary: document.getElementById('challenge-summary').value.trim() || undefined,
-        challenge_body: document.getElementById('challenge-body').value.trim() || undefined,
-                    challenge_picture: challengePicker ? challengePicker.getValue().image_path || undefined : undefined,
-        challenge_picture_alt: challengePicker ? challengePicker.getValue().alt || undefined : undefined,
-        challenge_picture_caption: challengePicker ? challengePicker.getValue().caption || undefined : undefined,
-        challenge_rank_number: rankVal ? parseInt(rankVal, 10) : undefined,
-        metadata_keywords: document.getElementById('challenge-keywords').value.trim() || undefined,
-        published_draft: publish ? 1 : 0,
-        mla_source_ids: mlaSourcesPanel.getSelectedIds()
-      };
-    }
-
-    async function submit(publish) {
-        // Ctrl+Enter ignores the disabled state of a button, and a
-        // second POST makes a second record.
-        if (document.getElementById("btn-save-draft").disabled) return;
-      clearErrors();
-      submitStatus.textContent = '';
-      if (!validate()) { titleInput.focus(); return; }
-
-      var payload = buildPayload(publish);
-      var btnSave = document.getElementById('btn-save-draft');
-      var btnPublish = document.getElementById('btn-publish');
-      btnSave.disabled = true;
-      btnPublish.disabled = true;
-      submitStatus.textContent = 'Saving…';
-
-      try {
-        var result = await Admin.api.post('/academic-challenges', payload);
-        submitStatus.innerHTML = '<span style="color:var(--admin-success)">Academic challenge created successfully!</span>';
-        setTimeout(function () {
-          window.location.href = 'edit-[id].html?id=' + result.id;
-        }, 800);
-      } catch (err) {
-        formError.textContent = 'Failed to save academic challenge: ' + err.message;
-        formError.style.display = 'block';
-        submitStatus.textContent = '';
-          btnSave.disabled = false;
-          btnPublish.disabled = false;
-      }
-    }
-
-    document.getElementById('btn-save-draft').addEventListener('click', function () { submit(false); });
-    document.getElementById('btn-publish').addEventListener('click', function () { submit(true); });
-
-    document.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        submit(e.shiftKey);
-      }
-    });
-  });
-</script>
+<script type="module" src="../challenge-new-page.js"></script>
 </body>
 </html>

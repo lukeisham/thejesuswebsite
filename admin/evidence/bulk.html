@@ -9,77 +9,11 @@
   <script defer src="../assets/js/admin-http.js"></script>
   <script defer src="../assets/js/auth.js"></script>
   <script defer src="../assets/js/admin.js"></script>
+  <script defer src="../assets/js/admin-layout.js"></script>
 </head>
 <body>
 <div class="admin-shell">
 
-  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
-  <nav class="admin-sidebar" aria-label="Admin navigation">
-    <div class="admin-sidebar__brand">⚡ Admin</div>
-    <div class="admin-sidebar__nav">
-      <a class="admin-sidebar__link" href="../index.html">
-        <span class="admin-sidebar__icon">📊</span> Dashboard
-      </a>
-      <a class="admin-sidebar__link admin-sidebar__link--active" href="index.html">
-        <span class="admin-sidebar__icon">📋</span> Evidence
-      </a>
-      <a class="admin-sidebar__link" href="../collections/index.html">
-        <span class="admin-sidebar__icon">📁</span> Collections
-      </a>
-      <a class="admin-sidebar__link" href="../resources/index.html">
-        <span class="admin-sidebar__icon">📚</span> Resources
-      </a>
-      <a class="admin-sidebar__link" href="../wikipedia/index.html">
-        <span class="admin-sidebar__icon">📖</span> Wikipedia
-      </a>
-      <a class="admin-sidebar__link" href="../essays/index.html">
-        <span class="admin-sidebar__icon">✍️</span> Essays
-      </a>
-      <a class="admin-sidebar__link" href="../debate/index.html">
-        <span class="admin-sidebar__icon">🗣️</span> Responses
-      </a>
-      <a class="admin-sidebar__link" href="../debate/popular-challenges/index.html">
-        <span class="admin-sidebar__icon">📢</span> Popular Challenges
-      </a>
-      <a class="admin-sidebar__link" href="../debate/academic-challenges/index.html">
-        <span class="admin-sidebar__icon">🎓</span> Academic Challenges
-      </a>
-      <a class="admin-sidebar__link" href="../historiography/index.html">
-        <span class="admin-sidebar__icon">🏛️</span> Historiography
-      </a>
-      <a class="admin-sidebar__link" href="../blog/index.html">
-        <span class="admin-sidebar__icon">📰</span> Blog
-      </a>
-      <a class="admin-sidebar__link" href="../identifiers/index.html">
-        <span class="admin-sidebar__icon">🏷️</span> Identifiers
-      </a>
-      <a class="admin-sidebar__link" href="../news/index.html">
-        <span class="admin-sidebar__icon">📡</span> News
-      </a>
-      <a class="admin-sidebar__link" href="../diagrams/maps.html">
-        <span class="admin-sidebar__icon">🗺️</span> Maps Editor
-      </a>
-      <a class="admin-sidebar__link" href="../diagrams/arbor.html">
-          <span class="admin-sidebar__icon">🌳</span> Arbor Editor
-      </a>
-      <a class="admin-sidebar__link" href="../diagrams/timeline.html">
-          <span class="admin-sidebar__icon">⏳</span> Timeline Editor
-      </a>
-      <a class="admin-sidebar__link" href="../analytics.html">
-        <span class="admin-sidebar__icon">📈</span> Analytics
-      </a>
-      <a class="admin-sidebar__link" href="../settings/index.html">
-        <span class="admin-sidebar__icon">⚙️</span> Settings
-      </a>
-    </div>
-    <div class="admin-sidebar__bottom">
-      <a class="admin-sidebar__link" href="../auth/login.html">
-        <span class="admin-sidebar__icon">🚪</span> Logout
-      </a>
-    </div>
-  </nav>
-
-  <!-- ── Topbar ───────────────────────────────────────────────────────── -->
   <header class="admin-topbar">
     <h1 class="admin-topbar__title">Bulk Evidence Operations</h1>
     <div class="admin-topbar__actions">
@@ -87,7 +21,6 @@
     </div>
   </header>
 
-  <!-- ── Main Content ─────────────────────────────────────────────────── -->
   <main class="admin-main" id="bulk-content">
     <div class="admin-loading" id="bulk-loading" role="status">Loading evidence…</div>
   </main>
@@ -96,6 +29,7 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', async function () {
+    AdminLayout.injectSidebar(document.querySelector(".admin-shell"), 'evidence');
     const main = document.getElementById('bulk-content');
     const loadingEl = document.getElementById('bulk-loading');
 
@@ -124,7 +58,6 @@
 
     evidenceData.sort(function (a, b) { return (a.title || '').localeCompare(b.title || ''); });
 
-    // Bulk action bar
     var actionBar = document.createElement('div');
     actionBar.className = 'admin-bulk-actions';
 
@@ -167,7 +100,6 @@
     actionBar.appendChild(statusEl);
     main.appendChild(actionBar);
 
-    // Table
     var wrapper = document.createElement('div');
     wrapper.className = 'admin-table-wrapper';
 
@@ -225,7 +157,6 @@
     wrapper.appendChild(table);
     main.appendChild(wrapper);
 
-    // Select all
     selectAllCheckbox.addEventListener('change', function () {
       var cbs = document.querySelectorAll('.bulk-checkbox');
       cbs.forEach(function (cb) { cb.checked = selectAllCheckbox.checked; });
@@ -276,7 +207,6 @@
       statusEl.textContent = 'Done: ' + successCount + ' succeeded' + (failCount > 0 ? ', ' + failCount + ' failed' : '') + '. Reloading…';
       statusEl.style.color = failCount > 0 ? 'var(--admin-warning)' : 'var(--admin-success)';
 
-      // Reload after a short delay
       setTimeout(function () { window.location.reload(); }, 1500);
     }
 

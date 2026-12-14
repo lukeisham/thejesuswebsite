@@ -10,7 +10,6 @@
         />
         <meta name="robots" content="index, follow" />
 
-        <!-- Open Graph / Twitter Card -->
         <meta property="og:title" content="News &amp; Blog — The Jesus Website" />
         <meta
             property="og:description"
@@ -40,7 +39,6 @@
             content="https://thejesuswebsite.org/assets/images/favicon.png"
         />
 
-        <!-- JSON-LD: CollectionPage -->
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org",
@@ -103,7 +101,7 @@
             aria-expanded="true"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -136,14 +134,13 @@
 
         <main id="main-content">
             <div class="container">
-                <!-- Page header -->
                 <section class="news-blog-header">
                     <h2>News &amp; Blog</h2>
                 </section>
 
-                <!-- Loading state -->
                 <div class="loading" id="loading-state" hidden>
                     <svg
+                        viewBox="0 0 24 24"
                         class="loading__spinner"
                         width="24"
                         height="24"
@@ -156,7 +153,6 @@
                     <span class="loading__text">Loading posts…</span>
                 </div>
 
-                <!-- Error state -->
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">Failed to load posts.</p>
                     <button class="btn btn--secondary" id="retry-load">
@@ -164,7 +160,6 @@
                     </button>
                 </div>
 
-                <!-- News Section -->
                 <section
                     class="news-blog-section"
                     id="news-section"
@@ -178,7 +173,6 @@
                     </div>
                 </section>
 
-                <!-- Blog Section -->
                 <section
                     class="news-blog-section"
                     id="blog-section"
@@ -214,7 +208,7 @@
                     data-action="print"
                     aria-label="Print page"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-printer"
                         />
@@ -226,7 +220,7 @@
                     data-action="copy-contents"
                     aria-label="Copy page contents"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-copy"
                         />
@@ -238,7 +232,7 @@
                     data-action="copy-url"
                     aria-label="Copy page URL"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-link"
                         />

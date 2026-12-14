@@ -140,6 +140,21 @@ const CONTENT_PAGES = {
     jsonLdType: "NewsArticle",
     dateColumn: null,
   },
+  collections: {
+    type: "collections",
+    templatePath: path.join(FRONTEND_DIR, "collections", "[slug].html"),
+    outputDir: path.join(FRONTEND_DIR, "collections"),
+    urlPattern: "/collections/",
+    table: "collections",
+    slugColumn: "slug",
+    titleColumn: "title",
+    // The description can hold a [video] line, which a meta tag would show as text.
+    descriptionColumn: null,
+    imageColumn: null,
+    sectionLabel: "Collections",
+    jsonLdType: "CollectionPage",
+    dateColumn: "created_at",
+  },
   "popular-challenges": {
     type: "popular-challenges",
     templatePath: path.join(

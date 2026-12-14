@@ -279,7 +279,7 @@ function buildGridWidget(item, articleId) {
         aria-label="Copy of the reliability information"
         data-copy-target="${agentDataId}"
       >
-        <svg width="18" height="18" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <use href="/assets/images/feather-sprite.svg#icon-copy" />
         </svg>
       </button>
@@ -311,7 +311,7 @@ function renderArticles(items) {
       <div class="wikipedia-rank-title">
         <a class="wikipedia-rank-title-link" href="${url}" target="_blank" rel="noopener noreferrer">
           ${title}
-          <svg class="wikipedia-rank-title-icon" width="14" height="14" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="wikipedia-rank-title-icon" width="14" height="14" aria-hidden="true">
             <use href="/assets/images/feather-sprite.svg#icon-external-link"/>
           </svg>
         </a>

@@ -13,7 +13,7 @@ Shared query helpers for the models: whitelisted writes, unique slugs, paging, a
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Credentials, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Resource records, Site settings, Sources, Wikipedia list |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Resource records, Sign-in, Site settings, Sources, Wikipedia list |
 | `pagedOrBoundedList` | `export` | Collections, News and blog records, Resource records |
 | `getChildren`, `replaceChildren` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 | `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |

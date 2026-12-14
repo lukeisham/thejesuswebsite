@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3 and 5).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -81,5 +81,24 @@ describe(`${GUIDE} row 3: linked rows`, () => {
 
   test("a changed trigger is rejected", () => {
     assert.ok(!linkAgrees(schema, migration.replace("published_draft = NEW.published_draft", "published_draft = 1")));
+  });
+});
+
+// ── Row 5 ────────────────────────────────────────────────────────────────────
+
+const ranking = read("admin/assets/js/admin-ranking.js");
+
+const idsAreNumbers = (topicText, rankingText) =>
+  /id: Number\(el\.dataset\.id\)/.test(rankingText) &&
+  /id: lastNewId,/.test(topicText) &&
+  !/id: ["'`]/.test(topicText);
+
+describe(`${GUIDE} row 5: row ids`, () => {
+  test("an unsaved row has a number id", () => {
+    assert.ok(idsAreNumbers(topic, ranking), `A row id is not a number. Rule: ${GUIDE}, row 5.`);
+  });
+
+  test("a text id is rejected", () => {
+    assert.ok(!idsAreNumbers(topic.replace("id: lastNewId,", 'id: "new_" + Date.now(),'), ranking));
   });
 });

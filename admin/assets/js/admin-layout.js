@@ -1,89 +1,42 @@
 // Builds the admin-shell sidebar and topbar. The menu is one table here, so a
 // menu change is one edit for each page that calls these functions. Built with
 // DOM factories (JS-6).
-//
-// Used by the list, create and edit pages one directory below admin/. Every
-// relative href assumes that depth, so a page at another depth gets dead links.
 
 window.AdminLayout = {};
 
 var AdminLayout = window.AdminLayout;
 
-// A `self` item owns the directory admin/<key>/. The two challenge items are
-// nested under admin/debate/, so their href is shorter from a debate page.
-var NAV_ITEMS = [
-  { key: "dashboard", icon: "📊", label: "Dashboard", href: "../index.html" },
-  { key: "evidence", icon: "📋", label: "Evidence", self: true },
-  { key: "collections", icon: "📁", label: "Collections", self: true },
-  { key: "resources", icon: "📚", label: "Resources", self: true },
-  { key: "wikipedia", icon: "📖", label: "Wikipedia", self: true },
-  { key: "essays", icon: "✍️", label: "Essays", self: true },
-  { key: "debate", icon: "🗣️", label: "Responses", self: true },
-  {
-    key: "popular-challenges",
-    icon: "📢",
-    label: "Popular Challenges",
-    underDebate: true,
-    dir: "popular-challenges",
-  },
-  {
-    key: "academic-challenges",
-    icon: "🎓",
-    label: "Academic Challenges",
-    underDebate: true,
-    dir: "academic-challenges",
-  },
-  { key: "historiography", icon: "🏛️", label: "Historiography", self: true },
-  { key: "blog", icon: "📰", label: "Blog", self: true },
-  { key: "identifiers", icon: "🏷️", label: "Identifiers", self: true },
-  { key: "news", icon: "📡", label: "News", self: true },
-  {
-    key: "maps",
-    icon: "🗺️",
-    label: "Maps Editor",
-    href: "../diagrams/maps.html",
-  },
-  {
-    key: "arbor",
-    icon: "🌳",
-    label: "Arbor Editor",
-    href: "../diagrams/arbor.html",
-  },
-  {
-    key: "timeline",
-    icon: "⏳",
-    label: "Timeline Editor",
-    href: "../diagrams/timeline.html",
-  },
-  {
-    key: "analytics",
-    icon: "📈",
-    label: "Analytics",
-    href: "../analytics.html",
-  },
-  { key: "settings", icon: "⚙️", label: "Settings", self: true },
-];
+// The admin folder, found from this script's own address. It is /admin/ on the
+// live site and / under dev-proxy.js, and pages at any depth share these links.
+var ADMIN_ROOT = new URL("../../", document.currentScript.src).pathname;
 
-function hrefFor(item, activeSection) {
-  if (item.underDebate) {
-    return activeSection === "debate"
-      ? item.dir + "/index.html"
-      : "../debate/" + item.dir + "/index.html";
-  }
-  if (item.self) {
-    return item.key === activeSection
-      ? "index.html"
-      : "../" + item.key + "/index.html";
-  }
-  return item.href;
-}
+var NAV_ITEMS = [
+  { key: "dashboard", icon: "📊", label: "Dashboard", path: "index.html" },
+  { key: "evidence", icon: "📋", label: "Evidence", path: "evidence/index.html" },
+  { key: "collections", icon: "📁", label: "Collections", path: "collections/index.html" },
+  { key: "resources", icon: "📚", label: "Resources", path: "resources/index.html" },
+  { key: "wikipedia", icon: "📖", label: "Wikipedia", path: "wikipedia/index.html" },
+  { key: "essays", icon: "✍️", label: "Essays", path: "essays/index.html" },
+  { key: "debate", icon: "🗣️", label: "Responses", path: "debate/index.html" },
+  { key: "popular-challenges", icon: "📢", label: "Popular Challenges", path: "debate/popular-challenges/index.html" },
+  { key: "academic-challenges", icon: "🎓", label: "Academic Challenges", path: "debate/academic-challenges/index.html" },
+  { key: "historiography", icon: "🏛️", label: "Historiography", path: "historiography/index.html" },
+  { key: "blog", icon: "📰", label: "Blog", path: "blog/index.html" },
+  { key: "identifiers", icon: "🏷️", label: "Identifiers", path: "identifiers/index.html" },
+  { key: "news", icon: "📡", label: "News", path: "news/index.html" },
+  { key: "maps", icon: "🗺️", label: "Maps Editor", path: "diagrams/maps.html" },
+  { key: "arbor", icon: "🌳", label: "Arbor Editor", path: "diagrams/arbor.html" },
+  { key: "timeline", icon: "⏳", label: "Timeline Editor", path: "diagrams/timeline.html" },
+  { key: "analytics", icon: "📈", label: "Analytics", path: "analytics.html" },
+  { key: "settings", icon: "⚙️", label: "Settings", path: "settings/index.html" },
+];
 
 function buildLink(item, activeSection) {
   var a = document.createElement("a");
-  var isActive = item.self && item.key === activeSection;
+  var isActive = item.key === activeSection;
   a.className =
     "admin-sidebar__link" + (isActive ? " admin-sidebar__link--active" : "");
-  a.href = hrefFor(item, activeSection);
+  a.href = ADMIN_ROOT + item.path;
 
   var icon = document.createElement("span");
   icon.className = "admin-sidebar__icon";
@@ -95,7 +48,8 @@ function buildLink(item, activeSection) {
 }
 
 // The shell grid places the frame by column, but tab and reading order follow
-// the DOM, so the frame goes ahead of the page's <main>.
+// the DOM. So the sidebar goes first, also when the page's HTML holds its own
+// topbar, and the topbar goes ahead of <main>.
 function placeBeforeMain(parentEl, element) {
   parentEl.insertBefore(element, parentEl.querySelector("main"));
 }
@@ -117,7 +71,7 @@ function buildTopbarAction(action) {
 }
 
 /**
- * Build the admin sidebar nav into `parentEl`, ahead of its <main>.
+ * Build the admin sidebar nav as the first child of `parentEl`.
  *
  * @param {HTMLElement} parentEl
  * @param {string} activeSection  one of the NAV_ITEMS `key` values, e.g.
@@ -150,7 +104,7 @@ AdminLayout.injectSidebar = function (parentEl, activeSection) {
   bottom.className = "admin-sidebar__bottom";
   var logout = document.createElement("a");
   logout.className = "admin-sidebar__link";
-  logout.href = "../auth/login.html";
+  logout.href = ADMIN_ROOT + "auth/login.html";
   var logoutIcon = document.createElement("span");
   logoutIcon.className = "admin-sidebar__icon";
   logoutIcon.textContent = "🚪";
@@ -159,7 +113,7 @@ AdminLayout.injectSidebar = function (parentEl, activeSection) {
   bottom.appendChild(logout);
   nav.appendChild(bottom);
 
-  placeBeforeMain(parentEl, nav);
+  parentEl.insertBefore(nav, parentEl.firstChild);
   return nav;
 };
 

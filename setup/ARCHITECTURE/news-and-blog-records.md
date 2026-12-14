@@ -37,7 +37,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -46,3 +46,4 @@ Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 5 b
 | 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` whose scheme is not `http:` or `https:`, and a value with no scheme whose first segment has a dot (a bare host such as example.com/x). The scheme list in `api/routes/news-articles.js` equals the one in `frontend/assets/js/utils/safe-url.js` | News and blog pages | A stored javascript link runs when a reader clicks it |
 | 4 | A bare `GET /blog-posts` or `GET /news-articles` (no `page` or `limit`) returns the newest 100 rows as a flat array. `getAllPublished` in `api/models/blog-post.model.js` and `api/models/news-article.model.js` both call `pagedOrBoundedList()`, which caps the bare call at the same 100 that its paged read clamps `limit` to, in `api/models/model-helpers.js` | Public data access, visitors and AI agents | A bare request dumps every published post or article, and the two caps drift apart |
 | 5 | The paged public lists of posts, essays and historiography return `LIST_COLUMNS` only, never the full body. `frontend/assets/js/blog-list.js`, `frontend/assets/js/essays-list.js` and `frontend/assets/js/historiography-list.js` send `page` and `limit` | Essay records, Debate and historiography records, the list pages | A list downloads every full article |
+| 6 | After the add form or the edit form saves an article, `admin/news/index.html` calls `Admin.publishItem` or `Admin.unpublishItem`, because `POST` and `PUT` on `/news-articles` write no page | Publishing | An article published by the checkbox has no page, so its address gives a 404 until the next deploy |

@@ -75,7 +75,7 @@
             aria-expanded="true"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -109,14 +109,12 @@
         </nav>
 
         <main id="main-content">
-            <!-- Breadcrumbs -->
             <nav
                 class="breadcrumbs"
                 id="breadcrumbs"
                 aria-label="Breadcrumb"
             ></nav>
 
-            <!-- Loading / skeleton state -->
             <div class="skeleton" id="skeleton-state">
                 <div class="skeleton__title"></div>
                 <div class="skeleton__verse"></div>
@@ -126,7 +124,6 @@
                 <div class="skeleton__line skeleton__line--short"></div>
             </div>
 
-            <!-- Error state -->
             <div class="error-state" id="error-state" hidden>
                 <p class="error-state__message">
                     Failed to load this evidence item.
@@ -138,7 +135,6 @@
 
             <!-- Evidence content (populated by evidence-detail.js) -->
             <article class="evidence-detail" id="evidence-content" hidden>
-                <!-- Hero: title + primary verse -->
                 <header class="evidence-hero">
                     <h2 class="evidence-hero__title" id="evidence-title"></h2>
                     <blockquote
@@ -160,7 +156,6 @@
                     ></div>
                 </section>
 
-                <!-- Description section -->
                 <section
                     class="evidence-section evidence-section--description"
                     id="evidence-description-section"
@@ -172,7 +167,6 @@
                     ></div>
                 </section>
 
-                <!-- Bibliography section -->
                 <section
                     class="evidence-section"
                     id="evidence-sources-section"
@@ -182,7 +176,6 @@
                     <ul class="source-list" id="evidence-sources"></ul>
                 </section>
 
-                <!-- Dates -->
                 <p class="evidence-dates" id="evidence-dates"></p>
             </article>
 
@@ -221,7 +214,7 @@
                     data-action="print"
                     aria-label="Print page"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-printer"
                         />
@@ -233,7 +226,7 @@
                     data-action="copy-contents"
                     aria-label="Copy page contents"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-copy"
                         />
@@ -245,7 +238,7 @@
                     data-action="copy-url"
                     aria-label="Copy page URL"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-link"
                         />

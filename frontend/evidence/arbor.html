@@ -21,7 +21,6 @@
         />
         <link rel="manifest" href="/assets/images/site.webmanifest" />
 
-        <!-- CSS (HTML-4: CSS in <head>) -->
         <link rel="stylesheet" href="/assets/css/base/variables.css" />
         <link rel="stylesheet" href="/assets/css/base/reset.css" />
         <link rel="stylesheet" href="/assets/css/base/typography.css" />
@@ -61,7 +60,7 @@
             aria-expanded="true"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -93,7 +92,6 @@
         </nav>
 
         <main id="main-content">
-            <!-- Page header -->
             <div class="arbor-header">
                 <h2>Arbor Diagram</h2>
                 <p class="arbor-description">
@@ -102,9 +100,9 @@
                 </p>
             </div>
 
-            <!-- Loading spinner -->
             <div class="loading" id="loading-state">
                 <svg
+                    viewBox="0 0 24 24"
                     class="loading__spinner"
                     width="24"
                     height="24"
@@ -115,18 +113,15 @@
                 <span class="loading__text">Loading diagram&hellip;</span>
             </div>
 
-            <!-- Empty state -->
             <div class="empty-state" id="empty-state" hidden>
                 <p class="empty-state__message">No arbor nodes to display.</p>
             </div>
 
-            <!-- Arbor canvas -->
             <div class="arbor-canvas" id="arbor-canvas" hidden>
                 <div class="arbor-diagram" id="arbor-diagram">
-                    <svg class="arbor-edges" id="arbor-edges"></svg>
+                    <svg viewBox="0 0 1 1" class="arbor-edges" id="arbor-edges"></svg>
                 </div>
 
-                <!-- Zoom controls: zoom in and out only (per content guide) -->
                 <div
                     class="arbor-controls"
                     id="arbor-controls"
@@ -138,7 +133,7 @@
                         id="zoom-out"
                         aria-label="Zoom out"
                     >
-                        <svg width="20" height="20" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <use
                                 href="/assets/images/feather-sprite.svg#icon-zoom-out"
                             />
@@ -149,7 +144,7 @@
                         id="zoom-in"
                         aria-label="Zoom in"
                     >
-                        <svg width="20" height="20" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <use
                                 href="/assets/images/feather-sprite.svg#icon-zoom-in"
                             />
@@ -158,7 +153,6 @@
                 </div>
             </div>
 
-            <!-- Arbor tooltip -->
             <div
                 class="arbor-tooltip"
                 id="arbor-tooltip"
@@ -185,7 +179,7 @@
                     data-action="print"
                     aria-label="Print page"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-printer"
                         />
@@ -197,7 +191,7 @@
                     data-action="copy-contents"
                     aria-label="Copy page contents"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-copy"
                         />
@@ -209,7 +203,7 @@
                     data-action="copy-url"
                     aria-label="Copy page URL"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-link"
                         />
@@ -219,7 +213,6 @@
             </div>
         </footer>
 
-        <!-- Scripts at bottom with defer (HTML-4) -->
         <script type="application/json" id="arbor-data">
 {"nodes":[],"edges":[]}
 </script>

@@ -10,7 +10,6 @@
         />
         <meta name="robots" content="index, follow" />
 
-        <!-- Open Graph / Twitter Card -->
         <meta property="og:title" content="News — The Jesus Website" />
         <meta
             property="og:description"
@@ -89,7 +88,7 @@
             aria-expanded="true"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -122,17 +121,14 @@
 
         <main id="main-content">
             <div class="container">
-                <!-- Page header -->
                 <section class="evidence-list-header">
                     <h2>News</h2>
                 </section>
 
-                <!-- Breadcrumb -->
                 <a class="news-blog-back-link" href="/news-and-blog/">
                     &larr; Back to News &amp; Blog
                 </a>
 
-                <!-- News row list -->
                 <section
                     class="news-blog-list"
                     id="card-grid"
@@ -141,9 +137,9 @@
                     <!-- Cards rendered by news-list.js -->
                 </section>
 
-                <!-- Loading state -->
                 <div class="loading" id="loading-state" hidden>
                     <svg
+                        viewBox="0 0 24 24"
                         class="loading__spinner"
                         width="24"
                         height="24"
@@ -156,7 +152,6 @@
                     <span class="loading__text">Loading news articles…</span>
                 </div>
 
-                <!-- Empty state -->
                 <div class="empty-state" id="empty-state" hidden>
                     <p class="empty-state__message">No news articles yet.</p>
                     <a href="/news-and-blog/" class="btn btn--secondary"
@@ -164,7 +159,6 @@
                     >
                 </div>
 
-                <!-- Error state -->
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">
                         Failed to load news articles.
@@ -174,10 +168,8 @@
                     </button>
                 </div>
 
-                <!-- Infinite-scroll sentinel -->
                 <div class="scroll-sentinel" id="scroll-sentinel" hidden></div>
 
-                <!-- End-of-list message -->
                 <p class="end-of-list" id="end-of-list" hidden></p>
             </div>
         </main>
@@ -202,7 +194,7 @@
                     data-action="print"
                     aria-label="Print page"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-printer"
                         />
@@ -214,7 +206,7 @@
                     data-action="copy-contents"
                     aria-label="Copy page contents"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-copy"
                         />
@@ -226,7 +218,7 @@
                     data-action="copy-url"
                     aria-label="Copy page URL"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-link"
                         />

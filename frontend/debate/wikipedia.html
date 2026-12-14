@@ -9,7 +9,6 @@
             content="A ranked list of Wikipedia articles about the historical Jesus, ranked from least reliable to most reliable."
         />
 
-        <!-- Favicon & PWA -->
         <link rel="icon" href="/assets/images/favicon.png" type="image/png" />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link
@@ -18,7 +17,6 @@
         />
         <link rel="manifest" href="/assets/images/site.webmanifest" />
 
-        <!-- CSS -->
         <link rel="stylesheet" href="/assets/css/base/variables.css" />
         <link rel="stylesheet" href="/assets/css/base/reset.css" />
         <link rel="stylesheet" href="/assets/css/base/typography.css" />
@@ -47,7 +45,6 @@
             <h1>Wikipedia Rankings</h1>
         </header>
 
-        <!-- Off-canvas navigation sidebar -->
         <div class="sidebar-backdrop" hidden></div>
         <button
             class="sidebar__toggle"
@@ -55,7 +52,7 @@
             aria-expanded="false"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -88,7 +85,6 @@
 
         <main id="main-content">
             <div class="container">
-                <!-- Page header -->
                 <header class="wikipedia-header">
                     <h2>Wikipedia Rankings</h2>
                     <p class="wikipedia-revised-line" id="wikipedia-revised-line" hidden></p>
@@ -112,15 +108,12 @@
                     <span></span>
                 </div>
 
-                <!-- Ranked Wikipedia list -->
                 <ol class="wikipedia-list" id="wikipedia-list">
                     <!-- Populated by wikipedia.js -->
                 </ol>
 
-                <!-- Infinite scroll sentinel -->
                 <div id="scroll-sentinel" hidden></div>
 
-                <!-- Loading state -->
                 <div class="loading-state" id="loading-state" hidden>
                     <div
                         class="loading-state__spinner"
@@ -128,14 +121,12 @@
                     ></div>
                 </div>
 
-                <!-- Empty state -->
                 <div class="empty-state" id="empty-state" hidden>
                     <p class="empty-state__message">
                         No Wikipedia articles indexed yet.
                     </p>
                 </div>
 
-                <!-- Error state -->
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">
                         Failed to load Wikipedia articles.
@@ -145,12 +136,10 @@
                     </button>
                 </div>
 
-                <!-- End of list -->
                 <div class="end-of-list" id="end-of-list" hidden></div>
             </div>
         </main>
 
-        <!-- Scripts at bottom with defer (HTML-4) -->
         <script type="module" src="/assets/js/main.js" defer></script>
         <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
         <script type="module" src="/assets/js/wikipedia.js" defer></script>

@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Collection page
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Article
+   ------------------------------------------------------------------------- */
+
+.collection {
+  max-width: var(--measure-reading-wide);
+  margin-inline: auto;
+  padding: 0 var(--space-md);
+}
+
+.collection__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-h1);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-lg);
+}
+
+/* -------------------------------------------------------------------------
+   Description
+   ------------------------------------------------------------------------- */
+
+.collection__description {
+  line-height: var(--leading-long);
+  color: var(--text-primary);
+
+  /* A single line break in the stored text stays a line break. */
+  & p {
+    white-space: pre-line;
+    margin-bottom: var(--space-md);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Evidence list
+   ------------------------------------------------------------------------- */
+
+.collection-evidence {
+  margin-top: var(--space-2xl);
+}
+
+.collection-evidence__list {
+  padding-inline-start: var(--space-lg);
+}
+
+.collection-evidence__item {
+  margin-block: var(--space-md);
+}
+
+/* -------------------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .collection__title {
+    font-size: var(--text-h2);
+  }
+}

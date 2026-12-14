@@ -34,13 +34,14 @@ function securityHeaders(req, res, next) {
   // 'unsafe-inline' stays in script-src and style-src because pages carry inline
   // <script> and <style> blocks and style attributes that a stricter policy
   // would block.
+  // frame-src names the one outside player (setup/ARCHITECTURE/video-embed.md).
   // img-src 'self' data: means every image must be same-origin
   // (frontend/assets/images/ or public/uploads/) — this directive is what
   // blocks remote images, so one silently fails in production while appearing
   // to work in a permissive local setup.
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
   );
 
   if (process.env.NODE_ENV === "production") {

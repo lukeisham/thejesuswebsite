@@ -203,6 +203,13 @@ const CONTENT_TYPES = [
     priority: "0.7",
   },
   {
+    table: "collections",
+    urlPrefix: "/collections/",
+    slugColumn: "slug",
+    dateColumn: "updated_at",
+    priority: "0.7",
+  },
+  {
     table: "historiography",
     urlPrefix: "/debate/historiography/",
     slugColumn: "slug",

@@ -48,7 +48,7 @@
 
         <div class="sidebar-backdrop" hidden></div>
         <button class="sidebar__toggle" id="sidebar-toggle" aria-expanded="true" aria-label="Toggle navigation">
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu"></use>
             </svg>
         </button>
@@ -80,7 +80,6 @@
         </nav>
 
         <main id="main-content">
-            <!-- Page header -->
             <div class="timeline-header">
                 <h2>Pre-Incarnation</h2>
                 <p class="timeline-description">
@@ -88,7 +87,6 @@
                 </p>
             </div>
 
-            <!-- Era filter chips -->
             <nav class="timeline-era-filters" id="era-filters" aria-label="Filter by era">
                 <button class="filter-chip active" data-era="all" aria-label="Show all eras and reset to default view">
                     All Eras
@@ -119,31 +117,26 @@
                 </button>
             </nav>
 
-            <!-- Loading spinner -->
             <div class="loading" id="loading-state">
-                <svg class="loading__spinner" width="24" height="24" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="loading__spinner" width="24" height="24" aria-hidden="true">
                     <use href="/assets/images/feather-sprite.svg#icon-loader"></use>
                 </svg>
                 <span class="loading__text">Loading timeline…</span>
             </div>
 
-            <!-- Empty state -->
             <div class="empty-state" id="empty-state" hidden>
                 <p class="empty-state__message">No events in this period.</p>
             </div>
 
-            <!-- Timeline scroll container -->
             <div class="timeline-container" id="timeline-container" hidden>
                 <div class="timeline-spine" id="timeline-spine"></div>
             </div>
 
-            <!-- Timeline tooltip -->
             <div class="timeline-tooltip" id="timeline-tooltip" hidden role="tooltip"></div>
 
-            <!-- Detail panel -->
             <div class="timeline-detail-panel" id="detail-panel" hidden>
                 <button class="timeline-detail-panel__close" id="detail-panel-close" aria-label="Close detail panel">
-                    <svg width="20" height="20" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                         <use href="/assets/images/feather-sprite.svg#icon-x"></use>
                     </svg>
                 </button>
@@ -163,19 +156,19 @@
             </div>
             <div class="footer__right">
                 <button class="btn btn--ghost btn--ghost--footer" data-action="print" aria-label="Print page">
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use href="/assets/images/feather-sprite.svg#icon-printer"></use>
                     </svg>
                     Print
                 </button>
                 <button class="btn btn--ghost btn--ghost--footer" data-action="copy-contents" aria-label="Copy page contents">
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use href="/assets/images/feather-sprite.svg#icon-copy"></use>
                     </svg>
                     Copy Contents
                 </button>
                 <button class="btn btn--ghost btn--ghost--footer" data-action="copy-url" aria-label="Copy page URL">
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use href="/assets/images/feather-sprite.svg#icon-link"></use>
                     </svg>
                     Copy URL

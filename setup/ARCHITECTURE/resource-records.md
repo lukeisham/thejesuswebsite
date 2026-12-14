@@ -8,7 +8,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen` and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
-| The add, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
+| The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
 | The list checkboxes of the evidence pages | `user action` | Admin |
 
@@ -38,7 +38,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 by text scan. The behaviour of a linked row is tested in `api/tests/resource.model.test.js`.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 and 5 by text scan. The behaviour of a linked row is tested in `api/tests/resource.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -46,3 +46,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 by tex
 | 2 | `IDENTIFIER_COLUMNS` in `api/models/relations/junctions.js` equals `ALL_COLUMNS` in `api/models/identifiers.model.js` | Database access | A public record lacks an identifier field that the admin page shows |
 | 3 | A row with an `evidence_id` takes its title, URL and publish state from that record, by the `resources_evidence_sync` trigger, and holds one place in each list. `database/schema.sql` and its migration state the same trigger and index. A later migration that rebuilds `evidence` creates the trigger again | Database, Evidence records | A list shows an old title or a dead link, or shows an unpublished record |
 | 4 | A bare `GET /identifiers` returns at most `MAX_PAGE_LIMIT` rows, newest first. A caller that needs more sends `page` and `limit` | Database access, `frontend/llms.txt` | An outside reader takes the first 100 numbers as the whole list |
+| 5 | Each `data-id` of a resource row is a number, also before the first save | Admin ranking | A drag puts unsaved rows in the wrong order |

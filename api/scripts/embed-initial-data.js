@@ -245,7 +245,8 @@ function injectBlock(html, scriptId, data) {
   }
 
   // Fallback: inject before </body>
-  return html.replace("</body>", block + "</body>");
+  // A function, because a string replacement reads `$&` in the data as a pattern.
+  return html.replace("</body>", () => block + "</body>");
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────

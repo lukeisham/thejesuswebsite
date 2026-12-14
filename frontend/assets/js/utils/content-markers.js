@@ -122,7 +122,7 @@ export function parseContentBody(text, options = {}) {
       if (mdMatch) {
         const tag = mdMatch[1];
         if (tag === "p") {
-          const inner = trimmed.slice(3, -4); // strip <p> and </p>
+          const inner = trimmed.slice(3, -4);
           const resolved = resolveInlineMarkers(
             inner,
             mlaMap,
@@ -302,7 +302,7 @@ function resolveIdMarker(n, idMap) {
 
 // Also used by the identifiers panel in evidence-detail.js.
 export const EXTERNAL_LINK_ICON =
-  '<svg width="10" height="10" aria-hidden="true" class="identifier-link__icon"><use href="/assets/images/feather-sprite.svg#icon-external-link"/></svg>';
+  '<svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" class="identifier-link__icon"><use href="/assets/images/feather-sprite.svg#icon-external-link"/></svg>';
 
 /**
  * The label of an identifier: the admin's title, else a type-specific field.

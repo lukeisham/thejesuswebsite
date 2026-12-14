@@ -21,7 +21,7 @@ const SCHEMA_PATH = path.resolve(
 const db = require("../config");
 db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
 
-const { PAGES } = require("../scripts/embed-initial-data");
+const { PAGES, injectBlock } = require("../scripts/embed-initial-data");
 const evidenceModel = require("../models/evidence.model");
 
 function lifeSnapshot() {
@@ -90,5 +90,16 @@ describe("embed-initial-data: evidence list snapshot", () => {
     const [row] = page.query();
 
     assert.equal(row.thumbnail_path, "/assets/images/thumbed.webp");
+  });
+});
+
+describe("embed-initial-data: injection before </body>", () => {
+  test("writes text that holds replacement patterns as it is", () => {
+    const data = { title: "Cost $& and $' and $` and $$" };
+
+    const output = injectBlock("<body><p>x</p></body>", "d", data);
+    const block = output.match(/<script type="application\/json" id="d">([\s\S]*?)<\/script>/)[1];
+
+    assert.deepEqual(JSON.parse(block), data);
   });
 });

@@ -254,3 +254,20 @@ test("an error message that names the field is left alone", async function () {
   const message = await postError({ message: "Display name is required.", context: { field: "display_name" } });
   assert.strictEqual(message, "Display name is required.");
 });
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Admin.syncPublicPage
+   ───────────────────────────────────────────────────────────────────────────── */
+
+test("Admin.syncPublicPage publishes the record and returns no message", async function (t) {
+  const publish = t.mock.method(Admin, "publishItem", async () => ({}));
+  assert.strictEqual(await Admin.syncPublicPage("essays", 4), "");
+  assert.deepStrictEqual(publish.mock.calls[0].arguments, ["essays", 4]);
+});
+
+test("Admin.syncPublicPage returns the message of a failed page step", async function (t) {
+  t.mock.method(Admin, "publishItem", async () => {
+    throw new Error("boom");
+  });
+  assert.match(await Admin.syncPublicPage("essays", 4), /is saved.*not updated: boom/);
+});

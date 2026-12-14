@@ -3,7 +3,7 @@
 // This file does not test behaviour. It reads source files as text and fails
 // when an admin page uses the Admin helper without loading admin.js, when the
 // admin and public link checks allow different protocols, or when a page copies
-// the sidebar markup. Each check is a pure
+// the sidebar markup or builds no sidebar. Each check is a pure
 // function of file text, so the "each scan can fail" block can feed it a broken
 // copy.
 
@@ -15,6 +15,7 @@ const path = require("path");
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/admin-shell.md";
 const SHELL_FILE = "admin/assets/js/admin.js";
+const LAYOUT_FILE = "admin/assets/js/admin-layout.js";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -85,44 +86,34 @@ describe(`${GUIDE} row 2: link protocols`, () => {
   });
 });
 
-// Row 3. Known breaks (issue 537 in setup/ISSUES/issues.md). The list only
-// becomes shorter.
-const HAND_COPIED_SIDEBAR = [
-  "admin/analytics.html",
-  "admin/debate/academic-challenges/edit-[id].html",
-  "admin/debate/academic-challenges/index.html",
-  "admin/debate/academic-challenges/new.html",
-  "admin/debate/popular-challenges/edit-[id].html",
-  "admin/debate/popular-challenges/index.html",
-  "admin/debate/popular-challenges/new.html",
-  "admin/evidence/bulk.html",
-  "admin/index.html",
-  "admin/resources/apologetics.html",
-  "admin/resources/events.html",
-  "admin/resources/external-witnesses.html",
-  "admin/resources/internal-witnesses.html",
-  "admin/resources/manuscripts.html",
-  "admin/resources/miracles.html",
-  "admin/resources/objects.html",
-  "admin/resources/ot-verses.html",
-  "admin/resources/parables.html",
-  "admin/resources/people.html",
-  "admin/resources/places.html",
-  "admin/resources/sermons-and-sayings.html",
-  "admin/resources/sites.html",
-  "admin/resources/sources.html",
-  "admin/resources/world-events.html",
-];
 const copiesSidebar = (html) => /class="admin-sidebar["\s]/.test(html);
 
+const isShellPage = (html) => /class="admin-shell"/.test(html);
+/** True when the page loads admin-layout.js and it, or a script it loads, asks for a sidebar. */
+function buildsSidebar(page, html) {
+  const scripts = loadedScripts(page, html).filter((f) => fs.existsSync(path.join(REPO, f)));
+  const callers = [html, ...scripts.filter((f) => f !== LAYOUT_FILE).map(read)];
+  return scripts.includes(LAYOUT_FILE) && callers.some((t) => t.includes("AdminLayout.injectSidebar("));
+}
+
 describe(`${GUIDE} row 3: one sidebar`, () => {
-  test("only the listed pages hold sidebar markup", () => {
+  test("no admin page holds sidebar markup", () => {
     const found = htmlFilesUnder("admin").filter((page) => copiesSidebar(read(page)));
+    assert.deepEqual(found, [], `${GUIDE} row 3: call AdminLayout.injectSidebar.`);
+  });
+
+  test("every admin shell page builds its sidebar", () => {
+    const shells = htmlFilesUnder("admin").filter((page) => isShellPage(read(page)));
+    assert.ok(shells.length > 20, "Expected the admin shell pages.");
     assert.deepEqual(
-      found.sort(),
-      HAND_COPIED_SIDEBAR,
-      `${GUIDE} row 3: call AdminLayout.injectSidebar, and remove a converted page from the list.`,
+      shells.filter((page) => !buildsSidebar(page, read(page))),
+      [],
+      `${GUIDE} row 3: these pages must load admin-layout.js and call AdminLayout.injectSidebar.`,
     );
+  });
+
+  test("a page with no sidebar call is found", () => {
+    assert.ok(!buildsSidebar("admin/x/index.html", '<script src="../assets/js/admin-layout.js"></script>'));
   });
 
   test("a copied sidebar is found", () => {

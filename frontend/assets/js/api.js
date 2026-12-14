@@ -74,6 +74,17 @@ export async function getEvidenceBySlug(slug) {
   return request(`/evidence/${encodeURIComponent(slug)}`);
 }
 
+// ─── Collections ─────────────────────────────────────────────────────────────
+
+/**
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getCollectionBySlug(slug) {
+  if (!slug) return { data: null, error: "Slug is required" };
+  return request(`/collections/${encodeURIComponent(slug)}`);
+}
+
 // ─── Essays / Contextual ─────────────────────────────────────────────────────
 
 /**

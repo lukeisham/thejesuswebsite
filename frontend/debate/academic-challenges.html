@@ -9,7 +9,6 @@
             content="Scholarly arguments and critical challenges to the historical Jesus from academic literature, with ranked responses."
         />
 
-        <!-- Favicon & PWA -->
         <link rel="icon" href="/assets/images/favicon.png" type="image/png" />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link
@@ -18,7 +17,6 @@
         />
         <link rel="manifest" href="/assets/images/site.webmanifest" />
 
-        <!-- CSS -->
         <link rel="stylesheet" href="/assets/css/base/variables.css" />
         <link rel="stylesheet" href="/assets/css/base/reset.css" />
         <link rel="stylesheet" href="/assets/css/base/typography.css" />
@@ -49,7 +47,6 @@
             <h1>Academic Challenges</h1>
         </header>
 
-        <!-- Off-canvas navigation sidebar -->
         <div class="sidebar-backdrop" hidden></div>
         <button
             class="sidebar__toggle"
@@ -57,7 +54,7 @@
             aria-expanded="false"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -90,7 +87,6 @@
 
         <main id="main-content" data-type="academic">
             <div class="container">
-                <!-- Page header -->
                 <header class="challenge-header">
                     <h2>Academic Challenges</h2>
                     <p>
@@ -99,7 +95,6 @@
                     </p>
                 </header>
 
-                <!-- Filter bar -->
                 <div class="filter-bar" id="filter-chips">
                     <button
                         class="filter-chip filter-chip--active"
@@ -110,15 +105,12 @@
                     <!-- Additional filter chips injected by debate.js -->
                 </div>
 
-                <!-- Ranked challenge list -->
                 <div class="challenge-list" id="challenge-list" role="list">
                     <!-- Populated by debate.js -->
                 </div>
 
-                <!-- Infinite scroll sentinel -->
                 <div id="scroll-sentinel" hidden></div>
 
-                <!-- Loading state -->
                 <div class="loading-state" id="loading-state" hidden>
                     <div
                         class="loading-state__spinner"
@@ -126,7 +118,6 @@
                     ></div>
                 </div>
 
-                <!-- Empty state -->
                 <div class="empty-state" id="empty-state" hidden>
                     <p class="empty-state__message">
                         No challenges found matching your filters.
@@ -136,7 +127,6 @@
                     </button>
                 </div>
 
-                <!-- Error state -->
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">
                         Failed to load challenges.
@@ -146,12 +136,10 @@
                     </button>
                 </div>
 
-                <!-- End of list -->
                 <div class="end-of-list" id="end-of-list" hidden></div>
             </div>
         </main>
 
-        <!-- Scripts at bottom with defer (HTML-4) -->
         <script type="module" src="/assets/js/main.js" defer></script>
         <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
         <script type="module" src="/assets/js/debate.js" defer></script>

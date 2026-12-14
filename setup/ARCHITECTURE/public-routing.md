@@ -12,7 +12,7 @@ Reads the page address and runs the sidebar and mobile menu on every public page
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `getParams`, `getSegment` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page |
+| `getParams`, `getSegment` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Collections |
 | `pushState` | `export` | Evidence and challenge pages |
 | `initSidebar`, `initHamburger` | `export` | Site chrome scripts |
 

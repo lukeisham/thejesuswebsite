@@ -52,3 +52,9 @@
     padding-top: var(--space-lg);
     border-top: 1px solid var(--admin-border-light);
 }
+
+.settings-saves {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--admin-border-light);
+}

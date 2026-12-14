@@ -10,7 +10,6 @@
         />
         <meta name="robots" content="index, follow" />
 
-        <!-- Open Graph / Twitter Card -->
         <meta property="og:title" content="Evidence — The Jesus Website" />
         <meta
             property="og:description"
@@ -37,7 +36,6 @@
             content="https://thejesuswebsite.org/assets/images/favicon.png"
         />
 
-        <!-- JSON-LD: CollectionPage -->
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org",
@@ -110,7 +108,7 @@
             aria-expanded="true"
             aria-label="Toggle navigation"
         >
-            <svg width="20" height="20" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <use href="/assets/images/feather-sprite.svg#icon-menu" />
             </svg>
         </button>
@@ -145,7 +143,6 @@
 
         <main id="main-content">
             <div class="container">
-                <!-- Filter bar -->
                 <section
                     class="filter-bar"
                     id="filter-bar"
@@ -159,7 +156,7 @@
                         aria-controls="filter-chips"
                         aria-label="Toggle filter panel"
                     >
-                        <svg width="16" height="16" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                             <use
                                 href="/assets/images/feather-sprite.svg#icon-filter"
                             />
@@ -281,7 +278,6 @@
                     </div>
                 </section>
 
-                <!-- Evidence list region -->
                 <ul
                     class="evidence-list"
                     id="evidence-list"
@@ -290,9 +286,9 @@
                     <!-- Rows are rendered here by evidence-list.js -->
                 </ul>
 
-                <!-- Loading state -->
                 <div class="loading" id="loading-state" hidden>
                     <svg
+                        viewBox="0 0 24 24"
                         class="loading__spinner"
                         width="24"
                         height="24"
@@ -305,7 +301,6 @@
                     <span class="loading__text">Loading evidence…</span>
                 </div>
 
-                <!-- Empty state -->
                 <div class="empty-state" id="empty-state" hidden>
                     <p class="empty-state__message">
                         No evidence items match the current filters.
@@ -315,7 +310,6 @@
                     </button>
                 </div>
 
-                <!-- Error state -->
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">Failed to load evidence.</p>
                     <button class="btn btn--secondary" id="retry-load">
@@ -323,10 +317,8 @@
                     </button>
                 </div>
 
-                <!-- Infinite-scroll sentinel -->
                 <div class="scroll-sentinel" id="scroll-sentinel" hidden></div>
 
-                <!-- End-of-list message -->
                 <p class="end-of-list" id="end-of-list" hidden></p>
             </div>
         </main>
@@ -352,7 +344,7 @@
                     data-action="print"
                     aria-label="Print page"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-printer"
                         />
@@ -364,7 +356,7 @@
                     data-action="copy-contents"
                     aria-label="Copy page contents"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-copy"
                         />
@@ -376,7 +368,7 @@
                     data-action="copy-url"
                     aria-label="Copy page URL"
                 >
-                    <svg width="16" height="16" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <use
                             href="/assets/images/feather-sprite.svg#icon-link"
                         />

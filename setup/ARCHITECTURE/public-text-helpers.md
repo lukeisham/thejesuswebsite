@@ -16,9 +16,9 @@ Turns stored text into page text: markdown, figure shortcodes, excerpts, citatio
 | `parseContentBody`, `EXTERNAL_LINK_ICON`, `getIdentifierLabel` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
 | `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
 | `formatMlaCitation` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
-| `renderCreatedEditedLine` | `export` | About and resources pages, Essay and response pages, News and blog pages |
+| `renderCreatedEditedLine` | `export` | About and resources pages, Essay and response pages, News and blog pages, Collections |
 | `formatDateShort` | `export` | News and blog pages |
-| `renderExcerpt` | `export` | News and blog pages |
+| `renderExcerpt` | `export` | News and blog pages, Collections |
 | `formatVerse`, `formatDate`, `formatItemsLoaded` | `export` | Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Timeline |
 
 ## 3. Uses

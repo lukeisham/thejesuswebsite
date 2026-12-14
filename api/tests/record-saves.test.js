@@ -1,0 +1,120 @@
+// Tests services/record-saves.js, routes/record-saves.js and
+// models/record-save.model.js behind the real content routes.
+
+const { test, before, beforeEach, after } = require("node:test");
+const assert = require("node:assert/strict");
+const express = require("express");
+
+const { createTestDb } = require("./helpers/db");
+
+const testDb = createTestDb();
+const configPath = require.resolve("../config");
+require.cache[configPath] = { id: configPath, filename: configPath, loaded: true, exports: testDb };
+
+const auth = require("../middleware/auth");
+const { createTestServer, closeTestServer } = require("./helpers/test-server");
+
+let server;
+let baseUrl;
+
+before(async () => {
+  const app = express();
+  app.use(express.json());
+  app.use(require("../services/record-saves"));
+  for (const name of [
+    "essays", "evidence", "responses", "historiography", "blog-posts", "news-articles",
+    "wikipedia", "popular-challenges", "academic-challenges", "collections",
+    "identifiers", "sources", "resources", "maps", "arbor", "site-settings",
+    "publish", "record-saves",
+  ]) {
+    app.use(`/${name}`, require(`../routes/${name}`));
+  }
+  const started = await createTestServer(app);
+  server = started.server;
+  baseUrl = `http://127.0.0.1:${started.port}`;
+});
+
+after(() => closeTestServer(server));
+
+beforeEach(() => {
+  testDb.exec("DELETE FROM record_saves");
+  auth.clearSessions();
+});
+
+async function call(method, path, { as, body } = {}) {
+  const headers = { "content-type": "application/json" };
+  if (as) headers.cookie = `${auth.SESSION_COOKIE}=${auth.createSession(as)}`;
+  const res = await fetch(baseUrl + path, { method, headers, body: body && JSON.stringify(body) });
+  const text = await res.text();
+  return { status: res.status, body: text && res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text };
+}
+
+const rows = () =>
+  testDb.prepare("SELECT record_type, record_id, created_by, updated_by FROM record_saves ORDER BY record_type, record_id").all();
+
+test("the list answers 401 without a session and 200 with one", async () => {
+  assert.equal((await call("GET", "/record-saves/admin")).status, 401);
+  assert.equal((await call("GET", "/record-saves/admin", { as: "mary" })).status, 200);
+});
+
+test("a create names the creator, and a later save keeps it", async () => {
+  const made = await call("POST", "/essays", { as: "mary", body: { slug: "one", essay_title: "One" } });
+  assert.equal(made.status, 201);
+  await call("PUT", `/essays/${made.body.id}`, { as: "john", body: { essay_title: "Two" } });
+  const [row] = (await call("GET", "/record-saves/admin", { as: "admin" })).body;
+  assert.equal(row.title, "Two");
+  assert.equal(row.created_by, "mary");
+  assert.equal(row.updated_by, "john");
+});
+
+test("each kind of record is listed after it is made", async () => {
+  const post = async (path, body) => {
+    const res = await call("POST", path, { as: "mary", body });
+    assert.ok(res.status < 300, `${path} answered ${res.status}: ${JSON.stringify(res.body)}`);
+    return res.body;
+  };
+  const a = await post("/evidence", { slug: "a", title: "A" });
+  const b = await post("/evidence", { slug: "b", title: "B" });
+  const challenge = await post("/popular-challenges", { slug: "p", challenge_title: "P" });
+  await post("/academic-challenges", { slug: "q", challenge_title: "Q" });
+  await post("/responses", { slug: "r", response_title: "R", challenge_id: challenge.id });
+  await post("/historiography", { slug: "h", essay_title: "H" });
+  await post("/blog-posts", { slug: "bp", blog_title: "BP" });
+  await post("/news-articles", { slug: "n", news_article_title: "N" });
+  await post("/wikipedia", { slug: "w", wikipedia_article_title: "W" });
+  const collection = await post("/collections", { slug: "c", title: "C" });
+  await post("/identifiers", { title: "I" });
+  await post("/sources", { mla_book_title: "S" });
+  await post("/resources", { list_key: "people", resource_title: "Res" });
+  const map = await post("/maps", { map_key: "test-map", map_name: "M" });
+  await post("/maps/pins", { map_id: map.id, label: "Pin", x: 1, y: 1 });
+  await post("/arbor", { source_id: a.id, target_id: b.id, relationship_type: "supports" });
+  assert.equal((await call("PUT", `/arbor/nodes/${a.id}`, { as: "mary", body: { x: 1, y: 2 } })).status < 300, true);
+  assert.equal((await call("PUT", "/site-settings", { as: "mary", body: { title: "T" } })).status, 200);
+
+  const listed = (await call("GET", "/record-saves/admin", { as: "mary" })).body;
+  const types = new Set(listed.map((row) => row.record_type));
+  assert.deepEqual([...types].sort(), [
+    "academic-challenges", "arbor-edges", "arbor-nodes", "blog-posts", "collections", "essays",
+    "evidence", "historiography", "identifiers", "map-pins", "maps", "news-articles",
+    "popular-challenges", "resources", "responses", "site-settings", "sources", "wikipedia",
+  ].filter((type) => type !== "essays").sort());
+
+  testDb.exec("DELETE FROM record_saves");
+  await post(`/collections/${collection.id}/evidence`, { evidence_id: a.id });
+  await post(`/publish/evidence/${a.id}`);
+  assert.deepEqual(rows(), [
+    { record_type: "collections", record_id: collection.id, created_by: null, updated_by: "mary" },
+    { record_type: "evidence", record_id: a.id, created_by: null, updated_by: "mary" },
+  ]);
+});
+
+test("a refused or failed write records nothing, and a deleted record leaves the list", async () => {
+  await call("POST", "/essays", { body: { slug: "no" } });
+  await call("PUT", "/essays/999999", { as: "mary", body: { essay_title: "x" } });
+  assert.deepEqual(rows(), []);
+
+  const made = await call("POST", "/essays", { as: "mary", body: { slug: "gone", essay_title: "Gone" } });
+  await call("DELETE", `/essays/${made.body.id}`, { as: "mary" });
+  assert.deepEqual((await call("GET", "/record-saves/admin", { as: "mary" })).body, []);
+});

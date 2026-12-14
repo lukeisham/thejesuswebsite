@@ -183,7 +183,7 @@ jobs:
           }
 
           purge "by URL" '{"files":["https://thejesuswebsite.org/","https://thejesuswebsite.org/about.html","https://thejesuswebsite.org/sitemap.xml","https://thejesuswebsite.org/llms.txt","https://thejesuswebsite.org/robots.txt"]}'
-          purge "by prefix" '{"prefixes":["thejesuswebsite.org/.well-known/","thejesuswebsite.org/contextual-essays/","thejesuswebsite.org/debate/","thejesuswebsite.org/evidence/","thejesuswebsite.org/news-and-blog/","thejesuswebsite.org/resources/"]}'
+          purge "by prefix" '{"prefixes":["thejesuswebsite.org/.well-known/","thejesuswebsite.org/collections/","thejesuswebsite.org/contextual-essays/","thejesuswebsite.org/debate/","thejesuswebsite.org/evidence/","thejesuswebsite.org/news-and-blog/","thejesuswebsite.org/resources/"]}'
 
       # Read the cache headers that the live public site sends, and turn the job
       # red when one breaks the policy in deployment.md. This is

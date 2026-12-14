@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 9 except 6).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -141,6 +141,49 @@ describe(`${GUIDE} row 7: a blog post is registered in every list`, () => {
         read(generator).includes(` ${DISPLAY_COPY_WIDTH}w, `),
         `${generator} has no "${DISPLAY_COPY_WIDTH}w" descriptor in its preload. Rule: setup/ARCHITECTURE/publishing.md, row 8.`
       );
+    });
+  });
+}
+
+// ── Admin editors ───────────────────────────────────────────────────────────
+{
+  const path = require("path");
+  const ADMIN_DIR = path.resolve(__dirname, "..", "..", "admin");
+
+  // A page that posts this value offers a Publish button for a new record.
+  const CREATES_PUBLISHED = "published_draft: publish ? 1 : 0";
+  const scripts = fs
+    .readdirSync(ADMIN_DIR, { recursive: true })
+    .filter((file) => /\.(html|js)$/.test(file) && !file.startsWith("tests"))
+    .map((file) => `admin/${file}`);
+  const creators = scripts.filter((file) => read(file).includes(CREATES_PUBLISHED));
+
+  /** A new-record page writes the page itself, or hands its type to the scaffold. */
+  const createSyncs = (text) =>
+    /api\.post\([\s\S]*?Admin\.syncPublicPage\(/.test(text) || /wireCreateHandlers\(\{[\s\S]*?publishType:/.test(text);
+
+  const SCAFFOLD = "admin/assets/js/admin-editor-scaffold.js";
+  const SAVERS = [
+    { file: SCAFFOLD, save: /api\.put\(config\.putPath[^\n]*\n\s*var pageError = [\s\S]{0,80}?Admin\.syncPublicPage\(/ },
+    { file: SCAFFOLD, save: /api\.post\(config\.postPath[\s\S]{0,120}?Admin\.syncPublicPage\(/ },
+    { file: "admin/debate/challenge-edit-page.js", save: /api\.put\([^\n]*\n\s*const pageError = [^\n]*Admin\.syncPublicPage\(/ },
+  ];
+
+  describe(`${GUIDE} row 9: the record editors write the public page`, () => {
+    test("each page that creates a published record writes its page", () => {
+      assert.ok(creators.length > 0, "The scan found no new-record page.");
+      assert.deepEqual(creators.filter((file) => !createSyncs(read(file))), [], `These pages create a published record and write no page. Rule: ${GUIDE}, row 9.`);
+    });
+
+    for (const { file, save } of SAVERS) {
+      test(`${file} writes the page after ${save.source.slice(0, 12)}`, () => {
+        assert.match(read(file), save, `${file} saves and writes no page. Rule: ${GUIDE}, row 9.`);
+      });
+    }
+
+    test("the scan rejects a page that only posts", () => {
+      assert.ok(!createSyncs("await Admin.api.post('/essays', payload);"));
+      assert.ok(!SAVERS[0].save.test(read(SCAFFOLD).replaceAll("Admin.syncPublicPage(", "skip(")));
     });
   });
 }

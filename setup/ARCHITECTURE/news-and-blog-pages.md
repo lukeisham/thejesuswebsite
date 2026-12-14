@@ -33,6 +33,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 | `setSEO` | `export` | Site chrome scripts |
 | `renderExcerpt`, `formatDate`, `formatDateShort`, `parseContentBody`, `formatMlaCitation`, `renderCreatedEditedLine` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
+| `embedVideos` | `export` | Video embed |
 
 ## 4. Cross-module behaviour
 

@@ -26,7 +26,9 @@ const SCRIPTS = [
 function freshSandbox() {
   return {
     window: {},
+    URL,
     document: {
+      currentScript: { src: "http://localhost/admin/assets/js/admin-layout.js" },
       getElementById: () => null,
       addEventListener() {},
       createElement: (tag) => ({

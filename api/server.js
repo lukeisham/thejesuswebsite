@@ -36,6 +36,9 @@ app.use(express.json({ limit: "1mb" }));
 // `/search` additionally carries its own tighter limit inside the route.
 const publicReadLimit = rateLimit({ maxAttempts: 300, windowMs: 60_000 });
 
+// Before every content route: it sees each save that requireAuth let through.
+app.use(require("./services/record-saves"));
+
 // --- Public + admin content routes ---
 app.use("/evidence", publicReadLimit, require("./routes/evidence"));
 app.use("/arbor", publicReadLimit, require("./routes/arbor"));
@@ -74,6 +77,7 @@ app.use("/analytics", require("./routes/analytics"));
 app.use("/auth", require("./routes/auth"));
 app.use("/passkey", require("./routes/passkey"));
 app.use("/editors", require("./routes/editors"));
+app.use("/record-saves", require("./routes/record-saves"));
 app.use(
   "/deploy-webhook",
   rateLimit({ maxAttempts: 5, windowMs: 60_000 }),

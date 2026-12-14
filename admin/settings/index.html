@@ -13,6 +13,7 @@
         <script defer src="../assets/js/passkey.js"></script>
         <script defer src="../assets/js/admin-credentials.js"></script>
         <script type="module" src="../assets/js/admin-editors.js"></script>
+        <script type="module" src="../assets/js/admin-recent-saves.js"></script>
     </head>
     <body>
         <div class="admin-shell">
@@ -118,6 +119,16 @@
                     main.appendChild(form);
 
                     updateImagePreview(preview, ogImageValue);
+
+                    var savesContainer = document.createElement("section");
+                    savesContainer.className = "settings-saves";
+                    main.appendChild(savesContainer);
+                    // admin-recent-saves.js listens for this.
+                    document.dispatchEvent(
+                        new CustomEvent("settings:ready", {
+                            detail: savesContainer,
+                        }),
+                    );
 
                     // Passkeys and editors are the owner's alone: their
                     // routes answer 403 to an editor.

@@ -8,6 +8,7 @@
  *
  * Every page under admin/resources/ except index.html loads this file. It
  * saves through /resources and hosts the panel of admin-resources-pen.js.
+ * AdminRanking (admin-ranking.js) does the drag order of the rows.
  *
  * @module admin-resources/topic
  */
@@ -42,6 +43,87 @@
   const currentListKey = document.body.dataset.resourceCategory || null;
   let resources = [];
   let isDirty = false;
+  let lastNewId = 0;
+
+  // An unsaved row needs its own id, and it must be a number: AdminRanking
+  // reads data-id with Number(), so text ids lose the dragged order.
+  function newRow(fields) {
+    lastNewId -= 1;
+    return Object.assign({
+      id: lastNewId,
+      list_key: currentListKey,
+      item_type: "item",
+      resource_title: "",
+      resource_url: "",
+      resource_description: "",
+      sort_order: resources.length,
+      published_draft: 0,
+      _isNew: true,
+    }, fields);
+  }
+
+  // One row for each line: "Title | URL | description". Only the title is
+  // required, and any further "|" belongs to the description.
+  function parsePastedLines(text) {
+    return text.split("\n").map(function (line) {
+      const parts = line.split("|");
+      return {
+        resource_title: parts[0].trim(),
+        resource_url: (parts[1] || "").trim(),
+        resource_description: parts.slice(2).join("|").trim(),
+      };
+    }).filter(function (fields) { return fields.resource_title; });
+  }
+
+  // render() replaces the status line, so look it up at the time of use.
+  function showPendingChange(message) {
+    const statusEl = main.querySelector(".resource-status");
+    statusEl.textContent = message + " \u2014 click Save All to persist.";
+    statusEl.style.color = "var(--admin-warning)";
+  }
+
+  function buildPasteBox() {
+    const box = document.createElement("details");
+    box.className = "admin-resources-paste";
+    const summary = document.createElement("summary");
+    summary.textContent = "Paste many items";
+    const hint = document.createElement("p");
+    hint.className = "admin-text--muted";
+    hint.textContent = "One item per line: Title | URL | description. " +
+      "Only the title is required. For a description without a URL: Title || description.";
+    const input = document.createElement("textarea");
+    input.className = "admin-textarea";
+    input.rows = 8;
+    input.setAttribute("aria-label", "Items to add, one per line");
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "admin-btn admin-btn--sm admin-btn--primary btn-paste-add";
+    addBtn.textContent = "Add Rows";
+    addBtn.addEventListener("click", function () {
+      const pasted = parsePastedLines(input.value);
+      if (pasted.length === 0) {
+        showError("Nothing to add. Put one title on each line.");
+        return;
+      }
+      clearError();
+      pasted.forEach(function (fields) { resources.push(newRow(fields)); });
+      isDirty = true;
+      render();
+      showPendingChange(pasted.length + " draft rows added");
+    });
+    box.append(summary, hint, input, addBtn);
+    return box;
+  }
+
+  // A linked row takes its publish state from its evidence record.
+  function publishAll() {
+    const drafts = resources.filter(function (r) { return !r.published_draft && !r.evidence_id; });
+    if (drafts.length === 0) return;
+    drafts.forEach(function (r) { r.published_draft = 1; });
+    isDirty = true;
+    render();
+    showPendingChange(drafts.length + " rows set to Published");
+  }
 
   function showError(msg) {
     let el = document.getElementById("global-error");
@@ -108,7 +190,16 @@
     addSubheadingBtn.textContent = "+ Add Subheading";
     addSubheadingBtn.id = "btn-add-subheading";
     header.appendChild(addSubheadingBtn);
+
+    const publishAllBtn = document.createElement("button");
+    publishAllBtn.type = "button";
+    publishAllBtn.className = "admin-btn admin-btn--sm admin-btn--secondary";
+    publishAllBtn.textContent = "Publish All";
+    publishAllBtn.id = "btn-publish-all";
+    publishAllBtn.addEventListener("click", publishAll);
+    header.appendChild(publishAllBtn);
     main.appendChild(header);
+    main.appendChild(buildPasteBox());
 
     const statusBar = document.createElement("div");
     statusBar.className = "admin-save-bar";
@@ -175,17 +266,7 @@
     });
 
     document.getElementById("btn-add-item").addEventListener("click", function () {
-      resources.push({
-        id: "new_" + Date.now(),
-        list_key: currentListKey,
-        item_type: "item",
-        resource_title: "",
-        resource_url: "",
-        resource_description: "",
-        sort_order: resources.length,
-        published_draft: 0,
-        _isNew: true,
-      });
+      resources.push(newRow());
       isDirty = true;
       render();
     });
@@ -193,17 +274,7 @@
     document.getElementById("btn-add-subheading").addEventListener("click", function () {
       // Subheadings are created published (JS-2: an unpublished heading would
       // silently swallow its section's grouping on the public page).
-      resources.push({
-        id: "new_" + Date.now(),
-        list_key: currentListKey,
-        item_type: "subheading",
-        resource_title: "",
-        resource_url: "",
-        resource_description: "",
-        sort_order: resources.length,
-        published_draft: 1,
-        _isNew: true,
-      });
+      resources.push(newRow({ item_type: "subheading", published_draft: 1 }));
       isDirty = true;
       render();
     });
@@ -276,7 +347,7 @@
       const res = resources.find(function (r) { return String(r.id) === id; });
       if (!res) return;
       if (res._isNew) {
-        resources = resources.filter(function (r) { return r.id !== id; });
+        resources = resources.filter(function (r) { return r !== res; });
         row.remove();
         isDirty = true;
       } else {
@@ -324,7 +395,6 @@
         res.sort_order = idx;
       });
 
-      // Bulk-reorder existing rows in one call before per-row field saves.
       const reorderItems = [];
       for (let i = 0; i < resources.length; i++) {
         const r = resources[i];
@@ -490,9 +560,18 @@
     actions.appendChild(delBtn);
     row.appendChild(actions);
 
-    [titleInput, urlInput, descInput].forEach(function (inp) {
-      if (!inp) return;
-      inp.addEventListener("input", function () { isDirty = true; });
+    // render() rebuilds every row from `resources`, so typed text must reach it
+    // before the next add, paste, publish or holding-pen filing.
+    [
+      [titleInput, "resource_title"],
+      [urlInput, "resource_url"],
+      [descInput, "resource_description"],
+    ].forEach(function ([input, field]) {
+      if (!input) return;
+      input.addEventListener("input", function () {
+        r[field] = input.value;
+        isDirty = true;
+      });
     });
 
     return row;
@@ -541,5 +620,6 @@
     });
   }
 
+  AdminLayout.injectSidebar(document.querySelector(".admin-shell"), "resources");
   boot();
 })();

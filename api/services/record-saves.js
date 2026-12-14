@@ -1,0 +1,87 @@
+// Notes who saved which record, from the address of a successful write. It is
+// mounted once in server.js, so that no route has to remember to call it. A new
+// write route is recorded only when it matches a rule below, and its type needs
+// an entry in models/record-save.model.js.
+
+const recordSaveModel = require("../models/record-save.model");
+
+const CONTENT_TYPES = [
+  "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
+  "wikipedia", "popular-challenges", "academic-challenges", "collections",
+  "identifiers", "sources", "resources", "maps",
+].join("|");
+
+// A rule with no `id` group and no fixed `id` makes a new record, whose id is
+// in the response body. A reorder has no rule: it moves rows and edits none.
+const RULES = [
+  { method: "POST", path: new RegExp(`^/(?<type>${CONTENT_TYPES})$`, "i"), isNew: true },
+  { method: "PUT", path: new RegExp(`^/(?<type>${CONTENT_TYPES})/(?<id>\\d+)$`, "i") },
+  { method: "POST", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
+  { method: "DELETE", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
+  { method: "POST", path: /^\/maps\/pins$/i, type: "map-pins", isNew: true },
+  { method: "PUT", path: /^\/maps\/pins\/(?<id>\d+)$/i, type: "map-pins" },
+  { method: "POST", path: /^\/arbor$/i, type: "arbor-edges", isNew: true },
+  { method: "PUT", path: /^\/arbor\/(?<id>\d+)$/i, type: "arbor-edges" },
+  { method: "PUT", path: /^\/arbor\/nodes\/(?<id>\d+)$/i, type: "arbor-nodes" },
+  // A collection's evidence list is part of the collection.
+  { method: "POST", path: /^\/collections\/(?<id>\d+)\/evidence(\/reorder)?$/i, type: "collections" },
+  { method: "DELETE", path: /^\/collections\/(?<id>\d+)\/evidence\/\d+$/i, type: "collections" },
+  { method: "PUT", path: /^\/site-settings$/i, type: "site-settings", id: 1 },
+];
+
+function matchRule(method, path) {
+  const trimmed = path.replace(/(?<=.)\/$/, "");
+  for (const rule of RULES) {
+    if (rule.method !== method) continue;
+    const match = rule.path.exec(trimmed);
+    if (!match) continue;
+    return {
+      type: (rule.type ?? match.groups.type).toLowerCase(),
+      id: rule.id ?? match.groups?.id,
+      isNew: Boolean(rule.isNew),
+    };
+  }
+  return null;
+}
+
+/**
+ * Express middleware. It records when the response ends, because only then are
+ * req.user (set by requireAuth in the route) and the status known.
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ * @returns {void}
+ */
+function recordSaves(req, res, next) {
+  const save = matchRule(req.method, req.path);
+  if (!save) return next();
+
+  let responseBody;
+  const sendJson = res.json.bind(res);
+  res.json = (body) => {
+    responseBody = body;
+    return sendJson(body);
+  };
+
+  // Written before the response leaves, so a reload that follows it sees the row.
+  const end = res.end.bind(res);
+  res.end = (...args) => {
+    const succeeded = res.statusCode >= 200 && res.statusCode < 300;
+    if (req.user && succeeded) {
+      const id = Number(save.isNew ? responseBody?.id : save.id);
+      // The record is already stored, so a failure here must not turn the
+      // response into an error that makes the editor save it a second time.
+      try {
+        if (!Number.isInteger(id)) throw new Error("the response has no record id");
+        recordSaveModel.record({ type: save.type, id, handle: req.user.handle, isNew: save.isNew });
+      } catch (error) {
+        console.error(`${req.method} ${req.path}: the save was not recorded:`, error);
+      }
+    }
+    return end(...args);
+  };
+  next();
+}
+
+module.exports = recordSaves;

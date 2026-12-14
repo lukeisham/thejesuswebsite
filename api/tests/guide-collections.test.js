@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 6).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 9).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -8,6 +8,8 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const { idsLookedUp, missingIds, slugIndex, segmentRead } = require("./helpers/page-contract");
+const { CONTENT_PAGES } = require("../config/content-pages");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/collections.md";
@@ -20,6 +22,15 @@ const RANKING = "admin/assets/js/admin-ranking.js";
 const ROW_CSS = "admin/assets/css/admin-components/resources-list.css";
 const COLUMNS = ["id", "slug", "title", "published_draft", "updated_at"];
 const CAP_HELPER = "pagedOrBoundedList";
+const PAGE_SCRIPT = "frontend/assets/js/collection-detail.js";
+const TEMPLATE = "frontend/collections/[slug].html";
+const ADMIN_PAGE = "admin/collections/index.html";
+
+/** Row 9: the sync calls both publish functions, and each form save calls the sync. */
+const rowNineHolds = (text) =>
+  text.includes("Admin.publishItem('collections', id)") &&
+  text.includes("Admin.unpublishItem('collections', id)") &&
+  /api\.post\('\/collections',[\s\S]*?await syncPublicPage\(created\.id[\s\S]*?api\.put\([\s\S]*?await syncPublicPage\(updated\.id/.test(text);
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -95,7 +106,29 @@ describe(`${GUIDE} cross-module behaviour`, () => {
   });
 });
 
+describe(`${GUIDE} the public page`, () => {
+  test(`row 7: ${TEMPLATE} has each id that ${PAGE_SCRIPT} looks up`, () => {
+    assert.ok(idsLookedUp(read(PAGE_SCRIPT)).length > 0, `The scan found no id. Rule: ${GUIDE}, row 7.`);
+    assert.deepEqual(missingIds(read(PAGE_SCRIPT), read(TEMPLATE)), [], `${TEMPLATE} lacks ids. Rule: ${GUIDE}, row 7.`);
+  });
+
+  test(`row 8: ${PAGE_SCRIPT} reads the slug from the right path segment`, () => {
+    assert.equal(segmentRead(read(PAGE_SCRIPT)), slugIndex(CONTENT_PAGES.collections.urlPattern), `${PAGE_SCRIPT} reads the wrong segment. Rule: ${GUIDE}, row 8.`);
+  });
+});
+
+describe(`${GUIDE} row 9: a form save writes the public page`, () => {
+  test(`${ADMIN_PAGE} publishes or unpublishes after each save`, () => {
+    assert.ok(rowNineHolds(read(ADMIN_PAGE)), `${ADMIN_PAGE} saves without writing the page. Rule: ${GUIDE}, row 9.`);
+  });
+});
+
 describe(`${GUIDE} each scan can fail`, () => {
+  test("row 9: an edit save without the sync is rejected", () => {
+    const altered = read(ADMIN_PAGE).replace("await syncPublicPage(updated.id", "skip(updated.id");
+    assert.ok(!rowNineHolds(altered));
+  });
+
   test("row 1: a model that cannot write published_draft is rejected", () => {
     const altered = read(MODEL).replace("    'published_draft',\n", "");
     assert.ok(!rowOneHolds(altered, read(PUBLISH)));
@@ -125,5 +158,16 @@ describe(`${GUIDE} each scan can fail`, () => {
     const altered = read(MODEL).replace("return pagedOrBoundedList(", "return paginate(");
     assert.notEqual(altered, read(MODEL));
     assert.ok(!rowSixHolds(altered));
+  });
+
+  test("row 7: a template without one id is rejected", () => {
+    const [id] = idsLookedUp(read(PAGE_SCRIPT));
+    const altered = read(TEMPLATE).replace(`id="${id}"`, 'id="other"');
+    assert.deepEqual(missingIds(read(PAGE_SCRIPT), altered), [id]);
+  });
+
+  test("row 8: a script that reads another segment is rejected", () => {
+    const altered = read(PAGE_SCRIPT).replace(/getSegment\(\d\)/g, "getSegment(7)");
+    assert.notEqual(segmentRead(altered), slugIndex(CONTENT_PAGES.collections.urlPattern));
   });
 });

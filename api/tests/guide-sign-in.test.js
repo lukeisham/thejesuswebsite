@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/sign-in.md ("Cross-module behaviour", rows 1 to 6).
+// Guide test for setup/ARCHITECTURE/sign-in.md ("Cross-module behaviour", rows 1 to 8).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -24,6 +24,8 @@ const CEREMONIES = "admin/assets/js/passkey.js";
 const INVITE_PAGE = "admin/auth/invite.html";
 const INVITE_SCRIPT = "admin/assets/js/invite-page.js";
 const LINK_BUILDER = "admin/assets/js/admin-editors.js";
+const MODEL = "api/models/credential.model.js";
+const CLEANUP = "api/scripts/cleanup-credentials.js";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -132,5 +134,63 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 3: a renamed payload field is rejected", () => {
     const altered = read(ADD_CALLER).replace("publicKeyPem: created", "publicKey: created");
     assert.ok(!rowThreeHolds(altered, read(ADD_ROUTES)));
+  });
+});
+
+/** The LIMIT that the login read puts on its query, or null when none is found. */
+function loginLimit(modelText) {
+  const match = modelText.match(/getForLogin[\s\S]*?LIMIT (\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
+/** The KEEP count that the cleanup script retains, or null when none is found. */
+function cleanupKeep(cleanupText) {
+  const match = cleanupText.match(/const KEEP = (\d+);/);
+  return match ? Number(match[1]) : null;
+}
+
+/** Row 7: the login read and the cleanup keep the same number of credentials. */
+function rowSevenHolds(modelText, cleanupText) {
+  const limit = loginLimit(modelText);
+  const keep = cleanupKeep(cleanupText);
+  return limit !== null && keep !== null && limit === keep;
+}
+
+/** Row 8: the script adds to the Admin global and never declares it. */
+function rowEightHolds(scriptText) {
+  return /^Admin\.Credentials = /m.test(scriptText) && !/^(?:const|let|var|class|function) Admin\b/m.test(scriptText);
+}
+
+describe(`${GUIDE} cross-module behaviour: one declaration of Admin`, () => {
+  test(`row 8: ${ADD_CALLER} adds to Admin and does not declare it`, () => {
+    assert.ok(rowEightHolds(read(ADD_CALLER)), `${ADD_CALLER} must set Admin.Credentials and declare no top-level Admin. Rule: ${GUIDE}, row 8.`);
+  });
+});
+
+describe(`${GUIDE} cross-module behaviour: login limit matches cleanup keep`, () => {
+  test(`row 7: ${MODEL} and ${CLEANUP} use the same count of 64`, () => {
+    const modelText = read(MODEL);
+    const cleanupText = read(CLEANUP);
+    assert.ok(loginLimit(modelText) !== null, `${MODEL} has no LIMIT after getForLogin. Rule: ${GUIDE}, row 7.`);
+    assert.ok(cleanupKeep(cleanupText) !== null, `${CLEANUP} has no "const KEEP = n;". Rule: ${GUIDE}, row 7.`);
+    assert.ok(
+      rowSevenHolds(modelText, cleanupText),
+      `${MODEL} reads ${loginLimit(modelText)} credentials for login, but ${CLEANUP} keeps ${cleanupKeep(cleanupText)}. Rule: ${GUIDE}, row 7.`,
+    );
+  });
+});
+
+describe(`${GUIDE} each login limit and Admin scan can fail`, () => {
+  test("row 8: a second declaration of Admin is rejected", () => {
+    const altered = `const Admin = window.Admin;\n${read(ADD_CALLER)}`;
+    assert.ok(!rowEightHolds(altered), "The check accepted a script that declares Admin.");
+  });
+
+  test("row 7: a login LIMIT that differs from KEEP is rejected", () => {
+    const modelText = read(MODEL);
+    const cleanupText = read(CLEANUP);
+    const altered = modelText.replace(/(getForLogin[\s\S]*?LIMIT )64/, "$132");
+    assert.ok(rowSevenHolds(modelText, cleanupText));
+    assert.ok(!rowSevenHolds(altered, cleanupText), "The check accepted a login LIMIT of 32 against KEEP 64.");
   });
 });

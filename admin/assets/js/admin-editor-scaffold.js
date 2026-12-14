@@ -6,7 +6,7 @@
 //
 // Called by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html
 // and admin/{essays,debate,historiography}/new.html, which must load admin.js
-// (Admin.api, Admin.publishItem) and the auth script (AdminAuth.requireSession)
+// (Admin.api, Admin.publishItem, Admin.syncPublicPage) and the auth script (AdminAuth.requireSession)
 // before this file.
 
 window.AdminEditorScaffold = {};
@@ -178,8 +178,12 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
     submitStatus.textContent = "Saving…";
     try {
       await Admin.api.put(config.putPath, config.buildPayload());
+      var pageError = config.data.published_draft
+        ? await Admin.syncPublicPage(config.publishType, config.recordId)
+        : "";
       submitStatus.innerHTML =
         '<span style="color:var(--admin-success)">Saved successfully.</span>';
+      if (pageError) showError(pageError);
       if (typeof config.onSaveSuccess === "function") config.onSaveSuccess();
     } catch (err) {
       showError("Failed to save: " + err.message);
@@ -287,6 +291,7 @@ AdminEditorScaffold.requireNewRecordSession = async function (formError) {
  *   buildPayload: function(boolean): object,  argument is true to publish
  *   postPath: string,             e.g. "/essays"
  *   entityLabel: string,          lowercase noun, e.g. "essay"
+ *   publishType: string,          e.g. "essays"
  * }} config
  * @returns {void}
  */
@@ -301,6 +306,7 @@ AdminEditorScaffold.wireCreateHandlers = function (config) {
     "buildPayload",
     "postPath",
     "entityLabel",
+    "publishType",
   ];
   var missing = required.filter(function (key) {
     return config[key] === undefined || config[key] === null;
@@ -335,6 +341,11 @@ AdminEditorScaffold.wireCreateHandlers = function (config) {
 
     try {
       var result = await Admin.api.post(config.postPath, payload);
+      if (publish) {
+        var pageError = await Admin.syncPublicPage(config.publishType, result.id);
+        // An alert, because the redirect below would remove a banner.
+        if (pageError) alert(pageError);
+      }
       submitStatus.textContent =
         capitalize(config.entityLabel) + " created successfully!";
       submitStatus.classList.add("admin-submit-status--success");

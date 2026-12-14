@@ -190,10 +190,11 @@ git already is one.
 | [`database-access.md`](database-access.md) | Shared query helpers for models: whitelisted writes, unique slugs, paging, child and link rows |
 | [`public-routing.md`](public-routing.md) | Page address reading, and the sidebar and mobile menu class contract with the stylesheets |
 | [`public-figures.md`](public-figures.md) | Figure numbering and the `[figure]` shortcode grammar shared with the admin parser |
+| [`video-embed.md`](video-embed.md) | The `[video]` shortcode and the click-to-play YouTube box |
 | [`admin-api-client.md`](admin-api-client.md) | The one admin API client and session check, and the rule that only it calls `fetch()` |
 | [`admin-ranking.md`](admin-ranking.md) | Drag and keyboard reordering of admin lists, and the sort order it saves |
-| [`sign-in.md`](sign-in.md) | Passkey sign-in and enrolment, the session routes, the sign-in pages and the local dev login |
-| [`credentials.md`](credentials.md) | The passkey list the admin manages, and the 64-credential login limit that cleanup keeps |
+| [`sign-in.md`](sign-in.md) | Passkey sign-in and enrolment, the passkeys and editors the owner manages, the session routes and the local dev login |
+| [`save-records.md`](save-records.md) | Which writes are recorded as a save by a signed-in person, and the list of recent saves |
 | [`uploads-and-images.md`](uploads-and-images.md) | Admin image uploads, the image-only rule, and the copies and paths the pages use |
 | [`sources.md`](sources.md) | The shared bibliography list, its admin panel and the `[mla:N]` marker |
 | [`site-settings.md`](site-settings.md) | Site name, description and sharing image, and the admin settings page |

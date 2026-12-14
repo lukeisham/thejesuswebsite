@@ -85,6 +85,8 @@ Desktop.ini
 # un-ignore pattern then matches no template file.
 frontend/evidence/single/*.html
 !frontend/evidence/single/\[slug\].html
+frontend/collections/*.html
+!frontend/collections/\[slug\].html
 frontend/contextual-essays/*.html
 !frontend/contextual-essays/\[slug\].html
 !frontend/contextual-essays/index.html

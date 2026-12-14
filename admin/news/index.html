@@ -360,6 +360,18 @@
       }
     }
 
+    // POST and PUT store the checkbox, but only the publish route writes or removes
+    // the public page at /news-and-blog/news/slug. The record is saved by then, so a
+    // failure is an alert and not a failed save, which a retry would duplicate.
+    async function syncPublicPage(id, published) {
+      try {
+        if (published) await Admin.publishItem('news-articles', id);
+        else await Admin.unpublishItem('news-articles', id);
+      } catch (err) {
+        alert('The article is saved, but its public page was not updated: ' + err.message);
+      }
+    }
+
     function openAddModal() {
       buildModal('Add Article', null, async function (payload) {
         var result = await Admin.api.post('/news-articles', payload);
@@ -368,6 +380,8 @@
           return (b.news_article_date || b.created_at || '').localeCompare(a.news_article_date || a.created_at || '');
         });
         renderTable(articles);
+        // A new draft has no page to remove.
+        if (result.published_draft) await syncPublicPage(result.id, true);
       });
     }
 
@@ -382,6 +396,7 @@
           return (b.news_article_date || b.created_at || '').localeCompare(a.news_article_date || a.created_at || '');
         });
         renderTable(articles);
+        await syncPublicPage(result.id, result.published_draft);
       });
     }
 

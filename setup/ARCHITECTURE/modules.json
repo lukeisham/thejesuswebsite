@@ -198,6 +198,15 @@
       ]
     },
     {
+      "name": "Video embed",
+      "layer": 1,
+      "guide": "setup/ARCHITECTURE/video-embed.md",
+      "files": [
+        "frontend/assets/js/utils/video-embed.js",
+        "frontend/assets/css/components/video-embed.css"
+      ]
+    },
+    {
       "name": "Public data access",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-data-access.md",
@@ -721,32 +730,36 @@
       "layer": 2,
       "guide": "setup/ARCHITECTURE/sign-in.md",
       "files": [
-        "admin/assets/js/passkey.js",
+        "admin/assets/css/admin-components/credential-list.css",
+        "admin/assets/js/admin-credentials.js",
+        "admin/assets/js/admin-editors.js",
         "admin/assets/js/invite-page.js",
+        "admin/assets/js/passkey.js",
         "admin/auth/invite.html",
         "admin/auth/login.css",
         "admin/auth/login.html",
         "admin/auth/register.css",
         "admin/auth/register.html",
+        "api/models/credential.model.js",
+        "api/models/editor-invite.model.js",
         "api/routes/auth.js",
         "api/routes/dev-bypass.js",
+        "api/routes/editors.js",
         "api/routes/passkey.js",
+        "api/scripts/cleanup-credentials.js",
+        "api/scripts/reset-credentials.js",
         "frontend/.well-known/apple-app-site-association"
       ]
     },
     {
-      "name": "Credentials",
+      "name": "Save records",
       "layer": 2,
-      "guide": "setup/ARCHITECTURE/credentials.md",
+      "guide": "setup/ARCHITECTURE/save-records.md",
       "files": [
-        "admin/assets/css/admin-components/credential-list.css",
-        "admin/assets/js/admin-credentials.js",
-        "admin/assets/js/admin-editors.js",
-        "api/models/credential.model.js",
-        "api/models/editor-invite.model.js",
-        "api/routes/editors.js",
-        "api/scripts/cleanup-credentials.js",
-        "api/scripts/reset-credentials.js"
+        "admin/assets/js/admin-recent-saves.js",
+        "api/models/record-save.model.js",
+        "api/routes/record-saves.js",
+        "api/services/record-saves.js"
       ]
     },
     {
@@ -756,6 +769,9 @@
       "files": [
         "admin/assets/js/admin-collection-evidence.js",
         "admin/collections/index.html",
+        "frontend/assets/js/collection-detail.js",
+        "frontend/assets/css/pages/collection.css",
+        "frontend/collections/[slug].html",
         "api/models/collection.model.js",
         "api/routes/collections.js"
       ]

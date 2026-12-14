@@ -1,8 +1,6 @@
 // AdminLayout tests — uses node:test + node:assert.
 // Loads the real admin-layout.js source into a sandboxed VM context with a
-// minimal fake DOM and asserts the correct nav item gets the active class
-// for each section, and that back-link href/text
-// render correctly.
+// minimal fake DOM.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -45,6 +43,9 @@ function makeParent() {
   return {
     main,
     children: [main],
+    get firstChild() {
+      return this.children[0];
+    },
     querySelector: () => main,
     insertBefore(child, before) {
       this.children.splice(this.children.indexOf(before), 0, child);
@@ -52,9 +53,10 @@ function makeParent() {
   };
 }
 
-function makeSandbox() {
+function makeSandbox(root = "/admin/") {
   var warnings = [];
   var fakeDocument = {
+    currentScript: { src: "http://localhost" + root + "assets/js/admin-layout.js" },
     createElement: function (tag) {
       return makeElement(tag);
     },
@@ -64,6 +66,7 @@ function makeSandbox() {
   };
   var sandbox = {
     window: {},
+    URL: URL,
     document: fakeDocument,
     console: {
       warn: function (msg) {
@@ -86,21 +89,13 @@ function linkText(a) {
     .join("");
 }
 
-function findLinksByHrefFragment(nav, fragment) {
-  var navList = nav.children.find(function (c) {
-    return c.className === "admin-sidebar__nav";
-  });
-  return navList.children.filter(function (a) {
-    return a.href.indexOf(fragment) !== -1;
-  });
-}
-
 // ── injectSidebar ─────────────────────────────────────────────────────────
 
 describe("AdminLayout.injectSidebar", () => {
   const SECTIONS = [
     "evidence", "collections", "resources", "wikipedia", "essays", "debate",
     "historiography", "blog", "identifiers", "news", "settings",
+    "dashboard", "analytics", "popular-challenges", "academic-challenges",
   ];
 
   SECTIONS.forEach(function (section) {
@@ -119,61 +114,20 @@ describe("AdminLayout.injectSidebar", () => {
 
       assert.equal(activeLinks.length, 1);
       assert.equal(linkText(activeLinks[0]).trim().length > 0, true);
-      // href for the active item is always the bare "index.html" self-link.
-      assert.equal(activeLinks[0].href, "index.html");
     });
   });
 
-  test("Popular/Academic Challenges hrefs point up through ../debate/ when debate is not active", () => {
-    var { AdminLayout } = makeSandbox();
-    var parent = makeParent();
-    var nav = AdminLayout.injectSidebar(parent, "evidence");
-    var links = findLinksByHrefFragment(nav, "challenges");
-
-    assert.equal(links.length, 2);
-    assert.equal(
-      links.some((a) => a.href === "../debate/popular-challenges/index.html"),
-      true,
-    );
-    assert.equal(
-      links.some((a) => a.href === "../debate/academic-challenges/index.html"),
-      true,
-    );
-  });
-
-  test("Popular/Academic Challenges hrefs drop the ../debate/ prefix when debate is active", () => {
-    var { AdminLayout } = makeSandbox();
-    var parent = makeParent();
-    var nav = AdminLayout.injectSidebar(parent, "debate");
-    var links = findLinksByHrefFragment(nav, "challenges");
-
-    assert.equal(
-      links.some((a) => a.href === "popular-challenges/index.html"),
-      true,
-    );
-    assert.equal(
-      links.some((a) => a.href === "academic-challenges/index.html"),
-      true,
-    );
-  });
-
-  test("Dashboard always points to ../index.html regardless of active section", () => {
-    var { AdminLayout } = makeSandbox();
-    var parent = makeParent();
-    var nav = AdminLayout.injectSidebar(parent, "blog");
-    var links = findLinksByHrefFragment(nav, "../index.html");
-    assert.equal(links.length, 1);
-  });
-
-  test("Logout link is present with the expected href", () => {
-    var { AdminLayout } = makeSandbox();
-    var parent = makeParent();
-    var nav = AdminLayout.injectSidebar(parent, "evidence");
-    var bottom = nav.children.find(function (c) {
-      return c.className === "admin-sidebar__bottom";
+  for (const root of ["/admin/", "/"]) {
+    test("links resolve from the admin folder at " + root, () => {
+      const { AdminLayout } = makeSandbox(root);
+      const nav = AdminLayout.injectSidebar(makeParent(), "evidence");
+      const [, list, bottom] = nav.children;
+      const hrefs = list.children.map((a) => a.href);
+      assert.equal(hrefs[0], root + "index.html");
+      assert.ok(hrefs.includes(root + "debate/popular-challenges/index.html"));
+      assert.equal(bottom.children[0].href, root + "auth/login.html");
     });
-    assert.equal(bottom.children[0].href, "../auth/login.html");
-  });
+  }
 
   test("warns and returns null when parentEl is missing", () => {
     var { AdminLayout, warnings } = makeSandbox();
@@ -203,6 +157,15 @@ describe("AdminLayout.injectTopbar", () => {
     assert.equal(title.textContent, "Edit Evidence");
     assert.equal(backLink.href, "index.html");
     assert.equal(backLink.textContent, "← Back to Evidence");
+  });
+
+  test("places the sidebar ahead of a topbar that the page already holds", () => {
+    const { AdminLayout } = makeSandbox();
+    const parent = makeParent();
+    const ownTopbar = makeElement("header");
+    parent.children.unshift(ownTopbar);
+    const nav = AdminLayout.injectSidebar(parent, "news");
+    assert.deepEqual(parent.children, [nav, ownTopbar, parent.main]);
   });
 
   test("places the sidebar, then the topbar, ahead of <main>", () => {

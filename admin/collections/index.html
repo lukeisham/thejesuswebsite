@@ -77,6 +77,19 @@
       if (el) { el.style.display = 'none'; el.textContent = ''; }
     }
 
+    // POST and PUT store the checkbox, but only the publish route writes or removes
+    // the public page at /collections/slug. The record is saved by then, so a
+    // failure comes back as a message and not as a failed save.
+    async function syncPublicPage(id, published) {
+      try {
+        if (published) await Admin.publishItem('collections', id);
+        else await Admin.unpublishItem('collections', id);
+        return '';
+      } catch (err) {
+        return 'The collection is saved, but its public page was not updated: ' + err.message;
+      }
+    }
+
     function renderAll() {
       main.innerHTML = '';
 
@@ -177,14 +190,17 @@
         createBtn.disabled = true;
         createBtn.textContent = 'Creating…';
         try {
-          await Admin.api.post('/collections', {
+          var created = await Admin.api.post('/collections', {
             title: titleInput.value.trim(),
             slug: slugInput.value.trim(),
             description: document.getElementById('col-desc').value.trim() || undefined,
             published_draft: document.getElementById('col-publish').checked ? 1 : 0
           });
+          // A new draft has no page to remove.
+          var pageError = created.published_draft ? await syncPublicPage(created.id, true) : '';
           await loadCollections();
           renderAll();
+          if (pageError) showError(pageError);
         } catch (err) {
           showError('Failed to create collection: ' + err.message);
           createBtn.disabled = false;
@@ -367,16 +383,18 @@
         saveBtn.disabled = true;
         saveBtn.textContent = 'Saving…';
         try {
-          await Admin.api.put('/collections/' + c.id, {
+          var updated = await Admin.api.put('/collections/' + c.id, {
             title: document.getElementById('edit-col-title').value.trim(),
             slug: document.getElementById('edit-col-slug').value.trim(),
             // null clears the description; pickWritable skips undefined.
             description: document.getElementById('edit-col-desc').value.trim() || null,
             published_draft: document.getElementById('edit-col-publish').checked ? 1 : 0
           });
+          var pageError = await syncPublicPage(updated.id, updated.published_draft);
           await loadCollections();
           renderAll();
           backdrop.remove();
+          if (pageError) showError(pageError);
         } catch (err) {
           errEl.textContent = 'Failed to save: ' + err.message;
           errEl.style.display = 'block';

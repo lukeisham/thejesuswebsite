@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 6).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -205,4 +205,25 @@ describe(`${GUIDE} row 5: public lists return list columns and are read page by 
       );
     });
   }
+});
+
+// ── Row 6 ────────────────────────────────────────────────────────────────────
+
+const newsAdmin = read("admin/news/index.html");
+
+/** The sync calls both publish functions, and each form save calls the sync. */
+const savesWriteThePage = (text) =>
+  text.includes("Admin.publishItem('news-articles', id)") &&
+  text.includes("Admin.unpublishItem('news-articles', id)") &&
+  /api\.post\('\/news-articles',[\s\S]*?await syncPublicPage\(result\.id[\s\S]*?api\.put\([\s\S]*?await syncPublicPage\(result\.id/.test(text);
+
+describe(`${GUIDE} row 6: a form save writes the public page`, () => {
+  test("the News page publishes or unpublishes after each save", () => {
+    assert.ok(savesWriteThePage(newsAdmin), `admin/news/index.html saves without writing the page. See ${GUIDE}, row 6.`);
+  });
+
+  test("an edit save without the sync is rejected", () => {
+    const altered = newsAdmin.replace("await syncPublicPage(result.id, result.published_draft)", "");
+    assert.ok(!savesWriteThePage(altered));
+  });
 });

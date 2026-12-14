@@ -1,7 +1,6 @@
-// Admin dashboard — content overview table with search/type/status filters.
-// Extracted from the inline <script> in admin/index.html (SR-1: one file per
-// function). TYPE_LABELS and contentItemUrl are exposed on window.AdminDashboard
-// for unit testing; everything else runs on DOMContentLoaded exactly as before.
+// The content overview table of admin/index.html, with search, type and status
+// filters. TYPE_LABELS and contentItemUrl are on window.AdminDashboard for
+// admin/tests/dashboard.test.js.
 
 window.AdminDashboard = {};
 
@@ -50,6 +49,7 @@ window.AdminDashboard.TYPE_LABELS = TYPE_LABELS;
 window.AdminDashboard.contentItemUrl = contentItemUrl;
 
 document.addEventListener("DOMContentLoaded", async function () {
+    AdminLayout.injectSidebar(document.querySelector(".admin-shell"), "dashboard");
     var main = document.getElementById("dashboard-content");
 
     var ok = await AdminAuth.requireSession();
@@ -72,12 +72,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        // ── Filter bar ────────────────────────────────────────
 
         var filterBar = document.createElement("div");
         filterBar.className = "admin-dashboard-filters";
 
-        // Text search input
         var searchDiv = document.createElement("div");
         searchDiv.className = "admin-form-group";
         var searchLabel = document.createElement("label");
@@ -93,7 +91,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         searchDiv.appendChild(searchInput);
         filterBar.appendChild(searchDiv);
 
-        // Type select
         var types = [];
         var seenTypes = {};
         data.forEach(function (item) {
@@ -127,7 +124,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         typeDiv.appendChild(typeSelect);
         filterBar.appendChild(typeDiv);
 
-        // Status select
         var statusDiv = document.createElement("div");
         statusDiv.className = "admin-form-group";
         var statusLabel = document.createElement("label");
@@ -147,7 +143,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         main.appendChild(filterBar);
 
-        // ── Table wrapper ────────────────────────────────────
 
         var wrapper = document.createElement("div");
         wrapper.className = "admin-table-wrapper";
@@ -185,13 +180,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             filteredData.forEach(function (item) {
                 var tr = document.createElement("tr");
 
-                // Type badge
                 var tdType = document.createElement("td");
                 var label = TYPE_LABELS[item.type] || item.type;
                 tdType.appendChild(Admin.typeBadge(label));
                 tr.appendChild(tdType);
 
-                // Title (link)
                 var tdTitle = document.createElement("td");
                 var link = document.createElement("a");
                 link.href = contentItemUrl(item);
@@ -202,14 +195,12 @@ document.addEventListener("DOMContentLoaded", async function () {
                 tdTitle.appendChild(link);
                 tr.appendChild(tdTitle);
 
-                // Status badge
                 var tdStatus = document.createElement("td");
                 tdStatus.appendChild(
                     Admin.statusBadge(item.published_draft),
                 );
                 tr.appendChild(tdStatus);
 
-                // Updated date
                 var tdUpdated = document.createElement("td");
                 tdUpdated.textContent = Admin.formatDate(
                     item.updated_at,
@@ -226,7 +217,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         renderTable(data);
         main.appendChild(wrapper);
 
-        // ── Filter logic ──────────────────────────────────────
 
         function applyFilters() {
             var searchVal = searchInput.value.toLowerCase().trim();
@@ -234,7 +224,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             var statusVal = statusSelect.value;
 
             var filtered = data.filter(function (item) {
-                // Text search on title
                 if (
                     searchVal &&
                     !(item.title || "")
@@ -243,11 +232,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                 ) {
                     return false;
                 }
-                // Type filter
                 if (typeVal && item.type !== typeVal) {
                     return false;
                 }
-                // Status filter
                 if (statusVal !== "") {
                     if (
                         Number(item.published_draft) !==
