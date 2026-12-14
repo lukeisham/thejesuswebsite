@@ -9,7 +9,7 @@
 .admin-landing-badge {
     display: inline-block;
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: var(--admin-text-xs);
     border-radius: 10px;
     background: var(--admin-accent);
     color: var(--admin-accent-text);

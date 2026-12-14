@@ -160,7 +160,7 @@ The admin root keeps the browser default, so `1rem` is 16px at default settings.
 | `--admin-text-label` to `--admin-text-heading` | rem: 0.8125, 0.875, 0.9375, 1, 1.125, 1.25 |
 | Sidebar section labels | 11px, weight 600, uppercase, `letter-spacing: 0.05em` |
 
-A token name that both `variables.css` files define must resolve to the same value (1rem = 16px). The `--admin-text-*` px rows match the admin token file. The guide test is `api/tests/guide-style-foundations.test.js` (§2.5). It also checks that no admin rule sets a font size on the root.
+A token name that both `variables.css` files define must resolve to the same value (1rem = 16px). The `--admin-text-*` px rows match the admin token file. The guide test is `api/tests/guide-style-foundations.test.js` (§2.5). It also checks that no admin rule sets a font size on the root. Admin CSS font sizes use tokens. A size that no token holds is a known gap, listed per file in `SIZE_BASELINE` in that test.
 
 ### §2.6 Weight, leading, tracking
 
@@ -172,7 +172,7 @@ A token name that both `variables.css` files define must resolve to the same val
 | `--leading-heading` | 1.3 | Headings drawn at a fixed size |
 | `--tracking-caps` | 0.08em | Uppercase headings |
 
-Weights use these tokens, never a literal 500, 600 or 700. The guide test is `api/tests/guide-style-foundations.test.js` (§2.6).
+Weights use these tokens, never a literal weight (`bold` or 100-900), in `font-weight` or the `font` shorthand. Admin CSS uses `--admin-font-weight-medium`, `--admin-font-weight-semibold` and `--admin-font-weight-bold`. The guide test is `api/tests/guide-style-foundations.test.js` (§2.6).
 
 ---
 

@@ -117,7 +117,7 @@
     stroke: var(--accent);
 }
 .admin-arbor-edge-label {
-    font-size: 9px;
+    font-size: var(--admin-text-2xs);
     font-family: var(--font-sans);
     fill: var(--text-muted);
     pointer-events: none;

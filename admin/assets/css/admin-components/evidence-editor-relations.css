@@ -9,7 +9,7 @@
     align-items: center;
     gap: 4px;
     padding: 2px var(--space-sm);
-    font-size: 12px;
+    font-size: var(--admin-text-small);
     background: var(--admin-surface-hover);
     border: 1px solid var(--admin-border-light);
     border-radius: 12px;
@@ -20,7 +20,7 @@
     background: none;
     border: none;
     color: var(--admin-text-muted);
-    font-size: 14px;
+    font-size: var(--admin-text-body);
     cursor: pointer;
     padding: 0 2px;
     line-height: 1;

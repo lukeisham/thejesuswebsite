@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Cards
-   CSS-10: Base card, stat card, card grid. Under 60 lines.
+   Base card, stat card, card grid.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Card ─────────────────────────────────────────────────────────────────── */
@@ -16,7 +16,7 @@
 /* ── Card Header/Title ────────────────────────────────────────────────────── */
 
 .admin-card__title {
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
     font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-secondary);
     text-transform: uppercase;
@@ -40,7 +40,7 @@
 }
 
 .admin-card__stat-label {
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
     color: var(--admin-text-muted);
 }
 

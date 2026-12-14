@@ -32,7 +32,7 @@
 /* ── Title ────────────────────────────────────────────────────────────────── */
 
 .admin-modal__title {
-    font-size: 1.25rem;
+    font-size: var(--admin-text-heading);
     font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
     margin: 0;
@@ -42,7 +42,7 @@
 
 .admin-modal__body {
     margin: var(--space-md) 0;
-    font-size: 14px;
+    font-size: var(--admin-text-body);
     line-height: 1.5;
     color: var(--admin-text-secondary);
 }
@@ -74,6 +74,6 @@
 }
 
 .admin-modal .admin-checkbox-group label {
-    font-size: 14px;
+    font-size: var(--admin-text-body);
     cursor: pointer;
 }

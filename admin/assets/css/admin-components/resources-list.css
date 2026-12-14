@@ -9,7 +9,7 @@
     padding: var(--space-xl);
     text-align: center;
     color: var(--admin-text-muted);
-    font-size: 14px;
+    font-size: var(--admin-text-body);
 }
 
 .admin-error {
@@ -120,7 +120,7 @@
 }
 
 .resource-status {
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
     color: var(--admin-text-secondary);
 }
 
@@ -152,7 +152,7 @@
 
 .admin-resources-pen__empty {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
     color: var(--admin-text-muted);
 }
 
@@ -190,7 +190,7 @@
 }
 
 .admin-resources-pen__chip-origin {
-    font-size: 11px;
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
 }
 

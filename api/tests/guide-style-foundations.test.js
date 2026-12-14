@@ -6,7 +6,10 @@
 // line, and the style guide section. Each exception has a one-line reason, and
 // a stale exception fails the test. The §2.5 block also compares the admin text
 // sizes written in foundations.md and components.md with the admin token file,
-// and checks that no admin rule sets the rem base.
+// checks that no admin rule sets the rem base, and holds each admin font-size
+// literal to the known-gap list SIZE_BASELINE (a size with no admin token). The
+// §2.6 block catches a literal font-weight, including bold and 100-900 in the
+// font shorthand, because a literal weight bypasses the weight tokens.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -40,6 +43,36 @@ function stripped(rel) {
 
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
+}
+
+/**
+ * Each value of the `prop` declaration in `css`, as { value, index }. A var( name
+ * is removed, so a literal fallback such as var(--x, 14px) stays visible, while
+ * `--timeline-label-font-size` never matches `font-size` (the lookbehind).
+ */
+function declaredValues(css, prop) {
+  const declaration = new RegExp(`(?<![\\w-])${prop}\\s*:\\s*([^;}]+)`, "g");
+  return [...css.matchAll(declaration)].map((m) => ({ value: m[1].replace(/var\(\s*--[\w-]+/g, ""), index: m.index }));
+}
+
+/** Each literal px, rem or em font size in font-size or the font shorthand, as { value, index }. */
+function sizeLiteralsIn(css) {
+  const SIZE = /(?<![\w.])\d*\.?\d+(?:px|rem|em)\b/g;
+  const hits = [];
+  for (const decl of [...declaredValues(css, "font-size"), ...declaredValues(css, "font")]) {
+    for (const m of decl.value.matchAll(SIZE)) hits.push({ value: m[0], index: decl.index });
+  }
+  return hits.sort((a, b) => a.index - b.index);
+}
+
+/** Each literal weight (bold or 100-900) in font-weight or the font shorthand, as { value, index }. */
+function weightLiteralsIn(css) {
+  const WEIGHT = /(?<![\w.-])(?:bold|[1-9]00)(?![\w.%-])/g;
+  const hits = [];
+  for (const decl of [...declaredValues(css, "font-weight"), ...declaredValues(css, "font")]) {
+    for (const m of decl.value.matchAll(WEIGHT)) hits.push({ value: m[0], index: decl.index });
+  }
+  return hits.sort((a, b) => a.index - b.index);
 }
 
 // Files that may hold a colour literal, with the reason (D-057, D-080).
@@ -199,6 +232,68 @@ describe(`${GUIDE} §2.5: a name shared by both token files resolves to one valu
   });
 });
 
+// ── §2.5: admin font sizes use tokens, except the listed known gaps ──────────
+
+describe(`${GUIDE} §2.5: admin font sizes use tokens, except the known gaps`, () => {
+  const ADMIN_TOKENS = "admin/assets/css/admin-base/variables.css";
+
+  // Admin sizes that no --admin-text-* token holds. Per file: each literal and
+  // its count, with a reason. A new literal fails, and so does a count that is
+  // no longer true. Remove an entry when its size gets a token.
+  const SIZE_BASELINE = {
+    "admin/auth/login.css": { sizes: { "1.75rem": 1 }, reason: "Sign-in card h1." },
+    "admin/auth/register.css": { sizes: { "1.75rem": 1, "0.875em": 1 }, reason: "Sign-up card h1, and inline code that follows the text around it." },
+    "admin/assets/css/wikipedia.css": { sizes: { "18px": 1 }, reason: "Drag handle glyph." },
+    "admin/assets/css/analytics.css": { sizes: { "1.1rem": 1, "0.95rem": 1 }, reason: "Analytics section title and bot statistics line." },
+    "admin/assets/css/admin-components/resources-list.css": { sizes: { "18px": 1, "15px": 1 }, reason: "Drag handle glyph and holding pen heading." },
+    "admin/assets/css/admin-components/cards.css": { sizes: { "2rem": 1 }, reason: "Stat card figure." },
+    "admin/assets/css/admin-components/tables.css": { sizes: { "10px": 1 }, reason: "Type badge." },
+    "admin/assets/css/admin-base/typography.css": { sizes: { "1.5rem": 1, "1.1rem": 1 }, reason: "h1 and h3 sizes from the §2.5 table." },
+    "admin/assets/css/admin-layout/sidebar.css": { sizes: { "1.1rem": 1 }, reason: "Sidebar brand." },
+    "admin/assets/css/admin-layout/grid.css": { sizes: { "1.1rem": 1 }, reason: "Top bar page title (pages-and-admin.md §13.1)." },
+    "admin/assets/css/admin-diagrams/arbor-panel-form.css": { sizes: { "0.75rem": 1 }, reason: "Arbor panel info line." },
+    "admin/assets/css/admin-diagrams/maps-panel-form.css": { sizes: { "0.75rem": 1 }, reason: "Pin panel hint." },
+    "admin/assets/css/admin-diagrams/maps-holding-pen-base.css": { sizes: { "0.75rem": 1 }, reason: "Toolbar button count." },
+  };
+
+  const SIZE_FILES = ALL_CSS.filter((rel) => rel.startsWith("admin/") && rel !== ADMIN_TOKENS);
+
+  test("the size scan finds admin stylesheets, and every baseline entry is one of them", () => {
+    assert.ok(SIZE_FILES.length > 0, `No admin stylesheet was scanned for font-size. Rule: ${GUIDE} §2.5.`);
+    for (const [rel, entry] of Object.entries(SIZE_BASELINE)) {
+      assert.ok(SIZE_FILES.includes(rel), `SIZE_BASELINE names ${rel}, which is not an admin stylesheet. Remove the entry. Rule: ${GUIDE} §2.5.`);
+      assert.ok(entry.reason.trim().length > 0, `SIZE_BASELINE entry ${rel} has no reason. Rule: ${GUIDE} §2.5.`);
+    }
+  });
+
+  for (const rel of SIZE_FILES) {
+    test(`${rel} sets font sizes from a token, or is a listed gap`, () => {
+      const css = stripped(rel);
+      const left = { ...(SIZE_BASELINE[rel]?.sizes ?? {}) };
+      for (const hit of sizeLiteralsIn(css)) {
+        if (left[hit.value] > 0) {
+          left[hit.value] -= 1;
+          continue;
+        }
+        assert.fail(`${rel}:${lineOf(css, hit.index)} sets a font size of "${hit.value}", which no admin token holds. Use a --admin-text-* token from ${ADMIN_TOKENS}, or list the gap in SIZE_BASELINE with a reason. Rule: ${GUIDE} §2.5.`);
+      }
+      for (const [value, count] of Object.entries(left)) {
+        assert.ok(count === 0, `SIZE_BASELINE lists ${value} in ${rel}, but the file no longer has ${count} of it. Update the entry. Rule: ${GUIDE} §2.5.`);
+      }
+    });
+  }
+
+  test("a literal size is caught, and a token or custom property is not", () => {
+    const sizes = (css) => sizeLiteralsIn(css).map((h) => h.value);
+    assert.deepEqual(sizes("a {\n  font-size: 14px;\n}"), ["14px"]);
+    assert.deepEqual(sizes("a { font: 600 0.875rem/1.4 serif; }"), ["0.875rem"]);
+    assert.deepEqual(sizes("a { font-size: var(--x, 14px); }"), ["14px"]);
+    assert.deepEqual(sizes("a { font-size: var(--admin-text-small); }"), []);
+    assert.deepEqual(sizes("a { font: var(--admin-font-weight-semibold) var(--admin-text-small) serif; }"), []);
+    assert.deepEqual(sizes(":root { --timeline-label-font-size: 0.75rem; }"), []);
+  });
+});
+
 // ── §2.5: the admin root keeps the browser font size ─────────────────────────
 
 describe(`${GUIDE} §2.5: the admin 14px text size sits on body, not on the root`, () => {
@@ -241,8 +336,6 @@ describe(`${GUIDE} §2.5: the admin 14px text size sits on body, not on the root
 // ── §2.6: font-weight is a token, never a literal 500, 600 or 700 (CSS-2) ────
 
 describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {
-  const LITERAL_WEIGHT = /font-weight:\s*(500|600|700)\b/g;
-
   // The token files define the weights, so they hold the numbers.
   const WEIGHT_FILES = ALL_CSS.filter((rel) => !rel.endsWith("variables.css"));
 
@@ -253,11 +346,22 @@ describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {
   for (const rel of WEIGHT_FILES) {
     test(`${rel} uses weight tokens, not literals`, () => {
       const css = stripped(rel);
-      for (const m of css.matchAll(LITERAL_WEIGHT)) {
-        assert.fail(`${rel}:${lineOf(css, m.index)} has the literal "${m[0]}". Use var(--font-weight-…) or var(--admin-font-weight-…) from variables.css. Rule: ${GUIDE} §2.6, CSS-2.`);
+      for (const hit of weightLiteralsIn(css)) {
+        assert.fail(`${rel}:${lineOf(css, hit.index)} has the literal "${hit.value}". Use var(--font-weight-…) or var(--admin-font-weight-…) from variables.css, or inherit. Rule: ${GUIDE} §2.6, CSS-2.`);
       }
     });
   }
+
+  test("a literal weight is caught, and a token or inherit is not", () => {
+    const weights = (css) => weightLiteralsIn(css).map((h) => h.value);
+    assert.deepEqual(weights("a { font-weight: bold; }"), ["bold"]);
+    assert.deepEqual(weights("a { font-weight: 400; }"), ["400"]);
+    assert.deepEqual(weights("a { font: 600 1rem serif; }"), ["600"]);
+    assert.deepEqual(weights("a { font-weight: var(--admin-font-weight-semibold); }"), []);
+    assert.deepEqual(weights("a { font-weight: inherit; }"), []);
+    assert.deepEqual(weights("a { font: var(--admin-font-weight-bold) 1rem serif; }"), []);
+    assert.deepEqual(weights("a { font-size: 1000px; }"), []);
+  });
 });
 
 // ── §2.5, §2.6: admin HTML and JS use the admin font tokens (CSS-2) ──────────

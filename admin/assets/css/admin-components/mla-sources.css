@@ -36,7 +36,7 @@
 }
 
 .amla-panel__item-text {
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
     color: var(--admin-text-primary);
     line-height: 1.5;
 }
@@ -84,7 +84,7 @@
 
 .amla-panel__status {
     display: block;
-    font-size: 11px;
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
 }
 

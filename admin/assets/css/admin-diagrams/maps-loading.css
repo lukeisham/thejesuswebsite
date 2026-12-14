@@ -10,7 +10,7 @@
     min-height: 200px;
     background: var(--bg-surface);
     color: var(--admin-text-secondary);
-    font-size: 0.9375rem;
+    font-size: var(--admin-text-input);
     z-index: 10;
     margin: var(--space-md) 0;
     border: 1px solid var(--border);

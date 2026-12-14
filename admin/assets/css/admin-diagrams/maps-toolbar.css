@@ -16,20 +16,14 @@
     border-bottom: 1px solid var(--admin-border);
     flex-wrap: wrap;
 }
-.admin-topbar h1 {
-    font-size: 1.25rem;
-    font-weight: var(--admin-font-weight-semibold);
-    color: var(--admin-text-primary);
-    margin: 0;
-}
 .admin-topbar__subtitle {
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     color: var(--admin-text-secondary);
 }
 .admin-topbar__back-link {
     text-decoration: none;
     color: var(--admin-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     padding: var(--space-xs) var(--space-sm);
     border-radius: var(--admin-radius-sm);
     transition: color var(--admin-transition);
@@ -67,7 +61,7 @@
 }
 .admin-maps-toolbar__select {
     padding: var(--space-xs) var(--space-sm);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     border: 1px solid var(--admin-border);
     border-radius: 6px;
     background: var(--admin-surface);
@@ -78,7 +72,7 @@
 .admin-maps-toolbar__btn,
 .admin-pin-panel__btn {
     padding: var(--space-xs) var(--space-md);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     font-weight: var(--admin-font-weight-medium);
     border: none;
     border-radius: 6px;

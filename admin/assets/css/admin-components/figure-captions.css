@@ -39,7 +39,7 @@
 
 .afig-caption-empty {
     color: var(--admin-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
 }
 
 /* ── Mobile adjustments ─────────────────────────────────────────────────────── */

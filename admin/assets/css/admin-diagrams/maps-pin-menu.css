@@ -24,7 +24,7 @@
     display: block;
     width: 100%;
     padding: var(--space-xs) var(--space-sm);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     font-family: var(--admin-font-sans);
     color: var(--admin-text-primary);
     background: none;

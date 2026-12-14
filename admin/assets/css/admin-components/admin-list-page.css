@@ -11,7 +11,7 @@
     padding: var(--space-xl);
     text-align: center;
     color: var(--admin-text-muted);
-    font-size: 14px;
+    font-size: var(--admin-text-body);
 }
 
 .admin-error {
@@ -19,7 +19,7 @@
 }
 
 .admin-section-title {
-    font-size: 1rem;
+    font-size: var(--admin-text-control);
     font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
     margin-bottom: var(--space-md);

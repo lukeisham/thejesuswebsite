@@ -24,7 +24,7 @@
 }
 .admin-arbor-zoom-btn {
     padding: 6px 10px;
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     border: none;
     border-radius: 4px;
     background: transparent;

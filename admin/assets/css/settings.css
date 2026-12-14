@@ -1,7 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Settings Page (CSS-1)
-   Standalone extraction — this page's inline block had no chunk shared with
-   any other page.
+   Styles used only by this page, so they live in their own file.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .settings-form {
@@ -12,7 +11,7 @@
     margin-top: var(--space-md);
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--admin-radius-sm);
-    font-size: 14px;
+    font-size: var(--admin-text-body);
     line-height: 1.5;
 }
 
@@ -31,7 +30,7 @@
 .settings-char-counter {
     display: block;
     margin-top: var(--space-xs);
-    font-size: 11px;
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
 }
 

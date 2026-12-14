@@ -16,7 +16,7 @@
 
 body {
     font-family: var(--admin-font-auth);
-    font-size: 0.9375rem;
+    font-size: var(--admin-text-input);
     line-height: 1.5;
     color: var(--admin-text-primary);
     background: var(--admin-bg);
@@ -60,7 +60,7 @@ body {
     justify-content: center;
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-xl);
-    font-size: 0.9375rem;
+    font-size: var(--admin-text-input);
     font-weight: var(--admin-font-weight-medium);
     line-height: 1.5;
     color: var(--admin-accent-text);
@@ -88,7 +88,7 @@ body {
     margin-top: var(--space-lg);
     padding: var(--space-md);
     border-radius: 6px;
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     line-height: 1.5;
     display: none;
 }
@@ -124,7 +124,7 @@ body {
     margin-top: var(--space-lg);
     padding: var(--space-sm) 0;
     text-align: center;
-    font-size: 0.9375rem;
+    font-size: var(--admin-text-input);
     line-height: 1.5;
     color: var(--admin-text-secondary);
     text-decoration: none;

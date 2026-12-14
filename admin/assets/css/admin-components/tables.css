@@ -8,7 +8,7 @@
 .admin-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: var(--admin-text-body);
     background: var(--admin-surface);
     border-radius: var(--admin-radius);
     overflow: hidden;
@@ -22,7 +22,7 @@
     text-align: left;
     padding: 10px 12px;
     font-weight: var(--admin-font-weight-semibold);
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
     color: var(--admin-text-secondary);
     background: var(--admin-surface);
     border-bottom: 2px solid var(--admin-border);

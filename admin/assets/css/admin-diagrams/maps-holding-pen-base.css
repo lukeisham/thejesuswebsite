@@ -18,7 +18,7 @@
 .holding-pen__empty {
     margin: 0;
     color: var(--admin-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     font-style: italic;
 }
 
@@ -35,7 +35,7 @@
     border: 1px solid var(--admin-border);
     border-radius: var(--admin-radius-sm);
     cursor: grab;
-    font-size: 0.8125rem;
+    font-size: var(--admin-text-label);
     line-height: 1.4;
     min-height: 44px;
     min-width: 44px;

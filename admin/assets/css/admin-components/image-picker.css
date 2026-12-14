@@ -35,7 +35,7 @@
 .aimg-picker__status {
     display: block;
     width: 100%;
-    font-size: 11px;
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
     margin-top: var(--space-xs);
 }

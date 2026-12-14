@@ -39,7 +39,7 @@
     border-bottom: 1px solid var(--admin-border);
 }
 .admin-arbor-panel__title {
-    font-size: 1.125rem;
+    font-size: var(--admin-text-panel-title);
     font-weight: var(--admin-font-weight-semibold);
     margin: 0;
     color: var(--admin-text-primary);
@@ -47,7 +47,7 @@
 .admin-arbor-panel__close {
     background: none;
     border: none;
-    font-size: 1.25rem;
+    font-size: var(--admin-text-heading);
     color: var(--admin-text-secondary);
     cursor: pointer;
     padding: var(--space-xs);
@@ -70,7 +70,7 @@
 }
 .admin-arbor-panel__btn {
     padding: var(--space-xs) var(--space-md);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     font-weight: var(--admin-font-weight-medium);
     border: none;
     border-radius: 6px;

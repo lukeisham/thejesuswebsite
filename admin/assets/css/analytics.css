@@ -52,7 +52,7 @@
 /* ── Analytics Table ──────────────────────────────────────────────────────── */
 
 .analytics-table .admin-table thead th {
-    font-size: 12px;
+    font-size: var(--admin-text-small);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -95,7 +95,7 @@
 /* ── Device Table Group Headers ────────────────────────────────────────────── */
 
 .analytics-table__group-header {
-    font-size: 12px;
+    font-size: var(--admin-text-small);
     font-weight: var(--admin-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.06em;

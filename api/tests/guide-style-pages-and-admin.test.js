@@ -57,3 +57,71 @@ describe(`${GUIDE} §11.5: no ID selectors`, () => {
     });
   }
 });
+
+// ── §13.1: the page title in the admin top bar ───────────────────────────────
+
+describe(`${GUIDE} §13.1: admin page title`, () => {
+  const TITLE_SELECTOR = ".admin-topbar .admin-topbar__title";
+  const TITLE_DECLARATIONS = ["font-size: 1.1rem", "font-weight: var(--admin-font-weight-semibold)"];
+  const RULE = /([^{}]+)\{([^{}]*)\}/g;
+
+  /** Every rule in `css` (comments stripped) as { selectors, body, line }. */
+  function rulesIn(css) {
+    return [...css.matchAll(RULE)].map((m) => {
+      const selector = m[1].split(";").pop().trim();
+      return {
+        selectors: selector.split(",").map((s) => s.trim()),
+        body: m[2],
+        line: lineOf(css, css.indexOf(selector, m.index)),
+      };
+    });
+  }
+
+  /** Rules that select the title as `.admin-topbar h1`. The title is a class, so this selector is banned. */
+  function topbarH1Rules(css) {
+    return rulesIn(css).filter((r) => r.selectors.some((s) => /^\.admin-topbar\s+h1\b/.test(s)));
+  }
+
+  /** The TITLE_DECLARATIONS that a rule body does not contain. */
+  function missingTitleDeclarations(body) {
+    const flat = body.replace(/\s+/g, " ");
+    return TITLE_DECLARATIONS.filter((d) => !flat.includes(d));
+  }
+
+  test("the scan finds the admin stylesheets", () => {
+    const adminCss = cssFilesUnder("admin");
+    assert.ok(adminCss.length > 0, `No admin stylesheets found. Rule: ${GUIDE} §13.1.`);
+    assert.ok(adminCss.includes("admin/assets/css/admin-layout/grid.css"), `grid.css is missing from the scan. Rule: ${GUIDE} §13.1.`);
+  });
+
+  test(`grid.css sets "${TITLE_SELECTOR}" to 1.1rem, weight 600`, () => {
+    const rel = "admin/assets/css/admin-layout/grid.css";
+    const rule = rulesIn(stripped(rel)).find((r) => r.selectors.includes(TITLE_SELECTOR));
+    assert.ok(rule, `${rel} has no rule for "${TITLE_SELECTOR}". Rule: ${GUIDE} §13.1 (page title).`);
+    const missing = missingTitleDeclarations(rule.body);
+    assert.equal(
+      missing.length,
+      0,
+      `${rel}:${rule.line} "${TITLE_SELECTOR}" lacks ${missing.join(", ")}. Rule: ${GUIDE} §13.1 (page title is 1.1rem, weight 600).`,
+    );
+  });
+
+  for (const rel of cssFilesUnder("admin")) {
+    test(`${rel} has no .admin-topbar h1 rule`, () => {
+      const [hit] = topbarH1Rules(stripped(rel));
+      if (hit) {
+        assert.fail(`${rel}:${hit.line} styles the page title as "${hit.selectors.join(", ")}". The title is "${TITLE_SELECTOR}". Rule: ${GUIDE} §13.1 (page title).`);
+      }
+    });
+  }
+
+  test("self-test: the h1 scan flags a `.admin-topbar h1` rule", () => {
+    const hits = topbarH1Rules(".admin-topbar h1 {\n  font-size: 1.25rem;\n}\n");
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].line, 1);
+  });
+
+  test("self-test: the title check flags a rule without weight 600", () => {
+    assert.deepEqual(missingTitleDeclarations("font-size: 1.1rem;"), [TITLE_DECLARATIONS[1]]);
+  });
+});

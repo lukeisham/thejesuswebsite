@@ -75,7 +75,7 @@
 }
 
 .admin-arbor-node-draft-label {
-    font-size: 9px;
+    font-size: var(--admin-text-2xs);
     font-family: var(--admin-font-sans);
     font-weight: var(--admin-font-weight-semibold);
     fill: var(--admin-white);

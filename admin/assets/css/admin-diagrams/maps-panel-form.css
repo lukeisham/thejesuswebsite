@@ -21,13 +21,13 @@
     gap: var(--space-xs);
 }
 .admin-pin-panel__field label {
-    font-size: 0.8125rem;
+    font-size: var(--admin-text-label);
     font-weight: var(--admin-font-weight-medium);
     color: var(--admin-text-secondary);
 }
 .admin-pin-panel__input {
     padding: var(--space-xs) var(--space-sm);
-    font-size: 0.9375rem;
+    font-size: var(--admin-text-input);
     border: 1px solid var(--admin-border);
     border-radius: 6px;
     color: var(--admin-text-primary);
@@ -49,7 +49,7 @@
    ------------------------------------------------------------------------- */
 
 .admin-pin-panel__error {
-    font-size: 0.8125rem;
+    font-size: var(--admin-text-label);
     color: var(--admin-error-color);
     min-height: 1.2em;
     padding: var(--space-xs) var(--space-sm);

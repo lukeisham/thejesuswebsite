@@ -27,10 +27,13 @@
     gap: var(--space-md);
 }
 
-.admin-topbar__title {
+/* The descendant selector beats `.admin-app h1` in typography.css. maps.html
+   has no `.admin-app` reset, so the margin is set here too. */
+.admin-topbar .admin-topbar__title {
     font-size: 1.1rem;
     font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
+    margin: 0;
 }
 
 .admin-topbar__actions {

@@ -56,7 +56,7 @@
     text-align: center;
     flex-shrink: 0;
     color: var(--admin-text-secondary);
-    font-size: 13px;
+    font-size: var(--admin-text-caption);
 }
 
 .rank-info {
@@ -70,7 +70,7 @@
 }
 
 .rank-url {
-    font-size: 12px;
+    font-size: var(--admin-text-small);
     color: var(--admin-text-muted);
     word-break: break-all;
 }
@@ -89,7 +89,7 @@
     gap: var(--space-md);
     align-items: center;
     flex-shrink: 0;
-    font-size: 12px;
+    font-size: var(--admin-text-small);
     color: var(--admin-text-secondary);
 }
 

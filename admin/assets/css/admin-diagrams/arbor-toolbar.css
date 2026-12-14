@@ -18,7 +18,7 @@
     flex-wrap: wrap;
 }
 .admin-arbor-topbar h1 {
-    font-size: 1.25rem;
+    font-size: var(--admin-text-heading);
     font-weight: var(--admin-font-weight-semibold);
     color: var(--admin-text-primary);
     margin: 0;
@@ -26,7 +26,7 @@
 .admin-arbor-topbar__back-link {
     text-decoration: none;
     color: var(--admin-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--admin-text-button);
     padding: var(--space-xs) var(--space-sm);
     border-radius: var(--admin-radius-sm);
     transition: color var(--admin-transition);

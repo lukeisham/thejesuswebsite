@@ -143,6 +143,8 @@ The admin uses its own colour tokens (§1.7) and typography (§2.5). Every page 
 | Main area | `--space-lg` (24px) padding, scrolls |
 | Edit pages | `.admin-form-grid` has a flexible left column and a `320px` right column, with a `24px` gap. Left: the content fields. Right: classification and metadata cards, then the actions "Save Changes", "Publish" or "Unpublish", and "Cancel" |
 
+The guide test `api/tests/guide-style-pages-and-admin.test.js` checks the top bar page title.
+
 ### §13.2 Pages
 
 Paths under `admin/`.
