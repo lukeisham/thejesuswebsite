@@ -40,6 +40,7 @@ Write the attributes in this order, with double quotes:
 | `src` | Yes | Path to the image, for example `/assets/images/example.webp` |
 | `caption` | Always write one | The visible caption and the image's alt text. The parser accepts a figure without one, but then the alt text is empty |
 | `align` | No | `"left"` or `"right"` floats the figure as a 320px breakout on screens ≥1024px (§8.3) |
+| `size` | Added by Insert Image | The picture's pixel size, for example `"1440x810"`. The page reserves the right box before the picture loads. Without it the box is 3:2. Change it by hand only if `src` changes |
 
 Evidence descriptions: figures move to the Pictures section above the description, in the standard figure box (§9.3). Aligned figures keep their float.
 

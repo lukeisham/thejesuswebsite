@@ -30,7 +30,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `EXTERNAL_LINK_ICON`, `renderMarkdown` | `export` | Public text helpers |
-| `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN` | `export` | Public figures |
+| `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN`, `figureTagSize` | `export` | Public figures |
 | `initFilterPanel` | `export` | Public search page |
 | `enhanceEsvVerses` | `export` | ESV verses |
 

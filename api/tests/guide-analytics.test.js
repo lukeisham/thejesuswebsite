@@ -459,7 +459,7 @@ describe(`${GUIDE} rows 2 and 3: what the browser sends`, () => {
   const client = code(ANALYTICS_CLIENT);
   const route = code(ROUTE);
 
-  test("the client sends, and the route reads, the same three fields", () => {
+  test("the client sends, and the route reads, the same body fields", () => {
     const body = client.match(/BASE \+ "\/analytics"[\s\S]*?JSON\.stringify\(\{([\s\S]*?)\}\)/);
     assert.ok(body, `${ANALYTICS_CLIENT}:1 has no analytics request body. Rule: ${GUIDE}, Cross-module behaviour row 2.`);
     const sent = [...body[1].matchAll(/^\s*(\w+)\s*[:,]/gm)].map((m) => m[1]);
@@ -607,5 +607,18 @@ describe(`${GUIDE} row 12: the dashboard shares one window start`, () => {
     const text = code(CLIENT);
     assert.match(text, /const since = data\.since;/, fail(CLIENT, "does not read data.since"));
     assert.doesNotMatch(text, /Date\.now\(\)/, fail(CLIENT, "computes its own window from Date.now()"));
+  });
+});
+
+// ── Row 13: the stored user agent is capped ──────────────────────────────────
+
+describe(`${GUIDE} row 13: the stored user agent is capped`, () => {
+  test("record() gets a cut user agent", () => {
+    const route = code("api/routes/analytics.js");
+    assert.match(
+      route,
+      /user_agent: ua\?\.slice\(0, MAX_USER_AGENT_LENGTH\)/,
+      `api/routes/analytics.js:1 stores an uncut user agent. Rule: ${GUIDE}, Cross-module behaviour row 13.`
+    );
   });
 });

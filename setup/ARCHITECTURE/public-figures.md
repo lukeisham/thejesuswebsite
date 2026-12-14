@@ -17,6 +17,7 @@ Numbers the figures in a page and reads the `[figure]` shortcode, so that captio
 | `applyFigureOrientation` | `export` | Evidence and challenge pages |
 | `parseFigureShortcodes` | `export` | Evidence and challenge pages |
 | `FIGURE_SHORTCODE_PATTERN` | `export` | Evidence and challenge pages, Public text helpers |
+| `figureTagSize` | `export` | Evidence and challenge pages, Public text helpers |
 
 ## 3. Uses
 

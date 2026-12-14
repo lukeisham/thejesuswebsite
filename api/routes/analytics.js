@@ -3,7 +3,6 @@
 // The one writer is recordPageView() in frontend/assets/js/api.js. The reader is
 // admin/assets/js/analytics.js, which renders the response keys by name.
 // Guide: setup/ARCHITECTURE/analytics.md.
-// This file wins a disagreement with setup/ARCHITECTURE/analytics.md.
 
 const express = require("express");
 const analyticsModel = require("../models/analytics.model");
@@ -21,6 +20,11 @@ const analyticsPostLimit = rateLimit({ maxAttempts: 30, windowMs: 60_000 });
 // recordPageView() in frontend/assets/js/api.js cuts page and referrer to the
 // same numbers. It never reads the reply, so a longer value loses the view.
 const MAX_FIELD_LENGTHS = { page: 500, referrer: 500, session_id: 100 };
+
+// The caller sets the user-agent header and a row is kept for a year, so an uncut
+// value lets one address fill the disk. It is cut, not rejected, so the view still
+// counts. The parsers read the whole header.
+const MAX_USER_AGENT_LENGTH = 512;
 
 // SQLite reads a negative LIMIT as "no limit" and rejects a fraction.
 function boundedLimit(raw, fallback, max) {
@@ -61,7 +65,6 @@ router.post("/", analyticsPostLimit, (req, res) => {
       return sendValidationError(res, "touch", ERRORS.INVALID_BODY_FIELD);
     }
 
-    // JS-2: cap field lengths before they reach the database.
     for (const field of ["page", "referrer", "session_id"]) {
       const value = req.body[field];
       if (
@@ -111,7 +114,7 @@ router.post("/", analyticsPostLimit, (req, res) => {
     analyticsModel.record({
       page: req.body.page,
       referrer: req.body.referrer || null,
-      user_agent: ua,
+      user_agent: ua?.slice(0, MAX_USER_AGENT_LENGTH) ?? null,
       session_id: req.body.session_id || null,
       device_type: device.device_type,
       browser: device.browser,

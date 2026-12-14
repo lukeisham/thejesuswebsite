@@ -25,10 +25,11 @@ import {
 } from "./utils/content-markers.js";
 import {
   FIGURE_SHORTCODE_PATTERN,
+  figureTagSize,
   parseFigureShortcodes,
 } from "./utils/figure-shortcodes.js";
 
-// ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
+// ─── DOM refs ───────────────────────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
 // then keep the rest of the page rendering.
 
@@ -197,8 +198,9 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
           : fig.align === "right"
             ? "figure-align-right"
             : "figure-standard";
+      const size = figureTagSize(fig.width, fig.height, figClass === "figure-standard");
       return `<figure class="${figClass}">
-        <img src="${html`${fig.src}`}" alt="${alt}" loading="lazy" width="720" height="480" />
+        <img src="${html`${fig.src}`}" alt="${alt}" loading="lazy"${size.stored ? " data-stored-size" : ""} width="${size.width}" height="${size.height}" />
         ${fig.caption ? `<figcaption>${html`${fig.caption}`}</figcaption>` : ""}
       </figure>`;
     })

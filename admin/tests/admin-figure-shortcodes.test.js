@@ -119,3 +119,15 @@ test("removeFigureAt: no double blank line left behind", function () {
   const out = removeFigureAt(text, figure);
   assert.ok(!out.includes("\n\n\n"));
 });
+
+test("replaceFigureAt: a caption edit keeps the stored size", function () {
+  const text = '[figure src="/a.webp" caption="Old" size="640x960"]';
+  const [figure] = parseFigures(text);
+  const out = replaceFigureAt(text, figure, { caption: "New", align: "left" });
+  assert.strictEqual(out, '[figure src="/a.webp" caption="New" align="left" size="640x960"]');
+});
+
+test("buildFigureShortcode: a missing size writes no size attribute", function () {
+  const out = buildFigureShortcode({ src: "/a.webp", width: null, height: null });
+  assert.strictEqual(out, '[figure src="/a.webp"]');
+});

@@ -1,62 +1,23 @@
-import { FIGURE_SHORTCODE_PATTERN } from "./figure-shortcodes.js";
+import {
+  FIGURE_SHORTCODE_PATTERN,
+  figureTagSize,
+} from "./figure-shortcodes.js";
 import { renderMarkdown } from "./markdown.js";
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
 
 /**
- * Shared content-marker parser for body text across all five content types
- * (contextual essays, responses, historiography articles, blog posts, evidence)
- * plus evidence descriptions.
+ * Turns body text into HTML for essays, responses, historiography, blog,
+ * challenge and evidence pages: [figure], [pullquote] and the inline markers
+ * (grammar: setup/STYLE_GUIDE/content_shortcodes.md).
  *
- * Replaces local parseJournalBody / parseBlogBody / parseEvidenceBody
- * with one parser function. Parses block-level [figure] shortcodes and
- * inline [mla:N] / [id:N] markers into HTML.
+ * Takes raw text, or runs it through renderMarkdown() first (`useMarkdown`).
+ * Raw text is escaped here. Markdown output is already escaped and must not be
+ * escaped again. A marker whose id is not in the linked arrays renders nothing.
  *
- * Accepts two input shapes:
- *   - **Raw text** (essays, responses, historiography, evidence) — every
- *     paragraph is HTML-escaped, wrapped in `<p>`, and inline markers are
- *     resolved inside the escaped text.
- *   - **Markdown-rendered HTML** (`useMarkdown: true`, which every markdown
- *     caller including blog posts uses) — the text is run through
- *     `renderMarkdown()` first, so blocks start with `<p`, `<h1`–`<h3`,
- *     `<ul`, `<ol`, `<table`, or `<blockquote`. These blocks are passed
- *     through without re-escaping; `<p>` blocks have inline markers resolved
- *     on the inner (already-escaped) text. `<figure>` and `<aside>` blocks
- *     (produced by this parser's own shortcode expansion) are also passed
- *     through. If an inline `[figure ...]` shortcode expands *inside* a
- *     `<p>` block (i.e. it shared a markdown line with other prose), the
- *     resulting `<figure>` is extracted into its own sibling block —
- *     `<figure>` is a block element and cannot legally nest inside `<p>` —
- *     splitting the surrounding text into separate `<p>` blocks before and
- *     after it. A `<p>` whose entire content is a single `<figure>` (no
- *     other text on that line) is left nested exactly as-is, since there is
- *     no prose to split out.
- *
- * @module content-markers
- *
- * ## Marker Grammar
- *
- * ### Block-level (own paragraph)
- *   [figure src="/path/to/img.webp" caption="Alt text"]
- *   [figure src="/path/to/img.webp" caption="Alt text" align="right"]
- *   [figure src="/path/to/img.webp" caption="Alt text" align="left"]
- *
- * ### Inline (anywhere inside paragraph prose)
- *   [mla:N]  — superscript citation link (or parenthetical for blogs)
- *   [id:N]   — inline identifier badge
- *   [fn:N]   — superscript link to footnote N. N is the 1-based POSITION in the
- *              item's footnote list, not a row id (the save logic re-inserts
- *              footnote rows, so ids change). The first marker for each N gets
- *              id="fnref-N"; utils/footnotes.js links back to it. Markdown.js
- *              and excerpt.js list this marker too and must stay in step.
- *
- * ## Resolution
- * Markers are resolved against the arrays passed in options. A marker whose
- * id is not found in the linked set renders nothing (graceful degradation).
- *
- * ## Accessibility
- * Every <img> carries an alt attribute. Inline markers are wrapped with
- * hair-space `.sr-only` text nodes so Copy Contents produces readable output.
+ * [fn:N] is the 1-based position in the footnote list, not a row id, because
+ * saving re-inserts footnote rows. markdown.js and excerpt.js list the marker
+ * too and must stay in step.
  *
  * @param {string} text - Raw body text, or markdown-rendered HTML with
  *   shortcode markers preserved.
@@ -73,12 +34,8 @@ import { safeHref } from "./safe-url.js";
  *   markers survive the round-trip (renderMarkdown preserves them via
  *   escapePreservingMarkers), so [figure]/[mla:N]/[id:N] resolution below is
  *   unaffected.
- * @param {boolean} [options.standardFigures=false] - Render non-aligned
- *   [figure] shortcodes with class="figure-standard" (Style Guide §8's
- *   720×480 standard box). Aligned figures (align="left"/"right") keep
- *   their float classes alone and never gain this class. Defaults to false
- *   because this parser is shared by essays, responses, historiography,
- *   blog and challenge bodies — only Evidence opts in.
+ * @param {boolean} [options.standardFigures=false] - Give non-aligned figures
+ *   class="figure-standard" (Style Guide §8). Only evidence pages set it.
  * @returns {string} Safe HTML string
  */
 export function parseContentBody(text, options = {}) {
@@ -94,7 +51,6 @@ export function parseContentBody(text, options = {}) {
     standardFigures = false,
   } = options;
 
-  // Build lookup maps keyed by id for O(1) marker resolution
   const mlaMap = new Map();
   for (const src of mlaSources) {
     if (src && typeof src.id === "number") mlaMap.set(src.id, src);
@@ -109,7 +65,6 @@ export function parseContentBody(text, options = {}) {
 
   let processed = useMarkdown ? renderMarkdown(text) : text;
 
-  // ── Step 1: Pull-quote shortcode (blog only) ─────────────────────────
   // With useMarkdown the text inside the markers was already escaped by
   // renderMarkdown() (markdown.js escapePreservingMarkers); escaping it again
   // would show `&amp;lt;`. Without useMarkdown the text is raw and is escaped
@@ -124,10 +79,9 @@ export function parseContentBody(text, options = {}) {
     );
   }
 
-  // ── Step 2: Figure shortcode (block-level, own paragraph) ────────────
   processed = processed.replace(
     FIGURE_SHORTCODE_PATTERN(),
-    (_, src, caption, align) => {
+    (_, src, caption, align, width, height) => {
       const cap = caption
         ? `<figcaption>${escapeHTML(caption)}</figcaption>`
         : "";
@@ -138,22 +92,25 @@ export function parseContentBody(text, options = {}) {
       else if (align === "right") figureClass = ' class="figure-align-right"';
       else if (standardFigures) figureClass = ' class="figure-standard"';
 
-      const safeSrc = escapeHTML(src);
-      return `<figure${figureClass}><img src="${safeSrc}" alt="${alt}" loading="lazy" width="720" height="480">${cap}</figure>`;
+      const size = figureTagSize(
+        Number(width),
+        Number(height),
+        figureClass === ' class="figure-standard"',
+      );
+      const stored = size.stored ? " data-stored-size" : "";
+
+      return `<figure${figureClass}><img src="${escapeHTML(src)}" alt="${alt}" loading="lazy"${stored} width="${size.width}" height="${size.height}">${cap}</figure>`;
     },
   );
 
-  // ── Step 3: Split into paragraphs on blank lines ─────────────────────
   const paragraphs = processed.split(/\n\n+/).filter((p) => p.trim());
 
-  // Blocks produced by renderMarkdown() — these start with an HTML tag
-  // and must not be re-escaped.
+  // renderMarkdown() blocks start with one of these and are already escaped.
   const MARKDOWN_TAGS = /^<(p|h[1-3]|ul|ol|table|blockquote)\b/;
 
   return paragraphs
     .map((p) => {
       const trimmed = p.trim();
-      // Block elements that already render as blocks — pass through unchanged
       if (
         trimmed.startsWith("<figure") ||
         trimmed.startsWith("<aside")
@@ -161,12 +118,9 @@ export function parseContentBody(text, options = {}) {
         return trimmed;
       }
 
-      // Markdown-rendered blocks — already escaped by renderMarkdown,
-      // must not be double-escaped (JS-2).
       const mdMatch = trimmed.match(MARKDOWN_TAGS);
       if (mdMatch) {
         const tag = mdMatch[1];
-        // <p> blocks: resolve inline markers on the inner text
         if (tag === "p") {
           const inner = trimmed.slice(3, -4); // strip <p> and </p>
           const resolved = resolveInlineMarkers(
@@ -177,22 +131,16 @@ export function parseContentBody(text, options = {}) {
             footnotes,
             seenFootnotes,
           );
-          // An inline [figure ...] shortcode (Step 2) may have expanded to
-          // raw <figure> HTML inside this <p>. <figure> is a block element
-          // and browsers auto-close the <p> when they hit it, producing
-          // unpredictable rendering — split it out into a sibling block.
+          // A [figure] on the same line as prose lands inside this <p>, and
+          // a browser closes a <p> at a <figure>, so it becomes a sibling.
           if (resolved.includes("<figure")) {
             return splitParagraphAroundFigures(resolved);
           }
           return `<p>${resolved}</p>`;
         }
-        // Other block types (h1-h3, ul, ol, table, blockquote):
-        // pass through unchanged — inline markers inside headings/lists
-        // are already resolved with escapePreservingMarkers in renderMarkdown.
         return trimmed;
       }
 
-      // ── Step 4: Raw text path — escape then wrap ───────────────────
       const innerHTML = resolveInlineMarkers(
         escapeHTML(trimmed),
         mlaMap,
@@ -208,14 +156,8 @@ export function parseContentBody(text, options = {}) {
 }
 
 /**
- * Split a `<p>`-block's resolved inner HTML around any `<figure>...</figure>`
- * blocks it contains, so figures become standalone sibling blocks instead of
- * being nested inside `<p>` (invalid HTML — block content inside `<p>`).
- *
- * Text before/between/after figures is re-wrapped in its own `<p>` (empty
- * segments are dropped). If the content is a single figure with no
- * surrounding text at all, the original nested `<p><figure>...</figure></p>`
- * form is returned unchanged, since there is nothing to split out.
+ * Split a `<p>` block's inner HTML around its figures and re-wrap the text
+ * pieces. A lone figure with no text around it stays inside its `<p>`.
  *
  * @param {string} resolved - Inner HTML of a `<p>` block, markers already
  *   resolved, containing at least one `<figure>` tag.
@@ -254,16 +196,10 @@ function splitParagraphAroundFigures(resolved) {
     .join("");
 }
 
-// ─── Inline marker resolution ────────────────────────────────────────────────
-
 /**
- * Find and replace [mla:N], [id:N] and [fn:N] markers within already-escaped text.
- * Markers whose id is not found render nothing (JS-2).
- *
- * Each marker is wrapped with invisible hair-space `.sr-only` nodes so
- * Copy Contents (footer.js `getStrippedBodyText`) renders readable text
- * with spaces around the marker label (e.g. "inscription 12" not "inscription12").
- * The `.sr-only` class has zero visual footprint (1px × 1px, clipped).
+ * Replace the inline markers in already-escaped text. The hair-space `.sr-only`
+ * spans keep a marker apart from the word before it when footer.js
+ * `getStrippedBodyText` copies the page ("inscription 12", not "inscription12").
  *
  * @param {string} escapedText - Already HTML-escaped prose
  * @param {Map<number, object>} mlaMap
@@ -281,12 +217,6 @@ function resolveInlineMarkers(
   footnotes,
   seenFootnotes,
 ) {
-  // We use a regex that matches both [mla:N] and [id:N]. The text is already escaped
-  // so the brackets are literal. N must be a positive integer.
-  // When we replace, we re-insert the marker content as raw HTML (escaped where needed).
-
-  const SPACER = '<span class="sr-only">&hairsp;</span>';
-
   return escapedText.replace(
     /\[(mla|id|fn):(\d+)\]/g,
     (match, type, numStr) => {
@@ -302,15 +232,11 @@ function resolveInlineMarkers(
         return resolveFootnoteMarker(n, footnotes, seenFootnotes);
       }
 
-      // Unknown type — render nothing
       return "";
     },
   );
 }
 
-/**
- * Resolve an [mla:N] marker against the mlaSources lookup.
- */
 function resolveMlaMarker(n, mlaMap, citationStyle) {
   const source = mlaMap.get(n);
   if (!source) return "";
@@ -318,12 +244,10 @@ function resolveMlaMarker(n, mlaMap, citationStyle) {
   const author = formatMlaAuthor(source);
 
   if (citationStyle === "parenthetical") {
-    // Blog style: inline parenthetical "(Author)"
     const label = author || `Source ${n}`;
     return `<span class="inline-citation inline-citation--parenthetical">(${escapeHTML(label)})</span>`;
   }
 
-  // Superscript style: <sup> with anchor to bibliography
   const label = author
     ? escapeHTML(author)
     : String(n);
@@ -353,10 +277,8 @@ function resolveFootnoteMarker(n, footnotes, seenFootnotes) {
 }
 
 /**
- * Resolve an [id:N] marker against the identifiers lookup. When the
- * identifier has an `external_url`, the badge is wrapped in a link (opens
- * in a new tab) with a small external-link icon — the badge still renders
- * as a plain label when there's no URL to link to.
+ * An [id:N] badge links out only when the identifier has a safe
+ * `external_url`.
  */
 function resolveIdMarker(n, idMap) {
   const identifier = idMap.get(n);
@@ -378,21 +300,13 @@ function resolveIdMarker(n, idMap) {
   );
 }
 
-// Small external-link icon appended after linked identifier badges, shared
-// by resolveIdMarker() and the evidence-detail identifiers panel.
+// Also used by the identifiers panel in evidence-detail.js.
 export const EXTERNAL_LINK_ICON =
   '<svg width="10" height="10" aria-hidden="true" class="identifier-link__icon"><use href="/assets/images/feather-sprite.svg#icon-external-link"/></svg>';
 
-// ─── Identifier label formatting ─────────────────────────────────────────────
-
 /**
- * Derive the most meaningful human-readable label from an identifier row.
- * Priority: title (the admin-set display label), then the existing
- * type-specific fallbacks: manuscript_number, iaa_number, pleiades_name,
- * source_title, event_name, individual, isbn_book_title.
- *
- * Mirrors the label logic used in evidence-detail.js info-row rendering
- * so inline [id:N] badges read the same as the identifiers panel.
+ * The label of an identifier: the admin's title, else a type-specific field.
+ * Shared with the evidence-detail.js identifiers panel, so both read the same.
  *
  * @param {object} identifier
  * @returns {string}
@@ -414,8 +328,7 @@ export function getIdentifierLabel(identifier) {
 }
 
 /**
- * Format a short author reference from an MLA source row.
- * Uses the author field most relevant to the source type.
+ * The author of an MLA source row. Each source type has its own column.
  *
  * @param {object} source - Resolved mla_sources row
  * @returns {string}

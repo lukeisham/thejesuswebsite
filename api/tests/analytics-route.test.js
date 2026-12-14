@@ -1,6 +1,5 @@
-// Analytics route tests — uses node:test + node:assert.
-// Tests input validation on POST /analytics, device/geo enrichment,
-// and aggregate endpoint response shapes.
+// The routes are mounted alone, on an in-memory database that stands in for
+// api/config.js, so each new createApp() also resets the POST rate limit.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -430,6 +429,25 @@ describe("POST /analytics — bot detection", () => {
       .get("/search-test");
     assert.ok(row);
     assert.equal(row.search_terms, "jesus historical");
+  });
+});
+
+// ── POST /analytics — stored user agent ──────────────────────────────────────
+
+describe("POST /analytics — stored user agent", () => {
+  test("is cut to 512 characters, after the parsers read all of it", async () => {
+    await request(createApp(), {
+      method: "POST",
+      path: "/analytics",
+      body: { page: "/long-agent" },
+      headers: { "user-agent": `${"x".repeat(600)} Googlebot/2.1` },
+    });
+
+    const row = testDb
+      .prepare("SELECT user_agent, is_bot FROM analytics WHERE page = ?")
+      .get("/long-agent");
+    assert.equal(row.user_agent, "x".repeat(512));
+    assert.equal(row.is_bot, 1);
   });
 });
 

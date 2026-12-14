@@ -1,39 +1,18 @@
-// Figure-shortcode grammar tests — node:test + node:assert.
-// Tests parseFigureShortcodes / FIGURE_SHORTCODE_PATTERN from
-// figure-shortcodes.js. Replicated here so tests can run without ES module
-// tooling (see announce.test.js / data-revalidation.test.js for the same
-// convention); the Tier 1 smoke check for this plan additionally
-// dynamic-imports the real module to prove behaviour didn't drift.
+// Smoke tests for utils/figure-shortcodes.js. Loads the real ES module with
+// dynamic import() (TEST-9).
 
-const { test, describe } = require("node:test");
+const { test, describe, before } = require("node:test");
 const assert = require("node:assert/strict");
 
-// ── Mirror figure-shortcodes.js ──────────────────────────────────────────────
+let parseFigureShortcodes;
+let FIGURE_SHORTCODE_PATTERN;
+let figureTagSize;
 
-const FIGURE_SHORTCODE_SOURCE =
-  '\\[figure\\s+src="([^"]*)"(?:\\s+caption="([^"]*)")?(?:\\s+align="(left|right)")?\\]';
-
-function FIGURE_SHORTCODE_PATTERN() {
-  return new RegExp(FIGURE_SHORTCODE_SOURCE, "g");
-}
-
-function parseFigureShortcodes(text) {
-  if (typeof text !== "string") return [];
-
-  const figures = [];
-  const re = FIGURE_SHORTCODE_PATTERN();
-  let match;
-
-  while ((match = re.exec(text)) !== null) {
-    figures.push({
-      src: match[1] || "",
-      caption: match[2] || "",
-      align: match[3] || null,
-    });
-  }
-
-  return figures;
-}
+before(async () => {
+  ({ parseFigureShortcodes, FIGURE_SHORTCODE_PATTERN, figureTagSize } = await import(
+    "../figure-shortcodes.js"
+  ));
+});
 
 // ── parseFigureShortcodes ─────────────────────────────────────────────────────
 
@@ -44,7 +23,9 @@ describe("parseFigureShortcodes", () => {
 
   test("one figure, no caption or align", () => {
     const figures = parseFigureShortcodes('[figure src="/a.webp"]');
-    assert.deepEqual(figures, [{ src: "/a.webp", caption: "", align: null }]);
+    assert.deepEqual(figures, [
+      { src: "/a.webp", caption: "", align: null, width: null, height: null },
+    ]);
   });
 
   test("many figures, in document order", () => {
@@ -78,13 +59,19 @@ describe("parseFigureShortcodes", () => {
     assert.equal(figures[0].caption, "He said &quot;hi&quot;");
   });
 
+  test("size gives the width and height", () => {
+    const [figure] = parseFigureShortcodes('[figure src="/a.webp" align="left" size="640x960"]');
+    assert.equal(figure.width, 640);
+    assert.equal(figure.height, 960);
+  });
+
   test("non-string input returns an empty array", () => {
     assert.deepEqual(parseFigureShortcodes(null), []);
     assert.deepEqual(parseFigureShortcodes(undefined), []);
   });
 });
 
-// ── FIGURE_SHORTCODE_PATTERN (lastIndex trap regression) ─────────────────────
+// ── FIGURE_SHORTCODE_PATTERN (a new regex per call) ─────────────────────
 
 describe("FIGURE_SHORTCODE_PATTERN", () => {
   test("two consecutive calls return independent regexes with the same result", () => {
@@ -103,5 +90,19 @@ describe("FIGURE_SHORTCODE_PATTERN", () => {
 
     assert.deepEqual(firstRun, ["/a.webp", "/b.webp"]);
     assert.deepEqual(secondRun, ["/a.webp", "/b.webp"]);
+  });
+});
+
+describe("figureTagSize", () => {
+  test("a standard figure takes the stored size", () => {
+    assert.deepEqual(figureTagSize(1440, 810, true), { width: 1440, height: 810, stored: true });
+  });
+
+  test("another figure keeps the 720px width and the picture's shape", () => {
+    assert.deepEqual(figureTagSize(640, 960, false), { width: 720, height: 1080, stored: false });
+  });
+
+  test("no size gives 720x480", () => {
+    assert.deepEqual(figureTagSize(null, null, true), { width: 720, height: 480, stored: false });
   });
 });

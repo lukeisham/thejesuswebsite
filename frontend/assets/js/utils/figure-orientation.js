@@ -40,9 +40,9 @@ export function classify(img) {
   const orientation = resolveOrientation(img.naturalWidth, img.naturalHeight);
   fig.classList.add(`figure--${orientation}`);
 
-  // A guessed size (inline [figure] pictures start at 720x480) is replaced by
+  // A guessed size (720x480, for a picture with no stored size) is replaced by
   // the loaded size so fit-content sizing resolves to the real picture. A
-  // stored size (data-stored-size, set by evidence-detail.js) is the true
+  // stored size (data-stored-size, set on evidence pages) is the true
   // shape and stays: a srcset image reports a smaller density-adjusted
   // natural size, and overwriting would change the box the page reserved.
   if (!img.hasAttribute("data-stored-size") && img.naturalWidth > 0 && img.naturalHeight > 0) {

@@ -1,13 +1,8 @@
-// Inline "Insert Image" widget — opens a file picker, uploads via Admin.uploadImage,
-// prompts for a caption via a small inline text field, and inserts a
-// [figure src="..." caption="..."] shortcode at the cursor position in a textarea.
+// "Insert Image" button for the content textareas of the record editors:
+// upload, ask for a caption, insert a [figure] shortcode at the cursor.
 //
-// Used by: Evidence, Blog, Essay, Historiography, and Response content forms.
-//
-// Note: Admin MUST be loaded before this script so Admin.uploadImage is available.
-// Note: admin-figure-shortcodes.js MUST be loaded before this script so
-// AdminFigureShortcodes.buildFigureShortcode is available (SR-4 — the
-// shortcode grammar lives in one module, never a second copy here).
+// Load admin.js (Admin.uploadImage) and admin-figure-shortcodes.js (the
+// shortcode writer) before this script.
 
 // Runs as a classic script in the browser (window is the global) and via
 // node --test under CommonJS (no window) — fall back to `global` there.
@@ -19,7 +14,6 @@ var AdminInsertImage = globalScope.AdminInsertImage;
 
 /**
  * Insert text at a cursor position, replacing any selection.
- * Pure function — returns new text and cursor position, no DOM.
  *
  * @param {string} text          current textarea value
  * @param {string} insertion     text to insert
@@ -37,8 +31,6 @@ function insertAtCursor(text, insertion, selectionStart, selectionEnd) {
 
 /**
  * Wire an "Insert Image" button to a textarea.
- * Clicking the button opens a file picker, uploads the image, shows a small
- * inline caption field, and inserts the [figure] shortcode at the cursor.
  *
  * @param {string} buttonSelector    CSS selector for the trigger button
  * @param {string} textareaSelector  CSS selector for the target textarea
@@ -49,14 +41,12 @@ AdminInsertImage.wire = function (buttonSelector, textareaSelector) {
 
   if (!btn || !textarea) return;
 
-  // Hidden file input
   var fileInput = document.createElement("input");
   fileInput.type = "file";
   fileInput.accept = "image/jpeg,image/png,image/gif,image/webp";
   fileInput.style.display = "none";
   document.body.appendChild(fileInput);
 
-  // Inline caption prompt (hidden by default)
   var promptEl = document.createElement("div");
   promptEl.className = "aimg-insert-prompt";
   promptEl.hidden = true;
@@ -95,24 +85,21 @@ AdminInsertImage.wire = function (buttonSelector, textareaSelector) {
   promptEl.appendChild(captionInput);
   promptEl.appendChild(promptActions);
 
-  // Insert after the button
   btn.parentNode.insertBefore(promptEl, btn.nextSibling);
 
-  var pendingPath = null;
+  var pendingUpload = null;
 
   function resetPrompt() {
     captionInput.value = "";
     promptEl.hidden = true;
-    pendingPath = null;
+    pendingUpload = null;
     fileInput.value = "";
   }
 
-  // When the button is clicked, open the file picker
   btn.addEventListener("click", function () {
     fileInput.click();
   });
 
-  // When a file is selected, upload it
   fileInput.addEventListener("change", async function () {
     var file = fileInput.files && fileInput.files[0];
     if (!file) return;
@@ -121,8 +108,7 @@ AdminInsertImage.wire = function (buttonSelector, textareaSelector) {
     btn.textContent = "Uploading…";
 
     try {
-      var result = await Admin.uploadImage(file);
-      pendingPath = result.image_path;
+      pendingUpload = await Admin.uploadImage(file);
       promptEl.hidden = false;
       captionInput.focus();
     } catch (err) {
@@ -139,13 +125,14 @@ AdminInsertImage.wire = function (buttonSelector, textareaSelector) {
     }
   });
 
-  // Insert button inside prompt
   insertBtn.addEventListener("click", function () {
-    if (!pendingPath) return;
+    if (!pendingUpload) return;
 
     var shortcode = AdminFigureShortcodes.buildFigureShortcode({
-      src: pendingPath,
+      src: pendingUpload.image_path,
       caption: captionInput.value.trim(),
+      width: pendingUpload.width,
+      height: pendingUpload.height,
     });
 
     var result = insertAtCursor(
@@ -159,18 +146,16 @@ AdminInsertImage.wire = function (buttonSelector, textareaSelector) {
     textarea.focus();
     textarea.setSelectionRange(result.cursorPos, result.cursorPos);
 
-    // Trigger input event so any slug-auto or validation handlers fire
+    // Slug, validation and caption-panel handlers listen for this.
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
 
     resetPrompt();
   });
 
-  // Cancel button
   cancelBtn.addEventListener("click", function () {
     resetPrompt();
   });
 
-  // Close on Escape
   captionInput.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       resetPrompt();
@@ -182,8 +167,7 @@ AdminInsertImage.wire = function (buttonSelector, textareaSelector) {
   });
 };
 
-// CommonJS export for Node.js test runner (JS-2 — test the real module).
-// The guard prevents errors in the browser where `module` is not defined.
+// For node --test. The browser has no `module`.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { insertAtCursor: insertAtCursor };
 }

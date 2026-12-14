@@ -1,7 +1,6 @@
 // Smoke tests for utils/content-markers.js — node:test + node:assert.
 // Loads the real ES module with dynamic import() (TEST-9), as
-// api/tests/excerpt.test.js does. Covers the [fn:N] marker and checks that
-// [mla:N] and [id:N] still resolve.
+// api/tests/excerpt.test.js does.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -145,5 +144,13 @@ describe("parseContentBody: identifier link URL", () => {
     });
     assert.ok(out.includes("Codex"), out);
     assert.ok(!out.includes("href="), out);
+  });
+});
+
+describe("parseContentBody: [figure] size", () => {
+  test("a shortcode size sets the shape of the box on the tag", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody('[figure src="/a.webp" size="1440x810"]');
+    assert.ok(out.includes('width="720" height="405"'), out);
   });
 });

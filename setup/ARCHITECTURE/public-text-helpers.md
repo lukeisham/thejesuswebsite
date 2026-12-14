@@ -26,7 +26,7 @@ Turns stored text into page text: markdown, figure shortcodes, excerpts, citatio
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `escapeHTML`, `safeHref`, `html` | `export` | Public DOM helpers |
-| `FIGURE_SHORTCODE_PATTERN` | `export` | Public figures |
+| `FIGURE_SHORTCODE_PATTERN`, `figureTagSize` | `export` | Public figures |
 
 ## 4. Cross-module behaviour
 

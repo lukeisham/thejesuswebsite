@@ -97,14 +97,6 @@ figure.figure-full img {
    .figure-align-* or .figure-breakout-* floats on one figure.
    ------------------------------------------------------------------------- */
 
-/* Aligned figures have no other img sizing rule, so reserve the same box
-   to prevent layout shift, and cap the width for narrow screens. */
-.figure-align-left img,
-.figure-align-right img {
-  max-width: 100%;
-  aspect-ratio: auto 720 / 480;
-}
-
 figure.figure-standard {
   width: fit-content;
   max-width: 100%;

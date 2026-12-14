@@ -1,10 +1,6 @@
-// Pure [figure] shortcode parser/serializer, shared by the insert-image flow
-// and the caption-editing panel so both write the exact same grammar as the
-// public renderer (frontend/assets/js/utils/content-markers.js Step 2).
-//
-// No DOM, no globals beyond window.AdminFigureShortcodes — classic script,
-// with a trailing module.exports guard so node --test can require the real
-// file instead of a re-implemented copy.
+// [figure] parser and writer for the insert-image and caption panels. Its
+// grammar must equal frontend/assets/js/utils/figure-shortcodes.js, or the
+// public page reads an inserted picture differently.
 
 // Runs as a classic script in the browser (window is the global) and via
 // node --test under CommonJS (no window) — fall back to `global` there.
@@ -14,9 +10,7 @@ globalScope.AdminFigureShortcodes = {};
 
 var AdminFigureShortcodes = globalScope.AdminFigureShortcodes;
 
-// Mirrors content-markers.js exactly: src required, caption optional,
-// align optional and restricted to left|right.
-var FIGURE_RE = /\[figure\s+src="([^"]*)"(?:\s+caption="([^"]*)")?(?:\s+align="(left|right)")?\]/g;
+var FIGURE_RE = /\[figure\s+src="([^"]*)"(?:\s+caption="([^"]*)")?(?:\s+align="(left|right)")?(?:\s+size="([1-9]\d*)x([1-9]\d*)")?\]/g;
 
 /**
  * Decode the &quot; escaping used to keep captions from breaking out of the
@@ -45,15 +39,13 @@ function encodeCaption(caption) {
  * Parse every [figure] shortcode in `text`, in document order.
  *
  * @param {string} text
- * @returns {Array<{src: string, caption: string, align: (string|null), start: number, end: number, raw: string}>}
+ * @returns {Array<{src: string, caption: string, align: (string|null), width: (number|null), height: (number|null), start: number, end: number, raw: string}>}
  */
 function parseFigures(text) {
   if (typeof text !== "string") return [];
 
   var figures = [];
-  // Use a fresh RegExp each call — a shared /g literal carries lastIndex
-  // state across call sites, which is exactly the kind of intermittent bug
-  // that only shows up on the second figure of the second call.
+  // A shared /g literal would carry lastIndex from one call into the next.
   var re = new RegExp(FIGURE_RE.source, "g");
   var match;
 
@@ -62,6 +54,8 @@ function parseFigures(text) {
       src: match[1] || "",
       caption: decodeCaption(match[2] || ""),
       align: match[3] || null,
+      width: Number(match[4]) || null,
+      height: Number(match[5]) || null,
       start: match.index,
       end: match.index + match[0].length,
       raw: match[0],
@@ -72,14 +66,10 @@ function parseFigures(text) {
 }
 
 /**
- * Build a [figure] shortcode string from src/caption/align.
+ * Build a [figure] shortcode. An attribute with no usable value is left out,
+ * because the public grammar does not match align="none" or size="0x0".
  *
- * An empty/whitespace-only caption drops the caption= attribute entirely.
- * An align of "none", "", null, or undefined drops the align= attribute
- * entirely — align="none" must never be emitted, since the public
- * renderer's regex only accepts left|right and would leave it unmatched.
- *
- * @param {{src: string, caption?: string, align?: string}} figure
+ * @param {{src: string, caption?: string, align?: string, width?: (number|null), height?: (number|null)}} figure
  * @returns {string}
  */
 function buildFigureShortcode(figure) {
@@ -95,18 +85,20 @@ function buildFigureShortcode(figure) {
   if (align === "left" || align === "right") {
     out += ' align="' + align + '"';
   }
+  if (figure.width > 0 && figure.height > 0) {
+    out += ' size="' + figure.width + "x" + figure.height + '"';
+  }
   out += "]";
   return out;
 }
 
 /**
  * Replace the shortcode at `figure`'s [start, end) span with a rebuilt
- * shortcode carrying the given caption/align, leaving the rest of `text`
- * byte-identical. Splice by offset, never by value — two figures can
- * legitimately share the same src.
+ * shortcode with the new caption/align. The size belongs to the file, so it is
+ * kept. Splices by offset because two figures can share a src.
  *
  * @param {string} text
- * @param {{src: string, start: number, end: number}} figure
+ * @param {{src: string, width: (number|null), height: (number|null), start: number, end: number}} figure
  * @param {{caption?: string, align?: string}} updates
  * @returns {string}
  */
@@ -116,6 +108,8 @@ function replaceFigureAt(text, figure, updates) {
     src: figure.src,
     caption: updates.caption,
     align: updates.align,
+    width: figure.width,
+    height: figure.height,
   });
   return text.slice(0, figure.start) + replacement + text.slice(figure.end);
 }
