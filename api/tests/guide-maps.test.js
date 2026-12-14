@@ -146,3 +146,56 @@ describe(`${GUIDE} row 4: a changed map SVG has a new ?v= in a migration`, () =>
     });
   }
 });
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { JS_DIR, imgTags, sourceFiles } = require("./helpers/images");
+
+  // The id that marks the one map background on each map page.
+  const MAP_IMAGE = /\sid="map-image"/;
+
+  // ── Row 5: the map background ────────────────────────────────────────────────
+
+  describe(`setup/ARCHITECTURE/maps.md row 5: the map background`, () => {
+    const mapPages = sourceFiles.filter(
+      (file) => file.startsWith("frontend/evidence/maps/") && file.endsWith(".html") && read(file).includes('id="map-viewport"')
+    );
+
+    test("finds the map pages", () => {
+      assert.ok(mapPages.length > 0, "No map page with id=\"map-viewport\" found under frontend/evidence/maps/.");
+    });
+
+    for (const page of mapPages) {
+      test(`${page} has one map-image with an empty src`, () => {
+        const images = imgTags(page).filter(({ tag }) => MAP_IMAGE.test(tag));
+        assert.equal(
+          images.length,
+          1,
+          `${page} has ${images.length} <img id="map-image"> tags. It needs exactly one. Rule: setup/ARCHITECTURE/maps.md, row 5.`
+        );
+        assert.ok(
+          /class="map-image"/.test(images[0].tag) && /\ssrc=""/.test(images[0].tag),
+          `${page}:${images[0].line} map image needs class="map-image" and src="" for renderRegion() to fill. Rule: setup/ARCHITECTURE/maps.md, row 5.`
+        );
+      });
+    }
+
+    test("maps-render.js sets the map image src and alt", () => {
+      const text = read(`${JS_DIR}/maps/maps-render.js`);
+      assert.ok(
+        /mapImageEl\.src\s*=/.test(text) && /mapImageEl\.alt\s*=/.test(text),
+        `${JS_DIR}/maps/maps-render.js does not set mapImageEl.src and mapImageEl.alt. The map page shows an empty box. Rule: setup/ARCHITECTURE/maps.md, row 5.`
+      );
+    });
+
+    test(".map-image stays width: 100% and height: auto", () => {
+      const css = read("frontend/assets/css/pages/maps/maps-canvas.css");
+      const block = css.match(/\.map-image\s*\{([^}]*)\}/);
+      assert.ok(block, "frontend/assets/css/pages/maps/maps-canvas.css has no .map-image rule.");
+      assert.ok(
+        /width:\s*100%/.test(block[1]) && /height:\s*auto/.test(block[1]),
+        `.map-image in maps-canvas.css is not width: 100%; height: auto. A fixed size distorts the other maps. Rule: setup/ARCHITECTURE/maps.md, row 5.`
+      );
+    });
+  });
+}

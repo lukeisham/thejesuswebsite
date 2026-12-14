@@ -10,7 +10,7 @@
  * Called by evidence-detail.js and the [figure] renderers. The width and height
  * that classify() leaves or writes on the tag are the box that figures.css
  * reserves before load: change one, check the other
- * (setup/ARCHITECTURE/image-display.md, Invariants row 1).
+ * (setup/ARCHITECTURE/public-figures.md, row 3).
  *
  * @module utils/figure-orientation
  */

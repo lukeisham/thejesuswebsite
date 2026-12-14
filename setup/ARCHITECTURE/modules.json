@@ -5,7 +5,6 @@
       "name": "API wiring",
       "layer": 4,
       "guide": "setup/ARCHITECTURE/api-wiring.md",
-      "topic_guides": [],
       "files": [
         "api/server.js"
       ]
@@ -14,7 +13,6 @@
       "name": "Database",
       "layer": 4,
       "guide": "setup/ARCHITECTURE/database.md",
-      "topic_guides": [],
       "files": [
         "database/schema.sql",
         "database/migrations/",
@@ -25,7 +23,6 @@
       "name": "Arbor",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/arbor.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/arbor/",
         "admin/assets/js/admin-arbor/",
@@ -55,7 +52,6 @@
       "name": "Timeline",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/timeline.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/timeline/timeline-data.js",
         "frontend/assets/js/timeline/timeline-era-heading-placement.js",
@@ -91,7 +87,6 @@
       "name": "Maps",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/maps.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/maps/",
         "frontend/evidence/maps/",
@@ -129,7 +124,6 @@
       "name": "Visual placement",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/visual-placement.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/cluster-logic/",
         "frontend/assets/js/timeline/timeline-geometry.js"
@@ -139,7 +133,6 @@
       "name": "Wikipedia algorithm",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md",
-      "topic_guides": [],
       "files": [
         "Wikipedia algorithm/",
         "setup/SKILLS/!TheJesusWebsite-Wikipedia/",
@@ -152,7 +145,6 @@
       "name": "Wikipedia list",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/wikipedia-quality-grid.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/wikipedia.js",
         "frontend/assets/js/utils/wikipedia-signals.js",
@@ -169,7 +161,6 @@
       "name": "Public text helpers",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-text-helpers.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/utils/markdown.js",
         "frontend/assets/js/utils/footnotes.js",
@@ -184,7 +175,6 @@
       "name": "Public DOM helpers",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-dom-helpers.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/utils/announce.js",
         "frontend/assets/js/utils/debounce.js",
@@ -201,9 +191,6 @@
       "name": "Public figures",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-figures.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/image-display.md"
-      ],
       "files": [
         "frontend/assets/js/utils/figures.js",
         "frontend/assets/js/utils/figure-shortcodes.js",
@@ -214,7 +201,6 @@
       "name": "Public data access",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-data-access.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/api.js",
         "frontend/assets/js/utils/data-revalidation.js",
@@ -225,7 +211,6 @@
       "name": "Public routing",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-routing.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/utils/router.js",
         "frontend/assets/js/sidebar.js",
@@ -236,7 +221,6 @@
       "name": "Site chrome scripts",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/site-chrome-scripts.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/main.js",
         "frontend/assets/js/footer.js",
@@ -250,7 +234,6 @@
       "name": "Public search page",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/public-search-page.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/search.js",
         "frontend/assets/js/utils/filter-panel.js"
@@ -260,7 +243,6 @@
       "name": "News and blog pages",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/news-and-blog-pages.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/news-list.js",
         "frontend/assets/js/news-row-link.js",
@@ -274,7 +256,6 @@
       "name": "Essay and response pages",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/essay-and-response-pages.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/essays-list.js",
         "frontend/assets/js/essay-detail.js",
@@ -286,7 +267,6 @@
       "name": "Evidence and challenge pages",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/evidence-and-challenge-pages.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/evidence-list.js",
         "frontend/assets/js/evidence-detail.js",
@@ -298,7 +278,6 @@
       "name": "Historiography pages",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/historiography-pages.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/historiography-list.js",
         "frontend/assets/js/historiography-detail.js"
@@ -308,7 +287,6 @@
       "name": "About and resources pages",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/about-and-resources-pages.md",
-      "topic_guides": [],
       "files": [
         "frontend/about.html",
         "frontend/assets/js/about.js",
@@ -319,7 +297,6 @@
       "name": "ESV verses",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/esv-api.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/js/esv_verse.js",
         "api/routes/esv.js",
@@ -330,7 +307,6 @@
       "name": "Analytics",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/analytics.md",
-      "topic_guides": [],
       "files": [
         "admin/analytics.html",
         "admin/assets/js/analytics.js",
@@ -347,7 +323,6 @@
       "name": "Evidence records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/evidence-records.md",
-      "topic_guides": [],
       "files": [
         "api/routes/evidence.js",
         "api/models/evidence.model.js",
@@ -367,7 +342,6 @@
       "name": "Essay records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/essay-records.md",
-      "topic_guides": [],
       "files": [
         "api/routes/essays.js",
         "api/models/essay.model.js",
@@ -386,7 +360,6 @@
       "name": "Debate and historiography records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/debate-and-historiography-records.md",
-      "topic_guides": [],
       "files": [
         "api/routes/academic-challenges.js",
         "api/models/academic-challenges.model.js",
@@ -417,7 +390,6 @@
       "name": "News and blog records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/news-and-blog-records.md",
-      "topic_guides": [],
       "files": [
         "api/routes/blog-posts.js",
         "api/models/blog-post.model.js",
@@ -440,7 +412,6 @@
       "name": "Resource records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/resource-records.md",
-      "topic_guides": [],
       "files": [
         "api/routes/resources.js",
         "api/models/resource.model.js",
@@ -478,7 +449,6 @@
       "name": "Content index",
       "layer": 3,
       "guide": "setup/ARCHITECTURE/content-index.md",
-      "topic_guides": [],
       "files": [
         "api/models/content.model.js",
         "api/routes/content.js"
@@ -488,7 +458,6 @@
       "name": "Publishing",
       "layer": 3,
       "guide": "setup/ARCHITECTURE/publishing.md",
-      "topic_guides": [],
       "files": [
         "api/scripts/embed-initial-data.js",
         "api/scripts/generate-sitemap.js",
@@ -502,7 +471,6 @@
       "name": "Server core",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/server-core.md",
-      "topic_guides": [],
       "files": [
         "api/middleware/",
         "api/lib/error-codes.js",
@@ -516,7 +484,6 @@
       "name": "Configuration",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/configuration.md",
-      "topic_guides": [],
       "files": [
         "api/config.js",
         "api/config/"
@@ -526,7 +493,6 @@
       "name": "Database access",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/database-access.md",
-      "topic_guides": [],
       "files": [
         "api/models/model-helpers.js",
         "api/models/relations/"
@@ -536,7 +502,6 @@
       "name": "Admin shell",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/admin-shell.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/admin.js",
         "admin/assets/js/admin-layout.js",
@@ -556,7 +521,6 @@
       "name": "Admin API client",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/admin-api-client.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/admin-http.js",
         "admin/assets/js/auth.js"
@@ -566,7 +530,6 @@
       "name": "Admin components",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/admin-components.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/admin-toasts.js",
         "admin/assets/css/admin-components/admin-filter-bar.css",
@@ -584,7 +547,6 @@
       "name": "Admin editor parts",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/admin-editor-parts.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/update-record.js",
         "admin/assets/js/admin-editor-utils.js",
@@ -605,7 +567,6 @@
       "name": "Admin ranking",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/admin-ranking.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/admin-ranking.js"
       ]
@@ -614,9 +575,6 @@
       "name": "MCP server",
       "layer": 3,
       "guide": "setup/ARCHITECTURE/mcp-server.md",
-      "topic_guides": [
-        "mcp-server/README.md"
-      ],
       "files": [
         "mcp-server/",
         "frontend/llms.txt",
@@ -629,7 +587,6 @@
       "name": "Deploy and server",
       "layer": 4,
       "guide": "setup/ARCHITECTURE/deployment.md",
-      "topic_guides": [],
       "files": [
         "api/scripts/check-github-settings.js",
         "api/scripts/check-live-headers.js",
@@ -659,7 +616,6 @@
       "name": "Public design tokens",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-design-tokens.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/css/base/animations.css",
         "frontend/assets/css/base/invisible-header.css",
@@ -672,7 +628,6 @@
       "name": "Public components",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-components.md",
-      "topic_guides": [],
       "files": [
         "frontend/assets/css/components/badges.css",
         "frontend/assets/css/components/breadcrumbs.css",
@@ -702,7 +657,6 @@
       "name": "Public page shell",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-page-shell.md",
-      "topic_guides": [],
       "files": [
         "api/scripts/stamp-about-dates.js",
         "api/scripts/strip-void-closing-tags.js",
@@ -718,7 +672,6 @@
       "name": "Search",
       "layer": 3,
       "guide": "setup/ARCHITECTURE/search.md",
-      "topic_guides": [],
       "files": [
         "api/models/search.model.js",
         "api/routes/search.js",
@@ -732,7 +685,6 @@
       "name": "Sources",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/sources.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/css/admin-components/mla-sources.css",
         "admin/assets/js/admin-mla-sources.js",
@@ -744,7 +696,6 @@
       "name": "Uploads and images",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/uploads-and-images.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/css/admin-components/image-picker.css",
         "admin/assets/css/admin-components/insert-image.css",
@@ -758,7 +709,6 @@
       "name": "Site settings",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/site-settings.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/css/settings.css",
         "admin/settings/index.html",
@@ -770,7 +720,6 @@
       "name": "Sign-in",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/sign-in.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/passkey.js",
         "admin/assets/js/invite-page.js",
@@ -789,7 +738,6 @@
       "name": "Credentials",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/credentials.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/css/admin-components/credential-list.css",
         "admin/assets/js/admin-credentials.js",
@@ -805,7 +753,6 @@
       "name": "Collections",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/collections.md",
-      "topic_guides": [],
       "files": [
         "admin/assets/js/admin-collection-evidence.js",
         "admin/collections/index.html",

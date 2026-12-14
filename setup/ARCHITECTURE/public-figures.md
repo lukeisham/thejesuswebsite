@@ -25,9 +25,10 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-public-figures.test.js` covers row 1 by text scan.
+Guide test: `api/tests/guide-public-figures.test.js` covers rows 1 to 3 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The admin shortcode parser uses the same figure grammar as `FIGURE_SHORTCODE_PATTERN`. The grammar is written once in `frontend/assets/js/utils/figure-shortcodes.js`, and the admin copy must equal it | Admin editor parts (`admin/assets/js/admin-figure-shortcodes.js`) | A picture inserted in the editor is not read on the public page, or the reverse |
-| 2 | `numberFigures` runs on first page load and after each infinite-scroll batch is added. Each figure gets its Fig. N label once per insert | Public article pages | Figures added later show no number, or the numbers repeat |
+| 2 | `numberFigures` runs on first page load and after each infinite-scroll batch is added. Each figure gets its Fig. N label once per insert | Public article pages | Figures added later show no number, or the numbers repeat. The call covers the whole content container, because the count restarts at 1 on every call |
+| 3 | `frontend/assets/css/components/figures.css` sets no `width` or aspect ratio on `.figure-standard img`, and `frontend/assets/js/utils/figure-orientation.js` leaves a picture with `data-stored-size` alone | Evidence and challenge pages | The tag size stops reserving the box, and the unloaded picture collapses |

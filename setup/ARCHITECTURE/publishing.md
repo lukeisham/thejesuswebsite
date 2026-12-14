@@ -44,7 +44,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 by text scan. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 and 8 by text scan. `api/tests/page-generator.test.js` covers the preload that row 8 writes. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -55,3 +55,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 by tex
 | 5 | The `og:image` and `twitter:image` of a generated page are the record's picture as a full URL, or the site settings `og_image` when the record has no picture. `renderSeoBlock()` makes a `/` path absolute on the site base, and the evidence `imageColumn` is `image` | Site settings, Evidence records, News and blog records | A relative address gives social previews no picture, or the site default shows for a record that has one |
 | 6 | List and visual pages carry an embedded snapshot, and `frontend/assets/js/utils/data-revalidation.js` draws again only if the live data differs | Public data access, Arbor, Maps, Timeline, Evidence and challenge pages | A renderer that skips the snapshot makes the page flash or jump |
 | 7 | A blog post is registered in `MODELS` in `api/routes/publish.js`, in `CONTENT_PAGES`, in `api/scripts/generate-sitemap.js`, in `api/models/search.model.js` and in its `blog_posts_fts` triggers | News and blog records, Search, Database | A post publishes with no page, no sitemap entry or no search result |
+| 8 | A generated evidence page with a picture preloads it. `renderImagePreload()` repeats the `srcset` and `sizes` of the primary picture in `frontend/assets/js/evidence-detail.js`, or its `src` when there is no display copy. `preloadImageColumn` turns it on | Evidence and challenge pages | The picture paints late, or the browser downloads an extra file |

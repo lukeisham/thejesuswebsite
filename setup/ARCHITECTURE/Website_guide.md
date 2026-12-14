@@ -79,7 +79,7 @@ A module uses only modules in its own layer or a lower one (MOD-8). `modules.jso
 
 ## 6. App laws
 
-Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 8 by text scan.
+Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 11 by text scan.
 
 | # | Must hold | Applies to | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -91,4 +91,6 @@ Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 8 by text s
 | 6 | Each public page has `<a class="skip-link" href="#main-content">`, which `invisible-header.css` styles | Every public page module | A keyboard user cannot skip the navigation |
 | 7 | Every pointer action on a visual has a keyboard action, with a `*-keyboard.test.js` case. The target is WCAG | Arbor, Timeline, Maps | A control works only with a mouse |
 | 8 | An executable inline script exists only in a page on `INLINE_SCRIPT_PAGES` in `api/tests/guide-website-guide.test.js`, and the list only shrinks. The page policy allows inline scripts, so the browser does not block a new one (D-066) | Every public and admin page module | A new or injected inline script runs with no block |
-| 9 | ES modules load at the bottom of `<body>` or with `defer`, and images use `loading="lazy"` or `data-src`. `image-display.md` row 2 names the eager pictures | Every public page module | A page loads slower and no test fails |
+| 9 | ES modules load at the bottom of `<body>` or with `defer`, and images use `loading="lazy"` or `data-src`. Only the home hero, the footer mark and the primary evidence picture (`fetchpriority="high"`) load eagerly. A `data-src` image needs `main.js` on the page | Every public page module | A page loads slower and no test fails |
+| 10 | Every content `<img>` carries `width` and `height`. The map background and the challenge picture are the two exceptions | Every public page module | The page shifts when an image loads, which shows only on a slow connection |
+| 11 | A list row with no thumbnail renders a placeholder `<div>`, never an `<img>` with an empty `src`, and a row thumbnail has `alt=""` | News and blog pages, Evidence and challenge pages, Public search page | A broken-image glyph shows, or a screen reader reads each row title twice |

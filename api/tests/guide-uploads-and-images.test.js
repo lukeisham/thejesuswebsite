@@ -55,3 +55,21 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!passesResponseOn(altered), "The check accepted a changed response.");
   });
 });
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { JS_DIR } = require("./helpers/images");
+
+  // ── Row 4: the display copy matches the srcset ───────────────────────────────
+
+  describe(`setup/ARCHITECTURE/uploads-and-images.md row 4: the display copy matches the srcset`, () => {
+    test("the 720w descriptor equals DISPLAY_COPY_WIDTH", () => {
+      const { DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
+      const source = read(`${JS_DIR}/evidence-detail.js`);
+      assert.ok(
+        source.includes(` ${DISPLAY_COPY_WIDTH}w,`),
+        `${JS_DIR}/evidence-detail.js has no "${DISPLAY_COPY_WIDTH}w" srcset descriptor, but api/lib/image-display-copy.js makes the copy ${DISPLAY_COPY_WIDTH} px wide. Rule: setup/ARCHITECTURE/uploads-and-images.md, row 4.`
+      );
+    });
+  });
+}

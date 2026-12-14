@@ -530,3 +530,160 @@ describe(`${GUIDE} law 8: inline scripts only in listed pages`, () => {
     );
   });
 });
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { JS_DIR, DOM_ROW_BUILDERS, TEMPLATE_ROW_BUILDERS, imgTags, sourceFiles, filesWithImages } = require("./helpers/images");
+
+  // Row 1: files whose image has no size on the tag. The challenge picture comes
+  // from an upload, so its size is not known when the script builds the tag.
+  const NO_SIZE_EXCEPTIONS = {
+    "frontend/assets/js/challenge-detail.js": "Challenge picture: size comes from the uploaded file (style guide §9.15).",
+  };
+
+  // Row 1: the map background. One template serves every map, the maps differ in
+  // shape, and the database stores no size (Maps guide row 5).
+  const MAP_IMAGE = /\sid="map-image"/;
+
+  // ── Row 1: every content <img> has width and height ──────────────────────────
+
+  describe(`setup/ARCHITECTURE/Website_guide.md law 10: images carry width and height`, () => {
+    test("finds files with images to scan", () => {
+      assert.ok(filesWithImages.length > 0, "No <img> tags found in frontend/.");
+    });
+
+    for (const file of filesWithImages) {
+      test(`${file}: each <img> has width and height`, () => {
+        if (file in NO_SIZE_EXCEPTIONS) return;
+        for (const { tag, line } of imgTags(file)) {
+          if (MAP_IMAGE.test(tag)) continue;
+          assert.ok(
+            /\swidth=/.test(tag) && /\sheight=/.test(tag),
+            `${file}:${line} has an <img> without width and height. The browser cannot reserve the space. Rule: setup/ARCHITECTURE/Website_guide.md, app law 10.`
+          );
+        }
+      });
+    }
+  });
+
+  describe(`setup/ARCHITECTURE/Website_guide.md law 10: size exceptions are current`, () => {
+    test("every no-size exception names a file that still exists", () => {
+      for (const [file, reason] of Object.entries(NO_SIZE_EXCEPTIONS)) {
+        assert.ok(exists(file), `NO_SIZE_EXCEPTIONS names ${file} (${reason}) but it is missing. Remove the exception.`);
+      }
+    });
+  });
+
+  // Row 2: images that may load without `loading="lazy"` or `data-src`.
+  const EAGER_IMAGE_EXCEPTIONS = {
+    "frontend/index.html": "Above-fold hero image on the home page (app law 9).",
+  };
+
+  // Row 2: the site mark in the page header and footer is chrome, not content.
+  const SITE_MARK = /favicon-64\.png/;
+
+  // ── Row 2: lazy loading, and data-src needs main.js ──────────────────────────
+
+  describe(`setup/ARCHITECTURE/Website_guide.md law 9: images load lazily`, () => {
+    for (const file of filesWithImages) {
+      test(`${file}: each <img> has loading="lazy", data-src or fetchpriority="high"`, () => {
+        if (file in EAGER_IMAGE_EXCEPTIONS) return;
+        for (const { tag, line } of imgTags(file)) {
+          if (SITE_MARK.test(tag)) continue;
+          assert.ok(
+            /loading="lazy"|\sdata-src=|\sfetchpriority="high"/.test(tag),
+            `${file}:${line} has an <img> without loading="lazy", data-src or fetchpriority="high". Rule: setup/ARCHITECTURE/Website_guide.md, app law 9.`
+          );
+        }
+      });
+    }
+
+    test("every eager-image exception names a file that still exists", () => {
+      for (const [file, reason] of Object.entries(EAGER_IMAGE_EXCEPTIONS)) {
+        assert.ok(exists(file), `EAGER_IMAGE_EXCEPTIONS names ${file} (${reason}) but it is missing. Remove the exception.`);
+      }
+    });
+
+    const dataSrcScripts = sourceFiles.filter(
+      (file) => file.startsWith(`${JS_DIR}/`) && !file.endsWith("utils/lazy-load.js") && /\sdata-src=/.test(read(file))
+    );
+    const pages = sourceFiles.filter((file) => file.endsWith(".html"));
+
+    test("finds the scripts that write data-src", () => {
+      assert.ok(dataSrcScripts.length > 0, `No script under ${JS_DIR}/ writes data-src.`);
+    });
+
+    for (const script of dataSrcScripts) {
+      const scriptUrl = `/${script.replace(/^frontend\//, "")}`;
+      for (const page of pages.filter((file) => read(file).includes(scriptUrl))) {
+        test(`${page} loads main.js beside ${path.posix.basename(script)}`, () => {
+          assert.ok(
+            read(page).includes("/assets/js/main.js"),
+            `${page} loads ${scriptUrl}, which writes data-src, but not /assets/js/main.js. The images never load. Rule: setup/ARCHITECTURE/Website_guide.md, app law 9.`
+          );
+        });
+      }
+    }
+
+    test("main.js imports and calls initLazyLoad()", () => {
+      const main = read(`${JS_DIR}/main.js`);
+      assert.ok(
+        main.includes("import { initLazyLoad }") && main.includes("initLazyLoad();"),
+        `${JS_DIR}/main.js does not import and call initLazyLoad(). Rule: setup/ARCHITECTURE/Website_guide.md, app law 9.`
+      );
+    });
+  });
+
+  // ── Row 3: a row with no thumbnail renders a placeholder ─────────────────────
+
+  describe(`setup/ARCHITECTURE/Website_guide.md law 11: no thumbnail renders a placeholder`, () => {
+    for (const file of DOM_ROW_BUILDERS) {
+      test(`${file} has the placeholder branch`, () => {
+        assert.ok(
+          read(file).includes("news-blog-row-thumb--empty"),
+          `${file} never writes news-blog-row-thumb--empty. A row with no thumbnail needs a placeholder <div>. Rule: setup/ARCHITECTURE/Website_guide.md, app law 11.`
+        );
+      });
+    }
+
+    for (const file of TEMPLATE_ROW_BUILDERS) {
+      test(`${file} has the placeholder branch and no empty src`, () => {
+        assert.ok(
+          read(file).includes("thumb-placeholder"),
+          `${file} never writes a thumb-placeholder. A row with no thumbnail needs a placeholder <div>. Rule: setup/ARCHITECTURE/Website_guide.md, app law 11.`
+        );
+        for (const { tag, line } of imgTags(file)) {
+          if (!/\ssrc=""/.test(tag)) continue;
+          assert.ok(
+            /\sdata-src=/.test(tag),
+            `${file}:${line} has an <img> with an empty src and no data-src. It fires a request and shows the broken-image glyph. Rule: setup/ARCHITECTURE/Website_guide.md, app law 11.`
+          );
+        }
+      });
+    }
+  });
+
+  // ── Row 5: row thumbnails have an empty alt ──────────────────────────────────
+
+  describe(`setup/ARCHITECTURE/Website_guide.md law 11: row thumbnails use alt=""`, () => {
+    for (const file of DOM_ROW_BUILDERS) {
+      test(`${file} sets img.alt to an empty string`, () => {
+        assert.ok(
+          /img\.alt\s*=\s*(''|"")/.test(read(file)),
+          `${file} does not set the row thumbnail alt to an empty string. Rule: setup/ARCHITECTURE/Website_guide.md, app law 11.`
+        );
+      });
+    }
+
+    for (const file of TEMPLATE_ROW_BUILDERS) {
+      test(`${file}: each <img> has alt=""`, () => {
+        for (const { tag, line } of imgTags(file)) {
+          assert.ok(
+            /\salt=""/.test(tag),
+            `${file}:${line} has a row thumbnail whose alt is not empty. Rule: setup/ARCHITECTURE/Website_guide.md, app law 11.`
+          );
+        }
+      });
+    }
+  });
+}

@@ -349,3 +349,19 @@ Node types:
 | `.verse-block--subtle` | Transparent, no border, `2px solid var(--border)` left border, `--text-secondary`, padding `0.5rem 0.75rem` |
 | `.code-block` | The verse block with `--text-secondary` text and wrapped lines. No line numbers |
 | `.verse-ref` | Inline reference: monospace, `--text-small`, weight 600, small caps |
+
+### §9.15 Images
+
+Each image on the site is one of these kinds. There is no per-page image styling. A new kind of image is a design question, not a new CSS file.
+
+| Pattern | Markup and where it is built | Size on the tag | Loading | Alt text |
+| :--- | :--- | :--- | :--- | :--- |
+| Content figure | `<figure>` + `<figcaption>`. Detail pages get it from `[figure]` shortcodes (`content-markers.js`) and `evidence-detail.js`. `about.html` writes it by hand | `width` and `height` (for a `[figure]`, from its `size` by `figureTagSize()`, else 720 by 480; the stored size for the primary picture of an evidence page, with a 720 px `srcset` copy; the real size on `about.html`). CSS keeps the real shape | `loading="lazy"`, except the primary evidence picture (`fetchpriority="high"`) | From stored data |
+| Hero figure | The first image on the home page. A hand-written `<figure>` that holds a `<picture>`: AVIF `<source>` files at 480, 768 and 1024 wide, and a JPEG fallback `<img>` | 1024 by 572, the size of the JPEG | Eager with `fetchpriority="high"`, because it is above the fold. A `<link rel="preload">` in `<head>` starts the fetch | Hand-written |
+| Challenge picture | A `<figure>` that `challenge-detail.js` builds | None. The file sets its size | `loading="lazy"` | From the stored `challenge_picture_alt` |
+| List thumbnail, `news-blog-row` | Built with `createElement` in `news-and-blog.js`, `blog-list.js` and `news-list.js` | None. `news-and-blog.css` sets it | `loading="lazy"` | `alt=""` |
+| List thumbnail, with `data-src` | A string template in `evidence-list.js` (80 by 80) and `search.js` (64 by 64) | `width` and `height` | `data-src`, swapped to `src` by `initLazyLoad()` | `alt=""` |
+| Map background | One `<img id="map-image">` in each map page. `renderRegion()` in `maps-render.js` fills in `src` and `alt` from the map record | None. `.map-image` is `width: 100%; height: auto` | `loading="lazy"` | Set by `renderRegion()` |
+| Footer mark | The 20 by 20 site mark in the page footer | `width` and `height` | Eager | `alt=""` |
+
+These are not images in this sense: interface icons come from the SVG sprite, the arbor and timeline drawings are SVG, and the arbor and timeline backgrounds are CSS gradients.

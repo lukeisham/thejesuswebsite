@@ -86,3 +86,24 @@ describe(`${GUIDE} row 4: article columns`, () => {
     assert.deepEqual(unsentColumns(altered, read(MODEL)), ["title"]);
   });
 });
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { DOM_ROW_BUILDERS, SHARED_ROW_CLASSES } = require("./helpers/images");
+
+  // ── Shape: the three news-blog-row builders share their markup ───────────────
+
+  describe(`setup/ARCHITECTURE/news-and-blog-pages.md row 5: the news-blog-row builders match`, () => {
+    for (const file of DOM_ROW_BUILDERS) {
+      test(`${file} writes every shared row class`, () => {
+        const text = read(file);
+        for (const className of SHARED_ROW_CLASSES) {
+          assert.ok(
+            new RegExp(`['"\` ]${className}['"\` ]`).test(text),
+            `${file} does not write the class ${className}. Change the markup in all three news-blog-row builders together. Rule: setup/ARCHITECTURE/news-and-blog-pages.md, row 5.`
+          );
+        }
+      });
+    }
+  });
+}

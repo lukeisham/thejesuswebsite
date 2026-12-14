@@ -4,7 +4,7 @@
 // response of api/routes/uploads.js, except `alt` and `caption`.
 //
 // admin.js must load before this script: uploads go through Admin.uploadImage.
-// See setup/ARCHITECTURE/image-display.md.
+// See setup/ARCHITECTURE/uploads-and-images.md.
 
 window.AdminImagePicker = {};
 

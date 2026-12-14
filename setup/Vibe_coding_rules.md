@@ -141,8 +141,6 @@ module can say about itself. "App" means the whole website. A module is a named 
   behaviour table's section when a process crosses files.
 - A boundary behaviour that is in no guide is a defect, even if a comment mentions it.
 - A guide that MOD-7 has not converted keeps its present sections until it is converted.
-- A topic guide (one that governs no single module, listed under `topic_guides`) keeps the
-  template in `INDEX.md`.
 - A folder with its own `README.md` (`mcp-server/`, `Wikipedia algorithm/`) keeps its setup
   steps there.
 
@@ -229,7 +227,7 @@ How code is divided, and how the guides move towards that division.
 | MOD-8 | Each module has a `layer` in `modules.json`. It uses only its own layer or a lower one. Layers are 4 wiring, 3 composed features, 2 features and 1 foundations (Website guide, Layers) |
 
 `modules.json` holds `complete` (`true` once each source file has an owner) and `modules`. Each
-module has `name`, `guide` (or `null`), `topic_guides` and `files`. Interfaces and dependencies
+module has `name`, `guide` (or `null`) and `files`. Interfaces and dependencies
 live only in the guide tables.
 
 **MOD-7 — Each touch makes the easiest change.**

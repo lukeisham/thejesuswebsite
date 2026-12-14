@@ -44,3 +44,4 @@ Guide test: `api/tests/guide-news-and-blog-pages.test.js` covers rows 1 to 4 by 
 | 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
 | 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |
 | 4 | The article page reads only the columns in `WRITABLE_COLUMNS` of the news model | News and blog records | The article page shows `Untitled`, with no source link or keywords |
+| 5 | `frontend/assets/js/news-and-blog.js`, `frontend/assets/js/blog-list.js` and `frontend/assets/js/news-list.js` each write the same `news-blog-row` classes, so change the three together | None | One list loses its row layout |

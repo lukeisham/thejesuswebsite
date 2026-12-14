@@ -187,7 +187,7 @@ function moduleGuides(file, modules) {
   const owns = (entry) => (entry.endsWith("/") ? file.startsWith(entry) : file === entry);
   return modules
     .filter((m) => m.files.some(owns))
-    .flatMap((m) => [m.guide, ...(m.topic_guides || [])])
+    .flatMap((m) => [m.guide])
     .filter(Boolean);
 }
 

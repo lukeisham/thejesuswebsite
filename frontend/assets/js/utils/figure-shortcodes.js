@@ -49,7 +49,7 @@ export function parseFigureShortcodes(text) {
 
 /**
  * The size to write on a figure's `<img>` tag, so the page reserves its box
- * before the picture loads (setup/ARCHITECTURE/image-display.md).
+ * before the picture loads (setup/ARCHITECTURE/Website_guide.md, app law 10).
  *
  * The standard figure box takes the real size, which figure-orientation.js must
  * then keep (`stored`). Any other figure shows 720px wide, so only the height

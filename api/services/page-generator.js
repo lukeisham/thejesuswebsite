@@ -35,7 +35,7 @@ function absoluteAddress(address) {
 
 // Must equal the `sizes` of the primary picture in
 // frontend/assets/js/evidence-detail.js, or the browser can preload one file and
-// then fetch another (api/tests/guide-image-display.test.js).
+// then fetch another (api/tests/guide-publishing.test.js).
 const PRIMARY_IMAGE_SIZES = "(max-width: 767px) calc(100vw - 32px), 720px";
 
 // ── Site settings ────────────────────────────────────────────────────────────

@@ -121,3 +121,26 @@ describe(`${GUIDE} row 7: a blog post is registered in every list`, () => {
     });
   }
 });
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { JS_DIR } = require("./helpers/images");
+
+  describe(`setup/ARCHITECTURE/publishing.md row 8: the head preload matches the picture`, () => {
+    test("the head preload repeats the srcset descriptor and sizes of the primary picture", () => {
+      const { DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
+      const generator = "api/services/page-generator.js";
+      const script = `${JS_DIR}/evidence-detail.js`;
+      const sizes = read(script).match(/sizes="([^"]+)"/)?.[1];
+      assert.ok(sizes, `${script} has no sizes attribute on the primary picture. Rule: setup/ARCHITECTURE/publishing.md, row 8.`);
+      assert.ok(
+        read(generator).includes(`PRIMARY_IMAGE_SIZES = "${sizes}"`),
+        `${generator} PRIMARY_IMAGE_SIZES differs from the sizes in ${script} ("${sizes}"). Rule: setup/ARCHITECTURE/publishing.md, row 8.`
+      );
+      assert.ok(
+        read(generator).includes(` ${DISPLAY_COPY_WIDTH}w, `),
+        `${generator} has no "${DISPLAY_COPY_WIDTH}w" descriptor in its preload. Rule: setup/ARCHITECTURE/publishing.md, row 8.`
+      );
+    });
+  });
+}

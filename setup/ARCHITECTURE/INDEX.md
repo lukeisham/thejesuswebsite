@@ -51,7 +51,6 @@ guide to its template, one easiest change at a time.
 | :-- | :-- | :-- |
 | Module | Section 3.1 | The `guide` of a module in `modules.json` |
 | App | Section 3.2 | `Website_guide.md` |
-| Topic | Section 3.3 | A `topic_guides` entry that governs no single module |
 
 ### 3.1 Module guide
 
@@ -122,34 +121,6 @@ Guide tests: `api/tests/guide-modules.test.js` (parts 1 to 3, intent, shape, lay
 | :-- | :-- | :-- | :-- |
 ```
 
-### 3.3 Topic guide
-
-```markdown
-# <Topic>
-
-<Intent: 40 words or fewer (CORE-6).>
-
-**Source of truth:** `path/to/file` — wins any disagreement with this doc.
-**Spans:** `fileA`, `fileB` — change one, check the others.
-
-## 1. Invariants
-
-| Must hold | Why | Breaks silently if violated |
-| :-- | :-- | :-- |
-
-## 2. Shape
-
-## 3. Extending it
-
-## 4. Not documented here
-```
-
-An Invariants row, like a behaviour row, belongs here only if no single file states it. Anything
-a single file can state moves to that file as a comment (CORE-2).
-
-The **Breaks silently if violated** column is the gate made into a form field. If you cannot fill
-it in, the row fails test 1: cut the row.
-
 ---
 
 ## 4. Keeping it true
@@ -209,7 +180,6 @@ git already is one.
 | [`modules.json`](modules.json) | Each module, its files and its guides (MOD-6) |
 | [`Website_guide.md`](Website_guide.md) | Entry point — what crosses the edge of the website, the rules shared with outside parties, the layers and the app laws |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
-| [`image-display.md`](image-display.md) | Figures vs thumbnails — the two image patterns, figure numbering, lazy loading |
 | [`esv-api.md`](esv-api.md) | ESV verse proxy and the `data-esv-ref` client contract |
 | [`analytics.md`](analytics.md) | Page-view analytics: what the browser sends, what the server derives, the public write route and the admin reads |
 | [`timeline.md`](timeline.md) | Timeline: offsets and geometry shared by the editor and the public page, era band, zoom stacks, labels, snapshot |

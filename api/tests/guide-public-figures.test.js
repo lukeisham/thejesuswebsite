@@ -55,3 +55,81 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!rowOneHolds(publicText, broken), "The check accepted an admin grammar that differs.");
   });
 });
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { JS_DIR, imgTags } = require("./helpers/images");
+
+  // ── Row 1: the tag's size reserves the evidence picture's box ────────────────
+
+  describe(`setup/ARCHITECTURE/public-figures.md row 3: figures.css leaves the box to the tag`, () => {
+    test(".figure-standard img sets no width and no aspect-ratio", () => {
+      const css = read("frontend/assets/css/components/figures.css").replace(/\/\*[\s\S]*?\*\//g, "");
+      const rule = css.match(/\.figure-standard img\s*\{([^}]*)\}/);
+      assert.ok(rule, `frontend/assets/css/components/figures.css has no ".figure-standard img" rule. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`);
+      const banned = rule[1].match(/(^|[\s;])(width|aspect-ratio)\s*:/);
+      assert.equal(
+        banned,
+        null,
+        `frontend/assets/css/components/figures.css sets ${banned && banned[2]} on ".figure-standard img". It beats the tag size and the unloaded picture collapses. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`
+      );
+    });
+
+    test("evidence-detail.js marks a stored size and figure-orientation.js keeps it", () => {
+      assert.match(
+        read(`${JS_DIR}/evidence-detail.js`),
+        /data-stored-size/,
+        `${JS_DIR}/evidence-detail.js does not write data-stored-size on the primary picture. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`
+      );
+      assert.match(
+        read(`${JS_DIR}/utils/figure-orientation.js`),
+        /hasAttribute\(\s*["']data-stored-size["']\s*\)/,
+        `${JS_DIR}/utils/figure-orientation.js does not skip a picture with data-stored-size, so it overwrites the stored size. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`
+      );
+    });
+
+    test("the evidence primary picture writes no fixed 720 by 480 on its tag", () => {
+      const file = `${JS_DIR}/evidence-detail.js`;
+      const primary = imgTags(file).filter(({ tag }) => tag.includes('fetchpriority="high"'));
+      assert.equal(
+        primary.length,
+        1,
+        `${file} needs one primary <img> with fetchpriority="high". Rule: setup/ARCHITECTURE/public-figures.md, row 3.`
+      );
+      assert.doesNotMatch(
+        primary[0].tag,
+        /\s(width="720"|height="480")/,
+        `${file}:${primary[0].line} writes a fixed size on the primary picture, not the stored one. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`
+      );
+    });
+  });
+}
+
+// ── Images ──────────────────────────────────────────────────────────────────
+{
+  const { JS_DIR, sourceFiles } = require("./helpers/images");
+
+  // ── Row 6: dynamic figures are numbered ──────────────────────────────────────
+
+  describe(`setup/ARCHITECTURE/public-figures.md row 2: pages that render figures call numberFigures()`, () => {
+    // A top-level script that imports content-markers.js renders [figure] markers.
+    const figureRenderers = sourceFiles.filter(
+      (file) =>
+        path.posix.dirname(file) === JS_DIR && file.endsWith(".js") && /content-markers/.test(read(file))
+    );
+
+    test("finds the scripts that render figures", () => {
+      assert.ok(figureRenderers.length > 0, `No script under ${JS_DIR}/ imports content-markers.`);
+    });
+
+    for (const file of figureRenderers) {
+      test(`${file} imports and calls numberFigures()`, () => {
+        const text = read(file);
+        assert.ok(
+          /import \{[^}]*\bnumberFigures\b[^}]*\} from/.test(text) && /\bnumberFigures\(/.test(text),
+          `${file} renders figures but does not import and call numberFigures(). Figures get no number. Rule: setup/ARCHITECTURE/public-figures.md, row 2.`
+        );
+      });
+    }
+  });
+}

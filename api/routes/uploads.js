@@ -5,7 +5,7 @@
 // (lib/image-standardize.js), an 80 px thumbnail and a 720 px display copy
 // (lib/image-display-copy.js). Admin.uploadImage (admin/assets/js/admin.js)
 // reads the response keys, and the editors save them on the record. See
-// setup/ARCHITECTURE/image-display.md.
+// setup/ARCHITECTURE/uploads-and-images.md.
 
 const express = require("express");
 const path = require("path");

@@ -284,7 +284,7 @@ describe(`${MODULES_FILE}: coverage (MOD-6)`, () => {
   });
 
   test("every path exists", () => {
-    const paths = registry.modules.flatMap((m) => [...m.files, m.guide, ...m.topic_guides].filter(Boolean));
+    const paths = registry.modules.flatMap((m) => [...m.files, m.guide].filter(Boolean));
     assert.deepEqual(paths.filter((p) => !exists(p)), [], `${MODULES_FILE} names a path that does not exist.`);
   });
 
