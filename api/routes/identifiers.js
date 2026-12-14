@@ -1,16 +1,15 @@
-// Identifiers HTTP routes. This file only handles the request/response layer:
-// parse input, call the model, shape the response. All SQL lives in the model.
+// Identifiers HTTP routes, mounted at /identifiers by the API wiring.
+// admin/assets/js/admin-identifiers.js calls the admin list and the writes.
 
 const express = require("express");
 const identifiersModel = require("../models/identifiers.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
-const { sendError } = require("../lib/error-handler");
+const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams } = require("../lib/request-params");
 
 const router = express.Router();
 
-// GET /identifiers — list all identifiers
 router.get("/", (req, res) => {
   try {
     if (!validatePageParams(req, res)) return;
@@ -22,7 +21,7 @@ router.get("/", (req, res) => {
   }
 });
 
-// GET /identifiers/admin — list all identifiers regardless of publish state (admin only)
+// Registered before /:id, or the parameter swallows this path (API-7).
 router.get("/admin", requireAuth, (req, res) => {
   try {
     const items = identifiersModel.getAllAdmin();
@@ -33,8 +32,8 @@ router.get("/admin", requireAuth, (req, res) => {
   }
 });
 
-// GET /identifiers/:id — single identifier by id
-router.get("/:id", (req, res) => {
+// Returns a draft row too, so it needs a session (API-5).
+router.get("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
@@ -47,9 +46,12 @@ router.get("/:id", (req, res) => {
   }
 });
 
-// POST /identifiers — create new identifier (admin only)
 router.post("/", requireAuth, (req, res) => {
   try {
+    const badField = identifiersModel.findWrongTypeField(req.body);
+    if (badField) return sendValidationError(res, badField, ERRORS.INVALID_BODY_FIELD);
+    if (!identifiersModel.hasWritableField(req.body))
+      return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: [] });
     const created = identifiersModel.create(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -58,11 +60,12 @@ router.post("/", requireAuth, (req, res) => {
   }
 });
 
-// PUT /identifiers/:id — update identifier (admin only)
 router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    const badField = identifiersModel.findWrongTypeField(req.body);
+    if (badField) return sendValidationError(res, badField, ERRORS.INVALID_BODY_FIELD);
     const updated = identifiersModel.update(id, req.body);
     if (!updated)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "identifier", id: req.params.id });
@@ -73,7 +76,6 @@ router.put("/:id", requireAuth, (req, res) => {
   }
 });
 
-// DELETE /identifiers/:id — remove identifier (admin only)
 router.delete("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);

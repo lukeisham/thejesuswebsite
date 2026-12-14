@@ -1,6 +1,4 @@
-// Identifiers data access — all SQL for the `identifiers` table lives here.
-// Functions are synchronous (better-sqlite3) and return plain objects/arrays.
-// No HTTP concerns in this file: no req, no res, no status codes.
+// Data access for the `identifiers` table, called by api/routes/identifiers.js.
 
 const db = require('../config');
 const { pickWritable, runUpdate, pagedOrBoundedList } = require('./model-helpers');
@@ -9,8 +7,7 @@ const { pickWritable, runUpdate, pagedOrBoundedList } = require('./model-helpers
 // database/schema.sql reaches a response only after it is added here.
 const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, title, external_url, published_draft';
 
-// Columns the admin is allowed to write. Listed explicitly so a stray field in
-// the request body can never reach the database (JS-2: predictable, no surprises).
+// A whitelist, so a stray field in the request body never reaches the SQL (SQL-3).
 const WRITABLE_COLUMNS = [
     'isbn',
     'isbn_book_title',
@@ -50,23 +47,37 @@ function getAllPublished(filters = {}) {
     return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 }
 
-/**
- * Get all identifiers regardless of publish state — for the admin management page.
- */
 function getAllAdmin() {
     return db.prepare('SELECT ' + ALL_COLUMNS + ' FROM identifiers ORDER BY id DESC').all();
 }
 
-/**
- * Get a single identifier by id, regardless of publish state — for admin.
- */
 function getById(id) {
     return db.prepare('SELECT ' + ALL_COLUMNS + ' FROM identifiers WHERE id = ?').get(id);
 }
 
 /**
- * Insert a new identifier. Returns the created row.
+ * The first field in `data` whose value the schema cannot store, or undefined.
+ * published_draft takes 0, 1 or null, because its CHECK in database/schema.sql
+ * fails the save on any other value. The write routes call this first.
+ *
+ * @param {object} data
+ * @returns {string|undefined}
  */
+function findWrongTypeField(data) {
+    return [undefined, null, 0, 1].includes(data.published_draft) ? undefined : 'published_draft';
+}
+
+/**
+ * True when `data` holds a column that create() can write. The POST route calls
+ * this first, because an INSERT with no columns is a SQL syntax error.
+ *
+ * @param {object} data
+ * @returns {boolean}
+ */
+function hasWritableField(data) {
+    return Object.keys(pickWritable(data, WRITABLE_COLUMNS)).length > 0;
+}
+
 function create(data) {
     const row = pickWritable(data, WRITABLE_COLUMNS);
 
@@ -80,10 +91,8 @@ function create(data) {
     return getById(result.lastInsertRowid);
 }
 
-/**
- * Update an existing identifier. Only writable fields present in `data` are changed.
- * Returns the updated row, or undefined if no row has that id.
- */
+// Only the writable fields present in `data` change. The route reads an
+// undefined return as "no row has this id".
 function update(id, data) {
     if (!getById(id)) return undefined;
 
@@ -93,14 +102,9 @@ function update(id, data) {
     return getById(id);
 }
 
-/**
- * Delete an identifier by id. Returns true if a row was removed.
- */
 function remove(id) {
     const result = db.prepare('DELETE FROM identifiers WHERE id = ?').run(id);
     return result.changes > 0;
 }
 
-
-
-module.exports = { getAllPublished, getAllAdmin, getById, create, update, remove };
+module.exports = { getAllPublished, getAllAdmin, getById, findWrongTypeField, hasWritableField, create, update, remove };
