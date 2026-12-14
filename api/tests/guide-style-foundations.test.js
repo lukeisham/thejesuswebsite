@@ -5,7 +5,8 @@
 // the style guide states. Each failure message names the rule, the file and
 // line, and the style guide section. Each exception has a one-line reason, and
 // a stale exception fails the test. The §2.5 block also compares the admin text
-// sizes written in foundations.md and components.md with the admin token file.
+// sizes written in foundations.md and components.md with the admin token file,
+// and checks that no admin rule sets the rem base.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -195,6 +196,45 @@ describe(`${GUIDE} §2.5: a name shared by both token files resolves to one valu
     assert.deepEqual(wrongSizes(tableSizes(row)), [["--admin-text-xs", "10px"]]);
     const sentence = componentsText.replace("`--admin-text-small` is `12px`", "`--admin-text-small` is `13px`");
     assert.deepEqual(wrongSizes(sentenceSizes(sentence)), [["--admin-text-small", "13px"]]);
+  });
+});
+
+// ── §2.5: the admin root keeps the browser font size ─────────────────────────
+
+describe(`${GUIDE} §2.5: the admin 14px text size sits on body, not on the root`, () => {
+  const ADMIN_CSS = ALL_CSS.filter((rel) => rel.startsWith("admin/"));
+  const ROOT_SELECTOR = /^(html|:root|\.admin-app|html\.admin-app)$/;
+
+  /** Index of each rule whose selector is the root and that sets a font size. */
+  function rootFontSizes(css) {
+    return [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+      .filter((m) => m[1].split(",").some((s) => ROOT_SELECTOR.test(s.trim())))
+      .filter((m) => /(^|;)\s*font(-size)?\s*:/.test(m[2]))
+      .map((m) => m.index + m[1].length - m[1].trimStart().length);
+  }
+
+  test("no admin rule sets a font size on the root", () => {
+    assert.ok(ADMIN_CSS.length > 0, `No admin stylesheet was scanned. Rule: ${GUIDE} §2.5.`);
+    for (const rel of ADMIN_CSS) {
+      const css = stripped(rel);
+      for (const index of rootFontSizes(css)) {
+        assert.fail(`${rel}:${lineOf(css, index)} sets a font size on the admin root, which shrinks every rem size. Set it on .admin-app body. Rule: ${GUIDE} §2.5.`);
+      }
+    }
+  });
+
+  test(".admin-app body sets the body text size", () => {
+    assert.match(
+      stripped("admin/assets/css/admin-base/typography.css"),
+      /\.admin-app body\s*\{\s*font-size:\s*var\(--admin-text-body\);/,
+      `typography.css must set the admin text size on .admin-app body. Rule: ${GUIDE} §2.5.`,
+    );
+  });
+
+  test("a font size on the root is caught, and one on body is not", () => {
+    assert.equal(rootFontSizes(".admin-app {\n    font-size: 14px;\n}").length, 1);
+    assert.equal(rootFontSizes("a {}\nhtml { font: 14px serif; }").length, 1);
+    assert.equal(rootFontSizes(".admin-app body { font-size: 14px; }").length, 0);
   });
 });
 

@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Typography
-   CSS-3: Headings h1–h4 + body sizing in system-ui
+   The 14px text size sits on <body>. A size on <html> would reset the rem
+   base, so the rem tokens and rem headings would render smaller than stated.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .admin-app h1,
@@ -36,9 +37,12 @@
 }
 
 .admin-app {
-    font-size: 14px;
     line-height: 1.5;
     color: var(--admin-text-primary);
+}
+
+.admin-app body {
+    font-size: var(--admin-text-body);
 }
 
 .admin-text--small,
