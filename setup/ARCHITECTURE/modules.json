@@ -214,9 +214,7 @@
       "name": "Public data access",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-data-access.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/performance-and-caching.md"
-      ],
+      "topic_guides": [],
       "files": [
         "frontend/assets/js/api.js",
         "frontend/assets/js/utils/data-revalidation.js",
@@ -490,9 +488,7 @@
       "name": "Publishing",
       "layer": 3,
       "guide": "setup/ARCHITECTURE/publishing.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/publishing-pipeline.md"
-      ],
+      "topic_guides": [],
       "files": [
         "api/scripts/embed-initial-data.js",
         "api/scripts/generate-sitemap.js",
@@ -633,10 +629,7 @@
       "name": "Deploy and server",
       "layer": 4,
       "guide": "setup/ARCHITECTURE/deployment.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/dependencies.md",
-        "setup/ARCHITECTURE/github-settings.md"
-      ],
+      "topic_guides": [],
       "files": [
         "api/scripts/check-github-settings.js",
         "api/scripts/check-live-headers.js",

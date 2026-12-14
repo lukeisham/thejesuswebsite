@@ -3,7 +3,7 @@ name: Performance check
 # Manual only: start it from the Actions tab. It never runs on push, so the
 # normal deploy and the claude/** promotion do not wait for it. A failed run
 # means the live site broke the budget in
-# setup/ARCHITECTURE/performance-and-caching.md, and GitHub emails the failure.
+# api/scripts/performance-budget.json, and GitHub emails the failure.
 on:
   workflow_dispatch: {}
 

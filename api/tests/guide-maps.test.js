@@ -94,3 +94,55 @@ describe(`${GUIDE} row 3: the map-data block has each pin field that the rendere
     );
   });
 });
+
+const crypto = require("crypto");
+
+// Row 4: the generator rewrites a map SVG at a stable URL, so the stored
+// maps.image_path must carry a new ?v= after every change, or returning
+// browsers keep the old artwork. A migration holds each ?v= (the latest one
+// wins). MAP_STAMPS records the SVG that each ?v= was shipped with. When an SVG
+// changes, this test fails until the table matches again, and the table
+// matches only after a migration bumps ?v=. It cannot see an update of the hash
+// alone: update the version in the same edit.
+const MAP_STAMPS = {
+  galilee: { sha: "8771783b6f8f55d7", v: 3 },
+  jerusalem: { sha: "0fc7a910b1d7c7ef", v: 6 },
+  judea: { sha: "3a2f752f110a8d30", v: 3 },
+  levant: { sha: "0355bff6fcd00d5c", v: 3 },
+  "roman-empire": { sha: "2b82644521a105d1", v: 3 },
+};
+const MAPS_DIR = "frontend/assets/images/maps";
+const MIGRATIONS_DIR = "database/migrations";
+
+/** The ?v= that the latest migration sets for each map key. */
+function latestMapVersions() {
+  const versions = {};
+  for (const file of fs.readdirSync(path.join(REPO, MIGRATIONS_DIR)).filter((name) => name.endsWith(".sql")).sort()) {
+    for (const match of read(`${MIGRATIONS_DIR}/${file}`).matchAll(/image_path\s*=\s*'\/assets\/images\/maps\/([\w-]+)\.svg\?v=(\d+)'/g)) {
+      versions[match[1]] = Number(match[2]);
+    }
+  }
+  return versions;
+}
+
+describe(`${GUIDE} row 4: a changed map SVG has a new ?v= in a migration`, () => {
+  const svgFiles = fs.readdirSync(path.join(REPO, MAPS_DIR)).filter((name) => name.endsWith(".svg"));
+  const latest = latestMapVersions();
+
+  test("every map SVG has an entry in MAP_STAMPS, and every entry has a file", () => {
+    const keys = svgFiles.map((name) => name.replace(/\.svg$/, "")).sort();
+    assert.deepEqual(keys, Object.keys(MAP_STAMPS).sort(), `${MAPS_DIR}/ and MAP_STAMPS list different maps. Add or remove the entry, and add a migration that sets maps.image_path with a ?v=. Rule: ${GUIDE}, row 4.`);
+  });
+
+  for (const [key, { sha, v }] of Object.entries(MAP_STAMPS)) {
+    test(`${key}: the SVG is the one that shipped as ?v=${v}, and the latest migration sets ?v=${v}`, () => {
+      const actual = crypto.createHash("sha256").update(fs.readFileSync(path.join(REPO, MAPS_DIR, `${key}.svg`))).digest("hex").slice(0, 16);
+      assert.equal(
+        actual,
+        sha,
+        `${MAPS_DIR}/${key}.svg changed (${actual}, recorded ${sha}). Returning browsers keep the old file until its URL changes. Add a migration that sets maps.image_path to '/assets/images/maps/${key}.svg?v=${v + 1}' where map_key = '${key}', then set { sha: "${actual}", v: ${v + 1} } in MAP_STAMPS. Rule: ${GUIDE}, row 4.`
+      );
+      assert.equal(latest[key], v, `The latest migration under ${MIGRATIONS_DIR}/ sets ${key} to ?v=${latest[key]}, and MAP_STAMPS records ?v=${v}. Make them agree. Rule: ${GUIDE}, row 4.`);
+    });
+  }
+});

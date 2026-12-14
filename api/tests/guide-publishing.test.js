@@ -101,3 +101,23 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!socialImageAbsolute(read(GENERATOR), null));
   });
 });
+
+// Each entry: the file that holds a list, and the text that registers a blog post in it.
+const BLOG_REGISTRATIONS = [
+  { file: "api/routes/publish.js", needle: '"blog-posts": blogPostModel' },
+  { file: "api/config/content-pages.js", needle: 'table: "blog_posts"' },
+  { file: "api/scripts/generate-sitemap.js", needle: 'table: "blog_posts"' },
+  { file: "api/models/search.model.js", needle: 'fts: "blog_posts_fts"' },
+  { file: "database/schema.sql", needle: "CREATE TRIGGER blog_posts_fts_au" },
+];
+
+describe(`${GUIDE} row 7: a blog post is registered in every list`, () => {
+  for (const { file, needle } of BLOG_REGISTRATIONS) {
+    test(`${file} registers blog posts`, () => {
+      assert.ok(
+        read(file).includes(needle),
+        `CORE-3, TEST-10: row 7: ${file} no longer contains ${needle}. See ${GUIDE}.`,
+      );
+    });
+  }
+});

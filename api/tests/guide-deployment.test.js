@@ -414,3 +414,311 @@ describe(`${GUIDE} row 16: the module map check`, () => {
     );
   });
 });
+
+// ── Cache lifetimes ──
+
+const NGINX = "deploy/nginx.conf";
+const { cacheControlOf, locationBlocks, NGINX_HTML, NGINX_ASSET_CODE, NGINX_ASSET_OTHER, NGINX_ASSET_MAPS } = require("../scripts/check-live-headers");
+
+// Rows 18 to 22: the Cache-Control of each static location in nginx. A year is
+// safe only where the URL changes when the file changes: JS and CSS carry a
+// deploy stamp, and a replaced image gets a new filename. Cloudflare holds an
+// HTML page for longer by a Cache Rule in the dashboard, which no test can see
+// (check-live-headers.js can). A browser copy of a page cannot be purged, so a
+// longer HTML value here keeps old HTML in browsers after a deploy.
+const YEAR_IMMUTABLE = "public, max-age=31536000, immutable";
+const LOCATION_RULES = [
+  { row: 18, header: NGINX_ASSET_CODE, expect: `exactly "${YEAR_IMMUTABLE}"`, holds: (value) => value === YEAR_IMMUTABLE, why: "Versioned JS and CSS are immutable for a year. Another value makes every visit revalidate, or keeps old code." },
+  { row: 19, header: NGINX_ASSET_OTHER, expect: `exactly "${YEAR_IMMUTABLE}"`, holds: (value) => value === YEAR_IMMUTABLE, why: "Images keep stable URLs for a year. A replaced image gets a new filename." },
+  { row: 19, header: NGINX_ASSET_MAPS, expect: "must-revalidate and no immutable", holds: (value) => /must-revalidate/.test(value) && !/immutable/.test(value), why: "A map SVG keeps its filename when the generator rewrites it, so a browser must revalidate." },
+  { row: 20, header: NGINX_HTML, expect: 'exactly "public, max-age=60"', holds: (value) => value === "public, max-age=60", why: "A browser copy cannot be purged, so a longer value keeps old HTML after a deploy." },
+  { row: 21, header: "/admin/", expect: 'exactly "no-cache"', holds: (value) => value === "no-cache", why: "Admin pages always revalidate, so an editor never sees an old admin page." },
+  { row: 22, header: "/assets/data/", expect: 'exactly "no-cache"', holds: (value) => value === "no-cache", why: "A deploy rewrites this JSON at the same URL, so a year-long cache would keep old data in browsers." },
+];
+
+describe(`${GUIDE} rows 18 to 22: each nginx location keeps its Cache-Control`, () => {
+  const text = read(NGINX);
+
+  for (const { row, header, expect, holds, why } of LOCATION_RULES) {
+    test(`row ${row}: "location ${header}" sets Cache-Control once, ${expect}`, () => {
+      const block = locationBlocks(text).find((candidate) => candidate.header === header);
+      assert.ok(block, `${NGINX} has no "location ${header}" block, so its Cache-Control cannot be checked. Rule: ${GUIDE}, row ${row}.`);
+      const values = cacheControlOf(text, header);
+      assert.equal(values.length, 1, `${NGINX}:${lineOf(text, block.start)} "location ${header}" must set Cache-Control once, and it sets it ${values.length} times. Rule: ${GUIDE}, row ${row}.`);
+      assert.ok(holds(values[0]), `${NGINX}:${lineOf(text, block.start)} "location ${header}" sends "${values[0]}", and it must be ${expect}. ${why} Rule: ${GUIDE}, row ${row}.`);
+    });
+  }
+
+  // `^~` on the /assets/ prefix would make nginx skip the regex locations for
+  // JS, CSS and maps, so they would all take the year-long image rule.
+  test("rows 18 and 19: the /assets/ prefix location has no ^~ modifier", () => {
+    assert.ok(
+      !locationBlocks(text).some((block) => /^\^~\s*\/assets\/$/.test(block.header)),
+      `${NGINX} has "location ^~ /assets/". That modifier makes nginx skip the regex locations for JS, CSS and maps, so they all take the image rule. Rule: ${GUIDE}, rows 18 and 19.`
+    );
+  });
+});
+
+const { PRELOAD_PAGES } = require("../scripts/preload-modules");
+const { CONTENT_PAGES } = require("../config/content-pages");
+
+// Row 23: module preload links are written at deploy by api/scripts/preload-modules.js.
+// A block that was committed carries the stamps of an old deploy, so the links
+// would name files that the page no longer imports.
+const PRELOAD_MARKER = "<!-- modulepreload -->";
+
+/** Every .html file below `relDir`, as repo-relative paths. */
+function htmlFilesUnder(relDir) {
+  const found = [];
+  for (const entry of fs.readdirSync(path.join(REPO, relDir), { withFileTypes: true })) {
+    const rel = path.posix.join(relDir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== "node_modules") found.push(...htmlFilesUnder(rel));
+    } else if (entry.name.endsWith(".html")) {
+      found.push(rel);
+    }
+  }
+  return found;
+}
+
+describe(`${GUIDE} row 23: no committed file holds the module preload block`, () => {
+  test(`no .html file under frontend/ contains ${PRELOAD_MARKER}`, () => {
+    for (const file of htmlFilesUnder("frontend")) {
+      const text = read(file);
+      const at = text.indexOf(PRELOAD_MARKER);
+      assert.equal(
+        at,
+        -1,
+        `${file}:${at === -1 ? 0 : lineOf(text, at)} holds a committed ${PRELOAD_MARKER} block. deploy.sh writes it with api/scripts/preload-modules.js, and a committed block carries old version stamps. Remove it. Rule: ${GUIDE}, row 23.`
+      );
+    }
+  });
+});
+
+// Row 23: which pages get the module preload. A page type earns an entry in
+// PRELOAD_PAGES when its median LCP is at least 150 ms lower with the preload.
+// These pages were measured and do not, so no entry may name them. A content
+// template that is in this list is exempt from the "every template is named"
+// check. Measured as median LCP with against without the preload.
+const NOT_PRELOADED = {
+  "frontend/index.html": "Home: 2406 against 2405 ms.",
+  "frontend/news-and-blog/news/index.html": "List page: 2709 against 2557 ms, so it is slower with the preload.",
+  "frontend/evidence/[slug].html": "Evidence detail: 3232 against 3239 ms. Its LCP waits for a picture. Measure again after the picture work.",
+  "frontend/evidence/timeline/index.html": "Timeline: 3757 against 3766 ms, and first paint 600 ms later.",
+  "frontend/evidence/arbor.html": "Arbor: 2258 against 2409 ms. The gain is at the noise floor and first paint is 375 ms later.",
+  "frontend/evidence/maps/galilee.html": "Maps: 2708 against 2708 ms, and first paint 150 ms later.",
+  "frontend/debate/index.html": "Debate: 1806 against 1957 ms. The gain is at the noise floor and the page already passes.",
+  "frontend/resources/index.html": "Resources: 2032 against 2032 ms.",
+};
+
+/** Every .html file below frontend/ as a repo-relative path with forward slashes. */
+function frontendPages() {
+  return htmlFilesUnder("frontend");
+}
+
+const named = (page) => PRELOAD_PAGES.some((rule) => rule.test.test(page));
+
+describe(`${GUIDE} row 23: the pages that get the module preload`, () => {
+  test("every content template is named by PRELOAD_PAGES, or is in NOT_PRELOADED", () => {
+    for (const { templatePath } of Object.values(CONTENT_PAGES)) {
+      const page = path.relative(REPO, templatePath).split(path.sep).join("/");
+      if (page in NOT_PRELOADED) continue;
+      assert.ok(
+        named(page),
+        `${page} is a content template that no PRELOAD_PAGES entry names, so its script chain loads one level at a time. Add an entry in api/scripts/preload-modules.js after you measure it, or name it in NOT_PRELOADED with the measured reason. Rule: ${GUIDE}, row 23.`
+      );
+    }
+  });
+
+  test("every PRELOAD_PAGES entry names at least one page under frontend/", () => {
+    const pages = frontendPages();
+    for (const rule of PRELOAD_PAGES) {
+      assert.ok(
+        pages.some((page) => rule.test.test(page)),
+        `A PRELOAD_PAGES entry (${rule.reason}) matches no page under frontend/, so it is stale. Remove it from api/scripts/preload-modules.js. Rule: ${GUIDE}, row 23.`
+      );
+    }
+  });
+
+  test("no page that was measured and gained nothing is named by PRELOAD_PAGES", () => {
+    for (const [page, reason] of Object.entries(NOT_PRELOADED)) {
+      assert.ok(fs.existsSync(path.join(REPO, page)), `NOT_PRELOADED names ${page} (${reason}), but the file is missing. Remove the exception.`);
+      assert.ok(
+        !named(page),
+        `${page} is named by PRELOAD_PAGES, but it was measured and does not gain from the preload (${reason}). The links delay its first paint. Rule: ${GUIDE}, row 23.`
+      );
+    }
+  });
+});
+
+// ── npm folders ──
+
+// The walk skips folders that hold no npm package of this site: installed
+// packages, git data, agent worktrees (whole copies of the repo under
+// .claude/), and the Python tooling that deploy.sh never installs.
+const SKIPPED_DIRS = new Set(["node_modules", ".git", ".claude", "Wikipedia algorithm"]);
+
+// Folders (relative to the repo root) that hold a package.json.
+function findPackageFolders(dir = REPO) {
+  const found = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory() && !SKIPPED_DIRS.has(entry.name)) {
+      found.push(...findPackageFolders(full));
+    } else if (entry.isFile() && entry.name === "package.json") {
+      found.push(path.relative(REPO, dir));
+    }
+  }
+  return found.sort();
+}
+
+// Names of the ranges that differ between package.json and the root entry of
+// its lock. Both objects are parsed JSON, so the failure path needs no file.
+function findLockDrift(packageJson, lockJson) {
+  const wanted = packageJson.dependencies ?? {};
+  const locked = lockJson.packages?.[""]?.dependencies ?? {};
+  const names = new Set([...Object.keys(wanted), ...Object.keys(locked)]);
+  return [...names].filter((name) => wanted[name] !== locked[name]);
+}
+
+const packageFolders = findPackageFolders();
+
+// ── Row 24: the lock root entry matches package.json ───────────────────────────
+
+describe(`${GUIDE} row 24: package-lock.json matches package.json`, () => {
+  test("finds the npm folders to scan", () => {
+    assert.ok(packageFolders.length > 0, "No package.json found. The folder walk is broken.");
+  });
+
+  test("findLockDrift names a range that differs", () => {
+    const drift = findLockDrift(
+      { dependencies: { express: "^4.20.0" } },
+      { packages: { "": { dependencies: { express: "^4.19.2" } } } }
+    );
+    assert.deepEqual(drift, ["express"]);
+  });
+
+  for (const folder of packageFolders) {
+    test(`${folder}/package-lock.json lists the same ranges as ${folder}/package.json`, () => {
+      const lockPath = `${folder}/package-lock.json`;
+      assert.ok(
+        fs.existsSync(path.join(REPO, lockPath)),
+        `${lockPath} is missing. Commit the lock next to package.json. Rule: ${GUIDE}, row 24.`
+      );
+      const drift = findLockDrift(JSON.parse(read(`${folder}/package.json`)), JSON.parse(read(lockPath)));
+      assert.deepEqual(
+        drift,
+        [],
+        `${folder}/package.json and ${lockPath} disagree on: ${drift.join(", ")}. ` +
+          `Run npm install in ${folder} and commit the lock. Rule: ${GUIDE}, row 24.`
+      );
+    });
+  }
+});
+
+// ── Row 25: deploy.sh installs every npm folder ────────────────────────────────
+
+describe(`${GUIDE} row 25: deploy.sh installs every package.json folder`, () => {
+  const deploy = read(DEPLOY_SH);
+
+  // deploy.sh names each folder once, as NAME_DIR="$PROJECT_DIR/<folder>".
+  const variableOf = (folder) => {
+    const match = deploy.match(new RegExp(`^(\\w+_DIR)="\\$PROJECT_DIR/${folder}"`, "m"));
+    return match?.[1];
+  };
+
+  for (const folder of packageFolders) {
+    test(`${DEPLOY_SH} has an install_dependencies call for ${folder}`, () => {
+      const variable = variableOf(folder);
+      assert.ok(
+        variable,
+        `${DEPLOY_SH} defines no *_DIR variable for ${folder}. Add one, then an install_dependencies call. Rule: ${GUIDE}, row 25.`
+      );
+      const call = new RegExp(`^install_dependencies\\s+\\S+\\s+"\\$${variable}"`, "m");
+      assert.match(
+        deploy,
+        call,
+        `${DEPLOY_SH} never calls install_dependencies for ${folder} ("$${variable}"). ` +
+          `The server then lacks its packages. Rule: ${GUIDE}, row 25.`
+      );
+    });
+  }
+});
+
+// ── Workflows ──
+
+const WORKFLOWS = ".github/workflows";
+
+// Row 28: the Actions setting allows GitHub's own actions and this account's.
+// "./" is an action kept in this repository.
+const ALLOWED_PREFIXES = ["actions/", "github/", "lukeisham/", "./"];
+
+function workflowFiles() {
+  return fs
+    .readdirSync(path.join(REPO, WORKFLOWS))
+    .filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
+    .map((name) => `${WORKFLOWS}/${name}`);
+}
+
+// Every `uses:` value in a workflow, with its line number. A commented-out
+// line is skipped.
+function usesLines(text) {
+  const found = [];
+  text.split("\n").forEach((line, i) => {
+    const match = line.match(/^\s*(?:-\s+)?uses:\s*["']?([^"'\s#]+)/);
+    if (match) found.push({ value: match[1], line: i + 1 });
+  });
+  return found;
+}
+
+// The `uses:` values that come from an owner the Actions setting refuses.
+function disallowedUses(text) {
+  return usesLines(text).filter(({ value }) => !ALLOWED_PREFIXES.some((p) => value.startsWith(p)));
+}
+
+// Row 29: a top-level `permissions:` key, at the start of a line.
+function hasTopLevelPermissions(text) {
+  return /^permissions:/m.test(text);
+}
+
+// The checks must be able to fail, or a passing run proves nothing.
+describe(`${GUIDE} rows 28 and 29: the checks can fail`, () => {
+  test("a third-party action is reported", () => {
+    const sample = "steps:\n  - uses: someone/tool@v1\n  - uses: actions/checkout@v4\n";
+    assert.deepEqual(disallowedUses(sample), [{ value: "someone/tool@v1", line: 2 }]);
+  });
+
+  test("a workflow with only a job-level permissions block is reported", () => {
+    assert.equal(hasTopLevelPermissions("jobs:\n  build:\n    permissions:\n      contents: read\n"), false);
+    assert.equal(hasTopLevelPermissions("permissions:\n  contents: read\n"), true);
+  });
+});
+
+describe(`${GUIDE} row 28: workflows use only allowed actions`, () => {
+  test("the scan finds at least one uses: line", () => {
+    const total = workflowFiles().reduce((n, f) => n + usesLines(read(f)).length, 0);
+    assert.ok(total > 0, `No uses: line found in ${WORKFLOWS}. The scan is broken. Rule: ${GUIDE}, row 28.`);
+  });
+
+  for (const file of workflowFiles()) {
+    test(file, () => {
+      for (const { value, line } of disallowedUses(read(file))) {
+        assert.fail(
+          `${file}:${line} uses ${value}, which the Actions setting refuses. ` +
+            `Use an action from ${ALLOWED_PREFIXES.join(", ")}. Rule: ${GUIDE}, row 28.`
+        );
+      }
+    });
+  }
+});
+
+describe(`${GUIDE} row 29: every workflow declares its token permissions`, () => {
+  for (const file of workflowFiles()) {
+    test(file, () => {
+      assert.ok(
+        hasTopLevelPermissions(read(file)),
+        `${file}:1 has no top-level permissions: block. Add one that names only what the workflow needs. Rule: ${GUIDE}, row 29.`
+      );
+    });
+  }
+});

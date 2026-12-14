@@ -13,16 +13,23 @@
 // with each other.
 //
 // PAGES is read by api/tests/perf/guide-performance-and-caching.test.js to find
-// each page's newest report, and api/tests/performance-budget.test.js makes
-// sure that the "Pages covered" table in the performance guide lists the same
-// pages. Add or remove a page here and in that table together. A report file
+// each page's newest report. A report file
 // is named lighthouse-<name>-<timestamp>.json, so keep each name free of a
 // timestamp-like tail and unique as a whole word.
 //
 // Lighthouse is fetched by npx at run time and is not a dependency of this
 // repo (SR-2). The version is pinned so that a new release cannot change the
 // scores between two runs. The limits it is checked against are in
-// setup/ARCHITECTURE/performance-and-caching.md.
+// api/scripts/performance-budget.json.
+//
+// The check is opt-in: `npm test` and the deploy never run it. Measure the live
+// site, never a local copy:
+//   npm run perf:lighthouse   warms each page once, then keeps the middle of
+//                             three runs in api/perf-results/
+//   npm run test:perf         checks the newest result of each page and tool
+// A WebPageTest result is saved as api/perf-results/webpagetest-<name>-<date>.json.
+// .github/workflows/performance-check.yml runs both, started by hand
+// (`gh workflow run performance-check.yml`); a failed run sends an email.
 
 const fs = require("fs");
 const os = require("os");

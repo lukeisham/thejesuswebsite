@@ -1,44 +1,19 @@
 // Shared by api/tests/performance-budget.test.js (always runs) and
 // api/tests/perf/guide-performance-and-caching.test.js (opt-in, runs only when
-// result files exist). The limits live in the guide's "Performance budget"
-// table and nowhere else, so the guide and the check cannot drift apart.
+// result files exist). The limits live in api/scripts/performance-budget.json
+// and nowhere else.
 
 const fs = require("fs");
 const path = require("path");
 
-const GUIDE_PATH = path.resolve(__dirname, "..", "..", "..", "setup", "ARCHITECTURE", "performance-and-caching.md");
-
-// One budget row looks like: | `lcp` | Largest Contentful Paint (ms) | at most 2500 |
-const BUDGET_ROW = /^\|\s*`(\w+)`\s*\|[^|]*\|\s*at (least|most) ([\d.]+)\s*\|/;
+const BUDGET_PATH = path.resolve(__dirname, "..", "..", "scripts", "performance-budget.json");
 
 /**
- * Read the budget table from the performance guide.
- * @param {string} [guideText] - Guide text. Defaults to the guide on disk.
+ * Read the performance budget.
  * @returns {Object<string, {bound: "min"|"max", limit: number}>} Limit per metric key.
  */
-function parseBudget(guideText = fs.readFileSync(GUIDE_PATH, "utf8")) {
-  const budget = {};
-  for (const line of guideText.split("\n")) {
-    const match = BUDGET_ROW.exec(line);
-    if (match) budget[match[1]] = { bound: match[2] === "least" ? "min" : "max", limit: Number(match[3]) };
-  }
-  return budget;
-}
-
-// One page row looks like: | `home` | `/` | Home page |
-const PAGE_ROW = /^\|\s*`([a-z]+)`\s*\|\s*`([^`]+)`\s*\|/;
-
-/**
- * Read the "Pages covered" table from the performance guide.
- * @param {string} [guideText] - Guide text. Defaults to the guide on disk.
- * @returns {{name: string, path: string}[]} The pages, in table order.
- */
-function parsePages(guideText = fs.readFileSync(GUIDE_PATH, "utf8")) {
-  return guideText
-    .split("\n")
-    .map((line) => PAGE_ROW.exec(line))
-    .filter(Boolean)
-    .map((match) => ({ name: match[1], path: match[2] }));
+function parseBudget() {
+  return JSON.parse(fs.readFileSync(BUDGET_PATH, "utf8"));
 }
 
 /**
@@ -111,9 +86,7 @@ function findViolations(budget, metrics, skipKeys = []) {
 }
 
 module.exports = {
-  GUIDE_PATH,
   parseBudget,
-  parsePages,
   metricsFromLighthouse,
   lighthousePageProblems,
   metricsFromWebPageTest,

@@ -6,7 +6,7 @@
 // runs the same standardizeImage() and createDisplayCopy() as routes/uploads.js,
 // and writes both under a NEW <uuid>.<ext> name. The row then points at the new
 // file. The old file stays on disk: uploads are served as immutable for a year
-// (performance-and-caching.md), so rewriting in place would leave browsers and
+// (deployment.md row 19), so rewriting in place would leave browsers and
 // the edge with the old bytes.
 //
 // Dry run by default; --apply writes. Not a deploy step: deploy.sh never runs it,

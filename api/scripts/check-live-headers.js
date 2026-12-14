@@ -1,5 +1,5 @@
 // Reads the cache headers that the live PUBLIC site sends and fails when one
-// differs from the policy in setup/ARCHITECTURE/performance-and-caching.md.
+// differs from the policy in setup/ARCHITECTURE/deployment.md, rows 18 to 22.
 // Run by the "Check live cache headers" step of .github/workflows/deploy.yml,
 // after the purge. It sends only anonymous GET requests: /admin/ is not read,
 // because it sits behind a login. Its no-cache rule is pinned as text by
@@ -186,7 +186,7 @@ async function main() {
   const nginxText = fs.readFileSync(NGINX_PATH, "utf8");
   const failures = await checkLiveHeaders({ site: SITE_ORIGIN, fetchImpl: fetch, nginxText });
   if (failures.length > 0) {
-    console.error(`Live cache headers break the policy in setup/ARCHITECTURE/performance-and-caching.md:\n- ${failures.join("\n- ")}`);
+    console.error(`Live cache headers break the policy in setup/ARCHITECTURE/deployment.md, rows 18 to 22:\n- ${failures.join("\n- ")}`);
     process.exit(1);
   }
   console.log("Live cache headers match the policy.");

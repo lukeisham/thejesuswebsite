@@ -44,7 +44,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 by text scan. The steps to add a content type are in `publishing-pipeline.md`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 by text scan. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -53,3 +53,5 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 by text scan
 | 3 | Each key of `CONTENT_PAGES` has a `[slug].html` template that holds the SEO placeholder comment, and `MODELS` in `api/routes/publish.js` has the same key. There is no script router: each slug gets one real file | Configuration, every record module | A type has no page and no SEO head, or it cannot be published |
 | 4 | The address prefixes in `api/scripts/generate-sitemap.js` are the `urlPattern` values of `CONTENT_PAGES` | Configuration | The sitemap sends search engines to addresses that no page serves |
 | 5 | The `og:image` and `twitter:image` of a generated page are the record's picture as a full URL, or the site settings `og_image` when the record has no picture. `renderSeoBlock()` makes a `/` path absolute on the site base, and the evidence `imageColumn` is `image` | Site settings, Evidence records, News and blog records | A relative address gives social previews no picture, or the site default shows for a record that has one |
+| 6 | List and visual pages carry an embedded snapshot, and `frontend/assets/js/utils/data-revalidation.js` draws again only if the live data differs | Public data access, Arbor, Maps, Timeline, Evidence and challenge pages | A renderer that skips the snapshot makes the page flash or jump |
+| 7 | A blog post is registered in `MODELS` in `api/routes/publish.js`, in `CONTENT_PAGES`, in `api/scripts/generate-sitemap.js`, in `api/models/search.model.js` and in its `blog_posts_fts` triggers | News and blog records, Search, Database | A post publishes with no page, no sitemap entry or no search result |

@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Compares the repository's settings on GitHub with the values in
-// setup/ARCHITECTURE/github-settings.md, sections 1 and 2.
+// Holds the values of the repository's settings on GitHub, and compares GitHub
+// with them. The rules that they serve are rows 17 and 28 to 34 of
+// setup/ARCHITECTURE/deployment.md.
 //
 // Run by hand only: node api/scripts/check-github-settings.js
 // It needs the network and the owner's `gh` sign-in. The settings need admin
 // access to read, so a CI run would need a stored token with that access.
 //
-// Each `setting` below is a row name in section 2 of the guide;
-// api/tests/guide-github-settings.test.js fails when the two lists differ.
+// To change a setting, change it on GitHub and here in the same session, then
+// run this file. A new secret is added only with the workflow that reads it. An
+// agent never enters a password on a settings page.
 
 const fs = require("fs");
 const path = require("path");
@@ -138,7 +140,7 @@ const CHECKS = [
     },
   },
   {
-    // Section 1, row 3 of the guide, which section 2 has no table row for.
+    // Row 30 of the deployment guide.
     setting: null,
     name: "Every Actions secret is read by a workflow",
     run(read, workflowText) {

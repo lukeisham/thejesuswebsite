@@ -58,6 +58,11 @@ install_dependencies() {
 }
 
 # ---- 1. Install dependencies ------------------------------------------------
+# To update packages: run `npm outdated` and `npm audit` in api/ and mcp-server/,
+# and list the outdated packages of each requirements.txt inside its service's
+# own environment. Log each package that needs an update in setup/DEPENDENCIES/Dependency_log.md (local-only,
+# D-065) before the fix. The vector sidecar's packages are installed by
+# scripts/sync-vector-sidecar.sh, which a person runs again.
 install_dependencies api-npm "$API_DIR"
 install_dependencies mcp-npm "$MCP_DIR"
 

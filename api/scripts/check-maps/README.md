@@ -50,4 +50,4 @@ The base land and lake data is modern Natural Earth data. A lake drained since A
 | Change | Steps |
 | :-- | :-- |
 | A reference place, road or boundary | Add it to `first-century-reference.json` with its source. The checker needs no code change. |
-| A road, boundary or lake on a map | Add it to `ancient-features.geo.json` in lon/lat with the maps that show it. Run the generator, then add the migration that `setup/ARCHITECTURE/performance-and-caching.md` asks for. |
+| A road, boundary or lake on a map | Add it to `ancient-features.geo.json` in lon/lat with the maps that show it. Run the generator, then add the migration that `setup/ARCHITECTURE/maps.md` (row 4) asks for. |

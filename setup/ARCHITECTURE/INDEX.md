@@ -208,11 +208,7 @@ git already is one.
 |---|---|
 | [`modules.json`](modules.json) | Each module, its files and its guides (MOD-6) |
 | [`Website_guide.md`](Website_guide.md) | Entry point — what crosses the edge of the website, the rules shared with outside parties, the layers and the app laws |
-| [`publishing-pipeline.md`](publishing-pipeline.md) | Draft to publish across modules, and the steps to add a content entity |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
-| [`dependencies.md`](dependencies.md) | Finding, logging and closing dependency updates; how the lock files and `deploy.sh` keep the server in step |
-| [`github-settings.md`](github-settings.md) | The repository's protections on GitHub: the `main` ruleset, allowed actions, the workflow token, secrets, scanning and reporting |
-| [`performance-and-caching.md`](performance-and-caching.md) | Cache lifetimes by file type, edge cache, lazy loading and the first-paint snapshot |
 | [`image-display.md`](image-display.md) | Figures vs thumbnails — the two image patterns, figure numbering, lazy loading |
 | [`esv-api.md`](esv-api.md) | ESV verse proxy and the `data-esv-ref` client contract |
 | [`analytics.md`](analytics.md) | Page-view analytics: what the browser sends, what the server derives, the public write route and the admin reads |

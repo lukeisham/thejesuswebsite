@@ -1,0 +1,18 @@
+{
+  "score": {
+    "bound": "min",
+    "limit": 90
+  },
+  "lcp": {
+    "bound": "max",
+    "limit": 2500
+  },
+  "cls": {
+    "bound": "max",
+    "limit": 0.1
+  },
+  "tbt": {
+    "bound": "max",
+    "limit": 200
+  }
+}

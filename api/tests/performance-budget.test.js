@@ -1,21 +1,20 @@
 // Smoke test for api/tests/helpers/performance-budget.js. It runs in `npm test`
-// and needs no Lighthouse result: it proves that the guide's budget table
-// parses and that the comparison can pass and fail, so the opt-in check in
-// api/tests/perf/ is not reading a broken table.
+// and needs no Lighthouse result: it proves that the budget file
+// reads and that the comparison can pass and fail, so the opt-in check in
+// api/tests/perf/ is not reading a broken file.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   parseBudget,
-  parsePages,
   metricsFromLighthouse,
   lighthousePageProblems,
   metricsFromWebPageTest,
   findViolations,
 } = require("./helpers/performance-budget");
-const { PAGES, medianIndex } = require("../scripts/run-lighthouse");
+const { medianIndex } = require("../scripts/run-lighthouse");
 
-const GUIDE_PATH = "setup/ARCHITECTURE/performance-and-caching.md";
+const BUDGET_FILE = "api/scripts/performance-budget.json";
 
 function lighthouseReport({ score, lcp, cls, tbt }) {
   return {
@@ -31,7 +30,7 @@ function lighthouseReport({ score, lcp, cls, tbt }) {
 describe("performance budget helper", () => {
   const budget = parseBudget();
 
-  test(`${GUIDE_PATH} budget table has the four metrics`, () => {
+  test(`${BUDGET_FILE} has the four metrics`, () => {
     assert.deepEqual(Object.keys(budget).sort(), ["cls", "lcp", "score", "tbt"]);
     assert.equal(budget.score.bound, "min");
     assert.equal(budget.lcp.bound, "max");
@@ -54,10 +53,6 @@ describe("performance budget helper", () => {
     const result = { data: { median: { firstView: { LargestContentfulPaint: 3000, CumulativeLayoutShift: 0.01, TotalBlockingTime: 50 } } } };
     const violations = findViolations(budget, metricsFromWebPageTest(result), ["score"]);
     assert.deepEqual(violations.map((line) => line.split(":")[0]), ["lcp"]);
-  });
-
-  test("the guide's Pages covered table lists the pages in run-lighthouse.js", () => {
-    assert.deepEqual(parsePages(), PAGES);
   });
 
   test("a report for an error page is a problem, a normal report is not", () => {

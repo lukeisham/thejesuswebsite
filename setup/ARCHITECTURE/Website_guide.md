@@ -62,7 +62,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, the 
 | 4 | The MCP server reads no database. It calls the public HTTP API at `API_BASE_URL` | AI agents using `/mcp` | MCP results skip the publishing rules |
 | 5 | `/mcp` listens only on `127.0.0.1:3100`. nginx is its only public path, behind the `api` rate-limit zone | AI agents, the public internet | The MCP process is reachable without rate limits |
 | 6 | nginx rate-limits `/api/`, `/mcp` and `/api/deploy-webhook` with the `api` zone (10 requests a second, burst 20) | Visitors, bots | A flood reaches Node before any limit applies |
-| 7 | Browsers keep HTML for 60 seconds. The edge keeps it for one day, and each deploy purges it. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (`performance-and-caching.md`) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
+| 7 | Browsers keep HTML for 60 seconds. The edge keeps it for one day, and each deploy purges it. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (Deployment guide, rows 18 to 22) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
 | 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
 
@@ -91,3 +91,4 @@ Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 8 by text s
 | 6 | Each public page has `<a class="skip-link" href="#main-content">`, which `invisible-header.css` styles | Every public page module | A keyboard user cannot skip the navigation |
 | 7 | Every pointer action on a visual has a keyboard action, with a `*-keyboard.test.js` case. The target is WCAG | Arbor, Timeline, Maps | A control works only with a mouse |
 | 8 | An executable inline script exists only in a page on `INLINE_SCRIPT_PAGES` in `api/tests/guide-website-guide.test.js`, and the list only shrinks. The page policy allows inline scripts, so the browser does not block a new one (D-066) | Every public and admin page module | A new or injected inline script runs with no block |
+| 9 | ES modules load at the bottom of `<body>` or with `defer`, and images use `loading="lazy"` or `data-src`. `image-display.md` row 2 names the eager pictures | Every public page module | A page loads slower and no test fails |

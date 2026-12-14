@@ -19,7 +19,7 @@
 // with the render-blocking stylesheets, so on a page that paints without
 // waiting for scripts they delay the first paint and gain nothing. A page that
 // no entry matches gets no block, and an old block is removed from it.
-// setup/ARCHITECTURE/performance-and-caching.md (row 9) holds the rule for
+// setup/ARCHITECTURE/deployment.md (row 23) holds the rule for
 // adding an entry, and api/tests/guide-performance-and-caching.test.js checks
 // the list against the real pages.
 //

@@ -3,7 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 // Called by routes/blog-posts.js and routes/publish.js (the MODELS map). The
 // FTS triggers, static page generation and sitemap that follow a save are in
-// setup/ARCHITECTURE/publishing-pipeline.md.
+// setup/ARCHITECTURE/publishing.md, row 7.
 
 const db = require("../config");
 const {

@@ -177,3 +177,32 @@ describe(`${GUIDE} row 4: shared bare-list cap`, () => {
     assert.ok(!capIsShared([model, newsModel], modelHelpers.replace("1), MAX_PAGE_LIMIT);", "1), 500);")));
   });
 });
+
+// Each entry: the paged list page script, the api.js helper it calls, and the
+// model whose public list it reads.
+const PAGED_LISTS = [
+  { script: "frontend/assets/js/blog-list.js", helper: "getBlogPosts", model: "api/models/blog-post.model.js" },
+  { script: "frontend/assets/js/essays-list.js", helper: "getEssays", model: "api/models/essay.model.js" },
+  { script: "frontend/assets/js/historiography-list.js", helper: "getHistoriography", model: "api/models/historiography.model.js" },
+];
+
+describe(`${GUIDE} row 5: public lists return list columns and are read page by page`, () => {
+  for (const { script, helper, model } of PAGED_LISTS) {
+    test(`${script} sends page and limit`, () => {
+      const call = new RegExp(`${helper}\\(\\{[^}]*\\bpage\\b[^}]*\\blimit\\b[^}]*\\}\\)`);
+      assert.match(
+        read(script),
+        call,
+        `CORE-3, TEST-10: row 5: ${script} no longer calls ${helper}({ page, limit }). See ${GUIDE}.`,
+      );
+    });
+
+    test(`${model} builds the public list from LIST_COLUMNS`, () => {
+      assert.match(
+        read(model),
+        /const itemsSql =[^;]*SELECT \$\{LIST_COLUMNS\} FROM/,
+        `CORE-3, TEST-10: row 5: the getAllPublished itemsSql in ${model} no longer selects LIST_COLUMNS. See ${GUIDE}.`,
+      );
+    });
+  }
+});

@@ -6,8 +6,12 @@
 // scripts/generate-sitemap.js keeps its own list, so a URL changed here must
 // change there too.
 //
-// Adding a new content type: add an entry here, then add its model to
-// routes/publish.js MODELS map, and create its [slug].html template. The key
+// Adding a new content type, in this order: a migration and database/schema.sql;
+// a model; a route mounted in api/server.js (behind publicReadLimit or
+// requireAuth) and added to the MODELS map in routes/publish.js; an entry here;
+// the admin pages; the public index page, [slug].html template and page script;
+// an MCP tool only if AI agents query it; model and route tests. No SQL in a
+// route, and no fetch in a page script. The key
 // is also the API path that the generated page head preloads
 // (setup/ARCHITECTURE/publishing.md).
 

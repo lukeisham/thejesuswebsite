@@ -1,11 +1,10 @@
-// Guide test for the "Performance budget" table in
-// setup/ARCHITECTURE/performance-and-caching.md.
+// Checks saved performance results against api/scripts/performance-budget.json.
 //
 // This file sits in tests/perf/, so `npm test` (tests/*.test.js) never runs it.
 // Run it with `npm run test:perf` after `npm run perf:lighthouse`, or save
 // WebPageTest JSON results as api/perf-results/webpagetest-<page>-<date>.json.
 // For each page in PAGES (scripts/run-lighthouse.js) it checks the newest result
-// of each tool against the limits in the guide. A page with no result skips and
+// of each tool against the limits in the budget file. A page with no result skips and
 // says how to make one.
 //
 // The manual workflow .github/workflows/performance-check.yml runs the same two
@@ -24,7 +23,7 @@ const {
 } = require("../helpers/performance-budget");
 const { PAGES } = require("../../scripts/run-lighthouse");
 
-const GUIDE = "setup/ARCHITECTURE/performance-and-caching.md";
+const BUDGET_FILE = "api/scripts/performance-budget.json";
 const RESULTS_DIR = path.resolve(__dirname, "..", "..", "perf-results");
 const HOW_TO_RUN =
   "Run `cd api && npm run perf:lighthouse` first, or save a WebPageTest JSON result as api/perf-results/webpagetest-<page>-<date>.json.";
@@ -60,7 +59,7 @@ function newestResult(prefix, pageName) {
   return files.length ? files[0].name : null;
 }
 
-describe(`${GUIDE} performance budget: saved results match the guide`, () => {
+describe(`${BUDGET_FILE}: saved results are inside the budget`, () => {
   const budget = parseBudget();
 
   for (const tool of TOOLS) {
@@ -77,7 +76,7 @@ describe(`${GUIDE} performance budget: saved results match the guide`, () => {
         assert.deepEqual(
           problems,
           [],
-          `${tool.name} result api/perf-results/${resultFile} (${page.path}) breaks the budget in ${GUIDE}, section "Performance budget":\n  ${problems.join("\n  ")}`
+          `${tool.name} result api/perf-results/${resultFile} (${page.path}) breaks the budget in ${BUDGET_FILE}:\n  ${problems.join("\n  ")}`
         );
       });
     }

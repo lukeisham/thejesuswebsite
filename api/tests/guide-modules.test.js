@@ -39,7 +39,6 @@ const APP_PARTS = [
 const ISSUE_DIR = "setup/ISSUES";
 const INTENT_CAP = { app: 50, other: 40 };
 const INTENT_EXCEPTIONS = {
-  "performance-and-caching.md": { cap: 50, reason: "D-076" },
 };
 
 const BASELINE = {};
