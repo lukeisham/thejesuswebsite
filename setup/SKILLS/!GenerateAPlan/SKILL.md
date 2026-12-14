@@ -80,7 +80,7 @@ Fill every section of the template, in its order:
 6. **Per-file rule check** — one row per file in Files touched. See 2.5.
 7. **Guide tests** — see 2.6.
 8. **Error notification** — answer both questions. The error architecture is in
-   `setup/ARCHITECTURE/error-notification.md`.
+   `setup/ARCHITECTURE/server-core.md`.
 9. **Notes** — edge cases, constraints and ordering dependencies.
 10. **Completion Protocol** — keep the template's text. Add the issue-resolving task from
     Step 6.2 if it applies.

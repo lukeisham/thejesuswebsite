@@ -5,7 +5,7 @@
 const db = require('../config');
 const { pickWritable, runUpdate } = require('./model-helpers');
 
-// Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
+// Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
 const ALL_COLUMNS = 'id, title, description, og_image';
 

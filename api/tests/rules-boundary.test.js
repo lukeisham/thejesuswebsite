@@ -1,5 +1,5 @@
 // Boundary check (TEST-11, mark `boundary`): imports resolve, and outside calls
-// have a timeout. The sign-in gate of write routes (guide-api-routes.test.js) and
+// have a timeout. The sign-in gate of write routes (rules-api.test.js) and
 // the one fetch() file of each side (guide-public-data-access.test.js,
 // guide-admin-api-client.test.js) are checked there, not here.
 

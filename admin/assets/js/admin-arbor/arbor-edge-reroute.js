@@ -9,7 +9,7 @@
  * click-away commits the new routing via UpdateRecord; Escape reverts to
  * the edge's last-persisted routing. Arrow keys nudge the selected waypoint
  * by one grid step, because each pointer control on a visual needs a keyboard
- * equivalent (setup/ARCHITECTURE/accessibility.md).
+ * equivalent (setup/ARCHITECTURE/Website_guide.md, app law 7).
  *
  * arbor-edges.js calls Reroute.enter(). Depends on AdminArborCanvas for
  * coordinate conversion, AdminArborGeometry for node dimensions,

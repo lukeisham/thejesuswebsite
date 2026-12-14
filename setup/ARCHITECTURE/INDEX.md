@@ -213,7 +213,6 @@ git already is one.
 | [`dependencies.md`](dependencies.md) | Finding, logging and closing dependency updates; how the lock files and `deploy.sh` keep the server in step |
 | [`github-settings.md`](github-settings.md) | The repository's protections on GitHub: the `main` ruleset, allowed actions, the workflow token, secrets, scanning and reporting |
 | [`performance-and-caching.md`](performance-and-caching.md) | Cache lifetimes by file type, edge cache, lazy loading and the first-paint snapshot |
-| [`accessibility.md`](accessibility.md) | Heading order, skip link, focus, keyboard controls on the visuals, toasts |
 | [`image-display.md`](image-display.md) | Figures vs thumbnails — the two image patterns, figure numbering, lazy loading |
 | [`esv-api.md`](esv-api.md) | ESV verse proxy and the `data-esv-ref` client contract |
 | [`analytics.md`](analytics.md) | Page-view analytics: what the browser sends, what the server derives, the public write route and the admin reads |
@@ -257,8 +256,6 @@ git already is one.
 | [`news-and-blog-records.md`](news-and-blog-records.md) | News and blog storage, routes and admin editors, and the columns the public lists read |
 | [`resource-records.md`](resource-records.md) | Resource list and identifier storage, routes and admin pages |
 | [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
-| [`api-routes.md`](api-routes.md) | Route rules: models own all SQL, writes require auth, reads name their columns |
-| [`error-notification.md`](error-notification.md) | Route error codes, the not-found code contract, and how pages show failures |
 | [`wikipedia-ranking-pipeline.md`](wikipedia-ranking-pipeline.md) | Scoring pipeline, deploy-time import, vector sidecar and store sync |
 | [`wikipedia-quality-grid.md`](wikipedia-quality-grid.md) | Signal grid, score panel, tooltip and copy button on the Wikipedia list |
 | [`publishing.md`](publishing.md) | Publish and unpublish, static pages, the sitemap and the first-paint snapshots |

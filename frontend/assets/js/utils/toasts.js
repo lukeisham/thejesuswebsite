@@ -9,6 +9,7 @@ import { createElement } from './dom.js';
 /** @type {'success'|'error'|'warning'|'info'} */
 const VARIANTS = ['success', 'error', 'warning', 'info'];
 
+// Long enough to read. A caller passes `{ duration: 0 }` to keep a message open.
 const DISMISS_DELAYS = {
   success: 4000,
   info: 4000,

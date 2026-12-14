@@ -26,7 +26,7 @@ const {
 } = require("./model-helpers");
 const resourceModel = require("./resource.model");
 
-// Named columns, not SELECT * (api-routes.md Invariants row 3). A new column in
+// Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
 const ALL_COLUMNS = "id, title, slug, description, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, timeline_era, timeline_period, map_location, map_x, map_y, timeline_offset_x, timeline_offset_y, metadata_keywords, published_draft, version_update, created_at, updated_at";
 

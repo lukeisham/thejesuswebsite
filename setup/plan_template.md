@@ -126,7 +126,7 @@ Tier 3 supersedes Tier 2 *for the same page*, but a plan touching both public an
 
 ## 6. Error notification
 
-<!-- Answer both questions. The error architecture is in setup/ARCHITECTURE/error-notification.md. -->
+<!-- Answer both questions. The error architecture is in setup/ARCHITECTURE/server-core.md. -->
 
 **a) Does this plan impact existing error handling?**
 

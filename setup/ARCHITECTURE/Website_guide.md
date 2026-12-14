@@ -79,10 +79,14 @@ A module uses only modules in its own layer or a lower one (MOD-8). `modules.jso
 
 ## 6. App laws
 
-Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 3 by text scan.
+Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 7 by text scan.
 
 | # | Must hold | Applies to | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The public site and the admin share no stylesheet and no API client. The admin loads public script only through the visual bridges and the toast module. A look that both need is written twice, each in its own tokens (D-017, D-094) | Every public and admin module | A change for one side breaks the other, and no error appears |
 | 2 | Each public visual keeps its data, render and interactions scripts separate | Arbor, Timeline, Maps | A change to loading or drawing breaks the controls of the visual |
 | 3 | A browser page loads and calls only the address of the site. An outside API that needs a key is reached through a route in `api/routes/` that reads the key from `.env` | Every public and admin module, and each module that calls a keyed outside API | The key shows in page source, or the page policy blocks the call in production only |
+| 4 | Each public page has one `<h1>`, in the visually hidden header, and its visible headings start at `<h2>` | Every public page module | Screen readers meet two page titles or a skipped heading level |
+| 5 | The `:focus-visible` outline in `reset.css` stays visible. CSS that removes it supplies a replacement | Every public stylesheet | A keyboard user cannot see which control has the focus |
+| 6 | Each public page has `<a class="skip-link" href="#main-content">`, which `invisible-header.css` styles | Every public page module | A keyboard user cannot skip the navigation |
+| 7 | Every pointer action on a visual has a keyboard action, with a `*-keyboard.test.js` case. The target is WCAG | Arbor, Timeline, Maps | A control works only with a mouse |

@@ -514,7 +514,7 @@ Import the real module whenever possible. If a test must recreate source logic (
 A guide test reads source files as text and fails when code breaks a rule that a guide in
 `setup/ARCHITECTURE/` or a section file in `setup/STYLE_GUIDE/` states. It does not test behaviour. It catches the drift where one file
 changes and another file that depends on it silently breaks. See
-`api/tests/guide-error-notification.test.js`.
+`api/tests/guide-server-core.test.js`.
 
 - When you add or edit a guide row whose rule a text search can check, add or update its guide
   test in the same change. Two examples: a banned pattern, and a value that two files must
@@ -804,11 +804,11 @@ named here. Syntax of JavaScript, Python, shell, JSON and `database/schema.sql` 
 | HTML-6 | `bug` | none | none |
 | SVG-1 | `bug` | `rules-practice.test.js` | warn |
 | SVG-6 | `hand` | none | none |
-| API-1 | `boundary` | `guide-api-routes.test.js` | fail |
+| API-1 | `boundary` | `rules-api.test.js` | fail |
 | API-2 | `boundary` | none | none |
-| API-3 | `bug` | `rules-bugs.test.js` | fail |
+| API-3 | `bug` | `rules-bugs.test.js`, `rules-api.test.js` | fail |
 | API-4 | `unit` | none | none |
-| API-5 | `bug` | `guide-api-routes.test.js` | fail |
+| API-5 | `bug` | `rules-api.test.js` | fail |
 | API-6 | `unit` | none | none |
 | API-7 | `boundary` | none | none |
 | API-8 | `practice` | none | none |
@@ -816,12 +816,12 @@ named here. Syntax of JavaScript, Python, shell, JSON and `database/schema.sql` 
 | SQL-1 | `bug` | none | none |
 | SQL-2 | `hand` | none | none |
 | SQL-3 | `hand` | none | none |
-| SQL-4 | `hand` | `guide-api-routes.test.js` | fail |
+| SQL-4 | `hand` | `rules-api.test.js` | fail |
 | SQL-5 | `unit` | none | none |
 | SQL-6 | `unit` | none | none |
 | SQL-7 | `unit` | none | none |
 | SQL-8 | `unit` | none | none |
-| SQL-9 | `bug` | `guide-api-routes.test.js` | fail |
+| SQL-9 | `bug` | `rules-api.test.js` | fail |
 | SQL-10 | `practice` | none | none |
 | MIG-1 | `nomenclature` | none | none |
 | MIG-2 | `hand` | none | none |

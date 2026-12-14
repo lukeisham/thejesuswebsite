@@ -1,8 +1,8 @@
-// Guide test for setup/ARCHITECTURE/api-routes.md.
+// Rule checks for the API: API-1, API-3, API-5 and SQL-9 (TEST-11).
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when code breaks a rule that the guide states. Each failure message names
-// the rule, the file and line, and the guide. Each exception has a one-line reason.
+// when code breaks one of those rules. Each failure message names the rule,
+// the file and line. Each exception has a one-line reason.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,7 +10,6 @@ const fs = require("fs");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
-const GUIDE = "setup/ARCHITECTURE/api-routes.md";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -30,11 +29,11 @@ function listJs(relDir) {
   return out;
 }
 
-// ── Row 1: routes run no SQL ──────────────────────────────────────────────────
+// ── API-1: routes run no SQL ──────────────────────────────────────────────────
 
 const ROUTE_SQL = /require\(\s*["']\.\.\/config["']\s*\)|\.prepare\(|\.exec\(/g;
 
-describe(`${GUIDE} row 1: routes run no SQL`, () => {
+describe("API-1: routes run no SQL", () => {
   const routeFiles = listJs("api/routes");
 
   test("finds route files to scan", () => {
@@ -49,13 +48,13 @@ describe(`${GUIDE} row 1: routes run no SQL`, () => {
         hits,
         [],
         `SQL access found at ${hits.join(", ")}. Move the query into api/models/. ` +
-          `Rule: ${GUIDE}, Invariants row 1.`
+          `Rule: API-1.`
       );
     });
   }
 });
 
-// ── Row 2: write routes pass requireAuth ──────────────────────────────────────
+// ── API-5: write routes pass requireAuth ──────────────────────────────────────
 
 const WRITE_ROUTE = /router\.(post|put|patch|delete)\(\s*(["'`])([^"'`]*)\2([\s\S]*?)(?=\(\s*req\b|async\s*\(\s*req\b)/g;
 
@@ -73,7 +72,7 @@ const PUBLIC_WRITES = {
   "wikipedia.js POST /signal-check": "Public read-only scoring, rate-limited.",
 };
 
-describe(`${GUIDE} row 2: write routes require auth`, () => {
+describe("API-5: write routes require auth", () => {
   const routeFiles = listJs("api/routes");
   const seen = new Set();
 
@@ -89,7 +88,7 @@ describe(`${GUIDE} row 2: write routes require auth`, () => {
           m[4],
           /\b(requireAuth|auth)\b/,
           `${file}:${lineOf(text, m.index)} has a write route without requireAuth. ` +
-            `Rule: ${GUIDE}, Invariants row 2.`
+            `Rule: API-5.`
         );
       });
     }
@@ -105,7 +104,7 @@ describe(`${GUIDE} row 2: write routes require auth`, () => {
   });
 });
 
-// ── Row 3: reads name their columns ───────────────────────────────────────────
+// ── SQL-9: reads name their columns ───────────────────────────────────────────
 
 // A select-list star. Does not match COUNT(*).
 const SELECT_STAR = /(?:SELECT|,)\s*(?:\w+\.)?\*\s*(?:,|FROM\b)/gi;
@@ -118,7 +117,7 @@ const RUNTIME_TABLE_QUERIES = {
 };
 const RUNTIME_QUERY = /SELECT\s+\*\s+FROM\s+\$\{/i;
 
-describe(`${GUIDE} row 3: reads name their columns`, () => {
+describe("SQL-9: reads name their columns", () => {
   const files = [...listJs("api/models"), ...listJs("api/services")];
 
   test("every exception names a file that exists", () => {
@@ -140,7 +139,53 @@ describe(`${GUIDE} row 3: reads name their columns`, () => {
         hits,
         [],
         `Select-list star found at ${hits.join(", ")}. Name the columns (ALL_COLUMNS). ` +
-          `Rule: ${GUIDE}, Invariants row 3.`
+          `Rule: SQL-9.`
+      );
+    });
+  }
+});
+
+// ── API-3: routes send errors through sendError() ────────────────────────────
+
+// A raw error body: `.json({ error: ...` or `.json({ status, error: ...`.
+// The match can cross lines, because some calls put `.json(` on a new line.
+const RAW_ERROR_BODY = /\.json\(\s*\{[^}]*?\berror\s*:/g;
+
+// Routes that may send a raw `{ error: "text" }` body, with the reason.
+const RAW_ERROR_EXCEPTIONS = {
+  "dev-bypass.js": "Dev-login route, not a content or admin route (server-core.md row 2).",
+};
+
+describe("API-3: routes use sendError()", () => {
+  const routeFiles = fs.readdirSync(path.join(REPO, "api/routes")).filter((f) => f.endsWith(".js"));
+
+  test("finds route files to scan", () => {
+    assert.ok(routeFiles.length > 0, `No route files found in api/routes.`);
+  });
+
+  test("every exception names a route file that exists", () => {
+    for (const file of Object.keys(RAW_ERROR_EXCEPTIONS)) {
+      assert.ok(
+        routeFiles.includes(file),
+        `RAW_ERROR_EXCEPTIONS lists api/routes/${file}, but it does not exist. Remove the stale exception.`
+      );
+    }
+  });
+
+  for (const file of routeFiles) {
+    if (RAW_ERROR_EXCEPTIONS[file]) continue;
+
+    test(`api/routes/${file} sends no raw error body`, () => {
+      const text = read(`api/routes/${file}`);
+      const hits = [...text.matchAll(RAW_ERROR_BODY)].map(
+        (m) => `api/routes/${file}:${lineOf(text, m.index)}`
+      );
+      assert.deepEqual(
+        hits,
+        [],
+        `Raw error body found at ${hits.join(", ")}. ` +
+          `Use sendError(res, ERRORS.X) or sendValidationError() instead. ` +
+          `Rule: API-3.`
       );
     });
   }

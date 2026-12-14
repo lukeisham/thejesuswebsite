@@ -184,9 +184,7 @@
       "name": "Public DOM helpers",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-dom-helpers.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/error-notification.md"
-      ],
+      "topic_guides": [],
       "files": [
         "frontend/assets/js/utils/announce.js",
         "frontend/assets/js/utils/debounce.js",
@@ -511,7 +509,6 @@
       "layer": 1,
       "guide": "setup/ARCHITECTURE/server-core.md",
       "topic_guides": [
-        "setup/ARCHITECTURE/api-routes.md",
         "setup/ARCHITECTURE/security.md"
       ],
       "files": [
@@ -716,9 +713,7 @@
       "name": "Public page shell",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-page-shell.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/accessibility.md"
-      ],
+      "topic_guides": [],
       "files": [
         "api/scripts/stamp-about-dates.js",
         "api/scripts/strip-void-closing-tags.js",

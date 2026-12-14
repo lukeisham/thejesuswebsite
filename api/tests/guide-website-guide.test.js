@@ -326,3 +326,91 @@ describe("section 6: app laws", () => {
     assert.deepEqual(outsideLoads("frontend/x.html", '<a href="https://a.test">A</a>'), []);
   });
 });
+
+// ── App laws: accessibility ──────────────────────────────────────────────────
+
+const SKIP_LINK = '<a class="skip-link" href="#main-content">';
+
+/** Every `.html` file below `relDir`, as repo-relative paths. */
+function htmlFilesUnder(relDir) {
+  const out = [];
+  for (const entry of fs.readdirSync(path.join(REPO, relDir), { withFileTypes: true })) {
+    const rel = path.posix.join(relDir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules") continue;
+      out.push(...htmlFilesUnder(rel));
+    } else if (entry.name.endsWith(".html")) {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+// Pages and templates comment on the heading rule with the text "<h1>", so a
+// comment is removed before the headings are counted.
+function withoutHtmlComments(text) {
+  return text.replace(/<!--[\s\S]*?-->/g, "");
+}
+
+const pages = htmlFilesUnder("frontend");
+
+// ── Law 4: one <h1> per page ──────────────────────────────────────────────────
+
+describe(`${GUIDE} law 4: each page has one h1`, () => {
+  test("finds pages to scan", () => {
+    assert.ok(pages.length > 0, "No .html files found in frontend/.");
+  });
+
+  for (const page of pages) {
+    test(`${page} has one <h1>`, () => {
+      const count = (withoutHtmlComments(read(page)).match(/<h1[\s>]/g) || []).length;
+      assert.equal(
+        count,
+        1,
+        `${page} has ${count} <h1> elements. Each page needs exactly one, in the visually hidden header. Rule: ${GUIDE}, app law 4.`
+      );
+    });
+  }
+});
+
+// ── Law 5: the focus outline ──────────────────────────────────────────────────
+
+describe(`${GUIDE} law 5: global focus outline`, () => {
+  test("frontend/assets/css/base/reset.css styles :focus-visible", () => {
+    assert.ok(
+      read("frontend/assets/css/base/reset.css").includes(":focus-visible"),
+      `frontend/assets/css/base/reset.css has no :focus-visible rule. Rule: ${GUIDE}, app law 5.`
+    );
+  });
+});
+
+// ── Law 6: the skip link ──────────────────────────────────────────────────────
+
+describe(`${GUIDE} law 6: each page template has the skip link`, () => {
+  for (const page of pages) {
+    test(`${page} carries the skip link`, () => {
+      assert.ok(
+        read(page).includes(SKIP_LINK),
+        `${page} has no ${SKIP_LINK}. Rule: ${GUIDE}, app law 6.`
+      );
+    });
+  }
+
+  test("frontend/assets/css/base/invisible-header.css styles .skip-link", () => {
+    assert.ok(
+      read("frontend/assets/css/base/invisible-header.css").includes(".skip-link"),
+      `frontend/assets/css/base/invisible-header.css has no .skip-link rule. Rule: ${GUIDE}, app law 6.`
+    );
+  });
+});
+
+// ── Law 7: keyboard tests for each visual ─────────────────────────────────────
+
+describe(`${GUIDE} law 7: each visual has a keyboard test`, () => {
+  for (const visual of VISUALS) {
+    test(`frontend/assets/js/${visual}/tests/${visual}-keyboard.test.js exists`, () => {
+      const file = `frontend/assets/js/${visual}/tests/${visual}-keyboard.test.js`;
+      assert.ok(exists(file), `${file} is missing. Rule: ${GUIDE}, app law 7.`);
+    });
+  }
+});
