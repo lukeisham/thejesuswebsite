@@ -19,7 +19,7 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-database.test.js` covers rows 1 to 3 by text scan. Row 4 is checked for single lists by the guides of the modules that hold them. Each module that stores a table states its own column rules.
+Guide test: `api/tests/guide-database.test.js` covers rows 1 to 3 and 5 by text scan. Row 4 is checked for single lists by the guides of the modules that hold them. Each module that stores a table states its own column rules.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -27,3 +27,4 @@ Guide test: `api/tests/guide-database.test.js` covers rows 1 to 3 by text scan. 
 | 2 | `deploy.sh` skips the migrations whose names start with `001_` and `005_` | Deploy and server | A change put into one of those files never reaches the live database |
 | 3 | Each table that has `published_draft` limits it to 0 or 1 and starts at 0 | Every model | A new record is public before the admin approves it |
 | 4 | An allowed value list (categories, eras, timeline periods) is a `CHECK` in `database/schema.sql`, and the public and admin lists follow it. A new value needs a migration first | Every module with a value list | A value that one side lists and the other does not cannot be chosen or saved |
+| 5 | The `abstract` columns and the footnote tables are in no `*_fts` table | Essay records, Debate and historiography records | A changed search trigger leaves results stale, or the next write fails with `SQLITE_CORRUPT_VTAB` |

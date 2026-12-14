@@ -12,7 +12,7 @@
 // nginx `location /mcp` (deploy/nginx.conf), which holds the rate limits, the
 // body-size cap and the access log; scripts/pm2-apply.js (HEALTH_URLS) polls
 // the same host and port. A listener on all interfaces would let a client skip
-// every one of those. See setup/ARCHITECTURE/security.md.
+// every one of those. See setup/ARCHITECTURE/mcp-server.md.
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";

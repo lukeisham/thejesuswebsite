@@ -11,7 +11,7 @@ const { cachedStatement } = require('../model-helpers');
 // replaceChildren across the models (the breakout tables share the title/content
 // shape; the footnote tables use content only). A [fn:N] body marker points to
 // a footnote by list position, so the order from getChildren() is the public
-// numbering (setup/ARCHITECTURE/journal-article-fields.md).
+// numbering (setup/ARCHITECTURE/essay-records.md, row 4).
 const CHILD_TABLES = new Set([
   'response_breakouts',
   'essay_breakouts',

@@ -276,9 +276,7 @@
       "name": "Essay and response pages",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/essay-and-response-pages.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/journal-article-fields.md"
-      ],
+      "topic_guides": [],
       "files": [
         "frontend/assets/js/essays-list.js",
         "frontend/assets/js/essay-detail.js",
@@ -508,9 +506,7 @@
       "name": "Server core",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/server-core.md",
-      "topic_guides": [
-        "setup/ARCHITECTURE/security.md"
-      ],
+      "topic_guides": [],
       "files": [
         "api/middleware/",
         "api/lib/error-codes.js",

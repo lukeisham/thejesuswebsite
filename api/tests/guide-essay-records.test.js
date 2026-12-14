@@ -95,3 +95,20 @@ describe(`${GUIDE} row 3: each writable column has a type check`, () => {
     });
   }
 });
+
+const FOOTNOTE_TABLES = ["essay_footnotes", "response_footnotes", "historiography_footnotes"];
+
+describe(`setup/ARCHITECTURE/essay-records.md the footnote tables exist everywhere they must`, () => {
+  for (const table of FOOTNOTE_TABLES) {
+    test(`${table} is in schema.sql and CHILD_TABLES`, () => {
+      assert.ok(
+        new RegExp(`CREATE TABLE ${table} \\(`).test(read("database/schema.sql")),
+        `setup/ARCHITECTURE/essay-records.md: database/schema.sql has no CREATE TABLE ${table}.`,
+      );
+      assert.ok(
+        read("api/models/relations/child-rows.js").includes(`'${table}'`),
+        `setup/ARCHITECTURE/essay-records.md: ${table} is missing from CHILD_TABLES in api/models/relations/child-rows.js.`,
+      );
+    });
+  }
+});

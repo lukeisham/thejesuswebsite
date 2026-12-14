@@ -216,7 +216,6 @@ git already is one.
 | [`image-display.md`](image-display.md) | Figures vs thumbnails — the two image patterns, figure numbering, lazy loading |
 | [`esv-api.md`](esv-api.md) | ESV verse proxy and the `data-esv-ref` client contract |
 | [`analytics.md`](analytics.md) | Page-view analytics: what the browser sends, what the server derives, the public write route and the admin reads |
-| [`journal-article-fields.md`](journal-article-fields.md) | Abstract, response strength and footnotes: columns and the `[fn:N]` marker |
 | [`timeline.md`](timeline.md) | Timeline: offsets and geometry shared by the editor and the public page, era band, zoom stacks, labels, snapshot |
 | [`arbor.md`](arbor.md) | Arbor: the edge route shared by the editor and the public page |
 | [`maps.md`](maps.md) | Maps: pins shared by the editor and the public page, the feature data behind the map images, and the first-paint snapshot |
@@ -255,7 +254,6 @@ git already is one.
 | [`debate-and-historiography-records.md`](debate-and-historiography-records.md) | Challenge, response and historiography storage, routes and admin editors |
 | [`news-and-blog-records.md`](news-and-blog-records.md) | News and blog storage, routes and admin editors, and the columns the public lists read |
 | [`resource-records.md`](resource-records.md) | Resource list and identifier storage, routes and admin pages |
-| [`security.md`](security.md) | Page policy shared by nginx and the API, inline-script limit, admin session and cookie, public agent endpoint limits, canonical origin |
 | [`wikipedia-ranking-pipeline.md`](wikipedia-ranking-pipeline.md) | Scoring pipeline, deploy-time import, vector sidecar and store sync |
 | [`wikipedia-quality-grid.md`](wikipedia-quality-grid.md) | Signal grid, score panel, tooltip and copy button on the Wikipedia list |
 | [`publishing.md`](publishing.md) | Publish and unpublish, static pages, the sitemap and the first-paint snapshots |

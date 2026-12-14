@@ -6,9 +6,9 @@
 // A body marker [fn:N] points to the footnote at list position N, so the order
 // shown here is the public numbering (see
 // frontend/assets/js/utils/content-markers.js and
-// setup/ARCHITECTURE/journal-article-fields.md). MAX_COUNT and MAX_LENGTH must
+// setup/ARCHITECTURE/essay-records.md, row 1). MAX_COUNT and MAX_LENGTH must
 // equal FOOTNOTE_MAX_COUNT and FOOTNOTE_MAX_LENGTH in
-// api/lib/journal-field-validation.js; api/tests/guide-journal-article-fields.test.js
+// api/lib/journal-field-validation.js; api/tests/guide-essay-records.test.js
 // checks this. The editors send getFootnotes() as the `footnotes` key of the
 // save payload.
 

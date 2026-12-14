@@ -347,7 +347,7 @@ function updateComposite(id, data) {
     // Each child and link set is rewritten only when its key is present:
     // omitted keeps the rows, [] clears them. replaceChildren/replaceLinks
     // delete before they insert, so rewriting on omission would wipe the set.
-    // See setup/ARCHITECTURE/journal-article-fields.md.
+    // See setup/ARCHITECTURE/essay-records.md, row 5.
     if (breakouts !== undefined) {
       replaceChildren("blog_breakouts", "blog_post_id", id, breakouts, [
         "title",

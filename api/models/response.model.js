@@ -298,7 +298,7 @@ function createComposite(data) {
 
     // Footnotes are replaced only when the key is present (the admin editors
     // always send it), so a save from another client
-    // cannot wipe them. See setup/ARCHITECTURE/journal-article-fields.md.
+    // cannot wipe them. See setup/ARCHITECTURE/essay-records.md, row 5.
     if (data.footnotes !== undefined) {
       replaceChildren("response_footnotes", "response_id", responseId, data.footnotes, [
         "content",
@@ -394,7 +394,7 @@ function updateComposite(id, data) {
     // Each child and link set is rewritten only when its key is present:
     // omitted keeps the rows, [] clears them. replaceChildren/replaceLinks
     // delete before they insert, so rewriting on omission would wipe the set.
-    // See setup/ARCHITECTURE/journal-article-fields.md.
+    // See setup/ARCHITECTURE/essay-records.md, row 5.
     if (breakouts !== undefined) {
       replaceChildren("response_breakouts", "response_id", id, breakouts, [
         "title",

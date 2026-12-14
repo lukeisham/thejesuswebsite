@@ -4,8 +4,7 @@
 // that cookie on every admin request; routes/auth.js reads it for /auth/me and
 // /auth/logout through readToken(). Sessions and cookie parsing are hand-written
 // because a new dependency needs sign-off (SR-2) and one cookie does not need
-// one. The session lifetime and its effect on deploys are in
-// setup/ARCHITECTURE/security.md.
+// one.
 
 const crypto = require("crypto");
 const ERRORS = require("../lib/error-codes");
@@ -20,7 +19,7 @@ const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
 // token -> { userHandle, credentialId, createdAt, expiresAt }
 // Held in process memory only: a restart, including every deploy, ends all
-// sessions. If this moves to disk, the guide row on sessions must change too.
+// sessions. A few trusted people do not need a session store.
 const sessions = new Map();
 
 /** Evict every session whose expiresAt has passed. */

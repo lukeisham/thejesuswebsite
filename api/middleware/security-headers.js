@@ -1,7 +1,7 @@
 // Security headers middleware — sets defensive HTTP response headers on every
 // request (including public routes). HSTS is conditional on production to avoid
 // breaking localhost development over plain HTTP. Rules that span this file and
-// others (the CSP below, shared with nginx) are in setup/ARCHITECTURE/security.md.
+// others (the CSP below, shared with nginx) are in setup/ARCHITECTURE/server-core.md.
 
 function securityHeaders(req, res, next) {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -30,7 +30,7 @@ function securityHeaders(req, res, next) {
   // Content-Security-Policy — protects direct API/JSON consumers.
   // This string must equal the `$page_csp` map in deploy/nginx-http.conf, which
   // sends the policy for the HTML pages that this server never serves; a guide
-  // test compares the two (setup/ARCHITECTURE/security.md, row 1).
+  // test compares the two (setup/ARCHITECTURE/server-core.md, row 3).
   // 'unsafe-inline' stays in script-src and style-src because pages carry inline
   // <script> and <style> blocks and style attributes that a stricter policy
   // would block.

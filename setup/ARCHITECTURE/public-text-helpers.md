@@ -30,4 +30,8 @@ Turns stored text into page text: markdown, figure shortcodes, excerpts, citatio
 
 ## 4. Cross-module behaviour
 
-None.
+Guide test: `api/tests/guide-public-text-helpers.test.js` covers row 1 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | `frontend/assets/js/utils/content-markers.js`, `frontend/assets/js/utils/markdown.js` and `frontend/assets/js/utils/excerpt.js` each list every marker type, `fn` included | Essay and response pages, Historiography pages | A marker shows as literal text in the body, or leaks into a list excerpt |

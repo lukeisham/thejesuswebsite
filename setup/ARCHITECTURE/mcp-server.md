@@ -29,7 +29,7 @@ Lets AI assistants read published content through named tools, with the same pub
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2 and 4 by text scan. Setup steps are in `mcp-server/README.md`. The loopback address and the nginx limits are in `security.md`.
+Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2 and 4 to 6 by text scan. Setup steps are in `mcp-server/README.md`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -37,3 +37,5 @@ Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2 and 4 by text 
 | 2 | `frontend/llms.txt`, `frontend/.well-known/llms.txt`, `frontend/.well-known/mcp/server-card.json` and `mcp-server/README.md` name every registered tool | AI agents | An agent does not find a tool, or calls one that does not exist |
 | 3 | A record route answers 404 for an unknown or unpublished slug. The tools turn that status into their not-found result | The record modules, Maps | An agent reads a missing record as a server fault, or gets an error body as content |
 | 4 | `apiRequest` stops a request after 5 s. The error has no `status`, so the tools do not read it as a 404 | The modules that own the routes | An agent waits without end on a hung API, or a timeout is read as a missing record |
+| 5 | The process listens on `127.0.0.1` only. `location /mcp` in `deploy/nginx.conf` proxies to it and keeps `limit_req`, `limit_conn`, `client_max_body_size` and `access_log` | Deploy and server | A client reaches the process directly and skips the rate limits, the body cap and the log, which exist only in nginx |
+| 6 | Files that name the MCP or API address for agents use the bare domain, and the `www` redirects use 308 | Deploy and server, AI agents | A 301 lets a client repeat a POST as a GET, so an agent that follows a `www` link gets a 400 while the site still works |

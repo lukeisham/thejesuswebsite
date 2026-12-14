@@ -39,7 +39,7 @@ router.use(express.json({ limit: "8mb" }));
 // ── Magic byte whitelist ──────────────────────────────────────────────────────
 // Only these bytes decide the extension, never the client's filename or
 // Content-Type: nginx serves public/uploads/ from our own origin, so a script
-// stored there would pass the content security policy (security.md).
+// stored there would pass the content security policy.
 
 const MAGIC = [
   { bytes: Buffer.from([0xff, 0xd8, 0xff]), ext: "jpg" },

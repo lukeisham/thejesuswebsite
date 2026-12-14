@@ -1,7 +1,6 @@
 // Auth middleware tests — uses node:test + node:assert.
 // Tests the session store (create, get, destroy, eviction), the requireAuth
 // guard, the readToken cookie parser, and securityHeaders middleware.
-// Guide: setup/ARCHITECTURE/security.md (sessions and cookie rows).
 // The sessions Map is private to middleware/auth.js, so no test here can make an
 // entry that is already expired. No database needed — all state is in-memory.
 

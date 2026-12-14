@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2 and 4).
+// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2 and 4 to 6).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -77,5 +77,101 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 4: another time limit is reported", () => {
     assert.ok(!timeoutMatches("AbortSignal.timeout(9000)", read(GUIDE)));
+  });
+});
+
+const NGINX_SITE = "deploy/nginx.conf";
+
+function lineOf(text, index) {
+  return text.slice(0, index).split("\n").length;
+}
+
+// The nginx files name the directives in their comments, so a comment is blanked
+// and the line numbers stay the same.
+function withoutHashComments(text) {
+  return text.split("\n").map((line) => line.replace(/(^|\s)#.*$/, "$1")).join("\n");
+}
+
+// ── Row 5: the MCP process is reachable only through nginx ────────────────────
+
+// The text of `location /mcp { ... }` with comments removed, and the line where it starts.
+function mcpLocation() {
+  const text = withoutHashComments(read(NGINX_SITE));
+  const start = text.indexOf("location /mcp {");
+  if (start === -1) return null;
+  const end = text.indexOf("}", start);
+  return { block: text.slice(start, end), line: lineOf(text, start) };
+}
+
+describe(`${GUIDE} row 5: the MCP process is reachable only through nginx`, () => {
+  test("mcp-server/server.js binds 127.0.0.1", () => {
+    const text = read(SERVER);
+    assert.match(text, /const HOST = "127\.0\.0\.1";/, `${SERVER} does not set HOST to 127.0.0.1. Rule: ${GUIDE}, row 5.`);
+    assert.match(text, /\.listen\(PORT, HOST[,)]/, `${SERVER} calls listen() without HOST. Rule: ${GUIDE}, row 5.`);
+  });
+
+  test("location /mcp proxies to the loopback address and keeps its limits", () => {
+    const location = mcpLocation();
+    assert.ok(location, `${NGINX_SITE} has no "location /mcp {" block. Rule: ${GUIDE}, row 5.`);
+    for (const directive of [
+      "proxy_pass http://127.0.0.1:3100",
+      "limit_req ",
+      "limit_conn ",
+      "client_max_body_size",
+      "access_log",
+    ]) {
+      assert.ok(
+        location.block.includes(directive),
+        `${NGINX_SITE}:${location.line} location /mcp lacks "${directive}". Rule: ${GUIDE}, row 5.`,
+      );
+    }
+  });
+});
+
+// ── Row 6: agents get the bare domain, and www redirects keep the method ──────
+
+const AGENT_FACING_FILES = [
+  "README.md",
+  "mcp-server/README.md",
+  "mcp-server/.env.example",
+  "frontend/llms.txt",
+  "frontend/.well-known/llms.txt",
+];
+
+describe(`${GUIDE} row 6: agents get the bare domain`, () => {
+  test("no agent-facing file names the www origin", () => {
+    const hits = [];
+    for (const file of AGENT_FACING_FILES) {
+      const text = read(file);
+      for (const match of text.matchAll(/www\.thejesuswebsite\.org/g)) {
+        hits.push(`${file}:${lineOf(text, match.index)}`);
+      }
+    }
+    assert.deepEqual(
+      hits,
+      [],
+      `These files name www.thejesuswebsite.org: ${hits.join(", ")}. Use https://thejesuswebsite.org. Rule: ${GUIDE}, row 6.`,
+    );
+  });
+
+  test("the two llms.txt copies are identical", () => {
+    assert.equal(
+      read("frontend/llms.txt"),
+      read("frontend/.well-known/llms.txt"),
+      `frontend/llms.txt and frontend/.well-known/llms.txt differ. Rule: ${GUIDE}, row 6.`,
+    );
+  });
+
+  test("the redirects to the bare domain use 308", () => {
+    const text = withoutHashComments(read(NGINX_SITE));
+    const redirects = [...text.matchAll(/return (\d{3}) https:\/\/thejesuswebsite\.org\$request_uri;/g)];
+    assert.ok(redirects.length >= 2, `${NGINX_SITE} has fewer than two redirects to the bare domain. Rule: ${GUIDE}, row 6.`);
+    for (const match of redirects) {
+      assert.equal(
+        match[1],
+        "308",
+        `${NGINX_SITE}:${lineOf(text, match.index)} redirects with ${match[1]}, which turns a POST into a GET. Use 308. Rule: ${GUIDE}, row 6.`,
+      );
+    }
   });
 });

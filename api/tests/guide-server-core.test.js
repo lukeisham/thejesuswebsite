@@ -86,3 +86,27 @@ describe(`${GUIDE} row 1: not-found code ${NOT_FOUND_CODE}`, () => {
     );
   });
 });
+
+const NGINX_HTTP = "deploy/nginx-http.conf";
+const SECURITY_HEADERS = "api/middleware/security-headers.js";
+
+// ── Row 3: the two page policies are equal ────────────────────────────────────
+
+const POLICY_PATTERN = /"(default-src [^"]*)"/;
+
+describe(`${GUIDE} row 3: nginx and the API send the same policy`, () => {
+  test("both files hold a policy string", () => {
+    assert.match(read(NGINX_HTTP), POLICY_PATTERN, `${NGINX_HTTP} has no policy string. Rule: ${GUIDE}, row 3.`);
+    assert.match(read(SECURITY_HEADERS), POLICY_PATTERN, `${SECURITY_HEADERS} has no policy string. Rule: ${GUIDE}, row 3.`);
+  });
+
+  test("the policy strings are equal", () => {
+    const nginxPolicy = read(NGINX_HTTP).match(POLICY_PATTERN)?.[1];
+    const apiPolicy = read(SECURITY_HEADERS).match(POLICY_PATTERN)?.[1];
+    assert.equal(
+      nginxPolicy,
+      apiPolicy,
+      `${NGINX_HTTP} and ${SECURITY_HEADERS} send different policies. Edit both together. Rule: ${GUIDE}, row 3.`,
+    );
+  });
+});

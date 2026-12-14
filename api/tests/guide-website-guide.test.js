@@ -414,3 +414,119 @@ describe(`${GUIDE} law 7: each visual has a keyboard test`, () => {
     });
   }
 });
+
+function lineOf(text, index) {
+  return text.slice(0, index).split("\n").length;
+}
+
+// ── Law 8: inline scripts only in listed pages ────────────────────────────────
+
+// Pages whose inline script has no .js file of its own. The list only shrinks:
+// move the script into a .js file and remove the page from here.
+const INLINE_SCRIPT_REASON = "the inline script is not in a .js file";
+const INLINE_SCRIPT_PAGES = [
+  "admin/analytics.html",
+  "admin/auth/login.html",
+  "admin/auth/register.html",
+  "admin/blog/edit-[id].html",
+  "admin/blog/index.html",
+  "admin/blog/new.html",
+  "admin/collections/index.html",
+  "admin/debate/academic-challenges/edit-[id].html",
+  "admin/debate/academic-challenges/index.html",
+  "admin/debate/academic-challenges/new.html",
+  "admin/debate/edit-[id].html",
+  "admin/debate/index.html",
+  "admin/debate/new.html",
+  "admin/debate/popular-challenges/edit-[id].html",
+  "admin/debate/popular-challenges/index.html",
+  "admin/debate/popular-challenges/new.html",
+  "admin/diagrams/arbor.html",
+  "admin/diagrams/maps.html",
+  "admin/diagrams/timeline.html",
+  "admin/essays/edit-[id].html",
+  "admin/essays/index.html",
+  "admin/essays/new.html",
+  "admin/evidence/bulk.html",
+  "admin/evidence/edit-[id].html",
+  "admin/evidence/index.html",
+  "admin/evidence/new.html",
+  "admin/historiography/edit-[id].html",
+  "admin/historiography/index.html",
+  "admin/historiography/new.html",
+  "admin/news/index.html",
+  "admin/resources/index.html",
+  "admin/settings/index.html",
+  "admin/wikipedia/index.html",
+  "frontend/evidence/maps/[map_key].html",
+  "frontend/evidence/maps/galilee.html",
+  "frontend/evidence/maps/galilee/zoom-galilee.html",
+  "frontend/evidence/maps/index.html",
+  "frontend/evidence/maps/jerusalem.html",
+  "frontend/evidence/maps/jerusalem/zoom-jerusalem.html",
+  "frontend/evidence/maps/judea.html",
+  "frontend/evidence/maps/judea/zoom-judea.html",
+  "frontend/evidence/maps/levant.html",
+  "frontend/evidence/maps/levant/zoom-levant.html",
+  "frontend/evidence/maps/roman-empire.html",
+  "frontend/evidence/maps/roman-empire/zoom-roman-empire.html",
+];
+
+const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const RUNNABLE_TYPES = ["module", "text/javascript", "application/javascript"];
+
+// Line numbers of the executable inline scripts in `html`. A script with `src`,
+// an empty body, or a data type (application/ld+json, application/json) never runs.
+function inlineScriptLines(html) {
+  const lines = [];
+  for (const match of html.matchAll(SCRIPT_TAG)) {
+    const [, attrs, body] = match;
+    if (/\bsrc\s*=/i.test(attrs) || !body.trim()) continue;
+    const type = attrs.match(/\btype\s*=\s*"([^"]*)"/i)?.[1].trim().toLowerCase();
+    if (type !== undefined && !RUNNABLE_TYPES.includes(type)) continue;
+    lines.push(lineOf(html, match.index));
+  }
+  return lines;
+}
+
+const HTML_PAGES = [...htmlFilesUnder("frontend"), ...htmlFilesUnder("admin")];
+
+describe(`${GUIDE} law 8: inline scripts only in listed pages`, () => {
+  test("finds pages to scan", () => {
+    assert.ok(HTML_PAGES.length > 0, "No .html files found under frontend/ or admin/.");
+  });
+
+  test("no page outside INLINE_SCRIPT_PAGES has an executable inline script", () => {
+    const hits = [];
+    for (const file of HTML_PAGES) {
+      if (INLINE_SCRIPT_PAGES.includes(file)) continue;
+      for (const line of inlineScriptLines(read(file))) hits.push(`${file}:${line}`);
+    }
+    assert.deepEqual(
+      hits,
+      [],
+      `Inline script in a page that is not on INLINE_SCRIPT_PAGES: ${hits.join(", ")}. ` +
+        `Move it into a .js file and load it with <script src>. Rule: ${GUIDE}, app law 8.`,
+    );
+  });
+
+  test(`every listed page exists (${INLINE_SCRIPT_REASON})`, () => {
+    const missing = INLINE_SCRIPT_PAGES.filter((file) => !exists(file));
+    assert.deepEqual(
+      missing,
+      [],
+      `INLINE_SCRIPT_PAGES names a file that no longer exists: ${missing.join(", ")}. Remove it. Rule: ${GUIDE}, app law 8.`,
+    );
+  });
+
+  test("every listed page still has an inline script", () => {
+    const stale = INLINE_SCRIPT_PAGES.filter(
+      (file) => exists(file) && inlineScriptLines(read(file)).length === 0,
+    );
+    assert.deepEqual(
+      stale,
+      [],
+      `These pages no longer have an inline script. Remove them from INLINE_SCRIPT_PAGES so the list shrinks: ${stale.join(", ")}. Rule: ${GUIDE}, app law 8.`,
+    );
+  });
+});

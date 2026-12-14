@@ -79,7 +79,7 @@ A module uses only modules in its own layer or a lower one (MOD-8). `modules.jso
 
 ## 6. App laws
 
-Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 7 by text scan.
+Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 8 by text scan.
 
 | # | Must hold | Applies to | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -90,3 +90,4 @@ Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 7 by text s
 | 5 | The `:focus-visible` outline in `reset.css` stays visible. CSS that removes it supplies a replacement | Every public stylesheet | A keyboard user cannot see which control has the focus |
 | 6 | Each public page has `<a class="skip-link" href="#main-content">`, which `invisible-header.css` styles | Every public page module | A keyboard user cannot skip the navigation |
 | 7 | Every pointer action on a visual has a keyboard action, with a `*-keyboard.test.js` case. The target is WCAG | Arbor, Timeline, Maps | A control works only with a mouse |
+| 8 | An executable inline script exists only in a page on `INLINE_SCRIPT_PAGES` in `api/tests/guide-website-guide.test.js`, and the list only shrinks. The page policy allows inline scripts, so the browser does not block a new one (D-066) | Every public and admin page module | A new or injected inline script runs with no block |
