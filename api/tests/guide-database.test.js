@@ -86,7 +86,7 @@ describe(`${GUIDE} each scan can fail`, () => {
 
 describe(`setup/ARCHITECTURE/database.md row 5: abstract and footnotes stay out of FTS`, () => {
   test("no fts5 table in schema.sql lists abstract or footnote columns", () => {
-    const schema = fs.readFileSync(path.resolve(__dirname, "..", "..", "database", "schema.sql"), "utf8");
+    const schema = read("database/schema.sql");
     const ftsBlocks = schema.match(/CREATE VIRTUAL TABLE[\s\S]*?\);/g) || [];
     assert.ok(ftsBlocks.length > 0, "schema.sql has no FTS tables to scan.");
     for (const block of ftsBlocks) {
