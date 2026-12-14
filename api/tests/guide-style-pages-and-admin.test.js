@@ -61,7 +61,7 @@ describe(`${GUIDE} §11.5: no ID selectors`, () => {
 // ── §13.1: the page title in the admin top bar ───────────────────────────────
 
 describe(`${GUIDE} §13.1: admin page title`, () => {
-  const TITLE_SELECTOR = ".admin-topbar .admin-topbar__title";
+  const TITLE_SELECTOR = ".admin-topbar__title";
   const TITLE_DECLARATIONS = ["font-size: 1.1rem", "font-weight: var(--admin-font-weight-semibold)"];
   const RULE = /([^{}]+)\{([^{}]*)\}/g;
 

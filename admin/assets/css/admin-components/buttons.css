@@ -35,7 +35,6 @@
 
 /* ── Variants ─────────────────────────────────────────────────────────────── */
 
-/* Two classes outrank `.admin-app button { color: inherit }` in reset.css (CSS-5, no !important). */
 .admin-btn.admin-btn--primary {
     background: var(--admin-accent);
     color: var(--admin-accent-text);

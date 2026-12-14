@@ -2,9 +2,10 @@
    Admin Typography
    The 14px text size sits on <body>. A size on <html> would reset the rem
    base, so the rem tokens and rem headings would render smaller than stated.
+   Heading elements use :where() so that a component class can set its size.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.admin-app h1,
+:where(.admin-app) h1,
 .admin-app .admin-h1 {
     font-size: 1.5rem;
     font-weight: var(--admin-font-weight-semibold);
@@ -12,7 +13,7 @@
     color: var(--admin-text-primary);
 }
 
-.admin-app h2,
+:where(.admin-app) h2,
 .admin-app .admin-h2 {
     font-size: var(--admin-text-heading);
     font-weight: var(--admin-font-weight-semibold);
@@ -20,7 +21,7 @@
     color: var(--admin-text-primary);
 }
 
-.admin-app h3,
+:where(.admin-app) h3,
 .admin-app .admin-h3 {
     font-size: 1.1rem;
     font-weight: var(--admin-font-weight-semibold);
@@ -28,7 +29,7 @@
     color: var(--admin-text-primary);
 }
 
-.admin-app h4,
+:where(.admin-app) h4,
 .admin-app .admin-h4 {
     font-size: var(--admin-text-control);
     font-weight: var(--admin-font-weight-semibold);

@@ -333,6 +333,41 @@ describe(`${GUIDE} §2.5: the admin 14px text size sits on body, not on the root
   });
 });
 
+// ── §2.5: admin base rules never outrank a component class ───────────────────
+
+describe(`${GUIDE} §2.5: admin base element rules lose to a component class`, () => {
+  const BASE_FILES = ["reset.css", "typography.css"].map((f) => `admin/assets/css/admin-base/${f}`);
+  // `.admin-app button` outranks `.admin-btn--primary`. `body` is exempt: it
+  // sets the text size, and no component class sits on it.
+  const HEAVY = /(^|[,}]\s*)\.admin-app\s+(?!body\b)[a-z][a-z0-9]*\b/g;
+  const heavyIn = (css) => [...css.matchAll(HEAVY)].map((m) => m.index + m[1].length);
+
+  for (const rel of BASE_FILES) {
+    test(`${rel} wraps the root class in :where() for element rules`, () => {
+      const css = stripped(rel);
+      for (const index of heavyIn(css)) {
+        assert.fail(`${rel}:${lineOf(css, index)} outranks component classes. Write :where(.admin-app) before the element. Rule: ${GUIDE} §2.5.`);
+      }
+    });
+  }
+
+  test("every admin page that loads admin.css has the admin-app class", () => {
+    const pages = fs.readdirSync(path.join(REPO, "admin"), { recursive: true })
+      .filter((f) => f.endsWith(".html"))
+      .filter((f) => /href="[^"]*css\/admin\.css"/.test(fs.readFileSync(path.join(REPO, "admin", f), "utf8")));
+    assert.ok(pages.length > 0, `No admin page loads admin.css. Rule: ${GUIDE} §2.5.`);
+    for (const f of pages) {
+      assert.match(fs.readFileSync(path.join(REPO, "admin", f), "utf8"), /<html[^>]*class="[^"]*\badmin-app\b/,
+        `admin/${f}:1 loads admin.css without class="admin-app" on <html>, so the base styles do not apply. Rule: ${GUIDE} §2.5.`);
+    }
+  });
+
+  test("a heavy element rule is caught, and a :where or class rule is not", () => {
+    assert.equal(heavyIn(".admin-app h1,\n.admin-app ul { }").length, 2);
+    assert.equal(heavyIn(":where(.admin-app) h1, .admin-app .admin-h1, .admin-app body { }").length, 0);
+  });
+});
+
 // ── §2.6: font-weight is a token, never a literal 500, 600 or 700 (CSS-2) ────
 
 describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {

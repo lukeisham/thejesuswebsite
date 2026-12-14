@@ -160,7 +160,7 @@ The admin root keeps the browser default, so `1rem` is 16px at default settings.
 | `--admin-text-label` to `--admin-text-heading` | rem: 0.8125, 0.875, 0.9375, 1, 1.125, 1.25 |
 | Sidebar section labels | 11px, weight 600, uppercase, `letter-spacing: 0.05em` |
 
-A token name that both `variables.css` files define must resolve to the same value (1rem = 16px). The `--admin-text-*` px rows match the admin token file. The guide test is `api/tests/guide-style-foundations.test.js` (§2.5). It also checks that no admin rule sets a font size on the root. Admin CSS font sizes use tokens. A size that no token holds is a known gap, listed per file in `SIZE_BASELINE` in that test.
+A token name that both `variables.css` files define must resolve to the same value (1rem = 16px). The `--admin-text-*` px rows match the admin token file. The guide test is `api/tests/guide-style-foundations.test.js` (§2.5). It also checks that no admin rule sets a font size on the root. Admin CSS font sizes use tokens. A size that no token holds is a known gap, listed per file in `SIZE_BASELINE` in that test. Every page that loads `admin.css` has `class="admin-app"` on `<html>`. Base element rules start with `:where(.admin-app)`, so a component class outranks them. The test checks both.
 
 ### §2.6 Weight, leading, tracking
 

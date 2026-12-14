@@ -60,3 +60,11 @@
 .admin-pin-panel__error:empty {
     display: none;
 }
+
+.admin-pin-panel__fieldset {
+    padding: var(--space-xs) var(--space-md) var(--space-sm);
+}
+
+.admin-pin-panel__legend {
+    padding-inline: var(--space-xs);
+}

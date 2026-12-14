@@ -7,15 +7,6 @@
    Top Bar
    ------------------------------------------------------------------------- */
 
-.admin-topbar {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-md);
-    padding: var(--space-md) var(--space-xl);
-    background: var(--admin-surface);
-    border-bottom: 1px solid var(--admin-border);
-    flex-wrap: wrap;
-}
 .admin-topbar__subtitle {
     font-size: var(--admin-text-button);
     color: var(--admin-text-secondary);

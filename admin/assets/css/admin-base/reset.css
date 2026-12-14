@@ -1,6 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Admin Reset — Scoped to .admin-app / bare elements
-   CSS-2: Minimal reset, ~20 lines
+   Admin Reset
+   Element rules use :where() so that one component class outranks them.
+   Without it, `.admin-app button` strips the colour and weight from a button
+   class. `display: block` must also skip `[hidden]`, or a hidden preview shows.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .admin-app,
@@ -19,19 +21,19 @@
     -moz-osx-font-smoothing: grayscale;
 }
 
-.admin-app img,
-.admin-app svg {
+:where(.admin-app) img:where(:not([hidden])),
+:where(.admin-app) svg:where(:not([hidden])) {
     max-width: 100%;
     height: auto;
     display: block;
 }
 
-.admin-app ul,
-.admin-app ol {
+:where(.admin-app) ul,
+:where(.admin-app) ol {
     list-style: none;
 }
 
-.admin-app button {
+:where(.admin-app) button {
     font: inherit;
     color: inherit;
 }
