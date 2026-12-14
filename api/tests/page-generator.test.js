@@ -537,7 +537,7 @@ describe("git-tracked file guard (regenerate-pages)", () => {
     );
   });
 
-  test("cleanOrphans skips git-tracked .html files even with no published row", () => {
+  test("cleanOrphans deletes nothing when git cannot list the directory", () => {
     const staticFileName = "arbor.html";
     const staticFilePath = path.join(tempEvidenceDir, staticFileName);
     fs.writeFileSync(
@@ -562,86 +562,28 @@ describe("git-tracked file guard (regenerate-pages)", () => {
     assert.ok(fs.existsSync(staticFilePath));
   });
 
-  test("cleanOrphans removes truly orphaned .html files (not git-tracked)", () => {
-    const realEvidenceDir = path.resolve(
-      __dirname,
-      "..",
-      "..",
-      "frontend",
-      "evidence",
-    );
-    const config = require("../config/content-pages").CONTENT_PAGES.evidence;
+  test("cleanOrphans keeps a git-tracked page and removes an untracked one", () => {
+    const repoDir = path.join(tmpDir, "tracked-repo");
+    const trackedPath = path.join(repoDir, "arbor.html");
+    const orphanPath = path.join(repoDir, "orphan-slug.html");
+    fs.mkdirSync(repoDir);
+    fs.writeFileSync(trackedPath, "<html></html>", "utf8");
+    fs.writeFileSync(orphanPath, "<html></html>", "utf8");
+    execFileSync("git", ["init", "-q"], { cwd: repoDir });
+    // A staged file is enough: git ls-files reads the index.
+    execFileSync("git", ["add", "arbor.html"], { cwd: repoDir });
 
-    // removePage(), which cleanOrphans() calls, reads the mocked config, so the
-    // mock must name the real directory too.
-    const savedEvidence =
-      Module._cache[contentPagesPath].exports.CONTENT_PAGES.evidence;
-    Module._cache[contentPagesPath].exports.CONTENT_PAGES.evidence = {
-      ...config,
-      outputDir: realEvidenceDir,
-      type: "evidence",
-    };
-
-    const testConfig = {
-      ...config,
-      outputDir: realEvidenceDir,
-      type: "evidence",
-    };
-
-    const orphanFileName = "zzz-test-orphan-do-not-track.html";
-    const orphanFilePath = path.join(realEvidenceDir, orphanFileName);
-    fs.writeFileSync(orphanFilePath, "<html></html>", "utf8");
-
+    // removePage(), which cleanOrphans() calls, reads the mocked config.
+    const pages = Module._cache[contentPagesPath].exports.CONTENT_PAGES;
+    const savedEvidence = pages.evidence;
+    pages.evidence = { ...savedEvidence, outputDir: repoDir };
     try {
-      assert.ok(fs.existsSync(orphanFilePath));
-
-      const tracked = gitTrackedHtml(realEvidenceDir);
-      assert.ok(
-        !tracked.has(orphanFileName),
-        "orphan file must not be git-tracked",
-      );
-
-      const removed = cleanOrphans(testConfig, []);
-
-      assert.strictEqual(removed, 1);
-      assert.ok(!fs.existsSync(orphanFilePath));
+      assert.strictEqual(cleanOrphans(pages.evidence, []), 1);
     } finally {
-      if (fs.existsSync(orphanFilePath)) {
-        fs.unlinkSync(orphanFilePath);
-      }
-      Module._cache[contentPagesPath].exports.CONTENT_PAGES.evidence =
-        savedEvidence;
+      pages.evidence = savedEvidence;
     }
-  });
 
-  test("git-tracked static files survive cleanOrphans (end-to-end)", () => {
-    const realEvidenceDir = path.resolve(
-      __dirname,
-      "..",
-      "..",
-      "frontend",
-      "evidence",
-    );
-    const config = require("../config/content-pages").CONTENT_PAGES.evidence;
-    const testConfig = {
-      ...config,
-      outputDir: realEvidenceDir,
-      type: "evidence",
-    };
-
-    assert.ok(fs.existsSync(path.join(realEvidenceDir, "arbor.html")));
-    assert.ok(fs.existsSync(path.join(realEvidenceDir, "search.html")));
-
-    const tracked = gitTrackedHtml(realEvidenceDir);
-    assert.ok(tracked.has("arbor.html"));
-    assert.ok(tracked.has("search.html"));
-
-    const removed = cleanOrphans(testConfig, []);
-
-    assert.ok(fs.existsSync(path.join(realEvidenceDir, "arbor.html")));
-    assert.ok(fs.existsSync(path.join(realEvidenceDir, "search.html")));
-
-    // Other orphans can be present, so the count has no fixed value.
-    assert.ok(removed >= 0);
+    assert.ok(fs.existsSync(trackedPath));
+    assert.ok(!fs.existsSync(orphanPath));
   });
 });
