@@ -50,6 +50,11 @@ const PRELOAD_PAGES = [
     test: /^frontend\/(contextual-essays|debate\/(responses|historiography|popular-challenges|academic-challenges)|news-and-blog\/(blog|news))\/(?!index\.html$)[^/]+\.html$/,
     reason: "Detail pages render their text from an API read after the script chain has loaded.",
   },
+  // The evidence folder also holds list and tool pages, which gain nothing.
+  {
+    test: /^frontend\/evidence\/(?!(?:index|search|arbor)\.html$)[^/]+\.html$/,
+    reason: "The primary picture, the LCP element, is drawn by the page script.",
+  },
 ];
 
 const MODULE_SCRIPT_RE = /<script\b[^>]*\btype="module"[^>]*>/g;
