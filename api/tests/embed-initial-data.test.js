@@ -93,6 +93,18 @@ describe("embed-initial-data: evidence list snapshot", () => {
   });
 });
 
+describe("embed-initial-data: escaping", () => {
+  test("leaves no < in the block, so record text cannot change where it ends", () => {
+    const data = { title: "<!--<script> and </script>" };
+
+    const output = injectBlock("<body></body>", "d", data);
+    const block = output.match(/<script type="application\/json" id="d">([\s\S]*?)<\/script>/)[1];
+
+    assert.ok(!block.includes("<"));
+    assert.deepEqual(JSON.parse(block), data);
+  });
+});
+
 describe("embed-initial-data: injection before </body>", () => {
   test("writes text that holds replacement patterns as it is", () => {
     const data = { title: "Cost $& and $' and $` and $$" };

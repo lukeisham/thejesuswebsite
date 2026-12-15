@@ -2,11 +2,9 @@
 // embed-initial-data.js — embed deploy-time data snapshots into list/visual pages
 // so first paint shows content immediately with no API round-trip (SR-3).
 //
-// Queries the local SQLite database for the initial page of each content type,
-// serialises it as JSON, and injects a <script type="application/json" id="...">
-// block before the first <script type="module"> tag in each target HTML file.
-//
-// Idempotent: any existing embedded-data blocks are removed before injection.
+// deploy.sh runs this after `npm run pages`, against the server's database. Each
+// page script reads its block by the scriptId below, so a renamed id leaves that
+// page with no first-paint data.
 //
 // Run:  npm run embed-data   or   node scripts/embed-initial-data.js
 
@@ -214,8 +212,9 @@ function queryMapForKey(mapKey) {
 // ── HTML injection ────────────────────────────────────────────────────────────
 
 /**
- * Remove any existing embedded-data <script> blocks from the HTML.
- * Matches <script type="application/json" id="...">...</script>.
+ * Remove the blocks of an earlier run, so that a second run does not add a copy.
+ * The match ends at the first </script>, so the data in a block must hold none
+ * (safeJsonStringify).
  */
 function removeExistingBlocks(html) {
   return html.replace(
@@ -225,11 +224,11 @@ function removeExistingBlocks(html) {
 }
 
 /**
- * Escape </script> sequences inside JSON to prevent prematurely
- * closing the script tag.
+ * Escaping only </ is not enough: text that holds <!--<script stops the closing
+ * tag from ending the block. JSON.parse turns \u003c back into <.
  */
 function safeJsonStringify(data) {
-  return JSON.stringify(data).replace(/<\//g, "<\\/");
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 /**

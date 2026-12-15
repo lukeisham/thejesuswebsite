@@ -3,6 +3,9 @@
 
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const express = require("express");
 
 const { createTestDb } = require("./helpers/db");
@@ -10,6 +13,14 @@ const { createTestDb } = require("./helpers/db");
 const testDb = createTestDb();
 const configPath = require.resolve("../config");
 require.cache[configPath] = { id: configPath, filename: configPath, loaded: true, exports: testDb };
+
+// The publish route writes a real page. Without this it lands in frontend/,
+// where a commit would publish it. Set before the routes are required.
+const { CONTENT_PAGES } = require("../config/content-pages");
+const pagesDir = fs.mkdtempSync(path.join(os.tmpdir(), "record-saves-test-"));
+for (const [type, page] of Object.entries(CONTENT_PAGES)) {
+  CONTENT_PAGES[type] = { ...page, outputDir: path.join(pagesDir, type) };
+}
 
 const auth = require("../middleware/auth");
 const { createTestServer, closeTestServer } = require("./helpers/test-server");
@@ -34,7 +45,10 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${started.port}`;
 });
 
-after(() => closeTestServer(server));
+after(async () => {
+  await closeTestServer(server);
+  fs.rmSync(pagesDir, { recursive: true, force: true });
+});
 
 beforeEach(() => {
   testDb.exec("DELETE FROM record_saves");
@@ -103,6 +117,7 @@ test("each kind of record is listed after it is made", async () => {
   testDb.exec("DELETE FROM record_saves");
   await post(`/collections/${collection.id}/evidence`, { evidence_id: a.id });
   await post(`/publish/evidence/${a.id}`);
+  assert.ok(fs.existsSync(path.join(pagesDir, "evidence", "a.html")));
   assert.deepEqual(rows(), [
     { record_type: "collections", record_id: collection.id, created_by: null, updated_by: "mary" },
     { record_type: "evidence", record_id: a.id, created_by: null, updated_by: "mary" },
