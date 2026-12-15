@@ -1068,3 +1068,15 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 - [ ] TEST-10 — `api/tests/guide-collections.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [ ] TEST-10 — `api/tests/guide-news-and-blog-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [ ] TEST-10 — `api/tests/guide-database-access.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] Unpublish a record on the live site: its address shows "not found" within a minute
+- [ ] Delete source: an uncited source goes; a cited one is refused with a message
+- [ ] Touch rule + CORE-5 — `api/models/mla-source.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/sources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/sources-route.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-mla-sources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-mla-sources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/sources.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-sources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Publish then unpublish a record on the live site: `/sitemap.xml` adds and then drops its address without a deploy
+- [ ] Touch rule + CORE-5 — `api/scripts/generate-sitemap.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/generate-sitemap.test.js`: comments give the why and the links, the guide matches the file

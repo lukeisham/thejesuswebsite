@@ -104,3 +104,105 @@
 - [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/figure-orientation.js`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `api/tests/figure-orientation.test.js`: comments give the why, no issue number
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/image-display.md`: purpose 40 words or fewer, matches the code
+
+## Validation: Pan and zoom for the timeline, map and arbor
+**Plan:** diagram-pan-zoom.md
+**Date:** 2026-12-15
+
+### Manual checks
+- [ ] Desktop, each of the three views: drag to every edge. Part of the diagram stays in view, and the drag back starts at once
+- [ ] Drag that starts on a dot, node or pin: the view moves and nothing opens. A plain click still opens it
+- [ ] Zoom buttons: the middle of the view stays in the middle
+- [ ] Back to start, `0` and `Home`: each returns the opening view, also on a zoomed map page
+- [ ] Keyboard: arrows pan, `+` and `-` zoom, Tab to an off-screen item brings it into view
+- [ ] Wheel: a plain wheel scrolls the page; Ctrl or Cmd wheel zooms at the pointer
+- [ ] Map: the picture and the pins move together at every zoom
+- [ ] Real phone: one-finger drag, two-finger pinch, lift one finger, turn the phone. No jump
+- [ ] Real phone: the page still scrolls past the diagram, and the address bar does not move the view
+- [ ] Timeline: era chips, stacks, heading band and detail panel still work
+
+### Code-review checks
+- [ ] SR-4 — no second copy of drag, clamp or zoom code under `timeline/`, `arbor/` or `maps/`
+- [ ] MOD-8 — `pan-zoom.js` imports nothing from a feature
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/base/variables.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-zoom.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-transform.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-nav.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-render.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-interactions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-era-heading-placement.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/cluster-logic/timeline-offsets.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/cluster-logic/tests/timeline-offsets.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/tests/timeline-era-heading-placement.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/tests/timeline-zoom.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/tests/timeline-transform.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/timeline.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/timeline/timeline-labels.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/components/timeline-era-headings.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/arbor/arbor-render.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/arbor/arbor-interactions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/arbor/arbor-data.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/arbor/tests/arbor-data.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/arbor.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/arbor.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/maps/maps-interactions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/maps/maps-render.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/maps/tests/maps-keyboard.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/maps/maps-canvas.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/foundations.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/animation.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content-patterns.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/early-life.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/galilee-ministry.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/judean-ministry.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/life.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/old-testament.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/passion-week.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/post-passion.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/pre-incarnation.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/[map_key].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/galilee.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/galilee/zoom-galilee.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/jerusalem.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/jerusalem/zoom-jerusalem.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/judea.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/judea/zoom-judea.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/levant.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/levant/zoom-levant.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/roman-empire.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/roman-empire/zoom-roman-empire.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-timeline.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/Website_guide.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/INDEX.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/timeline.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/arbor.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/maps.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/visual-placement.md`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-diagram-gestures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-timeline.test.js`: row 8 fails when a width switch comes back
+
+## Validation: Map tooltip position
+**Plan:** map-tooltip-position.md
+**Date:** 2026-12-15
+
+### Manual checks
+- [ ] Desktop, one map page: hover a pin near the middle. The tooltip shows within a pin width of the pin
+- [ ] Hover a pin at the right edge, then at the bottom edge, with the page scrolled down. The tooltip flips and stays inside the window
+- [ ] Open a second map page (a zoom page, for example `/evidence/maps/jerusalem/zoom-jerusalem.html`). The tooltip behaves the same
+- [ ] Real phone: touch and hold a pin. The tooltip shows next to the pin, not in a corner. It hides when you lift or drag
+
+### Code-review checks
+- [ ] JS-2 — `maps-tooltip-position.js`: an event with no point warns and does not set `NaN`
+- [ ] JS-7 — `maps-tooltip-position.js`: each export has `@param` and `@returns`
+- [ ] TEST-9 — `maps-tooltip-position.test.js`: imports the real module
+- [ ] AG-1 — `maps-interactions.js`: pan, zoom and keyboard code is unchanged
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/maps/maps-interactions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/maps/maps-render.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/components.md`: purpose statement in its cap, the Tooltip row matches the code
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/maps.md`: row 6 matches the code
+- [ ] Touch rule + CORE-5 — `api/tests/guide-maps.test.js`: comments give the why and the links
+- [ ] TEST-10 — `api/tests/guide-maps.test.js`: row 6 fails with the rule, file, line and guide path, and each scan finds all 11 pages
