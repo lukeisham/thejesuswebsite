@@ -199,3 +199,101 @@ describe(`${GUIDE} row 4: a changed map SVG has a new ?v= in a migration`, () =>
     });
   });
 }
+
+// ── Row 6: one fixed tooltip per map page, outside the viewport ─────────────
+
+describe(`${GUIDE} row 6: the map tooltip is fixed and outside #map-viewport`, () => {
+  const MAPS_PAGES_DIR = "frontend/evidence/maps";
+
+  /** Every .html page below the maps folder, as repo-relative paths. */
+  function mapPagesUnder(relDir) {
+    const out = [];
+    for (const entry of fs.readdirSync(path.join(REPO, relDir), { withFileTypes: true })) {
+      const rel = `${relDir}/${entry.name}`;
+      if (entry.isDirectory()) out.push(...mapPagesUnder(rel));
+      else if (entry.name.endsWith(".html")) out.push(rel);
+    }
+    return out;
+  }
+
+  // A map page is a page with a viewport; the overview index has none.
+  const mapPages = mapPagesUnder(MAPS_PAGES_DIR).filter((page) =>
+    read(page).includes('id="map-viewport"'),
+  );
+
+  test("finds all 11 map pages", () => {
+    assert.equal(
+      mapPages.length,
+      11,
+      `${GUIDE} row 6: found ${mapPages.length} map pages under ${MAPS_PAGES_DIR}/, not 11. The scan must find every map page, or a page escapes the checks below.`,
+    );
+  });
+
+  /** The character span of the element whose opening tag holds `id`, by div depth. */
+  function elementSpan(html, id) {
+    const idAt = html.indexOf(`id="${id}"`);
+    if (idAt === -1) return null;
+    const start = html.lastIndexOf("<div", idAt);
+    let depth = 0;
+    for (const tag of html.slice(start).matchAll(/<\/?div\b[^>]*>/g)) {
+      depth += tag[0].startsWith("</") ? -1 : 1;
+      if (depth === 0) return { start, end: start + tag.index + tag[0].length };
+    }
+    return { start, end: html.length };
+  }
+
+  for (const page of mapPages) {
+    test(`${page} has one #map-tooltip, in <main> and outside #map-viewport`, () => {
+      const html = read(page);
+      const tooltips = [...html.matchAll(/id="map-tooltip"/g)];
+      assert.equal(
+        tooltips.length,
+        1,
+        `${GUIDE} row 6: ${page} has ${tooltips.length} id="map-tooltip" elements. It needs exactly one.`,
+      );
+      const tooltipAt = tooltips[0].index;
+      const viewport = elementSpan(html, "map-viewport");
+      assert.ok(
+        viewport && (tooltipAt < viewport.start || tooltipAt >= viewport.end),
+        `${GUIDE} row 6: ${page} puts #map-tooltip inside #map-viewport. A transform on the viewport would change what position: fixed means, and the tooltip would show away from its pin.`,
+      );
+      const mainStart = html.indexOf("<main");
+      const mainEnd = html.indexOf("</main>");
+      assert.ok(
+        mainStart !== -1 && tooltipAt > mainStart && tooltipAt < mainEnd,
+        `${GUIDE} row 6: ${page} does not put #map-tooltip inside <main>.`,
+      );
+    });
+  }
+
+  test(".map-tooltip is position: fixed in maps-canvas.css", () => {
+    const rel = "frontend/assets/css/pages/maps/maps-canvas.css";
+    const block = read(rel).match(/\.map-tooltip\s*\{([^}]*)\}/);
+    assert.ok(block, `${GUIDE} row 6: ${rel} has no .map-tooltip rule.`);
+    assert.ok(
+      /position:\s*fixed/.test(block[1]),
+      `${GUIDE} row 6: .map-tooltip in ${rel} is not position: fixed, so left and top are not window coordinates and the tooltip shows away from its pin.`,
+    );
+  });
+
+  test("showTooltip positions from the window, never from mapContainer", () => {
+    const rel = "frontend/assets/js/maps/maps-interactions.js";
+    const code = blankComments(read(rel));
+    const start = code.indexOf("function showTooltip");
+    const end = code.indexOf("function hideTooltip");
+    assert.ok(
+      start !== -1 && end > start,
+      `${GUIDE} row 6: ${rel} has no showTooltip before hideTooltip.`,
+    );
+    const body = code.slice(start, end);
+    const line = code.slice(0, start).split("\n").length;
+    assert.ok(
+      !body.includes("mapContainer"),
+      `${GUIDE} row 6: showTooltip in ${rel}:${line} measures from mapContainer. The tooltip is position: fixed, so its left and top must be window coordinates from maps-tooltip-position.js.`,
+    );
+    assert.ok(
+      body.includes("eventPoint(") && body.includes("placeTooltip("),
+      `${GUIDE} row 6: showTooltip in ${rel}:${line} does not place the tooltip with eventPoint and placeTooltip from maps-tooltip-position.js.`,
+    );
+  });
+});

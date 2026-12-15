@@ -9,6 +9,7 @@
  */
 
 import { delegate } from "../utils/dom.js";
+import { eventPoint, placeTooltip } from "./maps-tooltip-position.js";
 
 // ─── DOM references ────────────────────────────────────────────────────────────
 
@@ -59,13 +60,16 @@ let panOriginY = 0;
 let tooltipTimer = null;
 
 /**
- * Show the tooltip for a pin.
+ * Show the tooltip for a pin, beside the pointer.
  *
- * @param {MouseEvent} e
+ * @param {MouseEvent|TouchEvent} e
  * @param {HTMLElement} pinEl
  */
 function showTooltip(e, pinEl) {
   if (!tooltipEl) return;
+
+  const point = eventPoint(e);
+  if (!point) return;
 
   const label = pinEl.dataset.label || "";
   const evidenceTitle = pinEl.dataset.evidenceTitle || "";
@@ -76,7 +80,7 @@ function showTooltip(e, pinEl) {
     return;
   }
 
-  tooltipEl.innerHTML = ""; // Clear previous content
+  tooltipEl.innerHTML = "";
 
   if (label) {
     const strong = document.createElement("strong");
@@ -93,22 +97,16 @@ function showTooltip(e, pinEl) {
   }
   tooltipEl.hidden = false;
 
-  // Position relative to the map container
-  const rect = mapContainer.getBoundingClientRect();
-  let left = e.clientX - rect.left + 16;
-  let top = e.clientY - rect.top - 8;
-
-  // Clamp within container
+  // `.map-tooltip` is `position: fixed` (maps-canvas.css) and sits
+  // outside `#map-viewport`, so left and top are window coordinates.
+  // Measuring from the map container instead puts the tooltip away
+  // from its pin whenever the container is offset or the page scrolls.
   const tooltipRect = tooltipEl.getBoundingClientRect();
-  if (left + tooltipRect.width > rect.width) {
-    left = e.clientX - rect.left - tooltipRect.width - 16;
-  }
-  if (top < 0) {
-    top = e.clientY - rect.top + 16;
-  }
-  if (top + tooltipRect.height > rect.height) {
-    top = e.clientY - rect.top - tooltipRect.height - 8;
-  }
+  const { left, top } = placeTooltip(
+    point,
+    { width: tooltipRect.width, height: tooltipRect.height },
+    { width: window.innerWidth, height: window.innerHeight },
+  );
 
   tooltipEl.style.left = `${left}px`;
   tooltipEl.style.top = `${top}px`;
@@ -202,12 +200,13 @@ function onPanEnd() {
 let teardowns = [];
 
 /**
- * Wire all interactions. Returns a teardown function that removes all listeners.
+ * Wire all interactions. Called by maps-render.js once the region
+ * page DOM exists; the returned teardown removes every listener.
  *
+ * @param {HTMLElement} [container] - Defaults to `#map-container`.
  * @returns {Function}
  */
 export function setupInteractions(container) {
-  // Cache DOM references
   mapContainer = container || document.getElementById("map-container");
   pinsLayer = document.getElementById("map-pins");
   tooltipEl = document.getElementById("map-tooltip");
@@ -231,7 +230,7 @@ export function setupInteractions(container) {
       }),
     );
 
-    // Touch tooltip for mobile (long-press shows tooltip before navigation)
+    // Touch has no hover, so touchstart stands in for mouseenter.
     teardowns.push(
       delegate(pinsLayer, ".map-pin", "touchstart", (e, pinEl) => {
         tooltipTimer = setTimeout(() => showTooltip(e, pinEl), 200);
@@ -244,7 +243,6 @@ export function setupInteractions(container) {
       }),
     );
 
-    // Cancel tooltip timer on scroll
     teardowns.push(
       delegate(pinsLayer, ".map-pin", "touchmove", () => {
         hideTooltip();
@@ -304,7 +302,6 @@ export function setupInteractions(container) {
     teardowns.push(() => zoomResetBtn.removeEventListener("click", zoomReset));
   }
 
-  // Keyboard shortcuts
   const onKeyDown = (e) => {
     if (e.key === "=" || e.key === "+") {
       e.preventDefault();
@@ -340,7 +337,6 @@ export function setupInteractions(container) {
       mapContainer.removeEventListener("mouseleave", onPanEnd),
     );
 
-    // Touch support
     const onTouchStart = (e) => {
       if (e.touches.length === 1) {
         onPanStart({

@@ -97,8 +97,6 @@ let pinsLayer = null;
 let loadingEl = null;
 /** @type {HTMLElement|null} */
 let emptyEl = null;
-/** @type {HTMLElement|null} */
-let tooltipEl = null;
 
 /**
  * Initialise cached DOM references for the region page.
@@ -109,7 +107,6 @@ export function initRegion() {
   pinsLayer = document.getElementById("map-pins");
   loadingEl = document.getElementById("loading-state");
   emptyEl = document.getElementById("empty-state");
-  tooltipEl = document.getElementById("map-tooltip");
 }
 
 /**
@@ -144,7 +141,6 @@ export function renderRegion(map) {
   }
 
   batchWrite(() => {
-    // Set the map image
     mapImageEl.src = map.image_path || "";
     mapImageEl.alt = map.description
       ? `Map of ${map.map_name} — ${map.description}`
@@ -152,7 +148,6 @@ export function renderRegion(map) {
         ? "First-century plan of Jerusalem showing the Temple Mount, walls, valleys, and districts"
         : `Map of ${map.map_name}`;
 
-    // Update page title
     document.getElementById("map-page-title").textContent =
       map.map_name || "Map";
 
@@ -170,8 +165,8 @@ export function renderRegion(map) {
     try {
       offsets = computePinOffsets(pins, getZoomLevel());
     } catch (err) {
-      // Defensive fallback: degrade to unclustered/overlapping pins rather
-      // than blocking rendering (see plan's Error notification section).
+      // Degrade to unclustered pins rather than blocking the render:
+      // overlapping pins still show the map.
       offsets = [];
     }
     for (let i = 0; i < pins.length; i++) {
@@ -179,10 +174,8 @@ export function renderRegion(map) {
       pinsLayer.appendChild(pinEl);
     }
 
-    // Render region nav links
     renderRegionNav(map.map_key);
 
-    // Visibility
     if (loadingEl) loadingEl.hidden = true;
     mapContainer.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
@@ -244,7 +237,6 @@ function createPinElement(pin, offset) {
     },
   });
 
-  // Label below the pin dot
   if (pin.label) {
     const labelEl = createElement(
       "span",
@@ -289,7 +281,6 @@ function renderRegionNav(currentKey) {
     );
   }
 
-  // Current label
   nav.appendChild(
     createElement("span", { className: "maps-nav-current" }, [
       MAP_LABELS[currentKey] || currentKey,
@@ -355,7 +346,6 @@ export async function initFromDataAttributes() {
   if (embedded && embedded.map_key) {
     mapData = embedded;
   } else {
-    // Fall back to live API fetch
     showRegionLoading();
 
     const { data, error } = await fetchMapByKey(mapKey);
@@ -371,7 +361,6 @@ export async function initFromDataAttributes() {
 
   renderRegion(mapData);
 
-  // Wire zoom/pan interactions
   setupInteractions();
 
   // Revalidate against live data in the background: an
@@ -389,7 +378,6 @@ export async function initFromDataAttributes() {
     },
   });
 
-  // Apply initial zoom if data-map-zoom is set
   const zoomAttr = document.body.dataset.mapZoom;
   if (zoomAttr) {
     const zoom = parseFloat(zoomAttr);
