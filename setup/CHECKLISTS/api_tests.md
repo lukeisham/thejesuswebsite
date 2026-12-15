@@ -108,3 +108,27 @@
 - [ ] Touch rule + CORE-5 — `api/models/relations/junctions.js`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `api/services/page-generator.js`: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-api-routes.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Timeline Lean Payload
+**Plan:** timeline-lean-payload.md
+**Date:** 2026-12-15
+
+### Manual checks
+- [ ] Curl `https://thejesuswebsite.org/api/timeline/nodes`: status 200, and no item holds a `description` key.
+- [ ] Curl `https://thejesuswebsite.org/api/timeline`: items still hold `description` (D-126), so AI agents are not affected.
+- [ ] The nodes response is smaller than the full response, and its `content-encoding` is gzip.
+- [ ] A second nodes request with `If-None-Match` set to the first `etag` answers 304.
+- [ ] Open `https://thejesuswebsite.org/evidence/timeline/life.html`: the dots draw, a hover shows the tooltip, a click opens the panel with its link. The network list shows `/timeline/nodes` and no `/timeline` alone.
+- [ ] An era page and the all-eras page place each node where they did before (offsets still present in the live data).
+
+### Code-review checks
+- [ ] API-5 — `getTimelineNodes` filters published rows in the model; the route forwards only `timeline_era`.
+- [ ] API-7 — `/nodes` is registered before `/:era`, with a comment that says why.
+- [ ] API-3 / API-6 — the new handler uses `try/catch`, logs method and path, and answers with `sendError`.
+- [ ] SQL-1 / SQL-9 — one prepared query, named columns, no `SELECT *`.
+- [ ] TEST-7 — the route test proves the draft boundary on `/timeline/nodes`.
+- [ ] MOD-3 — `getTimeline` is gone from `api.js` and from `public-data-access.md`.
+- [ ] Touch rule + CORE-5 — `api/models/timeline.model.js`, `api/routes/timeline.js`, `api/tests/timeline.test.js`, `api/tests/timeline-route.test.js`, `frontend/assets/js/api.js`, `frontend/assets/js/timeline/timeline-data.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/timeline.md`, `setup/ARCHITECTURE/public-data-access.md`: purpose statement in its cap, rows match the code
+- [ ] CORE-4 — the new decision row is in `setup/Decisions_log.md` and no other row changed.
+- [ ] TEST-10 — `api/tests/guide-timeline.test.js`: fails with the rule, file, line and guide path; each new check was proved to fail
