@@ -46,22 +46,45 @@ describe(`${GUIDE} row 1: pins are fanned by computePinOffsets`, () => {
   });
 });
 
-// ── Row 2: the generator and the checker read the same feature file ─────────
+// ── Row 2: each live SVG carries the MAP_VIEWBOXES viewBox ──────────────────
 
-describe(`${GUIDE} row 2: one feature file for the generator and the checker`, () => {
-  const featureFile = "ancient-features.geo.json";
+describe(`${GUIDE} row 2: each map SVG has the viewBox MAP_VIEWBOXES gives`, () => {
+  const { MAP_VIEWBOXES } = require("../lib/map-geo");
+  const mapsDir = "frontend/assets/images/maps";
 
-  test("geo-overlay.js and the checker's index.js both load the feature file through geo-overlay.js", () => {
-    const generator = "api/scripts/generate-maps/geo-overlay.js";
-    assert.ok(
-      blankComments(read(generator)).includes(`"${featureFile}"`),
-      `${GUIDE} row 2: ${generator} does not read ${featureFile}.`,
+  test("the scan finds five map SVGs", () => {
+    const svgFiles = fs.readdirSync(path.join(REPO, mapsDir)).filter((name) => name.endsWith(".svg"));
+    assert.equal(
+      svgFiles.length,
+      5,
+      `${GUIDE} row 2: found ${svgFiles.length} SVGs in ${mapsDir}/, not five. The scan must find every live map, or a map escapes the viewBox check.`,
     );
-    const checker = "api/scripts/check-maps/index.js";
-    const code = blankComments(read(checker));
+    assert.deepEqual(
+      svgFiles.map((name) => name.replace(/\.svg$/, "")).sort(),
+      Object.keys(MAP_VIEWBOXES).sort(),
+      `${GUIDE} row 2: ${mapsDir}/ and MAP_VIEWBOXES in api/lib/map-geo.js list different maps.`,
+    );
+  });
+
+  for (const [key, { width, height }] of Object.entries(MAP_VIEWBOXES)) {
+    test(`${key}.svg has viewBox="0 0 ${width} ${height}"`, () => {
+      const rel = `${mapsDir}/${key}.svg`;
+      const lines = read(rel).split("\n");
+      const line = lines.findIndex((text) => text.includes("viewBox=")) + 1;
+      assert.ok(
+        lines[line - 1]?.includes(`viewBox="0 0 ${width} ${height}"`),
+        `${GUIDE} row 2: ${rel}:${line} does not carry viewBox="0 0 ${width} ${height}" from MAP_VIEWBOXES in api/lib/map-geo.js. The map image is distorted or pins drift.`,
+      );
+    });
+  }
+
+  test("the pre-commit hook reads MAP_VIEWBOXES", () => {
+    const rel = ".githooks/pre-commit";
+    const lines = read(rel).split("\n");
+    const line = lines.findIndex((text) => text.includes("MAP_VIEWBOXES")) + 1;
     assert.ok(
-      /require\(\s*["']\.\.\/generate-maps\/geo-overlay["']\s*\)/.test(code) && code.includes("loadAncientFeatures"),
-      `${GUIDE} row 2: ${checker} does not load features through generate-maps/geo-overlay.js. It must judge the shapes that the generator draws.`,
+      line > 0 && read(rel).includes("api/lib/map-geo"),
+      `${GUIDE} row 2: ${rel} does not read MAP_VIEWBOXES from api/lib/map-geo.js, so a staged SVG is checked against no shared value.`,
     );
   });
 });
@@ -97,7 +120,7 @@ describe(`${GUIDE} row 3: the map-data block has each pin field that the rendere
 
 const crypto = require("crypto");
 
-// Row 4: the generator rewrites a map SVG at a stable URL, so the stored
+// Row 4: a map SVG changes at a stable URL, so the stored
 // maps.image_path must carry a new ?v= after every change, or returning
 // browsers keep the old artwork. A migration holds each ?v= (the latest one
 // wins). MAP_STAMPS records the SVG that each ?v= was shipped with. When an SVG
@@ -105,11 +128,11 @@ const crypto = require("crypto");
 // matches only after a migration bumps ?v=. It cannot see an update of the hash
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
-  galilee: { sha: "8771783b6f8f55d7", v: 3 },
-  jerusalem: { sha: "0fc7a910b1d7c7ef", v: 6 },
-  judea: { sha: "3a2f752f110a8d30", v: 3 },
-  levant: { sha: "0355bff6fcd00d5c", v: 3 },
-  "roman-empire": { sha: "2b82644521a105d1", v: 3 },
+  galilee: { sha: "5828770f4d83a85f", v: 4 },
+  jerusalem: { sha: "850154380f0bb919", v: 7 },
+  judea: { sha: "acd7357b94e76093", v: 4 },
+  levant: { sha: "8dbc19c260089417", v: 4 },
+  "roman-empire": { sha: "ea541fd3a0e7dd88", v: 4 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";
 const MIGRATIONS_DIR = "database/migrations";

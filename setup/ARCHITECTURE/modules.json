@@ -90,6 +90,7 @@
       "files": [
         "frontend/assets/js/maps/",
         "frontend/evidence/maps/",
+        "frontend/assets/images/maps/",
         "frontend/assets/css/pages/maps.css",
         "frontend/assets/css/pages/maps-pins.css",
         "frontend/assets/css/pages/maps/",
@@ -114,8 +115,6 @@
         "api/routes/maps.js",
         "api/models/map.model.js",
         "api/lib/map-geo.js",
-        "api/scripts/generate-maps/",
-        "api/scripts/check-maps/",
         "api/scripts/reanchor-pins.js",
         "admin/assets/js/cluster-logic-bridge/cluster-map-pins-bridge.js"
       ]

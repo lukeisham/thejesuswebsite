@@ -5,6 +5,7 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   MAP_BBOXES,
+  MAP_VIEWBOXES,
   latLngToPercent,
   percentToLatLng,
   isInBounds,
@@ -38,6 +39,18 @@ describe("MAP_BBOXES", () => {
         bbox.lat_min >= -90 && bbox.lat_max <= 90,
         `${key}: lat in range`,
       );
+    }
+  });
+});
+
+// ── MAP_VIEWBOXES structure ──────────────────────────────────────────────────
+
+describe("MAP_VIEWBOXES", () => {
+  test("has the same five keys as MAP_BBOXES, each with a positive size", () => {
+    assert.deepEqual(Object.keys(MAP_VIEWBOXES).sort(), Object.keys(MAP_BBOXES).sort());
+    for (const [key, viewBox] of Object.entries(MAP_VIEWBOXES)) {
+      assert.ok(viewBox.width > 0, `${key}: width > 0`);
+      assert.ok(viewBox.height > 0, `${key}: height > 0`);
     }
   });
 });

@@ -16,7 +16,6 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `GeoLite2-Country-Blocks-IPv4.csv`, `GeoLite2-Country-Locations-en.csv` | `snapshot` | MaxMind, placed on the server by hand |
 | Passage text | `service` | ESV API |
 | Article text, paragraph labels and model files | `service` | Wikipedia, Jev, DeepSeek and Hugging Face, to offline scoring |
-| Map shapes | `service` | Natural Earth, to offline map drawing |
 
 ## 2. Exposes
 
@@ -48,7 +47,6 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `https://api.typesafe.ai/v1/systemone` | `service` | Outside (Jev), called by Wikipedia algorithm |
 | `https://api.deepseek.com` | `service` | Outside (DeepSeek), called by Wikipedia algorithm |
 | `https://huggingface.co/` | `service` | Outside (Hugging Face), called by Wikipedia algorithm |
-| `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/` | `service` | Outside (Natural Earth), called by Maps |
 | `https://www.youtube-nocookie.com` | `service` | Outside (YouTube), called by Video embed |
 
 ## 4. Cross-app behaviour

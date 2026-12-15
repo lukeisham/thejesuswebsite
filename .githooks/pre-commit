@@ -30,20 +30,20 @@
 # [pre-commit: Map SVG Integrity Check]
 #
 # Purpose: reject commits that replace a map SVG with a machine export from
-# a GIS or illustration tool (the failure mode of commit 1a2313f, where a
-# hand-crafted SVG was replaced by a 1-line minified export with the wrong
-# viewBox, no parchment filter, and auto-generated clipPath hex IDs).
-# The map SVGs are output of api/scripts/generate-maps/index.js, so the
-# expected values come from that generator, not from a fixed number. The
+# a GIS or illustration tool: a 1-line minified export with the wrong
+# viewBox, no parchment filter, and auto-generated clipPath hex IDs.
+# The map SVGs are hand-drawn artwork, so there is no generator to re-run;
+# the expected viewBox of each map lives in MAP_VIEWBOXES in
+# api/lib/map-geo.js, the same export the pin maths sits beside. The
 # check runs on any staged change to a file under frontend/assets/images/maps/
 # and validates:
 #   - File has at least MIN_MAP_LINES lines (a minified export has one)
-#   - viewBox equals the viewBox of that map in
-#     api/scripts/generate-maps/map-configs.js
+#   - viewBox equals the MAP_VIEWBOXES value for that map
 #   - Contains the parchment texture filter
 #   - Does NOT contain machine-generated clipPath hex-ID markers
-# If you change a viewBox in map-configs.js, regenerate the SVG in the same
-# commit, or this check blocks the commit.
+# A failure is fixed by correcting the SVG file itself, or, when the map
+# is deliberately redrawn at a new size, by changing MAP_VIEWBOXES and
+# the SVG in the same commit.
 #
 # Bypass in emergencies with `git commit --no-verify`.
 
@@ -105,8 +105,8 @@ fi  # completed_dir exists
 # ═══════════════════════════════════════════════════════════════════════════════
 
 map_dir="frontend/assets/images/maps"
-# Generated maps are short: the smallest has about 30 lines. A minified
-# export is one line.
+# The hand-drawn maps run to dozens of lines each. A minified export
+# is one line.
 MIN_MAP_LINES=10
 map_blocked=0
 map_report=""
@@ -132,19 +132,19 @@ if [ -n "$staged_maps" ]; then
 "
         fi
 
-        # Check 2 — viewBox equals the one the generator config gives this map.
+        # Check 2 — viewBox equals the MAP_VIEWBOXES value for this map.
         map_key=$(basename "$svg" .svg)
-        expected_vb=$(node -e 'const c = require("./api/scripts/generate-maps/map-configs").MAP_CONFIGS[process.argv[1]]; if (c) console.log([c.viewBox.x, c.viewBox.y, c.viewBox.width, c.viewBox.height].join(" "))' "$map_key" 2>/dev/null)
+        expected_vb=$(node -e 'const v = require("./api/lib/map-geo").MAP_VIEWBOXES[process.argv[1]]; if (v) console.log(["0", "0", v.width, v.height].join(" "))' "$map_key" 2>/dev/null)
         if [ -z "$expected_vb" ]; then
-            failures="${failures}    no entry for \"$map_key\" in api/scripts/generate-maps/map-configs.js
+            failures="${failures}    no entry for \"$map_key\" in MAP_VIEWBOXES in api/lib/map-geo.js
 "
         elif ! echo "$content" | head -5 | grep -q "viewBox=\"$expected_vb\""; then
             vb=$(echo "$content" | grep -o 'viewBox="[^"]*"' | head -1)
-            failures="${failures}    viewBox: ${vb:-missing} (expected viewBox=\"$expected_vb\" from map-configs.js)
+            failures="${failures}    viewBox: ${vb:-missing} (expected viewBox=\"$expected_vb\" from MAP_VIEWBOXES in api/lib/map-geo.js)
 "
         fi
 
-        # Check 3 — parchment texture filter (the generator always writes it).
+        # Check 3 — parchment texture filter (every hand-drawn map carries it).
         if ! echo "$content" | grep -q '<filter id="parchment-texture"'; then
             failures="${failures}    missing <filter id=\"parchment-texture\">
 "
@@ -173,11 +173,11 @@ fi
 # Purpose: reject commits that introduce a new numeric-prefix collision in
 # database/migrations/ (schema_migrations keys on filename, so two files
 # sharing a prefix like "045_*" can both apply and silently shadow each
-# other's intent). See setup/ISSUES/issues.md #203.
+# other's intent).
 #
 # The repo already has one known, deliberate collision — 008_* — documented
-# with header comments in both files as a MIG-2 exception (see
-# vibe-coding-review-2026-08-08.md §4). That pair is explicitly allowlisted
+# with header comments in both files as a MIG-2 exception. That pair is
+# explicitly allowlisted
 # below so this check can be a simple "any duplicate prefix" scan over the
 # full directory (not just staged files) without breaking on repo state that
 # already exists and is intentionally grandfathered in.
@@ -241,17 +241,17 @@ if [ $map_blocked -ne 0 ]; then
     echo "── Map SVG Integrity ─────────────────────────────────────────────"
     echo ""
     echo "The following staged map SVG(s) failed structural checks and appear"
-    echo "to be machine exports from a GIS or illustration tool, not output of"
-    echo "api/scripts/generate-maps/index.js:"
+    echo "to be machine exports from a GIS or illustration tool, not the"
+    echo "hand-drawn artwork the site carries:"
     echo ""
     printf '%s' "$map_report"
     echo "A map SVG must have:"
     echo "  - at least $MIN_MAP_LINES lines"
-    echo "  - the viewBox that map-configs.js gives that map"
+    echo "  - the viewBox that MAP_VIEWBOXES in api/lib/map-geo.js gives that map"
     echo "  - a <filter id=\"parchment-texture\"> element"
     echo "  - no machine-generated clipPath hex IDs"
     echo ""
-    echo "Regenerate the file with: node api/scripts/generate-maps/index.js"
+    echo "Fix the SVG file itself; the maps are hand-drawn and no generator re-creates them."
     echo ""
 fi
 

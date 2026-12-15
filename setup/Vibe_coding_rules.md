@@ -622,8 +622,8 @@ HTML-1 to HTML-5 are general practice. See *IDs Without a Rule Here*.
 
 **HTML-6 — Escape everything interpolated.**
 Text from the database that goes into a page is escaped before insertion. In the browser, follow
-JS-6. In `api/`, HTML built as strings (static pages in `api/services/page-generator.js`, map SVGs
-in `api/scripts/generate-maps/`) escapes every value with the shared server-side `escapeHTML()`.
+JS-6. In `api/`, HTML built as strings (static pages in `api/services/page-generator.js`)
+escapes every value with the shared server-side `escapeHTML()`.
 
 ## SVG Rules
 

@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<!-- Jerusalem c. AD 30, detailed redraw.
+     Same bbox/viewBox as frontend/assets/images/maps/jerusalem.svg so pins still line up:
+     lon 35.216-35.248, lat 31.7625-31.7895 -> 0 0 1000 1000; 100 units ~ 300 m.
+     Walls and structures drawn at true scale from modern coordinates, with the wall courses
+     after Shepherd, Historical Atlas (1911), Plan of Jerusalem (after H. Guthe), and the
+     Britannica 11th ed. (1911) vol. 24 p. 656 plan; the Second Wall's course is debated. -->
 <defs>
 <filter id="parchment-texture">
 <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
@@ -8,204 +14,164 @@
 </defs>
 <rect x="0" y="0" width="1000" height="1000" fill="#F8F5F0"/>
 <rect x="0" y="0" width="1000" height="1000" fill="#F1EDE4"/>
-<circle cx="844" cy="389" r="28" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
-<text x="844" y="356" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#8B7A6D">Mt. of Olives</text>
-<circle cx="375" cy="574" r="22" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
-<text x="375" y="547" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#8B7A6D">Western Hill</text>
-<!--
-  Hand-drawn overlay: jerusalem — Second-Temple-period city plan
-  Traced from the public-domain Britannica 1911 "Plan of Jerusalem"
-  and OpenBible.info CC-BY topography overlay.
-
-  GEOREFERENCING — anchor points projected from WGS84 to viewBox space:
-    bbox:  lon 35.216–35.248, lat 31.7625–31.7895  →  viewBox 0 0 1000 1000
-    x = (lon - 35.216) / 0.032 * 1000
-    y = (31.7895 - lat) / 0.027 * 1000
-
-    Temple Mount centre (Dome of the Rock)   35.2354, 31.7780  →  x=606  y=426
-    Golgotha (Church of the Holy Sepulchre)  35.2296, 31.7784  →  x=425  y=411
-    City of David                            35.2350, 31.7730  →  x=594  y=611
-    Herod's Palace / Citadel (Jaffa Gate)    35.2278, 31.7761  →  x=369  y=496
-    Antonia Fortress (NW Temple Mount)       35.2340, 31.7800  →  x=563  y=352
-    Mount of Olives summit                   35.2430, 31.7790  →  x=844  y=389
-    Gethsemane (foot of Mt. of Olives)       35.2395, 31.7795  →  x=734  y=370
-    Pool of Siloam (SE tip, City of David)   35.2345, 31.7690  →  x=578  y=759
-    Upper Room (traditional, Mount Zion)     35.2289, 31.7719  →  x=403  y=652
-    Kidron Valley (east of Temple Mount)     ~35.238          →  x≈688
-    Hinnom Valley (south of western hill)    ~35.222–35.238   →  x≈375–688 at y≈685
-
-  Structures are drawn at a readable symbolic scale (3–5× true size),
-  centred at their correct projected positions.
-
-  Feature labels use the small-feature style: text-anchor="middle"
-  font-family="Georgia, serif" font-style="italic" font-size="9|8"
-  fill="#8B7A6D" (matches the SVG builder's hill-label style).
-
-  Licence:  Britannica 1911 is PD.  Topography from OpenBible.info (CC BY 4.0).
-            Attribution rendered separately by the SVG builder.
-            Cities/sites come from map_pins via the admin editor — they are
-            NOT baked into this overlay (per established convention).
--->
-<g id="overlay-jerusalem">
-
-  <!-- Scale-and-sources legend, top-left (x 30–195 y 30–170, clear of the
-       compass rose at top-right). Scale bar: 100 units = 300 m. -->
-  <g id="legend-box">
-    <rect x="30" y="30" width="165" height="140" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
-    <text x="112.5" y="48" text-anchor="middle" font-family="Georgia, serif" font-size="10" font-weight="bold" letter-spacing="0.1em" fill="#5C4E3D">Scale &amp; Sources</text>
-    <line x1="40" y1="55" x2="185" y2="55" stroke="#8B7D6B" stroke-width="0.5" opacity="0.5"/>
-    <line x1="45" y1="75" x2="145" y2="75" stroke="#5C4E3D" stroke-width="1.2"/>
-    <line x1="45" y1="70" x2="45" y2="80" stroke="#5C4E3D" stroke-width="1.2"/>
-    <line x1="145" y1="70" x2="145" y2="80" stroke="#5C4E3D" stroke-width="1.2"/>
-    <line x1="78.33" y1="72" x2="78.33" y2="78" stroke="#5C4E3D" stroke-width="0.8"/>
-    <line x1="111.67" y1="72" x2="111.67" y2="78" stroke="#5C4E3D" stroke-width="0.8"/>
-    <text x="95" y="93" text-anchor="middle" font-family="Georgia, serif" font-size="8" fill="#5C4E3D">300 m</text>
-    <text x="95" y="104" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="7" fill="#7A7066">0.19 mi</text>
-    <text x="38" y="122" font-family="Georgia, serif" font-style="italic" font-size="5.5" fill="#7A7066">
-      <tspan x="38" dy="0">Sources: Britannica 1911</tspan>
-      <tspan x="38" dy="8">(public domain) &#183; OpenBible.info</tspan>
-      <tspan x="38" dy="8">(CC BY 4.0) &#183; Bible-Geocoding-Data</tspan>
-      <tspan x="38" dy="8">(CC BY 4.0)</tspan>
-    </text>
-  </g>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Temple Mount platform (Herodian enlargement, ~300 m N–S × ~150 m E–W)
-       Drawn ~4× true scale for readability, centred at projected (606,426).
-       ════════════════════════════════════════════════════════════════════ -->
-  <rect x="571" y="396" width="70" height="60" rx="2" fill="none" stroke="#8B7D6B" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="575" y="400" width="62" height="52" rx="1" fill="rgba(241,237,228,0.35)" stroke="none"/>
-
-  <!-- Temple inner courts / Holy of Holies hint -->
-  <rect x="591" y="408" width="28" height="36" rx="1" fill="none" stroke="#8B7D6B" stroke-width="1" stroke-dasharray="2,2"/>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Antonia Fortress (NW corner of Temple Mount platform)
-       ════════════════════════════════════════════════════════════════════ -->
-  <rect x="550" y="336" width="26" height="18" rx="1" fill="rgba(241,237,228,0.5)" stroke="#8B7D6B" stroke-width="1.5" stroke-linejoin="round"/>
-  <text x="563" y="330" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#8B7A6D">Antonia</text>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       First Wall — original Hasmonean / Herodian circuit
-       Encloses the western hill (Upper City), the Tyropoeon Valley crossing,
-       and the City of David spur south of the Temple Mount.
-       ════════════════════════════════════════════════════════════════════ -->
-  <g fill="none" stroke="#8B7D6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Western arc: from Citadel (369,496) south along western hill -->
-    <polyline points="369,496 359,574 350,648 344,722 375,778"/>
-    <!-- Southern arc: east across Tyropoeon Valley toward Temple Mount -->
-    <polyline points="375,778 453,796 531,789 594,767 625,722"/>
-    <!-- City of David spur: south from Temple Mount SE, then loop back -->
-    <polyline points="656,500 672,574 688,648 672,722 625,778"/>
-    <polyline points="625,778 594,770 578,757"/>
-    <!-- Northern return: from Citadel east along northern edge of Upper City -->
-    <polyline points="369,496 422,470 484,444 547,426"/>
-  </g>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Second Wall — northern extension (Hasmonean/Herodian, standing in
-       Jesus' time).  Ran from the NW Temple Mount area, curved west then
-       south, enclosing the commercial quarter and Golgotha area.
-       ════════════════════════════════════════════════════════════════════ -->
-  <g fill="none" stroke="#A89680" stroke-width="1.8" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="547,426 531,370 484,315 406,278 344,270 297,296 266,352 266,407"/>
-    <polyline points="266,407 281,444 313,470 369,496"/>
-  </g>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Golgotha marker — small cross-hatch at the traditional site
-       (Church of the Holy Sepulchre, projected at 425,411).
-       ════════════════════════════════════════════════════════════════════ -->
-  <g fill="none" stroke="#8B7D6B" stroke-width="1.5" stroke-linecap="round">
-    <line x1="420" y1="411" x2="430" y2="411"/>
-    <line x1="425" y1="406" x2="425" y2="416"/>
-  </g>
-  <circle cx="425" cy="411" r="5" fill="none" stroke="#8B7D6B" stroke-width="0.8"/>
-  <text x="425" y="390" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#8B7A6D">Golgotha</text>
-
-  <!-- Herod's Palace marker (Citadel / Jaffa Gate area, projected 369,496).
-       Label nudged to x=315,y=505 from the requested 369,510: the First
-       Wall's western arc passes ~x=367 at y=510, right under the label. -->
-  <rect x="363" y="490" width="12" height="12" rx="1" fill="none" stroke="#8B7D6B" stroke-width="1.5" stroke-linejoin="round"/>
-  <rect x="365" y="492" width="8" height="8" rx="1" fill="rgba(241,237,228,0.4)" stroke="none"/>
-  <text x="315" y="505" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9" fill="#8B7A6D">Herod's Palace</text>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Kidron Valley (east of Temple Mount and City of David)
-       Runs N–S between the Temple Mount and the Mount of Olives,
-       continuing southward toward the Dead Sea.
-       ════════════════════════════════════════════════════════════════════ -->
-  <polyline points="688,-50 688,100 688,250 688,400 688,550 688,700 688,850 688,1050" fill="none" stroke="#7A8B6D" stroke-width="1.5" stroke-dasharray="6,3" stroke-linecap="round"/>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Hinnom Valley (south of the western hill and City of David)
-       Begins west of the city, runs east then south to meet the Kidron.
-       ════════════════════════════════════════════════════════════════════ -->
-  <polyline points="-30,796 125,796 281,796 438,796 594,796 688,796" fill="none" stroke="#7A8B6D" stroke-width="1.5" stroke-dasharray="6,3" stroke-linecap="round"/>
-  <!-- Southern continuation where Hinnom meets Kidron -->
-  <polyline points="688,796 688,850 688,907 688,964 688,1020" fill="none" stroke="#7A8B6D" stroke-width="1.5" stroke-dasharray="6,3" stroke-linecap="round"/>
-
-  <!-- Pool of Siloam — SE tip of the City of David (projected 578,759). -->
-  <ellipse cx="578" cy="759" rx="6" ry="8" fill="none" stroke="#7A8B6D" stroke-width="1.2" stroke-dasharray="2,2"/>
-  <text x="578" y="775" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="8" fill="#8B7A6D">Pool of Siloam</text>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Mount of Olives ridgeline (east of the Kidron Valley)
-       ════════════════════════════════════════════════════════════════════ -->
-  <g fill="none" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="2,4" stroke-linecap="round">
-    <polyline points="844,-50 844,100 844,250 844,400 844,550 844,700 844,850 844,1050"/>
-  </g>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Western hill ridgeline (Upper City spine)
-       ════════════════════════════════════════════════════════════════════ -->
-  <g fill="none" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="2,4" stroke-linecap="round">
-    <polyline points="375,278 375,426 375,574 375,722 375,870"/>
-  </g>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Ancient road approaches (stylized, anchored to projected directions)
-       ════════════════════════════════════════════════════════════════════ -->
-  <g fill="none" stroke="#A89680" stroke-width="1" stroke-dasharray="4,4" stroke-linecap="round">
-    <!-- From the north (Samaria / Galilee road, entering via Damascus Gate area) -->
-    <polyline points="469,-50 469,150 469,260"/>
-    <!-- From the east — Bethany / Jericho road, crossing the Kidron -->
-    <polyline points="1050,426 906,426 813,426 750,426"/>
-    <!-- From the south — Bethlehem / Hebron road -->
-    <polyline points="594,1050 594,900 594,800 594,722"/>
-    <!-- From the west — Jaffa / Emmaus road -->
-    <polyline points="-50,500 63,500 250,500"/>
-  </g>
-
-  <!-- Gethsemane — foot of the Mt. of Olives, east of the Kidron (734,370). -->
-  <circle cx="734" cy="370" r="4" fill="none" stroke="#8B7D6B" stroke-width="1.2"/>
-  <text x="734" y="355" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="8" fill="#8B7A6D">Gethsemane</text>
-
-  <!-- Bethany off-map indicator, rotated 14° cw about the tail (970,678)
-       to point ESE (bearing ≈104°, the true bearing to Bethany).
-       Bethany ≈ 2.5 km from the Temple Mount (great-circle distance). -->
-  <g fill="none" stroke="#8B7D6B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(14, 970, 678)">
-    <line x1="970" y1="678" x2="990" y2="678"/>
-    <polyline points="985,673 993,678 985,683"/>
-  </g>
-  <text x="960" y="670" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#8B7A6D">Bethany ≈ 2.5 km</text>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       Attribution line — rendered by the SVG builder per map config.
-       (Topography: OpenBible.info CC BY 4.0 · Plan after Britannica 1911)
-       ════════════════════════════════════════════════════════════════════ -->
-
+<g id="terrain">
+<ellipse cx="928.1" cy="418.5" rx="32" ry="72" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<ellipse cx="756.3" cy="759.3" rx="30" ry="26" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<ellipse cx="531.2" cy="233.3" rx="42" ry="30" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<ellipse cx="409.4" cy="592.6" rx="34" ry="70" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<g fill="none" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="2,4" stroke-linecap="round">
+<path d="M875.0,-37.0 C880.2,-9.3 897.9,77.2 906.2,129.6 C914.6,182.1 921.4,229.6 925.0,277.8 C928.6,325.9 931.8,374.1 928.1,418.5 C924.5,463.0 917.2,503.1 903.1,544.4 C889.1,585.8 864.1,632.1 843.8,666.7 C823.4,701.2 796.9,722.8 781.2,751.9 C765.6,780.9 755.2,825.9 750.0,840.7"/>
+<path d="M403.1,444.4 C404.7,458.6 410.4,501.9 412.5,529.6 C414.6,557.4 416.7,585.2 415.6,611.1 C414.6,637.0 407.8,672.8 406.2,685.2"/>
 </g>
-<text x="606" y="386" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-style="normal" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">TEMPLE MOUNT</text>
-<text x="369" y="486" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-style="normal" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">UPPER CITY</text>
-<text x="531" y="722" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-style="normal" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">LOWER CITY</text>
-<text x="594" y="621" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-style="normal" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">CITY OF DAVID</text>
-<text x="688" y="537" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(8, 688, 537)">KIDRON VALLEY</text>
-<text x="375" y="685" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(-12, 375, 685)">HINNOM VALLEY</text>
-<text x="844" y="359" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.1em" fill="#8B7A6D">MOUNT OF OLIVES</text>
+<path d="M706.2,-37.0 C710.0,-24.8 723.5,22.5 728.7,36.7 C734.0,50.8 734.8,41.4 737.5,47.8 C740.2,54.2 744.7,65.2 744.7,75.2 C744.7,85.2 741.1,96.2 737.5,107.8 C733.9,119.3 726.3,131.9 722.8,144.4 C719.3,157.0 715.7,168.8 716.6,183.3 C717.4,197.8 723.2,216.5 727.8,231.5 C732.4,246.5 742.7,258.8 744.4,273.3 C746.1,287.8 741.4,307.2 738.1,318.5 C734.8,329.9 729.0,334.1 724.7,341.5 C720.4,348.9 715.0,350.7 712.5,363.0 C710.0,375.2 711.2,397.2 709.7,414.8 C708.2,432.5 704.1,451.4 703.4,468.9 C702.8,486.4 708.9,506.6 705.6,520.0 C702.4,533.4 691.2,539.2 684.1,549.3 C676.9,559.3 667.1,571.3 662.5,580.4 C657.9,589.4 659.7,588.1 656.6,603.7 C653.4,619.3 647.9,656.8 643.4,674.1 C639.0,691.4 634.8,696.0 629.7,707.4 C624.5,718.8 617.2,731.5 612.5,742.6 C607.8,753.7 602.2,763.0 601.6,774.1 C600.9,785.2 605.1,798.7 608.4,809.3 C611.8,819.8 616.3,827.1 621.9,837.4 C627.4,847.7 635.6,860.6 641.9,871.1 C648.1,881.6 650.9,889.6 659.4,900.4 C667.9,911.1 679.4,924.6 692.8,935.6 C706.2,946.5 720.1,959.3 740.0,965.9 C759.9,972.6 800.4,974.0 812.5,975.6" fill="none" stroke="rgba(122,139,109,0.10)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M109.4,370.4 C125.0,382.1 177.1,419.1 203.1,440.7 C229.2,462.3 249.0,480.9 265.6,500.0 C282.3,519.1 293.8,537.0 303.1,555.6 C312.5,574.1 318.2,593.2 321.9,611.1 C325.5,629.0 326.0,646.9 325.0,663.0 C324.0,679.0 314.1,692.6 315.6,707.4 C317.2,722.2 324.0,740.7 334.4,751.9 C344.8,763.0 360.9,770.4 378.1,774.1 C395.3,777.8 418.2,773.5 437.5,774.1 C456.8,774.7 476.0,775.3 493.7,777.8 C511.5,780.2 529.2,784.0 543.8,788.9 C558.3,793.8 568.2,800.6 581.2,807.4 C594.3,814.2 615.1,825.9 621.9,829.6" fill="none" stroke="rgba(122,139,109,0.10)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M431.2,92.6 C433.3,114.2 439.6,186.4 443.8,222.2 C447.9,258.0 450.0,285.8 456.3,307.4 C462.5,329.0 472.9,337.0 481.2,351.9 C489.6,366.7 497.9,382.1 506.2,396.3 C514.6,410.5 524.0,422.8 531.2,437.0 C538.5,451.2 544.8,464.8 550.0,481.5 C555.2,498.1 558.3,518.5 562.5,537.0 C566.7,555.6 571.4,574.1 575.0,592.6 C578.6,611.1 581.2,631.5 584.4,648.1 C587.5,664.8 590.1,680.2 593.7,692.6 C597.4,704.9 603.1,713.9 606.2,722.2 C609.4,730.6 611.5,739.2 612.5,742.6" fill="none" stroke="rgba(122,139,109,0.10)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M706.2,-37.0 C710.0,-24.8 723.5,22.5 728.7,36.7 C734.0,50.8 734.8,41.4 737.5,47.8 C740.2,54.2 744.7,65.2 744.7,75.2 C744.7,85.2 741.1,96.2 737.5,107.8 C733.9,119.3 726.3,131.9 722.8,144.4 C719.3,157.0 715.7,168.8 716.6,183.3 C717.4,197.8 723.2,216.5 727.8,231.5 C732.4,246.5 742.7,258.8 744.4,273.3 C746.1,287.8 741.4,307.2 738.1,318.5 C734.8,329.9 729.0,334.1 724.7,341.5 C720.4,348.9 715.0,350.7 712.5,363.0 C710.0,375.2 711.2,397.2 709.7,414.8 C708.2,432.5 704.1,451.4 703.4,468.9 C702.8,486.4 708.9,506.6 705.6,520.0 C702.4,533.4 691.2,539.2 684.1,549.3 C676.9,559.3 667.1,571.3 662.5,580.4 C657.9,589.4 659.7,588.1 656.6,603.7 C653.4,619.3 647.9,656.8 643.4,674.1 C639.0,691.4 634.8,696.0 629.7,707.4 C624.5,718.8 617.2,731.5 612.5,742.6 C607.8,753.7 602.2,763.0 601.6,774.1 C600.9,785.2 605.1,798.7 608.4,809.3 C611.8,819.8 616.3,827.1 621.9,837.4 C627.4,847.7 635.6,860.6 641.9,871.1 C648.1,881.6 650.9,889.6 659.4,900.4 C667.9,911.1 679.4,924.6 692.8,935.6 C706.2,946.5 720.1,959.3 740.0,965.9 C759.9,972.6 800.4,974.0 812.5,975.6" fill="none" stroke="#7A8B6D" stroke-width="1.5" stroke-dasharray="6,3" stroke-linecap="round"/>
+<path d="M109.4,370.4 C125.0,382.1 177.1,419.1 203.1,440.7 C229.2,462.3 249.0,480.9 265.6,500.0 C282.3,519.1 293.8,537.0 303.1,555.6 C312.5,574.1 318.2,593.2 321.9,611.1 C325.5,629.0 326.0,646.9 325.0,663.0 C324.0,679.0 314.1,692.6 315.6,707.4 C317.2,722.2 324.0,740.7 334.4,751.9 C344.8,763.0 360.9,770.4 378.1,774.1 C395.3,777.8 418.2,773.5 437.5,774.1 C456.8,774.7 476.0,775.3 493.7,777.8 C511.5,780.2 529.2,784.0 543.8,788.9 C558.3,793.8 568.2,800.6 581.2,807.4 C594.3,814.2 615.1,825.9 621.9,829.6" fill="none" stroke="#7A8B6D" stroke-width="1.5" stroke-dasharray="6,3" stroke-linecap="round"/>
+<path d="M431.2,92.6 C433.3,114.2 439.6,186.4 443.8,222.2 C447.9,258.0 450.0,285.8 456.3,307.4 C462.5,329.0 472.9,337.0 481.2,351.9 C489.6,366.7 497.9,382.1 506.2,396.3 C514.6,410.5 524.0,422.8 531.2,437.0 C538.5,451.2 544.8,464.8 550.0,481.5 C555.2,498.1 558.3,518.5 562.5,537.0 C566.7,555.6 571.4,574.1 575.0,592.6 C578.6,611.1 581.2,631.5 584.4,648.1 C587.5,664.8 590.1,680.2 593.7,692.6 C597.4,704.9 603.1,713.9 606.2,722.2 C609.4,730.6 611.5,739.2 612.5,742.6" fill="none" stroke="#7A8B6D" stroke-width="1" stroke-dasharray="4,3" stroke-linecap="round" opacity="0.8"/>
+</g>
+<polygon points="378.1,481.5 371.9,529.6 368.8,581.5 365.6,629.6 371.9,677.8 384.4,700.0 421.9,722.2 468.8,733.3 515.6,737.0 562.5,737.0 590.6,733.3 606.2,722.2 612.5,692.6 615.6,659.3 625.0,611.1 637.5,566.7 650.0,537.0 662.5,518.5 662.5,518.5 665.6,363.0 568.8,337.0 571.2,459.3 543.8,466.7 518.7,477.8 493.7,485.2 462.5,483.3 421.9,481.5 378.1,481.5" fill="rgba(226,216,198,0.35)" stroke="none"/>
+<polygon points="390.6,477.8 387.5,422.2 443.8,422.2 450.0,363.0 493.7,340.7 543.8,329.6 568.8,340.7 571.2,459.3 515.6,470.4 468.8,474.1 421.9,477.8" fill="rgba(226,216,198,0.22)" stroke="none"/>
+<g fill="none" stroke="#A89680" stroke-width="1.2" stroke-dasharray="6,4" stroke-linecap="round">
+<path d="M450.0,363.0 C451.0,348.8 455.2,310.5 456.3,277.8 C457.3,245.1 459.4,203.7 456.3,166.7 C453.1,129.6 442.7,89.5 437.5,55.6 C432.3,21.6 427.1,-21.6 425.0,-37.0"/>
+<path d="M378.1,470.4 C367.2,466.0 336.5,453.7 312.5,444.4 C288.5,435.2 263.0,424.1 234.4,414.8 C205.7,405.6 184.9,400.6 140.6,388.9 C96.4,377.2 -2.6,351.9 -31.2,344.4"/>
+<path d="M384.4,700.0 C380.7,705.6 373.4,717.3 362.5,733.3 C351.6,749.4 333.3,770.4 318.7,796.3 C304.2,822.2 287.5,848.8 275.0,888.9 C262.5,929.0 249.0,1012.3 243.7,1037.0"/>
+<path d="M665.6,407.4 C673.4,408.6 698.4,412.3 712.5,414.8 C726.6,417.3 734.4,415.4 750.0,422.2 C765.6,429.0 786.5,441.4 806.2,455.6 C826.0,469.8 851.0,491.4 868.7,507.4 C886.5,523.5 900.0,542.0 912.5,551.9 C925.0,561.7 938.5,564.2 943.8,566.7"/>
+</g>
+<g id="water">
+<rect x="603.1" y="281.5" width="12.5" height="25.9" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<rect x="615.6" y="285.2" width="12.5" height="25.9" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<rect x="528.1" y="325.9" width="12.5" height="14.8" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<rect x="393.7" y="433.3" width="21.9" height="22.2" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<rect x="315.6" y="625.9" width="21.9" height="55.6" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<rect x="581.2" y="692.6" width="21.9" height="18.5" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<circle cx="636.9" cy="614.1" r="3.5" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<path d="M636.9,614.1 C634.4,616.0 623.3,620.2 621.9,625.9 C620.4,631.6 629.7,641.4 628.1,648.1 C626.6,654.9 614.1,661.1 612.5,666.7 C610.9,672.2 619.8,677.8 618.7,681.5 C617.7,685.2 609.4,687.0 606.2,688.9 C603.1,690.7 601.0,692.0 600.0,692.6" fill="none" stroke="#6B8B9A" stroke-width="1.3" stroke-dasharray="2,2"/>
+</g>
+<g id="temple">
+<polygon points="571.9,500.0 662.5,518.5 665.6,363.0 568.8,337.0" fill="rgba(241,237,228,0.6)" stroke="#8B7D6B" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="579.7,490.7 654.7,505.6 657.8,372.2 576.6,350.0" fill="none" stroke="#A89680" stroke-width="0.7" stroke-dasharray="2,2"/>
+<polygon points="571.9,500.0 662.5,518.5 663.1,501.9 572.5,483.3" fill="rgba(196,181,163,0.35)" stroke="#8B7D6B" stroke-width="0.8"/>
+<rect x="584.4" y="403.7" width="53.1" height="40.7" fill="rgba(248,245,240,0.7)" stroke="#8B7D6B" stroke-width="1"/>
+<rect x="621.9" y="407.4" width="15.6" height="33.3" fill="none" stroke="#8B7D6B" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<rect x="593.7" y="416.7" width="18.7" height="14.8" fill="#B8A68E" stroke="#8B7D6B" stroke-width="0.8"/>
+<rect x="600.1" y="504.1" width="6" height="3" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.8"/>
+<rect x="628.2" y="504.1" width="6" height="3" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.8"/>
+</g>
+<g id="walls" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="378.1,481.5 421.9,481.5 462.5,483.3 493.7,485.2 518.7,477.8 543.8,466.7 571.2,459.3" stroke="#8B7D6B" stroke-width="2.2"/>
+<polyline points="378.1,481.5 371.9,529.6 368.8,581.5 365.6,629.6 371.9,677.8 384.4,700.0 421.9,722.2 468.8,733.3 515.6,737.0 562.5,737.0 590.6,733.3 606.2,722.2 612.5,692.6 615.6,659.3 625.0,611.1 637.5,566.7 650.0,537.0 662.5,518.5" stroke="#8B7D6B" stroke-width="2.2"/>
+<polyline points="390.6,477.8 387.5,422.2 443.8,422.2 450.0,363.0 493.7,340.7 543.8,329.6" stroke="#A89680" stroke-width="1.8" stroke-dasharray="5,3"/>
+</g>
+<g id="towers" fill="#F1EDE4" stroke="#8B7D6B" stroke-width="1">
+<rect x="375.1" y="478.5" width="6" height="6"/>
+<rect x="390.7" y="474.8" width="6" height="6"/>
+<rect x="406.4" y="474.0" width="6" height="6"/>
+<rect x="368.9" y="552.6" width="6" height="6"/>
+<rect x="362.6" y="626.6" width="6" height="6"/>
+<rect x="381.4" y="697.0" width="6" height="6"/>
+<rect x="465.8" y="730.3" width="6" height="6"/>
+<rect x="559.5" y="737.7" width="6" height="6"/>
+<rect x="612.6" y="656.3" width="6" height="6"/>
+<rect x="634.5" y="563.7" width="6" height="6"/>
+</g>
+<rect x="543.8" y="311.1" width="56.2" height="25.9" fill="rgba(196,181,163,0.45)" stroke="#8B7D6B" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="368.8" y="492.6" width="37.5" height="92.6" fill="rgba(196,181,163,0.45)" stroke="#8B7D6B" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="506.2" y="492.6" width="18.7" height="14.8" fill="rgba(196,181,163,0.45)" stroke="#8B7D6B" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="531.2" y="477.8" width="21.9" height="18.5" fill="none" stroke="#8B7D6B" stroke-width="0.8" stroke-dasharray="2,1.5"/>
+<line x1="553.1" y1="464.8" x2="571.2" y2="461.1" stroke="#8B7D6B" stroke-width="2.5"/>
+<circle cx="390.6" cy="477.8" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/>
+<circle cx="384.4" cy="700.0" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/>
+<circle cx="450.0" cy="363.0" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/>
+<g fill="none" stroke="#8B7D6B" stroke-width="1.5" stroke-linecap="round"><line x1="420.0" y1="411.1" x2="430.0" y2="411.1"/><line x1="425.0" y1="406.1" x2="425.0" y2="416.1"/></g>
+<circle cx="425.0" cy="411.1" r="5" fill="none" stroke="#8B7D6B" stroke-width="0.8"/>
+<g fill="none" stroke="#8B7A6D" stroke-width="1.2" stroke-linecap="round"><line x1="426.3" y1="209.6" x2="434.3" y2="209.6"/><line x1="430.3" y1="205.6" x2="430.3" y2="213.6"/></g>
+<circle cx="406.2" cy="655.6" r="4" fill="none" stroke="#8B7D6B" stroke-width="1.2"/>
+<circle cx="731.9" cy="373.3" r="4" fill="none" stroke="#8B7D6B" stroke-width="1.2"/>
+<rect x="715.0" y="461.9" width="5" height="5" fill="#C4B5A3" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="722.5" y="501.2" width="5" height="5" fill="#C4B5A3" stroke="#8B7D6B" stroke-width="0.6"/>
+<circle cx="527.5" cy="781.1" r="3" fill="none" stroke="#8B7D6B" stroke-width="1" stroke-dasharray="1.5,1.5"/>
+<text x="611.0" y="456.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">TEMPLE</text>
+<text x="611.0" y="472.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">MOUNT</text>
+<text x="453.0" y="572.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">UPPER CITY</text>
+<text x="535.0" y="664.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">LOWER CITY</text>
+<text x="606.0" y="630.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D" transform="rotate(-80, 606.0, 630.0)">CITY OF DAVID</text>
+<text x="510.0" y="392.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#7A6B5D">SECOND QUARTER</text>
+<text x="772.0" y="236.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" font-style="italic" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(86, 772.0, 236.0)">KIDRON VALLEY</text>
+<text x="657.0" y="712.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" font-style="italic" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(70, 657.0, 712.0)">KIDRON</text>
+<text x="420.0" y="812.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(2, 420.0, 812.0)">VALLEY OF HINNOM (GEHENNA)</text>
+<text x="228.0" y="438.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(43, 228.0, 438.0)">HINNOM</text>
+<text x="458.0" y="150.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" letter-spacing="0.1em" fill="#7A8B6D" transform="rotate(86, 458.0, 150.0)">TYROPOEON VALLEY</text>
+<text x="905.0" y="332.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" font-style="italic" letter-spacing="0.1em" fill="#8B7A6D">MOUNT OF OLIVES</text>
+<text x="531.0" y="228.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" fill="#8B7A6D">Bezetha</text>
+<text x="531.0" y="241.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">(open ground north of the walls)</text>
+<text x="756.0" y="762.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#8B7A6D">Mount of Offence</text>
+<text x="571.5" y="328.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" font-style="italic" fill="#8B7A6D">Antonia</text>
+<text x="398.0" y="397.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#8B7A6D">Golgotha</text>
+<text x="398.0" y="408.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">&amp; tomb (trad.)</text>
+<text x="422.3" y="208.6" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#8B7A6D">Garden Tomb</text>
+<text x="422.3" y="218.6" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#8B7A6D">(alternative site)</text>
+<text x="335.0" y="523.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#8B7A6D">Herod's Palace</text>
+<text x="335.0" y="534.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">(Praetorium?)</text>
+<text x="352.0" y="468.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">Hippicus, Phasael</text>
+<text x="352.0" y="478.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">&amp; Mariamne towers</text>
+<text x="396.6" y="465.8" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">Gennath Gate</text>
+<text x="378.4" y="713.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">Essene Gate</text>
+<text x="406.2" y="670.6" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#8B7A6D">Upper Room (trad.)</text>
+<text x="502.0" y="495.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#8B7A6D">Hasmonean</text>
+<text x="502.0" y="504.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#8B7A6D">palace</text>
+<text x="542.0" y="507.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#8B7A6D">Xystus</text>
+<text x="625.6" y="279.2" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#4E7487">Pool of Bethesda</text>
+<text x="523.0" y="314.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#4E7487">Struthion Pool</text>
+<text x="419.6" y="442.3" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#4E7487">Pool of the Towers</text>
+<text x="419.6" y="452.3" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#4E7487">(Hezekiah's Pool)</text>
+<text x="310.6" y="656.7" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#4E7487">Serpents' Pool?</text>
+<text x="575.2" y="704.9" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#4E7487">Pool of Siloam</text>
+<line x1="640.9" y1="613.1" x2="670.9" y2="609.1" stroke="#4E7487" stroke-width="0.6"/>
+<text x="673.9" y="611.1" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#4E7487">Gihon Spring</text>
+<text x="673.9" y="622.1" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#4E7487">&amp; Hezekiah's Tunnel</text>
+<text x="739.9" y="376.3" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" font-style="italic" fill="#8B7A6D">Gethsemane</text>
+<text x="735.0" y="485.2" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">Kidron tombs</text>
+<text x="735.0" y="495.2" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#8B7A6D">(Absalom, Zechariah)</text>
+<text x="534.5" y="785.1" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">Akeldama (trad.)</text>
+<text x="594.0" y="500.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#7A6B5D">Royal Stoa</text>
+<text x="607.0" y="405.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#7A6B5D">Sanctuary</text>
+<text x="674.0" y="474.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#8B7A6D" transform="rotate(90, 674.0, 474.0)">Solomon's Portico</text>
+<text x="452.0" y="40.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">to Samaria &amp; Galilee</text>
+<text x="30.0" y="343.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">to Joppa</text>
+<text x="264.0" y="905.0" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">to Bethlehem &amp; Hebron</text>
+<g fill="none" stroke="#8B7D6B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(14, 943.8, 566.7)"><line x1="943.8" y1="566.7" x2="957.8" y2="566.7"/><polyline points="952.8,561.7 960.8,566.7 952.8,571.7"/></g>
+<text x="957.8" y="587.7" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#8B7A6D">to Bethany &#8776; 2.5 km</text>
+<text x="957.8" y="598.7" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">&amp; Jericho</text>
+<g id="legend-box">
+<rect x="30" y="30" width="206" height="240" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<text x="133.0" y="48.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.1em" fill="#5C4E3D">Key, Scale &amp; Sources</text>
+<line x1="40" y1="55" x2="226" y2="55" stroke="#8B7D6B" stroke-width="0.5" opacity="0.5"/>
+<line x1="42" y1="70" x2="72" y2="70" stroke="#8B7D6B" stroke-width="2.2"/>
+<text x="80.0" y="73.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" fill="#5C4E3D">First Wall</text>
+<line x1="42" y1="85" x2="72" y2="85" stroke="#A89680" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="80.0" y="88.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" fill="#5C4E3D">Second Wall (course debated)</text>
+<line x1="42" y1="100" x2="72" y2="100" stroke="#A89680" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="80.0" y="103.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" fill="#5C4E3D">Road (approximate)</text>
+<line x1="42" y1="115" x2="72" y2="115" stroke="#7A8B6D" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="80.0" y="118.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" fill="#5C4E3D">Valley floor</text>
+<rect x="50" y="126" width="14" height="8" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="0.8"/>
+<text x="80.0" y="133.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" fill="#5C4E3D">Pool or spring</text>
+<circle cx="57" cy="145" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/>
+<text x="80.0" y="148.0" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" fill="#5C4E3D">Gate</text>
+<line x1="40" y1="160" x2="226" y2="160" stroke="#8B7D6B" stroke-width="0.5" opacity="0.5"/>
+<line x1="45" y1="176" x2="145" y2="176" stroke="#5C4E3D" stroke-width="1.2"/>
+<line x1="45" y1="171" x2="45" y2="181" stroke="#5C4E3D" stroke-width="1.2"/>
+<line x1="145" y1="171" x2="145" y2="181" stroke="#5C4E3D" stroke-width="1.2"/>
+<line x1="78.33" y1="173" x2="78.33" y2="179" stroke="#5C4E3D" stroke-width="0.8"/>
+<line x1="111.67" y1="173" x2="111.67" y2="179" stroke="#5C4E3D" stroke-width="0.8"/>
+<text x="95.0" y="192.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" fill="#5C4E3D">300 m</text>
+<text x="180.0" y="179.0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8" font-style="italic" fill="#7A7066">0.19 mi</text>
+<text x="38" y="210" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="7" fill="#6B6157"><tspan x="38" dy="0">Walls after Shepherd, Historical Atlas (1911),</tspan><tspan x="38" dy="9">Plan of Jerusalem (after H. Guthe), and</tspan><tspan x="38" dy="9">Britannica 11th ed. (1911), vol. 24 &#183; public domain.</tspan><tspan x="38" dy="9">Places: OpenBible.info Bible-Geocoding-Data</tspan><tspan x="38" dy="9">(CC BY 4.0). Buildings drawn to true scale.</tspan></text>
+</g>
 <rect x="12" y="12" width="976" height="976" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="968" height="968" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
-<rect x="310" y="930" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/><text x="500" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Jerusalem</text><text x="500" y="970" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#B8A68E">in the time of Jesus · c. AD 30</text>
-<text x="500" y="986" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7" font-style="italic" fill="#B8A68E">Topography: OpenBible.info (CC BY 4.0) · Plan after Britannica 1911</text>
+<rect x="310" y="930" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/><text x="500" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Jerusalem</text><text x="500" y="970" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#B8A68E">in the time of Jesus &#183; c. AD 30</text>
+<text x="500" y="986" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7" font-style="italic" fill="#B8A68E">Places: OpenBible.info (CC BY 4.0) &#183; Plan after Shepherd 1911 &amp; Britannica 1911</text>
 <circle cx="945" cy="55" r="30" fill="#F1EDE4" stroke="#8B7D6B" stroke-width="1"/><polygon points="945,29 940,55 950,55" fill="#8B7D6B"/><polygon points="945,81 940,55 950,55" fill="#B8A68E"/><text x="945" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="bold" fill="#8B7D6B">N</text>
 </svg>

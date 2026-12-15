@@ -1,12 +1,13 @@
 /**
  * Shared geographic helpers for the map system.
  *
- * Exports per-map bounding boxes and lat/lng ↔ percentage conversion
- * so the SVG generator (api/scripts/generate-maps/) and the pin API
- * (api/models/map.model.js) share one source of truth for projection
- * maths.  The formula matches `api/scripts/generate-maps/project.js`
- * exactly: equirectangular (plate carrée), WGS84 degrees → viewBox
- * percentage.
+ * Exports per-map bounding boxes, viewBoxes and lat/lng ↔ percentage
+ * conversion, so the pin API (api/models/map.model.js) and the
+ * pre-commit hook share one source of truth.  The hook reads
+ * MAP_VIEWBOXES to check each hand-drawn map SVG; a viewBox that
+ * drifts from these values distorts the map and moves every pin.
+ * The projection is equirectangular (plate carrée), WGS84 degrees →
+ * viewBox percentage.
  *
  * Every function is pure and synchronous — no database, no HTTP, no
  * side effects.
@@ -15,12 +16,9 @@
  */
 
 /**
- * Per-map bounding boxes in WGS84 degrees.
- * Extracted from api/scripts/generate-maps/map-configs.js so the
- * generator and the API can never drift.  Kept here as the canonical
- * definition; map-configs.js imports from this module.
- *
- * Each entry keyed by map_key.
+ * Per-map bounding boxes in WGS84 degrees, keyed by map_key.  The
+ * hand-drawn SVGs in frontend/assets/images/maps/ are drawn to these
+ * bounds, so a changed bound moves pins off their places.
  * @type {Object<string, {lon_min: number, lat_min: number, lon_max: number, lat_max: number}>}
  */
 const MAP_BBOXES = {
@@ -37,10 +35,26 @@ const MAP_BBOXES = {
 };
 
 /**
+ * Per-map SVG viewBox size, keyed by map_key.  Each live map SVG in
+ * frontend/assets/images/maps/ carries viewBox="0 0 <width> <height>"
+ * with these values, and .githooks/pre-commit reads this export to
+ * check a staged SVG.  Pins are stored as percentages of the image,
+ * so a different viewBox stretches the artwork under the pins.
+ * @type {Object<string, {width: number, height: number}>}
+ */
+const MAP_VIEWBOXES = {
+  "roman-empire": { width: 1200, height: 700 },
+  levant: { width: 900, height: 1000 },
+  judea: { width: 900, height: 1000 },
+  galilee: { width: 900, height: 1000 },
+  jerusalem: { width: 1000, height: 1000 },
+};
+
+/**
  * Convert a WGS84 (lon, lat) point into 0–100 viewBox percentages
  * for a given map's bbox.  The returned percentages represent where
- * the point lands within the SVG viewBox, matching the projection
- * used by the map generator.
+ * the point lands within the SVG viewBox, which is how pins are
+ * stored and drawn.
  *
  * Equirectangular formula:
  *   x% = ((lon - lon_min) / (lon_max - lon_min)) * 100
@@ -175,6 +189,7 @@ function roundTo(n, decimals) {
 
 module.exports = {
   MAP_BBOXES,
+  MAP_VIEWBOXES,
   latLngToPercent,
   percentToLatLng,
   isInBounds,
