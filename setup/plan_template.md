@@ -37,11 +37,13 @@
 
 ### 2.5 Guides and guide tests
 
-<!-- One task per guide the plan edits (including its CORE-6 purpose statement), one per guide test file the plan adds or updates (TEST-10), and one for the MOD-7 step that is due. Delete the group if the plan touches no guide, guide rule or guide test. -->
+<!-- One task per guide the plan edits (including its CORE-6 purpose statement), one per guide test file the plan adds or updates (TEST-10), and one for the MOD-7 step that is due. A guide the plan touches keeps its present shape until a MOD-7 step is due: give it only that step, not a full conversion (progressive review), unless Luke approved the conversion in the Decisions log. Delete the group if the plan touches no guide, guide rule or guide test. -->
 
 - [ ] **Update `<guide>`** — add or edit the row, keep the purpose statement in its CORE-6 cap, and name the guide test next to the rows that it covers. File: `setup/ARCHITECTURE/<guide>.md`
 - [ ] **Make MOD-7 step `<n>` on `<guide>`** — the easiest change that is not done, and only that one. File: `setup/ARCHITECTURE/<guide>.md`
 - [ ] **Add guide test for `<guide>`** — read the source files as text and fail when code breaks the row. Failure messages name the rule, the file and line, and the guide path. Each exception sits in a named list with a one-line reason. File: `api/tests/guide-<guide-name>.test.js`
+- [ ] **Add `<module>` to `modules.json`** — the module's name, one layer from 1 to 4 (MOD-8), its guide path, and every file it owns (MOD-6). A module uses only modules in its own layer or a lower one. File: `setup/ARCHITECTURE/modules.json`
+- [ ] **Write the module guide `<guide>` in the four-part shape** — `## 1. Receives`, `## 2. Exposes`, `## 3. Uses` and `## 4. Cross-module behaviour`, with the intent as the first paragraph under the title (CORE-3, CORE-6). Write each part from the code as it is now. File: `setup/ARCHITECTURE/<guide>.md`
 
 ### 2.6 Close out
 
@@ -121,7 +123,7 @@ Tier 3 supersedes Tier 2 *for the same page*, but a plan touching both public an
 <!-- Answer all three questions (TEST-10). Write "None" and the reason if the plan adds or edits no guide row. -->
 
 1. **Guide rows added or edited:** `<guide>` row `<n>`, or "None".
-2. **Rows a text search can check** (a banned pattern, or a value that two files must share): each has a task to add or update `api/tests/guide-<guide-name>.test.js`.
+2. **Rows a text search can check** (a banned pattern, or a value that two files must share): each has a task to add or update `api/tests/guide-<guide-name>.test.js`. Module ownership, layers and interfaces are checked by `api/tests/guide-modules.test.js`; name it in the `modules.json` task.
 3. **Rows that stay prose** (meaning or behaviour): list them, or "None".
 
 ## 6. Error notification

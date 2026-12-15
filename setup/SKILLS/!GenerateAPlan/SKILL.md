@@ -36,6 +36,7 @@ template wins for plan content.
 | :-- | :-- |
 | `setup/Vibe_coding_rules.md` | Every task must respect it. Read the Checklist and the Core Rules with extra care, and TEST-10, which decides the guide tests. |
 | `setup/ARCHITECTURE/Website_guide.md` | The edge of the website, the layers and the app laws. A plan must obey them. |
+| `setup/ARCHITECTURE/modules.json` | The module list: each module's layer (MOD-8), guide and owned files. A new module must fit it. |
 | `setup/ARCHITECTURE/INDEX.md` | Lists the subsystem guides. |
 | `database/schema.sql` | Tables, columns, constraints and foreign keys. |
 | `setup/Decisions_log.md` | A plan must not undo a logged decision. Search it for every file and rule the plan touches (CORE-4). |
@@ -102,6 +103,14 @@ Fill every section of the template, in its order:
 - **Guides and guide tests group.** Beside the Core Rules pass, add one task for each guide
   that the plan edits and one for each guide test file that it adds or updates. Leave the
   group out if the Guide tests section says "None".
+- **New module.** A plan that creates a module adds two tasks: one to add it to `modules.json`
+  (name, one layer from 1 to 4, guide path, owned files: MOD-6, MOD-8), and one to write its
+  module guide in the four-part shape (Receives, Exposes, Uses, Cross-module behaviour), with
+  the intent as the first paragraph under the title (CORE-3, CORE-6). Its Uses rows name only
+  modules in its own layer or a lower one.
+- **Progressive review.** A guide that the plan touches gets only the MOD-7 step that is due,
+  not a full conversion, unless Luke has approved the conversion in `setup/Decisions_log.md`
+  (MOD-7, D-086).
 - **Close out group.** Just before Deploy & verify, add the issue-resolving task from Step
   6.2, if any.
 
@@ -142,6 +151,9 @@ Answer the template's three questions (TEST-10):
 If the plan touches a guide, `modules.json`, a guide rule or a guide test, add one task for the
 step that MOD-7 makes due, and name the step and the guide. A new source file gets a task that
 adds it to `modules.json` (MOD-6).
+
+Module ownership, layers and interfaces are checked by `api/tests/guide-modules.test.js`. A plan
+that adds or moves a file names that test in its `modules.json` task.
 
 Never plan an exception or a wider pattern only to make a red test pass (AG-4).
 
@@ -193,6 +205,7 @@ other files for Step 6. Do not fix them.
 | Decisions | No task undoes an entry in the decisions log. |
 | Per-file rule check | One row per file in Files touched, and no others. Every `modified` row has a Core Rules pass task. No file is in the plan only to clean it. |
 | Guide tests | All three questions are answered. Every checkable row has a guide test task, and a guide task that names the test. |
+| Modules | A new module has a `modules.json` task with its layer, and a four-part guide task. A touched guide has only its due MOD-7 step. |
 | Tier 1 | Present. It runs `cd api && npm test` when the plan touches `api/` or a guide test. Every command it names is real: in a `package.json` script, or `node --test <area>/tests/<module>.test.js`. |
 | Tiers 2–3 | Nothing browser-visible stops at Tier 1. Nothing that needs production data or a login stops at Tier 2. Every playbook block has a matching tier task, and every tier task has its playbook. A Tier 3 task on `/admin/` says so. |
 | Rules | The rules list holds only relevant rules. No task breaks a listed rule. |
@@ -258,3 +271,4 @@ Tell Luke:
 7. Whether the plan resolves existing issue rows, and which.
 8. How many files are `modified` (each with a Core Rules pass task) and how many are `created`.
 9. The guide tests the plan adds or updates, or "none" with the reason.
+10. The modules the plan adds, with their layers, and the guides it converts, or "none".
