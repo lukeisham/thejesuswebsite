@@ -113,13 +113,29 @@ Change made: the one `evidence-list.css` link line removed from `frontend/eviden
 - `node setup/scripts/guide-drift.js` again: 51 module guides, 51 CHANGED, 0 FAIL. `--accept` not run. It is Luke's.
 - Live variant runs of `performance-check.yml` were not run: no variant was shortlisted and Option A ships no variant to measure. The performance check's three runs belong to Luke's Tier 3 check after deploy.
 
+### 11. Performance check after deploy (2026-12-16)
+
+Three manual runs of `performance-check.yml` on `main`, simulated throttling. All three runs failed the budget. LCP in ms of the middle run by score.
+
+| Page | Run 49687841658 | Run 49689210409 | Run 49690394693 |
+| :-- | :-- | :-- | :-- |
+| Evidence detail | 3518, score 87, fail | 3246, score 89, fail | 3387, score 88, fail |
+| Essay | 3040, fail | 2652, fail | 2910, fail |
+| News list | 2641, fail | 2629, fail | 2680, fail |
+| Galilee map | 2974, fail | 2960, fail | 2891, fail |
+| Timeline | 2617, fail | 2623, fail | pass |
+| Home | 2509, fail | pass | pass |
+| Arbor, debate, resources | pass | pass | pass |
+
+Evidence and essay are the accepted outcome of Option A (D-129). News list, maps and timeline are logged as issue 672.
+
 ### Manual checks left
 
 - [x] Luke chose option 1, Option A with F housekeeping, on 2026-12-16. That accepts A in writing, so issue 583 is resolved and D-129 is logged.
 - [ ] If B or C is trialled: at least three runs per variant under applied and simulated throttling, on a Chrome machine, every run recorded here.
-- [ ] F shipped 2026-12-16 after the static and curl checks in section 10. Evidence detail still to render the same in a real browser: Luke's Tier 3 live check after deploy.
+- [x] F shipped 2026-12-16. Evidence detail renders in real Chrome after deploy: 22 sheets, heading and picture shown, no console errors seen.
 - [ ] Live variant runs of `performance-check.yml`: not run, superseded by the Option A choice. No variant exists to measure. Three runs after deploy are part of Tier 3.
-- [ ] Tier 3 live check after deploy: evidence and essay pages render, console clean.
+- [x] Tier 3 live check after deploy, commit 92d3348: evidence and essay pages render in real Chrome, no console errors seen. The three performance-check runs are in section 11 and all failed the budget.
 
 ### Code-review checks
 
