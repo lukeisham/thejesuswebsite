@@ -1,0 +1,35 @@
+# Performance and caching
+
+Pages load fast enough that a visitor sees the content without waiting, and a measured gain, not a guess, earns each change that makes loading more complex.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Replies from `https://thejesuswebsite.org` for each path in `PAGES` | `service` | Outside (the live site) |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/scripts/run-lighthouse.js` | `service` | Deploy and server |
+| `api/scripts/performance-budget.json` | `snapshot` | Deploy and server |
+| `PAGES`, `medianIndex` | `export` | Deploy and server |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `https://thejesuswebsite.org` | `service` | Outside (the live site) |
+| `lighthouse`, fetched by `npx` at run time | `service` | Outside (the npm registry) |
+
+## 4. Cross-module behaviour
+
+Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 3. Row 4 is owned by `setup/ARCHITECTURE/deployment.md` and is checked there.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Each measured page type keeps LCP at or under 2500 ms, the `lcp` limit in `api/scripts/performance-budget.json`. A loading change counts only when its median LCP is at least 150 ms lower with the change than without it | Deploy and server | A page stays slow, or a change that gains nothing stays and delays the first paint |
+| 2 | `MEASURED_RUNS` is 3. One warm-up run is thrown away, three measured runs follow, and the middle run by performance score is kept. A variant is judged on at least three runs, never on one run | Deploy and server | One noisy run decides whether a page passes or a change is kept |
+| 3 | Module preload links go only into the detail pages that `PRELOAD_PAGES` names: `collections`, `contextual-essays`, `debate`, `responses`, `historiography`, `popular-challenges`, `academic-challenges`, `news-and-blog`, `blog`, `news` and `evidence`, and not the `index`, `search` or `arbor` pages. The rule lives in `setup/ARCHITECTURE/deployment.md` row 23 | Deploy and server | A page that paints without scripts gets its first paint later and gains nothing |
+| 4 | The one-year asset cache for `/assets/js/` and `/assets/css/` is owned by `setup/ARCHITECTURE/deployment.md` row 18 | Deploy and server | A browser keeps old code for a year after a deploy |

@@ -616,8 +616,16 @@
         "setup/SKILLS/!SyncToHome/",
         "dev-proxy.js",
         "tools/setup.sh",
-        "api/scripts/run-lighthouse.js",
         "modules.html"
+      ]
+    },
+    {
+      "name": "Performance and caching",
+      "layer": 4,
+      "guide": "setup/ARCHITECTURE/performance-and-caching.md",
+      "files": [
+        "api/scripts/run-lighthouse.js",
+        "api/scripts/performance-budget.json"
       ]
     },
     {
