@@ -17,7 +17,9 @@ require.cache[configPath] = { id: configPath, filename: configPath, loaded: true
 // Set before the generator and the middleware are required.
 const { CONTENT_PAGES } = require("../config/content-pages");
 const pagesDir = fs.mkdtempSync(path.join(os.tmpdir(), "page-sync-test-"));
-CONTENT_PAGES.essays = { ...CONTENT_PAGES.essays, outputDir: pagesDir };
+for (const type of ["essays", "responses", "popular-challenges"]) {
+  CONTENT_PAGES[type] = { ...CONTENT_PAGES[type], outputDir: pagesDir };
+}
 
 const sitemap = require("../scripts/generate-sitemap");
 const edgePurge = require("../services/edge-purge");
@@ -41,6 +43,8 @@ before(async () => {
   app.use(express.json());
   app.use(require("../services/page-sync"));
   app.use("/essays", require("../routes/essays"));
+  app.use("/popular-challenges", require("../routes/popular-challenges"));
+  app.use("/responses", require("../routes/responses"));
   app.use("/publish", require("../routes/publish"));
   const started = await createTestServer(app);
   server = started.server;
@@ -101,6 +105,21 @@ test("unpublish and delete remove the page", async () => {
   await call("DELETE", `/essays/${second}`);
   assert.ok(!fs.existsSync(page("one")));
   assert.ok(!fs.existsSync(page("two")));
+});
+
+test("deleting a challenge removes and purges the pages of its responses", async () => {
+  const challenge = await call("POST", "/popular-challenges", {
+    slug: "question", challenge_title: "Question", published_draft: 1,
+  });
+  await call("POST", "/responses", {
+    slug: "answer", response_title: "Answer", challenge_id: challenge.body.id, published_draft: 1,
+  });
+  assert.ok(fs.existsSync(page("answer")));
+  purged = [];
+
+  await call("DELETE", `/popular-challenges/${challenge.body.id}`);
+  assert.ok(!fs.existsSync(page("answer")));
+  assert.ok(purged.includes("https://thejesuswebsite.org/debate/responses/answer"));
 });
 
 test("a failed page step keeps the write and sets the header", async (t) => {

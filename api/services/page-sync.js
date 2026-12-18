@@ -31,7 +31,7 @@ function matchWrite(method, path) {
   const allowed = published ? ["POST", "DELETE"] : id ? ["PUT", "DELETE"] : ["POST"];
   if (!allowed.includes(method)) return null;
   // An unpublish or a delete removes a page even when the record was a draft.
-  return { type, id: Number(id), isRemoval: method === "DELETE" };
+  return { type, id: Number(id), isRemoval: method === "DELETE", isDelete: method === "DELETE" && !published };
 }
 
 const statements = new Map();
@@ -51,27 +51,41 @@ function readRecord(type, id) {
   return statements.get(type).get(id);
 }
 
+const CHALLENGE_TYPES = ["popular-challenges", "academic-challenges"];
+let responseSlugs;
+
+// database/schema.sql deletes a challenge's responses with it, and no response
+// route runs, so their pages must be found before the delete.
+function cascadedPages({ type, id, isDelete }) {
+  if (!isDelete || !CHALLENGE_TYPES.includes(type)) return [];
+  responseSlugs ??= db.prepare(
+    "SELECT slug FROM responses WHERE challenge_id = ? AND published_draft = 1",
+  );
+  return responseSlugs.all(id).map(({ slug }) => ({ type: "responses", slug }));
+}
+
 function pageAddresses(type, slug) {
   const address = `${BASE_URL}${CONTENT_PAGES[type].urlPattern}${encodeURIComponent(slug)}`;
   return [address, `${address}.html`];
 }
 
 // Returns false when a page step failed. A failure never undoes the write.
-function syncPage({ type, isRemoval }, before, after) {
+function syncPage({ type, isRemoval }, before, after, cascaded) {
   const wasPublished = before?.published_draft === 1;
   const isPublished = after?.published_draft === 1;
   const isStale = !isPublished || after.slug !== before?.slug;
   const changed = [];
   const failures = [];
 
-  const run = (step, slug) => {
-    const result = step(type, slug);
-    if (result.ok) changed.push(...pageAddresses(type, slug));
+  const run = (step, slug, pageType = type) => {
+    const result = step(pageType, slug);
+    if (result.ok) changed.push(...pageAddresses(pageType, slug));
     else failures.push(`${slug}: ${result.error}`);
   };
 
   if (before?.slug && isStale && (wasPublished || isRemoval)) run(removePage, before.slug);
   if (isPublished && after.slug) run(generatePage, after.slug);
+  for (const page of cascaded) if (page.slug) run(removePage, page.slug, page.type);
 
   if (changed.length) refreshPublicCopies(changed);
   for (const failure of failures) console.error(`Page step failed for ${type}/${failure}`);
@@ -107,8 +121,10 @@ function pageSync(req, res, next) {
   if (!write) return next();
 
   let before;
+  let cascaded = [];
   try {
     before = write.id ? readRecord(write.type, write.id) : undefined;
+    cascaded = cascadedPages(write);
   } catch (error) {
     // The route reports a broken database; the page step has nothing to compare.
     console.error(`${req.method} ${req.path}: the record was not read for its page:`, error);
@@ -128,7 +144,7 @@ function pageSync(req, res, next) {
       const id = write.id || Number(responseBody?.id);
       try {
         const after = Number.isInteger(id) ? readRecord(write.type, id) : undefined;
-        if (!syncPage(write, before, after)) res.setHeader(FAILED_HEADER, "failed");
+        if (!syncPage(write, before, after, cascaded)) res.setHeader(FAILED_HEADER, "failed");
       } catch (error) {
         console.error(`${req.method} ${req.path}: the public page was not updated:`, error);
         res.setHeader(FAILED_HEADER, "failed");
