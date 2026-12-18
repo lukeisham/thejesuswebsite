@@ -11,6 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const db = require("../config");
+const { getTimelineNodes } = require("../models/timeline.model");
 
 const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
 
@@ -160,23 +161,11 @@ const PAGES = [
 // ── Query helpers ─────────────────────────────────────────────────────────────
 
 // The era pages paint this snapshot first and re-render only if the live
-// fetch differs (frontend/assets/js/timeline/timeline-interactions.js). Every
-// field that timeline-render.js reads to place a node must be in this SELECT,
-// including the two offsets. Leave one out and nodes sit in the wrong place
-// until the live data arrives.
+// fetch differs (frontend/assets/js/timeline/timeline-interactions.js). The
+// comparison is JSON text, so this uses the same query as the live /timeline/nodes
+// route: the same fields in the same order, and the same narrative order.
 function queryTimelineForEra(era) {
-  return db
-    .prepare(
-      `SELECT id, slug, title, timeline_period, timeline_era,
-              primary_verse, gospel_category, map_location,
-              timeline_offset_x, timeline_offset_y
-       FROM evidence
-       WHERE published_draft = 1
-         AND timeline_era = ?
-         AND timeline_period IS NOT NULL
-       ORDER BY id ASC`,
-    )
-    .all(era);
+  return getTimelineNodes({ timeline_era: era });
 }
 
 function queryMapForKey(mapKey) {

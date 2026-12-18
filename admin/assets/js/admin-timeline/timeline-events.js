@@ -209,7 +209,7 @@ Events.renderEvents = function () {
   // The canonical placement function takes and returns a Map (period -> events).
   const eventsByPeriod = new Map();
   for (const event of events) {
-    const period = event.timeline_period || "PreIncarnation";
+    const period = window.AdminTimelineAxis.placementPeriod(event);
     if (!eventsByPeriod.has(period)) eventsByPeriod.set(period, []);
     eventsByPeriod.get(period).push(event);
   }

@@ -144,6 +144,18 @@ const EVENTS = { 7: { id: 7, timeline_period: "OldTestamentLaw" } };
 
 // ── Tests ────────────────────────────────────────────────────────────────────
 
+describe("AdminTimelineNodeDrag: a record with no period", () => {
+  // The editor draws it under PreIncarnation (timeline-axis placementPeriod), so
+  // its slot centre is 50 px, not the slot after the last period.
+  test("a drag starts from the PreIncarnation slot it is drawn in", () => {
+    const dot = makeDot(8, "50px", "50%");
+    const env = createEnv({ dots: [dot], events: { 8: { id: 8, timeline_period: null } } });
+    drag(env, dot, [100, 100], [[110, 100]]);
+    assert.equal(dot.style.left, "60px");
+    assert.ok(Math.abs(env.staged[0].x - 0.1) < 1e-9);
+  });
+});
+
 describe("AdminTimelineNodeDrag: attach and click", () => {
   test("attachDragListeners listens on the axis once, however often it is called", () => {
     const dot = makeDot(7, "150px", "50%");

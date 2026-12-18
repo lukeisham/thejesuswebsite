@@ -323,19 +323,26 @@ describe(`${GUIDE} row 5: zoom stacks`, () => {
 // ── Row 6: the era-page snapshot carries both offsets ───────────────────────
 
 describe(`${GUIDE} row 6: the era-page snapshot carries the offsets`, () => {
+  const MODEL = "api/models/timeline.model.js";
   const EMBED = "api/scripts/embed-initial-data.js";
 
-  test("queryTimelineForEra selects both offset columns", () => {
+  test("queryTimelineForEra takes its rows from getTimelineNodes, which selects both offset columns", () => {
     const code = read(EMBED);
     const at = code.indexOf("function queryTimelineForEra");
     assert.ok(at >= 0, `${GUIDE} row 6: ${EMBED} has no queryTimelineForEra.`);
-    const select = /SELECT[\s\S]*?FROM/.exec(code.slice(at));
-    assert.ok(select, `${GUIDE} row 6: ${EMBED}:${lineOf(code, at)} has no SELECT in queryTimelineForEra.`);
+    assert.match(
+      code.slice(at, at + 200),
+      /return getTimelineNodes\(/,
+      `${GUIDE} row 6: ${EMBED}:${lineOf(code, at)} does not return getTimelineNodes.`,
+    );
+    const model = blankComments(read(MODEL));
+    const node = /const NODE_COLUMNS\s*=\s*"([^"]+)"/.exec(model);
+    assert.ok(node, `${GUIDE} row 6: ${MODEL} has no NODE_COLUMNS string.`);
     for (const col of ["timeline_offset_x", "timeline_offset_y"]) {
       assert.match(
-        select[0],
+        node[1],
         new RegExp(`\\b${col}\\b`),
-        `${GUIDE} row 6: ${EMBED}:${lineOf(code, at)} leaves ${col} out of the snapshot SELECT.`,
+        `${GUIDE} row 6: ${MODEL}:${lineOf(model, node.index)} leaves ${col} out of NODE_COLUMNS.`,
       );
     }
   });
@@ -346,9 +353,10 @@ describe(`${GUIDE} row 6: the era-page snapshot carries the offsets`, () => {
 describe(`${GUIDE} row 17: one column list for the lean route and the snapshot`, () => {
   const MODEL = "api/models/timeline.model.js";
   const EMBED = "api/scripts/embed-initial-data.js";
+  const ROUTE = "api/routes/timeline.js";
   const RENDER = "frontend/assets/js/timeline/timeline-render.js";
 
-  const columns = (list) => list.split(",").map((col) => col.trim()).filter(Boolean);
+  const columns =(list) => list.split(",").map((col) => col.trim()).filter(Boolean);
 
   function nodeColumns() {
     const code = blankComments(read(MODEL));
@@ -357,18 +365,24 @@ describe(`${GUIDE} row 17: one column list for the lean route and the snapshot`,
     return { line: lineOf(code, m.index), list: columns(m[1]) };
   }
 
-  test("NODE_COLUMNS equals the SELECT in queryTimelineForEra", () => {
-    const code = read(EMBED);
-    const at = code.indexOf("function queryTimelineForEra");
+  test("queryTimelineForEra and GET /timeline/nodes both call getTimelineNodes", () => {
+    const embed = read(EMBED);
+    const at = embed.indexOf("function queryTimelineForEra");
     assert.ok(at >= 0, `${GUIDE} row 17: ${EMBED} has no queryTimelineForEra.`);
-    const select = /SELECT([\s\S]*?)FROM/.exec(code.slice(at));
-    assert.ok(select, `${GUIDE} row 17: ${EMBED}:${lineOf(code, at)} has no SELECT in queryTimelineForEra.`);
-    const node = nodeColumns();
-    assert.deepEqual(
-      columns(select[1]),
-      node.list,
-      `${GUIDE} row 17: the SELECT at ${EMBED}:${lineOf(code, at + select.index)} differs in names or order ` +
-        `from NODE_COLUMNS at ${MODEL}:${node.line}.`,
+    assert.match(
+      embed,
+      /const \{ getTimelineNodes \} = require\("\.\.\/models\/timeline\.model"\)/,
+      `${GUIDE} row 17: ${EMBED} does not take getTimelineNodes from ${MODEL}.`,
+    );
+    assert.match(
+      embed.slice(at, at + 200),
+      /return getTimelineNodes\(/,
+      `${GUIDE} row 17: ${EMBED}:${lineOf(embed, at)} does not return getTimelineNodes.`,
+    );
+    assert.match(
+      read(ROUTE),
+      /getTimelineNodes\(\{ timeline_era: req\.query\.timeline_era \}\)/,
+      `${GUIDE} row 17: ${ROUTE} does not serve GET /timeline/nodes through getTimelineNodes.`,
     );
   });
 

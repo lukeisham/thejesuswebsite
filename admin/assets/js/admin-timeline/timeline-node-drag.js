@@ -92,7 +92,8 @@ window.AdminTimelineNodeDrag = {};
    */
   function captureStart(state) {
     var dot = state.dot;
-    var slotCentreX = window.AdminTimelineAxis.periodToX(state.event.timeline_period);
+    var period = window.AdminTimelineAxis.placementPeriod(state.event);
+    var slotCentreX = window.AdminTimelineAxis.periodToX(period);
     var shownLeft = parseFloat(dot.style.left);
     var shownTopPercent = parseFloat(dot.style.top);
     if (!Number.isFinite(shownLeft) || !Number.isFinite(shownTopPercent)) {
@@ -105,7 +106,7 @@ window.AdminTimelineNodeDrag = {};
     }
 
     state.slotCentreX = slotCentreX;
-    state.periodWidthPx = window.AdminTimelineAxis.periodWidth(state.event.timeline_period);
+    state.periodWidthPx = window.AdminTimelineAxis.periodWidth(period);
     state.startOffsetX = Offsets.pixelsToOffsetX(shownLeft - slotCentreX);
     state.startOffsetY = Offsets.pixelsToOffsetY(Offsets.topPercentToCrossAxis(shownTopPercent));
   }

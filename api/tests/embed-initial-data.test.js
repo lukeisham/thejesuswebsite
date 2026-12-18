@@ -23,6 +23,7 @@ db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
 
 const { PAGES, injectBlock } = require("../scripts/embed-initial-data");
 const evidenceModel = require("../models/evidence.model");
+const timelineModel = require("../models/timeline.model");
 
 function lifeSnapshot() {
   const page = PAGES.find((p) => p.file === "evidence/timeline/life.html");
@@ -70,6 +71,20 @@ describe("embed-initial-data: timeline era snapshot", () => {
     insertLifeEvent({ slug: "unplaced-event", timeline_period: null });
 
     assert.deepEqual(lifeSnapshot(), []);
+  });
+
+  test("orders nodes in narrative order, as the live list does, not by id", () => {
+    // Inserted out of narrative order: LifeBaptism gets the lower id.
+    insertLifeEvent({ slug: "later-period", timeline_period: "LifeBaptism" });
+    insertLifeEvent({ slug: "earlier-period", timeline_period: "LifeTradie" });
+
+    const periods = lifeSnapshot().map((row) => row.timeline_period);
+
+    assert.deepEqual(periods, ["LifeTradie", "LifeBaptism"]);
+    assert.deepEqual(
+      lifeSnapshot().map((row) => row.id),
+      timelineModel.getTimelineNodes({ timeline_era: "Life" }).map((row) => row.id),
+    );
   });
 });
 

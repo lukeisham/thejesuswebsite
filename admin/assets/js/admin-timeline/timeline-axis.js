@@ -62,6 +62,18 @@ Axis.periodOrdinal = function (period) {
 };
 
 /**
+ * The period that a record is drawn in. A record with no period is drawn under
+ * the first one, so the dot, its drag start and its label all use the same slot.
+ * timeline-events.js and timeline-node-drag.js both call this.
+ *
+ * @param {{timeline_period?: string|null}} event
+ * @returns {string}
+ */
+Axis.placementPeriod = function (event) {
+  return event.timeline_period || PERIOD_ORDER[0];
+};
+
+/**
  * Return the ordinal index of an era within the canonical order. No page code
  * calls it; admin/tests/admin-timeline.test.js does.
  *
