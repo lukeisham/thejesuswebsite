@@ -1,14 +1,15 @@
 /**
  * Admin timeline node drag module.
  *
- * Left-click drag (button 0) repositions a timeline dot inside its period slot
+ * Left-click drag (button 0) repositions a timeline dot inside its period
  * at every zoom level. A pointer move of `CANDIDATE_DRAG_PX` separates a click
  * (select the event) from a drag. Right-click drag (button 2) does the same,
  * but only when zoomed in to SPREAD density.
  *
  * The dot follows the pointer one to one. A pointer distance is divided by the
  * zoom scale to get world pixels. Along the time axis those pixels become an
- * offset fraction of one period slot. Across the axis they go through
+ * x offset from the centre of the period, whose centre and width come from
+ * `AdminTimelineAxis`. Across the axis they go through
  * `boxPixelsToCrossAxisPixels`, because the public page places a dot with
  * `crossAxisToTopPercent`. The drag starts from where the dot is shown (read
  * back with `topPercentToCrossAxis`), not from the stored offset, so a dot
@@ -24,7 +25,7 @@
  *   the offset maths the public renderer imports. A private copy here would
  *   make a dropped node show at another spot on the public page
  *   (setup/ARCHITECTURE/timeline.md, row 3).
- * - Reads `AdminTimelineZoom`, `AdminTimelineAxis`, `AdminTimelineGeometry`,
+ * - Reads `AdminTimelineZoom`, `AdminTimelineAxis`,
  *   `AdminTimelineNodeBounds` and `AdminTimelineClusterDensity`; all load
  *   before this file (admin/diagrams/timeline.html).
  * - timeline-events.js calls `attachDragListeners` after every render and
@@ -48,9 +49,6 @@ window.AdminTimelineNodeDrag = {};
   var CANDIDATE_DRAG_PX = 4;
 
   var DOT_SELECTOR = ".admin-timeline-event";
-
-  /** World pixels per period slot. */
-  var BASE_PX = window.AdminTimelineGeometry.BASE_PX_PER_PERIOD;
 
   /** The offset-to-pixel and offset-to-percentage maths, shared with the public renderer. */
   var Offsets = window.AdminTimelineOffsets;
@@ -86,7 +84,7 @@ window.AdminTimelineNodeDrag = {};
   /* ── Helpers ───────────────────────────────────────────────────────────────── */
 
   /**
-   * Record where the dot is shown now, as offsets from its period-slot centre.
+   * Record where the dot is shown now, as offsets from its period centre.
    * The drag is measured from this position and from the pointer-down position.
    *
    * @param {Object} state - the drag state
@@ -94,15 +92,12 @@ window.AdminTimelineNodeDrag = {};
    */
   function captureStart(state) {
     var dot = state.dot;
-    var slotCentreX = window.AdminTimelineAxis.periodToX(
-      state.event.timeline_period,
-      BASE_PX,
-    );
+    var slotCentreX = window.AdminTimelineAxis.periodToX(state.event.timeline_period);
     var shownLeft = parseFloat(dot.style.left);
     var shownTopPercent = parseFloat(dot.style.top);
     if (!Number.isFinite(shownLeft) || !Number.isFinite(shownTopPercent)) {
       console.warn(
-        "AdminTimelineNodeDrag: dot has no position, starting from the slot centre",
+        "AdminTimelineNodeDrag: dot has no position, starting from the period centre",
         { eventId: state.eventId, left: dot.style.left, top: dot.style.top },
       );
       if (!Number.isFinite(shownLeft)) shownLeft = slotCentreX;
@@ -110,6 +105,7 @@ window.AdminTimelineNodeDrag = {};
     }
 
     state.slotCentreX = slotCentreX;
+    state.periodWidthPx = window.AdminTimelineAxis.periodWidth(state.event.timeline_period);
     state.startOffsetX = Offsets.pixelsToOffsetX(shownLeft - slotCentreX);
     state.startOffsetY = Offsets.pixelsToOffsetY(Offsets.topPercentToCrossAxis(shownTopPercent));
   }
@@ -131,6 +127,7 @@ window.AdminTimelineNodeDrag = {};
       x: Bounds.clampOffsetX(
         state.startOffsetX + Offsets.pixelsToOffsetX(dxWorld),
         state.startOffsetX,
+        state.periodWidthPx,
       ),
       y: Bounds.clampOffsetY(
         state.startOffsetY +
@@ -291,7 +288,7 @@ window.AdminTimelineNodeDrag = {};
    * Move the dragged dot to an offset, with the same mapping as
    * `Events.renderEvents`. The label is moved by the layout pass that follows.
    *
-   * @param {Object} state - the drag state; supplies the dot and its slot centre
+   * @param {Object} state - the drag state; supplies the dot and its period centre
    * @param {number} offsetX
    * @param {number} offsetY
    * @returns {void}

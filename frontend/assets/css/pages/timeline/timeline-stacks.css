@@ -2,7 +2,8 @@
    Timeline Zoom Stacks
    When the view is zoomed out, close events gather in a column with a count
    badge. timeline-render.js (applyZoomStacks) builds the .timeline-stack button
-   and sets inline `left`, `top` and the `--stack-count` custom property;
+   and sets inline `left`, `top` and the `--stack-count` custom property (the
+   number of dots in the column);
    timeline-interactions.js zooms to the stack when the button is activated.
    ========================================================================== */
 
@@ -79,6 +80,12 @@
    stack button is. Its label is hidden; the count badge stands for it. */
 .timeline-dot--stacked {
     pointer-events: none;
+}
+
+/* A member past STACK_MAX_DOTS (cluster-logic/timeline-zoom-stacks.js) has no
+   place in the column; the count badge includes it. */
+.timeline-dot--overflow {
+    visibility: hidden;
 }
 
 .timeline-label.label--stacked {

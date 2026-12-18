@@ -25,9 +25,20 @@ const transformSource = fs.readFileSync(transformPath, "utf8");
 
 // ── Sandbox setup ──────────────────────────────────────────────────────────
 
-function createSandbox() {
+/** The axis as the transform reads it: a layout of `widths`, end to end. */
+function fakeAxis(widths) {
+  const starts = [];
+  let total = 0;
+  for (const width of widths) {
+    starts.push(total);
+    total += width;
+  }
+  return { getPeriodLayout: () => ({ starts, widths, total }) };
+}
+
+function createSandbox(widths = new Array(45).fill(100)) {
   var sandbox = {
-    window: {},
+    window: { AdminTimelineAxis: fakeAxis(widths) },
     document: {},
     console: {
       warn: function () {},
@@ -63,7 +74,7 @@ describe("AdminTimelineTransform — getEraWorldBounds", () => {
     var ctx = createSandbox();
     var bounds = ctx.Transform.getEraWorldBounds("Life");
     assert.ok(bounds !== null);
-    // Life spans periods 13-15: periodX(13)=1350, minX=1300; periodX(15)=1550, maxX=1600
+    // Life spans periods 13-15 of 100 px each.
     assert.strictEqual(bounds.minX, 1300);
     assert.strictEqual(bounds.maxX, 1600);
   });
@@ -91,6 +102,18 @@ describe("AdminTimelineTransform — getEraWorldBounds", () => {
 
     var AllBounds = ctx.Transform.getEraWorldBounds("All");
     assert.deepStrictEqual(AllBounds, allBounds);
+  });
+});
+
+describe("AdminTimelineTransform — a wide period", () => {
+  test("widens its era and moves the eras after it", () => {
+    const widths = new Array(45).fill(100);
+    widths[14] = 800;
+    const ctx = createSandbox(widths);
+    const life = ctx.Transform.getEraWorldBounds("Life");
+    assert.deepStrictEqual([life.minX, life.maxX], [1300, 2300]);
+    assert.strictEqual(ctx.Transform.getEraWorldBounds("PassionWeek").minX, 3200);
+    assert.strictEqual(ctx.Transform.computePanForEra("Life", 1280, 1.0).panX, 640 - 1800);
   });
 });
 

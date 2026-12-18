@@ -49,8 +49,9 @@ function makeLabel(eventId) {
  * @param {number} [opts.scale] - zoom scale
  * @param {Array} opts.dots - fake dots
  * @param {Object} opts.events - event id -> event
+ * @param {number[]} [opts.counts] - nodes per period, to widen periods
  */
-function createEnv({ scale = 1, dots, events }) {
+function createEnv({ scale = 1, dots, events, counts }) {
   const win = Object.assign({}, loadBridge("timeline-bridge.js"));
 
   const labels = {};
@@ -93,6 +94,9 @@ function createEnv({ scale = 1, dots, events }) {
   };
   runClassicScript("admin-timeline/timeline-geometry.js", win);
   runClassicScript("admin-timeline/timeline-axis.js", win, extra);
+  if (counts) {
+    win.AdminTimelineAxis.renderAxis(win.AdminTimelinePeriodLayout.computePeriodLayout(counts));
+  }
   runClassicScript("admin-timeline/timeline-node-bounds.js", win);
   runClassicScript("admin-timeline/timeline-node-drag.js", win, extra);
   win.AdminTimelineNodeDrag.attachDragListeners();
@@ -224,6 +228,16 @@ describe("AdminTimelineNodeDrag: the dot follows the pointer", () => {
     drag(env, dot, [100, 100], [[110, 100], [900, 100]]);
     assert.equal(env.staged[0].x, 0.45);
     assert.equal(dot.style.left, "195px");
+  });
+
+  test("x passes 0.5 in a period that its nodes made wide", () => {
+    const dot = makeDot(7, "500px", "50%");
+    const counts = new Array(45).fill(0);
+    counts[1] = 200; // OldTestamentLaw: 800 px, centre at x = 500
+    const env = createEnv({ dots: [dot], events: EVENTS, counts });
+    drag(env, dot, [100, 100], [[110, 100], [300, 100]]);
+    assert.equal(env.staged[0].x, 2);
+    assert.equal(dot.style.left, "700px");
   });
 
   test("y stops at the stored limit of 0.4", () => {

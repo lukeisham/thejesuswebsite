@@ -2,8 +2,9 @@
  * Admin timeline axis module.
  *
  * Renders the horizontal axis line and the era divider lines for the timeline
- * editor, in fixed world coordinates (`AdminTimelineGeometry.BASE_PX_PER_PERIOD`
- * per period). The axis is `CANVAS_HEIGHT_PX` tall, the height of the public
+ * editor, in world coordinates, and holds the period layout that every other
+ * editor script reads (`getPeriodLayout`). timeline-events.js builds the layout
+ * from the loaded records and passes it to `renderAxis`. The axis is `CANVAS_HEIGHT_PX` tall, the height of the public
  * timeline's dot field, so a dot at a given percentage sits at the same pixel
  * height as on the public page. Zoom is a CSS transform on the
  * `.admin-timeline-world` wrapper; the axis itself always renders at scale 1.
@@ -13,10 +14,12 @@
  * admin/diagrams/timeline.html, which hands in `#timeline-axis`. `renderAxis`
  * empties that element, so the dots, labels and leaders that
  * timeline-events.js renders into it exist only after `init` has run; init
- * runs first. `periodToX` places each dot's slot centre for timeline-events.js
- * and timeline-node-drag.js. `eraStartX` must match the public
+ * runs first. `periodToX` and `periodWidth` place each dot for
+ * timeline-events.js and timeline-node-drag.js; timeline-transform.js and
+ * timeline-zoom.js read the layout for era jumps and pan limits. `eraStartX` must match the public
  * `layoutEraMarkersHorizontal` (setup/ARCHITECTURE/timeline.md, row 7).
- * Reads `AdminTimelineGeometry`, which loads first.
+ * Reads `AdminTimelineGeometry` and `AdminTimelinePeriodLayout`
+ * (cluster-logic-bridge/timeline-bridge.js), which both load first.
  *
  * The maths functions are DOM-free so tests can check round-trip stability and
  * era-boundary mapping (admin/tests/admin-timeline.test.js).
@@ -33,9 +36,6 @@ const ERA_ORDER = window.AdminTimelineGeometry.ERA_ORDER;
 const PERIOD_ORDER = window.AdminTimelineGeometry.TIMELINE_PERIODS;
 const ERA_STARTS = window.AdminTimelineGeometry.ERA_STARTS;
 
-/** Pixels per period slot in world coordinates; zoom is the transform wrapper's job. */
-const BASE_PX_PER_PERIOD = window.AdminTimelineGeometry.BASE_PX_PER_PERIOD;
-
 /** Height of the dot field, equal to the public timeline's (guide row 2). */
 const CANVAS_HEIGHT_PX = window.AdminTimelineGeometry.CANVAS_HEIGHT_PX;
 
@@ -44,8 +44,8 @@ const CANVAS_HEIGHT_PX = window.AdminTimelineGeometry.CANVAS_HEIGHT_PX;
 /** @type {HTMLElement|null} */
 let axisContainer = null;
 
-/** @type {number} Width of the timeline in world pixels. */
-let totalWidth = 0;
+/** @type {{starts: number[], widths: number[], total: number}|null} */
+let periodLayout = null;
 
 /* ── Pure helpers ──────────────────────────────────────────────────────────── */
 
@@ -74,61 +74,86 @@ Axis.eraOrdinal = function (era) {
 };
 
 /**
- * Convert a timeline period to an x-position in world pixels.
- * Zoom is NOT applied here — positions are always at scale 1.
+ * The period layout that the editor is drawn on; before records load, every
+ * period is empty.
  *
- * @param {string} period - the timeline_period value
- * @param {number} [basePx] - pixels per period; defaults to BASE_PX_PER_PERIOD
- * @returns {number} x-position in world pixels
+ * @returns {{starts: number[], widths: number[], total: number}}
  */
-Axis.periodToX = function (period, basePx) {
-  var index = Axis.periodOrdinal(period);
-  var slotWidth = basePx || BASE_PX_PER_PERIOD;
-  return index * slotWidth + slotWidth / 2;
+Axis.getPeriodLayout = function () {
+  if (!periodLayout) {
+    periodLayout = window.AdminTimelinePeriodLayout.computePeriodLayout(
+      PERIOD_ORDER.map(function () {
+        return 0;
+      }),
+    );
+  }
+  return periodLayout;
 };
 
 /**
- * Convert an x-position (world pixels) to the nearest period. No page code
+ * Convert a timeline period to the x-position of its centre in world pixels.
+ * Zoom is NOT applied here — positions are always at scale 1. An unknown period
+ * sits after the last one.
+ *
+ * @param {string} period - the timeline_period value
+ * @returns {number} x-position in world pixels
+ */
+Axis.periodToX = function (period) {
+  return window.AdminTimelinePeriodLayout.periodCentre(
+    Axis.getPeriodLayout(),
+    Axis.periodOrdinal(period),
+  );
+};
+
+/**
+ * Width of a period in world pixels. An unknown period has the base width.
+ *
+ * @param {string} period
+ * @returns {number}
+ */
+Axis.periodWidth = function (period) {
+  return (
+    Axis.getPeriodLayout().widths[Axis.periodOrdinal(period)] ||
+    window.AdminTimelineGeometry.BASE_PX_PER_PERIOD
+  );
+};
+
+/**
+ * Convert an x-position (world pixels) to the period that holds it. No page code
  * calls it; admin/tests/admin-timeline.test.js checks it against `periodToX`.
  *
  * @param {number} x - x-position in world pixels
- * @param {number} [basePx] - pixels per period; defaults to BASE_PX_PER_PERIOD
- * @returns {string} the nearest timeline_period value
+ * @returns {string} the timeline_period value, the first or last one outside the axis
  */
-Axis.xToPeriod = function (x, basePx) {
-  var slotWidth = basePx || BASE_PX_PER_PERIOD;
-  var index = Math.round((x - slotWidth / 2) / slotWidth);
-  if (index < 0) index = 0;
-  if (index >= PERIOD_ORDER.length) index = PERIOD_ORDER.length - 1;
+Axis.xToPeriod = function (x) {
+  const starts = Axis.getPeriodLayout().starts;
+  let index = 0;
+  while (index < starts.length - 1 && starts[index + 1] <= x) index++;
   return PERIOD_ORDER[index];
 };
 
 /**
  * Convert a timeline era to the x-position where its band starts (world pixels):
- * the left edge of its first period slot. The era heading bars
+ * the left edge of its first period. The era heading bars
  * (`computeEraBandLayout`) and the public `.timeline-era-marker` start there too,
- * so a divider at the slot centre would sit half a slot inside the bar.
+ * so a divider at the period centre would sit inside the bar.
  *
  * @param {string} era
- * @param {number} [basePx] - pixels per period; defaults to BASE_PX_PER_PERIOD
  * @returns {number}
  */
-Axis.eraStartX = function (era, basePx) {
-  var slotWidth = basePx || BASE_PX_PER_PERIOD;
-  var firstPeriod = ERA_STARTS[era];
+Axis.eraStartX = function (era) {
+  const firstPeriod = ERA_STARTS[era];
   if (!firstPeriod) return 0;
-  return Axis.periodOrdinal(firstPeriod) * slotWidth;
+  return Axis.getPeriodLayout().starts[Axis.periodOrdinal(firstPeriod)];
 };
 
 /**
- * Calculate the total width of the timeline at world scale.
+ * The total width of the timeline at world scale.
  *
- * @param {number} [basePx] - pixels per period; defaults to BASE_PX_PER_PERIOD
  * @returns {number}
  */
-Axis.totalWidth = function (basePx) {
-  var slotWidth = basePx || BASE_PX_PER_PERIOD;
-  return PERIOD_ORDER.length * slotWidth;
+Axis.totalWidth = function () {
+  return Axis.getPeriodLayout().total;
 };
 
 /* ── Rendering ─────────────────────────────────────────────────────────────── */
@@ -137,46 +162,50 @@ Axis.totalWidth = function (basePx) {
  * Draw the axis inside the container (`#timeline-axis`).
  *
  * @param {HTMLElement} container
+ * @param {{starts: number[], widths: number[], total: number}} [layout] - the
+ *   period layout; without it every period is empty
  * @returns {void}
  */
-Axis.init = function (container) {
+Axis.init = function (container, layout) {
   if (!container) {
     console.warn("AdminTimelineAxis.init: container not provided");
     return;
   }
   axisContainer = container;
-  totalWidth = Axis.totalWidth(BASE_PX_PER_PERIOD);
-  Axis.renderAxis();
+  Axis.renderAxis(layout);
 };
 
 /**
- * Render the horizontal axis line and the era divider lines. Positions use fixed
- * world pixels at scale 1. Empties the container first, which removes any dots
- * that timeline-events.js rendered into it.
+ * Render the horizontal axis line and the era divider lines, in world pixels at
+ * scale 1. Empties the container first, which removes any dots that
+ * timeline-events.js rendered into it.
  *
+ * @param {{starts: number[], widths: number[], total: number}} [layout] - a new
+ *   period layout to keep and draw
  * @returns {void}
  */
-Axis.renderAxis = function () {
+Axis.renderAxis = function (layout) {
+  if (layout) periodLayout = layout;
   if (!axisContainer) return;
   axisContainer.innerHTML = "";
 
+  const totalWidth = Axis.totalWidth();
   axisContainer.style.position = "relative";
   axisContainer.style.width = totalWidth + "px";
   axisContainer.style.minHeight = CANVAS_HEIGHT_PX + "px";
 
   // The first era needs no divider: it starts at the left edge of the world.
-  for (var eraIndex = 1; eraIndex < ERA_ORDER.length; eraIndex++) {
-    var dividerX = Axis.eraStartX(ERA_ORDER[eraIndex], BASE_PX_PER_PERIOD);
-    var divider = document.createElement("div");
+  for (let eraIndex = 1; eraIndex < ERA_ORDER.length; eraIndex++) {
+    const divider = document.createElement("div");
     divider.className = "admin-timeline-era-divider";
     divider.style.position = "absolute";
-    divider.style.left = dividerX + "px";
+    divider.style.left = Axis.eraStartX(ERA_ORDER[eraIndex]) + "px";
     divider.style.top = "0";
     divider.style.height = "100%";
     axisContainer.appendChild(divider);
   }
 
-  var axisLine = document.createElement("div");
+  const axisLine = document.createElement("div");
   axisLine.className = "admin-timeline-axis-line";
   axisLine.style.position = "absolute";
   axisLine.style.left = "0";

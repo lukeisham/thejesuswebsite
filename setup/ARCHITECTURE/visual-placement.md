@@ -10,11 +10,12 @@ None.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX`, `periodX`, `periodY` | `export` | Timeline |
-| `DENSITY_SPREAD`, `getClusterDensity`, `computeDotPositions`, `computeLabelModes`, `LABEL_FULL`, `LABEL_TRUNCATED`, `LABEL_HIDDEN` | `export` | Timeline |
+| `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX` | `export` | Timeline |
+| `computePeriodLayout`, `periodCentre`, `isDensePeriod`, `visiblePeriodRange`, `DENSE_COLUMN_OPTIONS`, `DENSE_ROW_OPTIONS` | `export` | Timeline |
+| `DENSITY_SPREAD`, `getClusterDensity`, `computeDotPositions`, `computeLabelModes`, `DENSE_LABEL_SCALE`, `LABEL_FULL`, `LABEL_TRUNCATED`, `LABEL_HIDDEN` | `export` | Timeline |
 | `DOT_CLEARANCE_PX`, `layoutLabelsBesideNodes`, `computeLeaderLine`, `resolveLabelCollisions`, `tierShift` | `export` | Timeline |
-| `computeZoomStacks`, `fitStackView` | `export` | Timeline |
-| `offsetXToPixels`, `pixelsToOffsetX`, `offsetYToPixels`, `pixelsToOffsetY`, `boxPixelsToCrossAxisPixels`, `crossAxisToTopPercent`, `topPercentToCrossAxis`, `crossAxisToVerticalLeftPx`, `clampDragOffsetX`, `clampOffsetY` | `export` | Timeline |
+| `computeZoomStacks`, `fitStackView`, `STACK_MAX_DOTS` | `export` | Timeline |
+| `offsetXToPixels`, `pixelsToOffsetX`, `offsetYToPixels`, `pixelsToOffsetY`, `boxPixelsToCrossAxisPixels`, `crossAxisToTopPercent`, `topPercentToCrossAxis`, `crossAxisToVerticalLeftPx`, `clampToPeriod`, `clampDragOffsetX`, `clampOffsetY` | `export` | Timeline |
 | `computeEdgePath` | `export` | Arbor |
 | `computePinOffsets` | `export` | Maps |
 

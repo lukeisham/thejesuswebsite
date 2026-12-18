@@ -2,14 +2,16 @@
  * Timeline render module.
  *
  * Builds the DOM timeline inside `.timeline-container`. Computes horizontal
- * (desktop/tablet) or vertical (mobile, < 768px) positions from period
- * indices using fixed world-coordinate geometry, staggers overlapping events
- * into escalating clusters, draws era markers and labels, and handles
- * loading / empty states.
+ * (desktop/tablet) or vertical (mobile, < 768px) positions from the period
+ * layout (cluster-logic/period-layout.js), stacks the events of a period, draws
+ * era markers and labels, and handles loading / empty states.
+ *
+ * The horizontal layout holds dots, labels and stacks only for the periods in or
+ * near the view, so thousands of events stay usable. It draws again when a pan
+ * or zoom changes those periods. The vertical layout draws every period.
  *
  * Zoom and pan are a CSS transform on a `.timeline-world` wrapper (the arbor
- * diagram works the same way), so all positions use the fixed
- * `BASE_PX_PER_PERIOD` geometry.
+ * diagram works the same way), so all positions are world pixels at scale 1.
  *
  * The admin editor (admin/assets/js/admin-timeline/timeline-events.js) draws
  * the same layout from the same stored offsets. Both convert offsets with
@@ -22,7 +24,8 @@
  * Called by timeline-interactions.js, which fetches the events, calls
  * `applyEraFilter` / `clearFilteredOut` and delegates clicks on `.timeline-stack`,
  * and wires the detail panel to the dots and labels built here (via their
- * `data-*` attributes).
+ * `data-*` attributes). It calls `refreshDrawnPeriods` when a keyboard user
+ * focuses a dot. timeline-nav.js reads `getPeriodLayout`.
  *
  * @module timeline/timeline-render
  */
@@ -39,17 +42,30 @@ import { getClusterDensity } from "../cluster-logic/cluster-density.js";
 import { computeDotPositions } from "../cluster-logic/cluster-placement.js";
 import {
   computeLabelModes,
+  DENSE_LABEL_SCALE,
   LABEL_FULL,
   LABEL_TRUNCATED,
   LABEL_HIDDEN,
 } from "../cluster-logic/cluster-labels.js";
 import {
-  periodX,
-  periodY,
+  computePeriodLayout,
+  periodCentre,
+  isDensePeriod,
+  visiblePeriodRange,
+  DENSE_COLUMN_OPTIONS,
+  DENSE_ROW_OPTIONS,
+} from "../cluster-logic/period-layout.js";
+import {
   BASE_PX_PER_PERIOD,
   TIMELINE_CANVAS_HEIGHT_PX,
 } from "./timeline-geometry.js";
-import { getScale, getPan, mountZoomControls, onTransformChange } from "./timeline-zoom.js";
+import {
+  getScale,
+  getPan,
+  mountZoomControls,
+  onTransformChange,
+  setWorldWidth,
+} from "./timeline-zoom.js";
 import {
   resolveLabelCollisions as resolveCollisionsShared,
   tierShift,
@@ -59,12 +75,13 @@ import {
   computeLeaderLine,
   DOT_CLEARANCE_PX,
 } from "../cluster-logic/cluster-label-layout.js";
-import { computeZoomStacks } from "../cluster-logic/timeline-zoom-stacks.js";
+import { computeZoomStacks, STACK_MAX_DOTS } from "../cluster-logic/timeline-zoom-stacks.js";
 import {
   offsetXToPixels,
   offsetYToPixels,
   crossAxisToTopPercent,
   crossAxisToVerticalLeftPx,
+  clampToPeriod,
 } from "../cluster-logic/timeline-offsets.js";
 import {
   computeEraBandLayout,
@@ -84,33 +101,22 @@ const DOT_BOX_PX = 10;
  * boxes. The horizontal layout uses `renderEraBand` instead.
  *
  * @param {HTMLElement} inner — the .timeline-inner element
- * @param {Map} positions — clustered dot positions from computeDotPositions
+ * @param {Array<{era:string, y:number}>} dots — era and position of each dot
  * @param {Array<{era:string,x:number,y:number,width:number,height:number}>} labelBounds
  *   measured label boxes in world coordinates, so headings avoid label text
  *   as well as dots
  */
-function renderEraHeadings(inner, positions, labelBounds) {
-  const eventBounds = [];
-  for (const [period, periodPositions] of positions) {
-    const periodIdx = getPeriodIndex(period);
-    if (periodIdx < 0) {
-      console.warn("timeline-render: skipping a period that is not in TIMELINE_PERIODS", { period });
-      continue;
-    }
-
-    for (const pos of periodPositions) {
-      eventBounds.push({
-        era: pos.event.timeline_era || "",
-        x: 0,
-        y: periodY(periodIdx),
-        width: DOT_BOX_PX,
-        height: DOT_BOX_PX,
-      });
-    }
-  }
+function renderEraHeadings(inner, dots, labelBounds) {
+  const eventBounds = dots.map(({ era, y }) => ({
+    era,
+    x: 0,
+    y,
+    width: DOT_BOX_PX,
+    height: DOT_BOX_PX,
+  }));
   eventBounds.push(...labelBounds);
 
-  const headings = computeEraHeadingPositions(ERA_BOUNDARIES, eventBounds, getScale());
+  const headings = computeEraHeadingPositions(ERA_BOUNDARIES, eventBounds, periodLayout, getScale());
 
   for (const h of headings) {
     const heading = createElement("h3", {
@@ -203,7 +209,8 @@ function syncEraBand({ panX, scale }) {
     bandScale = scale;
     const layout = computeEraBandLayout(
       ERA_BOUNDARIES,
-      BASE_PX_PER_PERIOD * scale,
+      periodLayout,
+      scale,
       bandTextWidths,
     );
     for (const entry of layout) {
@@ -247,6 +254,18 @@ const MOBILE_QUERY = "(max-width: 767px)";
  * end of renderTimeline warns when the horizontal layout grows taller than this.
  * The vertical layout is as tall as its periods by design and is not checked. */
 const CONTAINER_MIN_HEIGHT = 600;
+
+/** Positions of the periods at the last render; before one, every period is empty. */
+let periodLayout = computePeriodLayout(TIMELINE_PERIODS.map(() => 0));
+
+/**
+ * The period layout that the timeline is drawn on.
+ *
+ * @returns {{starts:number[], widths:number[], total:number}}
+ */
+export function getPeriodLayout() {
+  return periodLayout;
+}
 
 /**
  * Compute the effective px-per-period at the current zoom level:
@@ -293,7 +312,8 @@ let currentMode = null;
 
 /**
  * Initialise cached references to key DOM nodes and wire the
- * debounced resize listener. Call it once, before `renderTimeline`.
+ * debounced resize listener. The container is made focusable, so focus has a
+ * place to go when a redraw removes the focused dot. Call it once, before `renderTimeline`.
  *
  * @returns {void}
  */
@@ -301,13 +321,17 @@ export function init() {
   container = document.getElementById("timeline-container");
   loadingEl = document.getElementById("loading-state");
   emptyEl = document.getElementById("empty-state");
+  if (container) container.tabIndex = -1;
 
   // Only a crossing of the mobile breakpoint needs a new render: the two
-  // layouts are built differently, and a plain resize is handled by the CSS.
+  // layouts are built differently. A plain resize can bring more periods into
+  // view.
   const handleResize = debounce(() => {
     const mode = isVerticalMode();
     if (mode !== currentMode && lastGroupedEvents) {
       renderTimeline(lastGroupedEvents, lastActiveEra);
+    } else {
+      refreshDrawnPeriods();
     }
   }, 150);
 
@@ -420,8 +444,8 @@ function createDot(event, style, isFiltered) {
   dot.dataset.period = event.timeline_period || "";
   dot.dataset.era = event.timeline_era || "";
   dot.dataset.title = event.title || "";
-  dot.dataset.location = event.location || "";
-  dot.dataset.verse = event.verses || "";
+  dot.dataset.location = event.map_location || "";
+  dot.dataset.verse = event.primary_verse || "";
   dot.dataset.slug = event.slug || "";
   dot.dataset.category = event.gospel_category || "";
 
@@ -437,17 +461,20 @@ function createDot(event, style, isFiltered) {
  *   `layoutHorizontalLabels` sets `timeline-label--left` instead
  * @param {string} style - inline positioning style
  * @param {boolean} isFiltered
+ * @param {boolean} titleOnly - leave out the meta line: a dense period has room
+ *   for one line
  * @returns {HTMLElement}
  */
-function createLabel(event, posClass, style, isFiltered) {
+function createLabel(event, posClass, style, isFiltered, titleOnly) {
   const titleSpan = createElement("span", {
     className: "timeline-label-title",
     textContent: event.title || "",
   });
 
-  const metaText =
-    (event.location ? event.location + " " : "") +
-    (event.verses ? event.verses : "");
+  const metaText = titleOnly
+    ? ""
+    : (event.map_location ? event.map_location + " " : "") +
+      (event.primary_verse ? event.primary_verse : "");
   const metaSpan = createElement("span", {
     className: "timeline-label-meta",
     textContent: metaText.trim(),
@@ -464,6 +491,7 @@ function createLabel(event, posClass, style, isFiltered) {
     style: style,
   });
   label.dataset.eventId = String(event.id);
+  label.dataset.era = event.timeline_era || "";
 
   label.appendChild(titleSpan);
   if (metaSpan.textContent) label.appendChild(metaSpan);
@@ -475,16 +503,12 @@ function createLabel(event, posClass, style, isFiltered) {
  * separately by `renderEraBand`.
  *
  * @param {HTMLElement} inner - the .timeline-inner element
- * @param {number} slotWidth - world pixels per period
  */
-function layoutEraMarkersHorizontal(inner, slotWidth) {
-  const eraKeys = Object.keys(ERA_BOUNDARIES);
-  for (const era of eraKeys) {
-    const bounds = ERA_BOUNDARIES[era];
-    const markerX = bounds.start * slotWidth;
+function layoutEraMarkersHorizontal(inner) {
+  for (const bounds of Object.values(ERA_BOUNDARIES)) {
     const divider = createElement("div", {
       className: "timeline-era-marker",
-      style: `left:${markerX}px`,
+      style: `left:${periodLayout.starts[bounds.start]}px`,
     });
     inner.appendChild(divider);
   }
@@ -495,34 +519,87 @@ function layoutEraMarkersHorizontal(inner, slotWidth) {
  * separately by `renderEraHeadings`.
  *
  * @param {HTMLElement} inner - the .timeline-inner element
- * @param {number} slotHeight - world pixels per period
  */
-function layoutEraMarkersVertical(inner, slotHeight) {
-  const eraKeys = Object.keys(ERA_BOUNDARIES);
-  for (const era of eraKeys) {
-    const bounds = ERA_BOUNDARIES[era];
-    const markerY = bounds.start * slotHeight;
+function layoutEraMarkersVertical(inner) {
+  for (const bounds of Object.values(ERA_BOUNDARIES)) {
     const divider = createElement("div", {
       className: "timeline-era-marker timeline-era-marker--vertical",
-      style: `top:${markerY}px`,
+      style: `top:${periodLayout.starts[bounds.start]}px`,
     });
     inner.appendChild(divider);
   }
 }
 
 /**
- * Build the horizontal desktop/tablet layout.
- *
- * All positions use fixed BASE_PX_PER_PERIOD world coordinates. Zoom is
- * applied by the `.timeline-world` transform wrapper.
+ * Place the events of every period and lay the periods out to hold them.
  *
  * @param {Map<string, Array>} groupedEvents
- * @param {string|null} activeEra
- * @returns {{innerEl: HTMLElement, hasEvents: boolean, labelDescriptors: Array, positions: Map, effectivePx: number, vertical: boolean}}
+ * @param {{rowsPerColumn:number, columnPitchPx:number}} options - columns of a dense period
+ * @returns {Array<{index:number, positions:Array}>} the periods with events, in period order
  */
-function buildHorizontalLayout(groupedEvents, activeEra) {
-  const totalWidth = TIMELINE_PERIODS.length * BASE_PX_PER_PERIOD;
-  const effectivePx = effectivePxPerPeriod();
+function layoutPeriods(groupedEvents, options) {
+  const periods = [];
+  for (const [period, positions] of computeDotPositions(groupedEvents, BASE_PX_PER_PERIOD, options)) {
+    const index = getPeriodIndex(period);
+    if (index < 0) {
+      console.warn("timeline-render: skipping a period that is not in TIMELINE_PERIODS", { period });
+      continue;
+    }
+    periods.push({ index, positions });
+  }
+  periods.sort((a, b) => a.index - b.index);
+
+  const counts = TIMELINE_PERIODS.map(() => 0);
+  for (const { index, positions } of periods) counts[index] = positions.length;
+  periodLayout = computePeriodLayout(counts, options);
+  return periods;
+}
+
+/**
+ * The label mode of every event in `periods`, by event id.
+ *
+ * @param {Array<{index:number, positions:Array}>} periods
+ * @param {string} densityTier
+ * @param {number} scale
+ * @returns {Map<number, string>}
+ */
+function labelModesById(periods, densityTier, scale) {
+  // computeLabelModes takes one flat list, not a list per period.
+  const flatDescs = [];
+  for (const { index, positions } of periods) {
+    for (const pos of positions) {
+      flatDescs.push({ event: pos.event, timeline_period: TIMELINE_PERIODS[index] });
+    }
+  }
+  return new Map(
+    computeLabelModes(flatDescs, densityTier, scale).map((lm) => [lm.event.id, lm.mode]),
+  );
+}
+
+/**
+ * Whether the era filter fades an event.
+ *
+ * @param {Object} event
+ * @param {string|null} activeEra
+ * @returns {boolean}
+ */
+function isOutsideEra(event, activeEra) {
+  return Boolean(activeEra && activeEra !== "all" && event.timeline_era !== activeEra);
+}
+
+/**
+ * Build the horizontal desktop/tablet layout without its events:
+ * `drawPeriods` adds those once the view is known.
+ *
+ * All positions are world pixels at scale 1. Zoom is applied by the
+ * `.timeline-world` transform wrapper.
+ *
+ * @param {Map<string, Array>} groupedEvents
+ * @returns {{innerEl: HTMLElement, hasEvents: boolean, periods: Array, vertical: boolean}}
+ */
+function buildHorizontalLayout(groupedEvents) {
+  const periods = layoutPeriods(groupedEvents, DENSE_COLUMN_OPTIONS);
+  const totalWidth = periodLayout.total;
 
   const inner = createElement("div", {
     className: "timeline-inner",
@@ -536,54 +613,44 @@ function buildHorizontalLayout(groupedEvents, activeEra) {
     }),
   );
 
-  layoutEraMarkersHorizontal(inner, BASE_PX_PER_PERIOD);
+  layoutEraMarkersHorizontal(inner);
 
-  const positions = computeDotPositions(groupedEvents, BASE_PX_PER_PERIOD);
-  const densityTier = getClusterDensity(null, effectivePx);
+  return { innerEl: inner, hasEvents: periods.length > 0, periods, vertical: false };
+}
 
-  // computeLabelModes takes one flat list, not the per-period Map.
-  const flatDescs = [];
-  for (const [period, periodPositions] of positions) {
-    for (const pos of periodPositions) {
-      flatDescs.push({ event: pos.event, timeline_period: period });
-    }
-  }
-  const labelModes = computeLabelModes(flatDescs, densityTier);
-  const modeByEventId = new Map();
-  for (const lm of labelModes) {
-    modeByEventId.set(lm.event.id, lm.mode);
-  }
+/**
+ * Add the dot and label of each event in `periods` to the horizontal layout,
+ * in period order, which is the Tab order.
+ *
+ * @param {HTMLElement} inner - the .timeline-inner element
+ * @param {Array<{index:number, positions:Array}>} periods
+ * @param {Map<number, string>} modes - label mode by event id
+ * @param {string|null} activeEra
+ * @returns {Array<Object>} one label descriptor per event
+ */
+function drawPeriods(inner, periods, modes, activeEra) {
+  const descriptors = [];
 
-  let hasEvents = false;
-  const labelDescriptors = [];
+  for (const { index, positions } of periods) {
+    const centre = periodCentre(periodLayout, index);
+    const width = periodLayout.widths[index];
 
-  for (const [period, periodPositions] of positions) {
-    const periodIdx = getPeriodIndex(period);
-    if (periodIdx < 0) {
-      console.warn("timeline-render: skipping a period that is not in TIMELINE_PERIODS", { period });
-      continue;
-    }
-
-    const x = periodX(periodIdx);
-
-    periodPositions.forEach((pos) => {
+    for (const pos of positions) {
       const event = pos.event;
       let yOffset = pos.yOffset;
-      const xFan = pos.xFan || 0;
 
       // A stored offset (set by dragging in the admin editor) replaces the
       // cluster position. The admin editor converts offsets with the same
       // functions (cluster-logic/timeline-offsets.js).
-      let finalX = x + xFan;
+      let finalX = centre + (pos.xFan || 0);
       if (event.timeline_offset_x !== null && event.timeline_offset_x !== undefined) {
-        finalX = x + offsetXToPixels(event.timeline_offset_x);
+        finalX = centre + offsetXToPixels(clampToPeriod(event.timeline_offset_x, width));
       }
       if (event.timeline_offset_y !== null && event.timeline_offset_y !== undefined) {
         yOffset = offsetYToPixels(event.timeline_offset_y);
       }
 
-      const isFiltered =
-        activeEra && activeEra !== "all" && event.timeline_era !== activeEra;
+      const isFiltered = isOutsideEra(event, activeEra);
       const topPercent = crossAxisToTopPercent(yOffset);
       const dotStyle = `left:${finalX}px;top:${topPercent}%`;
 
@@ -592,17 +659,15 @@ function buildHorizontalLayout(groupedEvents, activeEra) {
 
       // The label starts at the dot; layoutHorizontalLabels moves it beside the
       // dot once the labels are attached and measured.
-      const label = createLabel(event, "", dotStyle, isFiltered);
-
-      const mode = modeByEventId.get(event.id) || LABEL_FULL;
-      if (mode === LABEL_TRUNCATED) {
-        label.classList.add("label--truncated");
-      } else if (mode === LABEL_HIDDEN) {
-        label.classList.add("label--hidden");
+      const mode = modes.get(event.id) || LABEL_FULL;
+      let label = null;
+      if (mode !== LABEL_HIDDEN) {
+        label = createLabel(event, "", dotStyle, isFiltered, isDensePeriod(positions.length));
+        if (mode === LABEL_TRUNCATED) label.classList.add("label--truncated");
+        inner.appendChild(label);
       }
 
-      inner.appendChild(label);
-      labelDescriptors.push({
+      descriptors.push({
         el: label,
         dot: dotEl,
         x: finalX,
@@ -610,25 +675,25 @@ function buildHorizontalLayout(groupedEvents, activeEra) {
         eventId: event.id,
         era: event.timeline_era || "",
       });
-
-      hasEvents = true;
-    });
+    }
   }
 
-  return { innerEl: inner, hasEvents, labelDescriptors, positions, effectivePx, vertical: false };
+  return descriptors;
 }
 
 /**
  * Build the vertical (mobile, < 768px) layout: spine runs top-to-bottom,
- * events stagger left/right of it, era labels become section headings.
+ * events stagger left/right of it, era labels become section headings. It draws
+ * every period, because the page scrolls natively. A dense period takes one
+ * event per row, with a one-line label: there is no zoom to reveal one later.
  *
  * @param {Map<string, Array>} groupedEvents
  * @param {string|null} activeEra
- * @returns {{innerEl: HTMLElement, hasEvents: boolean, labelDescriptors: Array, positions: Map, effectivePx: number, vertical: boolean}}
+ * @returns {{innerEl: HTMLElement, hasEvents: boolean, labelDescriptors: Array, dots: Array, vertical: boolean}}
  */
 function buildVerticalLayout(groupedEvents, activeEra) {
-  const totalHeight = TIMELINE_PERIODS.length * BASE_PX_PER_PERIOD;
-  const effectivePx = effectivePxPerPeriod();
+  const periods = layoutPeriods(groupedEvents, DENSE_ROW_OPTIONS);
+  const totalHeight = periodLayout.total;
 
   const inner = createElement("div", {
     className: "timeline-inner timeline-inner--vertical",
@@ -642,83 +707,66 @@ function buildVerticalLayout(groupedEvents, activeEra) {
     }),
   );
 
-  layoutEraMarkersVertical(inner, BASE_PX_PER_PERIOD);
+  layoutEraMarkersVertical(inner);
 
-  const positions = computeDotPositions(groupedEvents, BASE_PX_PER_PERIOD);
-  const densityTier = getClusterDensity(null, effectivePx);
-
-  const flatDescs = [];
-  for (const [period, periodPositions] of positions) {
-    for (const pos of periodPositions) {
-      flatDescs.push({ event: pos.event, timeline_period: period });
-    }
-  }
-  const labelModes = computeLabelModes(flatDescs, densityTier);
-  const modeByEventId = new Map();
-  for (const lm of labelModes) {
-    modeByEventId.set(lm.event.id, lm.mode);
-  }
-
-  let hasEvents = false;
+  const modes = labelModesById(
+    periods,
+    getClusterDensity(null, effectivePxPerPeriod()),
+    DENSE_LABEL_SCALE,
+  );
   const labelDescriptors = [];
+  const dots = [];
 
-  for (const [period, periodPositions] of positions) {
-    const periodIdx = getPeriodIndex(period);
-    if (periodIdx < 0) {
-      console.warn("timeline-render: skipping a period that is not in TIMELINE_PERIODS", { period });
-      continue;
-    }
+  for (const { index, positions } of periods) {
+    const centre = periodCentre(periodLayout, index);
+    const length = periodLayout.widths[index];
+    const dense = isDensePeriod(positions.length);
 
-    const y = periodY(periodIdx);
-
-    periodPositions.forEach((pos, clusterIndex) => {
+    positions.forEach((pos, clusterIndex) => {
       const event = pos.event;
       let xOffset = pos.yOffset; // In vertical mode, yOffset becomes xOffset
-      const yFan = pos.xFan || 0;
 
       // The time axis is vertical here. A stored x offset still means "along
       // the time axis" and a stored y offset still means "across it", as on
       // the horizontal layout.
-      let finalY = y + yFan;
+      let finalY = centre + (pos.xFan || 0);
       if (event.timeline_offset_x !== null && event.timeline_offset_x !== undefined) {
-        finalY = y + offsetXToPixels(event.timeline_offset_x);
+        finalY = centre + offsetXToPixels(clampToPeriod(event.timeline_offset_x, length));
       }
       if (event.timeline_offset_y !== null && event.timeline_offset_y !== undefined) {
         xOffset = offsetYToPixels(event.timeline_offset_y);
       }
 
-      const side = labelSide(xOffset);
-      const isFiltered =
-        activeEra && activeEra !== "all" && event.timeline_era !== activeEra;
+      const isFiltered = isOutsideEra(event, activeEra);
       const dotStyle = `top:${finalY}px;left:calc(50% + ${crossAxisToVerticalLeftPx(xOffset)}px)`;
-      const labelLeftPx = labelLeftVertical(xOffset);
-      const labelStyle = labelStyleVertical(finalY, labelLeftPx);
-
       inner.appendChild(createDot(event, dotStyle, isFiltered));
+      dots.push({ era: event.timeline_era || "", y: finalY });
 
-      const label = createLabel(event, side, labelStyle, isFiltered);
+      const mode = modes.get(event.id) || LABEL_FULL;
+      if (mode === LABEL_HIDDEN) return;
 
-      const mode = modeByEventId.get(event.id) || LABEL_FULL;
-      if (mode === LABEL_TRUNCATED) {
-        label.classList.add("label--truncated");
-      } else if (mode === LABEL_HIDDEN) {
-        label.classList.add("label--hidden");
-      }
-
+      const labelLeftPx = labelLeftVertical(xOffset);
+      const label = createLabel(
+        event,
+        labelSide(xOffset),
+        labelStyleVertical(finalY, labelLeftPx),
+        isFiltered,
+        dense,
+      );
+      if (mode === LABEL_TRUNCATED) label.classList.add("label--truncated");
       inner.appendChild(label);
       labelDescriptors.push({
         el: label,
-        tierIndex: clusterIndex,
+        // A dense period's rows do not share a spot, so no label fans out.
+        tierIndex: dense ? 0 : clusterIndex,
         axis: "y",
         baseLeftPx: labelLeftPx,
         era: event.timeline_era || "",
       });
-
-      hasEvents = true;
     });
   }
 
-  return { innerEl: inner, hasEvents, labelDescriptors, positions, effectivePx, vertical: true };
+  return { innerEl: inner, hasEvents: periods.length > 0, labelDescriptors, dots, vertical: true };
 }
 
 /**
@@ -783,7 +831,8 @@ const LEADER_START_RADIUS_PX = DOT_CLEARANCE_PX - 2;
  * `layoutLabelsBesideNodes`, the same function that the admin editor calls, so a
  * title sits where the editor showed it. The labels must be attached to the
  * document so they can be measured. A dot that sits in a stack at the current
- * zoom (`stacked`) gets no label; its dot still blocks the other labels.
+ * zoom (`stacked`) gets no label; its dot still blocks the other labels. So does
+ * the dot of a hidden label, which has no element (`el` is null).
  *
  * @param {HTMLElement} inner — the attached .timeline-inner element
  * @param {Array<{el: HTMLElement, dot: HTMLElement, cx: number, cy: number, stacked: boolean, eventId: number, era: string}>} descriptors
@@ -797,10 +846,10 @@ function layoutHorizontalLabels(inner, descriptors) {
   // Write every class before the first read: a size read between two writes
   // would force a layout for each label (SR-3).
   for (const d of descriptors) {
-    d.el.classList.toggle("label--stacked", Boolean(d.stacked));
+    d.el?.classList.toggle("label--stacked", Boolean(d.stacked));
   }
   const nodes = descriptors.map((d) => {
-    const hidden = d.stacked || d.el.classList.contains("label--hidden");
+    const hidden = d.stacked || !d.el;
     return {
       x: d.cx,
       y: d.cy,
@@ -852,8 +901,13 @@ function layoutHorizontalLabels(inner, descriptors) {
 
 // ─── Zoom stacks (horizontal layout) ────────────────────────────────────────
 
-/** What the stacks were last computed for; null in the vertical layout. */
-let stackState = null;
+/**
+ * What the horizontal layout has drawn; null in the vertical layout.
+ *
+ * @type {{inner: HTMLElement, periods: Array, densityTier: string, descriptors: Array,
+ *   first: number, last: number, dense: boolean, scale: number}|null}
+ */
+let drawn = null;
 
 /**
  * Whether the era filter fades this descriptor's dot. The `filtered-out` class
@@ -899,6 +953,7 @@ function applyZoomStacks(inner, descriptors, scale) {
     d.dot.style.left = `${p.x}px`;
     d.dot.style.top = `${(p.y / TIMELINE_CANVAS_HEIGHT_PX) * 100}%`;
     d.dot.classList.toggle("timeline-dot--stacked", d.stacked);
+    d.dot.classList.toggle("timeline-dot--overflow", d.stacked && p.overflow);
     d.dot.tabIndex = d.stacked || isDotFiltered(d) ? -1 : 0;
   });
 
@@ -924,7 +979,7 @@ function createStackButton(stack, descriptors) {
   const members = stack.members.map((i) => descriptors[i]);
   const button = createElement("button", {
     className: "timeline-stack",
-    style: `left:${stack.x}px;top:${(stack.y / TIMELINE_CANVAS_HEIGHT_PX) * 100}%;--stack-count:${stack.count}`,
+    style: `left:${stack.x}px;top:${(stack.y / TIMELINE_CANVAS_HEIGHT_PX) * 100}%;--stack-count:${Math.min(stack.count, STACK_MAX_DOTS)}`,
     type: "button",
     "aria-label": `${stack.count} events. Zoom in to see them.`,
   });
@@ -944,18 +999,106 @@ function createStackButton(stack, descriptors) {
 }
 
 /**
- * Keep the stacks in step with the zoom. Runs after every transform
- * (timeline-zoom.js `onTransformChange`); a pan does not change the stacks.
+ * The focused dot of the drawn layout, or null.
  *
- * @param {{scale: number}} state
+ * @returns {HTMLElement|null}
  */
-function syncZoomStacks({ scale }) {
-  if (!stackState || !stackState.inner.isConnected || scale === stackState.scale) return;
-  stackState.scale = scale;
-  applyZoomStacks(stackState.inner, stackState.descriptors, scale);
+function focusedDot() {
+  const active = document.activeElement;
+  return active?.classList.contains("timeline-dot") && drawn.inner.contains(active)
+    ? active
+    : null;
 }
 
-onTransformChange(syncZoomStacks);
+/**
+ * The first and last period to draw: those near the view. While a keyboard user
+ * is on a dot, the nearest period with a reachable dot on each side of it is
+ * drawn too, so Tab always has a next dot, however far away it is.
+ *
+ * @param {number} panX
+ * @param {number} scale
+ * @returns {{first:number, last:number}}
+ */
+function rangeToDraw(panX, scale) {
+  let { first, last } = visiblePeriodRange(periodLayout, panX, scale, container.clientWidth);
+
+  const dot = focusedDot();
+  if (dot?.matches(":focus-visible")) {
+    const own = getPeriodIndex(dot.dataset.period);
+    const reachable = drawn.periods
+      .filter((p) => p.positions.some((pos) => !isOutsideEra(pos.event, lastActiveEra)))
+      .map((p) => p.index);
+    const before = reachable.findLast((index) => index < own) ?? own;
+    const after = reachable.find((index) => index > own) ?? own;
+    first = Math.min(first, before);
+    last = Math.max(last, after);
+  }
+  return { first, last };
+}
+
+/**
+ * Replace the drawn events with those of a range of periods, then stack and
+ * label them for the zoom. Focus stays on the same event, or moves to the
+ * container when its dot is no longer drawn.
+ *
+ * @param {{first:number, last:number}} range
+ * @param {number} scale
+ */
+function drawRange({ first, last }, scale) {
+  const { inner } = drawn;
+  const focusedId = focusedDot()?.dataset.eventId;
+  inner.querySelectorAll(".timeline-dot, .timeline-label").forEach((el) => el.remove());
+
+  const periods = drawn.periods.filter((p) => p.index >= first && p.index <= last);
+  const modes = labelModesById(periods, drawn.densityTier, scale);
+  drawn.descriptors = drawPeriods(inner, periods, modes, lastActiveEra);
+  drawn.first = first;
+  drawn.last = last;
+  drawn.dense = scale >= DENSE_LABEL_SCALE;
+  drawn.scale = scale;
+  applyZoomStacks(inner, drawn.descriptors, scale);
+
+  if (focusedId === undefined) return;
+  const dot = [...inner.querySelectorAll(".timeline-dot")].find(
+    (el) => el.dataset.eventId === focusedId,
+  );
+  (dot ?? container).focus({ preventScroll: true });
+}
+
+/**
+ * Keep the horizontal layout in step with the transform. Runs after every
+ * transform (timeline-zoom.js `onTransformChange`). A new range of periods, or a
+ * zoom across `DENSE_LABEL_SCALE`, draws the events again; any other zoom change
+ * only restacks them.
+ *
+ * @param {{panX: number, scale: number}} state
+ */
+function syncDrawnTimeline({ panX, scale }) {
+  if (!drawn || !drawn.inner.isConnected) return;
+
+  const range = rangeToDraw(panX, scale);
+  const dense = scale >= DENSE_LABEL_SCALE;
+  if (range.first !== drawn.first || range.last !== drawn.last || dense !== drawn.dense) {
+    drawRange(range, scale);
+    return;
+  }
+  if (scale !== drawn.scale) {
+    drawn.scale = scale;
+    applyZoomStacks(drawn.inner, drawn.descriptors, scale);
+  }
+}
+
+onTransformChange(syncDrawnTimeline);
+
+/**
+ * Draw the periods that the view and the focus need now. For a change that moves
+ * no transform: a focused dot (timeline-interactions.js) or a resize.
+ *
+ * @returns {void}
+ */
+export function refreshDrawnPeriods() {
+  syncDrawnTimeline({ panX: getPan().x, scale: getScale() });
+}
 
 /**
  * Measure each visible label in world coordinates (the space of the
@@ -1060,9 +1203,10 @@ export function renderTimeline(groupedEvents, activeEra) {
   currentMode = vertical ? "vertical" : "horizontal";
 
   batchWrite(() => {
+    drawn = null;
     const built = vertical
       ? buildVerticalLayout(groupedEvents, activeEra)
-      : buildHorizontalLayout(groupedEvents, activeEra);
+      : buildHorizontalLayout(groupedEvents);
 
     innerEl = built.innerEl;
 
@@ -1078,17 +1222,17 @@ export function renderTimeline(groupedEvents, activeEra) {
     container.classList.toggle("timeline-container--vertical", vertical);
     container.hidden = !built.hasEvents;
 
-    // ── Place the labels once, after elements are attached ─────────────────
+    // ── Draw and place the events once the container is shown ──────────────
     if (built.vertical) {
-      stackState = null;
       resolveLabelCollisions(built.labelDescriptors);
     } else {
-      stackState = {
+      setWorldWidth(periodLayout.total);
+      drawn = {
         inner: innerEl,
-        descriptors: built.labelDescriptors,
-        scale: getScale(),
+        periods: built.periods,
+        densityTier: getClusterDensity(null, effectivePxPerPeriod()),
       };
-      applyZoomStacks(innerEl, built.labelDescriptors, stackState.scale);
+      drawRange(rangeToDraw(getPan().x, getScale()), getScale());
     }
 
     // ── Era headings last. Mobile headings avoid the final label positions;
@@ -1096,7 +1240,7 @@ export function renderTimeline(groupedEvents, activeEra) {
     if (built.vertical) {
       renderEraHeadings(
         innerEl,
-        built.positions,
+        built.dots,
         measureLabelBounds(innerEl, built.labelDescriptors),
       );
     } else if (built.hasEvents) {
@@ -1132,11 +1276,13 @@ export function renderTimeline(groupedEvents, activeEra) {
 /**
  * Remove `.filtered-out` from all dots, labels, leaders and stack buttons
  * (reset filters), and make the dots and stack buttons reachable by keyboard
- * again. A dot that is inside a stack stays out of the tab order.
+ * again. A dot that is inside a stack stays out of the tab order. Later redraws
+ * of the horizontal layout fade nothing.
  *
  * @returns {void}
  */
 export function clearFilteredOut() {
+  lastActiveEra = "all";
   if (!container) return;
   batchWrite(() => {
     const allFiltered = container.querySelectorAll(".filtered-out");
@@ -1152,49 +1298,25 @@ export function clearFilteredOut() {
 }
 
 /**
- * Find the dots that do not belong to the active era and should be faded out.
- *
- * @param {NodeListOf<Element>} dots - the `.timeline-dot` elements, each with a `data-era`
- * @param {string} activeEra
- * @returns {Set<number>} indices into `dots`
- */
-function computeFadedIndices(dots, activeEra) {
-  const faded = new Set();
-  for (let i = 0; i < dots.length; i++) {
-    if (dots[i].dataset.era !== activeEra) faded.add(i);
-  }
-  return faded;
-}
-
-/**
- * Apply era filter to the current timeline DOM: fade out dots/labels
- * whose data-era does not match. `clearFilteredOut` undoes it.
- *
- * A label is faded with the dot of the same index, because both layouts append
- * each dot and then its label (`buildHorizontalLayout`, `buildVerticalLayout`).
- * A layout that changes that order fades the wrong labels.
+ * Apply era filter to the current timeline DOM: fade out dots, labels and
+ * leaders whose data-era does not match. Later redraws of the horizontal layout
+ * keep the filter. `clearFilteredOut` undoes it.
  *
  * @param {string} activeEra
  * @returns {void}
  */
 export function applyEraFilter(activeEra) {
+  lastActiveEra = activeEra;
   if (!container) return;
-  const dots = container.querySelectorAll(".timeline-dot");
-  const labels = container.querySelectorAll(".timeline-label");
-
-  const faded = computeFadedIndices(dots, activeEra);
 
   batchWrite(() => {
-    for (let i = 0; i < dots.length; i++) {
-      dots[i].classList.toggle("filtered-out", faded.has(i));
-      dots[i].tabIndex =
-        faded.has(i) || dots[i].classList.contains("timeline-dot--stacked") ? -1 : 0;
+    for (const dot of container.querySelectorAll(".timeline-dot")) {
+      const faded = dot.dataset.era !== activeEra;
+      dot.classList.toggle("filtered-out", faded);
+      dot.tabIndex = faded || dot.classList.contains("timeline-dot--stacked") ? -1 : 0;
     }
-    for (let i = 0; i < labels.length; i++) {
-      labels[i].classList.toggle("filtered-out", faded.has(i));
-    }
-    for (const leader of container.querySelectorAll(".timeline-leader")) {
-      leader.classList.toggle("filtered-out", leader.dataset.era !== activeEra);
+    for (const el of container.querySelectorAll(".timeline-label, .timeline-leader")) {
+      el.classList.toggle("filtered-out", el.dataset.era !== activeEra);
     }
     for (const stack of container.querySelectorAll(".timeline-stack")) {
       const inEra = stack.dataset.eras.split(",").includes(activeEra);

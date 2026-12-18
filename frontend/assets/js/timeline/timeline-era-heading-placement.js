@@ -2,7 +2,8 @@
  * Timeline era heading placement module.
  *
  * Pure, DOM-free functions for placing the era headings. Both take data in and
- * return positions out. The admin editor reaches `computeEraBandLayout` through
+ * return positions out. Both take the period layout
+ * (cluster-logic/period-layout.js), because periods differ in width. The admin editor reaches `computeEraBandLayout` through
  * admin/assets/js/cluster-logic-bridge/timeline-bridge.js, which loads this file
  * as an ES module, so every import here must resolve under /assets/js/ too.
  *
@@ -19,7 +20,20 @@
  */
 
 import { resolveLabelCollisions } from "../cluster-logic/cluster-label-collision.js";
-import { BASE_PX_PER_PERIOD } from "./timeline-geometry.js";
+
+/**
+ * World pixels that an era covers along the time axis, or null when its bounds
+ * do not name periods of the layout.
+ *
+ * @param {{start:number, end:number}} bounds - first and last period index
+ * @param {{starts:number[], widths:number[]}} periodLayout
+ * @returns {{start:number, end:number}|null}
+ */
+function eraSpan(bounds, periodLayout) {
+  const start = periodLayout.starts[bounds?.start];
+  const end = periodLayout.starts[bounds?.end] + periodLayout.widths[bounds?.end];
+  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : null;
+}
 
 // ── Era band layout (horizontal) ──────────────────────────────────────────────
 
@@ -47,20 +61,21 @@ const BAND_LANE_GAP = 10;
  *
  * @param {Object<string,{start:number,end:number,label?:string}>} eraBoundaries
  *   Era key -> first and last period index (inclusive).
- * @param {number} pxPerPeriod - screen pixels per period (base scale x zoom)
+ * @param {{starts:number[], widths:number[]}} periodLayout - world pixels
+ * @param {number} scale - current zoom scale
  * @param {Object<string,number>} textWidths - measured heading width in px, by era key
  * @returns {Array<{era:string, x:number, width:number, textX:number, lane:number, leader:boolean}>}
  *   One entry per era, in the order of `eraBoundaries`. `x` is the left edge of
  *   the era (also the left edge of the bar), `width` is the era span, and
  *   `textX` is the left edge of the heading text.
  */
-export function computeEraBandLayout(eraBoundaries, pxPerPeriod, textWidths) {
+export function computeEraBandLayout(eraBoundaries, periodLayout, scale, textWidths) {
   if (!eraBoundaries || typeof eraBoundaries !== "object") {
     console.warn("timeline-era-heading-placement: eraBoundaries is missing or invalid");
     return [];
   }
-  if (!Number.isFinite(pxPerPeriod) || pxPerPeriod <= 0) {
-    console.warn("timeline-era-heading-placement: invalid pxPerPeriod", { pxPerPeriod });
+  if (!periodLayout?.starts || !Number.isFinite(scale) || scale <= 0) {
+    console.warn("timeline-era-heading-placement: invalid period layout or scale", { scale });
     return [];
   }
 
@@ -68,13 +83,14 @@ export function computeEraBandLayout(eraBoundaries, pxPerPeriod, textWidths) {
   const result = [];
 
   for (const [era, bounds] of Object.entries(eraBoundaries)) {
-    if (!bounds || !Number.isFinite(bounds.start) || !Number.isFinite(bounds.end)) {
+    const span = eraSpan(bounds, periodLayout);
+    if (!span) {
       console.warn("timeline-era-heading-placement: skipping an era with invalid bounds", { era, bounds });
       continue;
     }
 
-    const x = bounds.start * pxPerPeriod;
-    const width = (bounds.end - bounds.start + 1) * pxPerPeriod;
+    const x = span.start * scale;
+    const width = (span.end - span.start) * scale;
     // An era with no measured width takes no space in its lane.
     const textWidth = textWidths && Number.isFinite(textWidths[era]) ? textWidths[era] : 0;
     const textLeft = x + BAND_TEXT_INSET;
@@ -181,21 +197,22 @@ function estimateHeadingWidth(label, fontSizePx) {
  * @param {Array<{era:string, x:number, y:number, width:number, height:number}>} eventBounds
  *   Boxes of event dots and labels in world coordinates (top-left based).
  *   Pass [] or null if no events are rendered.
+ * @param {{starts:number[], widths:number[]}} periodLayout - world pixels
  * @param {number} zoomScale - current zoom scale; it only sizes the boxes
  * @returns {Array<{era:string, x:number, y:number, tier:number, fontSize:string}>}
  *   One entry per era. `tier` is the collision tier (0 means no nudge) and
  *   `fontSize` is a CSS value such as "1.125rem".
  */
-export function computeEraHeadingPositions(eraBoundaries, eventBounds, zoomScale) {
+export function computeEraHeadingPositions(eraBoundaries, eventBounds, periodLayout, zoomScale) {
   if (!eraBoundaries || typeof eraBoundaries !== "object") {
     console.warn(
       "timeline-era-heading-placement: eraBoundaries is missing or invalid — returning empty array",
     );
     return [];
   }
-  if (!Number.isFinite(zoomScale) || zoomScale <= 0) {
+  if (!periodLayout?.starts || !Number.isFinite(zoomScale) || zoomScale <= 0) {
     console.warn(
-      "timeline-era-heading-placement: invalid zoomScale — returning empty array",
+      "timeline-era-heading-placement: invalid period layout or zoomScale — returning empty array",
       { zoomScale },
     );
     return [];
@@ -212,12 +229,12 @@ export function computeEraHeadingPositions(eraBoundaries, eventBounds, zoomScale
 
   const descriptors = [];
   for (const [era, bounds] of Object.entries(eraBoundaries)) {
-    if (!bounds || typeof bounds.start !== "number" || typeof bounds.end !== "number") {
+    const span = eraSpan(bounds, periodLayout);
+    if (!span) {
       console.warn("timeline-era-heading-placement: skipping an era with invalid bounds", { era, bounds });
       continue;
     }
-    const spanStart = bounds.start * BASE_PX_PER_PERIOD;
-    const spanEnd = (bounds.end + 1) * BASE_PX_PER_PERIOD;
+    const { start: spanStart, end: spanEnd } = span;
     const headingWidth = estimateHeadingWidth(bounds.label || era, fontSizePx);
 
     descriptors.push({

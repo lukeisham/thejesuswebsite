@@ -17,40 +17,28 @@
  *
  * See also:
  *   - timeline-data.js     (ERA_BOUNDARIES, period indices)
- *   - timeline-geometry.js (periodX, periodY, BASE_PX_PER_PERIOD)
+ *   - cluster-logic/period-layout.js (the layout that the era functions take;
+ *     timeline-nav.js passes the drawn one from timeline-render.js)
  *   - timeline-zoom.js     (`setTransform` calls `clampPan`)
  *
  * @module timeline/timeline-transform
  */
 
-import { ERA_BOUNDARIES, TIMELINE_PERIODS } from "./timeline-data.js";
-import { BASE_PX_PER_PERIOD, periodX } from "./timeline-geometry.js";
+import { ERA_BOUNDARIES } from "./timeline-data.js";
 
 /**
- * Return the world-pixel bounding box for an era.
- *
- * Bounds are derived from the era's first and last period indices in
- * TIMELINE_PERIODS, converted to world pixels via periodX().  The left edge
- * is the start of the first period's slot (periodX(start) - half slot width);
- * the right edge is the end of the last period's slot (periodX(end) + half
- * slot width).
- *
- * For the "all" / "All" era sentinel, returns the full-timeline bounds.
+ * Return the world-pixel bounding box for an era: from the left edge of its
+ * first period to the right edge of its last. "all" / "All" gives the whole
+ * timeline.
  *
  * @param {string} eraKey — a key of ERA_BOUNDARIES, or "all"/"All"
+ * @param {{starts:number[], widths:number[], total:number}} layout - the period layout
  * @returns {{ minX: number, maxX: number, minY: number, maxY: number }|null}
  *   null if the era key is unrecognised.
  */
-export function getEraWorldBounds(eraKey) {
-  // "All" / "all" sentinel — full timeline.
+export function getEraWorldBounds(eraKey, layout) {
   if (eraKey === "all" || eraKey === "All") {
-    const lastIdx = TIMELINE_PERIODS.length - 1;
-    return {
-      minX: 0,
-      maxX: periodX(lastIdx) + BASE_PX_PER_PERIOD / 2,
-      minY: 0,
-      maxY: 0,
-    };
+    return { minX: 0, maxX: layout.total, minY: 0, maxY: 0 };
   }
 
   const bounds = ERA_BOUNDARIES[eraKey];
@@ -62,10 +50,9 @@ export function getEraWorldBounds(eraKey) {
     return null;
   }
 
-  const halfSlot = BASE_PX_PER_PERIOD / 2;
   return {
-    minX: periodX(bounds.start) - halfSlot,
-    maxX: periodX(bounds.end) + halfSlot,
+    minX: layout.starts[bounds.start],
+    maxX: layout.starts[bounds.end] + layout.widths[bounds.end],
     minY: 0,
     maxY: 0,
   };
@@ -86,15 +73,16 @@ export function getEraWorldBounds(eraKey) {
  * returns the same 0.
  *
  * @param {string}  eraKey         — canonical era key, or "all"/"All"
+ * @param {{starts:number[], widths:number[], total:number}} layout - the period layout
  * @param {number}  viewportWidth  — width of the viewport in CSS pixels
  * @param {number}  [scale=1.0]    — desired zoom scale
  * @returns {{ panX: number, panY: number }|null}
  *   null if the era key is unrecognised.
  */
-export function computePanForEra(eraKey, viewportWidth, scale) {
+export function computePanForEra(eraKey, layout, viewportWidth, scale) {
   if (scale == null) scale = 1.0;
 
-  const bounds = getEraWorldBounds(eraKey);
+  const bounds = getEraWorldBounds(eraKey, layout);
   if (!bounds) return null;
 
   const eraCentreX = (bounds.minX + bounds.maxX) / 2;

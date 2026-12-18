@@ -5,9 +5,9 @@
  * `translate(panX, panY) scale(scale)` with `transform-origin: 0 0` on the
  * `.admin-timeline-world` wrapper, drag-to-pan on the canvas, and two zoom
  * buttons with no reset. The public timeline works the same way
- * (frontend/assets/js/timeline/timeline-zoom.js). Positions are fixed world
- * coordinates (`AdminTimelineGeometry.BASE_PX_PER_PERIOD` per period); zoom is
- * only the transform.
+ * (frontend/assets/js/timeline/timeline-zoom.js). Positions are world
+ * coordinates on the period layout of timeline-axis.js; zoom is only the
+ * transform.
  *
  * Two things follow the transform:
  * - Line thickness. The spine and the era dividers sit inside the world, so
@@ -23,7 +23,7 @@
  * timeline-era-filter.js. `Zoom.init` is called by the inline script in
  * admin/diagrams/timeline.html, after timeline-axis.js has built the world.
  * Needs `AdminCanvasZoom`, `AdminTimelineGeometry` and, in `setTransform`,
- * `AdminTimelineTransform`.
+ * `AdminTimelineTransform` and `AdminTimelineAxis` (the world width).
  *
  * @module admin-timeline/timeline-zoom
  */
@@ -164,8 +164,7 @@ window.AdminTimelineZoom = {};
       return;
     }
 
-    var geometry = window.AdminTimelineGeometry;
-    var worldWidth = geometry.TIMELINE_PERIODS.length * geometry.BASE_PX_PER_PERIOD;
+    var worldWidth = window.AdminTimelineAxis.totalWidth();
     var clamped = window.AdminTimelineTransform.clampPan(
       newPanX,
       newPanY,

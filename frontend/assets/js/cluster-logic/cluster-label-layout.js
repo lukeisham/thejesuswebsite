@@ -38,6 +38,47 @@ export const MAX_LABEL_STEPS = 8;
 /** Smallest distance a label keeps from the edge of the field (px). */
 const FIELD_MARGIN_PX = 2;
 
+/** Cell size of the grid that finds the boxes near a candidate (px). About one
+ * label wide; it changes only the speed, never the result. */
+const GRID_CELL_PX = 64;
+
+/**
+ * Boxes filed by the grid cells they cover, so a candidate is tested only
+ * against boxes near it. Without it, thousands of nodes make the search too slow.
+ *
+ * @returns {{add: Function, some: Function}}
+ */
+function createGrid() {
+  const cells = new Map();
+
+  /** Run `visit` for each cell the box covers, grown by `pad`, until it returns true. */
+  function someCell(box, pad, visit) {
+    const x0 = Math.floor((box.left - pad) / GRID_CELL_PX);
+    const x1 = Math.floor((box.left + box.width + pad) / GRID_CELL_PX);
+    const y0 = Math.floor((box.top - pad) / GRID_CELL_PX);
+    const y1 = Math.floor((box.top + box.height + pad) / GRID_CELL_PX);
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        if (visit(`${x},${y}`)) return true;
+      }
+    }
+    return false;
+  }
+
+  return {
+    add(box, item) {
+      someCell(box, 0, (key) => {
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(item);
+        return false;
+      });
+    },
+    some(box, pad, test) {
+      return someCell(box, pad, (key) => cells.get(key)?.some(test) ?? false);
+    },
+  };
+}
+
 /**
  * One label to place.
  *
@@ -135,7 +176,9 @@ export function layoutLabelsBesideNodes(nodes, field) {
     .sort((a, b) => nodes[a].x - nodes[b].x || nodes[a].y - nodes[b].y || a - b);
 
   const result = new Array(nodes.length);
-  const placedBoxes = [];
+  const placedBoxes = createGrid();
+  const dots = createGrid();
+  dotBoxes.forEach((box, index) => dots.add(box, { box, index }));
 
   for (const i of order) {
     const node = nodes[i];
@@ -151,8 +194,8 @@ export function layoutLabelsBesideNodes(nodes, field) {
       const box = { left, top, width: node.width, height: node.height };
 
       const blocked =
-        placedBoxes.some((p) => overlaps(box, p, OBSTACLE_GAP_PX)) ||
-        dotBoxes.some((d, j) => j !== i && overlaps(box, d, OBSTACLE_GAP_PX)) ||
+        placedBoxes.some(box, OBSTACLE_GAP_PX, (p) => overlaps(box, p, OBSTACLE_GAP_PX)) ||
+        dots.some(box, OBSTACLE_GAP_PX, (d) => d.index !== i && overlaps(box, d.box, OBSTACLE_GAP_PX)) ||
         overlaps(box, dotBoxes[i], 0);
       if (!blocked) {
         chosen = { ...box, side: c.side, leader: c.leader, placed: true };
@@ -178,7 +221,7 @@ export function layoutLabelsBesideNodes(nodes, field) {
     }
 
     result[i] = chosen;
-    placedBoxes.push({ left: chosen.left, top: chosen.top, width: chosen.width, height: chosen.height });
+    placedBoxes.add(chosen, { left: chosen.left, top: chosen.top, width: chosen.width, height: chosen.height });
   }
 
   return result;

@@ -765,7 +765,7 @@ describe("evidence: timeline offset fields", () => {
     assert.equal(updated.timeline_offset_y, null);
   });
 
-  test("updateComposite clamps timeline_offset_x to [-0.5, 0.5]", () => {
+  test("updateComposite clamps timeline_offset_x to [-10, 10]", () => {
     const created = evidenceModel.create({
       title: "Clamp X",
       slug: "clamp-x",
@@ -773,19 +773,19 @@ describe("evidence: timeline offset fields", () => {
     });
 
     const updated = evidenceModel.updateComposite(created.id, {
-      timeline_offset_x: 1.5,
+      timeline_offset_x: 50,
     });
-    assert.equal(updated.timeline_offset_x, 0.5);
+    assert.equal(updated.timeline_offset_x, 10);
 
     const updated2 = evidenceModel.updateComposite(created.id, {
-      timeline_offset_x: -2.0,
+      timeline_offset_x: -50,
     });
-    assert.equal(updated2.timeline_offset_x, -0.5);
+    assert.equal(updated2.timeline_offset_x, -10);
 
     const updated3 = evidenceModel.updateComposite(created.id, {
-      timeline_offset_x: 0.25,
+      timeline_offset_x: 4.0,
     });
-    assert.equal(updated3.timeline_offset_x, 0.25);
+    assert.equal(updated3.timeline_offset_x, 4.0);
   });
 
   test("updateComposite clamps timeline_offset_y to [-0.4, 0.4]", () => {

@@ -157,6 +157,16 @@ describe("timeline zoom: setTransform", () => {
     assert.deepEqual(zoom.getPan(), { x: 450, y: 0 });
   });
 
+  test("reaches the far end of a world that dense periods made wider", () => {
+    zoom.setWorldWidth(20000);
+    try {
+      zoom.setTransform(-15000, 0, 1);
+      assert.deepEqual(zoom.getPan(), { x: -15000, y: 0 });
+    } finally {
+      zoom.setWorldWidth(4500);
+    }
+  });
+
   test("ignores a non-finite value and warns", () => {
     startAt(1.0);
     const before = zoom.getPan();

@@ -35,7 +35,8 @@ const ALL_COLUMNS = "id, title, slug, description, primary_verse, secondary_vers
  * Mutates the row object: clamps valid numbers, sets invalid/out-of-range to null.
  */
 function validateOffsets(row) {
-  // timeline_offset_x: fraction of slot width, clamped -0.5..0.5
+  // timeline_offset_x: distance from the period centre in units of the base
+  // period, clamped -10..10 (OFFSET_LIMIT_X in the frontend timeline-offsets.js)
   if (row.timeline_offset_x !== undefined) {
     if (row.timeline_offset_x === null) {
       // null is valid: the node has no manual offset.
@@ -44,8 +45,8 @@ function validateOffsets(row) {
       Number.isFinite(row.timeline_offset_x)
     ) {
       row.timeline_offset_x = Math.max(
-        -0.5,
-        Math.min(0.5, row.timeline_offset_x),
+        -10,
+        Math.min(10, row.timeline_offset_x),
       );
     } else {
       row.timeline_offset_x = null;

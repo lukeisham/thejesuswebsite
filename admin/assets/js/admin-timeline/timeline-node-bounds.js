@@ -11,10 +11,11 @@
  * matches in `validateOffsets` (setup/ARCHITECTURE/timeline.md, row 2); no
  * limit arithmetic lives here.
  *
- * - offsetX is a fraction of the period slot from its centre. A drag stops at
- *   `DRAG_LIMIT_X`, so the dot stays inside its slot. A dot saved further out
- *   keeps its own start as the limit, so grabbing it does not pull it back
- *   across the slot; it can still move inwards.
+ * - offsetX is measured from the period centre in units of the base period. A
+ *   drag stops just inside the period's edge (`DRAG_MARGIN_X`), so the dot stays
+ *   in its period. A dot saved further out keeps its own start as the limit, so
+ *   grabbing it does not pull it back across the period; it can still move
+ *   inwards.
  * - offsetY is a fraction of the canvas height from the spine, limited to the
  *   range the API stores.
  *
@@ -28,11 +29,12 @@ window.AdminTimelineNodeBounds = {};
 
   /**
    * @param {number} fraction - offset fraction
-   * @param {number} [startFraction] - the offset where the drag began
+   * @param {number} startFraction - the offset where the drag began
+   * @param {number} periodWidthPx - width of the node's period, world pixels
    * @returns {number} the fraction, clamped by `clampDragOffsetX`
    */
-  Bounds.clampOffsetX = function (fraction, startFraction) {
-    return window.AdminTimelineOffsets.clampDragOffsetX(fraction, startFraction);
+  Bounds.clampOffsetX = function (fraction, startFraction, periodWidthPx) {
+    return window.AdminTimelineOffsets.clampDragOffsetX(fraction, startFraction, periodWidthPx);
   };
 
   /**

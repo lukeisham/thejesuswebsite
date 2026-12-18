@@ -70,18 +70,14 @@
 
 /* -------------------------------------------------------------------------
    Clustering Label Modes
-   timeline-render.js adds label--truncated or label--hidden from the label
-   mode that cluster-logic assigns to each event.
+   timeline-render.js adds label--truncated from the label mode that
+   cluster-logic assigns to each event. It builds no label for a hidden one.
    ------------------------------------------------------------------------- */
 
 .timeline-label.label--truncated .timeline-label-title {
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
-}
-
-.timeline-label.label--hidden {
-    display: none;
 }
 
 /* -------------------------------------------------------------------------

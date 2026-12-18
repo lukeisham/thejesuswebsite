@@ -5,7 +5,8 @@
  * timeline-interactions.js, after the chip has already filtered the dots, so a
  * failed jump never undoes the filter. On desktop it moves the zoomed world
  * through timeline-zoom.js `setTransform`, with the pan from
- * timeline-transform.js. Below the mobile breakpoint the world has no
+ * timeline-transform.js, worked out on the period layout that
+ * timeline-render.js drew (`getPeriodLayout`). Below the mobile breakpoint the world has no
  * transform (vertical layout), so it scrolls the first dot of the era into
  * view instead. The breakpoint must equal `MOBILE_QUERY` in timeline-zoom.js
  * and timeline-render.js, or a chip drives the wrong mode.
@@ -15,6 +16,7 @@
 
 import { computePanForEra, getEraWorldBounds } from "./timeline-transform.js";
 import { setTransform } from "./timeline-zoom.js";
+import { getPeriodLayout } from "./timeline-render.js";
 
 /** Same query as timeline-zoom.js, timeline-render.js and the 767px rules in the timeline stylesheets. */
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -92,7 +94,8 @@ export function jumpToEra(eraKey) {
     return;
   }
 
-  const bounds = getEraWorldBounds(eraKey);
+  const layout = getPeriodLayout();
+  const bounds = getEraWorldBounds(eraKey, layout);
   if (!bounds) {
     console.warn("timeline-nav: unrecognised or empty era, bailing", {
       eraKey,
@@ -101,7 +104,7 @@ export function jumpToEra(eraKey) {
   }
 
   const viewportWidth = window.innerWidth;
-  const pan = computePanForEra(eraKey, viewportWidth, 1.0);
+  const pan = computePanForEra(eraKey, layout, viewportWidth, 1.0);
   if (!pan) {
     console.warn("timeline-nav: could not compute pan for era", { eraKey });
     return;
