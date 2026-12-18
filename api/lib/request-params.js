@@ -64,4 +64,19 @@ function isIdArray(value) {
   return Array.isArray(value) && value.every((item) => Number.isInteger(item) && item >= 1);
 }
 
-module.exports = { parseIdParam, validatePageParams, isIdArray };
+/**
+ * Block a save that carries published_draft. Only routes/publish.js changes the
+ * state of a record; every PUT route of a publishable type calls this
+ * (api/tests/guide-publishing.test.js).
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @returns {boolean} True after a 400 response was sent.
+ */
+function refuseStateChange(req, res) {
+  if (!Object.hasOwn(req.body ?? {}, "published_draft")) return false;
+  sendValidationError(res, "published_draft", ERRORS.INVALID_BODY_FIELD);
+  return true;
+}
+
+module.exports = { parseIdParam, validatePageParams, isIdArray, refuseStateChange };

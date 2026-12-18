@@ -39,16 +39,11 @@
       <!-- Type-specific field groups, built by admin-identifiers.js. -->
       <div id="identifier-type-sections"></div>
 
-      <div class="admin-form-group">
-        <div style="display:flex;align-items:center;gap:var(--space-sm)">
-          <input type="checkbox" id="ident-published" name="published_draft" value="1" style="width:18px;height:18px;accent-color:var(--admin-accent)">
-          <label for="ident-published" style="font-size:var(--admin-text-body);cursor:pointer">Published</label>
-        </div>
-      </div>
-
       <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-md)">
-        <button class="admin-btn admin-btn--primary" id="btn-save-identifier" type="button">Create Identifier</button>
+        <button class="admin-btn admin-btn--primary" id="btn-save-identifier" type="button">Save as Draft</button>
+        <button class="admin-btn admin-btn--secondary" id="btn-publish-identifier" type="button">Publish</button>
         <button class="admin-btn admin-btn--ghost" id="btn-cancel-identifier" type="button">Cancel</button>
+        <span id="identifier-state"></span>
       </div>
     </section>
 

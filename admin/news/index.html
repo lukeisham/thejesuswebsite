@@ -277,7 +277,6 @@
       modalBody.appendChild(field('Date', 'modal-date', 'date', '', articleData ? (articleData.news_article_date ? articleData.news_article_date.slice(0, 10) : '') : ''));
       modalBody.appendChild(field('Keywords', 'modal-keywords', 'text', 'e.g. archaeology, jerusalem', articleData ? articleData.metadata_keywords : ''));
       modalBody.appendChild(checkbox('Show on Landing Page', 'modal-landing', articleData ? articleData.landing_page_display : false));
-      modalBody.appendChild(checkbox('Published', 'modal-publish', articleData ? articleData.published_draft : false));
 
       var errorEl = document.createElement('div');
       errorEl.className = 'admin-error';
@@ -291,7 +290,20 @@
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button';
       saveBtn.className = 'admin-btn admin-btn--primary';
-      saveBtn.textContent = articleData ? 'Save Changes' : 'Create Article';
+      saveBtn.textContent = articleData ? 'Save Changes' : 'Save as Draft';
+
+      var publishBtn = document.createElement('button');
+      publishBtn.type = 'button';
+      publishBtn.className = 'admin-btn admin-btn--secondary';
+
+      var badgeSlot = document.createElement('span');
+      var published = !!(articleData && articleData.published_draft);
+      function showState() {
+        publishBtn.textContent = published ? 'Unpublish' : 'Publish';
+        badgeSlot.replaceChildren();
+        if (articleData) badgeSlot.appendChild(Admin.statusBadge(published ? 1 : 0));
+      }
+      showState();
 
       var cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
@@ -300,7 +312,9 @@
       cancelBtn.addEventListener('click', function () { modalOverlay.style.display = 'none'; });
 
       actions.appendChild(saveBtn);
+      actions.appendChild(publishBtn);
       actions.appendChild(cancelBtn);
+      actions.appendChild(badgeSlot);
       modal.appendChild(actions);
 
       var titleInput = modal.querySelector('#modal-title');
@@ -310,7 +324,7 @@
       // Thumbnail picker instance (mounted after modal is in DOM)
       var thumbnailPicker = null;
 
-      saveBtn.addEventListener('click', async function () {
+      async function submit(publish) {
         var titleVal = titleInput.value.trim();
         var slugVal = slugInput.value.trim();
         if (!titleVal) { errorEl.textContent = 'Title is required.'; errorEl.style.display = 'block'; return; }
@@ -327,21 +341,40 @@
           news_article_thumbnail: thumbnailPicker ? (thumbnailPicker.getValue().image_path || null) : undefined,
           news_article_date: document.getElementById('modal-date').value || null,
           metadata_keywords: document.getElementById('modal-keywords').value.trim() || null,
-          landing_page_display: document.getElementById('modal-landing').checked ? 1 : 0,
-          published_draft: document.getElementById('modal-publish').checked ? 1 : 0
+          landing_page_display: document.getElementById('modal-landing').checked ? 1 : 0
         };
 
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving…';
+        publishBtn.disabled = true;
         try {
-          await onSave(payload);
+          await onSave(payload, publish);
           modalOverlay.style.display = 'none';
         } catch (err) {
           errorEl.textContent = 'Failed to save: ' + err.message;
           errorEl.style.display = 'block';
         } finally {
           saveBtn.disabled = false;
-          saveBtn.textContent = articleData ? 'Save Changes' : 'Create Article';
+          publishBtn.disabled = false;
+        }
+      }
+
+      saveBtn.addEventListener('click', function () { return submit(false); });
+      publishBtn.addEventListener('click', async function () {
+        if (!published) return submit(true);
+        // Unpublish saves nothing: the edits stay in the open form.
+        errorEl.style.display = 'none';
+        publishBtn.disabled = true;
+        try {
+          await Admin.unpublishItem('news-articles', articleData.id);
+          published = false;
+          articleData.published_draft = 0;
+          showState();
+          renderTable(articles);
+        } catch (err) {
+          errorEl.textContent = 'Failed to unpublish: ' + err.message;
+          errorEl.style.display = 'block';
+        } finally {
+          publishBtn.disabled = false;
         }
       });
 
@@ -360,34 +393,22 @@
       }
     }
 
-    // POST and PUT store the checkbox, but only the publish route writes or removes
-    // the public page at /news-and-blog/news/slug. The record is saved by then, so a
-    // failure is an alert and not a failed save, which a retry would duplicate.
-    async function syncPublicPage(id, published) {
-      try {
-        if (published) await Admin.publishItem('news-articles', id);
-        else await Admin.unpublishItem('news-articles', id);
-      } catch (err) {
-        alert('The article is saved, but its public page was not updated: ' + err.message);
-      }
-    }
-
     function openAddModal() {
-      buildModal('Add Article', null, async function (payload) {
+      buildModal('Add Article', null, async function (payload, publish) {
+        payload.published_draft = publish ? 1 : 0;
         var result = await Admin.api.post('/news-articles', payload);
         articles.push(result);
         articles.sort(function (a, b) {
           return (b.news_article_date || b.created_at || '').localeCompare(a.news_article_date || a.created_at || '');
         });
         renderTable(articles);
-        // A new draft has no page to remove.
-        if (result.published_draft) await syncPublicPage(result.id, true);
       });
     }
 
     function openEditModal(article) {
-      buildModal('Edit Article', article, async function (payload) {
+      buildModal('Edit Article', article, async function (payload, publish) {
         var result = await Admin.api.put('/news-articles/' + article.id, payload);
+        if (publish) result = await Admin.publishItem('news-articles', article.id);
         var idx = articles.findIndex(function (a) { return a.id === article.id; });
         if (idx >= 0) {
           Object.assign(articles[idx], result);
@@ -396,7 +417,6 @@
           return (b.news_article_date || b.created_at || '').localeCompare(a.news_article_date || a.created_at || '');
         });
         renderTable(articles);
-        await syncPublicPage(result.id, result.published_draft);
       });
     }
 

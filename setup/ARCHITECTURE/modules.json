@@ -471,6 +471,8 @@
         "api/scripts/generate-sitemap.js",
         "api/scripts/regenerate-pages.js",
         "api/services/page-generator.js",
+        "api/services/page-sync.js",
+        "api/services/edge-purge.js",
         "api/routes/publish.js",
         "frontend/sitemap.xml"
       ]

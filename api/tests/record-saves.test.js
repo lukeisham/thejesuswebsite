@@ -32,6 +32,7 @@ before(async () => {
   const app = express();
   app.use(express.json());
   app.use(require("../services/record-saves"));
+  app.use(require("../services/page-sync"));
   for (const name of [
     "essays", "evidence", "responses", "historiography", "blog-posts", "news-articles",
     "wikipedia", "popular-challenges", "academic-challenges", "collections",

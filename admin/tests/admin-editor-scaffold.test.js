@@ -30,6 +30,7 @@ function makeElement() {
     _handlers: handlers,
     _parts: [],
     setAttribute: function () {},
+    after: function () {},
     append: function () {
       for (var i = 0; i < arguments.length; i++) {
         var part = arguments[i];
@@ -75,13 +76,12 @@ function makeDocument() {
 /**
  * Build a fresh sandboxed AdminEditorScaffold with mockable Admin.* calls.
  * `overrides` can replace any of adminApi/{get,put,del}, requireSession,
- * publishItem, unpublishItem, locationSearch, confirmResult, pageError (what
- * Admin.syncPublicPage resolves to; admin.test.js covers the real one).
+ * publishItem, unpublishItem, locationSearch, confirmResult.
  */
 function makeSandbox(overrides) {
   overrides = overrides || {};
   var warnings = [];
-  var calls = { get: [], post: [], put: [], del: [], publish: [], unpublish: [], sync: [], alerts: [] };
+  var calls = { get: [], post: [], put: [], del: [], publish: [], unpublish: [], alerts: [] };
 
   var apiGet =
     overrides.get ||
@@ -136,9 +136,8 @@ function makeSandbox(overrides) {
     },
     Admin: {
       api: { get: apiGet, post: apiPost, put: apiPut, del: apiDel },
-      syncPublicPage: async function (type, id) {
-        calls.sync.push({ type, id });
-        return overrides.pageError || "";
+      statusBadge: function (published) {
+        return { textContent: published ? "Published" : "Draft" };
       },
       publishItem: overrides.publishItem || (async function (type, id) {
         calls.publish.push({ type, id });
@@ -315,32 +314,6 @@ describe("AdminEditorScaffold.wireFormHandlers", () => {
     assert.equal(config.submitStatus.innerHTML.includes("Saved successfully"), true);
   });
 
-  test("save: rewrites the page of a published record, and not of a draft", async () => {
-    var { AdminEditorScaffold, calls } = makeSandbox();
-    var published = baseConfig({ data: { published_draft: 1 } });
-    var draft = baseConfig();
-    AdminEditorScaffold.wireFormHandlers(published);
-    AdminEditorScaffold.wireFormHandlers(draft);
-
-    published.saveBtn.click();
-    draft.saveBtn.click();
-    await new Promise((r) => setImmediate(r));
-
-    assert.deepEqual(calls.sync, [{ type: "evidence", id: 5 }]);
-  });
-
-  test("save: a failed page step shows its message beside the saved status", async () => {
-    var { AdminEditorScaffold } = makeSandbox({ pageError: "no page" });
-    var config = baseConfig({ data: { published_draft: 1 } });
-    AdminEditorScaffold.wireFormHandlers(config);
-
-    config.saveBtn.click();
-    await new Promise((r) => setImmediate(r));
-
-    assert.equal(config.formError.textContent, "no page");
-    assert.match(config.submitStatus.innerHTML, /Saved successfully/);
-  });
-
   test("save: aborts before buildPayload/PUT when validateForm returns false", async () => {
     var { AdminEditorScaffold, calls } = makeSandbox();
     var config = baseConfig({
@@ -422,6 +395,8 @@ describe("AdminEditorScaffold.wireFormHandlers", () => {
     await new Promise((r) => setTimeout(r, 0));
 
     assert.equal(calls.unpublish.length, 1);
+    // Unpublish saves nothing, so unsaved edits stay in the form.
+    assert.equal(calls.put.length, 0);
     assert.equal(config.data.published_draft, 0);
     assert.equal(config.publishBtn.textContent, "Publish");
   });
@@ -534,7 +509,6 @@ describe("AdminEditorScaffold new-record wiring", () => {
         },
         postPath: "/essays",
         entityLabel: "essay",
-        publishType: "essays",
       },
       overrides,
     );
@@ -557,31 +531,6 @@ describe("AdminEditorScaffold new-record wiring", () => {
     assert.equal(fakeWindow.location.href, "edit-[id].html?id=9");
   });
 
-  test("publish writes the public page of the new record", async () => {
-    var { AdminEditorScaffold, calls } = makeSandbox();
-    var config = createConfig();
-    AdminEditorScaffold.wireCreateHandlers(config);
-
-    config.publishBtn.click();
-    await settle();
-
-    assert.deepEqual(calls.sync, [{ type: "essays", id: 9 }]);
-    assert.deepEqual(calls.alerts, []);
-  });
-
-  test("a failed page step alerts and still opens the new record", async () => {
-    var { AdminEditorScaffold, calls, fakeWindow } = makeSandbox({ pageError: "no page" });
-    var config = createConfig();
-    AdminEditorScaffold.wireCreateHandlers(config);
-
-    config.publishBtn.click();
-    await settle();
-
-    assert.deepEqual(calls.alerts, ["no page"]);
-    assert.equal(config.formError.textContent, "");
-    assert.equal(fakeWindow.location.href, "edit-[id].html?id=9");
-  });
-
   test("Ctrl+Enter saves a draft", async () => {
     var { AdminEditorScaffold, calls, fakeDocument } = makeSandbox();
     AdminEditorScaffold.wireCreateHandlers(createConfig());
@@ -594,7 +543,6 @@ describe("AdminEditorScaffold new-record wiring", () => {
     await settle();
 
     assert.equal(calls.post[0].body.published_draft, 0);
-    assert.deepEqual(calls.sync, []);
   });
 
   test("a second Ctrl+Enter makes no second record", async () => {

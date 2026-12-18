@@ -109,11 +109,6 @@ async function showPage() {
 
     try {
       const result = await Admin.api.post(`/${type.resource}`, payload);
-      if (publish) {
-        const pageError = await Admin.syncPublicPage(type.resource, result.id);
-        // An alert, because the redirect below would remove a banner.
-        if (pageError) alert(pageError);
-      }
       submitStatus.innerHTML = `<span style="color:var(--admin-success)">${type.adjective} challenge created successfully!</span>`;
       setTimeout(function () {
         window.location.href = 'edit-[id].html?id=' + result.id;

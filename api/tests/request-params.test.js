@@ -3,7 +3,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { parseIdParam, validatePageParams, isIdArray } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, isIdArray, refuseStateChange } = require("../lib/request-params");
 
 // Hand-built fake of the one Express response method that sendValidationError() uses.
 function fakeRes() {
@@ -64,4 +64,15 @@ test("isIdArray accepts arrays of positive integers and rejects anything else", 
   for (const bad of ["1,2", null, [0], [1.5], ["2"], [1, -1], {}]) {
     assert.equal(isIdArray(bad), false);
   }
+});
+
+test("refuseStateChange blocks a body with published_draft and passes one without", () => {
+  const blocked = fakeRes();
+  assert.equal(refuseStateChange({ body: { published_draft: 0 } }, blocked), true);
+  assert.equal(blocked.statusCode, 400);
+  assert.equal(blocked.body.error.context.field, "published_draft");
+
+  const passed = fakeRes();
+  assert.equal(refuseStateChange({ body: { title: "T" } }, passed), false);
+  assert.equal(passed.statusCode, null);
 });

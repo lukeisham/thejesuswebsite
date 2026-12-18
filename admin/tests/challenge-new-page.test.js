@@ -19,14 +19,15 @@ test("a draft is posted to the resource of its type", async (t) => {
   assert.equal(globalThis.window.location.href, "edit-[id].html?id=9");
 });
 
-test("publishing writes the public page of the new challenge", async (t) => {
+test("Publish posts a published challenge and calls nothing else", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const page = await runPage("challenge-new-page.js", { api: { post: { id: 9 } } });
   page.byId("challenge-title").value = "A title";
   page.byId("challenge-slug").value = "a-title";
   page.byId("btn-publish").fire("click");
   await flush();
-  assert.deepEqual(page.calls[1], { method: "sync", url: "popular-challenges/9" });
+  assert.equal(page.calls.length, 1);
+  assert.equal(page.calls[0].body.published_draft, 1);
 });
 
 test("an empty form is not posted", async () => {

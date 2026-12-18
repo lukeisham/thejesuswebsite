@@ -4,7 +4,11 @@
  * resource list to load. Provides full CRUD with drag-to-reorder.
  *
  * A row with an evidence_id was made by the evidence editor. The API ignores
- * edits to its title, URL and publish state (api/models/resource.model.js).
+ * edits to its title and URL (api/models/resource.model.js) and refuses to
+ * publish or unpublish it (api/routes/publish.js).
+ *
+ * Publish and Unpublish act at once through /publish/resources/:id. A save sends
+ * published_draft only when it creates the row.
  *
  * Every page under admin/resources/ except index.html loads this file. It
  * saves through /resources and hosts the panel of admin-resources-pen.js.
@@ -115,14 +119,38 @@
     return box;
   }
 
-  // A linked row takes its publish state from its evidence record.
-  function publishAll() {
-    const drafts = resources.filter(function (r) { return !r.published_draft && !r.evidence_id; });
+  function setPublished(res, publish) {
+    return (publish ? Admin.publishItem : Admin.unpublishItem)("resources", res.id).then(function () {
+      res.published_draft = publish ? 1 : 0;
+    });
+  }
+
+  function showState(pubBtn, res) {
+    pubBtn.textContent = res.published_draft ? "Unpublish" : "Publish";
+    pubBtn.classList.toggle("admin-btn--ghost", Boolean(res.published_draft));
+    pubBtn.classList.toggle("admin-btn--secondary", !res.published_draft);
+    pubBtn.setAttribute("aria-label", res.published_draft ? "Unpublish resource" : "Publish resource");
+  }
+
+  // A linked row takes its publish state from its evidence record, and an
+  // unsaved row has no id that /publish could name.
+  async function publishAll() {
+    const drafts = resources.filter(function (r) { return !r._isNew && !r.published_draft && !r.evidence_id; });
     if (drafts.length === 0) return;
-    drafts.forEach(function (r) { r.published_draft = 1; });
-    isDirty = true;
+    clearError();
+    let published = 0;
+    try {
+      for (const res of drafts) {
+        await setPublished(res, true);
+        published++;
+      }
+    } catch (err) {
+      showError("Publish All stopped: " + err.message);
+    }
     render();
-    showPendingChange(drafts.length + " rows set to Published");
+    const statusEl = main.querySelector(".resource-status");
+    statusEl.textContent = published + " rows published.";
+    statusEl.style.color = "var(--admin-success)";
   }
 
   function showError(msg) {
@@ -318,7 +346,7 @@
       }
     }
 
-    document.getElementById("resource-list").addEventListener("click", function (e) {
+    document.getElementById("resource-list").addEventListener("click", async function (e) {
       const pubBtn = e.target.closest(".btn-toggle-publish");
       if (pubBtn) {
         e.preventDefault();
@@ -327,14 +355,15 @@
         const id = row.dataset.id;
         const res = resources.find(function (r) { return String(r.id) === id; });
         if (!res) return;
-        res.published_draft = res.published_draft ? 0 : 1;
-        pubBtn.textContent = res.published_draft ? "Published" : "Draft";
-        pubBtn.dataset.pubState = res.published_draft ? "1" : "0";
-        pubBtn.style.background = res.published_draft ? "var(--admin-success)" : "var(--admin-text-muted)";
-        pubBtn.setAttribute("aria-label", res.published_draft ? "Unpublish resource" : "Publish resource");
-        isDirty = true;
-        statusEl.textContent = "Publish state changed \u2014 click Save All to persist.";
-        statusEl.style.color = "var(--admin-warning)";
+        clearError();
+        pubBtn.disabled = true;
+        try {
+          await setPublished(res, !res.published_draft);
+          showState(pubBtn, res);
+        } catch (err) {
+          showError("Failed to change “" + (res.resource_title || "untitled") + "”: " + err.message);
+        }
+        pubBtn.disabled = false;
         return;
       }
 
@@ -427,12 +456,11 @@
           resource_url: r.item_type === "subheading" ? undefined : r.resource_url || null,
           resource_description: r.item_type === "subheading" ? undefined : r.resource_description || null,
           sort_order: r.sort_order,
-          published_draft: r.published_draft,
         };
         try {
           if (r._isNew) {
             const tempId = String(r.id);
-            const created = await Admin.api.post("/resources", payload);
+            const created = await Admin.api.post("/resources", { ...payload, published_draft: r.published_draft });
             tempIdMap[tempId] = created.id;
             r.id = created.id;
             r._isNew = false;
@@ -449,7 +477,9 @@
 
       Object.keys(tempIdMap).forEach(function (tempId) {
         const rowEl = document.querySelector('.draggable-row[data-id="' + tempId + '"]');
-        if (rowEl) rowEl.dataset.id = tempIdMap[tempId];
+        if (!rowEl) return;
+        rowEl.dataset.id = tempIdMap[tempId];
+        rowEl.querySelector(".btn-toggle-publish").disabled = false;
       });
 
       isDirty = false;
@@ -527,14 +557,13 @@
     const pubBtn = document.createElement("button");
     pubBtn.type = "button";
     pubBtn.className = "admin-btn admin-btn--sm btn-toggle-publish";
-    pubBtn.dataset.pubState = r.published_draft ? "1" : "0";
-    pubBtn.textContent = r.published_draft ? "Published" : "Draft";
-    pubBtn.setAttribute("aria-label", r.published_draft ? "Unpublish resource" : "Publish resource");
-    pubBtn.style.background = r.published_draft ? "var(--admin-success)" : "var(--admin-text-muted)";
-    pubBtn.style.color = "#fff";
+    showState(pubBtn, r);
     if (r.evidence_id) {
       pubBtn.disabled = true;
       pubBtn.title = "Publish or unpublish the evidence record.";
+    } else if (r._isNew) {
+      pubBtn.disabled = true;
+      pubBtn.title = "Save the row first.";
     }
     actions.appendChild(pubBtn);
 

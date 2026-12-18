@@ -475,6 +475,20 @@ describe("removePage", () => {
   });
 });
 
+// ── Reserved names ──────────────────────────────────────────────────────────
+
+describe("a reserved slug", () => {
+  test("writes and removes nothing, so a tracked page survives", () => {
+    const tracked = path.join(tempEvidenceDir, "arbor.html");
+    fs.writeFileSync(tracked, "tracked", "utf8");
+    seedEvidence({ slug: "arbor", title: "Arbor" });
+
+    assert.equal(generatePage("evidence", "arbor").ok, false);
+    assert.equal(removePage("evidence", "arbor").ok, false);
+    assert.equal(fs.readFileSync(tracked, "utf8"), "tracked");
+  });
+});
+
 // ── Orphan cleanup (JS-2) ────────────────────────────────────────────────────
 // cleanOrphans() in regenerate-pages.js must protect index.html, [slug].html and
 // published slugs. It deletes nothing outside a git repository, so these tests

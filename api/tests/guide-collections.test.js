@@ -26,11 +26,15 @@ const PAGE_SCRIPT = "frontend/assets/js/collection-detail.js";
 const TEMPLATE = "frontend/collections/[slug].html";
 const ADMIN_PAGE = "admin/collections/index.html";
 
-/** Row 9: the sync calls both publish functions, and each form save calls the sync. */
-const rowNineHolds = (text) =>
-  text.includes("Admin.publishItem('collections', id)") &&
-  text.includes("Admin.unpublishItem('collections', id)") &&
-  /api\.post\('\/collections',[\s\S]*?await syncPublicPage\(created\.id[\s\S]*?api\.put\([\s\S]*?await syncPublicPage\(updated\.id/.test(text);
+/** Row 9: the page publishes and unpublishes through the route, and only its create sends the state. */
+function rowNineHolds(pageText) {
+  return (
+    pageText.includes("Admin.publishItem('collections'") &&
+    pageText.includes("Admin.unpublishItem('collections'") &&
+    (pageText.match(/published_draft:/g) ?? []).length === 1 &&
+    /api\.post\('\/collections', \{[\s\S]*?published_draft: publish \? 1 : 0/.test(pageText)
+  );
+}
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -117,15 +121,15 @@ describe(`${GUIDE} the public page`, () => {
   });
 });
 
-describe(`${GUIDE} row 9: a form save writes the public page`, () => {
-  test(`${ADMIN_PAGE} publishes or unpublishes after each save`, () => {
-    assert.ok(rowNineHolds(read(ADMIN_PAGE)), `${ADMIN_PAGE} saves without writing the page. Rule: ${GUIDE}, row 9.`);
+describe(`${GUIDE} row 9: state changes through the publish route`, () => {
+  test(`${ADMIN_PAGE} changes state only through the publish route`, () => {
+    assert.ok(rowNineHolds(read(ADMIN_PAGE)), `${ADMIN_PAGE} sends a state on a save. Rule: ${GUIDE}, row 9.`);
   });
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
-  test("row 9: an edit save without the sync is rejected", () => {
-    const altered = read(ADMIN_PAGE).replace("await syncPublicPage(updated.id", "skip(updated.id");
+  test("row 9: an edit save that sends the state is rejected", () => {
+    const altered = read(ADMIN_PAGE).replace("description: document.getElementById('edit-col-desc')", "published_draft: 1, description: document.getElementById('edit-col-desc')");
     assert.ok(!rowNineHolds(altered));
   });
 

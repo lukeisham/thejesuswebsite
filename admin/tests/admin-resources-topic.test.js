@@ -11,10 +11,21 @@ const SOURCE = fs.readFileSync(path.join(__dirname, "../assets/js/admin-resource
 function fakeElement(tag) {
   return {
     tag, children: [], listeners: {}, dataset: {}, style: {}, attributes: {},
-    className: "", id: "", value: "", textContent: "",
+    className: "", id: "", value: "", textContent: "", parent: null, disabled: false,
+    get classList() {
+      return {
+        toggle: (name, on) => {
+          const rest = this.className.split(" ").filter((c) => c && c !== name);
+          this.className = (on ? [...rest, name] : rest).join(" ");
+        },
+      };
+    },
+    closest(selector) {
+      return this.className.split(" ").includes(selector.slice(1)) ? this : this.parent?.closest(selector) ?? null;
+    },
     set innerHTML(_) { this.children = []; },
-    appendChild(child) { this.children.push(child); return child; },
-    append(...children) { this.children.push(...children); },
+    appendChild(child) { child.parent = this; this.children.push(child); return child; },
+    append(...children) { children.forEach((child) => { child.parent = this; }); this.children.push(...children); },
     insertBefore(child) { this.children.unshift(child); },
     setAttribute(name, value) { this.attributes[name] = value; },
     addEventListener(type, handler) { this.listeners[type] = handler; },
@@ -28,11 +39,12 @@ function fakeElement(tag) {
 async function loadPage(rows) {
   const main = fakeElement("main");
   const find = (id) => main.all().find((c) => c.id === id);
+  const calls = [];
   vm.runInNewContext(SOURCE, {
     document: {
       body: { dataset: { resourceCategory: "ot-verses" } },
       querySelector: () => null,
-      querySelector: () => null,
+      querySelectorAll: () => main.all().filter((c) => c.className.split(" ").includes("draggable-row")),
       createElement: fakeElement,
       getElementById: (id) => {
         if (id === "resources-content") return main;
@@ -40,11 +52,18 @@ async function loadPage(rows) {
       },
     },
     window: { addEventListener() {} },
-    AdminLayout: { injectSidebar() {} },
     AdminAuth: { requireSession: async () => true },
     AdminRanking: { init() {} },
     AdminLayout: { injectSidebar() {} },
-    Admin: { api: { get: async () => rows } },
+    Admin: {
+      api: {
+        get: async () => rows,
+        put: async (url, body) => { calls.push({ method: "put", url, body }); },
+        post: async (url, body) => { calls.push({ method: "post", url, body }); return { id: 99 }; },
+      },
+      publishItem: async (type, id) => { calls.push({ method: "publish", url: `${type}/${id}` }); },
+      unpublishItem: async (type, id) => { calls.push({ method: "unpublish", url: `${type}/${id}` }); },
+    },
   });
   await new Promise(setImmediate);
   const byClass = (name) => main.all().filter((c) => c.className.split(" ").includes(name));
@@ -63,6 +82,18 @@ async function loadPage(rows) {
     },
     publishAll: () => find("btn-publish-all").listeners.click(),
     error: () => find("global-error")?.textContent ?? "",
+    calls,
+    async toggle(index) {
+      const button = byClass("btn-toggle-publish")[index];
+      // A real dataset holds text; this fake keeps the number that was set.
+      const row = button.closest(".draggable-row");
+      row.dataset.id = String(row.dataset.id);
+      await find("resource-list").listeners.click({ target: button, preventDefault() {} });
+    },
+    async saveAll() {
+      find("btn-save-all").listeners.click();
+      await new Promise(setImmediate);
+    },
   };
 }
 
@@ -73,14 +104,27 @@ test("pasted lines become draft rows and typed text stays", async () => {
   page.type(0, "Edited but not saved");
   page.paste("Isaiah 53:5 | https://example.org/a | one | two\n\nMicah 5:2");
   assert.deepEqual(page.titles(), ["Edited but not saved", "Isaiah 53:5", "Micah 5:2"]);
-  assert.deepEqual(page.states(), ["Draft", "Draft", "Draft"]);
+  assert.deepEqual(page.states(), ["Publish", "Publish", "Publish"]);
   assert.deepEqual(page.ids(), [7, -1, -2]);
 });
 
 test("Publish All leaves a row from an evidence record as it is", async () => {
   const page = await loadPage([{ ...saved }, { ...saved, id: 8, evidence_id: 3 }]);
-  page.publishAll();
-  assert.deepEqual(page.states(), ["Published", "Draft"]);
+  await page.publishAll();
+  assert.deepEqual(page.states(), ["Unpublish", "Publish"]);
+  assert.deepEqual(page.calls, [{ method: "publish", url: "resources/7" }]);
+});
+
+test("the row button publishes and unpublishes at once, and Save All sends no state", async () => {
+  const page = await loadPage([{ ...saved }]);
+  await page.toggle(0);
+  await page.toggle(0);
+  assert.deepEqual(page.calls.map((call) => call.method), ["publish", "unpublish"]);
+
+  await page.saveAll();
+  const put = page.calls.find((call) => call.method === "put");
+  assert.equal(put.url, "/resources/7");
+  assert.ok(!("published_draft" in put.body));
 });
 
 test("a paste with no title adds nothing and says why", async () => {

@@ -29,12 +29,13 @@ Keeps one shared list of bibliography sources, so that the admin enters a book, 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-sources.test.js` covers rows 1 to 4 by text scan. `api/tests/sources-route.test.js` covers row 5.
+Guide test: `api/tests/guide-sources.test.js` covers rows 1 to 4 and 6 by text scan. `api/tests/sources-route.test.js` covers rows 5 and 6.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The columns of a linked source (`MLA_COLUMNS` in `api/models/relations/junctions.js`) equal the columns of a listed source (`ALL_COLUMNS` in `api/models/mla-source.model.js`) | Database access | A public bibliography lacks a field that the admin panel shows |
 | 2 | The panel shows the marker `[mla:` and the source `id`. The public renderer reads `mla` markers and finds the source by that `id` | Public text helpers | A marker that the admin copies renders as nothing on the public page |
 | 3 | Each page that mounts the panel sends the result of `getSelectedIds` as `mla_source_ids` | Debate and historiography records, Essay records, Evidence records, News and blog records | The admin attaches a source, the save succeeds and the link is not stored |
-| 4 | A save with every citation field blank is refused twice. The panel shows `Enter at least one field before saving.` and sends no request. `api/routes/sources.js` answers 400 with error code E-INPUT-001 to a POST, and to a PUT whose resulting row is blank, using `hasCitationContent` in `api/models/mla-source.model.js`. The panel judges the row as it will be after the save, so the keys of its `FIELD_GROUPS` equal the model's writable columns without `published_draft` | API wiring | A blank source row is stored and shows as an empty bibliography entry |
-| 5 | A citation field is sent as text or null. `api/routes/sources.js` answers 400 with error code E-INPUT-038 and names the field for any other value. `published_draft` takes only 0, 1 or null | Admin record editors, through the bibliography panel | The save fails with a server error that names no field |
+| 4 | A save with every citation field blank is refused twice. The panel shows `Enter at least one field before saving.` and sends no request. `api/routes/sources.js` answers 400 with error code E-INPUT-001 to a POST, and to a PUT whose resulting row is blank, using `hasCitationContent` in `api/models/mla-source.model.js`. The panel judges the row as it will be after the save, so the keys of its `FIELD_GROUPS` equal the model's writable columns | API wiring | A blank source row is stored and shows as an empty bibliography entry |
+| 5 | A citation field is sent as text or null. `api/routes/sources.js` answers 400 with error code E-INPUT-038 and names the field for any other value | Admin record editors, through the bibliography panel | The save fails with a server error that names no field |
+| 6 | A source has no publish state. A source that a record still cites is not deleted: `countCitations` counts every citation table of `database/schema.sql`, and `api/routes/sources.js` answers 400 with E-INPUT-046 | Database, every record that cites | A published `mla` marker loses its source |

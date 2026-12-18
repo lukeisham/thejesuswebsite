@@ -58,6 +58,15 @@ function withFieldName(message, context) {
   return message + " (field: " + field.replace(/_/g, " ") + ")";
 }
 
+// The API writes and removes static pages itself. It marks a response whose page
+// step failed with this header (api/services/page-sync.js). An alert, because a
+// caller can redirect at once and would take a banner with it.
+function warnIfPageFailed(res) {
+  if (res.headers?.get("X-Public-Page") === "failed") {
+    alert("The change is saved, but the public page was not updated.");
+  }
+}
+
 Admin.api = {
   BASE: "/api",
 
@@ -99,6 +108,7 @@ Admin.api = {
       const body = await res.json().catch(() => ({}));
       throw new Error(extractErrorMessage(body, res.status));
     }
+    warnIfPageFailed(res);
     return res.json();
   },
 
@@ -122,6 +132,7 @@ Admin.api = {
       const body = await res.json().catch(() => ({}));
       throw new Error(extractErrorMessage(body, res.status));
     }
+    warnIfPageFailed(res);
     return res.json();
   },
 
@@ -140,6 +151,7 @@ Admin.api = {
       const body = await res.json().catch(() => ({}));
       throw new Error(extractErrorMessage(body, res.status));
     }
+    warnIfPageFailed(res);
     return res.status === 204 ? null : res.json();
   },
 };
@@ -255,7 +267,8 @@ Admin.slugify = function (text) {
  * Publish (set published_draft=1) for a given type and id.
  * @param {string} type  one of: evidence, essays, responses, historiography,
  *                       blog-posts, news-articles, wikipedia, popular-challenges,
- *                       academic-challenges, collections
+ *                       academic-challenges, collections, identifiers,
+ *                       resources
  * @param {number|string} id
  * @returns {Promise<any>}
  */
@@ -271,24 +284,6 @@ Admin.publishItem = async function (type, id) {
  */
 Admin.unpublishItem = async function (type, id) {
   return Admin.api.del("/publish/" + type + "/" + id);
-};
-
-/**
- * Write the public page of a record that was saved as published. POST and PUT
- * write no page (setup/ARCHITECTURE/publishing.md). It never throws: the record
- * is already saved, and a caller that reports a failed save invites a retry,
- * which makes a second record on a new-record page.
- * @param {string} type  a key of CONTENT_PAGES in api/config/content-pages.js
- * @param {number|string} id
- * @returns {Promise<string>} "" on success, else the message to show
- */
-Admin.syncPublicPage = async function (type, id) {
-  try {
-    await Admin.publishItem(type, id);
-    return "";
-  } catch (err) {
-    return "The record is saved, but its public page was not updated: " + err.message;
-  }
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────

@@ -211,19 +211,20 @@ describe(`${GUIDE} row 5: public lists return list columns and are read page by 
 
 const newsAdmin = read("admin/news/index.html");
 
-/** The sync calls both publish functions, and each form save calls the sync. */
-const savesWriteThePage = (text) =>
-  text.includes("Admin.publishItem('news-articles', id)") &&
-  text.includes("Admin.unpublishItem('news-articles', id)") &&
-  /api\.post\('\/news-articles',[\s\S]*?await syncPublicPage\(result\.id[\s\S]*?api\.put\([\s\S]*?await syncPublicPage\(result\.id/.test(text);
+/** The page publishes and unpublishes through the route, and no payload literal holds the state. */
+const changesStateThroughRoute = (text) =>
+  text.includes("Admin.publishItem('news-articles', article.id)") &&
+  text.includes("Admin.unpublishItem('news-articles', articleData.id)") &&
+  !/published_draft\s*:/.test(text) &&
+  (text.match(/payload\.published_draft =/g) ?? []).length === 1;
 
-describe(`${GUIDE} row 6: a form save writes the public page`, () => {
-  test("the News page publishes or unpublishes after each save", () => {
-    assert.ok(savesWriteThePage(newsAdmin), `admin/news/index.html saves without writing the page. See ${GUIDE}, row 6.`);
+describe(`${GUIDE} row 6: state changes through the publish route`, () => {
+  test("the News page changes state only through the publish route", () => {
+    assert.ok(changesStateThroughRoute(newsAdmin), `admin/news/index.html sends a state on a save. See ${GUIDE}, row 6.`);
   });
 
-  test("an edit save without the sync is rejected", () => {
-    const altered = newsAdmin.replace("await syncPublicPage(result.id, result.published_draft)", "");
-    assert.ok(!savesWriteThePage(altered));
+  test("an edit save that sends the state is rejected", () => {
+    const altered = newsAdmin.replace("metadata_keywords:", "published_draft: 1, metadata_keywords:");
+    assert.ok(!changesStateThroughRoute(altered));
   });
 });

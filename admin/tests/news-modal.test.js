@@ -48,3 +48,12 @@ test("only the title field of the modal has spellcheck on", () => {
   assert.match(html, /field\('Title', 'modal-title', 'text', [^\n]*, true\)\);/);
   assert.doesNotMatch(html, /field\('Slug', 'modal-slug'[^\n]*, true\)\);/);
 });
+
+test("the modal offers the four actions, and an edit sends no state", () => {
+  for (const label of ["'Save Changes'", "'Save as Draft'", "'Unpublish'", "'Publish'"]) {
+    assert.ok(html.includes(label), "news/index.html has no " + label + " label");
+  }
+  // Only a create states the record's state; an edit changes it through /publish.
+  assert.equal(html.match(/published_draft:/g), null);
+  assert.equal(html.match(/payload\.published_draft =/g).length, 1);
+});

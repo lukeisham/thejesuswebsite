@@ -6,7 +6,7 @@ const newsArticleModel = require('../models/news-article.model');
 const requireAuth = require('../middleware/auth');
 const ERRORS = require('../lib/error-codes');
 const { sendError, sendValidationError } = require('../lib/error-handler');
-const { parseIdParam, validatePageParams } = require('../lib/request-params');
+const { parseIdParam, validatePageParams, refuseStateChange } = require('../lib/request-params');
 
 const router = express.Router();
 
@@ -96,6 +96,7 @@ router.put('/:id', requireAuth, (req, res) => {
     try {
         const id = parseIdParam(req, res);
         if (id === null) return;
+        if (refuseStateChange(req, res)) return;
         if (!isAllowedNewsUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
         }

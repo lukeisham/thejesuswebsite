@@ -76,13 +76,17 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
  * Load the real panel into a sandbox with a stub Admin.api and mount it into
  * a fake container. Stub calls are recorded on `calls`.
  */
-function loadPanel(catalog = []) {
-  const calls = { get: 0, post: [], put: [] };
+function loadPanel(catalog = [], refusal = null) {
+  const calls = { get: 0, post: [], put: [], del: [] };
   const Admin = {
     api: {
       get: async () => {
         calls.get += 1;
         return catalog;
+      },
+      del: async (url) => {
+        calls.del.push(url);
+        if (refusal) throw new Error(refusal);
       },
       put: async (url, body) => {
         calls.put.push({ url, body });
@@ -100,6 +104,7 @@ function loadPanel(catalog = []) {
     document: { createElement: (tagName) => new FakeElement(tagName) },
     Element: FakeElement,
     Admin,
+    confirm: () => true,
     console,
   };
   vm.runInNewContext(panelSource, sandbox);
@@ -198,5 +203,30 @@ describe("AdminMlaSources save guard", () => {
     assert.equal(calls.post[0].url, "/sources");
     assert.equal(calls.post[0].body.mla_website_author, "Smith");
     assert.deepEqual(panel.getSelectedIds(), [7]);
+  });
+});
+
+describe("Delete source", () => {
+  async function chooseAndDelete(refusal) {
+    const { AdminMlaSources, calls } = loadPanel([{ id: 4, mla_book_title: "Book" }], refusal);
+    const container = new FakeElement("div");
+    AdminMlaSources.mount(container, { initialSourceIds: [] });
+    await flush();
+    const select = findOne(container, byClass("amla-panel__attach-select"));
+    select.value = "4";
+    await findOne(container, byText("Delete source")).click();
+    return { calls, select, status: findOne(container, (el) => el.className.startsWith("amla-panel__status")) };
+  }
+
+  test("removes the chosen source from the list", async () => {
+    const { calls, select } = await chooseAndDelete(null);
+    assert.deepEqual(calls.del, ["/sources/4"]);
+    assert.equal(select.children.length, 1);
+  });
+
+  test("shows the refusal of a cited source and keeps it", async () => {
+    const { select, status } = await chooseAndDelete("This source is still cited.");
+    assert.equal(status.textContent, "This source is still cited.");
+    assert.equal(select.children.length, 1 + 1);
   });
 });

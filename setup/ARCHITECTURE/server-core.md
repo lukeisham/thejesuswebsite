@@ -25,6 +25,7 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Sign-in, Sources, Wikipedia list |
 | `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |
 | `isIdArray` | `export` | News and blog records |
+| `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |
 | `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images |
 | `escapeHTML` | `export` | Maps, Publishing |
 | `api/middleware/security-headers.js` | `export` | API wiring |

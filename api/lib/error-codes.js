@@ -417,6 +417,24 @@ const CATEGORY_1 = {
     detail: "A linked row was moved to a list that already holds a row for the same evidence record.",
     severity: "error",
   },
+
+  LINKED_ROW_STATE: {
+    code: "E-INPUT-045",
+    category: 1,
+    httpStatus: 400,
+    message: "This row takes its published state from its evidence record. Publish or unpublish that record.",
+    detail: "A publish or unpublish named a resources row that has an evidence_id.",
+    severity: "error",
+  },
+
+  SOURCE_STILL_CITED: {
+    code: "E-INPUT-046",
+    category: 1,
+    httpStatus: 400,
+    message: "This source is still cited. Remove it from those records first.",
+    detail: "A delete named an mla_sources row that a *_mla_sources table still links.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

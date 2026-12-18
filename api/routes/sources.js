@@ -76,6 +76,7 @@ router.delete('/:id', requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    if (mlaSourceModel.countCitations(id) > 0) return sendError(res, ERRORS.SOURCE_STILL_CITED, { id });
     const removed = mlaSourceModel.remove(id);
     if (!removed) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: 'source', id: req.params.id });
     res.status(204).end();

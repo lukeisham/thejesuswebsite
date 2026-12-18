@@ -1,10 +1,9 @@
 // page-generator.js — static page generator service.
 //
 // Writes one real HTML file per published row, so search engines and the first
-// paint read the page head without running a script. routes/publish.js calls it
-// on publish and unpublish, and scripts/regenerate-pages.js calls it at deploy.
-// An edit that is saved without a publish leaves the head as it was until one of
-// those runs. See setup/ARCHITECTURE/publishing.md.
+// paint read the page head without running a script. services/page-sync.js calls
+// it after each record write, and scripts/regenerate-pages.js calls it at deploy.
+// See setup/ARCHITECTURE/publishing.md.
 
 const fs = require("fs");
 const path = require("path");
@@ -190,6 +189,10 @@ function generatePage(type, slug) {
     return { ok: false, error: "A slug is required." };
   }
 
+  if (config.reservedSlugs.includes(slug)) {
+    return { ok: false, error: `Refusing to overwrite reserved filename: ${slug}.html` };
+  }
+
   if (!fs.existsSync(config.templatePath)) {
     return {
       ok: false,
@@ -261,8 +264,8 @@ function generatePage(type, slug) {
 /**
  * Remove a generated static page (called on unpublish).
  *
- * Refuses to remove reserved filenames ("index", "[slug]") so no caller can
- * ever unlink a static asset or template file (JS-2: defensive reject).
+ * Refuses the reserved names of the type, so no record can unlink a tracked page
+ * or a template.
  *
  * @param {string} type - Content type key
  * @param {string} slug - The item's URL slug
@@ -278,7 +281,7 @@ function removePage(type, slug) {
     return { ok: false, error: "A slug is required." };
   }
 
-  if (slug === "index" || slug === "[slug]") {
+  if (config.reservedSlugs.includes(slug)) {
     return {
       ok: false,
       error: `Refusing to remove reserved filename: ${slug}.html`,

@@ -29,26 +29,29 @@ const WRITABLE_COLUMNS = [
   'mla_journal_issue',
   'mla_journal_date',
   'mla_journal_page_reference',
-  'published_draft',
 ];
 
-// Citation text only. published_draft is a visibility flag, so it cannot make a
-// source citable on its own.
-const CONTENT_COLUMNS = WRITABLE_COLUMNS.filter((column) => column !== 'published_draft');
+// Each table that links a record to a source. countCitations() must name every
+// *_mla_sources table of database/schema.sql (api/tests/guide-sources.test.js).
+const CITATION_TABLES = [
+  'evidence_mla_sources',
+  'challenge_mla_sources',
+  'response_mla_sources',
+  'context_essay_mla_sources',
+  'blog_post_mla_sources',
+  'historiography_mla_sources',
+];
 
 /**
  * The first writable column in `data` whose JSON value cannot be stored, or
- * undefined. Text columns take a string or null. published_draft takes 0, 1 or
- * null, because its CHECK in database/schema.sql fails the save on any other
- * value. The routes call this first: hasCitationContent() would count `false`
- * or `[]` as text, and the insert would then throw.
+ * undefined. Every column takes a string or null. The routes call this first:
+ * hasCitationContent() would count `false` or `[]` as text, and the insert
+ * would then throw.
  */
 function findWrongTypeField(data) {
   return WRITABLE_COLUMNS.find((column) => {
     const value = data[column];
-    if (value === undefined || value === null) return false;
-    if (column === 'published_draft') return value !== 0 && value !== 1;
-    return typeof value !== 'string';
+    return value !== undefined && value !== null && typeof value !== 'string';
   });
 }
 
@@ -58,7 +61,7 @@ function findWrongTypeField(data) {
  * update routes before they write, so a blank source never reaches the table.
  */
 function hasCitationContent(data) {
-  return CONTENT_COLUMNS.some((column) => {
+  return WRITABLE_COLUMNS.some((column) => {
     const value = data[column];
     return value !== undefined && value !== null && String(value).trim() !== '';
   });
@@ -108,6 +111,20 @@ function update(id, data) {
 }
 
 /**
+ * How many records cite one source, over every content type. routes/sources.js
+ * refuses a delete above 0, because the cascade would leave their [mla:N]
+ * markers with no source.
+ *
+ * @param {number} id
+ * @returns {number}
+ */
+function countCitations(id) {
+  // Table names come from the constant above, never from input (SQL-4).
+  const counts = CITATION_TABLES.map((table) => `(SELECT COUNT(*) FROM ${table} WHERE mla_source_id = @id)`);
+  return db.prepare(`SELECT ${counts.join(' + ')} AS total`).get({ id }).total;
+}
+
+/**
  * Delete by id. Returns true if a row was removed.
  */
 function remove(id) {
@@ -115,4 +132,4 @@ function remove(id) {
   return result.changes > 0;
 }
 
-module.exports = { getAll, getById, create, update, remove, findWrongTypeField, hasCitationContent };
+module.exports = { getAll, getById, create, update, remove, findWrongTypeField, hasCitationContent, countCitations };

@@ -95,11 +95,10 @@
                 main.appendChild(listEl);
 
                 async function togglePublished(article) {
-                    var newState = article.published_draft ? 0 : 1;
                     try {
-                        var result = await Admin.api.put("/wikipedia/" + article.id, {
-                            published_draft: newState,
-                        });
+                        var result = article.published_draft
+                            ? await Admin.unpublishItem("wikipedia", article.id)
+                            : await Admin.publishItem("wikipedia", article.id);
                         article.published_draft = result.published_draft;
                         renderRows();
                     } catch (err) {
@@ -188,15 +187,29 @@
 
                         row.appendChild(meta);
 
+                        row.appendChild(
+                            Admin.statusBadge(article.published_draft),
+                        );
+
+                        var editBtn = document.createElement("button");
+                        editBtn.type = "button";
+                        editBtn.className =
+                            "admin-btn admin-btn--sm admin-btn--secondary";
+                        editBtn.textContent = "Edit";
+                        editBtn.addEventListener("click", function (e) {
+                            e.stopPropagation();
+                            buildInlineForm(article);
+                            inlineForm.style.display = "block";
+                        });
+                        row.appendChild(editBtn);
+
                         var pubBtn = document.createElement("button");
                         pubBtn.type = "button";
-                        pubBtn.className = "admin-btn admin-btn--sm publish-toggle-btn";
-                        if (article.published_draft) {
-                            pubBtn.classList.add("publish-toggle-btn--published");
-                            pubBtn.textContent = "Published";
-                        } else {
-                            pubBtn.textContent = "Draft";
-                        }
+                        pubBtn.className =
+                            "admin-btn admin-btn--sm admin-btn--ghost publish-toggle-btn";
+                        pubBtn.textContent = article.published_draft
+                            ? "Unpublish"
+                            : "Publish";
                         pubBtn.addEventListener("click", async function (e) {
                             e.stopPropagation();
                             await togglePublished(article);
@@ -355,11 +368,13 @@
                 main.appendChild(inlineForm);
 
                 btnAdd.addEventListener("click", function () {
-                    inlineForm.style.display =
-                        inlineForm.style.display === "none" ? "block" : "none";
+                    var hidden = inlineForm.style.display === "none";
+                    if (hidden) buildInlineForm();
+                    inlineForm.style.display = hidden ? "block" : "none";
                 });
 
-                function buildInlineForm() {
+                // One form for both: a new article, or the row passed in.
+                function buildInlineForm(article) {
                     inlineForm.innerHTML = "";
 
                     var fields = document.createElement("div");
@@ -395,23 +410,17 @@
                     slugInput.placeholder = "slug";
                     slugInput.id = "inline-slug";
                     slugInput.setAttribute("aria-label", "Slug");
-                    fields.appendChild(slugInput);
+                    if (article) {
+                        titleInput.value = article.wikipedia_article_title || "";
+                        urlInput.value = article.wikipedia_article_url || "";
+                        dateInput.value = (
+                            article.wikipedia_article_latest_revision_date || ""
+                        ).slice(0, 10);
+                    } else {
+                        fields.appendChild(slugInput);
+                    }
 
                     inlineForm.appendChild(fields);
-
-                    var checkboxRow = document.createElement("div");
-                    checkboxRow.style.cssText = "display:flex;align-items:center;gap:var(--space-sm);";
-                    var pubCheckbox = document.createElement("input");
-                    pubCheckbox.type = "checkbox";
-                    pubCheckbox.id = "inline-publish";
-                    pubCheckbox.style.cssText = "width:18px;height:18px;accent-color:var(--admin-accent);";
-                    checkboxRow.appendChild(pubCheckbox);
-                    var pubLabel = document.createElement("label");
-                    pubLabel.setAttribute("for", "inline-publish");
-                    pubLabel.textContent = "Published";
-                    pubLabel.style.cssText = "font-size:var(--admin-text-body);cursor:pointer;";
-                    checkboxRow.appendChild(pubLabel);
-                    inlineForm.appendChild(checkboxRow);
 
                     var actions = document.createElement("div");
                     actions.style.cssText =
@@ -421,7 +430,13 @@
                     saveBtn.type = "button";
                     saveBtn.className =
                         "admin-btn admin-btn--primary admin-btn--sm";
-                    saveBtn.textContent = "Save";
+                    saveBtn.textContent = article ? "Save Changes" : "Save as Draft";
+
+                    var publishBtn = document.createElement("button");
+                    publishBtn.type = "button";
+                    publishBtn.className =
+                        "admin-btn admin-btn--secondary admin-btn--sm";
+                    publishBtn.textContent = "Publish";
 
                     var cancelBtn = document.createElement("button");
                     cancelBtn.type = "button";
@@ -430,50 +445,75 @@
                     cancelBtn.textContent = "Cancel";
 
                     actions.appendChild(saveBtn);
+                    if (!article) actions.appendChild(publishBtn);
                     actions.appendChild(cancelBtn);
                     inlineForm.appendChild(actions);
 
-                    AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
+                    if (!article) {
+                        AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
+                    }
 
                     cancelBtn.addEventListener("click", function () {
                         inlineForm.style.display = "none";
                     });
 
-                    saveBtn.addEventListener("click", async function () {
+                    async function submit(publish) {
                         var titleVal = titleInput.value.trim();
                         var slugVal = slugInput.value.trim();
                         if (!titleVal) {
                             alert("Title is required.");
                             return;
                         }
-                        if (!slugVal) {
+                        if (!article && !slugVal) {
                             alert("Slug is required.");
                             return;
                         }
 
                         saveBtn.disabled = true;
-                        saveBtn.textContent = "Saving…";
+                        publishBtn.disabled = true;
                         try {
-                            var result = await Admin.api.post("/wikipedia", {
-                                slug: slugVal,
-                                wikipedia_article_title: titleVal,
-                                wikipedia_article_url:
-                                    urlInput.value.trim() || undefined,
-                                wikipedia_article_latest_revision_date:
-                                    dateInput.value || undefined,
-                                wikipedia_article_rank_number:
-                                    articles.length + 1,
-                                published_draft: pubCheckbox.checked ? 1 : 0,
-                            });
-                            articles.push(result);
+                            if (article) {
+                                // null clears an emptied field.
+                                Object.assign(
+                                    article,
+                                    await Admin.api.put("/wikipedia/" + article.id, {
+                                        wikipedia_article_title: titleVal,
+                                        wikipedia_article_url:
+                                            urlInput.value.trim() || null,
+                                        wikipedia_article_latest_revision_date:
+                                            dateInput.value || null,
+                                    }),
+                                );
+                            } else {
+                                articles.push(
+                                    await Admin.api.post("/wikipedia", {
+                                        slug: slugVal,
+                                        wikipedia_article_title: titleVal,
+                                        wikipedia_article_url:
+                                            urlInput.value.trim() || undefined,
+                                        wikipedia_article_latest_revision_date:
+                                            dateInput.value || undefined,
+                                        wikipedia_article_rank_number:
+                                            articles.length + 1,
+                                        published_draft: publish ? 1 : 0,
+                                    }),
+                                );
+                            }
                             renderRows();
                             inlineForm.style.display = "none";
                         } catch (err) {
-                            alert("Failed to create article: " + err.message);
+                            alert("Failed to save article: " + err.message);
                         } finally {
                             saveBtn.disabled = false;
-                            saveBtn.textContent = "Save";
+                            publishBtn.disabled = false;
                         }
+                    }
+
+                    saveBtn.addEventListener("click", function () {
+                        return submit(false);
+                    });
+                    publishBtn.addEventListener("click", function () {
+                        return submit(true);
                     });
                 }
 
@@ -496,7 +536,7 @@
                 code.textContent = "Title, URL, Rank";
                 caption.appendChild(code);
                 caption.appendChild(
-                    document.createTextNode(" per line · saved as draft"),
+                    document.createTextNode(" per line"),
                 );
                 bulkDetails.appendChild(caption);
 
@@ -522,19 +562,15 @@
                 bulkBtn.type = "button";
                 bulkBtn.className =
                     "admin-btn admin-btn--primary admin-btn--sm";
-                bulkBtn.textContent = "Upload";
+                bulkBtn.textContent = "Upload as Draft";
                 bulkActions.appendChild(bulkBtn);
 
-                var bulkPubCheckbox = document.createElement("input");
-                bulkPubCheckbox.type = "checkbox";
-                bulkPubCheckbox.id = "bulk-publish";
-                bulkPubCheckbox.style.cssText = "width:18px;height:18px;accent-color:var(--admin-accent);";
-                bulkActions.appendChild(bulkPubCheckbox);
-                var bulkPubLabel = document.createElement("label");
-                bulkPubLabel.setAttribute("for", "bulk-publish");
-                bulkPubLabel.textContent = "Publish all";
-                bulkPubLabel.style.cssText = "font-size:var(--admin-text-body);cursor:pointer;";
-                bulkActions.appendChild(bulkPubLabel);
+                var bulkPublishBtn = document.createElement("button");
+                bulkPublishBtn.type = "button";
+                bulkPublishBtn.className =
+                    "admin-btn admin-btn--secondary admin-btn--sm";
+                bulkPublishBtn.textContent = "Upload and Publish";
+                bulkActions.appendChild(bulkPublishBtn);
 
                 var bulkSummaryEl = document.createElement("span");
                 bulkSummaryEl.style.cssText =
@@ -544,17 +580,16 @@
                 bulkDetails.appendChild(bulkActions);
                 main.appendChild(bulkDetails);
 
-                bulkBtn.addEventListener("click", async function () {
+                async function uploadLines(publish) {
                     var lines = bulkTextarea.value.split("\n");
                     if (lines.length === 0) return;
 
                     bulkBtn.disabled = true;
-                    bulkBtn.textContent = "Uploading…";
-                    bulkSummaryEl.textContent = "";
+                    bulkPublishBtn.disabled = true;
+                    bulkSummaryEl.textContent = "Uploading…";
 
                     var added = 0;
                     var skipped = 0;
-                    var pubState = bulkPubCheckbox.checked ? 1 : 0;
 
                     for (var i = 0; i < lines.length; i++) {
                         var line = lines[i].trim();
@@ -590,7 +625,7 @@
                                 wikipedia_article_title: title,
                                 wikipedia_article_url: url,
                                 wikipedia_article_rank_number: rank,
-                                published_draft: pubState,
+                                published_draft: publish ? 1 : 0,
                             });
                             articles.push(result);
                             added++;
@@ -613,9 +648,16 @@
                     // Keep the text when any line was skipped, so the editor can fix it.
                     if (skipped === 0) bulkTextarea.value = "";
                     bulkBtn.disabled = false;
-                    bulkBtn.textContent = "Upload";
+                    bulkPublishBtn.disabled = false;
                     bulkSummaryEl.textContent =
                         added + " added, " + skipped + " skipped";
+                }
+
+                bulkBtn.addEventListener("click", function () {
+                    return uploadLines(false);
+                });
+                bulkPublishBtn.addEventListener("click", function () {
+                    return uploadLines(true);
                 });
             });
 </script>

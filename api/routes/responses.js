@@ -8,7 +8,7 @@ const responseModel = require("../models/response.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validateJournalFields, RESPONSE_COLUMNS } = require("../lib/journal-field-validation");
 
 const router = express.Router();
@@ -67,10 +67,10 @@ router.get("/:slug", (req, res) => {
 });
 
 // Mirrors the responses CHECK (published_draft = 0 OR challenge_id IS NOT NULL)
-// in schema.sql. On PUT a key missing from the body keeps the stored value, so
-// the effective values are the body's, else the stored row's. POST has no stored row.
+// in schema.sql. On PUT the state is the stored one (refuseStateChange), and a
+// challenge_id missing from the body keeps the stored value. POST has no stored row.
 function isPublishedWithoutChallenge(body, stored) {
-  const published = body.published_draft ?? stored?.published_draft;
+  const published = stored ? stored.published_draft : body.published_draft;
   const challengeId = "challenge_id" in body ? body.challenge_id : stored?.challenge_id;
   return published === 1 && challengeId == null;
 }
@@ -102,6 +102,7 @@ router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    if (refuseStateChange(req, res)) return;
     const stored = responseModel.getById(id);
     const problem = validateJournalFields(req.body, { allowStrength: true, columns: RESPONSE_COLUMNS, storedSlug: stored?.slug });
     if (problem) {

@@ -451,30 +451,6 @@
                             </div>
                         </div>
 
-                        <div
-                            class="admin-form-card"
-                            style="margin-top: var(--space-md)"
-                        >
-                            <div class="admin-form-group">
-                                <div class="admin-checkbox-group">
-                                    <input
-                                        type="checkbox"
-                                        id="evidence-publish"
-                                        name="published_draft"
-                                        value="1"
-                                    />
-                                    <label for="evidence-publish"
-                                        >Publish immediately</label
-                                    >
-                                </div>
-                                <span
-                                    class="admin-form-hint"
-                                    style="margin-top: var(--space-xs)"
-                                    >When checked, this draft will be published
-                                    on save.</span
-                                >
-                            </div>
-                        </div>
                     </div>
                 </form>
 
@@ -544,8 +520,6 @@
                 const submitStatus = document.getElementById("submit-status");
                 const titleError = document.getElementById("title-error");
                 const slugError = document.getElementById("slug-error");
-                const publishCheckbox =
-                    document.getElementById("evidence-publish");
 
                 // Cascading timeline era → period dropdowns (JS-3: single
                 // taxonomy source in admin-timeline-taxonomy.js, no duplicated
@@ -760,14 +734,6 @@
                             "/evidence",
                             payload,
                         );
-                        if (publish) {
-                            const pageError = await Admin.syncPublicPage(
-                                "evidence",
-                                result.id,
-                            );
-                            // An alert, because the redirect below would remove a banner.
-                            if (pageError) alert(pageError);
-                        }
                         submitStatus.innerHTML =
                             '<span style="color:var(--admin-success)">Evidence saved successfully!</span>';
                         setTimeout(function () {

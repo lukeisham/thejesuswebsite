@@ -15,13 +15,19 @@ test("a save sends the form to the record of its type", async () => {
   assert.equal(page.calls[1].method, "put");
   assert.equal(page.calls[1].url, "/academic-challenges/7");
   assert.equal(page.calls[1].body.slug, "a-title");
+  assert.ok(!("published_draft" in page.calls[1].body));
 });
 
-test("saving a published challenge rewrites its public page", async () => {
+test("Unpublish saves nothing, and Publish saves first", async () => {
   const page = await runPage("challenge-edit-page.js", { api: { get: { ...stored, published_draft: 1 } } });
-  page.all().find((n) => n.textContent === "Save Changes").fire("click");
+  const button = page.all().find((n) => n.textContent === "Unpublish");
+  button.fire("click");
   await flush();
-  assert.deepEqual(page.calls[2], { method: "sync", url: "popular-challenges/7" });
+  assert.deepEqual(page.calls.slice(1), [{ method: "unpublish", url: "popular-challenges/7" }]);
+
+  button.fire("click");
+  await flush();
+  assert.deepEqual(page.calls.slice(2).map((call) => call.method), ["put", "publish"]);
 });
 
 test("shows why the challenge did not load", async () => {

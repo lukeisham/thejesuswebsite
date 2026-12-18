@@ -25,6 +25,7 @@ function fakeElement(tag) {
     removeChild() {},
     remove() {},
     setAttribute() {},
+    scrollIntoView() {},
     addEventListener(type, listener) { this.listeners[type] = listener; },
     querySelectorAll() { return this.children; },
     set innerHTML(value) { this.children = []; },
@@ -40,8 +41,10 @@ describe("admin Wikipedia page script", () => {
   const warnings = [];
   const toasts = [];
   const autoSlugWiring = [];
+  const calls = [];
   const main = fakeElement("main");
   let ranking;
+  let adminApi;
 
   before(async () => {
     const html = fs.readFileSync(PAGE, "utf8");
@@ -66,6 +69,11 @@ describe("admin Wikipedia page script", () => {
         put: fail,
         post: fail,
       },
+      statusBadge: () => fakeElement("span"),
+      publishItem: async (type, id) => {
+        calls.push({ method: "publish", url: `${type}/${id}` });
+        return { published_draft: 1 };
+      },
       formatDate: () => "",
       formatNumber: String,
       slugify: String,
@@ -82,6 +90,7 @@ describe("admin Wikipedia page script", () => {
       AdminLayout,
       AdminEditorUtils,
     );
+    adminApi = Admin.api;
     await onReady();
   });
 
@@ -104,12 +113,30 @@ describe("admin Wikipedia page script", () => {
 
   test("a failed bulk upload line is logged and counted", async () => {
     const textarea = created.find((el) => el.id === "bulk-wiki-textarea");
-    const upload = created.find((el) => el.textContent === "Upload");
+    const upload = created.find((el) => el.textContent === "Upload as Draft");
     textarea.value = "Title, https://example.org/b, 3";
 
     await upload.listeners.click();
 
     assert.deepEqual(warnings, ["Bulk upload: line 1 failed:"]);
     assert.ok(created.some((el) => el.textContent === "0 added, 1 skipped"));
+  });
+
+  test("the row button publishes through the publish route", async () => {
+    await created.filter((el) => el.textContent === "Publish" && el.listeners.click)[0].listeners.click({ stopPropagation() {} });
+    assert.deepEqual(calls, [{ method: "publish", url: "wikipedia/1" }]);
+  });
+
+  test("editing a row saves its three fields and no state", async () => {
+    const sent = [];
+    adminApi.put = async (url, body) => { sent.push({ url, body }); return body; };
+    created.filter((el) => el.textContent === "Edit").at(-1).listeners.click({ stopPropagation() {} });
+    await created.filter((el) => el.textContent === "Save Changes").at(-1).listeners.click();
+    assert.equal(sent[0].url, "/wikipedia/2");
+    assert.deepEqual(Object.keys(sent[0].body), [
+      "wikipedia_article_title",
+      "wikipedia_article_url",
+      "wikipedia_article_latest_revision_date",
+    ]);
   });
 });

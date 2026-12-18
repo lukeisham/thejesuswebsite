@@ -207,8 +207,17 @@ async function showPage() {
   const publishBtn = document.createElement('button');
   publishBtn.type = 'button';
   publishBtn.className = 'admin-btn admin-btn--secondary';
-  publishBtn.textContent = data.published_draft ? 'Unpublish' : 'Publish';
   actions.appendChild(publishBtn);
+
+  const badgeSlot = document.createElement('span');
+  actions.appendChild(badgeSlot);
+
+  function showState(published) {
+    data.published_draft = published;
+    publishBtn.textContent = published ? 'Unpublish' : 'Publish';
+    badgeSlot.replaceChildren(Admin.statusBadge(published));
+  }
+  showState(data.published_draft ? 1 : 0);
 
   const cancelLink = document.createElement('a');
   cancelLink.className = 'admin-btn admin-btn--ghost';
@@ -312,7 +321,6 @@ async function showPage() {
       challenge_picture_caption: challengePicker ? challengePicker.getValue().caption || null : undefined,
       challenge_rank_number: rankVal ? parseInt(rankVal, 10) : null,
       metadata_keywords: document.getElementById('challenge-keywords').value.trim() || null,
-      published_draft: data.published_draft ? 1 : 0,
       mla_source_ids: mlaSourcesPanel.getSelectedIds()
     };
   }
@@ -326,12 +334,7 @@ async function showPage() {
     submitStatus.textContent = 'Saving…';
     try {
       await Admin.api.put(`/${type.resource}/${challengeId}`, buildPayload());
-      const pageError = data.published_draft ? await Admin.syncPublicPage(type.resource, challengeId) : '';
       submitStatus.innerHTML = '<span style="color:var(--admin-success)">Saved successfully.</span>';
-      if (pageError) {
-        formError.textContent = pageError;
-        formError.style.display = 'block';
-      }
     } catch (err) {
       formError.textContent = 'Failed to save: ' + err.message;
       formError.style.display = 'block';
@@ -344,32 +347,26 @@ async function showPage() {
   publishBtn.addEventListener('click', async function () {
     clearErrors();
     submitStatus.textContent = '';
+    // Unpublish sends no form, so an invalid field cannot keep a page online.
+    const unpublishing = Boolean(data.published_draft);
+    if (!unpublishing && !validate()) { titleInput.focus(); return; }
     publishBtn.disabled = true;
     saveBtn.disabled = true;
 
+    let step = 'Publish action failed: ';
     try {
-      await Admin.api.put(`/${type.resource}/${challengeId}`, buildPayload());
-    } catch (err) {
-      formError.textContent = 'Failed to save before publish: ' + err.message;
-      formError.style.display = 'block';
-      publishBtn.disabled = false;
-      saveBtn.disabled = false;
-      return;
-    }
-
-    try {
-      if (data.published_draft) {
+      if (unpublishing) {
         await Admin.unpublishItem(type.resource, challengeId);
-        data.published_draft = 0;
-        publishBtn.textContent = 'Publish';
       } else {
+        step = 'Failed to save before publish: ';
+        await Admin.api.put(`/${type.resource}/${challengeId}`, buildPayload());
+        step = 'Publish action failed: ';
         await Admin.publishItem(type.resource, challengeId);
-        data.published_draft = 1;
-        publishBtn.textContent = 'Unpublish';
       }
-      submitStatus.innerHTML = '<span style="color:var(--admin-success)">' + (data.published_draft ? 'Published!' : 'Unpublished.') + '</span>';
+      showState(unpublishing ? 0 : 1);
+      submitStatus.innerHTML = '<span style="color:var(--admin-success)">' + (unpublishing ? 'Unpublished.' : 'Published!') + '</span>';
     } catch (err) {
-      formError.textContent = 'Publish action failed: ' + err.message;
+      formError.textContent = step + err.message;
       formError.style.display = 'block';
     } finally {
       publishBtn.disabled = false;

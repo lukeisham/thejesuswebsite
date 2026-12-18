@@ -335,14 +335,6 @@
                             "/blog-posts",
                             payload,
                         );
-                        if (publish) {
-                            var pageError = await Admin.syncPublicPage(
-                                "blog-posts",
-                                result.id,
-                            );
-                            // An alert, because the redirect below would remove a banner.
-                            if (pageError) alert(pageError);
-                        }
                         submitStatus.textContent = "Blog post created successfully!";
                         submitStatus.classList.add(
                             "admin-submit-status--success",

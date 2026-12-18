@@ -8,7 +8,7 @@ const historiographyModel = require("../models/historiography.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validateJournalFields, HISTORIOGRAPHY_COLUMNS } = require("../lib/journal-field-validation");
 
 const router = express.Router();
@@ -88,6 +88,7 @@ router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    if (refuseStateChange(req, res)) return;
     const stored = historiographyModel.getById(id);
     const problem = validateJournalFields(req.body, { allowStrength: false, columns: HISTORIOGRAPHY_COLUMNS, storedSlug: stored?.slug });
     if (problem) {

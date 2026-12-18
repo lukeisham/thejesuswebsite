@@ -6,14 +6,15 @@
 // detail pages, and writes frontend/sitemap.xml. Uses only Node built-ins
 // plus the existing better-sqlite3 config.
 //
-// Run:  npm run sitemap   or   node scripts/generate-sitemap.js
+// Run:  npm run sitemap   or   node scripts/generate-sitemap.js. deploy.sh runs
+// it, and services/page-sync.js calls writeSitemap() after each page change.
 //
 // This script is the source of truth for the sitemap: it overwrites the file,
 // so a hand edit is lost. robots.txt points crawlers at /sitemap.xml.
 
-const fs = require("fs");
 const path = require("path");
 const db = require("../config");
+const { safeWriteFile } = require("../lib/io-guard");
 
 const BASE_URL = "https://thejesuswebsite.org";
 const OUTPUT_PATH = path.resolve(
@@ -308,19 +309,28 @@ function renderXml(urls) {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 
+/**
+ * Build the sitemap and write it. services/page-sync.js calls this after a page
+ * changes, so it must not end the process.
+ *
+ * @param {string} [outputPath]
+ * @returns {{ ok: boolean, count?: number, error?: string }}
+ */
+function writeSitemap(outputPath = OUTPUT_PATH) {
+  const urls = buildSitemap();
+  const result = safeWriteFile(outputPath, renderXml(urls));
+  if (!result.ok) return { ok: false, error: `Failed to write ${outputPath} (${result.code})` };
+  return { ok: true, count: urls.length };
+}
+
 function main() {
-  const dir = path.dirname(OUTPUT_PATH);
-  if (!fs.existsSync(dir)) {
-    console.error(`[sitemap] Output directory does not exist: ${dir}`);
+  const result = writeSitemap();
+  if (!result.ok) {
+    console.error(`[sitemap] ${result.error}`);
     process.exit(1);
   }
-
-  const urls = buildSitemap();
-  const xml = renderXml(urls);
-
-  fs.writeFileSync(OUTPUT_PATH, xml, "utf8");
   console.log(
-    `[sitemap] Wrote ${urls.length} URLs to ${path.relative(process.cwd(), OUTPUT_PATH)}`,
+    `[sitemap] Wrote ${result.count} URLs to ${path.relative(process.cwd(), OUTPUT_PATH)}`,
   );
 }
 
@@ -328,4 +338,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { buildSitemap, renderXml, CONTENT_TYPES, SECTION_PAGES };
+module.exports = { buildSitemap, renderXml, writeSitemap, CONTENT_TYPES, SECTION_PAGES };

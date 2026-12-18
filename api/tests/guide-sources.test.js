@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/sources.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/sources.md ("Cross-module behaviour", rows 1 to 4 and 6).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -16,6 +16,7 @@ const JUNCTIONS = "api/models/relations/junctions.js";
 const PANEL = "admin/assets/js/admin-mla-sources.js";
 const RENDERER = "frontend/assets/js/utils/content-markers.js";
 const ROUTE = "api/routes/sources.js";
+const SCHEMA = "database/schema.sql";
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -72,7 +73,19 @@ function panelCoversColumns(panelText, modelText) {
   return content.length > 0 && keys.join() === content.join();
 }
 
+/** Row 6: the model takes no state, and counts each table of the schema that links a source. */
+function rowSixHolds(modelText, schemaText) {
+  const tables = [...schemaText.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+_mla_sources)\b/g)].map((m) => m[1]).sort();
+  const counted = [...(modelText.match(/const CITATION_TABLES = \[([\s\S]*?)\];/)?.[1] ?? "").matchAll(/'(\w+)'/g)].map((m) => m[1]).sort();
+  const writable = modelText.match(/const WRITABLE_COLUMNS = \[([\s\S]*?)\];/)?.[1] ?? "";
+  return tables.length > 0 && tables.join() === counted.join() && !writable.includes("published_draft");
+}
+
 describe(`${GUIDE} cross-module behaviour`, () => {
+  test(`row 6: ${MODEL} counts every citation table and takes no state`, () => {
+    assert.ok(rowSixHolds(read(MODEL), read(SCHEMA)), `CITATION_TABLES in ${MODEL} misses a table of ${SCHEMA}, or the model writes published_draft. Rule: ${GUIDE}, row 6.`);
+  });
+
   test(`row 4: ${PANEL} has a field for each citation column of ${MODEL}`, () => {
     assert.ok(panelCoversColumns(read(PANEL), read(MODEL)), `FIELD_GROUPS in ${PANEL} differs from WRITABLE_COLUMNS in ${MODEL}. Rule: ${GUIDE}, row 4.`);
   });
@@ -97,6 +110,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
+  test("row 6: a table that is not counted is rejected", () => {
+    assert.ok(!rowSixHolds(read(MODEL).replace("'blog_post_mla_sources',", ""), read(SCHEMA)));
+  });
+
   test("row 1: a column missing from the junction list is rejected", () => {
     const altered = read(JUNCTIONS).replace("m.mla_book_title, ", "");
     assert.ok(!rowOneHolds(read(MODEL), altered));

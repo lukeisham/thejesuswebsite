@@ -6,7 +6,7 @@ const challengeModel = require("../models/popular-challenges.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 
 const router = express.Router();
 
@@ -81,6 +81,7 @@ router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    if (refuseStateChange(req, res)) return;
     const updated = challengeModel.updateComposite(id, req.body);
     if (!updated)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "popular challenge", id: req.params.id });

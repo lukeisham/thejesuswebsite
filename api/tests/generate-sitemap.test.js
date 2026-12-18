@@ -5,6 +5,8 @@
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("path");
+const fs = require("fs");
+const os = require("os");
 const Module = require("module");
 const { createTestDb } = require("./helpers/db");
 
@@ -20,7 +22,7 @@ Module._cache[configPath] = {
   exports: db,
 };
 
-const { buildSitemap, renderXml } = require("../scripts/generate-sitemap");
+const { buildSitemap, renderXml, writeSitemap } = require("../scripts/generate-sitemap");
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -317,4 +319,18 @@ describe("sitemap URL counts", () => {
     );
     assert.equal(evidenceAfter.length, 1);
   });
+});
+
+test("writeSitemap writes published rows only, to the given path", (t) => {
+  clearAll();
+  seedEvidence({ slug: "listed", published_draft: 1 });
+  seedEvidence({ slug: "hidden", published_draft: 0 });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sitemap-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "sitemap.xml");
+
+  assert.equal(writeSitemap(file).ok, true);
+  const xml = fs.readFileSync(file, "utf8");
+  assert.match(xml, /\/evidence\/listed</);
+  assert.doesNotMatch(xml, /\/evidence\/hidden</);
 });

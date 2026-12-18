@@ -8,83 +8,13 @@ const http = require("http");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const Database = require("better-sqlite3");
 const Module = require("module");
 const express = require("express");
+const { createTestDb } = require("./helpers/db");
 
 // ── In-memory database setup ──────────────────────────────────────────────────
 
-const testDb = new Database(":memory:");
-testDb.pragma("foreign_keys = ON");
-testDb.exec(`
-  CREATE TABLE evidence (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    title           TEXT NOT NULL DEFAULT '',
-    slug            TEXT UNIQUE NOT NULL,
-    description     TEXT,
-    primary_verse   TEXT,
-    secondary_verse TEXT,
-    image           TEXT,
-    image_alt       TEXT,
-    image_caption   TEXT,
-    image_width     INTEGER,
-    image_height    INTEGER,
-    image_display_path TEXT,
-    thumbnail_path  TEXT,
-    gospel_category TEXT,
-    timeline_era    TEXT,
-    timeline_period TEXT,
-    map_location    TEXT,
-    map_x           REAL,
-    map_y           REAL,
-    timeline_offset_x REAL,
-    timeline_offset_y REAL,
-    metadata_keywords TEXT,
-    published_draft INTEGER DEFAULT 1,
-    version_update  TEXT,
-    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-  CREATE TABLE evidence_pictures (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    evidence_id INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
-    sort_order  INTEGER DEFAULT 0,
-    image_path  TEXT,
-    caption     TEXT
-  );
-  CREATE TABLE evidence_mla_sources (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    evidence_id   INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
-    mla_source_id INTEGER NOT NULL,
-    citation_order INTEGER DEFAULT 0
-  );
-  CREATE TABLE evidence_identifiers (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    evidence_id   INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
-    identifier_id INTEGER NOT NULL,
-    citation_order INTEGER DEFAULT 0
-  );
-  CREATE TABLE evidence_links_evidence (
-    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-    source_evidence_id  INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
-    target_evidence_id  INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
-    sort_order          INTEGER DEFAULT 0
-  );
-  CREATE TABLE evidence_links_context (
-    id                    INTEGER PRIMARY KEY AUTOINCREMENT,
-    evidence_id           INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
-    target_context_essay_id INTEGER NOT NULL,
-    sort_order            INTEGER DEFAULT 0
-  );
-  CREATE TABLE site_settings (
-    id          INTEGER PRIMARY KEY CHECK (id = 1),
-    title       TEXT NOT NULL DEFAULT 'The Jesus Website',
-    description TEXT NOT NULL DEFAULT '',
-    og_image    TEXT
-  );
-  INSERT INTO site_settings (id, title, description, og_image)
-  VALUES (1, 'The Jesus Website', 'Test description.', NULL);
-`);
+const testDb = createTestDb();
 
 // Replace the real database with our in-memory copy.
 const configPath = require.resolve(path.resolve(__dirname, "..", "config"));
@@ -136,6 +66,12 @@ Module._cache[contentPagesPath] = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+const PUBLISHABLE = [
+  "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
+  "wikipedia", "popular-challenges", "academic-challenges", "collections",
+  "identifiers", "resources",
+];
+
 let server;
 let baseUrl;
 // Create a real session and capture its token for authenticating test requests.
@@ -147,6 +83,7 @@ function startServer() {
     delete require.cache[require.resolve("../routes/publish")];
     delete require.cache[require.resolve("../middleware/auth")];
     delete require.cache[require.resolve("../services/page-generator")];
+    delete require.cache[require.resolve("../services/page-sync")];
 
     // Create a real session and capture the token before requiring the router
     // (so the in-memory session store has it ready).
@@ -157,7 +94,10 @@ function startServer() {
     const app = express();
     app.set("trust proxy", 1);
     app.use(express.json());
+    app.use(require("../services/page-sync"));
     app.use("/publish", publishRouter);
+    // Every PUT route of a publishable type, for the state-change refusal below.
+    for (const type of PUBLISHABLE) app.use(`/${type}`, require(`../routes/${type}`));
 
     createTestServer(app).then(({ server: running, port }) => {
       server = running;
@@ -241,7 +181,7 @@ describe("POST /publish/:type/:id", () => {
   });
 
   beforeEach(() => {
-    testDb.exec("DELETE FROM evidence");
+    testDb.exec("DELETE FROM resources; DELETE FROM evidence");
   });
 
   test("publishes a valid type (flips published_draft to 1)", async () => {
@@ -350,6 +290,47 @@ describe("POST /publish/:type/:id", () => {
     );
   });
 
+  test("identifiers and resources publish and unpublish", async () => {
+    const identifier = testDb.prepare("INSERT INTO identifiers (title, published_draft) VALUES ('I', 0)").run().lastInsertRowid;
+    const resource = testDb
+      .prepare("INSERT INTO resources (list_key, resource_title, published_draft) VALUES ('people', 'R', 0)")
+      .run().lastInsertRowid;
+
+    for (const path of [`/publish/identifiers/${identifier}`, `/publish/resources/${resource}`]) {
+      assert.equal((await doReq("POST", path)).body.published_draft, 1);
+      assert.equal((await doReq("DELETE", path)).body.published_draft, 0);
+    }
+  });
+
+  test("a linked resource row is refused and keeps its state", async () => {
+    const evidence = seedEvidence({ slug: "linked" });
+    const id = testDb
+      .prepare("INSERT INTO resources (list_key, resource_title, published_draft, evidence_id) VALUES ('people', 'L', 0, ?)")
+      .run(evidence).lastInsertRowid;
+
+    for (const method of ["POST", "DELETE"]) {
+      const res = await doReq(method, `/publish/resources/${id}`);
+      assert.equal(res.status, 400);
+      assert.equal(res.body.error.code, "E-INPUT-045");
+    }
+    assert.equal(testDb.prepare("SELECT published_draft FROM resources WHERE id = ?").get(id).published_draft, 0);
+  });
+
+  test("publishing a response with no challenge returns 400 naming the field", async () => {
+    const id = testDb.prepare("INSERT INTO responses (slug, published_draft) VALUES ('lone', 0)").run().lastInsertRowid;
+    const res = await doReq("POST", `/publish/responses/${id}`);
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.context.field, "challenge_id");
+  });
+
+  test("a PUT with published_draft is refused for every publishable type", async () => {
+    for (const type of PUBLISHABLE) {
+      const res = await doReq("PUT", `/${type}/1`, { body: { published_draft: 1 } });
+      assert.equal(res.status, 400, type);
+      assert.equal(res.body.error.context.field, "published_draft", type);
+    }
+  });
+
   test("a failed page step is logged and the publish still succeeds", async (t) => {
     const log = t.mock.method(console, "error", () => {});
     const template = path.join(tempEvidenceDir, "[slug].html");
@@ -361,6 +342,7 @@ describe("POST /publish/:type/:id", () => {
 
     assert.equal(res.status, 200);
     assert.equal(getPublishedDraft(id), 1);
+    assert.equal(res.headers["x-public-page"], "failed");
     assert.match(log.mock.calls[0].arguments.join(" "), /evidence\/no-template.*Template not found/);
   });
 });

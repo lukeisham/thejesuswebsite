@@ -28,7 +28,6 @@ const editPages = fs
 const NULL_SENDERS = {
   "admin/news/index.html": /getElementById\('modal-url'\)\.value\.trim\(\) \|\| null/,
   "admin/collections/index.html": /getElementById\('edit-col-desc'\)\.value\.trim\(\) \|\| null/,
-  "admin/resources/index.html": /r\.resource_url \|\| null/,
   "admin/assets/js/admin-resources-topic.js": /r\.resource_url \|\| null/,
   "admin/assets/js/admin-mla-sources.js": /existingSource \? null : undefined/,
 };

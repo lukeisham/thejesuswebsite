@@ -3,7 +3,8 @@
  *
  * One table listing every identifier, plus a single create/edit form that is
  * reused for both operations. All rows come from GET /identifiers/admin;
- * writes go through POST/PUT/DELETE /identifiers/:id.
+ * writes go through POST/PUT/DELETE /identifiers/:id. An existing record
+ * changes state only through /publish/identifiers/:id.
  *
  * DOM is built with element factories, never innerHTML with API data (JS-6).
  * Row buttons are wired via delegation on the tbody so re-rendering the list
@@ -181,7 +182,6 @@ function eachField(callback) {
 function resetForm() {
   els.title.value = "";
   els.externalUrl.value = "";
-  els.publish.checked = false;
   eachField(function (field) {
     document.getElementById(fieldInputId(field.name)).value = "";
   });
@@ -190,7 +190,6 @@ function resetForm() {
 function fillForm(item) {
   els.title.value = item.title || "";
   els.externalUrl.value = item.external_url || "";
-  els.publish.checked = !!item.published_draft;
   eachField(function (field) {
     document.getElementById(fieldInputId(field.name)).value =
       item[field.name] || "";
@@ -202,7 +201,6 @@ function readForm() {
   var payload = {
     title: els.title.value.trim() || null,
     external_url: els.externalUrl.value.trim() || null,
-    published_draft: els.publish.checked ? 1 : 0,
   };
   eachField(function (field) {
     payload[field.name] =
@@ -211,11 +209,19 @@ function readForm() {
   return payload;
 }
 
+/** Label the publish button and badge for the record in the form, if it has one. */
+function showState(item) {
+  els.publish.textContent = item && item.published_draft ? "Unpublish" : "Publish";
+  els.state.textContent = "";
+  if (item) els.state.appendChild(Admin.statusBadge(item.published_draft));
+}
+
 function openForm(item) {
   clearError();
   editingId = item ? item.id : null;
   els.formTitle.textContent = item ? "Edit Identifier" : "New Identifier";
-  els.save.textContent = item ? "Save Changes" : "Create Identifier";
+  els.save.textContent = item ? "Save Changes" : "Save as Draft";
+  showState(item);
   if (item) fillForm(item);
   else resetForm();
   els.form.style.display = "block";
@@ -228,19 +234,24 @@ function closeForm() {
   editingId = null;
 }
 
-async function submitForm() {
+function setBusy(busy) {
+  els.save.disabled = busy;
+  els.publish.disabled = busy;
+}
+
+async function submitForm(publish) {
   clearError();
   var payload = readForm();
 
-  els.save.disabled = true;
-  var previousLabel = els.save.textContent;
-  els.save.textContent = "Saving…";
+  setBusy(true);
   try {
     if (editingId === null) {
+      payload.published_draft = publish ? 1 : 0;
       await Admin.api.post("/identifiers", payload);
       notify("Identifier created.", "success");
     } else {
       await Admin.api.put("/identifiers/" + editingId, payload);
+      if (publish) await Admin.publishItem("identifiers", editingId);
       notify("Identifier updated.", "success");
     }
     closeForm();
@@ -249,8 +260,28 @@ async function submitForm() {
   } catch (err) {
     showError("Failed to save identifier: " + err.message);
   } finally {
-    els.save.disabled = false;
-    els.save.textContent = previousLabel;
+    setBusy(false);
+  }
+}
+
+// Unpublish saves nothing: the edits stay in the open form.
+async function togglePublished() {
+  var item = identifiers.find(function (candidate) {
+    return candidate.id === editingId;
+  });
+  if (!item || !item.published_draft) return submitForm(true);
+
+  clearError();
+  setBusy(true);
+  try {
+    await Admin.unpublishItem("identifiers", item.id);
+    item.published_draft = 0;
+    showState(item);
+    renderTable();
+  } catch (err) {
+    showError("Failed to unpublish identifier: " + err.message);
+  } finally {
+    setBusy(false);
   }
 }
 
@@ -433,7 +464,8 @@ AdminIdentifiers.init = async function () {
     fieldSections: document.getElementById("identifier-type-sections"),
     title: document.getElementById("ident-title"),
     externalUrl: document.getElementById("ident-external-url"),
-    publish: document.getElementById("ident-published"),
+    publish: document.getElementById("btn-publish-identifier"),
+    state: document.getElementById("identifier-state"),
     save: document.getElementById("btn-save-identifier"),
   };
 
@@ -445,7 +477,8 @@ AdminIdentifiers.init = async function () {
   document
     .getElementById("btn-cancel-identifier")
     .addEventListener("click", closeForm);
-  els.save.addEventListener("click", submitForm);
+  els.save.addEventListener("click", function () { return submitForm(false); });
+  els.publish.addEventListener("click", togglePublished);
   els.tbody.addEventListener("click", onTableClick);
 
   var ok = await AdminAuth.requireSession();

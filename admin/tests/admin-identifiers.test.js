@@ -70,3 +70,46 @@ describe("AdminIdentifiers.buildRow external_url", () => {
     assert.equal(cell.textContent, "—");
   });
 });
+
+describe("AdminIdentifiers form actions", () => {
+  async function run(editingId, publish) {
+    const calls = [];
+    const sandbox = {
+      window: {},
+      document: {
+        createElement: makeElement,
+        addEventListener() {},
+        getElementById: () => ({ value: "" }),
+      },
+      Admin: {
+        api: {
+          post: async (url, body) => calls.push({ url, body }),
+          put: async (url, body) => calls.push({ url, body }),
+          get: async () => [],
+        },
+        publishItem: async (type, id) => calls.push({ url: `publish ${type}/${id}` }),
+      },
+      URL,
+      console,
+    };
+    vm.runInNewContext(source, sandbox);
+    sandbox.editingId = editingId;
+    sandbox.els = {
+      title: { value: "T" }, externalUrl: { value: "" }, error: { style: {} },
+      save: {}, publish: {}, form: { style: {} }, tbody: {}, empty: { style: {} }, tableWrapper: { style: {} },
+    };
+    await sandbox.submitForm(publish);
+    return calls;
+  }
+
+  test("a new record posts its state", async () => {
+    assert.equal((await run(null, false))[0].body.published_draft, 0);
+    assert.equal((await run(null, true))[0].body.published_draft, 1);
+  });
+
+  test("a save of an existing record sends no state, and Publish uses the publish route", async () => {
+    const calls = await run(5, true);
+    assert.ok(!("published_draft" in calls[0].body));
+    assert.equal(calls[1].url, "publish identifiers/5");
+  });
+});

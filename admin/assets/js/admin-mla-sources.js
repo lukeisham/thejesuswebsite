@@ -134,6 +134,12 @@ AdminMlaSources.mount = function (container, opts) {
   attachRow.appendChild(attachSelect);
   attachRow.appendChild(attachBtn);
 
+  var deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "admin-btn admin-btn--danger admin-btn--sm";
+  deleteBtn.textContent = "Delete source";
+  attachRow.appendChild(deleteBtn);
+
   var addToggleBtn = document.createElement("button");
   addToggleBtn.type = "button";
   addToggleBtn.className =
@@ -252,6 +258,30 @@ AdminMlaSources.mount = function (container, opts) {
     renderAttachedList();
     renderAttachSelect();
     setStatus("");
+  });
+
+  // ── Delete from the catalogue ──
+
+  // api/routes/sources.js refuses a source that a saved record still cites, and
+  // its message is shown as it is.
+  deleteBtn.addEventListener("click", async function () {
+    var id = Number(attachSelect.value);
+    if (!id) return;
+    if (!confirm("Delete this source permanently? This cannot be undone.")) return;
+    deleteBtn.disabled = true;
+    try {
+      await Admin.api.del("/sources/" + id);
+      catalog = catalog.filter(function (source) {
+        return source.id !== id;
+      });
+      refreshCatalogIndex();
+      renderAttachSelect();
+      setStatus("Source deleted.");
+    } catch (err) {
+      setStatus(err.message || "Failed to delete source.", true);
+    } finally {
+      deleteBtn.disabled = false;
+    }
   });
 
   // ── Detach / edit (event delegation on the list, JS-6) ──

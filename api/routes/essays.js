@@ -8,7 +8,7 @@ const essayModel = require("../models/essay.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validateJournalFields, ESSAY_COLUMNS } = require("../lib/journal-field-validation");
 
 const router = express.Router();
@@ -85,6 +85,7 @@ router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    if (refuseStateChange(req, res)) return;
     const stored = essayModel.getById(id);
     const problem = validateJournalFields(req.body, { allowStrength: false, columns: ESSAY_COLUMNS, storedSlug: stored?.slug });
     if (problem) {

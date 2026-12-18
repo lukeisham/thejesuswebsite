@@ -77,19 +77,6 @@
       if (el) { el.style.display = 'none'; el.textContent = ''; }
     }
 
-    // POST and PUT store the checkbox, but only the publish route writes or removes
-    // the public page at /collections/slug. The record is saved by then, so a
-    // failure comes back as a message and not as a failed save.
-    async function syncPublicPage(id, published) {
-      try {
-        if (published) await Admin.publishItem('collections', id);
-        else await Admin.unpublishItem('collections', id);
-        return '';
-      } catch (err) {
-        return 'The collection is saved, but its public page was not updated: ' + err.message;
-      }
-    }
-
     function renderAll() {
       main.innerHTML = '';
 
@@ -127,24 +114,22 @@
         '<textarea class="admin-textarea" id="col-desc" name="description" rows="3" spellcheck="true" placeholder="Optional description"></textarea>';
       createSection.appendChild(descGroup);
 
-      var pubGroup = document.createElement('div');
-      pubGroup.className = 'admin-form-group';
-      pubGroup.innerHTML =
-        '<div style="display:flex;align-items:center;gap:var(--space-sm)">' +
-        '<input type="checkbox" id="col-publish" name="published_draft" value="1" style="width:18px;height:18px;accent-color:var(--admin-accent)">' +
-        '<label for="col-publish" style="font-size:var(--admin-text-body);cursor:pointer">Publish immediately</label>' +
-        '</div>';
-      createSection.appendChild(pubGroup);
-
       var createActions = document.createElement('div');
       createActions.style.cssText = 'display:flex;gap:var(--space-sm);margin-top:var(--space-md);';
 
       var createBtn = document.createElement('button');
       createBtn.type = 'button';
       createBtn.className = 'admin-btn admin-btn--primary';
-      createBtn.textContent = 'Create Collection';
+      createBtn.textContent = 'Save as Draft';
       createBtn.id = 'btn-create-collection';
       createActions.appendChild(createBtn);
+
+      var createPublishBtn = document.createElement('button');
+      createPublishBtn.type = 'button';
+      createPublishBtn.className = 'admin-btn admin-btn--secondary';
+      createPublishBtn.textContent = 'Publish';
+      createPublishBtn.id = 'btn-create-publish';
+      createActions.appendChild(createPublishBtn);
 
       var cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
@@ -163,7 +148,7 @@
       var slugInput = document.getElementById('col-slug');
       AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
-      document.getElementById('btn-create-collection').addEventListener('click', async function () {
+      async function createCollection(publish) {
         clearError();
         var titleErr = document.getElementById('col-title-error');
         var slugErr = document.getElementById('col-slug-error');
@@ -188,25 +173,25 @@
         if (!valid) return;
 
         createBtn.disabled = true;
-        createBtn.textContent = 'Creating…';
+        createPublishBtn.disabled = true;
         try {
-          var created = await Admin.api.post('/collections', {
+          await Admin.api.post('/collections', {
             title: titleInput.value.trim(),
             slug: slugInput.value.trim(),
             description: document.getElementById('col-desc').value.trim() || undefined,
-            published_draft: document.getElementById('col-publish').checked ? 1 : 0
+            published_draft: publish ? 1 : 0
           });
-          // A new draft has no page to remove.
-          var pageError = created.published_draft ? await syncPublicPage(created.id, true) : '';
           await loadCollections();
           renderAll();
-          if (pageError) showError(pageError);
         } catch (err) {
           showError('Failed to create collection: ' + err.message);
           createBtn.disabled = false;
-          createBtn.textContent = 'Create Collection';
+          createPublishBtn.disabled = false;
         }
-      });
+      }
+
+      createBtn.addEventListener('click', function () { return createCollection(false); });
+      createPublishBtn.addEventListener('click', function () { return createCollection(true); });
 
       if (!Array.isArray(collections) || collections.length === 0) {
         var emptyEl = document.createElement('div');
@@ -354,17 +339,13 @@
         '<label class="admin-form-group__label" for="edit-col-desc">Description</label>' +
         '<textarea class="admin-textarea" id="edit-col-desc" rows="3" spellcheck="true"></textarea>' +
         '</div>' +
-        '<div class="admin-form-group">' +
-        '<div style="display:flex;align-items:center;gap:var(--space-sm)">' +
-        '<input type="checkbox" id="edit-col-publish" value="1" style="width:18px;height:18px;accent-color:var(--admin-accent)">' +
-        '<label for="edit-col-publish" style="font-size:var(--admin-text-body);cursor:pointer">Published</label>' +
-        '</div>' +
-        '</div>' +
         '<div id="edit-col-error" style="color:var(--admin-danger);font-size:var(--admin-text-caption);display:none;" role="alert"></div>' +
         '</div>' +
         '<div class="admin-modal__actions">' +
-        '<button class="admin-btn admin-btn--primary" id="btn-edit-save">Save</button>' +
+        '<button class="admin-btn admin-btn--primary" id="btn-edit-save">Save Changes</button>' +
+        '<button class="admin-btn admin-btn--secondary" id="btn-edit-publish"></button>' +
         '<button class="admin-btn admin-btn--ghost" id="btn-edit-cancel">Cancel</button>' +
+        '<span id="edit-col-status"></span>' +
         '</div>';
 
       backdrop.appendChild(modal);
@@ -373,33 +354,57 @@
       document.getElementById('edit-col-title').value = c.title || '';
       document.getElementById('edit-col-slug').value = c.slug || '';
       document.getElementById('edit-col-desc').value = c.description || '';
-      document.getElementById('edit-col-publish').checked = !!c.published_draft;
+      var saveBtn = document.getElementById('btn-edit-save');
+      var publishBtn = document.getElementById('btn-edit-publish');
+      var errEl = document.getElementById('edit-col-error');
 
-      document.getElementById('btn-edit-cancel').addEventListener('click', function () { backdrop.remove(); });
-      document.getElementById('btn-edit-save').addEventListener('click', async function () {
-        var errEl = document.getElementById('edit-col-error');
+      function showState() {
+        publishBtn.textContent = c.published_draft ? 'Unpublish' : 'Publish';
+        document.getElementById('edit-col-status').replaceChildren(Admin.statusBadge(c.published_draft));
+      }
+      showState();
+
+      async function submit(publish) {
         errEl.style.display = 'none';
-        var saveBtn = document.getElementById('btn-edit-save');
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving…';
+        publishBtn.disabled = true;
         try {
-          var updated = await Admin.api.put('/collections/' + c.id, {
+          await Admin.api.put('/collections/' + c.id, {
             title: document.getElementById('edit-col-title').value.trim(),
             slug: document.getElementById('edit-col-slug').value.trim(),
             // null clears the description; pickWritable skips undefined.
-            description: document.getElementById('edit-col-desc').value.trim() || null,
-            published_draft: document.getElementById('edit-col-publish').checked ? 1 : 0
+            description: document.getElementById('edit-col-desc').value.trim() || null
           });
-          var pageError = await syncPublicPage(updated.id, updated.published_draft);
+          if (publish) await Admin.publishItem('collections', c.id);
           await loadCollections();
           renderAll();
           backdrop.remove();
-          if (pageError) showError(pageError);
         } catch (err) {
           errEl.textContent = 'Failed to save: ' + err.message;
           errEl.style.display = 'block';
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Save';
+          publishBtn.disabled = false;
+        }
+      }
+
+      document.getElementById('btn-edit-cancel').addEventListener('click', function () { backdrop.remove(); });
+      saveBtn.addEventListener('click', function () { return submit(false); });
+      publishBtn.addEventListener('click', async function () {
+        if (!c.published_draft) return submit(true);
+        // Unpublish saves nothing: the edits stay in the open form. renderAll()
+        // rebuilds the table behind it.
+        errEl.style.display = 'none';
+        publishBtn.disabled = true;
+        try {
+          await Admin.unpublishItem('collections', c.id);
+          c.published_draft = 0;
+          showState();
+          renderAll();
+        } catch (err) {
+          errEl.textContent = 'Failed to unpublish: ' + err.message;
+          errEl.style.display = 'block';
+        } finally {
+          publishBtn.disabled = false;
         }
       });
     }

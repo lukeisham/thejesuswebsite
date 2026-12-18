@@ -218,9 +218,6 @@ describe("POST and PUT /sources with a value that is not text", () => {
 
     for (const [method, path, body, field] of [
       ["POST", "/sources", { mla_website_title: false }, "mla_website_title"],
-      ["POST", "/sources", { mla_book_title: "Book", published_draft: true }, "published_draft"],
-      ["POST", "/sources", { mla_book_title: "Book", published_draft: 2 }, "published_draft"],
-      ["PUT", `/sources/${created.body.id}`, { published_draft: "1" }, "published_draft"],
       ["PUT", `/sources/${created.body.id}`, { mla_website_author: {} }, "mla_website_author"],
     ]) {
       const result = await request(createApp(), { method, path, body, headers: { cookie: authCookie() } });
@@ -229,5 +226,52 @@ describe("POST and PUT /sources with a value that is not text", () => {
       assert.equal(result.body.error.context.field, field);
     }
     assert.equal(countSources(), before);
+  });
+});
+
+describe("published_draft on a source", () => {
+  test("is ignored, because a source has no publish state", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/sources",
+      body: { mla_book_title: "Flagged", published_draft: 1 },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 201);
+    assert.equal(result.body.published_draft, 0);
+  });
+});
+
+describe("DELETE /sources/:id", () => {
+  async function createSource() {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/sources",
+      body: { mla_book_title: "Cited" },
+      headers: { cookie: authCookie() },
+    });
+    return result.body.id;
+  }
+
+  test("answers 401 without a session and deletes an uncited source with one", async () => {
+    const id = await createSource();
+    const before = countSources();
+    assert.equal((await request(createApp(), { method: "DELETE", path: `/sources/${id}` })).status, 401);
+    assert.equal(countSources(), before);
+
+    const removed = await request(createApp(), { method: "DELETE", path: `/sources/${id}`, headers: { cookie: authCookie() } });
+    assert.equal(removed.status, 204);
+    assert.equal(countSources(), before - 1);
+  });
+
+  test("refuses a cited source and keeps it", async () => {
+    const id = await createSource();
+    const essay = testDb.prepare("INSERT INTO context_essays (slug, essay_title) VALUES ('cites', 'C')").run().lastInsertRowid;
+    testDb.prepare("INSERT INTO context_essay_mla_sources (context_essay_id, mla_source_id) VALUES (?, ?)").run(essay, id);
+
+    const result = await request(createApp(), { method: "DELETE", path: `/sources/${id}`, headers: { cookie: authCookie() } });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-046");
+    assert.ok(storedSource(id));
   });
 });

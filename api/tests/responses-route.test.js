@@ -308,7 +308,7 @@ describe("/responses published needs a challenge", () => {
     assert.equal(result.body.error.context.field, "challenge_id");
   });
 
-  test("PUT publishing a stored row that has no challenge returns 400", async () => {
+  test("PUT with published_draft is refused, so only the publish route changes the state", async () => {
     const id = insertResponse("draft-no-challenge", 0, null);
     const result = await request(createApp(), {
       method: "PUT",
@@ -317,7 +317,7 @@ describe("/responses published needs a challenge", () => {
       headers: { cookie: authCookie() },
     });
     assert.equal(result.status, 400);
-    assert.equal(result.body.error.context.field, "challenge_id");
+    assert.equal(result.body.error.context.field, "published_draft");
   });
 
   test("PUT clearing challenge_id on a published row returns 400", async () => {
@@ -333,28 +333,16 @@ describe("/responses published needs a challenge", () => {
     assert.equal(result.body.error.context.field, "challenge_id");
   });
 
-  test("PUT publishing with a challenge_id in the body returns 200", async () => {
-    const challengeId = insertChallenge("c-ok");
-    const id = insertResponse("draft-gets-challenge", 0, null);
-    const result = await request(createApp(), {
-      method: "PUT",
-      path: `/responses/${id}`,
-      body: { published_draft: 1, challenge_id: challengeId },
-      headers: { cookie: authCookie() },
-    });
-    assert.equal(result.status, 200);
-    assert.equal(result.body.published_draft, 1);
-  });
-
   test("PUT saving a draft with challenge_id null returns 200", async () => {
     const id = insertResponse("draft-stays-draft", 0, null);
     const result = await request(createApp(), {
       method: "PUT",
       path: `/responses/${id}`,
-      body: { published_draft: 0, challenge_id: null },
+      body: { challenge_id: null },
       headers: { cookie: authCookie() },
     });
     assert.equal(result.status, 200);
+    assert.equal(result.body.published_draft, 0);
   });
 
   test("PUT keeps an unchanged legacy slug but rejects a changed bad slug", async () => {

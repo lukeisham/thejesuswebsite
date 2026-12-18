@@ -1,8 +1,8 @@
 // content-pages.js — single source of truth for publishable content types.
 //
 // Every entry maps a URL-friendly type key to its template, output directory,
-// public URL pattern, and DB columns. services/page-generator.js and
-// scripts/regenerate-pages.js read it.
+// public URL pattern, and DB columns. services/page-generator.js,
+// services/page-sync.js and scripts/regenerate-pages.js read it.
 // scripts/generate-sitemap.js keeps its own list, so a URL changed here must
 // change there too.
 //
@@ -24,7 +24,7 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
  * @property {string} type          - URL-friendly type key (matches publish route)
  * @property {string} templatePath  - Absolute path to [slug].html template
  * @property {string} outputDir     - Absolute path to directory for generated files
- * @property {string} urlPattern    - Public URL prefix (e.g. "/evidence/single/")
+ * @property {string} urlPattern    - Public URL prefix (e.g. "/evidence/")
  * @property {string} table         - Database table name
  * @property {string} slugColumn    - Column for the slug
  * @property {string} titleColumn   - Column for the page title
@@ -33,15 +33,20 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
  * @property {string} sectionLabel  - Human-readable section name for <title> suffix
  * @property {string} jsonLdType    - Schema.org type for JSON-LD
  * @property {string|null} dateColumn - Column for datePublished (null if none)
+ * @property {string[]} reservedSlugs - Names a record cannot take, because the folder
+ *   already holds that page. A tracked page added to an output folder belongs here
  * @property {string} [extraWhere] - SQL appended to the row query; a literal, never user input (SQL-4)
  * @property {string} [preloadImageColumn] - Column of the page's primary picture, preloaded in the head. The
  *   row also needs image_width and image_display_path, and the page script must draw the same srcset
  */
 
+const RESERVED_SLUGS = ["index", "[slug]"];
+
 /** @type {Record<string, ContentPageConfig>} */
 const CONTENT_PAGES = {
   evidence: {
     type: "evidence",
+    reservedSlugs: [...RESERVED_SLUGS, "arbor", "search"],
     templatePath: path.join(FRONTEND_DIR, "evidence", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "evidence"),
     urlPattern: "/evidence/",
@@ -57,6 +62,7 @@ const CONTENT_PAGES = {
   },
   essays: {
     type: "essays",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(FRONTEND_DIR, "contextual-essays", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "contextual-essays"),
     urlPattern: "/contextual-essays/",
@@ -71,6 +77,7 @@ const CONTENT_PAGES = {
   },
   responses: {
     type: "responses",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(FRONTEND_DIR, "debate", "responses", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "debate", "responses"),
     urlPattern: "/debate/responses/",
@@ -85,6 +92,7 @@ const CONTENT_PAGES = {
   },
   historiography: {
     type: "historiography",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(
       FRONTEND_DIR,
       "debate",
@@ -104,6 +112,7 @@ const CONTENT_PAGES = {
   },
   "blog-posts": {
     type: "blog-posts",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(
       FRONTEND_DIR,
       "news-and-blog",
@@ -123,6 +132,7 @@ const CONTENT_PAGES = {
   },
   "news-articles": {
     type: "news-articles",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(
       FRONTEND_DIR,
       "news-and-blog",
@@ -142,6 +152,7 @@ const CONTENT_PAGES = {
   },
   collections: {
     type: "collections",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(FRONTEND_DIR, "collections", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "collections"),
     urlPattern: "/collections/",
@@ -157,6 +168,7 @@ const CONTENT_PAGES = {
   },
   "popular-challenges": {
     type: "popular-challenges",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(
       FRONTEND_DIR,
       "debate",
@@ -178,6 +190,7 @@ const CONTENT_PAGES = {
   },
   "academic-challenges": {
     type: "academic-challenges",
+    reservedSlugs: RESERVED_SLUGS,
     templatePath: path.join(
       FRONTEND_DIR,
       "debate",

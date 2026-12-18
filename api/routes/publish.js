@@ -1,5 +1,6 @@
-// Publish HTTP routes. Flips an entity's published_draft flag by delegating to
-// that entity's own model — this route owns no SQL of its own. Admin only.
+// Publish HTTP routes. The only routes that change an entity's published_draft
+// flag, by delegating to that entity's own model; this route owns no SQL.
+// services/page-sync.js sees each success and writes or removes the static page.
 
 const express = require("express");
 
@@ -13,11 +14,11 @@ const wikipediaModel = require("../models/wikipedia.model");
 const popularChallengesModel = require("../models/popular-challenges.model");
 const academicChallengesModel = require("../models/academic-challenges.model");
 const collectionModel = require("../models/collection.model");
+const identifiersModel = require("../models/identifiers.model");
+const resourceModel = require("../models/resource.model");
 const requireAuth = require("../middleware/auth");
-const { CONTENT_PAGES } = require("../config/content-pages");
-const { generatePage, removePage } = require("../services/page-generator");
 const ERRORS = require("../lib/error-codes");
-const { sendError } = require("../lib/error-handler");
+const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam } = require("../lib/request-params");
 
 const router = express.Router();
@@ -36,6 +37,8 @@ const MODELS = {
   "popular-challenges": popularChallengesModel,
   "academic-challenges": academicChallengesModel,
   collections: collectionModel,
+  identifiers: identifiersModel,
+  resources: resourceModel,
 };
 
 // Shared handler for both publish (1) and unpublish (0): resolve the model,
@@ -52,29 +55,21 @@ function setPublished(req, res, publishedDraft) {
   const id = parseIdParam(req, res);
   if (id === null) return;
 
+  if (req.params.type === "resources" && model.getById(id)?.evidence_id != null)
+    return sendError(res, ERRORS.LINKED_ROW_STATE, { id });
+  // The table's CHECK refuses a published response with no challenge.
+  if (publishedDraft === 1 && req.params.type === "responses") {
+    const stored = model.getById(id);
+    if (stored && stored.challenge_id == null)
+      return sendValidationError(res, "challenge_id", ERRORS.INVALID_BODY_FIELD);
+  }
+
   const updated = model.update(id, { published_draft: publishedDraft });
   if (!updated)
     return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {
       entity: req.params.type,
       id,
     });
-
-  // A failed page step does not roll back the publish: the row is live, and
-  // `npm run pages` writes the page again. Only types in CONTENT_PAGES have a
-  // page, so the others must not log a failure.
-  const pageType = req.params.type;
-  const { slug } = updated;
-  if (slug && Object.hasOwn(CONTENT_PAGES, pageType)) {
-    const page =
-      publishedDraft === 1
-        ? generatePage(pageType, slug)
-        : removePage(pageType, slug);
-    if (!page.ok)
-      console.error(
-        `${req.method} /publish: page step failed for ${pageType}/${slug}:`,
-        page.error,
-      );
-  }
 
   return res.json(updated);
 }

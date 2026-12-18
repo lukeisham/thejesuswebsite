@@ -38,6 +38,8 @@ const publicReadLimit = rateLimit({ maxAttempts: 300, windowMs: 60_000 });
 
 // Before every content route: it sees each save that requireAuth let through.
 app.use(require("./services/record-saves"));
+// Also before every content route: it reads each record before the write.
+app.use(require("./services/page-sync"));
 
 // --- Public + admin content routes ---
 app.use("/evidence", publicReadLimit, require("./routes/evidence"));

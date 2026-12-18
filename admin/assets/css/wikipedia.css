@@ -136,8 +136,3 @@
 .publish-toggle-btn {
     min-width: 70px;
 }
-
-.publish-toggle-btn.publish-toggle-btn--published {
-    background: var(--admin-success);
-    color: var(--admin-accent-text);
-}

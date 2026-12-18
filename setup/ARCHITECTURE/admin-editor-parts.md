@@ -20,7 +20,7 @@ None.
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
-| `Admin`, `Admin.slugify`, `Admin.syncPublicPage` | `global` | Admin shell |
+| `Admin`, `Admin.slugify`, `Admin.statusBadge` | `global` | Admin shell |
 | `showToast` | `global` | Admin components |
 | `.admin-form-card--stacked` | `class` | Admin components |
 

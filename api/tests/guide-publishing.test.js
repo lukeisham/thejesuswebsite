@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 9 except 6).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 10 except 6 and 9).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -13,6 +13,8 @@ const { CONTENT_TYPES } = require("../scripts/generate-sitemap");
 
 const GUIDE = "setup/ARCHITECTURE/publishing.md";
 const PUBLISH = "api/routes/publish.js";
+const PAGE_SYNC = "api/services/page-sync.js";
+const SERVER = "api/server.js";
 const GENERATOR = "api/services/page-generator.js";
 const API_CLIENT = "frontend/assets/js/api.js";
 const TYPES = Object.keys(CONTENT_PAGES);
@@ -20,10 +22,14 @@ const PAGES = Object.values(CONTENT_PAGES);
 const TEMPLATES = PAGES.map((page) => page.templatePath);
 const readTemplate = (file) => fs.readFileSync(file, "utf8");
 
-/** Row 1: both page steps follow the model update, and neither result is read. */
-function pageStepsHold(publishText) {
-  const afterUpdate = publishText.split("model.update(")[1] ?? "";
-  return [/\? generatePage\(pageType, slug\)/, /: removePage\(pageType, slug\);/, /if \(!page\.ok\)\s*console\.error\(/].every((step) => step.test(afterUpdate));
+/** Row 1: the sync writes and removes pages, logs a failure, and is mounted before the content routes. */
+function pageStepsHold(syncText, serverText) {
+  const mounted = serverText.indexOf('require("./services/page-sync")');
+  return (
+    [/run\(removePage, before\.slug\)/, /run\(generatePage, after\.slug\)/, /console\.error\(`Page step failed/, /setHeader\(FAILED_HEADER/].every((step) => step.test(syncText)) &&
+    mounted !== -1 &&
+    mounted < serverText.indexOf('app.use("/evidence"')
+  );
 }
 
 function preloadWritten(generatorText) {
@@ -47,8 +53,8 @@ const sorted = (list) => [...list].sort();
 const samePrefixes = (prefixes, patterns) => JSON.stringify(sorted(prefixes)) === JSON.stringify(sorted(patterns));
 
 describe(`${GUIDE} cross-module behaviour`, () => {
-  test(`row 1: ${PUBLISH} writes and removes the page after the update`, () => {
-    assert.ok(pageStepsHold(read(PUBLISH)), `${PUBLISH} must call generatePage and removePage after the update, and log a failed step. Rule: ${GUIDE}, row 1.`);
+  test(`row 1: ${PAGE_SYNC} writes and removes each page, and ${SERVER} mounts it`, () => {
+    assert.ok(pageStepsHold(read(PAGE_SYNC), read(SERVER)), `${PAGE_SYNC} must generate and remove pages, and be mounted before the content routes. Rule: ${GUIDE}, row 1.`);
   });
 
   test("row 2: the page head preloads the read from config.type", () => {
@@ -76,9 +82,9 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
-  test("row 1: a publish route that never removes the page is rejected", () => {
-    assert.ok(!pageStepsHold(read(PUBLISH).replace("removePage(pageType, slug);", "")));
-    assert.ok(!pageStepsHold(read(PUBLISH).replace("!page.ok", "false")));
+  test("row 1: a sync that never removes the page, or is not mounted, is rejected", () => {
+    assert.ok(!pageStepsHold(read(PAGE_SYNC).replace("run(removePage, before.slug)", ""), read(SERVER)));
+    assert.ok(!pageStepsHold(read(PAGE_SYNC), read(SERVER).replace('require("./services/page-sync")', "")));
   });
 
   test("row 2: a preload without crossorigin, and a missing fetch, are rejected", () => {
@@ -145,45 +151,49 @@ describe(`${GUIDE} row 7: a blog post is registered in every list`, () => {
   });
 }
 
-// ── Admin editors ───────────────────────────────────────────────────────────
+// ── Record state ────────────────────────────────────────────────────────────
 {
   const path = require("path");
-  const ADMIN_DIR = path.resolve(__dirname, "..", "..", "admin");
+  const REPO = path.resolve(__dirname, "..", "..");
+  const list = (dir) => fs.readdirSync(path.join(REPO, dir), { recursive: true }).map((file) => `${dir}/${file}`);
 
-  // A page that posts this value offers a Publish button for a new record.
-  const CREATES_PUBLISHED = "published_draft: publish ? 1 : 0";
-  const scripts = fs
-    .readdirSync(ADMIN_DIR, { recursive: true })
-    .filter((file) => /\.(html|js)$/.test(file) && !file.startsWith("tests"))
-    .map((file) => `admin/${file}`);
-  const creators = scripts.filter((file) => read(file).includes(CREATES_PUBLISHED));
-
-  /** A new-record page writes the page itself, or hands its type to the scaffold. */
-  const createSyncs = (text) =>
-    /api\.post\([\s\S]*?Admin\.syncPublicPage\(/.test(text) || /wireCreateHandlers\(\{[\s\S]*?publishType:/.test(text);
-
-  const SCAFFOLD = "admin/assets/js/admin-editor-scaffold.js";
-  const SAVERS = [
-    { file: SCAFFOLD, save: /api\.put\(config\.putPath[^\n]*\n\s*var pageError = [\s\S]{0,80}?Admin\.syncPublicPage\(/ },
-    { file: SCAFFOLD, save: /api\.post\(config\.postPath[\s\S]{0,120}?Admin\.syncPublicPage\(/ },
-    { file: "admin/debate/challenge-edit-page.js", save: /api\.put\([^\n]*\n\s*const pageError = [^\n]*Admin\.syncPublicPage\(/ },
+  const PUBLISHABLE = [
+    "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
+    "wikipedia", "popular-challenges", "academic-challenges", "collections",
+    "identifiers", "resources",
   ];
 
-  describe(`${GUIDE} row 9: the record editors write the public page`, () => {
-    test("each page that creates a published record writes its page", () => {
-      assert.ok(creators.length > 0, "The scan found no new-record page.");
-      assert.deepEqual(creators.filter((file) => !createSyncs(read(file))), [], `These pages create a published record and write no page. Rule: ${GUIDE}, row 9.`);
+  const refuses = (text) => /router\.put\(["']\/:id["'][\s\S]{0,200}?if \(refuseStateChange\(req, res\)\) return;/.test(text);
+
+  // The only admin lines that may name the key: each one creates a record or
+  // holds a local copy of one.
+  const ALLOWED = {
+    "a create from a new-record page or form": /published_draft: publish \? 1 : 0/,
+    "the evidence list's quick create": /published_draft: 0,$/,
+    "a new resource row, and its create": /published_draft: (0,|1 \}\)\);|r\.published_draft \}\);)/,
+    "the copy that the Arbor editor draws": /published_draft:$/,
+  };
+
+  /** Lines of an admin file that send or set the state outside the allowed forms. */
+  const stateLines = (text) =>
+    text.split("\n").filter((line) => /published_draft\s*:/.test(line) && !/^\s*(\*|\/\/)/.test(line) && !Object.values(ALLOWED).some((form) => form.test(line.trimEnd())));
+
+  describe(`${GUIDE} row 10: only the publish route changes a record's state`, () => {
+    test("every PUT of a publishable type refuses the key", () => {
+      const open = PUBLISHABLE.filter((type) => !refuses(read(`api/routes/${type}.js`)));
+      assert.deepEqual(open, [], `These routes accept a state change. Rule: ${GUIDE}, row 10.`);
     });
 
-    for (const { file, save } of SAVERS) {
-      test(`${file} writes the page after ${save.source.slice(0, 12)}`, () => {
-        assert.match(read(file), save, `${file} saves and writes no page. Rule: ${GUIDE}, row 9.`);
-      });
-    }
+    test("no admin save sends the key", () => {
+      const files = list("admin").filter((file) => /\.(html|js)$/.test(file) && !file.startsWith("admin/tests/"));
+      assert.ok(files.length > 20, "The scan found no admin file.");
+      const bad = files.flatMap((file) => stateLines(read(file)).map((line) => `${file}: ${line.trim()}`));
+      assert.deepEqual(bad, [], `Rule: ${GUIDE}, row 10.`);
+    });
 
-    test("the scan rejects a page that only posts", () => {
-      assert.ok(!createSyncs("await Admin.api.post('/essays', payload);"));
-      assert.ok(!SAVERS[0].save.test(read(SCAFFOLD).replaceAll("Admin.syncPublicPage(", "skip(")));
+    test("the scan rejects an open route and a save that sends the key", () => {
+      assert.ok(!refuses(read("api/routes/essays.js").replace("if (refuseStateChange(req, res)) return;", "")));
+      assert.equal(stateLines("  published_draft: data.published_draft ? 1 : 0,").length, 1);
     });
   });
 }

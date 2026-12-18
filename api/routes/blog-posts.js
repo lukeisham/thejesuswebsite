@@ -9,7 +9,7 @@ const blogPostModel = require("../models/blog-post.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams, isIdArray } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, isIdArray, refuseStateChange } = require("../lib/request-params");
 
 const router = express.Router();
 
@@ -129,6 +129,7 @@ router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    if (refuseStateChange(req, res)) return;
     const problem = findBodyProblem(req.body);
     if (problem) return sendValidationError(res, problem.field, problem.errorDef);
     const updated = blogPostModel.updateComposite(id, req.body);

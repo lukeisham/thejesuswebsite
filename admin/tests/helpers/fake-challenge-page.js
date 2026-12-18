@@ -23,6 +23,7 @@ function element(tag = "div") {
     },
     removeChild() {},
     remove() {},
+    replaceChildren(...children) { this.children = children; },
     addEventListener(type, handler) {
       listeners[type] = handler;
     },
@@ -79,10 +80,8 @@ async function runPage(moduleName, { kind = "popular", api = {}, search = "?id=7
     Admin: {
       api: { get: record("get"), put: record("put"), post: record("post"), del: record("del") },
       statusBadge: () => element("span"),
-      syncPublicPage: async (type, id) => {
-        calls.push({ method: "sync", url: `${type}/${id}` });
-        return "";
-      },
+      publishItem: async (type, id) => { calls.push({ method: "publish", url: `${type}/${id}` }); },
+      unpublishItem: async (type, id) => { calls.push({ method: "unpublish", url: `${type}/${id}` }); },
     },
     AdminAuth: { requireSession: async () => true },
     AdminLayout: { injectSidebar() {} },

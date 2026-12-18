@@ -256,18 +256,24 @@ test("an error message that names the field is left alone", async function () {
 });
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Admin.syncPublicPage
+   A failed page step
    ───────────────────────────────────────────────────────────────────────────── */
 
-test("Admin.syncPublicPage publishes the record and returns no message", async function (t) {
-  const publish = t.mock.method(Admin, "publishItem", async () => ({}));
-  assert.strictEqual(await Admin.syncPublicPage("essays", 4), "");
-  assert.deepStrictEqual(publish.mock.calls[0].arguments, ["essays", 4]);
-});
-
-test("Admin.syncPublicPage returns the message of a failed page step", async function (t) {
-  t.mock.method(Admin, "publishItem", async () => {
-    throw new Error("boom");
+test("a write whose page step failed alerts, and any other write does not", async function (t) {
+  const alerts = [];
+  let header = "failed";
+  global.alert = (message) => alerts.push(message);
+  global.AdminHttp = {
+    request: async () => ({ ok: true, status: 200, headers: { get: () => header }, json: async () => ({}) }),
+  };
+  t.after(() => {
+    delete global.alert;
+    delete global.AdminHttp;
   });
-  assert.match(await Admin.syncPublicPage("essays", 4), /is saved.*not updated: boom/);
+
+  await Admin.api.put("/essays/1", {});
+  assert.match(alerts[0], /public page was not updated/);
+  header = null;
+  await Admin.api.put("/essays/1", {});
+  assert.strictEqual(alerts.length, 1);
 });
