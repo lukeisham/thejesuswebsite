@@ -29,7 +29,15 @@ const BRIDGES = [
     file: "timeline-bridge.js",
     global: "AdminTimelineClusterLabels",
     canonical: CLUSTER + "cluster-labels.js",
-    names: ["computeLabelModes"],
+    names: ["computeLabelModes", "DENSE_LABEL_SCALE"],
+  },
+  {
+    file: "timeline-bridge.js",
+    global: "AdminTimelinePeriodLayout",
+    canonical: CLUSTER + "period-layout.js",
+    names: ["computePeriodLayout", "periodCentre", "isDensePeriod", "clampToPeriod"],
+    // The one name of this global that another module owns.
+    from: { clampToPeriod: CLUSTER + "timeline-offsets.js" },
   },
   {
     file: "timeline-bridge.js",
@@ -75,14 +83,12 @@ describe("cluster-logic bridges are pure re-exports", () => {
   for (const bridge of BRIDGES) {
     test(`${bridge.file} publishes exactly the canonical exports it lists`, () => {
       const published = loadBridge(bridge.file)[bridge.global];
-      const canonical = loadCanonical(bridge.canonical);
 
       assert.deepEqual(Object.keys(published).sort(), [...bridge.names].sort());
       for (const name of bridge.names) {
-        assert.ok(
-          name in canonical,
-          `${bridge.canonical} does not export ${name}`,
-        );
+        const source = bridge.from?.[name] ?? bridge.canonical;
+        const canonical = loadCanonical(source);
+        assert.ok(name in canonical, `${source} does not export ${name}`);
         assert.strictEqual(
           published[name],
           canonical[name],
@@ -98,7 +104,7 @@ describe("cluster-logic bridges are pure re-exports", () => {
     assert.strictEqual(published, canonical.computeEdgePath);
   });
 
-  test("timeline-bridge.js publishes exactly the six timeline globals", () => {
+  test("timeline-bridge.js publishes exactly the seven timeline globals", () => {
     const win = loadBridge("timeline-bridge.js");
     assert.deepEqual(Object.keys(win).sort(), [
       "AdminTimelineClusterDensity",
@@ -107,6 +113,7 @@ describe("cluster-logic bridges are pure re-exports", () => {
       "AdminTimelineClusterPlacement",
       "AdminTimelineEraHeadingPlacement",
       "AdminTimelineOffsets",
+      "AdminTimelinePeriodLayout",
     ]);
   });
 

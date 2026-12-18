@@ -26,13 +26,14 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `getTimeline`, `readEmbeddedData` | `export` | Public data access |
 | `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce` | `export` | Public DOM helpers |
 | `escapeHTML`, `formatVerse`, `renderBadge`, `showToast`, `announce`, `revalidateInBackground` | `export` | Public text helpers, Public DOM helpers, Public data access |
-| `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX`, `periodX`, `periodY` | `export` | Visual placement |
+| `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX` | `export` | Visual placement |
+| `computePeriodLayout`, `periodCentre`, `isDensePeriod`, `visiblePeriodRange`, `DENSE_COLUMN_OPTIONS`, `DENSE_ROW_OPTIONS`, `clampToPeriod`, `DENSE_LABEL_SCALE`, `STACK_MAX_DOTS` | `export` | Visual placement |
 | `getClusterDensity`, `computeDotPositions`, `computeLabelModes`, `LABEL_FULL`, `LABEL_TRUNCATED`, `LABEL_HIDDEN` | `export` | Visual placement |
 | `resolveLabelCollisions`, `tierShift`, `layoutLabelsBesideNodes`, `computeLeaderLine`, `DOT_CLEARANCE_PX` | `export` | Visual placement |
 | `computeZoomStacks`, `fitStackView`, `offsetXToPixels`, `offsetYToPixels`, `crossAxisToTopPercent`, `crossAxisToVerticalLeftPx` | `export` | Visual placement |
 | `DENSITY_SPREAD`, `pixelsToOffsetX`, `pixelsToOffsetY`, `boxPixelsToCrossAxisPixels`, `topPercentToCrossAxis`, `clampDragOffsetX`, `clampOffsetY` | `export` | Visual placement |
 | `AdminTimelineClusterDensity`, `AdminTimelineClusterPlacement`, `AdminTimelineClusterLabels`, `AdminTimelineClusterLabelLayout` | `global` | Visual placement |
-| `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement` | `global` | Visual placement |
+| `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement`, `AdminTimelinePeriodLayout` | `global` | Visual placement |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord`, `AdminCanvasZoom` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
 | `ALL_COLUMNS` | `export` | Evidence records |
 | `db`, `requireAuth`, `ERRORS`, `sendError` | `export` | Configuration, Server core |
@@ -44,7 +45,7 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `timeline-render.js` and the admin `timeline-events.js` place labels with `layoutLabelsBesideNodes` and draw leader lines with `computeLeaderLine`, the admin through `window.AdminTimelineClusterLabelLayout`. `cluster-label-layout.js` uses no `document` or `window` | Visual placement | The editor shows a title in one place and the public page in another |
-| 2 | `BASE_PX_PER_PERIOD` and `TIMELINE_CANVAS_HEIGHT_PX` equal the admin `BASE_PX_PER_PERIOD` and `CANVAS_HEIGHT_PX`, and the admin `#timeline-axis` has that height. No other script under `frontend/assets/js/timeline/` or `frontend/assets/js/cluster-logic/` declares `BASE_PX_PER_PERIOD`. `OFFSET_LIMIT_X` and `OFFSET_LIMIT_Y` equal the offset clamps in `api/models/evidence.model.js` | Visual placement, Evidence records | A node dragged to one spot shows at another, or the API clamps a value that the editor allows |
+| 2 | `BASE_PX_PER_PERIOD` and `TIMELINE_CANVAS_HEIGHT_PX` equal the admin `BASE_PX_PER_PERIOD` and `CANVAS_HEIGHT_PX`, and the admin `#timeline-axis` has that height. No other script under `frontend/assets/js/timeline/` or `frontend/assets/js/cluster-logic/` declares `BASE_PX_PER_PERIOD`. `OFFSET_LIMIT_X` (10) and `OFFSET_LIMIT_Y` equal the offset clamps in `api/models/evidence.model.js` | Visual placement, Evidence records | A node dragged to one spot shows at another, or the API clamps a value that the editor allows |
 | 3 | `timeline-render.js`, `timeline-events.js` and `timeline-node-drag.js` convert offsets only through `timeline-offsets.js` (the admin through `window.AdminTimelineOffsets`), with no inline copy of a mapping or the canvas height. `timeline_offset_x` runs along the time axis and `timeline_offset_y` across it, in both layouts | Visual placement | A mapping drifts from the shared one, or a layout swaps the two offsets |
 | 4 | The timeline heading tokens are equal in the public and admin token files. `ERA_BAND_LANES` equals the lane count in both heading stylesheets | None | A heading sits on the bar, or a third lane is cut off |
 | 5 | `timeline-zoom-stacks.js` uses no `document` or `window`, and no file under `admin/` uses it. `STACK_SPACING_PX` equals `--timeline-stack-spacing` | Visual placement | Stack dots and buttons drift apart, or the editor shows stacks that cannot be dragged |
@@ -59,3 +60,5 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | 14 | `--timeline-dot-size`, `--timeline-label-max-width`, `--timeline-grid-size`, `--timeline-rule-width`, `--tracking-caps` and `--opacity-muted` are equal in the public and admin token files | None | The editor draws a size that the public page does not |
 | 15 | Timeline stylesheets hold no literal `font-weight`, `z-index`, `opacity` or `px`, `rem`, `em` size, except `0`, `1px`, `@media` conditions and the zoom-divided max(1px, …) forms. Admin `timeline-tokens.css` is exempt | None | A literal drifts from its token, and a size differs between two files |
 | 16 | The eras in `ERA_ORDER` are the eras that `mcp-server/tools/getTimelineEvents.js` accepts and that `queryTimelineForEra` snapshots | Publishing, MCP server | An agent is refused a real era, or an era page has no first-paint data |
+| 19 | Only `period-layout.js` turns a period index into a position along the time axis, because periods differ in width. The editor's widths count drafts, and the public page's do not | Visual placement | A node, era bar or era jump lands where an equal-width period would be |
+| 20 | `timeline-render.js` and the admin `timeline-events.js` clamp each drawn x offset with `clampToPeriod`. The stored value does not change | Visual placement | A node saved in a period that later narrows is drawn in a neighbouring period |

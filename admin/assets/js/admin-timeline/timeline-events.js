@@ -3,8 +3,9 @@
  *
  * Loads timeline events from the API (GET /timeline/admin), renders them as
  * markers along the axis, and runs an edit panel for title and era. Positions
- * come from each event's timeline_period (AdminTimelineAxis) in fixed world
- * coordinates (AdminTimelineGeometry.BASE_PX_PER_PERIOD). Zoom is a CSS
+ * come from each event's timeline_period (AdminTimelineAxis) in world
+ * coordinates. Each render lays the periods out from every loaded record, drafts
+ * too, and redraws the axis when a period changes width. Zoom is a CSS
  * transform on the wrapper, so every dot shares one coordinate system. The era
  * heading band sits in the canvas, outside that wrapper.
  *
@@ -28,7 +29,7 @@
  *
  * Reads the globals published by the timeline bridge
  * (cluster-logic-bridge/timeline-bridge.js: density, placement, labels, label
- * layout, offsets, era heading placement) and AdminTimelineGeometry. All of
+ * layout, period layout, offsets, era heading placement) and AdminTimelineGeometry. All of
  * them load before this file (admin/diagrams/timeline.html).
  * `UpdateRecord.saveEvent` (update-record.js) saves edits. The `era--<kebab>`
  * suffix comes from `AdminEraUtils.eraToKebab` (admin-era-utils.js), loaded
@@ -58,6 +59,7 @@ let selectedEventId = null;
  */
 Events.init = function () {
   window.AdminTimelineZoom.onTransformChange(Events.syncEraBand);
+  window.AdminTimelineZoom.onTransformChange(Events.syncDenseLabels);
 
   const saveBtn = document.getElementById("timeline-event-save-btn");
   if (saveBtn) saveBtn.addEventListener("click", Events.onSaveEvent);
@@ -139,6 +141,46 @@ Events.getEventById = function (id) {
 
 /* ── Rendering ─────────────────────────────────────────────────────────────── */
 
+/** Whether the last render had a dense period, and drew its labels. */
+let hasDensePeriod = false;
+let denseLabelsShown = false;
+
+/**
+ * Lay out the periods for the loaded records, and redraw the axis and the era
+ * band when a period changed width.
+ *
+ * @param {Map<string, Array>} eventsByPeriod
+ * @returns {void}
+ */
+function syncPeriodLayout(eventsByPeriod) {
+  const counts = window.AdminTimelineGeometry.TIMELINE_PERIODS.map(function (period) {
+    return eventsByPeriod.has(period) ? eventsByPeriod.get(period).length : 0;
+  });
+  hasDensePeriod = counts.some(window.AdminTimelinePeriodLayout.isDensePeriod);
+
+  const periodLayout = window.AdminTimelinePeriodLayout.computePeriodLayout(counts);
+  if (periodLayout.widths.join() === window.AdminTimelineAxis.getPeriodLayout().widths.join()) return;
+  window.AdminTimelineAxis.renderAxis(periodLayout);
+  bandScale = null;
+  const pan = window.AdminTimelineZoom.getPan();
+  Events.syncEraBand({ panX: pan.x, scale: window.AdminTimelineZoom.getScale() });
+}
+
+/**
+ * Draw the events again when a zoom crosses `DENSE_LABEL_SCALE`, so a dense
+ * period gains or loses its labels. Registered with
+ * `AdminTimelineZoom.onTransformChange` in `Events.init`.
+ *
+ * @param {{scale: number}} state
+ * @returns {void}
+ */
+Events.syncDenseLabels = function (state) {
+  if (!hasDensePeriod) return;
+  if (state.scale >= window.AdminTimelineClusterLabels.DENSE_LABEL_SCALE !== denseLabelsShown) {
+    Events.renderEvents();
+  }
+};
+
 /**
  * Render all event markers and labels onto the timeline axis, and make sure the
  * era heading band exists. Stored and staged offsets replace the
@@ -171,6 +213,7 @@ Events.renderEvents = function () {
     if (!eventsByPeriod.has(period)) eventsByPeriod.set(period, []);
     eventsByPeriod.get(period).push(event);
   }
+  syncPeriodLayout(eventsByPeriod);
 
   // Density tiers compare against the effective px-per-period: the base scale
   // times the current zoom. Placement spacing uses the base scale.
@@ -186,6 +229,8 @@ Events.renderEvents = function () {
     null,
     effectivePx,
   );
+  const scale = window.AdminTimelineZoom ? window.AdminTimelineZoom.getScale() : 1;
+  denseLabelsShown = scale >= window.AdminTimelineClusterLabels.DENSE_LABEL_SCALE;
 
   const labelDescriptors = [];
   for (const [period, placedDots] of positionsByPeriod) {
@@ -197,12 +242,14 @@ Events.renderEvents = function () {
   for (const { event, mode } of window.AdminTimelineClusterLabels.computeLabelModes(
     labelDescriptors,
     densityTier,
+    scale,
   )) {
     labelModeByEventId[event.id] = mode;
   }
 
   for (const [period, placedDots] of positionsByPeriod) {
-    const slotX = window.AdminTimelineAxis.periodToX(period, basePx);
+    const slotX = window.AdminTimelineAxis.periodToX(period);
+    const width = window.AdminTimelineAxis.periodWidth(period);
 
     for (const placed of placedDots) {
       const ev = placed.event;
@@ -216,10 +263,10 @@ Events.renderEvents = function () {
       }
 
       if (stagedOffset) {
-        dotX = slotX + offsetXToPixels(stagedOffset.timeline_offset_x);
+        dotX = slotX + offsetXToPixels(window.AdminTimelinePeriodLayout.clampToPeriod(stagedOffset.timeline_offset_x, width));
         dotY = offsetYToPixels(stagedOffset.timeline_offset_y);
       } else if (ev.timeline_offset_x != null || ev.timeline_offset_y != null) {
-        dotX = slotX + offsetXToPixels(ev.timeline_offset_x != null ? ev.timeline_offset_x : 0);
+        dotX = slotX + offsetXToPixels(window.AdminTimelinePeriodLayout.clampToPeriod(ev.timeline_offset_x ?? 0, width));
         if (ev.timeline_offset_y != null) {
           dotY = offsetYToPixels(ev.timeline_offset_y);
         }
@@ -568,7 +615,8 @@ Events.syncEraBand = function (state) {
     bandScale = state.scale;
     const layout = window.AdminTimelineEraHeadingPlacement.computeEraBandLayout(
       window.AdminTimelineGeometry.ERA_BOUNDARIES,
-      window.AdminTimelineGeometry.BASE_PX_PER_PERIOD * state.scale,
+      window.AdminTimelineAxis.getPeriodLayout(),
+      state.scale,
       bandTextWidths,
     );
     for (const entry of layout) {

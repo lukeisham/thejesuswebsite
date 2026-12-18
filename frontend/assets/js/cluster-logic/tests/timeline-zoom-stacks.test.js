@@ -1,7 +1,7 @@
 // Timeline zoom stack tests — node:test + node:assert.
 // Imports the real module. Checks: close nodes stack at their mean x, far nodes
 // stay apart, the blend runs from stacks (zoomed out) to exact positions (zoomed
-// in), and the view that a stack click asks for.
+// in), the cap on the dots of a column, and the view that a stack click asks for.
 
 const { test, describe, before } = require("node:test");
 const assert = require("node:assert/strict");
@@ -102,6 +102,25 @@ describe("computeZoomStacks: zoomed in", () => {
     const [s] = stacks.computeZoomStacks(NODES, 0.5, SPINE_Y).stacks;
     assert.equal(s.minX, 100);
     assert.equal(s.maxX, 130);
+  });
+});
+
+describe("computeZoomStacks: a stack of more than STACK_MAX_DOTS", () => {
+  const crowd = Array.from({ length: 30 }, (_, i) => ({ x: 100 + (i % 3), y: 20 + i * 8 }));
+
+  test("shows eight dot spots, flags the rest and keeps the full count", () => {
+    const r = stacks.computeZoomStacks(crowd, 0.5, SPINE_Y);
+    assert.equal(r.stacks[0].count, 30);
+    assert.equal(r.positions.filter((p) => p.overflow).length, 30 - stacks.STACK_MAX_DOTS);
+    assert.equal(new Set(r.positions.map((p) => p.y)).size, stacks.STACK_MAX_DOTS);
+  });
+
+  test("every member returns to its exact position from the end of the blend", () => {
+    const r = stacks.computeZoomStacks(crowd, stacks.STACK_BLEND_END, SPINE_Y);
+    r.positions.forEach((p, i) => {
+      assert.equal(p.overflow, false);
+      assert.ok(Math.abs(p.x - crowd[i].x) < 1e-9 && Math.abs(p.y - crowd[i].y) < 1e-9);
+    });
   });
 });
 

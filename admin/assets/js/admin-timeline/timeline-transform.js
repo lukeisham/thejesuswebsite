@@ -6,7 +6,9 @@
  * classic scripts and cannot import the ES module, and neither file reads the
  * other. A change to one needs the same change in the other, or an era centres
  * differently in the editor than on the public page. This copy reads
- * `window.AdminTimelineGeometry`.
+ * `window.AdminTimelineGeometry` and reads the period layout from
+ * `window.AdminTimelineAxis` (timeline-axis.js), where the public functions
+ * take it as an argument.
  *
  * Called by timeline-nav.js (`getEraWorldBounds`, `computePanForEra`) and
  * timeline-zoom.js (`clampPan`, inside `setTransform`).
@@ -32,28 +34,22 @@ window.AdminTimelineTransform = {};
   /**
    * Return the world-pixel bounding box for an era.
    *
-   * Bounds run from the left edge of the era's first period slot to the right
-   * edge of its last. "All" / "all" returns the bounds of the whole timeline.
+   * Bounds run from the left edge of the era's first period to the right edge of
+   * its last. "All" / "all" returns the bounds of the whole timeline.
    *
    * @param {string} eraKey
    * @returns {{ minX: number, maxX: number, minY: number, maxY: number }|null}
    */
   Transform.getEraWorldBounds = function (eraKey) {
-    if (!Geom || !Geom.ERA_BOUNDARIES) {
-      console.warn("AdminTimelineTransform: AdminTimelineGeometry not ready");
+    if (!Geom || !Geom.ERA_BOUNDARIES || !window.AdminTimelineAxis) {
+      console.warn("AdminTimelineTransform: AdminTimelineGeometry or AdminTimelineAxis not ready");
       return null;
     }
 
-    var halfSlot = Geom.BASE_PX_PER_PERIOD / 2;
+    var layout = window.AdminTimelineAxis.getPeriodLayout();
 
     if (eraKey === "all" || eraKey === "All") {
-      var lastIdx = Geom.TIMELINE_PERIODS.length - 1;
-      return {
-        minX: 0,
-        maxX: Geom.periodToXCentered(lastIdx) + halfSlot,
-        minY: 0,
-        maxY: 0,
-      };
+      return { minX: 0, maxX: layout.total, minY: 0, maxY: 0 };
     }
 
     var bounds = Geom.ERA_BOUNDARIES[eraKey];
@@ -66,8 +62,8 @@ window.AdminTimelineTransform = {};
     }
 
     return {
-      minX: Geom.periodToXCentered(bounds.start) - halfSlot,
-      maxX: Geom.periodToXCentered(bounds.end) + halfSlot,
+      minX: layout.starts[bounds.start],
+      maxX: layout.starts[bounds.end] + layout.widths[bounds.end],
       minY: 0,
       maxY: 0,
     };

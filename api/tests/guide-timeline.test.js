@@ -713,6 +713,85 @@ describe(`${GUIDE} row 15: timeline stylesheets hold no weight, layer, opacity o
   }
 });
 
+// ── Row 19: only period-layout.js turns a period index into a position ───────
+
+describe(`${GUIDE} row 19: only period-layout.js turns a period index into a position`, () => {
+  const LAYOUT = "frontend/assets/js/cluster-logic/period-layout.js";
+  const FOLDERS = [
+    "frontend/assets/js/timeline",
+    "frontend/assets/js/cluster-logic",
+    "admin/assets/js/admin-timeline",
+  ];
+  // A product with the base width: an offset conversion or a zoomed size, and a
+  // position when the other factor is a period index.
+  const PRODUCT = /\*\s*(?:\w+\.)*BASE_PX\w*|\bBASE_PX\w*\s*\*/g;
+  const EXCEPTIONS = [
+    {
+      file: "frontend/assets/js/cluster-logic/timeline-offsets.js",
+      code: "offsetX * BASE_PX_PER_PERIOD",
+      reason: "converts a stored offset to pixels from the period centre",
+    },
+    {
+      file: "frontend/assets/js/cluster-logic/timeline-offsets.js",
+      code: "2 * BASE_PX_PER_PERIOD",
+      reason: "converts half a period width to offset units",
+    },
+    {
+      file: "frontend/assets/js/timeline/timeline-render.js",
+      code: "BASE_PX_PER_PERIOD * getScale()",
+      reason: "the zoomed base width that sets the density tier",
+    },
+    {
+      file: "admin/assets/js/admin-timeline/timeline-zoom.js",
+      code: "BASE_PX_PER_PERIOD * Zoom.getScale()",
+      reason: "the zoomed base width that sets the density tier",
+    },
+  ];
+
+  test("no other product with BASE_PX_PER_PERIOD, and every exception is in use", () => {
+    const files = FOLDERS.flatMap(jsFilesUnder).filter((rel) => rel !== LAYOUT);
+    assert.ok(files.length > 0, `${GUIDE} row 19: found no timeline scripts.`);
+    for (const rel of files) {
+      let code = blankComments(read(rel));
+      for (const exception of EXCEPTIONS.filter((e) => e.file === rel)) {
+        assert.ok(
+          code.includes(exception.code),
+          `EXCEPTIONS lists "${exception.code}" in ${rel}, but it is gone. Remove it.`,
+        );
+        code = code.replace(exception.code, "");
+      }
+      PRODUCT.lastIndex = 0;
+      const m = PRODUCT.exec(code);
+      assert.equal(
+        m,
+        null,
+        `${GUIDE} row 19: ${rel}:${m ? lineOf(code, m.index) : 0} multiplies by the base period width. ` +
+          `Periods differ in width: take positions from ${LAYOUT}.`,
+      );
+    }
+    for (const { file } of EXCEPTIONS) {
+      assert.ok(files.includes(file), `EXCEPTIONS names ${file}, which is not scanned. Remove it.`);
+    }
+  });
+});
+
+// ── Row 20: both renderers keep each node inside its period ──────────────────
+
+describe(`${GUIDE} row 20: both renderers clamp each drawn x to its period`, () => {
+  for (const rel of [
+    "frontend/assets/js/timeline/timeline-render.js",
+    "admin/assets/js/admin-timeline/timeline-events.js",
+  ]) {
+    test(`${rel} calls clampToPeriod`, () => {
+      assert.match(
+        blankComments(read(rel)),
+        /\bclampToPeriod\s*\(/,
+        `${GUIDE} row 20: ${rel} does not call clampToPeriod(). A stored offset can point past a period that narrowed.`,
+      );
+    });
+  }
+});
+
 // ── Row 16: one era list for the API, the MCP tool and the snapshots ─────────
 
 describe(`${GUIDE} row 16: the era list is the same outside the timeline`, () => {

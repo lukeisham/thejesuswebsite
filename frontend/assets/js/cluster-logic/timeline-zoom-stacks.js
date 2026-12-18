@@ -26,6 +26,10 @@ export const STACK_MERGE_PX = 44;
 /** Distance between neighbouring dots in a stack column, in screen pixels. */
 export const STACK_SPACING_PX = 13;
 
+/** Most dots a stack column shows. Its other members are flagged `overflow`, so
+ * a stack from a dense period stays inside the field. */
+export const STACK_MAX_DOTS = 8;
+
 /** Zoom scale below which nodes sit in stacks. */
 export const STACK_BLEND_START = 0.6;
 
@@ -51,7 +55,7 @@ export function stackBlend(scale) {
  * @property {number[]} members - indexes into the input list, in column order (top to bottom)
  * @property {number} x - mean position of the members along the time axis
  * @property {number} y - centre of the column
- * @property {number} count - number of members
+ * @property {number} count - number of members, shown or not
  * @property {number} minX - smallest exact x among the members
  * @property {number} maxX - largest exact x among the members
  */
@@ -67,10 +71,11 @@ export function stackBlend(scale) {
  * @param {Array<{x:number, y:number}>} nodes - exact world positions
  * @param {number} scale - current zoom scale, above 0
  * @param {number} spineY - world y of the column centre (the spine)
- * @returns {{blend:number, collapsed:boolean, stacks:Stack[], positions:Array<{x:number, y:number, stackIndex:number}>}}
+ * @returns {{blend:number, collapsed:boolean, stacks:Stack[], positions:Array<{x:number, y:number, stackIndex:number, overflow:boolean}>}}
  *   `positions` has one entry per node, in the order of `nodes`. `stackIndex` is
  *   the index into `stacks`, or -1 for a node that is alone. `collapsed` is true
- *   while stacks are shown as stacks (the blend is 0.5 or less).
+ *   while stacks are shown as stacks (the blend is 0.5 or less). `overflow` is
+ *   true for a member past `STACK_MAX_DOTS` while the stacks are collapsed.
  */
 export function computeZoomStacks(nodes, scale, spineY) {
   if (!Array.isArray(nodes) || !Number.isFinite(scale) || scale <= 0) {
@@ -94,7 +99,7 @@ export function computeZoomStacks(nodes, scale, spineY) {
 
   const spacing = STACK_SPACING_PX / scale;
   const stacks = [];
-  const positions = nodes.map((n) => ({ x: n.x, y: n.y, stackIndex: -1 }));
+  const positions = nodes.map((n) => ({ x: n.x, y: n.y, stackIndex: -1, overflow: false }));
 
   for (const group of groups) {
     if (group.length < 2) continue;
@@ -111,12 +116,14 @@ export function computeZoomStacks(nodes, scale, spineY) {
       maxX: Math.max(...group.map((i) => nodes[i].x)),
     });
 
+    const shown = Math.min(members.length, STACK_MAX_DOTS);
     members.forEach((nodeIndex, rank) => {
-      const stackY = spineY + (rank - (members.length - 1) / 2) * spacing;
+      const stackY = spineY + (Math.min(rank, shown - 1) - (shown - 1) / 2) * spacing;
       positions[nodeIndex] = {
         x: meanX + (nodes[nodeIndex].x - meanX) * blend,
         y: stackY + (nodes[nodeIndex].y - stackY) * blend,
         stackIndex,
+        overflow: rank >= STACK_MAX_DOTS && blend <= 0.5,
       };
     });
   }

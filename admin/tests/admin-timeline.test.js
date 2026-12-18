@@ -1,6 +1,7 @@
 // Admin timeline tests — uses node:test + node:assert.
-// Tests the pure date↔position scale helpers from admin-timeline/timeline-axis.js
-// (periodToX, xToPeriod, round-trip stability, era-boundary mapping), and the
+// Tests the period↔position helpers from admin-timeline/timeline-axis.js
+// (periodToX, xToPeriod, round-trip stability, era-boundary mapping, a period
+// widened by its nodes), and the
 // density, placement and label-mode globals that the real timeline bridge
 // publishes for timeline-events.js.
 //
@@ -80,8 +81,6 @@ const {
 
 const BASE_PX_PER_PERIOD =
   axisSandbox.window.AdminTimelineGeometry.BASE_PX_PER_PERIOD;
-const periodToXCentered =
-  axisSandbox.window.AdminTimelineGeometry.periodToXCentered;
 
 // ── periodOrdinal ────────────────────────────────────────────────────────────
 
@@ -133,45 +132,25 @@ describe("eraOrdinal", function () {
 describe("periodToX", function () {
   test("maps the first period to x = 50 at default scale (centred in slot)", function () {
     // PreIncarnation at index 0 with scale 100: 0*100 + 100/2 = 50
-    var x = periodToX("PreIncarnation", 100);
+    var x = periodToX("PreIncarnation");
     assert.equal(x, 50);
   });
 
-  test("scales with basePx", function () {
-    // OldTestamentLaw at index 1 with scale 100: 1*100 + 100/2 = 150
-    var x = periodToX("OldTestamentLaw", 100);
-    assert.equal(x, 150);
-
-    // Same period at scale 160: 1*160 + 160/2 = 240
-    x = periodToX("OldTestamentLaw", 160);
-    assert.equal(x, 240);
-  });
-
-  test("defaults to 100 px/period when no scale given", function () {
-    // OldTestamentLaw default: 1*100 + 50 = 150
-    var x = periodToX("OldTestamentLaw");
-    assert.equal(x, 150);
+  test("an empty layout gives each period 100 px", function () {
+    // OldTestamentLaw is index 1: 1*100 + 100/2 = 150
+    assert.equal(periodToX("OldTestamentLaw"), 150);
   });
 
   test("BASE_PX_PER_PERIOD is 100", function () {
     assert.equal(BASE_PX_PER_PERIOD, 100);
   });
 
-  test("periodToXCentered matches periodX formula", function () {
-    // periodIndex * basePx + basePx/2
-    assert.equal(periodToXCentered(0, 100), 50);
-    assert.equal(periodToXCentered(5, 100), 550);
-    assert.equal(periodToXCentered(5, 80), 440);
-  });
-
   test("an era starts at the left edge of its first slot, half a slot before the dot there", function () {
     // The era heading bars and the public era markers start at the slot edge.
     // A dot at the first period of an era sits at the slot centre.
-    var dotX = periodToX("GalileeCallingTwelve", 100);
-    var eraX = eraStartX("GalileeMinistry", 100);
+    var dotX = periodToX("GalileeCallingTwelve");
+    var eraX = eraStartX("GalileeMinistry");
     assert.equal(dotX - eraX, 50);
-    assert.equal(periodToX("GalileeCallingTwelve", 80) - eraStartX("GalileeMinistry", 80), 40);
-    assert.equal(periodToX("GalileeCallingTwelve", 120) - eraStartX("GalileeMinistry", 120), 60);
   });
 });
 
@@ -180,36 +159,36 @@ describe("periodToX", function () {
 describe("xToPeriod", function () {
   test("maps x = 50 to PreIncarnation at default scale (centred snap)", function () {
     // With centering: period 0 centre is at 50, snap range for period 0 is x ∈ [0, 100)
-    var period = xToPeriod(50, 100);
+    var period = xToPeriod(50);
     assert.equal(period, "PreIncarnation");
   });
 
   test("maps x = 150 to OldTestamentLaw at default scale", function () {
-    var period = xToPeriod(150, 100);
+    var period = xToPeriod(150);
     assert.equal(period, "OldTestamentLaw");
   });
 
   test("snaps to the nearest period", function () {
     // x = 110 is between OldTestamentLaw (centre 150) and OldTestamentHistory (centre 250) → closer to OldTestamentLaw
-    var period = xToPeriod(110, 100);
+    var period = xToPeriod(110);
     assert.equal(period, "OldTestamentLaw");
 
     // x = 200 is closer to OldTestamentHistory (centre 250)
-    period = xToPeriod(200, 100);
+    period = xToPeriod(200);
     assert.equal(period, "OldTestamentHistory");
   });
 
   test("clamps to the valid range", function () {
-    var period = xToPeriod(-1000, 100);
+    var period = xToPeriod(-1000);
     assert.equal(period, "PreIncarnation");
 
-    period = xToPeriod(999999, 100);
+    period = xToPeriod(999999);
     // Should be the last period (ReturnOfJesus)
     assert.ok(typeof period === "string");
     assert.ok(period.length > 0);
   });
 
-  test("defaults to 100 px/period when no scale given", function () {
+  test("finds the first period of an empty layout", function () {
     var period = xToPeriod(50);
     assert.equal(period, "PreIncarnation");
   });
@@ -217,8 +196,8 @@ describe("xToPeriod", function () {
   test("boundary between adjacent periods handles centring correctly", function () {
     // At scale 100, period 0 centre = 50, period 1 centre = 150, boundary = 100.
     // x = 99 should snap to period 0, x = 101 should snap to period 1.
-    assert.equal(xToPeriod(99, 100), "PreIncarnation");
-    assert.equal(xToPeriod(101, 100), "OldTestamentLaw");
+    assert.equal(xToPeriod(99), "PreIncarnation");
+    assert.equal(xToPeriod(101), "OldTestamentLaw");
   });
 });
 
@@ -226,41 +205,33 @@ describe("xToPeriod", function () {
 
 describe("periodToX ↔ xToPeriod round-trip", function () {
   test("round-trips the first period", function () {
-    var x = periodToX("PreIncarnation", 100);
-    var period = xToPeriod(x, 100);
+    var x = periodToX("PreIncarnation");
+    var period = xToPeriod(x);
     assert.equal(period, "PreIncarnation");
   });
 
   test("round-trips a middle period", function () {
-    var x = periodToX("GalileeSermonMount", 100);
-    var period = xToPeriod(x, 100);
+    var x = periodToX("GalileeSermonMount");
+    var period = xToPeriod(x);
     assert.equal(period, "GalileeSermonMount");
   });
 
   test("round-trips the last period", function () {
-    var x = periodToX("ReturnOfJesus", 100);
-    var period = xToPeriod(x, 100);
+    var x = periodToX("ReturnOfJesus");
+    var period = xToPeriod(x);
     assert.equal(period, "ReturnOfJesus");
   });
 
-  test("round-trips multiple periods at various scales", function () {
+  test("round-trips multiple periods", function () {
     var periods = [
       "EarlyLifeBirth",
       "LifeBaptism",
       "PassionFridayDeath",
       "Ascension",
     ];
-    var scales = [50, 80, 120, 200];
-    for (var s = 0; s < scales.length; s++) {
-      for (var p = 0; p < periods.length; p++) {
-        var x = periodToX(periods[p], scales[s]);
-        var period = xToPeriod(x, scales[s]);
-        assert.equal(
-          period,
-          periods[p],
-          "round-trip failed for " + periods[p] + " at scale " + scales[s],
-        );
-      }
+    for (var p = 0; p < periods.length; p++) {
+      var period = xToPeriod(periodToX(periods[p]));
+      assert.equal(period, periods[p], "round-trip failed for " + periods[p]);
     }
   });
 });
@@ -269,38 +240,28 @@ describe("periodToX ↔ xToPeriod round-trip", function () {
 
 describe("eraStartX", function () {
   test("maps PreIncarnation era to the left edge of its slot", function () {
-    assert.equal(eraStartX("PreIncarnation", 100), 0);
+    assert.equal(eraStartX("PreIncarnation"), 0);
   });
 
   test("maps GalileeMinistry era to the left edge of GalileeCallingTwelve", function () {
     // GalileeCallingTwelve is period index 16.
-    assert.equal(eraStartX("GalileeMinistry", 100), 1600);
+    assert.equal(eraStartX("GalileeMinistry"), 1600);
   });
 
   test("maps PassionWeek era to the left edge of PassionPalmSunday", function () {
     // PassionPalmSunday is period index 25.
-    assert.equal(eraStartX("PassionWeek", 100), 2500);
-  });
-
-  test("handles different basePx values", function () {
-    assert.equal(eraStartX("GalileeMinistry", 120), 16 * 120);
+    assert.equal(eraStartX("PassionWeek"), 2500);
   });
 
   test("returns 0 for an unknown era", function () {
-    assert.equal(eraStartX("NotAnEra", 100), 0);
+    assert.equal(eraStartX("NotAnEra"), 0);
   });
 });
 
 // ── totalWidth ───────────────────────────────────────────────────────────────
 
 describe("totalWidth", function () {
-  test("is proportional to scale", function () {
-    var w1 = totalWidth(100);
-    var w2 = totalWidth(200);
-    assert.equal(w2, w1 * 2);
-  });
-
-  test("defaults to 100 px/period when no scale given", function () {
+  test("is 100 px a period when no period is dense", function () {
     var w = totalWidth();
     // 45 periods * 100px = 4500
     assert.equal(w, 4500);
@@ -333,6 +294,29 @@ describe("Axis.renderAxis DOM output", function () {
       "axis line element should be appended to the container",
     );
     assert.equal(axisLine.style.height, undefined);
+  });
+});
+
+// ── Variable-width axis ─────────────────────────────────────────────────────
+
+describe("a 30-node period", function () {
+  const Axis = axisSandbox.window.AdminTimelineAxis;
+  const periodLayout = axisSandbox.window.AdminTimelinePeriodLayout;
+
+  test("widens its period and moves every later one", function () {
+    const counts = new Array(45).fill(0);
+    counts[1] = 30; // OldTestamentLaw: 3 columns of 40 px
+    Axis.renderAxis(periodLayout.computePeriodLayout(counts));
+    try {
+      assert.equal(Axis.periodWidth("OldTestamentLaw"), 120);
+      assert.equal(periodToX("OldTestamentLaw"), 160);
+      assert.equal(periodToX("OldTestamentHistory"), 270);
+      assert.equal(xToPeriod(219), "OldTestamentLaw");
+      assert.equal(eraStartX("EarlyLife"), 920);
+      assert.equal(totalWidth(), 4520);
+    } finally {
+      Axis.renderAxis(periodLayout.computePeriodLayout(new Array(45).fill(0)));
+    }
   });
 });
 
@@ -405,8 +389,8 @@ describe("era-for-period mapping matches schema CHECK groupings", function () {
     for (var e = 0; e < eras.length; e++) {
       var era = eras[e];
       var firstPeriod = expectedBoundaries[era];
-      var x = eraStartX(era, 80);
-      var expectedX = periodToX(firstPeriod, 80) - 40;
+      var x = eraStartX(era);
+      var expectedX = periodToX(firstPeriod) - 50;
       assert.equal(
         x,
         expectedX,
@@ -429,8 +413,8 @@ describe("era-for-period mapping matches schema CHECK groupings", function () {
     for (var e = 0; e < eras.length - 1; e++) {
       var thisEra = eras[e];
       var nextEra = eras[e + 1];
-      var thisStart = eraStartX(thisEra, 80, 0);
-      var nextStart = eraStartX(nextEra, 80, 0);
+      var thisStart = eraStartX(thisEra);
+      var nextStart = eraStartX(nextEra);
       assert.ok(
         nextStart > thisStart,
         nextEra + " should start after " + thisEra,
@@ -444,7 +428,7 @@ describe("era-for-period mapping matches schema CHECK groupings", function () {
 describe("drag-snap round-trip identity for every period", function () {
   test("periodToX then xToPeriod returns the same period for all periods", function () {
     // Verify round-trip for ALL periods — zoom is a CSS transform,
-    // so world coordinates are always at the fixed BASE_PX_PER_PERIOD = 100.
+    // so world coordinates do not change with it.
     var periods = [
       "PreIncarnation",
       "OldTestamentLaw",
@@ -495,8 +479,8 @@ describe("drag-snap round-trip identity for every period", function () {
 
     for (var p = 0; p < periods.length; p++) {
       var period = periods[p];
-      var x = periodToX(period, 100);
-      var result = xToPeriod(x, 100);
+      var x = periodToX(period);
+      var result = xToPeriod(x);
       assert.equal(
         result,
         period,

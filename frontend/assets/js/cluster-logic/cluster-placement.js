@@ -2,10 +2,13 @@
  * Timeline cluster placement module.
  *
  * Pure, DOM-free module that assigns vertical (or horizontal in vertical mode)
- * offsets to concurrent events sharing the same timeline period. All events in
- * a period always stack vertically in a tidy column centred on the spine.
+ * offsets to events that share a timeline period. A period stacks them in one
+ * column centred on the spine; a dense period fills several columns.
  *
- * Replaces the old STAGGER_OFFSETS alternating pattern in timeline-render.js.
+ * Called by timeline-render.js and, through
+ * cluster-logic-bridge/timeline-bridge.js, by the admin timeline-events.js.
+ * A dense period's columns use the numbers that widen the period in
+ * period-layout.js, so they always fit inside it.
  *
  * @module cluster-logic/cluster-placement
  */
@@ -16,6 +19,10 @@ import {
   DENSITY_SPREAD,
   getClusterDensity,
 } from "./cluster-density.js";
+import { DENSE_COLUMN_OPTIONS, isDensePeriod } from "./period-layout.js";
+
+/** Cross-axis distance between the rows of a dense period. */
+const DENSE_ROW_PX = 16;
 
 /**
  * Dot spacing values (pixels between adjacent dots in a stack) per density tier.
@@ -41,16 +48,17 @@ const FAN_SPREAD = 6;
  * win over the computed value — a change that forgets to check them
  * silently discards admin edits.
  *
- * Each period's events form a vertical stack centred on the spine. The stack
- * offset is computed so the column is centred: the first dot sits at the spine
- * when there's an odd number of events, or the spine bisects the gap when even.
+ * A period that is not dense forms one column centred on the spine. A dense
+ * period fills columns of `rowsPerColumn`, centred on its period.
  *
  * @param {Map<string, Array>} groupedEvents  - Map from period → events array
- * @param {number}             pxPerPeriod    - current zoom scale
+ * @param {number}             pxPerPeriod    - sets the density tier
+ * @param {{rowsPerColumn:number, columnPitchPx:number}} [options] - columns of a
+ *   dense period; the vertical layout passes `DENSE_ROW_OPTIONS`
  * @returns {Map<string, Array<{event: Object, yOffset: number, xFan: number}>>}
  *   Map from period → array of positioned event descriptors.
  */
-export function computeDotPositions(groupedEvents, pxPerPeriod) {
+export function computeDotPositions(groupedEvents, pxPerPeriod, options = DENSE_COLUMN_OPTIONS) {
   const density = getClusterDensity(null, pxPerPeriod);
   const spacing = SPACING[density];
   const useFan = density === DENSITY_SPREAD;
@@ -59,6 +67,20 @@ export function computeDotPositions(groupedEvents, pxPerPeriod) {
   for (const [period, events] of groupedEvents) {
     const count = events.length;
     const positions = [];
+
+    if (isDensePeriod(count)) {
+      const { rowsPerColumn, columnPitchPx } = options;
+      const columns = Math.ceil(count / rowsPerColumn);
+      for (let i = 0; i < count; i++) {
+        positions.push({
+          event: events[i],
+          yOffset: ((i % rowsPerColumn) - (rowsPerColumn - 1) / 2) * DENSE_ROW_PX,
+          xFan: (Math.floor(i / rowsPerColumn) - (columns - 1) / 2) * columnPitchPx,
+        });
+      }
+      positioned.set(period, positions);
+      continue;
+    }
 
     for (let i = 0; i < count; i++) {
       // Centre the stack: for N dots spaced S apart, the total height is (N-1)*S.

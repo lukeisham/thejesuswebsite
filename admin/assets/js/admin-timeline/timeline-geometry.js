@@ -12,7 +12,7 @@
  * editor and another on the public page.
  *
  * Read by timeline-axis.js, timeline-era-filter.js, timeline-events.js,
- * timeline-node-drag.js, timeline-transform.js and timeline-zoom.js, so it
+ * timeline-transform.js and timeline-zoom.js, so it
  * loads first (admin/diagrams/timeline.html). Positions are fixed world
  * coordinates; zoom is a CSS transform wrapper. A new period or era needs the
  * same change in frontend/assets/js/timeline/timeline-data.js.
@@ -111,25 +111,14 @@ window.AdminTimelineGeometry = {
    */
   ERA_BOUNDARIES: null,
 
-  /** Fixed base pixels per period at world scale (zoom is applied by CSS transform). */
+  /** Narrowest period at world scale, and the unit of a stored x offset (zoom is
+   * applied by CSS transform). Where a period sits comes from
+   * `AdminTimelineAxis.getPeriodLayout`. */
   BASE_PX_PER_PERIOD: 100,
 
   /** Height in pixels of the canvas inner box. A stored `timeline_offset_y` is
    * a fraction of this height. */
   CANVAS_HEIGHT_PX: 280,
-
-  /**
-   * Pixel X of a period's slot centre, matching the public `periodX`. Fixed
-   * world pixels; zoom is applied by the transform wrapper.
-   *
-   * @param {number} periodIndex - zero-based index in TIMELINE_PERIODS
-   * @param {number} [basePx] - pixels per period; defaults to BASE_PX_PER_PERIOD
-   * @returns {number} pixel X coordinate in world space
-   */
-  periodToXCentered: function (periodIndex, basePx) {
-    var slotWidth = basePx || window.AdminTimelineGeometry.BASE_PX_PER_PERIOD;
-    return periodIndex * slotWidth + slotWidth / 2;
-  },
 };
 
 // ERA_BOUNDARIES reads TIMELINE_PERIODS, ERA_STARTS and ERA_ORDER, so it is built

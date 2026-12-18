@@ -10,7 +10,8 @@
  *
  * Called by timeline-render.js (`renderTimeline` calls `mountZoomControls`;
  * `getScale`, `getPan` and `onTransformChange` feed the era heading band and the
- * zoom stacks), timeline-interactions.js and timeline-nav.js (`setTransform`).
+ * zoom stacks, `setWorldWidth` the drawn width), timeline-interactions.js and
+ * timeline-nav.js (`setTransform`).
  * The scale limits are shared with timeline-interactions.js (stack zoom-to-fit).
  *
  * Line stability under zoom/pan (see timeline/timeline-line-stability.css):
@@ -35,7 +36,7 @@
 import { throttle } from "../utils/debounce.js";
 import { clampPan } from "./timeline-transform.js";
 import { TIMELINE_PERIODS } from "./timeline-data.js";
-import { BASE_PX_PER_PERIOD } from "./timeline-geometry.js";
+import { computePeriodLayout } from "../cluster-logic/period-layout.js";
 
 // ─── State ────────────────────────────────────────────────────────────────────
 
@@ -53,8 +54,10 @@ export const SCALE_MAX = 3.0;
 /** Mobile breakpoint — 768px, matching arbor. */
 const MOBILE_QUERY = "(max-width: 767px)";
 
-/** World width at scale 1; `clampPan` needs it to keep part of the world in view. */
-const WORLD_WIDTH_PX = TIMELINE_PERIODS.length * BASE_PX_PER_PERIOD;
+/** World width at scale 1; `clampPan` needs it to keep part of the world in
+ * view. timeline-render.js sets it on every render, because periods widen with
+ * their node count. The start value is the width with no events. */
+let worldWidth = computePeriodLayout(TIMELINE_PERIODS.map(() => 0)).total;
 
 // ─── DOM references ───────────────────────────────────────────────────────────
 
@@ -103,6 +106,21 @@ export function getScale() {
  */
 export function getPan() {
   return { x: panX, y: panY };
+}
+
+/**
+ * Set the width of the drawn world, so `setTransform` can reach all of it.
+ * Ignores a value that is not a positive number.
+ *
+ * @param {number} px - world width at scale 1
+ * @returns {void}
+ */
+export function setWorldWidth(px) {
+  if (!Number.isFinite(px) || px <= 0) {
+    console.warn("TimelineZoom.setWorldWidth: invalid width, ignoring", { px });
+    return;
+  }
+  worldWidth = px;
 }
 
 /**
@@ -419,7 +437,7 @@ export function setTransform(newPanX, newPanY, newScale) {
     return;
   }
 
-  const clamped = clampPan(newPanX, newPanY, newScale, WORLD_WIDTH_PX);
+  const clamped = clampPan(newPanX, newPanY, newScale, worldWidth);
 
   panX = clamped.panX;
   panY = clamped.panY;

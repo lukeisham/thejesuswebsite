@@ -1,7 +1,8 @@
 // Cluster label layout tests — node:test + node:assert.
 // Imports the real module. Checks the properties that matter on screen: a label
 // starts beside its dot, nothing covers a dot or another label, a moved label
-// gets a leader, and the result does not depend on the input order.
+// gets a leader, the result does not depend on the input order, and the grid
+// search places labels where a search of every box would.
 
 const { test, describe, before } = require("node:test");
 const assert = require("node:assert/strict");
@@ -151,6 +152,80 @@ describe("layoutLabelsBesideNodes", () => {
       assert.deepEqual(layout.layoutLabelsBesideNodes([], { width: 0, height: 10 }), []);
     });
     assert.equal(warnings.length, 2);
+  });
+});
+
+/** The placement rule of `layoutLabelsBesideNodes`, testing every box instead
+ * of those in nearby grid cells. Mirrors `candidatesFor` and the search loop in
+ * cluster-label-layout.js (TEST-9). */
+function bruteForce(nodes, field) {
+  const near = (a, b, gap) =>
+    a.left < b.left + b.width + gap &&
+    b.left < a.left + a.width + gap &&
+    a.top < b.top + b.height + gap &&
+    b.top < a.top + a.height + gap;
+  const clamp = (value, size, span) => Math.max(2, Math.min(span - size - 2, value));
+  const candidates = ({ x, y, width, height }) => {
+    const mid = y - height / 2;
+    const list = [[x + 11, mid], [x - 11 - width, mid]];
+    for (const left of [x + 16, x - 16 - width]) {
+      for (let t = 1; t <= layout.MAX_LABEL_STEPS; t++) {
+        list.push([left, mid - t * (height + 3)], [left, mid + t * (height + 3)]);
+      }
+    }
+    return list;
+  };
+  const dots = nodes.map(dotBox);
+  const placed = [];
+  const result = [];
+  const order = nodes
+    .map((_, i) => i)
+    .sort((a, b) => nodes[a].x - nodes[b].x || nodes[a].y - nodes[b].y || a - b);
+  for (const i of order) {
+    const node = nodes[i];
+    if (!(node.height > 0)) continue;
+    const { width, height } = node;
+    const free = candidates(node)
+      .map(([left, top]) => ({
+        left: clamp(left, width, field.width),
+        top: clamp(top, height, field.height),
+        width,
+        height,
+      }))
+      .find(
+        (box) =>
+          !placed.some((p) => near(box, p, 3)) &&
+          !dots.some((d, j) => j !== i && near(box, d, 3)) &&
+          !near(box, dots[i], 0),
+      );
+    const [left, top] = candidates(node)[0];
+    const box = free ?? { left, top, width, height };
+    placed.push(box);
+    result[i] = [box.left, box.top];
+  }
+  return result;
+}
+
+describe("layoutLabelsBesideNodes: many nodes", () => {
+  test("500 nodes, most with hidden labels, match a search of every box", () => {
+    const nodes = Array.from({ length: 500 }, (_, i) => {
+      const shown = i % 4 === 0;
+      return {
+        x: 20 + ((i * 37) % 997) * 3,
+        y: 10 + ((i * 53) % 263),
+        width: shown ? 60 + (i % 5) * 10 : 0,
+        height: shown ? 14 : 0,
+      };
+    });
+    const field = { width: 3000, height: 280 };
+    let placed;
+    captureWarnings(() => {
+      placed = layout.layoutLabelsBesideNodes(nodes, field);
+    });
+    const expected = bruteForce(nodes, field);
+    nodes.forEach((n, i) => {
+      if (n.height > 0) assert.deepEqual([placed[i].left, placed[i].top], expected[i], `label ${i}`);
+    });
   });
 });
 

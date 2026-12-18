@@ -1,12 +1,15 @@
 /**
  * Timeline interactions module: the entry script of every page under
  * /evidence/timeline/. It loads the events, calls `renderTimeline`, then wires
- * dot hover (tooltip, cluster glow), dot click (detail panel), stack click,
- * era chips and panel dismiss. Dot, stack and era-chip handlers are delegated
+ * dot hover (tooltip, cluster glow), dot focus (keyboard panning), dot click
+ * (detail panel), stack click, era chips and panel dismiss. Dot, stack and
+ * era-chip handlers are delegated
  * (JS-6); the panel close button, document click and Escape key use direct
  * listeners.
  *
- * Zoom and pan live in timeline-zoom.js, which `renderTimeline` mounts. The
+ * Zoom and pan live in timeline-zoom.js, which `renderTimeline` mounts.
+ * The renderer draws only the periods near the view and replaces their dots when
+ * that changes, so nothing here keeps a dot element across a pan or zoom. The
  * key and pointer-type tests are in timeline-input-guards.js, which a test can
  * import because this module wires the page on load.
  * The element ids read in `init` (`timeline-container`, `timeline-tooltip`,
@@ -28,6 +31,8 @@ import {
   clearFilteredOut,
   applyEraFilter,
   initialEra,
+  isVerticalMode,
+  refreshDrawnPeriods,
 } from "./timeline-render.js";
 import { fetchTimelineEvents, groupEventsByPeriod } from "./timeline-data.js";
 import { isActivationKey, isMousePointer } from "./timeline-input-guards.js";
@@ -38,7 +43,7 @@ import { revalidateInBackground } from "../utils/data-revalidation.js";
 import { jumpToEra } from "./timeline-nav.js";
 // Zoom limits and `setTransform` are the zoom module's contract: a stack click
 // asks `fitStackView` for a scale inside SCALE_MIN..SCALE_MAX and applies it.
-import { setTransform, SCALE_MIN, SCALE_MAX } from "./timeline-zoom.js";
+import { setTransform, getPan, getScale, SCALE_MIN, SCALE_MAX } from "./timeline-zoom.js";
 import { fitStackView } from "../cluster-logic/timeline-zoom-stacks.js";
 import { TIMELINE_CANVAS_HEIGHT_PX } from "./timeline-geometry.js";
 
@@ -189,11 +194,53 @@ function showDetailPanel(dot) {
  */
 function hideDetailPanel() {
   if (panelEl) panelEl.hidden = true;
-  // Return focus to the triggering dot so keyboard users don't lose their place
-  if (focusReturnTarget && focusReturnTarget.isConnected) {
-    focusReturnTarget.focus();
-  }
+  // Return focus to the triggering dot so keyboard users don't lose their place.
+  // A redraw may have replaced it with a new dot for the same event, or left
+  // that event undrawn.
+  const target = focusReturnTarget;
   focusReturnTarget = null;
+  if (!target) return;
+  if (target.isConnected) {
+    target.focus();
+    return;
+  }
+  const redrawn = [...(container?.querySelectorAll(".timeline-dot") ?? [])].find(
+    (dot) => dot.dataset.eventId === target.dataset.eventId,
+  );
+  (redrawn ?? container)?.focus();
+}
+
+// ─── Keyboard panning ──────────────────────────────────────────────────────────
+
+/**
+ * Keep the dot that a keyboard user focused in view, which also draws the
+ * periods after it. A pointer focus moves nothing: the dot is under the pointer,
+ * and a redraw before the click ends would lose the click. The vertical layout
+ * scrolls natively.
+ *
+ * @param {HTMLElement} dot
+ */
+function panDotIntoView(dot) {
+  if (!container || isVerticalMode() || !dot.matches(":focus-visible")) return;
+  const x = parseFloat(dot.style.left);
+  if (!Number.isFinite(x)) {
+    console.warn("timeline-interactions: focused dot has no position", { left: dot.style.left });
+    return;
+  }
+
+  const scale = getScale();
+  const pan = getPan();
+  const screenX = pan.x + x * scale;
+  if (screenX < 0 || screenX > container.clientWidth) {
+    setTransform(container.clientWidth / 2 - x * scale, pan.y, scale);
+  }
+  refreshDrawnPeriods();
+
+  // The browser scrolls a clipped container to show a focused element, which
+  // would shift the world a second time.
+  requestAnimationFrame(() => {
+    container.scrollLeft = 0;
+  });
 }
 
 // ─── Zoom stacks ───────────────────────────────────────────────────────────────
@@ -350,6 +397,10 @@ function wireDotInteractions() {
     if (isMousePointer(e) && tooltipEl && !tooltipEl.hidden) {
       positionTooltip(e);
     }
+  });
+
+  delegate(container, ".timeline-dot", "focusin", (_e, dot) => {
+    panDotIntoView(dot);
   });
 
   delegate(container, ".timeline-dot", "click", (_e, dot) => {

@@ -13,7 +13,7 @@
  *
  * Each item is saved with `UpdateRecord.saveEvent` (admin/assets/js/update-record.js),
  * which sends `PUT /evidence/:id`; `validateOffsets` in api/models/evidence.model.js
- * clamps the offsets there (x to -0.5..0.5, y to -0.4..0.4). After a save with no
+ * clamps the offsets there (x to -10..10, y to -0.4..0.4). After a save with no
  * failures the store calls `AdminTimelineEvents.loadEvents` to redraw the canvas.
  *
  * `pendingCount` / `hasChanges` count the staged offsets and drive the save
@@ -82,7 +82,7 @@ window.AdminTimelineStaged = {};
    * timeline-node-drag.js.
    *
    * @param {number} id  evidence id
-   * @param {number} offsetX  fraction of the period slot width
+   * @param {number} offsetX  distance from the period centre in base-period units
    * @param {number} offsetY  fraction of the canvas height
    * @returns {void}
    */

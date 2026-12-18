@@ -4,8 +4,9 @@
  * A node's stored position is two fractions, `timeline_offset_x` and
  * `timeline_offset_y`, set by dragging in the admin timeline editor:
  *
- * - `timeline_offset_x` moves the node along the time axis, as a fraction of
- *   one period slot (`BASE_PX_PER_PERIOD` pixels), from the slot centre.
+ * - `timeline_offset_x` moves the node along the time axis from the centre of
+ *   its period, in units of `BASE_PX_PER_PERIOD` pixels. A period can be wider
+ *   than one unit (cluster-logic/period-layout.js).
  * - `timeline_offset_y` moves the node across the axis, as a fraction of the
  *   canvas height (`TIMELINE_CANVAS_HEIGHT_PX` pixels), from the spine. The
  *   renderers place the dot at `top: 50% + (offset_y x TIMELINE_CANVAS_HEIGHT_PX / 2)%`
@@ -37,19 +38,19 @@ import {
 } from "../timeline/timeline-geometry.js";
 
 /** Largest absolute `timeline_offset_x` the API stores. */
-export const OFFSET_LIMIT_X = 0.5;
+export const OFFSET_LIMIT_X = 10;
 
 /** Largest absolute `timeline_offset_y` the API stores. */
 export const OFFSET_LIMIT_Y = 0.4;
 
-/** Largest absolute `timeline_offset_x` the editor lets a drag reach, so a dot
- * stays inside its own period slot (a stored value may be wider). */
-export const DRAG_LIMIT_X = 0.45;
+/** How far inside its period's edge a drag stops, in offset units, so a dragged
+ * dot stays clear of the next period (a stored value may sit on the edge). */
+export const DRAG_MARGIN_X = 0.05;
 
 /**
- * Pixels along the time axis, from the slot centre, for a stored x offset.
+ * Pixels along the time axis, from the period centre, for a stored x offset.
  *
- * @param {number} offsetX - `timeline_offset_x`, a fraction of one period slot
+ * @param {number} offsetX - `timeline_offset_x`
  * @returns {number} pixels at world scale 1
  */
 export function offsetXToPixels(offsetX) {
@@ -57,7 +58,7 @@ export function offsetXToPixels(offsetX) {
 }
 
 /**
- * Stored x offset for a pixel distance along the time axis from the slot centre.
+ * Stored x offset for a pixel distance along the time axis from the period centre.
  *
  * @param {number} pixels - distance at world scale 1
  * @returns {number} `timeline_offset_x`
@@ -140,23 +141,41 @@ export function crossAxisToVerticalLeftPx(crossAxisPixels) {
 }
 
 /**
+ * Clamp a stored x offset so the node is drawn inside its period. Both renderers
+ * call this for every node they draw, because a period narrows when records
+ * leave it and a stored offset then points past its edge. The stored value does
+ * not change.
+ *
+ * @param {number} offsetX - `timeline_offset_x`
+ * @param {number} periodWidthPx - width of the node's period, world pixels
+ * @returns {number} an offset that stays inside the period
+ */
+export function clampToPeriod(offsetX, periodWidthPx) {
+  let width = periodWidthPx;
+  if (!(width > 0)) {
+    console.warn("timeline-offsets: invalid period width, using one unit", { periodWidthPx });
+    width = BASE_PX_PER_PERIOD;
+  }
+  const limit = Math.min(OFFSET_LIMIT_X, width / (2 * BASE_PX_PER_PERIOD));
+  return Math.max(-limit, Math.min(limit, offsetX));
+}
+
+/**
  * Clamp an x offset to what a drag may reach.
  *
- * The limit is `DRAG_LIMIT_X`, or the absolute start offset if that is larger,
- * never more than `OFFSET_LIMIT_X`. A dot saved past the drag limit keeps its
- * start as the limit, so grabbing it does not pull it back across the slot; it
- * can still move inwards.
+ * The limit is `DRAG_MARGIN_X` inside the period's edge, or the absolute start
+ * offset if that is larger, never past the edge. A dot saved past the drag limit
+ * keeps its start as the limit, so grabbing it does not pull it back across the
+ * period; it can still move inwards.
  *
  * @param {number} offsetX - the offset the drag proposes
- * @param {number} [startOffsetX] - the stored offset where the drag began
- * @returns {number} a value in [-limit, limit], where limit is `DRAG_LIMIT_X` or
- *   the absolute start, whichever is larger, capped at `OFFSET_LIMIT_X`
+ * @param {number} startOffsetX - the offset where the drag began
+ * @param {number} periodWidthPx - width of the node's period, world pixels
+ * @returns {number}
  */
-export function clampDragOffsetX(offsetX, startOffsetX) {
-  const limit = Math.min(
-    OFFSET_LIMIT_X,
-    Math.max(DRAG_LIMIT_X, Math.abs(startOffsetX || 0)),
-  );
+export function clampDragOffsetX(offsetX, startOffsetX, periodWidthPx) {
+  const edge = clampToPeriod(OFFSET_LIMIT_X, periodWidthPx);
+  const limit = Math.min(edge, Math.max(edge - DRAG_MARGIN_X, Math.abs(startOffsetX || 0)));
   return Math.max(-limit, Math.min(limit, offsetX));
 }
 
