@@ -6,7 +6,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `evidence` rows: `id`, `slug`, `title`, `timeline_era`, `timeline_period`, `gospel_category`, `timeline_offset_x`, `timeline_offset_y`, `published_draft` | `table` | Evidence records |
+| `evidence` rows: `id`, `slug`, `title`, `timeline_era`, `timeline_period`, `primary_verse`, `gospel_category`, `map_location`, `timeline_offset_x`, `timeline_offset_y`, `published_draft` | `table` | Evidence records |
 | `timeline-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Node drags and saves | `user action` | Admin |
 | Pointer, keyboard, era choice and zoom | `user action` | Visitor |
@@ -16,14 +16,15 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/timeline.js` | `export` | API wiring |
-| `GET /timeline` | `route` | Public data access, MCP server |
+| `GET /timeline` | `route` | MCP server |
+| `GET /timeline/nodes` | `route` | Public data access |
 | `AdminEraUtils` | `global` | Maps |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `getTimeline`, `readEmbeddedData` | `export` | Public data access |
+| `getTimelineNodes`, `readEmbeddedData` | `export` | Public data access |
 | `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce` | `export` | Public DOM helpers |
 | `escapeHTML`, `formatVerse`, `renderBadge`, `showToast`, `announce`, `revalidateInBackground` | `export` | Public text helpers, Public DOM helpers, Public data access |
 | `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX`, `periodX`, `periodY` | `export` | Visual placement |
@@ -59,3 +60,5 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | 14 | `--timeline-dot-size`, `--timeline-label-max-width`, `--timeline-grid-size`, `--timeline-rule-width`, `--tracking-caps` and `--opacity-muted` are equal in the public and admin token files | None | The editor draws a size that the public page does not |
 | 15 | Timeline stylesheets hold no literal `font-weight`, `z-index`, `opacity` or `px`, `rem`, `em` size, except `0`, `1px`, `@media` conditions and the zoom-divided max(1px, …) forms. Admin `timeline-tokens.css` is exempt | None | A literal drifts from its token, and a size differs between two files |
 | 16 | The eras in `ERA_ORDER` are the eras that `mcp-server/tools/getTimelineEvents.js` accepts and that `queryTimelineForEra` snapshots | Publishing, MCP server | An agent is refused a real era, or an era page has no first-paint data |
+| 17 | `NODE_COLUMNS` and the `SELECT` in `queryTimelineForEra` hold the same columns in the same order. Both hold each `evidence` column that `timeline-render.js` reads | Publishing | An era page lacks a field until the live data arrives, or redraws on each view |
+| 18 | The public page gets events only through `getTimelineNodes`. `GET /timeline` is for AI agents and keeps `description` | Public data access, MCP server | The page downloads text that it never draws, or an agent loses `description` |

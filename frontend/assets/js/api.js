@@ -108,12 +108,15 @@ export async function getEssayBySlug(slug) {
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
 /**
- * @param {Object} [params]
+ * Published events with only the fields the timeline draws. timeline-data.js
+ * calls it; the full `/timeline` route is for AI agents and is too large for a page.
+ *
+ * @param {Object} [params] - Query filter params (e.g. { timeline_era }).
  * @returns {Promise<ApiResult>}
  */
-export async function getTimeline(params) {
+export async function getTimelineNodes(params) {
   const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-  return request(`/timeline${qs}`);
+  return request(`/timeline/nodes${qs}`);
 }
 
 // ─── Maps ─────────────────────────────────────────────────────────────────────

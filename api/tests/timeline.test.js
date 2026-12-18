@@ -1,6 +1,5 @@
-// Timeline model tests — uses node:test + node:assert.
-// Tests getUnplacedEvents, getTimelineEvents draft filtering, and null-clearing.
-// Uses an in-memory SQLite DB for isolation.
+// DB_PATH must be set before ../config loads, or the tests reach the real
+// database. timeline-route.test.js covers the HTTP boundary over this model.
 
 process.env.DB_PATH = ":memory:";
 
@@ -66,7 +65,7 @@ describe("timeline: getUnplacedEvents", () => {
     assert.equal(unplaced[0].timeline_period, null);
   });
 
-  test("returns evidence with null period when era IS NULL (Group A requirement)", () => {
+  test("returns evidence with null period when era IS NULL", () => {
     insertEvidence({
       title: "No era no period",
       slug: "no-era-no-period",
@@ -152,7 +151,7 @@ describe("timeline: getTimelineEvents draft filtering", () => {
     db.exec("DELETE FROM evidence");
   });
 
-  test("excludes draft (published_draft=0) evidence by default (Group A)", () => {
+  test("excludes draft (published_draft=0) evidence by default", () => {
     insertEvidence({
       title: "Published event",
       slug: "published-event",
@@ -255,6 +254,53 @@ describe("timeline: getTimelineEvents draft filtering", () => {
   });
 });
 
+// ── getTimelineNodes ─────────────────────────────────────────────────────────
+
+describe("timeline: getTimelineNodes", () => {
+  beforeEach(() => {
+    db.exec("DELETE FROM evidence");
+    insertEvidence({
+      title: "Later",
+      slug: "later-node",
+      description: "Long text",
+      timeline_era: "PassionWeek",
+      timeline_period: "PassionFridayDeath",
+    });
+    insertEvidence({
+      title: "Earlier",
+      slug: "earlier-node",
+      description: "Long text",
+      timeline_era: "Life",
+      timeline_period: "LifeBaptism",
+      timeline_offset_x: 0.2,
+      timeline_offset_y: -0.15,
+    });
+    insertEvidence({
+      title: "Draft",
+      slug: "draft-node",
+      timeline_era: "Life",
+      timeline_period: "LifeTradie",
+      published_draft: 0,
+    });
+  });
+
+  test("returns published rows in narrative order, with offsets and no description", () => {
+    const nodes = timelineModel.getTimelineNodes();
+
+    assert.deepEqual(nodes.map((n) => n.title), ["Earlier", "Later"]);
+    assert.ok(nodes.every((n) => !("description" in n)));
+    assert.equal(nodes[0].timeline_offset_x, 0.2);
+    assert.equal(nodes[0].timeline_offset_y, -0.15);
+    assert.equal(nodes[1].timeline_offset_x, null);
+  });
+
+  test("narrows to one era, and ignores includeDrafts", () => {
+    const nodes = timelineModel.getTimelineNodes({ timeline_era: "Life", includeDrafts: true });
+
+    assert.deepEqual(nodes.map((n) => n.title), ["Earlier"]);
+  });
+});
+
 // ── Null clearing via evidence.update ────────────────────────────────────────
 
 describe("timeline: null clearing via evidence update", () => {
@@ -262,7 +308,7 @@ describe("timeline: null clearing via evidence update", () => {
     db.exec("DELETE FROM evidence");
   });
 
-  test("clears both timeline_era and timeline_period to null (Group A)", () => {
+  test("clears both timeline_era and timeline_period to null", () => {
     const created = insertEvidence({
       title: "Will be cleared",
       slug: "will-be-cleared",

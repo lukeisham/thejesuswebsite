@@ -341,6 +341,96 @@ describe(`${GUIDE} row 6: the era-page snapshot carries the offsets`, () => {
   });
 });
 
+// ── Row 17: the lean route and the era snapshot select the same columns ──────
+
+describe(`${GUIDE} row 17: one column list for the lean route and the snapshot`, () => {
+  const MODEL = "api/models/timeline.model.js";
+  const EMBED = "api/scripts/embed-initial-data.js";
+  const RENDER = "frontend/assets/js/timeline/timeline-render.js";
+  // Fields the renderer reads that no `evidence` column supplies.
+  const KNOWN_UNSENT = ["location", "verses"];
+
+  const columns = (list) => list.split(",").map((col) => col.trim()).filter(Boolean);
+
+  function nodeColumns() {
+    const code = blankComments(read(MODEL));
+    const m = /const NODE_COLUMNS\s*=\s*"([^"]+)"/.exec(code);
+    assert.ok(m, `${GUIDE} row 17: ${MODEL} has no NODE_COLUMNS string.`);
+    return { line: lineOf(code, m.index), list: columns(m[1]) };
+  }
+
+  test("NODE_COLUMNS equals the SELECT in queryTimelineForEra", () => {
+    const code = read(EMBED);
+    const at = code.indexOf("function queryTimelineForEra");
+    assert.ok(at >= 0, `${GUIDE} row 17: ${EMBED} has no queryTimelineForEra.`);
+    const select = /SELECT([\s\S]*?)FROM/.exec(code.slice(at));
+    assert.ok(select, `${GUIDE} row 17: ${EMBED}:${lineOf(code, at)} has no SELECT in queryTimelineForEra.`);
+    const node = nodeColumns();
+    assert.deepEqual(
+      columns(select[1]),
+      node.list,
+      `${GUIDE} row 17: the SELECT at ${EMBED}:${lineOf(code, at + select.index)} differs in names or order ` +
+        `from NODE_COLUMNS at ${MODEL}:${node.line}.`,
+    );
+  });
+
+  test("the renderer reads only fields that both lists send", () => {
+    const code = blankComments(read(RENDER));
+    const reads = [...code.matchAll(/\bevent\.(\w+)/g)];
+    assert.ok(reads.length > 0, `${GUIDE} row 17: found no event field read in ${RENDER}.`);
+    const sent = new Set(nodeColumns().list);
+    for (const m of reads) {
+      if (KNOWN_UNSENT.includes(m[1])) continue;
+      assert.ok(
+        sent.has(m[1]),
+        `${GUIDE} row 17: ${RENDER}:${lineOf(code, m.index)} reads event.${m[1]}, which NODE_COLUMNS does not send.`,
+      );
+    }
+    for (const field of KNOWN_UNSENT) {
+      assert.ok(
+        reads.some((m) => m[1] === field) && !sent.has(field),
+        `${GUIDE} row 17: event.${field} is no longer an unsent read in ${RENDER}. Remove it from KNOWN_UNSENT.`,
+      );
+    }
+  });
+});
+
+// ── Row 18: the public page reads only the lean route ────────────────────────
+
+describe(`${GUIDE} row 18: the public page reads only the lean route`, () => {
+  const DIR = "frontend/assets/js";
+  const API = "frontend/assets/js/api.js";
+
+  test("api.js requests the lean route and a timeline script imports it", () => {
+    assert.match(
+      blankComments(read(API)),
+      /export async function getTimelineNodes[\s\S]*?request\(`\/timeline\/nodes/,
+      `${GUIDE} row 18: ${API} has no getTimelineNodes that requests /timeline/nodes.`,
+    );
+    assert.match(
+      blankComments(read("frontend/assets/js/timeline/timeline-data.js")),
+      /import\s*\{[^}]*\bgetTimelineNodes\b[^}]*\}/,
+      `${GUIDE} row 18: frontend/assets/js/timeline/timeline-data.js does not import getTimelineNodes.`,
+    );
+  });
+
+  test("no frontend script imports getTimeline or requests the full route", () => {
+    const files = jsFilesUnder(DIR);
+    assert.ok(files.includes(API), `${GUIDE} row 18: the scan of ${DIR} did not reach ${API}.`);
+    const BANNED = /\bgetTimeline\b|["'`](?:\/api)?\/timeline(?!\/nodes)(?=["'`/?$])/;
+    for (const rel of files) {
+      const code = blankComments(read(rel));
+      const m = BANNED.exec(code);
+      assert.equal(
+        m,
+        null,
+        `${GUIDE} row 18: ${rel}:${m ? lineOf(code, m.index) : 0} uses ${m && m[0]}. ` +
+          "The public page gets events only through getTimelineNodes.",
+      );
+    }
+  });
+});
+
 // ── Row 7: admin era dividers sit at slot edges, and the spine is in the world ──
 
 describe(`${GUIDE} row 7: era dividers and spine in the editor`, () => {
