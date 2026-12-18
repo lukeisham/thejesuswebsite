@@ -45,6 +45,21 @@ export function getZoomLevel() {
   return zoomLevel;
 }
 
+/**
+ * Start the zoom controls at a level other than 1.0. The zoom-variant
+ * pages open pre-zoomed (`data-map-zoom`), so the controls must count
+ * from that same level or the first step jumps to the wrong scale.
+ *
+ * Call after setupInteractions(): applyTransform() needs the pins layer.
+ *
+ * @param {number} zoom - Zoom factor; clamped to the same range as the buttons.
+ * @returns {void}
+ */
+export function setInitialZoom(zoom) {
+  zoomLevel = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
+  applyTransform();
+}
+
 // ─── Pan state ─────────────────────────────────────────────────────────────────
 
 let translateX = 0;

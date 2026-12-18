@@ -10,7 +10,11 @@
 import { createElement, batchWrite } from "../utils/dom.js";
 import { fetchMapByKey } from "./maps-data.js";
 import { readEmbeddedData } from "../api.js";
-import { setupInteractions, getZoomLevel } from "./maps-interactions.js";
+import {
+  setupInteractions,
+  getZoomLevel,
+  setInitialZoom,
+} from "./maps-interactions.js";
 import { showToast } from "../utils/toasts.js";
 import { revalidateInBackground } from "../utils/data-revalidation.js";
 import { computePinOffsets } from "../cluster-logic/cluster-map-pins.js";
@@ -382,23 +386,7 @@ export async function initFromDataAttributes() {
   if (zoomAttr) {
     const zoom = parseFloat(zoomAttr);
     if (!isNaN(zoom)) {
-      applyInitialZoom(zoom);
+      setInitialZoom(zoom);
     }
   }
-}
-
-/**
- * Apply an initial zoom level to the pins layer.
- *
- * This sets the transform directly (scale only, no translate) so
- * that the region appears pre-zoomed on page load. Subsequent zoom
- * controls in maps-interactions.js will operate relative to their
- * internal state (which starts at 1.0).
- *
- * @param {number} zoom - Zoom factor (e.g. 2 for 2×).
- */
-function applyInitialZoom(zoom) {
-  const pinsLayer = document.getElementById("map-pins");
-  if (!pinsLayer) return;
-  pinsLayer.style.transform = `translate(0px, 0px) scale(${zoom})`;
 }

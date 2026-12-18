@@ -162,7 +162,7 @@ Category rules come after era rules (CSS-5). Keep `timeline/timeline-dots.css` a
 | Overview | A grid of map cards, `repeat(auto-fill, minmax(280px, 1fr))`, gap `--card-gap`. One column below `768px` |
 | Detail | The map image sits in a viewport with a `1px solid var(--border)` border, `--radius-md`, and a `--bg-surface-alt` fill |
 | Pins | `16px` circle, `2px solid var(--bg-surface)` ring, label chip below (`--text-2xs`, `--bg-surface`, `1px` border, `--radius-sm`). Colouring follows the Timeline scheme (§8.7): era-token fill, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
-| Zoom | Buttons zoom in, zoom out and reset; keys `+` and `-` also zoom. Range `0.5×` to `3.0×`, step `0.25×`. Drag to pan |
+| Zoom | Buttons zoom in, zoom out and reset. Keys `+` or `=` zoom in, `-` zooms out, `0` resets. Range `0.5×` to `3.0×`, step `0.25×`. Reset goes to `1.0×` and re-centres the pan. Drag to pan; the pan stops at `500px` in each direction |
 | Tooltip | After a 200ms hover: pin label and the linked evidence title. It sits beside the pointer in window coordinates, flips at the right and bottom edge, and never leaves the window; the same on every map page, for mouse and touch |
 | Click a pin | Opens the evidence page in a new tab |
 
