@@ -2,16 +2,17 @@
  * Arbor render module.
  *
  * Hand-written tree layout algorithm that positions nodes top-to-bottom,
- * left-to-right by traversal depth/order. Renders `.arbor-node` elements
- * and SVG edges into the `.arbor-edges` layer.
- *
- * No CSS changes — all emitted classes match the existing `arbor.css` contract.
+ * left-to-right by traversal depth/order, at every width: one layout,
+ * dragged and pinched on a phone as on a desktop. Renders `.arbor-node`
+ * elements and SVG edges into the `.arbor-edges` layer, and exports the
+ * node content box and root centre that arbor-interactions.js gives the
+ * shared gesture controller (diagram-gestures/pan-zoom.js).
  *
  * @module arbor/arbor-render
  */
 
 import { createElement, batchWrite } from "../utils/dom.js";
-import { buildGraph, getChildren, topologicalSort } from "./arbor-data.js";
+import { buildGraph, getChildren } from "./arbor-data.js";
 import {
   NODE_WIDTH,
   NODE_HEIGHT,
@@ -50,6 +51,12 @@ let emptyEl = null;
 
 /** @type {Map<number, { x: number, y: number }>} */
 let nodePositions = new Map();
+
+/** Node extent in world pixels, for the gesture controller's clamp. */
+let contentBox = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+
+/** Centre of the root node in world pixels, for the home view. */
+let rootCentre = null;
 
 /**
  * Initialise cached references to key DOM nodes.
@@ -150,59 +157,13 @@ function computeLayout(root, adjacency, nodesById) {
 }
 
 /**
- * Check whether the viewport is in vertical (mobile < 768px) mode.
- *
- * @returns {boolean}
- */
-export function isVerticalMode() {
-  try {
-    return window.matchMedia("(max-width: 767px)").matches;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Vertical (mobile) layout: nodes stacked top-to-bottom, full-width.
- * Overrides admin-authored x/y positions — those encode the desktop
- * composition and can't be honoured on a phone-width canvas.
- *
- * @param {Object} root
- * @param {Map} adjacency
- * @param {Map<number, Object>} nodesById
- * @returns {Map<number, { x: number, y: number }>}
- */
-function computeVerticalLayout(root, adjacency, nodesById) {
-  const positions = new Map();
-  const ordered = topologicalSort(root, adjacency, nodesById);
-  if (ordered.length === 0) return positions;
-
-  const vw = window.innerWidth;
-  // Match CSS calc(100vw - 2 * var(--space-md)), clamped to a max-width
-  const nodeWidth = Math.min(vw - 2 * 16, 400);
-  const x = (vw - nodeWidth) / 2;
-  const rowHeight = NODE_HEIGHT + V_GAP;
-
-  for (let i = 0; i < ordered.length; i++) {
-    positions.set(ordered[i].id, {
-      x: x,
-      y: TOP_MARGIN + i * rowHeight,
-    });
-  }
-
-  return positions;
-}
-
-/**
  * Render the full arbor diagram.
  *
  * When every node has a saved position (non-null x/y from the API), those
  * positions are used verbatim — the layout mirrors the admin editor exactly.
  * Otherwise, the existing BFS tree layout is used for the whole diagram
- * (mixed positions would produce overlapping layouts).
- *
- * On mobile (< 768px) a vertical top-to-bottom layout is always used,
- * overriding saved positions.
+ * (mixed positions would produce overlapping layouts). The same layout
+ * serves every width.
  *
  * @param {Array} nodes - Evidence nodes.
  * @param {Array} edges - Arbor edges.
@@ -217,14 +178,8 @@ export function renderArbor(nodes, edges) {
     return;
   }
 
-  const vertical = isVerticalMode();
-
-  // Compute layout
-  if (vertical) {
-    // Mobile: always use vertical layout
-    nodePositions = computeVerticalLayout(root, adjacency, nodesById);
-  } else {
-    // Desktop: per-node fallback using shared BFS/grid-independent logic.
+  {
+    // Per-node fallback using shared BFS/grid-independent logic.
     //
     // Previously the frontend used an all-or-nothing check: if *any* node
     // lacked a saved x/y, every saved position was discarded and the whole
@@ -310,30 +265,21 @@ export function renderArbor(nodes, edges) {
     }
     maxX += LEFT_MARGIN;
     maxY += TOP_MARGIN;
+    contentBox = { minX: 0, minY: 0, maxX, maxY };
+    const rootPos = nodePositions.get(root.id);
+    rootCentre = rootPos
+      ? { x: rootPos.x + NODE_WIDTH / 2, y: rootPos.y + NODE_HEIGHT / 2 }
+      : null;
 
-    if (vertical) {
-      // Mobile: diagram grows to content height; canvas scrolls with page
-      diagramEl.style.position = "relative";
-      diagramEl.style.width = "";
-      diagramEl.style.height = `${maxY}px`;
-      diagramEl.style.transform = "";
-      svgEl.setAttribute("width", String(window.innerWidth));
-      svgEl.setAttribute("height", String(maxY));
-      svgEl.setAttribute("viewBox", `0 0 ${window.innerWidth} ${maxY}`);
-    } else {
-      // Desktop: absolute-positioned within the canvas
-      diagramEl.style.position = "absolute";
-      diagramEl.style.width = `${maxX}px`;
-      diagramEl.style.height = `${maxY}px`;
-      svgEl.setAttribute("width", String(maxX));
-      svgEl.setAttribute("height", String(maxY));
-      svgEl.setAttribute("viewBox", `0 0 ${maxX} ${maxY}`);
-    }
+    diagramEl.style.position = "absolute";
+    diagramEl.style.width = `${maxX}px`;
+    diagramEl.style.height = `${maxY}px`;
+    svgEl.setAttribute("width", String(maxX));
+    svgEl.setAttribute("height", String(maxY));
+    svgEl.setAttribute("viewBox", `0 0 ${maxX} ${maxY}`);
 
     // ── Draw edges ────────────────────────────────────────────────────────
-    const drawNodeWidth = vertical
-      ? Math.min(window.innerWidth - 2 * 16, 400)
-      : NODE_WIDTH;
+    const drawNodeWidth = NODE_WIDTH;
 
     // Count parallel edges per (sourceId, targetId) for offsetIndex
     const pairCounts = new Map();
@@ -410,9 +356,7 @@ export function renderArbor(nodes, edges) {
         "div",
         {
           className: ["arbor-node", modifier].filter(Boolean).join(" "),
-          style: vertical
-            ? `left:${pos.x}px;top:${pos.y}px;width:${drawNodeWidth}px`
-            : `left:${pos.x}px;top:${pos.y}px;width:${NODE_WIDTH}px`,
+          style: `left:${pos.x}px;top:${pos.y}px;width:${NODE_WIDTH}px`,
           tabIndex: "0",
           role: "link",
           "aria-label": node.title
@@ -460,4 +404,24 @@ export function renderArbor(nodes, edges) {
  */
 export function getNodePositions() {
   return nodePositions;
+}
+
+/**
+ * The node extent in world pixels. arbor-interactions.js passes this to
+ * the gesture controller, which keeps the middle of the view inside it.
+ *
+ * @returns {{minX:number, minY:number, maxX:number, maxY:number}}
+ */
+export function getContentBox() {
+  return { ...contentBox };
+}
+
+/**
+ * The centre of the root node in world pixels, or null before the first
+ * render. The home view centres it horizontally, near the top.
+ *
+ * @returns {{x:number, y:number}|null}
+ */
+export function getRootCentre() {
+  return rootCentre ? { ...rootCentre } : null;
 }

@@ -1,58 +1,13 @@
 /* ==========================================================================
    Timeline Era Headings
-   Two layouts share the .timeline-era-heading class:
-   - Horizontal (desktop): headings sit in .timeline-heading-band, a fixed band
-     at the top of the timeline container, outside .timeline-world. Each era
-     has a coloured bar under the band. A heading that does not fit its era, or
-     sits in a lower lane, has a leader line down to its bar.
-     timeline-render.js (renderEraBand) positions the pieces with inline `left`,
-     `width` and a `--lane` custom property; the lane and bar sizes come from the
-     --timeline-heading-* tokens in variables.css.
-   - Vertical (mobile): headings are placed by JS inside .timeline-inner, left of
-     the spine (the base rule below).
+   Headings sit in .timeline-heading-band, a fixed band at the top of the
+   timeline container, outside .timeline-world, at every width. Each era
+   has a coloured bar under the band. A heading that does not fit its era,
+   or sits in a lower lane, has a leader line down to its bar.
+   timeline-render.js (renderEraBand) positions the pieces with inline
+   `left`, `width` and a `--lane` custom property; the lane and bar sizes
+   come from the --timeline-heading-* tokens in variables.css.
    ========================================================================== */
-
-/* ── Vertical (mobile) headings ─────────────────────────────────────────── */
-
-/* Mobile headings are placed by renderEraHeadings (timeline-render.js) from
-   timeline-era-heading-placement.js, which estimates their size from these
-   values, so a change to padding, letter-spacing or font-size here needs the
-   matching change in that file. The font-size divides out --timeline-zoom-scale
-   so a scaled .timeline-world would not resize the text. timeline-zoom.js does
-   not set the scale in vertical mode, so the fallback of 1 applies and the size
-   is 1.125rem (--text-h4). */
-.timeline-era-heading {
-    position: absolute;
-    font-weight: var(--font-weight-bold);
-    color: var(--text-primary);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    white-space: nowrap;
-    pointer-events: none;
-    z-index: var(--z-timeline-heading-label); /* above the dots and labels */
-    line-height: var(--leading-heading);
-    padding: var(--space-xs) var(--space-sm);
-    transition: none; /* JS sets the position; an animation would lag it */
-    font-size: calc(
-        clamp(
-            var(--text-small),
-            calc(var(--text-h4) * var(--timeline-zoom-scale, 1)),
-            var(--text-h3)
-        )
-        / var(--timeline-zoom-scale, 1)
-    );
-}
-
-.timeline-era-heading.era--pre-incarnation    { color: var(--era-pre-incarnation); }
-.timeline-era-heading.era--old-testament     { color: var(--era-old-testament); }
-.timeline-era-heading.era--early-life        { color: var(--era-early-life); }
-.timeline-era-heading.era--life              { color: var(--era-life); }
-.timeline-era-heading.era--galilee-ministry  { color: var(--era-galilee-ministry); }
-.timeline-era-heading.era--judean-ministry   { color: var(--era-judean-ministry); }
-.timeline-era-heading.era--passion-week      { color: var(--era-passion-week); }
-.timeline-era-heading.era--post-passion      { color: var(--era-post-passion); }
-
-/* ── Horizontal (desktop) heading band ──────────────────────────────────── */
 
 /* Era colour for the bar and the leader. The heading text uses the primary
    text colour: the era tints are too light to read as text. The era name is
@@ -90,13 +45,16 @@
 
 .timeline-heading-band .timeline-era-heading {
     --lane: 0;
+    position: absolute;
     top: calc(var(--space-xs) + var(--lane) * var(--timeline-heading-lane-height));
-    z-index: auto;
-    padding: 0;
     font-size: var(--timeline-heading-font-size);
     font-weight: var(--font-weight-semibold);
-    line-height: var(--timeline-heading-lane-height);
     color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    white-space: nowrap;
+    pointer-events: none;
+    line-height: var(--timeline-heading-lane-height);
     transition: left var(--duration-fast) var(--ease-out);
 }
 
@@ -131,6 +89,14 @@
     display: none;
 }
 
+/* While a drag or pinch is live the band track moves with the world at
+   once; the heading, bar and leader transitions would lag behind it. */
+.diagram-viewport--gesturing .timeline-heading-band .timeline-era-heading,
+.diagram-viewport--gesturing .timeline-era-bar,
+.diagram-viewport--gesturing .timeline-era-leader {
+    transition: none;
+}
+
 /* ── Print ──────────────────────────────────────────────────────────────── */
 
 @media print {
@@ -139,9 +105,7 @@
         --timeline-era-color: var(--color-black);
     }
 
-    /* Ties the specificity of the era colour rules above, so it wins only
-       because it comes after them. */
-    .timeline-container .timeline-era-heading {
+    .timeline-heading-band .timeline-era-heading {
         color: var(--color-black);
     }
 }

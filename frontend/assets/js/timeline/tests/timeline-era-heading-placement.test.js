@@ -161,7 +161,7 @@ describe("computeEraBandLayout", () => {
 
 describe("an era that holds a wide period", () => {
   test("is as wide as its periods, and the eras after it move along", async () => {
-    const { computeEraBandLayout, computeEraHeadingPositions } = await load();
+    const { computeEraBandLayout } = await load();
     const counts = new Array(45).fill(0);
     counts[14] = 200; // 800 px, inside the Life era
     const layout = computePeriodLayout(counts);
@@ -169,46 +169,6 @@ describe("an era that holds a wide period", () => {
     const life = band.find((e) => e.era === "Life");
     assert.deepEqual([life.x, life.width], [650, 500]);
     assert.equal(band.find((e) => e.era === "GalileeMinistry").x, 1150);
-    const headings = computeEraHeadingPositions(ERA_BOUNDARIES, [], layout, 1);
-    assert.equal(headings.find((h) => h.era === "GalileeMinistry").y, 2300 + 8);
   });
 });
 
-describe("computeEraHeadingPositions (mobile layout)", () => {
-  test("headings start at a fixed left offset, at the start of their era", async () => {
-    const { computeEraHeadingPositions } = await load();
-    const result = computeEraHeadingPositions(ERA_BOUNDARIES, [], uniform, 1);
-    assert.equal(result.length, 8);
-    const early = result.find((h) => h.era === "EarlyLife");
-    assert.equal(early.x, 8);
-    assert.equal(early.y, 9 * 100 + 8);
-    assert.equal(early.tier, 0);
-  });
-
-  test("an event box over a heading moves the heading along x", async () => {
-    const { computeEraHeadingPositions } = await load();
-    const blocker = [{ era: "EarlyLife", x: 8, y: 908, width: 150, height: 30 }];
-    const result = computeEraHeadingPositions(ERA_BOUNDARIES, blocker, uniform, 1);
-    const early = result.find((h) => h.era === "EarlyLife");
-    assert.ok(early.tier > 0 || early.x !== 8, "the heading did not move");
-  });
-
-  test("every heading stays inside its era's vertical span", async () => {
-    const { computeEraHeadingPositions } = await load();
-    const result = computeEraHeadingPositions(ERA_BOUNDARIES, [], uniform, 1);
-    for (const h of result) {
-      const bounds = ERA_BOUNDARIES[h.era];
-      assert.ok(h.y >= bounds.start * 100, `${h.era} starts above its era`);
-      assert.ok(h.y <= (bounds.end + 1) * 100, `${h.era} starts below its era`);
-    }
-  });
-
-  test("invalid input returns an empty list and warns", async () => {
-    const { computeEraHeadingPositions } = await load();
-    const warnings = captureWarnings(() => {
-      assert.deepEqual(computeEraHeadingPositions(null, [], uniform, 1), []);
-      assert.deepEqual(computeEraHeadingPositions(ERA_BOUNDARIES, [], uniform, 0), []);
-    });
-    assert.equal(warnings.length, 2);
-  });
-});

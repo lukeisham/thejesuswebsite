@@ -13,12 +13,11 @@ const LAYOUT_MODULE = path.resolve(__dirname, "..", "..", "cluster-logic", "peri
 
 let getEraWorldBounds;
 let computePanForEra;
-let clampPan;
 let computePeriodLayout;
 let uniform;
 
 before(async () => {
-  ({ getEraWorldBounds, computePanForEra, clampPan } = await import(pathToFileURL(MODULE).href));
+  ({ getEraWorldBounds, computePanForEra } = await import(pathToFileURL(MODULE).href));
   ({ computePeriodLayout } = await import(pathToFileURL(LAYOUT_MODULE).href));
   uniform = computePeriodLayout(new Array(45).fill(0));
 });
@@ -123,30 +122,3 @@ describe("TimelineTransform — computePanForEra", () => {
   });
 });
 
-describe("TimelineTransform — clampPan", () => {
-  test("passes through a safe pan value", () => {
-    const clamped = clampPan(-500, 0, 1.0, 3800);
-    assert.strictEqual(clamped.panX, -500);
-    assert.strictEqual(clamped.panY, 0);
-  });
-
-  test("clamps panX away from left edge when too far left", () => {
-    // worldWidth=3800, scale=1.0, scaledWorld=3800
-    // minPanX = -3800 * 0.9 = -3420
-    const clamped = clampPan(-5000, 0, 1.0, 3800);
-    assert.strictEqual(clamped.panX, -3420);
-  });
-
-  test("clamps panX away from right edge when too far right", () => {
-    // maxPanX = 3800 * 0.1 = 380
-    const clamped = clampPan(2000, 0, 1.0, 3800);
-    assert.strictEqual(clamped.panX, 380);
-  });
-
-  test("scale affects the clamp bounds", () => {
-    // At scale 2.0, scaledWorld = 7600
-    // minPanX = -7600 * 0.9 = -6840
-    const clamped = clampPan(-7000, 0, 2.0, 3800);
-    assert.strictEqual(clamped.panX, -6840);
-  });
-});

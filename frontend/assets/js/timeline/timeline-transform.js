@@ -19,7 +19,8 @@
  *   - timeline-data.js     (ERA_BOUNDARIES, period indices)
  *   - cluster-logic/period-layout.js (the layout that the era functions take;
  *     timeline-nav.js passes the drawn one from timeline-render.js)
- *   - timeline-zoom.js     (`setTransform` calls `clampPan`)
+ *   - timeline-zoom.js     (`setTransform` applies the pan; the gesture
+ *     controller clamps it to the content box)
  *
  * @module timeline/timeline-transform
  */
@@ -91,33 +92,4 @@ export function computePanForEra(eraKey, layout, viewportWidth, scale) {
   const panY = 0;
 
   return { panX, panY };
-}
-
-/**
- * Clamp a pan offset so the world remains at least partially visible within
- * the viewport — never pan so far that the entire world is off-screen.
- *
- * The world extends horizontally from 0 to worldWidth pixels (at scale 1).
- * After clamping, at least one edge of the world will be inside or touching
- * the viewport.
- *
- * @param {number} panX        — proposed pan X
- * @param {number} panY        — proposed pan Y
- * @param {number} scale       — current zoom scale
- * @param {number} worldWidth  — total world width in base pixels (at scale 1)
- * @returns {{ panX: number, panY: number }}
- */
-export function clampPan(panX, panY, scale, worldWidth) {
-  // At the current scale, the world spans worldWidth * scale viewport pixels.
-  // Pan must keep at least some portion visible — don't pan past the edges.
-  const scaledWorld = worldWidth * scale;
-
-  // Allow panning up to 90% past the left edge so a sliver stays visible.
-  const minPanX = -scaledWorld * 0.9;
-  const maxPanX = worldWidth * 0.1; // keep a sliver of the right edge
-
-  return {
-    panX: Math.max(minPanX, Math.min(maxPanX, panX)),
-    panY: panY,
-  };
 }

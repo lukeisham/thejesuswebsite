@@ -203,17 +203,6 @@ describe(`${GUIDE} row 3: offset code uses the geometry constants`, () => {
       );
     });
 
-    test(`${rel} does not repeat the vertical left formula`, () => {
-      const code = blankComments(read(rel));
-      const m = /calc\(\s*50%\s*\+\s*\$\{[^}]*\/\s*2\s*\}\s*px/.exec(code);
-      assert.equal(
-        m,
-        null,
-        `${GUIDE} row 3: ${rel}:${m ? lineOf(code, m.index) : 0} halves an offset inline inside calc(50% + ...px). ` +
-          `Call crossAxisToVerticalLeftPx() from frontend/assets/js/cluster-logic/timeline-offsets.js.`,
-      );
-    });
-
     test(`${rel} has no bare 280`, () => {
       assert.ok(exists(rel), `${GUIDE} row 3: ${rel} does not exist. Update OFFSET_FILES.`);
       if (BARE_280_EXCEPTIONS[rel]) return;
@@ -464,61 +453,46 @@ describe(`${GUIDE} row 7: era dividers and spine in the editor`, () => {
   });
 });
 
-// ── Row 8: script and stylesheet agree on the mobile breakpoint ──────────────
+// ── Row 8: no second layout by width ─────────────────────────────────────────
 
-describe(`${GUIDE} row 8: the mobile breakpoint is one value`, () => {
-  const QUERY_FILES = [
-    "frontend/assets/js/timeline/timeline-render.js",
-    "frontend/assets/js/timeline/timeline-zoom.js",
-    "frontend/assets/js/timeline/timeline-nav.js",
+describe(`${GUIDE} row 8: no second layout by width`, () => {
+  const SCRIPT_DIRS = [
+    "frontend/assets/js/timeline",
+    "frontend/assets/js/cluster-logic",
   ];
   const CSS_FILES = [
     "frontend/assets/css/pages/timeline.css",
     "frontend/assets/css/pages/timeline/timeline-dots.css",
     "frontend/assets/css/pages/timeline/timeline-labels.css",
     "frontend/assets/css/pages/timeline/timeline-detail-panel.css",
+    "frontend/assets/css/components/timeline-era-headings.css",
   ];
 
-  function mobileQuery(rel) {
-    const m = /const MOBILE_QUERY\s*=\s*"([^"]+)"/.exec(blankComments(read(rel)));
-    assert.ok(m, `${GUIDE} row 8: ${rel} has no MOBILE_QUERY constant.`);
-    return m[1];
-  }
-
-  function mobileMaxWidth(rel) {
-    const m = /^\(max-width:\s*(\d+)px\)$/.exec(mobileQuery(rel));
-    assert.ok(m, `${GUIDE} row 8: MOBILE_QUERY in ${rel} is not a "(max-width: Npx)" query.`);
-    return Number(m[1]);
-  }
-
-  test("every MOBILE_QUERY is the same string", () => {
-    const first = mobileQuery(QUERY_FILES[0]);
-    for (const rel of QUERY_FILES.slice(1)) {
-      assert.equal(
-        mobileQuery(rel),
-        first,
-        `${GUIDE} row 8: MOBILE_QUERY in ${rel} differs from the one in ${QUERY_FILES[0]}. The page would build one layout in one module and another in the next.`,
-      );
+  for (const dir of SCRIPT_DIRS) {
+    for (const rel of jsFilesUnder(dir)) {
+      test(`${rel} has no MOBILE_QUERY`, () => {
+        const code = blankComments(read(rel));
+        const m = /\bMOBILE_QUERY\b/.exec(code);
+        assert.equal(
+          m,
+          null,
+          `${GUIDE} row 8: ${rel}:${m ? lineOf(code, m.index) : 0} names MOBILE_QUERY. ` +
+            `The timeline is one layout at every width; a phone drags the same diagram.`,
+        );
+      });
     }
-  });
+  }
 
   for (const rel of CSS_FILES) {
-    test(`${rel} uses the breakpoint of MOBILE_QUERY`, () => {
-      const breakpoint = mobileMaxWidth(QUERY_FILES[0]);
+    test(`${rel} has no --vertical layout class`, () => {
       const css = blankComments(read(rel));
-      const queries = [...css.matchAll(/@media\s*\(\s*(max|min)-width:\s*(\d+)px\s*\)/g)];
-      assert.ok(
-        queries.some((m) => m[1] === "max"),
-        `${GUIDE} row 8: ${rel} has no max-width media query, so it no longer styles the layout that MOBILE_QUERY selects.`,
+      const m = /--vertical\b/.exec(css);
+      assert.equal(
+        m,
+        null,
+        `${GUIDE} row 8: ${rel}:${m ? lineOf(css, m.index) : 0} styles a --vertical layout. ` +
+          `The timeline is one layout at every width.`,
       );
-      for (const m of queries) {
-        const expected = m[1] === "max" ? breakpoint : breakpoint + 1;
-        assert.equal(
-          Number(m[2]),
-          expected,
-          `${GUIDE} row 8: ${rel}:${lineOf(css, m.index)} has a ${m[1]}-width media query of ${m[2]}px, but MOBILE_QUERY in ${QUERY_FILES[0]} needs ${expected}px.`,
-        );
-      }
     });
   }
 });
@@ -709,8 +683,6 @@ describe(`${GUIDE} row 12: the era-to-class conversion is only in admin-era-util
 describe(`${GUIDE} row 13: timeline size tokens equal their JS constants`, () => {
   const FRONTEND_TOKENS = "frontend/assets/css/base/variables.css";
   const PAIRS = [
-    { token: "--timeline-dot-size", file: "frontend/assets/js/timeline/timeline-render.js", constant: "DOT_BOX_PX" },
-    { token: "--timeline-dot-size", file: "frontend/assets/js/timeline/timeline-era-heading-placement.js", constant: "DOT_SIZE" },
     { token: "--timeline-canvas-height", file: "frontend/assets/js/timeline/timeline-geometry.js", constant: "TIMELINE_CANVAS_HEIGHT_PX" },
     { token: "--timeline-container-min-height", file: "frontend/assets/js/timeline/timeline-render.js", constant: "CONTAINER_MIN_HEIGHT" },
   ];

@@ -5,9 +5,8 @@
    pages/timeline/ and components/timeline-era-headings.css style the pieces
    it adds. The files under pages/timeline/ load after this one (see
    evidence/timeline/*.html) and override it at equal specificity.
-   The 767px breakpoint of each timeline stylesheet must match MOBILE_QUERY in
-   timeline-render.js, timeline-zoom.js and timeline-nav.js, which decide when
-   the vertical layout is built.
+   Below 768px the container takes the phone diagram height; the layout
+   inside it is the same at every width.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -43,19 +42,19 @@
 }
 
 /* -------------------------------------------------------------------------
-   Timeline Container — Zoom/Pan Canvas (Arbor-style)
+   Timeline Container — Zoom/Pan Canvas
+   The container is the .diagram-viewport box (diagram-viewport.css): it
+   clips, takes every pointer gesture, and shows the focus ring.
    ------------------------------------------------------------------------- */
 
 .timeline-container {
-    overflow: hidden;
     position: relative;
     /* .timeline-world is absolutely positioned, so without a reserved
-       min-height overflow:hidden clips content and .timeline-controls
-       overlaps it. CONTAINER_MIN_HEIGHT in timeline-render.js must equal
-       --timeline-container-min-height, or its clipping warning checks the wrong
-       height (guide row 13). Mirrors .arbor-canvas. */
+       min-height the clip cuts content and .timeline-controls overlaps it.
+       CONTAINER_MIN_HEIGHT in timeline-render.js must equal
+       --timeline-container-min-height, or its clipping warning checks the
+       wrong height (guide row 13). Mirrors .arbor-canvas. */
     min-height: var(--timeline-container-min-height);
-    cursor: grab;
     padding: var(--space-xl) 0 var(--space-3xl);
     background-color: var(--bg-primary);
     background-image: radial-gradient(
@@ -66,26 +65,22 @@
     background-size: var(--timeline-grid-size) var(--timeline-grid-size);
 }
 
-.timeline-container:active {
-    cursor: grabbing;
-}
-
 /* The era heading band (timeline-era-headings.css) covers the top of the
-   container, so the dots start below it. The vertical (mobile) layout has no
-   band. */
-.timeline-container:not(.timeline-container--vertical) {
+   container, so the dots start below it. */
+.timeline-container {
     padding-top: calc(var(--space-xl) + var(--timeline-heading-band-height));
 }
 
 /* -------------------------------------------------------------------------
-   Timeline World — Transform Wrapper (for Arbor-style zoom/pan)
-   timeline-zoom.js writes the inline transform and --timeline-zoom-scale.
+   Timeline World — Transform Wrapper
+   The gesture controller writes the inline transform through
+   timeline-zoom.js, which also publishes --timeline-zoom-scale. The
+   transform origin and transition are .diagram-world's
+   (diagram-viewport.css).
    ------------------------------------------------------------------------- */
 
 .timeline-world {
     position: absolute;
-    transform-origin: 0 0;
-    transition: transform var(--duration-fast) var(--ease-out);
 }
 
 /* -------------------------------------------------------------------------
@@ -99,7 +94,7 @@
 
 /* -------------------------------------------------------------------------
    Zoom Controls (matching .arbor-controls)
-   Added by timeline-render.js in horizontal mode only. --z-timeline-controls
+   Added by timeline-zoom.js at every width. --z-timeline-controls
    keeps them above the era heading band (--z-timeline-heading) and the dots.
    ------------------------------------------------------------------------- */
 
@@ -182,61 +177,10 @@
         padding: var(--space-sm) var(--space-md);
     }
 
-    /* ---------------------------------------------------------------------
-       Vertical mode — spine runs top-to-bottom, natural page scroll.
-       timeline-render.js adds the --vertical classes when MOBILE_QUERY
-       matches.
-       --------------------------------------------------------------------- */
-
-    .timeline-container--vertical {
-        overflow-x: visible;
-        overflow-y: visible;
-        cursor: default;
-    }
-
-    .timeline-container--vertical:active {
-        cursor: default;
-    }
-
-    /* timeline-zoom.js does not scale the world on mobile, so the
-       counter-scaled sizes in timeline-line-stability.css use their fallback
-       of 1. */
-    .timeline-world {
-        transform: none;
-        transition: none;
-        /* Absolute above, which would collapse the width:100% vertical inner
-           built by timeline-render.js to 0 and leave the container at its
-           min-height. In flow, the container grows to the full height of the
-           vertical layout. */
-        position: relative;
-    }
-
-    .timeline-controls {
-        display: none;
-    }
-
-    .timeline-inner--vertical {
-        width: 100%;
+    /* A phone shows the same draggable diagram as a desktop, in a box
+       tall enough to drag in; the controls stay. */
+    .timeline-container {
+        height: var(--diagram-viewport-height);
         min-height: 0;
-    }
-
-    /* buildVerticalLayout (timeline-render.js) sets the spine height inline. */
-    .timeline-spine--vertical {
-        top: 0;
-        left: 50%;
-        width: var(--timeline-rule-width);
-        transform: translateX(-50%);
-    }
-
-    /* The doubled class beats the counter-scaled `width` of
-       timeline-line-stability.css, which loads after this file. With one
-       class the divider would be 1px wide. */
-    .timeline-era-marker.timeline-era-marker--vertical {
-        top: auto;
-        bottom: auto;
-        left: 0;
-        right: 0;
-        width: auto;
-        height: 1px;
     }
 }

@@ -115,7 +115,7 @@ Labels for keywords, search result types and the timeline tooltip category. Dist
 
 ### §8.7 Timeline
 
-One horizontal timeline on `/evidence/timeline/`, plus one page per era (`/evidence/timeline/<era>.html`, which starts with that era active). On narrow screens it becomes vertical.
+One horizontal timeline on `/evidence/timeline/`, plus one page per era (`/evidence/timeline/<era>.html`, which starts with that era active). Every width shows the same diagram.
 
 | Part | Rule |
 |---|---|
@@ -123,15 +123,15 @@ One horizontal timeline on `/evidence/timeline/`, plus one page per era (`/evide
 | Spine | `2px` line, `--border-strong`, at vertical center |
 | Era markers | `1px` vertical lines at each era boundary, `--border` at `0.6` opacity, no label (Era Headings carry the labels). Spine and markers keep their thickness at every zoom level and never go thinner than `1px` |
 | Dots | `10px` circles with a `1px solid var(--bg-surface)` ring. Fill: the era token (`era--<kebab>` class); `--accent` when no era. Hover: `scale(1.3)` and a `4px` halo. Every dot of the same period glows with it |
-| Labels | Event title (`--text-2xs`, weight 500, two lines at most, at most `100px` wide) starting just right of its dot, with a muted meta line. If that spot is taken the label tries the left side, then moves up or down and gets a **leader line** (1px, `--text-muted`) from the start of its name to the dot. A label never covers a dot or another label. In a crowded period a label shrinks to one line or hides. In a dense period (more than 10 events) labels hide below `2.8×` and show one truncated title line, with no meta line, from `2.8×`; on mobile they always show that line. The admin editor places titles with the same code |
+| Labels | Event title (`--text-2xs`, weight 500, two lines at most, at most `100px` wide) starting just right of its dot, with a muted meta line. If that spot is taken the label tries the left side, then moves up or down and gets a **leader line** (1px, `--text-muted`) from the start of its name to the dot. A label never covers a dot or another label. In a crowded period a label shrinks to one line or hides. In a dense period (more than 10 events) labels hide below `2.8×` and show one truncated title line, with no meta line, from `2.8×`. The admin editor places titles with the same code |
 | Tooltip | After a 200ms hover: title, location, category badge, verse |
 | Tokens | Sizes and layers come from `variables.css` (`--timeline-*`, `--z-timeline-*`). `--timeline-dot-size`, `--timeline-canvas-height` and `--timeline-container-min-height` equal numbers in the timeline scripts, and the admin editor repeats the dot, label, grid and rule sizes in `timeline-tokens.css`. Both rules are in `setup/ARCHITECTURE/timeline.md` rows 13 and 14. The admin timeline files use `--admin-*` tokens for control height, panel width, focus ring, type sizes and layers |
 | Detail panel | Click, or `Enter` / `Space` on a focused dot: §8.11 |
-| Zoom (≥768px) | Two icon buttons, zoom in and zoom out, no reset. Range `0.3×` to `3.0×`, step `1.25×`. Drag with mouse or touch to pan. No scrollbar |
+| Zoom | Three icon buttons: zoom out, Back to start, zoom in. Range `0.3×` to `3.0×`, step `1.25×` about the middle of the view. Drag with mouse, finger or pen to pan; pinch to zoom; a plain vertical wheel scrolls the page, Ctrl/Cmd wheel zooms, sideways wheel pans. Keys while the focus is in the diagram: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. The middle of the view stays on the diagram. No scrollbar |
 | Stacks (zoomed out) | Events within `44px` on screen along the time axis gather in a column of dots, `13px` apart, at their mean position, with a count badge (`.timeline-stack`, a button) on top. Below `0.6×` events sit in stacks; from `1.0×` (the default) each event sits exactly where the admin put it; in between each moves from its stack spot to its exact spot. A column shows at most 8 dots; its badge counts every event. Titles of stacked events are hidden. A click, `Enter` or `Space` on a stack zooms to at most `2×`, centres its events and the spine, and the stack dissolves. The admin editor never stacks |
-| Wide periods | A period is `100px` wide. A dense period fills columns of 10 dots, `40px` apart with rows `16px` apart, and is as wide as its columns. On mobile it takes one event per `24px` row. Only periods in or near the view hold dots; a keyboard focus pans the view to follow |
+| Wide periods | A period is `100px` wide. A dense period fills columns of 10 dots, `40px` apart with rows `16px` apart, and is as wide as its columns. Only periods in or near the view hold dots; a keyboard focus pans the view to follow |
 | Era chips | Filter Chips (§8.10) do two things at once. They fade dots and labels outside the era to `0.15` opacity, and they move the view to center that era at `1.0×`. "All Eras" clears the fade and resets to `1.0×`, unpanned |
-| Mobile (<768px) | The spine runs top to bottom, labels sit left and right of it, and the page scrolls normally. No zoom controls and no pan. A chip click scrolls the first dot of that era into view |
+| Mobile (<768px) | The same diagram in a `70svh` box (`--diagram-viewport-height`), with the zoom controls. A chip click centres that era, as on a desktop |
 | Empty state | "No events in this period." |
 | Admin | The timeline editor (§13.2) uses the same look in admin tokens, on desktop only |
 
@@ -152,7 +152,7 @@ Category rules come after era rules (CSS-5). Keep `timeline/timeline-dots.css` a
 | Element | `<h3 class="timeline-era-heading">` in a **band** at the top of the timeline canvas (`--timeline-heading-band-height`), outside the zoomed world, so the dots never sit under a heading. Uppercase, `letter-spacing: 0.08em`, `--timeline-heading-font-size`, weight 600, `--text-primary`, no pointer events |
 | Size | Fixed at every zoom level. The era colour is on a `--timeline-heading-bar-height` bar under the band that spans the era, not on the text (the era tints are too light to read as text) |
 | Lanes | A heading takes the first of three lanes where it fits. A heading that is wider than its era, or that sits in a lower lane, gets a 2px leader line in the era colour down to its bar |
-| Mobile (<768px) | Headings sit to the **left** of the vertical spine, at the era's start, and keep the older scaled style |
+| Mobile (<768px) | The same band as a desktop |
 | Print | Black |
 
 ### §8.8 Map
@@ -162,7 +162,7 @@ Category rules come after era rules (CSS-5). Keep `timeline/timeline-dots.css` a
 | Overview | A grid of map cards, `repeat(auto-fill, minmax(280px, 1fr))`, gap `--card-gap`. One column below `768px` |
 | Detail | The map image sits in a viewport with a `1px solid var(--border)` border, `--radius-md`, and a `--bg-surface-alt` fill |
 | Pins | `16px` circle, `2px solid var(--bg-surface)` ring, label chip below (`--text-2xs`, `--bg-surface`, `1px` border, `--radius-sm`). Colouring follows the Timeline scheme (§8.7): era-token fill, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
-| Zoom | Buttons zoom in, zoom out and reset. Keys `+` or `=` zoom in, `-` zooms out, `0` resets. Range `0.5×` to `3.0×`, step `0.25×`. Reset goes to `1.0×` and re-centres the pan. Drag to pan; the pan stops at `500px` in each direction |
+| Zoom | Buttons zoom out, Back to start and zoom in, about the middle of the view. Keys while the focus is in the diagram: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. Range `0.5×` to `3.0×`, step `1.25×`. Back to start returns to the opening view (a zoom page opens zoomed on the middle). Drag or pinch the picture and pins together; the middle of the view stays on the picture |
 | Tooltip | After a 200ms hover: pin label and the linked evidence title. It sits beside the pointer in window coordinates, flips at the right and bottom edge, and never leaves the window; the same on every map page, for mouse and touch |
 | Click a pin | Opens the evidence page in a new tab |
 

@@ -158,11 +158,10 @@ export function renderRegion(map) {
     // Render pins, fanning out any that cluster at near-identical coordinates.
     // Offsets are computed in the same percentage-space as pin.x/pin.y, so
     // they need no knowledge of the image's rendered pixel size (which may
-    // not be known yet — mapImageEl.src above loads asynchronously) and
-    // automatically scale alongside the pins layer's own zoom
-    // scale()/translate() transform (see maps-interactions.js applyTransform()),
-    // since that transform scales this whole layer's coordinate space,
-    // left/top-positioned children included.
+    // not be known yet — mapImageEl.src above loads asynchronously). The
+    // pins sit in the same .map-world as the picture, so the gesture
+    // controller's transform moves and scales both together, and pins
+    // grow with the map zoom.
     pinsLayer.innerHTML = "";
     const pins = map.pins || [];
     let offsets = [];
@@ -371,9 +370,8 @@ export async function initFromDataAttributes() {
   // embedded snapshot is only as fresh as the last deploy, so always
   // check for changes after first paint and re-render if the map
   // actually changed. Not awaited. Re-renders via renderRegion only —
-  // it clears and refills #map-pins in place, so the pin listeners
-  // setupInteractions() already delegated onto that persistent element
-  // keep working without needing to be re-wired.
+  // it clears and refills #map-pins in place inside the persistent
+  // .map-world, so the pin listeners and the reader's view both survive.
   revalidateInBackground({
     embeddedData: mapData,
     fetchLive: () => fetchMapByKey(mapKey),

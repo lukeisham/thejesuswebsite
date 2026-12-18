@@ -1,0 +1,39 @@
+/* ==========================================================================
+   Diagram Viewport
+   The shared pan and zoom box of the timeline, arbor and map diagrams.
+   diagram-gestures/pan-zoom.js writes the transform on .diagram-world and
+   adds .diagram-viewport--gesturing to the viewport while a drag or pinch
+   is live; the pages link this file beside their own diagram stylesheet.
+   ========================================================================== */
+
+.diagram-viewport {
+    /* The controller takes every pointer gesture on the box: without this
+       the browser scrolls or zooms the page instead of firing pointermove. */
+    touch-action: none;
+    user-select: none;
+    /* Clip, not hidden: a hidden box is still scrollable, so the browser
+       would scroll it to a focused dot, node or pin and shift the diagram
+       a second time. The controller pans to a focused item itself. */
+    overflow: clip;
+    cursor: grab;
+}
+
+.diagram-viewport:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.diagram-viewport--gesturing {
+    cursor: grabbing;
+}
+
+.diagram-world {
+    transform-origin: 0 0;
+    /* Buttons, keys and Back to start move smoothly; a live gesture does
+       not, or the diagram lags behind the fingers. */
+    transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.diagram-viewport--gesturing .diagram-world {
+    transition: none;
+}

@@ -26,6 +26,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `getMaps`, `getMapByKey`, `readEmbeddedData` | `export` | Public data access |
 | `delegate`, `createElement`, `batchWrite`, `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `computePinOffsets` | `export` | Visual placement |
+| `mountPanZoom` | `export` | Diagram gestures |
 | `AdminMapsClusterPins` | `global` | Visual placement |
 | `AdminEraUtils` | `global` | Timeline |
 | `Admin` | `global` | Admin shell |

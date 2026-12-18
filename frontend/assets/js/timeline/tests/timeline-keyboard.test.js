@@ -60,9 +60,9 @@ class FakeElement {
     this.textContent = "";
     this.clientWidth = 1000;
     this.clientHeight = 600;
-    this.offsetWidth = 40;
     this.offsetHeight = 14;
     this.offsetTop = 0;
+    this.offsetLeft = 0;
     const names = () => this.className.split(" ").filter(Boolean);
     this.classList = {
       contains: (name) => names().includes(name),
@@ -73,6 +73,12 @@ class FakeElement {
         this.className = (on ? [...rest, name] : rest).join(" ");
       },
     };
+  }
+  // The drawn world width the gesture controller clamps to is the inner
+  // element's inline width; other elements keep a label's width.
+  get offsetWidth() {
+    const width = parseFloat(this.style.width);
+    return Number.isFinite(width) ? width : 40;
   }
   get isConnected() {
     return this === document.body || Boolean(this.parent?.isConnected);
@@ -183,10 +189,10 @@ describe("timeline keyboard panning", () => {
     element("detail-panel").hidden = true;
     element("timeline-data").textContent = JSON.stringify(EVENTS);
     globalThis.window = {
-      matchMedia: () => ({ matches: false }),
       addEventListener() {},
       innerWidth: 1000,
     };
+    delete globalThis.ResizeObserver;
     globalThis.requestAnimationFrame = (fn) => {
       fn();
       return 0;

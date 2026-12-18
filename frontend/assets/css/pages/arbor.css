@@ -1,6 +1,8 @@
 /* ==========================================================================
    Arbor Diagram
-   Canvas container, zoom/pan, mobile vertical flow, and print.
+   Canvas container, zoom/pan, phone height, and print. The canvas is the
+   .diagram-viewport box (diagram-viewport.css) and the diagram its
+   .diagram-world.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -18,12 +20,6 @@
         transparent 1px
     );
     background-size: 24px 24px;
-    overflow: hidden;
-    cursor: grab;
-}
-
-.arbor-canvas:active {
-    cursor: grabbing;
 }
 
 /* -------------------------------------------------------------------------
@@ -32,8 +28,6 @@
 
 .arbor-diagram {
     position: absolute;
-    transform-origin: 0 0;
-    transition: transform var(--duration-fast) var(--ease-out);
 }
 
 /* -------------------------------------------------------------------------
@@ -55,45 +49,15 @@
 }
 
 /* -------------------------------------------------------------------------
-   Mobile Vertical Flow (< 768px)
-   Nodes stack top-to-bottom, full-width, page-scrollable.
-   Dot-grid retained; zoom controls hidden; pan-drag disabled.
+   Phone
+   The same draggable diagram as a desktop, in a box tall enough to drag
+   in; the controls stay.
    ------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
     .arbor-canvas {
-        overflow: visible;
-        height: auto;
-        min-height: auto;
-        cursor: default;
-    }
-
-    .arbor-canvas:active {
-        cursor: default;
-    }
-
-    .arbor-diagram {
-        position: relative;
-        transform: none;
-        transition: none;
-    }
-
-    .arbor-node {
-        max-width: calc(100vw - 2 * var(--space-md));
-    }
-
-    .arbor-node:hover {
-        transform: none;
-    }
-
-    /* Hide zoom/pan controls in vertical mode */
-    .arbor-controls {
-        display: none;
-    }
-
-    /* SVG edges stay visible */
-    .arbor-edges {
-        position: absolute;
+        height: var(--diagram-viewport-height);
+        min-height: 0;
     }
 }
 

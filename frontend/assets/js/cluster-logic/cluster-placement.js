@@ -1,9 +1,9 @@
 /**
  * Timeline cluster placement module.
  *
- * Pure, DOM-free module that assigns vertical (or horizontal in vertical mode)
- * offsets to events that share a timeline period. A period stacks them in one
- * column centred on the spine; a dense period fills several columns.
+ * Pure, DOM-free module that assigns cross-axis offsets to events that
+ * share a timeline period. A period stacks them in one column centred on
+ * the spine; a dense period fills several columns.
  *
  * Called by timeline-render.js and, through
  * cluster-logic-bridge/timeline-bridge.js, by the admin timeline-events.js.
@@ -53,8 +53,8 @@ const FAN_SPREAD = 6;
  *
  * @param {Map<string, Array>} groupedEvents  - Map from period → events array
  * @param {number}             pxPerPeriod    - sets the density tier
- * @param {{rowsPerColumn:number, columnPitchPx:number}} [options] - columns of a
- *   dense period; the vertical layout passes `DENSE_ROW_OPTIONS`
+ * @param {{rowsPerColumn:number, columnPitchPx:number}} [options] - columns
+ *   of a dense period
  * @returns {Map<string, Array<{event: Object, yOffset: number, xFan: number}>>}
  *   Map from period → array of positioned event descriptors.
  */

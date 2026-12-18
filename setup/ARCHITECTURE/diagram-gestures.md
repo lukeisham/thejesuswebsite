@@ -1,0 +1,33 @@
+# Diagram gestures
+
+A reader drags, pinches and keys the timeline, arbor and map diagrams the same way, so no diagram invents its own gestures and a phone shows the same diagram as a desktop.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Pointer, wheel and keyboard actions on a diagram box | `user action` | Visitor |
+| Content box, home view and scale limits | `export` | Timeline, Arbor, Maps |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `mountPanZoom` | `export` | Timeline, Arbor, Maps |
+| `.diagram-viewport`, `.diagram-world` | `class` | Timeline, Arbor, Maps |
+
+## 3. Uses
+
+None.
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-diagram-gestures.test.js` covers rows 1 to 3 by text scan. Behaviour tests: `frontend/assets/js/diagram-gestures/tests/pan-zoom.test.js`, `pan-zoom-math.test.js` and `pan-zoom-keyboard.test.js` cover rows 4 and 5.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The timeline, arbor and map scripts move their diagram only through `mountPanZoom`. None of them adds its own drag or wheel listener (mousedown, mouseup, touchstart, touchmove, touchend, wheel; a hover mousemove for a tooltip is not a drag) | Timeline, Arbor, Maps | One diagram drags, pinches or wheels differently from the others, and a fix to one misses the rest |
+| 2 | `.diagram-viewport` keeps `touch-action: none` and `overflow: clip` in `diagram-viewport.css` | Timeline, Arbor, Maps | The browser takes the gesture to scroll or zoom the page, or scrolls the box to a focused item and shifts the diagram a second time |
+| 3 | Each timeline, arbor and map detail page links `diagram-viewport.css` and carries the `diagram-viewport` class on its diagram box | Timeline, Arbor, Maps | The box takes no gesture, or the focus ring and clip are missing, on that page only |
+| 4 | Each pointer action has a key: arrows pan, `+` and `-` zoom, `0` and `Home` go back to the start, while the focus is in the diagram. A key with Ctrl or Cmd is left to the browser | Timeline, Arbor, Maps | A reader with a keyboard cannot reach part of a diagram |
+| 5 | A press under the drag threshold stays a click, so it still reaches the dot, node or pin under it. A drag swallows the click it ends with | Timeline, Arbor, Maps | A tap opens nothing, or a drag opens the item it started on |

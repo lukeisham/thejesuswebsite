@@ -1,5 +1,5 @@
 /**
- * Label layout for the horizontal timeline.
+ * Label layout for the timeline.
  *
  * Pure, DOM-free. Each node (a dot) gets a label that starts just to the right
  * of the dot. When that spot is taken, the label tries the left side, then
@@ -12,8 +12,7 @@
  * (frontend/assets/js/timeline/timeline-render.js) and the admin editor
  * (admin/assets/js/admin-timeline/timeline-events.js, through
  * cluster-logic-bridge/timeline-bridge.js) call the same functions,
- * so a title sits where the editor showed it. The vertical (mobile) layout has
- * its own label code.
+ * so a title sits where the editor showed it.
  *
  * @module cluster-logic/cluster-label-layout
  */

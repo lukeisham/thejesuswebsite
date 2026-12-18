@@ -29,7 +29,8 @@ An admin links evidence items into a network. The editor and the public page dra
 | :-- | :-- | :-- |
 | `computeEdgePath`, `AdminArborComputeEdgePath` | `export` | Visual placement |
 | `getArbor`, `readEmbeddedData` | `export` | Public data access |
-| `delegate`, `batchWrite`, `createElement`, `throttle`, `debounce`, `formatVerse` | `export` | Public DOM helpers, Public text helpers |
+| `delegate`, `batchWrite`, `createElement`, `formatVerse` | `export` | Public DOM helpers, Public text helpers |
+| `mountPanZoom` | `export` | Diagram gestures |
 | `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |

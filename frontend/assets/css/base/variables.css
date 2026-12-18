@@ -112,6 +112,11 @@
     --figure-standard-height: 480px;
     --figure-mobile-max-height: 70vh;
 
+    /* Phone height of a pan and zoom diagram box (timeline, arbor). svh
+       does not change when the phone address bar hides, so the box does
+       not jump while a reader drags it. */
+    --diagram-viewport-height: 70svh;
+
     /* -------------------------------------------------------------------------
        Breakpoints
        CSS custom properties cannot be used directly in @media query conditions
@@ -238,7 +243,6 @@
         together, or the drawn dots and the computed positions drift apart.
         ------------------------------------------------------------------------- */
 
-    /* equals DOT_BOX_PX (timeline-render.js) and DOT_SIZE (timeline-era-heading-placement.js) */
     --timeline-dot-size: 10px;
     --timeline-hit-area: 44px;
     /* equals the compact-tier SPACING in cluster-placement.js */

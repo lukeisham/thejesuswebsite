@@ -1,23 +1,27 @@
 /**
  * Arbor interactions module.
  *
- * Handles node hover → tooltip, node click → navigation, zoom in/out/reset,
- * and pan via mouse/touch drag. Uses event delegation (JS-6).
+ * Handles node hover → tooltip and node click → navigation. Drag, pinch,
+ * wheel and keys belong to the shared gesture controller
+ * (diagram-gestures/pan-zoom.js), mounted here on the canvas; the zoom
+ * buttons call it, and a press on a node can become a drag while a press
+ * under the threshold stays a click. Uses event delegation (JS-6).
  *
  * @module arbor/arbor-interactions
  */
 
-import { delegate, batchWrite } from "../utils/dom.js";
-import { throttle, debounce } from "../utils/debounce.js";
+import { delegate } from "../utils/dom.js";
 import { formatVerse } from "../utils/format.js";
 import {
   init as renderInit,
   showLoading,
   showEmpty,
   renderArbor,
-  isVerticalMode,
+  getContentBox,
+  getRootCentre,
 } from "./arbor-render.js";
-import { fetchArborGraph, buildGraph } from "./arbor-data.js";
+import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
+import { fetchArborGraph } from "./arbor-data.js";
 import { readEmbeddedData } from "../api.js";
 import { showToast } from "../utils/toasts.js";
 import { revalidateInBackground } from "../utils/data-revalidation.js";
@@ -38,34 +42,36 @@ let zoomInBtn = null;
 let zoomOutBtn = null;
 let zoomResetBtn = null;
 
-// ─── Zoom State ────────────────────────────────────────────────────────────────
+/** @type {Array|null} Nodes of the last render, for revalidation */
+let savedNodes = null;
+
+/** @type {Array|null} Edges of the last render, for revalidation */
+let savedEdges = null;
+
+// ─── Zoom ──────────────────────────────────────────────────────────────────────
 
 const ZOOM_MIN = 0.05;
 const ZOOM_MAX = 1.0;
 const ZOOM_FACTOR = 1.25;
 
-let zoomLevel = 1.0;
+/** The mounted gesture controller, or null before the first render. */
+let controller = null;
 
-// ─── Pan State ─────────────────────────────────────────────────────────────────
-
-let translateX = 0;
-let translateY = 0;
-let isPanning = false;
-let panStartX = 0;
-let panStartY = 0;
-let panOriginX = 0;
-let panOriginY = 0;
-
-// ─── Layout mode tracking (for breakpoint-crossing re-render) ────────────────
-
-/** @type {boolean} */
-let currentVerticalMode = false;
-
-/** @type {Array|null} Saved nodes for re-render on resize */
-let savedNodes = null;
-
-/** @type {Array|null} Saved edges for re-render on resize */
-let savedEdges = null;
+/**
+ * The home view: the root node centred horizontally and near the top, at
+ * scale 1. Read from the canvas size each time, so Back to start after a
+ * rotation centres the root in the new box. Before the first render there
+ * is no root, and the home view is the origin.
+ */
+function getHomeView() {
+  const root = getRootCentre();
+  if (!root || !canvasEl) return { x: 0, y: 0, scale: 1 };
+  return {
+    x: canvasEl.clientWidth / 2 - root.x,
+    y: canvasEl.clientHeight / 4 - root.y,
+    scale: 1,
+  };
+}
 
 // ─── Tooltip ───────────────────────────────────────────────────────────────────
 
@@ -151,96 +157,6 @@ function hideTooltip() {
   }
 }
 
-// ─── Zoom ──────────────────────────────────────────────────────────────────────
-
-/**
- * Apply the current zoom and pan transform to the diagram.
- */
-function applyTransform() {
-  if (!diagramEl || isVerticalMode()) return;
-  diagramEl.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel})`;
-}
-
-/**
- * Zoom in by multiplying the current zoom level.
- */
-function zoomIn() {
-  const newZoom = Math.min(ZOOM_MAX, zoomLevel * ZOOM_FACTOR);
-  if (newZoom === zoomLevel) return;
-  zoomLevel = newZoom;
-  applyTransform();
-}
-
-/**
- * Zoom out by dividing the current zoom level.
- */
-function zoomOut() {
-  const newZoom = Math.max(ZOOM_MIN, zoomLevel / ZOOM_FACTOR);
-  if (newZoom === zoomLevel) return;
-  zoomLevel = newZoom;
-  applyTransform();
-}
-
-/**
- * Reset zoom and pan to defaults.
- */
-function zoomReset() {
-  zoomLevel = 1.0;
-  translateX = 0;
-  translateY = 0;
-  applyTransform();
-}
-
-// ─── Pan ───────────────────────────────────────────────────────────────────────
-
-/**
- * Start panning.
- */
-function onPanStart(e) {
-  // In vertical (mobile) mode, defer to native page scroll
-  if (isVerticalMode()) return;
-  if (e.button !== undefined && e.button !== 0) return;
-  // Don't start pan if clicking a node
-  if (e.target.closest(".arbor-node")) return;
-
-  isPanning = true;
-  panStartX = e.clientX;
-  panStartY = e.clientY;
-  panOriginX = translateX;
-  panOriginY = translateY;
-
-  if (canvasEl) {
-    canvasEl.style.cursor = "grabbing";
-  }
-}
-
-/**
- * Pan move (throttled, SR-3).
- */
-const onPanMove = throttle((e) => {
-  if (!isPanning || !canvasEl) return;
-
-  const dx = e.clientX - panStartX;
-  const dy = e.clientY - panStartY;
-
-  translateX = panOriginX + dx;
-  translateY = panOriginY + dy;
-
-  applyTransform();
-}, 16); // ~60fps
-
-/**
- * End panning.
- */
-function onPanEnd() {
-  if (!isPanning) return;
-  isPanning = false;
-
-  if (canvasEl) {
-    canvasEl.style.cursor = "";
-  }
-}
-
 // ─── Initialisation ────────────────────────────────────────────────────────────
 
 /**
@@ -286,9 +202,21 @@ async function init() {
     savedEdges = edges;
   }
 
-  currentVerticalMode = isVerticalMode();
-
   renderArbor(savedNodes, savedEdges);
+
+  // Mount the shared gesture controller on the canvas. The diagram element
+  // persists across re-renders, so one mount serves the page; a re-render
+  // with new data calls refresh(), keeping the reader's view.
+  if (canvasEl && diagramEl) {
+    controller = mountPanZoom({
+      viewport: canvasEl,
+      world: diagramEl,
+      getContentBox,
+      getHomeView,
+      limits: { minScale: ZOOM_MIN, maxScale: ZOOM_MAX },
+      onGestureStart: hideTooltip,
+    });
+  }
 
   // An embedded snapshot is only as fresh as the last deploy, so check the live
   // graph after first paint. Not awaited: it must not delay the event wiring.
@@ -299,6 +227,7 @@ async function init() {
       savedNodes = fresh.nodes || [];
       savedEdges = fresh.edges || [];
       renderArbor(savedNodes, savedEdges);
+      if (controller) controller.refresh();
     },
   });
 
@@ -316,20 +245,6 @@ async function init() {
       if (tooltipEl && !tooltipEl.hidden) {
         showTooltip(e, nodeEl);
       }
-    });
-
-    // Touch tooltip for mobile (long-press shows tooltip before navigation)
-    delegate(diagramEl, ".arbor-node", "touchstart", (e, nodeEl) => {
-      tooltipTimer = setTimeout(() => showTooltip(e, nodeEl), 300);
-    });
-
-    delegate(diagramEl, ".arbor-node", "touchend", () => {
-      hideTooltip();
-    });
-
-    // Cancel tooltip timer on scroll
-    delegate(diagramEl, ".arbor-node", "touchmove", () => {
-      hideTooltip();
     });
 
     // ── Wire click → navigate to evidence detail ─────────────────────────
@@ -355,86 +270,24 @@ async function init() {
   }
 
   // ── Wire zoom controls ──────────────────────────────────────────────────
+  // Buttons zoom about the middle of the view; Back to start returns to
+  // the root. Keys are the controller's, while the focus is in the diagram.
   if (zoomInBtn) {
-    zoomInBtn.addEventListener("click", zoomIn);
+    zoomInBtn.addEventListener("click", () => {
+      if (controller) controller.zoomBy(ZOOM_FACTOR);
+    });
   }
   if (zoomOutBtn) {
-    zoomOutBtn.addEventListener("click", zoomOut);
+    zoomOutBtn.addEventListener("click", () => {
+      if (controller) controller.zoomBy(1 / ZOOM_FACTOR);
+    });
   }
   if (zoomResetBtn) {
-    zoomResetBtn.addEventListener("click", zoomReset);
+    zoomResetBtn.addEventListener("click", () => {
+      if (controller) controller.goHome();
+    });
   }
 
-  // Keyboard zoom shortcuts — guard: don't fire while focus is on an input/textarea
-  document.addEventListener("keydown", (e) => {
-    const tag = document.activeElement?.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (isVerticalMode()) return;
-    if (e.key === "=" || e.key === "+") {
-      zoomIn();
-    } else if (e.key === "-") {
-      zoomOut();
-    } else if (e.key === "0") {
-      zoomReset();
-    }
-  });
-
-  // ── Wire pan via mouse drag on canvas ───────────────────────────────────
-  if (canvasEl) {
-    canvasEl.addEventListener("mousedown", onPanStart);
-    window.addEventListener("mousemove", onPanMove);
-    window.addEventListener("mouseup", onPanEnd);
-
-    // Touch support for pan (desktop only — vertical mode defers to scroll)
-    canvasEl.addEventListener(
-      "touchstart",
-      (e) => {
-        if (isVerticalMode()) return;
-        if (e.touches.length === 1) {
-          onPanStart({
-            button: 0,
-            clientX: e.touches[0].clientX,
-            clientY: e.touches[0].clientY,
-            target: e.target,
-          });
-        }
-      },
-      { passive: false },
-    );
-
-    canvasEl.addEventListener(
-      "touchmove",
-      (e) => {
-        if (isVerticalMode()) return;
-        if (isPanning && e.touches.length === 1) {
-          e.preventDefault();
-          onPanMove({
-            clientX: e.touches[0].clientX,
-            clientY: e.touches[0].clientY,
-          });
-        }
-      },
-      { passive: false },
-    );
-
-    canvasEl.addEventListener("touchend", onPanEnd);
-  }
-
-  // ── Re-render on breakpoint crossing (debounced resize/orientation) ───
-  const onBreakpointChange = debounce(() => {
-    const newMode = isVerticalMode();
-    if (newMode !== currentVerticalMode) {
-      currentVerticalMode = newMode;
-      // Reset desktop transform when switching to/from vertical
-      zoomReset();
-      if (savedNodes && savedEdges) {
-        renderArbor(savedNodes, savedEdges);
-      }
-    }
-  }, 150);
-
-  window.addEventListener("resize", onBreakpointChange);
-  window.addEventListener("orientationchange", onBreakpointChange);
 }
 
 if (document.readyState === "loading") {

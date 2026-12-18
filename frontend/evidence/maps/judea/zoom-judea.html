@@ -28,6 +28,7 @@
         <link rel="stylesheet" href="/assets/css/components/loading.css" />
         <link rel="stylesheet" href="/assets/css/components/empty-states.css" />
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
+        <link rel="stylesheet" href="/assets/css/components/diagram-viewport.css" />
         <link rel="stylesheet" href="/assets/css/pages/maps.css" />
         <link rel="stylesheet" href="/assets/css/pages/maps/maps-canvas.css" />
         <link rel="stylesheet" href="/assets/css/pages/maps/maps-responsive.css" />
@@ -101,7 +102,7 @@
                             <use href="/assets/images/feather-sprite.svg#icon-zoom-out"></use>
                         </svg>
                     </button>
-                    <button class="btn btn--secondary" id="zoom-reset" aria-label="Reset zoom">
+                    <button class="btn btn--secondary" id="zoom-reset" aria-label="Back to start">
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <use href="/assets/images/feather-sprite.svg#icon-maximize"></use>
                         </svg>
@@ -113,7 +114,7 @@
                     </button>
                 </div>
 
-                <div class="map-viewport" id="map-viewport">
+                <div class="map-viewport diagram-viewport" id="map-viewport">
                     <img class="map-image" id="map-image" src="" alt="" loading="lazy" />
                     <div class="map-pins-layer" id="map-pins"></div>
                 </div>

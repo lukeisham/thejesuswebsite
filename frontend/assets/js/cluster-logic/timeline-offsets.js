@@ -21,10 +21,6 @@
  * editor shows at another spot on the public page. Changing the mapping moves
  * every stored node.
  *
- * `crossAxisToVerticalLeftPx` is the exception to the admin bridge: only the
- * public vertical (mobile) layout calls it, and the editor has no vertical
- * layout, so timeline-bridge.js does not publish it.
- *
  * `api/models/evidence.model.js` clamps the stored values to the same limits
  * (`validateOffsets`); api/tests/guide-timeline.test.js fails when the
  * two sets of numbers differ.
@@ -68,8 +64,8 @@ export function pixelsToOffsetX(pixels) {
 }
 
 /**
- * Pixels across the axis, from the spine, for a stored y offset. The renderers
- * call this value `yOffset` (horizontal layout) or `xOffset` (vertical layout).
+ * Pixels across the axis, from the spine, for a stored y offset. The
+ * renderers call this value `yOffset`.
  *
  * @param {number} offsetY - `timeline_offset_y`, a fraction of the canvas height
  * @returns {number} pixels at world scale 1
@@ -124,20 +120,6 @@ export function crossAxisToTopPercent(crossAxisPixels) {
  */
 export function topPercentToCrossAxis(topPercent) {
   return (topPercent - 50) * 2;
-}
-
-/**
- * Pixels right of the spine for a dot on the vertical (mobile) layout. The
- * vertical layout keeps the same axes as the horizontal one, so the stored
- * cross-axis offset moves the dot sideways, at half scale to fit a phone. The
- * half is the same `/ 2` that `crossAxisToTopPercent` applies. Called by
- * `buildVerticalLayout` in timeline/timeline-render.js.
- *
- * @param {number} crossAxisPixels - result of `offsetYToPixels`, or a cluster offset
- * @returns {number} pixels, for `left: calc(50% + ${value}px)`
- */
-export function crossAxisToVerticalLeftPx(crossAxisPixels) {
-  return crossAxisPixels / 2;
 }
 
 /**

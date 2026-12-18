@@ -8,9 +8,7 @@
    timeline-render.js (createDot) positions each dot with inline `left` and
    `top`, and adds the era--, dot-cat-- and filtered-out classes used below.
    Dots sit above the labels (--z-timeline-label) and below the stacks
-   (--z-timeline-stack). --timeline-dot-size equals DOT_BOX_PX in
-   timeline-render.js and DOT_SIZE in timeline-era-heading-placement.js, which
-   place labels and headings from the dot box (guide row 13).
+   (--z-timeline-stack).
    ------------------------------------------------------------------------- */
 
 .timeline-dot {
@@ -36,9 +34,10 @@
 /* WCAG 44×44px minimum touch target (--timeline-hit-area) — transparent,
    doesn't affect the visible dot. Same-period dots that share a cluster are
    spaced as little as 12px apart at the tightest density tier
-   (cluster-placement.js SPACING, compact) along whichever axis they stack on,
-   so that axis is capped to --timeline-hit-cap (12px) — a full 44px there would make adjacent dots' invisible
-   hit areas overlap and steal taps meant for a neighbour. */
+   (cluster-placement.js SPACING, compact) down their column, so the height
+   is capped to --timeline-hit-cap (12px) — a full 44px there would make
+   adjacent dots' invisible hit areas overlap and steal taps meant for a
+   neighbour. */
 .timeline-dot::before {
     content: "";
     position: absolute;
@@ -49,20 +48,9 @@
     transform: translate(-50%, -50%);
 }
 
-/* Horizontal timeline (desktop/tablet, ≥768px): same-period dots stack
-   vertically, so cap height. */
-@media (min-width: 768px) {
-    .timeline-dot::before {
-        height: var(--timeline-hit-cap);
-    }
-}
-
-/* Vertical timeline (mobile, <768px): same-period dots stack horizontally,
-   so cap width instead. */
-@media (max-width: 767px) {
-    .timeline-dot::before {
-        width: var(--timeline-hit-cap);
-    }
+/* Same-period dots stack down a column at every width, so cap the height. */
+.timeline-dot::before {
+    height: var(--timeline-hit-cap);
 }
 
 .timeline-dot:focus-visible {

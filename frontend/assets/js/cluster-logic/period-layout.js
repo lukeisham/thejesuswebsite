@@ -24,12 +24,9 @@ const DENSE_ABOVE = 10;
  * is always wide enough for its columns. */
 export const DENSE_COLUMN_OPTIONS = { rowsPerColumn: 10, columnPitchPx: 40 };
 
-/** The vertical (mobile) layout scrolls, so a dense period takes one node per row. */
-export const DENSE_ROW_OPTIONS = { rowsPerColumn: 1, columnPitchPx: 24 };
-
 /**
  * @typedef {Object} PeriodLayout
- * @property {number[]} starts - left (or top) edge of each period, world pixels
+ * @property {number[]} starts - left edge of each period, world pixels
  * @property {number[]} widths - length of each period along the time axis
  * @property {number} total - length of the whole timeline
  */
@@ -94,7 +91,7 @@ export function periodCentre(layout, index) {
 }
 
 /**
- * The periods to draw for a view of the horizontal timeline: those that touch
+ * The periods to draw for a view of the timeline: those that touch
  * the view or one view's width to either side of it.
  *
  * @param {PeriodLayout} layout

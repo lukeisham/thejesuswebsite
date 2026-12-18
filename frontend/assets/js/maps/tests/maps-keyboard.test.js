@@ -1,71 +1,50 @@
 // Maps keyboard tests — node:test + node:assert.
-// Tests the pan-adjustment logic for keeping a focused pin within the viewport.
+// A keyboard-focused pin is panned into view by the shared gesture
+// controller, which calls revealBox from diagram-gestures/pan-zoom-math.js.
+// This imports the real function, as the controller does.
 
-const { test, describe } = require("node:test");
+const { test, describe, before } = require("node:test");
 const assert = require("node:assert/strict");
+const path = require("path");
+const { pathToFileURL } = require("url");
 
-// ── Viewport pan-adjustment logic ───────────────────────────────────────────
-// Mirrors the clamping approach in maps-interactions.js.
+let revealBox;
+before(async () => {
+  ({ revealBox } = await import(
+    pathToFileURL(
+      path.resolve(__dirname, "..", "..", "diagram-gestures", "pan-zoom-math.js"),
+    ).href
+  ));
+});
 
-const ZOOM_MIN = 0.5;
-const ZOOM_MAX = 3.0;
-const PAN_CLAMP = 500; // px
+// A 1000×800 viewport on a picture of the same size at scale 1, zoomed to
+// the middle at scale 2: the view is {x: -500, y: -400, scale: 2}.
+const SIZE = { width: 1000, height: 800 };
+const VIEW = { x: -500, y: -400, scale: 2 };
+const pinAt = (fractionX, fractionY) => ({
+  minX: fractionX * 1000 - 8,
+  minY: fractionY * 800 - 8,
+  maxX: fractionX * 1000 + 8,
+  maxY: fractionY * 800 + 8,
+});
 
-function clamp(value, min, max) {
-  return Math.max(min, Math.min(max, value));
-}
-
-/**
- * Compute pan adjustment to bring a pin at relative position (0-1)
- * into the visible 80% of the viewport.
- */
-function computePanAdjustment(pinFractionX, pinFractionY, viewportW, viewportH, zoomLevel) {
-  const safeMargin = 0.1; // 10% margin on each side
-  const minX = safeMargin * viewportW;
-  const maxX = (1 - safeMargin) * viewportW;
-  const minY = safeMargin * viewportH;
-  const maxY = (1 - safeMargin) * viewportH;
-
-  const pinScreenX = pinFractionX * viewportW * zoomLevel;
-  const pinScreenY = pinFractionY * viewportH * zoomLevel;
-
-  let adjustX = 0;
-  let adjustY = 0;
-
-  if (pinScreenX < minX) adjustX = minX - pinScreenX;
-  else if (pinScreenX > maxX) adjustX = maxX - pinScreenX;
-
-  if (pinScreenY < minY) adjustY = minY - pinScreenY;
-  else if (pinScreenY > maxY) adjustY = maxY - pinScreenY;
-
-  return {
-    translateX: clamp(adjustX, -PAN_CLAMP, PAN_CLAMP),
-    translateY: clamp(adjustY, -PAN_CLAMP, PAN_CLAMP),
-  };
-}
-
-describe("maps keyboard: pan-adjustment", () => {
-  test("centered pin needs no adjustment", () => {
-    const result = computePanAdjustment(0.5, 0.5, 1000, 800, 1.0);
-    assert.equal(result.translateX, 0);
-    assert.equal(result.translateY, 0);
+describe("maps keyboard: revealing a focused pin", () => {
+  test("a pin in view needs no pan", () => {
+    assert.deepEqual(revealBox(VIEW, SIZE, pinAt(0.5, 0.5)), VIEW);
   });
 
-  test("pin near left edge adjusts right", () => {
-    const result = computePanAdjustment(0.05, 0.5, 1000, 800, 1.0);
-    assert.ok(result.translateX > 0);
-    assert.equal(result.translateY, 0);
+  test("a pin past the right edge pans left just enough", () => {
+    const next = revealBox(VIEW, SIZE, pinAt(0.95, 0.5));
+    // Pin right edge on screen: -500 + 958 * 2 = 1416; pan by 416.
+    assert.equal(next.x, VIEW.x - 416);
+    assert.equal(next.y, VIEW.y);
+    assert.equal(next.scale, 2);
   });
 
-  test("pin near right edge adjusts left", () => {
-    const result = computePanAdjustment(0.95, 0.5, 1000, 800, 1.0);
-    assert.ok(result.translateX < 0);
-  });
-
-  test("pan adjustment is clamped to PAN_CLAMP", () => {
-    // Far out of bounds should still be clamped
-    const result = computePanAdjustment(0.0, 0.0, 1000, 800, 3.0);
-    assert.ok(result.translateX >= -PAN_CLAMP && result.translateX <= PAN_CLAMP);
-    assert.ok(result.translateY >= -PAN_CLAMP && result.translateY <= PAN_CLAMP);
+  test("a pin past the top edge pans down just enough", () => {
+    const next = revealBox(VIEW, SIZE, pinAt(0.5, 0.05));
+    // Pin top on screen: -400 + 32 * 2 = -336; pan by 336.
+    assert.equal(next.y, VIEW.y + 336);
+    assert.equal(next.x, VIEW.x);
   });
 });

@@ -37,6 +37,7 @@
         <link rel="stylesheet" href="/assets/css/components/loading.css" />
         <link rel="stylesheet" href="/assets/css/components/empty-states.css" />
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
+        <link rel="stylesheet" href="/assets/css/components/diagram-viewport.css" />
         <link rel="stylesheet" href="/assets/css/pages/arbor.css" />
         <link rel="stylesheet" href="/assets/css/pages/arbor/arbor-nodes.css" />
 
@@ -117,8 +118,8 @@
                 <p class="empty-state__message">No arbor nodes to display.</p>
             </div>
 
-            <div class="arbor-canvas" id="arbor-canvas" hidden>
-                <div class="arbor-diagram" id="arbor-diagram">
+            <div class="arbor-canvas diagram-viewport" id="arbor-canvas" hidden>
+                <div class="arbor-diagram diagram-world" id="arbor-diagram">
                     <svg viewBox="0 0 1 1" class="arbor-edges" id="arbor-edges"></svg>
                 </div>
 
@@ -136,6 +137,17 @@
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <use
                                 href="/assets/images/feather-sprite.svg#icon-zoom-out"
+                            />
+                        </svg>
+                    </button>
+                    <button
+                        class="btn btn--secondary"
+                        id="zoom-reset"
+                        aria-label="Back to start"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                            <use
+                                href="/assets/images/feather-sprite.svg#icon-maximize"
                             />
                         </svg>
                     </button>

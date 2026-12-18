@@ -31,7 +31,6 @@ import {
   clearFilteredOut,
   applyEraFilter,
   initialEra,
-  isVerticalMode,
   refreshDrawnPeriods,
 } from "./timeline-render.js";
 import { fetchTimelineEvents, groupEventsByPeriod } from "./timeline-data.js";
@@ -43,7 +42,14 @@ import { revalidateInBackground } from "../utils/data-revalidation.js";
 import { jumpToEra } from "./timeline-nav.js";
 // Zoom limits and `setTransform` are the zoom module's contract: a stack click
 // asks `fitStackView` for a scale inside SCALE_MIN..SCALE_MAX and applies it.
-import { setTransform, getPan, getScale, SCALE_MIN, SCALE_MAX } from "./timeline-zoom.js";
+import {
+  setTransform,
+  getPan,
+  getScale,
+  onGestureStart,
+  SCALE_MIN,
+  SCALE_MAX,
+} from "./timeline-zoom.js";
 import { fitStackView } from "../cluster-logic/timeline-zoom-stacks.js";
 import { TIMELINE_CANVAS_HEIGHT_PX } from "./timeline-geometry.js";
 
@@ -214,14 +220,15 @@ function hideDetailPanel() {
 
 /**
  * Keep the dot that a keyboard user focused in view, which also draws the
- * periods after it. A pointer focus moves nothing: the dot is under the pointer,
- * and a redraw before the click ends would lose the click. The vertical layout
- * scrolls natively.
+ * periods after it. The gesture controller pans the focused dot into view
+ * first (revealBox); this centres a dot that is still outside and redraws
+ * the periods around it. A pointer focus moves nothing: the dot is under
+ * the pointer, and a redraw before the click ends would lose the click.
  *
  * @param {HTMLElement} dot
  */
 function panDotIntoView(dot) {
-  if (!container || isVerticalMode() || !dot.matches(":focus-visible")) return;
+  if (!container || !dot.matches(":focus-visible")) return;
   const x = parseFloat(dot.style.left);
   if (!Number.isFinite(x)) {
     console.warn("timeline-interactions: focused dot has no position", { left: dot.style.left });
@@ -235,12 +242,6 @@ function panDotIntoView(dot) {
     setTransform(container.clientWidth / 2 - x * scale, pan.y, scale);
   }
   refreshDrawnPeriods();
-
-  // The browser scrolls a clipped container to show a focused element, which
-  // would shift the world a second time.
-  requestAnimationFrame(() => {
-    container.scrollLeft = 0;
-  });
 }
 
 // ─── Zoom stacks ───────────────────────────────────────────────────────────────
@@ -495,6 +496,11 @@ async function init() {
 
   if (container) {
     wireDotInteractions();
+    // A drag or pinch hides the tooltip: it is placed for the pointer, and
+    // the dot it names moves away under the gesture. The click a drag
+    // ends with is swallowed by the controller, so it neither opens a dot
+    // nor closes the detail panel through the document handler below.
+    onGestureStart(hideTooltip);
   }
 
   if (filtersEl) {

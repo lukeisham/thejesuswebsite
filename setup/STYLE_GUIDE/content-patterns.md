@@ -330,8 +330,8 @@ A warm information page with no article structure.
 | Edges | Behind the nodes, `1.5px`, `--border-strong`, round caps |
 | Hover | On a node: `--shadow-card-hover` and `scale(1.02)`. After 300ms a tooltip shows title, verse and description |
 | Click | Opens the evidence page |
-| Zoom | Two icon buttons, zoom in and zoom out, in a bar fixed to the bottom of the canvas (`--bg-surface`, `1px solid var(--border)` top edge, centered). Range `0.05×` to `1.0×`, step `1.25×`. Drag to pan. These bounds differ from the Timeline's (`0.3×`–`3.0×`) |
-| Mobile (<768px) | Nodes stack top to bottom at full width. The page scrolls. No zoom bar and no pan |
+| Zoom | Three icon buttons (zoom out, Back to start, zoom in) in a bar fixed to the bottom of the canvas (`--bg-surface`, `1px solid var(--border)` top edge, centered). Range `0.05×` to `1.0×`, step `1.25×` about the middle of the view. Drag or pinch to pan and zoom; Back to start centres the root node near the top, which is also the opening view. These bounds differ from the Timeline's (`0.3×`–`3.0×`) |
+| Mobile (<768px) | The same diagram in a `70svh` box (`--diagram-viewport-height`), with the zoom bar |
 
 Node types:
 

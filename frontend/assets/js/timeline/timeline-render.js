@@ -1,25 +1,25 @@
 /**
  * Timeline render module.
  *
- * Builds the DOM timeline inside `.timeline-container`. Computes horizontal
- * (desktop/tablet) or vertical (mobile, < 768px) positions from the period
- * layout (cluster-logic/period-layout.js), stacks the events of a period, draws
- * era markers and labels, and handles loading / empty states.
+ * Builds the DOM timeline inside `.timeline-container` at every width: one
+ * layout, dragged and pinched on a phone as on a desktop. It computes
+ * positions from the period layout (cluster-logic/period-layout.js), stacks
+ * the events of a period, draws era markers and labels, and handles loading
+ * / empty states.
  *
- * The horizontal layout holds dots, labels and stacks only for the periods in or
- * near the view, so thousands of events stay usable. It draws again when a pan
- * or zoom changes those periods. The vertical layout draws every period.
+ * The layout holds dots, labels and stacks only for the periods in or near
+ * the view, so thousands of events stay usable. It draws again when a pan
+ * or zoom changes those periods.
  *
- * Zoom and pan are a CSS transform on a `.timeline-world` wrapper (the arbor
- * diagram works the same way), so all positions are world pixels at scale 1.
+ * Zoom and pan are a CSS transform on a `.timeline-world` wrapper, written
+ * by diagram-gestures/pan-zoom.js through timeline-zoom.js, so all
+ * positions are world pixels at scale 1.
  *
  * The admin editor (admin/assets/js/admin-timeline/timeline-events.js) draws
  * the same layout from the same stored offsets. Both convert offsets with
- * cluster-logic/timeline-offsets.js and place horizontal labels with
- * cluster-logic/cluster-label-layout.js. Only the vertical (mobile) layout uses
- * cluster-label-collision.js, and the admin editor has no vertical layout.
- * setup/ARCHITECTURE/timeline.md lists the invariants and
- * api/tests/guide-timeline.test.js checks them.
+ * cluster-logic/timeline-offsets.js and place labels with
+ * cluster-logic/cluster-label-layout.js. setup/ARCHITECTURE/timeline.md
+ * lists the invariants and api/tests/guide-timeline.test.js checks them.
  *
  * Called by timeline-interactions.js, which fetches the events, calls
  * `applyEraFilter` / `clearFilteredOut` and delegates clicks on `.timeline-stack`,
@@ -53,7 +53,6 @@ import {
   isDensePeriod,
   visiblePeriodRange,
   DENSE_COLUMN_OPTIONS,
-  DENSE_ROW_OPTIONS,
 } from "../cluster-logic/period-layout.js";
 import {
   BASE_PX_PER_PERIOD,
@@ -64,12 +63,7 @@ import {
   getPan,
   mountZoomControls,
   onTransformChange,
-  setWorldWidth,
 } from "./timeline-zoom.js";
-import {
-  resolveLabelCollisions as resolveCollisionsShared,
-  tierShift,
-} from "../cluster-logic/cluster-label-collision.js";
 import {
   layoutLabelsBesideNodes,
   computeLeaderLine,
@@ -80,53 +74,11 @@ import {
   offsetXToPixels,
   offsetYToPixels,
   crossAxisToTopPercent,
-  crossAxisToVerticalLeftPx,
   clampToPeriod,
 } from "../cluster-logic/timeline-offsets.js";
-import {
-  computeEraBandLayout,
-  computeEraHeadingPositions,
-} from "./timeline-era-heading-placement.js";
+import { computeEraBandLayout } from "./timeline-era-heading-placement.js";
 
 // ─── Era Headings ───────────────────────────────────────────────────────────
-
-/** Width and height of a dot box in world pixels. Equals the `.timeline-dot`
- * size in timeline-dots.css and `DOT_SIZE` in timeline-era-heading-placement.js,
- * which estimates the same box. */
-const DOT_BOX_PX = 10;
-
-/**
- * Render the era headings of the vertical (mobile) layout: <h3> elements left
- * of the spine, placed by `computeEraHeadingPositions` so they avoid the event
- * boxes. The horizontal layout uses `renderEraBand` instead.
- *
- * @param {HTMLElement} inner — the .timeline-inner element
- * @param {Array<{era:string, y:number}>} dots — era and position of each dot
- * @param {Array<{era:string,x:number,y:number,width:number,height:number}>} labelBounds
- *   measured label boxes in world coordinates, so headings avoid label text
- *   as well as dots
- */
-function renderEraHeadings(inner, dots, labelBounds) {
-  const eventBounds = dots.map(({ era, y }) => ({
-    era,
-    x: 0,
-    y,
-    width: DOT_BOX_PX,
-    height: DOT_BOX_PX,
-  }));
-  eventBounds.push(...labelBounds);
-
-  const headings = computeEraHeadingPositions(ERA_BOUNDARIES, eventBounds, periodLayout, getScale());
-
-  for (const h of headings) {
-    const heading = createElement("h3", {
-      className: `timeline-era-heading era--${eraKebab(h.era)} tier-${h.tier}`,
-      style: `left:${h.x}px;top:${h.y}px`,
-      textContent: ERA_LABELS[h.era] || h.era,
-    });
-    inner.appendChild(heading);
-  }
-}
 
 /**
  * CSS class suffix for an era key, for example "GalileeMinistry" becomes
@@ -142,7 +94,7 @@ function eraKebab(era) {
     .toLowerCase();
 }
 
-// ─── Era heading band (horizontal layout) ───────────────────────────────────
+// ─── Era heading band ──────────────────────────────────────────────────────
 
 /** The band element and the pieces of each era in it. */
 let bandEl = null;
@@ -244,15 +196,8 @@ export const initialEra =
   (typeof document !== "undefined" && document.body?.dataset?.initialEra) ||
   null;
 
-/** Same breakpoint as the 767px media queries in the timeline stylesheets,
- * and as `MOBILE_QUERY` in timeline-zoom.js and
- * timeline-nav.js. If they differ, the script builds one layout while the
- * stylesheet styles the other. */
-const MOBILE_QUERY = "(max-width: 767px)";
-
-/** Equals .timeline-container min-height in pages/timeline.css; the check at the
- * end of renderTimeline warns when the horizontal layout grows taller than this.
- * The vertical layout is as tall as its periods by design and is not checked. */
+/** Equals .timeline-container min-height in pages/timeline.css; the check at
+ * the end of renderTimeline warns when the layout grows taller than this. */
 const CONTAINER_MIN_HEIGHT = 600;
 
 /** Positions of the periods at the last render; before one, every period is empty. */
@@ -278,19 +223,6 @@ export function effectivePxPerPeriod() {
   return BASE_PX_PER_PERIOD * getScale();
 }
 
-/**
- * Whether the viewport is currently in mobile vertical-mode range.
- *
- * @returns {boolean}
- */
-export function isVerticalMode() {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(MOBILE_QUERY).matches
-  );
-}
-
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
 
 /** @type {HTMLElement|null} */
@@ -308,7 +240,6 @@ let emptyEl = null;
 /** Last render inputs, kept so a breakpoint crossing can trigger a re-render. */
 let lastGroupedEvents = null;
 let lastActiveEra = "all";
-let currentMode = null;
 
 /**
  * Initialise cached references to key DOM nodes and wire the
@@ -321,18 +252,15 @@ export function init() {
   container = document.getElementById("timeline-container");
   loadingEl = document.getElementById("loading-state");
   emptyEl = document.getElementById("empty-state");
-  if (container) container.tabIndex = -1;
+  // Focusable: the gesture keys work with the box itself focused, and the
+  // detail panel returns focus here when its dot is no longer drawn.
+  if (container) container.tabIndex = 0;
 
-  // Only a crossing of the mobile breakpoint needs a new render: the two
-  // layouts are built differently. A plain resize can bring more periods into
-  // view.
+  // A resize can bring more periods into view; the layout itself is the
+  // same at every width, and the gesture controller keeps the centre of
+  // the view where it was.
   const handleResize = debounce(() => {
-    const mode = isVerticalMode();
-    if (mode !== currentMode && lastGroupedEvents) {
-      renderTimeline(lastGroupedEvents, lastActiveEra);
-    } else {
-      refreshDrawnPeriods();
-    }
+    refreshDrawnPeriods();
   }, 150);
 
   window.addEventListener("resize", handleResize);
@@ -361,54 +289,10 @@ export function showEmpty() {
   if (container) container.hidden = true;
 }
 
-// ─── Vertical label helpers (positioning, side) ──────────────────────────────
+// ─── Element builders ───────────────────────────────────────────────────────
 
 /**
- * Determine label side for vertical mode based on X offset.
- *
- * @param {number} xOffset - cross-axis pixels of the dot (`offsetYToPixels` or a cluster offset)
- * @returns {string} "left" or "right"; timeline-labels.css styles both classes
- */
-function labelSide(xOffset) {
-  return xOffset <= 0 ? "left" : "right";
-}
-
-/**
- * Vertical-mode (mobile) distances, in pixels. The horizontal layout places
- * labels with `layoutLabelsBesideNodes` instead (cluster-logic/cluster-label-layout.js).
- */
-const LABEL_CLEARANCE_PX = 48;
-const TIER_STEP_PX = 40;
-
-/**
- * Pixels right of the spine for the anchor of a vertical-mode label: the dot's
- * own position, from `crossAxisToVerticalLeftPx`, pushed out by the label
- * clearance on the label's side. It starts from the dot's drawn position, or a
- * node dragged far from the spine would leave its label far from the dot.
- *
- * @param {number} xOffset - cross-axis pixels of the dot
- * @returns {number} pixels, for `left: calc(50% + ${value}px)`
- */
-function labelLeftVertical(xOffset) {
-  const dotLeftPx = crossAxisToVerticalLeftPx(xOffset);
-  return xOffset <= 0 ? dotLeftPx - LABEL_CLEARANCE_PX : dotLeftPx + LABEL_CLEARANCE_PX;
-}
-
-/**
- * Compute the inline style string for a vertical-mode label.
- *
- * @param {number} finalY - dot's pixel y position
- * @param {number} labelLeftPx - result of `labelLeftVertical`
- * @returns {string} inline style value
- */
-function labelStyleVertical(finalY, labelLeftPx) {
-  return `top:${finalY}px;left:calc(50% + ${labelLeftPx}px)`;
-}
-
-// ─── Element builders (both layouts) ─────────────────────────────────────────
-
-/**
- * Build the dot element shared by both layout modes. timeline-interactions.js
+ * Build a dot element. timeline-interactions.js
  * reads its `data-*` attributes for the tooltip and the detail panel.
  *
  * @param {Object} event
@@ -453,12 +337,11 @@ function createDot(event, style, isFiltered) {
 }
 
 /**
- * Build the label element shared by both layout modes.
+ * Build a label element.
  *
  * @param {Object} event
- * @param {string} posClass - "left" or "right" on the vertical layout (the side
- *   classes of timeline-labels.css); "" on the horizontal layout, where
- *   `layoutHorizontalLabels` sets `timeline-label--left` instead
+ * @param {string} posClass - "" here; `layoutHorizontalLabels` sets
+ *   `timeline-label--left` on a label placed left of its dot
  * @param {string} style - inline positioning style
  * @param {boolean} isFiltered
  * @param {boolean} titleOnly - leave out the meta line: a dense period has room
@@ -499,8 +382,8 @@ function createLabel(event, posClass, style, isFiltered, titleOnly) {
 }
 
 /**
- * Layout era divider markers in horizontal mode. The era headings are drawn
- * separately by `renderEraBand`.
+ * Layout era divider markers. The era headings are drawn separately by
+ * `renderEraBand`.
  *
  * @param {HTMLElement} inner - the .timeline-inner element
  */
@@ -509,22 +392,6 @@ function layoutEraMarkersHorizontal(inner) {
     const divider = createElement("div", {
       className: "timeline-era-marker",
       style: `left:${periodLayout.starts[bounds.start]}px`,
-    });
-    inner.appendChild(divider);
-  }
-}
-
-/**
- * Layout era divider markers in vertical mode. The era headings are drawn
- * separately by `renderEraHeadings`.
- *
- * @param {HTMLElement} inner - the .timeline-inner element
- */
-function layoutEraMarkersVertical(inner) {
-  for (const bounds of Object.values(ERA_BOUNDARIES)) {
-    const divider = createElement("div", {
-      className: "timeline-era-marker timeline-era-marker--vertical",
-      style: `top:${periodLayout.starts[bounds.start]}px`,
     });
     inner.appendChild(divider);
   }
@@ -588,14 +455,14 @@ function isOutsideEra(event, activeEra) {
 }
 
 /**
- * Build the horizontal desktop/tablet layout without its events:
- * `drawPeriods` adds those once the view is known.
+ * Build the layout without its events: `drawPeriods` adds those once the
+ * view is known.
  *
  * All positions are world pixels at scale 1. Zoom is applied by the
  * `.timeline-world` transform wrapper.
  *
  * @param {Map<string, Array>} groupedEvents
- * @returns {{innerEl: HTMLElement, hasEvents: boolean, periods: Array, vertical: boolean}}
+ * @returns {{innerEl: HTMLElement, hasEvents: boolean, periods: Array}}
  */
 function buildHorizontalLayout(groupedEvents) {
   const periods = layoutPeriods(groupedEvents, DENSE_COLUMN_OPTIONS);
@@ -615,11 +482,11 @@ function buildHorizontalLayout(groupedEvents) {
 
   layoutEraMarkersHorizontal(inner);
 
-  return { innerEl: inner, hasEvents: periods.length > 0, periods, vertical: false };
+  return { innerEl: inner, hasEvents: periods.length > 0, periods };
 }
 
 /**
- * Add the dot and label of each event in `periods` to the horizontal layout,
+ * Add the dot and label of each event in `periods` to the layout,
  * in period order, which is the Tab order.
  *
  * @param {HTMLElement} inner - the .timeline-inner element
@@ -681,144 +548,6 @@ function drawPeriods(inner, periods, modes, activeEra) {
   return descriptors;
 }
 
-/**
- * Build the vertical (mobile, < 768px) layout: spine runs top-to-bottom,
- * events stagger left/right of it, era labels become section headings. It draws
- * every period, because the page scrolls natively. A dense period takes one
- * event per row, with a one-line label: there is no zoom to reveal one later.
- *
- * @param {Map<string, Array>} groupedEvents
- * @param {string|null} activeEra
- * @returns {{innerEl: HTMLElement, hasEvents: boolean, labelDescriptors: Array, dots: Array, vertical: boolean}}
- */
-function buildVerticalLayout(groupedEvents, activeEra) {
-  const periods = layoutPeriods(groupedEvents, DENSE_ROW_OPTIONS);
-  const totalHeight = periodLayout.total;
-
-  const inner = createElement("div", {
-    className: "timeline-inner timeline-inner--vertical",
-    style: `height:${totalHeight}px;position:relative;width:100%;min-height:${totalHeight}px`,
-  });
-
-  inner.appendChild(
-    createElement("div", {
-      className: "timeline-spine timeline-spine--vertical",
-      style: `height:${totalHeight}px`,
-    }),
-  );
-
-  layoutEraMarkersVertical(inner);
-
-  const modes = labelModesById(
-    periods,
-    getClusterDensity(null, effectivePxPerPeriod()),
-    DENSE_LABEL_SCALE,
-  );
-  const labelDescriptors = [];
-  const dots = [];
-
-  for (const { index, positions } of periods) {
-    const centre = periodCentre(periodLayout, index);
-    const length = periodLayout.widths[index];
-    const dense = isDensePeriod(positions.length);
-
-    positions.forEach((pos, clusterIndex) => {
-      const event = pos.event;
-      let xOffset = pos.yOffset; // In vertical mode, yOffset becomes xOffset
-
-      // The time axis is vertical here. A stored x offset still means "along
-      // the time axis" and a stored y offset still means "across it", as on
-      // the horizontal layout.
-      let finalY = centre + (pos.xFan || 0);
-      if (event.timeline_offset_x !== null && event.timeline_offset_x !== undefined) {
-        finalY = centre + offsetXToPixels(clampToPeriod(event.timeline_offset_x, length));
-      }
-      if (event.timeline_offset_y !== null && event.timeline_offset_y !== undefined) {
-        xOffset = offsetYToPixels(event.timeline_offset_y);
-      }
-
-      const isFiltered = isOutsideEra(event, activeEra);
-      const dotStyle = `top:${finalY}px;left:calc(50% + ${crossAxisToVerticalLeftPx(xOffset)}px)`;
-      inner.appendChild(createDot(event, dotStyle, isFiltered));
-      dots.push({ era: event.timeline_era || "", y: finalY });
-
-      const mode = modes.get(event.id) || LABEL_FULL;
-      if (mode === LABEL_HIDDEN) return;
-
-      const labelLeftPx = labelLeftVertical(xOffset);
-      const label = createLabel(
-        event,
-        labelSide(xOffset),
-        labelStyleVertical(finalY, labelLeftPx),
-        isFiltered,
-        dense,
-      );
-      if (mode === LABEL_TRUNCATED) label.classList.add("label--truncated");
-      inner.appendChild(label);
-      labelDescriptors.push({
-        el: label,
-        // A dense period's rows do not share a spot, so no label fans out.
-        tierIndex: dense ? 0 : clusterIndex,
-        axis: "y",
-        baseLeftPx: labelLeftPx,
-        era: event.timeline_era || "",
-      });
-    });
-  }
-
-  return { innerEl: inner, hasEvents: periods.length > 0, labelDescriptors, dots, vertical: true };
-}
-
-/**
- * Adapter for the vertical (mobile) layout: measure the label elements, delegate
- * collision resolution to the shared cluster-label-collision.js module, and
- * apply the result. The horizontal layout does not use it
- * (`layoutHorizontalLabels`).
- *
- * @param {Array<{el: HTMLElement, tierIndex: number, baseLeftPx: number}>} descriptors
- *   `baseLeftPx` is the label's own offset from the spine. It is passed in
- *   because a negative `calc(50% - Npx)` read back from `style.left` does not
- *   parse as a plain sum.
- */
-function resolveLabelCollisions(descriptors) {
-  if (!descriptors || descriptors.length === 0) return;
-
-  // The shared resolver fans vertical-layout labels out left and right along
-  // `left`, which is `calc(50% + Npx)`, so only the px part changes. It compares
-  // measured rects, which are in screen px, so the step is scaled to screen px
-  // too.
-  const parent = descriptors[0].el.offsetParent;
-  const parentH = parent ? parent.offsetHeight : 0;
-  const scale = parentH > 0 ? parent.getBoundingClientRect().height / parentH : 1;
-  const primaryStep = TIER_STEP_PX * (scale || 1);
-
-  const collisionDescs = descriptors.map((d) => {
-    const rect = d.el.getBoundingClientRect();
-    return {
-      el: d.el,
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-      width: rect.width,
-      height: rect.height,
-      tierIndex: d.tierIndex,
-      axis: "y",
-      primaryStep: primaryStep,
-      baseLeftPx: d.baseLeftPx,
-    };
-  });
-
-  // `baseLeftPx` reaches the resolved item only because `resolveLabelCollisions`
-  // (cluster-logic/cluster-label-collision.js) copies every descriptor field; if
-  // it stops copying unknown fields, tier-shifted labels lose their base offset.
-  const resolved = resolveCollisionsShared(collisionDescs);
-
-  for (const item of resolved) {
-    if (item.tierIndex <= 0) continue;
-    const shift = tierShift(item.tierIndex, TIER_STEP_PX);
-    item.el.style.left = `calc(50% + ${item.baseLeftPx + shift}px)`;
-  }
-}
-
 /** Radius at which a leader line starts on its dot: the dot's drawn radius,
  * which is the clearance less its ring and hover margin. The admin editor
  * (timeline-events.js) uses the same expression, so a leader starts at the same
@@ -826,7 +555,7 @@ function resolveLabelCollisions(descriptors) {
 const LEADER_START_RADIUS_PX = DOT_CLEARANCE_PX - 2;
 
 /**
- * Place the labels of the horizontal layout beside their dots and draw a leader
+ * Place the labels beside their dots and draw a leader
  * line for each label that had to move. The placement comes from
  * `layoutLabelsBesideNodes`, the same function that the admin editor calls, so a
  * title sits where the editor showed it. The labels must be attached to the
@@ -899,10 +628,10 @@ function layoutHorizontalLabels(inner, descriptors) {
   inner.appendChild(svg);
 }
 
-// ─── Zoom stacks (horizontal layout) ────────────────────────────────────────
+// ─── Zoom stacks ────────────────────────────────────────────────────────────
 
 /**
- * What the horizontal layout has drawn; null in the vertical layout.
+ * What the layout has drawn; null before the first render.
  *
  * @type {{inner: HTMLElement, periods: Array, densityTier: string, descriptors: Array,
  *   first: number, last: number, dense: boolean, scale: number}|null}
@@ -1066,7 +795,7 @@ function drawRange({ first, last }, scale) {
 }
 
 /**
- * Keep the horizontal layout in step with the transform. Runs after every
+ * Keep the drawn periods in step with the transform. Runs after every
  * transform (timeline-zoom.js `onTransformChange`). A new range of periods, or a
  * zoom across `DENSE_LABEL_SCALE`, draws the events again; any other zoom change
  * only restacks them.
@@ -1098,38 +827,6 @@ onTransformChange(syncDrawnTimeline);
  */
 export function refreshDrawnPeriods() {
   syncDrawnTimeline({ panX: getPan().x, scale: getScale() });
-}
-
-/**
- * Measure each visible label in world coordinates (the space of the
- * `.timeline-inner` element), so era headings can avoid label text.
- * Labels must already be attached to the document, and their collision
- * shifts must already be applied, or the boxes are wrong or empty.
- *
- * @param {HTMLElement} inner — the attached .timeline-inner element
- * @param {Array<{el: HTMLElement, era?: string}>} descriptors
- * @returns {Array<{era:string,kind:string,x:number,y:number,width:number,height:number}>}
- */
-function measureLabelBounds(inner, descriptors) {
-  const innerRect = inner.getBoundingClientRect();
-  // Screen size divided by layout size gives the current zoom scale.
-  const scale = inner.offsetWidth > 0 ? innerRect.width / inner.offsetWidth : 0;
-  if (!Number.isFinite(scale) || scale <= 0) return [];
-
-  const bounds = [];
-  for (const d of descriptors) {
-    const rect = d.el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) continue;
-    bounds.push({
-      era: d.era || "",
-      kind: "label",
-      x: (rect.left - innerRect.left) / scale,
-      y: (rect.top - innerRect.top) / scale,
-      width: rect.width / scale,
-      height: rect.height / scale,
-    });
-  }
-  return bounds;
 }
 
 /** Label sizes at the last render, used to detect a late layout change. */
@@ -1180,8 +877,9 @@ function armSettleRerender() {
 }
 
 /**
- * Build the complete timeline DOM and inject it into the container.
- * Chooses horizontal or vertical layout based on the current viewport.
+ * Build the complete timeline DOM and inject it into the container. The
+ * same layout serves every width; a re-render keeps the current view,
+ * because timeline-zoom.js reapplies it to the new world element.
  *
  * Wraps output in a `.timeline-world` element for CSS transform zoom/pan.
  * Uses batchWrite to avoid layout thrash (SR-3).
@@ -1199,14 +897,9 @@ export function renderTimeline(groupedEvents, activeEra) {
   lastGroupedEvents = groupedEvents;
   lastActiveEra = activeEra;
 
-  const vertical = isVerticalMode();
-  currentMode = vertical ? "vertical" : "horizontal";
-
   batchWrite(() => {
     drawn = null;
-    const built = vertical
-      ? buildVerticalLayout(groupedEvents, activeEra)
-      : buildHorizontalLayout(groupedEvents);
+    const built = buildHorizontalLayout(groupedEvents);
 
     innerEl = built.innerEl;
 
@@ -1214,36 +907,24 @@ export function renderTimeline(groupedEvents, activeEra) {
     container.innerHTML = "";
 
     const world = createElement("div", {
-      className: "timeline-world",
+      className: "timeline-world diagram-world",
     });
     world.appendChild(innerEl);
     container.appendChild(world);
 
-    container.classList.toggle("timeline-container--vertical", vertical);
     container.hidden = !built.hasEvents;
 
     // ── Draw and place the events once the container is shown ──────────────
-    if (built.vertical) {
-      resolveLabelCollisions(built.labelDescriptors);
-    } else {
-      setWorldWidth(periodLayout.total);
-      drawn = {
-        inner: innerEl,
-        periods: built.periods,
-        densityTier: getClusterDensity(null, effectivePxPerPeriod()),
-      };
-      drawRange(rangeToDraw(getPan().x, getScale()), getScale());
-    }
+    drawn = {
+      inner: innerEl,
+      periods: built.periods,
+      densityTier: getClusterDensity(null, effectivePxPerPeriod()),
+    };
+    drawRange(rangeToDraw(getPan().x, getScale()), getScale());
 
-    // ── Era headings last. Mobile headings avoid the final label positions;
-    //    the desktop band has its own reserved space above the dots. ────────
-    if (built.vertical) {
-      renderEraHeadings(
-        innerEl,
-        built.dots,
-        measureLabelBounds(innerEl, built.labelDescriptors),
-      );
-    } else if (built.hasEvents) {
+    // ── Era heading band last: it has its own reserved space above the
+    //    dots, outside the world element. ──────────────────────────────────
+    if (built.hasEvents) {
       renderEraBand(container);
     }
 
@@ -1254,14 +935,13 @@ export function renderTimeline(groupedEvents, activeEra) {
     if (loadingEl) loadingEl.hidden = true;
     if (emptyEl) emptyEl.hidden = built.hasEvents;
 
-    if (!vertical && !container.querySelector(".timeline-controls")) {
+    if (!container.querySelector(".timeline-controls")) {
       mountZoomControls(container);
     }
   });
 
   // Runs after the batchWrite callback has flushed, so the height read sees the final layout.
   requestAnimationFrame(() => {
-    if (vertical) return;
     const world = container && container.querySelector(".timeline-world");
     if (!world || container.hidden) return;
     const contentHeight = world.getBoundingClientRect().height;
@@ -1276,8 +956,8 @@ export function renderTimeline(groupedEvents, activeEra) {
 /**
  * Remove `.filtered-out` from all dots, labels, leaders and stack buttons
  * (reset filters), and make the dots and stack buttons reachable by keyboard
- * again. A dot that is inside a stack stays out of the tab order. Later redraws
- * of the horizontal layout fade nothing.
+ * again. A dot that is inside a stack stays out of the tab order. Later
+ * redraws fade nothing.
  *
  * @returns {void}
  */
@@ -1299,8 +979,7 @@ export function clearFilteredOut() {
 
 /**
  * Apply era filter to the current timeline DOM: fade out dots, labels and
- * leaders whose data-era does not match. Later redraws of the horizontal layout
- * keep the filter. `clearFilteredOut` undoes it.
+ * leaders whose data-era does not match. Later redraws keep the filter. `clearFilteredOut` undoes it.
  *
  * @param {string} activeEra
  * @returns {void}

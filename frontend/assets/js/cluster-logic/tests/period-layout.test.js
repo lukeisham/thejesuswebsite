@@ -26,10 +26,6 @@ describe("computePeriodLayout", () => {
     assert.equal(periods.periodCentre(layout, 1), 500);
   });
 
-  test("one node per row widens a dense period by 24 px a node", () => {
-    const layout = periods.computePeriodLayout([10, 200], periods.DENSE_ROW_OPTIONS);
-    assert.deepEqual(layout.widths, [100, 4800]);
-  });
 
   test("a period is dense above 10 nodes", () => {
     assert.equal(periods.isDensePeriod(10), false);

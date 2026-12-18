@@ -13,12 +13,11 @@
 
 .timeline-label {
     position: absolute;
-    transform: translateX(-50%);
     font-size: var(--text-2xs);
     line-height: var(--leading-small);
     z-index: var(--z-timeline-label);
     max-width: var(--timeline-label-max-width);
-    text-align: center;
+    text-align: left;
     pointer-events: none;
 }
 
@@ -26,17 +25,11 @@
     opacity: var(--opacity-faint);
 }
 
-/* Horizontal layout: layoutHorizontalLabels (timeline-render.js) sets `left`
-   and `top` in px for the label's top-left corner, so the label is not centred
-   on its dot, and adds .timeline-label--left when the label is placed left of
-   its dot. A left label is right-aligned, so the text ends near the dot. The
-   vertical (mobile) layout keeps the centred rules above. */
-.timeline-inner:not(.timeline-inner--vertical) .timeline-label {
-    transform: none;
-    text-align: left;
-}
-
-.timeline-inner:not(.timeline-inner--vertical) .timeline-label.timeline-label--left {
+/* layoutHorizontalLabels (timeline-render.js) sets `left` and `top` in px
+   for the label's top-left corner, so the label is not centred on its dot,
+   and adds .timeline-label--left when the label is placed left of its dot.
+   A left label is right-aligned, so the text ends near the dot. */
+.timeline-label.timeline-label--left {
     text-align: right;
 }
 
@@ -121,25 +114,5 @@
     .timeline-label {
         font-size: var(--timeline-label-font-size-mobile);
         max-width: var(--timeline-label-max-width-mobile);
-    }
-
-    /* createLabel (timeline-render.js) adds .left or .right from the event's
-       X offset in vertical mode; the label sits beside the spine on that side. */
-    .timeline-label.left,
-    .timeline-label.right {
-        max-width: calc(50% - var(--space-lg));
-        white-space: normal;
-    }
-
-    .timeline-label.left {
-        transform: translate(-100%, -50%);
-        text-align: right;
-        padding-right: var(--space-sm);
-    }
-
-    .timeline-label.right {
-        transform: translate(0, -50%);
-        text-align: left;
-        padding-left: var(--space-sm);
     }
 }

@@ -29,15 +29,21 @@
 }
 
 /* -------------------------------------------------------------------------
-   Map Viewport — contains image + pins layer
+   Map Viewport — the .diagram-viewport box (diagram-viewport.css),
+   holding the .map-world with the image and pins layer
    ------------------------------------------------------------------------- */
 
 .map-viewport {
   position: relative;
-  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-surface-alt);
+}
+
+/* In normal flow, so the picture inside it still sets the viewport
+   height; the pins layer overlays the picture. */
+.map-world {
+  position: relative;
 }
 
 .map-image {

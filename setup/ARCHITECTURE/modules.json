@@ -129,6 +129,15 @@
       ]
     },
     {
+      "name": "Diagram gestures",
+      "layer": 1,
+      "guide": "setup/ARCHITECTURE/diagram-gestures.md",
+      "files": [
+        "frontend/assets/js/diagram-gestures/",
+        "frontend/assets/css/components/diagram-viewport.css"
+      ]
+    },
+    {
       "name": "Wikipedia algorithm",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/wikipedia-ranking-pipeline.md",

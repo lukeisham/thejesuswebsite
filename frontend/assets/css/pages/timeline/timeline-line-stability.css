@@ -1,8 +1,9 @@
 /* ==========================================================================
    Timeline Line Stability
    Constant-thickness counter-scaling for the spine/era-marker lines under
-   zoom, plus pan-transition suppression. Overrides `height` and `width` set
-   in timeline.css, so it must load after it.
+   zoom. Overrides `height` and `width` set in timeline.css, so it must
+   load after it. The pan transition itself is suppressed while gesturing
+   by diagram-viewport.css.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -18,8 +19,7 @@
    rounds away to nothing — the tradeoff is that very-high-zoom lines render
    marginally thicker than their nominal 2px/1px.
    The `, 1` fallback keeps thickness correct even if JS hasn't set
-   the property yet (e.g. before first paint, or in mobile mode). The
-   vertical era marker overrides its width in timeline.css.
+   the property yet (e.g. before first paint).
    ------------------------------------------------------------------------- */
 
 .timeline-spine {
@@ -28,17 +28,4 @@
 
 .timeline-era-marker {
     width: max(1px, calc(1px / var(--timeline-zoom-scale, 1)));
-}
-
-/* -------------------------------------------------------------------------
-   Pan Transition Suppression
-   .timeline-world's transform transition (timeline.css) is desirable
-   for button-driven zoom (smooth, reassuring) but makes a click-drag pan lag
-   behind the pointer. timeline-zoom.js adds this class only while a drag is
-   actively in progress (onPanStart/onPanEnd), so zoom buttons keep the
-   transition and drag-pan is immediate.
-   ------------------------------------------------------------------------- */
-
-.timeline-world--panning {
-    transition: none;
 }
