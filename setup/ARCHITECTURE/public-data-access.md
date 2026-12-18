@@ -21,7 +21,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getResources` | `export` | About and resources pages |
 | `getWikipediaArticles` | `export` | Wikipedia list |
 | `search` | `export` | Public search page |
-| `getTimeline` | `export` | Timeline |
+| `getTimelineNodes` | `export` | Timeline |
 | `getMaps`, `getMapByKey` | `export` | Maps |
 | `getArbor` | `export` | Arbor |
 | `getEsvPassage` | `export` | ESV verses |
@@ -41,7 +41,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |
 | `GET /collections/:slug` | `route` | Collections |
 | `GET /resources` | `route` | Resource records |
-| `GET /timeline` | `route` | Timeline |
+| `GET /timeline/nodes` | `route` | Timeline |
 | `GET /maps`, `GET /maps/:map_key` | `route` | Maps |
 | `GET /arbor` | `route` | Arbor |
 | `GET /search` | `route` | Search |

@@ -1,7 +1,6 @@
-// Timeline route tests — uses node:test + node:assert.
-// Covers the public GET /timeline draft boundary (API-5: the model decides
-// published-only, never the query string) and the auth guard on GET
-// /timeline/admin. Model-level draft filtering is covered by timeline.test.js.
+// Guards the draft boundary of the public routes (API-5: the model decides
+// published-only, never the query string) and the auth gate on /timeline/admin.
+// Model filtering is covered by timeline.test.js.
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -113,10 +112,8 @@ describe("GET /timeline", () => {
   });
 
   test("ignores an includeDrafts query param — drafts stay hidden", async () => {
-    // Regression: the handler used to forward req.query straight into the
-    // model, whose draft guard keys off a truthy `includeDrafts`. Query values
-    // are always strings, so "1" — and even "0" — unpublished the guard and
-    // exposed every draft row to anonymous callers.
+    // The model's draft guard keys off a truthy `includeDrafts`, and each query
+    // value is a string, so even "0" would open it if the route forwarded it.
     for (const value of ["1", "0", "true"]) {
       const result = await request(createApp(), {
         method: "GET",
@@ -130,6 +127,30 @@ describe("GET /timeline", () => {
         `includeDrafts=${value} leaked a draft row`,
       );
     }
+  });
+});
+
+// ── GET /timeline/nodes (public) ────────────────────────────────────────────
+
+describe("GET /timeline/nodes", () => {
+  test("answers 200 with published rows and no description, whatever the query says", async () => {
+    for (const query of ["", "?includeDrafts=1"]) {
+      const result = await request(createApp(), {
+        method: "GET",
+        path: `/timeline/nodes${query}`,
+      });
+
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.body.map((row) => row.title), ["Published Row"]);
+      assert.ok(!("description" in result.body[0]));
+    }
+  });
+
+  // AI agents read the full route, so it must not become the lean one.
+  test("leaves description on GET /timeline", async () => {
+    const result = await request(createApp(), { method: "GET", path: "/timeline" });
+
+    assert.ok("description" in result.body[0]);
   });
 });
 

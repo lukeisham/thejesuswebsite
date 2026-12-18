@@ -1,7 +1,7 @@
 /**
  * Timeline data module.
  *
- * Fetches timeline events from the API, defines the canonical period ordering
+ * Fetches the timeline nodes from the API, defines the canonical period ordering
  * and era boundaries, and groups events by period.
  *
  * Used by timeline-interactions.js (fetch, group) and timeline-render.js
@@ -12,7 +12,7 @@
  * @module timeline/timeline-data
  */
 
-import { getTimeline } from "../api.js";
+import { getTimelineNodes } from "../api.js";
 
 /**
  * Canonical chronological order of timeline_period values as defined in schema.sql.
@@ -113,19 +113,18 @@ export const ERA_BOUNDARIES = {
   },
 };
 
-/**
- * Fast lookup: period name → index in TIMELINE_PERIODS.
- * @type {Object<string, number>}
+/** @type {Object<string, number>}
  */
 const PERIOD_INDEX = Object.fromEntries(TIMELINE_PERIODS.map((p, i) => [p, i]));
 
 /**
- * Fetch all timeline events from the API.
+ * Fetch all published timeline events. timeline-interactions.js calls this for
+ * the first load and for the background refresh, so both get the lean list.
  *
  * @returns {Promise<{data: Array|null, error: string|null}>}
  */
 export async function fetchTimelineEvents() {
-  return getTimeline({ published_draft: "published" });
+  return getTimelineNodes();
 }
 
 /**
