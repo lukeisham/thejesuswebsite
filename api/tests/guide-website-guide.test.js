@@ -533,7 +533,7 @@ describe(`${GUIDE} law 8: inline scripts only in listed pages`, () => {
   // Row 1: files whose image has no size on the tag. The challenge picture comes
   // from an upload, so its size is not known when the script builds the tag.
   const NO_SIZE_EXCEPTIONS = {
-    "frontend/assets/js/challenge-detail.js": "Challenge picture: size comes from the uploaded file (style guide §9.15).",
+    "frontend/assets/js/challenge-detail.js": "Challenge picture: size comes from the uploaded file (style guide §9.19).",
   };
 
   // Row 1: the map background. One template serves every map, the maps differ in

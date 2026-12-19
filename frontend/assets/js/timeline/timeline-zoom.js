@@ -5,7 +5,7 @@
  * with the arbor and the maps; this module mounts that controller on the
  * timeline container, builds the zoom controls, and keeps the names the
  * rest of the timeline calls: `getScale`, `getPan`, `onTransformChange`,
- * `mountZoomControls` and `setTransform`. A press on a dot or a stack can
+ * `mountZoomControls`, `setTransform` and `setHomeView`. A press on a dot or a stack can
  * become a drag; a press on the control bar cannot.
  *
  * `renderTimeline` (timeline-render.js) replaces the world element on every
@@ -15,8 +15,11 @@
  *
  * The content box is the drawn world: as wide as `.timeline-inner`, whose
  * width carries the wider dense periods, and as tall as the container, so
- * the middle of the view stays on the diagram while the home view (pan
+ * the middle of the view stays on the diagram while the start view (pan
  * 0, 0, scale 1, under the era heading band) is never clamped away.
+ *
+ * The home view is where Back to start, `0` and `Home` go: the start view,
+ * unless timeline-nav.js names another with `setHomeView` for an era page.
  *
  * Listeners registered with `onTransformChange` receive `{panX, panY,
  * scale}` after each applied view; the era heading band and the drawn
@@ -39,13 +42,15 @@ export const SCALE_MAX = 3.0;
 /** One button press zooms by this factor, about the middle of the view. */
 const ZOOM_FACTOR = 1.25;
 
-/** The home view: the start of the timeline at scale 1. */
-const HOME_VIEW = { x: 0, y: 0, scale: 1 };
+/** The start of the timeline at scale 1. */
+const START_VIEW = { x: 0, y: 0, scale: 1 };
 
 let controller = null;
 let viewportEl = null;
 let worldEl = null;
-let view = { ...HOME_VIEW };
+let view = { ...START_VIEW };
+/** @type {() => ({x:number, y:number, scale:number}|null)} */
+let homeView = () => ({ ...START_VIEW });
 
 /** @type {Array<(transform:{panX:number, panY:number, scale:number}) => void>} */
 const transformListeners = [];
@@ -120,6 +125,17 @@ function handleChange(next) {
 }
 
 /**
+ * Name the view that Back to start, `0` and `Home` restore. It is asked for
+ * at each use, because the period widths and the box width can change after
+ * the page opens. A null answer gives the start of the timeline.
+ *
+ * @param {() => ({x:number, y:number, scale:number}|null)} provider
+ */
+export function setHomeView(provider) {
+  homeView = provider;
+}
+
+/**
  * Build one zoom control button.
  *
  * @param {string} icon - icon class from components/icons.css
@@ -190,7 +206,7 @@ export function mountZoomControls(viewport) {
     viewport,
     world,
     getContentBox,
-    getHomeView: () => ({ ...HOME_VIEW }),
+    getHomeView: () => homeView(),
     limits: { minScale: SCALE_MIN, maxScale: SCALE_MAX },
     onChange: handleChange,
     onGestureStart: () => {

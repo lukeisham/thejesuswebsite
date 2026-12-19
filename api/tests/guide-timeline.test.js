@@ -712,6 +712,7 @@ describe(`${GUIDE} row 14: shared timeline tokens are equal on both pages`, () =
     "--timeline-label-max-width",
     "--timeline-label-max-width-truncated",
     "--timeline-grid-size",
+    "--timeline-grid-dot-radius",
     "--timeline-rule-width",
     "--tracking-caps",
     "--opacity-muted",

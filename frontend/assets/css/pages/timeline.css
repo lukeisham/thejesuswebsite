@@ -59,8 +59,8 @@
     background-color: var(--bg-primary);
     background-image: radial-gradient(
         circle,
-        var(--border) 1px,
-        transparent 1px
+        var(--border) var(--timeline-grid-dot-radius),
+        transparent var(--timeline-grid-dot-radius)
     );
     background-size: var(--timeline-grid-size) var(--timeline-grid-size);
 }

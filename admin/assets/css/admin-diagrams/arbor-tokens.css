@@ -31,6 +31,11 @@
     --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --text-h4: 1.125rem;
 
+    /* Dot grid behind the canvas (arbor-canvas.css). Equal to the public
+       tokens (guide row 5 in setup/ARCHITECTURE/arbor.md). */
+    --arbor-grid-size: 24px;
+    --arbor-grid-dot-radius: 1px;
+
     /* Transitions */
     --duration-fast: 150ms;
     --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);

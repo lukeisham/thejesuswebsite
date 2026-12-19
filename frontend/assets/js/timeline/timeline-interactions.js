@@ -39,7 +39,7 @@ import { showToast } from "../utils/toasts.js";
 import { readEmbeddedData } from "../api.js";
 import { announce } from "../utils/announce.js";
 import { revalidateInBackground } from "../utils/data-revalidation.js";
-import { jumpToEra } from "./timeline-nav.js";
+import { jumpToEra, openAtEra } from "./timeline-nav.js";
 // Zoom limits and `setTransform` are the zoom module's contract: a stack click
 // asks `fitStackView` for a scale inside SCALE_MIN..SCALE_MAX and applies it.
 import {
@@ -504,9 +504,9 @@ async function init() {
   }
 
   // An era page opens at its own era. The whole timeline is drawn, so the view
-  // moves there as a chip click does. Queued through batchWrite so that it runs
+  // moves there as a chip click does, and Back to start returns there. Queued through batchWrite so that it runs
   // after the frame in which renderTimeline builds the period layout.
-  if (initialEra) batchWrite(() => jumpToEra(initialEra));
+  if (initialEra) batchWrite(() => openAtEra(initialEra));
 
   if (filtersEl) {
     delegate(filtersEl, ".filter-chip", "click", (_e, chip) => {

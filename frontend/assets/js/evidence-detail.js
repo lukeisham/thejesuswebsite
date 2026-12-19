@@ -1,7 +1,7 @@
 /**
  * Evidence detail single-page: read slug, fetch full record, render all sections.
  * It fills the ids of evidence/[slug].html from GET /api/evidence/<slug>.
- * See setup/STYLE_GUIDE/content-patterns.md §9.15 for the picture patterns.
+ * See setup/STYLE_GUIDE/content-patterns.md §9.19 for the picture patterns.
  *
  * @module evidence-detail
  */

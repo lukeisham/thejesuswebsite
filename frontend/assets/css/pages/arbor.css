@@ -19,10 +19,10 @@
     background-color: var(--bg-primary);
     background-image: radial-gradient(
         circle,
-        var(--border) 1px,
-        transparent 1px
+        var(--border) var(--arbor-grid-dot-radius),
+        transparent var(--arbor-grid-dot-radius)
     );
-    background-size: 24px 24px;
+    background-size: var(--arbor-grid-size) var(--arbor-grid-size);
 }
 
 /* -------------------------------------------------------------------------

@@ -99,3 +99,23 @@ describe(`${GUIDE} row 4: the canvas height token equals its JS constant`, () =>
     );
   });
 });
+
+// ── Row 5: the canvas grid is the same on both pages ─────────────────────────
+
+describe(`${GUIDE} row 5: the arbor grid tokens are equal on both pages`, () => {
+  const FILES = [
+    "frontend/assets/css/base/variables.css",
+    "admin/assets/css/admin-diagrams/arbor-tokens.css",
+  ];
+
+  for (const token of ["--arbor-grid-size", "--arbor-grid-dot-radius"]) {
+    test(`${token} is the same in both token files`, () => {
+      const [publicValue, adminValue] = FILES.map((rel) => {
+        const m = blankComments(read(rel)).match(new RegExp(`${token}:\\s*([^;]+);`));
+        assert.ok(m, `${GUIDE} row 5: ${rel} does not define ${token}.`);
+        return m[1].trim();
+      });
+      assert.equal(adminValue, publicValue, `${GUIDE} row 5: ${token} differs between ${FILES.join(" and ")}.`);
+    });
+  }
+});

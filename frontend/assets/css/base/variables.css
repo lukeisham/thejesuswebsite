@@ -120,6 +120,11 @@
     /* equals CONTAINER_MIN_HEIGHT (arbor-render.js) */
     --arbor-canvas-min-height: 600px;
 
+    /* Dot grid behind the arbor canvas (pages/arbor.css): the distance
+       between dots and the radius of each one. */
+    --arbor-grid-size: 24px;
+    --arbor-grid-dot-radius: 1px;
+
     /* -------------------------------------------------------------------------
        Breakpoints
        CSS custom properties cannot be used directly in @media query conditions
@@ -255,6 +260,7 @@
     --timeline-label-max-width-mobile: 72px;
     --timeline-label-font-size-mobile: 0.625rem;
     --timeline-grid-size: 24px;
+    --timeline-grid-dot-radius: 1px;
     /* equals TIMELINE_CANVAS_HEIGHT_PX (timeline-geometry.js) */
     --timeline-canvas-height: 280px;
     /* equals CONTAINER_MIN_HEIGHT (timeline-render.js) */

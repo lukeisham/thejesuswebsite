@@ -97,3 +97,87 @@ each plan's own implementation tasks.
 - [ ] HTML-1/HTML-3 — public subheadings are real `<h3>` elements inside `<section>`s under the page `<h2>`; each section has its own `<ol>`
 - [ ] Every list-membership query also tests `in_holding_pen = 0` (public list, admin list, search `extraWhere`, any count query)
 - [ ] The two new `E-*` codes follow the existing `error-codes.js` entry shape (code, category, httpStatus, message, detail, severity)
+
+## Validation: Manuscripts resource page and backend
+**Plan:** manuscripts-resource-page.md
+**Date:** 2026-12-19
+
+### Manual checks
+- [ ] Public list is oldest to newest, undated last, each entry showing common name (or technical alone), technical name, date and location
+- [ ] A manuscript mention on an evidence page and on an essay page links same-tab to its entry anchor, and the entry is highlighted on arrival
+- [ ] A draft manuscript's mention renders unlinked and the draft is absent from the public list
+- [ ] Entry webpage links open externally with their labels; a manuscript with no webpage shows no dead link
+- [ ] Admin Manuscripts table is chronological with drafts in place; each filter (Published, Draft, Missing date, Missing location, No webpage, Never mentioned) narrows correctly
+- [ ] Editing a common name, date, location and webpage in the backend corrects the public entry and every mention badge without editing any content row
+- [ ] BC and range dates sort correctly; year 0 and end-before-start are refused with a toast naming the field
+- [ ] Duplicate technical name is refused; Copy `[id:N]` pastes the right token; View entry lands on the right anchor
+- [ ] Old admin Manuscripts list editor redirects to the backend; evidence records no longer offer a manuscripts list
+- [ ] `node api/scripts/check-manuscripts.js --check` passes after conversion and reports missing-field warnings only
+
+### Code-review checks
+- [ ] API-5 / TEST-7 — every manuscripts write and admin read is 401 signed out; public list is published-only
+- [ ] D-130 — publish state changes only through `/publish/identifiers/:id`; save never sends `published_draft`
+- [ ] MIG-4 — migration 058 and `database/schema.sql` agree; link copy is idempotent
+- [ ] SQL-10 — chronological query uses the new index (`EXPLAIN QUERY PLAN` noted)
+- [ ] JS-6 — names, dates, locations, descriptions and link labels are escaped in public and admin rendering
+- [ ] CSS-2 — no colour or size literal outside the token files in the new styles
+- [ ] Touch rule + CORE-5 — `database/schema.sql`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/identifiers.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/relations/junctions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/resource.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/resources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/publish.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/server.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/error-codes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/api.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/manuscripts.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/resources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/resources.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/content-markers.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/evidence-detail.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/resources/manuscripts.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/resources/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-layout.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-identifiers.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-resource-lists-field.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-shortcode-help.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/llms.txt`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/.well-known/llms.txt`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/resource-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/about-and-resources-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/api-wiring.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/database.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-text-helpers.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/evidence-and-challenge-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content-patterns.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content_shortcodes.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/pages-and-admin.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/identifiers.model.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/identifiers-route.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resource.model.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/publish-route.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-resource-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-about-and-resources-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-api-wiring.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-database.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-public-text-helpers.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-evidence-and-challenge-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-style-pages-and-admin.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/auth-guard.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/list-route-contracts.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/tests/content-markers.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/tests/evidence-detail.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/tests/resources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-identifiers.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-resource-lists-field.test.js`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-resource-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-about-and-resources-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-api-wiring.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-database.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-public-text-helpers.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-evidence-and-challenge-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-style-pages-and-admin.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

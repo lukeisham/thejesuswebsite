@@ -144,6 +144,18 @@ describe("timeline zoom: buttons", () => {
     assert.deepEqual(zoom.getPan(), { x: 0, y: 0 });
   });
 
+  test("Back to start restores the view that setHomeView names", () => {
+    zoom.setHomeView(() => ({ x: -700, y: 0, scale: 1 }));
+    try {
+      startAt(2);
+      button(viewport, "Back to start").fire("click");
+      assert.equal(zoom.getScale(), 1);
+      assert.deepEqual(zoom.getPan(), { x: -700, y: 0 });
+    } finally {
+      zoom.setHomeView(() => null);
+    }
+  });
+
   test("publishes the scale as --timeline-zoom-scale for the line-stability CSS", () => {
     startAt(1.0);
     button(viewport, "Zoom in").fire("click");

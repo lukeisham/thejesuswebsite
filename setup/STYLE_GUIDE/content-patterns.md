@@ -6,15 +6,16 @@ _Part of the [Style Guide](INDEX.md) — §9: content-specific patterns._
 
 | § | Pattern | § | Pattern |
 |---|---|---|---|
-| 9.1 | Markdown Pipe Tables | 9.10 | Blog Posts |
-| 9.2 | Home | 9.11 | News & Blog Landing |
-| 9.3 | Evidence Detail Page | 9.12 | News Articles |
-| 9.4 | Contextual Essays | 9.13 | Wikipedia Ranked List |
-| 9.5 | Timeline View | 9.14 | Wikipedia Grid Details |
-| 9.6 | Map View | 9.15 | Resources Lists |
-| 9.7 | Challenges (Ranked Lists) | 9.16 | About Page |
-| 9.8 | Response Pages | 9.17 | Arbor Diagram |
-| 9.9 | Historiography Pages | 9.18 | Verse & Code Blocks |
+| 9.1 | Markdown Pipe Tables | 9.11 | News & Blog Landing |
+| 9.2 | Home | 9.12 | News Articles |
+| 9.3 | Evidence Detail Page | 9.13 | Wikipedia Ranked List |
+| 9.4 | Contextual Essays | 9.14 | Wikipedia Grid Details |
+| 9.5 | Timeline View | 9.15 | Resources Lists |
+| 9.6 | Map View | 9.16 | About Page |
+| 9.7 | Challenges (Ranked Lists) | 9.17 | Arbor Diagram |
+| 9.8 | Response Pages | 9.18 | Verse & Code Blocks |
+| 9.9 | Historiography Pages | 9.19 | Images |
+| 9.10 | Blog Posts |  |  |
 
 ### §9.1 Markdown Pipe Tables (body content)
 
@@ -350,7 +351,7 @@ Node types:
 | `.code-block` | The verse block with `--text-secondary` text and wrapped lines. No line numbers |
 | `.verse-ref` | Inline reference: monospace, `--text-small`, weight 600, small caps |
 
-### §9.15 Images
+### §9.19 Images
 
 Each image on the site is one of these kinds. There is no per-page image styling. A new kind of image is a design question, not a new CSS file.
 
