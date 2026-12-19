@@ -316,3 +316,53 @@ describe("wheel, buttons and home", () => {
     assert.deepEqual(controller.getView(), { x: -500, y: -200, scale: 1 });
   });
 });
+
+describe("a box that changes size", () => {
+  let resize;
+  let box;
+  let inner;
+  let panZoom;
+  const mount = (width, height) => {
+    globalThis.ResizeObserver = class {
+      constructor(callback) {
+        resize = callback;
+      }
+      observe() {}
+      disconnect() {}
+    };
+    box = fakeElement(width, height);
+    inner = fakeElement();
+    panZoom = mountPanZoom({
+      viewport: box,
+      world: inner,
+      getHomeView: () => ({ x: 0, y: 0, scale: 2 }),
+    });
+    delete globalThis.ResizeObserver;
+  };
+  const sizeTo = (width, height) => {
+    box.clientWidth = width;
+    box.clientHeight = height;
+    resize();
+  };
+
+  test("an untouched view stays the home view", () => {
+    mount(1200, 1200);
+    sizeTo(900, 900);
+    assert.deepEqual(panZoom.getView(), { x: 0, y: 0, scale: 2 });
+  });
+
+  test("a moved view keeps its middle", () => {
+    mount(1200, 1200);
+    panZoom.setView({ x: -100, y: -100, scale: 2 });
+    sizeTo(900, 900);
+    assert.deepEqual(panZoom.getView(), { x: -250, y: -250, scale: 2 });
+  });
+
+  test("writes no transform until the box has a size", () => {
+    // A transform on a box with no height clips a lazy image, which then never loads.
+    mount(1000, 0);
+    assert.equal(inner.style.transform, "");
+    sizeTo(1000, 600);
+    assert.equal(inner.style.transform, "translate(0px, 0px) scale(2)");
+  });
+});

@@ -110,6 +110,8 @@ export function mountPanZoom(options) {
   let lastGoodView = { ...view };
   let frameId = null;
   let destroyed = false;
+  /** Whether the reader is still at the home view, so a resize re-places it. */
+  let atHome = true;
 
   /** Live pointers by id: where each is now, where it pressed, its kind. */
   const pointers = new Map();
@@ -142,8 +144,14 @@ export function mountPanZoom(options) {
       console.warn("mountPanZoom: non-finite view, keeping the last good view", view);
       view = { ...lastGoodView };
     }
+    // No transform while the box has no size: a map page's box takes its
+    // height from a lazy picture, and a scaled world in an empty clipped box
+    // counts as off screen, so the picture would never load.
+    const size = viewportSize();
     world.style.transform =
-      `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+      size.width > 0 && size.height > 0
+        ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})`
+        : "";
     lastGoodView = { ...view };
     if (typeof onChange === "function") onChange({ ...view });
   }
@@ -173,6 +181,9 @@ export function mountPanZoom(options) {
     }
     cancelFrame();
     view = clamped(next);
+    const home = clamped(homeView());
+    atHome =
+      view.x === home.x && view.y === home.y && view.scale === home.scale;
     apply();
   }
 
@@ -183,6 +194,7 @@ export function mountPanZoom(options) {
       return;
     }
     view = clamped(next);
+    atHome = false;
     scheduleApply();
   }
 
@@ -442,9 +454,10 @@ export function mountPanZoom(options) {
     if (size.width === lastSize.width && size.height === lastSize.height) return;
     const previous = lastSize;
     lastSize = size;
-    if (!(previous.width > 0) || !(previous.height > 0)) {
-      // The box had no size at mount (hidden, or its image had not
-      // loaded), so the home view could not be placed; place it now.
+    if (atHome || !(previous.width > 0) || !(previous.height > 0)) {
+      // An untouched view follows its box: keeping the middle of a size the
+      // page had only while loading would open the diagram off centre. A box
+      // that had no size at mount could not be placed at all.
       goHome();
       return;
     }
