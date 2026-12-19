@@ -2,17 +2,17 @@
 // version-assets.js — deploy-time asset cache-busting stamp.
 //
 // Walks every .html file under frontend/ and admin/, and rewrites local
-// <script src="...js"> and <link href="...css"> references to carry
-// `?v=<version>` — a stable per-deploy query string that busts both the
+// <script src="...js">, <link href="...css"> and inline-script import
+// references to carry `?v=<version>` — a stable per-deploy query string that busts both the
 // browser cache and Cloudflare's edge cache (whose default cache key
 // includes the query string) the instant a new commit lands.
 //
 // It also walks every .js file under frontend/ and admin/ and stamps local
 // `from "...js"` import/export specifiers the same way. HTML stamping alone
 // only busts the *entry* script's URL — any module it imports (e.g.
-// content-markers.js) keeps an unversioned URL forever, so a browser that
-// cached it under the old immutable, max-age=1yr Cache-Control header would
-// never refetch it, even after the entry script changes. Stamping the
+// content-markers.js) keeps an unversioned URL forever, and under the
+// immutable, max-age=1yr header of deploy/nginx.conf a browser or Cloudflare
+// never refetches it, even after the entry script changes. Stamping the
 // import specifier itself changes that URL too, so every deploy forces a
 // fresh fetch of the whole dependency graph, not just the entry point.
 // Test files (`*.test.js`) are skipped — they run under Node via
@@ -60,15 +60,21 @@ function resolveVersion(cwd = ROOT_DIR) {
   return execSync("git rev-parse --short HEAD", { cwd }).toString().trim();
 }
 
+const SCRIPT_BLOCK_RE = /<script\b[^>]*>[\s\S]*?<\/script>/g;
+
 /**
- * Rewrite every local .js/.css src/href reference in an HTML string to
- * carry `?v=<version>`, replacing any existing query string.
+ * Rewrite every local .js/.css src/href reference in an HTML string, and
+ * every import inside its inline scripts, to carry `?v=<version>`, replacing
+ * any existing query string. Map pages start from an inline import: left
+ * unversioned, it pins the whole module graph to a cached copy.
  */
 function stampHtml(html, version) {
-  return html.replace(ASSET_REF_RE, (match, attr, refPath) => {
-    if (isExternal(refPath)) return match;
-    return `${attr}="${refPath}?v=${version}"`;
-  });
+  return html
+    .replace(ASSET_REF_RE, (match, attr, refPath) => {
+      if (isExternal(refPath)) return match;
+      return `${attr}="${refPath}?v=${version}"`;
+    })
+    .replace(SCRIPT_BLOCK_RE, (block) => stampJs(block, version));
 }
 
 // Matches `from "path.js"` / `from 'path.js'` in `import ... from "..."`

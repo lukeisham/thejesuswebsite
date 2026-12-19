@@ -95,6 +95,14 @@ beforeEach(() => {
 });
 
 describe("drag", () => {
+  test("a press whose release happened outside the box does not drag", () => {
+    viewport.fire("pointerdown", { clientX: 500, clientY: 2, buttons: 1 });
+    viewport.fire("pointermove", { clientX: 500, clientY: 300, buttons: 0 });
+    viewport.fire("pointermove", { clientX: 600, clientY: 400, buttons: 0 });
+    assert.deepEqual(controller.getView(), { x: -500, y: -200, scale: 1 });
+    assert.equal(gestureStarts, 0);
+  });
+
   test("a press under the threshold stays a click", () => {
     viewport.fire("pointerdown", { clientX: 500, clientY: 300 });
     viewport.fire("pointermove", { clientX: 503, clientY: 300 });

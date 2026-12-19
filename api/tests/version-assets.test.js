@@ -1,6 +1,7 @@
 // version-assets tests — verifies the deploy-time asset cache-busting
 // stamper: plain references get `?v=<version>`, existing `?v=...` busters
-// are replaced (not doubled), external/inline references are untouched,
+// are replaced (not doubled), inline-script imports are stamped, external
+// references are untouched,
 // both frontend/ and admin/ are covered, and ASSET_VERSION overrides the
 // git-derived default.
 //
@@ -84,12 +85,15 @@ describe("stampHtml", () => {
     assert.equal(out, html);
   });
 
-  test("leaves inline scripts untouched", () => {
+  test("stamps the imports of an inline script, and no text outside it", () => {
     const html =
-      '<script type="module">import { init } from "/assets/js/app.js";</script>';
-    const out = stampHtml(html, "abc123");
-    // No src= attribute to match — the import specifier is not touched.
-    assert.equal(out, html);
+      '<p>from "note.js"</p><script type="module">\n' +
+      'import {\n  init,\n} from "/assets/js/app.js";\n</script>';
+    assert.equal(
+      stampHtml(html, "abc123"),
+      '<p>from "note.js"</p><script type="module">\n' +
+        'import {\n  init,\n} from "/assets/js/app.js?v=abc123";\n</script>',
+    );
   });
 
   test("leaves non-JS/CSS src references untouched", () => {

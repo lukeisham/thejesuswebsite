@@ -251,6 +251,9 @@ export function mountPanZoom(options) {
     if (isControlPress(event)) return;
     // A fresh press is a new intention; a stale swallow must not eat it.
     swallowClickUntil = 0;
+    // No other pointer of its kind is down when a primary one lands, so an
+    // entry still here lost its release, and would turn this press into a pinch.
+    if (event.isPrimary) pointers.clear();
     const point = pointOf(event);
     pointers.set(event.pointerId, {
       x: point.x,
@@ -272,6 +275,13 @@ export function mountPanZoom(options) {
   function onPointerMove(event) {
     const pointer = pointers.get(event.pointerId);
     if (!pointer) return;
+    // A press that leaves the box before it becomes a drag holds no capture,
+    // so a release outside never arrives. A move with no button down is the
+    // first sign of it; without this the diagram follows a bare mouse.
+    if (event.buttons === 0) {
+      onPointerEnd(event);
+      return;
+    }
     const point = pointOf(event);
 
     if (pinching && pointers.size >= 2) {
