@@ -50,7 +50,6 @@ import {
 import {
   computePeriodLayout,
   periodCentre,
-  isDensePeriod,
   visiblePeriodRange,
   DENSE_COLUMN_OPTIONS,
 } from "../cluster-logic/period-layout.js";
@@ -344,8 +343,8 @@ function createDot(event, style, isFiltered) {
  *   `timeline-label--left` on a label placed left of its dot
  * @param {string} style - inline positioning style
  * @param {boolean} isFiltered
- * @param {boolean} titleOnly - leave out the meta line: a dense period has room
- *   for one line
+ * @param {boolean} titleOnly - leave out the meta line: a truncated label is
+ *   one line
  * @returns {HTMLElement}
  */
 function createLabel(event, posClass, style, isFiltered, titleOnly) {
@@ -529,7 +528,7 @@ function drawPeriods(inner, periods, modes, activeEra) {
       const mode = modes.get(event.id) || LABEL_FULL;
       let label = null;
       if (mode !== LABEL_HIDDEN) {
-        label = createLabel(event, "", dotStyle, isFiltered, isDensePeriod(positions.length));
+        label = createLabel(event, "", dotStyle, isFiltered, mode === LABEL_TRUNCATED);
         if (mode === LABEL_TRUNCATED) label.classList.add("label--truncated");
         inner.appendChild(label);
       }
@@ -576,6 +575,8 @@ function layoutHorizontalLabels(inner, descriptors) {
   // would force a layout for each label (SR-3).
   for (const d of descriptors) {
     d.el?.classList.toggle("label--stacked", Boolean(d.stacked));
+    // Shown again before the measure: a new zoom may give it a free spot.
+    d.el?.classList.remove("label--unplaced");
   }
   const nodes = descriptors.map((d) => {
     const hidden = d.stacked || !d.el;
@@ -608,6 +609,10 @@ function layoutHorizontalLabels(inner, descriptors) {
     if (!spot) return;
     // A hidden or stacked label was measured as zero high and stays put.
     if (spot.height === 0) return;
+    if (!spot.placed) {
+      d.el.classList.add("label--unplaced");
+      return;
+    }
 
     d.el.style.left = `${spot.left}px`;
     d.el.style.top = `${spot.top}px`;

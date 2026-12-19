@@ -86,47 +86,47 @@ const PAGES = [
   },
 
   // ── Timeline era pages ──────────────────────────────────────────────────────
-  // Each era page has <body data-initial-era="EraKey"> — embed events for that era.
-  // The era keys map to timeline_era values in the evidence table.
+  // One page per era. <body data-initial-era="EraKey"> picks the era that the
+  // page opens at, so every page embeds the same events.
   {
     file: "evidence/timeline/early-life.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("EarlyLife"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/galilee-ministry.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("GalileeMinistry"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/judean-ministry.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("JudeanMinistry"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/life.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("Life"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/old-testament.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("OldTestament"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/passion-week.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("PassionWeek"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/post-passion.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("Post-Passion"),
+    query: queryTimelineSnapshot,
   },
   {
     file: "evidence/timeline/pre-incarnation.html",
     scriptId: "timeline-data",
-    query: () => queryTimelineForEra("PreIncarnation"),
+    query: queryTimelineSnapshot,
   },
 
   // ── Map region pages ────────────────────────────────────────────────────────
@@ -162,10 +162,10 @@ const PAGES = [
 
 // The era pages paint this snapshot first and re-render only if the live
 // fetch differs (frontend/assets/js/timeline/timeline-interactions.js). The
-// comparison is JSON text, so this uses the same query as the live /timeline/nodes
-// route: the same fields in the same order, and the same narrative order.
-function queryTimelineForEra(era) {
-  return getTimelineNodes({ timeline_era: era });
+// comparison is JSON text, so this is the same query as the live /timeline/nodes
+// route with no era: an era page draws every era and fades the others.
+function queryTimelineSnapshot() {
+  return getTimelineNodes();
 }
 
 function queryMapForKey(mapKey) {

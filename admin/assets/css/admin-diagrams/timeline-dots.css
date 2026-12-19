@@ -139,7 +139,14 @@
 /* Set by timeline-events.js when the density tier asks for a short title. A
    tier that hides a title creates no label, so there is no hidden mode. */
 .admin-timeline-event-label.label--truncated {
+    display: block;
+    max-width: var(--timeline-label-max-width-truncated);
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
+}
+
+/* Events.relayoutLabels found no free spot, as on the public page. */
+.admin-timeline-event-label.label--unplaced {
+    display: none;
 }

@@ -251,6 +251,7 @@
     /* equals the compact-tier SPACING in cluster-placement.js */
     --timeline-hit-cap: 12px;
     --timeline-label-max-width: 100px;
+    --timeline-label-max-width-truncated: 76px;
     --timeline-label-max-width-mobile: 72px;
     --timeline-label-font-size-mobile: 0.625rem;
     --timeline-grid-size: 24px;

@@ -503,6 +503,11 @@ async function init() {
     onGestureStart(hideTooltip);
   }
 
+  // An era page opens at its own era. The whole timeline is drawn, so the view
+  // moves there as a chip click does. Queued through batchWrite so that it runs
+  // after the frame in which renderTimeline builds the period layout.
+  if (initialEra) batchWrite(() => jumpToEra(initialEra));
+
   if (filtersEl) {
     delegate(filtersEl, ".filter-chip", "click", (_e, chip) => {
       const era = chip.dataset.era;

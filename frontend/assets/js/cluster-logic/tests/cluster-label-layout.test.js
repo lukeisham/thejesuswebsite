@@ -146,6 +146,19 @@ describe("layoutLabelsBesideNodes", () => {
     assert.ok(warnings.length >= 1);
   });
 
+  test("a label that is left out takes no room from the next one", () => {
+    // The first label has nowhere to go; the second, narrower one still fits.
+    const nodes = [
+      { x: 20, y: 20, width: 90, height: 14 },
+      { x: 20, y: 20, width: 40, height: 14 },
+    ];
+    let placed;
+    captureWarnings(() => {
+      placed = layout.layoutLabelsBesideNodes(nodes, { width: 80, height: 30 });
+    });
+    assert.deepEqual(placed.map((p) => p.placed), [false, true]);
+  });
+
   test("invalid input returns an empty list and warns", () => {
     const warnings = captureWarnings(() => {
       assert.deepEqual(layout.layoutLabelsBesideNodes(null, FIELD), []);
@@ -200,7 +213,7 @@ function bruteForce(nodes, field) {
       );
     const [left, top] = candidates(node)[0];
     const box = free ?? { left, top, width, height };
-    placed.push(box);
+    if (free) placed.push(box);
     result[i] = [box.left, box.top];
   }
   return result;

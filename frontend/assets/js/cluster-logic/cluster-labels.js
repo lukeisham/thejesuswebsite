@@ -27,14 +27,19 @@ export const LABEL_HIDDEN = "hidden";
  * are too close on screen for any label. */
 export const DENSE_LABEL_SCALE = 2.8;
 
+/** Events in one period from which each label is one line. Their dots are too
+ * close in one column for taller labels to fit beside them. */
+const CROWDED_PERIOD_COUNT = 4;
+
 /**
  * Compute the label display mode for every event descriptor.
  *
  * With a zoom scale, a dense period hides its labels below `DENSE_LABEL_SCALE`
  * and truncates them from it. The timeline passes a scale. Map pins
  * (cluster-map-pins.js) pass none, so a large pin cluster follows the tier rule
- * alone. Any other period truncates labels (2 or 3 events) or hides them (4 or
- * more) in the compact tier, and shows them in full otherwise.
+ * alone. In the compact tier any other period truncates labels (2 or 3 events)
+ * or hides them (4 or more). In the other tiers the timeline truncates them from
+ * `CROWDED_PERIOD_COUNT` events and everything else shows them in full.
  *
  * @param {Array<{event: Object, timeline_period?: string}>} descriptors
  *   Flattened list of positioned events. `timeline_period` is the period the
@@ -59,6 +64,8 @@ export function computeLabelModes(descriptors, densityTier, zoomScale) {
     } else if (densityTier === DENSITY_COMPACT) {
       if (count >= 4) mode = LABEL_HIDDEN;
       else if (count >= 2) mode = LABEL_TRUNCATED;
+    } else if (zoomScale !== undefined && count >= CROWDED_PERIOD_COUNT) {
+      mode = LABEL_TRUNCATED;
     }
     return { event: desc.event, mode };
   });

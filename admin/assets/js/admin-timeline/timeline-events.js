@@ -494,6 +494,9 @@ Events.relayoutLabels = function (glide) {
     const spot = placed[i];
     // A height of 0 is a node without a visible label; it has nothing to place.
     if (!label || !spot || spot.height === 0) return;
+    // As on the public page, a title with no free spot is left out.
+    label.classList.toggle("label--unplaced", !spot.placed);
+    if (!spot.placed) return;
 
     label.style.left = spot.left + "px";
     label.style.top = spot.top + "px";

@@ -4,8 +4,9 @@
  * Pure, DOM-free. Each node (a dot) gets a label that starts just to the right
  * of the dot. When that spot is taken, the label tries the left side, then
  * moves up or down in steps, still starting beside the dot's column, and gets a
- * leader line from the start of its name to the dot. A label never covers a
- * dot or another label while a free spot exists.
+ * leader line from the start of its name to the dot. A label with no free spot
+ * is returned with `placed: false`, and both callers leave it out, so no label
+ * covers a dot or another label.
  *
  * All values are pixels in the dot field: the box that holds the dots, as wide
  * as the timeline and `TIMELINE_CANVAS_HEIGHT_PX` tall. The public renderer
@@ -98,7 +99,7 @@ function createGrid() {
  * @property {number} height
  * @property {'right'|'left'} side - which side of the dot the label starts on
  * @property {boolean} leader - true when the label is not beside its dot, so a leader line is needed
- * @property {boolean} placed - false when no free spot was found and the label overlaps something
+ * @property {boolean} placed - false when no free spot was found; the caller must not show the label
  */
 
 /**
@@ -213,13 +214,15 @@ export function layoutLabelsBesideNodes(nodes, field) {
         leader: false,
         placed: false,
       };
-      console.warn("cluster-label-layout: no free spot for a label; it overlaps another item", {
+      console.warn("cluster-label-layout: no free spot for a label; it is left out", {
         x: node.x,
         y: node.y,
       });
     }
 
     result[i] = chosen;
+    // A label that is left out takes no room from the labels after it.
+    if (!chosen.placed) continue;
     placedBoxes.add(chosen, { left: chosen.left, top: chosen.top, width: chosen.width, height: chosen.height });
   }
 

@@ -67,10 +67,21 @@
    cluster-logic assigns to each event. It builds no label for a hidden one.
    ------------------------------------------------------------------------- */
 
+/* Narrow enough to sit between the dot columns of two neighbouring periods. */
+.timeline-label.label--truncated {
+    max-width: var(--timeline-label-max-width-truncated);
+}
+
 .timeline-label.label--truncated .timeline-label-title {
+    display: block;
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
+}
+
+/* layoutHorizontalLabels (timeline-render.js) found no free spot. */
+.timeline-label.label--unplaced {
+    display: none;
 }
 
 /* -------------------------------------------------------------------------
@@ -113,6 +124,10 @@
 @media (max-width: 767px) {
     .timeline-label {
         font-size: var(--timeline-label-font-size-mobile);
+        max-width: var(--timeline-label-max-width-mobile);
+    }
+
+    .timeline-label.label--truncated {
         max-width: var(--timeline-label-max-width-mobile);
     }
 }

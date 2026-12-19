@@ -315,10 +315,10 @@ describe(`${GUIDE} row 6: the era-page snapshot carries the offsets`, () => {
   const MODEL = "api/models/timeline.model.js";
   const EMBED = "api/scripts/embed-initial-data.js";
 
-  test("queryTimelineForEra takes its rows from getTimelineNodes, which selects both offset columns", () => {
+  test("queryTimelineSnapshot takes its rows from getTimelineNodes, which selects both offset columns", () => {
     const code = read(EMBED);
-    const at = code.indexOf("function queryTimelineForEra");
-    assert.ok(at >= 0, `${GUIDE} row 6: ${EMBED} has no queryTimelineForEra.`);
+    const at = code.indexOf("function queryTimelineSnapshot");
+    assert.ok(at >= 0, `${GUIDE} row 6: ${EMBED} has no queryTimelineSnapshot.`);
     assert.match(
       code.slice(at, at + 200),
       /return getTimelineNodes\(/,
@@ -354,10 +354,10 @@ describe(`${GUIDE} row 17: one column list for the lean route and the snapshot`,
     return { line: lineOf(code, m.index), list: columns(m[1]) };
   }
 
-  test("queryTimelineForEra and GET /timeline/nodes both call getTimelineNodes", () => {
+  test("queryTimelineSnapshot and GET /timeline/nodes both call getTimelineNodes", () => {
     const embed = read(EMBED);
-    const at = embed.indexOf("function queryTimelineForEra");
-    assert.ok(at >= 0, `${GUIDE} row 17: ${EMBED} has no queryTimelineForEra.`);
+    const at = embed.indexOf("function queryTimelineSnapshot");
+    assert.ok(at >= 0, `${GUIDE} row 17: ${EMBED} has no queryTimelineSnapshot.`);
     assert.match(
       embed,
       /const \{ getTimelineNodes \} = require\("\.\.\/models\/timeline\.model"\)/,
@@ -710,6 +710,7 @@ describe(`${GUIDE} row 14: shared timeline tokens are equal on both pages`, () =
   const TOKENS = [
     "--timeline-dot-size",
     "--timeline-label-max-width",
+    "--timeline-label-max-width-truncated",
     "--timeline-grid-size",
     "--timeline-rule-width",
     "--tracking-caps",
@@ -884,12 +885,36 @@ describe(`${GUIDE} row 16: the era list is the same outside the timeline`, () =>
     );
   });
 
-  test("each era has a first-paint snapshot", () => {
-    const snapshots = [...read(embed).matchAll(/queryTimelineForEra\("([^"]+)"\)/g)].map((m) => m[1]).sort();
+  test("each era has a page with a first-paint snapshot", () => {
+    const pages = [
+      ...read(embed).matchAll(/file: "evidence\/timeline\/([a-z-]+)\.html",\s*scriptId: "timeline-data",\s*query: queryTimelineSnapshot,/g),
+    ].map((m) => m[1]);
+    const kebab = (era) => era.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
     assert.deepEqual(
-      snapshots,
-      eras(),
-      `${GUIDE} row 16: the queryTimelineForEra calls in ${embed} differ from ERA_ORDER in ${model}.`,
+      pages.sort(),
+      eras().map(kebab).sort(),
+      `${GUIDE} row 16: the timeline pages in ${embed} differ from ERA_ORDER in ${model}.`,
     );
   });
+});
+
+// ── Row 21: a label with no free spot is left out ────────────────────────────
+
+describe(`${GUIDE} row 21: both pages leave out a label with no free spot`, () => {
+  const CALLERS = [
+    ["frontend/assets/js/timeline/timeline-render.js", "frontend/assets/css/pages/timeline/timeline-labels.css"],
+    ["admin/assets/js/admin-timeline/timeline-events.js", "admin/assets/css/admin-diagrams/timeline-dots.css"],
+  ];
+  for (const [script, styles] of CALLERS) {
+    test(`${script} hides it`, () => {
+      const code = blankComments(read(script));
+      assert.match(code, /!spot\.placed/, `${GUIDE} row 21: ${script} does not test spot.placed.`);
+      assert.match(code, /label--unplaced/, `${GUIDE} row 21: ${script} does not set label--unplaced.`);
+      assert.match(
+        blankComments(read(styles)),
+        /\.label--unplaced\s*\{\s*display:\s*none;/,
+        `${GUIDE} row 21: ${styles} does not hide .label--unplaced.`,
+      );
+    });
+  }
 });

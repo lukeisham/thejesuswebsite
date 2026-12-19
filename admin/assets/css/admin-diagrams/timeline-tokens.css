@@ -58,6 +58,7 @@
        size draws the canvas grid on both pages (guide row 11). */
     --timeline-dot-size: 10px;
     --timeline-label-max-width: 100px;
+    --timeline-label-max-width-truncated: 76px;
     --timeline-grid-size: 24px;
     --timeline-rule-width: 2px;
     --tracking-caps: 0.08em;
