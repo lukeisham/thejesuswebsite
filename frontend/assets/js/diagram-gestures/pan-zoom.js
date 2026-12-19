@@ -260,9 +260,11 @@ export function mountPanZoom(options) {
 
   function onPointerDown(event) {
     if (event.button !== undefined && event.button !== 0) return;
-    if (isControlPress(event)) return;
-    // A fresh press is a new intention; a stale swallow must not eat it.
+    // A fresh press is a new intention; a stale swallow must not eat it. A
+    // touch drag ends with no click of its own, so this comes before the
+    // control check, or a quick tap on a button would be lost.
     swallowClickUntil = 0;
+    if (isControlPress(event)) return;
     // No other pointer of its kind is down when a primary one lands, so an
     // entry still here lost its release, and would turn this press into a pinch.
     if (event.isPrimary) pointers.clear();

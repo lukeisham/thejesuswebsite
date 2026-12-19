@@ -95,6 +95,16 @@ beforeEach(() => {
 });
 
 describe("drag", () => {
+  test("a tap on a control straight after a drag is not swallowed", () => {
+    const control = { closest: () => ({}), tagName: "BUTTON" };
+    viewport.fire("pointerdown", { clientX: 500, clientY: 300 });
+    viewport.fire("pointermove", { clientX: 450, clientY: 300 });
+    viewport.fire("pointerup", { clientX: 450, clientY: 300 });
+    viewport.fire("pointerdown", { target: control });
+    const click = viewport.fire("click", { target: control });
+    assert.equal(click.propagationStopped, undefined);
+  });
+
   test("a press whose release happened outside the box does not drag", () => {
     viewport.fire("pointerdown", { clientX: 500, clientY: 2, buttons: 1 });
     viewport.fire("pointermove", { clientX: 500, clientY: 300, buttons: 0 });
