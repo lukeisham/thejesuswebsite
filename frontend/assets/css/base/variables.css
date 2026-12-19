@@ -117,6 +117,9 @@
        not jump while a reader drags it. */
     --diagram-viewport-height: 70svh;
 
+    /* equals CONTAINER_MIN_HEIGHT (arbor-render.js) */
+    --arbor-canvas-min-height: 600px;
+
     /* -------------------------------------------------------------------------
        Breakpoints
        CSS custom properties cannot be used directly in @media query conditions

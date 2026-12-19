@@ -29,7 +29,8 @@ import { computeEdgePath } from "../cluster-logic/edge-path.js";
 // Node dimensions, spacing, and margins are imported from arbor-geometry.js
 // so the admin editor renders with the same values.
 
-// Matches .arbor-canvas min-height in arbor.css (Style Guide §9, Issue #172).
+// Must equal --arbor-canvas-min-height in variables.css, or the clipping
+// warning in renderArbor() checks the wrong height.
 const CONTAINER_MIN_HEIGHT = 600;
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
@@ -59,7 +60,8 @@ let contentBox = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
 let rootCentre = null;
 
 /**
- * Initialise cached references to key DOM nodes.
+ * Initialise cached references to key DOM nodes. arbor-interactions.js calls
+ * this before any other export here; the ids come from the arbor page.
  */
 export function init() {
   canvasEl = document.getElementById("arbor-canvas");
@@ -135,7 +137,6 @@ function computeLayout(root, adjacency, nodesById) {
 
   const levels = bfsLevels(root, adjacency);
 
-  // Find the maximum number of nodes in any level
   const maxWidth = Math.max(...levels.map((l) => l.length), 1);
   const levelWidth = maxWidth * (NODE_WIDTH + H_GAP) - H_GAP;
 
@@ -157,7 +158,7 @@ function computeLayout(root, adjacency, nodesById) {
 }
 
 /**
- * Render the full arbor diagram.
+ * Render the full arbor diagram. Called by arbor-interactions.js.
  *
  * When every node has a saved position (non-null x/y from the API), those
  * positions are used verbatim — the layout mirrors the admin editor exactly.
@@ -179,27 +180,10 @@ export function renderArbor(nodes, edges) {
   }
 
   {
-    // Per-node fallback using shared BFS/grid-independent logic.
-    //
-    // Previously the frontend used an all-or-nothing check: if *any* node
-    // lacked a saved x/y, every saved position was discarded and the whole
-    // diagram was recomputed via BFS. That caused complete divergence from
-    // the admin editor whenever a single unplaced node was present (admin
-    // has always used per-node fallback).
-    //
-    // Per-node fallback is strictly more informative — real positions are
-    // never thrown away because an unrelated node lacks one. Nodes WITH
-    // saved positions render at their exact admin-authored coordinates;
-    // nodes WITHOUT get a BFS-computed fallback laid out in the gaps.
-    //
-    // Note: the "which nodes lack a position" set can differ between the
-    // public page (GET /arbor — published only) and the admin editor
-    // (GET /arbor/admin — includes drafts). That is expected — both sides
-    // correctly use the same fallback algorithm for whichever nodes they
-    // render, and the difference is in data scope, not geometry.
-    // (See plan: arbor-frontend-admin-alignment-fix.md)
-
-    // Build saved-positions map for nodes with valid x/y.
+    // Fallback is per node, as in the admin editor: one unplaced node must not
+    // discard the saved positions of the others. GET /arbor returns published
+    // nodes only and the editor also gets drafts, so the set of unplaced nodes
+    // can differ between the two pages.
     const savedPositions = new Map();
     const unplacedNodeIds = [];
     for (const [nodeId, node] of nodesById) {
@@ -216,14 +200,10 @@ export function renderArbor(nodes, edges) {
     }
 
     if (unplacedNodeIds.length === 0) {
-      // All nodes have saved positions — use them verbatim.
       nodePositions = savedPositions;
     } else if (savedPositions.size === 0) {
-      // No nodes have saved positions — fall back to full BFS layout.
       nodePositions = computeLayout(root, adjacency, nodesById);
     } else {
-      // Mixed case: merge saved positions with BFS-computed fallbacks.
-      // Compute layout only for unplaced nodes, then merge with saved.
       nodePositions = new Map(savedPositions);
       const fallbackPositions = computeLayout(root, adjacency, nodesById);
       for (const nodeId of unplacedNodeIds) {
@@ -235,7 +215,6 @@ export function renderArbor(nodes, edges) {
     }
   }
 
-  // Build a map: childId → parentEdge for node class determination
   const parentEdgeMap = new Map();
   for (const [, targets] of adjacency) {
     for (const t of targets) {
@@ -317,7 +296,6 @@ export function renderArbor(nodes, edges) {
         );
         path.setAttribute("d", d);
 
-        // Style by relationship type
         const style = EDGE_STYLES[relationshipType] || EDGE_STYLES.default;
         for (const [attr, value] of Object.entries(style)) {
           path.setAttribute(attr, value);
@@ -391,7 +369,7 @@ export function renderArbor(nodes, edges) {
     const contentHeight = diagramEl.getBoundingClientRect().height;
     if (contentHeight > CONTAINER_MIN_HEIGHT) {
       console.warn(
-        `Arbor diagram content height (${Math.round(contentHeight)}px) exceeds container min-height (${CONTAINER_MIN_HEIGHT}px); content may clip. Consider increasing .arbor-canvas min-height in arbor.css.`,
+        `Arbor diagram content height (${Math.round(contentHeight)}px) exceeds container min-height (${CONTAINER_MIN_HEIGHT}px); content may clip. Consider increasing --arbor-canvas-min-height and CONTAINER_MIN_HEIGHT.`,
       );
     }
   });

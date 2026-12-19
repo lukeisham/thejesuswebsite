@@ -12,7 +12,10 @@
 .arbor-canvas {
     position: relative;
     width: 100%;
-    min-height: 600px;
+    /* .arbor-diagram is absolutely positioned, so it gives the canvas no
+       height of its own. CONTAINER_MIN_HEIGHT in arbor-render.js must equal
+       this token (guide setup/ARCHITECTURE/arbor.md row 4). */
+    min-height: var(--arbor-canvas-min-height);
     background-color: var(--bg-primary);
     background-image: radial-gradient(
         circle,

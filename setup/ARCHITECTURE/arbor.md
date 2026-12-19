@@ -45,3 +45,4 @@ Guide tests: `api/tests/guide-arbor.test.js` covers these rows, by number. `api/
 | 1 | Both callers pass `edge.waypoints` to `computeEdgePath()` | Visual placement | One edge takes two routes |
 | 2 | `relationship_type` holds the same values in `RELATIONSHIP_TYPES` and `database/schema.sql` | Evidence records | A link type is refused or drawn as default |
 | 3 | The `arbor-data` block has the node fields `x`, `y` and `description` and the edge field `waypoints`, as `GET /arbor` does | Publishing | The first view differs from the live view |
+| 4 | `--arbor-canvas-min-height` equals `CONTAINER_MIN_HEIGHT` | None | The clipping warning checks a height that the stylesheet does not draw |

@@ -18,7 +18,6 @@ const KNOWN_HISTORY = {
   "Wikipedia algorithm/vector-sidecar/embedder.py": [1, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/store.py": [1, "issue 510"],
   "ecosystem.config.js": [1, "issue 510"],
-  "frontend/assets/js/arbor/arbor-render.js": [1, "issue 510"],
   "frontend/assets/js/historiography-detail.js": [2, "issue 510"],
   "scripts/pm2-apply.js": [1, "issue 510"],
   "scripts/sync-vector-sidecar.sh": [1, "issue 510"],

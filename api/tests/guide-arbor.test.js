@@ -80,3 +80,22 @@ describe(`${GUIDE} row 3: the arbor-data block has the live fields`, () => {
     );
   });
 });
+
+// ── Row 4: a size that CSS and JS both hold ──────────────────────────────────
+
+describe(`${GUIDE} row 4: the canvas height token equals its JS constant`, () => {
+  const TOKENS = "frontend/assets/css/base/variables.css";
+  const RENDER = "frontend/assets/js/arbor/arbor-render.js";
+
+  test(`--arbor-canvas-min-height equals CONTAINER_MIN_HEIGHT in ${RENDER}`, () => {
+    const css = blankComments(read(TOKENS)).match(/--arbor-canvas-min-height:\s*(\d+)px;/);
+    assert.ok(css, `${GUIDE} row 4: ${TOKENS} has no pixel value for --arbor-canvas-min-height.`);
+    const js = blankComments(read(RENDER)).match(/const CONTAINER_MIN_HEIGHT\s*=\s*(\d+)/);
+    assert.ok(js, `${GUIDE} row 4: ${RENDER} has no numeric const CONTAINER_MIN_HEIGHT.`);
+    assert.equal(
+      Number(css[1]),
+      Number(js[1]),
+      `${GUIDE} row 4: the token is ${css[1]}px but CONTAINER_MIN_HEIGHT in ${RENDER} is ${js[1]}.`,
+    );
+  });
+});
