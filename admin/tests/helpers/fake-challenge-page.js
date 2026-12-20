@@ -88,9 +88,21 @@ async function runPage(moduleName, { kind = "popular", api = {}, search = "?id=7
     AdminImagePicker: panel,
     AdminMlaSources: panel,
     AdminFigureCaptions: panel,
-    AdminInsertImage: { wire() {} },
+    AdminInsertImage: { wire() {}, wireRichText() {} },
     AdminShortcodeHelp: { mountFormattingReference() {} },
-    AdminEditorUtils: { wireAutoSlug() {}, mountFigureCaptionsPanel() {} },
+    AdminEditorUtils: {
+      wireAutoSlug() {},
+      mountFigureCaptionsPanel() {},
+      mountRichTextEditor(element, opts = {}) {
+        let value = opts.value ?? { version: 1, blocks: [] };
+        const handle = {
+          getValue: () => value,
+          setValue(next) { value = next; },
+        };
+        element.richTextEditor = handle;
+        return handle;
+      },
+    },
   });
 
   const url = pathToFileURL(path.resolve(__dirname, "..", "..", "debate", moduleName));

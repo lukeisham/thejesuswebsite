@@ -475,6 +475,36 @@ const CATEGORY_1 = {
       "A delete named a manuscript whose mention count or linked count is above zero. The context carries both counts.",
     severity: "error",
   },
+
+  INVALID_RICH_TEXT_DOCUMENT: {
+    code: "E-INPUT-051",
+    category: 1,
+    httpStatus: 400,
+    message: "A formatted body field is not a valid document.",
+    detail:
+      "A rich-text body failed the document schema in api/lib/rich-text-document.js: an unknown block, mark or attribute, a bad link, or a size or nesting limit. The context field names the field and the path inside it.",
+    severity: "error",
+  },
+
+  UNSUPPORTED_RICH_TEXT_VERSION: {
+    code: "E-INPUT-052",
+    category: 1,
+    httpStatus: 400,
+    message: "A formatted body field uses an unsupported document version.",
+    detail:
+      "The rich-text document version is not one this server reads or writes. The context field names the field.",
+    severity: "error",
+  },
+
+  BROKEN_RICH_TEXT_REFERENCE: {
+    code: "E-INPUT-053",
+    category: 1,
+    httpStatus: 400,
+    message: "A citation or identifier in a formatted body no longer resolves.",
+    detail:
+      "An atomic MLA or identifier node names a row that is missing or not linked to the record. The context field names the field and the path inside it.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

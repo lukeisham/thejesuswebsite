@@ -110,3 +110,27 @@
     clear: both;
   }
 }
+
+/* -------------------------------------------------------------------------
+   Print — citations and identifier badges legible without colour or
+   links; the external-link icon does not print.
+   ------------------------------------------------------------------------- */
+
+@media print {
+  .inline-citation,
+  .inline-citation a,
+  .inline-citation--parenthetical {
+    color: var(--color-black);
+    text-decoration: none;
+  }
+
+  .inline-identifier {
+    color: var(--color-black);
+    background: none;
+    border: 1px solid var(--color-black);
+  }
+
+  .identifier-link__icon {
+    display: none;
+  }
+}

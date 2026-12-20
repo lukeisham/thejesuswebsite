@@ -599,3 +599,47 @@ describe("search returns results for news and bible-verses on fresh schema", () 
     assert.equal(results[0].result_type, "bible-verses");
   });
 });
+
+// ── Document bodies search through the plain shadow ─────────────────────────
+
+describe("search snippets come from the plain shadow", () => {
+  beforeEach(clearAll);
+
+  test("a document essay is found by its words and its snippet holds no JSON", () => {
+    const document = JSON.stringify({
+      version: 1,
+      blocks: [{
+        type: "paragraph",
+        content: [{ type: "text", text: "The resurrection appearances are early." }],
+      }],
+    });
+    db.prepare(
+      `INSERT INTO context_essays
+         (slug, essay_title, essay_content, essay_content_format, essay_content_plain, published_draft)
+       VALUES (?, ?, ?, 'document', ?, 1)`,
+    ).run("doc-essay", "Document Essay", document, "The resurrection appearances are early.");
+
+    const results = searchModel.searchOne("essays", "resurrection");
+    assert.equal(results.length, 1);
+    assert.match(results[0].snippet, /<mark>resurrection<\/mark>/i);
+    assert.ok(!results[0].snippet.includes("{"), results[0].snippet);
+    assert.ok(!results[0].snippet.includes("blocks"), results[0].snippet);
+    // The JSON structure itself is not indexed.
+    assert.equal(searchModel.searchOne("essays", "blocks").length, 0);
+    assert.equal(searchModel.searchOne("essays", "paragraph").length, 0);
+  });
+
+  test("updating the shadow moves the index with it", () => {
+    const id = db.prepare(
+      `INSERT INTO blog_posts
+         (slug, blog_title, blog_content, blog_content_format, blog_content_plain, published_draft)
+       VALUES (?, ?, ?, 'document', ?, 1)`,
+    ).run("doc-blog", "Document Blog", '{"version":1,"blocks":[]}', "Alpha words here.")
+      .lastInsertRowid;
+    assert.equal(searchModel.searchOne("blog", "Alpha").length, 1);
+    db.prepare("UPDATE blog_posts SET blog_content_plain = ? WHERE id = ?")
+      .run("Beta words here.", id);
+    assert.equal(searchModel.searchOne("blog", "Alpha").length, 0);
+    assert.equal(searchModel.searchOne("blog", "Beta").length, 1);
+  });
+});

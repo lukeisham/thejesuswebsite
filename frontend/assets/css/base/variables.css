@@ -308,4 +308,25 @@
 
     --color-white: #ffffff;
     --color-black: #000000;
+
+    /* ------------------------------------------------------------------------
+       Print (MLA manuscript family, pages/journal-print.css)
+       The @page margin itself cannot read a custom property, so
+       journal-print.css repeats --print-page-margin as a literal there;
+       keep the two equal.
+       ------------------------------------------------------------------------- */
+
+    --print-page-margin: 2.54cm; /* one inch, MLA */
+    --print-font: Georgia, "Times New Roman", serif;
+    --print-text-size: 12pt;
+    --print-title-size: 12pt;
+    --print-heading-size: 12pt;
+    --print-small-size: 10pt;
+    --print-caption-size: 10pt;
+    --print-leading-manuscript: 2; /* double-spaced */
+    --print-leading-article: 1.5;
+    --print-paragraph-indent: 1.27cm; /* half inch, MLA */
+    --print-hanging-indent: 1.27cm;
+    --print-blockquote-indent: 1.27cm;
+    --print-space: 12pt;
 }

@@ -61,3 +61,20 @@ describe("renderMarkdown: [pullquote] marker protection", () => {
     );
   });
 });
+
+describe("renderMarkdown: lines that are not headings", () => {
+  test("#### and #x lines render as paragraph text and the parser advances", async () => {
+    const { renderMarkdown } = await import(MODULE);
+    const out = renderMarkdown("#### Too deep\n\n#x not a heading\n\nAfter.");
+    assert.ok(out.includes("<p>#### Too deep</p>"), out);
+    assert.ok(out.includes("<p>#x not a heading</p>"), out);
+    assert.ok(out.includes("<p>After.</p>"), out);
+  });
+
+  test("a #### line after prose stays in the paragraph flow", async () => {
+    const { renderMarkdown } = await import(MODULE);
+    const out = renderMarkdown("Before\n#### Still text\n\n## Real heading");
+    assert.ok(out.includes("#### Still text"), out);
+    assert.ok(out.includes("<h2>Real heading</h2>"), out);
+  });
+});

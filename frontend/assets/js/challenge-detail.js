@@ -19,6 +19,11 @@ import { showToast } from "./utils/toasts.js";
 import { parseContentBody } from "./utils/content-markers.js";
 import { numberFigures } from "./utils/figures.js";
 import { formatMlaCitation } from "./utils/mla.js";
+import {
+  bodyFromRecord,
+  hydrateRichTextVideos,
+  richTextPlainText,
+} from "./utils/rich-text.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -146,18 +151,30 @@ function renderPicture(challenge) {
 function renderBodyContent(challenge) {
   if (!$body) return;
 
-  if (!challenge.body) {
+  const body = bodyFromRecord(challenge, "challenge_body", ["body"]);
+  if (!body.value) {
     $body.innerHTML = "";
     return;
   }
 
-  $body.innerHTML = parseContentBody(challenge.body, {
+  // The hero picture and the body figures share one Fig. N sequence: a
+  // document body starts numbering after the hero, and the hero takes
+  // Fig. 1 below; the markdown path numbers the whole container at once.
+  const hasHero = Boolean(challenge.challenge_picture);
+  $body.innerHTML = parseContentBody(body.value, {
+    format: body.format,
+    figureNumberStart: hasHero ? 2 : 1,
     mlaSources: challenge.mla_sources || [],
     identifiers: challenge.identifiers || [],
     citationStyle: "superscript",
     useMarkdown: true,
   });
+  hydrateRichTextVideos($body);
 
+  if (body.format === "document") {
+    if (hasHero) numberHeroFigure();
+    return;
+  }
   // numberFigures runs over #challenge-content (not just #challenge-body) so
   // the picture — rendered just above, inside the same container — and any
   // inline [figure] shortcodes in the body share one continuous Fig. N
@@ -165,6 +182,25 @@ function renderBodyContent(challenge) {
   // separately on #challenge-picture as well would restart the body's
   // figures at Fig. 1 too.
   numberFigures($content);
+}
+
+// The hero picture is Fig. 1 of the shared sequence on a document body,
+// whose figures the renderer numbers from 2.
+function numberHeroFigure() {
+  const figure = $picture?.querySelector("figure");
+  if (!figure || figure.querySelector(".fig-number")) return;
+  let caption = figure.querySelector("figcaption");
+  if (!caption) {
+    caption = document.createElement("figcaption");
+    figure.append(caption);
+  }
+  const prefix = document.createElement("span");
+  prefix.className = "fig-number";
+  prefix.textContent = "Fig. 1";
+  caption.prepend(prefix);
+  if (caption.textContent.trim() !== "Fig. 1") {
+    prefix.insertAdjacentText("afterend", " \u2014 ");
+  }
 }
 
 function renderReferences(challenge) {
@@ -177,9 +213,11 @@ function renderReferences(challenge) {
     return;
   }
 
+  // Pair each citation with its row before dropping empties, so a source
+  // that formats empty cannot shift later ids onto the wrong entry.
   const citations = challenge.bibliography
-    .map(formatMlaCitation)
-    .filter(Boolean);
+    .map((ref) => ({ ref, citation: formatMlaCitation(ref) }))
+    .filter((entry) => entry.citation);
 
   if (citations.length === 0) {
     if ($references) $references.hidden = true;
@@ -189,8 +227,7 @@ function renderReferences(challenge) {
   if ($references) $references.hidden = false;
   if ($referencesList) {
     $referencesList.innerHTML = citations
-      .map((citation, i) => {
-        const ref = challenge.bibliography[i];
+      .map(({ ref, citation }) => {
         return ref && ref.id
           ? html`<li id="mla-${ref.id}">${raw(citation)}</li>`
           : html`<li>${raw(citation)}</li>`;
@@ -275,8 +312,14 @@ function applySEO(challenge) {
     ? `${challenge.title} — ${typeLabel} — The Jesus Website`
     : `${typeLabel} — The Jesus Website`;
 
-  const description = challenge.summary
-    ? truncateText(challenge.summary, 160)
+  const summary = bodyFromRecord(challenge, "challenge_summary", ["summary"]);
+  const summaryText =
+    summary.plain ??
+    (summary.format === "document"
+      ? richTextPlainText(summary.value)
+      : summary.value);
+  const description = summaryText
+    ? truncateText(summaryText, 160)
     : `A ${typeLabel.toLowerCase()} from The Jesus Website.`;
 
   setSEO({ title, description });

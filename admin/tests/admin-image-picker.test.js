@@ -306,3 +306,24 @@ describe("AdminImagePicker: picture size", () => {
     assert.equal(without.display_path, undefined);
   });
 });
+
+describe("AdminImagePicker: click feedback", () => {
+  test("a click opens the file input and says so until cancelled", () => {
+    var { AdminImagePicker, document } = makeSandbox();
+    var container = makeContainer(document);
+    AdminImagePicker.mount(container, {});
+    var root = container.children[0];
+    var input = root.children.find(function (c) { return c.className === "aimg-picker__input"; });
+    var button = root.children.find(function (c) { return c.textContent === "Choose Image"; });
+    var status = root.children.find(function (c) { return c.className === "aimg-picker__status"; });
+    var opened = 0;
+    input.click = function () { opened += 1; };
+
+    button.fireEvent("click");
+    assert.equal(opened, 1);
+    assert.equal(status.textContent, "Choose a picture in the file window.");
+
+    input.fireEvent("cancel");
+    assert.equal(status.textContent, "");
+  });
+});

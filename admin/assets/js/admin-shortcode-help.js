@@ -1,9 +1,11 @@
 /**
- * Admin Shortcode Help — the formatting reference panel.
+ * Admin editor help — short help for the rich-text editor toolbar, atomic
+ * inserts and paste behaviour.
  *
- * Sets window.AdminShortcodeHelp, which editor pages call. Each example must
- * match the marker grammar that the public pages read, or an author copies a
- * marker that shows as plain text.
+ * Sets window.AdminShortcodeHelp, which editor pages call. The help names
+ * only the features the editor it sits beside actually has, and only the
+ * keyboard shortcuts the editor enables, so it never promises a control
+ * that is not there.
  *
  * @module admin-shortcode-help
  */
@@ -12,20 +14,124 @@ window.AdminShortcodeHelp = {};
 
 var AdminShortcodeHelp = window.AdminShortcodeHelp;
 
+// One entry per feature; `feature` is the switch in the editor's features
+// option. Entries without a feature always show.
+var HELP_ENTRIES = [
+  {
+    label: "Bold and Italic",
+    text: "Select text, then Bold or Italic on the toolbar (Ctrl+B, Ctrl+I).",
+    feature: "bold",
+  },
+  {
+    label: "Heading and Subheading",
+    text: "Put the cursor in a paragraph and choose Heading or Subheading. " +
+      "Choose the same button again to return to a paragraph. Typing # or ## " +
+      "at the start of a line does the same.",
+    feature: "heading",
+  },
+  {
+    label: "Lists",
+    text: "Bulleted and numbered lists from the toolbar. Lists are flat: " +
+      "Enter starts the next item, and Enter on an empty item ends the list.",
+    feature: "lists",
+  },
+  {
+    label: "Quote",
+    text: "Quote wraps the paragraph as a block quote; choose it again to unwrap.",
+    feature: "quote",
+  },
+  {
+    label: "Link",
+    text: "Select text, then Link (Ctrl+K). Addresses must start with " +
+      "https://, http:// or / for a page on this site.",
+    feature: "link",
+  },
+  {
+    label: "Table",
+    text: "Table inserts a grid of the size you choose. While the cursor is " +
+      "in a table, controls above the text add and delete rows and columns, " +
+      "switch the header row, and align a column. Tab moves between cells.",
+    feature: "table",
+  },
+  {
+    label: "Picture",
+    text: "Picture inserts a picture at the cursor. Caption, alt text, " +
+      "credit and alignment are edited in the Images panel; alt text " +
+      "describes the picture for readers who cannot see it.",
+    feature: "picture",
+  },
+  {
+    label: "Pull quote",
+    text: "Pull quote turns the paragraph into a large quoted passage. " +
+      "Choose it again to return to a paragraph.",
+    feature: "pullQuote",
+  },
+  {
+    label: "Cite",
+    text: "Attach the source in the Bibliography panel, put the cursor where " +
+      "the citation belongs, then use Insert citation beside the source. " +
+      "Removing a cited source warns first, and a citation whose source is " +
+      "gone shows as a broken citation.",
+    feature: "cite",
+  },
+  {
+    label: "Footnote",
+    text: "Footnote inserts a note at the cursor; numbering follows the " +
+      "order of the notes and updates itself. Click a footnote marker, or " +
+      "use the Footnotes panel, to edit or remove it.",
+    feature: "footnote",
+  },
+  {
+    label: "Identifier badge",
+    text: "An identifier badge links the record to an identifier attached in " +
+      "the Identifiers panel. A manuscript badge shows its common or technical " +
+      "name and links to its entry on the Manuscripts page. Renaming it in " +
+      "Admin Manuscripts corrects every mention.",
+    feature: "identifier",
+  },
+  {
+    label: "Paste",
+    text: "Pasting from Word, Google Docs or a web page keeps the basic " +
+      "formatting and drops fonts, colours and sizes; anything dropped that " +
+      "carried meaning is named in a message. A pasted picture is uploaded " +
+      "and inserted. Ctrl+Shift+V makes the next paste plain text.",
+  },
+  {
+    label: "Undo and redo",
+    text: "Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z) step through your edits.",
+    feature: "history",
+  },
+];
+
+function featureEnabled(features, name) {
+  if (!name) return true;
+  if (!features) return true;
+  if (Array.isArray(features)) return features.indexOf(name) !== -1;
+  return features[name] !== false;
+}
+
 /**
- * Mount a collapsible "Formatting Reference" panel into a container element.
+ * The help entries for a feature set, in display order.
  *
- * The panel shows one copy-pasteable example per marker type:
- * - Plain [figure], floated [figure ... align="right"]
- * - [mla:N] (inline citation)
- * - [id:N] (inline identifier badge)
- * - [fn:N] (footnote link; N is the position in the Footnotes list)
+ * @param {object|string[]} [features]  the editor's features option
+ * @returns {Array<{label: string, text: string}>}
+ */
+AdminShortcodeHelp.helpEntries = function (features) {
+  return HELP_ENTRIES
+    .filter(function (entry) { return featureEnabled(features, entry.feature); })
+    .map(function (entry) { return { label: entry.label, text: entry.text }; });
+};
+
+/**
+ * Mount a collapsible "Editor Help" panel into a container element.
  *
  * @param {Element} container - DOM element to append the panel into
+ * @param {object|string[]} [features] - the features of the editor beside
+ *   the panel, so help for absent features is not shown
  */
-AdminShortcodeHelp.mountFormattingReference = function (container) {
+AdminShortcodeHelp.mountEditorHelp = function (container, features) {
   if (!(container instanceof Element)) {
-    console.warn("AdminShortcodeHelp.mountFormattingReference: container must be a DOM element.");
+    console.warn("AdminShortcodeHelp.mountEditorHelp: container must be a DOM element.");
     return;
   }
 
@@ -40,7 +146,7 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
   header.setAttribute("role", "button");
   header.setAttribute("aria-expanded", "false");
   header.setAttribute("tabindex", "0");
-  header.textContent = "▸ Formatting Reference";
+  header.textContent = "▸ Editor Help";
 
   var body = document.createElement("div");
   body.className = "ash-panel__body";
@@ -49,83 +155,20 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
   body.style.fontSize = "var(--admin-text-small)";
   body.style.lineHeight = "1.6";
 
-  var examples = [
-    {
-      label: "Figure (block-level, own paragraph)",
-      code: '[figure src="/assets/images/coin.webp" caption="A first-century coin."]',
-    },
-    {
-      label: "Floated Figure (right-aligned breakout ≥1024px)",
-      code: '[figure src="/assets/images/coin.webp" caption="A first-century coin." align="right"]',
-    },
-    {
-      label: "MLA Citation (inline, superscript link to bibliography)",
-      code: "...as Meyers notes[mla:7], the inscription dates to...",
-    },
-    {
-      label: "Footnote (essays, responses, historiography: N = position in the Footnotes list)",
-      code: "...the claim is disputed[fn:1], but most scholars agree...",
-    },
-    {
-      label: "Identifier Badge (inline; a manuscript badge shows its common or technical name and links to its entry on the Manuscripts page — renaming it in Admin → Manuscripts corrects every mention)",
-      code: "...the Nazareth inscription[id:12], which was discovered...",
-    },
-    {
-      label: "Blog: MLA Citation (parenthetical, bibliography at end)",
-      code: "...supported by recent findings[mla:3] in the region.",
-    },
-    {
-      label: "Blog: Pull-quote (block, no other shortcodes nearby)",
-      code: "[pullquote]A memorable passage.[/pullquote]",
-    },
-    {
-      label: "Markdown: Headings",
-      code: "## Section Title\n### Sub-section Title",
-    },
-    {
-      label: "Markdown: Bold / Italic",
-      code: "**bold text** *italic text*",
-    },
-    {
-      label: "Markdown: Paragraph break (forced line break)",
-      code: "First line\\\\\nSecond line",
-    },
-    {
-      label: "Markdown: Unordered List",
-      code: "- Item one\n- Item two\n  - Nested item",
-    },
-    {
-      label: "Markdown: Ordered List",
-      code: "1. First point\n2. Second point",
-    },
-    {
-      label: "Markdown: Table",
-      code: "| Header A | Header B |\n|----------|----------|\n| Cell 1   | Cell 2   |",
-    },
-  ];
-
-  examples.forEach(function (ex) {
+  AdminShortcodeHelp.helpEntries(features).forEach(function (entry) {
     var section = document.createElement("div");
     section.style.marginBottom = "var(--space-sm)";
 
     var label = document.createElement("div");
     label.style.fontWeight = "var(--admin-font-weight-semibold)";
     label.style.marginBottom = "2px";
-    label.textContent = ex.label;
+    label.textContent = entry.label;
 
-    var codeEl = document.createElement("code");
-    codeEl.style.display = "block";
-    codeEl.style.padding = "4px 8px";
-    codeEl.style.background = "var(--admin-bg, #f4f6f8)";
-    codeEl.style.border = "1px solid var(--admin-border, #dde1e7)";
-    codeEl.style.borderRadius = "4px";
-    codeEl.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-    codeEl.style.fontSize = "0.8125rem";
-    codeEl.style.wordBreak = "break-all";
-    codeEl.textContent = ex.code;
+    var text = document.createElement("div");
+    text.textContent = entry.text;
 
     section.appendChild(label);
-    section.appendChild(codeEl);
+    section.appendChild(text);
     body.appendChild(section);
   });
 
@@ -133,7 +176,7 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
     var expanded = body.style.display !== "none";
     body.style.display = expanded ? "none" : "block";
     header.setAttribute("aria-expanded", String(!expanded));
-    header.textContent = (expanded ? "▸ " : "▾ ") + "Formatting Reference";
+    header.textContent = (expanded ? "▸ " : "▾ ") + "Editor Help";
   });
 
   header.addEventListener("keydown", function (e) {
@@ -147,3 +190,6 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
   wrapper.appendChild(body);
   container.appendChild(wrapper);
 };
+
+// Editor pages mount the panel by this name.
+AdminShortcodeHelp.mountFormattingReference = AdminShortcodeHelp.mountEditorHelp;

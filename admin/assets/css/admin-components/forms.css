@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Forms
-   Labels, inputs, selects, textareas and their error and disabled states.
+   Labels, inputs, selects, textareas, rich-text editor fields and their
+   error and disabled states.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Form Group ───────────────────────────────────────────────────────────── */
@@ -83,6 +84,13 @@
     border-color: var(--admin-danger);
 }
 
+/* A rich-text body field is an editor surface, not a textarea: the field
+   wrapper carries the error state the textarea rules above assume. */
+.admin-rich-text-field--error .rich-text-editor {
+    border-color: var(--admin-danger);
+    box-shadow: 0 0 0 var(--admin-ring-selected) var(--admin-danger-ring);
+}
+
 .admin-input--error:focus,
 .admin-select--error:focus,
 .admin-textarea--error:focus {
@@ -94,7 +102,8 @@
 
 .admin-input:disabled,
 .admin-select:disabled,
-.admin-textarea:disabled {
+.admin-textarea:disabled,
+.admin-rich-text-field--disabled .rich-text-editor {
     opacity: 0.6;
     cursor: not-allowed;
     background: var(--admin-bg);

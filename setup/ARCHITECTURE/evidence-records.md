@@ -39,13 +39,14 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
-| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminInsertImage` | `global` | Admin editor parts |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminInsertImage`, `AdminRichTextEditor` | `global` | Admin editor parts |
+| `applyRichTextFields` | `export` | Essay records |
 | `AdminImagePicker` | `global` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan. Rows 6 and 7 are behaviour rules, covered by `api/tests/evidence-route.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan. Rows 6 and 7 are behaviour rules, covered by `api/tests/evidence-route.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -56,3 +57,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by tex
 | 5 | `VALID_FILTERS` in the model equals the filter keys that `evidence-list.js` reads from the page address, and each chip of the evidence list page names one of them or `all` | Evidence and challenge pages | A filter looks active but the list shows every record |
 | 6 | A `primary_verse` or `secondary_verse` that is not a valid reference gets a 400 that names the field, and no record is written. Absent, null or blank values are skipped | ESV verses (`api/lib/passage-reference.js`) | A bad reference is saved, and the verse stays as fallback text |
 | 7 | A record of `gospel_category` `ot-predictions` is always in the `ot-predictions` list and never in `ot-verses`. Leaving the category removes it from `ot-predictions` | Resource records | A prediction shows among the other Old Testament verses, or stays on the predictions page |
+| 8 | Evidence `description` carries `description_format` and `description_plain`: plain-with-markers markdown for an unconverted row, a version 1 JSON document for a converted or new one, with the plain shadow derived server-side on every save. Figure nodes are extracted to the Pictures section in the standard figure box exactly as legacy figure shortcodes were, aligned figures keeping their float, and the primary picture and derivative columns and verse validation are untouched | Essay records, Public text helpers, Public figures | Figures stay buried in the description, or a description save disturbs the primary picture or verse checks |

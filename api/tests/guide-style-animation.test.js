@@ -1,7 +1,9 @@
 // Guide test for setup/STYLE_GUIDE/animation.md.
 //
-// This file does not test behaviour. It reads every stylesheet under
-// frontend/ and admin/ as text and fails when a stylesheet breaks a rule that
+// This file does not test behaviour. It reads every house stylesheet under
+// frontend/ and admin/ as text (admin/assets/vendor/ is the vendored editor
+// library stylesheet: exempt from the house rules and never edited, style
+// guide components.md §13.3) and fails when a stylesheet breaks a rule that
 // the style guide states. Each failure message names the rule, the file and
 // line, and the style guide section. Each exception has a one-line reason, and
 // a stale exception fails the test.
@@ -15,13 +17,17 @@ const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/STYLE_GUIDE/animation.md";
 const ANIMATIONS_CSS = "frontend/assets/css/base/animations.css";
 
-/** Every .css file below `relDir`, as repo-relative paths. */
+const VENDOR_CSS_DIR = "admin/assets/vendor";
+
+/** Every house .css file below `relDir`, as repo-relative paths. */
 function cssFilesUnder(relDir) {
   const out = [];
   for (const entry of fs.readdirSync(path.join(REPO, relDir), { withFileTypes: true })) {
     const rel = path.posix.join(relDir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === "node_modules" || entry.name === "tests") continue;
+      // Vendored library CSS is exempt from the house rules and never edited.
+      if (rel === VENDOR_CSS_DIR) continue;
       out.push(...cssFilesUnder(rel));
     } else if (entry.name.endsWith(".css")) {
       out.push(rel);
@@ -31,6 +37,15 @@ function cssFilesUnder(relDir) {
 }
 
 const ALL_CSS = [...cssFilesUnder("frontend"), ...cssFilesUnder("admin")];
+
+describe(`${GUIDE}: the stylesheet scan`, () => {
+  test("house stylesheets are scanned and the vendored stylesheet is not", () => {
+    assert.ok(fs.existsSync(path.join(REPO, VENDOR_CSS_DIR, "prosemirror/prosemirror.css")), "The vendored editor stylesheet is missing, so the vendor exemption is stale.");
+    assert.ok(ALL_CSS.includes("admin/assets/css/admin.css"), "A house admin stylesheet is missing from the scan.");
+    assert.ok(ALL_CSS.includes(ANIMATIONS_CSS), "The house animations stylesheet is missing from the scan.");
+    assert.deepEqual(ALL_CSS.filter((rel) => rel.startsWith(`${VENDOR_CSS_DIR}/`)), [], "Vendored CSS must stay out of the house scan.");
+  });
+});
 
 /** CSS text with comments blanked, so positions and line numbers stay the same. */
 function stripped(rel) {

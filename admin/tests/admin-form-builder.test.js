@@ -80,7 +80,7 @@ function makeDocument() {
   };
 }
 
-function makeSandbox() {
+function makeSandbox(extras) {
   var warnings = [];
   var fakeDocument = makeDocument();
   var sandbox = {
@@ -93,6 +93,7 @@ function makeSandbox() {
       error: function () {},
     },
   };
+  Object.assign(sandbox, extras || {});
   vm.runInNewContext(builderSource, sandbox);
   return {
     AdminFormBuilder: sandbox.window.AdminFormBuilder,
@@ -331,5 +332,52 @@ describe("AdminFormBuilder.clearFieldErrors", () => {
     assert.equal(input.classList.contains("admin-input--error"), false);
     assert.equal(errEl.style.display, "none");
     assert.equal(errEl.textContent, "");
+  });
+});
+
+// ── addRichTextField ──────────────────────────────────────────────────────
+
+describe("AdminFormBuilder.addRichTextField", () => {
+  test("mounts the editor and exposes its handle by id and on the field", () => {
+    var mounted = null;
+    var document_ = { version: 1, blocks: [{ type: "paragraph", content: [] }] };
+    var handle = { getValue: function () { return document_; } };
+    var { AdminFormBuilder } = makeSandbox({
+      AdminRichTextEditor: {
+        mount: function (host, opts) {
+          mounted = { host, opts };
+          return handle;
+        },
+      },
+    });
+    var container = makeContainer();
+    var div = AdminFormBuilder.addRichTextField(container, {
+      id: "essay-content",
+      label: "Essay Content",
+      hint: "The full essay body.",
+      value: document_,
+      features: { video: false },
+    });
+    assert.equal(div.richTextEditor, handle);
+    assert.equal(AdminFormBuilder.getRichTextEditor("essay-content"), handle);
+    assert.equal(AdminFormBuilder.getFieldValue("essay-content"), document_);
+    assert.equal(mounted.host.id, "essay-content");
+    assert.equal(mounted.opts.value, document_);
+    assert.deepEqual(mounted.opts.features, { video: false });
+    assert.equal(mounted.opts.label, "Essay Content");
+  });
+
+  test("a missing editor script is a visible error, not a dead field", () => {
+    var { AdminFormBuilder } = makeSandbox();
+    var container = makeContainer();
+    var div = AdminFormBuilder.addRichTextField(container, {
+      id: "essay-content",
+      label: "Essay Content",
+      value: null,
+    });
+    assert.equal(div.richTextEditor, null);
+    var host = div.children.find((c) => c.id === "essay-content");
+    assert.equal(host.children.length, 1);
+    assert.match(host.children[0].textContent, /could not load/);
   });
 });

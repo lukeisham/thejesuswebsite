@@ -76,7 +76,7 @@ describe("blog-post model", () => {
     assert.equal(posts[99].slug, "bulk-2");
   });
 
-  test("getAllPublished rows carry list columns and a body prefix, getAllAdmin the full body", () => {
+  test("getAllPublished rows carry list columns and a plain excerpt prefix, getAllAdmin the full body", () => {
     const body = "x".repeat(3000);
     model.create({
       slug: "long-post",
@@ -88,7 +88,8 @@ describe("blog-post model", () => {
 
     const [row] = model.getAllPublished();
     assert.deepEqual(Object.keys(row).sort(), [
-      "blog_content",
+      "blog_content_format",
+      "blog_content_plain",
       "blog_date",
       "blog_thumbnail",
       "blog_title",
@@ -98,10 +99,13 @@ describe("blog-post model", () => {
       "slug",
       "updated_at",
     ]);
-    assert.equal(row.blog_content.length, 1500);
+    assert.equal(row.blog_content_format, "markdown");
+    assert.equal(row.blog_content_plain, "x".repeat(1500));
 
     const [adminRow] = model.getAllAdmin();
     assert.equal(adminRow.blog_content.length, 3000);
+    assert.equal(adminRow.blog_content_format, "markdown");
+    assert.equal(adminRow.blog_content_plain, body);
   });
 
   test("update changes only the given field and remove deletes the row", () => {

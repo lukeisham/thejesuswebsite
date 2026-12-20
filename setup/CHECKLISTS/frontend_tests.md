@@ -206,3 +206,24 @@
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/maps.md`: row 6 matches the code
 - [ ] Touch rule + CORE-5 — `api/tests/guide-maps.test.js`: comments give the why and the links
 - [ ] TEST-10 — `api/tests/guide-maps.test.js`: row 6 fails with the rule, file, line and guide path, and each scan finds all 11 pages
+
+---
+
+## Validation: WYSIWYG formatting replaces markdown (public rendering and print)
+**Plan:** wysiwyg-formatting-replaces-markdown.md
+**Date:** 2026-12-20
+
+### Manual checks
+- [ ] View a converted essay, response, historiography, blog, challenge and evidence record publicly: headings, lists, block quote, table, figure with caption/alt/credit, pull quote, citations, footnotes and identifier badges render as authored
+- [ ] View an unconverted markdown record of each type: it renders exactly as before, markers included
+- [ ] Evidence page: figure nodes appear in the Pictures section in the standard box, aligned figures keep their float, and numbering runs with the primary picture
+- [ ] Blog post: citations show parenthetically, pull quote and click-to-play video work, and nothing is requested from YouTube before play
+- [ ] Print-preview a real essay, response, historiography article and blog post: MLA manuscript style on A4 (double-spaced, centred title, abstract and keywords, unnumbered headings, Works Cited, notes after the body), running header and page number where the browser supports them
+- [ ] Search and list cards for converted records show clean plain text, with no JSON or marker syntax in snippets or excerpts
+
+### Code-review checks
+- [x] Renderer unit suites pass: 48 tests, 48 pass, 0 fail (`rich-text`, `markdown`, `content-markers`, `excerpt`)
+- [x] Document, converter and audit unit suites pass: 107 tests, 107 pass, 0 fail (`rich-text-document`, `convert-markdown-to-rich-text`, `check-rich-text`)
+- [x] TEST-10 — `api/tests/guide-admin-editor-parts.test.js`, `api/tests/guide-public-text-helpers.test.js` and `api/tests/guide-modules.test.js` run together: 546 tests, 542 pass, 4 fail, the 4 failures being missing Uses rows for the new renderer exports in the essay-and-response, evidence-and-challenge, historiography and news-and-blog page guides, outside this stage's edit list
+- [x] JS-6 — no `renderMarkdown` call outside the transition files and no raw-HTML insertion of body text, checked by `api/tests/guide-public-text-helpers.test.js` with fail-proofed scans
+- [ ] Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)

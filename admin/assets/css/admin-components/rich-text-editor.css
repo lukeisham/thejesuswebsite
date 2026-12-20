@@ -1,0 +1,311 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Rich Text Editor
+   House styling for the WYSIWYG editor (admin-rich-text-editor.js): toolbar,
+   surface, atomic chips, table controls, broken citations, phone layout.
+   Admin tokens only (CSS-2). The vendored library stylesheet is loaded by
+   the editor page before admin.css and is never edited; these rules are the
+   house overrides and win at equal specificity by coming later.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Frame ────────────────────────────────────────────────────────────────── */
+
+.rich-text-editor {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface);
+}
+
+.rich-text-editor:focus-within {
+    border-color: var(--admin-accent);
+    box-shadow: 0 0 0 3px var(--admin-accent-glow);
+}
+
+.rich-text-editor__error {
+    padding: var(--space-md);
+    color: var(--admin-error-color);
+    background: var(--admin-error-bg);
+    border: 1px solid var(--admin-error-border);
+    border-radius: var(--admin-radius-sm);
+    font-size: var(--admin-text-body);
+}
+
+.rich-text-editor__status {
+    padding: 0 var(--space-md);
+    font-size: var(--admin-text-small);
+    color: var(--admin-text-muted);
+}
+
+.rich-text-editor__status--error {
+    color: var(--admin-error-color);
+}
+
+/* ── Toolbar ──────────────────────────────────────────────────────────────── */
+/* Sticky so formatting stays reachable while a long body scrolls and while
+   the phone keyboard is up; it scrolls sideways rather than wrapping into
+   the text on a narrow screen. */
+
+.rich-text-editor__toolbar,
+.rich-text-editor__table-bar {
+    display: flex;
+    gap: var(--space-xs);
+    overflow-x: auto;
+    padding: var(--space-xs);
+    background: var(--admin-bg);
+    border-bottom: 1px solid var(--admin-border-light);
+    scrollbar-width: thin;
+}
+
+.rich-text-editor__toolbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--admin-z-controls);
+    border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+}
+
+.rich-text-editor__tool {
+    flex: 0 0 auto;
+    min-height: var(--admin-touch-target);
+    padding: var(--space-xs) var(--space-sm);
+    font-family: var(--admin-font-sans);
+    font-size: var(--admin-text-button);
+    color: var(--admin-text-primary);
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    cursor: pointer;
+}
+
+.rich-text-editor__tool:hover {
+    background: var(--admin-surface-hover);
+}
+
+.rich-text-editor__tool:focus-visible {
+    outline: var(--admin-focus-ring-width) solid var(--admin-accent);
+    outline-offset: var(--admin-focus-ring-offset);
+}
+
+.rich-text-editor__tool--active {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: var(--admin-accent-text);
+}
+
+/* ── Popover (link, table size, footnote) ─────────────────────────────────── */
+
+.rich-text-editor__popover {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: end;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--admin-surface-hover);
+    border-bottom: 1px solid var(--admin-border-light);
+}
+
+.rich-text-editor__popover[hidden] {
+    display: none;
+}
+
+.rich-text-editor__popover-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    font-size: var(--admin-text-label);
+    font-weight: var(--admin-font-weight-semibold);
+    color: var(--admin-text-secondary);
+}
+
+.rich-text-editor__popover-actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+/* ── Surface ──────────────────────────────────────────────────────────────── */
+/* The surface typography follows the public body measure so editing is the
+   preview; colours and fonts stay admin tokens (D-017). */
+
+.rich-text-editor__surface-host {
+    overflow-x: auto;
+}
+
+.rich-text-surface {
+    min-height: calc(var(--space-2xl) * 4);
+    padding: var(--space-md);
+    font-family: var(--admin-font-sans);
+    font-size: var(--admin-text-input);
+    line-height: 1.6;
+    color: var(--admin-text-primary);
+    outline: none;
+}
+
+.rich-text-surface[data-placeholder]:has(> p:only-child:empty)::before {
+    content: attr(data-placeholder);
+    color: var(--admin-text-muted);
+    pointer-events: none;
+}
+
+.rich-text-surface > *:first-child {
+    margin-top: 0;
+}
+
+.rich-text-surface p,
+.rich-text-surface ul,
+.rich-text-surface ol,
+.rich-text-surface blockquote {
+    margin: 0 0 var(--space-md);
+}
+
+.rich-text-surface h2 {
+    font-size: var(--admin-text-heading);
+    margin: var(--space-lg) 0 var(--space-sm);
+}
+
+.rich-text-surface h3 {
+    font-size: var(--admin-text-panel-title);
+    margin: var(--space-md) 0 var(--space-sm);
+}
+
+.rich-text-surface blockquote {
+    padding-left: var(--space-md);
+    border-left: var(--admin-era-chip-rule) solid var(--admin-border);
+    color: var(--admin-text-secondary);
+}
+
+.rich-text-surface mark {
+    background: var(--admin-draft-bg);
+    color: inherit;
+}
+
+.rich-text-surface a {
+    color: var(--admin-accent);
+}
+
+.rich-text-pull-quote {
+    margin: var(--space-lg) var(--space-md);
+    padding: var(--space-md);
+    border-top: var(--admin-era-chip-rule) solid var(--admin-accent);
+    border-bottom: var(--admin-era-chip-rule) solid var(--admin-accent);
+    font-size: var(--admin-text-panel-title);
+    font-style: italic;
+    text-align: center;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+/* Wide tables scroll inside the surface host, never the page. */
+
+.rich-text-surface table {
+    border-collapse: collapse;
+    margin: 0 0 var(--space-md);
+    max-width: 100%;
+}
+
+.rich-text-surface th,
+.rich-text-surface td {
+    border: 1px solid var(--admin-border);
+    padding: var(--space-xs) var(--space-sm);
+    vertical-align: top;
+    min-width: var(--space-2xl);
+}
+
+.rich-text-surface th {
+    background: var(--admin-bg);
+    font-weight: var(--admin-font-weight-semibold);
+    text-align: left;
+}
+
+.rich-text-surface .selectedCell {
+    background: var(--admin-accent-glow);
+}
+
+/* ── Atomic chips ─────────────────────────────────────────────────────────── */
+
+.rich-text-chip {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-pill);
+    background: var(--admin-bg);
+    padding: 0 var(--space-sm);
+    font-size: var(--admin-text-small);
+    font-weight: var(--admin-font-weight-semibold);
+    color: var(--admin-text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.rich-text-chip.ProseMirror-selectednode {
+    outline: var(--admin-focus-ring-width) solid var(--admin-accent);
+    outline-offset: var(--admin-focus-ring-offset);
+}
+
+.rich-text-chip--footnote,
+.rich-text-chip--mla {
+    vertical-align: super;
+    font-size: var(--admin-text-xs);
+}
+
+.rich-text-chip--broken {
+    background: var(--admin-danger-bg);
+    border-color: var(--admin-danger);
+    color: var(--admin-error-color);
+}
+
+.rich-text-chip--figure,
+.rich-text-chip--video {
+    display: block;
+    white-space: normal;
+    border-radius: var(--admin-radius-sm);
+    padding: var(--space-sm);
+    margin: 0 0 var(--space-md);
+    text-align: center;
+}
+
+.rich-text-chip--align-left {
+    float: left;
+    max-width: 50%;
+    margin-right: var(--space-md);
+}
+
+.rich-text-chip--align-right {
+    float: right;
+    max-width: 50%;
+    margin-left: var(--space-md);
+}
+
+.rich-text-chip__image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto var(--space-xs);
+    border-radius: var(--admin-radius-sm);
+}
+
+.rich-text-editor__picture-placeholder {
+    padding: var(--space-md);
+    margin: 0 0 var(--space-md);
+    border: 1px dashed var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    color: var(--admin-text-muted);
+    font-size: var(--admin-text-small);
+    text-align: center;
+}
+
+/* ── Phone ────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+    .rich-text-surface {
+        padding: var(--space-sm);
+        font-size: var(--admin-text-control);
+    }
+
+    .rich-text-chip--align-left,
+    .rich-text-chip--align-right {
+        float: none;
+        max-width: 100%;
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    .rich-text-editor__popover {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

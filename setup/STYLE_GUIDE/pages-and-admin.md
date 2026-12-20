@@ -94,7 +94,7 @@ The page scrolls smoothly to in-page anchors.
 
 ## §12 Print Styles
 
-The footer's Print button calls `window.print()`.
+The footer's Print button calls `window.print()`. Two print styles share the family: MLA manuscript style for essay, response and historiography pages, and the same family without the manuscript header for blog, challenge and evidence pages, both from `frontend/assets/css/pages/journal-print.css`. The general academic reset below owns every other page.
 
 ### §12.1 What prints
 
@@ -102,9 +102,23 @@ The footer's Print button calls `window.print()`.
 |---|---|
 | The main content column: article body, headings, verses, citations, pictures | The sidebar and its toggle, the footer, the skip link, the page info row, filters, buttons, search bars, toasts, modals, drawers and any `nav` |
 
-### §12.2 Visual treatment
+### §12.2 MLA manuscript style (essay, response, historiography)
 
-Academic research paper style.
+| Element | Rule |
+|---|---|
+| Page | A4, `2.54cm` (1 inch) margins. A running header with the title and a page number prints only where the browser supports page margin boxes; it is never promised where unsupported |
+| Font and spacing | Serif 12pt, double-spaced body, first-line paragraph indent, black on white |
+| Title block | Centred title, then author and date as the page holds them. Abstract and keywords print after the title block, unboxed |
+| Headings | Unnumbered in print, kept with the text after them |
+| Columns | Single column always; the two-column screen layout never prints in two columns |
+| Bibliography | Headed Works Cited in print, hanging indent |
+| Footnotes | A notes list after the body; return arrows do not print |
+| Figures, tables, pull quotes | Kept with their captions, never split awkwardly; table header rows repeat, borders solid black; aligned figures print full-width and un-floated; pull quotes centred and kept; highlight prints without its background |
+| Links and citations | Plain black text, no underline, no URL; superscript and parenthetical citations legible without colour |
+
+Blog, challenge and evidence pages print in the same family at article leading, without the manuscript header; evidence keeps its template order (Pictures, Description, Bibliography).
+
+### §12.3 General academic style (every other page)
 
 | Element | Rule |
 |---|---|
@@ -118,15 +132,13 @@ Academic research paper style.
 | Decoration | No shadows, no border-radius, no background fills |
 | Breakout blocks | Inline, no fill, `3px solid var(--border-strong)` left border |
 | Body tables | Solid black cell borders |
-| Response pages | Strength dots print as black circles: filled solid, empty outlined. Footnote return arrows (`↩`) do not print |
+| Response pages | Strength dots print as black circles: filled solid, empty outlined |
 | Timeline, Arbor and Maps | Controls hidden; dots, nodes and pins print in black |
 
-### §12.3 Page breaks
+### §12.4 Page breaks
 
 - `page-break-inside: avoid` on cards, verse blocks, figures and diagram canvases.
 - Two utility classes, `.page-break-before` and `.page-break-inside-avoid`, work on any element.
-
----
 
 ## §13 Admin Page Layouts
 
@@ -167,3 +179,17 @@ Paths under `admin/`.
 | `diagrams/arbor.html`, `timeline.html`, `maps.html` | Canvas editors, each with its own toolbar and side panel and its own stylesheets in `assets/css/admin-diagrams/`. In the timeline editor a dot follows the pointer while you drag it, at any zoom, and stays inside its own period. Titles move out of each other's way as you drag and keep a leader line from the start of the name to the dot. The editor always shows exact dots, never stacks. The Save button shows the number of staged moves. A click on a dot opens its panel, a drag does not. Headings sit in the same band as on the public timeline (§8.7.1) |
 | `settings/index.html` | One column, at most `600px` wide: site metadata fields, then a passkey list |
 | `analytics.html` | A row of chips: Last 7, 30 (default) or 90 days. Below: stat cards, then sections for Page Views (Page, Views, Unique, Trend sparkline), External Referrers, Top Countries, Devices, Search Terms and Bot Traffic. Sparklines are inline SVG `<polyline>`s with no chart library. Read-only. Data from `GET /analytics` |
+
+### §13.3 Rich-text editor
+
+Record editors for essays, responses, historiography, blog posts, challenges and evidence mount the rich-text editor for the body field; new records and document records write documents, and an unconverted record keeps its markdown textarea under a not-yet-converted banner. Abstract, author bio and other plain fields stay plain textareas.
+
+| Part | Rule |
+|---|---|
+| Toolbar | House toolbar in the author's words (Bold, Italic, Heading, Subheading, lists, Quote, Link, Table, Picture, Pull quote, Cite, Footnote, Undo, Redo), naming only the features that editor has. No library chrome, labels or shortcuts beyond the enabled set; highlight has no button |
+| Surface | Typography matches the public body measure so editing is the preview. Browser spellcheck on, `lang="en-AU"`. Atomic citations, footnotes, identifiers, figures, pull quotes and videos show as chips or blocks that click to edit; a broken citation is visible as broken |
+| Table controls | Shown while the cursor is in a table: add and remove rows and columns, header row, column alignment. Existing spans and widths are locked-but-intact, with no merge, split or resize control |
+| Paste | Word, Google Docs and web paste is cleaned to the basic set, pasted pictures upload and insert, dropped meaning is named in a toast, and paste-as-plain-text is always available |
+| Phone | Toolbar targets at least 44px, visible `:focus-visible`, sticky toolbar that survives the on-screen keyboard, and table editing without horizontal page scroll at phone width |
+| Failure | A missing or mismatched editor library shows a visible error in the field and blocks saving that body; never a silent dead field |
+| Stylesheets | Editor pages only, per page: the vendored library stylesheet first and untouched, the house override stylesheet after it. The admin stylesheet imports neither, and the public frontend loads no editor assets |

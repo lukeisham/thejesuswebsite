@@ -122,11 +122,14 @@ li {
 }
 
 /* -------------------------------------------------------------------------
-   Print — reset to black-on-white academic style
+   Print — reset to black-on-white academic style. This owns pages with
+   no print body class; pages/journal-print.css owns the manuscript and
+   article pages (body.print-manuscript / body.print-article), so the
+   two never fight over one page.
    ------------------------------------------------------------------------- */
 
 @media print {
-    body {
+    body:not(.print-manuscript):not(.print-article) {
         background: var(--color-white);
         color: var(--color-black);
         font-family: var(--font-heading);
@@ -135,31 +138,31 @@ li {
         margin: 2cm;
     }
 
-    h1 {
+    body:not(.print-manuscript):not(.print-article) h1 {
         font-size: 14pt;
     }
-    h2,
-    h3 {
+    body:not(.print-manuscript):not(.print-article) h2,
+    body:not(.print-manuscript):not(.print-article) h3 {
         font-size: 12pt;
     }
 
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
+    body:not(.print-manuscript):not(.print-article) h1,
+    body:not(.print-manuscript):not(.print-article) h2,
+    body:not(.print-manuscript):not(.print-article) h3,
+    body:not(.print-manuscript):not(.print-article) h4,
+    body:not(.print-manuscript):not(.print-article) h5,
+    body:not(.print-manuscript):not(.print-article) h6 {
         color: var(--color-black);
         font-weight: var(--font-weight-bold);
     }
 
     /* Links — plain text, no underlines, no URLs */
-    a {
+    body:not(.print-manuscript):not(.print-article) a {
         color: var(--color-black);
         text-decoration: none;
     }
 
-    a[href]::after {
+    body:not(.print-manuscript):not(.print-article) a[href]::after {
         content: none;
     }
 }

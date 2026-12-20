@@ -31,16 +31,16 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
-| `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS` | `export` | Essay records |
+| `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS`, `applyRichTextFields` | `export` | Essay records |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
-| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminInsertImage` | `global` | Admin editor parts |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminInsertImage`, `AdminRichTextEditor` | `global` | Admin editor parts |
 | `AdminImagePicker` | `global` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers rows 1 to 4 by text scan.
+Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers rows 1 to 4 by text scan. Row 5 is covered by `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -48,3 +48,4 @@ Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers r
 | 2 | The admin historiography pages and `HISTORIOGRAPHY_PERIODS` in the validator hold the periods of the `historiography_period` CHECK | Essay records, Database | A period cannot be chosen, a save fails, or the list shows a raw key |
 | 3 | The response routes refuse a published response with no `challenge_id` on `POST` and `PUT`, as the `responses` CHECK does | Database | The save returns a general database error that names no field |
 | 4 | `Admin.getAllChallenges` in `admin/debate/challenge-list.js` reads the two admin challenge lists, which send drafts and published rows as a plain array with `challenge_title` | Response editors in `admin/debate/` | A response editor offers no challenge or not all of them, and a save removes the link |
+| 5 | Response `response_content`, historiography `essay_content`, and challenge `challenge_body` and `challenge_summary` each carry their own format marker and plain-text shadow, maintained server-side on every save: markdown for an unconverted row, a version 1 JSON document for a converted or new one, validated through the same schema as essays. The response challenge-required publish rule and `strength` validation are untouched, challenge picture columns are untouched, and summary cards read the document or its plain shadow with no markdown rendering. Challenges and historiography stay out of full-text search, as before | Essay records, Admin editor parts, Public text helpers | A summary card shows JSON or marker syntax, or a challenge save changes its picture or publish behaviour |

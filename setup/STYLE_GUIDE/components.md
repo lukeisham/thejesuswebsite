@@ -19,6 +19,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | 8.7 | Timeline | 8.16 | Breakout / Side Content |
 | 8.8 | Map | 8.17 | Infinite Scroll |
 | 8.9 | Filters | 8.18 | Toasts / Notifications |
+| 8.19 | Rich-text editor and body parts |  |  |
 
 ### §8.1 Buttons
 
@@ -52,7 +53,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | Caption | `--space-sm` below the image, `--text-small`, italic, `--text-secondary` |
 | Figure numbering | JS (`utils/figures.js`) prefixes each caption with a bold `Fig. N — `. It counts every `<figure>` in one container. The count restarts per page, not per section. Lists that load more items (infinite scroll) number again after each batch |
 | Markup | `<figure>` / `<figcaption>`. Every `<img>` needs an `alt` attribute |
-| Side-floated figures | `.figure-align-left` / `.figure-align-right`, from `[figure align="…"]` (§14.1.1). From `1024px` they float outside the reading column, `320px` wide at most. Below `1024px` they are full width |
+| Side-floated figures | `.figure-align-left` / `.figure-align-right`, from a figure node's `align` (§14.1.1). From `1024px` they float outside the reading column, `320px` wide at most. Below `1024px` they are full width |
 | Print | Caption `9pt` italic black. A figure never splits across pages. Side-floated figures become full-width blocks |
 
 #### §8.3.1 Standard figure box (`.figure-standard`)
@@ -215,7 +216,7 @@ The only public overlay. The Timeline uses it.
 
 | Kind | Look |
 |---|---|
-| Body tables (`.content-table`, from Markdown pipe tables, §9.1) | `1px solid var(--border)` cell borders, `--space-xs --space-sm` cell padding, top-aligned text. Header cells: `--bg-surface-alt` fill, weight 600, `2px solid var(--border-strong)` underline. Below `768px` the table scrolls sideways and each cell is at least `120px` wide. In print the borders are solid black |
+| Body tables (`.content-table`, from document table blocks, §9.1) | `1px solid var(--border)` cell borders, `--space-xs --space-sm` cell padding, top-aligned text. Header cells: `--bg-surface-alt` fill, weight 600, `2px solid var(--border-strong)` underline. Below `768px` the table scrolls sideways and each cell is at least `120px` wide. In print the borders are solid black |
 | Data tables (`.table`, `components/tables.css`) | Sticky header, even rows tinted `--bg-surface-alt`, row hover tint. With `.table-responsive`, rows become stacked cards below `768px`. No public page uses `.table` today |
 
 ### §8.13 Forms
@@ -307,3 +308,13 @@ Each variant has a `4px` left border on a `--bg-surface` background:
 #### §8.18.1 Error details and Copy
 
 For errors that carry details a reader can copy. `showToast(message, "error", { details })` shows the details under the message in `--font-mono` and `--text-muted`, and adds a Copy button. Copy puts the message and details on the clipboard, then the button reads "Copied". An error toast without details has no Copy button. Position, width, stacking and the 7-second auto-dismiss are the same as for every toast.
+
+### §8.19 Rich-text editor and body parts
+
+| Part | Rule |
+|---|---|
+| Pull quote | `.pull-quote` aside, styled per content type (§9.10); centred and kept in print (§12.2) |
+| Inline citation | Superscript bibliography link, or parenthetical `(Author)` on blog posts; identifier badges per §8.6 and §14.2.3. Legible in print without colour or links |
+| Highlight | `.text-highlight` where converted text carries the mark; no toolbar button creates it, and it prints without its background |
+| Editor surface | `.rich-text-editor` in admin tokens: house toolbar, atomic node chips, table controls, broken-citation state and phone layout, 44px targets and visible `:focus-visible` |
+| Vendored CSS | The editor library stylesheet is vendored, exempt from the house token and specificity rules, and never edited. House override CSS follows those rules and loads after it on editor pages only (§13.3) |

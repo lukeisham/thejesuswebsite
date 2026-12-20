@@ -238,3 +238,60 @@ describe("parseContentBody: manuscript [id:N] mentions", () => {
     assert.ok(!out.includes("[id:99]"), out);
   });
 });
+
+describe("parseContentBody: dual-read by declared format", () => {
+  const document = {
+    version: 1,
+    blocks: [
+      {
+        type: "heading",
+        level: 1,
+        content: [
+          { type: "text", text: "Head" },
+          { type: "mla", sourceId: 7 },
+        ],
+      },
+      {
+        type: "paragraph",
+        content: [{ type: "text", text: "Body <text>." }],
+      },
+    ],
+  };
+  const mlaSources = [{ id: 7, mla_book_author: "Wright" }];
+
+  test("a document body renders through the document renderer, markers in headings included", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody(JSON.stringify(document), {
+      format: "document",
+      mlaSources,
+      useMarkdown: true,
+    });
+    assert.ok(out.includes('<h2>Head'), out);
+    assert.ok(out.includes('<a href="#mla-7">Wright</a>'), out);
+    assert.ok(out.includes("<p>Body &lt;text&gt;.</p>"), out);
+  });
+
+  test("a markdown body keeps the marker path", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("Claim[mla:7].", {
+      format: "markdown",
+      mlaSources,
+      useMarkdown: true,
+    });
+    assert.ok(out.includes('<a href="#mla-7">Wright</a>'), out);
+  });
+
+  test("format is never guessed: document JSON without the marker is not rendered as a document", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody(JSON.stringify(document), { mlaSources });
+    assert.ok(!out.includes("<h2>"), out);
+  });
+
+  test("a document marker on non-document text renders nothing, not markdown", async () => {
+    const { parseContentBody } = await import(MODULE);
+    assert.equal(
+      parseContentBody("## Not a document", { format: "document" }),
+      "",
+    );
+  });
+});

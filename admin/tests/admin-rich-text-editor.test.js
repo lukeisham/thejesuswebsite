@@ -1,0 +1,294 @@
+// AdminRichTextEditor tests — node:test + node:assert.
+// Mapping round-trips run against the real vendored schema (loaded from
+// admin/assets/vendor/prosemirror/prosemirror.js, as an editor page loads
+// it) without a browser. Real typing, selection, undo and node-view
+// behaviour in the view are Tier 3 checks, not fake-DOM proof (TEST-8).
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+require("../assets/vendor/prosemirror/prosemirror.js");
+require("../assets/js/admin-rich-text-table.js");
+require("../assets/js/admin-rich-text-paste.js");
+const Editor = require("../assets/js/admin-rich-text-editor.js");
+const vendor = globalThis.ProseMirrorVendor;
+
+const FIXTURE = {
+  version: 1,
+  blocks: [
+    { type: "heading", level: 1, content: [{ type: "text", text: "Title" }] },
+    { type: "heading", level: 2, content: [{ type: "text", text: "Section" }] },
+    {
+      type: "paragraph",
+      content: [
+        { type: "text", text: "Bold ", marks: [{ type: "bold" }] },
+        {
+          type: "text", text: "italic highlight link",
+          marks: [
+            { type: "italic" }, { type: "highlight" },
+            { type: "link", href: "https://example.org/x" },
+          ],
+        },
+        { type: "mla", sourceId: 42 },
+        { type: "footnote", text: "A note." },
+        { type: "identifier", identifierId: 7 },
+        { type: "hardBreak" },
+        { type: "text", text: "after break" },
+      ],
+    },
+    { type: "bulletList", items: [[{ type: "text", text: "one" }], [{ type: "text", text: "two" }]] },
+    { type: "orderedList", start: 3, items: [[{ type: "text", text: "three" }]] },
+    { type: "blockquote", content: [{ type: "paragraph", content: [{ type: "text", text: "quoted" }] }] },
+    {
+      type: "table",
+      rows: [
+        {
+          cells: [
+            { header: true, align: "left", colspan: 2, rowspan: 1, colwidth: [120, 80], content: [{ type: "paragraph", content: [{ type: "text", text: "Wide header" }] }] },
+            { header: true, align: "right", colspan: 1, rowspan: 2, colwidth: [60], content: [{ type: "paragraph", content: [{ type: "text", text: "Tall" }] }] },
+          ],
+        },
+        {
+          cells: [
+            { header: false, align: "center", colspan: 1, rowspan: 1, colwidth: [120], content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }] },
+            { header: false, align: null, colspan: 1, rowspan: 1, colwidth: [80], content: [{ type: "paragraph", content: [{ type: "text", text: "b" }] }] },
+          ],
+        },
+      ],
+    },
+    { type: "figure", pictureId: 9, src: "/uploads/x.jpg", caption: "Cap", alt: "Alt", credit: "Cr", align: "left", size: "800x600" },
+    { type: "pullQuote", content: [{ type: "text", text: "Pull this." }] },
+    { type: "video", videoId: "abc123", title: "Talk" },
+  ],
+};
+
+test("vendored bundle version matches the wrapper's recorded version", () => {
+  assert.equal(vendor.version, Editor.VENDOR_VERSION);
+});
+
+test("every basic-set element round-trips byte-identically over 3 cycles", () => {
+  const schema = Editor.createSchemaWithTables(vendor);
+  let current = FIXTURE;
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const node = schema.nodeFromJSON(Editor.documentToPmJson(current));
+    node.check();
+    current = Editor.pmJsonToDocument(node.toJSON());
+    assert.deepEqual(current, FIXTURE, `cycle ${cycle + 1} diverged`);
+  }
+});
+
+test("empty values are one empty paragraph", () => {
+  for (const value of [null, undefined, "", { version: 1, blocks: [] }]) {
+    assert.deepEqual(Editor.normaliseDocument(value), {
+      version: 1, blocks: [{ type: "paragraph", content: [] }],
+    });
+  }
+  assert.deepEqual(
+    Editor.pmJsonToDocument({ type: "doc", content: [{ type: "paragraph" }] }),
+    { version: 1, blocks: [{ type: "paragraph", content: [] }] });
+});
+
+test("a JSON string value is accepted, other strings are refused", () => {
+  assert.deepEqual(Editor.normaliseDocument(JSON.stringify(FIXTURE)), FIXTURE);
+  assert.throws(() => Editor.normaliseDocument("**markdown**"), /not a document/);
+  assert.throws(() => Editor.normaliseDocument({ version: 2, blocks: [] }), /unsupported version/);
+});
+
+test("unknown blocks, inline nodes and marks are refused by name", () => {
+  assert.match(
+    Editor.validateDocument({ version: 1, blocks: [{ type: "codeBlock", content: [] }] })[0],
+    /unknown block type codeBlock/);
+  assert.match(
+    Editor.validateDocument({
+      version: 1,
+      blocks: [{ type: "paragraph", content: [{ type: "emoji", text: "x" }] }],
+    })[0],
+    /unknown inline type emoji/);
+  assert.match(
+    Editor.validateDocument({
+      version: 1,
+      blocks: [{
+        type: "paragraph",
+        content: [{ type: "text", text: "x", marks: [{ type: "underline" }] }],
+      }],
+    })[0],
+    /unknown mark underline/);
+  assert.throws(
+    () => Editor.pmJsonToDocument({ type: "doc", content: [{ type: "horizontalRule" }] }),
+    /unknown block type horizontalRule/);
+});
+
+test("heading levels, link addresses and figure sources are checked", () => {
+  assert.match(
+    Editor.validateDocument({
+      version: 1, blocks: [{ type: "heading", level: 3, content: [] }],
+    })[0], /heading level must be 1 or 2/);
+  assert.match(
+    Editor.validateDocument({
+      version: 1,
+      blocks: [{
+        type: "paragraph",
+        content: [{ type: "text", text: "x", marks: [{ type: "link", href: "javascript:alert(1)" }] }],
+      }],
+    })[0], /unsafe link address/);
+  assert.match(
+    Editor.validateDocument({
+      version: 1,
+      blocks: [{ type: "figure", pictureId: null, src: "https://example.org/x.jpg", caption: null, alt: null, credit: null, align: null, size: null }],
+    })[0], /never a URL or SVG/);
+  assert.match(
+    Editor.validateDocument({
+      version: 1,
+      blocks: [{ type: "figure", pictureId: null, src: "/uploads/x.svg", caption: null, alt: null, credit: null, align: null, size: null }],
+    })[0], /never a URL or SVG/);
+});
+
+test("link rule accepts relative and http/https, refuses the rest", () => {
+  assert.equal(Editor.isSafeHref("https://example.org/a"), true);
+  assert.equal(Editor.isSafeHref("http://example.org"), true);
+  assert.equal(Editor.isSafeHref("/contextual-essays/a-b"), true);
+  assert.equal(Editor.isSafeHref("javascript:alert(1)"), false);
+  assert.equal(Editor.isSafeHref("data:text/html,x"), false);
+  assert.equal(Editor.isSafeHref("example.com/x"), false);
+  assert.equal(Editor.isSafeHref(""), false);
+});
+
+test("schema holds only the basic set", () => {
+  const schema = Editor.createSchemaWithTables(vendor);
+  const nodes = Object.keys(schema.nodes).sort();
+  assert.deepEqual(nodes, [
+    "blockquote", "bulletList", "doc", "figure", "footnote", "hardBreak",
+    "heading", "identifier", "listItem", "mla", "orderedList", "paragraph",
+    "pullQuote", "table", "table_cell", "table_header", "table_row",
+    "text", "video",
+  ]);
+  assert.deepEqual(Object.keys(schema.marks).sort(),
+    ["bold", "highlight", "italic", "link"]);
+});
+
+test("toolbar is the approved set, with no highlight button", () => {
+  assert.deepEqual(Editor.TOOLBAR.map((item) => item.label), [
+    "Bold", "Italic", "Heading", "Subheading", "• List", "1. List", "Quote",
+    "Link", "Table", "Picture", "Pull quote", "Cite", "Footnote", "Undo", "Redo",
+  ]);
+});
+
+test("features normalise from object and list forms", () => {
+  const all = Editor.normaliseFeatures();
+  assert.equal(all.table, true);
+  assert.equal(Editor.normaliseFeatures({ table: false, cite: false }).table, false);
+  assert.equal(Editor.normaliseFeatures({ table: false }).cite, true);
+  const listed = Editor.normaliseFeatures(["bold", "italic"]);
+  assert.equal(listed.bold, true);
+  assert.equal(listed.table, false);
+});
+
+test("figureFromUpload follows the picture contract", () => {
+  assert.deepEqual(
+    Editor.figureFromUpload({
+      id: 9, image_path: "/uploads/x.jpg", width: 800, height: 600,
+      alt: "Registry alt", caption: "Registry caption", credit: null,
+    }),
+    {
+      type: "figure", pictureId: 9, src: "/uploads/x.jpg",
+      caption: "Registry caption", alt: "Registry alt", credit: null,
+      align: null, size: "800x600",
+    });
+  // A per-use empty string is explicitly blank and wins over the registry.
+  assert.equal(
+    Editor.figureFromUpload(
+      { id: 9, image_path: "/uploads/x.jpg", alt: "Registry alt" }, { alt: "" }).alt,
+    "");
+  // The older upload response behind the same shape: no registry id yet.
+  assert.deepEqual(
+    Editor.figureFromUpload({ image_path: "/uploads/y.png", width: 10, height: 5 }),
+    {
+      type: "figure", pictureId: null, src: "/uploads/y.png", caption: null,
+      alt: null, credit: null, align: null, size: "10x5",
+    });
+});
+
+// ── Mount failures are visible ──────────────────────────────────────────────
+
+function fakeContainer() {
+  return {
+    children: [],
+    appendChild(child) { this.children.push(child); return child; },
+  };
+}
+
+function withFakeDocument(fn) {
+  const saved = global.document;
+  global.document = {
+    createElement(tag) {
+      return {
+        tag, children: [], className: "", textContent: "", attrs: {},
+        setAttribute(name, value) { this.attrs[name] = value; },
+        appendChild(child) { this.children.push(child); return child; },
+      };
+    },
+  };
+  try { return fn(); } finally { global.document = saved; }
+}
+
+test("mount with no vendored library shows a visible error", () => {
+  withFakeDocument(() => {
+    const saved = globalThis.ProseMirrorVendor;
+    delete globalThis.ProseMirrorVendor;
+    try {
+      const container = fakeContainer();
+      const handle = Editor.mount(container, { value: FIXTURE });
+      assert.match(handle.error, /could not load/);
+      assert.equal(container.children.length, 1);
+      assert.match(container.children[0].textContent, /could not load/);
+      assert.equal(container.children[0].attrs.role, "alert");
+      assert.throws(() => handle.getValue(), /could not load/);
+    } finally {
+      globalThis.ProseMirrorVendor = saved;
+    }
+  });
+});
+
+test("mount with a version-mismatched library shows a visible error", () => {
+  withFakeDocument(() => {
+    const saved = globalThis.ProseMirrorVendor;
+    globalThis.ProseMirrorVendor = { version: "prosemirror-model@0.0.0" };
+    try {
+      const container = fakeContainer();
+      const handle = Editor.mount(container, { value: FIXTURE });
+      assert.match(handle.error, /does not match/);
+      assert.match(container.children[0].textContent, /does not match/);
+    } finally {
+      globalThis.ProseMirrorVendor = saved;
+    }
+  });
+});
+
+test("mount with a value that does not map shows a visible error", () => {
+  withFakeDocument(() => {
+    const container = fakeContainer();
+    const handle = Editor.mount(container, {
+      value: { version: 1, blocks: [{ type: "codeBlock", content: [] }] },
+    });
+    assert.match(handle.error, /could not be opened/);
+    assert.match(container.children[0].textContent, /unknown block type codeBlock/);
+  });
+});
+
+test("the editable surface carries spellcheck and lang en-AU", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "..", "assets", "js", "admin-rich-text-editor.js"), "utf8");
+  assert.match(source, /spellcheck: "true"/);
+  assert.match(source, /lang: "en-AU"/);
+  // No column-resizing, merge or split command is reachable from the wrapper.
+  assert.doesNotMatch(source, /columnResizing|mergeCells|splitCell/);
+  // The wrapper is the only house file naming the vendored global.
+  const jsDir = path.join(__dirname, "..", "assets", "js");
+  const naming = fs.readdirSync(jsDir)
+    .filter((name) => name.endsWith(".js"))
+    .filter((name) => fs.readFileSync(path.join(jsDir, name), "utf8")
+      .includes("ProseMirrorVendor"));
+  assert.deepEqual(naming, ["admin-rich-text-editor.js"]);
+});

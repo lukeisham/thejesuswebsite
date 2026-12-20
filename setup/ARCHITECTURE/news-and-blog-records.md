@@ -31,19 +31,21 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `isIdArray`, `refuseStateChange` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
-| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp` | `global` | Admin editor parts |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminInsertImage`, `AdminRichTextEditor` | `global` | Admin editor parts |
+| `applyRichTextFields`, `validateBodyField` | `export` | Essay records |
 | `AdminImagePicker` | `global` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6 by text scan.
+Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6 by text scan. Row 7 is covered by `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row | News and blog pages | A list shows no title, date, excerpt or picture |
+| 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row, including `blog_content_format` and a bounded prefix of `blog_content_plain` for the excerpt, and never the raw `blog_content` body | News and blog pages | A list shows no title, date, excerpt or picture |
 | 2 | The public post detail supplies `mla_sources` and `identifiers` under these names, which `blog-detail.js` reads | News and blog pages | The bibliography or an identifier marker shows nothing |
 | 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` whose scheme is not `http:` or `https:`, and a value with no scheme whose first segment has a dot (a bare host such as example.com/x). The scheme list in `api/routes/news-articles.js` equals the one in `frontend/assets/js/utils/safe-url.js` | News and blog pages | A stored javascript link runs when a reader clicks it |
 | 4 | A bare `GET /blog-posts` or `GET /news-articles` (no `page` or `limit`) returns the newest 100 rows as a flat array. `getAllPublished` in `api/models/blog-post.model.js` and `api/models/news-article.model.js` both call `pagedOrBoundedList()`, which caps the bare call at the same 100 that its paged read clamps `limit` to, in `api/models/model-helpers.js` | Public data access, visitors and AI agents | A bare request dumps every published post or article, and the two caps drift apart |
 | 5 | The paged public lists of posts, essays and historiography return `LIST_COLUMNS` only, never the full body. `frontend/assets/js/blog-list.js`, `frontend/assets/js/essays-list.js` and `frontend/assets/js/historiography-list.js` send `page` and `limit` | Essay records, Debate and historiography records, the list pages | A list downloads every full article |
 | 6 | `admin/news/index.html` changes an article's state only through `Admin.publishItem` and `Admin.unpublishItem`. Only a create sends `published_draft` | Publishing | The API refuses the save, or a state change leaves the page behind |
+| 7 | Blog `blog_content` carries `blog_content_format` and `blog_content_plain`: markdown for an unconverted row, a version 1 JSON document for a converted or new one, with parenthetical MLA nodes, pull-quote and video blocks, and the plain shadow derived server-side on every save. The list read serves the plain shadow for excerpting and never truncates the raw body. News stays body-less: a news article is a curated external link with no body column, no format marker and no editor | Essay records, Admin editor parts, Public text helpers, Search | A blog excerpt cuts JSON in half, a citation renders as a superscript, or news grows a body nothing renders |

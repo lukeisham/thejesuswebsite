@@ -14,7 +14,9 @@ const GUIDE = "setup/ARCHITECTURE/sources.md";
 const MODEL = "api/models/mla-source.model.js";
 const JUNCTIONS = "api/models/relations/junctions.js";
 const PANEL = "admin/assets/js/admin-mla-sources.js";
+const EDITOR = "admin/assets/js/admin-rich-text-editor.js";
 const RENDERER = "frontend/assets/js/utils/content-markers.js";
+const DOCUMENT_RENDERER = "frontend/assets/js/utils/rich-text.js";
 const ROUTE = "api/routes/sources.js";
 const SCHEMA = "database/schema.sql";
 
@@ -34,13 +36,25 @@ function rowOneHolds(modelText, junctionText) {
   return listed.length > 0 && listed.join() === columns(junctionText, "MLA_COLUMNS").join();
 }
 
-function rowTwoHolds(panelText, rendererText) {
+/**
+ * Row 2: the panel inserts an atomic `mla` node through the editor, the node
+ * holds the source id in `sourceId`, the document renderer resolves that id,
+ * and a legacy markdown marker resolves the same way. No hand-typed marker
+ * hint is shown.
+ */
+function rowTwoHolds(panelText, editorText, rendererText, documentRendererText) {
   return (
-    panelText.includes('"Marker: [mla:" + id + "]"') &&
+    panelText.includes("editor.insertMla(id)") &&
+    !panelText.includes('"Marker: [mla:"') &&
+    editorText.includes("schema.nodes.mla.create({ sourceId: sourceId })") &&
+    documentRendererText.includes("const id = node.sourceId ?? node.id;") &&
+    documentRendererText.includes("context.mlaMap.get(id)") &&
     /\\\[\(mla\|id\|fn\):\(\\d\+\)\\\]/.test(rendererText) &&
     rendererText.includes("mlaMap.set(src.id, src)")
   );
 }
+
+const rowTwo = () => rowTwoHolds(read(PANEL), read(EDITOR), read(RENDERER), read(DOCUMENT_RENDERER));
 
 /** Admin pages that mount the panel, directly or through the shared editor helper. */
 function mountingPages(dir = "admin") {
@@ -94,8 +108,8 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     assert.ok(rowOneHolds(read(MODEL), read(JUNCTIONS)), `MLA_COLUMNS in ${JUNCTIONS} differs from ALL_COLUMNS in ${MODEL}. Rule: ${GUIDE}, row 1.`);
   });
 
-  test(`row 2: ${PANEL} and ${RENDERER} share the [mla:N] marker`, () => {
-    assert.ok(rowTwoHolds(read(PANEL), read(RENDERER)), `The [mla:N] marker differs between ${PANEL} and ${RENDERER}. Rule: ${GUIDE}, row 2.`);
+  test(`row 2: ${PANEL} inserts an atomic mla node holding sourceId, resolved by ${DOCUMENT_RENDERER} and the legacy marker in ${RENDERER}`, () => {
+    assert.ok(rowTwo(), `The atomic mla sourceId contract differs between ${PANEL}, ${EDITOR}, ${DOCUMENT_RENDERER} and ${RENDERER}. Rule: ${GUIDE}, row 2.`);
   });
 
   test("row 3: each page that mounts the panel sends mla_source_ids", () => {
@@ -121,7 +135,22 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 2: a renamed marker in the renderer is rejected", () => {
     const altered = read(RENDERER).replace("(mla|id|fn)", "(src|id|fn)");
-    assert.ok(!rowTwoHolds(read(PANEL), altered));
+    assert.ok(!rowTwoHolds(read(PANEL), read(EDITOR), altered, read(DOCUMENT_RENDERER)));
+  });
+
+  test("row 2: a panel that shows a hand-typed marker instead of inserting a node is rejected", () => {
+    const altered = read(PANEL).replace("editor.insertMla(id)", '"Marker: [mla:" + id + "]"');
+    assert.ok(!rowTwoHolds(altered, read(EDITOR), read(RENDERER), read(DOCUMENT_RENDERER)));
+  });
+
+  test("row 2: an editor node without sourceId is rejected", () => {
+    const altered = read(EDITOR).replace("schema.nodes.mla.create({ sourceId: sourceId })", "schema.nodes.mla.create({ id: sourceId })");
+    assert.ok(!rowTwoHolds(read(PANEL), altered, read(RENDERER), read(DOCUMENT_RENDERER)));
+  });
+
+  test("row 2: a document renderer that ignores sourceId is rejected", () => {
+    const altered = read(DOCUMENT_RENDERER).replace("node.sourceId ?? node.id", "node.id");
+    assert.ok(!rowTwoHolds(read(PANEL), read(EDITOR), read(RENDERER), altered));
   });
 
   test("row 3: a page that renames the payload key is rejected", () => {

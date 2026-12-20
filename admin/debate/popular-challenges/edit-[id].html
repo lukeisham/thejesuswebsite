@@ -5,12 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Edit Popular Challenge — Admin</title>
   <link rel="stylesheet" href="../../assets/css/admin.css">
+  <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
+  <link rel="stylesheet" href="../../assets/vendor/prosemirror/prosemirror.css?v=1">
+  <link rel="stylesheet" href="../../assets/css/admin-components/rich-text-editor.css?v=1">
   <link rel="stylesheet" href="../../assets/css/admin-components/toasts.css">
   <script defer src="../../assets/js/admin-http.js"></script>
   <script defer src="../../assets/js/auth.js"></script>
   <script defer src="../../assets/js/admin.js"></script>
   <script defer src="../../assets/js/admin-layout.js"></script>
   <script defer src="../../assets/js/admin-image-picker.js"></script>
+  <!-- Rich-text editor scripts, editor pages only, in this order: vendored library, table, paste, wrapper, then the shared editor helpers. -->
+  <script defer src="../../assets/vendor/prosemirror/prosemirror.js?v=1"></script>
+  <script defer src="../../assets/js/admin-rich-text-table.js?v=1"></script>
+  <script defer src="../../assets/js/admin-rich-text-paste.js?v=1"></script>
+  <script defer src="../../assets/js/admin-rich-text-editor.js?v=1"></script>
   <script defer src="../../assets/js/admin-editor-utils.js"></script>
   <script defer src="../../assets/js/admin-figure-shortcodes.js"></script>
   <script defer src="../../assets/js/admin-figure-captions.js"></script>

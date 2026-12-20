@@ -128,3 +128,56 @@ describe("PUT /academic-challenges/:id clears a field sent as null", () => {
     assert.equal(cleared.body.challenge_summary, null);
   });
 });
+
+describe("coded rich-text errors surface as 400s naming the field", () => {
+  test("POST with an unsupported document version returns 400 E-INPUT-052", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/academic-challenges",
+      body: {
+        slug: "rich-version",
+        challenge_body: { version: 2, blocks: [] },
+        challenge_body_format: "document",
+      },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-052");
+    assert.equal(result.body.error.context.field, "challenge_body.version");
+    assert.equal(result.body.error.context.path, "version");
+  });
+
+  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/academic-challenges",
+      body: { slug: "rich-format", challenge_body: "Markdown words." },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: `/academic-challenges/${created.body.id}`,
+      body: { challenge_body_format: "document" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-051");
+    assert.equal(result.body.error.context.field, "challenge_body");
+    assert.match(result.body.error.context.reason, /format change without a body/);
+  });
+
+  test("POST with a bad document and no session cookie returns 401", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/academic-challenges",
+      body: {
+        slug: "rich-anon",
+        challenge_body: { version: 2, blocks: [] },
+        challenge_body_format: "document",
+      },
+    });
+    assert.equal(result.status, 401);
+  });
+});

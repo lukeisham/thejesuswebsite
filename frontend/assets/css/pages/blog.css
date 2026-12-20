@@ -104,3 +104,28 @@
         font-size: var(--text-h2);
     }
 }
+
+/* -------------------------------------------------------------------------
+   Print — pull quote centred and kept; highlight removed so it stays
+   legible in black and white. The article page is owned by
+   pages/journal-print.css.
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .pull-quote {
+        text-align: center;
+        color: var(--color-black);
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .blog-body .text-highlight {
+        background: none;
+        padding: 0;
+    }
+
+    .blog-article {
+        max-width: none;
+        padding: 0;
+    }
+}

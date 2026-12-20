@@ -14,6 +14,7 @@ const {
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
+const { applyRichTextFields } = require("../lib/rich-text-document");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -40,6 +41,8 @@ const WRITABLE_COLUMNS = [
 const ALL_COLUMNS = [
   "id",
   ...WRITABLE_COLUMNS,
+  "blog_content_format",
+  "blog_content_plain",
   "hero_image",
   "hero_image_alt",
   "landing_page_display",
@@ -47,19 +50,19 @@ const ALL_COLUMNS = [
   "updated_at",
 ].join(", ");
 
-// Public list rows carry only what the list cards render. blog_content is cut
-// to a prefix because frontend/assets/js/blog-list.js and news-and-blog.js
-// build their excerpt from it with renderExcerpt(), which strips markdown to
-// plain text and keeps 150 characters; the prefix is long enough to survive
-// leading shortcodes and tables. The field keeps its name so both callers read
-// it unchanged. The full body is only on the detail read (SR-3, API-8).
+// Public list rows carry only what the list cards render. The excerpt
+// source is a bounded prefix of the plain-text shadow, never a truncated
+// raw body: a truncated document is invalid JSON and a truncated markdown
+// body leaks syntax into the card. The full body, its format marker and
+// the whole shadow are only on the detail read (SR-3, API-8).
 const LIST_EXCERPT_SOURCE_CHARS = 1500;
 const LIST_COLUMNS = [
   "id",
   "slug",
   "blog_title",
   "blog_date",
-  `SUBSTR(blog_content, 1, ${LIST_EXCERPT_SOURCE_CHARS}) AS blog_content`,
+  "blog_content_format",
+  `SUBSTR(blog_content_plain, 1, ${LIST_EXCERPT_SOURCE_CHARS}) AS blog_content_plain`,
   "blog_thumbnail",
   "hero_image",
   "created_at",
@@ -84,7 +87,8 @@ function getAllAdmin() {
 
 /**
  * Published blog posts for the public site, newest first. Rows hold LIST_COLUMNS
- * only, with a prefix of blog_content; the full post is on getDetailBySlug().
+ * only, with a prefix of the plain shadow for the excerpt; the full post
+ * is on getDetailBySlug().
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
@@ -137,6 +141,7 @@ function getById(id) {
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["blog_content"]);
   row.slug = generateUniqueSlug(db, "blog_posts", row.slug);
 
   const columns = Object.keys(row);
@@ -161,9 +166,11 @@ function create(data) {
  * @returns {object|undefined}
  */
 function update(id, data) {
-  if (!getById(id)) return undefined;
+  const existing = getById(id);
+  if (!existing) return undefined;
 
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["blog_content"], existing);
   if (row.slug !== undefined) {
     row.slug = generateUniqueSlug(db, "blog_posts", row.slug, id);
   }

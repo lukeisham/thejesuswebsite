@@ -198,8 +198,16 @@ AdminImagePicker.mount = function (container, opts) {
     }
   };
 
+  // The file window is outside the page, so without this message a working
+  // click and a dead one look the same.
   uploadBtn.addEventListener("click", function () {
+    statusEl.textContent = "Choose a picture in the file window.";
+    statusEl.className = "aimg-picker__status";
     fileInput.click();
+  });
+
+  fileInput.addEventListener("cancel", function () {
+    statusEl.textContent = "";
   });
 
   fileInput.addEventListener("change", function () {

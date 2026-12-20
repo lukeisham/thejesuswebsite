@@ -17,7 +17,9 @@
         "database/schema.sql",
         "database/migrations/",
         "database/seeds/",
-        "api/scripts/seed-manuscripts-dev.js"
+        "api/scripts/seed-manuscripts-dev.js",
+        "api/scripts/check-rich-text.js",
+        "api/scripts/convert-markdown-to-rich-text.js"
       ]
     },
     {
@@ -177,7 +179,8 @@
         "frontend/assets/js/utils/mla.js",
         "frontend/assets/js/utils/format.js",
         "frontend/assets/js/utils/date-format.js",
-        "frontend/assets/js/utils/content-markers.js"
+        "frontend/assets/js/utils/content-markers.js",
+        "frontend/assets/js/utils/rich-text.js"
       ]
     },
     {
@@ -371,7 +374,9 @@
         "frontend/assets/css/pages/journal-header.css",
         "frontend/assets/css/pages/journal-two-column.css",
         "frontend/contextual-essays/[slug].html",
-        "frontend/contextual-essays/index.html"
+        "frontend/contextual-essays/index.html",
+        "api/lib/rich-text-document.js",
+        "frontend/assets/css/pages/journal-print.css"
       ]
     },
     {
@@ -589,7 +594,14 @@
         "admin/assets/js/admin-footnotes-panel.js",
         "admin/assets/js/admin-form-builder.js",
         "admin/assets/js/admin-shortcode-help.js",
-        "admin/assets/js/admin-insert-image.js"
+        "admin/assets/js/admin-insert-image.js",
+        "admin/assets/js/admin-rich-text-editor.js",
+        "admin/assets/js/admin-rich-text-table.js",
+        "admin/assets/js/admin-rich-text-paste.js",
+        "admin/assets/css/admin-components/rich-text-editor.css",
+        "admin/assets/vendor/prosemirror/prosemirror.js",
+        "admin/assets/vendor/prosemirror/prosemirror.css",
+        "admin/assets/vendor/prosemirror/LICENSE"
       ]
     },
     {

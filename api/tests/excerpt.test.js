@@ -131,3 +131,31 @@ describe("renderExcerpt", () => {
     assert.ok(!result.includes("\\"));
   });
 });
+
+// Excerpts read the plain-text shadow once a body is a document: plain
+// text in, clean excerpt out, with no document or markdown syntax.
+describe("renderExcerpt from plain text", () => {
+  test("plain shadow text excerpts without syntax", async () => {
+    const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
+    const { plainText } = require("../lib/rich-text-document");
+    const shadow = plainText({
+      version: 1,
+      blocks: [
+        { type: "heading", level: 1, content: [{ type: "text", text: "Head" }] },
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "Bold words", marks: [{ type: "bold" }] },
+            { type: "mla", sourceId: 7 },
+            { type: "text", text: " follow." },
+          ],
+        },
+      ],
+    });
+    const result = renderExcerpt(shadow, 150);
+    assert.ok(result.includes("Head"), result);
+    assert.ok(result.includes("Bold words follow."), result);
+    assert.ok(!result.includes("{"), result);
+    assert.ok(!result.includes("[mla:"), result);
+  });
+});

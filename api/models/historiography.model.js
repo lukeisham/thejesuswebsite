@@ -3,6 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { applyRichTextFields } = require("../lib/rich-text-document");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
 const {
   getLinked,
@@ -20,7 +21,7 @@ const {
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, slug, essay_title, essay_content, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, created_at, updated_at";
+const ALL_COLUMNS = "id, slug, essay_title, essay_content, essay_content_format, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, created_at, updated_at";
 
 // Columns the admin is allowed to write. Listed explicitly so a stray field in
 // the request body can never reach the database (JS-2: predictable, no surprises).
@@ -74,6 +75,14 @@ function normalizeForPublic(item) {
     title: essay_title,
     author: essay_author,
     body: essay_content,
+    // List rows carry no body, so they state no format either; detail
+    // rows state both, and a reader never guesses the format.
+    ...("essay_content" in item
+      ? {
+          body_format: item.essay_content_format || "markdown",
+          body_plain: item.essay_content_plain ?? null,
+        }
+      : {}),
     keywords: metadata_keywords
       ? metadata_keywords
           .split(",")
@@ -201,6 +210,7 @@ function assembleDetail(item) {
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["essay_content"]);
   row.slug = generateUniqueSlug(db, "historiography", row.slug);
 
   const columns = Object.keys(row);
@@ -291,9 +301,11 @@ function createComposite(data) {
  * or undefined if no row has that id.
  */
 function update(id, data) {
-  if (!getById(id)) return undefined;
+  const existing = getById(id);
+  if (!existing) return undefined;
 
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["essay_content"], existing);
   if (row.slug !== undefined) {
     row.slug = generateUniqueSlug(db, "historiography", row.slug, id);
   }

@@ -30,6 +30,13 @@ import {
   figureTagSize,
   parseFigureShortcodes,
 } from "./utils/figure-shortcodes.js";
+import {
+  bodyFromRecord,
+  extractRichTextFigures,
+  hydrateRichTextVideos,
+  renderRichTextFigure,
+  richTextPlainText,
+} from "./utils/rich-text.js";
 
 // ─── DOM refs ───────────────────────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -132,31 +139,41 @@ function renderHero(item) {
 }
 
 function renderDescription(item) {
-  if (!item.description) {
+  const body = bodyFromRecord(item, "description");
+  if (!body.value) {
     if ($descSection) $descSection.hidden = true;
     return;
   }
   if ($descSection) $descSection.hidden = false;
   if ($desc) {
-    $desc.innerHTML = parseContentBody(item.description, {
+    $desc.innerHTML = parseContentBody(body.value, {
+      format: body.format,
       mlaSources: item.mla_sources || [],
       identifiers: item.identifiers || [],
       citationStyle: "superscript",
       standardFigures: true,
     });
-    numberFigures($desc);
+    // A document body numbers its own remaining figures; extracted
+    // figures are numbered in the Pictures section either way.
+    if (body.format !== "document") numberFigures($desc);
     applyFigureOrientation($desc);
+    hydrateRichTextVideos($desc);
   }
 }
 
-function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}) {
-  // The pictures section shows the record's primary picture, then the [figure]
-  // shortcodes of the description. The shortcodes are removed from the returned
-  // text, so renderDescription does not draw them a second time.
+function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, format = null) {
+  // The pictures section shows the record's primary picture, then the
+  // description's figures — [figure] shortcodes in a markdown/plain body,
+  // figure nodes in a document body. The figures are removed from the
+  // returned body, so renderDescription does not draw them a second time.
   if (!$picturesSection || !$pictures) return description || "";
 
-  const figures = parseFigureShortcodes(description || "");
-  let cleaned = description || "";
+  const isDocument = format === "document";
+  const extracted = isDocument
+    ? extractRichTextFigures(description)
+    : { figures: parseFigureShortcodes(description || ""), document: null };
+  const figures = extracted.figures;
+  let cleaned = isDocument ? extracted.document : description || "";
 
   if (!primaryImage && figures.length === 0) {
     $picturesSection.hidden = true;
@@ -193,6 +210,11 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
 
   const itemsHTML = figures
     .map((fig) => {
+      if (isDocument) {
+        // The figure node carries its own alt, caption and credit; the
+        // Pictures section numbers it with the primary picture.
+        return renderRichTextFigure(fig, { standardFigures: true });
+      }
       const alt = fig.caption ? html`${fig.caption}` : "";
       const figClass =
         fig.align === "left"
@@ -212,10 +234,12 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
   numberFigures($pictures);
   applyFigureOrientation($pictures);
 
-  cleaned = cleaned
-    .replace(FIGURE_SHORTCODE_PATTERN(), "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  if (!isDocument) {
+    cleaned = cleaned
+      .replace(FIGURE_SHORTCODE_PATTERN(), "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
   return cleaned;
 }
 
@@ -327,8 +351,14 @@ function applySEO(item) {
     ? `${item.title} — Evidence — The Jesus Website`
     : "Evidence Detail — The Jesus Website";
 
-  const description = item.description
-    ? truncateText(item.description, 160)
+  const body = bodyFromRecord(item, "description");
+  const plain =
+    body.plain ??
+    (body.format === "document"
+      ? richTextPlainText(body.value)
+      : body.value);
+  const description = plain
+    ? truncateText(plain, 160)
     : "Historical evidence for Jesus of Nazareth.";
 
   setSEO({
@@ -338,7 +368,7 @@ function applySEO(item) {
       "@context": "https://schema.org",
       "@type": "CreativeWork",
       name: item.title,
-      description: item.description,
+      description: plain || undefined,
       dateCreated: item.created_at,
       dateModified: item.updated_at || item.created_at,
       author: {
@@ -401,6 +431,7 @@ async function init() {
       displayPath: data.image_display_path,
       slug: data.slug,
     },
+    data.description_format || null,
   );
   renderDescription({ ...data, description: cleanDescription });
   renderSources(data.mla_sources);

@@ -13,7 +13,8 @@ import { html, raw } from './utils/templates.js';
 import { renderBadge } from './utils/templates.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
-import { renderMarkdown } from './utils/markdown.js';
+import { renderExcerpt } from './utils/excerpt.js';
+import { bodyFromRecord } from './utils/rich-text.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
 const LIST_ID = 'challenge-list';
@@ -169,6 +170,17 @@ async function loadPage() {
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
 
+// Card summaries read the summary's stated form: the plain-text shadow
+// where the record carries one, the document where it declares one, and
+// the legacy markdown string stripped to an excerpt. No markdown is
+// rendered on a card.
+function summaryExcerpt(item) {
+  const summary = bodyFromRecord(item, 'challenge_summary', ['summary']);
+  if (summary.plain) return renderExcerpt(summary.plain, 300, { plain: true });
+  if (!summary.value) return '';
+  return renderExcerpt(summary.value, 300, { format: summary.format });
+}
+
 function renderChallengeCards(items) {
   if (!$list) return;
 
@@ -188,7 +200,7 @@ function renderChallengeCards(items) {
         <span class="challenge-rank-number">${rank}</span>
         <div class="challenge-rank-content">
           <a class="challenge-rank-title" href="${detailUrl}">${item.title || 'Untitled'}</a>
-          ${item.summary ? html`<div class="challenge-rank-summary">${raw(renderMarkdown(item.summary))}</div>` : ''}
+          ${summaryExcerpt(item) ? html`<div class="challenge-rank-summary"><p>${raw(summaryExcerpt(item))}</p></div>` : ''}
         </div>
       </div>
       <div class="challenge-rank-footer">

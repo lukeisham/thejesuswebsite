@@ -17,6 +17,11 @@
 /* ── Components ───────────────────────────────────────────────────────────── */
 @import "./admin-components/buttons.css";
 @import "./admin-components/forms.css";
+/* Rich-text editor styles are not imported here: an editor page links the
+   vendored library stylesheet (admin/assets/vendor/prosemirror/
+   prosemirror.css, untouched) first and the house overrides
+   (admin-components/rich-text-editor.css) after it, so the house rules win
+   at equal specificity and pages without the editor load neither sheet. */
 @import "./admin-components/tables.css";
 @import "./admin-components/modals.css";
 @import "./admin-components/cards.css";

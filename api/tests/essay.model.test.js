@@ -368,6 +368,8 @@ describe("essay: named-column reads return exactly the expected keys", () => {
     "slug",
     "essay_title",
     "essay_content",
+    "essay_content_format",
+    "essay_content_plain",
     "essay_author",
     "essay_date",
     "essay_publisher",

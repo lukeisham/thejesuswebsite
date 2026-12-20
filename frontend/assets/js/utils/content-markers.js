@@ -5,6 +5,23 @@ import {
 import { renderMarkdown } from "./markdown.js";
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
+import {
+  renderRichText,
+  getIdentifierLabel,
+  isManuscriptIdentifier,
+  manuscriptEntryHref,
+  EXTERNAL_LINK_ICON,
+} from "./rich-text.js";
+
+// The identifier label, manuscript rule and external-link icon live in
+// rich-text.js, which both renderers share; re-exported here so existing
+// callers (evidence-detail.js) keep their import path.
+export {
+  getIdentifierLabel,
+  isManuscriptIdentifier,
+  manuscriptEntryHref,
+  EXTERNAL_LINK_ICON,
+};
 
 /**
  * Turns body text into HTML for essays, responses, historiography, blog,
@@ -19,8 +36,9 @@ import { safeHref } from "./safe-url.js";
  * saving re-inserts footnote rows. markdown.js and excerpt.js list the marker
  * too and must stay in step.
  *
- * @param {string} text - Raw body text, or markdown-rendered HTML with
- *   shortcode markers preserved.
+ * @param {string|object} text - Raw body text, markdown-rendered HTML with
+ *   shortcode markers preserved, or a version-1 document (object or JSON
+ *   text) when options.format is "document".
  * @param {object} options
  * @param {Array<{id: number, citation?: string, author?: string, title?: string, ...}>} [options.mlaSources]
  * @param {Array<{id: number, label?: string, ...}>} [options.identifiers]
@@ -36,9 +54,21 @@ import { safeHref } from "./safe-url.js";
  *   unaffected.
  * @param {boolean} [options.standardFigures=false] - Give non-aligned figures
  *   class="figure-standard" (Style Guide §8). Only evidence pages set it.
+ * @param {string} [options.format] - The record's declared body format:
+ *   "document" renders through rich-text.js, "markdown" through the
+ *   marker/markdown path below. The format comes from the record, never
+ *   guessed from content; absent means a legacy caller, whose
+ *   useMarkdown flag decides as before. A document body resolves its
+ *   atomic nodes in every block kind; the markers-in-headings/lists/
+ *   tables limitation is markdown-only.
+ * @param {number} [options.figureNumberStart] - First Fig. number for a
+ *   document body sharing a sequence with a hero picture.
  * @returns {string} Safe HTML string
  */
 export function parseContentBody(text, options = {}) {
+  if (options.format === "document") {
+    return renderRichText(text, options);
+  }
   if (typeof text !== "string") return "";
 
   const {
@@ -306,76 +336,6 @@ function resolveIdMarker(n, idMap) {
     `<span class="sr-only">&hairsp;</span>` +
     content +
     `<span class="sr-only">&hairsp;</span>`
-  );
-}
-
-// Also used by the identifiers panel in evidence-detail.js.
-export const EXTERNAL_LINK_ICON =
-  '<svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" class="identifier-link__icon"><use href="/assets/images/feather-sprite.svg#icon-external-link"/></svg>';
-
-function identifierText(value) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-/**
- * A manuscript identifier carries a common name (`manuscript_title`), a
- * technical name (`manuscript_number`), or both.
- *
- * @param {object} identifier
- * @returns {boolean}
- */
-export function isManuscriptIdentifier(identifier) {
-  return Boolean(
-    identifier &&
-      (identifierText(identifier.manuscript_title) ||
-        identifierText(identifier.manuscript_number)),
-  );
-}
-
-/**
- * The Manuscripts page anchor for a published manuscript. A draft
- * (`published_draft` is not 1) has no public entry yet, so it returns ""
- * and the mention renders unlinked. Shared with the evidence-detail.js
- * identifiers panel, so the two renderers cannot drift.
- *
- * @param {object} identifier
- * @returns {string}
- */
-export function manuscriptEntryHref(identifier) {
-  if (!isManuscriptIdentifier(identifier)) return "";
-  if (identifier.published_draft !== 1) return "";
-  if (typeof identifier.id !== "number") return "";
-  return `/resources/manuscripts.html#manuscript-${identifier.id}`;
-}
-
-/**
- * The label of an identifier. A manuscript reads by its common name, else
- * its technical name; the generic `title` never overrides either, so
- * renaming a manuscript corrects every mention. Any other identifier reads
- * by the admin's title, else a type-specific field. Shared with the
- * evidence-detail.js identifiers panel, so both read the same.
- *
- * @param {object} identifier
- * @returns {string}
- */
-export function getIdentifierLabel(identifier) {
-  if (!identifier) return "";
-  if (isManuscriptIdentifier(identifier)) {
-    return (
-      identifierText(identifier.manuscript_title) ||
-      identifierText(identifier.manuscript_number)
-    );
-  }
-  return (
-    identifier.title ||
-    identifier.iaa_number ||
-    identifier.pleiades_name ||
-    identifier.source_title ||
-    identifier.event_name ||
-    identifier.individual ||
-    identifier.isbn_book_title ||
-    identifier.label ||
-    ""
   );
 }
 

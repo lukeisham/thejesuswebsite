@@ -76,7 +76,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
  * Load the real panel into a sandbox with a stub Admin.api and mount it into
  * a fake container. Stub calls are recorded on `calls`.
  */
-function loadPanel(catalog = [], refusal = null) {
+function loadPanel(catalog = [], refusal = null, confirmResult = true) {
   const calls = { get: 0, post: [], put: [], del: [] };
   const Admin = {
     api: {
@@ -104,7 +104,7 @@ function loadPanel(catalog = [], refusal = null) {
     document: { createElement: (tagName) => new FakeElement(tagName) },
     Element: FakeElement,
     Admin,
-    confirm: () => true,
+    confirm: () => confirmResult,
     console,
   };
   vm.runInNewContext(panelSource, sandbox);
@@ -228,5 +228,137 @@ describe("Delete source", () => {
     const { select, status } = await chooseAndDelete("This source is still cited.");
     assert.equal(status.textContent, "This source is still cited.");
     assert.equal(select.children.length, 1 + 1);
+  });
+});
+
+describe("Insert citation and detach warning", () => {
+  function fakeEditor(citations) {
+    const calls = { inserted: [], citationStates: [] };
+    return {
+      calls,
+      insertMla: (id) => { calls.inserted.push(id); return true; },
+      countCitations: () => citations,
+      setCitationState: (state) => { calls.citationStates.push(state); },
+    };
+  }
+
+  function clickListAction(container, action, sourceId) {
+    const item = { dataset: { sourceId: String(sourceId) } };
+    const button = { dataset: { action }, closest: () => item };
+    findOne(container, byClass("amla-panel__list")).listeners.click[0](
+      { target: { closest: () => button } });
+  }
+
+  test("hint gives one true instruction and no hand-typed marker", async () => {
+    const { AdminMlaSources } = loadPanel([{ id: 3, mla_book_title: "Book" }]);
+    const container = new FakeElement("div");
+    AdminMlaSources.mount(container, { initialSourceIds: [3] });
+    await flush();
+    const hint = findOne(container, byClass("amla-panel__hint"));
+    assert.match(hint.textContent, /Insert citation/);
+    assert.doesNotMatch(hint.textContent, /\[mla:/);
+    assert.ok(findOne(container, byText("Insert citation")));
+    assert.equal(findAll(container, (el) => /Marker:/.test(el.textContent)).length, 0);
+  });
+
+  test("Insert citation inserts at the editor cursor and syncs citation state", async () => {
+    const editor = fakeEditor(0);
+    const { AdminMlaSources } = loadPanel(
+      [{ id: 3, mla_book_author: "Wright, N. T.", mla_book_title: "Book" }]);
+    const container = new FakeElement("div");
+    AdminMlaSources.mount(container, { initialSourceIds: [3], editor });
+    await flush();
+    clickListAction(container, "insert", 3);
+    assert.deepEqual(editor.calls.inserted, [3]);
+    const lastState = editor.calls.citationStates.at(-1);
+    assert.deepEqual(JSON.parse(JSON.stringify(lastState.sources)),
+      [{ id: 3, label: "Wright" }]);
+  });
+
+  test("detaching a cited source warns and can be refused", async () => {
+    const editor = fakeEditor(2);
+    const { AdminMlaSources } = loadPanel(
+      [{ id: 3, mla_book_title: "Book" }], null, false);
+    const container = new FakeElement("div");
+    const panel = AdminMlaSources.mount(container, { initialSourceIds: [3], editor });
+    await flush();
+    clickListAction(container, "remove", 3);
+    assert.deepEqual(panel.getSelectedIds(), [3]);
+  });
+
+  test("detaching a cited source after confirming names the broken citations", async () => {
+    const editor = fakeEditor(2);
+    const { AdminMlaSources } = loadPanel(
+      [{ id: 3, mla_book_title: "Book" }], null, true);
+    const container = new FakeElement("div");
+    const panel = AdminMlaSources.mount(container, { initialSourceIds: [3], editor });
+    await flush();
+    clickListAction(container, "remove", 3);
+    assert.deepEqual(panel.getSelectedIds(), []);
+    const status = findOne(container, byClass("amla-panel__status"));
+    assert.match(status.textContent, /2 citations are now broken/);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(editor.calls.citationStates.at(-1).sources)), []);
+  });
+
+  test("citation state syncs on mount, before the catalogue load settles", async () => {
+    const editor = fakeEditor(0);
+    const { AdminMlaSources } = loadPanel(
+      [{ id: 3, mla_book_author: "Wright, N. T.", mla_book_title: "Book" }]);
+    const container = new FakeElement("div");
+    AdminMlaSources.mount(container, { initialSourceIds: [3], editor });
+    // No flush yet: the attached id alone already marks broken citations,
+    // with the label following once the catalogue arrives.
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(editor.calls.citationStates.at(-1).sources)),
+      [{ id: 3, label: null }]);
+    await flush();
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(editor.calls.citationStates.at(-1).sources)),
+      [{ id: 3, label: "Wright" }]);
+  });
+
+  test("attaching a source syncs citation state to the editor", async () => {
+    const editor = fakeEditor(0);
+    const { AdminMlaSources } = loadPanel([
+      { id: 3, mla_book_title: "Book" },
+      { id: 4, mla_book_author: "Dunn, James", mla_book_title: "Other" },
+    ]);
+    const container = new FakeElement("div");
+    AdminMlaSources.mount(container, { initialSourceIds: [3], editor });
+    await flush();
+    findOne(container, byClass("amla-panel__attach-select")).value = "4";
+    findOne(container, byText("Attach")).click();
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(editor.calls.citationStates.at(-1).sources)),
+      [{ id: 3, label: "Book" }, { id: 4, label: "Dunn" }]);
+  });
+
+  test("syncEditorCitations reaches an editor mounted after the panel", async () => {
+    const editor = fakeEditor(0);
+    let mountedEditor = null;
+    const { AdminMlaSources } = loadPanel([{ id: 3, mla_book_title: "Book" }]);
+    const container = new FakeElement("div");
+    const panel = AdminMlaSources.mount(container, {
+      initialSourceIds: [3],
+      editor: () => mountedEditor,
+    });
+    await flush();
+    assert.deepEqual(editor.calls.citationStates, []);
+    mountedEditor = editor;
+    panel.syncEditorCitations();
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(editor.calls.citationStates.at(-1).sources)),
+      [{ id: 3, label: "Book" }]);
+  });
+
+  test("Insert citation without an editor is a visible error, not a no-op", async () => {
+    const { AdminMlaSources } = loadPanel([{ id: 3, mla_book_title: "Book" }]);
+    const container = new FakeElement("div");
+    AdminMlaSources.mount(container, { initialSourceIds: [3] });
+    await flush();
+    clickListAction(container, "insert", 3);
+    const status = findOne(container, byClass("amla-panel__status"));
+    assert.match(status.textContent, /Open this record in the editor/);
   });
 });

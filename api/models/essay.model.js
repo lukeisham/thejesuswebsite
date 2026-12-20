@@ -11,6 +11,7 @@ const {
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
+const { applyRichTextFields } = require("../lib/rich-text-document");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -37,10 +38,17 @@ const WRITABLE_COLUMNS = [
 ];
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
-// plus id and the timestamps.
-const ALL_COLUMNS = ["id", ...WRITABLE_COLUMNS, "created_at", "updated_at"].join(
-  ", ",
-);
+// plus id, the body format marker and plain shadow, and the timestamps.
+// The marker and shadow are maintained by applyRichTextFields() on save,
+// never written from the request body.
+const ALL_COLUMNS = [
+  "id",
+  ...WRITABLE_COLUMNS,
+  "essay_content_format",
+  "essay_content_plain",
+  "created_at",
+  "updated_at",
+].join(", ");
 
 // Public list rows carry only what frontend/assets/js/essays-list.js renders
 // (title, author, slug, date). The body and the other columns are on the
@@ -72,6 +80,14 @@ function normalizeForPublic(item) {
     title: essay_title,
     author: essay_author,
     body: essay_content,
+    // List rows carry no body, so they state no format either; detail
+    // rows state both, and a reader never guesses the format.
+    ...("essay_content" in item
+      ? {
+          body_format: item.essay_content_format || "markdown",
+          body_plain: item.essay_content_plain ?? null,
+        }
+      : {}),
     keywords: metadata_keywords
       ? metadata_keywords
           .split(",")
@@ -226,6 +242,7 @@ function assembleDetail(essay) {
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["essay_content"]);
   row.slug = generateUniqueSlug(db, "context_essays", row.slug);
 
   const columns = Object.keys(row);
@@ -250,9 +267,11 @@ function create(data) {
  * @returns {object|undefined}
  */
 function update(id, data) {
-  if (!getById(id)) return undefined;
+  const existing = getById(id);
+  if (!existing) return undefined;
 
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["essay_content"], existing);
   if (row.slug !== undefined) {
     row.slug = generateUniqueSlug(db, "context_essays", row.slug, id);
   }

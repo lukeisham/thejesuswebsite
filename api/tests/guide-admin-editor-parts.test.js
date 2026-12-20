@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 9).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when a copy in the admin drifts from the file it mirrors. Each check is a pure
@@ -176,6 +176,215 @@ describe(`${GUIDE} each scan can fail`, () => {
   });
 });
 
+// ── Rich-text editor (rows 4 to 9) ───────────────────────────────────────────
+// Each check is a pure function of file texts, so the fail-proof block can
+// feed it a broken copy and watch it refuse.
+
+const crypto = require("crypto");
+
+const EDITOR = "admin/assets/js/admin-rich-text-editor.js";
+const VALIDATOR = "api/lib/rich-text-document.js";
+const RENDERER = "frontend/assets/js/utils/rich-text.js";
+const HELP = "admin/assets/js/admin-shortcode-help.js";
+const INSERT_IMAGE = "admin/assets/js/admin-insert-image.js";
+const VENDOR_JS = "admin/assets/vendor/prosemirror/prosemirror.js";
+const VENDOR_CSS = "admin/assets/vendor/prosemirror/prosemirror.css";
+const VENDOR_LICENSE = "admin/assets/vendor/prosemirror/LICENSE";
+const DECISIONS = "setup/Decisions_log.md";
+const EDITOR_PAGES = [
+  "admin/essays/new.html", "admin/essays/edit-[id].html",
+  "admin/debate/new.html", "admin/debate/edit-[id].html",
+  "admin/historiography/new.html", "admin/historiography/edit-[id].html",
+  "admin/blog/new.html", "admin/blog/edit-[id].html",
+  "admin/evidence/new.html", "admin/evidence/edit-[id].html",
+];
+
+/** The quoted strings of a `NAME = [ … ];` or `NAME = new Set([ … ])` list. */
+function listLiteral(text, name) {
+  const m = new RegExp(`${name.replace(/\./g, "\\.")}\\s*=\\s*(?:new Set\\()?\\[([\\s\\S]*?)\\]`).exec(text);
+  return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : null;
+}
+
+const sorted = (list) => [...list].sort();
+const sameSet = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+
+/** Rows 5 and 8: editor and validator hold the same block, inline and mark lists. */
+function contractListsEqual(editorText, validatorText) {
+  const pairs = [
+    ["AdminRichTextEditor.BLOCK_TYPES", "BLOCK_TYPES"],
+    ["AdminRichTextEditor.INLINE_TYPES", "INLINE_TYPES"],
+    ["AdminRichTextEditor.MARK_TYPES", "MARK_TYPES"],
+  ];
+  return pairs.every(([a, b]) => {
+    const left = listLiteral(editorText, a);
+    const right = listLiteral(validatorText, b);
+    return left !== null && right !== null && sameSet(left, right);
+  });
+}
+
+/** Row 8: figure fields equal across the validator, the editor and the picker result. */
+function figureFieldsEqual(validatorText, editorText, insertText) {
+  const schema = listLiteral(validatorText, "FIGURE_FIELDS");
+  const attrs = /return \{\s*pictureId:[\s\S]*?\n  \};/.exec(editorText);
+  const editorFields = attrs
+    ? [...attrs[0].matchAll(/^\s{4}(\w+):/gm)].map((x) => x[1])
+    : null;
+  const picker = /\["caption", "alt", "credit", "align", "size"\]/.test(insertText) &&
+    insertText.includes("result.picture") &&
+    editorText.includes("pictureId: reference.id");
+  return schema !== null && editorFields !== null &&
+    sameSet(schema, editorFields) && picker;
+}
+
+/** Row 4: help entries are gated by the feature they name. */
+function helpGatedByFeature(helpText) {
+  return helpText.includes("featureEnabled(features, entry.feature)") &&
+    ["bold", "heading", "table", "picture", "pullQuote", "cite", "footnote"]
+      .every((f) => helpText.includes(`feature: "${f}"`));
+}
+
+/** Row 7: spellcheck and lang reach the editable surface in the wrapper. */
+function spellcheckOnSurface(editorText) {
+  return editorText.includes('spellcheck: "true"') &&
+    editorText.includes('lang: "en-AU"');
+}
+
+/** Row 6: no CDN editor URL in an editor page or house editor script. */
+function noCdnEditor(text) {
+  return !/(?:src|href)\s*=\s*"https?:\/\/[^"]*(?:prosemirror|editor)/i.test(text) &&
+    !/https?:\/\/[^\s"']*(?:cdn|unpkg|jsdelivr)[^\s"']*/i.test(text);
+}
+
+/** Row 6: editor assets present on an editor page, vendored CSS before house CSS. */
+function editorAssetsInOrder(pageText) {
+  const at = (needle) => pageText.indexOf(needle);
+  const css = at("vendor/prosemirror/prosemirror.css");
+  const houseCss = at("admin-components/rich-text-editor.css");
+  const js = at("vendor/prosemirror/prosemirror.js");
+  const table = at("admin-rich-text-table.js");
+  const paste = at("admin-rich-text-paste.js");
+  const wrapper = at("admin-rich-text-editor.js");
+  return css !== -1 && houseCss > css && js !== -1 &&
+    table > js && paste > table && wrapper > paste;
+}
+
+function walkFiles(rel, exts) {
+  const out = [];
+  for (const name of fs.readdirSync(path.join(REPO, rel))) {
+    const child = `${rel}/${name}`;
+    if (fs.statSync(path.join(REPO, child)).isDirectory()) {
+      if (name !== "tests" && name !== "node_modules") out.push(...walkFiles(child, exts));
+    } else if (exts.some((e) => name.endsWith(e))) out.push(child);
+  }
+  return out;
+}
+
+describe(`${GUIDE} rows 4 to 9: rich-text editor contract`, () => {
+  test("row 5: block, inline and mark lists equal across editor and validator", () => {
+    assert.ok(
+      contractListsEqual(read(EDITOR), read(VALIDATOR)),
+      `${GUIDE} row 5: ${EDITOR} lists differ from ${VALIDATOR}.`,
+    );
+  });
+
+  test("row 8: figure fields equal across schema, editor and picker result", () => {
+    assert.ok(
+      figureFieldsEqual(read(VALIDATOR), read(EDITOR), read(INSERT_IMAGE)),
+      `${GUIDE} row 8: figure fields differ between ${VALIDATOR}, ${EDITOR} and ${INSERT_IMAGE}.`,
+    );
+  });
+
+  test("row 4: editor help names only enabled features", () => {
+    assert.ok(helpGatedByFeature(read(HELP)), `${GUIDE} row 4: ${HELP} help is not feature-gated.`);
+  });
+
+  test("row 7: spellcheck and lang are set on the editable surface", () => {
+    assert.ok(
+      spellcheckOnSurface(read(EDITOR)),
+      `${GUIDE} row 7: ${EDITOR} does not pass spellcheck/lang to the surface.`,
+    );
+  });
+
+  test("row 6: vendored licence present, hash and version match guide and D-139", () => {
+    const guide = read(GUIDE);
+    const decisions = read(DECISIONS);
+    for (const [file, size] of [[VENDOR_JS, 255581], [VENDOR_CSS, 2734]]) {
+      const bytes = fs.readFileSync(path.join(REPO, file));
+      const hash = crypto.createHash("sha256").update(bytes).digest("hex");
+      assert.equal(bytes.length, size, `${GUIDE} row 6: ${file} size changed.`);
+      assert.ok(guide.includes(hash), `${GUIDE} row 6: guide does not name the sha256 of ${file}.`);
+      assert.ok(decisions.includes(hash), `${GUIDE} row 6: D-139 does not name the sha256 of ${file}.`);
+    }
+    const licence = read(VENDOR_LICENSE);
+    const packages = [...licence.matchAll(/^(\S+) (\d+\.\d+\.\d+) \(MIT\)$/gm)];
+    assert.equal(packages.length, 15, `${GUIDE} row 6: ${VENDOR_LICENSE} must hold 15 MIT licence texts.`);
+    for (const [, name, version] of packages) {
+      const short = name.replace(/^prosemirror-/, "");
+      assert.ok(
+        guide.includes(`${short} ${version}`) || guide.includes(`${name} ${version}`),
+        `${GUIDE} row 6: guide does not name ${name} ${version}.`,
+      );
+    }
+    assert.ok(read(EDITOR).includes("prosemirror-model@1.25.13"),
+      `${GUIDE} row 6: wrapper version string does not name the vendored model version.`);
+  });
+
+  test("row 6: editor assets on every editor page, in order, with no CDN", () => {
+    for (const page of EDITOR_PAGES) {
+      const text = read(page);
+      assert.ok(editorAssetsInOrder(text), `${GUIDE} row 6: ${page} editor assets missing or out of order.`);
+      assert.ok(noCdnEditor(text), `${GUIDE} row 6: ${page} loads the editor from a CDN.`);
+    }
+    assert.ok(noCdnEditor(read(EDITOR)), `${GUIDE} row 6: ${EDITOR} names a CDN editor URL.`);
+    assert.ok(!read("admin/assets/css/admin.css").includes('@import "./admin-components/rich-text-editor.css"'),
+      `${GUIDE} row 6: admin.css must not import the house editor sheet.`);
+  });
+
+  test("row 6: no editor assets anywhere in the frontend", () => {
+    const files = walkFiles("frontend", [".js", ".html", ".css"]);
+    assert.ok(files.length > 50, "The frontend scan found too few files.");
+    const hits = files.filter((f) => /vendor\/prosemirror|AdminRichTextEditor|ProseMirrorVendor/.test(read(f)));
+    assert.deepEqual(hits, [], `${GUIDE} row 6: editor assets reached the frontend.`);
+  });
+});
+
+describe(`${GUIDE} rows 4 to 9: each scan can fail`, () => {
+  test("a block added on one side only is rejected", () => {
+    const broken = read(EDITOR).replace('"pullQuote", "figure"', '"pullQuote", "figure", "codeBlock"');
+    assert.ok(contractListsEqual(read(EDITOR), read(VALIDATOR)));
+    assert.ok(!contractListsEqual(broken, read(VALIDATOR)));
+  });
+
+  test("a figure field renamed in the editor is rejected", () => {
+    const broken = read(EDITOR).replace("    credit: block.credit", "    credits: block.credit");
+    assert.ok(figureFieldsEqual(read(VALIDATOR), read(EDITOR), read(INSERT_IMAGE)));
+    assert.ok(!figureFieldsEqual(read(VALIDATOR), broken, read(INSERT_IMAGE)));
+  });
+
+  test("ungated help is rejected", () => {
+    assert.ok(!helpGatedByFeature(read(HELP).replace("featureEnabled(features, entry.feature)", "true")));
+  });
+
+  test("spellcheck stripped from the surface is rejected", () => {
+    assert.ok(!spellcheckOnSurface(read(EDITOR).replace('spellcheck: "true"', 'spellcheck: "false"')));
+    assert.ok(!spellcheckOnSurface(read(EDITOR).replace('lang: "en-AU"', 'lang: "en"')));
+  });
+
+  test("a CDN editor URL is rejected", () => {
+    assert.ok(!noCdnEditor('<script src="https://cdn.example.com/prosemirror.js"></script>'));
+    assert.ok(noCdnEditor(read(EDITOR_PAGES[0])));
+  });
+
+  test("house CSS before vendored CSS is rejected", () => {
+    const page = read(EDITOR_PAGES[0]);
+    const swapped = page
+      .replace("vendor/prosemirror/prosemirror.css", "HOUSE")
+      .replace("admin-components/rich-text-editor.css", "vendor/prosemirror/prosemirror.css")
+      .replace("HOUSE", "admin-components/rich-text-editor.css");
+    assert.ok(editorAssetsInOrder(page));
+    assert.ok(!editorAssetsInOrder(swapped));
+  });
+});
 // ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
@@ -197,7 +406,7 @@ const manuscriptHelp = (text) =>
   /entry/i.test(text) &&
   /renam|correct/i.test(text);
 
-describe(`${GUIDE} row 4: manuscript shortcode help`, () => {
+describe(`${GUIDE} row 10: manuscript shortcode help`, () => {
   test("the [id:N] help states the manuscript badge rule", () => {
     const text = readMs(MS_HELP);
     assert.ok(manuscriptHelp(text), msgMs("row 4", MS_HELP, text, "Manuscripts page"));

@@ -5,12 +5,20 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>New Blog Post — Admin</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
+        <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
+        <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-new-forms.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
         <script defer src="../assets/js/admin-layout.js"></script>
+        <!-- Rich-text editor scripts, editor pages only, in this order: vendored library, table, paste, wrapper, then the shared editor helpers. -->
+        <script defer src="../assets/vendor/prosemirror/prosemirror.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-table.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-paste.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-editor.js?v=1"></script>
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
@@ -100,24 +108,19 @@
                                     for="blog-content"
                                     >Blog Content</label
                                 >
-                                <textarea
-                                    class="admin-textarea"
+                                <!-- The rich-text editor mounts into this host. -->
+                                <div
+                                    class="admin-rich-text-field"
                                     id="blog-content"
-                                    spellcheck="true"
-                                    name="blog_content"
-                                    rows="20"
                                     aria-describedby="content-hint"
-                                    placeholder="Write your blog post here…"
-                                ></textarea>
+                                ></div>
                                 <span class="admin-form-hint" id="content-hint"
-                                    >The full blog post body. Write in Markdown (headings,
-                                    bold/italic, lists, tables, <code>\\</code> for a forced
-                                    line break). Use shortcodes for
-                                    special content: <code>[figure]</code> for images,
-                                    <code>[mla:N]</code> for inline citations,
-                                    <code>[pullquote]</code> for pull-quotes. See the
-                                    Formatting Reference sidebar panel for examples.</span
+                                    >The full blog post body. Write in the editor:
+                                    headings, bold, italic, highlight, links, lists, block quotes and tables, with citations, figures,
+                                    pull-quotes and video inserted from the
+                                    toolbar and panels.</span
                                 >
+                                <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm aimg-insert-btn" id="insert-image-btn">Insert Image</button>
                             </div>
                         </div>
                     </div>
@@ -247,6 +250,66 @@
                 var titleInput = document.getElementById("blog-title");
                 var slugInput = document.getElementById("blog-slug");
                 var contentInput = document.getElementById("blog-content");
+                // A new body is a structured document: JSON text in the body
+                // column plus its format marker. The shared mount fills the host
+                // element with the editor; a missing editor is a visible
+                // error and blocks saving, never a silent plain-text field.
+                var bodyEditor = null;
+                var bodyDirty = false;
+                function markBodyDirty() {
+                    bodyDirty = true;
+                }
+                window.addEventListener("beforeunload", function (event) {
+                    if (bodyDirty) {
+                        event.preventDefault();
+                        event.returnValue = "";
+                    }
+                });
+                ["btn-save-draft", "btn-publish"].forEach(function (id) {
+                    var btn = document.getElementById(id);
+                    if (btn) btn.addEventListener("click", function () { bodyDirty = false; });
+                });
+                if (typeof AdminEditorUtils.mountRichTextEditor === "function") {
+                    bodyEditor = AdminEditorUtils.mountRichTextEditor(contentInput, {
+                        value: { version: 1, blocks: [] },
+                        features: { footnote: false, identifier: false },
+                        onChange: markBodyDirty,
+                    });
+                } else {
+                    formError.textContent =
+                        "The rich-text editor failed to load. Reload the page before writing.";
+                    formError.style.display = "block";
+                }
+                function documentHasContent(node) {
+                    if (!node || typeof node !== "object") return false;
+                    if (typeof node.text === "string" && node.text.trim()) return true;
+                    if (["figure", "video", "table", "pullQuote"].indexOf(node.type) !== -1) return true;
+                    return Object.keys(node).some(function (key) {
+                        return documentHasContent(node[key]);
+                    });
+                }
+                function bodyDocument() {
+                    return bodyEditor ? bodyEditor.getValue() : null;
+                }
+                function bodyIsEmpty() {
+                    if (bodyEditor && typeof bodyEditor.isEmpty === "function") return bodyEditor.isEmpty();
+                    return !documentHasContent(bodyDocument());
+                }
+                function bodyEditorReady() {
+                    if (bodyEditor && !bodyEditor.error) return true;
+                    formError.textContent =
+                        "The rich-text editor failed to load. Reload the page before saving.";
+                    formError.style.display = "block";
+                    return false;
+                }
+                // An empty new body posts neither the field nor its format marker.
+                function bodyValue() {
+                    return bodyIsEmpty() ? undefined : JSON.stringify(bodyDocument());
+                }
+                function bodyFormat() {
+                    return bodyIsEmpty() ? undefined : "document";
+                }
+
                 var submitStatus = document.getElementById("submit-status");
                 var titleError = document.getElementById("title-error");
                 var slugError = document.getElementById("slug-error");
@@ -255,7 +318,7 @@
 
                 var mlaSourcesPanel = AdminMlaSources.mount(
                     document.getElementById("mla-sources-mount"),
-                    { initialSourceIds: [], hintVariant: "blog" },
+                    { initialSourceIds: [], hintVariant: "blog", editor: function () { return bodyEditor; } },
                 );
 
                 var thumbnailPicker = AdminImagePicker.mount(
@@ -267,18 +330,18 @@
                     ".admin-form-grid__sidebar",
                 );
 
-                AdminEditorUtils.wireInsertImageButton("blog-content");
+                AdminInsertImage.wireRichText("#insert-image-btn", function () { return bodyEditor; });
 
                 // Images panel — mounted after the insert flow so inserts
-                // and the panel share one textarea
-                AdminEditorUtils.mountFigureCaptionsPanel(
-                    sidebarEl,
-                    "blog-content",
-                );
+                // and the panel share the body field
+                AdminEditorUtils.mountFigureCaptionsPanel(sidebarEl, {
+                    editor: function () { return bodyEditor; },
+                });
 
                 AdminShortcodeHelp.mountFormattingReference(sidebarEl);
 
                 function validate() {
+                    if (!bodyEditorReady()) return false;
                     return AdminEditorUtils.validate(formError, [
                         {
                             input: titleInput,
@@ -298,7 +361,8 @@
                     return {
                         blog_title: titleInput.value.trim(),
                         slug: slugInput.value.trim(),
-                        blog_content: contentInput.value.trim() || undefined,
+                        blog_content: bodyValue(),
+                        blog_content_format: bodyFormat(),
                         blog_thumbnail: thumbnailPicker.getValue().image_path || undefined,
                         metadata_keywords:
                             document

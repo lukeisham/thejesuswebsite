@@ -116,3 +116,50 @@
         font-size: 0.9375rem;
     }
 }
+
+/* -------------------------------------------------------------------------
+   Pull quotes and highlight (document blocks in every journal body)
+   ------------------------------------------------------------------------- */
+
+.journal-body .pull-quote {
+    text-align: center;
+    font-size: var(--text-pull-quote);
+    font-style: italic;
+    color: var(--accent);
+    margin: var(--space-xl) var(--space-md);
+}
+
+.journal-body .text-highlight {
+    background: color-mix(in srgb, var(--accent-gold) 30%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 0.05em 0.3em;
+}
+
+/* -------------------------------------------------------------------------
+   Print — heading orphan control, quote keeping, single column.
+   The page and title block are owned by pages/journal-print.css.
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .journal-body,
+    .journal-body--two-column {
+        max-width: none;
+        column-count: 1;
+        column-rule: none;
+    }
+
+    .journal-body h2,
+    .journal-body h3,
+    .journal-body h4 {
+        break-after: avoid;
+        page-break-after: avoid;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .journal-body blockquote,
+    .journal-body .pull-quote {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}

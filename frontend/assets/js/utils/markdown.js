@@ -478,8 +478,11 @@ export function renderMarkdown(text) {
     while (i < lines.length && lines[i].trim() !== "") {
       const line = lines[i].trim();
       // Stop if we hit a heading, list, table, or blockquote start
+      // Only a real heading line breaks the paragraph. A line starting
+      // "####" or "#x" is paragraph text; breaking on it here would leave
+      // paraLines empty and the outer loop would never advance.
       if (
-        line.startsWith("#") ||
+        /^#{1,3} /.test(line) ||
         /^[\-\*]\s/.test(line) ||
         /^\d+\.\s/.test(line) ||
         /^>/.test(line) ||

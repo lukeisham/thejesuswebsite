@@ -76,11 +76,17 @@ function filesUnder(rel) {
   });
 }
 
+// Vendored third-party files are owned in modules.json (MOD-6) but exempt
+// from house-code treatment: no global, link or footprint scan reads them.
+const VENDOR_DIR = "admin/assets/vendor/";
+const isVendoredFile = (file) => file.startsWith(VENDOR_DIR);
+
 const registry = JSON.parse(read(MODULES_FILE));
 const modules = registry.modules.map((m) => ({ ...m, all: m.files.filter(exists).flatMap(filesUnder) }));
 const byName = new Map(modules.map((m) => [m.name, m]));
 const ownerOf = new Map(modules.flatMap((m) => m.all.map((file) => [file, m])));
-const sourceFiles = SCAN_ROOTS.flatMap((root) => filesUnder(`${root}/`)).filter((f) => /\.(js|html)$/.test(f));
+const sourceFiles = SCAN_ROOTS.flatMap((root) => filesUnder(`${root}/`))
+  .filter((f) => /\.(js|html)$/.test(f) && !isVendoredFile(f));
 /** Every tracked source file that MOD-6 requires an owner for. */
 const coverageFiles = execFileSync("git", ["ls-files"], { cwd: REPO, encoding: "utf8" })
   .split("\n")
@@ -590,7 +596,7 @@ const LAYER_LINK_ROOTS = unique([...SCAN_ROOTS, "frontend"]);
 const linkFiles = unique([
   ...LAYER_LINK_ROOTS.flatMap((root) => filesUnder(`${root}/`)),
   ...SHELL_FILES,
-]).filter((f) => /\.(js|html|sh)$/.test(f));
+]).filter((f) => /\.(js|html|sh)$/.test(f) && !isVendoredFile(f));
 const layerByName = new Map(modules.map((m) => [m.name, m.layer]));
 
 /** The copy of a /assets/ path that exists. The file's own app is searched first, because each app has its own /assets/. */
@@ -736,6 +742,9 @@ const NOT_OUTSIDE_HOSTS = /(^|\.)(w3\.org|schema\.org|sitemaps\.org|example\.(co
 // Hits that are not a store, file or connection. Each key is "<file> <kind> <name>".
 const FOOTPRINT_EXCEPTIONS = {
   "frontend/assets/js/utils/safe-url.js host relative.invalid": "a placeholder base that is never requested",
+  "admin/assets/js/admin-rich-text-editor.js host relative.invalid": "a placeholder base that is never requested",
+  "admin/assets/js/admin-rich-text-paste.js host relative.invalid": "a placeholder base that is never requested",
+  "api/lib/rich-text-document.js host relative.invalid": "a placeholder base that is never requested",
   "frontend/assets/js/cookies.js host eur-lex.europa.eu": "a link shown to the reader",
   "frontend/assets/js/cookies.js host www.legislation.gov.uk": "a link shown to the reader",
   "frontend/assets/js/utils/storage.js storage __storage_test__": "a probe key, removed as soon as it is written",
@@ -776,7 +785,7 @@ function unrecorded(hits, guideText) {
 
 const footprintOf = (m) =>
   m.all
-    .filter((file) => FOOTPRINT_TYPES.test(file) && !file.startsWith("database/"))
+    .filter((file) => FOOTPRINT_TYPES.test(file) && !file.startsWith("database/") && !isVendoredFile(file))
     .flatMap((file) => footprint(footprintText(file)).map((hit) => ({ file, hit })));
 
 describe("module guides: footprint (TEST-10)", () => {
@@ -866,5 +875,45 @@ describe("modules: layer and cycle scans can fail", () => {
 
   test("a known list reports a new break and a fixed break", () => {
     assert.deepEqual(compareKnown(["x"], { y: "issue 1" }), { added: ["x"], fixed: ["y"] });
+  });
+});
+
+// ── Rich-text files: ownership and the vendored exemption ────────────────────
+describe("modules: rich-text created files (MOD-6)", () => {
+  const CREATED = {
+    "admin/assets/js/admin-rich-text-editor.js": "Admin editor parts",
+    "admin/assets/js/admin-rich-text-table.js": "Admin editor parts",
+    "admin/assets/js/admin-rich-text-paste.js": "Admin editor parts",
+    "admin/assets/css/admin-components/rich-text-editor.css": "Admin editor parts",
+    "admin/assets/vendor/prosemirror/prosemirror.js": "Admin editor parts",
+    "admin/assets/vendor/prosemirror/prosemirror.css": "Admin editor parts",
+    "admin/assets/vendor/prosemirror/LICENSE": "Admin editor parts",
+    "frontend/assets/js/utils/rich-text.js": "Public text helpers",
+    "api/lib/rich-text-document.js": "Essay records",
+    "frontend/assets/css/pages/journal-print.css": "Essay records",
+    "api/scripts/convert-markdown-to-rich-text.js": "Database",
+    "api/scripts/check-rich-text.js": "Database",
+    "database/migrations/061_rich_text_body_format.sql": "Database",
+  };
+
+  test("each created file is owned exactly once, by the named module", () => {
+    const all = modules.flatMap((m) => m.all);
+    for (const [file, owner] of Object.entries(CREATED)) {
+      assert.ok(exists(file), `MOD-6: ${file} does not exist.`);
+      assert.equal(all.filter((f) => f === file).length, 1,
+        `MOD-6: ${file} must have exactly one owner in ${MODULES_FILE}.`);
+      assert.equal(ownerOf.get(file)?.name, owner,
+        `MOD-6: ${file} is owned by ${ownerOf.get(file)?.name}, not ${owner}.`);
+    }
+    assert.equal(registry.complete, true, `MOD-6: ${MODULES_FILE} complete must stay true.`);
+  });
+
+  test("the vendored exemption covers vendor files and no house file", () => {
+    assert.ok(isVendoredFile("admin/assets/vendor/prosemirror/prosemirror.js"));
+    assert.ok(!isVendoredFile("admin/assets/js/admin-rich-text-editor.js"));
+    assert.ok(!sourceFiles.some(isVendoredFile),
+      "A vendored file reached the house-code global scan.");
+    assert.ok(!linkFiles.some(isVendoredFile),
+      "A vendored file reached the layer link scan.");
   });
 });

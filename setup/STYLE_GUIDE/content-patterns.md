@@ -6,7 +6,7 @@ _Part of the [Style Guide](INDEX.md) — §9: content-specific patterns._
 
 | § | Pattern | § | Pattern |
 |---|---|---|---|
-| 9.1 | Markdown Pipe Tables | 9.11 | News & Blog Landing |
+| 9.1 | Body Formatting and Tables | 9.11 | News & Blog Landing |
 | 9.2 | Home | 9.12 | News Articles |
 | 9.3 | Evidence Detail Page | 9.13 | Wikipedia Ranked List |
 | 9.4 | Contextual Essays | 9.14 | Wikipedia Grid Details |
@@ -17,42 +17,20 @@ _Part of the [Style Guide](INDEX.md) — §9: content-specific patterns._
 | 9.9 | Historiography Pages | 9.19 | Images |
 | 9.10 | Blog Posts |  |  |
 
-### §9.1 Markdown Pipe Tables (body content)
+### §9.1 Body Formatting and Tables (body content)
 
-Pipe tables (`| A | B |`) work in blog, essay, response, historiography and challenge bodies. Evidence descriptions are plain text. Tables render as `.content-table` (look: §8.12).
+Essay, response, historiography, blog and challenge bodies, challenge summaries and evidence descriptions are written in the rich-text editor and stored as a version 1 JSON document (§14). Abstract, author bio, breakouts, collections, resources, news, identifiers and MLA source fields stay plain text. An unconverted record still shows its markdown in a textarea under a not-yet-converted banner until conversion; no new markdown syntax is added.
 
-| Feature | Syntax | Rule |
-|---|---|---|
-| Column alignment | `:---` left, `:---:` center, `---:` right | Standard markdown, in the separator row |
-| Column width | `{w:N}` in a separator cell | `N` is a positive number (decimals allowed). A column without a token has weight `1`. Weights become percentages of their sum, so `{w:2}---\|---\|---` gives 50% / 25% / 25%. The token combines with an alignment marker in either order, for example `---:{w:2}` |
-| Merged cells | `{colspan:N}` / `{rowspan:N}` on a header or body cell | `N` is a whole number greater than `1`. `{colspan}` merges to the right; `{rowspan}` merges downward in body rows. Every cell that the merge covers holds `{continue}` and nothing else. A cell takes one token, not both |
+The basic formatting set, and nothing beyond it:
 
-Column widths:
-
-```
-| Era | Years | Notes |
-|{w:1}---|{w:1}---|{w:2}---|
-| Bronze Age | 3300–1200 BC | Longest era by duration |
-```
-
-A full-width section row:
-
-```
-| Era | Years | Notes |
-|---|---|---|
-| {colspan:3}Bronze Age | {continue} | {continue} |
-| Early | 3300–2100 BC | Copper-bronze transition |
-| Late | 1550–1200 BC | Collapse and migration |
-```
-
-A label spanning two rows:
-
-```
-| Category | Item |
+| Kind | Rule |
 |---|---|
-| {rowspan:2}Metals | Bronze |
-| {continue} | Iron |
-```
+| Marks | Bold, italic and a basic link (relative, `http:` or `https:` only). Highlight renders where converted text carries it, with no toolbar button |
+| Blocks | Paragraph, Heading and Subheading (the two body heading levels, rendered `h2` and `h3` under the page `h1`), block quote, flat bulleted and numbered lists, table, picture figure, pull quote in every converted body type, video where the type has it today, and a forced line break |
+| Atomic inserts | MLA citation, footnote and identifier nodes inserted from their panels, never hand-typed markers |
+| Out | Colours, fonts, sizes, underline, strikethrough, alignment, code, horizontal rules, nested lists and deeper headings |
+
+Tables render as `.content-table` (look: §8.12). The editor inserts a grid by rows and columns and, with the cursor in a table, adds and removes rows and columns, switches the header row and aligns a column. Existing column alignment, column widths and merged cells (`colspan` / `rowspan`) are preserved locked-but-intact: they render as stored and no merge, split or resize control is offered.
 
 ### §9.2 Home (`index.html`)
 
@@ -74,7 +52,7 @@ A label spanning two rows:
 
 | Part | Rule |
 |---|---|
-| Pictures | The primary image and every `[figure]` shortcode in the description render in the Pictures section, above the description. Non-aligned figures use the standard figure box (§8.3.1, `.figure-standard`). Aligned figures (`align="left"` / `"right"`) keep their side float instead. Only this module uses the standard box. Essays, responses, historiography, blog and challenge bodies render figures at their natural size |
+| Pictures | The primary image and every figure node (or legacy `[figure]` shortcode in an unconverted description) render in the Pictures section, above the description. Non-aligned figures use the standard figure box (§8.3.1, `.figure-standard`). Aligned figures (`align` left or right) keep their side float instead. Only this module uses the standard box. Essays, responses, historiography, blog and challenge bodies render figures at their natural size |
 | Page info row | A full-width band below the article. `--bg-surface-alt` fill, a `1px solid var(--border)` top edge, `--space-xl --space-lg` padding. Its content aligns with the article column. Panels sit side by side and wrap. Panel headings: `--text-small`, weight 600, `--text-secondary`. The Identifiers panel is the only panel. The whole row is hidden when it is empty |
 
 ### §9.4 Contextual Essays (journal article format)
@@ -103,11 +81,11 @@ Centered, no hero image, `--space-2xl` top and `--space-xl` bottom padding.
 | Reading column | `--measure-reading` (680px), centered, `--space-md` side padding. Body text `1rem` (`0.9375rem` below `768px`), `--leading-long` (1.7), `--text-primary`, paragraphs spaced by `--space-md` |
 | Two-column layout (≥1280px) | Set per row by the `two_column = 1` flag on essays, responses and historiography (admin checkbox). The body gets 2 columns, `--space-2xl` gap and a `1px solid var(--border)` rule between them, and it drops the column width cap. Figures and block quotes span both columns. The title block, abstract and keywords stay single column. Below `1280px` the body is one column |
 | Block quotes | Distinct from verse blocks (§9.18). Left border `3px solid var(--accent-light)`; transparent background. Italic, `--text-secondary`. Padding `--space-md --space-lg`. Margin `--space-lg 0`. A `<footer>` or `<cite>` inside the quote shows the attribution: `--text-xs`, `--text-muted`, not italic, on its own line |
-| Figures | The Pictures / Figures component (§8.3). Numbering runs through the whole essay |
+| Figures | The Pictures / Figures component (§8.3), from figure nodes (§14.1.1). Numbering runs through the whole essay |
 
 #### §9.4.3 Section headings
 
-Numbered by CSS counters, never by hand.
+Numbered by CSS counters, never by hand. Body headings come from the editor's Heading and Subheading levels; the References heading is the page's own.
 
 | Level | Number | Font | Size | Colour | Margin top / bottom |
 |---|---|---|---|---|---|
@@ -122,8 +100,8 @@ Numbered by CSS counters, never by hand.
 
 | Part | Rule |
 |---|---|
-| Footnotes | A `1px solid var(--border)` rule with `--space-lg` margin above and below, then an ordered list in `--text-xs`, `--text-secondary`, `--leading-small`. The items come from the item's footnote table (at most 100, each plain text of at most 1000 characters). The section is hidden when the item has no footnotes. A `[fn:N]` marker in the body (§14.2.2) is a superscript link to item N. Each item has a return arrow (`↩`) to the first marker that cites it, shown only when a marker cites it. Citations use `[mla:N]` markers (§14.2.1) |
-| References | `h2.unnumbered` "References". Hanging-indent list: `--text-small`, `--text-secondary`, line height `1.6`, no bullets, `1.5rem` indent. Entries are the linked MLA sources, formatted in MLA style. An `[mla:N]` marker links to its entry. Hidden when no source is linked |
+| Footnotes | A `1px solid var(--border)` rule with `--space-lg` margin above and below, then an ordered list in `--text-xs`, `--text-secondary`, `--leading-small`. The items come from the body's footnote nodes (at most 100, each plain text of at most 1000 characters; an unconverted body reads its footnote table by position). The section is hidden when the item has no footnotes. A footnote node (§14.2.2) is a superscript link to its note, numbered by node order. Each item has a return arrow (`↩`) to the first marker that cites it, shown only when a marker cites it. Citations are atomic MLA nodes (§14.2.1) |
+| References | `h2.unnumbered` "References". Hanging-indent list: `--text-small`, `--text-secondary`, line height `1.6`, no bullets, `1.5rem` indent. Entries are the attached MLA sources, formatted in MLA style. A citation node links to its entry. Hidden when no source is linked |
 | Empty state | "This essay is forthcoming." in `--text-muted`, centered |
 | Listing page | A `journal-header` heading block, then `.card-grid.essays-card-grid` (at most `--measure-reading` wide). Each card shows a type badge |
 
@@ -153,13 +131,13 @@ Each row has:
 |---|---|
 | Rank number | `2rem`, weight 300, `--text-muted`, right-aligned in a `2.5rem` column |
 | Title | Link to the challenge, `--text-h3`, weight 600 |
-| Summary | Rendered Markdown, `--text-small`, `--text-secondary`, cut at 3 lines |
+| Summary | Rendered from the summary document or its plain-text shadow, `--text-small`, `--text-secondary`, cut at 3 lines |
 | Footer | Response count ("3 responses") in `--text-xs`, `--text-muted`, and the category badge |
 | Separator | A `1px solid var(--border)` rule under each row |
 
 #### §9.7.2 Challenge detail page
 
-Breadcrumbs, then a column at most `--measure-reading` wide. Title in `--text-h1`, category badge, optional picture, body (Markdown, with `[figure]`, `[mla:N]` and `[id:N]` markers, §14), then "References" as on essays (§9.4.4). Below, a "Responses" section (`h2`, `--text-h2`, `1px` rule above): one entry per response with a bold title link, the date and the author. Empty state: "This challenge is forthcoming."
+Breadcrumbs, then a column at most `--measure-reading` wide. Title in `--text-h1`, category badge, optional picture, body (a document with figure, citation and identifier nodes, §14; markdown with legacy markers until converted), then "References" as on essays (§9.4.4). Below, a "Responses" section (`h2`, `--text-h2`, `1px` rule above): one entry per response with a bold title link, the date and the author. Empty state: "This challenge is forthcoming."
 
 ### §9.8 Response Pages (journal article format)
 
@@ -190,8 +168,8 @@ A looser, magazine-style layout. Schema type: `schema.org/BlogPosting`.
 | Reading column | `--measure-reading-wide` (720px), centered |
 | Section headings | `h2` and `h3`, serif, not numbered. `h2` margin top `--space-xl`; `h3` margin top `--space-lg` |
 | Body text | `1rem`, `--leading-long`, `--text-primary` |
-| Pull quotes | `[pullquote]` (§14.1.2): centered, `--text-pull-quote`, italic, `--accent`, no border, margin `--space-xl --space-md`. Blog only |
-| Citations | `[mla:N]` shows as `(Author)`, not a superscript. No footnotes |
+| Pull quotes | A pull-quote block (§14.1.2): centered, `--text-pull-quote`, italic, `--accent`, no border, margin `--space-xl --space-md`. Available in every converted body type, styled per type |
+| Citations | An MLA node shows as `(Author)`, not a superscript. No footnotes |
 | Bibliography | `h2.unnumbered` "Bibliography", ordered list in the `.journal-references` style (same as Essay References). Hidden when no source is linked |
 | Empty state | "This post is coming soon." |
 
@@ -368,7 +346,7 @@ Each image on the site is one of these kinds. There is no per-page image styling
 
 | Pattern | Markup and where it is built | Size on the tag | Loading | Alt text |
 | :--- | :--- | :--- | :--- | :--- |
-| Content figure | `<figure>` + `<figcaption>`. Detail pages get it from `[figure]` shortcodes (`content-markers.js`) and `evidence-detail.js`. `about.html` writes it by hand | `width` and `height` (for a `[figure]`, from its `size` by `figureTagSize()`, else 720 by 480; the stored size for the primary picture of an evidence page, with a 720 px `srcset` copy; the real size on `about.html`). CSS keeps the real shape | `loading="lazy"`, except the primary evidence picture (`fetchpriority="high"`) | From stored data |
+| Content figure | `<figure>` + `<figcaption>`. Detail pages get it from figure nodes (`rich-text.js`), legacy `[figure]` shortcodes in unconverted bodies (`content-markers.js`) and `evidence-detail.js`. `about.html` writes it by hand | `width` and `height` (for a figure node or `[figure]`, from its `size` by `figureTagSize()`, else 720 by 480; the stored size for the primary picture of an evidence page, with a 720 px `srcset` copy; the real size on `about.html`). CSS keeps the real shape | `loading="lazy"`, except the primary evidence picture (`fetchpriority="high"`) | From stored data |
 | Hero figure | The first image on the home page. A hand-written `<figure>` that holds a `<picture>`: AVIF `<source>` files at 480, 768 and 1024 wide, and a JPEG fallback `<img>` | 1024 by 572, the size of the JPEG | Eager with `fetchpriority="high"`, because it is above the fold. A `<link rel="preload">` in `<head>` starts the fetch | Hand-written |
 | Challenge picture | A `<figure>` that `challenge-detail.js` builds | None. The file sets its size | `loading="lazy"` | From the stored `challenge_picture_alt` |
 | List thumbnail, `news-blog-row` | Built with `createElement` in `news-and-blog.js`, `blog-list.js` and `news-list.js` | None. `news-and-blog.css` sets it | `loading="lazy"` | `alt=""` |

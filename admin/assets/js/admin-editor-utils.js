@@ -1,6 +1,6 @@
 // Form helpers shared by the admin record editors: id-list parsing, the admin's
-// single HTML escaper, required/slug validation, auto-slug, and mounting of the image and
-// bibliography panels. One copy here means a fix reaches every editor.
+// single HTML escaper, required/slug validation, auto-slug, and mounting of the
+// rich-text editor, image and bibliography panels. One copy here means a fix reaches every editor.
 //
 // Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
 // the popular and academic challenge edit-[id].html pages, and the new.html
@@ -188,10 +188,12 @@ AdminEditorUtils.wireInsertImageButton = function (contentFieldId) {
  * markup (SR-4) — mirrors mountMlaPanel's shape below.
  *
  * @param {HTMLElement} containerEl  element to append the Images card to
- * @param {string} textareaId        id of the content textarea to track
+ * @param {string|{editor: object}} textareaIdOrOpts
+ *   id of the content textarea to track, or {editor} with the rich-text
+ *   editor handle whose figure nodes the panel edits
  * @returns {{rescan: function}|null} the mounted AdminFigureCaptions panel
  */
-AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaId) {
+AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaIdOrOpts) {
   if (!containerEl) {
     console.warn(
       "AdminEditorUtils.mountFigureCaptionsPanel: containerEl is required.",
@@ -218,7 +220,10 @@ AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaId) {
 
   containerEl.appendChild(imagesCard);
 
-  return AdminFigureCaptions.mount(imagesMount, { textareaId: textareaId });
+  var panelOpts = typeof textareaIdOrOpts === "string"
+    ? { textareaId: textareaIdOrOpts }
+    : textareaIdOrOpts || {};
+  return AdminFigureCaptions.mount(imagesMount, panelOpts);
 };
 
 /**
@@ -229,7 +234,8 @@ AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaId) {
  *
  * @param {HTMLElement} containerEl   element to append the Bibliography card to
  * @param {Array<{id: number}>} mlaSources  the record's existing mla_sources links
- * @param {{hintVariant?: string, sourcesPanel: {mount: function(HTMLElement, object): object}}} opts
+ * @param {{hintVariant?: string, editor?: object,
+ *   sourcesPanel: {mount: function(HTMLElement, object): object}}} opts
  *   `sourcesPanel` is the Sources panel module, passed in by the page. It is
  *   required: without it the function warns and returns null.
  * @returns {{getSelectedIds: function}|null} the mounted Sources panel
@@ -269,6 +275,53 @@ AdminEditorUtils.mountMlaPanel = function (containerEl, mlaSources, opts) {
     }),
   };
   if (opts.hintVariant) mountOpts.hintVariant = opts.hintVariant;
+  if (opts.editor) mountOpts.editor = opts.editor;
 
   return opts.sourcesPanel.mount(mlaMount, mountOpts);
+};
+
+/**
+ * Mount the rich-text editor into a container: the one wiring helper every
+ * record editor uses, so mount, value get/set, change events and the
+ * Ctrl/Cmd+Enter save shortcut behave the same on every page. A missing
+ * editor script or vendored library is a visible error in the field, never
+ * a dead field.
+ *
+ * @param {HTMLElement} containerEl  element to mount the editor into
+ * @param {{value?: object|string|null, onChange?: function,
+ *   features?: object|string[], label?: string,
+ *   onSaveShortcut?: function(): void}} [opts]
+ *   Remaining options pass through to AdminRichTextEditor.mount.
+ * @returns {object|null} the editor handle, or null when the editor script
+ *   is not loaded (the container shows the error)
+ */
+AdminEditorUtils.mountRichTextEditor = function (containerEl, opts) {
+  opts = opts || {};
+  if (!containerEl) {
+    console.warn("AdminEditorUtils.mountRichTextEditor: containerEl is required.");
+    return null;
+  }
+  if (typeof AdminRichTextEditor === "undefined") {
+    console.error(
+      "AdminEditorUtils.mountRichTextEditor: AdminRichTextEditor is not loaded.",
+    );
+    var box = document.createElement("div");
+    box.className = "rich-text-editor__error";
+    box.setAttribute("role", "alert");
+    box.textContent =
+      "The editor could not load: the editor script is missing from this " +
+      "page. Reload the page; do not save this record until the text is visible.";
+    containerEl.appendChild(box);
+    return null;
+  }
+  var handle = AdminRichTextEditor.mount(containerEl, opts);
+  if (opts.onSaveShortcut) {
+    containerEl.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        opts.onSaveShortcut();
+      }
+    });
+  }
+  return handle;
 };

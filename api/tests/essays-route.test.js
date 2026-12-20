@@ -292,3 +292,42 @@ describe("/essays typed column validation", () => {
     assert.equal(result.status, 404);
   });
 });
+
+describe("coded rich-text errors surface as 400s naming the field", () => {
+  test("POST with an unsupported document version returns 400 E-INPUT-052", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/essays",
+      body: {
+        slug: "rich-version",
+        essay_content: { version: 2, blocks: [] },
+        essay_content_format: "document",
+      },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-052");
+    assert.equal(result.body.error.context.field, "essay_content.version");
+  });
+
+  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/essays",
+      body: { slug: "rich-format", essay_content: "Markdown words." },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: `/essays/${created.body.id}`,
+      body: { essay_content_format: "document" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-051");
+    assert.equal(result.body.error.context.field, "essay_content");
+    assert.match(result.body.error.context.reason, /format change without a body/);
+  });
+});

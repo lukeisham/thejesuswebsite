@@ -6,7 +6,11 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const AdminFigureShortcodes = require('../assets/js/admin-figure-shortcodes.js');
-const { insertAtCursor } = require('../assets/js/admin-insert-image.js');
+require('../assets/vendor/prosemirror/prosemirror.js');
+require('../assets/js/admin-rich-text-table.js');
+require('../assets/js/admin-rich-text-paste.js');
+require('../assets/js/admin-rich-text-editor.js');
+const { insertAtCursor, figureFromPickerResult } = require('../assets/js/admin-insert-image.js');
 
 function buildShortcode(imagePath, caption) {
   return AdminFigureShortcodes.buildFigureShortcode({
@@ -135,6 +139,103 @@ test('wire: the caption input has spellcheck on', function () {
       return c.id === 'aimg-insert-caption';
     });
     assert.strictEqual(captionInput.spellcheck, true);
+  } finally {
+    global.document = savedDocument;
+  }
+});
+
+// ── Figure-node insert ──────────────────────────────────────────────────────
+
+test('figureFromPickerResult: picker result carries every contract field', function () {
+  var figure = figureFromPickerResult({
+    picture: {
+      id: 9, image_path: '/uploads/x.jpg', width: 800, height: 600,
+      alt: 'Registry alt', caption: null, credit: null,
+    },
+    caption: 'Chosen caption', alt: '', credit: 'Cr', align: 'right', size: '800x600',
+  });
+  assert.deepStrictEqual(figure, {
+    type: 'figure', pictureId: 9, src: '/uploads/x.jpg',
+    caption: 'Chosen caption', alt: '', credit: 'Cr',
+    align: 'right', size: '800x600',
+  });
+});
+
+test('figureFromPickerResult: a cancelled picker inserts nothing', function () {
+  assert.strictEqual(figureFromPickerResult(null), null);
+});
+
+test('wireRichText: picker insert, cancel and failure are all visible outcomes', async function () {
+  function FakeElement(tag) {
+    this.tag = tag;
+    this.children = [];
+    this.style = {};
+    this.parentNode = null;
+    this.listeners = {};
+    this.hidden = false;
+  }
+  FakeElement.prototype.appendChild = function (c) {
+    c.parentNode = this;
+    this.children.push(c);
+    return c;
+  };
+  FakeElement.prototype.insertBefore = function (c) {
+    c.parentNode = this;
+    this.children.push(c);
+    return c;
+  };
+  FakeElement.prototype.setAttribute = function () {};
+  FakeElement.prototype.addEventListener = function (type, fn) {
+    (this.listeners[type] ||= []).push(fn);
+  };
+
+  var parent = new FakeElement('div');
+  var button = new FakeElement('button');
+  button.parentNode = parent;
+  var savedDocument = global.document;
+  global.document = {
+    body: new FakeElement('body'),
+    querySelector: function () { return button; },
+    createElement: function (tag) { return new FakeElement(tag); },
+  };
+
+  var inserted = [];
+  var editor = {
+    saveSelection: function () {},
+    insertFigure: function (figure) { inserted.push(figure); return true; },
+  };
+  var outcomes = [
+    { picture: { id: 9, image_path: '/uploads/x.jpg', width: 8, height: 6 }, alt: 'Alt' },
+    null,
+    new Error('picker exploded'),
+  ];
+
+  try {
+    AdminInsertImage.wireRichText('#btn', editor, {
+      pickPicture: async function () {
+        var next = outcomes.shift();
+        if (next instanceof Error) throw next;
+        return next;
+      },
+    });
+    var click = button.listeners.click[0];
+    await click();
+    assert.strictEqual(inserted.length, 1);
+    assert.strictEqual(inserted[0].pictureId, 9);
+    assert.strictEqual(inserted[0].src, '/uploads/x.jpg');
+    assert.strictEqual(inserted[0].size, '8x6');
+
+    await click(); // cancel: nothing more inserted, no error shown
+    assert.strictEqual(inserted.length, 1);
+    var status = parent.children.find(function (c) {
+      return c.className === 'aimg-insert-status';
+    });
+    assert.strictEqual(status.hidden, true);
+
+    await click(); // failure: visible error
+    assert.strictEqual(inserted.length, 1);
+    assert.strictEqual(status.hidden, false);
+    assert.match(status.textContent, /picker exploded/);
   } finally {
     global.document = savedDocument;
   }

@@ -17,6 +17,11 @@ import { showToast } from "./utils/toasts.js";
 import { parseContentBody } from "./utils/content-markers.js";
 import { footnoteListHTML } from "./utils/footnotes.js";
 import { formatMlaCitation } from "./utils/mla.js";
+import {
+  bodyFromRecord,
+  collectRichTextFootnotes,
+  hydrateRichTextVideos,
+} from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
@@ -195,12 +200,14 @@ function renderKeywords(essay) {
 function renderBody(essay) {
   if (!$body) return;
 
-  if (!essay.body) {
+  const body = bodyFromRecord(essay, "essay_content", ["body"]);
+  if (!body.value) {
     $body.innerHTML = "";
     return;
   }
 
-  const htmlContent = parseContentBody(essay.body, {
+  const htmlContent = parseContentBody(body.value, {
+    format: body.format,
     mlaSources: essay.mla_sources || [],
     identifiers: essay.identifiers || [],
     footnotes: essay.footnotes || [],
@@ -209,22 +216,26 @@ function renderBody(essay) {
   });
   $body.innerHTML = htmlContent;
 
-  numberFigures($body);
+  // A document body numbers its own figures; the markdown path leaves
+  // numbering to numberFigures(). Video blocks wire up either way.
+  if (body.format !== "document") numberFigures($body);
+  hydrateRichTextVideos($body);
 }
 
 function renderFootnotes(essay) {
-  if (
-    !essay.footnotes ||
-    !Array.isArray(essay.footnotes) ||
-    essay.footnotes.length === 0
-  ) {
+  const body = bodyFromRecord(essay, "essay_content", ["body"]);
+  const notes =
+    body.format === "document"
+      ? collectRichTextFootnotes(body.value)
+      : essay.footnotes;
+  if (!Array.isArray(notes) || notes.length === 0) {
     if ($footnotes) $footnotes.hidden = true;
     return;
   }
   if ($footnotes) $footnotes.hidden = false;
   if ($footnotesList) {
     // Runs after renderBody(), so the helper can find the rendered fnref ids.
-    $footnotesList.innerHTML = footnoteListHTML(essay.footnotes, $body);
+    $footnotesList.innerHTML = footnoteListHTML(notes, $body);
   }
 }
 
@@ -238,7 +249,11 @@ function renderBibliography(essay) {
     return;
   }
 
-  const citations = essay.bibliography.map(formatMlaCitation).filter(Boolean);
+  // Pair each citation with its row before dropping empties, so a source
+  // that formats empty cannot shift later ids onto the wrong entry.
+  const citations = essay.bibliography
+    .map((ref) => ({ ref, citation: formatMlaCitation(ref) }))
+    .filter((entry) => entry.citation);
 
   if (citations.length === 0) {
     if ($references) $references.hidden = true;
@@ -248,8 +263,7 @@ function renderBibliography(essay) {
   if ($references) $references.hidden = false;
   if ($referencesList) {
     $referencesList.innerHTML = citations
-      .map((citation, i) => {
-        const ref = essay.bibliography[i];
+      .map(({ ref, citation }) => {
         return ref && ref.id
           ? html`<li id="mla-${ref.id}">${raw(citation)}</li>`
           : html`<li>${raw(citation)}</li>`;

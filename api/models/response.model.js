@@ -11,6 +11,7 @@ const {
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
+const { applyRichTextFields } = require("../lib/rich-text-document");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -40,7 +41,14 @@ const WRITABLE_COLUMNS = [
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
 // plus id and the timestamps, which is every column of the table.
-const ALL_COLUMN_NAMES = ["id", ...WRITABLE_COLUMNS, "created_at", "updated_at"];
+const ALL_COLUMN_NAMES = [
+  "id",
+  ...WRITABLE_COLUMNS,
+  "response_content_format",
+  "response_content_plain",
+  "created_at",
+  "updated_at",
+];
 const ALL_COLUMNS = ALL_COLUMN_NAMES.join(", ");
 
 // The same list qualified with the `r` alias that getDetailBySlug() joins on.
@@ -137,6 +145,8 @@ function addPublicNames(detail) {
     title: detail.response_title,
     author: detail.response_author,
     body: detail.response_content,
+    body_format: detail.response_content_format || "markdown",
+    body_plain: detail.response_content_plain ?? null,
     keywords: detail.metadata_keywords
       ? detail.metadata_keywords
           .split(",")
@@ -246,6 +256,7 @@ function assembleDetail(response) {
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["response_content"]);
   row.slug = generateUniqueSlug(db, "responses", row.slug);
 
   const columns = Object.keys(row);
@@ -353,9 +364,11 @@ function createComposite(data) {
  * @returns {object|undefined}
  */
 function update(id, data) {
-  if (!getById(id)) return undefined;
+  const existing = getById(id);
+  if (!existing) return undefined;
 
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["response_content"], existing);
   if (row.slug !== undefined) {
     row.slug = generateUniqueSlug(db, "responses", row.slug, id);
   }

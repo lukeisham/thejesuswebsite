@@ -180,8 +180,23 @@ figure.figure-standard {
   }
 
   figcaption {
-    font-size: 9pt;
+    font-size: var(--print-caption-size);
     font-style: italic;
     color: var(--color-black);
+    break-before: avoid;
+    page-break-before: avoid;
+  }
+
+  figure.figure-standard {
+    float: none;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+    margin-inline: auto;
+  }
+
+  .figure-credit {
+    font-style: normal;
   }
 }

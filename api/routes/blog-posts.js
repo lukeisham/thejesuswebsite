@@ -10,15 +10,41 @@ const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, isIdArray, refuseStateChange } = require("../lib/request-params");
+const { validateBodyField } = require("../lib/rich-text-document");
 
 const router = express.Router();
 
+// A coded rich-text refusal from the model (invalid document, unsupported
+// version, broken citation or identifier) is a 400 naming the field and
+// the path inside it, never a generic 500. Returns true when it sent
+// that response, so the catch block can stop there.
+function sendRichTextError(res, error) {
+  const errorDef = {
+    [ERRORS.INVALID_RICH_TEXT_DOCUMENT.code]: ERRORS.INVALID_RICH_TEXT_DOCUMENT,
+    [ERRORS.UNSUPPORTED_RICH_TEXT_VERSION.code]: ERRORS.UNSUPPORTED_RICH_TEXT_VERSION,
+    [ERRORS.BROKEN_RICH_TEXT_REFERENCE.code]: ERRORS.BROKEN_RICH_TEXT_REFERENCE,
+  }[error.code];
+  if (!errorDef) return false;
+  const field = error.field || "body";
+  const where = error.path ? `${field}.${error.path}` : field;
+  const reason =
+    typeof error.message === "string" && error.message.startsWith(`${where}: `)
+      ? error.message.slice(where.length + 2)
+      : undefined;
+  sendValidationError(res, where, error.errorDef || errorDef, {
+    path: error.path || "",
+    ...(reason ? { reason } : {}),
+  });
+  return true;
+}
+
 // Body fields that hold text. A non-string here would reach SQLite as a number
 // or object and be stored silently (API-4). null is allowed: it clears the value.
+// blog_content is not here: it is a rich-text body, checked with its
+// blog_content_format marker by lib/rich-text-document.js.
 const TEXT_FIELDS = [
   "blog_title",
   "blog_date",
-  "blog_content",
   "blog_thumbnail",
   "metadata_keywords",
 ];
@@ -31,6 +57,8 @@ const ID_ARRAY_FIELDS = ["link_evidence_ids", "mla_source_ids"];
 // published_draft mirrors the CHECK (published_draft IN (0, 1)) in schema.sql;
 // if that constraint changes, change it here too.
 function findBodyProblem(body) {
+  const richTextProblem = validateBodyField(body, "blog_content");
+  if (richTextProblem) return richTextProblem;
   if (body.slug !== undefined && (typeof body.slug !== "string" || !body.slug.trim())) {
     return { field: "slug", errorDef: ERRORS.INVALID_BODY_FIELD };
   }
@@ -112,13 +140,14 @@ router.post("/", requireAuth, (req, res) => {
       return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: ["slug"] });
     }
     const problem = findBodyProblem(req.body);
-    if (problem) return sendValidationError(res, problem.field, problem.errorDef);
+    if (problem) return sendValidationError(res, problem.field, problem.errorDef, problem.extra || {});
     const created = blogPostModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
     if (error.code === ERRORS.INVALID_SLUG.code) {
       return sendValidationError(res, "slug", ERRORS.INVALID_SLUG);
     }
+    if (sendRichTextError(res, error)) return;
     console.error("POST /blog-posts failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
@@ -131,7 +160,7 @@ router.put("/:id", requireAuth, (req, res) => {
     if (id === null) return;
     if (refuseStateChange(req, res)) return;
     const problem = findBodyProblem(req.body);
-    if (problem) return sendValidationError(res, problem.field, problem.errorDef);
+    if (problem) return sendValidationError(res, problem.field, problem.errorDef, problem.extra || {});
     const updated = blogPostModel.updateComposite(id, req.body);
     if (!updated)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "blog post", id: req.params.id });
@@ -140,6 +169,7 @@ router.put("/:id", requireAuth, (req, res) => {
     if (error.code === ERRORS.INVALID_SLUG.code) {
       return sendValidationError(res, "slug", ERRORS.INVALID_SLUG);
     }
+    if (sendRichTextError(res, error)) return;
     console.error("PUT /blog-posts/:id failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }

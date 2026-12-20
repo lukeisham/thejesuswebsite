@@ -351,3 +351,21 @@ describe("renderMarkdown: paragraph break (\\\\)", () => {
     assert.ok(result.includes("<strong>bold</strong><br>\nnext line"), result);
   });
 });
+
+// Dual-read transition: a legacy hash line must never hang a reader of
+// stored bodies. The audit counts it and the converter lists it; both
+// terminate on it.
+describe("hash lines in stored bodies", () => {
+  test("the audit counts a #### line and terminates", () => {
+    const { countBody } = require("../scripts/check-rich-text");
+    const counts = countBody("#### Too deep\n\n#x Not a heading\n\nBody.");
+    assert.equal(counts.hashLines, 2);
+  });
+
+  test("the converter lists a #### line as unconvertible and terminates", () => {
+    const { convertMarkdown } = require("../scripts/convert-markdown-to-rich-text");
+    const result = convertMarkdown("#### Too deep\n\nBody.");
+    assert.equal(result.document, null);
+    assert.equal(result.problems[0].construct, "hash-line");
+  });
+});

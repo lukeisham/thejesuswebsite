@@ -180,3 +180,91 @@ describe("validateJournalFields: storedSlug", () => {
     assert.equal(problem.errorDef, ERRORS.INVALID_SLUG);
   });
 });
+
+describe("validateJournalFields: rich-text document bodies", () => {
+  const { ESSAY_COLUMNS, RESPONSE_COLUMNS } = require("../lib/journal-field-validation");
+  const essayOptions = { ...ESSAY, columns: ESSAY_COLUMNS };
+  const document = {
+    version: 1,
+    blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }],
+  };
+
+  test("a document body with its marker passes", () => {
+    assert.equal(
+      validateJournalFields(
+        { essay_content: document, essay_content_format: "document" },
+        essayOptions,
+      ),
+      null,
+    );
+    assert.equal(
+      validateJournalFields(
+        { essay_content: JSON.stringify(document), essay_content_format: "document" },
+        essayOptions,
+      ),
+      null,
+    );
+  });
+
+  test("a markdown string in a document field is rejected naming the field", () => {
+    const problem = validateJournalFields(
+      { essay_content: "**markdown**", essay_content_format: "document" },
+      essayOptions,
+    );
+    assert.equal(problem.field, "essay_content");
+    assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
+  });
+
+  test("a document in a markdown field is rejected", () => {
+    const problem = validateJournalFields(
+      { essay_content: document, essay_content_format: "markdown" },
+      essayOptions,
+    );
+    assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
+  });
+
+  test("an unknown block is rejected naming the path", () => {
+    const problem = validateJournalFields(
+      {
+        essay_content: { version: 1, blocks: [{ type: "codeBlock", content: [] }] },
+        essay_content_format: "document",
+      },
+      essayOptions,
+    );
+    assert.equal(problem.field, "essay_content.blocks[0].type");
+  });
+
+  test("an unsupported version gets its own error code", () => {
+    const problem = validateJournalFields(
+      { response_content: { version: 2, blocks: [] }, response_content_format: "document" },
+      { ...RESPONSE, columns: RESPONSE_COLUMNS },
+    );
+    assert.equal(problem.errorDef, ERRORS.UNSUPPORTED_RICH_TEXT_VERSION);
+  });
+
+  test("a bad format marker and a plain markdown body", () => {
+    assert.equal(
+      validateJournalFields({ essay_content_format: "html" }, essayOptions).field,
+      "essay_content_format",
+    );
+    assert.equal(
+      validateJournalFields(
+        { essay_content: "**markdown**", essay_content_format: "markdown" },
+        essayOptions,
+      ),
+      null,
+    );
+  });
+
+  test("abstract and footnote limits still hold beside a document body", () => {
+    const problem = validateJournalFields(
+      {
+        essay_content: document,
+        essay_content_format: "document",
+        abstract: "a".repeat(ABSTRACT_MAX_LENGTH + 1),
+      },
+      essayOptions,
+    );
+    assert.equal(problem.field, "abstract");
+  });
+});

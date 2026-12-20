@@ -11,6 +11,7 @@ const db = require("../config");
 const { CONTENT_PAGES } = require("../config/content-pages");
 const { safeReadFile, safeMkdir, safeWriteFile } = require("../lib/io-guard");
 const { escapeHTML } = require("../lib/escape-html");
+const { plainText, plainTextFromMarkdown } = require("../lib/rich-text-document");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -82,6 +83,40 @@ function renderImagePreload(image, row) {
 }
 
 /**
+ * The meta description text for a row: the plain-text shadow the config
+ * names, collapsed to one line. A row whose shadow is missing (written
+ * before the shadow existed) derives it from the body by its declared
+ * format, so a JSON document is never embedded in the generated head.
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @returns {string}
+ */
+function metaDescription(config, row) {
+  if (!config.descriptionColumn) return "";
+  let text = row[config.descriptionColumn] || "";
+  if (!text) {
+    const bodyField = (config.bodyFields || []).find(
+      (entry) => entry.plainColumn === config.descriptionColumn,
+    );
+    const body = bodyField ? row[bodyField.field] : null;
+    if (body) {
+      try {
+        text =
+          row[bodyField.formatColumn] === "document"
+            ? plainText(body, bodyField.field)
+            : plainTextFromMarkdown(body, {
+                markdown: config.type !== "evidence",
+              });
+      } catch {
+        text = "";
+      }
+    }
+  }
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/**
  * Build the complete <head> SEO replacement block for a content item.
  * This replaces the <!-- SEO --> placeholder in the template.
  *
@@ -93,9 +128,7 @@ function renderSeoBlock(config, row) {
   const settings = getSettings();
   const siteName = settings.title;
   const title = row[config.titleColumn] || "";
-  const description = config.descriptionColumn
-    ? row[config.descriptionColumn] || ""
-    : "";
+  const description = metaDescription(config, row);
   const ogImage = absoluteAddress(
     (config.imageColumn ? row[config.imageColumn] || "" : "") ||
       settings.og_image ||

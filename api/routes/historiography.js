@@ -13,6 +13,30 @@ const { validateJournalFields, HISTORIOGRAPHY_COLUMNS } = require("../lib/journa
 
 const router = express.Router();
 
+// A coded rich-text refusal from the model (invalid document, unsupported
+// version, broken citation or identifier) is a 400 naming the field and
+// the path inside it, never a generic 500. Returns true when it sent
+// that response, so the catch block can stop there.
+function sendRichTextError(res, error) {
+  const errorDef = {
+    [ERRORS.INVALID_RICH_TEXT_DOCUMENT.code]: ERRORS.INVALID_RICH_TEXT_DOCUMENT,
+    [ERRORS.UNSUPPORTED_RICH_TEXT_VERSION.code]: ERRORS.UNSUPPORTED_RICH_TEXT_VERSION,
+    [ERRORS.BROKEN_RICH_TEXT_REFERENCE.code]: ERRORS.BROKEN_RICH_TEXT_REFERENCE,
+  }[error.code];
+  if (!errorDef) return false;
+  const field = error.field || "body";
+  const where = error.path ? `${field}.${error.path}` : field;
+  const reason =
+    typeof error.message === "string" && error.message.startsWith(`${where}: `)
+      ? error.message.slice(where.length + 2)
+      : undefined;
+  sendValidationError(res, where, error.errorDef || errorDef, {
+    path: error.path || "",
+    ...(reason ? { reason } : {}),
+  });
+  return true;
+}
+
 // GET /historiography — public list of published historiography items
 router.get("/", (req, res) => {
   try {
@@ -78,6 +102,7 @@ router.post("/", requireAuth, (req, res) => {
     const created = historiographyModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
+    if (sendRichTextError(res, error)) return;
     console.error("POST /historiography failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
@@ -102,6 +127,7 @@ router.put("/:id", requireAuth, (req, res) => {
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "historiography", id: req.params.id });
     res.json(updated);
   } catch (error) {
+    if (sendRichTextError(res, error)) return;
     console.error("PUT /historiography/:id failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }

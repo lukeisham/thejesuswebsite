@@ -1,0 +1,220 @@
+// Smoke tests for utils/rich-text.js — node:test + node:assert.
+// Loads the real ES module with dynamic import() (TEST-9).
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+
+const MODULE = "../rich-text.js";
+const text = (value, marks) => ({ type: "text", text: value, ...(marks ? { marks } : {}) });
+const para = (...content) => ({ type: "paragraph", content });
+const doc = (...blocks) => ({ version: 1, blocks });
+
+describe("utils/rich-text rendering", () => {
+  test("paragraph, heading levels, pull quote, blockquote and lists", async () => {
+    const { renderRichText } = await import(MODULE);
+    const html = renderRichText(doc(
+      para(text("Opening.")),
+      { type: "heading", level: 1, content: [text("Section")] },
+      { type: "heading", level: 2, content: [text("Part")] },
+      { type: "pullQuote", content: [text("Quoted.")] },
+      { type: "blockquote", content: [para(text("Cited words."))] },
+      { type: "bulletList", items: [[text("One")], [text("Two")]] },
+      { type: "orderedList", start: 3, items: [[text("Three")]] },
+    ));
+    assert.ok(html.includes("<p>Opening.</p>"), html);
+    assert.ok(html.includes("<h2>Section</h2>"), html);
+    assert.ok(html.includes("<h3>Part</h3>"), html);
+    assert.ok(html.includes('<aside class="pull-quote">Quoted.</aside>'), html);
+    assert.ok(html.includes("<blockquote><p>Cited words.</p></blockquote>"), html);
+    assert.ok(html.includes("<ul><li>One</li><li>Two</li></ul>"), html);
+    assert.ok(html.includes('<ol start="3"><li>Three</li></ol>'), html);
+  });
+
+  test("marks wrap escaped text; an unsafe link renders unlinked", async () => {
+    const { renderRichText } = await import(MODULE);
+    const html = renderRichText(doc(para(
+      text("<b>bold</b>", [{ type: "bold" }, { type: "italic" }]),
+      text("marked", [{ type: "highlight" }]),
+      text("safe", [{ type: "link", href: "https://example.org/x" }]),
+      text("unsafe", [{ type: "link", href: "javascript:alert(1)" }]),
+      { type: "hardBreak" },
+      text("next line"),
+    )));
+    assert.ok(html.includes("<strong><em>&lt;b&gt;bold&lt;/b&gt;</em></strong>"), html);
+    assert.ok(html.includes('<span class="text-highlight">marked</span>'), html);
+    assert.ok(html.includes('<a href="https://example.org/x" rel="noopener noreferrer">safe</a>'), html);
+    assert.ok(!html.includes("javascript:"), html);
+    assert.ok(html.includes("unsafe<br>next line"), html);
+  });
+
+  test("atomic MLA, identifier and footnote nodes resolve against linked rows", async () => {
+    const { renderRichText, collectRichTextFootnotes } = await import(MODULE);
+    const body = doc(para(
+      text("Claim"),
+      { type: "mla", sourceId: 7 },
+      { type: "identifier", identifierId: 9 },
+      { type: "footnote", text: "First note." },
+      text(" again"),
+      { type: "footnote", text: "First note." },
+      { type: "mla", sourceId: 404 },
+      { type: "identifier", identifierId: 404 },
+    ));
+    const options = {
+      mlaSources: [{ id: 7, mla_book_author: "Wright" }],
+      identifiers: [{ id: 9, title: "IAA 1", external_url: "https://example.org/iaa" }],
+    };
+    const html = renderRichText(body, options);
+    assert.ok(html.includes('<a href="#mla-7">Wright</a>'), html);
+    assert.ok(html.includes('<span class="inline-identifier">IAA 1</span>'), html);
+    assert.ok(html.includes('<a href="#fn-1" id="fnref-1">1</a>'), html);
+    assert.ok(html.includes('<a href="#fn-2" id="fnref-2">2</a>'), html);
+    assert.ok(!html.includes("404"), html);
+    // Repeat text is a second note, numbered where it stands.
+    assert.deepEqual(collectRichTextFootnotes(body), [
+      { content: "First note." },
+      { content: "First note." },
+    ]);
+    const parenthetical = renderRichText(body, {
+      ...options,
+      citationStyle: "parenthetical",
+    });
+    assert.ok(parenthetical.includes("(Wright)"), parenthetical);
+  });
+
+  test("figure alt, caption, credit, alignment, size and Fig. numbering", async () => {
+    const { renderRichText } = await import(MODULE);
+    const html = renderRichText(doc(
+      {
+        type: "figure", pictureId: 3, src: "/uploads/a.jpg",
+        caption: "A <stone>", alt: "Stone & soil", credit: "Photo: X",
+        align: "left", size: "800x600",
+      },
+      { type: "figure", src: "/uploads/b.jpg", caption: "", alt: "", credit: "", align: null, size: null },
+      { type: "figure", src: "https://example.org/hot.jpg", alt: "hot" },
+      { type: "figure", src: "/uploads/c.svg", alt: "svg" },
+    ));
+    assert.ok(html.includes('<figure class="figure-align-left">'), html);
+    assert.ok(html.includes('alt="Stone &amp; soil"'), html);
+    assert.ok(html.includes('<span class="fig-number">Fig. 1</span> — A &lt;stone&gt;'), html);
+    assert.ok(html.includes('<span class="figure-credit">Photo: X</span>'), html);
+    assert.ok(html.includes('<span class="fig-number">Fig. 2</span>'), html);
+    assert.ok(!html.includes("hot.jpg") && !html.includes("c.svg"), html);
+  });
+
+  test("video is click-to-play and a bad id renders nothing", async () => {
+    const { renderRichText } = await import(MODULE);
+    const html = renderRichText(doc(
+      { type: "video", videoId: "abc_DEF-123", title: "A <talk>" },
+      { type: "video", videoId: "nope", title: "Bad" },
+    ));
+    assert.ok(html.includes('data-video-id="abc_DEF-123"'), html);
+    assert.ok(html.includes("Play video: A &lt;talk&gt;"), html);
+    assert.ok(!html.includes("youtube"), html);
+    assert.ok(!html.includes("Bad"), html);
+  });
+
+  test("table header, alignment, widths and spans", async () => {
+    const { renderRichText } = await import(MODULE);
+    const cell = (value, extra = {}) => ({ content: [para(text(value))], ...extra });
+    const html = renderRichText(doc({
+      type: "table",
+      rows: [
+        [cell("Name", { header: true, colwidth: 30 }), cell("Count", { header: true, align: "right" })],
+        [cell("Wide", { colspan: 2, align: "center" })],
+        [cell("Tall", { rowspan: 2 }), cell("1")],
+      ],
+    }));
+    assert.ok(html.includes('class="content-table content-table--fixed"'), html);
+    assert.ok(html.includes('<th style="width:30%">Name</th>'), html);
+    assert.ok(html.includes('<th style="text-align:right">Count</th>'), html);
+    assert.ok(html.includes('<td colspan="2" style="text-align:center">Wide</td>'), html);
+    assert.ok(html.includes('<td rowspan="2">Tall</td>'), html);
+    assert.ok(html.includes("<thead>") && html.includes("<tbody>"), html);
+  });
+
+  test("array colwidth sums its spanned columns: percent at most 100, else pixels", async () => {
+    const { renderRichText } = await import(MODULE);
+    const cell = (value, extra = {}) => ({ content: [para(text(value))], ...extra });
+    const html = renderRichText(doc({
+      type: "table",
+      rows: [
+        // Converter percentages: one width per spanned column.
+        [cell("Wide", { header: true, colspan: 2, colwidth: [50, 25] }),
+         cell("Rest", { header: true, colwidth: [25] })],
+        // Editor pixels for the same span sum past 100.
+        [cell("Pixels", { colspan: 2, colwidth: [120.4, 80.4] }), cell("Side", { colwidth: [160] })],
+        // Scalar and string widths keep their old reading; a bad array
+        // renders no width rather than a guessed one.
+        [cell("Scalar", { colwidth: 30 }), cell("String", { colwidth: "140px" }),
+         cell("Bad", { colwidth: [0] })],
+      ],
+    }));
+    assert.ok(html.includes('class="content-table content-table--fixed"'), html);
+    assert.ok(html.includes('<th colspan="2" style="width:75%">Wide</th>'), html);
+    assert.ok(html.includes('<th style="width:25%">Rest</th>'), html);
+    assert.ok(html.includes('<td colspan="2" style="width:201px">Pixels</td>'), html);
+    assert.ok(html.includes('<td style="width:160px">Side</td>'), html);
+    assert.ok(html.includes('<td style="width:30%">Scalar</td>'), html);
+    assert.ok(html.includes('<td style="width:140px">String</td>'), html);
+    assert.ok(html.includes("<td>Bad</td>"), html);
+  });
+
+  test("unknown node renders nothing and warns, never raw", async () => {
+    const { renderRichText } = await import(MODULE);
+    const warnings = [];
+    const original = console.warn;
+    console.warn = (...args) => warnings.push(args.join(" "));
+    try {
+      const html = renderRichText(doc(
+        { type: "rawHtml", html: "<script>x</script>" },
+        para(text("kept"), { type: "embed", html: "<b>y</b>" }),
+      ));
+      assert.equal(html, "<p>kept</p>");
+      assert.equal(warnings.length, 2);
+    } finally {
+      console.warn = original;
+    }
+  });
+
+  test("a non-document or wrong version renders nothing", async () => {
+    const { renderRichText, parseRichTextDocument } = await import(MODULE);
+    assert.equal(renderRichText("## markdown, not a document"), "");
+    assert.equal(renderRichText({ version: 2, blocks: [] }), "");
+    assert.deepEqual(
+      parseRichTextDocument(JSON.stringify(doc(para(text("x"))))),
+      doc(para(text("x"))),
+    );
+  });
+
+  test("plain text and figure extraction", async () => {
+    const { richTextPlainText, extractRichTextFigures } = await import(MODULE);
+    const body = doc(
+      para(text("Words"), { type: "footnote", text: "Note text." }),
+      { type: "figure", src: "/uploads/a.jpg", caption: "Caption", alt: "Alt", credit: "Credit" },
+      { type: "bulletList", items: [[text("Item")]] },
+    );
+    const plain = richTextPlainText(body);
+    assert.ok(plain.includes("WordsNote text."), plain);
+    assert.ok(plain.includes("Caption — Credit"), plain);
+    assert.ok(plain.includes("Item"), plain);
+    assert.ok(!plain.includes("<"), plain);
+    const { figures, document: cleaned } = extractRichTextFigures(body);
+    assert.equal(figures.length, 1);
+    assert.equal(cleaned.blocks.length, 2);
+  });
+
+  test("bodyFromRecord reads the declared format and plain shadow", async () => {
+    const { bodyFromRecord } = await import(MODULE);
+    const record = {
+      body: '{"version":1,"blocks":[]}',
+      essay_content_format: "document",
+      essay_content_plain: "Words.",
+    };
+    assert.deepEqual(bodyFromRecord(record, "essay_content", ["body"]), {
+      value: '{"version":1,"blocks":[]}',
+      format: "document",
+      plain: "Words.",
+    });
+    assert.equal(bodyFromRecord({}, "essay_content", ["body"]).format, null);
+  });
+});

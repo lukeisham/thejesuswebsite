@@ -1,7 +1,10 @@
 // Reusable MLA Bibliography panel — attach/detach existing mla_sources, create
-// new ones, edit them inline. Used by evidence, essays, historiography,
-// responses, and blog post editors (JS-6: DOM built with element factories,
-// never innerHTML with source data; event delegation for the attached list).
+// new ones, edit them inline, and insert a citation at the editor cursor.
+// Used by evidence, essays, historiography, responses, and blog post editors
+// (JS-6: DOM built with element factories, never innerHTML with source data;
+// event delegation for the attached list). Citations are atomic nodes in the
+// document, inserted through the editor handle the page passes in; detaching
+// a cited source warns first, naming how many citations it breaks.
 //
 // Note: Admin MUST be loaded before this script so Admin.api is available.
 
@@ -11,13 +14,13 @@ var AdminMlaSources = window.AdminMlaSources;
 
 var HINT_TEXT = {
   default:
-    'Cite sources inline using MLA parenthetical style — e.g. "(Wright 214)" — ' +
-    "where the author surname (and page) matches a source attached below. " +
-    "The public page renders attached sources as the full MLA reference list.",
+    "Put the cursor where the citation belongs, then use Insert citation " +
+    "beside an attached source. The public page renders each citation as a " +
+    "superscript link and the attached sources as the full MLA reference list.",
   blog:
-    'Cite sources inline using MLA parenthetical style — e.g. "(Wright 214)" — ' +
-    "matching a source attached below. Inline citations render as parenthetical " +
-    '"(Author)" text in the post body. Attached sources render as a full ' +
+    "Put the cursor where the citation belongs, then use Insert citation " +
+    "beside an attached source. In a blog post each citation renders as " +
+    'parenthetical "(Author)" text, and attached sources render as a full ' +
     "Bibliography at the end of the post on the public site.",
 };
 
@@ -68,6 +71,23 @@ function formatCitation(source) {
   return "Untitled source (#" + source.id + ")";
 }
 
+/**
+ * Short label for a citation chip in the editor: the author surname where
+ * the source has one, else a shortened title.
+ *
+ * @param {object} source
+ * @returns {string}
+ */
+function citationChipLabel(source) {
+  var author = source.mla_book_author || source.mla_journal_article_author ||
+    source.mla_website_author || "";
+  var surname = author.split(",")[0].trim().split(" ").pop();
+  if (surname) return surname;
+  var title = source.mla_book_title || source.mla_journal_article_title ||
+    source.mla_website_title || "";
+  return title ? title.slice(0, 24) : "Citation";
+}
+
 var FIELD_GROUPS = {
   website: [
     { key: "mla_website_author", label: "Author" },
@@ -99,8 +119,14 @@ var FIELD_GROUPS = {
  * Build the panel and mount it into `container`.
  *
  * @param {Element} container
- * @param {{ initialSourceIds?: number[], hintVariant?: 'default'|'blog' }?} opts
- * @returns {{ getSelectedIds: function }}
+ * @param {{ initialSourceIds?: number[], hintVariant?: 'default'|'blog',
+ *   editor?: object|function(): object }?} opts
+ *   `editor` is the rich-text editor handle (or a function returning it, for
+ *   pages that mount the editor after the panel). Insert citation and the
+ *   detach warning act through it.
+ * @returns {{ getSelectedIds: function, syncEditorCitations: function }}
+ *   `syncEditorCitations` re-sends the attached list to the editor, for a
+ *   page whose editor mounts after the panel.
  */
 AdminMlaSources.mount = function (container, opts) {
   if (!(container instanceof Element)) {
@@ -109,6 +135,24 @@ AdminMlaSources.mount = function (container, opts) {
 
   opts = opts || {};
   var selectedIds = (opts.initialSourceIds || []).slice();
+
+  function editorHandle() {
+    var editor = typeof opts.editor === "function" ? opts.editor() : opts.editor;
+    return editor && !editor.error ? editor : null;
+  }
+
+  // Keep the editor's broken-citation state in step with the attached list.
+  function syncEditorCitations() {
+    var editor = editorHandle();
+    if (editor && typeof editor.setCitationState === "function") {
+      editor.setCitationState({
+        sources: selectedIds.map(function (id) {
+          var source = catalogById[id];
+          return { id: id, label: source ? citationChipLabel(source) : null };
+        }),
+      });
+    }
+  }
   var catalog = []; // full mla_sources rows, fetched once
   var catalogById = {};
 
@@ -186,13 +230,15 @@ AdminMlaSources.mount = function (container, opts) {
         : "Source #" + id + " (not found)";
       li.appendChild(text);
 
-      var markerHint = document.createElement("span");
-      markerHint.className = "amla-panel__item-marker";
-      markerHint.textContent = "Marker: [mla:" + id + "]";
-      li.appendChild(markerHint);
-
       var actions = document.createElement("span");
       actions.className = "amla-panel__item-actions";
+
+      var insertBtn = document.createElement("button");
+      insertBtn.type = "button";
+      insertBtn.className = "admin-btn admin-btn--secondary admin-btn--sm";
+      insertBtn.textContent = "Insert citation";
+      insertBtn.dataset.action = "insert";
+      actions.appendChild(insertBtn);
 
       var editBtn = document.createElement("button");
       editBtn.type = "button";
@@ -246,7 +292,11 @@ AdminMlaSources.mount = function (container, opts) {
       refreshCatalogIndex();
       renderAttachedList();
       renderAttachSelect();
+      syncEditorCitations();
     } catch (err) {
+      // The attached ids are known even when the catalogue is not, so
+      // broken citations still show; only their labels wait for a load.
+      syncEditorCitations();
       setStatus(err.message || "Failed to load sources.", true);
     }
   }
@@ -259,6 +309,7 @@ AdminMlaSources.mount = function (container, opts) {
     selectedIds.push(id);
     renderAttachedList();
     renderAttachSelect();
+    syncEditorCitations();
     setStatus("");
   });
 
@@ -295,13 +346,40 @@ AdminMlaSources.mount = function (container, opts) {
     if (!li) return;
     var id = Number(li.dataset.sourceId);
 
-    if (button.dataset.action === "remove") {
+    if (button.dataset.action === "insert") {
+      var editor = editorHandle();
+      if (!editor || typeof editor.insertMla !== "function") {
+        setStatus("Open this record in the editor to insert a citation.", true);
+        return;
+      }
+      if (editor.insertMla(id)) {
+        setStatus("Citation inserted at the cursor.");
+      } else {
+        setStatus("The citation could not be inserted.", true);
+      }
+    } else if (button.dataset.action === "remove") {
+      var editorForCount = editorHandle();
+      var citations = editorForCount && typeof editorForCount.countCitations === "function"
+        ? editorForCount.countCitations(id)
+        : 0;
+      if (citations > 0 && !confirm(
+        "This source is cited " + citations + (citations === 1 ? " time" : " times") +
+        " in the text. Removing it will break " +
+        (citations === 1 ? "that citation" : "those citations") +
+        " until the source is attached again. Remove it anyway?")) {
+        return;
+      }
       selectedIds = selectedIds.filter(function (existingId) {
         return existingId !== id;
       });
       renderAttachedList();
       renderAttachSelect();
-      setStatus("");
+      syncEditorCitations();
+      setStatus(citations > 0
+        ? "Source removed. " + citations +
+          (citations === 1 ? " citation is" : " citations are") +
+          " now broken until it is attached again."
+        : "");
     } else if (button.dataset.action === "edit") {
       openForm(catalogById[id]);
     }
@@ -439,6 +517,7 @@ AdminMlaSources.mount = function (container, opts) {
         if (isNew) selectedIds.push(saved.id);
         renderAttachedList();
         renderAttachSelect();
+        syncEditorCitations();
         closeForm();
       } catch (err) {
         setStatus(err.message || "Failed to save source.", true);
@@ -463,11 +542,16 @@ AdminMlaSources.mount = function (container, opts) {
     openForm(null);
   });
 
+  // Sync before the catalogue load settles: the attached ids alone
+  // decide which citations are broken, so they show broken at once
+  // rather than only after a successful fetch. Labels follow on load.
+  syncEditorCitations();
   reload();
 
   return {
     getSelectedIds: function () {
       return selectedIds.slice();
     },
+    syncEditorCitations: syncEditorCitations,
   };
 };

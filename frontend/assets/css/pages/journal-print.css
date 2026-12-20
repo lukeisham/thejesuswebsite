@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Journal Print — MLA manuscript style on A4
+   Owns print for body.print-manuscript (essay, response, historiography:
+   double-spaced, centred title block, abstract and keywords after it)
+   and body.print-article (blog, challenge, evidence: same family,
+   evidence keeping its template order — Pictures, Description,
+   Bibliography —
+   article leading, no manuscript header). The global academic print
+   reset in base/typography.css owns every other page. Component print
+   rules (tables, figures, citations) live in their component files;
+   this file owns the page, the title block and the reading column.
+   ========================================================================== */
+
+/* The margin literal repeats --print-page-margin in base/variables.css:
+   @page cannot read a custom property. Keep the two equal (2.54cm). */
+@page {
+    size: A4;
+    margin: 2.54cm;
+
+    /* Running header and page number where the browser supports margin
+       boxes; the title string comes from string-set below. */
+    @top-center {
+        content: string(print-title);
+        font-family: var(--print-font);
+        font-size: var(--print-small-size);
+        color: var(--color-black);
+    }
+
+    @top-right {
+        content: counter(page);
+        font-family: var(--print-font);
+        font-size: var(--print-small-size);
+        color: var(--color-black);
+    }
+}
+
+@media print {
+    body.print-manuscript,
+    body.print-article {
+        background: var(--color-white);
+        color: var(--color-black);
+        font-family: var(--print-font);
+        font-size: var(--print-text-size);
+        margin: 0;
+    }
+
+    body.print-manuscript {
+        line-height: var(--print-leading-manuscript);
+    }
+
+    body.print-article {
+        line-height: var(--print-leading-article);
+    }
+
+    /* Chrome hidden: navigation, sidebar, breadcrumbs, footer, states,
+       response cards and identifier panels never print. */
+    body.print-manuscript .sidebar,
+    body.print-manuscript .sidebar-backdrop,
+    body.print-manuscript .sidebar__toggle,
+    body.print-manuscript .breadcrumbs,
+    body.print-manuscript .site-footer,
+    body.print-manuscript .skeleton-state,
+    body.print-manuscript .error-state,
+    body.print-manuscript .empty-state,
+    body.print-article .sidebar,
+    body.print-article .sidebar-backdrop,
+    body.print-article .sidebar__toggle,
+    body.print-article .breadcrumbs,
+    body.print-article .site-footer,
+    body.print-article .skeleton,
+    body.print-article .skeleton-state,
+    body.print-article .error-state,
+    body.print-article .empty-state,
+    body.print-article .challenge-responses,
+    body.print-article .page-info-row {
+        display: none;
+    }
+
+    /* Single column always; the measure is the page, not the screen. */
+    body.print-manuscript .journal-article,
+    body.print-manuscript .journal-body,
+    body.print-manuscript .journal-body--two-column,
+    body.print-article .blog-article,
+    body.print-article .challenge-detail,
+    body.print-article .evidence-detail {
+        max-width: none;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        column-count: 1;
+        column-rule: none;
+    }
+
+    /* Title block: centred title, then author and date. */
+    body.print-manuscript .journal-title-block,
+    body.print-article .blog-header {
+        text-align: center;
+        padding: 0;
+        margin-bottom: var(--print-space);
+    }
+
+    body.print-manuscript .journal-title,
+    body.print-article .blog-title,
+    body.print-article .challenge-title,
+    body.print-article .evidence-hero__title {
+        string-set: print-title content(text);
+        font-family: var(--print-font);
+        font-size: var(--print-title-size);
+        font-weight: var(--font-weight-regular);
+        color: var(--color-black);
+        text-align: center;
+        margin: 0 0 var(--print-space);
+    }
+
+    body.print-manuscript .journal-byline,
+    body.print-manuscript .journal-date,
+    body.print-manuscript .journal-doi,
+    body.print-article .blog-byline {
+        font-size: var(--print-text-size);
+        color: var(--color-black);
+        text-align: center;
+    }
+
+    body.print-manuscript .journal-byline-bio {
+        font-size: var(--print-small-size);
+        color: var(--color-black);
+        max-width: none;
+    }
+
+    /* Abstract and keywords print after the title block, unboxed. */
+    body.print-manuscript .journal-abstract {
+        max-width: none;
+        margin: 0 0 var(--print-space);
+        padding: 0;
+        background: none;
+        border: none;
+        border-radius: 0;
+    }
+
+    body.print-manuscript .journal-abstract-label,
+    body.print-manuscript .journal-abstract-body,
+    body.print-manuscript .journal-keywords,
+    body.print-manuscript .journal-keywords-label {
+        font-size: var(--print-text-size);
+        color: var(--color-black);
+    }
+
+    body.print-manuscript .journal-keywords {
+        max-width: none;
+        margin: 0 0 var(--print-space);
+    }
+
+    body.print-manuscript .journal-keywords .badge {
+        background: none;
+        border: none;
+        color: var(--color-black);
+        font-size: var(--print-text-size);
+        padding: 0;
+    }
+
+    /* Body text: first-line indent, no space between paragraphs (MLA). */
+    body.print-manuscript .journal-body p,
+    body.print-article .blog-body p,
+    body.print-article .challenge-detail-body p,
+    body.print-article .evidence-section__body p {
+        margin: 0;
+        text-indent: var(--print-paragraph-indent);
+        orphans: 2;
+        widows: 2;
+    }
+
+    /* Headings unnumbered in print, kept with the text after them. */
+    body.print-manuscript .journal-body h2,
+    body.print-manuscript .journal-body h3,
+    body.print-manuscript .journal-body h4,
+    body.print-article h2,
+    body.print-article h3 {
+        font-family: var(--print-font);
+        font-size: var(--print-heading-size);
+        font-weight: var(--font-weight-regular);
+        color: var(--color-black);
+        margin: var(--print-space) 0 0;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    body.print-manuscript .journal-body h2::before,
+    body.print-manuscript .journal-body h3::before,
+    body.print-manuscript .journal-body h4::before {
+        content: none;
+    }
+
+    body.print-manuscript .journal-body blockquote,
+    body.print-article blockquote {
+        border: none;
+        background: none;
+        font-style: normal;
+        color: var(--color-black);
+        margin: 0 0 0 var(--print-blockquote-indent);
+        padding: 0;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    body.print-manuscript .journal-body blockquote p,
+    body.print-article blockquote p {
+        text-indent: 0;
+    }
+
+    body.print-manuscript .pull-quote,
+    body.print-article .pull-quote {
+        text-align: center;
+        font-size: var(--print-text-size);
+        font-style: italic;
+        color: var(--color-black);
+        margin: var(--print-space) var(--print-blockquote-indent);
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    body.print-manuscript .text-highlight,
+    body.print-article .text-highlight {
+        background: none;
+        padding: 0;
+    }
+
+    /* Lists keep their markers at the manuscript indent. */
+    body.print-manuscript .journal-body ul,
+    body.print-manuscript .journal-body ol,
+    body.print-article ul,
+    body.print-article ol {
+        margin: 0 0 0 var(--print-paragraph-indent);
+        padding-left: var(--print-paragraph-indent);
+    }
+
+    body.print-manuscript .journal-body li,
+    body.print-article li {
+        margin: 0;
+    }
+
+    /* A video prints as its title line, never as a player or button. */
+    body.print-manuscript .video-embed,
+    body.print-article .video-embed {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin: var(--print-space) 0;
+        text-align: center;
+    }
+
+    body.print-manuscript .video-embed__play,
+    body.print-article .video-embed__play {
+        background: none;
+        border: none;
+        color: var(--color-black);
+        font-family: var(--print-font);
+        font-size: var(--print-text-size);
+    }
+
+    body.print-manuscript .video-embed__note,
+    body.print-article .video-embed__note {
+        display: none;
+    }
+
+    /* Links print as text. */
+    body.print-manuscript a,
+    body.print-article a {
+        color: var(--color-black);
+        text-decoration: none;
+        font-weight: var(--font-weight-regular);
+    }
+
+    body.print-manuscript a[href]::after,
+    body.print-article a[href]::after {
+        content: none;
+    }
+}

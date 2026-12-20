@@ -1,4 +1,8 @@
 import { html } from "./templates.js";
+import {
+  collectRichTextFootnotes,
+  parseRichTextDocument,
+} from "./rich-text.js";
 
 /**
  * Build the <li> markup for an article's footnote list.
@@ -12,12 +16,19 @@ import { html } from "./templates.js";
  * lookup runs against the rendered body, so call it after `$body.innerHTML` is
  * set.
  *
- * @param {Array<{content: string}>} footnotes - Footnotes in list order.
+ * @param {Array<{content: string}>|object|string} footnotes - Footnotes in
+ *   list order, or a version-1 document (object or JSON text) whose
+ *   footnote nodes are the list, in body order. A document note is cited
+ *   where it stands, so each gets its backref; a list note no marker
+ *   cites gets none. Repeat text is repeat notes, never merged.
  * @param {{querySelector: function(string): ?object}} root - The rendered body element.
  * @returns {string} Safe HTML for the inside of an <ol>.
  */
 export function footnoteListHTML(footnotes, root) {
-  return footnotes
+  const list = Array.isArray(footnotes)
+    ? footnotes
+    : collectRichTextFootnotes(parseRichTextDocument(footnotes));
+  return list
     .map((footnote, i) => {
       const n = i + 1;
       const cited = root && root.querySelector(`#fnref-${n}`);

@@ -1080,3 +1080,25 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 - [ ] Publish then unpublish a record on the live site: `/sitemap.xml` adds and then drops its address without a deploy
 - [ ] Touch rule + CORE-5 — `api/scripts/generate-sitemap.js`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `api/tests/generate-sitemap.test.js`: comments give the why and the links, the guide matches the file
+
+---
+
+## Validation: WYSIWYG formatting replaces markdown (admin editor)
+**Plan:** wysiwyg-formatting-replaces-markdown.md
+**Date:** 2026-12-20
+
+### Manual checks
+- [ ] Open each editor type (essay, response, historiography, blog, challenge, evidence) signed in: type and format bold, italic, lists, Heading, Subheading and Quote; undo and redo restore text and selection
+- [ ] Insert and edit a table: add and remove rows and columns, switch the header row, align a column, Tab across cells; a converted spanned or width-set table keeps its spans and widths with no merge, split or resize control
+- [ ] Insert MLA, footnote, identifier, figure, pull-quote and video nodes at the cursor; click each to edit or remove it; detaching a cited source warns and the citation shows as broken
+- [ ] Paste Word, Google Docs and web fixtures: only the basic set enters, dropped meaning is named in a toast, a pasted picture uploads and inserts, and paste-as-plain-text works
+- [ ] Spellcheck underlines prose in the editor surface with `lang="en-AU"`, and keyboard-only editing reaches every toolbar control
+- [ ] Phone width (360/390px) with the on-screen keyboard: toolbar stays usable, no horizontal page scroll, table editing works
+- [ ] An unconverted record opens in its markdown textarea under the not-yet-converted banner and saving keeps its format; a new record and a document record save and reopen as the same document
+- [ ] Save a disposable draft, publish it, view it publicly, then unpublish and delete it leaving no test record
+
+### Code-review checks
+- [x] Admin unit suites for the editor wrapper, table, paste, shared wiring, panels and challenge editors pass: 141 tests, 141 pass, 0 fail (`admin-rich-text-editor`, `admin-rich-text-paste`, `admin-rich-text-table`, `admin-editor-utils`, `admin-form-builder`, `admin-mla-sources`, `admin-footnotes-panel`, `admin-figure-captions`, `admin-insert-image`, `challenge-new-page`, `challenge-edit-page`)
+- [x] TEST-10 — `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js` pass together: 39 tests, 39 pass, 0 fail, including block/inline/mark and figure-field parity, vendored licence/hash/version against the guide and D-139, no CDN, editor assets in order on editor pages and absent from the frontend, and spellcheck/lang in the wrapper, each new scan fail-proofed
+- [x] VEN-1–VEN-4 — vendored ProseMirror files are owned by Admin editor parts in `modules.json` as third-party files exempt from house-code scans, with the licence beside them and the update procedure in the guide
+- [ ] Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)

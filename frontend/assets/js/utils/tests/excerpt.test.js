@@ -17,3 +17,41 @@ describe("utils/excerpt", () => {
     assert.equal(renderExcerpt(null, 100), "");
   });
 });
+
+describe("utils/excerpt: stated body forms", () => {
+  test("a plain-text shadow is escaped and truncated with no syntax stripping", async () => {
+    const { renderExcerpt } = await import(MODULE);
+    assert.equal(
+      renderExcerpt("Words **not bold** <here> and more words follow", 24, {
+        plain: true,
+      }),
+      "Words **not bold**…",
+    );
+  });
+
+  test("a document excerpt keeps bold/italic and drops figure and table text", async () => {
+    const { renderExcerpt } = await import(MODULE);
+    const document = {
+      version: 1,
+      blocks: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "A " },
+            { type: "text", text: "bold", marks: [{ type: "bold" }] },
+            { type: "text", text: " claim." },
+          ],
+        },
+        { type: "figure", src: "/a.jpg", caption: "Caption words" },
+      ],
+    };
+    assert.equal(
+      renderExcerpt(document, 100),
+      "A <strong>bold</strong> claim.",
+    );
+    assert.equal(
+      renderExcerpt(JSON.stringify(document), 100, { format: "document" }),
+      "A <strong>bold</strong> claim.",
+    );
+  });
+});

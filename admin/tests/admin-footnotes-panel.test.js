@@ -188,3 +188,84 @@ describe("AdminFootnotesPanel.mountCard", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(panel.getFootnotes())), [{ content: "A" }]);
   });
 });
+
+describe("AdminFootnotesPanel with an editor", () => {
+  function fakeEditor(notes) {
+    var calls = { inserted: [], updated: [], removed: [], listeners: [] };
+    return {
+      calls: calls,
+      listFootnotes: function () {
+        return notes.map(function (text, index) { return { index: index, text: text }; });
+      },
+      insertFootnote: function (text) { calls.inserted.push(text); notes.push(text); return true; },
+      updateFootnote: function (index, text) {
+        calls.updated.push([index, text]); notes[index] = text; return true;
+      },
+      removeFootnote: function (index) {
+        calls.removed.push(index); notes.splice(index, 1); return true;
+      },
+      addChangeListener: function (fn) { calls.listeners.push(fn); },
+    };
+  }
+
+  // Editor-mode root children: [hint, list, newField, insertBtn, status].
+  function editorParts(container) {
+    var root = container.children[0];
+    return {
+      hint: root.children[0], list: root.children[1],
+      newField: root.children[2], insertBtn: root.children[3],
+      status: root.children[4],
+    };
+  }
+
+  test("lists notes in document order with automatic numbers, no [fn:N] instruction", () => {
+    var { AdminFootnotesPanel } = makeSandbox();
+    var container = makeElement("div");
+    var panel = AdminFootnotesPanel.mount(container, [], {
+      editor: fakeEditor(["First", "Second"]),
+    });
+    var parts2 = editorParts(container);
+    assert.match(parts2.hint.textContent, /Insert footnote/);
+    assert.doesNotMatch(parts2.hint.textContent, /\[fn:/);
+    assert.deepEqual(
+      parts2.list.children.map(function (li) { return li.children[0].textContent; }),
+      ["Footnote 1", "Footnote 2"]);
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(panel.getFootnotes())),
+      [{ content: "First" }, { content: "Second" }]);
+  });
+
+  test("Insert footnote inserts at the cursor through the editor", () => {
+    var { AdminFootnotesPanel } = makeSandbox();
+    var container = makeElement("div");
+    var editor = fakeEditor([]);
+    AdminFootnotesPanel.mount(container, [], { editor: editor });
+    var parts2 = editorParts(container);
+    parts2.newField.value = "A new note";
+    parts2.insertBtn.click();
+    assert.deepEqual(editor.calls.inserted, ["A new note"]);
+    assert.equal(parts2.newField.value, "");
+  });
+
+  test("Save and Remove edit through the editor and renumber", () => {
+    var { AdminFootnotesPanel } = makeSandbox();
+    var container = makeElement("div");
+    var notes = ["First", "Second"];
+    var editor = fakeEditor(notes);
+    AdminFootnotesPanel.mount(container, [], { editor: editor });
+    var parts2 = editorParts(container);
+
+    parts2.list.children[0].children[1].value = "First edited";
+    buttonFor(parts2.list.children[0], "save").click();
+    assert.deepEqual(editor.calls.updated, [[0, "First edited"]]);
+
+    parts2 = editorParts(container);
+    buttonFor(parts2.list.children[0], "remove").click();
+    assert.deepEqual(editor.calls.removed, [0]);
+    parts2 = editorParts(container);
+    assert.deepEqual(
+      parts2.list.children.map(function (li) { return li.children[0].textContent; }),
+      ["Footnote 1"]);
+    assert.equal(parts2.list.children[0].children[1].value, "Second");
+  });
+});

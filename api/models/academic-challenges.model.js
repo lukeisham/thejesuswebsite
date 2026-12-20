@@ -3,6 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { applyRichTextFields } = require("../lib/rich-text-document");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -18,7 +19,7 @@ const {
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, slug, academic_popular, challenge_title, challenge_summary, challenge_body, challenge_picture, challenge_picture_alt, challenge_picture_caption, challenge_rank_number, challenge_rank_pluses, challenge_rank_minuses, published_draft, metadata_keywords";
+const ALL_COLUMNS = "id, slug, academic_popular, challenge_title, challenge_summary, challenge_summary_format, challenge_summary_plain, challenge_body, challenge_body_format, challenge_body_plain, challenge_picture, challenge_picture_alt, challenge_picture_caption, challenge_rank_number, challenge_rank_pluses, challenge_rank_minuses, published_draft, metadata_keywords";
 
 // Columns the admin is allowed to write. Listed explicitly so a stray field in
 // the request body can never reach the database (JS-2: predictable, no surprises).
@@ -51,7 +52,11 @@ function normalizeForPublic(row) {
     slug: row.slug,
     title: row.challenge_title,
     summary: row.challenge_summary,
+    summary_format: row.challenge_summary_format || "markdown",
+    summary_plain: row.challenge_summary_plain ?? null,
     body: row.challenge_body,
+    body_format: row.challenge_body_format || "markdown",
+    body_plain: row.challenge_body_plain ?? null,
     challenge_picture: row.challenge_picture,
     challenge_picture_alt: row.challenge_picture_alt,
     challenge_picture_caption: row.challenge_picture_caption,
@@ -106,6 +111,8 @@ function getAllPublished(filters = {}) {
         c.slug,
         c.challenge_title AS title,
         c.challenge_summary AS summary,
+        c.challenge_summary_format AS summary_format,
+        c.challenge_summary_plain AS summary_plain,
         c.challenge_picture,
         c.challenge_rank_number,
         c.challenge_rank_pluses AS upvotes,
@@ -169,6 +176,7 @@ function getById(id) {
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["challenge_body", "challenge_summary"]);
   row.slug = generateUniqueSlug(row.slug);
   row.academic_popular = "academic";
 
@@ -214,9 +222,11 @@ function createComposite(data) {
  * or undefined if no row has that id.
  */
 function update(id, data) {
-  if (!getById(id)) return undefined;
+  const existing = getById(id);
+  if (!existing) return undefined;
 
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["challenge_body", "challenge_summary"], existing);
   if (row.slug !== undefined) {
     row.slug = generateUniqueSlug(row.slug, id);
   }

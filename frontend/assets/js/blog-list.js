@@ -78,13 +78,13 @@ function handleLoadedPosts(data) {
     return;
   }
 
-  // The list rows carry a prefix of blog_content, which is all renderExcerpt
-  // needs for a 150-character excerpt.
+  // The list rows carry a prefix of the blog_content_plain shadow, which is
+  // all renderExcerpt needs for a 150-character excerpt.
   const pageItems = posts.map((post) => ({
     ...post,
     _title: post.blog_title,
     _date: post.blog_date || post.created_at,
-    _excerpt: renderExcerpt(post.blog_content, 150),
+    _excerpt: renderExcerpt(post.blog_content_plain, 150, { plain: true }),
   }));
 
   allItems = [...allItems, ...pageItems];

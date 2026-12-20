@@ -38,11 +38,17 @@ describe(`${GUIDE} row 1: list columns`, () => {
   test("the list read supplies each column the list scripts read", () => {
     assert.ok(readByLists(listScripts).length > 0, "The scan found no post column in the list scripts.");
     assert.deepEqual(unsupplied(model, listScripts), [], `A list script reads a missing column. Rule: ${GUIDE}, row 1.`);
+    const columns = listColumns(model);
+    assert.ok(columns.includes("blog_content_format"), `The list read drops blog_content_format. Rule: ${GUIDE}, row 1.`);
+    assert.ok(columns.includes("blog_content_plain"), `The list read drops the blog_content_plain excerpt prefix. Rule: ${GUIDE}, row 1.`);
+    assert.ok(!columns.includes("blog_content"), `The list read serves the raw blog_content body. Rule: ${GUIDE}, row 1.`);
   });
 
   test("a dropped column is rejected", () => {
     assert.deepEqual(unsupplied(model.replace('  "blog_thumbnail",\n  "hero_image",', '  "hero_image",'), listScripts), ["blog_thumbnail"]);
-    assert.deepEqual(unsupplied(model.replace("AS blog_content", "AS excerpt"), listScripts), ["blog_content"]);
+    assert.deepEqual(unsupplied(model.replace("AS blog_content_plain", "AS excerpt"), listScripts), ["blog_content_plain"]);
+    assert.ok(!listColumns(model.replace('  "blog_content_format",\n  `SUBSTR(blog_content_plain', '  `SUBSTR(blog_content_plain')).includes("blog_content_format"));
+    assert.ok(listColumns(model.replace("AS blog_content_plain", "AS blog_content")).includes("blog_content"));
   });
 });
 

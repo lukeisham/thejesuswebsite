@@ -15,6 +15,7 @@ import { showToast } from "./utils/toasts.js";
 import { parseContentBody } from "./utils/content-markers.js";
 import { embedVideos } from "./utils/video-embed.js";
 import { formatMlaCitation } from "./utils/mla.js";
+import { bodyFromRecord, hydrateRichTextVideos } from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
@@ -127,14 +128,18 @@ function renderHeader(post) {
 function renderBody(post) {
   if (!$body) return;
 
-  if (!post.blog_content) {
+  const body = bodyFromRecord(post, "blog_content");
+  if (!body.value) {
     $body.innerHTML = "";
     return;
   }
 
-  // useMarkdown must stay on: parseContentBody skips its own pull-quote
-  // escape because renderMarkdown() has already escaped it.
-  const htmlContent = parseContentBody(post.blog_content, {
+  // useMarkdown must stay on for a markdown body: parseContentBody skips
+  // its own pull-quote escape because renderMarkdown() has already
+  // escaped it. A document body renders through rich-text.js instead,
+  // with parenthetical citations and pull-quote blocks.
+  const htmlContent = parseContentBody(body.value, {
+    format: body.format,
     mlaSources: post.mla_sources || [],
     identifiers: post.identifiers || [],
     citationStyle: "parenthetical",
@@ -143,9 +148,10 @@ function renderBody(post) {
   });
   $body.innerHTML = htmlContent;
 
-  numberFigures($body);
+  if (body.format !== "document") numberFigures($body);
   // Works on the finished paragraphs, so it has to follow the innerHTML write.
   embedVideos($body);
+  hydrateRichTextVideos($body);
 }
 
 /**
@@ -162,10 +168,7 @@ function renderBibliography(post) {
     return;
   }
 
-  if ($bibSection) $bibSection.hidden = false;
-
-  if ($bibList) {
-    $bibList.innerHTML = post.mla_sources
+  const items = post.mla_sources
       .map(function (source) {
         const citation = formatMlaCitation(source);
         if (!citation) return "";
@@ -175,7 +178,8 @@ function renderBibliography(post) {
       })
       .filter(Boolean)
       .join("");
-  }
+  if ($bibSection) $bibSection.hidden = !items;
+  if ($bibList) $bibList.innerHTML = items;
 }
 
 // ─── SEO ─────────────────────────────────────────────────────────────────────

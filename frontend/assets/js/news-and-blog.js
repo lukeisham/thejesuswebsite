@@ -91,7 +91,7 @@ function renderBlogRows(posts) {
       title: post.blog_title,
       meta: buildBlogMeta(post),
       thumbnail: post.blog_thumbnail || null,
-      excerpt: renderExcerpt(post.blog_content, 150),
+      excerpt: renderExcerpt(post.blog_content_plain, 150, { plain: true }),
       url: `/news-and-blog/blog/${encodeURIComponent(post.slug || '')}`,
     });
     row.setAttribute('target', '_blank');

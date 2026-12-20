@@ -7,6 +7,55 @@ import { readChallengeType } from "./challenge-types.js";
 const type = readChallengeType();
 const noun = `${type.adjective.toLowerCase()} challenge`;
 
+// A document field is JSON text in its column plus a format marker.
+// The shared mount fills a host element with the editor; a missing
+// editor is a visible error and blocks saving, never a silent
+// plain-text field.
+function documentHasContent(node) {
+  if (!node || typeof node !== "object") return false;
+  if (typeof node.text === "string" && node.text.trim()) return true;
+  if (["figure", "video", "table", "pullQuote"].includes(node.type)) return true;
+  return Object.values(node).some(documentHasContent);
+}
+
+function editorIsEmpty(editor) {
+  if (!editor) return true;
+  if (typeof editor.isEmpty === "function") return editor.isEmpty();
+  return !documentHasContent(editor.getValue());
+}
+
+function mountDocumentEditor(element, value, features, onChange, formError) {
+  if (typeof AdminEditorUtils.mountRichTextEditor !== "function") {
+    formError.textContent =
+      "The rich-text editor failed to load. Reload the page before writing.";
+    formError.style.display = "block";
+    return null;
+  }
+  // The editor mounts into a container, so the textarea gives up its
+  // place and id to a host element.
+  let host = element;
+  if (element.tagName === "TEXTAREA" && element.replaceWith) {
+    host = document.createElement("div");
+    host.className = "admin-rich-text-field";
+    host.id = element.id;
+    element.replaceWith(host);
+  }
+  const editor = AdminEditorUtils.mountRichTextEditor(host, { value, features, onChange });
+  host.richTextEditor = editor;
+  return editor;
+}
+
+function guardUnsavedChanges(isDirty) {
+  if (!window.addEventListener) return;
+  window.addEventListener("beforeunload", function (event) {
+    if (isDirty()) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+}
+
+
 async function showPage() {
   AdminLayout.injectSidebar(document.querySelector(".admin-shell"), type.resource);
   const ok = await AdminAuth.requireSession();
@@ -20,18 +69,53 @@ async function showPage() {
   const slugError = document.getElementById('slug-error');
   const challengePicker = AdminImagePicker.mount(document.getElementById('challenge-picker'), { initialPath: '', captionField: true });
 
-  AdminInsertImage.wire('#insert-image-btn', '#challenge-body');
+  let bodyDirty = false;
+  const markDirty = function () { bodyDirty = true; };
+  guardUnsavedChanges(function () { return bodyDirty; });
+
+  // A new summary and body are structured documents.
+  const summaryEditor = mountDocumentEditor(
+    document.getElementById('challenge-summary'),
+    { version: 1, blocks: [] },
+    { table: false, picture: false, pullQuote: false, cite: false, footnote: false, identifier: false, video: false }, markDirty, formError,
+  );
+  const bodyEditor = mountDocumentEditor(
+    document.getElementById('challenge-body'),
+    { version: 1, blocks: [] }, { pullQuote: false, footnote: false, identifier: false, video: false }, markDirty, formError,
+  );
+  document.getElementById('summary-hint').textContent =
+    'A short overview of the challenge. Write in the editor: headings, bold, italic, highlight, links, lists and block quotes.';
+  document.getElementById('body-hint').textContent =
+    "The full challenge shown on the challenge's own page. Write in the editor: headings, bold, italic, highlight, links, lists, block quotes and tables, with citations and figures inserted from the panels.";
+
+  function editorsReady() {
+    if (summaryEditor && !summaryEditor.error && bodyEditor && !bodyEditor.error) return true;
+    formError.textContent =
+      'The rich-text editor failed to load. Reload the page before saving.';
+    formError.style.display = 'block';
+    return false;
+  }
+
+  // An empty new document posts neither the field nor its marker.
+  function documentValue(editor) {
+    return editorIsEmpty(editor) ? undefined : JSON.stringify(editor.getValue());
+  }
+  function documentFormat(editor) {
+    return editorIsEmpty(editor) ? undefined : 'document';
+  }
+
+  AdminInsertImage.wireRichText('#insert-image-btn', function () { return bodyEditor; });
 
   // Images panel — mounted after the insert flow so inserts and the
-  // panel share one textarea
+  // panel share the body field
   AdminFigureCaptions.mount(
     document.getElementById('challenge-images-mount'),
-    { textareaId: 'challenge-body' },
+    { editor: function () { return bodyEditor; } },
   );
 
   const mlaSourcesPanel = AdminMlaSources.mount(
     document.getElementById('mla-sources-mount'),
-    { initialSourceIds: [] }
+    { initialSourceIds: [], editor: function () { return bodyEditor; } }
   );
 
   const formattingRefMount = document.createElement('div');
@@ -60,6 +144,7 @@ async function showPage() {
 
   function validate() {
     clearErrors();
+    if (!editorsReady()) return false;
     let valid = true;
     if (!titleInput.value.trim()) {
       showFieldError(titleInput, titleError, 'Title is required.');
@@ -80,8 +165,10 @@ async function showPage() {
     return {
       challenge_title: titleInput.value.trim(),
       slug: slugInput.value.trim(),
-      challenge_summary: document.getElementById('challenge-summary').value.trim() || undefined,
-      challenge_body: document.getElementById('challenge-body').value.trim() || undefined,
+      challenge_summary: documentValue(summaryEditor),
+      challenge_summary_format: documentFormat(summaryEditor),
+      challenge_body: documentValue(bodyEditor),
+      challenge_body_format: documentFormat(bodyEditor),
       challenge_picture: challengePicker ? challengePicker.getValue().image_path || undefined : undefined,
       challenge_picture_alt: challengePicker ? challengePicker.getValue().alt || undefined : undefined,
       challenge_picture_caption: challengePicker ? challengePicker.getValue().caption || undefined : undefined,
@@ -99,6 +186,7 @@ async function showPage() {
     clearErrors();
     submitStatus.textContent = '';
     if (!validate()) { titleInput.focus(); return; }
+    bodyDirty = false;
 
     const payload = buildPayload(publish);
     const btnSave = document.getElementById('btn-save-draft');

@@ -15,6 +15,8 @@ CREATE TABLE evidence (
     title               TEXT NOT NULL,
     slug                TEXT UNIQUE NOT NULL,
     description         TEXT,
+    description_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (description_format IN ('markdown', 'document')),
+    description_plain   TEXT,
     primary_verse       TEXT,
     secondary_verse     TEXT,
     image               TEXT,
@@ -135,7 +137,11 @@ CREATE TABLE challenges (
     academic_popular       TEXT CHECK (academic_popular IN ('academic', 'popular')),
     challenge_title        TEXT,
     challenge_summary      TEXT,
+    challenge_summary_format TEXT NOT NULL DEFAULT 'markdown' CHECK (challenge_summary_format IN ('markdown', 'document')),
+    challenge_summary_plain  TEXT,
     challenge_body         TEXT,
+    challenge_body_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (challenge_body_format IN ('markdown', 'document')),
+    challenge_body_plain   TEXT,
     challenge_picture      TEXT,
     challenge_picture_alt     TEXT,
     challenge_picture_caption TEXT,
@@ -152,6 +158,8 @@ CREATE TABLE responses (
     challenge_id       INTEGER REFERENCES challenges(id) ON DELETE CASCADE,
     response_title     TEXT,
     response_content   TEXT,
+    response_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (response_content_format IN ('markdown', 'document')),
+    response_content_plain  TEXT,
     response_author    TEXT,
     response_date      TEXT,
     response_publisher TEXT,
@@ -173,6 +181,8 @@ CREATE TABLE context_essays (
     slug             TEXT UNIQUE NOT NULL,
     essay_title      TEXT,
     essay_content    TEXT,
+    essay_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
+    essay_content_plain  TEXT,
     essay_author     TEXT,
     essay_date       TEXT,
     essay_publisher  TEXT,
@@ -193,6 +203,8 @@ CREATE TABLE blog_posts (
     blog_title           TEXT,
     blog_date            TEXT,
     blog_content         TEXT,
+    blog_content_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (blog_content_format IN ('markdown', 'document')),
+    blog_content_plain   TEXT,
     hero_image           TEXT,
     hero_image_alt       TEXT,
     blog_thumbnail       TEXT,
@@ -210,6 +222,8 @@ CREATE TABLE historiography (
     slug                  TEXT UNIQUE NOT NULL,
     essay_title           TEXT,
     essay_content         TEXT,
+    essay_content_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
+    essay_content_plain   TEXT,
     essay_author          TEXT,
     essay_date            TEXT,
     essay_publisher       TEXT,
@@ -311,6 +325,10 @@ CREATE TABLE collections (
     slug            TEXT UNIQUE NOT NULL,
     title           TEXT NOT NULL,
     description     TEXT,
+    -- Collections stay plain: the marker records that, and the shadow
+    -- repeats the description for plain-text consumers.
+    description_format TEXT NOT NULL DEFAULT 'markdown' CHECK (description_format IN ('markdown', 'document')),
+    description_plain  TEXT,
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -733,6 +751,22 @@ CREATE TABLE historiography_footnotes (
     content           TEXT NOT NULL
 );
 
+-- The markdown a converted body held before conversion, kept until the
+-- retirement step drops it. One row per converted field; the hash is the
+-- SHA-256 of the original text (empty string for a null body), which
+-- api/scripts/check-rich-text.js verifies.
+CREATE TABLE rich_text_originals (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    table_name      TEXT NOT NULL,
+    record_id       INTEGER NOT NULL,
+    field_name      TEXT NOT NULL,
+    original_format TEXT NOT NULL DEFAULT 'markdown' CHECK (original_format IN ('markdown', 'document')),
+    original_body   TEXT,
+    original_hash   TEXT NOT NULL,
+    converted_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (table_name, record_id, field_name)
+);
+
 -- =====================
 -- ARBOR DIAGRAM
 -- =====================
@@ -892,67 +926,70 @@ CREATE INDEX idx_analytics_session_id      ON analytics (session_id);
 -- =====================
 -- FULL TEXT SEARCH
 -- =====================
+-- Body text is indexed through its plain-text shadow, so a document body
+-- never puts JSON into the index or a search snippet. The models and the
+-- converter maintain the shadow on every save and conversion.
 
 CREATE VIRTUAL TABLE evidence_fts USING fts5(
-    title, description, primary_verse, metadata_keywords,
+    title, description_plain, primary_verse, metadata_keywords,
     content='evidence', content_rowid='id'
 );
 
 CREATE TRIGGER evidence_fts_ai AFTER INSERT ON evidence BEGIN
-    INSERT INTO evidence_fts(rowid, title, description, primary_verse, metadata_keywords)
-    VALUES (new.id, new.title, new.description, new.primary_verse, new.metadata_keywords);
+    INSERT INTO evidence_fts(rowid, title, description_plain, primary_verse, metadata_keywords)
+    VALUES (new.id, new.title, new.description_plain, new.primary_verse, new.metadata_keywords);
 END;
 CREATE TRIGGER evidence_fts_ad AFTER DELETE ON evidence BEGIN
-    INSERT INTO evidence_fts(evidence_fts, rowid, title, description, primary_verse, metadata_keywords)
-    VALUES ('delete', old.id, old.title, old.description, old.primary_verse, old.metadata_keywords);
+    INSERT INTO evidence_fts(evidence_fts, rowid, title, description_plain, primary_verse, metadata_keywords)
+    VALUES ('delete', old.id, old.title, old.description_plain, old.primary_verse, old.metadata_keywords);
 END;
 -- NOTE: evidence_fts_au (AFTER UPDATE) is defined later, after the *_updated_at
 -- triggers, so it fires last. See the "FTS SYNC (AFTER UPDATE)" section below.
 
 CREATE VIRTUAL TABLE responses_fts USING fts5(
-    response_title, response_content, metadata_keywords,
+    response_title, response_content_plain, metadata_keywords,
     content='responses', content_rowid='id'
 );
 
 CREATE TRIGGER responses_fts_ai AFTER INSERT ON responses BEGIN
-    INSERT INTO responses_fts(rowid, response_title, response_content, metadata_keywords)
-    VALUES (new.id, new.response_title, new.response_content, new.metadata_keywords);
+    INSERT INTO responses_fts(rowid, response_title, response_content_plain, metadata_keywords)
+    VALUES (new.id, new.response_title, new.response_content_plain, new.metadata_keywords);
 END;
 CREATE TRIGGER responses_fts_ad AFTER DELETE ON responses BEGIN
-    INSERT INTO responses_fts(responses_fts, rowid, response_title, response_content, metadata_keywords)
-    VALUES ('delete', old.id, old.response_title, old.response_content, old.metadata_keywords);
+    INSERT INTO responses_fts(responses_fts, rowid, response_title, response_content_plain, metadata_keywords)
+    VALUES ('delete', old.id, old.response_title, old.response_content_plain, old.metadata_keywords);
 END;
 -- NOTE: responses_fts_au (AFTER UPDATE) is defined later, after the *_updated_at
 -- triggers, so it fires last. See the "FTS SYNC (AFTER UPDATE)" section below.
 
 CREATE VIRTUAL TABLE context_essays_fts USING fts5(
-    essay_title, essay_content, metadata_keywords,
+    essay_title, essay_content_plain, metadata_keywords,
     content='context_essays', content_rowid='id'
 );
 
 CREATE TRIGGER context_essays_fts_ai AFTER INSERT ON context_essays BEGIN
-    INSERT INTO context_essays_fts(rowid, essay_title, essay_content, metadata_keywords)
-    VALUES (new.id, new.essay_title, new.essay_content, new.metadata_keywords);
+    INSERT INTO context_essays_fts(rowid, essay_title, essay_content_plain, metadata_keywords)
+    VALUES (new.id, new.essay_title, new.essay_content_plain, new.metadata_keywords);
 END;
 CREATE TRIGGER context_essays_fts_ad AFTER DELETE ON context_essays BEGIN
-    INSERT INTO context_essays_fts(context_essays_fts, rowid, essay_title, essay_content, metadata_keywords)
-    VALUES ('delete', old.id, old.essay_title, old.essay_content, old.metadata_keywords);
+    INSERT INTO context_essays_fts(context_essays_fts, rowid, essay_title, essay_content_plain, metadata_keywords)
+    VALUES ('delete', old.id, old.essay_title, old.essay_content_plain, old.metadata_keywords);
 END;
 -- NOTE: context_essays_fts_au (AFTER UPDATE) is defined later, after the
 -- *_updated_at triggers, so it fires last. See "FTS SYNC (AFTER UPDATE)" below.
 
 CREATE VIRTUAL TABLE blog_posts_fts USING fts5(
-    blog_title, blog_content, metadata_keywords,
+    blog_title, blog_content_plain, metadata_keywords,
     content='blog_posts', content_rowid='id'
 );
 
 CREATE TRIGGER blog_posts_fts_ai AFTER INSERT ON blog_posts BEGIN
-    INSERT INTO blog_posts_fts(rowid, blog_title, blog_content, metadata_keywords)
-    VALUES (new.id, new.blog_title, new.blog_content, new.metadata_keywords);
+    INSERT INTO blog_posts_fts(rowid, blog_title, blog_content_plain, metadata_keywords)
+    VALUES (new.id, new.blog_title, new.blog_content_plain, new.metadata_keywords);
 END;
 CREATE TRIGGER blog_posts_fts_ad AFTER DELETE ON blog_posts BEGIN
-    INSERT INTO blog_posts_fts(blog_posts_fts, rowid, blog_title, blog_content, metadata_keywords)
-    VALUES ('delete', old.id, old.blog_title, old.blog_content, old.metadata_keywords);
+    INSERT INTO blog_posts_fts(blog_posts_fts, rowid, blog_title, blog_content_plain, metadata_keywords)
+    VALUES ('delete', old.id, old.blog_title, old.blog_content_plain, old.metadata_keywords);
 END;
 -- NOTE: blog_posts_fts_au (AFTER UPDATE) is defined later, after the
 -- *_updated_at triggers, so it fires last. See "FTS SYNC (AFTER UPDATE)" below.
@@ -1075,47 +1112,47 @@ END;
 
 CREATE TRIGGER evidence_fts_au AFTER UPDATE ON evidence
 WHEN NEW.title IS NOT OLD.title
-   OR NEW.description IS NOT OLD.description
+   OR NEW.description_plain IS NOT OLD.description_plain
    OR NEW.primary_verse IS NOT OLD.primary_verse
    OR NEW.metadata_keywords IS NOT OLD.metadata_keywords
 BEGIN
-    INSERT INTO evidence_fts(evidence_fts, rowid, title, description, primary_verse, metadata_keywords)
-    VALUES ('delete', old.id, old.title, old.description, old.primary_verse, old.metadata_keywords);
-    INSERT INTO evidence_fts(rowid, title, description, primary_verse, metadata_keywords)
-    VALUES (new.id, new.title, new.description, new.primary_verse, new.metadata_keywords);
+    INSERT INTO evidence_fts(evidence_fts, rowid, title, description_plain, primary_verse, metadata_keywords)
+    VALUES ('delete', old.id, old.title, old.description_plain, old.primary_verse, old.metadata_keywords);
+    INSERT INTO evidence_fts(rowid, title, description_plain, primary_verse, metadata_keywords)
+    VALUES (new.id, new.title, new.description_plain, new.primary_verse, new.metadata_keywords);
 END;
 
 CREATE TRIGGER responses_fts_au AFTER UPDATE ON responses
 WHEN NEW.response_title IS NOT OLD.response_title
-   OR NEW.response_content IS NOT OLD.response_content
+   OR NEW.response_content_plain IS NOT OLD.response_content_plain
    OR NEW.metadata_keywords IS NOT OLD.metadata_keywords
 BEGIN
-    INSERT INTO responses_fts(responses_fts, rowid, response_title, response_content, metadata_keywords)
-    VALUES ('delete', old.id, old.response_title, old.response_content, old.metadata_keywords);
-    INSERT INTO responses_fts(rowid, response_title, response_content, metadata_keywords)
-    VALUES (new.id, new.response_title, new.response_content, new.metadata_keywords);
+    INSERT INTO responses_fts(responses_fts, rowid, response_title, response_content_plain, metadata_keywords)
+    VALUES ('delete', old.id, old.response_title, old.response_content_plain, old.metadata_keywords);
+    INSERT INTO responses_fts(rowid, response_title, response_content_plain, metadata_keywords)
+    VALUES (new.id, new.response_title, new.response_content_plain, new.metadata_keywords);
 END;
 
 CREATE TRIGGER context_essays_fts_au AFTER UPDATE ON context_essays
 WHEN NEW.essay_title IS NOT OLD.essay_title
-   OR NEW.essay_content IS NOT OLD.essay_content
+   OR NEW.essay_content_plain IS NOT OLD.essay_content_plain
    OR NEW.metadata_keywords IS NOT OLD.metadata_keywords
 BEGIN
-    INSERT INTO context_essays_fts(context_essays_fts, rowid, essay_title, essay_content, metadata_keywords)
-    VALUES ('delete', old.id, old.essay_title, old.essay_content, old.metadata_keywords);
-    INSERT INTO context_essays_fts(rowid, essay_title, essay_content, metadata_keywords)
-    VALUES (new.id, new.essay_title, new.essay_content, new.metadata_keywords);
+    INSERT INTO context_essays_fts(context_essays_fts, rowid, essay_title, essay_content_plain, metadata_keywords)
+    VALUES ('delete', old.id, old.essay_title, old.essay_content_plain, old.metadata_keywords);
+    INSERT INTO context_essays_fts(rowid, essay_title, essay_content_plain, metadata_keywords)
+    VALUES (new.id, new.essay_title, new.essay_content_plain, new.metadata_keywords);
 END;
 
 CREATE TRIGGER blog_posts_fts_au AFTER UPDATE ON blog_posts
 WHEN NEW.blog_title IS NOT OLD.blog_title
-   OR NEW.blog_content IS NOT OLD.blog_content
+   OR NEW.blog_content_plain IS NOT OLD.blog_content_plain
    OR NEW.metadata_keywords IS NOT OLD.metadata_keywords
 BEGIN
-    INSERT INTO blog_posts_fts(blog_posts_fts, rowid, blog_title, blog_content, metadata_keywords)
-    VALUES ('delete', old.id, old.blog_title, old.blog_content, old.metadata_keywords);
-    INSERT INTO blog_posts_fts(rowid, blog_title, blog_content, metadata_keywords)
-    VALUES (new.id, new.blog_title, new.blog_content, new.metadata_keywords);
+    INSERT INTO blog_posts_fts(blog_posts_fts, rowid, blog_title, blog_content_plain, metadata_keywords)
+    VALUES ('delete', old.id, old.blog_title, old.blog_content_plain, old.metadata_keywords);
+    INSERT INTO blog_posts_fts(rowid, blog_title, blog_content_plain, metadata_keywords)
+    VALUES (new.id, new.blog_title, new.blog_content_plain, new.metadata_keywords);
 END;
 
 CREATE TRIGGER news_articles_fts_au AFTER UPDATE ON news_articles

@@ -60,7 +60,7 @@ function makeElement() {
  * that resolves from `elementsById`, and stub AdminInsertImage/AdminMlaSources
  * globals whose calls are recorded on `calls`.
  */
-function makeSandbox(elementsById) {
+function makeSandbox(elementsById, extras) {
   var warnings = [];
   var calls = { insertImageWire: null, mlaMount: null, figureCaptionsMount: null };
 
@@ -109,6 +109,7 @@ function makeSandbox(elementsById) {
     },
   };
 
+  Object.assign(sandbox, extras || {});
   vm.runInNewContext(utilsSource, sandbox);
 
   return { AdminEditorUtils: sandbox.window.AdminEditorUtils, AdminMlaSources, warnings, calls };
@@ -435,5 +436,62 @@ describe("AdminEditorUtils.wireAutoSlug", () => {
 
     title.type("New title", title);
     assert.equal(slug.value, "published-url");
+  });
+});
+
+// ── mountRichTextEditor ───────────────────────────────────────────────────
+
+describe("AdminEditorUtils.mountRichTextEditor", () => {
+  test("mounts through the wrapper and returns its handle", () => {
+    var mounted = null;
+    var handle = { getValue: function () { return { version: 1, blocks: [] }; } };
+    var { AdminEditorUtils } = makeSandbox(null, {
+      AdminRichTextEditor: {
+        mount: function (container, opts) {
+          mounted = { container, opts };
+          return handle;
+        },
+      },
+    });
+    var container = makeElement();
+    var value = { version: 1, blocks: [{ type: "paragraph", content: [] }] };
+    var result = AdminEditorUtils.mountRichTextEditor(container, {
+      value: value,
+      features: { video: false },
+    });
+    assert.equal(result, handle);
+    assert.equal(mounted.container, container);
+    assert.equal(mounted.opts.value, value);
+    assert.deepEqual(mounted.opts.features, { video: false });
+  });
+
+  test("a missing editor script is a visible error, not a dead field", () => {
+    var { AdminEditorUtils } = makeSandbox();
+    var container = makeElement();
+    var result = AdminEditorUtils.mountRichTextEditor(container, { value: null });
+    assert.equal(result, null);
+    assert.equal(container.children.length, 1);
+    assert.match(container.children[0].textContent, /could not load/);
+  });
+
+  test("Ctrl/Cmd+Enter in the editor runs the save shortcut", () => {
+    var { AdminEditorUtils } = makeSandbox(null, {
+      AdminRichTextEditor: { mount: function () { return {}; } },
+    });
+    var keydown = null;
+    var container = {
+      children: [],
+      appendChild: function (c) { this.children.push(c); return c; },
+      addEventListener: function (type, handler) { if (type === "keydown") keydown = handler; },
+    };
+    var saves = 0;
+    AdminEditorUtils.mountRichTextEditor(container, {
+      value: null,
+      onSaveShortcut: function () { saves += 1; },
+    });
+    keydown({ ctrlKey: true, key: "Enter", preventDefault: function () {} });
+    keydown({ metaKey: true, key: "Enter", preventDefault: function () {} });
+    keydown({ key: "Enter", preventDefault: function () {} });
+    assert.equal(saves, 2);
   });
 });

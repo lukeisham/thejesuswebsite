@@ -6,7 +6,7 @@
 export const name = 'getEssayBySlug';
 
 export const description =
-  'Look up a published contextual essay by its URL slug. Returns the full essay with its content.';
+  'Look up a published contextual essay by its URL slug. Returns the full essay. The body is stated in essay_content_format: a version-1 structured document (essay_content as a JSON object) or, during transition, markdown; essay_content_plain is its plain-text form.';
 
 export const inputSchema = {
   type: 'object',
@@ -54,5 +54,28 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return {
+    content: [{ type: 'text', text: JSON.stringify(statedBody(data), null, 2) }],
+  };
+}
+
+/**
+ * State the body form instead of presenting stored text bare: the format
+ * marker and plain-text shadow travel with the body, and a document body
+ * is returned as the parsed document object, never as markdown-looking
+ * syntax. A markdown body during transition is labelled markdown by its
+ * format marker. Fields the API did not send stay absent; no format is
+ * guessed from content.
+ */
+function statedBody(data) {
+  const out = { ...data };
+  if (out.essay_content_format === 'document' && typeof out.essay_content === 'string') {
+    try {
+      out.essay_content = JSON.parse(out.essay_content);
+    } catch {
+      // An unparseable document stays as stored, labelled by its marker,
+      // rather than being presented as another format.
+    }
+  }
+  return out;
 }

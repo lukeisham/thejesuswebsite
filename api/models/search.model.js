@@ -6,28 +6,35 @@
 const db = require("../config");
 
 // Which entities are searchable and how to join an FTS hit back to a public row.
-// `fts` is the virtual table; `table` the content table it mirrors.
+// `fts` is the virtual table; `table` the content table it mirrors. Body
+// text is indexed through its plain-text shadow (`plainColumn`, where the
+// type has one), so a snippet can never carry document JSON or markdown
+// syntax; schema.sql defines the indexes that way.
 const SEARCHABLE = {
   evidence: {
     fts: "evidence_fts",
     table: "evidence",
     titleColumn: "title",
+    plainColumn: "description_plain",
     thumbnailColumn: "thumbnail_path",
   },
   responses: {
     fts: "responses_fts",
     table: "responses",
     titleColumn: "response_title",
+    plainColumn: "response_content_plain",
   },
   essays: {
     fts: "context_essays_fts",
     table: "context_essays",
     titleColumn: "essay_title",
+    plainColumn: "essay_content_plain",
   },
   blog: {
     fts: "blog_posts_fts",
     table: "blog_posts",
     titleColumn: "blog_title",
+    plainColumn: "blog_content_plain",
     thumbnailColumn: "blog_thumbnail",
   },
   news: {

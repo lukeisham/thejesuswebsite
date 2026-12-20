@@ -9,6 +9,10 @@ window.AdminFormBuilder = {};
 
 var AdminFormBuilder = window.AdminFormBuilder;
 
+// Rich-text fields by id, so getFieldValue/setFieldValue reach the editor
+// handle the same way they reach an input's value.
+var richTextFields = {};
+
 function buildFieldShell(opts) {
   var div = document.createElement("div");
   div.className = "admin-form-group";
@@ -170,13 +174,89 @@ AdminFormBuilder.addSelectField = function (container, opts) {
 };
 
 /**
- * Read a field's value by id. Checkboxes return a boolean; everything else
- * returns the raw string `.value`.
+ * Append a labeled rich-text editor field, beside addTextarea. The editor
+ * surface carries spellcheck and lang="en-AU" (D-014); the label, hint and
+ * error wiring match the other fields. A missing editor script shows a
+ * visible error in the field, never a dead field.
+ *
+ * @param {HTMLElement} container
+ * @param {{id: string, label: string, required?: boolean, hint?: string,
+ *   placeholder?: string, value?: object|string|null,
+ *   features?: object|string[], onChange?: function, editorOpts?: object}} opts
+ *   `editorOpts` passes through to AdminRichTextEditor.mount (citation
+ *   state, picture insert, toasts).
+ * @returns {HTMLElement|null} the field's wrapping div, with the editor
+ *   handle on its `richTextEditor` property
+ */
+AdminFormBuilder.addRichTextField = function (container, opts) {
+  opts = opts || {};
+  if (!container || !opts.id) {
+    console.warn(
+      "AdminFormBuilder.addRichTextField: container and opts.id are required.",
+    );
+    return null;
+  }
+
+  var div = buildFieldShell(opts);
+  div.classList.add("admin-rich-text-field");
+  var hintId = opts.id + "-hint";
+  var errId = opts.id + "-error";
+
+  var host = document.createElement("div");
+  host.id = opts.id;
+  host.setAttribute("aria-describedby", hintId + " " + errId);
+  div.appendChild(host);
+
+  appendHintAndError(div, opts);
+  container.appendChild(div);
+
+  if (typeof AdminRichTextEditor === "undefined") {
+    console.error(
+      "AdminFormBuilder.addRichTextField: AdminRichTextEditor is not loaded.",
+    );
+    var box = document.createElement("div");
+    box.className = "rich-text-editor__error";
+    box.setAttribute("role", "alert");
+    box.textContent =
+      "The editor could not load: the editor script is missing from this " +
+      "page. Reload the page; do not save this record until the text is visible.";
+    host.appendChild(box);
+    div.richTextEditor = null;
+    return div;
+  }
+
+  var editor = AdminRichTextEditor.mount(host, Object.assign({}, opts.editorOpts, {
+    value: opts.value,
+    features: opts.features,
+    label: opts.label,
+    placeholder: opts.placeholder,
+    onChange: opts.onChange,
+  }));
+  div.richTextEditor = editor;
+  richTextFields[opts.id] = editor;
+  return div;
+};
+
+/**
+ * The editor handle for a rich-text field built by addRichTextField.
  *
  * @param {string} id
- * @returns {string|boolean|undefined}
+ * @returns {object|null}
+ */
+AdminFormBuilder.getRichTextEditor = function (id) {
+  return richTextFields[id] || null;
+};
+
+/**
+ * Read a field's value by id. Checkboxes return a boolean, rich-text fields
+ * return the document object, everything else returns the raw string
+ * `.value`.
+ *
+ * @param {string} id
+ * @returns {string|boolean|object|undefined}
  */
 AdminFormBuilder.getFieldValue = function (id) {
+  if (richTextFields[id]) return richTextFields[id].getValue();
   var el = document.getElementById(id);
   if (!el) {
     console.warn("AdminFormBuilder.getFieldValue: no element with id #" + id);
@@ -187,13 +267,17 @@ AdminFormBuilder.getFieldValue = function (id) {
 };
 
 /**
- * Write a field's value by id. Checkboxes take a boolean; everything else
- * takes the raw string `.value`.
+ * Write a field's value by id. Checkboxes take a boolean, rich-text fields
+ * take a document, everything else takes the raw string `.value`.
  *
  * @param {string} id
- * @param {string|boolean} value
+ * @param {string|boolean|object} value
  */
 AdminFormBuilder.setFieldValue = function (id, value) {
+  if (richTextFields[id]) {
+    richTextFields[id].setValue(value);
+    return;
+  }
   var el = document.getElementById(id);
   if (!el) {
     console.warn("AdminFormBuilder.setFieldValue: no element with id #" + id);
@@ -217,6 +301,11 @@ AdminFormBuilder.clearFieldErrors = function (ids) {
       errEl.style.display = "none";
       errEl.textContent = "";
     }
-    if (input) input.classList.remove("admin-input--error");
+    if (input) {
+      input.classList.remove("admin-input--error");
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.remove("admin-rich-text-field--error");
+      }
+    }
   });
 };

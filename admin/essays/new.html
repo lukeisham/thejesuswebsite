@@ -5,12 +5,20 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>New Essay — Admin</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
+        <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
+        <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-new-forms.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
         <script defer src="../assets/js/admin-layout.js"></script>
+        <!-- Rich-text editor scripts, editor pages only, in this order: vendored library, table, paste, wrapper, then the shared editor helpers. -->
+        <script defer src="../assets/vendor/prosemirror/prosemirror.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-table.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-paste.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-editor.js?v=1"></script>
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-editor-scaffold.js"></script>
         <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
@@ -99,18 +107,16 @@
                                     for="essay-content"
                                     >Essay Content</label
                                 >
-                                <textarea
-                                    class="admin-textarea"
+                                <!-- The rich-text editor mounts into this host. -->
+                                <div
+                                    class="admin-rich-text-field"
                                     id="essay-content"
-                                    spellcheck="true"
-                                    name="essay_content"
-                                    rows="20"
                                     aria-describedby="content-hint"
-                                    placeholder="Write your essay here…"
-                                ></textarea>
+                                ></div>
                                 <span class="admin-form-hint" id="content-hint"
-                                    >The full essay body. Supports plain text
-                                    and HTML.</span
+                                    >The full essay body. Write in the editor:
+                                    headings, bold, italic, highlight, links, lists, block quotes and tables, with citations, footnotes and
+                                    figures inserted from the panels.</span
                                 >
                             
                             <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm aimg-insert-btn" id="insert-image-btn">Insert Image</button>
@@ -218,11 +224,71 @@
                     );
                 if (!ok) return;
 
-                AdminInsertImage.wire("#insert-image-btn", "#essay-content");
+                AdminInsertImage.wireRichText("#insert-image-btn", function () { return bodyEditor; });
 
                 const titleInput = document.getElementById("essay-title");
                 const slugInput = document.getElementById("essay-slug");
                 const contentInput = document.getElementById("essay-content");
+                // A new body is a structured document: JSON text in the body
+                // column plus its format marker. The shared mount fills the host
+                // element with the editor; a missing editor is a visible
+                // error and blocks saving, never a silent plain-text field.
+                var bodyEditor = null;
+                var bodyDirty = false;
+                function markBodyDirty() {
+                    bodyDirty = true;
+                }
+                window.addEventListener("beforeunload", function (event) {
+                    if (bodyDirty) {
+                        event.preventDefault();
+                        event.returnValue = "";
+                    }
+                });
+                ["btn-save-draft", "btn-publish"].forEach(function (id) {
+                    var btn = document.getElementById(id);
+                    if (btn) btn.addEventListener("click", function () { bodyDirty = false; });
+                });
+                if (typeof AdminEditorUtils.mountRichTextEditor === "function") {
+                    bodyEditor = AdminEditorUtils.mountRichTextEditor(contentInput, {
+                        value: { version: 1, blocks: [] },
+                        features: { video: false },
+                        onChange: markBodyDirty,
+                    });
+                } else {
+                    formError.textContent =
+                        "The rich-text editor failed to load. Reload the page before writing.";
+                    formError.style.display = "block";
+                }
+                function documentHasContent(node) {
+                    if (!node || typeof node !== "object") return false;
+                    if (typeof node.text === "string" && node.text.trim()) return true;
+                    if (["figure", "video", "table", "pullQuote"].indexOf(node.type) !== -1) return true;
+                    return Object.keys(node).some(function (key) {
+                        return documentHasContent(node[key]);
+                    });
+                }
+                function bodyDocument() {
+                    return bodyEditor ? bodyEditor.getValue() : null;
+                }
+                function bodyIsEmpty() {
+                    if (bodyEditor && typeof bodyEditor.isEmpty === "function") return bodyEditor.isEmpty();
+                    return !documentHasContent(bodyDocument());
+                }
+                function bodyEditorReady() {
+                    if (bodyEditor && !bodyEditor.error) return true;
+                    formError.textContent =
+                        "The rich-text editor failed to load. Reload the page before saving.";
+                    formError.style.display = "block";
+                    return false;
+                }
+                // An empty new body posts neither the field nor its format marker.
+                function bodyValue() {
+                    return bodyIsEmpty() ? undefined : JSON.stringify(bodyDocument());
+                }
+                function bodyFormat() {
+                    return bodyIsEmpty() ? undefined : "document";
+                }
+
 
                 const submitStatus = document.getElementById("submit-status");
                 const titleError = document.getElementById("title-error");
@@ -236,14 +302,14 @@
                 var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                     sidebar,
                     [],
-                    { sourcesPanel: AdminMlaSources },
+                    { sourcesPanel: AdminMlaSources, editor: function () { return bodyEditor; } },
                 );
-                AdminEditorUtils.mountFigureCaptionsPanel(
-                    sidebar,
-                    "essay-content",
-                );
+                AdminEditorUtils.mountFigureCaptionsPanel(sidebar, {
+                    editor: function () { return bodyEditor; },
+                });
 
                 function validate() {
+                    if (!bodyEditorReady()) return false;
                     var valid = AdminEditorUtils.validate(formError, [
                         {
                             input: titleInput,
@@ -265,7 +331,8 @@
                     return {
                         essay_title: titleInput.value.trim(),
                         slug: slugInput.value.trim(),
-                        essay_content: contentInput.value.trim() || undefined,
+                        essay_content: bodyValue(),
+                        essay_content_format: bodyFormat(),
                         metadata_keywords:
                             document
                                 .getElementById("essay-keywords")

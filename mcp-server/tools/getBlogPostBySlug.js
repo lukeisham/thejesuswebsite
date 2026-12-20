@@ -6,7 +6,7 @@
 export const name = 'getBlogPostBySlug';
 
 export const description =
-  'Look up a published blog post by its URL slug. Returns the full post with its content and metadata.';
+  'Look up a published blog post by its URL slug. Returns the full post with its metadata. The body is stated in blog_content_format: a version-1 structured document (blog_content as a JSON object) or, during transition, markdown; blog_content_plain is its plain-text form.';
 
 export const inputSchema = {
   type: 'object',
@@ -53,5 +53,28 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return {
+    content: [{ type: 'text', text: JSON.stringify(statedBody(data), null, 2) }],
+  };
+}
+
+/**
+ * State the body form instead of presenting stored text bare: the format
+ * marker and plain-text shadow travel with the body, and a document body
+ * is returned as the parsed document object, never as markdown-looking
+ * syntax. A markdown body during transition is labelled markdown by its
+ * format marker. Fields the API did not send stay absent; no format is
+ * guessed from content.
+ */
+function statedBody(data) {
+  const out = { ...data };
+  if (out.blog_content_format === 'document' && typeof out.blog_content === 'string') {
+    try {
+      out.blog_content = JSON.parse(out.blog_content);
+    } catch {
+      // An unparseable document stays as stored, labelled by its marker,
+      // rather than being presented as another format.
+    }
+  }
+  return out;
 }

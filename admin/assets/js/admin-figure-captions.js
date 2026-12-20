@@ -1,11 +1,14 @@
-// "Images in this post" caption-editing panel — renders one row per
-// [figure] shortcode already in a content textarea, lets the author edit
-// caption/alignment or remove the image, and writes changes back into the
-// textarea via the shared AdminFigureShortcodes module.
+// "Images in this post" panel — one row per picture in the body, editing
+// caption, alt text, credit and alignment, or removing the picture.
+//
+// With a rich-text editor handle the rows are the document's figure nodes,
+// edited through the wrapper (never by mutating the library model, and with
+// no shortcode splicing). Without one it keeps the older behaviour for
+// pages not yet on the editor: one row per [figure] shortcode in a content
+// textarea, written back via AdminFigureShortcodes, which must then be
+// loaded before this script.
 //
 // Used by: blog editor. It is generic, so other editors can mount it too (SR-4).
-//
-// Note: admin-figure-shortcodes.js MUST be loaded before this script.
 
 // Runs as a classic script in the browser (window is the global) and via
 // node --test under CommonJS (no window) — fall back to `global` there, so
@@ -65,11 +68,43 @@ AdminFigureCaptions.buildRowViewModels = buildRowViewModels;
 AdminFigureCaptions.createDebouncer = createDebouncer;
 
 /**
- * Mount the panel into `container`, tracking the textarea identified by
+ * One row view-model per figure node, in document order. Pure — no DOM.
+ * Caption, alt and credit keep null (inherit the registry value) apart
+ * from "" (explicitly blank); the inputs show "" for both and the panel
+ * writes back what the author leaves, so clearing a field is an explicit
+ * blank that wins over the registry.
+ *
+ * @param {Array<object>} figures  figure fields from the editor handle
+ * @returns {Array<object>}
+ */
+function buildFigureRowViewModels(figures) {
+  return (figures || []).map(function (figure, index) {
+    return {
+      index: index,
+      captionId: "afig-caption-" + index,
+      altId: "afig-alt-" + index,
+      creditId: "afig-credit-" + index,
+      alignId: "afig-align-" + index,
+      pictureId: figure.pictureId === undefined ? null : figure.pictureId,
+      src: figure.src,
+      caption: figure.caption === undefined ? null : figure.caption,
+      alt: figure.alt === undefined ? null : figure.alt,
+      credit: figure.credit === undefined ? null : figure.credit,
+      align: figure.align || null,
+      size: figure.size || null,
+    };
+  });
+}
+
+AdminFigureCaptions.buildFigureRowViewModels = buildFigureRowViewModels;
+
+/**
+ * Mount the panel into `container`. With opts.editor the rows track the
+ * editor's figure nodes; otherwise they track the textarea identified by
  * opts.textareaId.
  *
  * @param {Element} container
- * @param {{ textareaId: string }} opts
+ * @param {{ textareaId?: string, editor?: object|function(): object }} opts
  * @returns {{ rescan: function }|null}
  */
 AdminFigureCaptions.mount = function (container, opts) {
@@ -81,6 +116,8 @@ AdminFigureCaptions.mount = function (container, opts) {
     );
     return null;
   }
+
+  if (opts.editor) return mountEditorPanel(container, opts);
 
   var textarea = document.getElementById(opts.textareaId);
   if (!textarea) {
@@ -244,6 +281,136 @@ AdminFigureCaptions.mount = function (container, opts) {
 
   return { rescan: render };
 };
+
+// Editor mode: rows edit figure nodes through the wrapper commands.
+function mountEditorPanel(container, opts) {
+  function editorHandle() {
+    var editor = typeof opts.editor === "function" ? opts.editor() : opts.editor;
+    return editor && !editor.error ? editor : null;
+  }
+
+  var list = document.createElement("div");
+  list.className = "afig-caption-list";
+  container.appendChild(list);
+
+  function labelledField(labelText, id, value, spellcheck) {
+    var wrap = document.createElement("div");
+    var label = document.createElement("label");
+    label.className = "admin-form-group__label";
+    label.setAttribute("for", id);
+    label.textContent = labelText;
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "admin-input";
+    input.spellcheck = spellcheck;
+    if (spellcheck) input.setAttribute("lang", "en-AU");
+    input.id = id;
+    input.value = value || "";
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    return { wrap: wrap, input: input };
+  }
+
+  function buildRow(viewModel) {
+    var index = viewModel.index;
+    var row = document.createElement("div");
+    row.className = "afig-caption-row";
+
+    var thumb = document.createElement("img");
+    thumb.className = "afig-caption-row__thumb";
+    thumb.src = viewModel.src;
+    thumb.alt = viewModel.alt || "Image " + (index + 1) + " in this post";
+    thumb.loading = "lazy";
+    row.appendChild(thumb);
+
+    var fields = document.createElement("div");
+    fields.className = "afig-caption-row__fields";
+    row.appendChild(fields);
+
+    var caption = labelledField("Caption", viewModel.captionId, viewModel.caption, true);
+    var alt = labelledField("Alt text", viewModel.altId, viewModel.alt, true);
+    var credit = labelledField("Credit", viewModel.creditId, viewModel.credit, false);
+    fields.appendChild(caption.wrap);
+    fields.appendChild(alt.wrap);
+    fields.appendChild(credit.wrap);
+
+    var alignLabel = document.createElement("label");
+    alignLabel.className = "admin-form-group__label";
+    alignLabel.setAttribute("for", viewModel.alignId);
+    alignLabel.textContent = "Alignment";
+    var alignSelect = document.createElement("select");
+    alignSelect.className = "admin-input";
+    alignSelect.id = viewModel.alignId;
+    [
+      { value: "", label: "None (in the text flow)" },
+      { value: "left", label: "Left" },
+      { value: "right", label: "Right" },
+    ].forEach(function (opt) {
+      var optionEl = document.createElement("option");
+      optionEl.value = opt.value;
+      optionEl.textContent = opt.label;
+      if ((viewModel.align || "") === opt.value) optionEl.selected = true;
+      alignSelect.appendChild(optionEl);
+    });
+    fields.appendChild(alignLabel);
+    fields.appendChild(alignSelect);
+
+    function commit() {
+      var editor = editorHandle();
+      if (!editor) return;
+      editor.updateFigure(index, {
+        caption: caption.input.value,
+        alt: alt.input.value,
+        credit: credit.input.value,
+        align: alignSelect.value || null,
+      });
+    }
+    [caption.input, alt.input, credit.input].forEach(function (input) {
+      input.addEventListener("change", commit);
+      input.addEventListener("blur", commit);
+    });
+    alignSelect.addEventListener("change", commit);
+
+    var removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "admin-btn admin-btn--danger admin-btn--sm";
+    removeBtn.textContent = "Remove image";
+    removeBtn.addEventListener("click", function () {
+      var editor = editorHandle();
+      if (editor) editor.removeFigure(index);
+      render();
+    });
+    fields.appendChild(removeBtn);
+
+    return row;
+  }
+
+  function render() {
+    var editor = editorHandle();
+    var viewModels = buildFigureRowViewModels(editor ? editor.listFigures() : []);
+    while (list.firstChild) list.removeChild(list.firstChild);
+    if (!viewModels.length) {
+      var empty = document.createElement("p");
+      empty.className = "afig-caption-empty";
+      empty.textContent =
+        "No images in this post yet — use Picture on the toolbar to add one.";
+      list.appendChild(empty);
+      return;
+    }
+    viewModels.forEach(function (viewModel) {
+      list.appendChild(buildRow(viewModel));
+    });
+  }
+
+  var editor = editorHandle();
+  if (editor && typeof editor.addChangeListener === "function") {
+    var scheduleRescan = createDebouncer(render, RESCAN_DEBOUNCE_MS);
+    editor.addChangeListener(scheduleRescan);
+  }
+  render();
+
+  return { rescan: render };
+}
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = AdminFigureCaptions;

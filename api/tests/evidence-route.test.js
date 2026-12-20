@@ -221,3 +221,58 @@ describe("evidence: resource lists", () => {
     assert.equal(testDb.prepare("SELECT COUNT(*) AS n FROM evidence WHERE slug = 'refused'").get().n, 0);
   });
 });
+
+describe("coded rich-text errors surface as 400s naming the field", () => {
+  test("POST with an unsupported document version returns 400 E-INPUT-052", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: {
+        title: "Rich version",
+        slug: "rich-version",
+        description: { version: 2, blocks: [] },
+        description_format: "document",
+      },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-052");
+    assert.equal(result.body.error.context.field, "description.version");
+    assert.equal(result.body.error.context.path, "version");
+  });
+
+  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+    const created = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: { title: "Rich format", slug: "rich-format", description: "Plain words." },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(created.status, 201);
+
+    const result = await request(createApp(), {
+      method: "PUT",
+      path: `/evidence/${created.body.id}`,
+      body: { description_format: "document" },
+      headers: { cookie: authCookie() },
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.code, "E-INPUT-051");
+    assert.equal(result.body.error.context.field, "description");
+    assert.match(result.body.error.context.reason, /format change without a body/);
+  });
+
+  test("POST with a bad document and no session cookie returns 401", async () => {
+    const result = await request(createApp(), {
+      method: "POST",
+      path: "/evidence",
+      body: {
+        title: "Rich anon",
+        slug: "rich-anon",
+        description: { version: 2, blocks: [] },
+        description_format: "document",
+      },
+    });
+    assert.equal(result.status, 401);
+  });
+});

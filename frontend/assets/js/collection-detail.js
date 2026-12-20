@@ -51,7 +51,8 @@ function renderBreadcrumbs(collection) {
   `;
 }
 
-// The description is plain text: a blank line starts a paragraph. Each block
+// Collections stay plain-with-video (outside the document scope): the
+// description is plain text, a blank line starts a paragraph. Each block
 // goes in with textContent, so nothing in it is parsed as HTML (JS-6).
 function renderDescription(description) {
   if (!$description) return;
@@ -67,8 +68,14 @@ function renderDescription(description) {
 }
 
 function evidenceItem(record) {
-  // renderExcerpt escapes the text itself, so raw() keeps it from a second escape.
-  const excerpt = renderExcerpt(record.description, EXCERPT_LENGTH);
+  // An evidence description may be a document; its plain-text shadow is
+  // the excerpt source, never the document JSON. renderExcerpt escapes
+  // the text itself, so raw() keeps it from a second escape.
+  const excerpt = record.description_plain
+    ? renderExcerpt(record.description_plain, EXCERPT_LENGTH, { plain: true })
+    : renderExcerpt(record.description, EXCERPT_LENGTH, {
+        format: record.description_format || null,
+      });
   return html`<li class="collection-evidence__item">
     <a href="/evidence/${encodeURIComponent(record.slug)}">${record.title}</a>
     ${excerpt ? html`<p>${raw(excerpt)}</p>` : ""}

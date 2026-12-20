@@ -64,6 +64,151 @@ describe("footnotes.js: ids and return links", () => {
   }
 });
 
+// ── Rich-text renderer (rows 2 to 4) ─────────────────────────────────────────
+// Each check is a pure function of file texts, so the fail-proof block can
+// feed it a broken copy and watch it refuse.
+
+const RENDERER = "frontend/assets/js/utils/rich-text.js";
+const VALIDATOR = "api/lib/rich-text-document.js";
+const MARKERS = "frontend/assets/js/utils/content-markers.js";
+const TRANSITION = new Set([
+  "frontend/assets/js/utils/markdown.js",
+  "frontend/assets/js/utils/content-markers.js",
+]);
+
+function listLiteral(text, name) {
+  const m = new RegExp(`${name}\\s*=\\s*(?:new Set\\()?\\[([\\s\\S]*?)\\]`).exec(text);
+  return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : null;
+}
+const sorted = (list) => [...list].sort();
+const sameSet = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+
+/** Case labels of one switch function, hyphenated legacy spellings folded. */
+function switchCases(text, fnName) {
+  const start = text.indexOf(`function ${fnName}(`);
+  if (start === -1) return null;
+  const body = text.slice(start, text.indexOf("\nfunction ", start + 1));
+  const alias = { "pull-quote": "pullQuote", "bullet-list": "bulletList",
+    "ordered-list": "orderedList", "hard-break": "hardBreak" };
+  return [...new Set([...body.matchAll(/case "([^"]+)":/g)]
+    .map((x) => alias[x[1]] || x[1]))];
+}
+
+/** Row 3: renderer and validator hold the same block, inline and mark lists. */
+function rendererListsEqual(rendererText, validatorText) {
+  const blocks = switchCases(rendererText, "renderBlock");
+  const inline = switchCases(rendererText, "renderInlineNode");
+  const marks = listLiteral(rendererText, "includes") ||
+    (rendererText.match(/\[("bold", "italic", "highlight", "link")\]/) || [])[1]
+      ?.split(", ").map((s) => s.replace(/"/g, ""));
+  return blocks !== null && inline !== null && Array.isArray(marks) &&
+    sameSet(blocks, listLiteral(validatorText, "BLOCK_TYPES")) &&
+    sameSet(inline, listLiteral(validatorText, "INLINE_TYPES")) &&
+    sameSet(marks, listLiteral(validatorText, "MARK_TYPES"));
+}
+
+/** Row 2: the manuscript badge rule lives in the renderer now. */
+function manuscriptBadge(text) {
+  return text.includes("/resources/manuscripts.html#manuscript-") &&
+    text.includes("manuscript_title") &&
+    text.includes("manuscript_number") &&
+    text.includes("published_draft");
+}
+
+/** Row 4: renderMarkdown is called only from the transition files. */
+function markdownCallsOutsideTransition(files) {
+  return files.filter(([file, text]) => {
+    if (TRANSITION.has(file)) return false;
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    return /\brenderMarkdown\s*\(/.test(code);
+  }).map(([file]) => file);
+}
+
+/** Row 3: no stored body text is inserted as raw HTML. */
+function rawBodyInsertion(files) {
+  return files.filter(([, text]) =>
+    /\.innerHTML\s*=\s*(?:body|text|value|record|description|content)\b/.test(text) ||
+    /\.innerHTML\s*=\s*\w+\.(?:essay_content|blog_content|response_content|challenge_body|challenge_summary|description)\b/.test(text),
+  ).map(([file]) => file);
+}
+
+function walkFiles(rel, exts) {
+  const out = [];
+  for (const name of fs.readdirSync(path.join(REPO, rel))) {
+    const child = `${rel}/${name}`;
+    if (fs.statSync(path.join(REPO, child)).isDirectory()) {
+      if (name !== "tests" && name !== "node_modules") out.push(...walkFiles(child, exts));
+    } else if (exts.some((e) => name.endsWith(e))) out.push(child);
+  }
+  return out;
+}
+
+describe(`${GUIDE} row 2: manuscript badge`, () => {
+  test("rich-text.js links a manuscript badge to its entry anchor", () => {
+    assert.ok(manuscriptBadge(read(RENDERER)),
+      `${GUIDE} row 2: ${RENDERER} lacks the manuscript entry anchor rule.`);
+  });
+  test("a badge with no entry anchor is rejected", () => {
+    assert.ok(!manuscriptBadge(read(RENDERER).replaceAll("/resources/manuscripts.html#manuscript-", "/elsewhere#")));
+  });
+});
+
+describe(`${GUIDE} rows 3 and 4: document renderer and dual-read`, () => {
+  test("row 3: block, inline and mark lists equal across renderer and validator", () => {
+    assert.ok(rendererListsEqual(read(RENDERER), read(VALIDATOR)),
+      `${GUIDE} row 3: ${RENDERER} lists differ from ${VALIDATOR}.`);
+  });
+
+  test("row 4: no renderMarkdown call outside the transition files", () => {
+    const files = [...walkFiles("frontend", [".js", ".html"]),
+      ...walkFiles("admin", [".js", ".html"])]
+      .filter((f) => !f.includes("/vendor/"))
+      .map((f) => [f, read(f)]);
+    assert.ok(files.length > 50, "The scan found too few files.");
+    assert.deepEqual(markdownCallsOutsideTransition(files), [],
+      `${GUIDE} row 4: renderMarkdown called outside the transition files.`);
+  });
+
+  test("row 3: no raw HTML insertion of body text", () => {
+    const files = walkFiles("frontend/assets/js", [".js"]).map((f) => [f, read(f)]);
+    assert.deepEqual(rawBodyInsertion(files), [],
+      `${GUIDE} row 3: stored body text inserted as raw HTML.`);
+    assert.ok(!read(RENDERER).includes(".innerHTML"),
+      `${GUIDE} row 3: ${RENDERER} must build escaped strings, never assign innerHTML.`);
+  });
+
+  test("row 4: dual-read takes the format from the record marker", () => {
+    const text = read(MARKERS);
+    assert.ok(text.includes('options.format === "document"') &&
+      text.includes("renderRichText(text, options)"),
+      `${GUIDE} row 4: ${MARKERS} does not dual-read by declared format.`);
+  });
+});
+
+describe(`${GUIDE} rows 3 and 4: each scan can fail`, () => {
+  test("a block dropped from the renderer is rejected", () => {
+    const broken = read(RENDERER).replace('case "pullQuote":', 'case "pullQuotex":');
+    assert.ok(rendererListsEqual(read(RENDERER), read(VALIDATOR)));
+    assert.ok(!rendererListsEqual(broken, read(VALIDATOR)));
+  });
+
+  test("a renderMarkdown call in a detail page is rejected", () => {
+    const files = [["frontend/assets/js/essay-detail.js", "el.innerHTML = renderMarkdown(body);"]];
+    assert.deepEqual(markdownCallsOutsideTransition(files),
+      ["frontend/assets/js/essay-detail.js"]);
+    assert.deepEqual(markdownCallsOutsideTransition(
+      [["frontend/assets/js/utils/content-markers.js", "renderMarkdown(text)"]]), []);
+  });
+
+  test("raw body insertion is rejected", () => {
+    assert.deepEqual(rawBodyInsertion(
+      [["frontend/assets/js/essay-detail.js", "$body.innerHTML = essay.essay_content;"]]),
+      ["frontend/assets/js/essay-detail.js"]);
+    assert.deepEqual(rawBodyInsertion(
+      [["frontend/assets/js/essay-detail.js", "$body.innerHTML = htmlContent;"]]), []);
+  });
+});
 // ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
@@ -78,15 +223,10 @@ const lineMs = (text, needle) => {
 const msgMs = (rule, file, text, needle) =>
   `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
 
-const MS_MARKERS = "frontend/assets/js/utils/content-markers.js";
-const manuscriptBadge = (text) =>
-  text.includes("/resources/manuscripts.html#manuscript-") &&
-  text.includes("manuscript_title") &&
-  text.includes("manuscript_number") &&
-  text.includes("published_draft");
+const MS_MARKERS = "frontend/assets/js/utils/rich-text.js";
 
 describe(`${GUIDE} row 2: manuscript badge`, () => {
-  test("content-markers.js links a manuscript badge to its entry anchor", () => {
+  test("rich-text.js links a manuscript badge to its entry anchor", () => {
     const text = readMs(MS_MARKERS);
     assert.ok(manuscriptBadge(text), msgMs("row 2", MS_MARKERS, text, "/resources/manuscripts.html#manuscript-"));
   });

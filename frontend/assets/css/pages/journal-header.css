@@ -131,3 +131,26 @@
 .journal-header p {
   color: var(--text-secondary);
 }
+
+/* -------------------------------------------------------------------------
+   Print — title block, abstract and keywords, no background fills.
+   The manuscript page itself is owned by pages/journal-print.css.
+   ------------------------------------------------------------------------- */
+
+@media print {
+  .journal-title-block {
+    text-align: center;
+    padding: 0;
+  }
+
+  .journal-abstract {
+    background: none;
+    border: none;
+    border-radius: 0;
+    max-width: none;
+  }
+
+  .journal-keywords {
+    max-width: none;
+  }
+}

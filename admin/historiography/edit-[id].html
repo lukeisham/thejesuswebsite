@@ -5,12 +5,20 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Edit Historiography Article — Admin</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
+        <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
+        <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-shared-forms.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
         <script defer src="../assets/js/admin-layout.js"></script>
+        <!-- Rich-text editor scripts, editor pages only, in this order: vendored library, table, paste, wrapper, then the shared editor helpers. -->
+        <script defer src="../assets/vendor/prosemirror/prosemirror.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-table.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-paste.js?v=1"></script>
+        <script defer src="../assets/js/admin-rich-text-editor.js?v=1"></script>
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-editor-scaffold.js"></script>
         <script defer src="../assets/js/admin-form-builder.js"></script>
@@ -134,13 +142,97 @@
                             maxLength: 2000,
                             value: data.abstract || "",
                         });
-                        AdminFormBuilder.addTextarea(contentCard, {
-                            id: "historiography-content",
-                            label: "Article Content",
-                            placeholder: "Write your article here…",
-                            hint: "The full article body.",
-                            value: data.essay_content || "",
+                        // A document body mounts the rich-text editor. A body that is
+                        // not yet converted stays Markdown in its textarea under a
+                        // banner, and saving keeps its format marker unchanged: no
+                        // lossy conversion happens by opening the editor.
+                        var bodyIsDocument = data.essay_content_format === "document";
+                        var bodyDocumentValue = null;
+                        var bodyUnreadable = false;
+                        if (bodyIsDocument) {
+                            try {
+                                bodyDocumentValue = JSON.parse(data.essay_content || "{}");
+                            } catch (err) {
+                                bodyIsDocument = false;
+                                bodyUnreadable = true;
+                            }
+                        }
+                        var bodyEditor = null;
+                        var bodyDirty = false;
+                        function markBodyDirty() {
+                            bodyDirty = true;
+                        }
+                        window.addEventListener("beforeunload", function (event) {
+                            if (bodyDirty) {
+                                event.preventDefault();
+                                event.returnValue = "";
+                            }
                         });
+                        if (bodyIsDocument) {
+                            if (typeof AdminFormBuilder.addRichTextField === "function") {
+                                var bodyField = AdminFormBuilder.addRichTextField(contentCard, {
+                                    id: "historiography-content",
+                                    label: "Article Content",
+                                    placeholder: "Write your article here…",
+                                    hint: "The full article body. Write in the editor: headings, bold, italic, highlight, links, lists, block quotes and tables, with citations, footnotes and figures inserted from the panels.",
+                                    value: bodyDocumentValue,
+                                    features: { video: false },
+                                    onChange: markBodyDirty,
+                                });
+                                bodyEditor = bodyField ? bodyField.richTextEditor : null;
+                            }
+                            if (!bodyEditor) {
+                                formError.textContent =
+                                    "The rich-text editor failed to load. Reload the page before editing.";
+                                formError.style.display = "block";
+                            }
+                        } else {
+                            var bodyBanner = document.createElement("div");
+                            bodyBanner.className = "admin-form-hint";
+                            bodyBanner.setAttribute("role", "note");
+                            bodyBanner.textContent = bodyUnreadable
+                                ? "Not yet converted: this body could not be read as a document, so it is shown as stored text below. Saving keeps its format unchanged."
+                                : "Not yet converted: this body is still Markdown. Edit it as Markdown below; saving keeps its format unchanged until conversion.";
+                            contentCard.appendChild(bodyBanner);
+                            AdminFormBuilder.addTextarea(contentCard, {
+                                id: "historiography-content",
+                                label: "Article Content",
+                                placeholder: "Write your article here…",
+                                hint: "Markdown, not yet converted to the rich-text editor.",
+                                value: data.essay_content || "",
+                            });
+                        }
+                        function documentHasContent(node) {
+                            if (!node || typeof node !== "object") return false;
+                            if (typeof node.text === "string" && node.text.trim()) return true;
+                            if (["figure", "video", "table", "pullQuote"].indexOf(node.type) !== -1) return true;
+                            return Object.keys(node).some(function (key) {
+                                return documentHasContent(node[key]);
+                            });
+                        }
+                        function bodyIsEmpty() {
+                            if (bodyEditor && typeof bodyEditor.isEmpty === "function") return bodyEditor.isEmpty();
+                            return !documentHasContent(bodyEditor ? bodyEditor.getValue() : null);
+                        }
+                        function bodyEditorReady() {
+                            if (!bodyIsDocument || (bodyEditor && !bodyEditor.error)) return true;
+                            formError.textContent =
+                                "The rich-text editor failed to load. Reload the page before saving.";
+                            formError.style.display = "block";
+                            return false;
+                        }
+                        // An emptied document body sends null, as emptied fields do here,
+                        // with the document marker; a Markdown body sends its text and
+                        // its existing marker, unchanged.
+                        function bodyValue() {
+                            if (bodyIsDocument) {
+                                return bodyIsEmpty() ? null : JSON.stringify(bodyEditor.getValue());
+                            }
+                            return document.getElementById("historiography-content").value.trim() || null;
+                        }
+                        function bodyFormat() {
+                            return bodyIsDocument ? "document" : data.essay_content_format || "markdown";
+                        }
 
                         var sidebar = document.createElement("div");
                         sidebar.className = "admin-form-grid__sidebar";
@@ -261,12 +353,13 @@
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                             sidebar,
                             data.mla_sources,
-                            { sourcesPanel: AdminMlaSources },
+                            { sourcesPanel: AdminMlaSources, editor: function () { return bodyEditor; } },
                         );
 
                         var footnotesPanel = AdminFootnotesPanel.mountCard(
                             sidebar,
                             data.footnotes,
+                            { editor: function () { return bodyEditor; } },
                         );
 
                         AdminShortcodeHelp.mountFormattingReference(sidebar);
@@ -275,16 +368,22 @@
                         actions.className = "admin-form-actions";
                         main.appendChild(actions);
 
-                        AdminEditorUtils.wireInsertImageButton(
-                            "historiography-content",
-                        );
+                        if (bodyIsDocument) {
+                            var insertBtn = document.createElement("button");
+                            insertBtn.type = "button";
+                            insertBtn.className = "admin-btn admin-btn--secondary admin-btn--sm aimg-insert-btn";
+                            insertBtn.id = "insert-image-btn";
+                            insertBtn.textContent = "Insert Image";
+                            var bodyHost = document.getElementById("historiography-content");
+                            bodyHost.parentNode.insertBefore(insertBtn, bodyHost.nextSibling);
+                            AdminInsertImage.wireRichText("#insert-image-btn", function () { return bodyEditor; });
+                        } else {
+                            AdminEditorUtils.wireInsertImageButton("historiography-content");
+                        }
 
                         // Images panel — mounted after the insert flow so
-                        // inserts and the panel share one textarea
-                        AdminEditorUtils.mountFigureCaptionsPanel(
-                            sidebar,
-                            "historiography-content",
-                        );
+                        // inserts and the panel share the body field
+                        AdminEditorUtils.mountFigureCaptionsPanel(                            sidebar, bodyIsDocument ? { editor: function () { return bodyEditor; } } : "historiography-content");
 
                         var saveBtn = document.createElement("button");
                         saveBtn.type = "button";
@@ -342,6 +441,7 @@
                         AdminEditorUtils.wireAutoSlug(titleInput, slugInput);
 
                         function validateForm() {
+                            if (!bodyEditorReady()) return false;
                             var valid = AdminEditorUtils.validate(formError, [
                                 {
                                     input: titleInput,
@@ -363,12 +463,8 @@
                             return {
                                 essay_title: titleInput.value.trim(),
                                 slug: slugInput.value.trim(),
-                                essay_content:
-                                    document
-                                        .getElementById(
-                                            "historiography-content",
-                                        )
-                                        .value.trim() || null,
+                                essay_content: bodyValue(),
+                                essay_content_format: bodyFormat(),
                                 essay_author:
                                     document
                                         .getElementById(
@@ -447,6 +543,9 @@
                             };
                         }
 
+                        [saveBtn, publishBtn].forEach(function (btn) {
+                            btn.addEventListener("click", function () { bodyDirty = false; });
+                        });
                         AdminEditorScaffold.wireFormHandlers({
                             formError: formError,
                             submitStatus: submitStatus,

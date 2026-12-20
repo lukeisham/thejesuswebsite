@@ -25,10 +25,11 @@ const {
   cachedStatement,
 } = require("./model-helpers");
 const resourceModel = require("./resource.model");
+const { applyRichTextFields } = require("../lib/rich-text-document");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, title, slug, description, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, timeline_era, timeline_period, map_location, map_x, map_y, timeline_offset_x, timeline_offset_y, metadata_keywords, published_draft, version_update, created_at, updated_at";
+const ALL_COLUMNS = "id, title, slug, description, description_format, description_plain, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, timeline_era, timeline_period, map_location, map_x, map_y, timeline_offset_x, timeline_offset_y, metadata_keywords, published_draft, version_update, created_at, updated_at";
 
 /**
  * Validate numeric offset fields for timeline positioning.
@@ -238,6 +239,9 @@ function assembleDetail(evidence) {
  */
 function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  // The description was plain-with-markers, so its markdown shadow reads
+  // no markdown syntax; a document body derives its shadow as usual.
+  applyRichTextFields(row, data, ["description"], null, { markdown: false });
   // If slug is missing after pickWritable, generate one from the title
   // (JS-2: defensive fallback so a malformed request body never produces
   // a slug like "undefined").
@@ -354,9 +358,11 @@ function createComposite(data) {
  * or undefined if no row has that id.
  */
 function update(id, data) {
-  if (!getById(id)) return undefined;
+  const existing = getById(id);
+  if (!existing) return undefined;
 
   const row = pickWritable(data, WRITABLE_COLUMNS);
+  applyRichTextFields(row, data, ["description"], existing, { markdown: false });
   if (row.slug !== undefined) {
     row.slug = generateUniqueSlug(db, "evidence", row.slug, id);
   }

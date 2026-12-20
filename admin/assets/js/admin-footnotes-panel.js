@@ -1,16 +1,17 @@
-// Footnotes panel for the essay, response and historiography editors — an
-// ordered list of plain-text footnotes with add, remove and move controls.
+// Footnotes panel for the essay, response and historiography editors.
 // Shaped like admin-mla-sources.js (SR-8): a window.Admin* namespace, DOM built
 // with element factories (JS-6), one delegated click listener on the list.
 //
-// A body marker [fn:N] points to the footnote at list position N, so the order
-// shown here is the public numbering (see
-// frontend/assets/js/utils/content-markers.js and
-// setup/ARCHITECTURE/essay-records.md, row 1). MAX_COUNT and MAX_LENGTH must
-// equal FOOTNOTE_MAX_COUNT and FOOTNOTE_MAX_LENGTH in
-// api/lib/journal-field-validation.js; api/tests/guide-essay-records.test.js
-// checks this. The editors send getFootnotes() as the `footnotes` key of the
-// save payload.
+// With a rich-text editor handle, footnotes are atomic nodes in the document:
+// the panel lists them in document order (that order is the public
+// numbering, so it updates itself when notes move), inserts at the cursor,
+// and edits or removes through the editor handle. Without an editor handle
+// it keeps the older list behaviour for pages not yet on the editor, where
+// a body marker [fn:N] points to the footnote at list position N and the
+// editors send getFootnotes() as the `footnotes` key of the save payload.
+// MAX_COUNT and MAX_LENGTH must equal FOOTNOTE_MAX_COUNT and
+// FOOTNOTE_MAX_LENGTH in api/lib/journal-field-validation.js;
+// api/tests/guide-essay-records.test.js checks this.
 
 window.AdminFootnotesPanel = {};
 
@@ -24,20 +25,38 @@ var HINT_TEXT =
   "Numbers follow the order of this list, so after you move or remove a " +
   "footnote, update the [fn:N] markers in the text. Empty footnotes are not saved.";
 
+var EDITOR_HINT_TEXT =
+  "Plain text. Put the cursor where the footnote belongs, write it below " +
+  "and choose Insert footnote. Numbering follows the order of the notes " +
+  "in the text and updates itself; edit or remove a note here or by " +
+  "clicking its marker in the text.";
+
 /**
  * Mount the footnotes panel.
  *
  * @param {Element} container - Element to append the panel into.
- * @param {Array<{content: string}>} [footnotes] - Saved footnotes, in list order.
- * @returns {{ getFootnotes: function(): Array<{content: string}> }|null}
- *   `getFootnotes()` returns the non-blank footnotes in list order, ready to
- *   send as the `footnotes` payload key. Returns null when the container is missing.
+ * @param {Array<{content: string}>} [footnotes] - Saved footnotes, in list
+ *   order (list mode only; with an editor the document is the source).
+ * @param {{editor?: object|function(): object}} [opts] - rich-text editor
+ *   handle, or a function returning it.
+ * @returns {{ getFootnotes: function(): Array<{content: string}>,
+ *   rescan: function }|null}
+ *   `getFootnotes()` returns the non-blank footnotes in order. Returns null
+ *   when the container is missing.
  */
-AdminFootnotesPanel.mount = function (container, footnotes) {
+AdminFootnotesPanel.mount = function (container, footnotes, opts) {
+  opts = opts || {};
   if (!container || typeof container.appendChild !== "function") {
     console.warn("AdminFootnotesPanel.mount: container is required.");
     return null;
   }
+
+  function editorHandle() {
+    var editor = typeof opts.editor === "function" ? opts.editor() : opts.editor;
+    return editor && !editor.error ? editor : null;
+  }
+
+  if (opts.editor) return mountEditorPanel(container, editorHandle);
 
   var fields = []; // one textarea per row, in list order
 
@@ -160,8 +179,162 @@ AdminFootnotesPanel.mount = function (container, footnotes) {
           return { content: text };
         });
     },
+    rescan: function () {},
   };
 };
+
+// Editor mode: the document holds the notes; this panel is a view of them.
+function mountEditorPanel(container, editorHandle) {
+  var root = document.createElement("div");
+  root.className = "afn-panel";
+
+  var hint = document.createElement("span");
+  hint.className = "admin-form-hint afn-panel__hint";
+  hint.textContent = EDITOR_HINT_TEXT;
+
+  var listEl = document.createElement("ol");
+  listEl.className = "afn-panel__list";
+
+  var newField = document.createElement("textarea");
+  newField.className = "admin-textarea afn-panel__field";
+  newField.rows = 2;
+  newField.maxLength = MAX_LENGTH;
+  newField.spellcheck = true;
+  newField.setAttribute("lang", "en-AU");
+  newField.setAttribute("aria-label", "New footnote text");
+  newField.placeholder = "New footnote text";
+
+  var insertBtn = document.createElement("button");
+  insertBtn.type = "button";
+  insertBtn.className = "admin-btn admin-btn--ghost admin-btn--sm afn-panel__add";
+  insertBtn.textContent = "Insert footnote at cursor";
+
+  var status = document.createElement("span");
+  status.className = "admin-form-hint afn-panel__status";
+  status.setAttribute("role", "alert");
+
+  root.appendChild(hint);
+  root.appendChild(listEl);
+  root.appendChild(newField);
+  root.appendChild(insertBtn);
+  root.appendChild(status);
+  container.appendChild(root);
+
+  var fields = [];
+
+  function render() {
+    var editor = editorHandle();
+    var notes = editor ? editor.listFootnotes() : [];
+    listEl.textContent = "";
+    fields = [];
+    if (!notes.length) {
+      var empty = document.createElement("li");
+      empty.className = "afn-panel__empty";
+      empty.textContent = "No footnotes yet.";
+      listEl.appendChild(empty);
+    }
+    notes.forEach(function (note, i) {
+      var li = document.createElement("li");
+      li.className = "afn-panel__item";
+
+      var marker = document.createElement("div");
+      marker.className = "afn-panel__marker";
+      marker.textContent = "Footnote " + (i + 1);
+      li.appendChild(marker);
+
+      var field = document.createElement("textarea");
+      field.className = "admin-textarea afn-panel__field";
+      field.rows = 2;
+      field.maxLength = MAX_LENGTH;
+      field.spellcheck = true;
+      field.setAttribute("lang", "en-AU");
+      field.value = note.text;
+      field.setAttribute("aria-label", "Footnote " + (i + 1));
+      li.appendChild(field);
+      fields.push(field);
+
+      var actions = document.createElement("div");
+      actions.className = "afn-panel__actions";
+      var saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "admin-btn admin-btn--ghost admin-btn--sm";
+      saveBtn.textContent = "Save";
+      saveBtn.dataset.action = "save";
+      saveBtn.dataset.index = String(i);
+      actions.appendChild(saveBtn);
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "admin-btn admin-btn--ghost admin-btn--sm";
+      removeBtn.textContent = "Remove";
+      removeBtn.dataset.action = "remove";
+      removeBtn.dataset.index = String(i);
+      actions.appendChild(removeBtn);
+      li.appendChild(actions);
+
+      listEl.appendChild(li);
+    });
+    insertBtn.disabled = notes.length >= MAX_COUNT;
+  }
+
+  listEl.addEventListener("click", function (event) {
+    var target = event.target;
+    var action = target && target.dataset && target.dataset.action;
+    if (!action) return;
+    var editor = editorHandle();
+    if (!editor) {
+      status.textContent = "Open this record in the editor to change footnotes.";
+      return;
+    }
+    var index = Number(target.dataset.index);
+    if (action === "save") {
+      if (editor.updateFootnote(index, fields[index].value)) {
+        status.textContent = "Footnote " + (index + 1) + " saved.";
+      } else {
+        status.textContent = "Write the footnote text before saving.";
+      }
+    } else if (action === "remove") {
+      editor.removeFootnote(index);
+      status.textContent = "Footnote removed; the rest have renumbered.";
+    }
+    render();
+  });
+
+  insertBtn.addEventListener("click", function () {
+    var editor = editorHandle();
+    if (!editor) {
+      status.textContent = "Open this record in the editor to insert a footnote.";
+      return;
+    }
+    if (!newField.value.trim()) {
+      status.textContent = "Write the footnote text first.";
+      newField.focus();
+      return;
+    }
+    if (editor.insertFootnote(newField.value)) {
+      newField.value = "";
+      status.textContent = "Footnote inserted at the cursor.";
+      render();
+    } else {
+      status.textContent = "The footnote could not be inserted.";
+    }
+  });
+
+  var editor = editorHandle();
+  if (editor && typeof editor.addChangeListener === "function") {
+    editor.addChangeListener(function () { render(); });
+  }
+  render();
+
+  return {
+    getFootnotes: function () {
+      var current = editorHandle();
+      return current
+        ? current.listFootnotes().map(function (note) { return { content: note.text }; })
+        : [];
+    },
+    rescan: render,
+  };
+}
 
 /**
  * Mount the panel inside a titled sidebar card, like AdminEditorUtils.mountMlaPanel
@@ -169,9 +342,10 @@ AdminFootnotesPanel.mount = function (container, footnotes) {
  *
  * @param {Element} sidebarEl - The editor sidebar to append the card to.
  * @param {Array<{content: string}>} [footnotes] - Saved footnotes, in list order.
+ * @param {{editor?: object|function(): object}} [opts]
  * @returns {{ getFootnotes: function(): Array<{content: string}> }|null}
  */
-AdminFootnotesPanel.mountCard = function (sidebarEl, footnotes) {
+AdminFootnotesPanel.mountCard = function (sidebarEl, footnotes, opts) {
   if (!sidebarEl || typeof sidebarEl.appendChild !== "function") {
     console.warn("AdminFootnotesPanel.mountCard: sidebarEl is required.");
     return null;
@@ -186,5 +360,5 @@ AdminFootnotesPanel.mountCard = function (sidebarEl, footnotes) {
   card.appendChild(title);
 
   sidebarEl.appendChild(card);
-  return AdminFootnotesPanel.mount(card, footnotes);
+  return AdminFootnotesPanel.mount(card, footnotes, opts);
 };

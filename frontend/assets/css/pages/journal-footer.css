@@ -63,3 +63,40 @@
   padding-left: 1.5rem;
   margin-bottom: var(--space-xs);
 }
+
+/* -------------------------------------------------------------------------
+   Print — notes list and Works Cited. Backrefs are hidden by the print
+   rule above; entries take the MLA hanging indent at print size.
+   ------------------------------------------------------------------------- */
+
+@media print {
+  .journal-footnotes,
+  .journal-references {
+    font-size: var(--print-text-size);
+    color: var(--color-black);
+    line-height: var(--print-leading-manuscript);
+  }
+
+  .journal-footnotes li {
+    margin-bottom: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .journal-references {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .journal-references li {
+    text-indent: calc(-1 * var(--print-hanging-indent));
+    padding-left: var(--print-hanging-indent);
+    margin-bottom: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .journal-footnote-divider {
+    border-top: none;
+  }
+}
