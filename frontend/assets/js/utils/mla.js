@@ -81,6 +81,7 @@ export function formatMlaCitation(source) {
   ) {
     const author = source.mla_book_author || "";
     const title = source.mla_book_title || "";
+    const place = source.mla_book_place_of_publication || "";
     const publisher = source.mla_book_publisher || "";
     const date = source.mla_book_date || "";
     const pageRef = source.mla_book_page_reference || "";
@@ -95,8 +96,9 @@ export function formatMlaCitation(source) {
     // _Title_.
     parts.push(html`<em>${title}</em>`.toString());
 
-    // Publisher
-    if (publisher) parts.push(html`, ${publisher}`.toString());
+    // Place of publication and publisher, as "New York: Harper" (MLA 8 form).
+    const placeAndPublisher = [place, publisher].filter(Boolean).join(": ");
+    if (placeAndPublisher) parts.push(html`, ${placeAndPublisher}`.toString());
 
     // Date
     if (date) parts.push(html`, ${date}`.toString());

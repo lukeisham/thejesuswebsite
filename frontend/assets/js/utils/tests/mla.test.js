@@ -25,6 +25,18 @@ describe("formatMlaCitation", () => {
     assert.equal(out, "Doe, Jane. <em>A Title</em>, Press, 2001, pp. 3-4.");
   });
 
+  test("a book row renders place of publication before the publisher", async () => {
+    const { formatMlaCitation } = await import(MODULE);
+    const out = formatMlaCitation({
+      mla_book_author: "Doe, Jane",
+      mla_book_title: "A Title",
+      mla_book_place_of_publication: "New York",
+      mla_book_publisher: "Harper",
+      mla_book_date: "2012",
+    });
+    assert.equal(out, "Doe, Jane. <em>A Title</em>, New York: Harper, 2012.");
+  });
+
   test("markup in publisher, date and page reference is escaped", async () => {
     const { formatMlaCitation } = await import(MODULE);
     const out = formatMlaCitation({

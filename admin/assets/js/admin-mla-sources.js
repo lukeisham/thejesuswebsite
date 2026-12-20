@@ -48,7 +48,8 @@ function formatCitation(source) {
     var bParts = [];
     if (source.mla_book_author) bParts.push(source.mla_book_author + ".");
     bParts.push(source.mla_book_title + ".");
-    if (source.mla_book_publisher) bParts.push(source.mla_book_publisher + ",");
+    var bPlaceAndPublisher = [source.mla_book_place_of_publication, source.mla_book_publisher].filter(Boolean).join(": ");
+    if (bPlaceAndPublisher) bParts.push(bPlaceAndPublisher + ",");
     if (source.mla_book_date) bParts.push(source.mla_book_date + ".");
     if (source.mla_book_page_reference)
       bParts.push("p. " + source.mla_book_page_reference + ".");
@@ -78,6 +79,7 @@ var FIELD_GROUPS = {
   book: [
     { key: "mla_book_author", label: "Author" },
     { key: "mla_book_title", label: "Title", spellcheck: true },
+    { key: "mla_book_place_of_publication", label: "Place of Publication" },
     { key: "mla_book_publisher", label: "Publisher" },
     { key: "mla_book_date", label: "Date" },
     { key: "mla_book_page_reference", label: "Page Reference" },

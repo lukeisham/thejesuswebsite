@@ -38,6 +38,7 @@ testDb.exec(`
     mla_website_author TEXT, mla_website_publisher TEXT,
     mla_book_title  TEXT,
     mla_book_author TEXT,
+    mla_book_place_of_publication TEXT,
     mla_book_publisher TEXT,
     mla_book_date   TEXT,
     mla_book_page_reference TEXT,
