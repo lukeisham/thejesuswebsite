@@ -18,6 +18,7 @@ const AdminResourcesPen = window.AdminResourcesPen;
     "people": "People",
     "sites": "Sites",
     "ot-verses": "OT Verses",
+    "ot-predictions": "OT Predictions",
     "internal-witnesses": "Internal Witnesses",
     "external-witnesses": "External Witnesses",
     "places": "Places",

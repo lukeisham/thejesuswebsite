@@ -194,6 +194,23 @@ describe("evidence: resource lists", () => {
     assert.deepStrictEqual(cleared.body.resource_list_keys, []);
   });
 
+  test("the predictions category sets the lists, and leaving it drops its own", async () => {
+    const created = await send("POST", "/evidence", {
+      title: "Foretold",
+      slug: "foretold",
+      gospel_category: "ot-predictions",
+      resource_list_keys: ["ot-verses"],
+    });
+    assert.deepStrictEqual(created.body.resource_list_keys, ["ot-predictions"]);
+
+    const url = `/evidence/${created.body.id}`;
+    const left = await send("PUT", url, {
+      gospel_category: "events",
+      resource_list_keys: ["ot-predictions"],
+    });
+    assert.deepStrictEqual(left.body.resource_list_keys, []);
+  });
+
   test("an unknown list key gets 400 and writes nothing", async () => {
     const res = await send("POST", "/evidence", {
       title: "Refused",

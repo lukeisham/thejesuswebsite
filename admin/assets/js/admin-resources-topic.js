@@ -22,7 +22,7 @@
 
   const VALID_LIST_KEYS = [
     "sermons-and-sayings", "parables", "objects", "people", "sites",
-    "ot-verses", "internal-witnesses", "external-witnesses", "places",
+    "ot-verses", "ot-predictions", "internal-witnesses", "external-witnesses", "places",
     "world-events", "miracles", "events", "apologetics", "manuscripts", "sources",
   ];
 
@@ -33,6 +33,7 @@
     "people": "People",
     "sites": "Sites",
     "ot-verses": "OT Verses",
+    "ot-predictions": "OT Predictions",
     "internal-witnesses": "Internal Witnesses",
     "external-witnesses": "External Witnesses",
     "places": "Places",

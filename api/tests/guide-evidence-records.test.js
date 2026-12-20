@@ -51,7 +51,7 @@ const LINK_ARRAYS = {
 };
 
 const listsGuarded = (text) =>
-  /if \(data\.resource_list_keys !== undefined\) \{\s*resourceModel\.setEvidenceLists\(/.test(text);
+  /if \(data\.resource_list_keys !== undefined \|\| data\.gospel_category !== undefined\) \{[^}]*?resourceModel\.setEvidenceLists\(/.test(text);
 
 /** Row 2: each set is rewritten under its own guard, and the timeline save names no set. */
 function rowTwoHolds(modelText, updateText) {
@@ -65,7 +65,7 @@ function rowTwoHolds(modelText, updateText) {
     listsGuarded(composite) &&
     composite.match(/replaceLinks\(/g).length === 4 &&
     save.includes("payload") &&
-    !/_ids\b|resource_list_keys/.test(save)
+    !/_ids\b|resource_list_keys|gospel_category/.test(save)
   );
 }
 
@@ -76,7 +76,7 @@ describe(`${GUIDE} row 2: partial saves`, () => {
 
   test("a rewrite without its guard is rejected", () => {
     assert.ok(!rowTwoHolds(model.replace("if (identifierIds !== undefined)", "if (true)"), updateRecord));
-    assert.ok(!rowTwoHolds(model.replaceAll("if (data.resource_list_keys !== undefined)", "if (true)"), updateRecord));
+    assert.ok(!rowTwoHolds(model.replace("if (data.resource_list_keys !== undefined ||", "if (true ||"), updateRecord));
     assert.ok(!rowTwoHolds(model, updateRecord.replace("var payload = {};", "var payload = { identifier_ids: [] };")));
   });
 });

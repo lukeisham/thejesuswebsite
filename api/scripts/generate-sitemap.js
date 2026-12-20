@@ -137,6 +137,7 @@ const SECTION_PAGES = [
   { loc: "/resources/people.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/resources/sites.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/resources/ot-verses.html", priority: "0.5", changefreq: "monthly" },
+  { loc: "/resources/ot-predictions.html", priority: "0.5", changefreq: "monthly" },
   {
     loc: "/resources/internal-witnesses.html",
     priority: "0.5",

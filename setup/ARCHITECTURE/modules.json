@@ -452,6 +452,7 @@
         "frontend/resources/manuscripts.html",
         "frontend/resources/miracles.html",
         "frontend/resources/objects.html",
+        "frontend/resources/ot-predictions.html",
         "frontend/resources/ot-verses.html",
         "frontend/resources/parables.html",
         "frontend/resources/people.html",

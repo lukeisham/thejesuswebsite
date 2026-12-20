@@ -22,6 +22,7 @@ const VALID_LIST_KEYS = [
     'people',
     'sites',
     'ot-verses',
+    'ot-predictions',
     'internal-witnesses',
     'external-witnesses',
     'places',

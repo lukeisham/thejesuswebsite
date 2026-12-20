@@ -145,6 +145,7 @@ describe("sitemap includes section index pages", () => {
       "people",
       "sites",
       "ot-verses",
+      "ot-predictions",
       "internal-witnesses",
       "external-witnesses",
       "places",

@@ -162,6 +162,8 @@ function getResultUrl(item, type) {
     case "news":
       return `/news-and-blog/news/${encodeURIComponent(slug)}`;
     case "bible-verses":
+      // The slug of a verse result is its list key.
+      if (slug === "ot-predictions") return "/resources/ot-predictions.html";
       return "/resources/ot-verses.html";
     default:
       return "#";

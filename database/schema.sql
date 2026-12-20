@@ -26,7 +26,7 @@ CREATE TABLE evidence (
     thumbnail_path      TEXT,
 
     -- Categorization
-    gospel_category     TEXT CHECK (gospel_category IN ('theme', 'events', 'parables', 'sayings-and-sermons', 'people', 'objects', 'places', 'miracles')),
+    gospel_category     TEXT CHECK (gospel_category IN ('theme', 'events', 'parables', 'sayings-and-sermons', 'people', 'objects', 'places', 'miracles', 'ot-predictions')),
 
     timeline_era        TEXT CHECK (timeline_era IN ('PreIncarnation', 'OldTestament', 'EarlyLife', 'Life', 'GalileeMinistry', 'JudeanMinistry', 'PassionWeek', 'Post-Passion')),
 
@@ -307,7 +307,7 @@ CREATE TABLE resources (
     id                   INTEGER PRIMARY KEY AUTOINCREMENT,
     list_key             TEXT NOT NULL CHECK (list_key IN (
                              'sermons-and-sayings', 'parables', 'objects', 'people', 'sites',
-                             'ot-verses', 'internal-witnesses', 'external-witnesses', 'places',
+                             'ot-verses', 'ot-predictions', 'internal-witnesses', 'external-witnesses', 'places',
                              'world-events', 'miracles', 'events', 'apologetics',
                              'manuscripts', 'sources'
                          )),

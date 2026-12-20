@@ -45,13 +45,14 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan. Row 6 is a behaviour rule, covered by `api/tests/evidence-route.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan. Rows 6 and 7 are behaviour rules, covered by `api/tests/evidence-route.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `ALL_COLUMNS` in `api/models/evidence.model.js` names every column of the `evidence` table | Database, Timeline | A new column is saved but never reaches a page |
-| 2 | `updateComposite` rewrites a set of linked sources, identifiers, evidence, context or resource lists only when the request body holds that array. An empty array clears the set. `UpdateRecord.saveEvent` sends none of these arrays | Admin editor parts, Timeline | A drag in the timeline editor erases the links or list rows of the record |
+| 2 | `updateComposite` rewrites a set of linked sources, identifiers, evidence, context or resource lists only when the request body holds that array. An empty array clears the set. A body with `gospel_category` also rewrites the resource lists (row 7). `UpdateRecord.saveEvent` sends neither these arrays nor the category | Admin editor parts, Timeline | A drag in the timeline editor erases the links or list rows of the record |
 | 3 | Both editor pages, `admin-timeline-taxonomy.js` and the `timeline_era` CHECK hold the same eras. Each public era chip names one of them | Database, Evidence and challenge pages | An era cannot be chosen, a save fails, or a chip finds nothing |
 | 4 | Both editor pages and the `gospel_category` CHECK hold the same categories. Each public category chip names one of them | Database, Evidence and challenge pages | A category cannot be chosen, a save fails, or a chip finds nothing |
 | 5 | `VALID_FILTERS` in the model equals the filter keys that `evidence-list.js` reads from the page address, and each chip of the evidence list page names one of them or `all` | Evidence and challenge pages | A filter looks active but the list shows every record |
 | 6 | A `primary_verse` or `secondary_verse` that is not a valid reference gets a 400 that names the field, and no record is written. Absent, null or blank values are skipped | ESV verses (`api/lib/passage-reference.js`) | A bad reference is saved, and the verse stays as fallback text |
+| 7 | A record of `gospel_category` `ot-predictions` is always in the `ot-predictions` list and never in `ot-verses`. Leaving the category removes it from `ot-predictions` | Resource records | A prediction shows among the other Old Testament verses, or stays on the predictions page |

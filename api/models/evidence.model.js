@@ -264,6 +264,24 @@ function create(data) {
   return getById(result.lastInsertRowid);
 }
 
+// The gospel_category that is also a resource list key. Its records are always
+// in that list and never in 'ot-verses', which holds the verses that are not
+// predictions.
+const PREDICTIONS = "ot-predictions";
+
+// `current` is the record's lists before this save. Leaving the category drops
+// the list it gave, although the editor still sends that box as ticked.
+function listKeysFor(evidence, previousCategory, requested, current) {
+  const keys = new Set(requested ?? current);
+  if (evidence.gospel_category === PREDICTIONS) {
+    keys.add(PREDICTIONS);
+    keys.delete("ot-verses");
+  } else if (previousCategory === PREDICTIONS) {
+    keys.delete(PREDICTIONS);
+  }
+  return [...keys];
+}
+
 /**
  * Composite create — inserts the base evidence row and all related child/junction
  * rows inside a single transaction so a partial failure never leaves orphaned
@@ -319,9 +337,10 @@ function createComposite(data) {
       evidenceId,
       linkContextIds,
     );
-    if (data.resource_list_keys !== undefined) {
-      resourceModel.setEvidenceLists(evidence, data.resource_list_keys);
-    }
+    resourceModel.setEvidenceLists(
+      evidence,
+      listKeysFor(evidence, null, data.resource_list_keys, []),
+    );
 
     return getAdminById(evidenceId);
   });
@@ -419,8 +438,12 @@ function updateComposite(id, data) {
         linkContextIds,
       );
     }
-    if (data.resource_list_keys !== undefined) {
-      resourceModel.setEvidenceLists(evidence, data.resource_list_keys);
+    if (data.resource_list_keys !== undefined || data.gospel_category !== undefined) {
+      const current = resourceModel.getListKeysForEvidence(id);
+      resourceModel.setEvidenceLists(
+        evidence,
+        listKeysFor(evidence, existing.gospel_category, data.resource_list_keys, current),
+      );
     }
 
     return getAdminById(id);
