@@ -37,6 +37,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
+| `api/scripts/backfill-plain-shadows.js` | `service` | Database |
 | `api/server.js` | `service` | API wiring |
 | `db` | `export` | Configuration |
 | `ERRORS`, `sendError` | `export` | Server core |

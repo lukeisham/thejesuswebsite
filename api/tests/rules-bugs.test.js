@@ -4,6 +4,10 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { read, tracked, source, stripComments, matches, assertOnlyListed } = require("./helpers/rule-scan");
 
+// Third-party library code under admin/assets/vendor/ is copied byte-for-byte and
+// never edited (VEN-1), so the house bug rules do not scan it.
+const VENDORED = /^admin\/assets\/vendor\//;
+
 const KNOWN_EMPTY_CATCH = {};
 const KNOWN_INLINE_ERRORS = {
   "api/routes/auth.js": [1, "issue 513"],
@@ -31,7 +35,7 @@ const scan = (files, check) => files.flatMap((file) => check(file, read(file)));
 
 describe("rules: bug", () => {
   test("AG-4: no empty catch", () => {
-    const files = source(".js", ".mjs", ".html");
+    const files = source(".js", ".mjs", ".html").filter((f) => !VENDORED.test(f));
     assert.ok(files.length > 100, "The scan found too few files.");
     assertOnlyListed("AG-4", scan(files, emptyCatches), KNOWN_EMPTY_CATCH);
   });
@@ -56,7 +60,7 @@ describe("rules: bug", () => {
   });
 
   test("CSS-5: no !important", () => {
-    const files = source(".css");
+    const files = source(".css").filter((f) => !VENDORED.test(f));
     assert.ok(files.length > 50, "The scan found too few stylesheets.");
     assertOnlyListed("CSS-5", scan(files, importants), IMPORTANT_ALLOWED);
   });

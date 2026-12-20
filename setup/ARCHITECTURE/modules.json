@@ -19,7 +19,8 @@
         "database/seeds/",
         "api/scripts/seed-manuscripts-dev.js",
         "api/scripts/check-rich-text.js",
-        "api/scripts/convert-markdown-to-rich-text.js"
+        "api/scripts/convert-markdown-to-rich-text.js",
+        "api/scripts/backfill-plain-shadows.js"
       ]
     },
     {

@@ -124,6 +124,10 @@ else
   echo "[deploy] No migrations directory found — skipping."
 fi
 
+# Recompute the plain-text shadows of markdown bodies. Migration 061 copied the
+# raw markdown into them; this is idempotent and writes only changed rows.
+DB_PATH="$DB_FILE" node "$API_DIR/scripts/backfill-plain-shadows.js"
+
 # ---- 3. Import GeoIP data (only when its inputs changed) ----------------------
 # An empty geoip_blocks table always imports, so a new or emptied table refills.
 # A missing table fails the import: only schema.sql and the migrations create it.
