@@ -277,7 +277,8 @@ function resolveFootnoteMarker(n, footnotes, seenFootnotes) {
 }
 
 /**
- * An [id:N] badge links out only when the identifier has a safe
+ * A manuscript [id:N] badge links same-tab to its entry on the Manuscripts
+ * page. Any other badge links out only when the identifier has a safe
  * `external_url`.
  */
 function resolveIdMarker(n, idMap) {
@@ -288,10 +289,18 @@ function resolveIdMarker(n, idMap) {
   if (!label) return "";
 
   const badge = `<span class="inline-identifier">${escapeHTML(label)}</span>`;
-  const href = safeHref(identifier.external_url);
-  const content = href
-    ? `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" class="identifier-link">${badge}${EXTERNAL_LINK_ICON}</a>`
-    : badge;
+  let content = badge;
+  if (isManuscriptIdentifier(identifier)) {
+    const entryHref = manuscriptEntryHref(identifier);
+    if (entryHref) {
+      content = `<a href="${escapeHTML(entryHref)}" class="identifier-link" aria-label="${escapeHTML(`${label} — manuscript entry on the Manuscripts page`)}">${badge}</a>`;
+    }
+  } else {
+    const href = safeHref(identifier.external_url);
+    if (href) {
+      content = `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" class="identifier-link">${badge}${EXTERNAL_LINK_ICON}</a>`;
+    }
+  }
 
   return (
     `<span class="sr-only">&hairsp;</span>` +
@@ -304,18 +313,61 @@ function resolveIdMarker(n, idMap) {
 export const EXTERNAL_LINK_ICON =
   '<svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" class="identifier-link__icon"><use href="/assets/images/feather-sprite.svg#icon-external-link"/></svg>';
 
+function identifierText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
 /**
- * The label of an identifier: the admin's title, else a type-specific field.
- * Shared with the evidence-detail.js identifiers panel, so both read the same.
+ * A manuscript identifier carries a common name (`manuscript_title`), a
+ * technical name (`manuscript_number`), or both.
+ *
+ * @param {object} identifier
+ * @returns {boolean}
+ */
+export function isManuscriptIdentifier(identifier) {
+  return Boolean(
+    identifier &&
+      (identifierText(identifier.manuscript_title) ||
+        identifierText(identifier.manuscript_number)),
+  );
+}
+
+/**
+ * The Manuscripts page anchor for a published manuscript. A draft
+ * (`published_draft` is not 1) has no public entry yet, so it returns ""
+ * and the mention renders unlinked. Shared with the evidence-detail.js
+ * identifiers panel, so the two renderers cannot drift.
+ *
+ * @param {object} identifier
+ * @returns {string}
+ */
+export function manuscriptEntryHref(identifier) {
+  if (!isManuscriptIdentifier(identifier)) return "";
+  if (identifier.published_draft !== 1) return "";
+  if (typeof identifier.id !== "number") return "";
+  return `/resources/manuscripts.html#manuscript-${identifier.id}`;
+}
+
+/**
+ * The label of an identifier. A manuscript reads by its common name, else
+ * its technical name; the generic `title` never overrides either, so
+ * renaming a manuscript corrects every mention. Any other identifier reads
+ * by the admin's title, else a type-specific field. Shared with the
+ * evidence-detail.js identifiers panel, so both read the same.
  *
  * @param {object} identifier
  * @returns {string}
  */
 export function getIdentifierLabel(identifier) {
   if (!identifier) return "";
+  if (isManuscriptIdentifier(identifier)) {
+    return (
+      identifierText(identifier.manuscript_title) ||
+      identifierText(identifier.manuscript_number)
+    );
+  }
   return (
     identifier.title ||
-    identifier.manuscript_number ||
     identifier.iaa_number ||
     identifier.pleiades_name ||
     identifier.source_title ||

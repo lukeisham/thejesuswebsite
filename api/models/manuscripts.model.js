@@ -1,0 +1,305 @@
+// Data access for manuscripts, which are `identifiers` rows carrying a
+// common or technical name. Called by api/routes/manuscripts.js; the
+// identifiers route and the manuscript scripts reuse the normalisation and
+// the body/junction lists below so every caller counts the same way.
+
+const db = require("../config");
+const { paginate } = require("./model-helpers");
+const ERRORS = require("../lib/error-codes");
+
+// The one definition of a manuscript. Every query below uses it, so the
+// public list, the admin list and the audit can never disagree.
+const MANUSCRIPT_PREDICATE =
+  "(manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL)";
+
+// The six body columns that can cite an identifier as [id:N], each with the
+// junction table that links that content type to its identifiers. Table and
+// column names are constants here, never caller input (SQL-4).
+const BODY_SOURCES = [
+  { table: "evidence", column: "description", junction: "evidence_identifiers", sourceColumn: "evidence_id" },
+  { table: "context_essays", column: "essay_content", junction: "context_essay_identifiers", sourceColumn: "context_essay_id" },
+  { table: "blog_posts", column: "blog_content", junction: "blog_post_identifiers", sourceColumn: "blog_post_id" },
+  { table: "historiography", column: "essay_content", junction: "historiography_identifiers", sourceColumn: "historiography_id" },
+  { table: "challenges", column: "challenge_body", junction: "challenge_identifiers", sourceColumn: "challenge_id" },
+  { table: "responses", column: "response_content", junction: "response_identifiers", sourceColumn: "response_id" },
+];
+
+const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);
+
+// Occurrences of the exact token [id:<identifiers.id>] across the six body
+// columns. Length arithmetic counts repeats inside one body, which a
+// junction row cannot: Never mentioned means never cited, not unlinked.
+const MENTION_COUNT = `(${BODY_SOURCES.map(
+  ({ table, column }) =>
+    `(SELECT COALESCE(SUM((LENGTH(${column}) - LENGTH(REPLACE(${column}, '[id:' || identifiers.id || ']', ''))) / LENGTH('[id:' || identifiers.id || ']')), 0) FROM ${table} WHERE ${column} IS NOT NULL)`,
+).join(" + ")})`;
+
+const LINKED_COUNT = `(${JUNCTION_TABLES.map(
+  (table) => `(SELECT COUNT(*) FROM ${table} WHERE identifier_id = identifiers.id)`,
+).join(" + ")})`;
+
+// Named columns, not SELECT * (SQL-9), aliased to the public field names.
+const PUBLIC_COLUMNS = `id, manuscript_title AS common_name,
+  manuscript_number AS technical_name,
+  manuscript_date_display AS date_display,
+  manuscript_date_start_year AS date_start_year,
+  manuscript_date_end_year AS date_end_year,
+  manuscript_location AS location,
+  manuscript_description AS description`;
+
+const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, published_draft,
+  ${LINKED_COUNT} AS linked_count, ${MENTION_COUNT} AS mention_count`;
+
+// Undated last, then earliest year, latest year, common-or-technical name,
+// id. The partial index in database/schema.sql carries the date part; the
+// name tie-break is a small-table sort.
+const CHRONOLOGICAL_ORDER = `ORDER BY (manuscript_date_start_year IS NULL) ASC,
+  manuscript_date_start_year ASC, manuscript_date_end_year ASC,
+  COALESCE(manuscript_title, manuscript_number) ASC, id ASC`;
+
+const ADMIN_FILTERS = {
+  all: "1 = 1",
+  published: "published_draft = 1",
+  draft: "published_draft = 0",
+  "missing-date": "manuscript_date_start_year IS NULL",
+  "missing-location": "(manuscript_location IS NULL OR trim(manuscript_location) = '')",
+  "no-webpage": "NOT EXISTS (SELECT 1 FROM identifier_links WHERE identifier_id = identifiers.id)",
+  "never-mentioned": `${MENTION_COUNT} = 0`,
+};
+
+const DEFAULT_LIMIT = 30;
+
+/**
+ * The duplicate-check key for a technical name: trimmed, inner whitespace
+ * collapsed, case-folded, Greek final sigma folded to sigma. Null when the
+ * name is absent or blank, so a common-name-only manuscript has no key.
+ *
+ * @param {*} value
+ * @returns {string|null}
+ */
+function normalizeTechnicalName(value) {
+  if (typeof value !== "string") return null;
+  const folded = value
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/ς/g, "σ");
+  return folded === "" ? null : folded;
+}
+
+/** True when an identifiers row is a manuscript by the shared predicate. */
+function isManuscript(row) {
+  return Boolean(row) && (row.manuscript_number != null || row.manuscript_title != null);
+}
+
+function codedError(errorDef, extra = {}) {
+  const err = new Error(errorDef.message);
+  err.code = errorDef.code;
+  Object.assign(err, extra);
+  return err;
+}
+
+// Attach each item's ordered webpage links. One query for the whole page:
+// the page is bounded (API-8), so the placeholder list is bounded too.
+function attachLinks(items) {
+  if (items.length === 0) return items;
+  const placeholders = items.map(() => "?").join(", ");
+  const links = db
+    .prepare(
+      `SELECT identifier_id, label, url FROM identifier_links
+       WHERE identifier_id IN (${placeholders})
+       ORDER BY identifier_id, sort_order, id`,
+    )
+    .all(...items.map((item) => item.id));
+  const byId = new Map(items.map((item) => [item.id, []]));
+  for (const link of links) {
+    byId.get(link.identifier_id).push({ label: link.label, url: link.url });
+  }
+  for (const item of items) item.links = byId.get(item.id);
+  return items;
+}
+
+function pagedManuscripts(columns, where, params, { page, limit }) {
+  const result = paginate(
+    db,
+    `SELECT ${columns} FROM identifiers WHERE ${where} ${CHRONOLOGICAL_ORDER}`,
+    `SELECT COUNT(*) AS total FROM identifiers WHERE ${where}`,
+    params,
+    { page: page ?? 1, limit: limit ?? DEFAULT_LIMIT },
+  );
+  attachLinks(result.items);
+  return result;
+}
+
+/**
+ * Published manuscripts only, oldest first, each with its ordered links.
+ * Always the paginated envelope, so a bare call is bounded too (API-8).
+ */
+function getPublishedManuscripts({ page, limit } = {}) {
+  return pagedManuscripts(
+    PUBLIC_COLUMNS,
+    `published_draft = 1 AND ${MANUSCRIPT_PREDICATE}`,
+    [],
+    { page, limit },
+  );
+}
+
+function escapeLike(text) {
+  return text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+/**
+ * Every manuscript for the admin, drafts included, chronological like the
+ * public list, with mention and linked counts. `filter` is one of
+ * ADMIN_FILTERS; `search` matches name, location or description.
+ */
+function getAdminManuscripts({ page, limit, filter = "all", search } = {}) {
+  const conditions = [MANUSCRIPT_PREDICATE, ADMIN_FILTERS[filter] ?? ADMIN_FILTERS.all];
+  const params = [];
+  if (typeof search === "string" && search.trim() !== "") {
+    const pattern = `%${escapeLike(search.trim())}%`;
+    conditions.push(
+      `(manuscript_title LIKE ? ESCAPE '\\' OR manuscript_number LIKE ? ESCAPE '\\'
+        OR manuscript_location LIKE ? ESCAPE '\\' OR manuscript_description LIKE ? ESCAPE '\\')`,
+    );
+    params.push(pattern, pattern, pattern, pattern);
+  }
+  return pagedManuscripts(ADMIN_COLUMNS, conditions.join(" AND "), params, { page, limit });
+}
+
+/** One manuscript in admin shape, or undefined when the id is not one. */
+function getManuscriptById(id) {
+  const row = db
+    .prepare(`SELECT ${ADMIN_COLUMNS} FROM identifiers WHERE id = ? AND ${MANUSCRIPT_PREDICATE}`)
+    .get(id);
+  if (!row) return undefined;
+  attachLinks([row]);
+  return row;
+}
+
+/** Mention and linked counts for one identifier, manuscript or not. */
+function getCounts(id) {
+  return db
+    .prepare(
+      `SELECT ${MENTION_COUNT} AS mention_count, ${LINKED_COUNT} AS linked_count
+       FROM identifiers WHERE id = ?`,
+    )
+    .get(id);
+}
+
+/**
+ * The manuscript already carrying this technical name, if any. Compares
+ * normalised names in code, not only the stored key, so a row written
+ * before the key existed still counts; the unique index is the backstop.
+ */
+function findDuplicateTechnicalName(technicalName, excludeId = null) {
+  const key = normalizeTechnicalName(technicalName);
+  if (key === null) return undefined;
+  const rows = db
+    .prepare(
+      `SELECT id, manuscript_number FROM identifiers
+       WHERE manuscript_number IS NOT NULL AND id IS NOT ?`,
+    )
+    .all(excludeId);
+  return rows.find((row) => normalizeTechnicalName(row.manuscript_number) === key);
+}
+
+function manuscriptRow(data) {
+  return {
+    manuscript_title: data.common_name ?? null,
+    manuscript_number: data.technical_name ?? null,
+    manuscript_location: data.location ?? null,
+    manuscript_date_display: data.date_display ?? null,
+    manuscript_date_start_year: data.date_start_year ?? null,
+    manuscript_date_end_year: data.date_end_year ?? null,
+    manuscript_description: data.description ?? null,
+    manuscript_number_key: normalizeTechnicalName(data.technical_name),
+  };
+}
+
+// Replace the whole ordered link set. The caller owns the transaction, so
+// a failed save leaves the old links in place and sort_order contiguous.
+function replaceLinks(identifierId, links) {
+  db.prepare("DELETE FROM identifier_links WHERE identifier_id = ?").run(identifierId);
+  const insert = db.prepare(
+    "INSERT INTO identifier_links (identifier_id, label, url, sort_order) VALUES (?, ?, ?, ?)",
+  );
+  links.forEach((link, index) => insert.run(identifierId, link.label, link.url, index));
+}
+
+function refuseDuplicate(data, excludeId) {
+  if (findDuplicateTechnicalName(data.technical_name, excludeId)) {
+    throw codedError(ERRORS.DUPLICATE_MANUSCRIPT, { field: "technical_name" });
+  }
+}
+
+/**
+ * Create a manuscript as a draft, with its links, in one transaction.
+ * Publish state changes only through the publish route.
+ */
+function createManuscript(data) {
+  refuseDuplicate(data, null);
+  const row = manuscriptRow(data);
+  const columns = Object.keys(row);
+  const id = db.transaction(() => {
+    const result = db
+      .prepare(
+        `INSERT INTO identifiers (${columns.join(", ")}, published_draft)
+         VALUES (${columns.map((column) => `@${column}`).join(", ")}, 0)`,
+      )
+      .run(row);
+    replaceLinks(result.lastInsertRowid, data.links ?? []);
+    return result.lastInsertRowid;
+  })();
+  return getManuscriptById(id);
+}
+
+/**
+ * Replace a manuscript's fields and links in one transaction. Returns
+ * undefined when the id is not a manuscript, so an update can never turn
+ * another identifier into one.
+ */
+function updateManuscript(id, data) {
+  if (!getManuscriptById(id)) return undefined;
+  refuseDuplicate(data, id);
+  const row = manuscriptRow(data);
+  const assignments = Object.keys(row).map((column) => `${column} = @${column}`);
+  db.transaction(() => {
+    db.prepare(`UPDATE identifiers SET ${assignments.join(", ")} WHERE id = @id`).run({ ...row, id });
+    replaceLinks(id, data.links ?? []);
+  })();
+  return getManuscriptById(id);
+}
+
+/**
+ * Delete a manuscript nobody cites or links. Refuses with the counts while
+ * either is above zero, so junction cascade can never break a mention.
+ * Returns false when the id is not a manuscript.
+ */
+function removeManuscript(id) {
+  if (!getManuscriptById(id)) return false;
+  const counts = getCounts(id);
+  if (counts.mention_count > 0 || counts.linked_count > 0) {
+    throw codedError(ERRORS.MANUSCRIPT_IN_USE, counts);
+  }
+  db.prepare("DELETE FROM identifiers WHERE id = ?").run(id);
+  return true;
+}
+
+module.exports = {
+  MANUSCRIPT_PREDICATE,
+  BODY_SOURCES,
+  JUNCTION_TABLES,
+  ADMIN_FILTERS,
+  normalizeTechnicalName,
+  isManuscript,
+  getPublishedManuscripts,
+  getAdminManuscripts,
+  getManuscriptById,
+  getCounts,
+  findDuplicateTechnicalName,
+  createManuscript,
+  updateManuscript,
+  removeManuscript,
+};

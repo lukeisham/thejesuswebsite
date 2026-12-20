@@ -16,7 +16,8 @@
       "files": [
         "database/schema.sql",
         "database/migrations/",
-        "database/seeds/"
+        "database/seeds/",
+        "api/scripts/seed-manuscripts-dev.js"
       ]
     },
     {
@@ -460,7 +461,15 @@
         "frontend/resources/sermons-and-sayings.html",
         "frontend/resources/sites.html",
         "frontend/resources/sources.html",
-        "frontend/resources/world-events.html"
+        "frontend/resources/world-events.html",
+        "api/models/manuscripts.model.js",
+        "api/routes/manuscripts.js",
+        "api/scripts/check-manuscripts.js",
+        "frontend/assets/js/manuscripts.js",
+        "admin/manuscripts/",
+        "admin/assets/js/admin-manuscripts.js",
+        "admin/assets/css/manuscripts.css",
+        "admin/assets/js/admin-resources-manuscripts.js"
       ]
     },
     {

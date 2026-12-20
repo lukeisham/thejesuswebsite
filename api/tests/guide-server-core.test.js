@@ -111,3 +111,37 @@ describe(`${GUIDE} row 3: nginx and the API send the same policy`, () => {
     );
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_CODES = ["INVALID_MANUSCRIPT_DATE", "DUPLICATE_MANUSCRIPT", "INVALID_MANUSCRIPT_LINK", "MANUSCRIPT_IN_USE"];
+const registryShapeMs = (registry) =>
+  MS_CODES.every((name) => {
+    const entry = registry[name];
+    return entry && ["code", "category", "httpStatus", "message", "detail", "severity"].every((k) => entry[k] !== undefined);
+  });
+
+describe(`${GUIDE} row 5: manuscript error codes`, () => {
+  test("the four codes exist in error-codes.js with the registry shape", () => {
+    const text = readMs("api/lib/error-codes.js");
+    assert.ok(registryShapeMs(ERRORS), msgMs("row 5", "api/lib/error-codes.js", text, "INVALID_MANUSCRIPT_DATE"));
+  });
+  test("a missing or shapeless code is rejected", () => {
+    const broken = { ...ERRORS };
+    delete broken.MANUSCRIPT_IN_USE;
+    assert.ok(!registryShapeMs(broken));
+    assert.ok(!registryShapeMs({ ...ERRORS, DUPLICATE_MANUSCRIPT: { code: "E-X" } }));
+  });
+});

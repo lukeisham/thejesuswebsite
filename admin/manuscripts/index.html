@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" class="admin-app">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manuscripts — Admin</title>
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/admin-components/toasts.css">
+  <link rel="stylesheet" href="../assets/css/manuscripts.css">
+  <script defer src="../assets/js/admin-http.js"></script>
+  <script defer src="../assets/js/auth.js"></script>
+  <script defer src="../assets/js/admin.js"></script>
+  <script defer src="../assets/js/admin-layout.js"></script>
+  <script type="module" src="../assets/js/admin-toasts.js"></script>
+  <script defer src="../assets/js/admin-manuscripts.js"></script>
+</head>
+<body>
+<div class="admin-shell">
+
+  <main class="admin-main manuscripts-page">
+    <div class="admin-error" id="manuscripts-error" role="alert" aria-live="assertive" style="display:none"></div>
+    <div class="admin-loading" id="manuscripts-loading" role="status">Loading manuscripts…</div>
+
+    <div class="manuscripts-filter-bar">
+      <div class="admin-form-group">
+        <label class="admin-form-group__label" for="ms-search">Search manuscripts</label>
+        <input class="admin-input" id="ms-search" name="search" type="search" spellcheck="false" placeholder="Name, date or location">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-group__label" for="ms-filter">Show</label>
+        <select class="admin-select" id="ms-filter" name="filter">
+          <option value="all">All</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="missing-date">Missing date</option>
+          <option value="missing-location">Missing location</option>
+          <option value="no-webpage">No webpage</option>
+          <option value="never-mentioned">Never mentioned</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Add/edit editor — one panel reused for both operations. -->
+    <section class="admin-card manuscripts-editor" id="manuscript-editor" style="display:none" aria-labelledby="manuscript-editor-title">
+      <h2 class="admin-section-title" id="manuscript-editor-title">New Manuscript</h2>
+
+      <div class="manuscript-field-grid">
+        <div class="admin-form-group">
+          <label class="admin-form-group__label" for="ms-common-name">Common name</label>
+          <input class="admin-input" id="ms-common-name" name="common_name" type="text" spellcheck="true" placeholder="e.g. Codex Sinaiticus">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-group__label" for="ms-technical-name">Technical name</label>
+          <input class="admin-input" id="ms-technical-name" name="technical_name" type="text" spellcheck="false" placeholder="Catalogue name or number">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-group__label" for="ms-date-display">Date shown</label>
+          <input class="admin-input" id="ms-date-display" name="date_display" type="text" spellcheck="false" placeholder="e.g. c. 125–175 AD">
+        </div>
+      </div>
+
+      <div class="manuscript-field-grid">
+        <div class="admin-form-group">
+          <label class="admin-form-group__label" for="ms-date-start-year">Earliest year</label>
+          <div class="manuscript-year-row">
+            <input class="admin-input" id="ms-date-start-year" name="date_start_year" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 125">
+            <label class="manuscript-era-label" for="ms-date-start-era">Earliest year era</label>
+            <select class="admin-select" id="ms-date-start-era" name="date_start_era">
+              <option value="AD">AD</option>
+              <option value="BC">BC</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-group__label" for="ms-date-end-year">Latest year</label>
+          <div class="manuscript-year-row">
+            <input class="admin-input" id="ms-date-end-year" name="date_end_year" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 175">
+            <label class="manuscript-era-label" for="ms-date-end-era">Latest year era</label>
+            <select class="admin-select" id="ms-date-end-era" name="date_end_era">
+              <option value="AD">AD</option>
+              <option value="BC">BC</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-form-group">
+        <label class="admin-form-group__label" for="ms-location">Location (where it is held now)</label>
+        <input class="admin-input" id="ms-location" name="location" type="text" spellcheck="true"
+               placeholder="(British Library, London, England)" aria-describedby="ms-location-help">
+        <p class="manuscript-help" id="ms-location-help">
+          Write it in brackets as (Thing, City, Country), capitalised and in English.
+          Leave out any part you do not know rather than guessing.
+        </p>
+      </div>
+
+      <div class="admin-form-group">
+        <label class="admin-form-group__label" for="ms-description">Description</label>
+        <textarea class="admin-textarea" id="ms-description" name="description" rows="4" spellcheck="true"></textarea>
+      </div>
+
+      <fieldset class="manuscript-webpages">
+        <legend class="manuscript-webpages__legend">Webpages</legend>
+        <div id="ms-webpages"></div>
+        <button class="admin-btn admin-btn--secondary" id="btn-add-webpage" type="button">Add webpage</button>
+      </fieldset>
+
+      <p class="manuscript-preview" id="ms-preview" role="status" aria-live="polite"></p>
+
+      <div class="manuscript-editor-actions">
+        <button class="admin-btn admin-btn--primary" id="btn-save-manuscript" type="button">Save as Draft</button>
+        <button class="admin-btn admin-btn--secondary" id="btn-publish-manuscript" type="button" disabled>Publish</button>
+        <button class="admin-btn admin-btn--ghost" id="btn-cancel-manuscript" type="button">Cancel</button>
+        <span id="manuscript-state"></span>
+      </div>
+    </section>
+
+    <div class="admin-empty" id="manuscripts-empty" role="status" style="display:none">No manuscripts match.</div>
+
+    <div class="admin-table-wrapper" id="manuscripts-table-wrapper" style="display:none">
+      <table class="admin-table manuscripts-table">
+        <thead>
+          <tr>
+            <th scope="col">Manuscript</th>
+            <th scope="col">Date</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+            <th scope="col">Mentions</th>
+            <th scope="col">Linked</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="manuscripts-tbody"></tbody>
+      </table>
+    </div>
+
+    <nav class="manuscripts-pagination" aria-label="Manuscripts pages">
+      <button class="admin-btn admin-btn--secondary" id="btn-prev-page" type="button">Previous</button>
+      <span id="manuscripts-page-status" role="status" aria-live="polite"></span>
+      <button class="admin-btn admin-btn--secondary" id="btn-next-page" type="button">Next</button>
+    </nav>
+  </main>
+
+</div>
+</body>
+</html>

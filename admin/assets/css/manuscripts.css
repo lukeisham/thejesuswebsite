@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Admin Manuscripts Page (CSS-1)
+   Shared list, table, form and button styles come from the admin components;
+   this file holds only this page's filter bar, editor and flags, from admin
+   tokens only (CSS-2).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Every control on this page is a full touch target with visible focus. */
+.manuscripts-page .admin-btn,
+.manuscripts-page .admin-input,
+.manuscripts-page .admin-select {
+    min-height: var(--admin-touch-target);
+}
+
+.manuscripts-page .admin-btn:focus-visible,
+.manuscripts-page a:focus-visible {
+    outline: var(--admin-focus-ring-width) solid var(--admin-accent);
+    outline-offset: var(--admin-focus-ring-offset);
+}
+
+.manuscripts-filter-bar {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: var(--space-md);
+}
+
+.manuscripts-filter-bar .admin-form-group {
+    flex: 1;
+    min-width: 220px;
+    margin-bottom: 0;
+}
+
+.manuscripts-editor {
+    margin-bottom: var(--space-lg);
+}
+
+.manuscript-field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-md);
+}
+
+.manuscript-year-row {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.manuscript-year-row .admin-input {
+    flex: 1;
+}
+
+.manuscript-year-row .admin-select {
+    width: auto;
+}
+
+.manuscript-era-label {
+    font-size: var(--admin-text-label);
+    font-weight: var(--admin-font-weight-semibold);
+    color: var(--admin-text-secondary);
+    white-space: nowrap;
+}
+
+.manuscript-help {
+    margin-top: var(--space-xs);
+    font-size: var(--admin-text-caption);
+    color: var(--admin-text-secondary);
+}
+
+.manuscript-webpages {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+
+.manuscript-webpages__legend {
+    font-size: var(--admin-text-caption);
+    font-weight: var(--admin-font-weight-semibold);
+    color: var(--admin-text-primary);
+    padding: 0 var(--space-xs);
+}
+
+.manuscript-webpage-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-md);
+    align-items: end;
+    margin-bottom: var(--space-md);
+}
+
+.manuscript-webpage-row .admin-form-group {
+    margin-bottom: 0;
+}
+
+.manuscript-webpage-actions {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.manuscript-preview {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-bg);
+    color: var(--admin-text-primary);
+    font-size: var(--admin-text-body);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+
+.manuscript-editor-actions {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.manuscripts-table .manuscript-name {
+    color: var(--admin-text-primary);
+}
+
+.manuscript-technical-name {
+    display: block;
+    color: var(--admin-text-secondary);
+    font-size: var(--admin-text-small);
+}
+
+.manuscript-flag {
+    display: block;
+    color: var(--admin-draft-color);
+    background: var(--admin-draft-bg);
+    border-radius: var(--admin-radius-sm);
+    font-size: var(--admin-text-small);
+    font-weight: var(--admin-font-weight-semibold);
+    padding: var(--space-xs) var(--space-sm);
+    margin-top: var(--space-xs);
+    white-space: nowrap;
+}
+
+.manuscript-actions {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.manuscripts-pagination {
+    display: flex;
+    gap: var(--space-md);
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--space-md);
+    color: var(--admin-text-secondary);
+    font-size: var(--admin-text-body);
+}
+
+@media (max-width: 600px) {
+    .manuscript-year-row {
+        flex-wrap: wrap;
+    }
+
+    .manuscripts-pagination {
+        justify-content: space-between;
+    }
+}

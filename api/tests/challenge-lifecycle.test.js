@@ -57,6 +57,8 @@ testDb.exec(`
     source_title TEXT, source_location TEXT, source_author TEXT, source_date TEXT,
     individual TEXT, individual_location TEXT,
     manuscript_number TEXT, manuscript_title TEXT, manuscript_location TEXT,
+    manuscript_date_display TEXT, manuscript_date_start_year INTEGER,
+    manuscript_date_end_year INTEGER, manuscript_description TEXT,
     title TEXT, external_url TEXT,
     published_draft INTEGER DEFAULT 1
   );

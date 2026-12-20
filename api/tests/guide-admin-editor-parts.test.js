@@ -175,3 +175,34 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!rowThreeHolds(broken, true), "The check accepted a copied slug builder.");
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_HELP = "admin/assets/js/admin-shortcode-help.js";
+const manuscriptHelp = (text) =>
+  /manuscript/i.test(text) &&
+  (/Manuscripts page/i.test(text) || text.includes("manuscripts.html#manuscript-")) &&
+  /entry/i.test(text) &&
+  /renam|correct/i.test(text);
+
+describe(`${GUIDE} row 4: manuscript shortcode help`, () => {
+  test("the [id:N] help states the manuscript badge rule", () => {
+    const text = readMs(MS_HELP);
+    assert.ok(manuscriptHelp(text), msgMs("row 4", MS_HELP, text, "Manuscripts page"));
+  });
+  test("help with no entry rule is rejected", () => {
+    assert.ok(!manuscriptHelp(readMs(MS_HELP).replace(/entry/gi, "place").replace(/renam\w*|correct\w*/gi, "change")));
+  });
+});

@@ -125,3 +125,42 @@ describe(`${GUIDE} §13.1: admin page title`, () => {
     assert.deepEqual(missingTitleDeclarations("font-size: 1.1rem;"), [TITLE_DECLARATIONS[1]]);
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_ADMIN_PAGE = "admin/manuscripts/index.html";
+const MS_ADMIN_CSS = "admin/assets/css/manuscripts.css";
+const manuscriptsAdminHolds = (html, css, js) =>
+  html.includes("admin-layout.js") &&
+  !/class="[^"]*admin-sidebar/.test(html) &&
+  (html.includes("Manuscripts") || js.includes("Manuscripts")) &&
+  css.length > 0 &&
+  !/(?:^|[;{}])\s*#[A-Za-z_-][^{]*\{/.test(css.replace(/\/\*[\s\S]*?\*\//g, ""));
+
+describe(`${GUIDE} §13.2: Manuscripts backend page`, () => {
+  test("the page takes the admin shell, holds no sidebar markup, and its CSS selects by class", () => {
+    const html = readMs(MS_ADMIN_PAGE);
+    const css = readMs(MS_ADMIN_CSS);
+    const js = readMs("admin/assets/js/admin-manuscripts.js");
+    assert.ok(manuscriptsAdminHolds(html, css, js), msgMs("§13.2", MS_ADMIN_PAGE, html, "admin-layout.js"));
+  });
+  test("copied sidebar markup or an ID selector is rejected", () => {
+    const html = readMs(MS_ADMIN_PAGE);
+    const css = readMs(MS_ADMIN_CSS);
+    const js = readMs("admin/assets/js/admin-manuscripts.js");
+    assert.ok(!manuscriptsAdminHolds(`${html}\n<nav class="admin-sidebar"></nav>`, css, js));
+    assert.ok(!manuscriptsAdminHolds(html, `${css}\n#manuscripts-table { color: red; }`, js));
+  });
+});

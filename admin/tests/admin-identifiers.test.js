@@ -71,6 +71,31 @@ describe("AdminIdentifiers.buildRow external_url", () => {
   });
 });
 
+describe("AdminIdentifiers Edit in Manuscripts link", () => {
+  function actionLinks(item) {
+    const row = loadBuildRow()(item);
+    return row.children[5].children.filter((child) => child.tagName === "a");
+  }
+
+  test("a manuscript row offers the Edit in Manuscripts link", () => {
+    const links = actionLinks({
+      id: 1, title: "t", external_url: "",
+      manuscript_number: "𝔓52", manuscript_title: "", manuscript_location: "",
+    });
+    assert.equal(links.length, 1);
+    assert.equal(links[0].textContent, "Edit in Manuscripts");
+    assert.equal(links[0].href, "../manuscripts/index.html");
+  });
+
+  test("a non-manuscript row does not", () => {
+    const links = actionLinks({
+      id: 2, title: "t", external_url: "",
+      isbn: "9780000000000", manuscript_number: "", manuscript_title: null,
+    });
+    assert.equal(links.length, 0);
+  });
+});
+
 describe("AdminIdentifiers form actions", () => {
   async function run(editingId, publish) {
     const calls = [];

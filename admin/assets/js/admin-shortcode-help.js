@@ -67,7 +67,7 @@ AdminShortcodeHelp.mountFormattingReference = function (container) {
       code: "...the claim is disputed[fn:1], but most scholars agree...",
     },
     {
-      label: "Identifier Badge (inline, shows manuscript/IAA/Pleiades label)",
+      label: "Identifier Badge (inline; a manuscript badge shows its common or technical name and links to its entry on the Manuscripts page — renaming it in Admin → Manuscripts corrects every mention)",
       code: "...the Nazareth inscription[id:12], which was discovered...",
     },
     {

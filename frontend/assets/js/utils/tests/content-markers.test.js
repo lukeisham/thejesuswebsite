@@ -154,3 +154,87 @@ describe("parseContentBody: [figure] size", () => {
     assert.ok(out.includes('width="720" height="405"'), out);
   });
 });
+
+describe("parseContentBody: manuscript [id:N] mentions", () => {
+  const published = {
+    id: 42,
+    title: "Generic title that must not win",
+    manuscript_title: "Codex Sinaiticus",
+    manuscript_number: "א01",
+    manuscript_location: "(British Library, London, United Kingdom)",
+    external_url: "https://example.org/sinaiticus",
+    published_draft: 1,
+  };
+
+  test("a published manuscript badge links same-tab to its entry by common name", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("See the codex[id:42].", {
+      identifiers: [published],
+    });
+    assert.ok(
+      out.includes(
+        'href="/resources/manuscripts.html#manuscript-42" class="identifier-link"',
+      ),
+      out,
+    );
+    assert.ok(out.includes("Codex Sinaiticus"), out);
+    assert.ok(!out.includes("Generic title"), out);
+    assert.ok(!out.includes('target="_blank"'), out);
+    assert.ok(!out.includes("icon-external-link"), out);
+    assert.ok(
+      out.includes(
+        'aria-label="Codex Sinaiticus — manuscript entry on the Manuscripts page"',
+      ),
+      out,
+    );
+  });
+
+  test("a technical-only manuscript falls back to its technical name", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("See it[id:43].", {
+      identifiers: [
+        { ...published, id: 43, manuscript_title: null, title: "Generic" },
+      ],
+    });
+    assert.ok(out.includes("#manuscript-43"), out);
+    assert.ok(out.includes("א01"), out);
+    assert.ok(!out.includes("Generic"), out);
+  });
+
+  test("a draft manuscript renders its label unlinked", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("See it[id:44].", {
+      identifiers: [{ ...published, id: 44, published_draft: 0 }],
+    });
+    assert.ok(out.includes("Codex Sinaiticus"), out);
+    assert.ok(!out.includes("href="), out);
+  });
+
+  test("a non-manuscript identifier still links externally by its title", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("See it[id:45].", {
+      identifiers: [
+        {
+          id: 45,
+          title: "Pilate Stone",
+          iaa_number: "IAA 1961-529",
+          external_url: "https://example.org/pilate",
+          published_draft: 1,
+        },
+      ],
+    });
+    assert.ok(out.includes('href="https://example.org/pilate"'), out);
+    assert.ok(out.includes('target="_blank"'), out);
+    assert.ok(out.includes("icon-external-link"), out);
+    assert.ok(out.includes("Pilate Stone"), out);
+  });
+
+  test("an absent [id:N] still renders nothing", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("See it[id:99].", {
+      identifiers: [published],
+    });
+    assert.ok(!out.includes("inline-identifier"), out);
+    assert.ok(!out.includes("[id:99]"), out);
+  });
+});

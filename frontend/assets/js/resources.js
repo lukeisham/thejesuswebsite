@@ -28,7 +28,6 @@ const VALID_LIST_KEYS = [
   "miracles",
   "events",
   "apologetics",
-  "manuscripts",
   "sources",
 ];
 
@@ -47,7 +46,6 @@ const LIST_KEY_LABELS = {
   miracles: "Miracles",
   events: "Events",
   apologetics: "Apologetics",
-  manuscripts: "Manuscripts",
   sources: "Sources",
 };
 

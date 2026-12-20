@@ -36,6 +36,21 @@ describe("admin-resource-lists-field", () => {
     assert.deepEqual(field.selectedKeys, ["ot-verses", "miracles"]);
   });
 
+  test("manuscripts is not offered; the other lists still are", () => {
+    const field = new Field();
+    field.show(["manuscripts", "miracles"]);
+    assert.deepEqual(field.selectedKeys, ["miracles"]);
+
+    const others = [
+      "sermons-and-sayings", "parables", "objects", "people", "sites",
+      "ot-verses", "ot-predictions", "internal-witnesses",
+      "external-witnesses", "places", "world-events", "miracles", "events",
+      "apologetics", "sources",
+    ];
+    field.show(others);
+    assert.deepEqual(field.selectedKeys, others);
+  });
+
   test("no list is ticked for a new record", () => {
     const field = new Field();
     field.show();

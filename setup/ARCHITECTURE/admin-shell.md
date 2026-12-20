@@ -26,7 +26,7 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3 and 5 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -34,3 +34,4 @@ Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3 by text sca
 | 2 | `Admin.isHttpUrl` allows the same protocols as `safeHref` in `frontend/assets/js/utils/safe-url.js`, which admin pages must not load (D-017) | Public DOM helpers | An unsafe address becomes a link in the admin, or a safe one stops being a link |
 | 3 | An admin page takes its sidebar from `AdminLayout` and holds no sidebar markup | Admin pages | A menu change reaches some pages and not others |
 | 4 | A page that gives `AdminLayout.injectTopbar` an action with an `id` calls it before it looks up that id | Admin pages and editors | The lookup returns null, and the button does nothing |
+| 5 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Manuscripts entry (`key: "manuscripts"`, `path: "manuscripts/index.html"`) beside Identifiers and Resources, and `admin/manuscripts/index.html` takes its sidebar from `AdminLayout` and holds no sidebar markup | Resource records | The Manuscripts backend is reachable only by typing its address, or its menu drifts from the other pages |

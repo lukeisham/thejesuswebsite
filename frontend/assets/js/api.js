@@ -287,6 +287,19 @@ export async function getResources(params) {
   return request(`/resources${qs}`);
 }
 
+/**
+ * Published manuscripts, oldest to newest with undated entries last.
+ *
+ * @param {Object} [params]
+ * @param {number} [params.page]
+ * @param {number} [params.limit]
+ * @returns {Promise<ApiResult>} `data` is `{ items, total, page, limit, totalPages }`.
+ */
+export async function getManuscripts({ page = 1, limit = 30 } = {}) {
+  const qs = new URLSearchParams({ page, limit }).toString();
+  return request(`/manuscripts?${qs}`);
+}
+
 // ─── Site Settings ────────────────────────────────────────────────────────────
 
 /**

@@ -50,7 +50,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 to 10 by text scan. `api/tests/page-generator.test.js` covers the preload that row 8 writes, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 to 12 by text scan. `api/tests/page-generator.test.js` covers the preload that row 8 writes, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -64,3 +64,5 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 to 10 
 | 8 | A generated evidence page with a picture preloads it. `renderImagePreload()` repeats the `srcset` and `sizes` of the primary picture in `frontend/assets/js/evidence-detail.js`, or its `src` when there is no display copy. `preloadImageColumn` turns it on | Evidence and challenge pages | The picture paints late, or the browser downloads an extra file |
 | 9 | After a page changes, the page sync rebuilds `frontend/sitemap.xml` (in production only) and purges the page and the sitemap from the Cloudflare cache. The admin warns on the header of row 1 (`admin/assets/js/admin.js`) | Admin shell, Deploy and server | A search engine reads an address that is gone, the edge serves a removed page for a day, or a failed page step passes unseen |
 | 10 | A record's state changes only through `api/routes/publish.js`. Every `PUT` of a publishable type calls `refuseStateChange`, and no admin save sends `published_draft` | Server core, every record module, Admin shell | A save changes what the public sees without the admin asking |
+| 11 | Publishing a manual manuscripts list row is refused in `api/routes/publish.js`, beside the evidence-linked refusal, so a manual row can never be republished over the derived Manuscripts list | Resource records | The manual list returns over the derived list |
+| 12 | A manuscript publishes only with a technical name (`manuscript_number`); a missing date or location warns in the admin and the linter but does not block publishing. Its state changes only through the publish route for identifiers: the manuscripts update route calls `refuseStateChange` and refuses a `published_draft` in the body | Resource records, Server core | A manuscript with no technical name goes public, or a save publishes without the admin asking |

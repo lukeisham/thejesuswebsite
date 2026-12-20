@@ -124,6 +124,16 @@ function typeLabelFor(item) {
   return EM_DASH;
 }
 
+/** A manuscript identifier is edited in the Manuscripts backend, which owns
+ * its date, location and webpages on the same canonical row. */
+function isManuscript(item) {
+  return (
+    hasValue(item.manuscript_number) ||
+    hasValue(item.manuscript_title) ||
+    hasValue(item.manuscript_location)
+  );
+}
+
 function fieldInputId(name) {
   return "ident-" + name.replace(/_/g, "-");
 }
@@ -409,6 +419,14 @@ function buildRow(item) {
   editBtn.dataset.action = "edit";
   editBtn.textContent = "Edit";
   tdActions.appendChild(editBtn);
+
+  if (isManuscript(item)) {
+    var manuscriptsLink = document.createElement("a");
+    manuscriptsLink.className = "admin-btn admin-btn--sm admin-btn--secondary";
+    manuscriptsLink.href = "../manuscripts/index.html";
+    manuscriptsLink.textContent = "Edit in Manuscripts";
+    tdActions.appendChild(manuscriptsLink);
+  }
 
   var delBtn = document.createElement("button");
   delBtn.type = "button";

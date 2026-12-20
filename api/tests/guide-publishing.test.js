@@ -197,3 +197,41 @@ describe(`${GUIDE} row 7: a blog post is registered in every list`, () => {
     });
   });
 }
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_PUBLISH = "api/routes/publish.js";
+const MS_ROUTE = "api/routes/manuscripts.js";
+const manualPublishRefused = (publish) =>
+  /["']manuscripts["']/.test(publish) && publish.includes("list_key");
+const manuscriptStateGuarded = (publish, route) =>
+  route.includes("refuseStateChange") &&
+  (publish.includes("manuscript_number") || route.includes("manuscript_number"));
+
+describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
+  test("row 11: publishing a manual manuscripts row is refused", () => {
+    const publish = readMs(MS_PUBLISH);
+    assert.ok(manualPublishRefused(publish), msgMs("row 11", MS_PUBLISH, publish, "manuscripts"));
+  });
+  test("row 12: state changes only through the publish route, technical name required", () => {
+    const publish = readMs(MS_PUBLISH);
+    const route = readMs(MS_ROUTE);
+    assert.ok(manuscriptStateGuarded(publish, route), msgMs("row 12", MS_ROUTE, route, "refuseStateChange"));
+  });
+  test("a missing refusal or state guard is rejected", () => {
+    assert.ok(!manualPublishRefused(readMs(MS_PUBLISH).replaceAll("manuscripts", "manual-list")));
+    assert.ok(!manuscriptStateGuarded(readMs(MS_PUBLISH), readMs(MS_ROUTE).replaceAll("refuseStateChange", "allowStateChange")));
+  });
+});

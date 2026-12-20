@@ -405,3 +405,55 @@ describe("public GET list route contracts", () => {
     assert.equal(result.body.error.code, "E-INPUT-005");
   });
 });
+
+// GET /manuscripts always returns the bounded paginated envelope (never a
+// bare array), in chronological order rather than insertion order.
+describe("public GET /manuscripts list contract", () => {
+  function manuscriptsApp() {
+    const app = express();
+    app.use(express.json());
+    const routePath = require.resolve("../routes/manuscripts");
+    delete require.cache[routePath];
+    app.use("/manuscripts", require("../routes/manuscripts"));
+    return app;
+  }
+
+  before(() => {
+    const manuscriptsModel = require("../models/manuscripts.model");
+    for (const [technical, start] of [["LATE", 300], ["EARLY", -100], ["UNDATED", null]]) {
+      const made = manuscriptsModel.createManuscript({
+        technical_name: technical,
+        date_display: start === null ? null : `c. ${Math.abs(start)} ${start < 0 ? "BC" : "AD"}`,
+        date_start_year: start,
+        links: [{ label: "Webpage", url: `https://example.com/${technical.toLowerCase()}` }],
+      });
+      testDb.prepare("UPDATE identifiers SET published_draft = 1 WHERE id = ?").run(made.id);
+    }
+  });
+
+  test("/manuscripts: bounded envelope, chronological, with entry fields", async () => {
+    const result = await get(manuscriptsApp(), "/manuscripts");
+    assert.equal(result.status, 200);
+    assert.ok(!Array.isArray(result.body));
+    assert.deepStrictEqual(
+      result.body.items.map((item) => item.technical_name),
+      ["EARLY", "LATE", "UNDATED"],
+    );
+    assert.equal(result.body.total, 3);
+    for (const field of [
+      "id", "common_name", "technical_name", "date_display", "date_start_year",
+      "date_end_year", "location", "description", "links",
+    ]) {
+      assert.ok(Object.hasOwn(result.body.items[0], field), `missing ${field}`);
+    }
+  });
+
+  test("/manuscripts?page=1&limit=1: one item, total kept", async () => {
+    const result = await get(manuscriptsApp(), "/manuscripts?page=1&limit=1");
+    assert.equal(result.status, 200);
+    assert.equal(result.body.items.length, 1);
+    assert.equal(result.body.items[0].technical_name, "EARLY");
+    assert.equal(result.body.total, 3);
+    assert.equal(result.body.totalPages, 3);
+  });
+});

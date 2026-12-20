@@ -2,10 +2,11 @@
 
 const db = require('../config');
 const { pickWritable, runUpdate, pagedOrBoundedList } = require('./model-helpers');
+const { normalizeTechnicalName } = require('./manuscripts.model');
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, title, external_url, published_draft';
+const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, manuscript_date_display, manuscript_date_start_year, manuscript_date_end_year, manuscript_description, title, external_url, published_draft';
 
 // A whitelist, so a stray field in the request body never reaches the SQL (SQL-3).
 const WRITABLE_COLUMNS = [
@@ -28,6 +29,10 @@ const WRITABLE_COLUMNS = [
     'manuscript_number',
     'manuscript_title',
     'manuscript_location',
+    'manuscript_date_display',
+    'manuscript_date_start_year',
+    'manuscript_date_end_year',
+    'manuscript_description',
     'title',
     'external_url',
     'published_draft',
@@ -80,6 +85,12 @@ function hasWritableField(data) {
 
 function create(data) {
     const row = pickWritable(data, WRITABLE_COLUMNS);
+    // The duplicate-check key follows the technical name on every write, so
+    // it can never diverge from the name it normalises. It is not writable
+    // itself and never reaches a response.
+    if (row.manuscript_number !== undefined) {
+        row.manuscript_number_key = normalizeTechnicalName(row.manuscript_number);
+    }
 
     const columns = Object.keys(row);
     const placeholders = columns.map((column) => `@${column}`);
@@ -97,6 +108,9 @@ function update(id, data) {
     if (!getById(id)) return undefined;
 
     const row = pickWritable(data, WRITABLE_COLUMNS);
+    if (row.manuscript_number !== undefined) {
+        row.manuscript_number_key = normalizeTechnicalName(row.manuscript_number);
+    }
 
     runUpdate(db, "identifiers", row, id);
     return getById(id);

@@ -31,10 +31,11 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each page that loads `resources.js` has every element id that the script looks up | Resource records | A part of the list page stays empty or hidden |
 | 2 | Each list key has one page in `frontend/resources/`, named for the key, with the key in `data-category` on its body | Resource records | A list page shows no resources |
-| 3 | `VALID_LIST_KEYS` and `LIST_KEY_LABELS` in `resources.js` hold the same keys as `VALID_LIST_KEYS` in `api/models/resource.model.js` and the `list_key` CHECK | Resource records, Database | A list that the admin fills shows as empty, or its title shows the raw key |
+| 3 | `VALID_LIST_KEYS` and `LIST_KEY_LABELS` in `resources.js` hold the same keys as each other, and those keys are `VALID_LIST_KEYS` in `api/models/resource.model.js` and the `list_key` CHECK minus the legacy `manuscripts` key. That one difference is deliberate: the Manuscripts page is derived, not a manual list | Resource records, Database | A list that the admin fills shows as empty, or its title shows the raw key |
+| 4 | `frontend/resources/manuscripts.html` is the one resource page not rendered by `resources.js`: it loads `frontend/assets/js/manuscripts.js`, holds every element id that script looks up, and its entries carry manuscript entry anchors | Resource records | A manuscript mention lands on a page with no entry to scroll to |

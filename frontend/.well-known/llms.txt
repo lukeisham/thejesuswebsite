@@ -136,10 +136,14 @@ All endpoints are GET-only public reads. Append the path to
 ### Resources
 
 - `GET /api/resources` — List curated resource items by topic.
+- `GET /api/manuscripts` — Published manuscripts oldest to newest
+  (undated last), with common name, technical name, date, location,
+  description and webpage links. `?page=&limit=` returns
+  `{items, total, page, limit, totalPages}`.
 
 ### Identifiers
 
-- `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.). With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`.
+- `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.). With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`. Manuscript identifiers also carry `manuscript_date_display`, `manuscript_date_start_year`, `manuscript_date_end_year` and `manuscript_description`.
 
 ### Wikipedia
 

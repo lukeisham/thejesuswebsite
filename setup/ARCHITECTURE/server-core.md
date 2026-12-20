@@ -37,7 +37,7 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-server-core.test.js` covers rows 1 and 3 by text scan. `api/tests/editors-route.test.js` covers row 4.
+Guide test: `api/tests/guide-server-core.test.js` covers rows 1, 3 and 5 by text scan. `api/tests/editors-route.test.js` covers row 4.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -45,3 +45,4 @@ Guide test: `api/tests/guide-server-core.test.js` covers rows 1 and 3 by text sc
 | 2 | Every reader of an error body accepts an `error` that is text, and an `error` object with `code` and `message`. `sendError()` sends the object. The dev login and the 404 fallthrough send text | Public data access, MCP server, Admin API client | A reader that handles one shape shows a blank or wrong message for the other |
 | 3 | The page policy `$page_csp` in `deploy/nginx-http.conf` and the policy string in `api/middleware/security-headers.js` are equal | Deploy and server | One side is edited and the other keeps the old rules. No page breaks |
 | 4 | Passkey and editor management routes pass `requireOwner`. Removing a person ends their sessions, and removing one passkey ends the sessions that it opened | Sign-in | An editor adds a passkey of their own, or a removed person keeps working |
+| 5 | The error registry in `api/lib/error-codes.js` holds `INVALID_MANUSCRIPT_DATE`, `DUPLICATE_MANUSCRIPT`, `INVALID_MANUSCRIPT_LINK` and `MANUSCRIPT_IN_USE`, each with the registry shape (`code`, `category`, `httpStatus`, `message`, `detail`, `severity`), so every manuscripts refusal names its field | Resource records | A manuscripts refusal reaches the admin as a blank or untyped message |

@@ -137,3 +137,36 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!missingShell("admin/x/index.html", "<p>plain</p>", () => ""));
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const manuscriptsNav = (layout, page) =>
+  /key:\s*"manuscripts"[^}]*label:\s*"Manuscripts"[^}]*path:\s*"manuscripts\/index\.html"/.test(layout) &&
+  page.length > 0 &&
+  !/class="[^"]*admin-sidebar/.test(page);
+
+describe(`${GUIDE} row 5: Manuscripts navigation`, () => {
+  test("NAV_ITEMS holds Manuscripts and its page holds no sidebar markup", () => {
+    const layout = readMs(LAYOUT_FILE);
+    const page = readMs("admin/manuscripts/index.html");
+    assert.ok(manuscriptsNav(layout, page), msgMs("row 5", LAYOUT_FILE, layout, "manuscripts/index.html"));
+  });
+  test("a missing nav entry or copied sidebar is rejected", () => {
+    const layout = readMs(LAYOUT_FILE);
+    const page = readMs("admin/manuscripts/index.html");
+    assert.ok(!manuscriptsNav(layout.replaceAll("manuscripts/index.html", "manual-list.html"), page));
+    assert.ok(!manuscriptsNav(layout, `${page}\n<nav class="admin-sidebar"></nav>`));
+  });
+});

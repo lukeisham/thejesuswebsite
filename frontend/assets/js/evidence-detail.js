@@ -21,6 +21,8 @@ import { formatMlaCitation } from "./utils/mla.js";
 import {
   parseContentBody,
   getIdentifierLabel,
+  isManuscriptIdentifier,
+  manuscriptEntryHref,
   EXTERNAL_LINK_ICON,
 } from "./utils/content-markers.js";
 import {
@@ -260,26 +262,44 @@ function renderSources(mlaSources) {
 }
 
 /**
- * Build a single `<li>` for the identifiers panel: label (title, falling
- * back to type-specific fields via getIdentifierLabel) wrapped in a link
- * with an external-link icon when the identifier has an external_url.
+ * Build a single `<li>` for the identifiers panel. A manuscript links
+ * same-tab to its Manuscripts page entry (a draft stays unlinked); any
+ * other identifier links out with an external-link icon when it has an
+ * external_url. The label and manuscript rule come from content-markers.js,
+ * so the panel and inline badges cannot drift.
+ *
+ * @param {object} identifier
+ * @returns {object} SafeString `<li>`, or "" when there is no label.
  */
-function buildIdentifierItem(identifier) {
+export function buildIdentifierItem(identifier) {
   const label = getIdentifierLabel(identifier);
   if (!label) return "";
 
   const badge = html`<span class="inline-identifier">${label}</span>`;
 
-  const href = safeHref(identifier.external_url);
-  const content = href
-    ? html`<a
+  let content = badge;
+  if (isManuscriptIdentifier(identifier)) {
+    const entryHref = manuscriptEntryHref(identifier);
+    if (entryHref) {
+      content = html`<a
+        href="${entryHref}"
+        class="identifier-link"
+        aria-label="${`${label} — manuscript entry on the Manuscripts page`}"
+        >${badge}</a
+      >`;
+    }
+  } else {
+    const href = safeHref(identifier.external_url);
+    if (href) {
+      content = html`<a
         href="${href}"
         target="_blank"
         rel="noopener noreferrer"
         class="identifier-link"
         >${badge}${raw(EXTERNAL_LINK_ICON)}</a
-      >`
-    : badge;
+      >`;
+    }
+  }
 
   return html`<li class="info-panel__item">${content}</li>`;
 }

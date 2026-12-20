@@ -29,10 +29,11 @@ Shows the people who edit the site who made and last changed each record, so tha
 
 ## 4. Cross-module behaviour
 
-`api/tests/record-saves.test.js` covers rows 1 and 2.
+`api/tests/record-saves.test.js` covers rows 1 and 2. `api/tests/guide-save-records.test.js` covers row 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each content write route has a rule in `api/services/record-saves.js`, and each recorded type has a table and title in `api/models/record-save.model.js`. A reorder is not recorded | The record modules | A save by a new route or type never shows in the list |
 | 2 | A create answers with the `id` of the new record | The record modules | The creator is not recorded, and only the server log says so |
 | 3 | Sign-in names are only in `record_saves`, never in a content table | The record modules | A public read can return the name of an editor |
+| 4 | Manuscripts writes record creator and last saver like identifiers: `manuscripts` is in the `CONTENT_TYPES` rules of `api/services/record-saves.js` (create, update, delete and publish-adjacent writes) and has a type entry in `api/models/record-save.model.js` reading the `identifiers` table, so a manuscript save shows in the list under its common or technical name | Resource records | A manuscript edit is never traced to a person |

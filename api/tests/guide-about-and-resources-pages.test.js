@@ -63,11 +63,17 @@ describe(`${GUIDE} row 2: one page for each list`, () => {
   });
 });
 
-/** Row 3: the page script, its labels, the model and the CHECK hold one set of keys. */
+/** Row 3: the page script and its labels hold the model/CHECK keys minus the legacy manuscripts key. */
 function rowThreeHolds(scriptText, modelText, schemaText) {
   const keys = listKeys(scriptText);
-  const same = (other) => other.join() === keys.join();
-  return keys.length > 0 && same(labelKeys(scriptText)) && same(listKeys(modelText)) && same(checkKeys(schemaText));
+  const withoutManuscripts = (other) => other.filter((key) => key !== "manuscripts").join() === keys.join();
+  return (
+    keys.length > 0 &&
+    !keys.includes("manuscripts") &&
+    labelKeys(scriptText).join() === keys.join() &&
+    withoutManuscripts(listKeys(modelText)) &&
+    withoutManuscripts(checkKeys(schemaText))
+  );
 }
 
 describe(`${GUIDE} row 3: list keys`, () => {
@@ -76,8 +82,47 @@ describe(`${GUIDE} row 3: list keys`, () => {
   });
 
   test("a key that one side lacks is rejected", () => {
-    assert.ok(!rowThreeHolds(script, model.replace("'manuscripts',", ""), schema));
-    assert.ok(!rowThreeHolds(script.replace('manuscripts: "Manuscripts",', ""), model, schema));
-    assert.ok(!rowThreeHolds(script, model, schema.replace("'manuscripts', 'sources'", "'sources'")));
+    assert.ok(!rowThreeHolds(script, model.replace("'parables',", ""), schema));
+    assert.ok(!rowThreeHolds(script.replace('parables: "Parables",', ""), model, schema));
+    assert.ok(!rowThreeHolds(script, model, schema.replace("'parables', 'objects'", "'objects'")));
+    assert.ok(!rowThreeHolds(script.replace('"sources",', '"manuscripts", "sources",'), model, schema));
+  });
+});
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_PAGE = "frontend/resources/manuscripts.html";
+const MS_SCRIPT = "frontend/assets/js/manuscripts.js";
+const manuscriptsPageHolds = (html, js) =>
+  html.includes('src="/assets/js/manuscripts.js"') &&
+  !html.includes('src="/assets/js/resources.js"') &&
+  js.includes("manuscript-") &&
+  idsLookedUp(js).length > 0 &&
+  missingIds(js, html).length === 0;
+
+describe(`${GUIDE} row 4: the manuscripts page`, () => {
+  test("manuscripts.html loads manuscripts.js with every id it looks up", () => {
+    const html = readMs(MS_PAGE);
+    const js = readMs(MS_SCRIPT);
+    assert.ok(manuscriptsPageHolds(html, js), msgMs("row 4", MS_SCRIPT, js, "manuscript-"));
+  });
+  test("the generic renderer, or a missing id, is rejected", () => {
+    const html = readMs(MS_PAGE);
+    const js = readMs(MS_SCRIPT);
+    assert.ok(!manuscriptsPageHolds(html.replace('src="/assets/js/manuscripts.js"', 'src="/assets/js/resources.js"'), js));
+    const [id] = idsLookedUp(js);
+    if (id) assert.ok(!manuscriptsPageHolds(html.replace(`id="${id}"`, 'id="other"'), js));
   });
 });

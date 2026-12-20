@@ -63,3 +63,34 @@ describe("footnotes.js: ids and return links", () => {
     });
   }
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_MARKERS = "frontend/assets/js/utils/content-markers.js";
+const manuscriptBadge = (text) =>
+  text.includes("/resources/manuscripts.html#manuscript-") &&
+  text.includes("manuscript_title") &&
+  text.includes("manuscript_number") &&
+  text.includes("published_draft");
+
+describe(`${GUIDE} row 2: manuscript badge`, () => {
+  test("content-markers.js links a manuscript badge to its entry anchor", () => {
+    const text = readMs(MS_MARKERS);
+    assert.ok(manuscriptBadge(text), msgMs("row 2", MS_MARKERS, text, "/resources/manuscripts.html#manuscript-"));
+  });
+  test("a badge with no entry anchor is rejected", () => {
+    assert.ok(!manuscriptBadge(readMs(MS_MARKERS).replaceAll("/resources/manuscripts.html#manuscript-", "/elsewhere#")));
+  });
+});

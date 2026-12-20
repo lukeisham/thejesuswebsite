@@ -18,10 +18,11 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // ESV lookup in routes/esv.js, so a saved verse always renders.
 const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
 
-/** True when the body names no lists, or only lists that exist. */
+/** True when the body names no lists, or only lists an evidence record may join.
+ *  Manuscripts is excluded: that list is derived from manuscript identifiers. */
 function hasValidListKeys(body) {
   const keys = body.resource_list_keys;
-  return keys === undefined || (Array.isArray(keys) && keys.every((key) => VALID_LIST_KEYS.includes(key)));
+  return keys === undefined || (Array.isArray(keys) && keys.every((key) => key !== "manuscripts" && VALID_LIST_KEYS.includes(key)));
 }
 
 // GET /evidence — public list of published items, with optional filters.

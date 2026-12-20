@@ -31,7 +31,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | AI agents |
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | AI agents |
 | `GET /search`, `GET /timeline`, `GET /maps`, `GET /maps/:map_key`, `GET /arbor` | `route` | AI agents |
-| `GET /resources`, `GET /identifiers`, `GET /wikipedia`, `GET /collections`, `GET /sources` | `route` | AI agents |
+| `GET /resources`, `GET /identifiers`, `GET /manuscripts`, `GET /wikipedia`, `GET /collections`, `GET /sources` | `route` | AI agents |
 | `frontend/.well-known/apple-app-site-association` | `service` | Apple devices (passkey fill) |
 | `admin/index.html` | `service` | The admin (`/admin/`) |
 | `POST /deploy-webhook`, `GET /deploy-status` | `route` | GitHub Actions |
@@ -51,7 +51,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 
 ## 4. Cross-app behaviour
 
-Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, the shape of this table, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
+Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5, 9 and 10, the shape of this table, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
 
 | # | Must hold | Outside party | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -64,6 +64,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5 and 9, the 
 | 7 | Browsers keep HTML for 60 seconds. The edge keeps it for one day, and each deploy purges it. `/assets/` and `/uploads/` are cached for one year, so a changed file needs a new URL (Deployment guide, rows 18 to 22) | Cloudflare, browsers | Visitors see old CSS, JS or uploaded files after a deploy |
 | 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
+| 10 | `GET /manuscripts` is a public read contract: published manuscripts only, oldest to newest with undated last, paginated like the other lists. The manuscripts list is derived from manuscript identifiers, not a manual `resources` list, and each entry is anchored on the Manuscripts page | Visitors and AI agents | An agent reads a hand-ranked list, or a mention anchor has no entry |
 
 ## 5. Layers
 

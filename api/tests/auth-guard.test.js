@@ -683,3 +683,38 @@ describe('auth guard: historiography routes', () => {
     assert.notEqual(res.status, 401);
   });
 });
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// Manuscripts — GET /manuscripts is the only public manuscripts route
+// ═══════════════════════════════════════════════════════════════════════════════
+
+describe('auth guard: manuscripts routes', () => {
+  let app;
+  beforeEach(() => {
+    app = express();
+    app.use(express.json());
+    app.use('/manuscripts', require('../routes/manuscripts'));
+  });
+
+  test('GET /manuscripts is public (no 401)', async () => {
+    const res = await makeRequest(app, 'GET', '/manuscripts');
+    assert.equal(res.status, 200);
+  });
+
+  for (const [method, path, body] of [
+    ['GET', '/manuscripts/admin', undefined],
+    ['POST', '/manuscripts', { technical_name: 'T1' }],
+    ['PUT', '/manuscripts/99999', { technical_name: 'T1' }],
+    ['DELETE', '/manuscripts/99999', undefined],
+  ]) {
+    test(`${method} ${path} returns 401 without auth`, async () => {
+      const res = await makeRequest(app, method, path, { body });
+      assert.equal(res.status, 401);
+    });
+
+    test(`${method} ${path} passes through with valid session`, async () => {
+      const res = await makeRequest(app, method, path, { cookie: authCookie(), body });
+      assert.notEqual(res.status, 401);
+    });
+  }
+});

@@ -346,3 +346,74 @@ describe("POST /publish/:type/:id", () => {
     assert.match(log.mock.calls[0].arguments.join(" "), /evidence\/no-template.*Template not found/);
   });
 });
+
+describe("publish guards for manuscripts", () => {
+  before(async () => {
+    await startServer();
+  });
+
+  after(() => {
+    stopServer();
+  });
+
+  beforeEach(() => {
+    testDb.exec("DELETE FROM resources; DELETE FROM identifiers");
+  });
+
+  test("publishing a manual manuscripts row is refused; unpublishing works", async () => {
+    const id = testDb
+      .prepare("INSERT INTO resources (list_key, resource_title, published_draft) VALUES ('manuscripts', 'Legacy', 0)")
+      .run().lastInsertRowid;
+
+    const refused = await doReq("POST", `/publish/resources/${id}`);
+    assert.equal(refused.status, 400);
+    assert.equal(refused.body.error.context.field, "list_key");
+    assert.equal(
+      testDb.prepare("SELECT published_draft FROM resources WHERE id = ?").get(id).published_draft,
+      0,
+    );
+
+    testDb.prepare("UPDATE resources SET published_draft = 1 WHERE id = ?").run(id);
+    const unpublished = await doReq("DELETE", `/publish/resources/${id}`);
+    assert.equal(unpublished.status, 200);
+    assert.equal(unpublished.body.published_draft, 0);
+  });
+
+  test("a manuscript without a technical name cannot be published", async () => {
+    const id = testDb
+      .prepare("INSERT INTO identifiers (manuscript_title, published_draft) VALUES ('Common Only', 0)")
+      .run().lastInsertRowid;
+
+    const refused = await doReq("POST", `/publish/identifiers/${id}`);
+    assert.equal(refused.status, 400);
+    assert.equal(refused.body.error.context.field, "manuscript_number");
+    assert.equal(
+      testDb.prepare("SELECT published_draft FROM identifiers WHERE id = ?").get(id).published_draft,
+      0,
+    );
+
+    testDb.prepare("UPDATE identifiers SET manuscript_number = 'T1', published_draft = 1 WHERE id = ?").run(id);
+    const unpublished = await doReq("DELETE", `/publish/identifiers/${id}`);
+    assert.equal(unpublished.status, 200);
+
+    const published = await doReq("POST", `/publish/identifiers/${id}`);
+    assert.equal(published.status, 200);
+    assert.equal(published.body.published_draft, 1);
+  });
+
+  test("an ordinary identifier and resource still publish; signed out is 401", async () => {
+    const identifier = testDb
+      .prepare("INSERT INTO identifiers (title, published_draft) VALUES ('A book', 0)")
+      .run().lastInsertRowid;
+    const resource = testDb
+      .prepare("INSERT INTO resources (list_key, resource_title, published_draft) VALUES ('people', 'Person', 0)")
+      .run().lastInsertRowid;
+    assert.equal((await doReq("POST", `/publish/identifiers/${identifier}`)).status, 200);
+    assert.equal((await doReq("POST", `/publish/resources/${resource}`)).status, 200);
+
+    const signedOut = await fetch(`${baseUrl}/publish/identifiers/${identifier}`, {
+      method: "POST",
+    });
+    assert.equal(signedOut.status, 401);
+  });
+});

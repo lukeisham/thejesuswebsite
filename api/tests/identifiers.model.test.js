@@ -113,3 +113,84 @@ describe("identifiers: getAllPublished pagination", () => {
     assert.equal(result.total, 3);
   });
 });
+
+// ── Manuscript registry columns ─────────────────────────────────────────────
+
+describe("identifiers: manuscript registry columns", () => {
+  beforeEach(clearAll);
+
+  test("date and description round-trip through create, update and read", () => {
+    const made = identifiersModel.create({
+      manuscript_number: "P. Test 1",
+      manuscript_title: "Test Codex",
+      manuscript_date_display: "c. 100–150 AD",
+      manuscript_date_start_year: 100,
+      manuscript_date_end_year: 150,
+      manuscript_description: "An invented codex.",
+      published_draft: 1,
+    });
+    assert.equal(made.manuscript_date_display, "c. 100–150 AD");
+    assert.equal(made.manuscript_date_start_year, 100);
+    assert.equal(made.manuscript_date_end_year, 150);
+    assert.equal(made.manuscript_description, "An invented codex.");
+    assert.ok(!Object.hasOwn(made, "manuscript_number_key"));
+
+    const updated = identifiersModel.update(made.id, {
+      manuscript_date_display: "c. 200 BC",
+      manuscript_date_start_year: -200,
+      manuscript_date_end_year: null,
+    });
+    assert.equal(updated.manuscript_date_start_year, -200);
+    assert.equal(updated.manuscript_date_end_year, null);
+    assert.equal(identifiersModel.getById(made.id).manuscript_description, "An invented codex.");
+  });
+
+  test("the stored duplicate key follows the technical name", () => {
+    const made = identifiersModel.create({ manuscript_number: "  ΟΣ  1 " });
+    const keyOf = () =>
+      testDb.prepare("SELECT manuscript_number_key FROM identifiers WHERE id = ?").get(made.id)
+        .manuscript_number_key;
+    assert.equal(keyOf(), "οσ 1");
+    identifiersModel.update(made.id, { manuscript_number: "P. Test 2" });
+    assert.equal(keyOf(), "p. test 2");
+    identifiersModel.update(made.id, { manuscript_number: null });
+    assert.equal(keyOf(), null);
+  });
+
+  test("a year of 0 and an end-before-start range are refused by the CHECKs", () => {
+    assert.throws(() =>
+      identifiersModel.create({
+        manuscript_number: "Z1",
+        manuscript_date_display: "year zero",
+        manuscript_date_start_year: 0,
+      }),
+    );
+    assert.throws(() =>
+      identifiersModel.create({
+        manuscript_number: "Z2",
+        manuscript_date_display: "backwards",
+        manuscript_date_start_year: 150,
+        manuscript_date_end_year: 100,
+      }),
+    );
+    assert.throws(() =>
+      identifiersModel.create({
+        manuscript_number: "Z3",
+        manuscript_date_start_year: 100,
+      }),
+    );
+  });
+
+  test("IDENTIFIER_COLUMNS still equals ALL_COLUMNS", () => {
+    const fs = require("node:fs");
+    const columnsOf = (file, name) => {
+      const source = fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
+      const match = source.match(new RegExp(`${name} = (?:'|")([^'"]+)(?:'|")`));
+      return match[1].split(", ").map((column) => column.replace(/^i\./, ""));
+    };
+    assert.deepStrictEqual(
+      columnsOf("models/relations/junctions.js", "IDENTIFIER_COLUMNS"),
+      columnsOf("models/identifiers.model.js", "ALL_COLUMNS"),
+    );
+  });
+});

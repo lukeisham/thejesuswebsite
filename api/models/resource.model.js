@@ -112,6 +112,8 @@ function getById(id) {
  * so a parked-but-published item must not inflate its origin list's count.
  */
 function getAllPublishedByListKey() {
+    // The manuscripts list is derived from the registry now, so a legacy
+    // manual row never surfaces in this public summary either.
     const sql = `
         SELECT
             list_key,
@@ -119,10 +121,21 @@ function getAllPublishedByListKey() {
             GROUP_CONCAT(id) AS resource_ids
         FROM resources
         WHERE published_draft = 1 AND in_holding_pen = 0 AND item_type = 'item'
+          AND list_key <> 'manuscripts'
         GROUP BY list_key
         ORDER BY list_key
     `;
     return cachedStatement(db, sql).all();
+}
+
+// The manual manuscripts list is retired: the derived list reads the
+// manuscript registry, so a new or newly published manual row would be a
+// second, drifting copy. Existing rows stay readable for audit. The key
+// itself stays valid, so legacy rows keep parsing.
+function refuseManualManuscriptsRow() {
+    const err = new Error('The manuscripts list is derived from the manuscript registry');
+    err.code = ERRORS.INVALID_LIST_KEY.code;
+    throw err;
 }
 
 /**
@@ -136,6 +149,7 @@ function create(data) {
         err.code = ERRORS.INVALID_LIST_KEY.code;
         throw err;
     }
+    if (row.list_key === 'manuscripts') refuseManualManuscriptsRow();
 
     if (row.item_type !== undefined && !VALID_ITEM_TYPES.includes(row.item_type)) {
         const err = new Error(`Invalid item_type: ${row.item_type}`);
@@ -173,6 +187,18 @@ function update(id, data) {
         const err = new Error(`Invalid item_type: ${row.item_type}`);
         err.code = ERRORS.INVALID_RESOURCE_ITEM_TYPE.code;
         throw err;
+    }
+
+    const targetListKey = row.list_key ?? existing.list_key;
+    if (targetListKey === 'manuscripts' && existing.list_key !== 'manuscripts') {
+        refuseManualManuscriptsRow();
+    }
+    if (
+        targetListKey === 'manuscripts' &&
+        row.published_draft === 1 &&
+        existing.published_draft !== 1
+    ) {
+        refuseManualManuscriptsRow();
     }
 
     if (existing.evidence_id !== null) {
@@ -214,7 +240,7 @@ function getListKeysForEvidence(evidenceId) {
  */
 function setEvidenceLists(evidence, listKeys) {
     const current = getListKeysForEvidence(evidence.id);
-    const wanted = new Set(listKeys);
+    const wanted = new Set(listKeys.filter((key) => key !== 'manuscripts'));
 
     const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
     for (const listKey of current) {

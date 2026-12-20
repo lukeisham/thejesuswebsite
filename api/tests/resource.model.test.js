@@ -225,10 +225,79 @@ describe("resource: rows linked to an evidence record", () => {
     assert.throws(() => resourceModel.update(row.id, { list_key: "events" }), { code: "E-INPUT-044" });
   });
 
+  test("an evidence save never creates a manual manuscripts row", () => {
+    testDb.exec("DELETE FROM evidence");
+    const evidence = seedEvidence();
+    resourceModel.setEvidenceLists(evidence, ["manuscripts", "miracles"]);
+    assert.deepStrictEqual(rowsOf("manuscripts"), []);
+    assert.deepStrictEqual(resourceModel.getListKeysForEvidence(evidence.id), ["miracles"]);
+  });
+
   test("deleting the record removes its rows", () => {
     const evidence = seedEvidence();
     resourceModel.setEvidenceLists(evidence, ["miracles"]);
     testDb.prepare("DELETE FROM evidence WHERE id = ?").run(evidence.id);
     assert.deepStrictEqual(rowsOf("miracles"), []);
+  });
+});
+
+// ── Manual manuscripts rows are refused ─────────────────────────────────────
+
+describe("resource: manual manuscripts rows", () => {
+  beforeEach(clearAll);
+
+  const seedManualRow = (published = 0) =>
+    testDb
+      .prepare(
+        "INSERT INTO resources (list_key, resource_title, sort_order, published_draft) VALUES ('manuscripts', 'Legacy', 0, ?)",
+      )
+      .run(published).lastInsertRowid;
+
+  test("creating a manuscripts row is refused, other lists still create", () => {
+    assert.throws(
+      () => resourceModel.create({ list_key: "manuscripts", resource_title: "New" }),
+      (err) => err.code === "E-INPUT-035",
+    );
+    assert.ok(resourceModel.create({ list_key: "people", resource_title: "Person" }).id);
+  });
+
+  test("moving a row into manuscripts and publishing a manual row are refused", () => {
+    const person = seedResource({ list_key: "people" });
+    assert.throws(
+      () => resourceModel.update(person.id, { list_key: "manuscripts" }),
+      (err) => err.code === "E-INPUT-035",
+    );
+
+    const manualId = seedManualRow(0);
+    assert.throws(
+      () => resourceModel.update(manualId, { published_draft: 1 }),
+      (err) => err.code === "E-INPUT-035",
+    );
+    assert.equal(resourceModel.getById(manualId).published_draft, 0);
+  });
+
+  test("existing manuscripts rows stay readable and editable as drafts", () => {
+    const manualId = seedManualRow(0);
+    assert.deepStrictEqual(
+      resourceModel.getByListKeyAdmin("manuscripts").map((row) => row.id),
+      [manualId],
+    );
+    const edited = resourceModel.update(manualId, { resource_title: "Legacy renamed" });
+    assert.equal(edited.resource_title, "Legacy renamed");
+  });
+
+  test("a published manual row leaves the public summary and can be unpublished", () => {
+    const manualId = seedManualRow(1);
+    seedResource({ list_key: "people", published_draft: 1 });
+    const grouped = resourceModel.getAllPublishedByListKey();
+    assert.ok(!grouped.some((group) => group.list_key === "manuscripts"));
+    assert.ok(grouped.some((group) => group.list_key === "people"));
+
+    const unpublished = resourceModel.update(manualId, { published_draft: 0 });
+    assert.equal(unpublished.published_draft, 0);
+  });
+
+  test("manuscripts stays a valid legacy list key", () => {
+    assert.ok(resourceModel.VALID_LIST_KEYS.includes("manuscripts"));
   });
 });

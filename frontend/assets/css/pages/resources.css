@@ -1,6 +1,7 @@
 /* ==========================================================================
    Resources Lists
-   Curated ranked/sorted lists (parables, manuscripts, people, sites, etc.).
+   Curated ranked/sorted lists (parables, people, sites, etc.), plus the
+   derived chronological Manuscripts list at the end of this file.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -114,11 +115,74 @@
 }
 
 /* -------------------------------------------------------------------------
+   Manuscript Entries
+   The derived chronological list: same item shape as the ranked lists,
+   with a technical-name line, a date/location line and webpage links.
+   ------------------------------------------------------------------------- */
+
+.manuscript-not-found {
+  max-width: var(--measure-list);
+  margin: 0 auto var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.manuscript-item {
+  scroll-margin-top: var(--space-xl);
+}
+
+.manuscript-item:target {
+  background: var(--bg-surface-alt);
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -2px;
+}
+
+.manuscript-item--clickable {
+  cursor: pointer;
+}
+
+.manuscript-item--clickable:hover {
+  background: var(--bg-hover-subtle);
+}
+
+.manuscript-item:target:hover {
+  background: var(--bg-surface-alt);
+}
+
+.manuscript-technical {
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+}
+
+.manuscript-meta {
+  font-size: var(--text-small);
+  color: var(--text-muted);
+  margin: 0 0 var(--space-xs);
+}
+
+.manuscript-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-small);
+}
+
+/* -------------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
   .resource-item {
     gap: var(--space-md);
+  }
+
+  .manuscript-links {
+    gap: var(--space-sm) var(--space-md);
   }
 }

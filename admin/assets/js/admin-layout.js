@@ -23,6 +23,7 @@ var NAV_ITEMS = [
   { key: "historiography", icon: "🏛️", label: "Historiography", path: "historiography/index.html" },
   { key: "blog", icon: "📰", label: "Blog", path: "blog/index.html" },
   { key: "identifiers", icon: "🏷️", label: "Identifiers", path: "identifiers/index.html" },
+  { key: "manuscripts", icon: "📜", label: "Manuscripts", path: "manuscripts/index.html" },
   { key: "news", icon: "📡", label: "News", path: "news/index.html" },
   { key: "maps", icon: "🗺️", label: "Maps Editor", path: "diagrams/maps.html" },
   { key: "arbor", icon: "🌳", label: "Arbor Editor", path: "diagrams/arbor.html" },

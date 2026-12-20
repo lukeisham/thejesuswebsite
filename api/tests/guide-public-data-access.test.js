@@ -152,3 +152,35 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!throws("// Helpers return an ApiResult and never throw.\nexport const x = 1;"));
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const manuscriptsGetter = (client) =>
+  /export (?:async )?function getManuscripts\b|export const getManuscripts\b/.test(client) &&
+  /["'`]\/manuscripts/.test(client);
+const fetchesManuscripts = (text) => /["'`]\/manuscripts(?:["'`/?]|$)/.test(text);
+
+describe(`${GUIDE} rows 1 and 2: getManuscripts`, () => {
+  test("api.js exposes getManuscripts and no other frontend file calls the route", () => {
+    const client = readMs(CLIENT);
+    assert.ok(manuscriptsGetter(client), msgMs("rows 1 and 2", CLIENT, client, "getManuscripts"));
+    const others = frontendJs("frontend/assets/js").filter((f) => f !== CLIENT && fetchesManuscripts(read(f)));
+    assert.deepEqual(others, [], `${GUIDE} row 1: only ${CLIENT} calls GET /manuscripts.`);
+  });
+  test("a missing getter or a second caller is rejected", () => {
+    assert.ok(!manuscriptsGetter(readMs(CLIENT).replaceAll("getManuscripts", "getManualList")));
+    assert.ok(fetchesManuscripts('fetch("/manuscripts")'));
+  });
+});

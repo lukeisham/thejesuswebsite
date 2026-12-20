@@ -22,9 +22,15 @@ const SEED_GAPS = {};
 const migrations = () =>
   execFileSync("git", ["ls-files", "database/migrations/*.sql"], { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);
 
-// A table rebuild copies rows into "<table>_new", and an "_fts" insert rebuilds an index. Neither adds a row.
+// A table rebuild copies rows into "<table>_new", an "_fts" insert rebuilds an
+// index, and an INSERT ... SELECT copies rows that already exist (migration
+// 059 copying external_url into identifier_links). None of them seeds a row a
+// new database lacks; only INSERT ... VALUES does.
 const seededTables = (sql) =>
-  [...sql.matchAll(/^INSERT (?:OR IGNORE )?INTO (\w+)/gm)].map((m) => m[1]).filter((t) => !/_(new|fts)$/.test(t));
+  [...sql.matchAll(/^INSERT (?:OR IGNORE )?INTO (\w+)[\s\S]*?;/gm)]
+    .filter((m) => /\bVALUES\b/.test(m[0]))
+    .map((m) => m[1])
+    .filter((t) => !/_(new|fts)$/.test(t));
 
 const unseeded = (migrationTexts, schemaText) => {
   const wanted = [...new Set(migrationTexts.flatMap(seededTables))];
@@ -70,6 +76,7 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: a deploy that runs migrations on a new database, and a new seed, are reported", () => {
     assert.ok(!marksFreshMigrations(read(DEPLOY).replace("INSERT OR IGNORE INTO schema_migrations", "SELECT 1 FROM schema_migrations")));
     assert.deepEqual(unseeded(["INSERT INTO sources (id) VALUES (1);"], read(SCHEMA)), ["sources"]);
+    assert.deepEqual(unseeded(["INSERT OR IGNORE INTO identifier_links (identifier_id) SELECT id FROM identifiers;"], read(SCHEMA)), []);
   });
 
   test("row 2: a new skip is seen", () => {
@@ -95,5 +102,52 @@ describe(`setup/ARCHITECTURE/database.md row 5: abstract and footnotes stay out 
         `Row 5 of setup/ARCHITECTURE/database.md: an FTS table in database/schema.sql lists abstract or footnote columns:\n${block}`,
       );
     }
+  });
+});
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_MIGRATION = "database/migrations/059_manuscript_registry.sql";
+const MS_COLUMNS = [
+  "manuscript_date_display", "manuscript_date_start_year", "manuscript_date_end_year",
+  "manuscript_description", "manuscript_number_key", "identifier_links",
+];
+const registryShape = (text) =>
+  MS_COLUMNS.every((name) => text.includes(name)) &&
+  /UNIQUE[^;]*manuscript_number_key|manuscript_number_key[^;]*UNIQUE/i.test(text) &&
+  /CREATE (?:UNIQUE )?INDEX[^;]*manuscript_date_start_year/i.test(text);
+const migrationCopiesLinks = (text) =>
+  /INSERT (?:OR IGNORE )?INTO identifier_links/i.test(text) &&
+  text.includes("external_url") &&
+  (/NOT EXISTS/i.test(text) || /OR IGNORE/i.test(text)) &&
+  /https?:/i.test(text);
+
+describe(`${GUIDE} row 6: manuscript registry schema`, () => {
+  test("schema.sql and migration 059 agree on columns, table and indexes", () => {
+    const schema = readMs(SCHEMA);
+    const migration = readMs(MS_MIGRATION);
+    assert.ok(registryShape(schema), msgMs("row 6", SCHEMA, schema, "identifier_links"));
+    assert.ok(registryShape(migration), msgMs("row 6", MS_MIGRATION, migration, "identifier_links"));
+  });
+  test("migration 059 copies external_url into links idempotently", () => {
+    const migration = readMs(MS_MIGRATION);
+    assert.ok(migrationCopiesLinks(migration), msgMs("row 6", MS_MIGRATION, migration, "identifier_links"));
+  });
+  test("a missing column or a non-idempotent copy is rejected", () => {
+    const migration = readMs(MS_MIGRATION);
+    assert.ok(!registryShape(migration.replaceAll("manuscript_number_key", "manuscript_key")));
+    assert.ok(!migrationCopiesLinks(migration.replace(/NOT EXISTS/gi, "EXISTS").replace(/OR IGNORE/gi, "")));
   });
 });

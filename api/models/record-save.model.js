@@ -27,6 +27,10 @@ const SOURCES = {
     title: "COALESCE(t.mla_book_title, t.mla_journal_article_title, t.mla_website_title)",
   },
   resources: { from: "resources t", title: "t.resource_title" },
+  manuscripts: {
+    from: "identifiers t",
+    title: "COALESCE(t.manuscript_title, t.manuscript_number)",
+  },
   maps: { from: "maps t", title: "t.map_name" },
   "map-pins": { from: "map_pins t", title: "t.label" },
   "arbor-edges": {

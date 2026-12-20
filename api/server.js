@@ -64,6 +64,7 @@ app.use("/blog-posts", publicReadLimit, require("./routes/blog-posts"));
 app.use("/news-articles", publicReadLimit, require("./routes/news-articles"));
 app.use("/collections", publicReadLimit, require("./routes/collections"));
 app.use("/resources", publicReadLimit, require("./routes/resources"));
+app.use("/manuscripts", publicReadLimit, require("./routes/manuscripts"));
 app.use("/timeline", publicReadLimit, require("./routes/timeline"));
 app.use("/search", publicReadLimit, require("./routes/search"));
 app.use("/sources", publicReadLimit, require("./routes/sources"));

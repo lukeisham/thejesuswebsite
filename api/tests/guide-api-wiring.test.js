@@ -82,3 +82,33 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!devLoginGuarded(read(SERVER).replace("process.exit(1);", "")));
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const manuscriptsMounted = (server) =>
+  /app\.use\("\/manuscripts",\s*publicReadLimit,\s*require\("\.\/routes\/manuscripts"\)\)/.test(server);
+
+describe(`${GUIDE} row 5: manuscripts mount`, () => {
+  test("api/server.js mounts /manuscripts behind publicReadLimit and the guide lists it", () => {
+    const server = readMs(SERVER);
+    assert.ok(manuscriptsMounted(server), msgMs("row 5", SERVER, server, "/manuscripts"));
+    assert.deepEqual(unwired(["api/routes/manuscripts.js"], server, read(GUIDE)), [], `Rule: ${GUIDE}, rows 2 and 5.`);
+  });
+  test("an unmounted or unrate-limited manuscripts router is rejected", () => {
+    const server = readMs(SERVER);
+    assert.ok(!manuscriptsMounted(server.replace('"/manuscripts", publicReadLimit,', '"/manuscripts",')));
+    assert.ok(!manuscriptsMounted(server.replaceAll("manuscripts", "manual-list")));
+  });
+});

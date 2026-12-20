@@ -26,10 +26,11 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `AdminEditorUtils.esc` escapes the same five characters to the same entities as `escapeHTML` in `frontend/assets/js/utils/escape-html.js` | Public DOM helpers | Text escaped in the editor differs from the public page, and a missed character leaves a page open to injected markup |
 | 2 | `AdminEditorUtils.SLUG_PATTERN` equals the `SLUG_PATTERN` in `api/lib/journal-field-validation.js` | Essay records | The form accepts a slug that the API refuses, and the save fails after the editor said it was valid |
 | 3 | Auto-slug is `AdminEditorUtils.wireAutoSlug`, which never rewrites a slug that is filled when the page wires it. The slug rule is `Admin.slugify` in `admin/assets/js/admin.js` only, and no other admin file holds it | Essay records, Debate and historiography records, Evidence records, News and blog records, Collections, Wikipedia ranking | A fix reaches only some editors, or a new title changes a published URL |
+| 4 | The identifier shortcode help in `admin/assets/js/admin-shortcode-help.js` states the manuscript badge rule: the badge shows the common or technical name, links to the manuscript's entry on the Manuscripts page, and renaming it in Admin Manuscripts corrects every mention | Resource records | An editor expects a manuscript badge to link to an external webpage, or renames it in the wrong place |

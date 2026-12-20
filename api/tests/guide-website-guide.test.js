@@ -682,3 +682,34 @@ describe(`${GUIDE} law 8: inline scripts only in listed pages`, () => {
     }
   });
 }
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const manuscriptsContract = (guide, server, llms) =>
+  guide.includes("`GET /manuscripts`") &&
+  /require\("\.\/routes\/manuscripts"\)/.test(server) &&
+  llms.includes("GET /api/manuscripts");
+
+describe(`${GUIDE} row 10: manuscripts public contract`, () => {
+  test("the guide row matches the mounted route and llms.txt", () => {
+    const guide = readMs(GUIDE);
+    const server = readMs("api/server.js");
+    const llms = readMs("frontend/llms.txt");
+    assert.ok(manuscriptsContract(guide, server, llms), msgMs("row 10", "api/server.js", server, "manuscripts"));
+  });
+  test("a guide row with no mounted route is rejected", () => {
+    assert.ok(!manuscriptsContract(readMs(GUIDE), readMs("api/server.js").replaceAll("manuscripts", "manual-list"), readMs("frontend/llms.txt")));
+  });
+});

@@ -36,7 +36,7 @@ before(async () => {
   for (const name of [
     "essays", "evidence", "responses", "historiography", "blog-posts", "news-articles",
     "wikipedia", "popular-challenges", "academic-challenges", "collections",
-    "identifiers", "sources", "resources", "maps", "arbor", "site-settings",
+    "identifiers", "sources", "resources", "maps", "arbor", "site-settings", "manuscripts",
     "publish", "record-saves",
   ]) {
     app.use(`/${name}`, require(`../routes/${name}`));
@@ -133,4 +133,49 @@ test("a refused or failed write records nothing, and a deleted record leaves the
   const made = await call("POST", "/essays", { as: "mary", body: { slug: "gone", essay_title: "Gone" } });
   await call("DELETE", `/essays/${made.body.id}`, { as: "mary" });
   assert.deepEqual((await call("GET", "/record-saves/admin", { as: "mary" })).body, []);
+});
+
+test("creating, editing, publishing and deleting a manuscript records the saver", async () => {
+  const signedOut = await call("POST", "/manuscripts", { body: { technical_name: "NO1" } });
+  assert.equal(signedOut.status, 401);
+  assert.deepEqual(rows(), []);
+
+  const made = await call("POST", "/manuscripts", {
+    as: "mary",
+    body: { common_name: "Test Codex", technical_name: "RS1", links: [] },
+  });
+  assert.equal(made.status, 201);
+  assert.deepEqual(rows(), [
+    { record_type: "manuscripts", record_id: made.body.id, created_by: "mary", updated_by: "mary" },
+  ]);
+
+  const edited = await call("PUT", `/manuscripts/${made.body.id}`, {
+    as: "john",
+    body: { common_name: "Renamed Codex", technical_name: "RS1", links: [] },
+  });
+  assert.equal(edited.status, 200);
+  assert.deepEqual(rows(), [
+    { record_type: "manuscripts", record_id: made.body.id, created_by: "mary", updated_by: "john" },
+  ]);
+
+  const listed = (await call("GET", "/record-saves/admin", { as: "admin" })).body;
+  assert.ok(listed.some((row) => row.record_type === "manuscripts" && row.title === "Renamed Codex"));
+
+  // Publishing goes through the identifiers publish route and records there.
+  const published = await call("POST", `/publish/identifiers/${made.body.id}`, { as: "mary" });
+  assert.equal(published.status, 200);
+  assert.ok(
+    rows().some(
+      (row) => row.record_type === "identifiers" && row.record_id === made.body.id && row.updated_by === "mary",
+    ),
+  );
+
+  const removed = await call("DELETE", `/manuscripts/${made.body.id}`, { as: "john" });
+  assert.equal(removed.status, 204);
+  const afterDelete = rows().find((row) => row.record_type === "manuscripts");
+  assert.equal(afterDelete.created_by, "mary");
+  assert.equal(afterDelete.updated_by, "john");
+  // The deleted manuscript leaves the list, which joins on the record.
+  const listedAfter = (await call("GET", "/record-saves/admin", { as: "admin" })).body;
+  assert.ok(!listedAfter.some((row) => row.record_type === "manuscripts"));
 });

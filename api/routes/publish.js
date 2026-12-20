@@ -57,6 +57,23 @@ function setPublished(req, res, publishedDraft) {
 
   if (req.params.type === "resources" && model.getById(id)?.evidence_id != null)
     return sendError(res, ERRORS.LINKED_ROW_STATE, { id });
+  // A manual manuscripts row can never be republished over the derived
+  // list. Unpublishing one stays allowed, so a legacy row can be withdrawn.
+  if (
+    publishedDraft === 1 &&
+    req.params.type === "resources" &&
+    model.getById(id)?.list_key === "manuscripts"
+  )
+    return sendValidationError(res, "list_key", ERRORS.INVALID_LIST_KEY);
+  // A manuscript needs its technical name before it can be published; a
+  // missing date or location only warns in the backend and the linter.
+  if (publishedDraft === 1 && req.params.type === "identifiers") {
+    const stored = model.getById(id);
+    const isManuscript =
+      stored && (stored.manuscript_number != null || stored.manuscript_title != null);
+    if (isManuscript && !(stored.manuscript_number ?? "").trim())
+      return sendValidationError(res, "manuscript_number", ERRORS.INVALID_BODY_FIELD);
+  }
   // The table's CHECK refuses a published response with no challenge.
   if (publishedDraft === 1 && req.params.type === "responses") {
     const stored = model.getById(id);

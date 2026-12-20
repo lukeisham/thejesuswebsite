@@ -29,14 +29,14 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `getParams`, `pushState`, `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `EXTERNAL_LINK_ICON`, `renderMarkdown` | `export` | Public text helpers |
+| `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `renderMarkdown` | `export` | Public text helpers |
 | `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN`, `figureTagSize` | `export` | Public figures |
 | `initFilterPanel` | `export` | Public search page |
 | `enhanceEsvVerses` | `export` | ESV verses |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -45,3 +45,4 @@ Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1
 | 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |
 | 4 | The `evidence-list-data` block carries `slug`, `title`, `primary_verse` and `thumbnail_path` under the id that `readEmbeddedData` reads | Publishing | The first paint of the evidence list is empty or shows untitled rows |
 | 5 | Each challenge list page sets `data-type` on `main-content` to `popular` or `academic` | Debate and historiography records | The academic page lists the popular challenges |
+| 6 | A manuscript item in the identifiers panel (`buildIdentifierItem` in `frontend/assets/js/evidence-detail.js`) links same-tab to its entry anchor on the Manuscripts page through `manuscriptEntryHref`, with the common-or-technical name as label, and a draft manuscript is unlinked, exactly as `frontend/assets/js/utils/content-markers.js` renders the badge. Other identifiers are unchanged | Resource records, Public text helpers | The panel and the badge send the reader to different places |

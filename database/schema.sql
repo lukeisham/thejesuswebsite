@@ -91,9 +91,42 @@ CREATE TABLE identifiers (
     manuscript_number TEXT,
     manuscript_title TEXT,
     manuscript_location TEXT,
+    -- Manuscript registry fields (migration 059). Display date and start
+    -- year come together, so a dated manuscript can never sort as undated;
+    -- years are signed (BC negative) and never 0.
+    manuscript_date_display TEXT
+        CHECK (manuscript_date_display IS NULL OR trim(manuscript_date_display) <> ''),
+    manuscript_date_start_year INTEGER
+        CHECK (manuscript_date_start_year IS NULL
+               OR (manuscript_date_start_year BETWEEN -3000 AND 2100
+                   AND manuscript_date_start_year <> 0)),
+    manuscript_date_end_year INTEGER
+        CHECK (manuscript_date_end_year IS NULL
+               OR (manuscript_date_end_year BETWEEN -3000 AND 2100
+                   AND manuscript_date_end_year <> 0)),
+    manuscript_description TEXT,
+    -- Normalised technical name, maintained by the models on every write;
+    -- the partial unique index below makes duplicates impossible.
+    manuscript_number_key TEXT,
     title TEXT,
     external_url TEXT,
-    published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1))
+    published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
+    CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
+    CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
+    CHECK (manuscript_date_end_year IS NULL
+           OR manuscript_date_end_year >= manuscript_date_start_year)
+);
+
+-- Labelled webpage links for a manuscript, in the order the admin set.
+-- external_url stays for non-manuscript identifiers.
+CREATE TABLE identifier_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    identifier_id INTEGER NOT NULL REFERENCES identifiers(id) ON DELETE CASCADE,
+    label TEXT NOT NULL,
+    url TEXT NOT NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(identifier_id, url)
 );
 
 CREATE TABLE challenges (
@@ -766,6 +799,19 @@ CREATE INDEX idx_challenges_published         ON challenges (published_draft, ac
 CREATE INDEX idx_wikipedia_articles_published ON wikipedia_articles (published_draft, wikipedia_article_rank_number);
 CREATE INDEX idx_collections_published        ON collections (published_draft, created_at);
 CREATE INDEX idx_identifiers_published        ON identifiers (published_draft, id);
+CREATE UNIQUE INDEX idx_identifiers_manuscript_number_key
+    ON identifiers (manuscript_number_key)
+    WHERE manuscript_number_key IS NOT NULL;
+CREATE INDEX idx_identifier_links_identifier_sort
+    ON identifier_links (identifier_id, sort_order, id);
+-- Chronological order for published manuscripts: undated last, then start
+-- year, end year, id. The name tie-break between end year and id is a
+-- small-table sort, not part of this index.
+CREATE INDEX idx_identifiers_manuscript_chronology
+    ON identifiers ((manuscript_date_start_year IS NULL),
+                    manuscript_date_start_year, manuscript_date_end_year, id)
+    WHERE published_draft = 1
+      AND (manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL);
 -- Resources listing
 CREATE INDEX idx_resources_list_published_holding_sort ON resources (list_key, published_draft, in_holding_pen, sort_order, id);
 -- Arbor edges

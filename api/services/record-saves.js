@@ -8,7 +8,7 @@ const recordSaveModel = require("../models/record-save.model");
 const CONTENT_TYPES = [
   "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
   "wikipedia", "popular-challenges", "academic-challenges", "collections",
-  "identifiers", "sources", "resources", "maps",
+  "identifiers", "sources", "resources", "maps", "manuscripts",
 ].join("|");
 
 // A rule with no `id` group and no fixed `id` makes a new record, whose id is
@@ -16,6 +16,9 @@ const CONTENT_TYPES = [
 const RULES = [
   { method: "POST", path: new RegExp(`^/(?<type>${CONTENT_TYPES})$`, "i"), isNew: true },
   { method: "PUT", path: new RegExp(`^/(?<type>${CONTENT_TYPES})/(?<id>\\d+)$`, "i") },
+  // A manuscript delete is recorded too, so who removed it stays traceable
+  // after the row (and its list entry) is gone.
+  { method: "DELETE", path: /^\/manuscripts\/(?<id>\d+)$/i, type: "manuscripts" },
   { method: "POST", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
   { method: "DELETE", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
   { method: "POST", path: /^\/maps\/pins$/i, type: "map-pins", isNew: true },

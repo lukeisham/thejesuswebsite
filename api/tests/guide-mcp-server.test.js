@@ -175,3 +175,36 @@ describe(`${GUIDE} row 6: agents get the bare domain`, () => {
     }
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_FIELDS = [
+  "manuscript_date_display", "manuscript_date_start_year",
+  "manuscript_date_end_year", "manuscript_description",
+];
+const manuscriptsLlms = (a, b) =>
+  [a, b].every((text) => text.includes("GET /api/manuscripts") && MS_FIELDS.every((f) => text.includes(f)));
+
+describe(`${GUIDE} row 7: manuscripts in llms.txt`, () => {
+  test("both llms.txt copies document the endpoint and the new fields", () => {
+    const a = readMs("frontend/llms.txt");
+    const b = readMs("frontend/.well-known/llms.txt");
+    const missing = MS_FIELDS.find((f) => !a.includes(f) || !b.includes(f)) ?? "GET /api/manuscripts";
+    assert.ok(manuscriptsLlms(a, b), msgMs("row 7", "frontend/llms.txt", a, missing));
+  });
+  test("a copy without the endpoint is rejected", () => {
+    assert.ok(!manuscriptsLlms(readMs("frontend/llms.txt"), readMs("frontend/.well-known/llms.txt").replaceAll("GET /api/manuscripts", "GET /api/manual-list")));
+  });
+});

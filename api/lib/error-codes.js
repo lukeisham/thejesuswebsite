@@ -435,6 +435,46 @@ const CATEGORY_1 = {
     detail: "A delete named an mla_sources row that a *_mla_sources table still links.",
     severity: "error",
   },
+
+  INVALID_MANUSCRIPT_DATE: {
+    code: "E-INPUT-047",
+    category: 1,
+    httpStatus: 400,
+    message: "The manuscript date is not valid.",
+    detail:
+      "The date display text and start year must come together, years must be integers between -3000 and 2100 and never 0, and the end year must not be before the start year. The context field names the field.",
+    severity: "error",
+  },
+
+  DUPLICATE_MANUSCRIPT: {
+    code: "E-INPUT-048",
+    category: 1,
+    httpStatus: 400,
+    message: "A manuscript with that technical name already exists.",
+    detail:
+      "Another manuscript has the same technical name once trimmed, collapsed, case-folded and with Greek final sigma folded.",
+    severity: "error",
+  },
+
+  INVALID_MANUSCRIPT_LINK: {
+    code: "E-INPUT-049",
+    category: 1,
+    httpStatus: 400,
+    message: "A manuscript webpage link is not valid.",
+    detail:
+      "Each webpage needs a non-empty label and an http: or https: address, and one manuscript cannot carry the same address twice.",
+    severity: "error",
+  },
+
+  MANUSCRIPT_IN_USE: {
+    code: "E-INPUT-050",
+    category: 1,
+    httpStatus: 400,
+    message: "This manuscript is still mentioned or linked. Unpublish it instead of deleting it.",
+    detail:
+      "A delete named a manuscript whose mention count or linked count is above zero. The context carries both counts.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

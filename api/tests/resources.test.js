@@ -470,3 +470,62 @@ describe("resources routes: PUT clears a field sent as null", () => {
     assert.equal(res.body.resource_description, null);
   });
 });
+
+// ── Routes: manual manuscripts rows are refused ─────────────────────────────
+
+describe("resources routes: manual manuscripts refusal", () => {
+  let app;
+  beforeEach(() => {
+    clearResources();
+    app = express();
+    app.use(express.json());
+    app.use("/resources", require("../routes/resources"));
+  });
+
+  test("POST /resources with list_key manuscripts returns 400 naming list_key", async () => {
+    const res = await makeRequest(app, "POST", "/resources", {
+      cookie: authCookie(),
+      body: { list_key: "manuscripts", resource_title: "Manual" },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.context.field, "list_key");
+  });
+
+  test("PUT moving a row into manuscripts returns 400 naming list_key", async () => {
+    const item = seedResource({ list_key: "people" });
+    const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
+      cookie: authCookie(),
+      body: { list_key: "manuscripts" },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.context.field, "list_key");
+  });
+
+  test("public GET /resources?list_key=manuscripts is refused; admin read stays", async () => {
+    db.prepare(
+      "INSERT INTO resources (list_key, resource_title, published_draft) VALUES ('manuscripts', 'Legacy', 1)",
+    ).run();
+
+    const publicRes = await makeRequest(app, "GET", "/resources?list_key=manuscripts");
+    assert.equal(publicRes.status, 400);
+    assert.equal(publicRes.body.error.context.field, "list_key");
+
+    const adminRes = await makeRequest(app, "GET", "/resources/admin?list_key=manuscripts", {
+      cookie: authCookie(),
+    });
+    assert.equal(adminRes.status, 200);
+    assert.deepStrictEqual(adminRes.body.map((row) => row.resource_title), ["Legacy"]);
+  });
+
+  test("other list writes and reads are unchanged", async () => {
+    const created = await makeRequest(app, "POST", "/resources", {
+      cookie: authCookie(),
+      body: { list_key: "people", resource_title: "Person", published_draft: 1 },
+    });
+    assert.equal(created.status, 201);
+
+    const list = await makeRequest(app, "GET", "/resources?list_key=people");
+    assert.equal(list.status, 200);
+    assert.deepStrictEqual(list.body.map((row) => row.resource_title), ["Person"]);
+  });
+});

@@ -62,6 +62,9 @@
                     '<select class="admin-select" id="list-key-select">' +
                     '<option value="">— Select a list —</option>' +
                     VALID_LIST_KEYS.map(function (k) {
+                        if (k === "manuscripts") {
+                            return '<option value="../manuscripts/index.html">manuscripts (chronological registry)</option>';
+                        }
                         return '<option value="' + k + '.html">' + k + "</option>";
                     }).join("") +
                     "</select>";

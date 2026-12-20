@@ -32,7 +32,9 @@ const fieldKeys = (text) => found(block(text, /const LIST_LABELS = \{([\s\S]*?)\
 
 const keySources = { topic, pen, indexPage, listsField };
 const keysAgree = ({ topic: t, pen: p, indexPage: i, listsField: f }) =>
-  [arrayKeys(t), labelKeys(t), labelKeys(p), arrayKeys(i), fieldKeys(f)].every((list) => same(list, checkKeys));
+  [arrayKeys(t), labelKeys(t), labelKeys(p), arrayKeys(i)].every((list) => same(list, checkKeys)) &&
+  // Row 1 exception: the lists field omits the derived manuscripts list.
+  same(fieldKeys(f), checkKeys.filter((key) => key !== "manuscripts"));
 
 describe(`${GUIDE} row 1: list keys`, () => {
   test("each admin copy equals the CHECK", () => {
@@ -100,5 +102,68 @@ describe(`${GUIDE} row 5: row ids`, () => {
 
   test("a text id is rejected", () => {
     assert.ok(!idsAreNumbers(topic.replace("id: lastNewId,", 'id: "new_" + Date.now(),'), ranking));
+  });
+});
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_MODEL = "api/models/manuscripts.model.js";
+const MS_PREDICATE = "manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL";
+const predicateOnce = (model) => model.split(MS_PREDICATE).length === 2;
+const derivedList = (model) =>
+  predicateOnce(model) &&
+  /published_draft/.test(model) &&
+  /manuscript_date_start_year/.test(model) &&
+  !/FROM\s+resources\b/i.test(model);
+const anchorIn = (text) =>
+  text.includes("/resources/manuscripts.html#manuscript-") ||
+  (text.includes("manuscriptEntryHref") && text.includes("getIdentifierLabel"));
+const manualRefused = (model, route, publish) =>
+  [model, route, publish].every((text) => /["']manuscripts["']/.test(text)) &&
+  route.includes("INVALID_LIST_KEY");
+
+describe(`${GUIDE} rows 6 to 8: manuscripts registry`, () => {
+  test("row 6: one predicate, published chronological list, no manual rows", () => {
+    const model = readMs(MS_MODEL);
+    assert.ok(derivedList(model), msgMs("row 6", MS_MODEL, model, MS_PREDICATE));
+  });
+  test("row 6: a second predicate or a manual-row read is rejected", () => {
+    const model = readMs(MS_MODEL);
+    assert.ok(!derivedList(`${model}\n${MS_PREDICATE}`));
+    assert.ok(!derivedList(`${model}\nSELECT * FROM resources`));
+  });
+  for (const file of ["frontend/assets/js/utils/content-markers.js", "frontend/assets/js/evidence-detail.js"]) {
+    test(`row 7: ${file} links a manuscript to its entry anchor`, () => {
+      const text = readMs(file);
+      assert.ok(anchorIn(text), msgMs("row 7", file, text, "/resources/manuscripts.html#manuscript-"));
+    });
+    test(`row 7: ${file} without the anchor is rejected`, () => {
+      assert.ok(!anchorIn(readMs(file).replaceAll("/resources/manuscripts.html#manuscript-", "/elsewhere#").replaceAll("manuscriptEntryHref", "entryHref")));
+    });
+  }
+  test("row 8: model, route and publish route refuse manual manuscripts rows", () => {
+    const model = readMs("api/models/resource.model.js");
+    const route = readMs("api/routes/resources.js");
+    const publish = readMs("api/routes/publish.js");
+    assert.ok(
+      manualRefused(model, route, publish),
+      msgMs("row 8", "api/routes/publish.js", publish, "manuscripts"),
+    );
+  });
+  test("row 8: a publish route with no manuscripts refusal is rejected", () => {
+    const publish = readMs("api/routes/publish.js").replaceAll("manuscripts", "manual-list");
+    assert.ok(!manualRefused(readMs("api/models/resource.model.js"), readMs("api/routes/resources.js"), publish));
   });
 });

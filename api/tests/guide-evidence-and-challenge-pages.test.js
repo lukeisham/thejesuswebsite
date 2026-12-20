@@ -110,3 +110,31 @@ describe(`${GUIDE} row 5: challenge list type`, () => {
     assert.ok(!namesType(read(page), "academic"));
   });
 });
+
+// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+const fsMs = require("fs");
+const pathMs = require("path");
+const readMs = (rel) => {
+  const full = pathMs.resolve(__dirname, "..", "..", rel);
+  return fsMs.existsSync(full) ? fsMs.readFileSync(full, "utf8") : "";
+};
+const lineMs = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msgMs = (rule, file, text, needle) =>
+  `${file}:${lineMs(text, needle)} lacks "${needle}". Rule: ${GUIDE}, ${rule}.`;
+
+const MS_PANEL = "frontend/assets/js/evidence-detail.js";
+const manuscriptPanel = (text) =>
+  text.includes("manuscriptEntryHref") && text.includes("getIdentifierLabel");
+
+describe(`${GUIDE} row 6: manuscript panel item`, () => {
+  test("evidence-detail.js links a manuscript panel item to its entry anchor", () => {
+    const text = readMs(MS_PANEL);
+    assert.ok(manuscriptPanel(text), msgMs("row 6", MS_PANEL, text, "/resources/manuscripts.html#manuscript-"));
+  });
+  test("a panel item with no entry anchor is rejected", () => {
+    assert.ok(!manuscriptPanel(readMs(MS_PANEL).replaceAll("manuscriptEntryHref", "entryHref")));
+  });
+});

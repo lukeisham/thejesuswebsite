@@ -3,12 +3,49 @@
 
 const express = require("express");
 const identifiersModel = require("../models/identifiers.model");
+const manuscriptsModel = require("../models/manuscripts.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 
 const router = express.Router();
+
+// Manuscript writes go through /manuscripts only, so its validation (names,
+// dates, links, duplicate technical name) cannot be bypassed here and the
+// two admin pages cannot diverge. This route refuses to create a
+// manuscript, to edit manuscript fields or external_url on one, to turn a
+// row into or out of a manuscript, and to delete one still cited or linked.
+const MANUSCRIPT_FIELDS = [
+  "manuscript_number",
+  "manuscript_title",
+  "manuscript_location",
+  "manuscript_date_display",
+  "manuscript_date_start_year",
+  "manuscript_date_end_year",
+  "manuscript_description",
+];
+
+function hasValue(value) {
+  return value !== undefined && value !== null && !(typeof value === "string" && value.trim() === "");
+}
+
+// The first manuscript field a create body would set, or undefined. A body
+// that only clears manuscript fields creates no manuscript.
+function manuscriptFieldSetBy(body) {
+  return MANUSCRIPT_FIELDS.find((field) => hasValue(body?.[field]));
+}
+
+// The first field an update body must not carry for this stored row, or
+// undefined when the update is an ordinary identifier edit.
+function manuscriptFieldRefusedFor(stored, body) {
+  if (manuscriptsModel.isManuscript(stored)) {
+    return [...MANUSCRIPT_FIELDS, "external_url"].find((field) =>
+      Object.hasOwn(body ?? {}, field),
+    );
+  }
+  return manuscriptFieldSetBy(body);
+}
 
 router.get("/", (req, res) => {
   try {
@@ -50,6 +87,9 @@ router.post("/", requireAuth, (req, res) => {
   try {
     const badField = identifiersModel.findWrongTypeField(req.body);
     if (badField) return sendValidationError(res, badField, ERRORS.INVALID_BODY_FIELD);
+    const manuscriptField = manuscriptFieldSetBy(req.body);
+    if (manuscriptField)
+      return sendValidationError(res, manuscriptField, ERRORS.INVALID_BODY_FIELD);
     if (!identifiersModel.hasWritableField(req.body))
       return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: [] });
     const created = identifiersModel.create(req.body);
@@ -67,6 +107,12 @@ router.put("/:id", requireAuth, (req, res) => {
     if (refuseStateChange(req, res)) return;
     const badField = identifiersModel.findWrongTypeField(req.body);
     if (badField) return sendValidationError(res, badField, ERRORS.INVALID_BODY_FIELD);
+    const stored = identifiersModel.getById(id);
+    if (stored) {
+      const manuscriptField = manuscriptFieldRefusedFor(stored, req.body);
+      if (manuscriptField)
+        return sendValidationError(res, manuscriptField, ERRORS.INVALID_BODY_FIELD);
+    }
     const updated = identifiersModel.update(id, req.body);
     if (!updated)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "identifier", id: req.params.id });
@@ -81,6 +127,13 @@ router.delete("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);
     if (id === null) return;
+    const stored = identifiersModel.getById(id);
+    if (manuscriptsModel.isManuscript(stored)) {
+      const counts = manuscriptsModel.getCounts(id);
+      if (counts.mention_count > 0 || counts.linked_count > 0) {
+        return sendError(res, ERRORS.MANUSCRIPT_IN_USE, counts);
+      }
+    }
     const removed = identifiersModel.remove(id);
     if (!removed)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "identifier", id: req.params.id });
