@@ -40,13 +40,16 @@ const MAP_BBOXES = {
  * with these values, and .githooks/pre-commit reads this export to
  * check a staged SVG.  Pins are stored as percentages of the image,
  * so a different viewBox stretches the artwork under the pins.
+ * The Levant and Galilee widths make a kilometre the same length east–west
+ * and north–south at each map's middle latitude; the other three keep their
+ * stretch, so furniture-scale.js gives their keys a bar for each direction.
  * @type {Object<string, {width: number, height: number}>}
  */
 const MAP_VIEWBOXES = {
   "roman-empire": { width: 1200, height: 700 },
-  levant: { width: 900, height: 1000 },
+  levant: { width: 629, height: 1000 },
   judea: { width: 900, height: 1000 },
-  galilee: { width: 900, height: 1000 },
+  galilee: { width: 711, height: 1000 },
   jerusalem: { width: 1000, height: 1000 },
 };
 

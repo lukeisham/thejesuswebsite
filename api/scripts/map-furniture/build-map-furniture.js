@@ -40,15 +40,43 @@ function frame({ width, height }) {
   ].join("\n");
 }
 
-function cartouche(config, { width, height }) {
-  const x = (width - CARTOUCHE.width) / 2;
+/** Gap kept between the title cartouche and the key when the cartouche has to make room. */
+const PANEL_GAP = 12;
+const CARTOUCHE_PAD = 24;
+
+function overlaps(a, b) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/**
+ * Where the title cartouche goes: centred along the bottom at its standard
+ * width, unless that would run into the key, as it does on a narrow map. Then
+ * it shrinks to fit its lettering and, if it must, slides clear of the key.
+ */
+function cartoucheRect(config, { width, height }, keyRect) {
   const y = height - CARTOUCHE.bottom - CARTOUCHE.height;
+  const standard = { x: (width - CARTOUCHE.width) / 2, y, width: CARTOUCHE.width, height: CARTOUCHE.height };
+  if (!overlaps(standard, keyRect)) return standard;
+  const fitted = Math.ceil(Math.max(textWidth(config.title, 16), textWidth(config.subtitle, 9)) + 2 * CARTOUCHE_PAD);
+  const rect = { x: (width - fitted) / 2, y, width: fitted, height: CARTOUCHE.height };
+  if (!overlaps(rect, keyRect)) return rect;
+  const keyOnRight = keyRect.x + keyRect.width / 2 > width / 2;
+  rect.x = keyOnRight ? keyRect.x - PANEL_GAP - fitted : keyRect.x + keyRect.width + PANEL_GAP;
+  if (rect.x < EDGE || rect.x + fitted > width - EDGE) {
+    throw new Error(`The title of ${config.title} does not fit beside its key. Move the key (key.corner) or narrow it (key.width) in map-furniture-config.js.`);
+  }
+  return rect;
+}
+
+function cartouche(config, box, keyRect) {
+  const rect = cartoucheRect(config, box, keyRect);
+  const centre = rect.x + rect.width / 2;
   const svg = [
-    `<rect x="${n(x)}" y="${n(y)}" width="${CARTOUCHE.width}" height="${CARTOUCHE.height}" rx="4" fill="${PALETTE.panel}" stroke="${PALETTE.rule}" stroke-width="1"/>`,
-    text(width / 2, y + 22, config.title, { size: 16, bold: true, anchor: "middle" }),
-    text(width / 2, y + 40, config.subtitle, { size: 9, italic: true, fill: PALETTE.muted, anchor: "middle" }),
+    `<rect x="${n(rect.x)}" y="${n(rect.y)}" width="${rect.width}" height="${rect.height}" rx="4" fill="${PALETTE.panel}" stroke="${PALETTE.rule}" stroke-width="1"/>`,
+    text(centre, rect.y + 22, config.title, { size: 16, bold: true, anchor: "middle" }),
+    text(centre, rect.y + 40, config.subtitle, { size: 9, italic: true, fill: PALETTE.muted, anchor: "middle" }),
   ].join("\n");
-  return { svg, rect: { x, y, width: CARTOUCHE.width, height: CARTOUCHE.height } };
+  return { svg, rect };
 }
 
 function rowLines(row) {
@@ -202,7 +230,7 @@ function layoutFurniture(mapKey) {
   const box = MAP_VIEWBOXES[mapKey];
   if (!config || !box) throw new Error(`Map "${mapKey}" needs an entry in MAP_FURNITURE and in MAP_VIEWBOXES.`);
   const key = keyPanel(mapKey, config.key, box);
-  const title = cartouche(config, box);
+  const title = cartouche(config, box, key.rect);
   // The graticule comes first so the key and title panels cover it.
   const block = [START, `<g id="map-furniture">`, drawGraticule(mapKey, config.graticule), frame(box), key.svg, title.svg, "</g>", END].join("\n");
   return { block, key: key.rect, cartouche: title.rect };
