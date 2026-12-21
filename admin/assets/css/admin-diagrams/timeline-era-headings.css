@@ -6,6 +6,8 @@
    its era or sits in a lower lane. timeline-events.js (Events.renderEraBand)
    sets inline `left` and `width` and a `--lane` custom property. The band sits
    in .admin-timeline-canvas, outside .admin-timeline-world, so it does not zoom.
+   The period caption strip under it matches the public one the same way
+   (setup/ARCHITECTURE/timeline.md row 22).
    ========================================================================== */
 
 /* Era colour for the bar and the leader. The heading text uses the primary text
@@ -90,5 +92,44 @@
 }
 
 .admin-timeline-era-leader[hidden] {
+    display: none;
+}
+
+/* ── Period captions ──────────────────────────────────────────────────────
+   One short name over each named period's dot columns, in a strip just under
+   the band, in the gap that timeline-canvas.css leaves above the dots.
+   timeline-events.js (Events.renderPeriodBand) sets each caption's `left` and
+   hides a caption that does not fit at the current zoom. */
+
+.admin-timeline-period-band {
+    position: absolute;
+    top: var(--timeline-heading-band-height);
+    left: 0;
+    right: 0;
+    height: var(--timeline-period-band-height);
+    overflow: hidden;
+    background: var(--bg-primary);
+    z-index: var(--admin-z-timeline-heading);
+    pointer-events: none; /* never block drag or pan */
+}
+
+.admin-timeline-period-band__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+}
+
+.admin-timeline-period-caption {
+    position: absolute;
+    top: 0;
+    font-family: var(--font-sans);
+    font-size: var(--timeline-heading-font-size);
+    line-height: var(--timeline-period-band-height);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.admin-timeline-period-caption[hidden] {
     display: none;
 }

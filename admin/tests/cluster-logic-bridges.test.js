@@ -77,6 +77,12 @@ const BRIDGES = [
     canonical: "/assets/js/timeline/timeline-era-heading-placement.js",
     names: ["computeEraBandLayout"],
   },
+  {
+    file: "timeline-bridge.js",
+    global: "AdminTimelinePeriodCaptions",
+    canonical: "/assets/js/timeline/timeline-period-captions.js",
+    names: ["computePeriodCaptionLayout", "PERIOD_LABELS"],
+  },
 ];
 
 describe("cluster-logic bridges are pure re-exports", () => {
@@ -104,7 +110,7 @@ describe("cluster-logic bridges are pure re-exports", () => {
     assert.strictEqual(published, canonical.computeEdgePath);
   });
 
-  test("timeline-bridge.js publishes exactly the seven timeline globals", () => {
+  test("timeline-bridge.js publishes exactly the eight timeline globals", () => {
     const win = loadBridge("timeline-bridge.js");
     assert.deepEqual(Object.keys(win).sort(), [
       "AdminTimelineClusterDensity",
@@ -113,6 +119,7 @@ describe("cluster-logic bridges are pure re-exports", () => {
       "AdminTimelineClusterPlacement",
       "AdminTimelineEraHeadingPlacement",
       "AdminTimelineOffsets",
+      "AdminTimelinePeriodCaptions",
       "AdminTimelinePeriodLayout",
     ]);
   });

@@ -919,3 +919,91 @@ describe(`${GUIDE} row 21: both pages leave out a label with no free spot`, () =
     });
   }
 });
+
+// ── Row 22: both pages draw the period captions from one module ──────────────
+
+describe(`${GUIDE} row 22: one period caption module for both pages`, () => {
+  const CAPTIONS = "frontend/assets/js/timeline/timeline-period-captions.js";
+  const PUBLIC = "frontend/assets/js/timeline/timeline-render.js";
+  const ADMIN = "admin/assets/js/admin-timeline/timeline-events.js";
+  const BRIDGE = "admin/assets/js/cluster-logic-bridge/timeline-bridge.js";
+  const FRONTEND_TOKENS = "frontend/assets/css/base/variables.css";
+  const ADMIN_TOKENS = "admin/assets/css/admin-diagrams/timeline-tokens.css";
+  const ADMIN_BASE_TOKENS = "admin/assets/css/admin-base/variables.css";
+  const STRIPS = [
+    ["frontend/assets/css/components/timeline-era-headings.css", ".timeline-period-band"],
+    ["admin/assets/css/admin-diagrams/timeline-era-headings.css", ".admin-timeline-period-band"],
+  ];
+
+  test("the caption module uses no document or window", () => {
+    const code = blankStrings(blankComments(read(CAPTIONS)));
+    const m = /\b(document|window)\b/.exec(code);
+    assert.equal(m, null, `${GUIDE} row 22: ${CAPTIONS}:${m && lineOf(code, m.index)} uses ${m && m[1]}.`);
+  });
+
+  test("the public page imports the layout and the names from the caption module", () => {
+    const code = blankComments(read(PUBLIC));
+    assert.match(
+      code,
+      /import\s*\{[^}]*\bcomputePeriodCaptionLayout\b[^}]*\bPERIOD_LABELS\b[^}]*\}\s*from\s*"\.\/timeline-period-captions\.js"/,
+      `${GUIDE} row 22: ${PUBLIC} does not import computePeriodCaptionLayout and PERIOD_LABELS from timeline-period-captions.js.`,
+    );
+  });
+
+  test("the editor reads both through the bridge", () => {
+    const bridge = blankComments(read(BRIDGE));
+    assert.match(
+      bridge,
+      /window\.AdminTimelinePeriodCaptions\s*=\s*\{\s*computePeriodCaptionLayout,\s*PERIOD_LABELS\s*\}/,
+      `${GUIDE} row 22: ${BRIDGE} does not publish window.AdminTimelinePeriodCaptions.`,
+    );
+    const code = blankComments(read(ADMIN));
+    assert.match(code, /AdminTimelinePeriodCaptions\.computePeriodCaptionLayout\(/,
+      `${GUIDE} row 22: ${ADMIN} does not lay the captions out with computePeriodCaptionLayout.`);
+    assert.match(code, /AdminTimelinePeriodCaptions\.PERIOD_LABELS/,
+      `${GUIDE} row 22: ${ADMIN} does not take the names from PERIOD_LABELS.`);
+  });
+
+  test("no other script declares PERIOD_LABELS", () => {
+    const files = [
+      ...jsFilesUnder("frontend/assets/js"),
+      ...jsFilesUnder("admin/assets/js"),
+    ].filter((rel) => rel !== CAPTIONS);
+    for (const rel of files) {
+      const code = blankComments(read(rel));
+      const m = /\b(?:const|let|var)\s+PERIOD_LABELS\b|\bPERIOD_LABELS\s*:/.exec(code);
+      assert.equal(m, null, `${GUIDE} row 22: ${rel}:${m && lineOf(code, m.index)} declares PERIOD_LABELS.`);
+    }
+  });
+
+  /** A token's value in px, from a px or rem value (16px to the rem). */
+  function tokenPx(relPath, token) {
+    const m = new RegExp(`${token}:\\s*([\\d.]+)(px|rem);`).exec(blankComments(read(relPath)));
+    assert.ok(m, `${GUIDE} row 22: ${relPath} does not define ${token} in px or rem.`);
+    return Number(m[1]) * (m[2] === "rem" ? 16 : 1);
+  }
+
+  test("the strip height is equal on both pages and fits in the gap above the dots", () => {
+    const publicHeight = tokenPx(FRONTEND_TOKENS, "--timeline-period-band-height");
+    const adminHeight = tokenPx(ADMIN_TOKENS, "--timeline-period-band-height");
+    assert.equal(adminHeight, publicHeight,
+      `${GUIDE} row 22: --timeline-period-band-height differs between ${FRONTEND_TOKENS} and ${ADMIN_TOKENS}.`);
+    assert.ok(publicHeight < tokenPx(FRONTEND_TOKENS, "--space-xl"),
+      `${GUIDE} row 22: --timeline-period-band-height is not shorter than --space-xl in ${FRONTEND_TOKENS}.`);
+    assert.ok(adminHeight < tokenPx(ADMIN_BASE_TOKENS, "--space-xl"),
+      `${GUIDE} row 22: --timeline-period-band-height is not shorter than --space-xl in ${ADMIN_BASE_TOKENS}.`);
+  });
+
+  for (const [rel, selector] of STRIPS) {
+    test(`${rel} puts the strip under the era band`, () => {
+      const css = blankComments(read(rel));
+      const escaped = selector.replace(/[.]/g, "\\.");
+      const m = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(css);
+      assert.ok(m, `${GUIDE} row 22: ${rel} has no ${selector} rule.`);
+      assert.match(m[1], /top:\s*var\(--timeline-heading-band-height\);/,
+        `${GUIDE} row 22: ${rel} does not put ${selector} at top: var(--timeline-heading-band-height).`);
+      assert.match(m[1], /height:\s*var\(--timeline-period-band-height\);/,
+        `${GUIDE} row 22: ${rel} does not size ${selector} with --timeline-period-band-height.`);
+    });
+  }
+});

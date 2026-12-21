@@ -9,9 +9,10 @@
    setup/STYLE_GUIDE/foundations.md). Two differ: --ease-out is the plain `ease`
    curve here and a cubic-bezier on the public site, and --color-black is the
    brown-black text colour here and #000000 on the public site.
-   The four --timeline-heading-* tokens must equal the frontend ones, because
-   the era heading band is laid out in JS and sized in CSS on both pages. Guide
-   row 4 in setup/ARCHITECTURE/timeline.md states this, and
+   The four --timeline-heading-* tokens and --timeline-period-band-height must
+   equal the frontend ones, because the era heading band and the period caption
+   strip are laid out in JS and sized in CSS on both pages. Guide rows 4 and 22
+   in setup/ARCHITECTURE/timeline.md state this, and
    api/tests/guide-timeline.test.js enforces it. Rows 13 and 14 do the same for
    the dot, label, grid and rule sizes, the caps tracking and the muted opacity.
    ========================================================================== */
@@ -52,6 +53,11 @@
     --timeline-heading-lane-height: 1.125rem;
     --timeline-heading-bar-height: 0.3125rem;
     --timeline-heading-band-height: 4.5rem;
+
+    /* Period caption strip under the era band. It must equal the frontend
+       token (guide row 22) and stay shorter than --space-xl, the gap that
+       timeline-canvas.css leaves between the band and the dots. */
+    --timeline-period-band-height: 1.25rem;
 
     /* Sizes equal the same-named tokens in frontend variables.css. The dot
        and label sizes are also laid out in JS (guide row 13), and the grid

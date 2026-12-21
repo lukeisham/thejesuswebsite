@@ -226,7 +226,8 @@
 
     /* Period caption strip under the era band (timeline-era-headings.css).
        It sits in the gap that .timeline-container's padding-top leaves
-       between the band and the dots, so it must stay shorter than --space-xl. */
+       between the band and the dots, so it must stay shorter than --space-xl.
+       The admin timeline-tokens.css holds the same value (timeline.md row 22). */
     --timeline-period-band-height: 1.25rem;
 
     /* -------------------------------------------------------------------------

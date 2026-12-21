@@ -1,6 +1,6 @@
 // Timeline period caption tests — node:test + node:assert.
 // Imports the real module and the real period layout: a module-loads check, a
-// happy path, a zoomed-out view that hides captions, and a guard.
+// happy path, a zoomed-out view that hides captions, the name list, and a guard.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -15,11 +15,12 @@ const PERIODS = ["PreIncarnation", "OldTestamentLaw", "OldTestamentHistory", "Ea
 const TEXT_WIDTHS = { OldTestamentLaw: 24, OldTestamentHistory: 40 };
 
 let computePeriodCaptionLayout;
+let PERIOD_LABELS;
 let computePeriodLayout;
 
 describe("timeline-period-captions", () => {
   test("module loads", async () => {
-    ({ computePeriodCaptionLayout } = await import(pathToFileURL(MODULE).href));
+    ({ computePeriodCaptionLayout, PERIOD_LABELS } = await import(pathToFileURL(MODULE).href));
     ({ computePeriodLayout } = await import(pathToFileURL(LAYOUT_MODULE).href));
     assert.equal(typeof computePeriodCaptionLayout, "function");
   });
@@ -41,6 +42,20 @@ describe("timeline-period-captions", () => {
     const result = computePeriodCaptionLayout(PERIODS, layout, 0.4, TEXT_WIDTHS);
     assert.equal(result[0].visible, true);
     assert.equal(result[1].visible, false);
+  });
+
+  test("names the eight Old Testament periods and no other", () => {
+    assert.deepEqual(Object.keys(PERIOD_LABELS), [
+      "OldTestamentLaw",
+      "OldTestamentHistory",
+      "OldTestamentPsalmsEarly",
+      "OldTestamentPsalmsLater",
+      "OldTestamentIsaiahEarly",
+      "OldTestamentIsaiahLater",
+      "OldTestamentMajorProphets",
+      "OldTestamentMinorProphets",
+    ]);
+    assert.ok(Object.isFrozen(PERIOD_LABELS));
   });
 
   test("returns nothing for a bad scale", () => {

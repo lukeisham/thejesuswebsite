@@ -100,7 +100,8 @@
 /* ── Period captions ────────────────────────────────────────────────────
    One short name over each named period's dot columns, in a strip just under
    the band. timeline-render.js (renderPeriodBand) sets each caption's `left`
-   and hides a caption that does not fit at the current zoom. */
+   and hides a caption that does not fit at the current zoom. The admin strip
+   (admin-diagrams/timeline-era-headings.css) matches it (timeline.md row 22). */
 
 .timeline-period-band {
     position: absolute;
@@ -124,9 +125,9 @@
 .timeline-period-caption {
     position: absolute;
     top: 0;
-    font-size: var(--text-2xs);
+    font-size: var(--timeline-heading-font-size);
     line-height: var(--timeline-period-band-height);
-    color: var(--text-secondary);
+    color: var(--text-muted);
     white-space: nowrap;
 }
 

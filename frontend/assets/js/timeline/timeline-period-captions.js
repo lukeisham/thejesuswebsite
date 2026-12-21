@@ -1,20 +1,44 @@
 /**
- * Timeline period caption placement.
+ * Timeline period captions.
  *
- * Pure, DOM-free layout of the small period names (for example "Psalms 1–41")
- * that sit under the era band, one over each named period's dot columns, so a
- * reader knows which books a column holds without opening a dot. Captions keep
- * a fixed screen size while the world zooms, so a caption that no longer fits
- * its period, or would touch the caption before it, is hidden rather than
- * overlapped.
+ * Pure, DOM-free names and layout for the small period captions (for example
+ * "Psalms 1–41") that sit under the era band, one over each named period's
+ * dot columns, so a reader knows which books a column holds without opening a
+ * dot. Captions keep a fixed screen size while the world zooms, so a caption
+ * that no longer fits its period, or would touch the caption before it, is
+ * hidden rather than overlapped.
  *
- * Called by timeline-render.js (renderPeriodBand / syncPeriodBand). The names
- * come from `PERIOD_LABELS` in timeline-data.js; the period widths come from
- * cluster-logic/period-layout.js, because a dense period is wider than a base
- * slot.
+ * The public timeline-render.js imports it, and the admin timeline-events.js
+ * reads it as `window.AdminTimelinePeriodCaptions`
+ * (admin/assets/js/cluster-logic-bridge/timeline-bridge.js), so both pages
+ * show the same names in the same places (setup/ARCHITECTURE/timeline.md
+ * row 22). The bridge loads it as an ES module under /assets/js/, so every
+ * import here must resolve there too.
  *
  * @module timeline/timeline-period-captions
  */
+
+import { periodCentre } from "../cluster-logic/period-layout.js";
+
+/**
+ * Caption text by period key. Only the Old Testament periods have one: each
+ * holds several books, so the name says which books a column holds. A period
+ * missing here gets no caption. The admin's longer names for the same periods
+ * are in admin/assets/js/admin-timeline-taxonomy.js; a period that changes its
+ * books changes both.
+ *
+ * @type {Readonly<Object<string, string>>}
+ */
+export const PERIOD_LABELS = Object.freeze({
+  OldTestamentLaw: "Law",
+  OldTestamentHistory: "History",
+  OldTestamentPsalmsEarly: "Psalms 1–41",
+  OldTestamentPsalmsLater: "Psalms 42–150",
+  OldTestamentIsaiahEarly: "Isaiah 1–39",
+  OldTestamentIsaiahLater: "Isaiah 40–66",
+  OldTestamentMajorProphets: "Major Prophets",
+  OldTestamentMinorProphets: "Minor Prophets",
+});
 
 /** Space kept free between two shown captions, in screen pixels. */
 const CAPTION_GAP = 8;
@@ -26,7 +50,7 @@ const CAPTION_GAP = 8;
  * shifts the whole strip by the current pan.
  *
  * @param {string[]} periodOrder - the canonical period list (TIMELINE_PERIODS)
- * @param {{starts:number[], widths:number[]}} periodLayout - world pixels
+ * @param {{starts:number[], widths:number[], total:number}} periodLayout - world pixels
  * @param {number} scale - current zoom scale, above 0
  * @param {Object<string,number>} textWidths - measured caption width in px, by period key;
  *   only periods with a width here get a caption
@@ -34,7 +58,7 @@ const CAPTION_GAP = 8;
  *   captioned period in period order; `left` centres the caption on its period
  */
 export function computePeriodCaptionLayout(periodOrder, periodLayout, scale, textWidths) {
-  if (!Array.isArray(periodOrder) || !periodLayout?.starts || !(scale > 0)) {
+  if (!Array.isArray(periodOrder) || !Array.isArray(periodLayout?.widths) || !(scale > 0)) {
     console.warn("timeline-period-captions: invalid period list, layout or scale", { scale });
     return [];
   }
@@ -44,14 +68,10 @@ export function computePeriodCaptionLayout(periodOrder, periodLayout, scale, tex
 
   periodOrder.forEach((period, index) => {
     const textWidth = textWidths?.[period];
-    if (!Number.isFinite(textWidth)) return;
-
-    const start = periodLayout.starts[index];
     const width = periodLayout.widths[index];
-    if (!Number.isFinite(start) || !Number.isFinite(width)) return;
+    if (!Number.isFinite(textWidth) || !Number.isFinite(width)) return;
 
-    const centre = (start + width / 2) * scale;
-    const left = centre - textWidth / 2;
+    const left = periodCentre(periodLayout, index) * scale - textWidth / 2;
     const fitsPeriod = textWidth + CAPTION_GAP <= width * scale;
     const clearOfPrevious = left >= lastRight + CAPTION_GAP;
     const visible = fitsPeriod && clearOfPrevious;

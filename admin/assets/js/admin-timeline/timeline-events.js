@@ -29,7 +29,8 @@
  *
  * Reads the globals published by the timeline bridge
  * (cluster-logic-bridge/timeline-bridge.js: density, placement, labels, label
- * layout, period layout, offsets, era heading placement) and AdminTimelineGeometry. All of
+ * layout, period layout, offsets, era heading placement, period captions) and
+ * AdminTimelineGeometry. All of
  * them load before this file (admin/diagrams/timeline.html).
  * `UpdateRecord.saveEvent` (update-record.js) saves edits. The `era--<kebab>`
  * suffix comes from `AdminEraUtils.eraToKebab` (admin-era-utils.js), loaded
@@ -52,13 +53,15 @@ let selectedEventId = null;
 /* ── Initialisation ────────────────────────────────────────────────────────── */
 
 /**
- * Wire the edit panel buttons and keep the era heading band in step with zoom.
+ * Wire the edit panel buttons and keep the era heading band and the period
+ * caption strip in step with zoom.
  * Needs `AdminTimelineZoom.init` to have run first (timeline.html bootstrap).
  *
  * @returns {void}
  */
 Events.init = function () {
   window.AdminTimelineZoom.onTransformChange(Events.syncEraBand);
+  window.AdminTimelineZoom.onTransformChange(Events.syncPeriodBand);
   window.AdminTimelineZoom.onTransformChange(Events.syncDenseLabels);
 
   const saveBtn = document.getElementById("timeline-event-save-btn");
@@ -162,8 +165,11 @@ function syncPeriodLayout(eventsByPeriod) {
   if (periodLayout.widths.join() === window.AdminTimelineAxis.getPeriodLayout().widths.join()) return;
   window.AdminTimelineAxis.renderAxis(periodLayout);
   bandScale = null;
+  periodBandScale = null;
   const pan = window.AdminTimelineZoom.getPan();
-  Events.syncEraBand({ panX: pan.x, scale: window.AdminTimelineZoom.getScale() });
+  const state = { panX: pan.x, scale: window.AdminTimelineZoom.getScale() };
+  Events.syncEraBand(state);
+  Events.syncPeriodBand(state);
 }
 
 /**
@@ -298,6 +304,7 @@ Events.renderEvents = function () {
   Events.relayoutLabels(false);
 
   Events.renderEraBand();
+  Events.renderPeriodBand();
 
   if (window.AdminTimelineEraFilter) window.AdminTimelineEraFilter.reapplyFilter();
 };
@@ -639,6 +646,109 @@ Events.syncEraBand = function (state) {
   }
 
   bandTrackEl.style.transform = "translateX(" + Math.round(state.panX * 2) / 2 + "px)";
+};
+
+/* ── Period caption strip ──────────────────────────────────────────────────── */
+
+/** The strip element, its track and the caption of each named period. */
+let periodBandEl = null;
+let periodTrackEl = null;
+/** @type {Map<string, HTMLElement>} */
+let periodCaptions = new Map();
+/** Caption widths in px by period key. They do not change with zoom. */
+let periodCaptionWidths = {};
+/** Zoom scale that the strip was last laid out for. */
+let periodBandScale = null;
+
+/**
+ * Build the strip of period names just under the era band, outside the zoomed
+ * world, and lay it out for the current zoom and pan. The names and the layout
+ * come from `window.AdminTimelinePeriodCaptions`, the module that the public
+ * timeline uses (cluster-logic-bridge/timeline-bridge.js), so both pages show
+ * the same names over the same columns (setup/ARCHITECTURE/timeline.md row
+ * 22). Called by `renderEvents`; the strip is built once and kept.
+ *
+ * @param {boolean} [rebuild] - build it again, for example after fonts load
+ * @returns {void}
+ */
+Events.renderPeriodBand = function (rebuild) {
+  const canvasEl = document.getElementById("timeline-canvas");
+  if (!canvasEl) {
+    console.warn("timeline-events.js: #timeline-canvas is missing. Period captions are not drawn.");
+    return;
+  }
+  if (!window.AdminTimelinePeriodCaptions) {
+    console.warn(
+      "timeline-events.js: window.AdminTimelinePeriodCaptions is missing. Period captions are not drawn.",
+    );
+    return;
+  }
+  if (periodBandEl && periodBandEl.isConnected && !rebuild) return;
+
+  if (periodBandEl) periodBandEl.remove();
+  periodBandEl = document.createElement("div");
+  periodBandEl.className = "admin-timeline-period-band";
+  periodTrackEl = document.createElement("div");
+  periodTrackEl.className = "admin-timeline-period-band__track";
+  periodCaptions = new Map();
+
+  const labels = window.AdminTimelinePeriodCaptions.PERIOD_LABELS;
+  for (const period of Object.keys(labels)) {
+    const caption = document.createElement("span");
+    caption.className = "admin-timeline-period-caption";
+    caption.textContent = labels[period];
+    periodTrackEl.appendChild(caption);
+    periodCaptions.set(period, caption);
+  }
+
+  periodBandEl.appendChild(periodTrackEl);
+  canvasEl.appendChild(periodBandEl);
+
+  periodCaptionWidths = {};
+  for (const [period, caption] of periodCaptions) {
+    periodCaptionWidths[period] = caption.offsetWidth;
+  }
+
+  periodBandScale = null;
+  const pan = window.AdminTimelineZoom.getPan();
+  Events.syncPeriodBand({ panX: pan.x, scale: window.AdminTimelineZoom.getScale() });
+
+  // Fonts that load late change the caption widths; measure again once.
+  if (!rebuild && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      Events.renderPeriodBand(true);
+    });
+  }
+};
+
+/**
+ * Bring the caption strip in step with the world transform: a zoom change
+ * places the captions again, a pan only shifts the track. Registered with
+ * `AdminTimelineZoom.onTransformChange` in `Events.init`.
+ *
+ * @param {{panX: number, scale: number}} state
+ * @returns {void}
+ */
+Events.syncPeriodBand = function (state) {
+  if (!periodBandEl || !periodBandEl.isConnected) return;
+
+  if (state.scale !== periodBandScale) {
+    periodBandScale = state.scale;
+    const layout = window.AdminTimelinePeriodCaptions.computePeriodCaptionLayout(
+      window.AdminTimelineGeometry.TIMELINE_PERIODS,
+      window.AdminTimelineAxis.getPeriodLayout(),
+      state.scale,
+      periodCaptionWidths,
+    );
+    for (const entry of layout) {
+      const caption = periodCaptions.get(entry.period);
+      if (!caption) continue;
+      caption.style.left = entry.left + "px";
+      caption.hidden = !entry.visible;
+    }
+  }
+
+  periodTrackEl.style.transform = "translateX(" + Math.round(state.panX * 2) / 2 + "px)";
 };
 
 /* ── Selection & edit panel ────────────────────────────────────────────────── */

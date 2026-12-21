@@ -2,9 +2,10 @@
 /**
  * Admin timeline bridge.
  *
- * Publishes the seven timeline modules of frontend/assets/js/ — cluster-density,
+ * Publishes the eight timeline modules of frontend/assets/js/ — cluster-density,
  * cluster-placement, cluster-labels, cluster-label-layout, period-layout,
- * timeline-offsets and timeline-era-heading-placement — as the `window.Admin*`
+ * timeline-offsets, timeline-era-heading-placement and timeline-period-captions
+ * — as the `window.Admin*`
  * globals that the classic admin scripts read: timeline-events.js (all of them),
  * timeline-axis.js (period layout), timeline-node-drag.js (offsets, density) and
  * timeline-node-bounds.js (offsets). The public renderer imports the same
@@ -23,6 +24,7 @@ import { DOT_CLEARANCE_PX, layoutLabelsBesideNodes, computeLeaderLine } from "/a
 import { computePeriodLayout, periodCentre, isDensePeriod } from "/assets/js/cluster-logic/period-layout.js";
 import { offsetXToPixels, pixelsToOffsetX, offsetYToPixels, pixelsToOffsetY, boxPixelsToCrossAxisPixels, crossAxisToTopPercent, topPercentToCrossAxis, clampToPeriod, clampDragOffsetX, clampOffsetY } from "/assets/js/cluster-logic/timeline-offsets.js";
 import { computeEraBandLayout } from "/assets/js/timeline/timeline-era-heading-placement.js";
+import { computePeriodCaptionLayout, PERIOD_LABELS } from "/assets/js/timeline/timeline-period-captions.js";
 
 window.AdminTimelineClusterDensity = {
   DENSITY_SPREAD,
@@ -59,3 +61,5 @@ window.AdminTimelineOffsets = {
 };
 
 window.AdminTimelineEraHeadingPlacement = { computeEraBandLayout };
+
+window.AdminTimelinePeriodCaptions = { computePeriodCaptionLayout, PERIOD_LABELS };

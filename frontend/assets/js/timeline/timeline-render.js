@@ -34,7 +34,6 @@ import {
   TIMELINE_PERIODS,
   ERA_BOUNDARIES,
   ERA_LABELS,
-  PERIOD_LABELS,
   getPeriodIndex,
 } from "./timeline-data.js";
 import { createElement, batchWrite } from "../utils/dom.js";
@@ -77,7 +76,7 @@ import {
   clampToPeriod,
 } from "../cluster-logic/timeline-offsets.js";
 import { computeEraBandLayout } from "./timeline-era-heading-placement.js";
-import { computePeriodCaptionLayout } from "./timeline-period-captions.js";
+import { computePeriodCaptionLayout, PERIOD_LABELS } from "./timeline-period-captions.js";
 
 // ─── Era Headings ───────────────────────────────────────────────────────────
 
@@ -202,7 +201,8 @@ let periodBandScale = null;
  * Build the strip of period names just under the era band, measure them and
  * lay them out. Like the era band it sits in the container, outside
  * `.timeline-world`, so the names keep a fixed size while the world zooms;
- * `syncPeriodBand` keeps it in step. The names come from `PERIOD_LABELS`.
+ * `syncPeriodBand` keeps it in step. The names and the layout come from
+ * timeline-period-captions.js, which the admin editor shares (timeline.md row 22).
  *
  * @param {HTMLElement} containerEl — the .timeline-container element
  */
