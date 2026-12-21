@@ -62,6 +62,38 @@ describe(`${GUIDE} §9.15: manuscript entry variant`, () => {
   });
 });
 
+// ── Resources verse arrow (§9.15) ─────────────────────────────────────────────
+
+const RESOURCE_SCRIPT = "frontend/assets/js/resources.js";
+const arrowRule = (cssText) => cssText.match(/\.resource-verse-arrow \{([\s\S]*?)\}/)?.[1] ?? "";
+const verseArrowHolds = (guideText, jsText, cssText) =>
+  /\| Verse \|/.test(guideText) &&
+  guideText.includes("Only on the OT predictions list") &&
+  jsText.includes("secondary_verse") &&
+  jsText.includes('listKey !== "ot-predictions"') &&
+  jsText.includes("resource-verse-arrow") &&
+  arrowRule(cssText).includes("var(--text-muted)") &&
+  arrowRule(cssText).includes("var(--text-small)");
+
+describe(`${GUIDE} §9.15: the resource verse arrow`, () => {
+  test("the guide row and the script and CSS it names agree", () => {
+    const holds = verseArrowHolds(readMs(GUIDE), readMs(RESOURCE_SCRIPT), readMs(CSS));
+    assert.ok(holds, `${GUIDE}:1 breaks the resource verse row. Rule: ${GUIDE} §9.15 resources verse.`);
+  });
+
+  test("a missing gate, arrow class or token is rejected", () => {
+    const guide = readMs(GUIDE);
+    const js = readMs(RESOURCE_SCRIPT);
+    const css = readMs(CSS);
+    assert.ok(!verseArrowHolds(guide.replace(/\| Verse \|/, "| Line |"), js, css));
+    assert.ok(!verseArrowHolds(guide, js.replace('listKey !== "ot-predictions"', "false"), css));
+    assert.ok(!verseArrowHolds(guide, js, css.replace(
+      arrowRule(css),
+      arrowRule(css).replace("var(--text-muted)", "#7a7066"),
+    )));
+  });
+});
+
 // ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
 {
   const fsPic = require("fs");

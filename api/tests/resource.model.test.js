@@ -160,17 +160,20 @@ function seedEvidence(published = 1) {
 const rowsOf = (listKey) => resourceModel.getByListKeyAdmin(listKey);
 
 describe("resource: rows linked to an evidence record", () => {
-  test("a public list row carries its record's primary verse, and an unlinked row none", () => {
+  test("a public list row carries its record's two verses, and an unlinked row none", () => {
     clearAll();
     testDb.exec("DELETE FROM evidence");
     const { lastInsertRowid: id } = testDb
-      .prepare("INSERT INTO evidence (title, slug, primary_verse, published_draft) VALUES ('Verse record', 'verse-record', 'Psalm 1:1', 1)")
+      .prepare("INSERT INTO evidence (title, slug, primary_verse, secondary_verse, published_draft) VALUES ('Verse record', 'verse-record', 'Psalm 1:1', 'Matthew 2:6', 1)")
       .run();
     resourceModel.setEvidenceLists({ id, title: "Verse record", slug: "verse-record", published_draft: 1 }, ["miracles"]);
     resourceModel.create({ list_key: "miracles", resource_title: "Plain", sort_order: 9, published_draft: 1 });
 
-    const verses = resourceModel.getByListKey("miracles").map((row) => row.primary_verse);
-    assert.deepStrictEqual(verses, ["Psalm 1:1", null]);
+    const verses = resourceModel.getByListKey("miracles").map((row) => [row.primary_verse, row.secondary_verse]);
+    assert.deepStrictEqual(verses, [
+      ["Psalm 1:1", "Matthew 2:6"],
+      [null, null],
+    ]);
   });
 
   beforeEach(() => {

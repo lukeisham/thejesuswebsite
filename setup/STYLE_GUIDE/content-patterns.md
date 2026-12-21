@@ -285,6 +285,7 @@ Each list item:
 |---|---|
 | Number | `2rem`, weight 300, `--text-muted`, right-aligned in a `2.5rem` column (same as challenge ranks) |
 | Title | `--text-body`, weight 500, `--text-primary`. It links to the resource when it has a URL |
+| Verse | After the title, the primary verse in parentheses, linked to its ESV passage. Only on the OT predictions list, a small `→` (`--text-muted`, `--text-small`) follows, then the secondary verse in parentheses, also linked. A row with no primary verse shows no verse |
 | Description | `--text-small`, `--text-secondary`, cut at 3 lines |
 | Separator | A `1px solid var(--border)` rule under each item |
 

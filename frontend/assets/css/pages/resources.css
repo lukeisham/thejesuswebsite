@@ -105,6 +105,13 @@
   }
 }
 
+/* The arrow between an Old Testament prediction and its New Testament
+   fulfilment on the OT predictions list. */
+.resource-verse-arrow {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
 .resource-description {
   font-size: var(--text-small);
   color: var(--text-secondary);

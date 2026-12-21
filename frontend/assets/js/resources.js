@@ -9,7 +9,7 @@
 
 import { getResources } from "./api.js";
 import { getParams } from "./utils/router.js";
-import { html } from "./utils/templates.js";
+import { html, raw } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
@@ -294,6 +294,47 @@ function renderPlanEntries(entries) {
   });
 }
 
+/**
+ * The verse links after a resource title. `secondary_verse` comes from the
+ * linked evidence record through api/models/resource.model.js. Only the OT
+ * predictions list shows it: there the primary verse is the prediction and the
+ * secondary verse is its New Testament fulfilment.
+ *
+ * @param {object} item - A resource row with `primary_verse` and
+ *   `secondary_verse`, both escaped by the `html` template.
+ * @param {string|null} listKey - The active resource list key.
+ * @returns {string} HTML for the verse links; "" when there is no primary verse.
+ */
+export function resourceVerseHTML(item, listKey) {
+  if (!item.primary_verse) return "";
+
+  const verseLink = (verse) =>
+    html`<a
+      href="${esvPassageUrl(verse)}"
+      target="_blank"
+      rel="noopener noreferrer"
+      >${verse}</a
+    >`;
+  const primary = html` <span class="resource-verse"
+    >(${verseLink(item.primary_verse)})</span
+  >`;
+
+  if (listKey !== "ot-predictions" || !item.secondary_verse) {
+    return String(primary);
+  }
+
+  // The arrow is decorative: the hidden " to " gives the same direction to a
+  // screen reader without reading the glyph.
+  const secondary = html` <span
+      class="resource-verse-arrow"
+      aria-hidden="true"
+      >→</span
+    ><span class="sr-only"> to </span> <span class="resource-verse"
+      >(${verseLink(item.secondary_verse)})</span
+    >`;
+  return String(html`${primary}${secondary}`);
+}
+
 function buildResourceItem(item, ordinal) {
   // A stored javascript: address would run when clicked, so the title links
   // only through safeHref(); an empty result leaves the title as plain text.
@@ -304,17 +345,9 @@ function buildResourceItem(item, ordinal) {
       >`
     : html`${item.resource_title}`;
 
-  // Only a row linked to an evidence record has a verse.
-  const verseHTML = item.primary_verse
-    ? html` <span class="resource-verse"
-        >(<a
-          href="${esvPassageUrl(item.primary_verse)}"
-          target="_blank"
-          rel="noopener noreferrer"
-          >${item.primary_verse}</a
-        >)</span
-      >`
-    : "";
+  // Only a row linked to an evidence record has a verse. The helper escapes
+  // the verse text, so its HTML is safe to keep as a SafeString here.
+  const verseHTML = raw(resourceVerseHTML(item, activeKey));
 
   const li = document.createElement("li");
   li.className = "resource-item";

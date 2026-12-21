@@ -8,7 +8,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | :-- | :-- | :-- |
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
-| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description` and `primary_verse` | `service` | Public data access |
+| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
 | Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes
@@ -25,7 +25,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `getResources` | `export` | Public data access |
 | `getAboutDates` | `export` | Public data access |
 | `getParams` | `export` | Public routing |
-| `html`, `showToast`, `delegate`, `safeHref` | `export` | Public DOM helpers |
+| `html`, `raw`, `showToast`, `delegate`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `renderCreatedEditedLine` | `export` | Public text helpers |
 | `esvPassageUrl` | `export` | Public text helpers |
@@ -33,7 +33,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 4 by text scan.
+Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -41,3 +41,4 @@ Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to
 | 2 | Each list key has one page in `frontend/resources/`, named for the key, with the key in `data-category` on its body. `places.html` loads `places.js`, as `manuscripts.html` loads `manuscripts.js` (row 4) | Resource records | A list page shows no resources |
 | 3 | `VALID_LIST_KEYS` and `LIST_KEY_LABELS` in `resources.js` hold the same keys as each other, and those keys are `VALID_LIST_KEYS` in `api/models/resource.model.js` and the `list_key` CHECK minus the legacy `manuscripts` key. That one difference is deliberate: the Manuscripts page is derived, not a manual list | Resource records, Database | A list that the admin fills shows as empty, or its title shows the raw key |
 | 4 | `frontend/resources/manuscripts.html` is the one resource page not rendered by `resources.js`: it loads `frontend/assets/js/manuscripts.js`, holds every element id that script looks up, and its entries carry manuscript entry anchors | Resource records | A manuscript mention lands on a page with no entry to scroll to |
+| 5 | Only the `ot-predictions` page shows a row's `secondary_verse`: the row shows the primary verse, then an arrow, then the secondary verse. Every other list shows the primary verse only | Resource records | An arrow suggests a fulfilment on a list where the verses have no such relation, or the New Testament verse is missing |

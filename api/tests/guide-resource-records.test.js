@@ -140,6 +140,30 @@ describe(`${GUIDE} row 9: map keys`, () => {
   });
 });
 
+// ── Row 10 ───────────────────────────────────────────────────────────────────
+
+const resourceModelSource = read("api/models/resource.model.js");
+const resourcesTable = block(schema, /CREATE TABLE resources \(([\s\S]*?)\n\);/);
+
+const versesComeFromRecord = (modelText, tableText) =>
+  ["primary_verse", "secondary_verse"].every((column) =>
+    modelText.includes(`(SELECT ${column} FROM evidence WHERE evidence.id = resources.evidence_id) AS ${column}`)) &&
+  !["primary_verse", "secondary_verse"].some((column) => tableText.includes(column));
+
+describe(`${GUIDE} row 10: verses come from the evidence record`, () => {
+  test("the model reads both verses from the record and the resources table stores neither", () => {
+    assert.ok(versesComeFromRecord(resourceModelSource, resourcesTable), `Rule: ${GUIDE}, row 10.`);
+  });
+
+  test("a copied verse column or a missing read is rejected", () => {
+    assert.ok(!versesComeFromRecord(
+      resourceModelSource.replace("(SELECT secondary_verse FROM evidence WHERE evidence.id = resources.evidence_id) AS secondary_verse", "resource_title"),
+      resourcesTable,
+    ));
+    assert.ok(!versesComeFromRecord(resourceModelSource, `${resourcesTable}\n    secondary_verse TEXT,`));
+  });
+});
+
 // ── Manuscripts ─────────────────────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");

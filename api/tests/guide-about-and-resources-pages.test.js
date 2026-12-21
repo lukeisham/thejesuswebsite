@@ -21,6 +21,7 @@ const PAGE_DIR = "frontend/resources";
 const script = read(`frontend/assets/js/${SCRIPT}`);
 const model = read("api/models/resource.model.js");
 const schema = read("database/schema.sql");
+const css = read("frontend/assets/css/pages/resources.css");
 
 const quoted = (text) => [...text.matchAll(/["']([a-z]+(?:-[a-z]+)*)["']/g)].map((m) => m[1]).sort();
 const listKeys = (text) => quoted(text.match(/const VALID_LIST_KEYS = \[([\s\S]*?)\];/)?.[1] ?? "");
@@ -110,6 +111,31 @@ describe(`${GUIDE} row 3: list keys`, () => {
     assert.ok(!rowThreeHolds(script.replace('parables: "Parables",', ""), model, schema));
     assert.ok(!rowThreeHolds(script, model, schema.replace("'parables', 'objects'", "'objects'")));
     assert.ok(!rowThreeHolds(script.replace('"sources",', '"manuscripts", "sources",'), model, schema));
+  });
+});
+
+// ── Row 5 ────────────────────────────────────────────────────────────────────
+
+const predictionArrowHolds = (guideText, scriptText, modelText, cssText) =>
+  guideText.includes("secondary_verse") &&
+  guideText.includes("`ot-predictions`") &&
+  modelText.includes("AS secondary_verse") &&
+  scriptText.includes("secondary_verse") &&
+  scriptText.includes('listKey !== "ot-predictions"') &&
+  scriptText.includes("resource-verse-arrow") &&
+  cssText.includes(".resource-verse-arrow");
+
+describe(`${GUIDE} row 5: the prediction arrow`, () => {
+  test("only the OT predictions list renders the secondary verse, after an arrow", () => {
+    assert.ok(predictionArrowHolds(read(GUIDE), script, model, css), `Rule: ${GUIDE}, row 5.`);
+  });
+
+  test("a missing gate, arrow or secondary verse is rejected", () => {
+    const guide = read(GUIDE);
+    assert.ok(!predictionArrowHolds(guide, script.replace('listKey !== "ot-predictions"', "false"), model, css));
+    assert.ok(!predictionArrowHolds(guide, script.replaceAll("resource-verse-arrow", "resource-verse"), model, css));
+    assert.ok(!predictionArrowHolds(guide, script, model.replace("AS secondary_verse", "AS other"), css));
+    assert.ok(!predictionArrowHolds(guide, script, model, css.replace(".resource-verse-arrow", ".resource-verse")));
   });
 });
 

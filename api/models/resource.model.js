@@ -61,10 +61,13 @@ const VALID_ITEM_TYPES = ['item', 'subheading'];
 // database/schema.sql), so an edit here would last only until the next change.
 const EVIDENCE_OWNED_COLUMNS = ['resource_title', 'resource_url', 'published_draft', 'item_type'];
 
-// The verse stays on the evidence record, so a linked row reads it at request
-// time. frontend/assets/js/resources.js prints it after the title.
+// The verses stay on the evidence record, so a linked row reads them at request
+// time. frontend/assets/js/resources.js prints the primary verse after the
+// title, and the secondary verse after it on the OT predictions page.
 const PRIMARY_VERSE =
     '(SELECT primary_verse FROM evidence WHERE evidence.id = resources.evidence_id) AS primary_verse';
+const SECONDARY_VERSE =
+    '(SELECT secondary_verse FROM evidence WHERE evidence.id = resources.evidence_id) AS secondary_verse';
 
 // The published evidence rows that the Places list adds to the manual rows.
 // The WHERE clause matches idx_evidence_places_published in database/schema.sql,
@@ -110,7 +113,7 @@ function getByListKey(listKey, filters = {}) {
 
     const { page, limit } = filters;
     const itemsSql =
-        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
+        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
     const countSql =
         'SELECT COUNT(*) AS total FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0';
 
@@ -121,7 +124,7 @@ function getByListKey(listKey, filters = {}) {
 // or evidence_id, and map keys from both are joined in PLACE_MAP_KEYS order.
 function getPlaces(filters = {}) {
     const manualRows = cachedStatement(db, `
-        SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}
+        SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE}
         FROM resources
         WHERE list_key = 'places' AND published_draft = 1 AND in_holding_pen = 0
         ORDER BY resource_title COLLATE NOCASE, id
@@ -166,6 +169,7 @@ function getPlaces(filters = {}) {
             item_type: 'item',
             evidence_id: evidenceRow.evidence_id,
             primary_verse: null,
+            secondary_verse: null,
             record_url: evidenceRow.record_url,
         });
     }
