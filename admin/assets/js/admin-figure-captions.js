@@ -117,7 +117,7 @@ AdminFigureCaptions.mount = function (container, opts) {
     return null;
   }
 
-  if (opts.editor) return mountEditorPanel(container, opts);
+  if (opts.editor) return mountFigureEditorPanel(container, opts);
 
   var textarea = document.getElementById(opts.textareaId);
   if (!textarea) {
@@ -283,7 +283,7 @@ AdminFigureCaptions.mount = function (container, opts) {
 };
 
 // Editor mode: rows edit figure nodes through the wrapper commands.
-function mountEditorPanel(container, opts) {
+function mountFigureEditorPanel(container, opts) {
   function editorHandle() {
     var editor = typeof opts.editor === "function" ? opts.editor() : opts.editor;
     return editor && !editor.error ? editor : null;
