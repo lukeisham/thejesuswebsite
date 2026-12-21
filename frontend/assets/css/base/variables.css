@@ -106,6 +106,7 @@
 
     /* Sidebar */
     --sidebar-width: 260px;
+    --figure-float-width: 320px;
 
     /* Figure standard box (Evidence module — see Style Guide §8) */
     --figure-standard-width: 720px;

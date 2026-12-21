@@ -66,8 +66,10 @@ figcaption .fig-number {
 
 /* -------------------------------------------------------------------------
    Side-floating figures
-   From a figure's align: float outside the reading column from
-   1024px, full width below it and in print (the print block below).
+   From a figure's align: float from 1024px, full width below it and in
+   print (the print block below). A float leaves the reading column only as
+   far as <main> has room beside it: the open sidebar (navigation.css)
+   narrows <main>, so the viewport width cannot decide this.
    ------------------------------------------------------------------------- */
 
 .figure-align-left,
@@ -77,18 +79,33 @@ figcaption .fig-number {
 }
 
 @media (min-width: 1024px) {
+  /* Makes `cqi` below mean the width of <main>. */
+  main:has(.figure-align-left, .figure-align-right) {
+    container-type: inline-size;
+  }
+
+  .figure-align-left,
+  .figure-align-right {
+    /* The wider reading measure, so no column is assumed narrower than it is. */
+    --figure-pull: clamp(
+      0px,
+      (100cqi - var(--measure-reading-wide)) / 2,
+      var(--figure-float-width) + var(--space-lg)
+    );
+  }
+
   .figure-align-left {
     float: left;
-    max-width: 320px;
-    margin-left: calc(-1 * (320px + var(--space-lg)));
+    max-width: var(--figure-float-width);
+    margin-left: calc(-1 * var(--figure-pull));
     margin-right: var(--space-lg);
     margin-bottom: var(--space-md);
   }
 
   .figure-align-right {
     float: right;
-    max-width: 320px;
-    margin-right: calc(-1 * (320px + var(--space-lg)));
+    max-width: var(--figure-float-width);
+    margin-right: calc(-1 * var(--figure-pull));
     margin-left: var(--space-lg);
     margin-bottom: var(--space-md);
   }
