@@ -132,3 +132,37 @@
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/timeline.md`, `setup/ARCHITECTURE/public-data-access.md`: purpose statement in its cap, rows match the code
 - [ ] CORE-4 — the new decision row is in `setup/Decisions_log.md` and no other row changed.
 - [ ] TEST-10 — `api/tests/guide-timeline.test.js`: fails with the rule, file, line and guide path; each new check was proved to fail
+
+## Validation: ESV verses as links only
+**Plan:** esv-verse-links-only.md
+**Date:** 2026-12-21
+
+### Manual checks
+- [ ] Each verse shows once, as a link that opens esv.org in a new tab
+- [ ] Hover and Tab focus show the ESV text with (ESV); Escape closes it
+- [ ] With the ESV key wrong or the network off, hover shows no tooltip and one error toast
+- [ ] With the network off, a click opens no tab and shows the error toast
+- [ ] With www.esv.org blocked, the toast appears and stays until dismissed
+- [ ] The evidence list: the verse opens esv.org; the rest of the row opens the record
+- [ ] On a phone, a tap opens esv.org
+
+### Code-review checks
+- [ ] MOD-8 — `ESV verses` is layer 1 and `main.js` imports both scripts
+- [ ] CSS-2 — `verse-tooltip.css` uses tokens only
+- [ ] JS-6 — passage text goes in by `textContent`; `resource_url` passes `safeHref`
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `deploy/nginx-http.conf`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/middleware/security-headers.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/error-codes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/resources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/esv-api.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/Website_guide.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/evidence-and-challenge-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-text-helpers.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/site-chrome-scripts.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/INDEX.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-esv-api.test.js`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-esv-api.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

@@ -418,7 +418,6 @@
         "api/models/news-article.model.js",
         "admin/blog/",
         "admin/news/",
-        "admin/assets/css/news.css",
         "frontend/assets/css/pages/blog.css",
         "frontend/assets/css/pages/news-and-blog.css",
         "frontend/assets/css/pages/news.css",

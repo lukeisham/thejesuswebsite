@@ -72,7 +72,7 @@
 - [ ] JS-3 / D-009 — new frontend code uses ES modules. The new admin file uses `window.AdminFootnotesPanel`.
 - [ ] CSS-2 / CSS-5 — the only new CSS is the print block in `journal-responses.css` and the `.footnote-backref` style with its print rule in `journal-footer.css`. They use tokens and no `!important`.
 - [ ] SVG-6 style rule — the dots have an accessible name (`role="img"` and `aria-label`), so colour is not the only signal.
-- [ ] TEST-1 / TEST-2 / TEST-9 — `node:test` only. Smoke tests only. The content-markers test imports the real module.
+- [ ] TEST-1 / TEST-2 / TEST-9 — `node:test` only. Smoke tests only. The rich-text test imports the real module.
 - [ ] TEST-10 — `api/tests/guide-journal-article-fields.test.js` exists, runs under `npm test`, and each failure names the rule, the file and the guide. Exceptions are in a named list with reasons.
 - [ ] AG-4 — the only edited expectations in old tests are the column lists in `api/tests/essay.model.test.js`, and the commit message says why.
 - [ ] CORE-3 / CORE-5 — `setup/ARCHITECTURE/journal-article-fields.md` exists and is in `INDEX.md`. `node setup/scripts/check-architecture-docs.js` passes. The final reply names each file where a connection comment or guide row was added.

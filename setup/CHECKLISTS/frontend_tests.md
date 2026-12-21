@@ -214,16 +214,196 @@
 **Date:** 2026-12-20
 
 ### Manual checks
-- [ ] View a converted essay, response, historiography, blog, challenge and evidence record publicly: headings, lists, block quote, table, figure with caption/alt/credit, pull quote, citations, footnotes and identifier badges render as authored
-- [ ] View an unconverted markdown record of each type: it renders exactly as before, markers included
-- [ ] Evidence page: figure nodes appear in the Pictures section in the standard box, aligned figures keep their float, and numbering runs with the primary picture
-- [ ] Blog post: citations show parenthetically, pull quote and click-to-play video work, and nothing is requested from YouTube before play
-- [ ] Print-preview a real essay, response, historiography article and blog post: MLA manuscript style on A4 (double-spaced, centred title, abstract and keywords, unnumbered headings, Works Cited, notes after the body), running header and page number where the browser supports them
-- [ ] Search and list cards for converted records show clean plain text, with no JSON or marker syntax in snippets or excerpts
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — View an essay, response, historiography, blog, challenge and evidence record publicly: headings, lists, block quote, table, figure with caption/alt/credit, pull quote, citations, footnotes and identifier badges render as authored
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — No body renders through a markdown path: each detail page renders its document direct through `renderRichText`, and no page loads a markdown or marker renderer
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Evidence page: figure nodes appear in the Pictures section in the standard box, aligned figures keep their float, and numbering runs with the primary picture
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Blog post: citations show parenthetically, pull quote and click-to-play video work, and nothing is requested from YouTube before play
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Print-preview a real essay, response, historiography article and blog post: MLA manuscript style on A4 (double-spaced, centred title, abstract and keywords, unnumbered headings, Works Cited, notes after the body), running header and page number where the browser supports them
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Search and list cards show clean plain text, with no document JSON in snippets or excerpts
 
 ### Code-review checks
 - [x] Renderer unit suites pass: 48 tests, 48 pass, 0 fail (`rich-text`, `markdown`, `content-markers`, `excerpt`)
 - [x] Document, converter and audit unit suites pass: 107 tests, 107 pass, 0 fail (`rich-text-document`, `convert-markdown-to-rich-text`, `check-rich-text`)
 - [x] TEST-10 — `api/tests/guide-admin-editor-parts.test.js`, `api/tests/guide-public-text-helpers.test.js` and `api/tests/guide-modules.test.js` run together: 546 tests, 542 pass, 4 fail, the 4 failures being missing Uses rows for the new renderer exports in the essay-and-response, evidence-and-challenge, historiography and news-and-blog page guides, outside this stage's edit list
 - [x] JS-6 — no `renderMarkdown` call outside the transition files and no raw-HTML insertion of body text, checked by `api/tests/guide-public-text-helpers.test.js` with fail-proofed scans
-- [ ] Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)
+
+## Validation: Timeline node patterns
+**Plan:** timeline-node-patterns.md
+**Date:** 2026-12-21
+
+### Manual checks
+- [ ] A period with one node shows it on the spine
+- [ ] Same-book nodes in one period form a touching column; a second book sits apart below
+- [ ] Single same-book nodes in consecutive periods step down
+- [ ] Dots keep their era colours
+- [ ] A dragged node stays where it was dragged
+- [ ] The editor and the public page show the same shapes for published records
+
+### Code-review checks
+- [ ] SR-4 — only `cluster-placement.js` and `period-patterns.js` hold the placement rule
+- [ ] JS-7 — new exports carry JSDoc types
+- [ ] CSS-2 — no new colour or size literal
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/cluster-logic/cluster-placement.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-render.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-timeline/timeline-events.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-timeline.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/base/variables.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/timeline/timeline-dots.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/visual-placement.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-visual-placement.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-visual-placement.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: ESV verses as links only
+**Plan:** esv-verse-links-only.md
+**Date:** 2026-12-21
+
+### Manual checks
+- [ ] Each verse shows once, as a link that opens esv.org in a new tab
+- [ ] Hover and Tab focus show the ESV text with (ESV); Escape closes it
+- [ ] With the ESV key wrong or the network off, hover shows no tooltip and one error toast
+- [ ] With the network off, a click opens no tab and shows the error toast
+- [ ] With www.esv.org blocked, the toast appears and stays until dismissed
+- [ ] The evidence list: the verse opens esv.org; the rest of the row opens the record
+- [ ] On a phone, a tap opens esv.org
+
+### Code-review checks
+- [ ] MOD-8 — `ESV verses` is layer 1 and `main.js` imports both scripts
+- [ ] CSS-2 — `verse-tooltip.css` uses tokens only
+- [ ] JS-6 — passage text goes in by `textContent`; `resource_url` passes `safeHref`
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/verse-links.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/base/variables.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/main.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/about.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/collections/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/contextual-essays/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/contextual-essays/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/academic-challenges.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/academic-challenges/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/historiography/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/historiography/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/popular-challenges.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/popular-challenges/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/responses/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/responses/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/debate/wikipedia.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/arbor.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/[map_key].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/galilee.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/galilee/zoom-galilee.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/jerusalem.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/jerusalem/zoom-jerusalem.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/judea.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/judea/zoom-judea.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/levant.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/levant/zoom-levant.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/roman-empire.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/roman-empire/zoom-roman-empire.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/search.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/early-life.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/galilee-ministry.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/judean-ministry.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/life.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/old-testament.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/passion-week.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/post-passion.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/pre-incarnation.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/news-and-blog/blog/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/news-and-blog/blog/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/news-and-blog/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/news-and-blog/news/[slug].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/news-and-blog/news/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/apologetics.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/events.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/external-witnesses.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/internal-witnesses.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/manuscripts.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/miracles.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/objects.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/ot-predictions.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/ot-verses.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/parables.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/people.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/places.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/sermons-and-sayings.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/sites.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/sources.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/world-events.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/evidence-detail.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/tests/evidence-detail.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/evidence-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/evidence/evidence-list.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/resources.js`: comments give the why and the links, the guide matches the file
+
+
+## Validation: Diagram zoom controls in the footer
+**Plan:** diagram-zoom-controls-in-footer.md
+**Date:** 2026-12-21
+
+### Manual checks
+- [ ] Desktop: Arbor, a map and the timeline show three buttons in the true middle of the footer, and nothing over the diagram
+- [ ] Phone: only Back to start shows, and pinch zooms
+- [ ] `+` and `-` zoom with focus on the diagram and on a footer button
+- [ ] No button shows while loading, on an empty diagram or on "Map not found"
+- [ ] Print preview shows no zoom buttons
+- [ ] A page without a diagram has an unchanged footer
+- [ ] The footer stays at the bottom of the screen on Arbor, Maps and Timeline, on a laptop and a phone
+- [ ] The last item of the page and a focused item are not hidden behind the footer
+- [ ] The timeline detail panel, a toast and the cookie banner show over the footer
+
+### Code-review checks
+- [ ] CSS-2 — `footer.css` uses tokens only
+- [ ] JS-2 — `timeline-zoom.js` warns when the slot is missing
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/layout/footer.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/arbor.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/[map_key].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/galilee.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/galilee/zoom-galilee.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/jerusalem.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/jerusalem/zoom-jerusalem.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/judea.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/judea/zoom-judea.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/levant.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/levant/zoom-levant.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/roman-empire.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/maps/roman-empire/zoom-roman-empire.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/early-life.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/galilee-ministry.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/judean-ministry.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/life.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/old-testament.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/passion-week.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/post-passion.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/evidence/timeline/pre-incarnation.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/diagram-gestures/pan-zoom.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/arbor/arbor-interactions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/maps/maps-interactions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-zoom.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/timeline-render.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/footer.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/arbor.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/timeline.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/maps/maps-canvas.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/maps/maps-responsive.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/base/variables.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/diagram-gestures/tests/pan-zoom.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/diagram-gestures/tests/pan-zoom-keyboard.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/timeline/tests/timeline-zoom.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-diagram-gestures.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/diagram-gestures.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/arbor.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/foundations.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content-patterns.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-diagram-gestures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

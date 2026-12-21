@@ -215,3 +215,38 @@ each plan's own implementation tasks.
 - [x] TEST-10 — `api/tests/guide-style-content-patterns.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [x] TEST-10 — `api/tests/guide-style-content-shortcodes.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [x] TEST-10 — `api/tests/guide-save-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Places list with Pleiades numbers, maps and filters
+**Plan:** places-list-pleiades.md
+**Date:** 2026-12-21
+
+### Manual checks
+- [ ] Places page shows Popular name, Pleiades number and Map; number and map links open the right pages
+- [ ] "All" shows every place; "Map" shows only that map's places
+- [ ] "Pleiades number" finds 678231 (Capernaum); "No Pleiades number" shows only rows with "—"
+- [ ] A published Place record with a Pleiades identifier appears once; with another category it does not
+- [ ] The page is readable at phone width; other resource lists look unchanged
+- [ ] Admin Places list saves a number and maps; a letter in the number shows an error
+
+### Code-review checks
+- [ ] MIG-4 / MIG-7 — schema matches the migration; Luke confirmed the data change
+- [ ] SQL-9 — derived places use one query
+- [ ] JS-6 / CSS-2 — no unescaped database text; no literal values in `places.css`
+- [ ] Touch rule + CORE-5 — `database/schema.sql`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/error-codes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/resource.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/resources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resource.model.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-resources-topic.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-resources-topic.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/places.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/resource-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/about-and-resources-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/maps.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-resource-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-about-and-resources-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-resource-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-about-and-resources-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

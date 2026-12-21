@@ -57,7 +57,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | Markup | `<figure>` / `<figcaption>`. Every `<img>` needs an `alt` attribute, and a content image carries `width` and `height` so its box is reserved |
 | Placement | In flow at the standard box `.figure-standard` (§8.3.1), or floated with `.figure-align-left` / `.figure-align-right`. There is no centre or full-width placement |
 | List thumbnail | One standard row thumbnail per list kind (§9.19): the registry derivative in its fixed box with `alt=""`, and a placeholder div in the same box where no thumbnail is set, never an image with an empty `src` |
-| Side-floated figures | `.figure-align-left` / `.figure-align-right`, from a figure node's `align` (§14.1.1). From `1024px` they float outside the reading column, `320px` wide at most. Below `1024px` they are full width |
+| Side-floated figures | `.figure-align-left` / `.figure-align-right`, from a figure node's `align` (§14.1.1). From `1024px` they float, `320px` wide at most (`--figure-float-width`), and leave the reading column only as far as the page has room beside it. Below `1024px` they are full width |
 | Print | Caption `9pt` italic black. A figure never splits across pages. Side-floated figures become full-width blocks |
 
 `api/tests/guide-style-components.test.js` checks the placement classes, the caption, credit and number classes, and the list-thumbnail boxes in this section.

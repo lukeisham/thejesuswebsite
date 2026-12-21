@@ -642,7 +642,7 @@
 ### Manual checks
 - [ ] Open `/admin/blog/edit-[id].html` for an existing post that already contains at least one `[figure src="…" caption="…"]` shortcode — the sidebar "Images" card lists one row per figure, each with a thumbnail, the current caption pre-filled, and an alignment select
 - [ ] A post with **no** images shows the empty state ("No images in this post yet — use Insert Image to add one."), not a blank card
-- [ ] Edit a caption in the panel and blur — the `[figure]` shortcode in the content textarea updates to the new caption, and no surrounding markdown text is altered
+- [ ] Edit a caption in the panel and blur — the figure node updates to the new caption, and no surrounding body text is altered
 - [ ] Change alignment on a figure that has a caption — `align="left|right"` is added/changed and the caption survives; selecting "none" removes the `align` attribute entirely
 - [ ] Clear a caption to empty — the shortcode drops the `caption=` attribute rather than emitting `caption=""`
 - [ ] Type a caption containing a double quote (e.g. `The "Rylands" fragment`) — the shortcode stores it escaped (`&quot;`), the panel redisplays it unescaped, and the public page renders the quote correctly
@@ -659,7 +659,7 @@
 
 ### Code-review checks
 - [ ] SR-4 — exactly one `[figure]` regex/builder exists in `admin/`; `admin-insert-image.js` calls `AdminFigureShortcodes.buildFigureShortcode()` and defines no local copy
-- [ ] SR-4 — the shortcode grammar in `admin/assets/js/admin-figure-shortcodes.js` matches `frontend/assets/js/utils/content-markers.js` (attribute names/order, `&quot;` escaping, optional `align`)
+- [ ] SR-4 — the Images panel edits figure-node fields through the editor wrapper; no `[figure]` shortcode is written into a body
 - [ ] SR-1 — pure shortcode logic and the DOM panel live in separate files; neither is appended to `admin-editor-utils.js`
 - [ ] SR-2 — no new dependencies added to any `package.json`
 - [ ] JS-2 — `AdminFigureCaptions.mount()` `console.warn`s (naming the call site) on a missing container or unresolvable `textareaId`, and never fails silently
@@ -693,13 +693,13 @@
 - [ ] On a static-HTML page (any `new.html` or challenge page), the panel mounts without console errors — the mount container is a hand-written `<div>`, not a scaffold-built card
 - [ ] Insert a new image in any editor — it appears in that page's Images card without a reload
 - [ ] Public regression: an evidence detail page with figures still shows the pictures section with captions and correct `Fig. N` numbering after the `evidence-detail.js` regex de-duplication
-- [ ] Public regression: a blog/essay/response/historiography/challenge body containing an inline `[figure]` renders identically to before the `content-markers.js` change
+- [ ] Public regression: a blog/essay/response/historiography/challenge body containing a figure node renders it with caption, alt and credit in their places
 - [ ] Browser console is clean on all eleven editor pages
 
 ### Code-review checks
 - [ ] SR-4 — exactly one `[figure]` grammar in `admin/` and exactly one in `frontend/`; `grep -rn "\\[figure" frontend/assets/js` shows no regex literal outside `utils/figure-shortcodes.js`
 - [ ] SR-4 — all eleven pages call the shared `AdminEditorUtils.mountFigureCaptionsPanel()` helper; no page hand-rolls the card markup
-- [ ] SR-1 — the shared frontend grammar lives in its own `utils/figure-shortcodes.js`, not appended to `content-markers.js`
+- [ ] SR-1 — the shared frontend figure sizing and caption markup live in their own `utils/figures.js`, not appended to `utils/rich-text.js`
 - [ ] JS-2 — a missing mount container or unresolvable textarea id `console.warn`s naming the page and returns, never throws
 - [ ] JS-3 — the exported `/g` pattern is a factory (or `matchAll` is used internally); no shared module-level `/g` literal with mutable `lastIndex`
 - [ ] JS-6 — no `innerHTML` with captions or paths in any newly added markup
@@ -1088,17 +1088,17 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 **Date:** 2026-12-20
 
 ### Manual checks
-- [ ] Open each editor type (essay, response, historiography, blog, challenge, evidence) signed in: type and format bold, italic, lists, Heading, Subheading and Quote; undo and redo restore text and selection
-- [ ] Insert and edit a table: add and remove rows and columns, switch the header row, align a column, Tab across cells; a converted spanned or width-set table keeps its spans and widths with no merge, split or resize control
-- [ ] Insert MLA, footnote, identifier, figure, pull-quote and video nodes at the cursor; click each to edit or remove it; detaching a cited source warns and the citation shows as broken
-- [ ] Paste Word, Google Docs and web fixtures: only the basic set enters, dropped meaning is named in a toast, a pasted picture uploads and inserts, and paste-as-plain-text works
-- [ ] Spellcheck underlines prose in the editor surface with `lang="en-AU"`, and keyboard-only editing reaches every toolbar control
-- [ ] Phone width (360/390px) with the on-screen keyboard: toolbar stays usable, no horizontal page scroll, table editing works
-- [ ] An unconverted record opens in its markdown textarea under the not-yet-converted banner and saving keeps its format; a new record and a document record save and reopen as the same document
-- [ ] Save a disposable draft, publish it, view it publicly, then unpublish and delete it leaving no test record
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Open each editor type (essay, response, historiography, blog, challenge, evidence) signed in: type and format bold, italic, lists, Heading, Subheading and Quote; undo and redo restore text and selection
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Insert and edit a table: add and remove rows and columns, switch the header row, align a column, Tab across cells; a converted spanned or width-set table keeps its spans and widths with no merge, split or resize control
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Insert MLA, footnote, identifier, figure, pull-quote and video nodes at the cursor; click each to edit or remove it; detaching a cited source warns and the citation shows as broken
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Paste Word, Google Docs and web fixtures: only the basic set enters, dropped meaning is named in a toast, a pasted picture uploads and inserts, and paste-as-plain-text works
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Spellcheck underlines prose in the editor surface with `lang="en-AU"`, and keyboard-only editing reaches every toolbar control
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Phone width (360/390px) with the on-screen keyboard: toolbar stays usable, no horizontal page scroll, table editing works
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Every record, new and existing alike, opens in the rich-text editor with no markdown textarea and no not-yet-converted banner, and saving and reopening keep the same document
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Save a disposable draft, publish it, view it publicly, then unpublish and delete it leaving no test record
 
 ### Code-review checks
 - [x] Admin unit suites for the editor wrapper, table, paste, shared wiring, panels and challenge editors pass: 141 tests, 141 pass, 0 fail (`admin-rich-text-editor`, `admin-rich-text-paste`, `admin-rich-text-table`, `admin-editor-utils`, `admin-form-builder`, `admin-mla-sources`, `admin-footnotes-panel`, `admin-figure-captions`, `admin-insert-image`, `challenge-new-page`, `challenge-edit-page`)
 - [x] TEST-10 — `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js` pass together: 39 tests, 39 pass, 0 fail, including block/inline/mark and figure-field parity, vendored licence/hash/version against the guide and D-139, no CDN, editor assets in order on editor pages and absent from the frontend, and spellcheck/lang in the wrapper, each new scan fail-proofed
 - [x] VEN-1–VEN-4 — vendored ProseMirror files are owned by Admin editor parts in `modules.json` as third-party files exempt from house-code scans, with the licence beside them and the update procedure in the guide
-- [ ] Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)
+- [ ] **DEFERRED** (Luke, 21 Dec 2026) — Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)
