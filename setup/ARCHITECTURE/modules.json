@@ -121,6 +121,7 @@
         "api/lib/map-geo.js",
         "api/scripts/reanchor-pins.js",
         "api/scripts/map-furniture/",
+        "api/scripts/map-places/",
         "admin/assets/js/cluster-logic-bridge/cluster-map-pins-bridge.js"
       ]
     },

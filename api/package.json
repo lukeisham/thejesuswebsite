@@ -20,6 +20,8 @@
     "version-assets": "node scripts/version-assets.js",
     "stamp-about-dates": "node scripts/stamp-about-dates.js",
     "maps:furniture": "node scripts/map-furniture/build-map-furniture.js",
+    "maps:place": "node scripts/map-places/place-on-map.js",
+    "maps:check-places": "node scripts/map-places/check-map-places.js",
     "test": "node --test tests/*.test.js",
     "test:perf": "node --test tests/perf/*.test.js",
     "perf:lighthouse": "node scripts/run-lighthouse.js"

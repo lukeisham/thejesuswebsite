@@ -14,6 +14,11 @@ map keeps the same frame, grid, key, compass, scale and title.
 | `api/scripts/map-furniture/furniture-scale.js` | Scale-bar maths, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/furniture-graticule.js` | Latitude and longitude lines, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/build-map-furniture.js` | Writes the furniture block into every map SVG |
+| `api/scripts/map-places/map-places.js` | The latitude, longitude and source of every place the art marks and names |
+| `api/scripts/map-places/place-on-map.js` | `npm run maps:place`: where a place goes on each map, and the units per km there |
+| `api/scripts/map-places/check-map-places.js` | `npm run maps:check-places`: lists each drawn place that is off its coordinates or has none |
+| `api/scripts/map-places/map-position.js` | Latitude and longitude to viewBox units and back, through `map-geo.js` |
+| `api/scripts/map-places/read-map-markers.js` | Finds each named dot or ring in a map's art |
 | `api/tests/guide-maps.test.js` | Checks the rules in `setup/ARCHITECTURE/maps.md`, rows 2, 4 and 8 |
 
 The map keys are `roman-empire`, `levant`, `judea`, `galilee` and `jerusalem`.
@@ -52,7 +57,7 @@ New art copies these styles, and the key row that explains it copies them too.
 ## 4. How to change a map
 
 1. **Art.** Edit the SVG above the furniture block by hand. Keep the `viewBox`, and draw each place
-   at the position the sum in section 2 gives.
+   at the position `npm run maps:place` gives (section 7).
 2. **Key.** When the art gains, loses or restyles a symbol, change that map's rows in
    `map-furniture-config.js`. Never edit the furniture block itself: the next build replaces it.
 3. **Build.** In `api/`, run `npm run maps:furniture`. It rewrites the block in every SVG and
@@ -60,9 +65,11 @@ New art copies these styles, and the key row that explains it copies them too.
 4. **Look.** Open the SVG in a browser at about 1000 px wide. Check that the key and the title
    cover no label, place or mountain. If one does, move the key (`key.corner`, `key.width`,
    `key.columns`) or move the label in the art.
-5. **Cache.** Add a migration that sets a new `?v=` on `maps.image_path` for each changed map,
+5. **Places.** In `api/`, run `npm run maps:check-places`. It names each place drawn off its
+   coordinates, and where it belongs.
+6. **Cache.** Add a migration that sets a new `?v=` on `maps.image_path` for each changed map,
    and record the new hash and version in `MAP_STAMPS` in `api/tests/guide-maps.test.js`.
-6. **Test.** In `api/`, run `node --test tests/guide-maps.test.js`.
+7. **Test.** In `api/`, run `node --test tests/guide-maps.test.js`.
 
 ## 5. The key
 
@@ -106,3 +113,26 @@ place on a line sits exactly on it.
 | `levant` | 1° |
 | `judea`, `galilee` | 15′ |
 | `jerusalem` | 30″ |
+
+## 7. Placing a place
+
+A map whose `viewBox` is not the shape of its bounds on the ground is stretched east–west, and by
+an amount that changes with latitude. On such a map a place drawn by eye, or moved the same number
+of units each way, lands in the wrong spot. These tools work every position out from
+`MAP_BBOXES`, `MAP_VIEWBOXES` and `latLngToPercent()`, so they follow any change to a map's
+bounds, size or projection.
+
+| Task | Run, in `api/` | Gives |
+| :-- | :-- | :-- |
+| Draw a known place | `npm run maps:place -- Capernaum` | Its `x`, `y` on each map that holds it |
+| Draw any point | `npm run maps:place -- 32.8811 35.5750` | The same, for a latitude then a longitude |
+| Size a label offset, ring or hill in km | Either of the above | The units per km there, east–west and north–south |
+| Check the drawn places | `npm run maps:check-places` | Each place off its coordinates, with where it belongs; exits non-zero |
+
+| Rule | Why |
+| :-- | :-- |
+| A place the art marks and names has a row in `map-places.js`, added in the same commit | The check fails on a name it has no coordinates for |
+| A row's coordinates come from OpenBible.info for a name the Bible uses, and from Pleiades for the rest; `note` gives the reason for any other choice | One source per kind of place, so a new row agrees with the rest |
+| A place counts as off when it is more than 3 units and more than 1 km from its coordinates | 3 units is the size of a town dot; 1 km is the spread of an ancient site and its sources |
+| The check finds a place as a circle followed, in the same `<g>`, by its name set within four font sizes of it | Region, water and hill labels are not places |
+
