@@ -8,7 +8,7 @@ Lets visitors find an article about how Jesus has been studied, and read it with
 | :-- | :-- | :-- |
 | The slug in the page address | `snapshot` | Browser address bar |
 | Article fields such as `title`, `body`, `abstract`, `keywords`, `footnotes` and `bibliography` | `service` | Public data access |
-| The list saved under `historiography_list_items` and `historiography_list_scroll` | `snapshot` | Browser session storage |
+| The list saved under `historiography_list_items` and `historiography_list_scroll`, read only on a Back or Forward visit; a new visit fetches it again | `snapshot` | Browser session storage |
 | Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes
@@ -22,7 +22,7 @@ Lets visitors find an article about how Jesus has been studied, and read it with
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `getHistoriography`, `getHistoriographyBySlug` | `export` | Public data access |
-| `getSegment` | `export` | Public routing |
+| `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `renderCard`, `showToast`, `delegate`, `requireNode` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `renderRichText`, `footnoteListHTML`, `formatMlaCitation`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos` | `export` | Public text helpers |

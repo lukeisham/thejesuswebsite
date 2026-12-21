@@ -253,6 +253,14 @@
     --opacity-muted: 0.6;
 
     /* -------------------------------------------------------------------------
+        Quote Rules
+        Same width as the editor's pull-quote rules (admin variables.css), so
+        the public block and the editor preview match.
+        ------------------------------------------------------------------------- */
+
+    --quote-rule-width: 3px;
+
+    /* -------------------------------------------------------------------------
         Timeline Sizes
         Tokens marked "equals" are also numbers in JavaScript. Change both
         together, or the drawn dots and the computed positions drift apart.

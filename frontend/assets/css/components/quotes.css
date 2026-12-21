@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Quotes — block quotes and pull quotes in every rich-text body.
+   Loaded by each body page that renders renderRichText() output (blog,
+   essay, response, historiography, challenge, evidence). The containers
+   below are the ids and classes those pages write the body into; add a
+   container here when a new body type renders quotes.
+   This file keeps quotes whole in print and turns the pull-quote rules black.
+   pages/journal-print.css sets their print size, colour and indent, and its
+   body-class selectors must stay more specific than the selectors here.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Block Quotes
+   ------------------------------------------------------------------------- */
+
+.journal-body blockquote,
+.blog-body blockquote,
+.challenge-detail-body blockquote,
+.evidence-section__body blockquote {
+    border-left: var(--quote-rule-width) solid var(--accent-light);
+    padding: var(--space-md) var(--space-lg);
+    margin: var(--space-lg) 0;
+    font-style: italic;
+    color: var(--text-secondary);
+    background: transparent;
+}
+
+.journal-body blockquote footer,
+.journal-body blockquote cite,
+.blog-body blockquote footer,
+.blog-body blockquote cite,
+.challenge-detail-body blockquote footer,
+.challenge-detail-body blockquote cite,
+.evidence-section__body blockquote footer,
+.evidence-section__body blockquote cite {
+    display: block;
+    margin-top: var(--space-sm);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-style: normal;
+}
+
+/* -------------------------------------------------------------------------
+   Pull Quotes — centred, between two rules (the editor preview shows the same)
+   ------------------------------------------------------------------------- */
+
+.pull-quote {
+    text-align: center;
+    font-size: var(--text-pull-quote);
+    font-style: italic;
+    color: var(--accent);
+    margin: var(--space-xl) var(--space-md);
+    padding: var(--space-md);
+    border-top: var(--quote-rule-width) solid var(--accent);
+    border-bottom: var(--quote-rule-width) solid var(--accent);
+}
+
+/* -------------------------------------------------------------------------
+   Print — keep quotes whole on the page
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .journal-body blockquote,
+    .blog-body blockquote,
+    .challenge-detail-body blockquote,
+    .evidence-section__body blockquote,
+    .pull-quote {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .pull-quote {
+        border-color: var(--color-black);
+    }
+}

@@ -1,5 +1,6 @@
 /**
- * Client-side routing utilities: URL params, history push, path segments.
+ * Client-side routing utilities: URL params, history push, path segments and
+ * the visit type.
  *
  * @module utils/router
  */
@@ -43,4 +44,18 @@ export function getSegment(n) {
     .filter((s) => s.length > 0);
 
   return segments[n] || "";
+}
+
+/**
+ * True when the reader reached this page with Back or Forward.
+ *
+ * The news, blog, essays, responses and historiography list scripts reuse their saved
+ * list only then. A new visit in the same tab must fetch again, so that an item
+ * unpublished since the first visit leaves the list.
+ *
+ * @returns {boolean}
+ */
+export function isBackForwardVisit() {
+  const [entry] = performance.getEntriesByType("navigation");
+  return entry?.type === "back_forward";
 }

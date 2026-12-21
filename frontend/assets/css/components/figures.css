@@ -110,11 +110,23 @@ figcaption .fig-number {
     margin-bottom: var(--space-md);
   }
 
-  /* Clearfix — ensure parent containers contain the float */
-  .journal-body::after {
+  /* Clearfix — ensure parent containers contain the float. A float that
+     outruns its text would otherwise run into the footer. */
+  .journal-body::after,
+  .blog-body::after {
     content: "";
     display: table;
     clear: both;
+  }
+}
+
+/* The two-column journal body (journal-two-column.css) spans the whole
+   <main>, not the 720px measure, so the measure-based pull would push a
+   float past the viewport edge. Pull 0 keeps it inside the body. */
+@media (min-width: 1280px) {
+  .journal-body--two-column .figure-align-left,
+  .journal-body--two-column .figure-align-right {
+    --figure-pull: 0px;
   }
 }
 

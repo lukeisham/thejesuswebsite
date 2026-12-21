@@ -1,6 +1,8 @@
 /* ==========================================================================
    Blog Posts
    Warmer, magazine-style layout — less formal than journal articles.
+   Loaded by the blog post page and the blog list page. Quotes in the post
+   body are in components/quotes.css.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -82,20 +84,6 @@
 }
 
 /* -------------------------------------------------------------------------
-   Pull Quotes (distinct from block quotes)
-   ------------------------------------------------------------------------- */
-
-.pull-quote {
-    text-align: center;
-    font-size: var(--text-pull-quote);
-    font-style: italic;
-    color: var(--accent);
-    margin: var(--space-xl) var(--space-md);
-    border: none;
-    background: transparent;
-}
-
-/* -------------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------------- */
 
@@ -106,19 +94,11 @@
 }
 
 /* -------------------------------------------------------------------------
-   Print — pull quote centred and kept; highlight removed so it stays
-   legible in black and white. The article page is owned by
-   pages/journal-print.css.
+   Print — highlight removed so it stays legible in black and white. The
+   article page is owned by pages/journal-print.css.
    ------------------------------------------------------------------------- */
 
 @media print {
-    .pull-quote {
-        text-align: center;
-        color: var(--color-black);
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
-
     .blog-body .text-highlight {
         background: none;
         padding: 0;

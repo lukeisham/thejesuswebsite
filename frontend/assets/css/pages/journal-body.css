@@ -1,6 +1,8 @@
 /* ==========================================================================
    Journal Article — Body
-   Reading column, numbered headings, block quotes, and responsive adjustments.
+   Loaded by the essay, response, historiography and challenge [slug].html
+   pages, which write body text and reference lists into .journal-body.
+   Quotes are in components/quotes.css.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -82,28 +84,6 @@
 }
 
 /* -------------------------------------------------------------------------
-   Block Quotes
-   ------------------------------------------------------------------------- */
-
-.journal-body blockquote {
-    border-left: 3px solid var(--accent-light);
-    padding: var(--space-md) var(--space-lg);
-    margin: var(--space-lg) 0;
-    font-style: italic;
-    color: var(--text-secondary);
-    background: transparent;
-}
-
-.journal-body blockquote footer,
-.journal-body blockquote cite {
-    display: block;
-    margin-top: var(--space-sm);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    font-style: normal;
-}
-
-/* -------------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------------- */
 
@@ -118,16 +98,8 @@
 }
 
 /* -------------------------------------------------------------------------
-   Pull quotes and highlight (document blocks in every journal body)
+   Highlight
    ------------------------------------------------------------------------- */
-
-.journal-body .pull-quote {
-    text-align: center;
-    font-size: var(--text-pull-quote);
-    font-style: italic;
-    color: var(--accent);
-    margin: var(--space-xl) var(--space-md);
-}
 
 .journal-body .text-highlight {
     background: color-mix(in srgb, var(--accent-gold) 30%, transparent);
@@ -136,8 +108,10 @@
 }
 
 /* -------------------------------------------------------------------------
-   Print — heading orphan control, quote keeping, single column.
-   The page and title block are owned by pages/journal-print.css.
+   Print — heading orphan control and single column. The column reset also
+   covers .journal-body--two-column, which the essay, response and
+   historiography scripts add. The page and title block are owned by
+   pages/journal-print.css.
    ------------------------------------------------------------------------- */
 
 @media print {
@@ -153,12 +127,6 @@
     .journal-body h4 {
         break-after: avoid;
         page-break-after: avoid;
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
-
-    .journal-body blockquote,
-    .journal-body .pull-quote {
         break-inside: avoid;
         page-break-inside: avoid;
     }

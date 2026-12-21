@@ -140,6 +140,7 @@ function renderBody(post) {
     mlaSources: post.mla_sources || [],
     identifiers: post.identifiers || [],
     citationStyle: "parenthetical",
+    footnotes: false,
   });
 
   // Works on the finished body, so it has to follow the innerHTML write.

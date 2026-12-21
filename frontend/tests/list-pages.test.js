@@ -11,7 +11,7 @@ const { test, describe, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 
 const realFetch = globalThis.fetch;
-const GLOBAL_NAMES = ["document", "window", "sessionStorage", "IntersectionObserver", "requestAnimationFrame", "Element"];
+const GLOBAL_NAMES = ["document", "window", "sessionStorage", "IntersectionObserver", "requestAnimationFrame", "Element", "performance"];
 const realGlobals = Object.fromEntries(GLOBAL_NAMES.map((name) => [name, globalThis[name]]));
 
 class FakeElement {
@@ -42,6 +42,8 @@ let observerCallback;
 let fetchedUrls;
 let createdElements;
 let fetchItems;
+// How the page was reached. "back_forward" is the only visit that reuses the saved list.
+let navType;
 
 const makeElement = (tag) => {
   const el = new FakeElement(tag);
@@ -56,6 +58,10 @@ function installFakeBrowser() {
   fetchedUrls = [];
   createdElements = [];
   fetchItems = [SAMPLE_ITEM];
+  navType = "back_forward";
+  globalThis.performance = {
+    getEntriesByType: (type) => (type === "navigation" ? [{ type: navType }] : []),
+  };
   const byId = (id) => {
     if (!elements.has(id)) elements.set(id, new FakeElement());
     return elements.get(id);
@@ -176,6 +182,46 @@ for (const page of PAGES) {
       assert.equal(fetchedUrls.length, 1);
       assert.equal(JSON.parse(storage.get(page.key)).currentPage, 1);
     });
+  });
+}
+
+// ── Visit type ───────────────────────────────────────────────────────────────
+// A new visit must fetch the list again; only Back or Forward reuses the saved copy.
+
+const VISIT_CASES = [
+  { name: "blog-list", file: "blog-list.js", key: "blog_list_items_v2" },
+  { name: "news-list", file: "news-list.js", key: "news_list_items_v2" },
+  { name: "essays-list", file: "essays-list.js", key: "essays_list_items" },
+  { name: "historiography-list", file: "historiography-list.js", key: "historiography_list_items" },
+];
+
+for (const page of VISIT_CASES) {
+  test(`${page.name} ignores a saved list on a new visit and fetches it`, async () => {
+    navType = "navigate";
+    storage.set(page.key, JSON.stringify({ items: [{ ...SAMPLE_ITEM, slug: "gone" }], currentPage: 2, hasMore: true }));
+    await loadPage(page.file);
+    await settle();
+    assert.equal(fetchedUrls.length, 1);
+    assert.equal(elements.get("card-grid").children.length, 1);
+    assert.equal(JSON.parse(storage.get(page.key)).items[0].slug, "a-post");
+  });
+}
+
+// The responses API answers a bare array, so this list needs its own fetch and cache shape.
+for (const [visit, fetches, shownSlug] of [["navigate", 1, "a-post"], ["back_forward", 0, "gone"]]) {
+  test(`responses-list on a ${visit} visit shows the ${shownSlug === "gone" ? "saved" : "fetched"} list`, async () => {
+    navType = visit;
+    let requests = 0;
+    globalThis.fetch = async () => {
+      requests++;
+      return { ok: true, status: 200, json: async () => [SAMPLE_ITEM] };
+    };
+    storage.set("responses_list_items", JSON.stringify([{ ...SAMPLE_ITEM, slug: "gone" }]));
+    await loadPage("responses-list.js");
+    await settle();
+    assert.equal(requests, fetches);
+    assert.equal(elements.get("card-grid").children.length, 1);
+    assert.equal(JSON.parse(storage.get("responses_list_items"))[0].slug, shownSlug);
   });
 }
 

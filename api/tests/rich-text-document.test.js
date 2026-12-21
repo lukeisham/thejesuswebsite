@@ -354,9 +354,9 @@ describe("validateBodyField and applyRichTextFields", () => {
     assert.equal(validateBodyField({}, "blog_content"), null);
     assert.equal(validateBodyField({ blog_content: null }, "blog_content"), null);
     assert.equal(validateBodyField({ blog_content: "" }, "blog_content"), null);
-    assert.equal(validateBodyField({ blog_content: FULL }, "blog_content"), null);
+    assert.equal(validateBodyField({ essay_content: FULL }, "essay_content"), null);
     assert.equal(
-      validateBodyField({ blog_content: JSON.stringify(FULL) }, "blog_content"),
+      validateBodyField({ essay_content: JSON.stringify(FULL) }, "essay_content"),
       null,
     );
   });
@@ -420,5 +420,50 @@ describe("validateBodyField and applyRichTextFields", () => {
     });
     assert.deepStrictEqual(JSON.parse(row.essay_content), emptyDocument());
     assert.equal(row.essay_content_plain, "");
+  });
+});
+
+describe("footnote nodes by body field", () => {
+  const NOTE = { type: "footnote", text: "A note." };
+  const paragraphWith = (...content) => ({ type: "paragraph", content: [{ type: "text", text: "Body " }, ...content] });
+
+  test("a footnote in a blog body is refused naming the field and path", () => {
+    const body = { version: 1, blocks: [paragraphWith(NOTE)] };
+    const problem = validateBodyField({ blog_content: body }, "blog_content");
+    assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
+    assert.equal(problem.field, "blog_content.blocks[0].content[1]");
+    assert.equal(problem.extra.reason, "footnote is not allowed in blog_content");
+    assert.throws(
+      () => applyRichTextFields({}, { blog_content: body }, ["blog_content"]),
+      (error) => error.code === "E-INPUT-051" && error.field === "blog_content",
+    );
+  });
+
+  test("a footnote nested in a blockquote, list or table cell is refused in a challenge body", () => {
+    const nested = [
+      { type: "blockquote", content: [paragraphWith(NOTE)] },
+      { type: "bulletList", items: [[NOTE]] },
+      {
+        type: "table",
+        rows: [{ cells: [{ content: [paragraphWith(NOTE)] }] }],
+      },
+    ];
+    for (const block of nested) {
+      const result = validateDocument({ version: 1, blocks: [block] }, "challenge_body");
+      assert.equal(result.ok, false, JSON.stringify(block));
+      assert.equal(result.field, "challenge_body");
+      assert.match(result.reason, /footnote is not allowed in challenge_body/);
+    }
+  });
+
+  test("a footnote in an essay body, including nested, is still accepted", () => {
+    const body = {
+      version: 1,
+      blocks: [{ type: "blockquote", content: [paragraphWith(NOTE)] }],
+    };
+    const row = {};
+    applyRichTextFields(row, { essay_content: body }, ["essay_content"]);
+    assert.deepStrictEqual(JSON.parse(row.essay_content), body);
+    assert.equal(row.essay_content_plain, plainText(body));
   });
 });

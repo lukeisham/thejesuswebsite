@@ -3,6 +3,10 @@
 // breaking localhost development over plain HTTP. Rules that span this file and
 // others (the CSP below, shared with nginx) are in setup/ARCHITECTURE/server-core.md.
 
+// The news and blog list routes, with or without a trailing slash. Detail routes
+// (`/api/blog-posts/<slug>`) do not match, so they keep the 60-second window.
+const PUBLIC_LIST_PATH = /^\/api\/(news-articles|blog-posts)\/?$/;
+
 function securityHeaders(req, res, next) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
@@ -12,6 +16,14 @@ function securityHeaders(req, res, next) {
   // Individual middleware (e.g. requireAuth) may override this per-route.
   if (req.method === "GET" || req.method === "HEAD") {
     res.setHeader("Cache-Control", "public, max-age=60");
+
+    // The public news and blog lists change on every publish or unpublish, and a
+    // removed post must leave the list at the next page load. `no-cache` makes the
+    // browser and Cloudflare revalidate each time; the ETag answers 304 when nothing
+    // changed. Detail routes keep the 60-second window.
+    if (PUBLIC_LIST_PATH.test(req.path)) {
+      res.setHeader("Cache-Control", "no-cache");
+    }
 
     // A shared cache (Cloudflare) must not store an error for 60 seconds, or
     // one visitor's 429 or 500 would be served to every visitor. 404 stays

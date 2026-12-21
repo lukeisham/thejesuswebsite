@@ -9,6 +9,7 @@ import { getHistoriography } from './api.js';
 import { renderCard } from './utils/templates.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
+import { isBackForwardVisit } from './utils/router.js';
 import { formatDate } from './utils/date-format.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
@@ -260,7 +261,7 @@ function init() {
   bindRetry();
   initInfiniteScroll();
 
-  const restored = restoreFromCache();
+  const restored = isBackForwardVisit() && restoreFromCache();
   if (restored) {
     restoreScrollPosition();
     return;

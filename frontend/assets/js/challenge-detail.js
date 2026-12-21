@@ -186,6 +186,7 @@ function renderBodyContent(challenge) {
     mlaSources: challenge.mla_sources || [],
     identifiers: challenge.identifiers || [],
     citationStyle: "superscript",
+    footnotes: false,
   });
   hydrateRichTextVideos($body);
 

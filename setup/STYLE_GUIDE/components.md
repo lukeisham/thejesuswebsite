@@ -322,7 +322,7 @@ For errors that carry details a reader can copy. `showToast(message, "error", { 
 
 | Part | Rule |
 |---|---|
-| Pull quote | `.pull-quote` aside, styled per content type (§9.10); centred and kept in print (§12.2) |
+| Pull quote | `.pull-quote` aside, styled the same in every body type (§9.10), in `components/quotes.css`; centred and kept in print (§12.2) |
 | Inline citation | Superscript bibliography link, or parenthetical `(Author)` on blog posts; identifier badges per §8.6 and §14.2.3. Legible in print without colour or links |
 | Highlight | `.text-highlight` where a document carries the mark; no toolbar button creates it, and it prints without its background |
 | Editor surface | `.rich-text-editor` in admin tokens: house toolbar, atomic node chips, table controls, broken-citation state and phone layout, 44px targets and visible `:focus-visible` |

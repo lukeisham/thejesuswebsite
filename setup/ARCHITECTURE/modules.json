@@ -689,6 +689,7 @@
         "frontend/assets/css/components/cookie-consent.css",
         "frontend/assets/css/components/empty-states.css",
         "frontend/assets/css/components/figures.css",
+        "frontend/assets/css/components/quotes.css",
         "frontend/assets/css/components/filters.css",
         "frontend/assets/css/components/icons.css",
         "frontend/assets/css/components/infinite-scroll.css",

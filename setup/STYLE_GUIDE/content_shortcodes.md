@@ -39,7 +39,7 @@ Evidence descriptions: figure nodes move to the Pictures section above the descr
 
 #### §14.1.2 Pull quote — `pullQuote` block
 
-The Pull quote toolbar button turns a paragraph into a pull quote, and choosing it again returns it to a paragraph. Available in every body type and styled per type (§9.10 for blog). Breakout child rows are unchanged and are not pull quotes.
+The Pull quote toolbar button turns a paragraph into a pull quote, and choosing it again returns it to a paragraph. Available in every body type, styled the same in each (§9.10). Breakout child rows are unchanged and are not pull quotes.
 
 #### §14.1.3 Video — `video` block
 
@@ -65,6 +65,7 @@ An inline node can sit anywhere inside a paragraph, heading, list item, table ce
 
 - Inserted at the cursor with the Footnote button or the Footnotes panel; the node holds its `text` in the document, so numbering follows node order and updates itself when notes move. At most 100 notes, each at most 1000 characters.
 - Essays, responses and historiography only. A superscript link to the notes list (`#fn-N`); the link carries `id="fnref-N"`, which the note's return arrow links to.
+- Blog posts, challenges and evidence take no footnotes. The API refuses a footnote node in `blog_content`, `challenge_body`, `challenge_summary` and the evidence `description`, at any depth (inside a block quote, list or table cell too), with E-INPUT-051 naming the field and path. The public page for those types has no notes list, so its renderer call passes `footnotes: false` and a stored footnote renders nothing.
 
 #### §14.2.3 Identifier — `identifier` node
 

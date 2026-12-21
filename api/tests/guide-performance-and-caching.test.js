@@ -111,3 +111,26 @@ describe(`${GUIDE} row 3: the pages PRELOAD_PAGES names`, () => {
     );
   });
 });
+
+// ── Row 5: the news and blog lists revalidate ────────────────────────────────
+
+const SECURITY_HEADERS = "api/middleware/security-headers.js";
+
+describe(`${GUIDE} row 5: the news and blog list routes`, () => {
+  test("row 5 names both list routes and no-cache", () => {
+    const cells = guideRow(5).join(" ");
+    assert.ok(/news list route/.test(cells), `${GUIDE} row 5 names no news list route.`);
+    assert.ok(/blog list route/.test(cells), `${GUIDE} row 5 names no blog list route.`);
+    assert.ok(/no-cache/.test(cells), `${GUIDE} row 5 states no no-cache value.`);
+  });
+
+  test("the list-route pattern in the middleware matches both list routes and no detail route", () => {
+    const code = read(SECURITY_HEADERS);
+    const found = code.match(/const PUBLIC_LIST_PATH = (\/.*\/);/);
+    assert.ok(found, `${SECURITY_HEADERS} holds no PUBLIC_LIST_PATH pattern. Rule: ${GUIDE} row 5.`);
+    const pattern = new RegExp(found[1].slice(1, -1));
+    assert.ok(pattern.test("/api/news-articles"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} misses /api/news-articles. Rule: ${GUIDE} row 5.`);
+    assert.ok(pattern.test("/api/blog-posts"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} misses /api/blog-posts. Rule: ${GUIDE} row 5.`);
+    assert.ok(!pattern.test("/api/blog-posts/some-slug"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} matches a detail route. Rule: ${GUIDE} row 5.`);
+  });
+});

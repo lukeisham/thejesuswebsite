@@ -159,6 +159,7 @@ function renderDescription(item, manuscripts) {
       citationStyle: "superscript",
       standardFigures: true,
       manuscripts,
+      footnotes: false,
     });
     // The renderer numbers the description's remaining figures; extracted
     // figures are numbered in the Pictures section.

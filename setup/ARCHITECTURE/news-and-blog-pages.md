@@ -9,7 +9,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 | The slug in the page address | `snapshot` | Browser address bar |
 | News fields such as `news_article_title`, `news_article_url`, `news_article_date` and `metadata_keywords` | `service` | Public data access |
 | Post fields such as `blog_title`, `blog_content` and `mla_sources` | `service` | Public data access |
-| Lists saved under `news_list_items_v2` and `blog_list_items_v2`, and scroll positions under `news_list_scroll` and `blog_list_scroll` | `snapshot` | Browser session storage |
+| Lists saved under `news_list_items_v2` and `blog_list_items_v2`, and scroll positions under `news_list_scroll` and `blog_list_scroll`, read only on a Back or Forward visit; a new visit fetches the list again | `snapshot` | Browser session storage |
 | Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes
@@ -28,7 +28,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | Public data access |
-| `getSegment` | `export` | Public routing |
+| `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `safeHref`, `requireNode` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `renderExcerpt`, `formatDate`, `formatDateShort`, `renderRichText`, `formatMlaCitation`, `renderCreatedEditedLine`, `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Public text helpers |

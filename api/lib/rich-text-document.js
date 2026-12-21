@@ -48,6 +48,17 @@ const FIGURE_FIELDS = ["pictureId", "src", "caption", "alt", "credit", "align", 
 const CELL_FIELDS = ["header", "align", "colspan", "rowspan", "colwidth", "content"];
 const CELL_ALIGNS = ["left", "center", "right"];
 const FIGURE_ALIGNS = ["left", "right"];
+// Body fields whose public page has no notes list, so a footnote node
+// would link to nothing (content-shortcodes §14.2.2). Blog body, challenge
+// body and summary, and evidence description. The validator refuses a
+// footnote node in these at any depth; the essay, response and
+// historiography fields are not listed and keep their notes.
+const FOOTNOTE_FREE_FIELDS = new Set([
+  "blog_content",
+  "challenge_body",
+  "challenge_summary",
+  "description",
+]);
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const FIGURE_SIZE = /^[1-9]\d*x[1-9]\d*$/;
 
@@ -108,6 +119,7 @@ class Validator {
     this.blocks = 0;
     this.textChars = 0;
     this.footnotes = 0;
+    this.footnotesAllowed = !FOOTNOTE_FREE_FIELDS.has(field);
   }
 
   fail(path, reason, errorDef) {
@@ -166,6 +178,9 @@ class Validator {
       case "footnote": {
         const extra = unknownKeys(node, ["type", "text"]);
         if (extra.length) return this.fail(`${path}.${extra[0]}`, "unknown attribute");
+        if (!this.footnotesAllowed) {
+          return this.fail(path, `footnote is not allowed in ${this.field}`);
+        }
         if (typeof node.text !== "string" || node.text.trim() === "") {
           return this.fail(`${path}.text`, "footnote text must be a non-empty string");
         }

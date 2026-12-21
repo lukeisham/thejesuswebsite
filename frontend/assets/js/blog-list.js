@@ -8,6 +8,7 @@
 import { getBlogPosts } from './api.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
+import { isBackForwardVisit } from './utils/router.js';
 import { renderExcerpt } from './utils/excerpt.js';
 import { formatDateShort } from './utils/date-format.js';
 
@@ -304,7 +305,7 @@ function init() {
   bindRetry();
   initInfiniteScroll();
 
-  const restored = restoreFromCache();
+  const restored = isBackForwardVisit() && restoreFromCache();
   if (restored) {
     restoreScrollPosition();
     return;

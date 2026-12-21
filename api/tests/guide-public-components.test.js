@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/public-components.md rows 1 and 2.
+// Guide test for setup/ARCHITECTURE/public-components.md rows 1, 2 and 4.
 //
 // This file does not test behaviour. It reads the stylesheets and markup as
 // text; the "is rejected" tests feed each check a broken copy.
@@ -54,5 +54,32 @@ describe(`${GUIDE} rows 1 and 2: figure placement and card thumbnail classes`, (
   test("row 2: a missing empty state is rejected", () => {
     assert.ok(!cardThumbHolds(read(CARDS_CSS).replaceAll(".card-thumbnail--empty", ".card-thumbnail-empty"),
       read(GUIDE)));
+  });
+});
+
+const QUOTES_CSS = "/assets/css/components/quotes.css";
+
+const pagesUnder = (rel) =>
+  fs.readdirSync(path.join(REPO, rel), { recursive: true })
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => path.posix.join(rel, name));
+
+// A page renders document bodies when a script that it loads calls renderRichText().
+const rendersRichText = (html) =>
+  [...html.matchAll(/src="\/(assets\/js\/[^"?]+\.js)"/g)]
+    .some(([, script]) => read(`frontend/${script}`).includes("renderRichText("));
+
+const quotesLinked = (html) => html.includes(QUOTES_CSS);
+
+describe(`${GUIDE} row 4: quote styles on every rich-text page`, () => {
+  const pages = pagesUnder("frontend").filter((page) => rendersRichText(read(page)));
+
+  test("row 4: every page that renders a document body links quotes.css", () => {
+    assert.ok(pages.length > 0, "The scan found no page that calls renderRichText.");
+    const missing = pages.filter((page) => !quotesLinked(read(page)));
+    assert.deepEqual(missing, [], `These pages do not link ${QUOTES_CSS}. Rule: ${GUIDE} row 4.`);
+  });
+  test("row 4: a page without the link is rejected", () => {
+    assert.ok(!quotesLinked(read(pages[0]).replaceAll(QUOTES_CSS, "")));
   });
 });
