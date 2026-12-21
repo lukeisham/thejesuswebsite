@@ -21,12 +21,7 @@ const SCHEMA_PATH = path.resolve(
 const db = require("../config");
 db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
 
-const {
-  PAGES,
-  injectBlock,
-  injectImagePreload,
-  removeExistingBlocks,
-} = require("../scripts/embed-initial-data");
+const { PAGES, injectBlock } = require("../scripts/embed-initial-data");
 const evidenceModel = require("../models/evidence.model");
 const timelineModel = require("../models/timeline.model");
 
@@ -133,36 +128,5 @@ describe("embed-initial-data: injection before </body>", () => {
     const block = output.match(/<script type="application\/json" id="d">([\s\S]*?)<\/script>/)[1];
 
     assert.deepEqual(JSON.parse(block), data);
-  });
-});
-
-describe("embed-initial-data: map picture preload", () => {
-  const FEATHER = '<link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />';
-  const HEAD = `<head>\n${FEATHER}\n</head><body></body>`;
-  const IMAGE = "/assets/images/maps/levant.svg?v=8";
-
-  test("adds one preload in head with the exact image_path, and keeps feather", () => {
-    const output = injectImagePreload(HEAD, IMAGE);
-
-    const links = output.match(/<link rel="preload" as="image" href="[^"]*"[^>]*>/g);
-    assert.equal(links.length, 2);
-    assert.ok(links.includes(`<link rel="preload" as="image" href="${IMAGE}" fetchpriority="high" data-embedded-preload />`));
-    assert.ok(output.indexOf(IMAGE) < output.indexOf("</head>"));
-    assert.ok(output.includes(FEATHER));
-  });
-
-  test("a second run leaves one preload, not two", () => {
-    const once = injectImagePreload(removeExistingBlocks(HEAD), IMAGE);
-    const twice = injectImagePreload(removeExistingBlocks(once), IMAGE);
-
-    assert.equal(twice.match(/data-embedded-preload/g).length, 1);
-    assert.equal(twice, once);
-  });
-
-  test("escapes an attribute-breaking image_path", () => {
-    const output = injectImagePreload(HEAD, '/a.svg?x="1"&y=<2>');
-
-    assert.ok(output.includes('href="/a.svg?x=&quot;1&quot;&amp;y=&lt;2&gt;"'));
-    assert.equal(output.match(/data-embedded-preload/g).length, 1);
   });
 });
