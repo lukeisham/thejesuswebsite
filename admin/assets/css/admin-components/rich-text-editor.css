@@ -41,18 +41,24 @@
 
 /* ── Toolbar ──────────────────────────────────────────────────────────────── */
 /* Sticky so formatting stays reachable while a long body scrolls and while
-   the phone keyboard is up; it scrolls sideways rather than wrapping into
-   the text on a narrow screen. */
+   the phone keyboard is up. It wraps, so that no button is out of sight; the
+   phone block below scrolls it sideways instead, to leave room for text. */
 
 .rich-text-editor__toolbar,
 .rich-text-editor__table-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-xs);
-    overflow-x: auto;
     padding: var(--space-xs);
     background: var(--admin-bg);
     border-bottom: 1px solid var(--admin-border-light);
     scrollbar-width: thin;
+}
+
+/* The wrapper hides the table bar outside a table; display: flex above would
+   otherwise override the attribute. */
+.rich-text-editor__table-bar[hidden] {
+    display: none;
 }
 
 .rich-text-editor__toolbar {
@@ -153,6 +159,21 @@
 .rich-text-surface ol,
 .rich-text-surface blockquote {
     margin: 0 0 var(--space-md);
+}
+
+/* admin-base/reset.css removes list markers from every admin list; inside the
+   editor they are the only sign that a block is a list. */
+.rich-text-surface ul,
+.rich-text-surface ol {
+    padding-left: var(--space-lg);
+}
+
+.rich-text-surface ul {
+    list-style: disc;
+}
+
+.rich-text-surface ol {
+    list-style: decimal;
 }
 
 .rich-text-surface h2 {
@@ -291,6 +312,12 @@
 /* ── Phone ────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
+    .rich-text-editor__toolbar,
+    .rich-text-editor__table-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
     .rich-text-surface {
         padding: var(--space-sm);
         font-size: var(--admin-text-control);
