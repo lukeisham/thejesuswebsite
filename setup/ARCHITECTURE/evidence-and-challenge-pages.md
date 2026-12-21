@@ -30,7 +30,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `getParams`, `pushState`, `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `renderMarkdown`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos`, `extractRichTextFigures`, `renderRichTextFigure`, `richTextPlainText`, `renderExcerpt` | `export` | Public text helpers |
+| `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `bodyFromRecord`, `hydrateRichTextVideos`, `extractRichTextFigures`, `renderRichTextFigure`, `richTextPlainText`, `renderExcerpt` | `export` | Public text helpers |
 | `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN`, `figureTagSize`, `figureAltText`, `figureCaptionHTML` | `export` | Public figures |
 | `esvPassageUrl` | `export` | Public text helpers |
 | `initFilterPanel` | `export` | Public search page |

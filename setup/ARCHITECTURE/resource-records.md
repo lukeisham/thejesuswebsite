@@ -45,7 +45,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `AdminRanking` | `global` | Admin ranking |
 | `getManuscripts` | `export` | Public data access |
 | `html`, `raw`, `safeJoin`, `safeHref`, `showToast`, `escapeHTML` | `export` | Public DOM helpers |
-| `esvPassageUrl`, `linkVerseReferences` | `export` | Public text helpers |
+| `linkVerseReferences` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 
@@ -59,5 +59,5 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 and 5 
 | 4 | A bare `GET /identifiers` returns at most `MAX_PAGE_LIMIT` rows, newest first. A caller that needs more sends `page` and `limit` | Database access, `frontend/llms.txt` | An outside reader takes the first 100 numbers as the whole list |
 | 5 | Each `data-id` of a resource row is a number, also before the first save | Admin ranking | A drag puts unsaved rows in the wrong order |
 | 6 | The Manuscripts list is derived from published manuscript identifiers, chronological with undated manuscripts last, and never reads manual `resources` rows. A manuscript is defined by the one predicate in `api/models/manuscripts.model.js`: `manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL`. Common name is `manuscript_title`, technical name is `manuscript_number`, and location is where the manuscript is held now | Public data access, Database | The page shows a hand-ranked list again, or two definitions of a manuscript disagree |
-| 7 | A published manuscript mention badge (`frontend/assets/js/utils/content-markers.js`) and evidence panel item (`frontend/assets/js/evidence-detail.js`) link same-tab to the manuscript entry anchor on the Manuscripts page (built by `manuscriptEntryHref` in `frontend/assets/js/utils/content-markers.js`) with the common-or-technical name as label; a draft manuscript renders unlinked. The generic `title` does not override a manuscript label | Public text helpers, Evidence and challenge pages | A mention goes to an external webpage, or a renamed manuscript keeps its old badge |
+| 7 | A published manuscript mention badge (`frontend/assets/js/utils/content-markers.js`) and evidence panel item (`frontend/assets/js/evidence-detail.js`) link same-tab to the manuscript entry anchor on the Manuscripts page (built by `manuscriptEntryHref` in `frontend/assets/js/utils/rich-text.js`) with the common-or-technical name as label; a draft manuscript renders unlinked. The generic `title` does not override a manuscript label | Public text helpers, Evidence and challenge pages | A mention goes to an external webpage, or a renamed manuscript keeps its old badge |
 | 8 | Manual manuscripts list rows cannot be created or newly published: `api/models/resource.model.js`, `api/routes/resources.js` and `api/routes/publish.js` each refuse them, and the public resources read refuses that list key. The legacy `manuscripts` key stays in `VALID_LIST_KEYS` and the schema CHECK | Publishing, Database | The manual list quietly returns beside the derived list |

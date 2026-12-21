@@ -1,6 +1,6 @@
 # Public text helpers
 
-Turns stored bodies into page text: the document renderer, legacy markdown and markers during transition, excerpts, citations, footnotes, dates and verse references.
+Readers see stored writing as clear pages, with its sources and Bible references within reach.
 
 ## 1. Receives
 
@@ -12,17 +12,23 @@ Turns stored bodies into page text: the document renderer, legacy markdown and m
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `renderMarkdown` | `export` | Evidence and challenge pages |
-| `renderRichText`, `parseRichTextDocument`, `bodyFromRecord`, `richTextPlainText`, `collectRichTextFootnotes`, `extractRichTextFigures`, `renderRichTextFigure`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers |
-| `parseContentBody`, `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `renderMarkdown` | `export` | Public text helpers |
+| `renderRichText`, `parseRichTextDocument` | `export` | Public text helpers |
+| `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages |
+| `collectRichTextFootnotes` | `export` | Essay and response pages, Historiography pages |
+| `parseContentBody` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages |
 | `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
 | `formatMlaCitation` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
-| `renderCreatedEditedLine` | `export` | About and resources pages, Essay and response pages, News and blog pages, Collections |
+| `renderCreatedEditedLine` | `export` | About and resources pages, Collections, Essay and response pages, News and blog pages |
 | `formatDateShort` | `export` | News and blog pages |
-| `renderExcerpt` | `export` | News and blog pages, Collections |
-| `formatVerse`, `formatDate`, `formatItemsLoaded` | `export` | Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Timeline |
-| `linkVerseReferences` | `export` | Essay and response pages, Historiography pages, Collections, About and resources pages |
-| `esvPassageUrl` | `export` | Resource records, About and resources pages, Evidence and challenge pages, Timeline |
+| `renderExcerpt` | `export` | Collections, Evidence and challenge pages, News and blog pages |
+| `formatVerse` | `export` | Arbor, Evidence and challenge pages, Timeline |
+| `formatDate` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `formatItemsLoaded` | `export` | Evidence and challenge pages |
+| `linkVerseReferences` | `export` | Collections, Essay and response pages, Historiography pages, Resource records |
+| `esvPassageUrl` | `export` | About and resources pages, Evidence and challenge pages, Timeline |
 
 ## 3. Uses
 
