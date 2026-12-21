@@ -289,13 +289,13 @@ Each list item:
 | Description | `--text-small`, `--text-secondary`, cut at 3 lines |
 | Separator | A `1px solid var(--border)` rule under each item |
 
-**Manuscript entry variant** (`/resources/manuscripts.html`, rendered by `frontend/assets/js/manuscripts.js` from `GET /manuscripts`, never by the generic list renderer). Entries are chronological, oldest to newest, with undated manuscripts last; there are no subheadings and no manual order. Each entry is an `li` with `id="manuscript-<id>"` in the item shape above (`.resource-item`, number column, `--measure-list`, `1px solid var(--border)` separator), and ordinal numbering continues across batches.
+**Manuscript entry variant** (`/resources/manuscripts.html`, rendered by `frontend/assets/js/manuscripts.js` from `GET /manuscripts`, never by the generic list renderer). Entries are chronological, oldest to newest, with undated manuscripts last; there are no subheadings and no manual order. Each entry has three text lines: the name, then the technical name with the date and location, then the description. Each entry is an `li` with `id="manuscript-<id>"` in the item shape above (`.resource-item`, number column, `--measure-list`, `1px solid var(--border)` separator), and ordinal numbering continues across batches.
 
 | Part | Rule |
 |---|---|
-| Name | Common name first (`.resource-title`); technical name first when there is no common name, then the technical name after it |
-| Date and location | `date_display` and location on one line under the name. Location is where the manuscript is held now, written `(Thing, City, Country)` in that order where known, always in brackets, capitalised, in English; an unknown part is omitted, never guessed. A missing date or location omits that part with no dangling separator, and is plain text, never colour alone |
-| Description | Under the date and location line, when present |
+| Name | The first line, in `.resource-title`: the common name, or the technical name when there is no common name |
+| Technical name, date and location | The second line, in `.manuscript-meta`: the technical name when it differs from the common name, then `date_display` and the location, joined by ` · `. Location is where the manuscript is held now, written `(Thing, City, Country)` in that order where known, always in brackets, capitalised, in English; an unknown part is omitted, never guessed. A missing location is omitted with no dangling separator, and a missing date says `Date unknown`; both are plain text, never colour alone |
+| Description | The third line, when present |
 | Webpage links | Labelled external links in a row, `target="_blank"` with `rel="noopener noreferrer"`, `http:`/`https:` only |
 | Whole entry | Clicking anywhere on the entry opens its primary (first) webpage in a new tab, except when selecting text or clicking a different labelled webpage link, which opens that link. An entry with no webpage is not clickable. The primary webpage is also a real keyboard-focusable link |
 | Anchor | Arriving at `#manuscript-<id>` loads further batches until that entry exists, even at the very bottom of the list, then scrolls it into view with a `:target` highlight and `scroll-margin-top` so the header does not hide it. An unknown, draft or deleted anchor stops after the last batch and shows a plain not-found notice above the list |

@@ -56,16 +56,22 @@ export function manuscriptDisplayName(item) {
 }
 
 /**
- * The date and location line. An undated entry says so in words, because
- * colour alone must never carry the missing date.
+ * The line under the name: the technical name when it adds to the common
+ * name, then the date and location. An undated entry says so in words,
+ * because colour alone must never carry the missing date.
  *
  * @param {object} item
  * @returns {string}
  */
 export function formatManuscriptMeta(item) {
-  const date = text(item.date_display) || "Date unknown";
+  const common = text(item.common_name);
+  const technical = text(item.technical_name);
+  const parts = [];
+  if (common && technical && technical !== common) parts.push(technical);
+  parts.push(text(item.date_display) || "Date unknown");
   const location = text(item.location);
-  return location ? `${date} · ${location}` : date;
+  if (location) parts.push(location);
+  return parts.join(" · ");
 }
 
 /**
@@ -107,15 +113,9 @@ export function primaryManuscriptUrl(item) {
  * @returns {string}
  */
 export function buildManuscriptItemHtml(item, ordinal) {
-  const common = text(item.common_name);
-  const technical = text(item.technical_name);
   const links = validManuscriptLinks(item);
   const primary = links[0]?.url || "";
 
-  const technicalHTML =
-    common && technical && technical !== common
-      ? html`<div class="manuscript-technical">${technical}</div>`
-      : "";
   // Plain text: escape first, then link verses (ESV guide row 10). The entry
   // click handler below skips links, so a verse link opens only its passage.
   const descriptionHTML = text(item.description)
@@ -151,7 +151,6 @@ export function buildManuscriptItemHtml(item, ordinal) {
       <div class="resource-title manuscript-name">
         ${manuscriptDisplayName(item)}
       </div>
-      ${technicalHTML}
       <p class="manuscript-meta">${formatManuscriptMeta(item)}</p>
       ${descriptionHTML}${linksHTML}
     </div>

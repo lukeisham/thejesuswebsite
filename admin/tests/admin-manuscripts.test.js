@@ -220,14 +220,15 @@ describe("preview line", () => {
       api.previewText({ common_name: "", technical_name: "𝔓52", date_display: "", location: "" }),
       "Preview: 𝔓52 — No date yet · No location yet. Mention badge: 𝔓52.",
     );
-    assert.match(
+    assert.equal(
       api.previewText({
         common_name: "Codex Sinaiticus",
         technical_name: "א",
         date_display: "",
         location: "",
       }),
-      /Codex Sinaiticus \(א\)/,
+      "Preview: Codex Sinaiticus — א · No date yet · No location yet. " +
+        "Mention badge: Codex Sinaiticus.",
     );
   });
 });

@@ -219,16 +219,14 @@ function buildPayload(values) {
 /** Exactly how the public entry and its mention badge will read. */
 function previewText(values) {
   var name = displayName(values) || "Unnamed manuscript";
-  var heading = name;
   var common = trimmedOrNull(values.common_name);
   var technical = trimmedOrNull(values.technical_name);
-  if (common && technical && common !== technical) {
-    heading = common + " (" + technical + ")";
-  }
   var date = trimmedOrNull(values.date_display) || "No date yet";
   var location = trimmedOrNull(values.location) || "No location yet";
+  var technicalPrefix =
+    common && technical && common !== technical ? technical + " · " : "";
   return (
-    "Preview: " + heading + " — " + date + " · " + location +
+    "Preview: " + name + " — " + technicalPrefix + date + " · " + location +
     ". Mention badge: " + name + "."
   );
 }

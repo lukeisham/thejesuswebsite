@@ -103,7 +103,7 @@ each plan's own implementation tasks.
 **Date:** 2026-12-19
 
 ### Manual checks
-- [ ] Public list is oldest to newest, undated last, each entry showing common name (or technical alone), technical name, date and location
+- [ ] Public list is oldest to newest, undated last, each entry showing three text lines: the common name (or technical alone), then the technical name, date and location on one line, then the description
 - [ ] A manuscript mention on an evidence page and on an essay page links same-tab to its entry anchor, and the entry is highlighted on arrival
 - [ ] A draft manuscript's mention renders unlinked and the draft is absent from the public list
 - [ ] Entry webpage links open externally with their labels; a manuscript with no webpage shows no dead link

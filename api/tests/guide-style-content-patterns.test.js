@@ -62,6 +62,33 @@ describe(`${GUIDE} §9.15: manuscript entry variant`, () => {
   });
 });
 
+/** The guide says three text lines, and the script builds no separate technical-name line. */
+const threeLinesHold = (guide, js, css) =>
+  section915(guide).includes("three text lines") &&
+  js.includes('class="resource-title manuscript-name"') &&
+  js.includes('class="manuscript-meta"') &&
+  js.includes('class="resource-description manuscript-description"') &&
+  !js.includes("manuscript-technical") &&
+  !css.includes(".manuscript-technical");
+
+describe(`${GUIDE} §9.15: the manuscript entry has three text lines`, () => {
+  test("the guide says three lines and the script has no separate technical-name line", () => {
+    const guide = readMs(GUIDE);
+    const js = readMs(SCRIPT);
+    const css = readMs(CSS);
+    assert.ok(threeLinesHold(guide, js, css), msgMs(SCRIPT, js, "manuscript-meta"));
+  });
+
+  test("a separate technical line or a four-line guide is rejected", () => {
+    const guide = readMs(GUIDE);
+    const js = readMs(SCRIPT);
+    const css = readMs(CSS);
+    assert.ok(!threeLinesHold(guide.replace("three text lines", "four text lines"), js, css));
+    assert.ok(!threeLinesHold(guide, `${js}\nhtml\`<div class="manuscript-technical">x</div>\`;`, css));
+    assert.ok(!threeLinesHold(guide, js, `${css}\n.manuscript-technical { color: red; }`));
+  });
+});
+
 // ── Resources verse arrow (§9.15) ─────────────────────────────────────────────
 
 const RESOURCE_SCRIPT = "frontend/assets/js/resources.js";

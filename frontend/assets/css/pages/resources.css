@@ -124,7 +124,7 @@
 /* -------------------------------------------------------------------------
    Manuscript Entries
    The derived chronological list: same item shape as the ranked lists,
-   with a technical-name line, a date/location line and webpage links.
+   with a name line, a technical-name/date/location line and webpage links.
    ------------------------------------------------------------------------- */
 
 .manuscript-not-found {
@@ -158,12 +158,6 @@
 
 .manuscript-item:target:hover {
   background: var(--bg-surface-alt);
-}
-
-.manuscript-technical {
-  font-size: var(--text-small);
-  color: var(--text-secondary);
-  margin-bottom: var(--space-xs);
 }
 
 .manuscript-meta {

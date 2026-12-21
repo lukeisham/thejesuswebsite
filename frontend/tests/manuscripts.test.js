@@ -35,11 +35,24 @@ describe("manuscript row building", () => {
     );
     assert.ok(
       html.includes(
-        "c. 330–360 AD · (British Library, London, United Kingdom)",
+        "א01 · c. 330–360 AD · (British Library, London, United Kingdom)",
       ),
       html,
     );
     assert.ok(html.includes("A fourth-century codex."), html);
+  });
+
+  test("the entry has three text lines: name, technical/date/location, description", () => {
+    const html = buildManuscriptItemHtml(entry, 1);
+    const order = [
+      'class="resource-title manuscript-name"',
+      'class="manuscript-meta"',
+      'class="resource-description manuscript-description"',
+    ].map((marker) => html.indexOf(marker));
+    assert.ok(order.every((position) => position !== -1), html);
+    assert.ok(order[0] < order[1] && order[1] < order[2], html);
+    assert.equal(html.match(/class="manuscript-meta"/g).length, 1, html);
+    assert.ok(!html.includes("manuscript-technical"), html);
   });
 
   test("webpage links are labelled, external and carry rel", () => {
@@ -69,14 +82,28 @@ describe("manuscript row building", () => {
     assert.ok(!html.includes("manuscript-technical"), html);
   });
 
-  test("date and location line omits missing parts without dangling separators", () => {
+  test("the second line joins technical name, date and location without dangling separators", () => {
+    assert.equal(
+      formatManuscriptMeta({
+        common_name: "Codex Sinaiticus",
+        technical_name: "א01",
+        date_display: "c. 200 AD",
+        location: null,
+      }),
+      "א01 · c. 200 AD",
+    );
     assert.equal(
       formatManuscriptMeta({ date_display: "c. 200 AD", location: null }),
       "c. 200 AD",
     );
     assert.equal(
-      formatManuscriptMeta({ date_display: null, location: "(Rome, Italy)" }),
-      "Date unknown · (Rome, Italy)",
+      formatManuscriptMeta({
+        common_name: "Codex Sinaiticus",
+        technical_name: "א01",
+        date_display: null,
+        location: "(Rome, Italy)",
+      }),
+      "א01 · Date unknown · (Rome, Italy)",
     );
     assert.equal(
       formatManuscriptMeta({ date_display: "  ", location: "" }),
