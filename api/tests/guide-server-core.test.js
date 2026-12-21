@@ -112,6 +112,64 @@ describe(`${GUIDE} row 3: nginx and the API send the same policy`, () => {
   });
 });
 
+// ── Row 7: one stored-link check for news and resources ───────────────────────
+
+const REQUEST_PARAMS = "api/lib/request-params.js";
+const SAFE_URL = "frontend/assets/js/utils/safe-url.js";
+const NEWS_ROUTE = "api/routes/news-articles.js";
+const RESOURCE_ROUTE = "api/routes/resources.js";
+
+/** Scheme names in `new Set([...])` for a named constant, or "" when absent. */
+function schemesOf(text, constName) {
+  const list = text.match(new RegExp(`${constName} = new Set\\(\\[([^\\]]*)\\]\\)`))?.[1] ?? "";
+  return list.replace(/["'\s]/g, "");
+}
+
+/** True when the handler span from `router.<verb>(` to the next route names the check. */
+function handlerChecksUrl(routeText, verb, field) {
+  const start = routeText.indexOf(`router.${verb}(`);
+  if (start === -1) return false;
+  const next = routeText.indexOf("\nrouter.", start + 1);
+  const span = routeText.slice(start, next === -1 ? undefined : next);
+  return span.includes(`isAllowedUrl(req.body.${field})`);
+}
+
+/** Row 7: isAllowedUrl equals safeHref, and the news and resource writes call it. */
+function urlCheckHolds(paramsText, safeUrlText, newsText, resourceText) {
+  return (
+    schemesOf(paramsText, "ALLOWED_URL_PROTOCOLS") !== "" &&
+    schemesOf(paramsText, "ALLOWED_URL_PROTOCOLS") === schemesOf(safeUrlText, "ALLOWED_PROTOCOLS") &&
+    paramsText.includes("function isAllowedUrl(value)") &&
+    paramsText.includes("/^(?![/#?]|\\.{1,2}\\/)[^/?#]*\\./.test(trimmed)") &&
+    handlerChecksUrl(newsText, "post", "news_article_url") &&
+    handlerChecksUrl(newsText, "put", "news_article_url") &&
+    handlerChecksUrl(resourceText, "post", "resource_url") &&
+    handlerChecksUrl(resourceText, "put", "resource_url")
+  );
+}
+
+describe(`${GUIDE} row 7: one stored-link check for news and resources`, () => {
+  const params = read(REQUEST_PARAMS);
+  const safeUrlText = read(SAFE_URL);
+  const news = read(NEWS_ROUTE);
+  const resources = read(RESOURCE_ROUTE);
+
+  test("isAllowedUrl matches safeHref and both write routes call it", () => {
+    assert.ok(urlCheckHolds(params, safeUrlText, news, resources), `The shared URL check or its callers differ. Rule: ${GUIDE}, row 7.`);
+  });
+
+  test("a missing resource PUT check is rejected", () => {
+    const putAt = resources.indexOf("router.put(");
+    const withoutPut = resources.slice(0, putAt) + resources.slice(putAt).replace("isAllowedUrl(", "skip(");
+    assert.notEqual(withoutPut, resources);
+    assert.ok(!urlCheckHolds(params, safeUrlText, news, withoutPut));
+  });
+
+  test("a scheme list that differs from safeHref is rejected", () => {
+    assert.ok(!urlCheckHolds(params.replace('new Set(["http:", "https:"])', 'new Set(["http:"])'), safeUrlText, news, resources));
+  });
+});
+
 // ── Manuscripts ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");

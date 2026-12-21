@@ -373,6 +373,31 @@ export async function getEsvPassage(reference) {
   return request(`/esv/passage?q=${encodeURIComponent(reference)}`);
 }
 
+/**
+ * Check whether the browser can reach esv.org. A no-cors reply hides the
+ * status, so a resolved promise means only that the host answered. The ESV
+ * link guard calls this beside a verse-link click; every raw fetch stays in
+ * this file (JS-5).
+ *
+ * @param {string} origin - The esv.org origin, from ESV_ORIGIN.
+ * @returns {Promise<boolean>} True when the probe resolves, false on a network
+ *   failure or timeout.
+ */
+export async function probeEsvOrigin(origin) {
+  try {
+    await fetch(`${origin}/favicon.ico`, {
+      method: "HEAD",
+      mode: "no-cors",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return true;
+  } catch (error) {
+    console.warn("probeEsvOrigin: esv.org could not be reached", error);
+    return false;
+  }
+}
+
 // ─── Analytics (record only — admin reads handled in admin JS) ────────────────
 
 /**

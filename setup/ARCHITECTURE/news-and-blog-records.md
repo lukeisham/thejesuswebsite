@@ -28,7 +28,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `isIdArray`, `refuseStateChange` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `isIdArray`, `refuseStateChange`, `isAllowedUrl` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminRichTextEditor` | `global` | Admin editor parts |
@@ -46,7 +46,7 @@ Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6 a
 | :-- | :-- | :-- | :-- |
 | 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row, including a bounded prefix of `blog_content_plain` for the excerpt, and never the raw `blog_content` body | News and blog pages | A list shows no title, date, excerpt or picture |
 | 2 | The public post detail supplies `mla_sources` and `identifiers` under these names, which `blog-detail.js` reads | News and blog pages | The bibliography or an identifier badge shows nothing |
-| 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` whose scheme is not `http:` or `https:`, and a value with no scheme whose first segment has a dot (a bare host such as example.com/x). The scheme list in `api/routes/news-articles.js` equals the one in `frontend/assets/js/utils/safe-url.js` | News and blog pages | A stored javascript link runs when a reader clicks it |
+| 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` that `isAllowedUrl` rejects. The shared URL rule and its equality with `safeHref` are Server core row 7 | News and blog pages | A stored javascript link runs when a reader clicks it |
 | 4 | A bare `GET /blog-posts` or `GET /news-articles` (no `page` or `limit`) returns the newest 100 rows as a flat array. `getAllPublished` in `api/models/blog-post.model.js` and `api/models/news-article.model.js` both call `pagedOrBoundedList()`, which caps the bare call at the same 100 that its paged read clamps `limit` to, in `api/models/model-helpers.js` | Public data access, visitors and AI agents | A bare request dumps every published post or article, and the two caps drift apart |
 | 5 | The paged public lists of posts, essays and historiography return `LIST_COLUMNS` only, never the full body. `frontend/assets/js/blog-list.js`, `frontend/assets/js/essays-list.js` and `frontend/assets/js/historiography-list.js` send `page` and `limit` | Essay records, Debate and historiography records, the list pages | A list downloads every full article |
 | 6 | `admin/news/index.html` changes an article's state only through `Admin.publishItem` and `Admin.unpublishItem`. Only a create sends `published_draft` | Publishing | The API refuses the save, or a state change leaves the page behind |

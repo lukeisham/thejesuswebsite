@@ -9,6 +9,7 @@ import { html, raw } from "./utils/templates.js";
 import { getParams, pushState } from "./utils/router.js";
 import { showToast } from "./utils/toasts.js";
 import { formatItemsLoaded } from "./utils/format.js";
+import { esvPassageUrl } from "./utils/verse-links.js";
 import { numberFigures } from "./utils/figures.js";
 import { delegate } from "./utils/dom.js";
 import { initFilterPanel } from "./utils/filter-panel.js";
@@ -200,8 +201,8 @@ function renderRows(items) {
  *
  * Emits an <li> row with:
  *   - thumbnail from `thumbnail_path`, or a placeholder box when the row has none
- *   - title (linked to /evidence/<slug>)
- *   - primary_verse in muted monospace style
+ *   - title as the stretched link to /evidence/<slug>, so the whole row is clickable
+ *   - primary_verse as an esv.org link above the stretched title (no link in a link)
  *
  * All values are escaped via the `html` tagged template (JS-6).
  * Thumbnail `alt=""` per HTML-2 (title sits beside it).
@@ -217,7 +218,7 @@ function renderEvidenceRow(item) {
 
   return html`
     <li class="evidence-row">
-      <a class="evidence-row__link" href="${url}">
+      <div class="evidence-row__link">
         <div class="evidence-row__thumbnail">
           ${thumbnail
             ? html`<img
@@ -234,12 +235,18 @@ function renderEvidenceRow(item) {
               )}
         </div>
         <div class="evidence-row__body">
-          <span class="evidence-row__title">${title}</span>
+          <a class="evidence-row__title" href="${url}">${title}</a>
           ${verse
-            ? html`<span class="evidence-row__verse">${verse}</span>`
+            ? html`<a
+                class="evidence-row__verse"
+                href="${esvPassageUrl(verse)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                >${verse}</a
+              >`
             : raw("")}
         </div>
-      </a>
+      </div>
     </li>
   `;
 }

@@ -2,7 +2,8 @@
  * Turns Bible chapter-and-verse references in escaped HTML into links to
  * each passage's page on esv.org (ESV guide row 10). Authors type plain
  * references; every site text surface calls this one module, so the links
- * match everywhere. No ESV text is fetched for a link.
+ * match everywhere. `ESV_ORIGIN` is the one copy of the host that the ESV
+ * link guard and tooltip read; this file fetches no ESV text.
  *
  * @module utils/verse-links
  */
@@ -85,14 +86,23 @@ export function linkVerseReferences(html) {
 }
 
 /**
+ * The esv.org origin. The link guard probes it and the tooltip reads the
+ * reference from one of its links, so this file is the only home of the host.
+ * Changing it moves every verse link and the reachability probe together.
+ *
+ * @type {string}
+ */
+export const ESV_ORIGIN = "https://www.esv.org";
+
+/**
  * The esv.org passage page for a reference, in the address form that the
- * citation link in frontend/about.html uses.
+ * citation link in frontend/about.html uses and the ESV tooltip reads back.
  *
  * @param {string} reference - For example "Psalm 40:6-8".
  * @returns {string}
  */
 export function esvPassageUrl(reference) {
-  return `https://www.esv.org/${encodeURI(reference.trim().replace(/\s+/g, "+"))}/`;
+  return `${ESV_ORIGIN}/${encodeURI(reference.trim().replace(/\s+/g, "+"))}/`;
 }
 
 function linkText(text) {

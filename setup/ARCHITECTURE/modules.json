@@ -318,10 +318,11 @@
     },
     {
       "name": "ESV verses",
-      "layer": 2,
+      "layer": 1,
       "guide": "setup/ARCHITECTURE/esv-api.md",
       "files": [
-        "frontend/assets/js/esv_verse.js",
+        "frontend/assets/js/utils/esv-link-guard.js",
+        "frontend/assets/js/utils/esv-verse-tooltip.js",
         "api/routes/esv.js",
         "api/lib/passage-reference.js"
       ]

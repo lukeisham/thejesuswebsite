@@ -132,14 +132,17 @@ describe("evidence-detail.js verse block", () => {
     assert.ok(out.includes("icon-external-link"), out);
   });
 
-  // The verse block holds the data-esv-ref paragraph, then its esv.org link
-  // outside that element (ESV guide row 2), so two paragraphs are expected.
+  // A verse appears once, as an esv.org link (ESV guide row 2). The tooltip
+  // adds the passage text on hover, so the page writes no old verse element
+  // and the page test sees one paragraph and one link.
   test("a whitespace-only verse makes no empty element", () => {
     const markup = node("evidence-verse").innerHTML;
-    assert.equal(markup.match(/<p[ >]/g).length, 2);
+    assert.equal(markup.match(/<p[ >]/g).length, 1);
+    assert.equal(markup.match(/<a /g).length, 1);
     assert.doesNotMatch(markup, /=""/);
-    assert.match(markup, /<p data-esv-ref="John 3:16">John 3:16<\/p>/);
-    assert.match(markup, /<a href="https:\/\/www\.esv\.org\/John\+3:16\/"[^>]*>John 3:16<\/a><\/p>$/);
+    const retiredAttribute = ["data", "esv", "ref"].join("-");
+    assert.ok(!markup.includes(retiredAttribute));
+    assert.match(markup, /<p><a href="https:\/\/www\.esv\.org\/John\+3:16\/"[^>]*>John 3:16<\/a><\/p>$/);
   });
 
   test("the primary picture keeps alt, caption and credit separate, eager with srcset", async () => {

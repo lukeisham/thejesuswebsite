@@ -31,6 +31,7 @@
 }
 
 .evidence-row {
+    position: relative;
     border-bottom: 1px solid var(--border);
 }
 
@@ -87,9 +88,18 @@
     font-weight: var(--font-weight-medium);
     color: var(--text-primary);
     line-height: var(--leading-small);
+    text-decoration: none;
+}
+
+.evidence-row__title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }
 
 .evidence-row__verse {
+    position: relative;
+    z-index: 1;
     font-family: var(--font-mono);
     font-size: var(--text-small);
     color: var(--text-muted);

@@ -181,7 +181,7 @@ git already is one.
 | [`Website_guide.md`](Website_guide.md) | Entry point — what crosses the edge of the website, the rules shared with outside parties, the layers and the app laws |
 | [`deployment.md`](deployment.md) | Local to GitHub to VPS, the deploy order, the webhook restart, the nginx symlink |
 | [`performance-and-caching.md`](performance-and-caching.md) | The LCP budget, the measured-gain rule, and who owns the preload and asset-cache rules |
-| [`esv-api.md`](esv-api.md) | ESV verse proxy and the `data-esv-ref` client contract |
+| [`esv-api.md`](esv-api.md) | ESV verse links, the hover tooltip, the link guard and the passage proxy |
 | [`analytics.md`](analytics.md) | Page-view analytics: what the browser sends, what the server derives, the public write route and the admin reads |
 | [`timeline.md`](timeline.md) | Timeline: offsets and geometry shared by the editor and the public page, era band, zoom stacks, labels, snapshot |
 | [`arbor.md`](arbor.md) | Arbor: the edge route shared by the editor and the public page |

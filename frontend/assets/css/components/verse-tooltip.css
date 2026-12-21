@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Verse Tooltip
+   The ESV passage shown on hover or keyboard focus of an esv.org verse link.
+   utils/esv-verse-tooltip.js creates the element, sets its text and position,
+   and toggles `hidden`.
+   ========================================================================== */
+
+.verse-tooltip {
+    position: fixed;
+    z-index: var(--z-verse-tooltip);
+    width: var(--verse-tooltip-width);
+    max-width: calc(100vw - 2 * var(--space-md));
+    max-height: var(--verse-tooltip-max-height);
+    overflow-y: auto;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    overflow-wrap: anywhere;
+}
+
+.verse-tooltip[hidden] {
+    display: none;
+}

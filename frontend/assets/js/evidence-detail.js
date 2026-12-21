@@ -9,7 +9,6 @@
  */
 
 import { getEvidenceBySlug, getManuscripts } from "./api.js";
-import { enhanceEsvVerses } from "./esv_verse.js";
 import { getSegment } from "./utils/router.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
@@ -117,21 +116,18 @@ function renderHero(item) {
   if ($title) $title.textContent = item.title || "Untitled";
 
   // Filter on the formatted text: a whitespace-only value is truthy but formats
-  // to "", and an empty data-esv-ref element has no fallback if the ESV fetch fails.
-  // A record with no primary verse shows no verse block.
+  // to "". A record with no primary verse shows no verse block.
   const verses = (item.primary_verse ? [item.primary_verse, item.secondary_verse] : [])
     .map((verse) => formatVerse(verse))
     .filter(Boolean);
 
   if ($verse && verses.length > 0) {
-    // The reference link sits after the data-esv-ref element, which the verse
-    // script replaces with the passage text (ESV guide row 2).
+    // The ESV tooltip listens on the document and finds these links by their
+    // esv.org address (ESV guide row 2), so the page wires nothing for them.
     $verse.innerHTML = verses
-      .map((verse) => html`<p data-esv-ref="${verse}">${verse}</p>
-        <p><a href="${esvPassageUrl(verse)}" target="_blank" rel="noopener noreferrer">${verse}</a></p>`)
+      .map((verse) => html`<p><a href="${esvPassageUrl(verse)}" target="_blank" rel="noopener noreferrer">${verse}</a></p>`)
       .join("");
     $verse.hidden = false;
-    enhanceEsvVerses($verse);
   } else if ($verse) {
     $verse.hidden = true;
   }

@@ -579,3 +579,63 @@ describe("resources routes: manual manuscripts refusal", () => {
     assert.deepStrictEqual(list.body.map((row) => row.resource_title), ["Person"]);
   });
 });
+
+// ── Routes: resource link URL check ───────────────────────────────────────────
+
+describe("resources routes: resource link URL check", () => {
+  let app;
+  beforeEach(() => {
+    clearResources();
+    app = express();
+    app.use(express.json());
+    app.use("/resources", require("../routes/resources"));
+  });
+
+  test("POST /resources refuses a javascript: resource_url", async () => {
+    const res = await makeRequest(app, "POST", "/resources", {
+      cookie: authCookie(),
+      body: {
+        list_key: "people",
+        resource_title: "Unsafe",
+        resource_url: "javascript:alert(1)",
+      },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "E-INPUT-061");
+    assert.equal(res.body.error.context.field, "resource_url");
+  });
+
+  test("POST /resources accepts an https resource_url", async () => {
+    const res = await makeRequest(app, "POST", "/resources", {
+      cookie: authCookie(),
+      body: {
+        list_key: "people",
+        resource_title: "Safe",
+        resource_url: "https://example.org/person",
+      },
+    });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.resource_url, "https://example.org/person");
+  });
+
+  test("PUT /resources/:id refuses a javascript: resource_url", async () => {
+    const item = seedResource({ list_key: "people" });
+    const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
+      cookie: authCookie(),
+      body: { resource_url: "javascript:alert(1)" },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "E-INPUT-061");
+    assert.equal(res.body.error.context.field, "resource_url");
+  });
+
+  test("PUT /resources/:id accepts an https resource_url", async () => {
+    const item = seedResource({ list_key: "people" });
+    const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
+      cookie: authCookie(),
+      body: { resource_url: "https://example.org/person" },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.resource_url, "https://example.org/person");
+  });
+});

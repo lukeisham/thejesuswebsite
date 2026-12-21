@@ -399,6 +399,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  INVALID_RESOURCE_URL: {
+    code: "E-INPUT-061",
+    category: 1,
+    httpStatus: 400,
+    message: "The resource URL must start with http:// or https://.",
+    detail: "The resource_url field was not a string, did not parse, used another scheme, or had no scheme and a dot in its first segment (a bare host such as example.com/x).",
+    severity: "error",
+  },
+
   INVALID_VERSE_REFERENCE: {
     code: "E-INPUT-040",
     category: 1,

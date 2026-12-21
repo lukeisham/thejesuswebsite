@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-and-challenge-pages.md ("Cross-module behaviour", rows 1 to 5).
+// Guide test for setup/ARCHITECTURE/evidence-and-challenge-pages.md ("Cross-module behaviour", rows 1 to 8).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" block
@@ -136,6 +136,31 @@ describe(`${GUIDE} row 6: manuscript panel item`, () => {
   });
   test("a panel item with no entry anchor is rejected", () => {
     assert.ok(!manuscriptPanel(readMs(MS_PANEL).replaceAll("manuscriptEntryHref", "entryHref")));
+  });
+});
+
+// ── Row 8: the evidence list verse is its own esv.org link ───────────────────
+
+const LIST_SCRIPT = "frontend/assets/js/evidence-list.js";
+const listRowHolds = (text) =>
+  text.includes('<div class="evidence-row__link">') &&
+  text.includes('class="evidence-row__title"') &&
+  text.includes('class="evidence-row__verse"') &&
+  text.includes("esvPassageUrl(verse)");
+
+describe(`${GUIDE} row 8: evidence list verse link`, () => {
+  test("the row title is not a row link and the verse links to esv.org", () => {
+    const text = readMs(LIST_SCRIPT);
+    assert.ok(listRowHolds(text), msgMs("row 8", LIST_SCRIPT, text, "evidence-row__verse"));
+  });
+
+  test("a row link wrapping the title and verse is rejected", () => {
+    const text = readMs(LIST_SCRIPT).replace(
+      '<div class="evidence-row__link">',
+      '<a class="evidence-row__link" href="/evidence/x">'
+    );
+    assert.notEqual(text, readMs(LIST_SCRIPT));
+    assert.ok(!listRowHolds(text));
   });
 });
 

@@ -6,36 +6,9 @@ const newsArticleModel = require('../models/news-article.model');
 const requireAuth = require('../middleware/auth');
 const ERRORS = require('../lib/error-codes');
 const { sendError, sendValidationError } = require('../lib/error-handler');
-const { parseIdParam, validatePageParams, refuseStateChange } = require('../lib/request-params');
+const { parseIdParam, validatePageParams, refuseStateChange, isAllowedUrl } = require('../lib/request-params');
 
 const router = express.Router();
-
-// A stored javascript: link would run when a reader clicks it. This list must
-// equal the one in frontend/assets/js/utils/safe-url.js, which the pages use.
-const ALLOWED_URL_PROTOCOLS = new Set(['http:', 'https:']);
-
-// Lets a relative value parse, so it passes. Nothing is ever sent to this address.
-const URL_PARSE_BASE = 'http://localhost';
-
-// A missing, null or blank value passes, because the admin must be able to leave
-// the URL as it is or clear it.
-function isAllowedNewsUrl(value) {
-    if (value === undefined || value === null) return true;
-    if (typeof value !== 'string') return false;
-    const trimmed = value.trim();
-    if (!trimmed) return true;
-    // A value with no scheme parses as a relative path, so the scheme check alone
-    // passes it and the link breaks. A dot in the first segment (before the first
-    // `/`, `?` or `#`) marks a bare host such as `example.com/x`. A leading `/`, `#`,
-    // `?`, `./` or `../` is a real relative path. This regex must equal the one in
-    // frontend/assets/js/utils/safe-url.js, which the pages use.
-    if (/^(?![/#?]|\.{1,2}\/)[^/?#]*\./.test(trimmed)) return false;
-    try {
-        return ALLOWED_URL_PROTOCOLS.has(new URL(trimmed, URL_PARSE_BASE).protocol);
-    } catch {
-        return false;
-    }
-}
 
 // The thumbnail holds a registered picture path and its alt is the per-use
 // snapshot; both are text or null, checked before the model (API-4).
@@ -92,7 +65,7 @@ router.post('/', requireAuth, (req, res) => {
         if (!req.body.slug) {
             return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: ['slug'] });
         }
-        if (!isAllowedNewsUrl(req.body.news_article_url)) {
+        if (!isAllowedUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
         }
         const thumbnailProblem = findThumbnailProblem(req.body);
@@ -113,7 +86,7 @@ router.put('/:id', requireAuth, (req, res) => {
         const id = parseIdParam(req, res);
         if (id === null) return;
         if (refuseStateChange(req, res)) return;
-        if (!isAllowedNewsUrl(req.body.news_article_url)) {
+        if (!isAllowedUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
         }
         const thumbnailProblem = findThumbnailProblem(req.body);

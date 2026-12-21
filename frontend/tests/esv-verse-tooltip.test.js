@@ -1,0 +1,294 @@
+// Smoke tests for assets/js/utils/esv-verse-tooltip.js. The real module runs in
+// a small VM over a fake DOM and a stubbed getEsvPassage (TEST-8), so no
+// network is touched. The unreachable toast is the real guard helper.
+//
+// Run with: node --test frontend/tests/esv-verse-tooltip.test.js
+
+const { test, describe, before } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { pathToFileURL } = require("node:url");
+
+const TOOLTIP = path.resolve(__dirname, "../assets/js/utils/esv-verse-tooltip.js");
+const GUARD = path.resolve(__dirname, "../assets/js/utils/esv-link-guard.js");
+const tooltipSource = fs.readFileSync(TOOLTIP, "utf8");
+const guardSource = fs.readFileSync(GUARD, "utf8");
+
+let ESV_ORIGIN;
+before(async () => {
+  ({ ESV_ORIGIN } = await import(
+    pathToFileURL(path.resolve(__dirname, "../assets/js/utils/verse-links.js")).href
+  ));
+});
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+function stripImports(text) {
+  return text.replace(/^import .*$/gm, "").replace(/^export\s+/gm, "");
+}
+
+function makeElement(tag = "div") {
+  const attrs = {};
+  const listeners = {};
+  const children = [];
+  const el = {
+    tagName: tag,
+    id: "",
+    className: "",
+    hidden: true,
+    textContent: "",
+    style: {},
+    children,
+    addEventListener(type, listener) {
+      listeners[type] = listener;
+    },
+    setAttribute(name, value) {
+      attrs[name] = String(value);
+    },
+    getAttribute(name) {
+      return attrs[name] ?? null;
+    },
+    removeAttribute(name) {
+      delete attrs[name];
+    },
+    appendChild(child) {
+      children.push(child);
+      child.parentNode = el;
+      return child;
+    },
+    contains(node) {
+      return children.some((child) => child === node || child.contains?.(node));
+    },
+    getBoundingClientRect() {
+      return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+    },
+    _attrs: attrs,
+  };
+  return el;
+}
+
+function makeDocument() {
+  const listeners = {};
+  const messages = [];
+  const body = makeElement("body");
+  return {
+    baseURI: "https://example.test/page",
+    body,
+    listeners,
+    messages,
+    addEventListener(type, listener) {
+      listeners[type] = listener;
+    },
+    querySelectorAll(selector) {
+      return selector === ".toast__message" ? messages : [];
+    },
+    createElement: makeElement,
+  };
+}
+
+function makeTimers() {
+  let nextId = 0;
+  const pending = new Map();
+  return {
+    setTimeout(fn, ms) {
+      const id = ++nextId;
+      pending.set(id, { fn, ms });
+      return id;
+    },
+    clearTimeout(id) {
+      pending.delete(id);
+    },
+    tick(ms) {
+      for (const [id, timer] of [...pending]) {
+        if (timer.ms <= ms) {
+          pending.delete(id);
+          timer.fn();
+        }
+      }
+    },
+  };
+}
+
+function makeLink(href) {
+  const attrs = { href };
+  const link = {
+    href,
+    closest(selector) {
+      return selector === "a[href]" ? link : null;
+    },
+    getAttribute(name) {
+      return attrs[name] ?? null;
+    },
+    setAttribute(name, value) {
+      attrs[name] = String(value);
+    },
+    removeAttribute(name) {
+      delete attrs[name];
+    },
+    contains() {
+      return false;
+    },
+    getBoundingClientRect() {
+      return { left: 10, top: 0, bottom: 20, width: 40, height: 20 };
+    },
+    _attrs: attrs,
+  };
+  return link;
+}
+
+function loadShowUnreachable(document, showToast, timers) {
+  const sandbox = {
+    document,
+    showToast,
+    ESV_ORIGIN,
+    probeEsvOrigin: async () => true,
+    URL,
+    setTimeout: timers.setTimeout,
+    clearTimeout: timers.clearTimeout,
+    console: { warn() {} },
+    navigator: { onLine: true },
+  };
+  vm.runInNewContext(
+    `${stripImports(guardSource)}\nthis.exports = { showEsvUnreachable };`,
+    sandbox,
+  );
+  return sandbox.exports.showEsvUnreachable;
+}
+
+function loadTooltip(sandbox) {
+  vm.runInNewContext(
+    `${stripImports(tooltipSource)}\nthis.exports = { initEsvVerseTooltip };`,
+    sandbox,
+  );
+  return sandbox.exports.initEsvVerseTooltip;
+}
+
+function setup({ online = true, passage } = {}) {
+  const document = makeDocument();
+  const timers = makeTimers();
+  const toastCalls = [];
+  const showToast = (message, variant, options) => {
+    toastCalls.push({ message, variant, options });
+    document.messages.push({ textContent: message });
+  };
+  const showEsvUnreachable = loadShowUnreachable(document, showToast, timers);
+  const calls = [];
+  const getEsvPassage = async (reference) => {
+    calls.push(reference);
+    return passage
+      ? passage(reference)
+      : { data: { text: "In the beginning..." }, error: null };
+  };
+  const sandbox = {
+    document,
+    getEsvPassage,
+    ESV_ORIGIN,
+    showEsvUnreachable,
+    URL,
+    setTimeout: timers.setTimeout,
+    clearTimeout: timers.clearTimeout,
+    window: { innerWidth: 0, innerHeight: 0 },
+    navigator: { onLine: online },
+    console: { warn() {} },
+  };
+  const initEsvVerseTooltip = loadTooltip(sandbox);
+  initEsvVerseTooltip();
+  return {
+    document,
+    listeners: document.listeners,
+    timers,
+    toastCalls,
+    calls,
+  };
+}
+
+const tooltipOf = (document) =>
+  document.body.children.find((child) => child.id === "verse-tooltip") ?? null;
+
+describe("esv-verse-tooltip", () => {
+  test("a hover shows the passage text with (ESV)", async () => {
+    const { listeners, timers, calls, document } = setup();
+    const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+
+    listeners.pointerover({ target: link, pointerType: "mouse" });
+    timers.tick(300);
+    await flush();
+
+    const tooltip = tooltipOf(document);
+    assert.ok(tooltip);
+    assert.equal(tooltip.hidden, false);
+    assert.equal(tooltip.textContent, "In the beginning... (ESV)");
+    assert.equal(tooltip.getAttribute("role"), "tooltip");
+    assert.equal(link.getAttribute("aria-describedby"), "verse-tooltip");
+    assert.deepEqual(calls, ["John 3:16"]);
+  });
+
+  test("a second hover makes no second call", async () => {
+    const { listeners, timers, calls, document } = setup();
+    const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+
+    listeners.pointerover({ target: link, pointerType: "mouse" });
+    timers.tick(300);
+    await flush();
+    assert.equal(calls.length, 1);
+
+    listeners.pointerout({ target: link, relatedTarget: null });
+    listeners.pointerover({ target: link, pointerType: "mouse" });
+    timers.tick(300);
+    await flush();
+
+    assert.equal(calls.length, 1);
+    assert.equal(tooltipOf(document).hidden, false);
+  });
+
+  test("a touch tap does not show the tooltip", async () => {
+    const { listeners, timers, calls, document } = setup();
+    const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+
+    listeners.pointerdown({ pointerType: "touch" });
+    listeners.pointerover({ target: link, pointerType: "touch" });
+    listeners.focusin({ target: link });
+    timers.tick(300);
+    await flush();
+
+    assert.equal(calls.length, 0);
+    assert.equal(tooltipOf(document), null);
+  });
+
+  test("a fetch error shows no tooltip and one toast", async () => {
+    const { listeners, toastCalls, document } = setup({
+      passage: () => ({ data: null, error: "Network error" }),
+    });
+    const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+
+    listeners.focusin({ target: link });
+    await flush();
+
+    assert.equal(tooltipOf(document), null);
+    assert.equal(toastCalls.length, 1);
+    assert.equal(
+      toastCalls[0].message,
+      "ESV.org could not be reached. Check your connection and try again.",
+    );
+    assert.equal(toastCalls[0].variant, "error");
+    assert.equal(toastCalls[0].options.duration, 0);
+  });
+
+  test("Escape hides the tooltip and its link description", async () => {
+    const { listeners, timers, document } = setup();
+    const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+
+    listeners.pointerover({ target: link, pointerType: "mouse" });
+    timers.tick(300);
+    await flush();
+    const tooltip = tooltipOf(document);
+    assert.equal(tooltip.hidden, false);
+
+    listeners.keydown({ key: "Escape" });
+
+    assert.equal(tooltip.hidden, true);
+    assert.equal(link.getAttribute("aria-describedby"), null);
+  });
+});

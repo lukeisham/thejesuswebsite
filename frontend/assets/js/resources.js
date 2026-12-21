@@ -10,6 +10,7 @@
 import { getResources } from "./api.js";
 import { getParams } from "./utils/router.js";
 import { html } from "./utils/templates.js";
+import { safeHref } from "./utils/safe-url.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
 import { showToast } from "./utils/toasts.js";
@@ -294,11 +295,11 @@ function renderPlanEntries(entries) {
 }
 
 function buildResourceItem(item, ordinal) {
-  const titleHTML = item.resource_url
-    ? html`<a
-        href="${item.resource_url}"
-        target="_blank"
-        rel="noopener noreferrer"
+  // A stored javascript: address would run when clicked, so the title links
+  // only through safeHref(); an empty result leaves the title as plain text.
+  const href = safeHref(item.resource_url);
+  const titleHTML = href
+    ? html`<a href="${href}" target="_blank" rel="noopener noreferrer"
         >${item.resource_title}</a
       >`
     : html`${item.resource_title}`;

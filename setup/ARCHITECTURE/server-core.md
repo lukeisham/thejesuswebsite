@@ -25,6 +25,7 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Publishing, Resource records, Sign-in, Sources, Wikipedia list |
 | `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Wikipedia list |
 | `isIdArray` | `export` | News and blog records |
+| `isAllowedUrl` | `export` | News and blog records, Resource records |
 | `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |
 | `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images |
 | `escapeHTML` | `export` | Maps, Publishing |
@@ -35,10 +36,11 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
+| `https://www.esv.org` | `service` | Outside (ESV), probed by the ESV link guard under the page policy |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-server-core.test.js` covers rows 1, 3, 5 and 6 by text scan. `api/tests/editors-route.test.js` covers row 4.
+Guide test: `api/tests/guide-server-core.test.js` covers rows 1, 3, 5, 6 and 7 by text scan. `api/tests/editors-route.test.js` covers row 4.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -48,3 +50,4 @@ Guide test: `api/tests/guide-server-core.test.js` covers rows 1, 3, 5 and 6 by t
 | 4 | Passkey and editor management routes pass `requireOwner`. Removing a person ends their sessions, and removing one passkey ends the sessions that it opened | Sign-in | An editor adds a passkey of their own, or a removed person keeps working |
 | 5 | The error registry in `api/lib/error-codes.js` holds `INVALID_MANUSCRIPT_DATE`, `DUPLICATE_MANUSCRIPT`, `INVALID_MANUSCRIPT_LINK` and `MANUSCRIPT_IN_USE`, each with the registry shape (`code`, `category`, `httpStatus`, `message`, `detail`, `severity`), so every manuscripts refusal names its field | Resource records | A manuscripts refusal reaches the admin as a blank or untyped message |
 | 6 | Pictures uses the shared gate and request helpers like every other route module: `requireAuth` on the picture read and writes and the upload, `ERRORS` and `sendError` for its refusals, `sendValidationError` naming the metadata field, and `parseIdParam` and `validatePageParams` on the grid read. Uploads and images keeps only `safeMkdir` and `safeWriteFile`, for writing derivative files | Pictures, Uploads and images | A picture write skips the sign-in gate, or a refusal reaches the admin as a blank message |
+| 7 | The stored-link check `isAllowedUrl` in `api/lib/request-params.js` allows a blank value, a site path, or an `http:` or `https:` URL, refuses a bare host, and its scheme list equals the public safeHref check in `frontend/assets/js/utils/safe-url.js`. The news article and resource write routes call it | News and blog records, Resource records, Public DOM helpers | A stored javascript link runs when a reader clicks it, or a safe URL is refused |

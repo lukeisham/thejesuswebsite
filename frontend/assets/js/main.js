@@ -13,6 +13,8 @@ import { initFooter } from './footer.js';
 import { showConsentBanner, getConsent } from './cookies.js';
 import { recordPageView } from './api.js';
 import { initLazyLoad } from './utils/lazy-load.js';
+import { initEsvLinkGuard } from './utils/esv-link-guard.js';
+import { initEsvVerseTooltip } from './utils/esv-verse-tooltip.js';
 
 // ─── Reduced-motion check ────────────────────────────────────────────────────
 //
@@ -65,6 +67,9 @@ function init() {
   initFooter();
   showConsentBanner();
   initLazyLoad();
+  // Both listen on the document, so links added after load need no re-wiring.
+  initEsvLinkGuard();
+  initEsvVerseTooltip();
 
   recordPageViewIfAllowed();
 

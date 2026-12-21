@@ -11,7 +11,7 @@ None.
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `escapeHTML` | `export` | Public text helpers, Timeline |
-| `safeHref` | `export` | Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list |
+| `safeHref` | `export` | About and resources pages, Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list |
 | `createElement`, `batchWrite` | `export` | Arbor, Maps, Timeline |
 | `delegate` | `export` | About and resources pages, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Timeline, Wikipedia list |
 | `debounce`, `throttle` | `export` | Arbor, Public search page, Timeline |
@@ -23,7 +23,7 @@ None.
 | `renderSnippet` | `export` | Public search page |
 | `renderCard` | `export` | Essay and response pages, Historiography pages |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
-| `showToast` | `export` | About and resources pages, Admin components, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections |
+| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections |
 
 ## 3. Uses
 

@@ -35,11 +35,10 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `numberFigures`, `applyFigureOrientation`, `figureTagSize`, `figureCaptionHTML` | `export` | Public figures |
 | `esvPassageUrl` | `export` | Public text helpers |
 | `initFilterPanel` | `export` | Public search page |
-| `enhanceEsvVerses` | `export` | ESV verses |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 7 by text scan.
+Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 8 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -50,3 +49,4 @@ Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1
 | 5 | Each challenge list page sets `data-type` on `main-content` to `popular` or `academic` | Debate and historiography records | The academic page lists the popular challenges |
 | 6 | A manuscript item in the identifiers panel (`buildIdentifierItem` in `frontend/assets/js/evidence-detail.js`) links same-tab to its entry anchor on the Manuscripts page through `manuscriptEntryHref`, with the common-or-technical name as label, and a draft manuscript is unlinked, exactly as `frontend/assets/js/utils/rich-text.js` renders the badge. Other identifiers are unchanged | Resource records, Public text helpers | The panel and the badge send the reader to different places |
 | 7 | The evidence detail page shows its primary picture and extracted figures in the standard figure box, the primary picture eager with `fetchpriority="high"` and the rest lazy, each with alt, caption and credit in their own places. The challenge detail page shows the dedicated picture through `buildChallengePictureHTML` with the registered width and height on the tag, lazy loading, and caption then credit. Evidence list rows show the registry thumbnail derivative in the `.evidence-row__thumb-img` box with `alt=""`, and the `.evidence-row__thumb-placeholder` box where none is set | Evidence records, Debate and historiography records, Public figures, Public components | The primary picture paints late, the challenge page shifts as its picture loads, or a list row shows a broken-image glyph |
+| 8 | The verse in an evidence list row is a link built by `esvPassageUrl`, outside the stretched title link, so the whole row opens the record and the verse opens esv.org | Public text helpers, Public components | A link sits inside another link, or the verse is not linked |

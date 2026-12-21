@@ -289,6 +289,16 @@
     --z-timeline-tooltip: 60;
 
     /* -------------------------------------------------------------------------
+        Verse Tooltip
+        The ESV passage box (verse-tooltip.css). It sits above the timeline
+        tooltip and below the navigation and the toasts.
+        ------------------------------------------------------------------------- */
+
+    --verse-tooltip-width: 420px;
+    --verse-tooltip-max-height: 60vh;
+    --z-verse-tooltip: 70;
+
+    /* -------------------------------------------------------------------------
         Era Colour Tokens (Timeline)
         Low-saturation tints derived from the parchment palette.
         Paired with era labels/markers/tooltips — never relied on alone (WCAG).

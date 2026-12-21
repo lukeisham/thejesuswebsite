@@ -45,6 +45,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `ssh` | `service` | Outside (SSH into the VPS, from `scripts/sync-vector-sidecar.sh`) |
 | `https://api.cloudflare.com` | `service` | Outside (Cloudflare cache purge) |
 | `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
+| `https://www.esv.org` | `service` | Outside (ESV), probed by the ESV link guard under the page policy |
 | `https://raw.githubusercontent.com` | `service` | Outside (the module list for the module map) |
 | `https://github.com` | `service` | Outside (the file links on the module map) |
 

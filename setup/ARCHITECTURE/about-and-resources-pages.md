@@ -25,7 +25,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `getResources` | `export` | Public data access |
 | `getAboutDates` | `export` | Public data access |
 | `getParams` | `export` | Public routing |
-| `html`, `showToast`, `delegate` | `export` | Public DOM helpers |
+| `html`, `showToast`, `delegate`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `renderCreatedEditedLine` | `export` | Public text helpers |
 | `esvPassageUrl` | `export` | Public text helpers |

@@ -14,7 +14,6 @@ const newsModel = read("api/models/news-article.model.js");
 const listScripts = ["blog-list.js", "news-and-blog.js"].map((name) => read(`frontend/assets/js/${name}`));
 const detailScript = read("frontend/assets/js/blog-detail.js");
 const newsRoute = read("api/routes/news-articles.js");
-const safeUrl = read("frontend/assets/js/utils/safe-url.js");
 const modelHelpers = read("api/models/model-helpers.js");
 
 // ── Row 1 ────────────────────────────────────────────────────────────────────
@@ -74,60 +73,26 @@ describe(`${GUIDE} row 2: detail sets`, () => {
 
 // ── Row 3 ────────────────────────────────────────────────────────────────────
 
-/** Scheme names in `new Set([...])` for a named constant, or "" when absent. */
-function schemesOf(text, constName) {
-  const list = text.match(new RegExp(`${constName} = new Set\\(\\[([^\\]]*)\\]\\)`))?.[1] ?? "";
-  return list.replace(/["'\s]/g, "");
-}
-
 /** True when the handler span from `router.<verb>(` to the next route names the check. */
 function handlerChecksUrl(routeText, verb) {
   const start = routeText.indexOf(`router.${verb}(`);
   if (start === -1) return false;
   const next = routeText.indexOf("\nrouter.", start + 1);
   const span = routeText.slice(start, next === -1 ? undefined : next);
-  return span.includes("isAllowedNewsUrl(req.body.news_article_url)");
+  return span.includes("isAllowedUrl(req.body.news_article_url)");
 }
 
-/** True when isAllowedNewsUrl refuses a trimmed bare host (a dot in the first segment, no scheme). */
-function refusesBareHost(routeText) {
-  const body = routeText.match(/function isAllowedNewsUrl\([\s\S]*?\n}\n/)?.[0] ?? "";
-  return body.includes("/^(?![/#?]|\\.{1,2}\\/)[^/?#]*\\./.test(trimmed)");
-}
-
-/** Row 3: the write routes check the URL, with the scheme list that the render side uses. */
-function urlGateHolds(routeText, safeUrlText) {
-  const writeScheme = schemesOf(routeText, "ALLOWED_URL_PROTOCOLS");
-  const renderScheme = schemesOf(safeUrlText, "ALLOWED_PROTOCOLS");
-  return (
-    writeScheme !== "" &&
-    writeScheme === renderScheme &&
-    handlerChecksUrl(routeText, "post") &&
-    handlerChecksUrl(routeText, "put") &&
-    refusesBareHost(routeText)
-  );
-}
-
-describe(`${GUIDE} row 3: news URL scheme`, () => {
-  test("the write routes check news_article_url against the render scheme list", () => {
-    assert.ok(urlGateHolds(newsRoute, safeUrl), `The URL gate or its scheme list differs. Rule: ${GUIDE}, row 3.`);
+describe(`${GUIDE} row 3: news URL check`, () => {
+  test("the write routes call the shared isAllowedUrl check", () => {
+    assert.ok(handlerChecksUrl(newsRoute, "post") && handlerChecksUrl(newsRoute, "put"),
+      `A news write route does not call isAllowedUrl. Rule: ${GUIDE}, row 3.`);
   });
 
   test("a missing PUT check is rejected", () => {
     const putAt = newsRoute.indexOf("router.put(");
-    const withoutPut = newsRoute.slice(0, putAt) + newsRoute.slice(putAt).replace("isAllowedNewsUrl(", "skip(");
+    const withoutPut = newsRoute.slice(0, putAt) + newsRoute.slice(putAt).replace("isAllowedUrl(", "skip(");
     assert.notEqual(withoutPut, newsRoute);
-    assert.ok(!urlGateHolds(withoutPut, safeUrl));
-  });
-
-  test("a missing bare-host refusal is rejected", () => {
-    const withoutBareHost = newsRoute.replace("/^(?![/#?]|\\.{1,2}\\/)[^/?#]*\\./.test(trimmed)", "false");
-    assert.notEqual(withoutBareHost, newsRoute);
-    assert.ok(!urlGateHolds(withoutBareHost, safeUrl), `The bare-host refusal is missing. Rule: ${GUIDE}, row 3.`);
-  });
-
-  test("a scheme list that differs from the render side is rejected", () => {
-    assert.ok(!urlGateHolds(newsRoute.replace("new Set(['http:', 'https:'])", "new Set(['http:'])"), safeUrl));
+    assert.ok(!handlerChecksUrl(withoutPut, "put"));
   });
 });
 

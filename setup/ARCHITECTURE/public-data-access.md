@@ -26,6 +26,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getMaps`, `getMapByKey` | `export` | Maps |
 | `getArbor` | `export` | Arbor |
 | `getEsvPassage` | `export` | ESV verses |
+| `probeEsvOrigin` | `export` | ESV verses |
 | `getSiteSettings`, `recordPageView` | `export` | Site chrome scripts |
 | `getAboutDates` | `export` | About and resources pages |
 | `readEmbeddedData` | `export` | Arbor, Evidence and challenge pages, Maps, Timeline |

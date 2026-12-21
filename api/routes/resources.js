@@ -6,7 +6,7 @@ const resourceModel = require("../models/resource.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
+const { parseIdParam, validatePageParams, refuseStateChange, isAllowedUrl } = require("../lib/request-params");
 
 const router = express.Router();
 
@@ -108,6 +108,9 @@ router.post("/", requireAuth, (req, res) => {
       });
     }
     if (!validatePlaceFields(req, res)) return;
+    if (!isAllowedUrl(req.body.resource_url)) {
+      return sendValidationError(res, "resource_url", ERRORS.INVALID_RESOURCE_URL);
+    }
     const created = resourceModel.create(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -158,6 +161,9 @@ router.put("/:id", requireAuth, (req, res) => {
     if (id === null) return;
     if (refuseStateChange(req, res)) return;
     if (!validatePlaceFields(req, res)) return;
+    if (!isAllowedUrl(req.body.resource_url)) {
+      return sendValidationError(res, "resource_url", ERRORS.INVALID_RESOURCE_URL);
+    }
     const updated = resourceModel.update(id, req.body);
     if (!updated)
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {

@@ -24,6 +24,7 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 | `initSidebar`, `initHamburger` | export | Public routing |
 | `initLazyLoad`, `showToast` | export | Public DOM helpers |
 | `recordPageView`, `getSiteSettings`, `get`, `set` | export | Public data access |
+| `initEsvLinkGuard`, `initEsvVerseTooltip` | export | ESV verses |
 
 ## 4. Cross-module behaviour
 
