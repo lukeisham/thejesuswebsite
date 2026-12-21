@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // build-map-furniture.js — writes the furniture of every site map: the double
-// frame, the key (symbols, scale bars, north arrow and sources) and the title
-// cartouche.
+// frame, the latitude and longitude lines, the key (symbols, scale bars, north
+// arrow and sources) and the title cartouche.
 //
 // The map art in frontend/assets/images/maps/<key>.svg is drawn by hand and
 // never generated (D-128). This script rewrites only the block between the
@@ -21,6 +21,7 @@ const { MAP_VIEWBOXES } = require("../../lib/map-geo");
 const { MAP_FURNITURE } = require("./map-furniture-config");
 const { scaleBars } = require("./furniture-scale");
 const { PALETTE, KEY, n, text, textWidth, drawSymbol, drawNorthArrow } = require("./furniture-symbols");
+const { drawGraticule } = require("./furniture-graticule");
 
 const ROOT_DIR = path.resolve(__dirname, "..", "..", "..");
 const MAPS_DIR = path.join(ROOT_DIR, "frontend", "assets", "images", "maps");
@@ -202,7 +203,8 @@ function layoutFurniture(mapKey) {
   if (!config || !box) throw new Error(`Map "${mapKey}" needs an entry in MAP_FURNITURE and in MAP_VIEWBOXES.`);
   const key = keyPanel(mapKey, config.key, box);
   const title = cartouche(config, box);
-  const block = [START, `<g id="map-furniture">`, frame(box), key.svg, title.svg, "</g>", END].join("\n");
+  // The graticule comes first so the key and title panels cover it.
+  const block = [START, `<g id="map-furniture">`, drawGraticule(mapKey, config.graticule), frame(box), key.svg, title.svg, "</g>", END].join("\n");
   return { block, key: key.rect, cartouche: title.rect };
 }
 

@@ -10,7 +10,9 @@
 // key.corner is top-left, top-right, bottom-left or bottom-right, chosen
 // where the key covers the least of the map; key.width and key.columns size
 // it. A label may be an array of lines. The build fails if a line does not
-// fit. The keys of MAP_FURNITURE match MAP_VIEWBOXES in api/lib/map-geo.js.
+// fit. graticule.minutes is the spacing of the latitude and longitude lines
+// (furniture-graticule.js), chosen so that every map gets several of each.
+// The keys of MAP_FURNITURE match MAP_VIEWBOXES in api/lib/map-geo.js.
 
 const SUBTITLE = "in the time of Jesus · c. AD 30";
 
@@ -22,11 +24,12 @@ const LAKE = { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 1 };
 const HILL = { kind: "hill", fill: "rgba(196,181,163,0.12)", stroke: "#C4B5A3", width: 0.8, dash: "3,2" };
 const LAND = "#F1EDE4";
 
-/** @type {Object<string, {title: string, subtitle: string, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
+/** @type {Object<string, {title: string, subtitle: string, graticule: {minutes: number}, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
 const MAP_FURNITURE = {
   "roman-empire": {
     title: "Roman Empire",
     subtitle: SUBTITLE,
+    graticule: { minutes: 300 },
     key: {
       corner: "bottom-left",
       width: 374,
@@ -56,6 +59,7 @@ const MAP_FURNITURE = {
   levant: {
     title: "The Levant",
     subtitle: SUBTITLE,
+    graticule: { minutes: 60 },
     key: {
       corner: "bottom-right",
       width: 176,
@@ -82,6 +86,7 @@ const MAP_FURNITURE = {
   judea: {
     title: "Judea",
     subtitle: SUBTITLE,
+    graticule: { minutes: 15 },
     key: {
       corner: "top-left",
       width: 190,
@@ -109,6 +114,7 @@ const MAP_FURNITURE = {
   galilee: {
     title: "Galilee",
     subtitle: SUBTITLE,
+    graticule: { minutes: 15 },
     key: {
       corner: "bottom-right",
       width: 194,
@@ -133,6 +139,7 @@ const MAP_FURNITURE = {
   jerusalem: {
     title: "Jerusalem",
     subtitle: SUBTITLE,
+    graticule: { minutes: 0.5 },
     key: {
       corner: "top-left",
       width: 334,

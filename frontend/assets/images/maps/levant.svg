@@ -220,6 +220,44 @@
 </g>
 <!-- map-furniture:start · written by api/scripts/map-furniture/build-map-furniture.js from map-furniture-config.js; edit the config and re-run, not this block -->
 <g id="map-furniture">
+<g id="map-graticule">
+<line x1="150" y1="16" x2="150" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="150" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">33°E</text>
+<text x="150" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">33°E</text>
+<line x1="300" y1="16" x2="300" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="300" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">34°E</text>
+<text x="300" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">34°E</text>
+<line x1="450" y1="16" x2="450" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="450" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°E</text>
+<text x="450" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°E</text>
+<line x1="600" y1="16" x2="600" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="600" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">36°E</text>
+<text x="600" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">36°E</text>
+<line x1="750" y1="16" x2="750" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="750" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">37°E</text>
+<text x="750" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">37°E</text>
+<line x1="16" y1="875" x2="884" y2="875" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="872" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">30°N</text>
+<text x="881" y="872" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">30°N</text>
+<line x1="16" y1="750" x2="884" y2="750" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="747" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°N</text>
+<text x="881" y="747" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°N</text>
+<line x1="16" y1="625" x2="884" y2="625" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="622" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">32°N</text>
+<text x="881" y="622" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">32°N</text>
+<line x1="16" y1="500" x2="884" y2="500" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="497" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">33°N</text>
+<text x="881" y="497" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">33°N</text>
+<line x1="16" y1="375" x2="884" y2="375" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="372" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">34°N</text>
+<text x="881" y="372" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">34°N</text>
+<line x1="16" y1="250" x2="884" y2="250" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="247" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°N</text>
+<text x="881" y="247" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°N</text>
+<line x1="16" y1="125" x2="884" y2="125" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="122" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">36°N</text>
+<text x="881" y="122" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">36°N</text>
+</g>
 <rect x="12" y="12" width="876" height="976" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="868" height="968" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
 <g id="map-key" transform="translate(700 644.5)">

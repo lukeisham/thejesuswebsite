@@ -148,6 +148,26 @@
 <text x="957.8" y="598.7" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7A6D">&amp; Jericho</text>
 <!-- map-furniture:start · written by api/scripts/map-furniture/build-map-furniture.js from map-furniture-config.js; edit the config and re-run, not this block -->
 <g id="map-furniture">
+<g id="map-graticule">
+<line x1="281.3" y1="16" x2="281.3" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="281.3" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°13′30″E</text>
+<text x="281.3" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°13′30″E</text>
+<line x1="541.7" y1="16" x2="541.7" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="541.7" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°14′E</text>
+<text x="541.7" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°14′E</text>
+<line x1="802.1" y1="16" x2="802.1" y2="984" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="802.1" y="26.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°14′30″E</text>
+<text x="802.1" y="981" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">35°14′30″E</text>
+<line x1="16" y1="845.7" x2="984" y2="845.7" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="842.7" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°46′N</text>
+<text x="981" y="842.7" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°46′N</text>
+<line x1="16" y1="537" x2="984" y2="537" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="534" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°46′30″N</text>
+<text x="981" y="534" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°46′30″N</text>
+<line x1="16" y1="228.4" x2="984" y2="228.4" stroke="#8B7D6B" stroke-width="0.4" stroke-opacity="0.45"/>
+<text x="19" y="225.4" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°47′N</text>
+<text x="981" y="225.4" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#8B7D6B" paint-order="stroke" stroke="#F8F5F0" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9">31°47′N</text>
+</g>
 <rect x="12" y="12" width="976" height="976" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="968" height="968" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
 <g id="map-key" transform="translate(24 24)">

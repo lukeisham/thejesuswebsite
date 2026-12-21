@@ -77,7 +77,8 @@ function textWidth(text, size, letterSpacingEm = 0) {
  * @param {number} x
  * @param {number} y baseline
  * @param {string} content
- * @param {{size: number, fill?: string, anchor?: string, italic?: boolean, bold?: boolean, spacing?: string}} style
+ * @param {{size: number, fill?: string, anchor?: string, italic?: boolean, bold?: boolean, spacing?: string, halo?: string}} style
+ *   `halo` outlines the letters in that colour so text stays legible where it crosses the art.
  * @returns {string}
  */
 function text(x, y, content, style) {
@@ -91,6 +92,7 @@ function text(x, y, content, style) {
     style.bold ? `font-weight="bold"` : "",
     style.spacing ? `letter-spacing="${style.spacing}"` : "",
     `fill="${style.fill ?? PALETTE.ink}"`,
+    style.halo ? `paint-order="stroke" stroke="${style.halo}" stroke-width="2.4" stroke-linejoin="round" stroke-opacity="0.9"` : "",
   ].filter(Boolean);
   return `<text ${attrs.join(" ")}>${esc(content)}</text>`;
 }
