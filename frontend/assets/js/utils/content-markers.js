@@ -1,3 +1,12 @@
+/**
+ * The body renderer of the public detail pages (essay, response,
+ * historiography, blog, challenge and evidence scripts). A document body goes
+ * to rich-text.js and verse links come from verse-links.js. The rules shared
+ * with other files are in setup/ARCHITECTURE/public-text-helpers.md.
+ *
+ * @module utils/content-markers
+ */
+
 import {
   FIGURE_SHORTCODE_PATTERN,
   decodeFigureAttribute,
@@ -117,8 +126,8 @@ export function parseContentBody(text, options = {}) {
     (_, src, rawCaption, rawAlt, rawCredit, align, width, height) => {
       // An absent attribute is null (inherit the registry value, snapshotted
       // into the shortcode at insert); an empty one is explicitly blank.
-      // Only an absent alt falls back to the caption, as old figures relied
-      // on the caption doubling as alt text.
+      // Only an absent alt falls back to the caption: a shortcode with no alt
+      // attribute has no other text for a screen reader.
       const caption =
         rawCaption === undefined ? null : decodeFigureAttribute(rawCaption);
       const alt = figureAltText({

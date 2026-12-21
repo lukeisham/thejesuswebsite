@@ -12,6 +12,12 @@
 // to nothing, are not linked to the item, or point past its footnote
 // list). Both modes only read; the database is opened read-only.
 //
+// The markdown scan cannot see inside a stored document, so every body
+// whose format marker is "document" is also read through
+// api/lib/rich-text-document.js. --check fails on one that does not
+// validate, cites a missing or unlinked source or identifier, or whose
+// plain-text shadow (what search and excerpts read) differs from it.
+//
 // The construct definitions mirror frontend/assets/js/utils/markdown.js,
 // content-markers.js, figure-shortcodes.js and video-embed.js, because
 // those files decide what the stored text means today. Figure validity
@@ -28,6 +34,11 @@
 
 const crypto = require("crypto");
 const path = require("path");
+const {
+  validateDocument,
+  plainText,
+  findBrokenAtomics,
+} = require("../lib/rich-text-document");
 
 // One entry per record type whose body fields are in scope. Junction and
 // child-table names come from database/schema.sql; a marker resolves only
@@ -360,6 +371,53 @@ function childSummary(db, source, table, column, textColumn) {
 }
 
 /**
+ * Read every document body as a document. A save allows a cited source to
+ * be detached and nothing re-derives the shadow afterwards, so neither
+ * fault shows until it is looked for here.
+ *
+ * @param {import('better-sqlite3').Database} db
+ * @returns {{checked: number, invalid: object[], broken: object[], staleShadows: object[]}}
+ */
+function auditDocuments(db) {
+  const result = { checked: 0, invalid: [], broken: [], staleShadows: [] };
+  for (const source of SOURCES) {
+    const mlaLinked = linkedPairs(db, source.mlaJunction, source.mlaColumn, "mla_source_id");
+    const idLinked = linkedPairs(db, source.idJunction, source.idColumn, "identifier_id");
+    const linkedTo = (pairs, itemId) => ({
+      has: (targetId) => pairs.has(`${itemId}:${targetId}`),
+    });
+    for (const field of source.fields) {
+      const rows = db
+        .prepare(
+          `SELECT id, ${field} AS body, ${field}_plain AS plain FROM ${source.table}
+           WHERE ${field}_format = 'document' ORDER BY id`,
+        )
+        .all();
+      for (const row of rows) {
+        result.checked++;
+        const where = { source: source.type, field, item_id: row.id };
+        const validated = validateDocument(row.body, field);
+        if (!validated.ok) {
+          result.invalid.push({ ...where, path: validated.path, reason: validated.reason });
+          continue;
+        }
+        const linked = {
+          mlaIds: linkedTo(mlaLinked, row.id),
+          identifierIds: linkedTo(idLinked, row.id),
+        };
+        for (const atomic of findBrokenAtomics(validated.document, linked, field)) {
+          result.broken.push({ ...where, path: atomic.path, type: atomic.type, id: atomic.id });
+        }
+        if ((row.plain ?? "") !== plainText(validated.document, field)) {
+          result.staleShadows.push(where);
+        }
+      }
+    }
+  }
+  return result;
+}
+
+/**
  * Read every in-scope body field and report what the audit and linter
  * need. Selects only; the database is unchanged.
  *
@@ -479,6 +537,7 @@ function auditRichText(db) {
     headingsColumns,
     footnotes,
     retainedOriginals: auditRetainedOriginals(db),
+    documents: auditDocuments(db),
   };
 }
 
@@ -559,6 +618,10 @@ function checkReport(report) {
       "retained original(s) whose hash does not match the stored body",
     );
   }
+
+  fail(report.documents.invalid.length, "document body(ies) that do not validate");
+  fail(report.documents.broken.length, "citation or identifier node(s) with a missing or unlinked row");
+  fail(report.documents.staleShadows.length, "plain-text shadow(s) that differ from their document");
 
   const warnings = [];
   if (t.markersInBlockquotes > 0) {
@@ -653,6 +716,20 @@ function formatReport(report) {
       );
     }
   }
+  const { checked, invalid, broken, staleShadows } = report.documents;
+  lines.push(
+    `Documents: ${checked} checked, ${invalid.length} invalid, ` +
+      `${broken.length} broken reference(s), ${staleShadows.length} stale shadow(s)`,
+  );
+  for (const d of invalid) {
+    lines.push(`  ${d.source} ${d.item_id} ${d.field} invalid at ${d.path || "(root)"}: ${d.reason}`);
+  }
+  for (const d of broken) {
+    lines.push(`  ${d.source} ${d.item_id} ${d.field} ${d.path} cites ${d.type} ${d.id}`);
+  }
+  for (const d of staleShadows) {
+    lines.push(`  ${d.source} ${d.item_id} ${d.field} shadow differs`);
+  }
   for (const fn of report.footnotes) {
     lines.push(
       `Footnotes ${fn.table}: ${fn.rows} row(s) on ${fn.parents} ${fn.type}(s), ` +
@@ -737,4 +814,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { SOURCES, countBody, auditRichText, auditRetainedOriginals, checkReport, formatReport, parseArgs, run };
+module.exports = { SOURCES, countBody, auditRichText, auditDocuments, auditRetainedOriginals, checkReport, formatReport, parseArgs, run };

@@ -313,3 +313,46 @@ describe("check-rich-text linter", () => {
     assert.equal(run(["--check"], db, () => {}), 0);
   });
 });
+
+describe("check-rich-text documents", () => {
+  const document = (...content) =>
+    JSON.stringify({ version: 1, blocks: [{ type: "paragraph", content }] });
+  const text = (value) => ({ type: "text", text: value });
+
+  function insertDocument(slug, body, plain) {
+    return insert(
+      "blog_posts",
+      ["slug", "blog_content", "blog_content_format", "blog_content_plain"],
+      [slug, body, "document", plain],
+    );
+  }
+
+  test("a linked citation with a matching shadow passes", () => {
+    const mlaId = insert("mla_sources", ["mla_book_title"], ["Book"]);
+    const blogId = insertDocument("b1", document(text("Cited."), { type: "mla", sourceId: mlaId }), "Cited.");
+    insert("blog_post_mla_sources", ["blog_post_id", "mla_source_id"], [blogId, mlaId]);
+    const report = auditRichText(db);
+    assert.equal(report.documents.checked, 1);
+    assert.deepStrictEqual(checkReport(report).failures, []);
+  });
+
+  test("unlinked and missing nodes, stale shadows and bad documents fail", () => {
+    const mlaId = insert("mla_sources", ["mla_book_title"], ["Book"]);
+    const unlinked = insertDocument(
+      "b1",
+      document(text("A."), { type: "mla", sourceId: mlaId }, { type: "identifier", identifierId: 999999 }),
+      "A.",
+    );
+    const stale = insertDocument("b2", document(text("New words.")), "Old words.");
+    const invalid = insertDocument("b3", "not json", "");
+    const report = auditRichText(db);
+    assert.deepStrictEqual(
+      report.documents.broken.map((b) => [b.item_id, b.type, b.id]),
+      [[unlinked, "mla", mlaId], [unlinked, "identifier", 999999]],
+    );
+    assert.deepStrictEqual(report.documents.staleShadows.map((s) => s.item_id), [stale]);
+    assert.deepStrictEqual(report.documents.invalid.map((i) => i.item_id), [invalid]);
+    assert.equal(run(["--check"], db, () => {}), 1);
+    assert.equal(run(["--audit"], db, () => {}), 0);
+  });
+});

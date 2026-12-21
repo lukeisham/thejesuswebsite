@@ -2,7 +2,9 @@
  * Renders a version-1 structured body document to safe HTML, and derives
  * its plain text and footnote list. The document is the storage contract
  * between the admin editor and this public renderer: no editor library,
- * library HTML or library model reaches the frontend.
+ * library HTML or library model reaches the frontend. content-markers.js
+ * calls it for document bodies, footnotes.js reads its footnote list, and
+ * verse-links.js links the verses in each text node.
  *
  * Every text run, caption, alt text and attribute is escaped here (JS-6).
  * Atomic MLA, identifier and footnote nodes resolve against the linked
