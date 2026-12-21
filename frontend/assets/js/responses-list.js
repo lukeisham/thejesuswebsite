@@ -22,6 +22,9 @@ const RETRY_ID = 'retry-load';
 const PAGE_SIZE = 20;
 const SCROLL_THRESHOLD = 300;
 
+// One entry holds the items with the paging state, so a restored list can keep
+// loading where it stopped. restoreFromCache() discards an entry of any other
+// shape, which a tab can still hold in sessionStorage.
 const STORAGE_KEY_ITEMS = 'responses_list_items';
 const STORAGE_KEY_SCROLL = 'responses_list_scroll';
 
@@ -99,7 +102,6 @@ async function loadPage() {
 
   allItems = [...allItems, ...pageItems];
   renderCards(pageItems);
-  cacheItems();
 
   if (pageItems.length < PAGE_SIZE || start + pageItems.length >= data.length) {
     hasMore = false;
@@ -113,6 +115,8 @@ async function loadPage() {
     $sentinel && ($sentinel.hidden = false);
     if (observer && $sentinel) observer.observe($sentinel);
   }
+  // After the paging state moves on, or a restore would append this page again.
+  cacheItems();
 }
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
@@ -179,7 +183,7 @@ function initInfiniteScroll() {
 
 function cacheItems() {
   try {
-    sessionStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(allItems));
+    sessionStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify({ items: allItems, currentPage, hasMore }));
     sessionStorage.setItem(STORAGE_KEY_SCROLL, String(window.scrollY));
   } catch { /* quota exceeded */ }
 }
@@ -194,15 +198,21 @@ function clearCachedItems() {
 function restoreFromCache() {
   try {
     const cached = sessionStorage.getItem(STORAGE_KEY_ITEMS);
-    if (cached) {
-      allItems = JSON.parse(cached);
-      hasMore = false;
-      $sentinel && ($sentinel.hidden = true);
+    const parsed = cached ? JSON.parse(cached) : null;
+    if (Array.isArray(parsed?.items) && parsed.currentPage) {
+      allItems = parsed.items;
+      currentPage = parsed.currentPage;
+      hasMore = parsed.hasMore;
       if ($grid) $grid.innerHTML = '';
       renderCards(allItems);
-      showState('end');
-      const total = allItems.length;
-      if ($end) $end.textContent = `All ${total} response${total !== 1 ? 's' : ''} loaded`;
+      if (hasMore) {
+        hideAllStates();
+        $sentinel && ($sentinel.hidden = false);
+      } else {
+        showState('end');
+        const total = allItems.length;
+        if ($end) $end.textContent = `All ${total} response${total !== 1 ? 's' : ''} loaded`;
+      }
       return true;
     }
   } catch { /* ignore */ }

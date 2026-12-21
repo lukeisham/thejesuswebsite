@@ -6,7 +6,7 @@
 
 import { getEvidence, readEmbeddedData } from "./api.js";
 import { html, raw } from "./utils/templates.js";
-import { getParams, pushState } from "./utils/router.js";
+import { getParams, isBackForwardVisit, pushState } from "./utils/router.js";
 import { showToast } from "./utils/toasts.js";
 import { formatItemsLoaded } from "./utils/format.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
@@ -27,6 +27,9 @@ const RETRY_ID = "retry-load";
 const PAGE_SIZE = 20;
 const SCROLL_THRESHOLD = 300;
 
+// One entry holds the items with the paging state and filters, so a restored
+// list keeps loading where it stopped. restoreFromCache() discards any other
+// shape, which a tab can still hold in sessionStorage.
 const STORAGE_KEY_ITEMS = "evidence_list_items";
 const STORAGE_KEY_SCROLL = "evidence_list_scroll";
 
@@ -162,7 +165,6 @@ async function loadPage() {
 
   allItems = [...allItems, ...pageItems];
   renderRows(pageItems);
-  cacheItems();
 
   if (pageItems.length < PAGE_SIZE || allItems.length >= total) {
     hasMore = false;
@@ -175,6 +177,8 @@ async function loadPage() {
     $sentinel.hidden = false;
     if (observer && $sentinel) observer.observe($sentinel);
   }
+  // After the paging state moves on, or a restore would fetch this page again.
+  cacheItems();
 }
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
@@ -277,8 +281,9 @@ function cacheItems() {
     sessionStorage.setItem(
       STORAGE_KEY_ITEMS,
       JSON.stringify({
-        version: Date.now(),
         items: allItems,
+        currentPage,
+        hasMore,
         // Tag the cache with the filter state it was built under (JS-6) so
         // restoreFromCache() can refuse a mismatched snapshot — e.g. back-
         // navigating from /evidence?timeline_era=Life to the unfiltered
@@ -311,8 +316,8 @@ function clearCachedItems() {
 
 /**
  * Silently fetch page 1 and replace the rendered list if the server
- * data differs from the current in-memory items.  Never shows loading
- * or error states — the cache already provides visible content.
+ * data differs from the embedded snapshot on screen. Never shows loading
+ * or error states, because the snapshot already provides visible content.
  */
 async function silentlyRefreshPage1() {
   try {
@@ -331,7 +336,17 @@ async function silentlyRefreshPage1() {
 
     const freshItems = data?.items || data || [];
     const freshTotal = data?.total ?? freshItems.length;
-    if (!Array.isArray(freshItems) || freshItems.length === 0) return;
+    if (!Array.isArray(freshItems)) return;
+
+    // Everything in the snapshot has been unpublished since the deploy.
+    if (freshItems.length === 0) {
+      allItems = [];
+      hasMore = false;
+      if ($list) $list.innerHTML = "";
+      clearCachedItems();
+      showState("empty");
+      return;
+    }
 
     // Only replace if the data actually changed
     if (
@@ -349,7 +364,6 @@ async function silentlyRefreshPage1() {
     allItems = freshItems;
     if ($list) $list.innerHTML = "";
     renderRows(allItems);
-    cacheItems();
 
     // Update pagination state from the fresh page-1 data
     if (freshItems.length < PAGE_SIZE || allItems.length >= freshTotal) {
@@ -364,6 +378,7 @@ async function silentlyRefreshPage1() {
       $sentinel && ($sentinel.hidden = false);
       if (observer && $sentinel) observer.observe($sentinel);
     }
+    cacheItems();
   } catch {
     /* network error — leave cached list in place */
   }
@@ -372,38 +387,27 @@ async function silentlyRefreshPage1() {
 function restoreFromCache() {
   try {
     const cached = sessionStorage.getItem(STORAGE_KEY_ITEMS);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      // A tab can still hold a bare array in sessionStorage, so accept both shapes.
-      const cachedItems = parsed.items || parsed;
-      // A cache with no `filters` key counts as unfiltered. It must still match
-      // the current URL's filters, parsed into activeFilters before this runs.
-      const cachedFilters = parsed.filters || {};
+    if (!cached) return false;
+    const parsed = JSON.parse(cached);
+    if (!Array.isArray(parsed?.items) || parsed.items.length === 0) return false;
+    if (!parsed.currentPage) return false;
+    // Back from a filtered URL to the unfiltered list must not show the
+    // filtered items.
+    if (!filtersEqual(parsed.filters, activeFilters)) return false;
 
-      if (!filtersEqual(cachedFilters, activeFilters)) {
-        // Cache was built under different filters than the current view —
-        // e.g. back-navigating from a filtered URL to the unfiltered list.
-        // Restoring it would show the wrong items, so fall through to a
-        // fresh live fetch instead.
-        return false;
-      }
-
-      if (cachedItems && cachedItems.length > 0) {
-        allItems = cachedItems;
-        if ($list) $list.innerHTML = "";
-        renderRows(allItems);
-        showState("end");
-        const total = allItems.length;
-        if ($end) $end.textContent = formatItemsLoaded(total);
-        $sentinel && ($sentinel.hidden = true);
-
-        // Always silently revalidate from page 1 — new items may have
-        // appeared anywhere in the list, not just after the cached window.
-        silentlyRefreshPage1();
-
-        return true;
-      }
+    allItems = parsed.items;
+    currentPage = parsed.currentPage;
+    hasMore = parsed.hasMore;
+    if ($list) $list.innerHTML = "";
+    renderRows(allItems);
+    if (hasMore) {
+      hideAllStates();
+      $sentinel && ($sentinel.hidden = false);
+    } else {
+      showState("end");
+      if ($end) $end.textContent = formatItemsLoaded(allItems.length);
     }
+    return true;
   } catch {
     /* ignore */
   }
@@ -484,9 +488,10 @@ function init() {
   const hasActiveFilters = Object.keys(activeFilters).length > 0;
 
   if (!hasActiveFilters) {
-    // Try restoring from cache first (back-navigation)
-    const restored = restoreFromCache();
+    // Back or Forward only: a new visit must not show a saved list.
+    const restored = isBackForwardVisit() && restoreFromCache();
     if (restored) {
+      initInfiniteScroll();
       restoreScrollPosition();
       return;
     }

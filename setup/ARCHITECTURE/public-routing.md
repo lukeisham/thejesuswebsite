@@ -15,7 +15,7 @@ Reads the page address and runs the sidebar and mobile menu on every public page
 | :-- | :-- | :-- |
 | `getParams`, `getSegment` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Collections |
 | `pushState` | `export` | Evidence and challenge pages |
-| `isBackForwardVisit` | `export` | Essay and response pages, Historiography pages, News and blog pages |
+| `isBackForwardVisit` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
 | `initSidebar`, `initHamburger` | `export` | Site chrome scripts |
 
 ## 3. Uses

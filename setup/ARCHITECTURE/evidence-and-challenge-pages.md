@@ -12,7 +12,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | Evidence and challenge fields such as `primary_verse`, `description`, `mla_sources` and `identifiers` | `service` | Public data access |
 | The common and technical names of the published manuscripts | `service` | Public data access |
 | Response fields such as `slug`, `response_title`, `response_author`, `response_date` and `created_at` of one challenge | `service` | Public data access |
-| The list saved under `evidence_list_items`, and the scroll position under `evidence_list_scroll` | `snapshot` | Browser session storage |
+| The list saved under `evidence_list_items`, and the scroll position under `evidence_list_scroll`. The saved list is read only on a Back or Forward visit; a new visit fetches the list again | `snapshot` | Browser session storage |
 | Filter chips, scrolling and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes
@@ -28,7 +28,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `getEvidence`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
-| `getParams`, `pushState`, `getSegment` | `export` | Public routing |
+| `getParams`, `pushState`, `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `renderRichText`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `bodyFromRecord`, `hydrateRichTextVideos`, `extractRichTextFigures`, `renderRichTextFigure`, `richTextPlainText`, `renderExcerpt` | `export` | Public text helpers |

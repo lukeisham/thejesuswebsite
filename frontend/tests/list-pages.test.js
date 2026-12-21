@@ -216,14 +216,60 @@ for (const [visit, fetches, shownSlug] of [["navigate", 1, "a-post"], ["back_for
       requests++;
       return { ok: true, status: 200, json: async () => [SAMPLE_ITEM] };
     };
-    storage.set("responses_list_items", JSON.stringify([{ ...SAMPLE_ITEM, slug: "gone" }]));
+    storage.set("responses_list_items", JSON.stringify({ items: [{ ...SAMPLE_ITEM, slug: "gone" }], currentPage: 1, hasMore: false }));
     await loadPage("responses-list.js");
     await settle();
     assert.equal(requests, fetches);
     assert.equal(elements.get("card-grid").children.length, 1);
-    assert.equal(JSON.parse(storage.get("responses_list_items"))[0].slug, shownSlug);
+    assert.equal(JSON.parse(storage.get("responses_list_items")).items[0].slug, shownSlug);
   });
 }
+
+// ── Paging after Back ────────────────────────────────────────────────────────
+
+const manyItems = (count) =>
+  Array.from({ length: count }, (_, i) => ({ ...SAMPLE_ITEM, slug: `item-${i}` }));
+
+test("responses-list keeps loading past the saved page after Back", async () => {
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => manyItems(25) });
+  storage.set("responses_list_items", JSON.stringify({ items: manyItems(20), currentPage: 2, hasMore: true }));
+  await loadPage("responses-list.js");
+  assert.equal(elements.get("scroll-sentinel").hidden, false);
+  observerCallback([{ isIntersecting: true }]);
+  await settle();
+  assert.equal(elements.get("card-grid").children.length, 25);
+  assert.equal(JSON.parse(storage.get("responses_list_items")).hasMore, false);
+});
+
+test("evidence-list restores every saved page and fetches the next one on scroll", async () => {
+  storage.set("evidence_list_items", JSON.stringify({ items: manyItems(40), currentPage: 3, hasMore: true, filters: {} }));
+  await loadPage("evidence-list.js");
+  await settle();
+  assert.equal(fetchedUrls.length, 0);
+  assert.equal(elements.get("evidence-list").children.length, 40);
+  observerCallback([{ isIntersecting: true }]);
+  await settle();
+  assert.equal(new URLSearchParams(fetchedUrls[0].split("?")[1]).get("page"), "3");
+});
+
+test("evidence-list ignores a saved list on a new visit", async () => {
+  navType = "navigate";
+  storage.set("evidence_list_items", JSON.stringify({ items: manyItems(40), currentPage: 3, hasMore: true, filters: {} }));
+  await loadPage("evidence-list.js");
+  await settle();
+  assert.equal(elements.get("evidence-list").children.length, 1);
+});
+
+test("evidence-list clears an embedded snapshot when nothing is published any more", async () => {
+  navType = "navigate";
+  fetchItems = [];
+  document.getElementById("evidence-list-data").textContent = JSON.stringify(manyItems(2));
+  await loadPage("evidence-list.js");
+  await settle();
+  assert.equal(elements.get("empty-state").hidden, false);
+  assert.equal(elements.get("evidence-list").children.length, 0);
+  assert.equal(storage.has("evidence_list_items"), false);
+});
 
 // ── List thumbnails ──────────────────────────────────────────────────────────
 // The standard: the registered thumbnail derivative where one exists, the
