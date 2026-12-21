@@ -32,6 +32,8 @@ const PICTURE_COLUMNS =
 // `caption` name the per-use columns beside the picture column, where the
 // record has them, so registration can backfill the canonical values.
 // Table and column names are constants here, never input (SQL-4).
+const EVIDENCE_COPY_FIELDS = ["thumbnail_path", "image_display_path"];
+
 const DEDICATED_SOURCES = [
   { type: "evidence", table: "evidence", title: "title", slug: "slug", fields: [
     { field: "image", alt: "image_alt", caption: "image_caption" },
@@ -85,7 +87,10 @@ const BODY_SOURCES = [
 const SORTS = {
   newest: "created_at DESC, id DESC",
   oldest: "created_at ASC, id ASC",
-  name: "image_path ASC, id ASC",
+  // The grid labels a picture by its file name, not its path, so the year and
+  // month folders must not order it. database/schema.sql indexes this exact
+  // expression.
+  name: "replace(image_path, rtrim(image_path, replace(image_path, '/', '')), '') COLLATE NOCASE ASC, id ASC",
 };
 
 const FILTERS = [
@@ -462,11 +467,32 @@ function listPictureUsages(picture, database = db) {
       : [picture],
   );
   const id = row ? row.id : null;
-  return usages.filter(
+  const matches = usages.filter(
     (usage) =>
       usage.unreadable ||
       (usage.path && paths.has(usage.path)) ||
       (id !== null && usage.picture_id === id),
+  );
+  return withoutEvidenceCopies(matches);
+}
+
+// An evidence record stores one picture three times: the main path and its two
+// derivative columns. The Pictures page counts places, so the derivative
+// columns are dropped where the main column is listed. A derivative column that
+// is listed alone stays, or the delete guard would miss a picture in use.
+function withoutEvidenceCopies(usages) {
+  const listed = new Set(
+    usages
+      .filter((usage) => usage.record_type === "evidence" && usage.field === "image")
+      .map((usage) => usage.record_id),
+  );
+  return usages.filter(
+    (usage) =>
+      !(
+        usage.record_type === "evidence" &&
+        EVIDENCE_COPY_FIELDS.includes(usage.field) &&
+        listed.has(usage.record_id)
+      ),
   );
 }
 

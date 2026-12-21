@@ -883,6 +883,7 @@ CREATE INDEX idx_analytics_page_visited_at ON analytics (page, visited_at);
 CREATE INDEX idx_pictures_created_at    ON pictures (created_at, id);
 CREATE INDEX idx_pictures_image_path    ON pictures (image_path);
 CREATE INDEX idx_pictures_content_hash  ON pictures (content_hash, id);
+CREATE INDEX idx_pictures_file_name     ON pictures (replace(image_path, rtrim(image_path, replace(image_path, '/', '')), '') COLLATE NOCASE, id);
 CREATE INDEX idx_pictures_missing_alt   ON pictures (created_at, id)
     WHERE is_decorative = 0 AND (alt IS NULL OR trim(alt) = '');
 CREATE INDEX idx_pictures_missing_caption ON pictures (created_at, id)

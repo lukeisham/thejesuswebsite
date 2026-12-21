@@ -393,3 +393,39 @@ describe("thumbnail reads", () => {
     }
   });
 });
+
+describe("picture name sort and usage places", () => {
+  test("sorts by file name across folders, ignoring case, through its index", () => {
+    const db = createTestDb();
+    for (const path of ["/uploads/2026/01/c.jpg", "/uploads/2026/02/A.jpg", "/uploads/b.jpg"]) {
+      pictureModel.createPicture({ image_path: path }, db);
+    }
+    assert.deepEqual(
+      pictureModel.listPictures({ sort: "name", database: db }).items.map((p) => p.image_path),
+      ["/uploads/2026/02/A.jpg", "/uploads/b.jpg", "/uploads/2026/01/c.jpg"],
+    );
+    const plan = db
+      .prepare(
+        "EXPLAIN QUERY PLAN SELECT id FROM pictures ORDER BY replace(image_path, rtrim(image_path, replace(image_path, '/', '')), '') COLLATE NOCASE ASC, id ASC",
+      )
+      .all();
+    assert.match(plan[0].detail, /idx_pictures_file_name/);
+  });
+
+  test("an evidence record counts once, and a lone derivative still counts", () => {
+    const db = createTestDb();
+    const picture = pictureModel.createPicture(
+      { image_path: "/uploads/p.jpg", thumb_path: "/uploads/p_thumb.jpg", display_path: "/uploads/p_720.jpg" },
+      db,
+    );
+    const add = db.prepare(
+      "INSERT INTO evidence (slug, title, image, thumbnail_path, image_display_path) VALUES (?, ?, ?, ?, ?)",
+    );
+    add.run("a", "A", "/uploads/p.jpg", "/uploads/p_thumb.jpg", "/uploads/p_720.jpg");
+    add.run("b", "B", null, "/uploads/p_thumb.jpg", null);
+    assert.deepEqual(
+      pictureModel.listPictureUsages(picture, db).map((u) => [u.record_id, u.field]),
+      [[1, "image"], [2, "thumbnail_path"]],
+    );
+  });
+});
