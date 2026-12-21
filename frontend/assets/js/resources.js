@@ -1,7 +1,8 @@
 /**
  * Resources list page: reads `key` URL param, fetches resources, and renders
  * them as `<section>` groups — one per subheading, each with its own
- * restarted `<ol>` numbering — with infinite scroll.
+ * restarted `<ol>` numbering — with infinite scroll. The list pages in
+ * frontend/resources/ load it (setup/ARCHITECTURE/about-and-resources-pages.md).
  *
  * @module resources
  */
@@ -336,7 +337,6 @@ function setPageTitle(key) {
 
   if ($title) $title.textContent = label;
 
-  // Update SEO
   setSEO({
     title: `${label} — Resources — The Jesus Website`,
     description: `Browse the curated, ranked list of ${label.toLowerCase()} resources.`,
@@ -401,10 +401,8 @@ function init() {
     return;
   }
 
-  // Set page title from key
   setPageTitle(activeKey);
 
-  // Load resources for this key
   loadResources(activeKey);
 }
 

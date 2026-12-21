@@ -116,6 +116,8 @@ export function buildManuscriptItemHtml(item, ordinal) {
     common && technical && technical !== common
       ? html`<div class="manuscript-technical">${technical}</div>`
       : "";
+  // Plain text: escape first, then link verses (ESV guide row 10). The entry
+  // click handler below skips links, so a verse link opens only its passage.
   const descriptionHTML = text(item.description)
     ? html`<p class="resource-description manuscript-description">
         ${raw(linkVerseReferences(escapeHTML(text(item.description))))}

@@ -1,5 +1,6 @@
 /**
- * Historiography detail page: identical flow to essay-detail.js.
+ * Historiography detail page. It follows the flow of essay-detail.js, so a
+ * fix to one usually belongs in both.
  * Fetches historiography article by slug, renders journal-article format,
  * and injects schema.org/ScholarlyArticle JSON-LD with additional `about` property.
  *
@@ -131,7 +132,6 @@ function renderTitleBlock(article) {
     $author.textContent = article.author || "";
   }
 
-  // Author bio (optional)
   if ($authorBio) {
     if (article.author_bio) {
       $authorBio.textContent = article.author_bio;
@@ -156,7 +156,6 @@ function renderTitleBlock(article) {
     }
   }
 
-  // DOI (optional)
   if ($doi) {
     if (article.doi) {
       $doi.textContent = `DOI: ${article.doi}`;
@@ -174,6 +173,7 @@ function renderAbstract(article) {
   }
   if ($abstract) $abstract.hidden = false;
   if ($abstractBody) {
+    // Abstract is plain text: escape first, then link verses (ESV guide row 10).
     $abstractBody.innerHTML = linkVerseReferences(escapeHTML(article.abstract));
   }
 }
@@ -247,7 +247,6 @@ function renderBibliography(article) {
     return;
   }
 
-  // Format each raw mla_sources row through the MLA formatter
   // Pair each citation with its row before dropping empties, so a source
   // that formats empty cannot shift later ids onto the wrong entry.
   const citations = article.bibliography

@@ -309,7 +309,6 @@ function zoomToStack(stack) {
 function setEraFilter(era) {
   activeEra = era;
 
-  // Update chip active states
   if (filtersEl) {
     filtersEl.querySelectorAll(".filter-chip").forEach((chip) => {
       const chipEra = chip.dataset.era;
@@ -321,7 +320,6 @@ function setEraFilter(era) {
     });
   }
 
-  // Apply visual filter
   if (era === "all") {
     clearFilteredOut();
   } else {

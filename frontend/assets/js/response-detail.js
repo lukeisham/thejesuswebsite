@@ -183,6 +183,7 @@ function renderAbstract(response) {
   }
   if ($abstract) $abstract.hidden = false;
   if ($abstractBody) {
+    // Abstract is plain text: escape first, then link verses (ESV guide row 10).
     $abstractBody.innerHTML = linkVerseReferences(escapeHTML(response.abstract));
   }
 }

@@ -137,7 +137,6 @@ function renderTitleBlock(essay) {
     }
   }
 
-  // Author bio (optional)
   if ($authorBio) {
     if (essay.author_bio) {
       $authorBio.textContent = essay.author_bio;
@@ -162,7 +161,6 @@ function renderTitleBlock(essay) {
     }
   }
 
-  // DOI (optional)
   if ($doi) {
     if (essay.doi) {
       $doi.textContent = `DOI: ${essay.doi}`;
@@ -180,6 +178,7 @@ function renderAbstract(essay) {
   }
   if ($abstract) $abstract.hidden = false;
   if ($abstractBody) {
+    // Abstract is plain text: escape first, then link verses (ESV guide row 10).
     $abstractBody.innerHTML = linkVerseReferences(escapeHTML(essay.abstract));
   }
 }
@@ -356,7 +355,6 @@ async function init() {
 
   applySEO(data);
 
-  // Two-column layout flag (optional)
   if (data.two_column && $body) {
     $body.classList.add("journal-body--two-column");
   }

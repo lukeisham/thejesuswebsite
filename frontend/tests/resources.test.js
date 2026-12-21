@@ -1,3 +1,5 @@
+// Smoke tests for assets/js/resources.js. The key list is read as text because
+// the module does not export it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
