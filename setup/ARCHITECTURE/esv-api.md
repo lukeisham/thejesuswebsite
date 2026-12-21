@@ -1,6 +1,6 @@
 # ESV verses
 
-Every Bible reference shows once, as a link to esv.org, and its text appears on hover or focus. A reader learns when esv.org cannot be reached.
+Every Bible reference shows once, as a link to esv.org. A reader learns when esv.org cannot be reached.
 
 ## 1. Receives
 
@@ -17,7 +17,7 @@ Every Bible reference shows once, as a link to esv.org, and its text appears on 
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `initEsvLinkGuard`, `initEsvVerseTooltip` | `export` | Site chrome scripts |
+| `initEsvLinkGuard` | `export` | Site chrome scripts |
 | `api/routes/esv.js` | `export` | API wiring |
 | `GET /esv/passage` | `route` | Public data access |
 | `api/lib/passage-reference.js` | `export` | Evidence records |
@@ -41,7 +41,7 @@ Guide tests: `api/tests/guide-esv-api.test.js` covers rows 1, 2, 3, 6, 7, 8, 9 a
 | :-- | :-- | :-- | :-- |
 | 1 | The browser reaches the ESV API only through `getEsvPassage()` (JS-5). No browser file names the upstream or holds `ESV_API_KEY` | Public data access | The key is public, and the page still works |
 | 2 | Each Bible reference appears once, as a link to esv.org. No shipped file carries a data-esv-ref element or loads esv_verse.js | Evidence and challenge pages, About and resources pages, Public text helpers | A page prints the reference twice, or the reader has no link to esv.org |
-| 3 | `frontend/assets/js/main.js` imports and calls `initEsvLinkGuard()` and `initEsvVerseTooltip()`, so each page that loads it has both. No page script wires an ESV link itself | Site chrome scripts | A page loses the tooltip or the unreachable notice |
+| 3 | `frontend/assets/js/main.js` imports and calls `initEsvLinkGuard()`, so each page that loads it has the unreachable notice. It does not import or call `initEsvVerseTooltip()`, so verses show no ESV text. No page script wires an ESV link itself | Site chrome scripts | A page loses the unreachable notice, or a hover fetches ESV text |
 | 4 | The tooltip fetches a passage with `getEsvPassage()` only on hover or keyboard focus of an ESV link, once for each reference for the page's life. While loading, and after a failure or offline, it shows no tooltip | Public data access | A page load spends ESV API calls, or a failed hover shows an empty box |
 | 5 | The link guard never delays or cancels a click while the browser is online; it probes esv.org beside the click. Offline it cancels the click. A failed probe shows the unreachable toast, one at a time | Deploy and server, Public DOM helpers | The browser blocks a late new tab, or a failed click is silent |
 | 6 | Both page policy strings allow the browser to probe `https://www.esv.org` through `connect-src 'self' https://www.esv.org` in `deploy/nginx-http.conf` and `api/middleware/security-headers.js` | Deploy and server | The browser blocks the probe in production, and no toast appears |
