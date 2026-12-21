@@ -1,10 +1,11 @@
 // Smoke tests for assets/js/utils/esv-verse-tooltip.js. The real module runs in
-// a small VM over a fake DOM and a stubbed getEsvPassage (TEST-8), so no
-// network is touched. The unreachable toast is the real guard helper.
+// a small VM over a fake DOM and a fake fetch (TEST-8), so no network is
+// touched. The real getEsvPassage() reads the fake response. The unreachable
+// toast is the real guard helper.
 //
 // Run with: node --test frontend/tests/esv-verse-tooltip.test.js
 
-const { test, describe, before } = require("node:test");
+const { test, describe, before, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -17,10 +18,19 @@ const tooltipSource = fs.readFileSync(TOOLTIP, "utf8");
 const guardSource = fs.readFileSync(GUARD, "utf8");
 
 let ESV_ORIGIN;
+let getEsvPassage;
 before(async () => {
   ({ ESV_ORIGIN } = await import(
     pathToFileURL(path.resolve(__dirname, "../assets/js/utils/verse-links.js")).href
   ));
+  ({ getEsvPassage } = await import(
+    pathToFileURL(path.resolve(__dirname, "../assets/js/api.js")).href
+  ));
+});
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
 });
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -165,7 +175,7 @@ function loadTooltip(sandbox) {
   return sandbox.exports.initEsvVerseTooltip;
 }
 
-function setup({ online = true, passage } = {}) {
+function setup({ online = true, fetchFails = false } = {}) {
   const document = makeDocument();
   const timers = makeTimers();
   const toastCalls = [];
@@ -175,11 +185,20 @@ function setup({ online = true, passage } = {}) {
   };
   const showEsvUnreachable = loadShowUnreachable(document, showToast, timers);
   const calls = [];
-  const getEsvPassage = async (reference) => {
-    calls.push(reference);
-    return passage
-      ? passage(reference)
-      : { data: { text: "In the beginning..." }, error: null };
+  globalThis.fetch = async (url) => {
+    const parsed = new URL(String(url), "https://example.test");
+    calls.push(parsed.searchParams.get("q"));
+    if (fetchFails) {
+      return { status: 502, ok: false, json: async () => ({ error: "Upstream failed" }) };
+    }
+    return {
+      status: 200,
+      ok: true,
+      json: async () => ({
+        reference: "John 3:16",
+        text: "In the beginning...",
+      }),
+    };
   };
   const sandbox = {
     document,
@@ -258,9 +277,7 @@ describe("esv-verse-tooltip", () => {
   });
 
   test("a fetch error shows no tooltip and one toast", async () => {
-    const { listeners, toastCalls, document } = setup({
-      passage: () => ({ data: null, error: "Network error" }),
-    });
+    const { listeners, toastCalls, document } = setup({ fetchFails: true });
     const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
 
     listeners.focusin({ target: link });
