@@ -131,7 +131,7 @@ const MAP_STAMPS = {
   galilee: { sha: "f18aeedfc1387feb", v: 7 },
   jerusalem: { sha: "72712434e9e58d99", v: 9 },
   judea: { sha: "0f639dc3b6163949", v: 6 },
-  levant: { sha: "6773b85e20bdc645", v: 7 },
+  levant: { sha: "e493a3a2e9749cb0", v: 8 },
   "roman-empire": { sha: "bd0ad98d98330dae", v: 6 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";

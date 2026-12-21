@@ -66,6 +66,7 @@ const MAP_FURNITURE = {
       rows: [
         { symbol: { kind: "area", base: LAND, fill: "#C9A28F", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: ["Tetrarchy of Herod Antipas", "(Galilee and Perea)"] },
         { symbol: { kind: "area", base: LAND, fill: "#9DAE8F", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: "Tetrarchy of Philip" },
+        { symbol: { kind: "area", base: LAND, fill: "#A9A0BC", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: "Tetrarchy of Lysanias" },
         { symbol: { kind: "area", base: LAND, fill: "#D8C08A", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: "Nabatean kingdom" },
         { symbol: { kind: "area", fill: LAND, stroke: "#B3A28E", width: 0.6 }, label: "Under direct Roman rule" },
         { symbol: { kind: "line", stroke: "#B3A28E", width: 1.1, dash: "5,3", cap: "round" }, label: "Boundary of a realm" },

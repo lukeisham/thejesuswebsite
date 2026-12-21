@@ -8,6 +8,8 @@
      Dead Sea at its first-century level, about 390 m below sea level, as on the Judea map;
      Sea of Galilee shore from SRTM; Lake Huleh at its size before drainage. Ranges placed on
      their ridges from SRTM. Galilee's northern border as on the Galilee map.
+     Abilene (Luke 3:1) on the Barada valley and the eastern slopes of the Anti-Lebanon, west of
+     Damascus; Philip's tetrarchy includes the Iturean district of Paneas and Mount Hermon.
      The art below is drawn by hand. The furniture block at the end is not: see docs/maps/README.md. -->
 <defs>
 <filter id="parchment-texture">
@@ -28,7 +30,9 @@
 <polygon points="241.1,756.3 292.5,722.5 325,731.3 356.4,743.7 375.3,692.5 398.4,691.3 414.1,662.5 429.8,643.7 429.8,600.0 445.5,568.7 456,552.5 482.2,556.3 508.4,552.5 670.9,552.5 670.9,1062.5 288.3,1062.5 288.3,1000.0 283.1,912.5 256.8,837.5" fill="#D8C08A" fill-opacity="0.22"/>
 <polygon points="379.5,500.0 380.5,513.7 372.2,517.5 370.1,525.0 373.2,535.0 374.3,543.8 366.9,547.5 343.9,552.5 330.2,547.5 326.1,541.9 328.1,541.9 336.3,514.2 339.1,510.1 343.3,506.2 354.1,499.5 364.1,491.2 368,489.5 379.5,489.5" fill="#C9A28F" fill-opacity="0.22"/>
 <polygon points="374.3,575.0 385.8,577.5 390,593.8 400.5,602.5 403.6,618.8 398.4,637.5 396.3,656.2 398.4,675.0 398.4,691.3 375.3,692.5 375.3,672.5 373.2,653.8 372.2,637.5 373.2,618.8 372.2,597.5" fill="#C9A28F" fill-opacity="0.22"/>
-<polygon points="379.5,470.0 393.1,462.5 419.3,458.8 445.5,452.5 477,462.5 508.4,493.8 508.4,552.5 482.2,556.3 456,552.5 429.8,553.8 414.1,535.0 398.4,525.0 383.7,520.0 380.5,513.7 379.5,500.0 379.5,481.3" fill="#9DAE8F" fill-opacity="0.22"/>
+<polygon points="379.5,470.0 383.7,460.0 394.2,450.0 404.7,443.8 416.2,448.8 429.8,453.8 445.5,452.5 477,462.5 508.4,493.8 508.4,552.5 482.2,556.3 456,552.5 429.8,553.8 414.1,535.0 398.4,525.0 383.7,520.0 380.5,513.7 379.5,500.0 379.5,481.3" fill="#9DAE8F" fill-opacity="0.22"/>
+
+<polygon points="413.0,430.0 416.2,417.5 421.4,405.0 431.9,392.5 442.4,390.0 453.9,395.0 452.9,412.5 444.5,425.0 431.9,432.5 421.4,435.0" fill="#A9A0BC" fill-opacity="0.22"/>
 </g>
 <g id="relief">
 <ellipse cx="411.5" cy="378.1" rx="74" ry="7" transform="rotate(-62.7 411.5 378.1)" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
@@ -67,7 +71,8 @@
 <g id="geo-boundaries" fill="none" stroke="#B3A28E" stroke-width="1.1" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#land-clip)">
 <polygon points="379.5,500.0 380.5,513.7 372.2,517.5 370.1,525.0 373.2,535.0 374.3,543.8 366.9,547.5 343.9,552.5 330.2,547.5 326.1,541.9 328.1,541.9 336.3,514.2 339.1,510.1 343.3,506.2 354.1,499.5 364.1,491.2 368,489.5 379.5,489.5"/>
 <polygon points="374.3,575.0 385.8,577.5 390,593.8 400.5,602.5 403.6,618.8 398.4,637.5 396.3,656.2 398.4,675.0 398.4,691.3 375.3,692.5 375.3,672.5 373.2,653.8 372.2,637.5 373.2,618.8 372.2,597.5"/>
-<polygon points="379.5,470.0 393.1,462.5 419.3,458.8 445.5,452.5 477,462.5 508.4,493.8 508.4,552.5 482.2,556.3 456,552.5 429.8,553.8 414.1,535.0 398.4,525.0 383.7,520.0 380.5,513.7 379.5,500.0 379.5,481.3"/>
+<polygon points="379.5,470.0 383.7,460.0 394.2,450.0 404.7,443.8 416.2,448.8 429.8,453.8 445.5,452.5 477,462.5 508.4,493.8 508.4,552.5 482.2,556.3 456,552.5 429.8,553.8 414.1,535.0 398.4,525.0 383.7,520.0 380.5,513.7 379.5,500.0 379.5,481.3"/>
+<polygon points="413.0,430.0 416.2,417.5 421.4,405.0 431.9,392.5 442.4,390.0 453.9,395.0 452.9,412.5 444.5,425.0 431.9,432.5 421.4,435.0"/>
 <polyline points="241.1,756.3 292.5,722.5 325,731.3 356.4,743.7 375.3,692.5 398.4,691.3 414.1,662.5 429.8,643.7 429.8,600.0 445.5,568.7 456,552.5 482.2,556.3 508.4,552.5"/>
 <polyline points="283.1,912.5 256.8,837.5 241.1,756.3"/>
 </g>
@@ -210,7 +215,7 @@
 <text x="437" y="582" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="normal" font-weight="normal" letter-spacing="0.2em" fill="#8B7D6B">DECAPOLIS</text>
 <text x="370.1" y="412.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.2em" fill="#8B7D6B" transform="rotate(-68 370.1 412.5)">PHOENICIA</text>
 <text x="431.9" y="352.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.2em" fill="#8B7D6B" transform="rotate(-59.6 431.9 352.5)">ITUREA</text>
-<text x="418" y="438" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.1em" fill="#8B7D6B">ABILENE</text>
+<text x="433" y="414" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.1em" fill="#8B7D6B">ABILENE</text>
 <text x="414.1" y="491.2" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.1em" fill="#8B7D6B">GAULANITIS</text>
 <text x="455" y="512.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.2em" fill="#8B7D6B">BATANEA</text>
 <text x="492" y="470" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="normal" font-weight="normal" letter-spacing="0.2em" fill="#8B7D6B" transform="rotate(-27.5 492 470)">TRACHONITIS</text>
@@ -263,8 +268,8 @@
 </g>
 <rect x="12" y="12" width="605" height="976" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="597" height="968" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
-<g id="map-key" transform="translate(429 656.5)">
-<rect x="0" y="0" width="176" height="319.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<g id="map-key" transform="translate(429 642.5)">
+<rect x="0" y="0" width="176" height="333.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="88" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text>
 <text x="159" y="15" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="bold" fill="#8B7D6B">N</text><polygon points="159,17 154,23.5 164,23.5" fill="#8B7D6B"/><polygon points="159,30 154,23.5 164,23.5" fill="#B8A68E"/>
 <line x1="9" y1="31" x2="167" y2="31" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
@@ -273,42 +278,44 @@
 <text x="43" y="57.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">(Galilee and Perea)</text>
 <rect x="9" y="63" width="26" height="10" fill="#F1EDE4"/><rect x="9" y="63" width="26" height="10" fill="#9DAE8F" fill-opacity="0.22" stroke="#B3A28E" stroke-width="0.6"/>
 <text x="43" y="71.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Tetrarchy of Philip</text>
-<rect x="9" y="77" width="26" height="10" fill="#F1EDE4"/><rect x="9" y="77" width="26" height="10" fill="#D8C08A" fill-opacity="0.22" stroke="#B3A28E" stroke-width="0.6"/>
-<text x="43" y="85.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Nabatean kingdom</text>
-<rect x="9" y="91" width="26" height="10" fill="#F1EDE4" stroke="#B3A28E" stroke-width="0.6"/>
-<text x="43" y="99.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Under direct Roman rule</text>
-<line x1="9" y1="110" x2="35" y2="110" fill="none" stroke="#B3A28E" stroke-width="1.1" stroke-dasharray="5,3" stroke-linecap="round"/>
-<text x="43" y="113.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Boundary of a realm</text>
-<line x1="9" y1="124" x2="35" y2="124" fill="none" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="2,4" stroke-linecap="round"/>
-<text x="43" y="127.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">District boundary</text>
-<line x1="9" y1="138" x2="35" y2="138" fill="none" stroke="#A89680" stroke-width="1.5" stroke-dasharray="6,4"/>
-<text x="43" y="141.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Main road</text>
-<line x1="9" y1="152" x2="35" y2="152" fill="none" stroke="#A89680" stroke-width="1" stroke-dasharray="4,3" stroke-linecap="round"/>
-<text x="43" y="155.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Other road</text>
-<line x1="9" y1="166" x2="35" y2="166" fill="none" stroke="#9FB0B6" stroke-width="1.2" stroke-linecap="round"/>
-<text x="43" y="169.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">River</text>
-<rect x="9" y="175" width="26" height="10" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="1"/>
-<text x="43" y="183.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Lake</text>
-<ellipse cx="22" cy="194" rx="12" ry="5" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
-<text x="43" y="197.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Mountain or range</text>
-<circle cx="22" cy="208" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/><circle cx="22" cy="208" r="1.4" fill="#5C4E3D"/>
-<text x="43" y="211.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Chief city</text>
-<circle cx="22" cy="222" r="2.2" fill="#7A6B5D"/>
-<text x="43" y="225.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Town</text>
-<circle cx="22" cy="236" r="1.7" fill="#7A6B5D"/>
-<text x="43" y="239.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Smaller town or site</text>
-<line x1="9" y1="247" x2="167" y2="247" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<text x="9" y="259" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Scale · 50 km ≈ 31 mi</text>
-<rect x="33" y="263" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
-<rect x="44.2" y="263" width="11.2" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
-<rect x="55.5" y="263" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
-<rect x="66.7" y="263" width="11.2" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
-<rect x="78" y="263" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
-<text x="93.2" y="268.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">50 km</text>
-<line x1="9" y1="280" x2="167" y2="280" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<text x="9" y="293.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After C. F. Kent, Palestine in the</text>
-<text x="9" y="303" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Time of Jesus (1912). Coast: Natural Earth.</text>
-<text x="9" y="312.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Boundaries approximate.</text>
+<rect x="9" y="77" width="26" height="10" fill="#F1EDE4"/><rect x="9" y="77" width="26" height="10" fill="#A9A0BC" fill-opacity="0.22" stroke="#B3A28E" stroke-width="0.6"/>
+<text x="43" y="85.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Tetrarchy of Lysanias</text>
+<rect x="9" y="91" width="26" height="10" fill="#F1EDE4"/><rect x="9" y="91" width="26" height="10" fill="#D8C08A" fill-opacity="0.22" stroke="#B3A28E" stroke-width="0.6"/>
+<text x="43" y="99.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Nabatean kingdom</text>
+<rect x="9" y="105" width="26" height="10" fill="#F1EDE4" stroke="#B3A28E" stroke-width="0.6"/>
+<text x="43" y="113.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Under direct Roman rule</text>
+<line x1="9" y1="124" x2="35" y2="124" fill="none" stroke="#B3A28E" stroke-width="1.1" stroke-dasharray="5,3" stroke-linecap="round"/>
+<text x="43" y="127.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Boundary of a realm</text>
+<line x1="9" y1="138" x2="35" y2="138" fill="none" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="2,4" stroke-linecap="round"/>
+<text x="43" y="141.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">District boundary</text>
+<line x1="9" y1="152" x2="35" y2="152" fill="none" stroke="#A89680" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="43" y="155.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Main road</text>
+<line x1="9" y1="166" x2="35" y2="166" fill="none" stroke="#A89680" stroke-width="1" stroke-dasharray="4,3" stroke-linecap="round"/>
+<text x="43" y="169.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Other road</text>
+<line x1="9" y1="180" x2="35" y2="180" fill="none" stroke="#9FB0B6" stroke-width="1.2" stroke-linecap="round"/>
+<text x="43" y="183.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">River</text>
+<rect x="9" y="189" width="26" height="10" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="1"/>
+<text x="43" y="197.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Lake</text>
+<ellipse cx="22" cy="208" rx="12" ry="5" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<text x="43" y="211.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Mountain or range</text>
+<circle cx="22" cy="222" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/><circle cx="22" cy="222" r="1.4" fill="#5C4E3D"/>
+<text x="43" y="225.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Chief city</text>
+<circle cx="22" cy="236" r="2.2" fill="#7A6B5D"/>
+<text x="43" y="239.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Town</text>
+<circle cx="22" cy="250" r="1.7" fill="#7A6B5D"/>
+<text x="43" y="253.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Smaller town or site</text>
+<line x1="9" y1="261" x2="167" y2="261" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<text x="9" y="273" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Scale · 50 km ≈ 31 mi</text>
+<rect x="33" y="277" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="44.2" y="277" width="11.2" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="55.5" y="277" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="66.7" y="277" width="11.2" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="78" y="277" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<text x="93.2" y="282.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">50 km</text>
+<line x1="9" y1="294" x2="167" y2="294" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<text x="9" y="307.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After C. F. Kent, Palestine in the</text>
+<text x="9" y="317" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Time of Jesus (1912). Coast: Natural Earth.</text>
+<text x="9" y="326.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Boundaries approximate.</text>
 </g>
 <rect x="227.5" y="930" width="174" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="314.5" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">The Levant</text>
