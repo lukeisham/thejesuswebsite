@@ -84,6 +84,16 @@ describe("check-pictures audit and check", () => {
     assert.equal(check.exitCode, 1);
   });
 
+  // The uploads folder is kept in git by a placeholder, which no record names.
+  test("a dot file is not an upload: it is never an orphan and apply keeps it", async () => {
+    writeFile("/uploads/.gitkeep", "");
+
+    const audit = await run("audit");
+    assert.deepEqual(audit.findings.orphan_files, []);
+    await run("apply", { approved: true });
+    assert.equal(exists("/uploads/.gitkeep"), true);
+  });
+
   test("metadata gaps and duplicate hashes are warnings, not failures", async () => {
     await writePicture("/uploads/2026/01/a.jpg");
     await writePicture("/uploads/2026/01/a_thumb.jpg", 80, 40);

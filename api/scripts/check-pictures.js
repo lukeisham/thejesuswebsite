@@ -94,7 +94,10 @@ function fileFor(uploadsRoot, storedPath) {
   return path.join(uploadsRoot, storedPath.slice("/uploads/".length).split(/[?#]/)[0]);
 }
 
-/** Every file under the uploads root, as stored `/uploads/...` paths. */
+/**
+ * Every upload under the uploads root, as stored `/uploads/...` paths. Dot
+ * files (.gitkeep) are not uploads: listed here, --apply would remove them.
+ */
 function listUploadFiles(uploadsRoot) {
   const found = [];
   const walk = (dir) => {
@@ -105,6 +108,7 @@ function listUploadFiles(uploadsRoot) {
       return;
     }
     for (const entry of entries) {
+      if (entry.name.startsWith(".")) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (entry.isFile()) {
