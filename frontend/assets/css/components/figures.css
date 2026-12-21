@@ -124,8 +124,9 @@ figcaption .fig-number {
    figure-orientation.js runs or if it fails (JS-2). Keep both img
    dimensions `auto` with only max-width/max-height caps: the browser then
    picks the cap that binds and derives the other side from the image's
-   ratio. A definite `width` breaks this. The browser clips the height to
-   the cap but keeps the width, and `object-fit: fill` stretches the image.
+   ratio. A definite `width` breaks this. The height cap belongs on the
+   picture, not the figure: max-height or overflow on the figure clips the
+   figcaption beneath the picture.
 
    figure-orientation.js adds figure--portrait/--landscape/--square, which
    the height-bound rules below read. Never combine this box with the
@@ -135,8 +136,6 @@ figcaption .fig-number {
 figure.figure-standard {
   width: fit-content;
   max-width: 100%;
-  max-height: var(--figure-standard-height);
-  overflow: hidden;
   margin-inline: auto;
 }
 
@@ -148,6 +147,7 @@ figure.figure-standard {
      page, set by evidence-detail.js and kept by figure-orientation.js). */
   max-width: var(--figure-standard-width);
   height: auto;
+  max-height: var(--figure-standard-height);
 }
 
 /* Height-bound pictures are clamped by max-height on phones. Their width must
@@ -158,21 +158,19 @@ figure.figure-standard {
   width: auto;
 }
 
-/* The caption's unwrapped width also feeds the figure's `fit-content`
-   width. Without this cap, a long caption makes a portrait figure wider
-   than its picture. */
+/* The picture sets the figure's `fit-content` width. Giving the caption no
+   preferred width, then stretching it to the figure, keeps a long caption
+   from widening a portrait figure past its picture. */
 .figure-standard figcaption {
   max-width: var(--figure-standard-width);
+  width: 0;
+  min-width: 100%;
 }
 
 @media (max-width: 767px) {
-  figure.figure-standard {
-    max-height: none;
-    overflow: visible;
-  }
-
   .figure-standard img {
     max-width: 100%;
+    max-height: none;
   }
 
   .figure-standard.figure--portrait img,
