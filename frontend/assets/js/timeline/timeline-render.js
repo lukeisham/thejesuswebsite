@@ -405,7 +405,12 @@ function layoutEraMarkersHorizontal(inner) {
  */
 function layoutPeriods(groupedEvents, options) {
   const periods = [];
-  for (const [period, positions] of computeDotPositions(groupedEvents, BASE_PX_PER_PERIOD, options)) {
+  // A staircase run walks this list in order; the admin renderer passes its copy
+  // of the same periods (guide row 9), or the editor ends a run in another place.
+  for (const [period, positions] of computeDotPositions(groupedEvents, {
+    periodOrder: TIMELINE_PERIODS,
+    columns: options,
+  })) {
     const index = getPeriodIndex(period);
     if (index < 0) {
       console.warn("timeline-render: skipping a period that is not in TIMELINE_PERIODS", { period });

@@ -1,5 +1,4 @@
-// Guide test for setup/ARCHITECTURE/visual-placement.md ("Cross-module behaviour", rows 1 to 4).
-//
+// Guide test for setup/ARCHITECTURE/visual-placement.md ("Cross-module behaviour", rows 1 to 4, 6 and 7).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each failure message names
@@ -217,4 +216,61 @@ describe(`${GUIDE} bridge rule (exports): readers use only what a bridge exports
       }
     });
   }
+});
+
+// ── Placement rows: both renderers pass their period list and the pitch matches ─
+
+describe(`${GUIDE} row 6: both renderers pass their period list to computeDotPositions`, () => {
+  const RENDERERS = [
+    {
+      file: "frontend/assets/js/timeline/timeline-render.js",
+      periodOrder: /computeDotPositions\s*\([^;]*periodOrder\s*:\s*TIMELINE_PERIODS\b/,
+      names: "TIMELINE_PERIODS",
+    },
+    {
+      file: "admin/assets/js/admin-timeline/timeline-events.js",
+      periodOrder:
+        /computeDotPositions\s*\([^;]*periodOrder\s*:\s*window\.AdminTimelineGeometry\.TIMELINE_PERIODS\b/,
+      names: "window.AdminTimelineGeometry.TIMELINE_PERIODS",
+    },
+  ];
+
+  for (const { file, periodOrder, names } of RENDERERS) {
+    test(`${file} passes ${names} as periodOrder`, () => {
+      const code = blankComments(read(file));
+      const match = periodOrder.exec(code);
+      const callAt = code.indexOf("computeDotPositions");
+      assert.ok(
+        match,
+        `${GUIDE} row 6: ${file}:${callAt >= 0 ? lineOf(code, callAt) : 1} must pass its period list as periodOrder to computeDotPositions, ` +
+          `or a staircase run ends at a different period than on the other side.`,
+      );
+    });
+  }
+});
+
+describe(`${GUIDE} row 7: DOT_PITCH_PX equals --timeline-hit-cap`, () => {
+  test("the pitch constant and the hit-cap token have the same value", () => {
+    const placementFile = "frontend/assets/js/cluster-logic/cluster-placement.js";
+    const cssFile = "frontend/assets/css/base/variables.css";
+    const placement = blankComments(read(placementFile));
+    const css = read(cssFile);
+    const pitch = /const\s+DOT_PITCH_PX\s*=\s*(\d+(?:\.\d+)?)\s*;/.exec(placement);
+    const cap = /--timeline-hit-cap\s*:\s*(\d+(?:\.\d+)?)px\s*;/.exec(css);
+
+    assert.ok(
+      pitch,
+      `${GUIDE} row 7: ${placementFile}:1 has no const DOT_PITCH_PX. The guide row names that constant.`,
+    );
+    assert.ok(
+      cap,
+      `${GUIDE} row 7: ${cssFile}:1 has no --timeline-hit-cap token. The guide row names that token.`,
+    );
+    assert.equal(
+      Number(pitch[1]),
+      Number(cap[1]),
+      `${GUIDE} row 7: ${placementFile}:${lineOf(placement, pitch.index)} DOT_PITCH_PX is ${pitch[1]}, ` +
+        `but ${cssFile}:${lineOf(css, cap.index)} --timeline-hit-cap is ${cap[1]}px. They must be the same value.`,
+    );
+  });
 });

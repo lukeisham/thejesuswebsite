@@ -254,7 +254,7 @@
 
     --timeline-dot-size: 10px;
     --timeline-hit-area: 44px;
-    /* equals the compact-tier SPACING in cluster-placement.js */
+    /* equals DOT_PITCH_PX in cluster-placement.js */
     --timeline-hit-cap: 12px;
     --timeline-label-max-width: 100px;
     --timeline-label-max-width-truncated: 76px;

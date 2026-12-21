@@ -216,14 +216,17 @@ Events.renderEvents = function () {
   syncPeriodLayout(eventsByPeriod);
 
   // Density tiers compare against the effective px-per-period: the base scale
-  // times the current zoom. Placement spacing uses the base scale.
+  // times the current zoom.
   const effectivePx = window.AdminTimelineZoom
     ? window.AdminTimelineZoom.effectivePxPerPeriod()
     : basePx;
 
+  // The public renderer passes its TIMELINE_PERIODS (timeline-data.js, the same
+  // list as timeline-geometry.js; guide row 9). A different list here would end
+  // a staircase run in the editor but not on the public page.
   const positionsByPeriod = window.AdminTimelineClusterPlacement.computeDotPositions(
     eventsByPeriod,
-    basePx,
+    { periodOrder: window.AdminTimelineGeometry.TIMELINE_PERIODS },
   );
   const densityTier = window.AdminTimelineClusterDensity.getClusterDensity(
     null,

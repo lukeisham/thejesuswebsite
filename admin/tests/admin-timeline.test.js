@@ -536,68 +536,80 @@ describe("cluster density tiers", function () {
 describe("dot placement", function () {
   const placeDots =
     axisSandbox.window.AdminTimelineClusterPlacement.computeDotPositions;
+  const TIMELINE_PERIODS =
+    axisSandbox.window.AdminTimelineGeometry.TIMELINE_PERIODS;
+  const DOT_PITCH =
+    axisSandbox.window.AdminTimelineOffsets.boxPixelsToCrossAxisPixels(12);
 
   // The canonical function takes and returns a Map (period -> events).
-  function computeDotPositions(groupedObject, pxPerPeriod) {
-    return placeDots(new Map(Object.entries(groupedObject)), pxPerPeriod);
+  function computeDotPositions(groupedObject) {
+    return placeDots(new Map(Object.entries(groupedObject)), {
+      periodOrder: TIMELINE_PERIODS,
+    });
   }
 
   test("single event per period — y offset is 0", function () {
-    var grouped = { PreIncarnation: [{ id: 1, title: "Test" }] };
-    var result = computeDotPositions(grouped, 80);
+    var grouped = {
+      PreIncarnation: [{ id: 1, primary_verse: "John 3:16", title: "Test" }],
+    };
+    var result = computeDotPositions(grouped);
     var positions = result.get("PreIncarnation");
     assert.equal(positions.length, 1);
     assert.equal(positions[0].yOffset, 0);
     assert.equal(positions[0].xFan, 0);
   });
 
-  test("two events in same period — stacked vertically", function () {
-    var grouped = { PreIncarnation: [{ id: 1 }, { id: 2 }] };
-    var result = computeDotPositions(grouped, 80);
+  test("two events of one book — a column grows up from the spine", function () {
+    var grouped = {
+      PreIncarnation: [
+        { id: 1, primary_verse: "John 3:16" },
+        { id: 2, primary_verse: "John 1:1" },
+      ],
+    };
+    var result = computeDotPositions(grouped);
     var positions = result.get("PreIncarnation");
     assert.equal(positions.length, 2);
-    // normal spacing is 16, so offsets are -8 and +8
-    assert.equal(positions[0].yOffset, -8);
-    assert.equal(positions[1].yOffset, 8);
+    assert.equal(positions[0].event.id, 2);
+    assert.equal(positions[0].yOffset, 0);
+    assert.equal(positions[1].event.id, 1);
+    assert.equal(positions[1].yOffset, -DOT_PITCH);
   });
 
-  test("no overlaps at any tier", function () {
+  test("a book column gives every dot its own offset", function () {
     var grouped = {
-      PreIncarnation: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }],
+      PreIncarnation: [
+        { id: 1, primary_verse: "John 1:1" },
+        { id: 2, primary_verse: "John 1:2" },
+        { id: 3, primary_verse: "John 1:3" },
+        { id: 4, primary_verse: "John 1:4" },
+        { id: 5, primary_verse: "John 1:5" },
+      ],
     };
-    var scales = [30, 55, 80, 119, 120, 200];
-    for (var s = 0; s < scales.length; s++) {
-      var result = computeDotPositions(grouped, scales[s]);
-      var positions = result.get("PreIncarnation");
-      assert.equal(
-        positions.length,
-        5,
-        "should have 5 positions at scale " + scales[s],
-      );
-      // Verify all y offsets are unique
-      var offsets = positions.map(function (p) {
-        return p.yOffset;
-      });
-      var unique = [];
-      for (var o = 0; o < offsets.length; o++) {
-        assert.ok(
-          unique.indexOf(offsets[o]) === -1,
-          "duplicate offset at scale " + scales[s],
-        );
-        unique.push(offsets[o]);
-      }
-    }
+    var result = computeDotPositions(grouped);
+    var positions = result.get("PreIncarnation");
+    assert.equal(positions.length, 5);
+    var offsets = positions.map(function (p) {
+      return p.yOffset;
+    });
+    assert.equal(new Set(offsets).size, offsets.length);
   });
 
-  test("spread tier adds horizontal fan-out", function () {
-    var grouped = { PreIncarnation: [{ id: 1 }, { id: 2 }, { id: 3 }] };
-    var result = computeDotPositions(grouped, 200); // spread tier
+  test("non-dense placement has no horizontal fan", function () {
+    var grouped = {
+      PreIncarnation: [
+        { id: 1, primary_verse: "John 1:1" },
+        { id: 2, primary_verse: "John 1:2" },
+        { id: 3, primary_verse: "John 1:3" },
+      ],
+    };
+    var result = computeDotPositions(grouped);
     var positions = result.get("PreIncarnation");
-    // At least some should have non-zero xFan
-    var hasFan = positions.some(function (p) {
-      return p.xFan !== 0;
-    });
-    assert.ok(hasFan, "spread tier should add horizontal fan-out");
+    assert.ok(
+      positions.every(function (p) {
+        return p.xFan === 0;
+      }),
+      "non-dense placement should not fan out",
+    );
   });
 });
 
