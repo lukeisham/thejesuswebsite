@@ -355,6 +355,8 @@
 - [ ] No button shows while loading, on an empty diagram or on "Map not found"
 - [ ] Print preview shows no zoom buttons
 - [ ] A page without a diagram has an unchanged footer
+- [ ] A mouse wheel or two-finger swipe moves each diagram up, down and sideways; the page does not scroll
+- [ ] With the pointer outside the diagram, the wheel scrolls the page; Ctrl or Cmd wheel still zooms
 - [ ] The footer stays at the bottom of the screen on Arbor, Maps and Timeline, on a laptop and a phone
 - [ ] The last item of the page and a focused item are not hidden behind the footer
 - [ ] The timeline detail panel, a toast and the cookie banner show over the footer
