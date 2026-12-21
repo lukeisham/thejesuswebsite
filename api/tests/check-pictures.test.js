@@ -171,6 +171,7 @@ describe("check-pictures writing modes", () => {
 
     const dry = await run("register", { approved: true, dryRun: true });
     assert.equal(dry.changed.registered.length, 2);
+    assert.equal(dry.changed.metadata_backfilled.length, 1);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pictures").get().n, 0);
 
     const first = await run("register", { approved: true });

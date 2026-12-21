@@ -40,23 +40,63 @@ AdminRichTextEditor.MARK_TYPES = ["bold", "italic", "highlight", "link"];
 
 // Toolbar in display order. `feature` names the switch in mount's features
 // option that removes the button; labels are the author's words (SR-7).
+// Titles hold {mod} for the modifier key; shortcutText fills it in per platform.
 AdminRichTextEditor.TOOLBAR = [
-  { id: "bold", label: "Bold", title: "Bold (Ctrl+B)", feature: "bold" },
-  { id: "italic", label: "Italic", title: "Italic (Ctrl+I)", feature: "italic" },
+  { id: "bold", label: "Bold", title: "Bold ({mod}+B)", feature: "bold" },
+  { id: "italic", label: "Italic", title: "Italic ({mod}+I)", feature: "italic" },
   { id: "heading", label: "Heading", title: "Heading", feature: "heading" },
   { id: "subheading", label: "Subheading", title: "Subheading", feature: "heading" },
   { id: "bulletList", label: "• List", title: "Bulleted list", feature: "lists" },
   { id: "orderedList", label: "1. List", title: "Numbered list", feature: "lists" },
   { id: "quote", label: "Quote", title: "Block quote", feature: "quote" },
-  { id: "link", label: "Link", title: "Link (Ctrl+K)", feature: "link" },
+  { id: "link", label: "Link", title: "Link ({mod}+K)", feature: "link" },
   { id: "table", label: "Table", title: "Insert table", feature: "table" },
   { id: "picture", label: "Picture", title: "Insert picture", feature: "picture" },
   { id: "pullQuote", label: "Pull quote", title: "Pull quote", feature: "pullQuote" },
   { id: "cite", label: "Cite", title: "Insert citation", feature: "cite" },
   { id: "footnote", label: "Footnote", title: "Insert footnote", feature: "footnote" },
-  { id: "undo", label: "Undo", title: "Undo (Ctrl+Z)", feature: "history" },
-  { id: "redo", label: "Redo", title: "Redo (Ctrl+Shift+Z)", feature: "history" },
+  { id: "undo", label: "Undo", title: "Undo ({mod}+Z)", feature: "history" },
+  { id: "redo", label: "Redo", title: "Redo ({mod}+Shift+Z)", feature: "history" },
 ];
+
+// Mac and iPad read Cmd here: ProseMirror's Mod binds Cmd on Apple devices
+// and Ctrl elsewhere, and the save shortcut accepts both keys. Read at call
+// time, and without navigator (node tests) the answer is Ctrl.
+AdminRichTextEditor.modifierKeyName = function () {
+  var nav = typeof navigator !== "undefined" ? navigator : null;
+  var source = nav ? (nav.platform || "") + " " + (nav.userAgent || "") : "";
+  return /Mac|iPhone|iPad|iPod/.test(source) ? "Cmd" : "Ctrl";
+};
+
+/**
+ * Replace each {mod} in a text with the platform's modifier key name.
+ *
+ * @param {string} text - text that may hold {mod}
+ * @returns {string} the same text with Cmd or Ctrl in place of {mod}
+ */
+AdminRichTextEditor.shortcutText = function (text) {
+  return text.split("{mod}").join(AdminRichTextEditor.modifierKeyName());
+};
+
+/**
+ * Fill every [data-shortcut-text] element under root with the platform's
+ * key names. Pages mark hint text this way so the static HTML stays in one place.
+ *
+ * @param {ParentNode} root - document or an element to search
+ */
+AdminRichTextEditor.applyShortcutText = function (root) {
+  root.querySelectorAll("[data-shortcut-text]").forEach(function (el) {
+    el.textContent = AdminRichTextEditor.shortcutText(el.textContent);
+  });
+};
+
+// Every page that loads this file defers it, so the hints are filled once the
+// page has parsed. Node tests have no document and skip the listener.
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", function () {
+    AdminRichTextEditor.applyShortcutText(document);
+  });
+}
 
 var DEFAULT_FEATURES = {
   bold: true, italic: true, heading: true, lists: true, quote: true,
@@ -1468,8 +1508,9 @@ AdminRichTextEditor.mount = function (container, opts) {
     button.type = "button";
     button.className = "rich-text-editor__tool";
     button.textContent = item.label;
-    button.title = item.title;
-    button.setAttribute("aria-label", item.title);
+    var title = AdminRichTextEditor.shortcutText(item.title);
+    button.title = title;
+    button.setAttribute("aria-label", title);
     button.dataset.command = item.id;
     // Keeping focus in the surface keeps the selection the command acts on.
     button.addEventListener("mousedown", function (event) { event.preventDefault(); });

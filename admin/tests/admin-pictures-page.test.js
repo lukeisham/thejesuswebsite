@@ -157,21 +157,30 @@ describe("usage links and copy references", () => {
     );
   });
 
-  test("copy references carry null overrides that inherit the registry", () => {
+  test("copy references carry the library caption, alt and credit", () => {
     assert.equal(
       AdminPicturesPage.figureShortcode(PICTURE),
-      '[figure src="/uploads/2026/12/abc.jpg" size="1200x800"]',
+      '[figure src="/uploads/2026/12/abc.jpg" caption="Registry caption" alt="Registry alt" credit="Registry credit" size="1200x800"]',
     );
     assert.deepEqual(JSON.parse(AdminPicturesPage.figureReference(PICTURE)), {
       type: "figure",
       pictureId: 9,
       src: "/uploads/2026/12/abc.jpg",
-      caption: null,
-      alt: null,
-      credit: null,
+      caption: "Registry caption",
+      alt: "Registry alt",
+      credit: "Registry credit",
       align: null,
       size: "1200x800",
     });
+  });
+
+  test("a decorative picture with no text copies a blank alt and no other text", () => {
+    assert.equal(
+      AdminPicturesPage.figureShortcode({
+        ...PICTURE, is_decorative: true, alt: null, caption: " ", credit: null,
+      }),
+      '[figure src="/uploads/2026/12/abc.jpg" alt="" size="1200x800"]',
+    );
   });
 });
 
@@ -319,7 +328,7 @@ describe("Pictures page detail editing", () => {
     await flush();
     assert.deepEqual(parts.calls.copy, [
       "/uploads/2026/12/abc.jpg",
-      '[figure src="/uploads/2026/12/abc.jpg" size="1200x800"]',
+      AdminPicturesPage.figureShortcode(PICTURE),
       AdminPicturesPage.figureReference(PICTURE),
     ]);
   });

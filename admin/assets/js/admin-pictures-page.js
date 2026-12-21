@@ -78,22 +78,35 @@ function usageLabel(usage) {
 
 AdminPicturesPage.usageLabel = usageLabel;
 
+// The public page reads only the figure, never the registry, so a copied
+// figure carries the library text, as the insert flow does
+// (admin-insert-image.js, placementResult).
+function figureText(picture) {
+  function text(value) {
+    return String(value || "").trim() || null;
+  }
+  return {
+    caption: text(picture.caption),
+    alt: picture.is_decorative ? "" : text(picture.alt),
+    credit: text(picture.credit),
+  };
+}
+
 /**
- * The figure reference to copy for a picture: the JSON figure node fields,
- * with null metadata. The public page reads only
- * the figure, so a pasted reference shows no text until it is typed in.
+ * The figure reference to copy for a picture: the JSON figure node fields.
  *
  * @param {object} picture
  * @returns {string}
  */
 function figureReference(picture) {
+  var text = figureText(picture);
   return JSON.stringify({
     type: "figure",
     pictureId: picture.id === undefined ? null : picture.id,
     src: picture.image_path || "",
-    caption: null,
-    alt: null,
-    credit: null,
+    caption: text.caption,
+    alt: text.alt,
+    credit: text.credit,
     align: null,
     size:
       picture.width && picture.height
@@ -108,11 +121,12 @@ AdminPicturesPage.figureReference = figureReference;
 function figureShortcode(picture) {
   var grammar = globalScope.AdminFigureShortcodes;
   if (grammar && typeof grammar.buildFigureShortcode === "function") {
+    var text = figureText(picture);
     return grammar.buildFigureShortcode({
       src: picture.image_path,
-      caption: null,
-      alt: null,
-      credit: null,
+      caption: text.caption,
+      alt: text.alt,
+      credit: text.credit,
       align: null,
       width: picture.width,
       height: picture.height,

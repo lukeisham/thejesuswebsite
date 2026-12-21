@@ -96,6 +96,13 @@
     color: var(--admin-accent-text);
 }
 
+/* The hover rule above has higher specificity, so it would paint the light
+   hover surface behind the white active text while the pointer is still on
+   the button after a click. */
+.rich-text-editor__tool--active:hover {
+    background: var(--admin-accent);
+}
+
 /* ── Popover (link, table size, footnote) ─────────────────────────────────── */
 
 .rich-text-editor__popover {

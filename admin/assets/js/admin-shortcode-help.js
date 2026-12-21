@@ -19,7 +19,7 @@ var AdminShortcodeHelp = window.AdminShortcodeHelp;
 var HELP_ENTRIES = [
   {
     label: "Bold and Italic",
-    text: "Select text, then Bold or Italic on the toolbar (Ctrl+B, Ctrl+I).",
+    text: "Select text, then Bold or Italic on the toolbar ({mod}+B, {mod}+I).",
     feature: "bold",
   },
   {
@@ -42,7 +42,7 @@ var HELP_ENTRIES = [
   },
   {
     label: "Link",
-    text: "Select text, then Link (Ctrl+K). Addresses must start with " +
+    text: "Select text, then Link ({mod}+K). Addresses must start with " +
       "https://, http:// or / for a page on this site.",
     feature: "link",
   },
@@ -96,11 +96,11 @@ var HELP_ENTRIES = [
     text: "Pasting from Word, Google Docs or a web page keeps the basic " +
       "formatting and drops fonts, colours and sizes; anything dropped that " +
       "carried meaning is named in a message. A pasted picture is uploaded " +
-      "and inserted. Ctrl+Shift+V makes the next paste plain text.",
+      "and inserted. {mod}+Shift+V makes the next paste plain text.",
   },
   {
     label: "Undo and redo",
-    text: "Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z) step through your edits.",
+    text: "Undo ({mod}+Z) and Redo ({mod}+Shift+Z) step through your edits.",
     feature: "history",
   },
 ];
@@ -121,7 +121,9 @@ function featureEnabled(features, name) {
 AdminShortcodeHelp.helpEntries = function (features) {
   return HELP_ENTRIES
     .filter(function (entry) { return featureEnabled(features, entry.feature); })
-    .map(function (entry) { return { label: entry.label, text: entry.text }; });
+    .map(function (entry) {
+      return { label: entry.label, text: AdminRichTextEditor.shortcutText(entry.text) };
+    });
 };
 
 /**

@@ -467,3 +467,40 @@ describe(`${GUIDE} row 10: manuscript shortcode help`, () => {
     });
   });
 }
+
+// A body that was never saved is stored as NULL (api/models create functions skip an absent body).
+// The edit pages must read NULL as an empty document; an empty object is not a document and blocks editing.
+const BODY_EDIT_PAGES = [
+  "admin/essays/edit-[id].html",
+  "admin/historiography/edit-[id].html",
+  "admin/blog/edit-[id].html",
+  "admin/debate/edit-[id].html",
+  "admin/evidence/edit-[id].html",
+];
+
+/** Load the real rich-text editor module the way an editor page does (vendor first). */
+function loadRichTextEditor() {
+  const assetDir = path.join(REPO, "admin", "assets");
+  require(path.join(assetDir, "vendor", "prosemirror", "prosemirror.js"));
+  require(path.join(assetDir, "js", "admin-rich-text-table.js"));
+  require(path.join(assetDir, "js", "admin-rich-text-paste.js"));
+  return require(path.join(assetDir, "js", "admin-rich-text-editor.js"));
+}
+
+describe("an empty stored body opens as an empty document", () => {
+  test("each body read on the edit pages defaults to null, not to an empty object", () => {
+    for (const page of BODY_EDIT_PAGES) {
+      const text = read(page);
+      assert.ok(/bodyDocumentValue = JSON\.parse\(data\.\w+ \|\| "null"\);/.test(text),
+        `${page}: the body read must default to "null" so an unsaved body opens as an empty document.`);
+      assert.ok(!/bodyDocumentValue = JSON\.parse\(data\.\w+ \|\| "\{\}"\);/.test(text),
+        `${page}: the body read defaults to "{}", which the editor refuses as not a document.`);
+    }
+  });
+
+  test("the real editor maps null to an empty document and refuses an empty object", () => {
+    const Editor = loadRichTextEditor();
+    assert.deepEqual(Editor.validateDocument(JSON.parse(null || "null")), []);
+    assert.notDeepEqual(Editor.validateDocument(JSON.parse(null || "{}")), []);
+  });
+});

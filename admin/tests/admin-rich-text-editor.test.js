@@ -292,3 +292,54 @@ test("the editable surface carries spellcheck and lang en-AU", () => {
       .includes("ProseMirrorVendor"));
   assert.deepEqual(naming, ["admin-rich-text-editor.js"]);
 });
+
+// The modifier key name is read from navigator at call time. Each test
+// swaps navigator for a stub and restores the node one afterwards.
+function withNavigator(stub, run) {
+  const had = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { value: stub, configurable: true, writable: true });
+  try {
+    return run();
+  } finally {
+    if (had) Object.defineProperty(globalThis, "navigator", had);
+    else delete globalThis.navigator;
+  }
+}
+
+test("the modifier key is Cmd on Mac and iPad, Ctrl elsewhere", () => {
+  const mac = { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh)" };
+  const ipad = { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh; iPad)" };
+  const windows = { platform: "Win32", userAgent: "Mozilla/5.0 (Windows NT 10.0)" };
+  assert.equal(withNavigator(mac, () => Editor.modifierKeyName()), "Cmd");
+  assert.equal(withNavigator(ipad, () => Editor.modifierKeyName()), "Cmd");
+  assert.equal(withNavigator(windows, () => Editor.modifierKeyName()), "Ctrl");
+});
+
+test("the modifier key falls back to Ctrl when navigator is missing or empty", () => {
+  assert.equal(withNavigator(undefined, () => Editor.modifierKeyName()), "Ctrl");
+  assert.equal(withNavigator({}, () => Editor.modifierKeyName()), "Ctrl");
+});
+
+test("shortcutText fills every {mod} with the platform key name", () => {
+  const mac = { platform: "MacIntel", userAgent: "Macintosh" };
+  assert.equal(
+    withNavigator(mac, () => Editor.shortcutText("Undo ({mod}+Z) and {mod}+Shift+Z")),
+    "Undo (Cmd+Z) and Cmd+Shift+Z");
+  assert.equal(
+    withNavigator({ platform: "Linux x86_64" }, () => Editor.shortcutText("Link ({mod}+K)")),
+    "Link (Ctrl+K)");
+});
+
+test("every toolbar title that names a shortcut uses the {mod} placeholder", () => {
+  const withKeys = Editor.TOOLBAR.filter((item) => /\+/.test(item.title));
+  assert.equal(withKeys.length, 5);
+  withKeys.forEach((item) => assert.match(item.title, /^[^+]*\(\{mod\}\+/, item.id));
+});
+
+test("applyShortcutText rewrites marked hint elements under a root", () => {
+  const hints = [{ textContent: "{mod}+Enter saves." }, { textContent: "{mod}+Shift+Enter publishes." }];
+  const root = { querySelectorAll: (selector) => (selector === "[data-shortcut-text]" ? hints : []) };
+  withNavigator({ platform: "MacIntel", userAgent: "Macintosh" }, () => Editor.applyShortcutText(root));
+  assert.deepEqual(hints.map((hint) => hint.textContent),
+    ["Cmd+Enter saves.", "Cmd+Shift+Enter publishes."]);
+});

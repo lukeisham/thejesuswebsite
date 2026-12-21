@@ -27,7 +27,7 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 11 by text scan.
+Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 12 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -42,3 +42,4 @@ Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 11 by 
 | 9 | A missing editor script, a missing or version-mismatched vendored library, or a value that does not map shows a visible error in the field and blocks saving that body; there is no silent dead field and no textarea fallback for a body | Essay records, Debate and historiography records, Evidence records, News and blog records | An editor saves an empty or stale body over the stored one without seeing that the editor never loaded |
 | 10 | The identifier help in `admin/assets/js/admin-shortcode-help.js` states the manuscript badge rule: the badge shows the common or technical name, links to the manuscript's entry on the Manuscripts page, and renaming it in Admin Manuscripts corrects every mention | Resource records | An editor expects a manuscript badge to link to an external webpage, or renames it in the wrong place |
 | 11 | Picture insert, paste and drag-drop reach the upload pipeline only through calls the page passes in (`onInsertPicture` and `uploadPicture` editor options, wired by the record pages to Pictures); no file in this foundation module names a Pictures global, and the figure grammar and Images panel stay here while the picker, library and insert flow live in Pictures | Pictures, the record modules | A foundation module calls a layer-2 feature, or paste uploads through a second pipeline |
+| 12 | A body that was never saved is NULL in the database. Every body edit page reads it as `null`, which the editor opens as an empty document, never as `{}`, which the editor refuses. Guide test: `api/tests/guide-admin-editor-parts.test.js` | Essay records, Debate and historiography records, News and blog records, Evidence records | A record saved without a body opens with an error and cannot be saved |

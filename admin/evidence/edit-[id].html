@@ -123,8 +123,10 @@
                         // blocks saving; it is never shown as editable text.
                         var bodyDocumentValue = null;
                         var bodyUnreadable = false;
+                        // A body that was never saved is NULL in the database. null parses to null, which the editor
+                        // reads as an empty document; {} is not a document and would block editing.
                         try {
-                            bodyDocumentValue = JSON.parse(data.description || "{}");
+                            bodyDocumentValue = JSON.parse(data.description || "null");
                         } catch (err) {
                             bodyUnreadable = true;
                         }

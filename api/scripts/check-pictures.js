@@ -439,7 +439,7 @@ async function registerExisting(database, uploadsRoot, state, dryRun) {
   // and only fills a gap: a value already on the registry row wins.
   for (const usage of usages) {
     const picture = usage.path ? byPath.get(usage.path) : null;
-    if (!picture || !picture.id) continue;
+    if (!picture) continue;
     const fill = {};
     for (const field of ["alt", "caption", "credit"]) {
       if (!(picture[field] || "").trim() && (usage[field] || "").trim()) {
@@ -449,11 +449,15 @@ async function registerExisting(database, uploadsRoot, state, dryRun) {
     if (!Object.keys(fill).length) continue;
     if (picture.is_decorative && fill.alt) delete fill.alt;
     if (!Object.keys(fill).length) continue;
-    if (!dryRun) {
-      pictureModel.updatePicture(picture.id, fill, database);
-      Object.assign(picture, fill);
-    }
-    changed.metadata_backfilled.push({ id: picture.id, fields: Object.keys(fill) });
+    // A dry run also fills the row in memory, so a later usage does not count
+    // the same gap again. A picture it would register has no id yet.
+    if (!dryRun) pictureModel.updatePicture(picture.id, fill, database);
+    Object.assign(picture, fill);
+    changed.metadata_backfilled.push({
+      id: picture.id,
+      path: picture.image_path,
+      fields: Object.keys(fill),
+    });
   }
 
   return changed;
