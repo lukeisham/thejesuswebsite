@@ -233,7 +233,7 @@ async function showPage() {
     ? mountDocumentEditor(document.getElementById('challenge-summary'), summaryDocument.value, { table: false, picture: false, pullQuote: false, cite: false, footnote: false, identifier: false, video: false }, markDirty, formError)
     : null;
   const bodyEditor = bodyDocument.ok
-    ? mountDocumentEditor(document.getElementById('challenge-body'), bodyDocument.value, { pullQuote: false, footnote: false, identifier: false, video: false }, markDirty, formError)
+    ? mountDocumentEditor(document.getElementById('challenge-body'), bodyDocument.value, { pullQuote: false, identifier: false, video: false }, markDirty, formError)
     : null;
 
   function editorsReady() {

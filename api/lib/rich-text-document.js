@@ -48,17 +48,10 @@ const FIGURE_FIELDS = ["pictureId", "src", "caption", "alt", "credit", "align", 
 const CELL_FIELDS = ["header", "align", "colspan", "rowspan", "colwidth", "content"];
 const CELL_ALIGNS = ["left", "center", "right"];
 const FIGURE_ALIGNS = ["left", "right"];
-// Body fields whose public page has no notes list, so a footnote node
-// would link to nothing (content-shortcodes §14.2.2). Blog body, challenge
-// body and summary, and evidence description. The validator refuses a
-// footnote node in these at any depth; the essay, response and
-// historiography fields are not listed and keep their notes.
-const FOOTNOTE_FREE_FIELDS = new Set([
-  "blog_content",
-  "challenge_body",
-  "challenge_summary",
-  "description",
-]);
+// A summary has no notes list on any page, so a footnote node there would
+// link to nothing (content_shortcodes §14.2.2). Every other body field's
+// page builds its list with frontend/assets/js/utils/footnotes.js.
+const FOOTNOTE_FREE_FIELDS = new Set(["challenge_summary"]);
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const FIGURE_SIZE = /^[1-9]\d*x[1-9]\d*$/;
 

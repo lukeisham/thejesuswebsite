@@ -156,7 +156,7 @@
                                     placeholder: "Evidence body content…",
                                     hint: "The main body text for this evidence item. Write in the editor: headings, bold, italic, highlight, links, lists, block quotes and tables.",
                                     value: bodyDocumentValue,
-                                    features: { pullQuote: false, footnote: false, video: false },
+                                    features: { pullQuote: false, video: false },
                                     editorOpts: { onInsertPicture: pictureInsert, uploadPicture: function (file) { return AdminPictureLibrary.upload(file); } },
                                     onChange: markBodyDirty,
                                 });

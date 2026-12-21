@@ -279,7 +279,7 @@
                 if (typeof AdminEditorUtils.mountRichTextEditor === "function") {
                     bodyEditor = AdminEditorUtils.mountRichTextEditor(contentInput, {
                         value: { version: 1, blocks: [] },
-                        features: { footnote: false, identifier: false },
+                        features: { identifier: false },
                         onInsertPicture: pictureInsert,
                         uploadPicture: function (file) { return AdminPictureLibrary.upload(file); },
                         onChange: markBodyDirty,

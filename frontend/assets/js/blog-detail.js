@@ -17,6 +17,7 @@ import {
   hydrateRichTextVideos,
   renderRichText,
 } from "./utils/rich-text.js";
+import { renderFootnoteSection } from "./utils/footnotes.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
@@ -30,6 +31,8 @@ const $content = requireNode("blog-content", "blog-detail");
 const $breadcrumbs = requireNode("breadcrumbs", "blog-detail");
 const $title = requireNode("page-h1", "blog-detail");
 const $date = requireNode("blog-date", "blog-detail");
+const $footnotes = requireNode("blog-footnotes", "blog-detail");
+const $footnotesList = requireNode("blog-footnotes-list", "blog-detail");
 const $body = requireNode("blog-body", "blog-detail");
 
 const $bibList = requireNode("blog-bibliography-list", "blog-detail");
@@ -140,11 +143,11 @@ function renderBody(post) {
     mlaSources: post.mla_sources || [],
     identifiers: post.identifiers || [],
     citationStyle: "parenthetical",
-    footnotes: false,
   });
 
   // Works on the finished body, so it has to follow the innerHTML write.
   hydrateRichTextVideos($body);
+  renderFootnoteSection($footnotes, $footnotesList, body.value, $body);
 }
 
 /**

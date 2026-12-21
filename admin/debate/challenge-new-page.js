@@ -93,7 +93,7 @@ async function showPage() {
   );
   const bodyEditor = mountDocumentEditor(
     document.getElementById('challenge-body'),
-    { version: 1, blocks: [] }, { pullQuote: false, footnote: false, identifier: false, video: false }, markDirty, formError,
+    { version: 1, blocks: [] }, { pullQuote: false, identifier: false, video: false }, markDirty, formError,
   );
   document.getElementById('summary-hint').textContent =
     'A short overview of the challenge. Write in the editor: headings, bold, italic, highlight, links, lists and block quotes.';

@@ -14,7 +14,7 @@ Blocks are `paragraph`, `heading` (level 1 or 2), `pullQuote`, `blockquote`, `bu
 | `pullQuote` | Block | All body types | A pull quote | 14.1.2 |
 | `video` | Block | Blog and collections | A click-to-play YouTube video | 14.1.3 |
 | `mla` | Inline | All | Superscript link (blog: `(Author)`) | 14.2.1 |
-| `footnote` | Inline | Essay, response, historiography | Superscript link to a footnote | 14.2.2 |
+| `footnote` | Inline | All bodies except the challenge summary | Superscript link to a footnote | 14.2.2 |
 | `identifier` | Inline | All | Identifier badge | 14.2.3 |
 
 ### §14.1 Block-level nodes
@@ -58,14 +58,14 @@ An inline node can sit anywhere inside a paragraph, heading, list item, table ce
 
 - Inserted at the cursor from the Bibliography panel; `sourceId` is the `id` of an MLA source attached to the item (§14.3). Never hand-typed.
 - Essays, responses, historiography, challenges and evidence: a superscript link to that entry in the bibliography (`#mla-N`). The link text is the source's author, or `N` when the source has no author.
-- Blog posts: an inline `(Author)`, or `(Source N)` when the source has no author. Blogs have no footnotes.
+- Blog posts: an inline `(Author)`, or `(Source N)` when the source has no author. A blog footnote is a separate `footnote` node (§14.2.2).
 - The bibliography is the attached sources, not only the cited ones. Detaching a cited source warns first; a node whose source is detached or deleted shows a broken-citation state in admin and renders nothing publicly.
 
 #### §14.2.2 Footnote — `footnote` node
 
 - Inserted at the cursor with the Footnote button or the Footnotes panel; the node holds its `text` in the document, so numbering follows node order and updates itself when notes move. At most 100 notes, each at most 1000 characters.
-- Essays, responses and historiography only. A superscript link to the notes list (`#fn-N`); the link carries `id="fnref-N"`, which the note's return arrow links to.
-- Blog posts, challenges and evidence take no footnotes. The API refuses a footnote node in `blog_content`, `challenge_body`, `challenge_summary` and the evidence `description`, at any depth (inside a block quote, list or table cell too), with E-INPUT-051 naming the field and path. The public page for those types has no notes list, so its renderer call passes `footnotes: false` and a stored footnote renders nothing.
+- Essays, responses, historiography, blog posts, challenge bodies and evidence descriptions. A superscript link to the notes list (`#fn-N`); the link carries `id="fnref-N"`, which the note's return arrow links to.
+- A challenge summary takes no footnotes, because no page has a notes list for it. The API refuses a footnote node in `challenge_summary`, at any depth, with E-INPUT-051 naming the field and path.
 
 #### §14.2.3 Identifier — `identifier` node
 

@@ -80,7 +80,7 @@ var HELP_ENTRIES = [
     label: "Footnote",
     text: "Footnote inserts a note at the cursor; numbering follows the " +
       "order of the notes and updates itself. Click a footnote marker, or " +
-      "use the Footnotes panel, to edit or remove it.",
+      "use the Footnotes panel where the page has one, to edit or remove it.",
     feature: "footnote",
   },
   {

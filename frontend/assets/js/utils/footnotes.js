@@ -42,3 +42,22 @@ export function footnoteListHTML(footnotes, root) {
     })
     .join("");
 }
+
+/**
+ * Fill a page's notes section from a body document, and hide the section
+ * when the body has no footnote. Called by blog-detail.js,
+ * challenge-detail.js and evidence-detail.js; call it after `body.innerHTML`
+ * is set, because footnoteListHTML() looks for the rendered links there.
+ *
+ * @param {?object} section - The notes section element, hidden in the template.
+ * @param {?object} list - The <ol> inside that section.
+ * @param {object|string|null} document - The version-1 body document.
+ * @param {?object} body - The rendered body element.
+ * @returns {void}
+ */
+export function renderFootnoteSection(section, list, document, body) {
+  if (!section || !list) return;
+  const items = footnoteListHTML(collectRichTextFootnotes(parseRichTextDocument(document)), body);
+  section.hidden = !items;
+  list.innerHTML = items;
+}

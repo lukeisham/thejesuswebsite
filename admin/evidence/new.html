@@ -556,7 +556,7 @@
                 if (typeof AdminEditorUtils.mountRichTextEditor === "function") {
                     bodyEditor = AdminEditorUtils.mountRichTextEditor(descInput, {
                         value: { version: 1, blocks: [] },
-                        features: { pullQuote: false, footnote: false, video: false },
+                        features: { pullQuote: false, video: false },
                         onInsertPicture: pictureInsert,
                         uploadPicture: function (file) { return AdminPictureLibrary.upload(file); },
                         onChange: markBodyDirty,

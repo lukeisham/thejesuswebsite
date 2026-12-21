@@ -427,19 +427,14 @@ describe("footnote nodes by body field", () => {
   const NOTE = { type: "footnote", text: "A note." };
   const paragraphWith = (...content) => ({ type: "paragraph", content: [{ type: "text", text: "Body " }, ...content] });
 
-  test("a footnote in a blog body is refused naming the field and path", () => {
+  test("a footnote in a blog, challenge or evidence body is accepted", () => {
     const body = { version: 1, blocks: [paragraphWith(NOTE)] };
-    const problem = validateBodyField({ blog_content: body }, "blog_content");
-    assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
-    assert.equal(problem.field, "blog_content.blocks[0].content[1]");
-    assert.equal(problem.extra.reason, "footnote is not allowed in blog_content");
-    assert.throws(
-      () => applyRichTextFields({}, { blog_content: body }, ["blog_content"]),
-      (error) => error.code === "E-INPUT-051" && error.field === "blog_content",
-    );
+    for (const field of ["blog_content", "challenge_body", "description"]) {
+      assert.equal(validateDocument(body, field).ok, true, field);
+    }
   });
 
-  test("a footnote nested in a blockquote, list or table cell is refused in a challenge body", () => {
+  test("a footnote nested in a blockquote, list or table cell is refused in a challenge summary", () => {
     const nested = [
       { type: "blockquote", content: [paragraphWith(NOTE)] },
       { type: "bulletList", items: [[NOTE]] },
@@ -449,10 +444,10 @@ describe("footnote nodes by body field", () => {
       },
     ];
     for (const block of nested) {
-      const result = validateDocument({ version: 1, blocks: [block] }, "challenge_body");
+      const result = validateDocument({ version: 1, blocks: [block] }, "challenge_summary");
       assert.equal(result.ok, false, JSON.stringify(block));
-      assert.equal(result.field, "challenge_body");
-      assert.match(result.reason, /footnote is not allowed in challenge_body/);
+      assert.equal(result.field, "challenge_summary");
+      assert.match(result.reason, /footnote is not allowed in challenge_summary/);
     }
   });
 

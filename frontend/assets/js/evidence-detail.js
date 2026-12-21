@@ -32,6 +32,7 @@ import {
   richTextPlainText,
   EXTERNAL_LINK_ICON,
 } from "./utils/rich-text.js";
+import { renderFootnoteSection } from "./utils/footnotes.js";
 
 // ─── DOM refs ───────────────────────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -45,6 +46,8 @@ const $breadcrumbs = requireNode("breadcrumbs", "evidence-detail");
 
 const $title = requireNode("evidence-title", "evidence-detail");
 const $verse = requireNode("evidence-verse", "evidence-detail");
+const $footnotes = requireNode("evidence-footnotes", "evidence-detail");
+const $footnotesList = requireNode("evidence-footnotes-list", "evidence-detail");
 const $desc = requireNode("evidence-description", "evidence-detail");
 const $descSection = requireNode("evidence-description-section", "evidence-detail");
 const $sources = requireNode("evidence-sources", "evidence-detail");
@@ -159,12 +162,12 @@ function renderDescription(item, manuscripts) {
       citationStyle: "superscript",
       standardFigures: true,
       manuscripts,
-      footnotes: false,
     });
     // The renderer numbers the description's remaining figures; extracted
     // figures are numbered in the Pictures section.
     applyFigureOrientation($desc);
     hydrateRichTextVideos($desc);
+    renderFootnoteSection($footnotes, $footnotesList, body.value, $desc);
   }
 }
 

@@ -35,6 +35,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `numberFigures`, `applyFigureOrientation`, `figureTagSize`, `figureCaptionHTML` | `export` | Public figures |
 | `esvPassageUrl` | `export` | Public text helpers |
 | `initFilterPanel` | `export` | Public search page |
+| `renderFootnoteSection` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 

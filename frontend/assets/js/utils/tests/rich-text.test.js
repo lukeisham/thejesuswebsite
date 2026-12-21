@@ -307,15 +307,11 @@ describe("utils/rich-text manuscript names (Public text helpers row 6)", () => {
   });
 });
 
-describe("utils/rich-text footnote option", () => {
-  test("a footnote renders its link by default and nothing when footnotes is false", async () => {
+describe("utils/rich-text footnotes", () => {
+  test("a footnote renders its numbered link and not its text", async () => {
     const { renderRichText } = await import(MODULE);
-    const body = doc(para(text("Claim"), { type: "footnote", text: "A note." }));
-    const withNotes = renderRichText(body);
-    assert.ok(withNotes.includes('<a href="#fn-1" id="fnref-1">1</a>'), withNotes);
-    const withoutNotes = renderRichText(body, { footnotes: false });
-    assert.ok(!withoutNotes.includes("#fn-"), withoutNotes);
-    assert.ok(withoutNotes.includes("Claim"), withoutNotes);
-    assert.ok(!withoutNotes.includes("A note."), withoutNotes);
+    const out = renderRichText(doc(para(text("Claim"), { type: "footnote", text: "A note." })));
+    assert.ok(out.includes('<a href="#fn-1" id="fnref-1">1</a>'), out);
+    assert.ok(!out.includes("A note."), out);
   });
 });

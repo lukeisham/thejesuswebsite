@@ -145,7 +145,7 @@
                                     placeholder: "Write your blog post here…",
                                     hint: "The full blog post body. Write in the editor: headings, bold, italic, highlight, links, lists, block quotes and tables, with citations, figures, pull-quotes and video inserted from the toolbar and panels.",
                                     value: bodyDocumentValue,
-                                    features: { footnote: false, identifier: false },
+                                    features: { identifier: false },
                                     editorOpts: { onInsertPicture: pictureInsert, uploadPicture: function (file) { return AdminPictureLibrary.upload(file); } },
                                     onChange: markBodyDirty,
                                 });

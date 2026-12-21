@@ -24,6 +24,7 @@ import {
   renderRichText,
   richTextPlainText,
 } from "./utils/rich-text.js";
+import { renderFootnoteSection } from "./utils/footnotes.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -38,6 +39,8 @@ const $breadcrumbs = requireNode("breadcrumbs", "challenge-detail");
 
 const $title = requireNode("challenge-title", "challenge-detail");
 const $picture = requireNode("challenge-picture", "challenge-detail");
+const $footnotes = requireNode("challenge-footnotes", "challenge-detail");
+const $footnotesList = requireNode("challenge-footnotes-list", "challenge-detail");
 const $body = requireNode("challenge-body", "challenge-detail");
 const $responses = requireNode("challenge-responses", "challenge-detail");
 const $responsesList = requireNode("challenge-responses-list", "challenge-detail");
@@ -186,9 +189,9 @@ function renderBodyContent(challenge) {
     mlaSources: challenge.mla_sources || [],
     identifiers: challenge.identifiers || [],
     citationStyle: "superscript",
-    footnotes: false,
   });
   hydrateRichTextVideos($body);
+  renderFootnoteSection($footnotes, $footnotesList, body.value, $body);
 
   if (hasHero) numberHeroFigure();
 }

@@ -59,7 +59,7 @@ describe(`${GUIDE} §14.1.1: figure-node field contract`, () => {
 
 // §14.2.2: the body fields whose public page has no notes list. The guide
 // names them, and the validator's set of footnote-free fields must match.
-const NO_FOOTNOTE_FIELDS = ["blog_content", "challenge_body", "challenge_summary", "description"];
+const NO_FOOTNOTE_FIELDS = ["challenge_summary"];
 const footnoteFreeFields = (text) => {
   const set = text.match(/FOOTNOTE_FREE_FIELDS = new Set\(\[([\s\S]*?)\]\)/);
   return set ? [...set[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).sort() : [];
@@ -76,7 +76,7 @@ describe(`${GUIDE} §14.2.2: footnote-free body fields`, () => {
     }
   });
   test("a validator set missing a guide field is rejected", () => {
-    const broken = read(VALIDATOR).replace('"challenge_summary",', "");
+    const broken = read(VALIDATOR).replace('"challenge_summary"', "");
     assert.notDeepEqual(footnoteFreeFields(broken), [...NO_FOOTNOTE_FIELDS].sort());
   });
 });

@@ -107,9 +107,6 @@ function textOf(value) {
  *   hero picture and body figures can share one sequence.
  * @param {boolean} [options.numberFigures] - Set false where the caller
  *   numbers figures itself (the evidence Pictures section).
- * @param {boolean} [options.footnotes] - Set false on a page with no notes
- *   list (blog, challenge, evidence): a footnote node then renders nothing,
- *   so no link points at a note that is not on the page. Default true.
  * @param {Array<object>} [options.manuscripts] - Published manuscripts as
  *   `GET /api/manuscripts` serves them; each common or technical name that
  *   text runs contain links to its Manuscripts page entry.
@@ -131,7 +128,6 @@ export function renderRichText(document, options = {}) {
       : 1,
     numberFigures: options.numberFigures !== false,
     footnoteNumber: 0,
-    footnotesShown: options.footnotes !== false,
     manuscriptNames: manuscriptNameMatcher(options.manuscripts),
   };
   return doc.blocks.map((block) => renderBlock(block, context)).join("");
@@ -242,10 +238,6 @@ function renderInlineNode(node, context) {
     case "identifier":
       return renderIdentifierNode(node, context);
     case "footnote":
-      if (!context.footnotesShown) {
-        warn("footnote on a page with no notes list, rendered nothing");
-        return "";
-      }
       context.footnoteNumber += 1;
       return footnoteLinkHTML(context.footnoteNumber);
     default:
