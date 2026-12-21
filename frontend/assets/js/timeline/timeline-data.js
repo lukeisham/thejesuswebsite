@@ -91,6 +91,27 @@ export const ERA_LABELS = {
 };
 
 /**
+ * Short names drawn over a period's dot columns, under the era band. Only the
+ * Old Testament periods have one: each holds several books, so the name says
+ * which books a column holds. A period missing here gets no caption. The
+ * admin's longer names for the same periods are in
+ * admin/assets/js/admin-timeline-taxonomy.js; a period that changes its books
+ * changes both.
+ *
+ * @type {Object<string, string>}
+ */
+export const PERIOD_LABELS = {
+  OldTestamentLaw: "Law",
+  OldTestamentHistory: "History",
+  OldTestamentPsalmsEarly: "Psalms 1–41",
+  OldTestamentPsalmsLater: "Psalms 42–150",
+  OldTestamentIsaiahEarly: "Isaiah 1–39",
+  OldTestamentIsaiahLater: "Isaiah 40–66",
+  OldTestamentMajorProphets: "Major Prophets",
+  OldTestamentMinorProphets: "Minor Prophets",
+};
+
+/**
  * Era boundaries: each era's first and last period index (inclusive) in TIMELINE_PERIODS.
  * The numbers are literals, so they must be changed with TIMELINE_PERIODS. The
  * admin copy (`ERA_STARTS` in admin-timeline/timeline-geometry.js) must agree,

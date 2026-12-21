@@ -60,6 +60,7 @@
         "frontend/assets/js/timeline/timeline-input-guards.js",
         "frontend/assets/js/timeline/timeline-interactions.js",
         "frontend/assets/js/timeline/timeline-nav.js",
+        "frontend/assets/js/timeline/timeline-period-captions.js",
         "frontend/assets/js/timeline/timeline-render.js",
         "frontend/assets/js/timeline/timeline-transform.js",
         "frontend/assets/js/timeline/timeline-zoom.js",

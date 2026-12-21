@@ -97,6 +97,43 @@
     transition: none;
 }
 
+/* ── Period captions ────────────────────────────────────────────────────
+   One short name over each named period's dot columns, in a strip just under
+   the band. timeline-render.js (renderPeriodBand) sets each caption's `left`
+   and hides a caption that does not fit at the current zoom. */
+
+.timeline-period-band {
+    position: absolute;
+    top: var(--timeline-heading-band-height);
+    left: 0;
+    right: 0;
+    height: var(--timeline-period-band-height);
+    overflow: hidden;
+    background: var(--bg-primary);
+    z-index: var(--z-timeline-heading);
+    pointer-events: none;
+}
+
+.timeline-period-band__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+}
+
+.timeline-period-caption {
+    position: absolute;
+    top: 0;
+    font-size: var(--text-2xs);
+    line-height: var(--timeline-period-band-height);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.timeline-period-caption[hidden] {
+    display: none;
+}
+
 /* ── Print ──────────────────────────────────────────────────────────────── */
 
 @media print {
@@ -105,7 +142,8 @@
         --timeline-era-color: var(--color-black);
     }
 
-    .timeline-heading-band .timeline-era-heading {
+    .timeline-heading-band .timeline-era-heading,
+    .timeline-period-caption {
         color: var(--color-black);
     }
 }

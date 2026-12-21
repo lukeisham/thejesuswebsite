@@ -224,6 +224,11 @@
     --timeline-heading-bar-height: 0.3125rem;
     --timeline-heading-band-height: 4.5rem;
 
+    /* Period caption strip under the era band (timeline-era-headings.css).
+       It sits in the gap that .timeline-container's padding-top leaves
+       between the band and the dots, so it must stay shorter than --space-xl. */
+    --timeline-period-band-height: 1.25rem;
+
     /* -------------------------------------------------------------------------
         Type Weight, Leading, Tracking
         ------------------------------------------------------------------------- */

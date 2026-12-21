@@ -34,6 +34,7 @@ import {
   TIMELINE_PERIODS,
   ERA_BOUNDARIES,
   ERA_LABELS,
+  PERIOD_LABELS,
   getPeriodIndex,
 } from "./timeline-data.js";
 import { createElement, batchWrite } from "../utils/dom.js";
@@ -76,6 +77,7 @@ import {
   clampToPeriod,
 } from "../cluster-logic/timeline-offsets.js";
 import { computeEraBandLayout } from "./timeline-era-heading-placement.js";
+import { computePeriodCaptionLayout } from "./timeline-period-captions.js";
 
 // ─── Era Headings ───────────────────────────────────────────────────────────
 
@@ -183,6 +185,85 @@ function syncEraBand({ panX, scale }) {
 }
 
 onTransformChange(syncEraBand);
+
+// ─── Period caption strip ───────────────────────────────────────────────────
+
+/** The strip element, its track and the caption of each named period. */
+let periodBandEl = null;
+let periodTrackEl = null;
+/** @type {Map<string, HTMLElement>} */
+let periodCaptions = new Map();
+/** Caption widths in px by period key. They do not change with zoom. */
+let periodCaptionWidths = {};
+/** Zoom scale that the strip was last laid out for. */
+let periodBandScale = null;
+
+/**
+ * Build the strip of period names just under the era band, measure them and
+ * lay them out. Like the era band it sits in the container, outside
+ * `.timeline-world`, so the names keep a fixed size while the world zooms;
+ * `syncPeriodBand` keeps it in step. The names come from `PERIOD_LABELS`.
+ *
+ * @param {HTMLElement} containerEl — the .timeline-container element
+ */
+function renderPeriodBand(containerEl) {
+  containerEl.querySelector(".timeline-period-band")?.remove();
+
+  periodBandEl = createElement("div", { className: "timeline-period-band" });
+  periodTrackEl = createElement("div", { className: "timeline-period-band__track" });
+  periodCaptions = new Map();
+
+  for (const [period, label] of Object.entries(PERIOD_LABELS)) {
+    const caption = createElement("span", {
+      className: "timeline-period-caption",
+      textContent: label,
+    });
+    periodTrackEl.appendChild(caption);
+    periodCaptions.set(period, caption);
+  }
+
+  periodBandEl.appendChild(periodTrackEl);
+  containerEl.appendChild(periodBandEl);
+
+  periodCaptionWidths = {};
+  for (const [period, caption] of periodCaptions) {
+    periodCaptionWidths[period] = caption.offsetWidth;
+  }
+
+  periodBandScale = null;
+  syncPeriodBand({ panX: getPan().x, scale: getScale() });
+}
+
+/**
+ * Bring the caption strip in step with the world transform: a zoom change
+ * places the captions again, a pan only shifts the track. Runs after every
+ * transform (timeline-zoom.js `onTransformChange`).
+ *
+ * @param {{panX: number, scale: number}} state
+ */
+function syncPeriodBand({ panX, scale }) {
+  if (!periodBandEl || !periodBandEl.isConnected) return;
+
+  if (scale !== periodBandScale) {
+    periodBandScale = scale;
+    const layout = computePeriodCaptionLayout(
+      TIMELINE_PERIODS,
+      periodLayout,
+      scale,
+      periodCaptionWidths,
+    );
+    for (const { period, left, visible } of layout) {
+      const caption = periodCaptions.get(period);
+      if (!caption) continue;
+      caption.style.left = `${left}px`;
+      caption.hidden = !visible;
+    }
+  }
+
+  periodTrackEl.style.transform = `translateX(${panX}px)`;
+}
+
+onTransformChange(syncPeriodBand);
 
 // ─── Layout Functions ───────────────────────────────────────────────────────
 
@@ -936,6 +1017,7 @@ export function renderTimeline(groupedEvents, activeEra) {
     //    dots, outside the world element. ──────────────────────────────────
     if (built.hasEvents) {
       renderEraBand(container);
+      renderPeriodBand(container);
     }
 
     renderedLabelSignature = labelSignature();
