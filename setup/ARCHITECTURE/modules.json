@@ -120,6 +120,7 @@
         "api/models/map.model.js",
         "api/lib/map-geo.js",
         "api/scripts/reanchor-pins.js",
+        "api/scripts/map-furniture/",
         "admin/assets/js/cluster-logic-bridge/cluster-map-pins-bridge.js"
       ]
     },

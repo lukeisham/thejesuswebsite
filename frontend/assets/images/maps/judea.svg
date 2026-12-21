@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" width="900" height="1000">
-<!-- Judea in the time of Jesus, c. AD 30. Redrawn after G. A. Smith & J. G. Bartholomew, "Palestine under Roman Procurators 6-41 and 44-70 A.D." (Atlas of the Historical Geography of the Holy Land, 1915) and "Central and Southern Palestine (50-70 A.D.)" (Loeb Josephus II, 1927); both public domain. Town positions from identified sites. Coastline: Natural Earth (public domain). -->
+<title>Judea in the time of Jesus, c. AD 30</title>
+<!-- Map "judea": drawn to MAP_BBOXES["judea"] in api/lib/map-geo.js (lon 34.2 to 35.8, lat 30.9 to 32.6),
+     equirectangular, north up. Pins are stored as percentages of this viewBox, so it
+     never changes without MAP_VIEWBOXES (setup/ARCHITECTURE/maps.md row 2).
+     Redrawn after G. A. Smith & J. G. Bartholomew, "Palestine under Roman Procurators 6-41 and
+     44-70 A.D." (Atlas of the Historical Geography of the Holy Land, 1915) and "Central and Southern
+     Palestine (50-70 A.D.)" (Loeb Josephus II, 1927); both public domain. Town positions from
+     identified sites. Coastline: Natural Earth (public domain).
+     The art below is drawn by hand. The furniture block at the end is not: see docs/maps/README.md. -->
 <defs>
 <filter id="parchment-texture">
 <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
@@ -161,9 +169,61 @@
 <text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="738" y="229" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#4E6672" transform="rotate(-82, 738, 229)">Jordan River</text><text x="738" y="229" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#4E6672" transform="rotate(-82, 738, 229)">Jordan River</text>
 <text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="844" y="209" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#4E6672" transform="rotate(28, 844, 209)">R. Jabbok</text><text x="844" y="209" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#4E6672" transform="rotate(28, 844, 209)">R. Jabbok</text>
 <text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="844" y="654" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#4E6672" transform="rotate(10, 844, 654)">R. Arnon</text><text x="844" y="654" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#4E6672" transform="rotate(10, 844, 654)">R. Arnon</text>
+<!-- map-furniture:start · written by api/scripts/map-furniture/build-map-furniture.js from map-furniture-config.js; edit the config and re-run, not this block -->
+<g id="map-furniture">
 <rect x="12" y="12" width="876" height="976" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="868" height="968" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
-<rect x="260" y="930" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/><text x="450" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Judea</text><text x="450" y="970" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#B8A68E">in the time of Jesus · c. AD 30</text>
-<text x="450" y="924" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="#8B7D6B">After G. A. Smith &amp; J. G. Bartholomew (1915) and the Loeb Josephus map (1927) · coastline: Natural Earth</text>
-<circle cx="845" cy="55" r="30" fill="#F1EDE4" stroke="#8B7D6B" stroke-width="1"/><polygon points="845,29 840,55 850,55" fill="#8B7D6B"/><polygon points="845,81 840,55 850,55" fill="#B8A68E"/><text x="845" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="bold" fill="#8B7D6B">N</text>
+<g id="map-key" transform="translate(24 24)">
+<rect x="0" y="0" width="190" height="278.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<text x="95" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text>
+<text x="173" y="15" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="bold" fill="#8B7D6B">N</text><polygon points="173,17 168,23.5 178,23.5" fill="#8B7D6B"/><polygon points="173,30 168,23.5 178,23.5" fill="#B8A68E"/>
+<line x1="9" y1="31" x2="181" y2="31" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<circle cx="22" cy="43" r="4.5" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1.2"/><circle cx="22" cy="43" r="1.8" fill="#5C4E3D"/>
+<text x="43" y="46.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Jerusalem</text>
+<circle cx="22" cy="57" r="3.2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/>
+<text x="43" y="60.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">City</text>
+<circle cx="22" cy="71" r="2.6" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1"/>
+<text x="43" y="74.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Town</text>
+<circle cx="22" cy="85" r="2" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="0.8"/>
+<text x="43" y="88.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Village</text>
+<line x1="9" y1="99" x2="35" y2="99" fill="none" stroke="#A89680" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="43" y="102.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Road</text>
+<line x1="9" y1="113" x2="35" y2="113" fill="none" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="2,4" stroke-linecap="round"/>
+<text x="43" y="116.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">District boundary (approx.)</text>
+<line x1="9" y1="127" x2="35" y2="127" fill="none" stroke="#9FB0B6" stroke-width="1.2" stroke-linecap="round"/>
+<text x="43" y="130.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">River</text>
+<rect x="9" y="136" width="26" height="10" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="1"/>
+<text x="43" y="144.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Dead Sea</text>
+<path d="M12,152 l5,1 M18,154 l5,1 M24,156 l5,1" fill="none" stroke="#C4B5A3" stroke-width="0.7"/>
+<text x="43" y="158.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Edge of the Jordan rift</text>
+<ellipse cx="22" cy="169" rx="12" ry="5" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<text x="43" y="172.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Mountain or hill</text>
+<text x="22" y="186.3" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" font-style="italic" fill="#6E5F51">Name?</text>
+<text x="43" y="186.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Site uncertain</text>
+<line x1="9" y1="194" x2="181" y2="194" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<text x="9" y="206" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Scale · 10 km ≈ 6.2 mi · E–W at 32° N</text>
+<text x="9" y="215.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">N–S</text>
+<rect x="33" y="210" width="10.6" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="43.6" y="210" width="10.6" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="54.2" y="210" width="10.6" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="64.8" y="210" width="10.6" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="75.4" y="210" width="10.6" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<text x="90.1" y="215.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">10 km</text>
+<text x="9" y="227.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">E–W</text>
+<rect x="33" y="222" width="11.9" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="44.9" y="222" width="11.9" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="56.7" y="222" width="11.9" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="68.6" y="222" width="11.9" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="80.5" y="222" width="11.9" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<text x="96.4" y="227.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">10 km</text>
+<line x1="9" y1="239" x2="181" y2="239" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<text x="9" y="252.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After G. A. Smith &amp; J. G. Bartholomew (1915)</text>
+<text x="9" y="262" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">and the Loeb Josephus map (1927).</text>
+<text x="9" y="271.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Coastline: Natural Earth.</text>
+</g>
+<rect x="260" y="930" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<text x="450" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Judea</text>
+<text x="450" y="970" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#9A8A75">in the time of Jesus · c. AD 30</text>
+</g>
+<!-- map-furniture:end -->
 </svg>

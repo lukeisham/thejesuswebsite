@@ -128,11 +128,11 @@ const crypto = require("crypto");
 // matches only after a migration bumps ?v=. It cannot see an update of the hash
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
-  galilee: { sha: "5828770f4d83a85f", v: 4 },
-  jerusalem: { sha: "850154380f0bb919", v: 7 },
-  judea: { sha: "acd7357b94e76093", v: 4 },
-  levant: { sha: "8dbc19c260089417", v: 4 },
-  "roman-empire": { sha: "ea541fd3a0e7dd88", v: 4 },
+  galilee: { sha: "1200ce681bca4d99", v: 5 },
+  jerusalem: { sha: "12559f0a9073cf68", v: 8 },
+  judea: { sha: "5d704dbaaa0f4a30", v: 5 },
+  levant: { sha: "23c28a35f2b22869", v: 5 },
+  "roman-empire": { sha: "57c3cdb10ebb40f0", v: 5 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";
 const MIGRATIONS_DIR = "database/migrations";
@@ -166,6 +166,58 @@ describe(`${GUIDE} row 4: a changed map SVG has a new ?v= in a migration`, () =>
         `${MAPS_DIR}/${key}.svg changed (${actual}, recorded ${sha}). Returning browsers keep the old file until its URL changes. Add a migration that sets maps.image_path to '/assets/images/maps/${key}.svg?v=${v + 1}' where map_key = '${key}', then set { sha: "${actual}", v: ${v + 1} } in MAP_STAMPS. Rule: ${GUIDE}, row 4.`
       );
       assert.equal(latest[key], v, `The latest migration under ${MIGRATIONS_DIR}/ sets ${key} to ?v=${latest[key]}, and MAP_STAMPS records ?v=${v}. Make them agree. Rule: ${GUIDE}, row 4.`);
+    });
+  }
+});
+
+// ── Row 8: the furniture block is the one the build writes ────────────────────
+
+describe(`${GUIDE} row 8: each map SVG ends with the furniture block that build-map-furniture.js writes`, () => {
+  const { START, END, layoutFurniture, currentFurniture } = require("../scripts/map-furniture/build-map-furniture");
+  const { MAP_FURNITURE } = require("../scripts/map-furniture/map-furniture-config");
+  const { scaleBars } = require("../scripts/map-furniture/furniture-scale");
+  const { MAP_BBOXES, MAP_VIEWBOXES } = require("../lib/map-geo");
+
+  test("MAP_FURNITURE and MAP_VIEWBOXES list the same maps", () => {
+    assert.deepEqual(
+      Object.keys(MAP_FURNITURE).sort(),
+      Object.keys(MAP_VIEWBOXES).sort(),
+      `${GUIDE} row 8: MAP_FURNITURE in api/scripts/map-furniture/map-furniture-config.js and MAP_VIEWBOXES in api/lib/map-geo.js list different maps, so a map has no key or a key has no map.`,
+    );
+  });
+
+  for (const key of Object.keys(MAP_VIEWBOXES)) {
+    test(`${key}.svg holds the current furniture block, last before </svg>`, () => {
+      const rel = `frontend/assets/images/maps/${key}.svg`;
+      const svg = read(rel);
+      assert.equal(svg.split(START).length, 2, `${GUIDE} row 8: ${rel} must hold the furniture start marker exactly once.`);
+      assert.match(svg, new RegExp(`${END}\\n</svg>\\n?$`), `${GUIDE} row 8: ${rel} must end with the furniture end marker and then </svg>, so the block draws over the art.`);
+      assert.equal(
+        currentFurniture(svg),
+        layoutFurniture(key).block,
+        `${GUIDE} row 8: the furniture block in ${rel} is not what build-map-furniture.js writes now. Run \`npm run maps:furniture\` in api/ instead of editing the block, then bump ?v= (row 4).`,
+      );
+    });
+  }
+
+  // Worked out here on a sphere, apart from furniture-scale.js, so a slip in
+  // its WGS84 maths shows as a gap larger than the 1% the two models differ by.
+  for (const [key, bbox] of Object.entries(MAP_BBOXES)) {
+    test(`${key}: the scale bars match the map's bounds`, () => {
+      const { width, height } = MAP_VIEWBOXES[key];
+      const midLat = ((bbox.lat_min + bbox.lat_max) / 2) * (Math.PI / 180);
+      const northSouth = height / ((bbox.lat_max - bbox.lat_min) * 111.2);
+      const eastWest = width / ((bbox.lon_max - bbox.lon_min) * 111.32 * Math.cos(midLat));
+      const scale = scaleBars(key, 150);
+      const km = scale.unit === "m" ? scale.distance / 1000 : scale.distance;
+      const expected = scale.bars.length === 1 ? [(northSouth + eastWest) / 2] : [northSouth, eastWest];
+      scale.bars.forEach((bar, index) => {
+        const gap = Math.abs(bar.width / (km * expected[index]) - 1);
+        assert.ok(gap < 0.01, `${GUIDE} row 8: the ${bar.direction || "single"} bar of ${key} is ${(gap * 100).toFixed(1)}% off the bounds in MAP_BBOXES. Check furniture-scale.js.`);
+      });
+      if (scale.bars.length === 1) {
+        assert.ok(Math.abs(eastWest / northSouth - 1) < 0.035, `${GUIDE} row 8: ${key} shows one scale bar, but its scale differs north–south and east–west.`);
+      }
     });
   }
 });

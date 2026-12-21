@@ -32,8 +32,10 @@
 # Purpose: reject commits that replace a map SVG with a machine export from
 # a GIS or illustration tool: a 1-line minified export with the wrong
 # viewBox, no parchment filter, and auto-generated clipPath hex IDs.
-# The map SVGs are hand-drawn artwork, so there is no generator to re-run;
-# the expected viewBox of each map lives in MAP_VIEWBOXES in
+# The map art is drawn by hand, so there is no generator to re-run; only
+# the furniture block at the end of each SVG is written, by
+# api/scripts/map-furniture/build-map-furniture.js (maps.md row 8).
+# The expected viewBox of each map lives in MAP_VIEWBOXES in
 # api/lib/map-geo.js, the same export the pin maths sits beside. The
 # check runs on any staged change to a file under frontend/assets/images/maps/
 # and validates:

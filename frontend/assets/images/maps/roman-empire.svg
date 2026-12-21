@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700">
-<!-- Roman Empire c. AD 30: redrawn after W. R. Shepherd, Historical Atlas (1911), "Territorial Expansion of Rome", pp. 34-35 (public domain). Base coastline, lakes and rivers: Natural Earth, as on the site's map. Province lines and frontiers are approximate. -->
+<title>Roman Empire in the time of Jesus, c. AD 30</title>
+<!-- Map "roman-empire": drawn to MAP_BBOXES["roman-empire"] in api/lib/map-geo.js (lon -10 to 45, lat 25 to 52),
+     equirectangular, north up. Pins are stored as percentages of this viewBox, so it
+     never changes without MAP_VIEWBOXES (setup/ARCHITECTURE/maps.md row 2).
+     Redrawn after W. R. Shepherd, Historical Atlas (1911), "Territorial Expansion of Rome",
+     pp. 34-35 (public domain). Coastline, lakes and rivers: Natural Earth. Province lines
+     and frontiers are approximate.
+     The art below is drawn by hand. The furniture block at the end is not: see docs/maps/README.md. -->
 <defs>
 <filter id="parchment-texture">
 <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
@@ -734,7 +741,7 @@
 <text x="1143.3" y="445.525" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.2em" fill="#8F806C" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">PARTHIAN</text>
 <text x="1143.3" y="459.275" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.2em" fill="#8F806C" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">EMPIRE</text>
 <text x="1123.6" y="609.3" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.2em" fill="#8F806C" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">ARABIA</text>
-<text x="272.7" y="539.3" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.2em" fill="#8F806C" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">GAETULIA</text>
+<text x="272.7" y="516" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" font-weight="normal" letter-spacing="0.2em" fill="#8F806C" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">GAETULIA</text>
 <text x="501.8" y="606.7" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.12em" fill="#8F806C" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">GARAMANTES</text>
 <text x="399.3" y="71.3" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#557687" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9" transform="rotate(-72, 399.3, 71.3)">Rhenus</text>
 <text x="676.4" y="182.8" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#557687" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9">Danubius</text>
@@ -745,8 +752,61 @@
 <text x="1156.4" y="396.7" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#557687" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9" transform="rotate(55, 1156.4, 396.7)">Tigris</text>
 <text x="198.5" y="265.7" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#557687" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9" transform="rotate(32, 198.5, 265.7)">Iberus</text>
 <text x="109.1" y="315" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="normal" letter-spacing="0.08em" fill="#557687" paint-order="stroke" stroke="#F3EFE6" stroke-width="2.6" stroke-linejoin="round" stroke-opacity="0.9" transform="rotate(8, 109.1, 315)">Tagus</text>
-<g id="legend"><rect x="34" y="520" width="226" height="156" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/><text x="147" y="535" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10.5" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text><rect x="44" y="549" width="26" height="10" fill="#F1EDE4"/><rect x="44" y="549" width="26" height="10" fill="#D8C9B1" fill-opacity="0.42" stroke="#C4B5A3" stroke-width="0.6"/><text x="78" y="557" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#6E5F51">Roman provinces, c. AD 30</text><rect x="44" y="566" width="26" height="10" fill="url(#client-hatch)" stroke="#A89680" stroke-width="0.8" stroke-dasharray="3,2"/><text x="78" y="574" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#6E5F51">Client kingdoms and free states</text><line x1="44" y1="588" x2="70" y2="588" stroke="#8B7D6B" stroke-width="1.6" stroke-dasharray="8,3,1.5,3"/><text x="78" y="591" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#6E5F51">Frontier of the empire</text><line x1="44" y1="605" x2="70" y2="605" stroke="#B8A68E" stroke-width="1" stroke-dasharray="2,3" stroke-linecap="round"/><text x="78" y="608" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#6E5F51">Province boundary</text><line x1="44" y1="622" x2="70" y2="622" stroke="#A89680" stroke-width="1.5" stroke-dasharray="6,4"/><text x="78" y="625" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#6E5F51">Roman road</text><circle cx="57" cy="639" r="2" fill="#8B7D6B"/><text x="78" y="642" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#6E5F51">City</text><text x="147" y="667" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#9A8A75">Boundaries approximate, after Shepherd (1911)</text></g>
+<!-- map-furniture:start · written by api/scripts/map-furniture/build-map-furniture.js from map-furniture-config.js; edit the config and re-run, not this block -->
+<g id="map-furniture">
 <rect x="12" y="12" width="1176" height="676" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="1168" height="668" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
-<rect x="410" y="630" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/><text x="600" y="652" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Roman Empire</text><text x="600" y="670" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#9A8A75">in the time of Jesus · c. AD&#160;30</text>
-<circle cx="1145" cy="55" r="30" fill="#F1EDE4" stroke="#8B7D6B" stroke-width="1"/><polygon points="1145,29 1140,55 1150,55" fill="#8B7D6B"/><polygon points="1145,81 1140,55 1150,55" fill="#B8A68E"/><text x="1145" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="bold" fill="#8B7D6B">N</text></svg>
+<g id="map-key" transform="translate(24 533)">
+<rect x="0" y="0" width="374" height="143" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<text x="187" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text>
+<text x="357" y="15" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="bold" fill="#8B7D6B">N</text><polygon points="357,17 352,23.5 362,23.5" fill="#8B7D6B"/><polygon points="357,30 352,23.5 362,23.5" fill="#B8A68E"/>
+<line x1="9" y1="31" x2="365" y2="31" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<rect x="9" y="38" width="26" height="10" fill="#F1EDE4"/><rect x="9" y="38" width="26" height="10" fill="#D8C9B1" fill-opacity="0.42" stroke="#C4B5A3" stroke-width="0.6"/>
+<text x="43" y="46.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Roman province</text>
+<rect x="9" y="52" width="26" height="10" fill="url(#client-hatch)" stroke="#A89680" stroke-width="0.8" stroke-dasharray="3,2"/>
+<text x="43" y="60.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Client kingdom</text>
+<rect x="9" y="66" width="26" height="10" fill="#F1EDE4" stroke="#C4B5A3" stroke-width="0.6"/>
+<text x="43" y="74.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Beyond Rome</text>
+<line x1="9" y1="85" x2="35" y2="85" fill="none" stroke="#8B7D6B" stroke-width="1.6" stroke-dasharray="8,3,1.5,3"/>
+<text x="43" y="88.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Frontier</text>
+<line x1="132.3" y1="43" x2="158.3" y2="43" fill="none" stroke="#B8A68E" stroke-width="1" stroke-dasharray="2,3" stroke-linecap="round"/>
+<text x="166.3" y="46.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Province line</text>
+<line x1="132.3" y1="57" x2="158.3" y2="57" fill="none" stroke="#A89680" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="166.3" y="60.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Roman road</text>
+<line x1="132.3" y1="71" x2="158.3" y2="71" fill="none" stroke="#9FB0B6" stroke-width="1.2" stroke-linecap="round"/>
+<text x="166.3" y="74.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">River</text>
+<rect x="132.3" y="80" width="26" height="10" fill="#C9D4D8" stroke="#9FB0B6" stroke-width="1"/>
+<text x="166.3" y="88.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Lake</text>
+<ellipse cx="268.7" cy="43" rx="12" ry="5" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
+<text x="289.7" y="46.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Mountains</text>
+<circle cx="268.7" cy="57" r="2" fill="#8B7D6B"/>
+<text x="289.7" y="60.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">City</text>
+<circle cx="268.7" cy="71" r="3.6" fill="#F8F5F0" stroke="#5C4E3D" stroke-width="1.2"/><circle cx="268.7" cy="71" r="1.5" fill="#5C4E3D"/>
+<text x="289.7" y="74.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Rome, capital</text>
+<text x="268.7" y="88.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#557687">Nilus</text>
+<text x="289.7" y="88.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Latin name</text>
+<line x1="9" y1="96" x2="365" y2="96" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<line x1="187" y1="101" x2="187" y2="136" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<text x="9" y="108" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Scale · 200 km ≈ 124 mi · E–W at 38.5° N</text>
+<text x="9" y="117.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">N–S</text>
+<rect x="33" y="112" width="11.7" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="44.7" y="112" width="11.7" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="56.4" y="112" width="11.7" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="68" y="112" width="11.7" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<text x="83.7" y="117.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">200 km</text>
+<text x="9" y="129.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">E–W</text>
+<rect x="33" y="124" width="12.5" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="45.5" y="124" width="12.5" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="58" y="124" width="12.5" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
+<rect x="70.5" y="124" width="12.5" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
+<text x="87" y="129.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">200 km</text>
+<text x="194" y="108.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After W. R. Shepherd, Historical Atlas</text>
+<text x="194" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">(1911). Provinces and frontiers approx.</text>
+<text x="194" y="127.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Coast, lakes, rivers: Natural Earth.</text>
+</g>
+<rect x="410" y="630" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<text x="600" y="652" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Roman Empire</text>
+<text x="600" y="670" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9" font-style="italic" fill="#9A8A75">in the time of Jesus · c. AD 30</text>
+</g>
+<!-- map-furniture:end -->
+</svg>

@@ -1,0 +1,170 @@
+// What the furniture of each site map says: its title, where its key sits,
+// the rows of the key and the sources. build-map-furniture.js reads this and
+// writes the block at the end of frontend/assets/images/maps/<key>.svg.
+//
+// Each key row explains one symbol of that map's art, and its `symbol` copies
+// the style the art draws with (colour, width, dash), so the sample looks like
+// the thing on the map. When the art gains, loses or restyles a symbol,
+// change the row here in the same commit and re-run the build.
+//
+// key.corner is top-left, top-right, bottom-left or bottom-right, chosen
+// where the key covers the least of the map; key.width and key.columns size
+// it. A label may be an array of lines. The build fails if a line does not
+// fit. The keys of MAP_FURNITURE match MAP_VIEWBOXES in api/lib/map-geo.js.
+
+const SUBTITLE = "in the time of Jesus · c. AD 30";
+
+/** Styles that several maps' art shares (see docs/maps/README.md, section 3). */
+const ROAD = { kind: "line", stroke: "#A89680", width: 1.5, dash: "6,4" };
+const DISTRICT_BOUNDARY = { kind: "line", stroke: "#C4B5A3", width: 0.8, dash: "2,4", cap: "round" };
+const RIVER = { kind: "line", stroke: "#9FB0B6", width: 1.2, cap: "round" };
+const LAKE = { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 1 };
+const HILL = { kind: "hill", fill: "rgba(196,181,163,0.12)", stroke: "#C4B5A3", width: 0.8, dash: "3,2" };
+const LAND = "#F1EDE4";
+
+/** @type {Object<string, {title: string, subtitle: string, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
+const MAP_FURNITURE = {
+  "roman-empire": {
+    title: "Roman Empire",
+    subtitle: SUBTITLE,
+    key: {
+      corner: "bottom-left",
+      width: 374,
+      columns: 3,
+      rows: [
+        { symbol: { kind: "area", base: LAND, fill: "#D8C9B1", fillOpacity: 0.42, stroke: "#C4B5A3", width: 0.6 }, label: "Roman province" },
+        { symbol: { kind: "area", fill: "url(#client-hatch)", stroke: "#A89680", width: 0.8, dash: "3,2" }, label: "Client kingdom" },
+        { symbol: { kind: "area", fill: LAND, stroke: "#C4B5A3", width: 0.6 }, label: "Beyond Rome" },
+        { symbol: { kind: "line", stroke: "#8B7D6B", width: 1.6, dash: "8,3,1.5,3" }, label: "Frontier" },
+        { symbol: { kind: "line", stroke: "#B8A68E", width: 1, dash: "2,3", cap: "round" }, label: "Province line" },
+        { symbol: ROAD, label: "Roman road" },
+        { symbol: RIVER, label: "River" },
+        { symbol: LAKE, label: "Lake" },
+        { symbol: HILL, label: "Mountains" },
+        { symbol: { kind: "point", circles: [{ r: 2, fill: "#8B7D6B" }] }, label: "City" },
+        { symbol: { kind: "point", circles: [{ r: 3.6, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1.2 }, { r: 1.5, fill: "#5C4E3D" }] }, label: "Rome, capital" },
+        { symbol: { kind: "lettering", sample: "Nilus", size: 10, fill: "#557687", italic: true }, label: "Latin name" },
+      ],
+      sources: [
+        "After W. R. Shepherd, Historical Atlas",
+        "(1911). Provinces and frontiers approx.",
+        "Coast, lakes, rivers: Natural Earth.",
+      ],
+    },
+  },
+
+  levant: {
+    title: "The Levant",
+    subtitle: SUBTITLE,
+    key: {
+      corner: "bottom-right",
+      width: 176,
+      rows: [
+        { symbol: { kind: "area", base: LAND, fill: "#C9A28F", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: ["Tetrarchy of Herod Antipas", "(Galilee and Perea)"] },
+        { symbol: { kind: "area", base: LAND, fill: "#9DAE8F", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: "Tetrarchy of Philip" },
+        { symbol: { kind: "area", base: LAND, fill: "#D8C08A", fillOpacity: 0.22, stroke: "#B3A28E", width: 0.6 }, label: "Nabatean kingdom" },
+        { symbol: { kind: "area", fill: LAND, stroke: "#B3A28E", width: 0.6 }, label: "Under direct Roman rule" },
+        { symbol: { kind: "line", stroke: "#B3A28E", width: 1.1, dash: "5,3", cap: "round" }, label: "Boundary of a realm" },
+        { symbol: DISTRICT_BOUNDARY, label: "District boundary" },
+        { symbol: ROAD, label: "Main road" },
+        { symbol: { kind: "line", stroke: "#A89680", width: 1, dash: "4,3", cap: "round" }, label: "Other road" },
+        { symbol: RIVER, label: "River" },
+        { symbol: LAKE, label: "Lake" },
+        { symbol: HILL, label: "Mountain or range" },
+        { symbol: { kind: "point", circles: [{ r: 3.2, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }, { r: 1.4, fill: "#5C4E3D" }] }, label: "Chief city" },
+        { symbol: { kind: "point", circles: [{ r: 2.2, fill: "#7A6B5D" }] }, label: "Town" },
+        { symbol: { kind: "point", circles: [{ r: 1.7, fill: "#7A6B5D" }] }, label: "Smaller town or site" },
+      ],
+      sources: ["After C. F. Kent, Palestine in the", "Time of Jesus (1912). Coast: Natural Earth.", "Boundaries approximate."],
+    },
+  },
+
+  judea: {
+    title: "Judea",
+    subtitle: SUBTITLE,
+    key: {
+      corner: "top-left",
+      width: 190,
+      rows: [
+        { symbol: { kind: "point", circles: [{ r: 4.5, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1.2 }, { r: 1.8, fill: "#5C4E3D" }] }, label: "Jerusalem" },
+        { symbol: { kind: "point", circles: [{ r: 3.2, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "City" },
+        { symbol: { kind: "point", circles: [{ r: 2.6, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "Town" },
+        { symbol: { kind: "point", circles: [{ r: 2, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.8 }] }, label: "Village" },
+        { symbol: ROAD, label: "Road" },
+        { symbol: DISTRICT_BOUNDARY, label: "District boundary (approx.)" },
+        { symbol: RIVER, label: "River" },
+        { symbol: LAKE, label: "Dead Sea" },
+        { symbol: { kind: "glyph", name: "escarpment", stroke: "#C4B5A3" }, label: "Edge of the Jordan rift" },
+        { symbol: HILL, label: "Mountain or hill" },
+        { symbol: { kind: "lettering", sample: "Name?", size: 9.5, fill: "#6E5F51", italic: true }, label: "Site uncertain" },
+      ],
+      sources: [
+        "After G. A. Smith & J. G. Bartholomew (1915)",
+        "and the Loeb Josephus map (1927).",
+        "Coastline: Natural Earth.",
+      ],
+    },
+  },
+
+  galilee: {
+    title: "Galilee",
+    subtitle: SUBTITLE,
+    key: {
+      corner: "bottom-right",
+      width: 194,
+      rows: [
+        { symbol: { kind: "point", circles: [{ r: 3.6, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }, { r: 1.3, fill: "#5C4E3D" }] }, label: "City" },
+        { symbol: { kind: "point", circles: [{ r: 2.4, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "Town or village" },
+        { symbol: { kind: "lettering", sample: "Name?", size: 9.5, fill: "#5C4E3D" }, label: "Site uncertain" },
+        { symbol: { kind: "lettering", sample: "(Name)", size: 8.5, fill: "#8B7A6D", italic: true }, label: "Other name" },
+        { symbol: ROAD, label: "Roman-era road" },
+        { symbol: DISTRICT_BOUNDARY, label: "Boundary (approx.)" },
+        { symbol: RIVER, label: "River" },
+        { symbol: { ...LAKE, width: 0.8 }, label: "Lake" },
+        { symbol: { kind: "glyph", name: "marsh", stroke: "#9FB0B6" }, label: "Marsh" },
+        { symbol: { kind: "area", base: LAND, fill: "rgba(196,181,163,0.3)" }, label: "High ground" },
+        { symbol: HILL, label: "Mountain or hill" },
+        { symbol: { kind: "area", base: LAND, fill: "rgba(159,176,182,0.25)" }, label: "Jordan rift valley" },
+      ],
+      sources: ["Detail after Encyclopaedia Biblica (1903),", "“Galilee and Esdraelon”."],
+    },
+  },
+
+  jerusalem: {
+    title: "Jerusalem",
+    subtitle: SUBTITLE,
+    key: {
+      corner: "top-left",
+      width: 334,
+      columns: 2,
+      rows: [
+        { symbol: { kind: "line", stroke: "#8B7D6B", width: 2.2 }, label: "First Wall" },
+        { symbol: { kind: "line", stroke: "#A89680", width: 1.8, dash: "5,3" }, label: ["Second Wall", "(course debated)"] },
+        { symbol: { kind: "glyph", name: "tower" }, label: "Tower" },
+        { symbol: { kind: "point", circles: [{ r: 3.2, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "Gate" },
+        { symbol: { kind: "area", fill: "rgba(196,181,163,0.45)", stroke: "#8B7D6B", width: 1.2 }, label: "Palace or fortress" },
+        { symbol: { kind: "line", stroke: "#A89680", width: 1.2, dash: "6,4", cap: "round" }, label: "Road (approximate)" },
+        { symbol: { kind: "glyph", name: "arrow" }, label: "Road onward" },
+        { symbol: { kind: "line", stroke: "#7A8B6D", width: 1.5, dash: "6,3", band: { stroke: "rgba(122,139,109,0.18)", width: 9 } }, label: "Valley floor" },
+        { symbol: HILL, label: "Hill" },
+        { symbol: { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 0.8 }, label: "Pool or spring" },
+        { symbol: { kind: "line", stroke: "#6B8B9A", width: 1.3, dash: "2,2" }, label: "Hezekiah’s Tunnel" },
+        { symbol: { kind: "point", circles: [{ r: 4, fill: "none", stroke: "#8B7D6B", width: 1.2 }] }, label: "Traditional site" },
+        { symbol: { kind: "point", circles: [{ r: 3, fill: "none", stroke: "#8B7D6B", width: 1, dash: "1.5,1.5" }] }, label: "Site uncertain" },
+        { symbol: { kind: "glyph", name: "circled-cross" }, label: "Golgotha, by tradition" },
+        { symbol: { kind: "glyph", name: "cross", stroke: "#8B7A6D" }, label: "Garden Tomb (alternative)" },
+        { symbol: { kind: "glyph", name: "square", size: 5, fill: "#C4B5A3" }, label: "Tomb" },
+      ],
+      sources: [
+        "Walls after Shepherd, Historical Atlas",
+        "(1911), Plan of Jerusalem (after H. Guthe),",
+        "and Britannica 11th ed. (1911), vol. 24;",
+        "public domain. Places: OpenBible.info",
+        "Bible-Geocoding-Data (CC BY 4.0).",
+        "Buildings drawn to true scale.",
+      ],
+    },
+  },
+};
+
+module.exports = { MAP_FURNITURE };
