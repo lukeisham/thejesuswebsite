@@ -105,13 +105,22 @@ No `.css` file under `frontend/` contains `--admin-`, as a definition or a read 
 
 ### §2.1 Font stacks
 
-Every `font-family` value is a `var(--…)` token or `inherit`, print blocks included. `api/tests/guide-style-foundations.test.js` checks this.
+Every `font-family` value is a `var(--…)` token or `inherit`, print blocks included. An `@font-face` block is the one place for a family name and a literal weight, because CSS allows no `var()` there. `api/tests/guide-style-foundations.test.js` checks this.
 
 | Token | Used for | Stack |
 |---|---|---|
-| `--font-heading` | Headings | `Georgia, serif` |
-| `--font-body` | Body text | `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` |
+| `--font-heading` | Headings and interface text: captions, diagrams, tables, card headings, menus, sidebars, footers, form controls | `"Marcellus", Optima, Candara, "Segoe UI", system-ui, sans-serif` |
+| `--font-body` | Reading text: descriptions, essays, responses, blog posts, bylines | `"Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` |
 | `--font-mono` | Verses, code | `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` |
+
+| Web font | Files in `frontend/assets/fonts/` | Weights |
+|---|---|---|
+| Marcellus | `marcellus-latin*.woff2` | 400 only |
+| Source Serif 4 | `source-serif-4-*.woff2`, upright and italic | 400 to 700 |
+
+- The site serves both fonts itself. `base/typography.css` declares them, and lists the interface elements that take `--font-heading`.
+- The browser makes no false bold (`font-synthesis-weight: none`). Marcellus text stays at 400, whatever weight a rule asks for. Do not use weight as the only signal in it.
+- Print rules use `--print-font` (§12).
 
 ### §2.2 Scale
 

@@ -19,7 +19,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | 8.7 | Timeline | 8.16 | Breakout / Side Content |
 | 8.8 | Map | 8.17 | Infinite Scroll |
 | 8.9 | Filters | 8.18 | Toasts / Notifications |
-| 8.19 | Rich-text editor and body parts |  |  |
+| 8.19 | Rich-text editor and body parts | 8.20 | Sentence Filter |
 
 ### §8.1 Buttons
 
@@ -327,3 +327,17 @@ For errors that carry details a reader can copy. `showToast(message, "error", { 
 | Highlight | `.text-highlight` where a document carries the mark; no toolbar button creates it, and it prints without its background |
 | Editor surface | `.rich-text-editor` in admin tokens: house toolbar, atomic node chips, table controls, broken-citation state and phone layout, 44px targets and visible `:focus-visible` |
 | Vendored CSS | The editor library stylesheet is vendored, exempt from the house token and specificity rules, and never edited. House override CSS follows those rules and loads after it on editor pages only (§13.3) |
+
+### §8.20 Sentence Filter
+
+A filter made of select menus reads as one sentence, for example "Show me places on a map of Galilee". The Places list uses it (`pages/places.css`).
+
+| Part | Rule |
+|---|---|
+| Words | Plain text at `--text-pull-quote`, sentence case, baselines aligned |
+| Select menu | `--font-heading` in `--accent`, no box, a `--focus-ring-width` underline in `--accent-gold`, a drawn arrow, `2.75rem` high |
+| Open list | The system list of the device |
+| Text input | The same underline, without the arrow |
+| Hover | `--bg-surface-alt` background |
+| Accessible name | Each control has a `<label>`. A short visible word can add `.sr-only` words |
+| Small screens | The sentence wraps between phrases |

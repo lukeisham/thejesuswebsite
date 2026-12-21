@@ -50,7 +50,7 @@
     padding: var(--space-md) var(--space-lg);
     padding-left: calc(var(--space-lg) + 20px + var(--space-sm));
     font-size: var(--text-h3);
-    font-family: var(--font-body);
+    font-family: var(--font-heading);
     color: var(--text-primary);
     background: var(--bg-surface);
     border: 2px solid var(--border);

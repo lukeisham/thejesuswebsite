@@ -309,7 +309,7 @@ A warm information page with no article structure.
 | Layout | One column, `--measure-list` (800px), centered, `--space-2xl --space-md` padding, directly on `--bg-primary` |
 | Title | Centered, serif, `--text-h1`, weight 700. No byline, abstract or date |
 | Portrait (optional) | Centered `200px` circle, `2px solid var(--border)`, cropped to fill, `--space-lg` below |
-| Prose sections | `h2` in the body (`system-ui`) font, `--text-h2`, weight 600. Text in `--text-body`, `--text-secondary`, `--leading-body`. Paragraphs are `--space-lg` apart; sections are `--space-2xl` apart |
+| Prose sections | `h2` in `--font-heading`, `--text-h2`. Text in `--text-body`, `--text-secondary`, `--leading-body`. Paragraphs are `--space-lg` apart; sections are `--space-2xl` apart |
 | Contact row | Ghost buttons (§8.1) for email and external links, centered, wrapping, `--space-2xl` above |
 
 ### §9.17 Arbor Diagram

@@ -54,10 +54,12 @@
      ------------------------------------------------------------------------- */
 
     /* Font Stacks */
-    --font-heading: Georgia, serif;
+    /* The first family of each stack is declared in typography.css. */
+    --font-heading:
+        "Marcellus", Optima, Candara, "Segoe UI", system-ui, sans-serif;
     --font-body:
-        system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        sans-serif;
+        "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino,
+        Georgia, serif;
     --font-mono:
         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 

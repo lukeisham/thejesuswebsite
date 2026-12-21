@@ -69,29 +69,29 @@
       </section>
 
       <form class="places-filter" id="places-filter" aria-label="Filter places">
-        <div class="places-filter__field">
-          <label class="places-filter__label" for="places-mode">Show</label>
+        <span class="places-filter__phrase">
+          <label for="places-mode">Show me</label>
           <select class="places-filter__control" id="places-mode" name="mode">
-            <option value="all">All</option>
-            <option value="map">Map</option>
-            <option value="pleiades">Pleiades number</option>
-            <option value="no-pleiades">No Pleiades number</option>
+            <option value="all">all places</option>
+            <option value="map">places on a map</option>
+            <option value="pleiades">places with a Pleiades number</option>
+            <option value="no-pleiades">places with no Pleiades number</option>
           </select>
-        </div>
-        <div class="places-filter__field" id="places-map-field" hidden>
-          <label class="places-filter__label" for="places-map">Map</label>
+        </span>
+        <span class="places-filter__phrase" id="places-map-field" hidden>
+          <label for="places-map">of<span class="sr-only"> the map</span></label>
           <select class="places-filter__control" id="places-map" name="map">
-            <option value="roman-empire">Roman Empire</option>
-            <option value="levant">The Levant</option>
+            <option value="roman-empire">the Roman Empire</option>
+            <option value="levant">the Levant</option>
             <option value="judea">Judea</option>
             <option value="galilee">Galilee</option>
             <option value="jerusalem">Jerusalem</option>
           </select>
-        </div>
-        <div class="places-filter__field" id="places-number-field" hidden>
-          <label class="places-filter__label" for="places-number-prefix">Pleiades number starts with</label>
-          <input class="places-filter__control" id="places-number-prefix" name="pleiades-prefix" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
-        </div>
+        </span>
+        <span class="places-filter__phrase" id="places-number-field" hidden>
+          <label for="places-number-prefix"><span class="sr-only">Pleiades number </span>starting with</label>
+          <input class="places-filter__control places-filter__control--number" id="places-number-prefix" name="pleiades-prefix" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+        </span>
       </form>
 
       <p class="places-result-count" id="places-result-count" role="status" aria-live="polite" hidden></p>

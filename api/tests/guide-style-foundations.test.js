@@ -56,6 +56,14 @@ function stripped(rel) {
   return fs.readFileSync(path.join(REPO, rel), "utf8").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 }
 
+/**
+ * `css` with each @font-face block blanked, lines kept. Its descriptors name a
+ * family and its weight range, and CSS allows no var() there (§2.1).
+ */
+function outsideFontFaces(css) {
+  return css.replace(/@font-face\s*\{[^}]*\}/g, (m) => m.replace(/[^\n]/g, " "));
+}
+
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
@@ -129,9 +137,14 @@ describe(`${GUIDE} §1: colour literals live only in the token files`, () => {
 describe(`${GUIDE} §2.1: font-family is a token`, () => {
   const FAMILY = /font-family:\s*([^;}]+)/g;
 
+  test("only the @font-face block is skipped", () => {
+    const css = outsideFontFaces('@font-face {\n  font-family: "A";\n}\np { font-family: serif; }');
+    assert.deepEqual([...css.matchAll(FAMILY)].map((m) => [m[1].trim(), lineOf(css, m.index)]), [["serif", 4]]);
+  });
+
   for (const rel of ALL_CSS.filter((f) => !f.endsWith("variables.css") && !/-tokens\.css$/.test(f))) {
     test(`${rel} sets font-family from a token`, () => {
-      const css = stripped(rel);
+      const css = outsideFontFaces(stripped(rel));
       for (const m of css.matchAll(FAMILY)) {
         const value = m[1].trim();
         const ok = value === "inherit" || /^var\(--[\w-]+\)$/.test(value);
@@ -395,7 +408,7 @@ describe(`${GUIDE} §2.6: font-weight is a token (CSS-2)`, () => {
 
   for (const rel of WEIGHT_FILES) {
     test(`${rel} uses weight tokens, not literals`, () => {
-      const css = stripped(rel);
+      const css = outsideFontFaces(stripped(rel));
       for (const hit of weightLiteralsIn(css)) {
         assert.fail(`${rel}:${lineOf(css, hit.index)} has the literal "${hit.value}". Use var(--font-weight-…) or var(--admin-font-weight-…) from variables.css, or inherit. Rule: ${GUIDE} §2.6, CSS-2.`);
       }
