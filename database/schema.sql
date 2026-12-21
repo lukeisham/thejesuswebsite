@@ -366,6 +366,10 @@ CREATE TABLE resources (
     resource_title       TEXT NOT NULL,
     resource_url         TEXT,
     resource_description TEXT,
+    -- resource.model.js reads these; migration 069 adds and backfills the same fields.
+    -- A mismatch leaves upgraded Places lists without their numbers or map filters.
+    pleiades_number      TEXT,
+    map_keys             TEXT,
     sort_order           INTEGER,
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     in_holding_pen       INTEGER NOT NULL DEFAULT 0 CHECK (in_holding_pen IN (0, 1)),
@@ -825,6 +829,9 @@ CREATE TABLE collection_evidence (
 
 -- Evidence filters (used heavily in API queries)
 CREATE INDEX idx_evidence_published        ON evidence (published_draft);
+-- resource.model.js reads this public evidence subset; the partial index bounds its category scan.
+CREATE INDEX IF NOT EXISTS idx_evidence_places_published ON evidence (id)
+    WHERE gospel_category = 'places' AND published_draft = 1;
 CREATE INDEX idx_evidence_timeline_era     ON evidence (timeline_era);
 CREATE INDEX idx_evidence_timeline_period  ON evidence (timeline_period);
 CREATE INDEX idx_evidence_map_location     ON evidence (map_location);
@@ -1193,3 +1200,58 @@ BEGIN
     INSERT INTO resources_fts(rowid, resource_title, resource_description)
     VALUES (new.id, new.resource_title, new.resource_description);
 END;
+
+
+-- deploy.sh skips migrations when creating a fresh database, so these map-only
+-- rows must stay aligned with migration 069 or fresh and upgraded Places lists diverge.
+WITH place_seeds(resource_title, map_keys, seed_order) AS (
+  VALUES
+    ('Mt. of Olives', 'judea', 0),
+    ('Ramah', 'judea', 1),
+    ('Nain', 'galilee', 2),
+    ('Endor', 'galilee', 3),
+    ('Shunem', 'galilee', 4),
+    ('Gath-hepher', 'galilee', 5),
+    ('Japhia', 'galilee', 6),
+    ('Abel-beth-maachah', 'galilee', 7),
+    ('Bay of Acre', 'galilee', 8),
+    ('Harod', 'galilee', 9),
+    ('Mt. Meron', 'galilee', 10),
+    ('Mt. Gilboa', 'galilee', 11),
+    ('Hill of Moreh', 'galilee', 12),
+    ('Horns of Hattin', 'galilee', 13),
+    ('Judean Hills', 'judea', 14),
+    ('MOESIA', 'roman-empire', 15),
+    ('BOSPORUS', 'roman-empire', 16),
+    ('UPPER CITY', 'jerusalem', 17),
+    ('LOWER CITY', 'jerusalem', 18),
+    ('SECOND QUARTER', 'jerusalem', 19),
+    ('KIDRON VALLEY', 'jerusalem', 20),
+    ('VALLEY OF HINNOM (GEHENNA)', 'jerusalem', 21),
+    ('TYROPOEON VALLEY', 'jerusalem', 22),
+    ('Bezetha', 'jerusalem', 23),
+    ('Mount of Offence', 'jerusalem', 24),
+    ('Antonia', 'jerusalem', 25),
+    ('Golgotha', 'jerusalem', 26),
+    ('Garden Tomb', 'jerusalem', 27),
+    ('Herod''s Palace', 'jerusalem', 28),
+    ('Gennath Gate', 'jerusalem', 29),
+    ('Essene Gate', 'jerusalem', 30),
+    ('Upper Room (trad.)', 'jerusalem', 31),
+    ('Hasmonean palace', 'jerusalem', 32),
+    ('Xystus', 'jerusalem', 33),
+    ('Pool of Bethesda', 'jerusalem', 34),
+    ('Struthion Pool', 'jerusalem', 35),
+    ('Pool of the Towers (Hezekiah''s Pool)', 'jerusalem', 36),
+    ('Serpents'' Pool?', 'jerusalem', 37),
+    ('Pool of Siloam', 'jerusalem', 38),
+    ('Gihon Spring', 'jerusalem', 39),
+    ('Gethsemane', 'jerusalem', 40),
+    ('Kidron tombs (Absalom, Zechariah)', 'jerusalem', 41),
+    ('Akeldama (trad.)', 'jerusalem', 42),
+    ('Royal Stoa', 'jerusalem', 43),
+    ('Solomon''s Portico', 'jerusalem', 44)
+)
+INSERT INTO resources (list_key, resource_title, sort_order, published_draft, in_holding_pen, item_type, pleiades_number, map_keys)
+SELECT 'places', resource_title, seed_order, 1, 0, 'item', NULL, map_keys
+FROM place_seeds;

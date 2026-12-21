@@ -45,6 +45,17 @@
     "sources": "Sources",
   };
 
+  // The five live map keys. resource.model.js and frontend/assets/js/places.js
+  // hold the same list; guide-resource-records.test.js checks all three against
+  // MAP_VIEWBOXES in api/lib/map-geo.js.
+  const PLACE_MAP_KEYS = [
+    ["roman-empire", "Roman Empire"],
+    ["levant", "Levant"],
+    ["judea", "Judea"],
+    ["galilee", "Galilee"],
+    ["jerusalem", "Jerusalem"],
+  ];
+
   const currentListKey = document.body.dataset.resourceCategory || null;
   let resources = [];
   let isDirty = false;
@@ -422,6 +433,15 @@
         if (titleInput) res.resource_title = titleInput.value.trim();
         if (urlInput) res.resource_url = urlInput.value.trim();
         if (descInput) res.resource_description = descInput.value.trim();
+        if (currentListKey === "places" && res.item_type !== "subheading") {
+          const pleiadesInput = row.querySelector(".res-pleiades-number");
+          const mapCheckboxes = row.querySelectorAll(".res-map-key");
+          res.pleiades_number = pleiadesInput ? pleiadesInput.value.trim() || null : null;
+          res.map_keys = Array.from(mapCheckboxes)
+            .filter(function (checkbox) { return checkbox.checked; })
+            .map(function (checkbox) { return checkbox.value; })
+            .join(",");
+        }
         res.sort_order = idx;
       });
 
@@ -458,6 +478,10 @@
           resource_description: r.item_type === "subheading" ? undefined : r.resource_description || null,
           sort_order: r.sort_order,
         };
+        if (currentListKey === "places" && r.item_type !== "subheading") {
+          payload.pleiades_number = r.pleiades_number || null;
+          payload.map_keys = r.map_keys || "";
+        }
         try {
           if (r._isNew) {
             const tempId = String(r.id);
@@ -538,6 +562,39 @@
       descInput.placeholder = "Description (optional)";
       descInput.setAttribute("aria-label", "Resource description");
       fields.appendChild(descInput);
+
+      if (currentListKey === "places") {
+        const pleiadesLabel = document.createElement("label");
+        const pleiadesInput = document.createElement("input");
+        const pleiadesInputId = "pleiades-number-" + r.id;
+        pleiadesLabel.setAttribute("for", pleiadesInputId);
+        pleiadesLabel.textContent = "Pleiades number";
+        pleiadesInput.id = pleiadesInputId;
+        pleiadesInput.type = "text";
+        pleiadesInput.className = "admin-input res-pleiades-number";
+        pleiadesInput.value = r.pleiades_number || "";
+        fields.append(pleiadesLabel, pleiadesInput);
+
+        const mapFieldset = document.createElement("fieldset");
+        mapFieldset.className = "res-map-keys";
+        const mapLegend = document.createElement("legend");
+        mapLegend.textContent = "Maps";
+        mapFieldset.appendChild(mapLegend);
+        const selectedMapKeys = (r.map_keys || "").split(",").map(function (key) { return key.trim(); });
+        PLACE_MAP_KEYS.forEach(function ([key, labelText]) {
+          const label = document.createElement("label");
+          const checkbox = document.createElement("input");
+          const mapName = document.createElement("span");
+          checkbox.type = "checkbox";
+          checkbox.className = "res-map-key";
+          checkbox.value = key;
+          checkbox.checked = selectedMapKeys.includes(key);
+          mapName.textContent = labelText;
+          label.append(checkbox, mapName);
+          mapFieldset.appendChild(label);
+        });
+        fields.appendChild(mapFieldset);
+      }
     }
 
     if (r.evidence_id) {
@@ -603,6 +660,23 @@
         isDirty = true;
       });
     });
+
+    if (currentListKey === "places" && !isSubheading) {
+      const pleiadesInput = row.querySelector(".res-pleiades-number");
+      pleiadesInput.addEventListener("input", function () {
+        r.pleiades_number = pleiadesInput.value.trim() || null;
+        isDirty = true;
+      });
+      row.querySelectorAll(".res-map-key").forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+          r.map_keys = Array.from(row.querySelectorAll(".res-map-key"))
+            .filter(function (mapCheckbox) { return mapCheckbox.checked; })
+            .map(function (mapCheckbox) { return mapCheckbox.value; })
+            .join(",");
+          isDirty = true;
+        });
+      });
+    }
 
     return row;
   }

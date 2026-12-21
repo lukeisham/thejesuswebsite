@@ -555,6 +555,24 @@ const CATEGORY_1 = {
     detail: "The binary upload body held no bytes.",
     severity: "error",
   },
+
+  INVALID_PLEIADES_NUMBER: {
+    code: "E-INPUT-059",
+    category: 1,
+    httpStatus: 400,
+    message: "The Pleiades number must contain only digits.",
+    detail: "The pleiades_number field must be a string of digits or null. The context field names the field.",
+    severity: "error",
+  },
+
+  INVALID_PLACE_MAP_KEYS: {
+    code: "E-INPUT-060",
+    category: 1,
+    httpStatus: 400,
+    message: "One or more map keys are not recognized.",
+    detail: "The map_keys field must be a comma-separated list of canonical map keys or empty. The context field names the field.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

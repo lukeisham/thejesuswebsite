@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3 and 5).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3 and 5 to 9).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -105,7 +105,42 @@ describe(`${GUIDE} row 5: row ids`, () => {
   });
 });
 
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Row 9 ────────────────────────────────────────────────────────────────────
+
+const places = read("frontend/assets/js/places.js");
+
+const placeMapKeys = (modelText, topicText, placesText, mapGeoTyped) => {
+  const keysOf = (keys) => [...keys].sort().join();
+  return {
+    model: keysOf(found(block(modelText, /const PLACE_MAP_KEYS = \[([\s\S]*?)\];/), /'([\w-]+)'/g)),
+    admin: keysOf(found(block(topicText, /const PLACE_MAP_KEYS = \[([\s\S]*?)\];/), /\["([\w-]+)"/g)),
+    places: keysOf(found(block(placesText, /const MAPS = \[([\s\S]*?)\];/), /key: "([\w-]+)"/g)),
+  };
+};
+const viewBoxKeys = found(block(read("api/lib/map-geo.js"), /const MAP_VIEWBOXES = \{([\s\S]*?)\};/), /^\s*"?([\w-]+)"?: \{/gm);
+const expectedMapKeys = [...viewBoxKeys].sort().join();
+
+describe(`${GUIDE} row 9: map keys`, () => {
+  test("the model, admin editor and Places script hold the MAP_VIEWBOXES keys", () => {
+    assert.ok(viewBoxKeys.length > 0, `The scan found no MAP_VIEWBOXES key. Rule: ${GUIDE}, row 9.`);
+    assert.deepEqual(placeMapKeys(read("api/models/resource.model.js"), topic, places), {
+      model: expectedMapKeys,
+      admin: expectedMapKeys,
+      places: expectedMapKeys,
+    }, `The Place map keys differ. Rule: ${GUIDE}, row 9.`);
+  });
+
+  test("a missing map key is rejected", () => {
+    const broken = placeMapKeys(
+      read("api/models/resource.model.js").replace("'jerusalem'", "'other'"),
+      topic,
+      places,
+    );
+    assert.notEqual(broken.model, expectedMapKeys);
+  });
+});
+
+// ── Manuscripts ─────────────────────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {

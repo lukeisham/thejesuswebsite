@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/about-and-resources-pages.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/about-and-resources-pages.md ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -12,6 +12,11 @@ const { read, loadersOf, idsLookedUp, missingIds, pageIdBreaks } = require("./he
 
 const GUIDE = "setup/ARCHITECTURE/about-and-resources-pages.md";
 const SCRIPT = "resources.js";
+
+// Row 2 exception: this list page renders its table and filters from its own script.
+const OWN_SCRIPT_PAGES = {
+  places: "places.html renders the Places table and its filters from places.js",
+};
 const PAGE_DIR = "frontend/resources";
 const script = read(`frontend/assets/js/${SCRIPT}`);
 const model = read("api/models/resource.model.js");
@@ -35,13 +40,32 @@ describe(`${GUIDE} row 1: page ids`, () => {
     const [id] = idsLookedUp(script);
     assert.deepEqual(missingIds(script, read(page).replace(`id="${id}"`, 'id="other"')), [id]);
   });
+
+  test("each exception names a list key with a page and a script", () => {
+    const keys = listKeys(script);
+    for (const key of Object.keys(OWN_SCRIPT_PAGES)) {
+      assert.ok(keys.includes(key), `The exception ${key} is not a list key. Rule: ${GUIDE}, row 1.`);
+      assert.ok(resourcePage(key).includes(`src="/assets/js/${scriptOf(key)}"`), `The exception ${key} has no page that loads its script. Rule: ${GUIDE}, row 1.`);
+      assert.ok(idsLookedUp(read(`frontend/assets/js/${scriptOf(key)}`)).length > 0, `The exception ${key} has a script with no id. Rule: ${GUIDE}, row 1.`);
+    }
+  });
+
+  test("each page with its own script has the ids it looks up", () => {
+    for (const key of Object.keys(OWN_SCRIPT_PAGES)) {
+      const ownScript = read(`frontend/assets/js/${scriptOf(key)}`);
+      const page = resourcePage(key);
+      assert.deepEqual(missingIds(ownScript, page), [], `Rule: ${GUIDE}, row 1.`);
+    }
+  });
 });
 
-/** Keys whose page is absent, does not load the script, or names another category. */
+const scriptOf = (key) => (Object.hasOwn(OWN_SCRIPT_PAGES, key) ? "places.js" : SCRIPT);
+
+/** Keys whose page is absent, does not load its script, or names another category. */
 const keysWithoutPage = (keys, pageOf) =>
   keys.filter((key) => {
     const html = pageOf(key);
-    return !html.includes(`<body data-category="${key}"`) || !html.includes(`src="/assets/js/${SCRIPT}"`);
+    return !html.includes(`<body data-category="${key}"`) || !html.includes(`src="/assets/js/${scriptOf(key)}"`);
   });
 
 const resourcePage = (key) => {
@@ -54,7 +78,7 @@ describe(`${GUIDE} row 2: one page for each list`, () => {
     const keys = listKeys(script);
     assert.ok(keys.length > 0, `The scan found no list key. Rule: ${GUIDE}, row 2.`);
     assert.deepEqual(keysWithoutPage(keys, resourcePage), [], `Rule: ${GUIDE}, row 2.`);
-    assert.equal(loadersOf(SCRIPT).length, keys.length, `A page loads ${SCRIPT} for no list key. Rule: ${GUIDE}, row 2.`);
+    assert.equal(loadersOf(SCRIPT).length, keys.length - Object.keys(OWN_SCRIPT_PAGES).length, `A page loads ${SCRIPT} for no list key. Rule: ${GUIDE}, row 2.`);
   });
 
   test("a page with another category is rejected", () => {
@@ -89,7 +113,7 @@ describe(`${GUIDE} row 3: list keys`, () => {
   });
 });
 
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Manuscripts ─────────────────────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {

@@ -1,7 +1,7 @@
 // Resources API tests — model + route layer, using node:test + node:assert.
-// Covers the holding-pen flag (in_holding_pen), the admin read routes this
-// plan adds (GET /resources/admin, GET /resources/admin/holding-pen), and
-// list_key validation on create()/update().
+// Covers the holding-pen flag (in_holding_pen), the admin read routes
+// (GET /resources/admin, GET /resources/admin/holding-pen), and list_key
+// validation on create()/update().
 
 process.env.DB_PATH = ":memory:";
 
@@ -401,7 +401,6 @@ describe("resources routes: POST /resources/reorder", () => {
     assert.equal(res.body.success, true);
     assert.equal(res.body.count, 2);
 
-    // Verify sort_order actually changed.
     const rows = db
       .prepare("SELECT id, sort_order FROM resources WHERE list_key = ? ORDER BY sort_order")
       .all("sites");
@@ -468,6 +467,57 @@ describe("resources routes: PUT clears a field sent as null", () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.resource_url, null);
     assert.equal(res.body.resource_description, null);
+  });
+});
+
+// ── Routes: place fields ─────────────────────────────────────────────────────
+
+describe("resources routes: place fields", () => {
+  let app;
+  beforeEach(() => {
+    clearResources();
+    app = express();
+    app.use(express.json());
+    app.use("/resources", require("../routes/resources"));
+  });
+
+  test("POST /resources rejects a Pleiades number that is not digits", async () => {
+    const res = await makeRequest(app, "POST", "/resources", {
+      cookie: authCookie(),
+      body: {
+        list_key: "places",
+        resource_title: "Bad number",
+        pleiades_number: "abc",
+      },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.context.field, "pleiades_number");
+  });
+
+  test("PUT /resources/:id rejects an unknown map key", async () => {
+    const item = seedResource({ list_key: "places" });
+    const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
+      cookie: authCookie(),
+      body: { map_keys: "judea,unknown-map" },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.context.field, "map_keys");
+  });
+
+  test("GET /resources?list_key=places returns the place fields", async () => {
+    resourceModel.create({
+      list_key: "places",
+      resource_title: "Capernaum",
+      pleiades_number: "678460",
+      map_keys: "galilee,levant",
+      published_draft: 1,
+    });
+
+    const res = await makeRequest(app, "GET", "/resources?list_key=places");
+    assert.equal(res.status, 200);
+    const row = res.body.find((item) => item.resource_title === "Capernaum");
+    assert.equal(row.pleiades_number, "678460");
+    assert.equal(row.map_keys, "galilee,levant");
   });
 });
 

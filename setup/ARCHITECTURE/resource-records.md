@@ -6,7 +6,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen` and `external_url` | `route` | Signed-in admin |
+| Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, `pleiades_number`, `map_keys` and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
@@ -19,6 +19,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `api/routes/resources.js`, `api/routes/identifiers.js`, `api/routes/manuscripts.js` | `export` | API wiring |
 | `GET /resources` | `route` | Public data access |
+| `GET /resources` Places fields `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |
@@ -36,8 +37,9 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
+| `maps`, `map_pins` | `table` | Maps |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
-| `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
+| `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement`, `MAX_PAGE_LIMIT` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
@@ -49,7 +51,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 and 5 to 8 by text scan. The behaviour of a linked row is tested in `api/tests/resource.model.test.js`.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 and 5 to 9 by text scan. The behaviour of a linked row and the Places merge is tested in `api/tests/resource.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -61,3 +63,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3 and 5 
 | 6 | The Manuscripts list is derived from published manuscript identifiers, chronological with undated manuscripts last, and never reads manual `resources` rows. A manuscript is defined by the one predicate in `api/models/manuscripts.model.js`: `manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL`. Common name is `manuscript_title`, technical name is `manuscript_number`, and location is where the manuscript is held now | Public data access, Database | The page shows a hand-ranked list again, or two definitions of a manuscript disagree |
 | 7 | A published manuscript mention badge (`frontend/assets/js/utils/rich-text.js`) and evidence panel item (`frontend/assets/js/evidence-detail.js`) link same-tab to the manuscript entry anchor on the Manuscripts page (built by `manuscriptEntryHref` in `frontend/assets/js/utils/rich-text.js`) with the common-or-technical name as label; a draft manuscript renders unlinked. The generic `title` does not override a manuscript label | Public text helpers, Evidence and challenge pages | A mention goes to an external webpage, or a renamed manuscript keeps its old badge |
 | 8 | Manual manuscripts list rows cannot be created or newly published: `api/models/resource.model.js`, `api/routes/resources.js` and `api/routes/publish.js` each refuse them, and the public resources read refuses that list key. The legacy `manuscripts` key stays in `VALID_LIST_KEYS` and the schema CHECK | Publishing, Database | The manual list quietly returns beside the derived list |
+| 9 | `PLACE_MAP_KEYS` in `api/models/resource.model.js`, the checkboxes of `admin/assets/js/admin-resources-topic.js` and the map list in `frontend/assets/js/places.js` hold the five keys of `MAP_VIEWBOXES` in `api/lib/map-geo.js` | Maps, About and resources pages | A Places filter or admin save accepts a key that no map page has |

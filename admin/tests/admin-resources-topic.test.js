@@ -11,7 +11,7 @@ const SOURCE = fs.readFileSync(path.join(__dirname, "../assets/js/admin-resource
 function fakeElement(tag) {
   return {
     tag, children: [], listeners: {}, dataset: {}, style: {}, attributes: {},
-    className: "", id: "", value: "", textContent: "", parent: null, disabled: false,
+    className: "", id: "", value: "", textContent: "", parent: null, disabled: false, checked: false,
     get classList() {
       return {
         toggle: (name, on) => {
@@ -33,16 +33,19 @@ function fakeElement(tag) {
     querySelector(selector) {
       return this.all().find((c) => c.className.split(" ").includes(selector.slice(1))) ?? null;
     },
+    querySelectorAll(selector) {
+      return this.all().filter((c) => c.className.split(" ").includes(selector.slice(1)));
+    },
   };
 }
 
-async function loadPage(rows) {
+async function loadPage(rows, category = "ot-verses") {
   const main = fakeElement("main");
   const find = (id) => main.all().find((c) => c.id === id);
   const calls = [];
   vm.runInNewContext(SOURCE, {
     document: {
-      body: { dataset: { resourceCategory: "ot-verses" } },
+      body: { dataset: { resourceCategory: category } },
       querySelector: () => null,
       querySelectorAll: () => main.all().filter((c) => c.className.split(" ").includes("draggable-row")),
       createElement: fakeElement,
@@ -79,6 +82,24 @@ async function loadPage(rows) {
     paste(text) {
       main.all().find((c) => c.tag === "textarea").value = text;
       byClass("btn-paste-add")[0].listeners.click();
+    },
+    addItem() {
+      find("btn-add-item").listeners.click();
+    },
+    placeEditor(index = 0) {
+      const row = byClass("draggable-row")[index];
+      return {
+        pleiades: row.querySelector(".res-pleiades-number"),
+        maps: row.querySelectorAll(".res-map-key"),
+        fieldset: row.querySelector(".res-map-keys"),
+      };
+    },
+    setPlaceFields(index, number, selectedKeys) {
+      const controls = this.placeEditor(index);
+      controls.pleiades.value = number;
+      controls.pleiades.listeners.input();
+      controls.maps.forEach((checkbox) => { checkbox.checked = selectedKeys.includes(checkbox.value); });
+      controls.maps[0].listeners.change();
     },
     publishAll: () => find("btn-publish-all").listeners.click(),
     error: () => find("global-error")?.textContent ?? "",
@@ -132,4 +153,53 @@ test("a paste with no title adds nothing and says why", async () => {
   page.paste("\n | https://example.org/a");
   assert.deepEqual(page.titles(), []);
   assert.match(page.error(), /Nothing to add/);
+});
+
+test("Places rows render and save the Pleiades number and exactly five map choices", async () => {
+  const page = await loadPage([{
+    ...saved,
+    resource_title: "Jerusalem",
+    pleiades_number: "12345",
+    map_keys: "judea,jerusalem",
+  }], "places");
+  const firstEditor = page.placeEditor();
+  assert.equal(firstEditor.pleiades.value, "12345");
+  assert.deepEqual(firstEditor.maps.map((checkbox) => checkbox.value), [
+    "roman-empire", "levant", "judea", "galilee", "jerusalem",
+  ]);
+  assert.deepEqual(firstEditor.maps.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value), [
+    "judea", "jerusalem",
+  ]);
+  const pleiadesLabel = firstEditor.pleiades.parent.children.find((child) => child.tag === "label");
+  assert.equal(pleiadesLabel.textContent, "Pleiades number");
+  assert.equal(pleiadesLabel.attributes.for, firstEditor.pleiades.id);
+  assert.equal(firstEditor.fieldset.children[0].textContent, "Maps");
+
+  page.setPlaceFields(0, "  67890  ", ["levant", "galilee"]);
+  page.addItem();
+  page.type(1, "New place");
+  page.setPlaceFields(1, "   ", ["roman-empire", "levant"]);
+  await page.saveAll();
+
+  const put = page.calls.find((call) => call.method === "put");
+  const post = page.calls.find((call) => call.method === "post" && call.url === "/resources");
+  assert.equal(put.body.pleiades_number, "67890");
+  assert.equal(put.body.map_keys, "levant,galilee");
+  assert.equal(post.body.pleiades_number, null);
+  assert.equal(post.body.map_keys, "roman-empire,levant");
+});
+
+test("non-Places rows omit Places fields from POST and PUT", async () => {
+  const page = await loadPage([{ ...saved }]);
+  page.addItem();
+  await page.saveAll();
+
+  const saves = page.calls.filter((call) => call.method === "put" || call.url === "/resources");
+  assert.equal(saves.length, 2);
+  saves.forEach((call) => {
+    assert.ok(!("pleiades_number" in call.body));
+    assert.ok(!("map_keys" in call.body));
+  });
+  assert.equal(page.placeEditor().pleiades, null);
+  assert.deepEqual(page.placeEditor().maps, []);
 });

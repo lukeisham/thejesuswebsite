@@ -301,3 +301,118 @@ describe("resource: manual manuscripts rows", () => {
     assert.ok(resourceModel.VALID_LIST_KEYS.includes("manuscripts"));
   });
 });
+
+function seedPlaceEvidence(title, slug, { category = "places", published = 1 } = {}) {
+  const result = testDb
+    .prepare(
+      "INSERT INTO evidence (title, slug, gospel_category, published_draft) VALUES (?, ?, ?, ?)",
+    )
+    .run(title, slug, category, published);
+  return testDb
+    .prepare("SELECT id, title, slug, published_draft FROM evidence WHERE id = ?")
+    .get(result.lastInsertRowid);
+}
+
+function linkPlaceIdentifier(evidenceId, number, published = 1) {
+  const result = testDb
+    .prepare("INSERT INTO identifiers (pleiades_number, published_draft) VALUES (?, ?)")
+    .run(number, published);
+  testDb
+    .prepare("INSERT INTO evidence_identifiers (evidence_id, identifier_id) VALUES (?, ?)")
+    .run(evidenceId, result.lastInsertRowid);
+}
+
+function pinPlaceEvidence(evidenceId, mapKey) {
+  const { id: mapId } = testDb
+    .prepare("SELECT id FROM maps WHERE map_key = ?")
+    .get(mapKey);
+  testDb
+    .prepare(
+      "INSERT INTO map_pins (map_id, evidence_id, label, x, y) VALUES (?, ?, ?, 0, 0)",
+    )
+    .run(mapId, evidenceId, mapKey);
+}
+
+describe("resource: Places combines manual rows and published evidence", () => {
+  beforeEach(() => {
+    clearAll();
+    testDb.exec("DELETE FROM evidence");
+    testDb.exec("DELETE FROM identifiers");
+  });
+
+  test("requires a published place record and linked published Pleiades number", () => {
+    const included = seedPlaceEvidence("Included place", "included-place");
+    linkPlaceIdentifier(included.id, "Pleiades identifier 12345");
+
+    const noNumber = seedPlaceEvidence("No number", "no-number");
+    linkPlaceIdentifier(noNumber.id, null);
+    const wrongCategory = seedPlaceEvidence("Wrong category", "wrong-category", {
+      category: "people",
+    });
+    linkPlaceIdentifier(wrongCategory.id, "12346");
+    const draftEvidence = seedPlaceEvidence("Draft evidence", "draft-evidence", {
+      published: 0,
+    });
+    linkPlaceIdentifier(draftEvidence.id, "12347");
+    const draftIdentifier = seedPlaceEvidence("Draft identifier", "draft-identifier");
+    linkPlaceIdentifier(draftIdentifier.id, "12348", 0);
+
+    const rows = resourceModel.getByListKey("places");
+    assert.deepStrictEqual(rows.map((row) => row.resource_title), ["Included place"]);
+    assert.equal(rows[0].pleiades_number, "12345");
+    assert.equal(rows[0].record_url, "/evidence/included-place");
+  });
+
+  test("a manual row with a shared number merges maps and links once", () => {
+    const first = seedPlaceEvidence("Evidence A", "evidence-a");
+    linkPlaceIdentifier(first.id, "Pleiades 731  ");
+    pinPlaceEvidence(first.id, "judea");
+    const second = seedPlaceEvidence("Evidence B", "evidence-b");
+    linkPlaceIdentifier(second.id, "731");
+    pinPlaceEvidence(second.id, "levant");
+    const manual = resourceModel.create({
+      list_key: "places",
+      resource_title: "Manual label",
+      pleiades_number: "731",
+      map_keys: "galilee",
+      published_draft: 1,
+    });
+
+    const rows = resourceModel.getByListKey("places");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].id, manual.id);
+    assert.equal(rows[0].resource_title, "Manual label");
+    assert.equal(rows[0].evidence_id, first.id);
+    assert.equal(rows[0].map_keys, "levant,judea,galilee");
+    assert.equal(rows[0].record_url, "/evidence/evidence-a");
+
+    const page = resourceModel.getByListKey("places", { page: 1, limit: 1 });
+    assert.deepStrictEqual(Object.keys(page).sort(), [
+      "items",
+      "limit",
+      "page",
+      "total",
+      "totalPages",
+    ]);
+    assert.equal(page.total, 1);
+    assert.equal(page.items[0].id, manual.id);
+  });
+
+  test("a linked manual row merges with evidence by evidence_id", () => {
+    const evidence = seedPlaceEvidence("Linked place", "linked-place");
+    linkPlaceIdentifier(evidence.id, "Gazetteer number 992");
+    pinPlaceEvidence(evidence.id, "judea");
+    resourceModel.setEvidenceLists(evidence, ["places"]);
+    const [manual] = resourceModel.getByListKeyAdmin("places");
+    testDb
+      .prepare("UPDATE resources SET map_keys = ? WHERE id = ?")
+      .run("galilee", manual.id);
+
+    const rows = resourceModel.getByListKey("places");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].id, manual.id);
+    assert.equal(rows[0].pleiades_number, "992");
+    assert.equal(rows[0].map_keys, "judea,galilee");
+    assert.equal(rows[0].record_url, "/evidence/linked-place");
+  });
+});

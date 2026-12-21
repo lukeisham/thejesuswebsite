@@ -17,7 +17,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | :-- | :-- | :-- |
 | `api/routes/maps.js` | `export` | API wiring |
 | `GET /maps`, `GET /maps/:map_key` | `route` | Public data access, MCP server |
-| `maps`, `map_pins` | `table` | Pictures, Publishing |
+| `maps`, `map_pins` | `table` | Pictures, Publishing, Resource records |
 
 ## 3. Uses
 
