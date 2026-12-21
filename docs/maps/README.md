@@ -1,7 +1,7 @@
 # Site maps
 
 How the five site maps are built and changed, so that any edit keeps the pins in place and every
-map keeps the same frame, key, compass, scale and title.
+map keeps the same frame, grid, key, compass, scale and title.
 
 ## 1. Where everything lives
 
@@ -9,9 +9,10 @@ map keeps the same frame, key, compass, scale and title.
 | :-- | :-- |
 | `frontend/assets/images/maps/<key>.svg` | One map: hand-drawn art, then the furniture block |
 | `api/lib/map-geo.js` | `MAP_BBOXES` (the bounds each map is drawn to) and `MAP_VIEWBOXES` (its size) |
-| `api/scripts/map-furniture/map-furniture-config.js` | What each map's furniture says: title, key rows, key corner, sources |
+| `api/scripts/map-furniture/map-furniture-config.js` | What each map's furniture says: title, grid spacing, key rows, key corner, sources |
 | `api/scripts/map-furniture/furniture-symbols.js` | How the furniture looks: palette, lettering, key symbol drawers, north arrow |
 | `api/scripts/map-furniture/furniture-scale.js` | Scale-bar maths, from the bounds in `map-geo.js` |
+| `api/scripts/map-furniture/furniture-graticule.js` | Latitude and longitude lines, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/build-map-furniture.js` | Writes the furniture block into every map SVG |
 | `api/tests/guide-maps.test.js` | Checks the rules in `setup/ARCHITECTURE/maps.md`, rows 2, 4 and 8 |
 
@@ -27,7 +28,7 @@ Every map SVG has these parts, in this order.
 | 2 | `<title>` and a header comment: bounds, projection, sources of the art | Hand |
 | 3 | `<defs>`: the `parchment-texture` filter, clip paths and patterns the art uses | Hand |
 | 4 | The art: land, water, relief, boundaries, roads, places and labels, in named `<g>` layers | Hand |
-| 5 | The furniture block, between `<!-- map-furniture:start … -->` and `<!-- map-furniture:end -->`: frame, key, title cartouche | `build-map-furniture.js` |
+| 5 | The furniture block, between `<!-- map-furniture:start … -->` and `<!-- map-furniture:end -->`: latitude and longitude lines, frame, key, title cartouche | `build-map-furniture.js` |
 
 The maps are equirectangular, north up. A place at longitude `lon` and latitude `lat` sits at
 `x = (lon − lon_min) / (lon_max − lon_min) × W` and `y = (lat_max − lat) / (lat_max − lat_min) × H`,
@@ -92,3 +93,16 @@ The scale comes from the map's bounds, not from the config. A map stretched to i
 measures differently north–south and east–west, and the east–west scale holds only at one
 latitude. When the two differ by more than 3%, the key shows a bar for each direction and names
 the latitude of the east–west bar.
+
+## 6. The latitude and longitude lines
+
+Each map has lines at whole multiples of its spacing, named at both ends inside the frame. The key and
+title cover them. A line is the place to check a drawn position: on these equirectangular maps a
+place on a line sits exactly on it.
+
+| Map | Spacing (`graticule.minutes`) |
+| :-- | :-- |
+| `roman-empire` | 5° |
+| `levant` | 1° |
+| `judea`, `galilee` | 15′ |
+| `jerusalem` | 30″ |

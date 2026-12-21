@@ -7,6 +7,7 @@
      44-70 A.D." (Atlas of the Historical Geography of the Holy Land, 1915) and "Central and Southern
      Palestine (50-70 A.D.)" (Loeb Josephus II, 1927); both public domain. Town positions from
      identified sites. Coastline: Natural Earth (public domain).
+     Hills placed on their ridges from SRTM elevation.
      The art below is drawn by hand. The furniture block at the end is not: see docs/maps/README.md. -->
 <defs>
 <filter id="parchment-texture">
@@ -33,7 +34,7 @@
 <polyline points="770.6,141.2 810.0,158.8 855.0,170.6 900.0,176.5"><title>Perea and Decapolis</title></polyline>
 </g>
 <g id="geo-roads" fill="none" stroke="#A89680" stroke-width="1.5" stroke-dasharray="6,4" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="146.2,642.4 194.6,551.8 259.9,497.6 299.8,421.8 354.4,400.0 387.0,381.2 410.6,335.3 410.6,291.2 413.4,205.9 407.8,117.6 389.3,58.8 396.6,-11.8"><title>Coast road (Via Maris)</title></polyline>
+<polyline points="146.2,642.4 194.6,551.8 259.9,497.6 299.8,421.8 354.2,400.1 387,381.2 410.6,335.2 410.6,291.2 413.4,205.7 407.8,117.7 389.3,58.8 398.5,24.1 400.9,19.8 402,16.1 404.1,0.2 395.5,-1.6 396.6,-11.8"><title>Coast road (Via Maris)</title></polyline>
 <polyline points="146.2,642.4 225.0,705.9 303.8,764.7 360.0,797.1"><title>Gaza to Beersheba</title></polyline>
 <polyline points="311.1,322.4 348.7,352.9 387.0,381.2"><title>Joppa to Lydda</title></polyline>
 <polyline points="582.4,483.5 596.8,487.6 618.7,476.5 646.9,458.8 675.0,444.1 694.1,438.8"><title>Jerusalem to Jericho</title></polyline>
@@ -48,7 +49,7 @@
 <circle cx="587" cy="484" r="7" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
 <text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="597" y="476" text-anchor="start" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Mt. of Olives</text><text x="597" y="476" text-anchor="start" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Mt. of Olives</text>
 <ellipse cx="523.1" cy="608.8" rx="75.6" ry="26.0" transform="rotate(116.5, 523.1, 608.8)" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
-<text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="461" y="541" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Judean Hills</text><text x="461" y="541" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Judean Hills</text>
+<text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="486" y="566" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Judean Hills</text><text x="486" y="566" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Judean Hills</text>
 <circle cx="604" cy="235" r="6" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
 <text stroke="#F1EDE4" stroke-width="3.2" stroke-linejoin="round" stroke-opacity="0.9" aria-hidden="true" x="595" y="247" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Mt. Gerizim</text><text x="595" y="247" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#6E5F51">Mt. Gerizim</text>
 <circle cx="604" cy="215" r="6" fill="rgba(196,181,163,0.12)" stroke="#C4B5A3" stroke-width="0.8" stroke-dasharray="3,2"/>
