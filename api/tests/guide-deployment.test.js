@@ -337,7 +337,7 @@ describe(`${GUIDE} row 11: sync-to-home skill`, () => {
   test(`${SYNC_SKILL_LINK} points at the skill folder`, () => {
     assert.ok(
       fs.existsSync(path.join(REPO, SYNC_SKILL_LINK, "SKILL.md")),
-      `${SYNC_SKILL_LINK} does not lead to a SKILL.md. The cloud session cannot find the skill. Rule: ${GUIDE}, Cross-module behaviour row 11.`
+      `${SYNC_SKILL_LINK} does not lead to a SKILL.md. The cloud session cannot find the skill. Rule: ${GUIDE}, Cross-module behaviour row 11. If the link is a plain file, check that git config core.symlinks is not false, then check the file out again.`
     );
   });
 
