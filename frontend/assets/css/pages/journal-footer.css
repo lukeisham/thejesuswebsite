@@ -64,6 +64,12 @@
   margin-bottom: var(--space-xs);
 }
 
+/* The manuscript templates carry both heading texts: MLA calls the printed
+   list Works Cited. */
+.references-heading__print {
+  display: none;
+}
+
 /* -------------------------------------------------------------------------
    Print — notes list and Works Cited. Backrefs are hidden by the print
    rule above; entries take the MLA hanging indent at print size.
@@ -98,5 +104,13 @@
 
   .journal-footnote-divider {
     border-top: none;
+  }
+
+  .references-heading__screen {
+    display: none;
+  }
+
+  .references-heading__print {
+    display: inline;
   }
 }

@@ -169,6 +169,22 @@
         widows: 2;
     }
 
+    /* Each page type's screen CSS sets leading and colour on its own reading
+       column, so what body inherits from above never reaches the text. */
+    body.print-manuscript .journal-body {
+        font-size: var(--print-text-size);
+        line-height: var(--print-leading-manuscript);
+        color: var(--color-black);
+    }
+
+    body.print-article .blog-body,
+    body.print-article .challenge-detail-body,
+    body.print-article .evidence-section__body {
+        font-size: var(--print-text-size);
+        line-height: var(--print-leading-article);
+        color: var(--color-black);
+    }
+
     /* Headings unnumbered in print, kept with the text after them. */
     body.print-manuscript .journal-body h2,
     body.print-manuscript .journal-body h3,
