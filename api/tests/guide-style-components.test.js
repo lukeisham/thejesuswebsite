@@ -35,6 +35,21 @@ const thumbSizesHold = (guide, cards, news) =>
   cards.includes(".card-thumbnail") && /width:\s*80px/.test(cards) &&
   news.includes(".news-blog-row-thumb") && /width:\s*80px/.test(news);
 
+const section831 = (guide) => guide.split("#### §8.3.1")[1]?.split("### §8.4")[0] ?? "";
+
+// The height cap belongs on the picture. A max-height or overflow on the
+// figure clips the figcaption, so the guide row and the two CSS rules must
+// agree.
+const standardBoxHolds = (guide, cssText) => {
+  const css = cssText.replace(/\/\*[\s\S]*?\*\//g, "");
+  const imageRule = css.match(/\.figure-standard img\s*\{([^}]*)\}/)?.[1] ?? "";
+  const figureRule = css.match(/figure\.figure-standard\s*\{([^}]*)\}/)?.[1] ?? "";
+  return section831(guide).includes("height cap applies to the picture") &&
+    section831(guide).includes("never clipped") &&
+    /(^|[\s;])max-height\s*:/.test(imageRule) &&
+    !/(^|[\s;])(max-height|overflow)\s*:/.test(figureRule);
+};
+
 describe(`${GUIDE} §8.3: pictures and figures`, () => {
   test("the placement, caption, credit and number classes agree with the CSS", () => {
     const guide = read(GUIDE);
@@ -54,5 +69,17 @@ describe(`${GUIDE} §8.3: pictures and figures`, () => {
   test("a thumbnail box at the wrong size is rejected", () => {
     assert.ok(!thumbSizesHold(read(GUIDE),
       read(CARDS_CSS).replaceAll("width: 80px", "width: 64px"), read(NEWS_CSS)));
+  });
+  test("the standard box caps the picture, not the figure, so the caption shows", () => {
+    const guide = read(GUIDE);
+    assert.ok(standardBoxHolds(guide, read(FIGURES_CSS)),
+      msg(GUIDE, guide, "height cap applies to the picture", `${GUIDE} §8.3.1`));
+  });
+  test("a standard box that clips its caption is rejected", () => {
+    const broken = read(FIGURES_CSS).replace(
+      /(figure\.figure-standard\s*\{[^}]*)\}/,
+      "$1\n  max-height: var(--figure-standard-height);\n  overflow: hidden;\n}",
+    );
+    assert.ok(!standardBoxHolds(read(GUIDE), broken));
   });
 });

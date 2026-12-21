@@ -12,6 +12,7 @@ const path = require("path");
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/public-figures.md";
 const FIGURES = "frontend/assets/js/utils/figures.js";
+const FIGURES_CSS = "frontend/assets/css/components/figures.css";
 const SIZING_CALLERS = [
   "frontend/assets/js/utils/rich-text.js",
   "frontend/assets/js/challenge-detail.js",
@@ -55,9 +56,20 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   // ── Row 1: the tag's size reserves the evidence picture's box ────────────────
 
+  // Row 3: the height cap sits on the picture, not the figure. A capped figure
+  // clips the figcaption beneath the picture.
+  const rowThreeHolds = (guideText, cssText) => {
+    const css = cssText.replace(/\/\*[\s\S]*?\*\//g, "");
+    const imageRule = css.match(/\.figure-standard img\s*\{([^}]*)\}/)?.[1] ?? "";
+    const figureRule = css.match(/figure\.figure-standard\s*\{([^}]*)\}/)?.[1] ?? "";
+    return guideText.includes("caps that image's height on the image rather than on the figure") &&
+      /(^|[\s;])max-height\s*:/.test(imageRule) &&
+      !/(^|[\s;])(max-height|overflow)\s*:/.test(figureRule);
+  };
+
   describe(`setup/ARCHITECTURE/public-figures.md row 3: figures.css leaves the box to the tag`, () => {
     test(".figure-standard img sets no width and no aspect-ratio", () => {
-      const css = read("frontend/assets/css/components/figures.css").replace(/\/\*[\s\S]*?\*\//g, "");
+      const css = read(FIGURES_CSS).replace(/\/\*[\s\S]*?\*\//g, "");
       const rule = css.match(/\.figure-standard img\s*\{([^}]*)\}/);
       assert.ok(rule, `frontend/assets/css/components/figures.css has no ".figure-standard img" rule. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`);
       const banned = rule[1].match(/(^|[\s;])(width|aspect-ratio)\s*:/);
@@ -66,6 +78,22 @@ describe(`${GUIDE} each scan can fail`, () => {
         null,
         `frontend/assets/css/components/figures.css sets ${banned && banned[2]} on ".figure-standard img". It beats the tag size and the unloaded picture collapses. Rule: setup/ARCHITECTURE/public-figures.md, row 3.`
       );
+    });
+
+    test("the height cap sits on the image so the caption is not clipped", () => {
+      assert.ok(
+        rowThreeHolds(read(GUIDE), read(FIGURES_CSS)),
+        `${FIGURES_CSS} must cap the image's height and leave the figure uncapped, so its figcaption shows. Rule: ${GUIDE}, row 3.`
+      );
+    });
+
+    test("a figure that clips its caption is rejected", () => {
+      const broken = read(FIGURES_CSS).replace(
+        /(figure\.figure-standard\s*\{[^}]*)\}/,
+        "$1\n  max-height: var(--figure-standard-height);\n  overflow: hidden;\n}",
+      );
+      assert.ok(rowThreeHolds(read(GUIDE), read(FIGURES_CSS)));
+      assert.ok(!rowThreeHolds(read(GUIDE), broken));
     });
 
     test("evidence-detail.js marks a stored size and figure-orientation.js keeps it", () => {

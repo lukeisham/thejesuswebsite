@@ -70,10 +70,13 @@ A predictable display box for a figure's rendered size. The Evidence module uses
 |---|---|
 | Tokens | `--figure-standard-width: 720px`, `--figure-standard-height: 480px`, `--figure-mobile-max-height: 70vh` (`variables.css`) |
 | The box | `720 × 480` maximum. A 3:2 landscape fills `720 × 480`. A 2:3 portrait is height-bound at `320 × 480`, so both orientations take a similar vertical space |
+| Caption | The height cap applies to the picture, not the `<figure>`. The `<figcaption>` sits below the picture and is never clipped |
 | Mobile (`≤767px`) | The width cap no longer matters, so portraits and squares get the `70vh` height cap. A tall picture never fills a whole phone screen |
 | Side-floats | Never combined. A figure is either a standard box or a side-floated figure, never both |
 | Print | The box is screen-only. Printed figures are unconstrained, up to the page width |
 | Upload bound | §11.2 |
+
+`api/tests/guide-style-components.test.js` checks that the height cap is on the picture and the figure is not capped.
 
 ### §8.4 News & Blog Row Layout
 
