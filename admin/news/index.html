@@ -6,7 +6,6 @@
   <title>News Articles — Admin</title>
   <link rel="stylesheet" href="../assets/css/admin.css">
   <link rel="stylesheet" href="../assets/css/admin-components/toasts.css">
-  <link rel="stylesheet" href="../assets/css/news.css">
   <script defer src="../assets/js/admin-http.js"></script>
   <script defer src="../assets/js/auth.js"></script>
   <script defer src="../assets/js/admin.js"></script>
@@ -92,7 +91,7 @@
 
       var thead = document.createElement('thead');
       var hRow = document.createElement('tr');
-      ['Title', 'URL', 'Publisher', 'Date', 'Thumb', 'Landing', 'Status', 'Actions'].forEach(function (label) {
+      ['Title', 'URL', 'Publisher', 'Date', 'Thumb', 'Status', 'Actions'].forEach(function (label) {
         var th = document.createElement('th');
         th.textContent = label;
         hRow.appendChild(th);
@@ -150,17 +149,6 @@
           tdThumb.textContent = '\u2014';
         }
         tr.appendChild(tdThumb);
-
-        var tdLanding = document.createElement('td');
-        if (a.landing_page_display) {
-          var badge = document.createElement('span');
-          badge.className = 'admin-landing-badge';
-          badge.textContent = 'Landing';
-          tdLanding.appendChild(badge);
-        } else {
-          tdLanding.textContent = '\u2014';
-        }
-        tr.appendChild(tdLanding);
 
         var tdStatus = document.createElement('td');
         tdStatus.appendChild(Admin.statusBadge(a.published_draft));
@@ -242,24 +230,6 @@
         return div;
       }
 
-      function checkbox(label, id, checked) {
-        var div = document.createElement('div');
-        div.className = 'admin-form-group';
-        var wrap = document.createElement('div');
-        wrap.className = 'admin-checkbox-group';
-        var cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.id = id;
-        cb.checked = !!checked;
-        wrap.appendChild(cb);
-        var lbl = document.createElement('label');
-        lbl.setAttribute('for', id);
-        lbl.textContent = label;
-        wrap.appendChild(lbl);
-        div.appendChild(wrap);
-        return div;
-      }
-
       modalBody.appendChild(field('Title', 'modal-title', 'text', 'e.g. New Discovery in Jerusalem', articleData ? articleData.news_article_title : '', true));
       modalBody.appendChild(field('Slug', 'modal-slug', 'text', 'e.g. new-discovery-jerusalem', articleData ? articleData.slug : ''));
       modalBody.appendChild(field('Article URL', 'modal-url', 'url', 'https://example.com/article', articleData ? articleData.news_article_url : ''));
@@ -279,7 +249,6 @@
 
       modalBody.appendChild(field('Date', 'modal-date', 'date', '', articleData ? (articleData.news_article_date ? articleData.news_article_date.slice(0, 10) : '') : ''));
       modalBody.appendChild(field('Keywords', 'modal-keywords', 'text', 'e.g. archaeology, jerusalem', articleData ? articleData.metadata_keywords : ''));
-      modalBody.appendChild(checkbox('Show on Landing Page', 'modal-landing', articleData ? articleData.landing_page_display : false));
 
       var errorEl = document.createElement('div');
       errorEl.className = 'admin-error';
@@ -344,8 +313,7 @@
           news_article_thumbnail: thumbnailPicker ? (thumbnailPicker.getValue().image_path || null) : undefined,
           news_article_thumbnail_alt: thumbnailPicker ? (thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : null) : undefined,
           news_article_date: document.getElementById('modal-date').value || null,
-          metadata_keywords: document.getElementById('modal-keywords').value.trim() || null,
-          landing_page_display: document.getElementById('modal-landing').checked ? 1 : 0
+          metadata_keywords: document.getElementById('modal-keywords').value.trim() || null
         };
 
         saveBtn.disabled = true;

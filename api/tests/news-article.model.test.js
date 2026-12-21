@@ -1,5 +1,5 @@
 // News article model tests — uses node:test + node:assert with an in-memory
-// SQLite database. Tests create/read, slug deduplication, landing page filtering,
+// SQLite database. Tests create/read, slug deduplication,
 // and date-based ordering.
 
 const { test, describe, beforeEach } = require("node:test");
@@ -31,11 +31,10 @@ function clearAll() {
 // ── Module loading ──────────────────────────────────────────────────────────
 
 describe("model: news-article.model", () => {
-  test("module requires cleanly and exports 8 functions", () => {
+  test("module requires cleanly and exports 7 functions", () => {
     const exports = [
       "getAllAdmin",
       "getAllPublished",
-      "getLandingPageArticles",
       "getBySlug",
       "getById",
       "create",
@@ -117,84 +116,6 @@ describe("news-article: slug deduplication", () => {
 
     assert.equal(updated.slug, "original-2");
     assert.equal(first.slug, "original");
-  });
-});
-
-// ── Landing page filter and date ordering ──────────────────────────────────
-
-describe("news-article: getLandingPageArticles() filter and order", () => {
-  beforeEach(clearAll);
-
-  test("getLandingPageArticles() returns only articles with landing_page_display=1", () => {
-    newsArticleModel.create({
-      slug: "featured-1",
-      news_article_title: "Featured Article 1",
-      landing_page_display: 1,
-      published_draft: 1,
-      news_article_date: "2024-01-01",
-    });
-
-    newsArticleModel.create({
-      slug: "not-featured",
-      news_article_title: "Not Featured",
-      landing_page_display: 0,
-      published_draft: 1,
-      news_article_date: "2024-01-02",
-    });
-
-    newsArticleModel.create({
-      slug: "featured-2",
-      news_article_title: "Featured Article 2",
-      landing_page_display: 1,
-      published_draft: 1,
-      news_article_date: "2024-01-03",
-    });
-
-    const results = newsArticleModel.getLandingPageArticles();
-    assert.equal(results.length, 2);
-    assert.ok(
-      results.every((r) => r.landing_page_display === 1),
-      "All results should have landing_page_display=1"
-    );
-  });
-
-  test("getLandingPageArticles() orders by news_article_date DESC", () => {
-    const older = newsArticleModel.create({
-      slug: "older",
-      news_article_title: "Older Article",
-      landing_page_display: 1,
-      published_draft: 1,
-      news_article_date: "2024-01-01",
-    });
-
-    const newer = newsArticleModel.create({
-      slug: "newer",
-      news_article_title: "Newer Article",
-      landing_page_display: 1,
-      published_draft: 1,
-      news_article_date: "2024-01-15",
-    });
-
-    const results = newsArticleModel.getLandingPageArticles();
-    assert.ok(results.length >= 2);
-    // Newer article should appear first (DESC order)
-    const newerIndex = results.findIndex((r) => r.id === newer.id);
-    const olderIndex = results.findIndex((r) => r.id === older.id);
-    assert.ok(newerIndex < olderIndex, "Newer article should come before older");
-  });
-
-  test("getLandingPageArticles() excludes draft articles", () => {
-    newsArticleModel.create({
-      slug: "draft-featured",
-      news_article_title: "Draft Featured",
-      landing_page_display: 1,
-      published_draft: 0,
-      news_article_date: "2024-01-01",
-    });
-
-    const results = newsArticleModel.getLandingPageArticles();
-    const found = results.find((r) => r.slug === "draft-featured");
-    assert.equal(found, undefined);
   });
 });
 
@@ -362,19 +283,6 @@ describe("news-article: named-column reads return exactly the expected keys", ()
     });
 
     const rows = newsArticleModel.getAllPublished();
-    assert.ok(rows.length > 0);
-    assert.deepStrictEqual(Object.keys(rows[0]).sort(), COLUMNS);
-  });
-
-  test("getLandingPageArticles() rows have exactly the expected keys", () => {
-    newsArticleModel.create({
-      slug: "cols-landing",
-      news_article_title: "Cols Landing",
-      published_draft: 1,
-      landing_page_display: 1,
-    });
-
-    const rows = newsArticleModel.getLandingPageArticles();
     assert.ok(rows.length > 0);
     assert.deepStrictEqual(Object.keys(rows[0]).sort(), COLUMNS);
   });

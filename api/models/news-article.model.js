@@ -1,6 +1,8 @@
 // News article data access — all SQL for the `news_articles` table lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
+// routes/news-articles.js serves these reads and writes, and routes/publish.js
+// publishes through this module, so a renamed export breaks both.
 
 const db = require('../config');
 const { pickWritable, generateUniqueSlug, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
@@ -16,6 +18,7 @@ const WRITABLE_COLUMNS = [
     'news_article_publisher',
     'news_article_thumbnail',
     'news_article_thumbnail_alt',
+    // No page reads this column and no editor sets it.
     'landing_page_display',
     'published_draft',
     'metadata_keywords',
@@ -61,20 +64,6 @@ function getAllPublished(filters = {}) {
     const itemsSql = `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.published_draft = 1 ORDER BY news_articles.news_article_date DESC, news_articles.id DESC`;
     const countSql = `SELECT COUNT(*) AS total FROM news_articles WHERE published_draft = 1`;
     return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
-}
-
-/**
- * Published news articles marked for landing page display, newest first.
- * Used for featured/promoted articles on the home page.
- * No LIMIT on purpose: an admin ticks landing_page_display by hand, so the list stays small.
- *
- * @returns {object[]}
- */
-function getLandingPageArticles() {
-    return cachedStatement(db, 
-            `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.published_draft = 1 AND news_articles.landing_page_display = 1 ORDER BY news_articles.news_article_date DESC, news_articles.id DESC`
-        )
-        .all();
 }
 
 /**
@@ -154,7 +143,6 @@ function remove(id) {
 module.exports = {
     getAllAdmin,
     getAllPublished,
-    getLandingPageArticles,
     getBySlug,
     getById,
     create,

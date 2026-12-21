@@ -10,7 +10,6 @@ const path = require("path");
 
 const cssDir = path.resolve(__dirname, "..", "assets", "css");
 const html = fs.readFileSync(path.resolve(__dirname, "..", "news", "index.html"), "utf8");
-const newsCss = fs.readFileSync(path.join(cssDir, "news.css"), "utf8");
 const modalsCss = fs.readFileSync(path.join(cssDir, "admin-components", "modals.css"), "utf8");
 
 test("news modal uses the shared backdrop, title and actions classes", () => {
@@ -24,11 +23,6 @@ test("news page has no old modal class names or close button", () => {
   for (const old of ["admin-modal-overlay", "admin-modal-actions", "admin-modal__header", "admin-modal__close", "closeBtn"]) {
     assert.ok(!html.includes(old), "news/index.html still contains " + old);
   }
-});
-
-test("news.css defines no modal rule and keeps the landing badge", () => {
-  assert.ok(!newsCss.includes(".admin-modal"), "news.css still has a .admin-modal rule");
-  assert.ok(newsCss.includes(".admin-landing-badge"));
 });
 
 test("modals.css holds the form-group and checkbox-group rules", () => {
