@@ -1,8 +1,7 @@
 // Admin editor panels are classic scripts that share one global scope. Two
-// panels that declare the same top-level function name silently overwrite
-// each other, so the later script's version runs for both (this broke the
-// essay editor's Save and Publish buttons). This scan fails on that case for
-// the panel names that the essay editor loads together.
+// panels that declare the same top-level function or variable name silently
+// overwrite each other, so the later script's value serves both. This scan
+// fails on that case for the panel names that the essay editor loads together.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -11,7 +10,7 @@ const path = require("node:path");
 
 const JS_DIR = path.join(__dirname, "..", "assets", "js");
 
-const PANEL_FUNCTIONS = ["mountEditorPanel"];
+const PANEL_GLOBALS = ["mountEditorPanel", "HINT_TEXT"];
 
 /**
  * The admin script files whose top-level `function NAME(` declarations would
@@ -28,22 +27,22 @@ function readAdminScripts(dir) {
 }
 
 /**
- * Files that declare `function NAME(` at column 0, which is a global in a
- * classic script.
+ * Files that declare `function NAME(` or `var NAME` at column 0, which is a
+ * global in a classic script.
  *
  * @param {Array<{file: string, text: string}>} scripts
  * @param {string} name
  * @returns {string[]}
  */
 function filesDeclaring(scripts, name) {
-  const pattern = new RegExp(`^function ${name}\\(`, "m");
+  const pattern = new RegExp(`^(?:function ${name}\\(|var ${name}\\b)`, "m");
   return scripts.filter((script) => pattern.test(script.text)).map((script) => script.file);
 }
 
-describe("admin panel functions share one global name each", () => {
-  test("each panel function is declared by one admin script", () => {
+describe("admin panel scripts share one global name each", () => {
+  test("each panel global is declared by one admin script", () => {
     const scripts = readAdminScripts(JS_DIR);
-    for (const name of PANEL_FUNCTIONS) {
+    for (const name of PANEL_GLOBALS) {
       const files = filesDeclaring(scripts, name);
       assert.ok(
         files.length <= 1,

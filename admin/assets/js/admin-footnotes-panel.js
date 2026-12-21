@@ -20,7 +20,7 @@ var AdminFootnotesPanel = window.AdminFootnotesPanel;
 var MAX_COUNT = 100;
 var MAX_LENGTH = 1000;
 
-var HINT_TEXT =
+var FOOTNOTE_HINT_TEXT =
   "Plain text. In the article, write [fn:1] where footnote 1 belongs. " +
   "Numbers follow the order of this list, so after you move or remove a " +
   "footnote, update the [fn:N] markers in the text. Empty footnotes are not saved.";
@@ -65,7 +65,7 @@ AdminFootnotesPanel.mount = function (container, footnotes, opts) {
 
   var hint = document.createElement("span");
   hint.className = "admin-form-hint afn-panel__hint";
-  hint.textContent = HINT_TEXT;
+  hint.textContent = FOOTNOTE_HINT_TEXT;
 
   var listEl = document.createElement("ol");
   listEl.className = "afn-panel__list";
