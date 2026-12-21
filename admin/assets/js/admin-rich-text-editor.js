@@ -1600,26 +1600,11 @@ AdminRichTextEditor.mount = function (container, opts) {
     }
   }
 
-  var inputRuleList = [];
-  if (features.heading) {
-    inputRuleList.push(vendor.textblockTypeInputRule(/^##\s$/, schema.nodes.heading, { level: 2 }));
-    inputRuleList.push(vendor.textblockTypeInputRule(/^#\s$/, schema.nodes.heading, { level: 1 }));
-  }
-  if (features.quote) {
-    inputRuleList.push(vendor.wrappingInputRule(/^\s*>\s$/, schema.nodes.blockquote));
-  }
-  if (features.lists) {
-    inputRuleList.push(vendor.wrappingInputRule(/^\s*[-*]\s$/, schema.nodes.bulletList));
-    inputRuleList.push(vendor.wrappingInputRule(
-      /^(\d+)\.\s$/, schema.nodes.orderedList,
-      function (match) { return { start: parseInt(match[1], 10) }; },
-      function (match, node) { return node.childCount + node.attrs.start === parseInt(match[1], 10); }));
-  }
-
+  // No input rules: typed characters stay as typed, so a line that starts
+  // with "- " or "1. " is never turned into a block the author did not ask for.
   var plugins = [
     vendor.keymap(keyBindings),
     vendor.keymap(vendor.baseKeymap),
-    vendor.inputRules({ rules: inputRuleList }),
     placeholderPlugin,
     vendor.gapCursor(),
     vendor.dropCursor(),

@@ -294,6 +294,12 @@ describe(`${GUIDE} rows 4 to 9: rich-text editor contract`, () => {
     );
   });
 
+  test("row 6: the wrapper turns on no input rule", () => {
+    const usesInputRules = (text) => /vendor\.(?:inputRules|\w+InputRule)\b/.test(text);
+    assert.ok(!usesInputRules(read(EDITOR)), `${GUIDE} row 6: ${EDITOR} turns on an input rule.`);
+    assert.ok(usesInputRules("vendor.wrappingInputRule(/x/, type)"), "The scan cannot fail.");
+  });
+
   test("row 4: editor help names only enabled features", () => {
     assert.ok(helpGatedByFeature(read(HELP)), `${GUIDE} row 4: ${HELP} help is not feature-gated.`);
   });
