@@ -27,7 +27,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `html`, `showToast`, `delegate` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `renderCreatedEditedLine` | `export` | Public text helpers |
-| `https://www.esv.org` | `service` | Outside (ESV) |
+| `esvPassageUrl` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 

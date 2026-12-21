@@ -29,6 +29,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `delegate`, `batchWrite`, `createElement`, `debounce` | `export` | Public DOM helpers |
 | `mountPanZoom` | `export` | Diagram gestures |
 | `escapeHTML`, `formatVerse`, `renderBadge`, `showToast`, `announce`, `revalidateInBackground` | `export` | Public text helpers, Public DOM helpers, Public data access |
+| `esvPassageUrl` | `export` | Public text helpers |
 | `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX` | `export` | Visual placement |
 | `computePeriodLayout`, `periodCentre`, `isDensePeriod`, `visiblePeriodRange`, `DENSE_COLUMN_OPTIONS`, `clampToPeriod`, `DENSE_LABEL_SCALE`, `STACK_MAX_DOTS` | `export` | Visual placement |
 | `getClusterDensity`, `computeDotPositions`, `computeLabelModes`, `LABEL_FULL`, `LABEL_TRUNCATED`, `LABEL_HIDDEN` | `export` | Visual placement |

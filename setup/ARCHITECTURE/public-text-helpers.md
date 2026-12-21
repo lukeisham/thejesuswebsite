@@ -21,13 +21,16 @@ Turns stored bodies into page text: the document renderer, legacy markdown and m
 | `formatDateShort` | `export` | News and blog pages |
 | `renderExcerpt` | `export` | News and blog pages, Collections |
 | `formatVerse`, `formatDate`, `formatItemsLoaded` | `export` | Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Timeline |
+| `linkVerseReferences` | `export` | Essay and response pages, Historiography pages, Collections, About and resources pages |
+| `esvPassageUrl` | `export` | Resource records, About and resources pages, Evidence and challenge pages, Timeline |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `escapeHTML`, `safeHref`, `html` | `export` | Public DOM helpers |
+| `escapeHTML`, `safeHref`, `html`, `raw` | `export` | Public DOM helpers |
 | `FIGURE_SHORTCODE_PATTERN`, `figureTagSize` | `export` | Public figures |
+| `https://www.esv.org` | `service` | Outside (ESV) |
 
 ## 4. Cross-module behaviour
 

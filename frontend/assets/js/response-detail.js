@@ -15,6 +15,8 @@ import { renderBadge } from "./utils/templates.js";
 import { numberFigures } from "./utils/figures.js";
 import { showToast } from "./utils/toasts.js";
 import { parseContentBody } from "./utils/content-markers.js";
+import { linkVerseReferences } from "./utils/verse-links.js";
+import { escapeHTML } from "./utils/escape-html.js";
 import { footnoteListHTML } from "./utils/footnotes.js";
 import { formatMlaCitation } from "./utils/mla.js";
 import {
@@ -180,7 +182,9 @@ function renderAbstract(response) {
     return;
   }
   if ($abstract) $abstract.hidden = false;
-  if ($abstractBody) $abstractBody.textContent = response.abstract;
+  if ($abstractBody) {
+    $abstractBody.innerHTML = linkVerseReferences(escapeHTML(response.abstract));
+  }
 }
 
 function renderKeywords(response) {

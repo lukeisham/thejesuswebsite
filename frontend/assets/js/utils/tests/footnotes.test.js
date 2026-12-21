@@ -46,4 +46,10 @@ describe("footnoteListHTML", () => {
     const { footnoteListHTML } = await import(MODULE);
     assert.equal(footnoteListHTML([], fakeBody([])), "");
   });
+
+  test("a verse in a footnote gets one esv.org link", async () => {
+    const { footnoteListHTML } = await import(MODULE);
+    const out = footnoteListHTML([{ content: "See John 3:16." }], fakeBody([]));
+    assert.equal(out.match(/<a href="https:\/\/www\.esv\.org\/John\+3:16\/"/g).length, 1, out);
+  });
 });

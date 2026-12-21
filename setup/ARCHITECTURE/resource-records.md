@@ -44,7 +44,8 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `showToast` | `global` | Admin components |
 | `AdminRanking` | `global` | Admin ranking |
 | `getManuscripts` | `export` | Public data access |
-| `html`, `safeJoin`, `safeHref`, `showToast` | `export` | Public DOM helpers |
+| `html`, `raw`, `safeJoin`, `safeHref`, `showToast`, `escapeHTML` | `export` | Public DOM helpers |
+| `esvPassageUrl`, `linkVerseReferences` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 

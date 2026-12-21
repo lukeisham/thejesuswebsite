@@ -28,6 +28,8 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `parseContentBody`, `footnoteListHTML`, `formatMlaCitation`, `renderCreatedEditedLine`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
+| `linkVerseReferences` | `export` | Public text helpers |
+| `escapeHTML` | `export` | Public DOM helpers |
 
 ## 4. Cross-module behaviour
 

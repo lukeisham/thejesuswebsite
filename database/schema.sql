@@ -160,6 +160,8 @@ CREATE TABLE responses (
     response_content   TEXT,
     response_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (response_content_format IN ('markdown', 'document')),
     response_content_plain  TEXT,
+    response_thumbnail      TEXT,
+    response_thumbnail_alt  TEXT,
     response_author    TEXT,
     response_date      TEXT,
     response_publisher TEXT,
@@ -183,6 +185,8 @@ CREATE TABLE context_essays (
     essay_content    TEXT,
     essay_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
     essay_content_plain  TEXT,
+    essay_thumbnail      TEXT,
+    essay_thumbnail_alt  TEXT,
     essay_author     TEXT,
     essay_date       TEXT,
     essay_publisher  TEXT,
@@ -208,6 +212,7 @@ CREATE TABLE blog_posts (
     hero_image           TEXT,
     hero_image_alt       TEXT,
     blog_thumbnail       TEXT,
+    blog_thumbnail_alt   TEXT,
     -- No admin page writes it and no query reads it. It stays because
     -- existing rows hold values.
     landing_page_display INTEGER DEFAULT 0,
@@ -224,6 +229,8 @@ CREATE TABLE historiography (
     essay_content         TEXT,
     essay_content_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
     essay_content_plain   TEXT,
+    historiography_thumbnail     TEXT,
+    historiography_thumbnail_alt TEXT,
     essay_author          TEXT,
     essay_date            TEXT,
     essay_publisher       TEXT,
@@ -281,6 +288,7 @@ CREATE TABLE news_articles (
     news_article_author    TEXT,
     news_article_publisher TEXT,
     news_article_thumbnail TEXT,
+    news_article_thumbnail_alt TEXT,
     landing_page_display   INTEGER DEFAULT 0,
     published_draft        INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords      TEXT
@@ -1176,3 +1184,26 @@ BEGIN
     INSERT INTO resources_fts(rowid, resource_title, resource_description)
     VALUES (new.id, new.resource_title, new.resource_description);
 END;
+
+-- The registry of every uploaded picture. Records and figures keep holding
+-- the stored path; a row is found by image_path. content_hash is indexed,
+-- not unique: existing duplicate files are reported and never merged.
+CREATE TABLE pictures (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    image_path    TEXT NOT NULL UNIQUE,
+    thumb_path    TEXT,
+    display_path  TEXT,
+    width         INTEGER,
+    height        INTEGER,
+    alt           TEXT,
+    caption       TEXT,
+    credit        TEXT,
+    is_decorative INTEGER NOT NULL DEFAULT 0 CHECK (is_decorative IN (0, 1)),
+    tags          TEXT,
+    content_hash  TEXT NOT NULL,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_pictures_content_hash ON pictures (content_hash);
+CREATE INDEX idx_pictures_created_at   ON pictures (created_at DESC, id DESC);

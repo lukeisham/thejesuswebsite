@@ -364,3 +364,79 @@ describe(`${GUIDE} row 9: one passage check for the route and the evidence save`
     );
   });
 });
+
+// ── Row 10: each text surface calls the shared verse-link builder ─────────────
+
+const VERSE_LINKS = "frontend/assets/js/utils/verse-links.js";
+const ESV_HOST = /www\.esv\.org/;
+
+// Each file that turns body or plain text into links must import and call linkVerseReferences.
+const LINK_CALLERS = [
+  "frontend/assets/js/utils/content-markers.js",
+  "frontend/assets/js/utils/rich-text.js",
+  "frontend/assets/js/utils/footnotes.js",
+  "frontend/assets/js/essay-detail.js",
+  "frontend/assets/js/response-detail.js",
+  "frontend/assets/js/historiography-detail.js",
+  "frontend/assets/js/collection-detail.js",
+  "frontend/assets/js/manuscripts.js",
+];
+
+// Each file that builds a passage address must import and call esvPassageUrl.
+const ADDRESS_CALLERS = [
+  "frontend/assets/js/evidence-detail.js",
+  "frontend/assets/js/timeline/timeline-interactions.js",
+  "frontend/assets/js/resources.js",
+];
+
+/** True when `text` imports `name` from a verse-links.js path and calls it. */
+function importsAndCalls(text, name) {
+  const imported = new RegExp(
+    `import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*["'][^"']*verse-links\\.js["']`
+  );
+  return imported.test(text) && new RegExp(`\\b${name}\\(`).test(text);
+}
+
+describe(`${GUIDE} row 10: text surfaces call the verse-link builder`, () => {
+  test("finds the callers in the guide's list", () => {
+    for (const file of [...LINK_CALLERS, ...ADDRESS_CALLERS, VERSE_LINKS]) {
+      assert.ok(fs.existsSync(path.join(REPO, file)), `${file}:1 not found. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+    }
+  });
+
+  for (const file of LINK_CALLERS) {
+    test(`${file} imports and calls linkVerseReferences`, () => {
+      assert.ok(
+        importsAndCalls(code(file), "linkVerseReferences"),
+        `${file}:1 has no import and call of linkVerseReferences from verse-links.js. ` +
+          `Verse references stay plain on this page. Rule: ${GUIDE}, Cross-module behaviour row 10.`
+      );
+    });
+  }
+
+  for (const file of ADDRESS_CALLERS) {
+    test(`${file} imports and calls esvPassageUrl`, () => {
+      assert.ok(
+        importsAndCalls(code(file), "esvPassageUrl"),
+        `${file}:1 has no import and call of esvPassageUrl from verse-links.js. ` +
+          `Its esv.org address is not built by the shared builder. Rule: ${GUIDE}, Cross-module behaviour row 10.`
+      );
+    });
+  }
+
+  test("only verse-links.js holds the www.esv.org address in shipped scripts", () => {
+    const scripts = [
+      ...listFiles("frontend/assets/js", [".js"]),
+      ...listFiles("admin/assets/js", [".js"]),
+    ].filter((f) => !f.includes("/tests/"));
+    const holders = scripts.filter((f) => ESV_HOST.test(code(f)));
+    assert.ok(holders.includes(VERSE_LINKS), `${VERSE_LINKS}:1 does not hold the esv.org address. Rule: ${GUIDE}, Cross-module behaviour row 10.`);
+    const others = holders.filter((f) => f !== VERSE_LINKS);
+    assert.deepEqual(
+      others,
+      [],
+      `A second esv.org address builder in ${others.join(", ")}. ` +
+        `Use esvPassageUrl from ${VERSE_LINKS}. Rule: ${GUIDE}, Cross-module behaviour row 10.`
+    );
+  });
+});

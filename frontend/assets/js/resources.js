@@ -9,6 +9,7 @@
 import { getResources } from "./api.js";
 import { getParams } from "./utils/router.js";
 import { html } from "./utils/templates.js";
+import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
 import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
@@ -157,17 +158,6 @@ export function buildRenderPlan(rows) {
   });
 
   return plan;
-}
-
-/**
- * The passage's own page on esv.org, in the address form that the citation
- * link in frontend/about.html uses.
- *
- * @param {string} reference - For example "Psalm 40:6-8".
- * @returns {string}
- */
-export function esvPassageUrl(reference) {
-  return `https://www.esv.org/${encodeURI(reference.trim().replace(/\s+/g, "+"))}/`;
 }
 
 // ─── State management ────────────────────────────────────────────────────────

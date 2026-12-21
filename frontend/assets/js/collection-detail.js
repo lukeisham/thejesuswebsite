@@ -14,6 +14,8 @@ import { html, raw, safeJoin } from "./utils/templates.js";
 import { renderExcerpt } from "./utils/excerpt.js";
 import { showToast } from "./utils/toasts.js";
 import { embedVideos } from "./utils/video-embed.js";
+import { linkVerseReferences } from "./utils/verse-links.js";
+import { escapeHTML } from "./utils/escape-html.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
 const EXCERPT_LENGTH = 200;
@@ -59,7 +61,7 @@ function renderDescription(description) {
   const blocks = (description ?? "").split(/\n\s*\n/).map((block) => block.trim());
   const paragraphs = blocks.filter(Boolean).map((block) => {
     const paragraph = document.createElement("p");
-    paragraph.textContent = block;
+    paragraph.innerHTML = linkVerseReferences(escapeHTML(block));
     return paragraph;
   });
   $description.replaceChildren(...paragraphs);

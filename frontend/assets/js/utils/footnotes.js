@@ -1,4 +1,6 @@
-import { html } from "./templates.js";
+import { html, raw } from "./templates.js";
+import { escapeHTML } from "./escape-html.js";
+import { linkVerseReferences } from "./verse-links.js";
 import {
   collectRichTextFootnotes,
   parseRichTextDocument,
@@ -35,7 +37,9 @@ export function footnoteListHTML(footnotes, root) {
       const backLink = cited
         ? html` <a class="footnote-backref" href="#fnref-${n}" aria-label="Back to text">↩</a>`
         : "";
-      return html`<li id="fn-${n}">${footnote.content}${backLink}</li>`;
+      // Footnote text is plain: escape it, then link its verse references.
+      const content = raw(linkVerseReferences(escapeHTML(footnote.content)));
+      return html`<li id="fn-${n}">${content}${backLink}</li>`;
     })
     .join("");
 }

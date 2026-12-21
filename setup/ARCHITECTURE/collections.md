@@ -41,7 +41,8 @@ Groups evidence records under one title, so that the admin can present related e
 | `getSegment` | `export` | Public routing |
 | `html`, `raw`, `safeJoin`, `requireNode`, `showToast` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `renderExcerpt`, `renderCreatedEditedLine` | `export` | Public text helpers |
+| `renderExcerpt`, `renderCreatedEditedLine`, `linkVerseReferences` | `export` | Public text helpers |
+| `escapeHTML` | `export` | Public DOM helpers |
 | `embedVideos`, `frontend/assets/css/components/video-embed.css` | `export` | Video embed |
 
 ## 4. Cross-module behaviour

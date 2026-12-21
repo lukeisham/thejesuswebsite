@@ -5,6 +5,7 @@ import {
 import { renderMarkdown } from "./markdown.js";
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
+import { linkVerseReferences } from "./verse-links.js";
 import {
   renderRichText,
   getIdentifierLabel,
@@ -138,7 +139,9 @@ export function parseContentBody(text, options = {}) {
   // renderMarkdown() blocks start with one of these and are already escaped.
   const MARKDOWN_TAGS = /^<(p|h[1-3]|ul|ol|table|blockquote)\b/;
 
-  return paragraphs
+  // Verse links run last, on the finished HTML, so the figures, citations and
+  // pull quotes built above are already tags that the linker skips (ESV guide row 10).
+  return linkVerseReferences(paragraphs
     .map((p) => {
       const trimmed = p.trim();
       if (
@@ -182,7 +185,7 @@ export function parseContentBody(text, options = {}) {
 
       return `<p>${innerHTML}</p>`;
     })
-    .join("");
+    .join(""));
 }
 
 /**

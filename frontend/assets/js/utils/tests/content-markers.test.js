@@ -295,3 +295,25 @@ describe("parseContentBody: dual-read by declared format", () => {
     );
   });
 });
+
+describe("parseContentBody: verse references (ESV guide row 10)", () => {
+  test("a markdown body with a verse gets one esv.org link", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("Read John 3:16 today.");
+    assert.equal(out.match(/<a href="https:\/\/www\.esv\.org\/John\+3:16\/"/g).length, 1);
+  });
+
+  test("a verse in a figure caption stays plain", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody('[figure src="/a.webp" caption="John 3:16" size="1440x810"]');
+    assert.ok(out.includes("<figcaption>John 3:16</figcaption>"), out);
+    assert.ok(!out.includes("esv.org"), out);
+  });
+
+  test("a verse in a raw body is escaped and linked once", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody("<b>John 3:16</b> & Psalm 23");
+    assert.ok(out.includes("&lt;b&gt;"), out);
+    assert.equal(out.split("esv.org").length - 1, 1);
+  });
+});

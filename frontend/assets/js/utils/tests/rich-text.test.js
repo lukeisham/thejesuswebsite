@@ -218,3 +218,29 @@ describe("utils/rich-text rendering", () => {
     assert.equal(bodyFromRecord({}, "essay_content", ["body"]).format, null);
   });
 });
+
+describe("utils/rich-text verse references (ESV guide row 10)", () => {
+  const esvLinks = (out) => out.match(/<a href="https:\/\/www\.esv\.org\/[^"]*"/g) || [];
+
+  test("a text node with a verse gets one link, with and without bold", async () => {
+    const { renderRichText } = await import(MODULE);
+    const plain = renderRichText(doc(para(text("Read John 3:16."))));
+    assert.equal(esvLinks(plain).length, 1);
+    const bold = renderRichText(doc(para(text("John 3:16", [{ type: "bold" }]))));
+    assert.equal(esvLinks(bold).length, 1);
+    assert.ok(bold.includes("<strong><a href="), bold);
+  });
+
+  test("a text node with a link mark gets no second link", async () => {
+    const { renderRichText } = await import(MODULE);
+    const out = renderRichText(doc(para(text("John 3:16", [{ type: "link", href: "https://example.org/" }]))));
+    assert.equal((out.match(/<a /g) || []).length, 1, out);
+    assert.equal(esvLinks(out).length, 0, out);
+  });
+
+  test("a reference split across two text nodes stays plain", async () => {
+    const { renderRichText } = await import(MODULE);
+    const out = renderRichText(doc(para(text("John 3:"), text("16"))));
+    assert.equal(esvLinks(out).length, 0, out);
+  });
+});

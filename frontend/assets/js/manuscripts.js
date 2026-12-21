@@ -9,8 +9,10 @@
  */
 
 import { getManuscripts } from "./api.js";
-import { html, safeJoin } from "./utils/templates.js";
+import { html, raw, safeJoin } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
+import { escapeHTML } from "./utils/escape-html.js";
+import { linkVerseReferences } from "./utils/verse-links.js";
 import { showToast } from "./utils/toasts.js";
 
 const PAGE_SIZE = 30;
@@ -116,7 +118,7 @@ export function buildManuscriptItemHtml(item, ordinal) {
       : "";
   const descriptionHTML = text(item.description)
     ? html`<p class="resource-description manuscript-description">
-        ${text(item.description)}
+        ${raw(linkVerseReferences(escapeHTML(text(item.description))))}
       </p>`
     : "";
   const linksHTML = links.length

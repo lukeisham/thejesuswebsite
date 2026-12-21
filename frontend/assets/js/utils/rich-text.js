@@ -16,6 +16,7 @@
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
 import { figureTagSize } from "./figure-shortcodes.js";
+import { linkVerseReferences } from "./verse-links.js";
 
 // Also used by the identifiers panel in evidence-detail.js.
 export const EXTERNAL_LINK_ICON =
@@ -282,6 +283,9 @@ function renderTextNode(node) {
   // the marks were stored in: link outermost, then highlight, bold, italic.
   const marks = normaliseMarks(node);
   const has = (type) => marks.find((mark) => mark.type === type);
+  // A link mark already wraps this text, and a link inside a link is invalid HTML.
+  // A reference split across two text nodes stays plain: each node is linked alone.
+  if (!has("link")) html = linkVerseReferences(html);
   for (const mark of marks) {
     if (!["bold", "italic", "highlight", "link"].includes(mark.type)) {
       warn("unknown mark, dropped", mark.type);

@@ -14,6 +14,7 @@ import { setSEO } from "./seo.js";
 import { html, raw } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { formatDate, formatVerse } from "./utils/format.js";
+import { esvPassageUrl } from "./utils/verse-links.js";
 import { numberFigures } from "./utils/figures.js";
 import { applyFigureOrientation } from "./utils/figure-orientation.js";
 import { showToast } from "./utils/toasts.js";
@@ -128,8 +129,11 @@ function renderHero(item) {
     .filter(Boolean);
 
   if ($verse && verses.length > 0) {
+    // The reference link sits after the data-esv-ref element, which the verse
+    // script replaces with the passage text (ESV guide row 2).
     $verse.innerHTML = verses
-      .map((verse) => html`<p data-esv-ref="${verse}">${verse}</p>`)
+      .map((verse) => html`<p data-esv-ref="${verse}">${verse}</p>
+        <p><a href="${esvPassageUrl(verse)}" target="_blank" rel="noopener noreferrer">${verse}</a></p>`)
       .join("");
     $verse.hidden = false;
     enhanceEsvVerses($verse);

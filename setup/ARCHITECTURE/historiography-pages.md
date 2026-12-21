@@ -27,6 +27,8 @@ Lets visitors find an article about how Jesus has been studied, and read it with
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `parseContentBody`, `footnoteListHTML`, `formatMlaCitation`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
+| `linkVerseReferences` | `export` | Public text helpers |
+| `escapeHTML` | `export` | Public DOM helpers |
 
 ## 4. Cross-module behaviour
 

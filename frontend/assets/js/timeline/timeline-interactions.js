@@ -22,6 +22,7 @@
 import { delegate, batchWrite } from "../utils/dom.js";
 import { escapeHTML } from "../utils/escape-html.js";
 import { formatVerse } from "../utils/format.js";
+import { esvPassageUrl } from "../utils/verse-links.js";
 import { renderBadge } from "../utils/templates.js";
 import {
   init as renderInit,
@@ -68,6 +69,21 @@ let panelEl = null;
 let panelTitle = null;
 let panelMeta = null;
 let panelVerse = null;
+
+/**
+ * The detail panel's verse as a link to its esv.org passage page. The label
+ * and the address are escaped before they meet the markup.
+ *
+ * @param {string} verse - The stored reference, for example "John 3:16".
+ * @returns {string} Safe HTML, or "" when there is no verse.
+ */
+function esvVerseLinkHTML(verse) {
+  if (!verse) return "";
+  const label = formatVerse(verse);
+  const href = esvPassageUrl(label);
+  return `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
+}
+
 let panelLink = null;
 let panelClose = null;
 
@@ -185,7 +201,7 @@ function showDetailPanel(dot) {
   }
 
   if (panelVerse) {
-    panelVerse.textContent = verse ? formatVerse(verse) : "";
+    panelVerse.innerHTML = esvVerseLinkHTML(verse);
   }
 
   if (panelLink) {

@@ -31,6 +31,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `renderMarkdown`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos`, `extractRichTextFigures`, `renderRichTextFigure`, `richTextPlainText`, `renderExcerpt` | `export` | Public text helpers |
 | `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN`, `figureTagSize` | `export` | Public figures |
+| `esvPassageUrl` | `export` | Public text helpers |
 | `initFilterPanel` | `export` | Public search page |
 | `enhanceEsvVerses` | `export` | ESV verses |
 
