@@ -129,8 +129,8 @@ describe(`${GUIDE} row 5: the news and blog list routes`, () => {
     const found = code.match(/const PUBLIC_LIST_PATH = (\/.*\/);/);
     assert.ok(found, `${SECURITY_HEADERS} holds no PUBLIC_LIST_PATH pattern. Rule: ${GUIDE} row 5.`);
     const pattern = new RegExp(found[1].slice(1, -1));
-    assert.ok(pattern.test("/api/news-articles"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} misses /api/news-articles. Rule: ${GUIDE} row 5.`);
-    assert.ok(pattern.test("/api/blog-posts"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} misses /api/blog-posts. Rule: ${GUIDE} row 5.`);
-    assert.ok(!pattern.test("/api/blog-posts/some-slug"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} matches a detail route. Rule: ${GUIDE} row 5.`);
+    assert.ok(pattern.test("/news-articles"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} misses /news-articles. Rule: ${GUIDE} row 5.`);
+    assert.ok(pattern.test("/blog-posts"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} misses /blog-posts. Rule: ${GUIDE} row 5.`);
+    assert.ok(!pattern.test("/blog-posts/some-slug"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} matches a detail route. Rule: ${GUIDE} row 5.`);
   });
 });

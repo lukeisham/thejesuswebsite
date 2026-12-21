@@ -4,8 +4,9 @@
 // others (the CSP below, shared with nginx) are in setup/ARCHITECTURE/server-core.md.
 
 // The news and blog list routes, with or without a trailing slash. Detail routes
-// (`/api/blog-posts/<slug>`) do not match, so they keep the 60-second window.
-const PUBLIC_LIST_PATH = /^\/api\/(news-articles|blog-posts)\/?$/;
+// (`/blog-posts/<slug>`) do not match, so they keep the 60-second window. nginx
+// and dev-proxy.js strip the `/api` prefix, so it is not part of the path here.
+const PUBLIC_LIST_PATH = /^\/(news-articles|blog-posts)\/?$/;
 
 function securityHeaders(req, res, next) {
   res.setHeader("X-Content-Type-Options", "nosniff");

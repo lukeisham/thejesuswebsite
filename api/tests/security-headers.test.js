@@ -19,9 +19,9 @@ function createApp() {
   app.use(securityHeaders);
 
   app.get("/ok", (req, res) => res.json({ ok: true }));
-  app.get("/api/blog-posts", (req, res) => res.json({ items: [] }));
-  app.get("/api/news-articles/", (req, res) => res.json({ items: [] }));
-  app.get("/api/blog-posts/:slug", (req, res) => res.json({ slug: req.params.slug }));
+  app.get("/blog-posts", (req, res) => res.json({ items: [] }));
+  app.get("/news-articles/", (req, res) => res.json({ items: [] }));
+  app.get("/blog-posts/:slug", (req, res) => res.json({ slug: req.params.slug }));
   app.get("/missing", (req, res) => res.status(404).json({ error: "missing" }));
   app.get("/bad-input", (req, res) => res.status(400).json({ error: "bad" }));
   app.get("/boom", (req, res) => res.status(500).json({ error: "boom" }));
@@ -69,16 +69,16 @@ describe("securityHeaders Cache-Control", () => {
   });
 
   test("news and blog list GET revalidates on every use", async () => {
-    const blog = await request("GET", "/api/blog-posts");
+    const blog = await request("GET", "/blog-posts");
     assert.equal(blog.status, 200);
     assert.equal(blog.cacheControl, "no-cache");
-    const news = await request("GET", "/api/news-articles/");
+    const news = await request("GET", "/news-articles/");
     assert.equal(news.status, 200);
     assert.equal(news.cacheControl, "no-cache");
   });
 
   test("a blog detail GET keeps the 60-second window", async () => {
-    const res = await request("GET", "/api/blog-posts/some-post");
+    const res = await request("GET", "/blog-posts/some-post");
     assert.equal(res.status, 200);
     assert.equal(res.cacheControl, "public, max-age=60");
   });
