@@ -5,9 +5,9 @@
 // services/page-sync.js and scripts/regenerate-pages.js read it.
 // scripts/generate-sitemap.js keeps its own list, so a URL changed here must
 // change there too. Each entry also names its rich-text body fields — body
-// column, `<field>_format` marker and `<field>_plain` shadow — in
-// `bodyFields`, so page generation, conversion and any sitemap-adjacent
-// reader take the same map; the sitemap itself stays slug and date only.
+// column and `<field>_plain` shadow — in `bodyFields`, so page generation
+// and any sitemap-adjacent reader take the same map; the sitemap itself
+// stays slug and date only.
 // Meta descriptions read the plain shadow (`descriptionColumn`), never a
 // body that may hold a JSON document.
 //
@@ -34,7 +34,7 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
  * @property {string} slugColumn    - Column for the slug
  * @property {string} titleColumn   - Column for the page title
  * @property {string|null} descriptionColumn - Plain-text column for the meta description (null if none)
- * @property {Array<{field: string, formatColumn: string, plainColumn: string}>} bodyFields - Rich-text body fields; empty when the type has no body
+ * @property {Array<{field: string, plainColumn: string}>} bodyFields - Rich-text body fields; empty when the type has no body
  * @property {string|null} imageColumn - Column for OG image (null if none). The value may be a relative path such as `/uploads/...`; the generator makes it absolute.
  * @property {string} sectionLabel  - Human-readable section name for <title> suffix
  * @property {string} jsonLdType    - Schema.org type for JSON-LD
@@ -65,7 +65,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Evidence",
     jsonLdType: "CreativeWork",
     dateColumn: "created_at",
-    bodyFields: [{ field: "description", formatColumn: "description_format", plainColumn: "description_plain" }],
+    bodyFields: [{ field: "description", plainColumn: "description_plain" }],
   },
   essays: {
     type: "essays",
@@ -81,7 +81,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Contextual Essays",
     jsonLdType: "ScholarlyArticle",
     dateColumn: "created_at",
-    bodyFields: [{ field: "essay_content", formatColumn: "essay_content_format", plainColumn: "essay_content_plain" }],
+    bodyFields: [{ field: "essay_content", plainColumn: "essay_content_plain" }],
   },
   responses: {
     type: "responses",
@@ -97,7 +97,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Response",
     jsonLdType: "ScholarlyArticle",
     dateColumn: "created_at",
-    bodyFields: [{ field: "response_content", formatColumn: "response_content_format", plainColumn: "response_content_plain" }],
+    bodyFields: [{ field: "response_content", plainColumn: "response_content_plain" }],
   },
   historiography: {
     type: "historiography",
@@ -118,7 +118,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Historiography",
     jsonLdType: "ScholarlyArticle",
     dateColumn: "created_at",
-    bodyFields: [{ field: "essay_content", formatColumn: "essay_content_format", plainColumn: "essay_content_plain" }],
+    bodyFields: [{ field: "essay_content", plainColumn: "essay_content_plain" }],
   },
   "blog-posts": {
     type: "blog-posts",
@@ -139,7 +139,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Blog",
     jsonLdType: "BlogPosting",
     dateColumn: "created_at",
-    bodyFields: [{ field: "blog_content", formatColumn: "blog_content_format", plainColumn: "blog_content_plain" }],
+    bodyFields: [{ field: "blog_content", plainColumn: "blog_content_plain" }],
   },
   "news-articles": {
     type: "news-articles",
@@ -177,7 +177,7 @@ const CONTENT_PAGES = {
     sectionLabel: "Collections",
     jsonLdType: "CollectionPage",
     dateColumn: "created_at",
-    bodyFields: [{ field: "description", formatColumn: "description_format", plainColumn: "description_plain" }],
+    bodyFields: [{ field: "description", plainColumn: "description_plain" }],
   },
   "popular-challenges": {
     type: "popular-challenges",
@@ -200,7 +200,7 @@ const CONTENT_PAGES = {
     dateColumn: null,
     // Both challenge types share one table.
     extraWhere: "AND academic_popular = 'popular'",
-    bodyFields: [{ field: "challenge_body", formatColumn: "challenge_body_format", plainColumn: "challenge_body_plain" }, { field: "challenge_summary", formatColumn: "challenge_summary_format", plainColumn: "challenge_summary_plain" }],
+    bodyFields: [{ field: "challenge_body", plainColumn: "challenge_body_plain" }, { field: "challenge_summary", plainColumn: "challenge_summary_plain" }],
   },
   "academic-challenges": {
     type: "academic-challenges",
@@ -222,7 +222,7 @@ const CONTENT_PAGES = {
     jsonLdType: "Article",
     dateColumn: null,
     extraWhere: "AND academic_popular = 'academic'",
-    bodyFields: [{ field: "challenge_body", formatColumn: "challenge_body_format", plainColumn: "challenge_body_plain" }, { field: "challenge_summary", formatColumn: "challenge_summary_format", plainColumn: "challenge_summary_plain" }],
+    bodyFields: [{ field: "challenge_body", plainColumn: "challenge_body_plain" }, { field: "challenge_summary", plainColumn: "challenge_summary_plain" }],
   },
 };
 

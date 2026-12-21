@@ -10,12 +10,13 @@ import { getSegment } from "./utils/router.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
 import { html, raw } from "./utils/templates.js";
-import { numberFigures } from "./utils/figures.js";
 import { showToast } from "./utils/toasts.js";
-import { parseContentBody } from "./utils/content-markers.js";
-import { embedVideos } from "./utils/video-embed.js";
 import { formatMlaCitation } from "./utils/mla.js";
-import { bodyFromRecord, hydrateRichTextVideos } from "./utils/rich-text.js";
+import {
+  bodyFromRecord,
+  hydrateRichTextVideos,
+  renderRichText,
+} from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
@@ -134,23 +135,14 @@ function renderBody(post) {
     return;
   }
 
-  // useMarkdown must stay on for a markdown body: parseContentBody skips
-  // its own pull-quote escape because renderMarkdown() has already
-  // escaped it. A document body renders through rich-text.js instead,
-  // with parenthetical citations and pull-quote blocks.
-  const htmlContent = parseContentBody(body.value, {
-    format: body.format,
+  // Parenthetical citations; pull quotes are document blocks.
+  $body.innerHTML = renderRichText(body.value, {
     mlaSources: post.mla_sources || [],
     identifiers: post.identifiers || [],
     citationStyle: "parenthetical",
-    pullQuotes: true,
-    useMarkdown: true,
   });
-  $body.innerHTML = htmlContent;
 
-  if (body.format !== "document") numberFigures($body);
-  // Works on the finished paragraphs, so it has to follow the innerHTML write.
-  embedVideos($body);
+  // Works on the finished body, so it has to follow the innerHTML write.
   hydrateRichTextVideos($body);
 }
 

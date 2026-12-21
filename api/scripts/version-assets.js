@@ -10,7 +10,7 @@
 // It also walks every .js file under frontend/ and admin/ and stamps local
 // `from "...js"` import/export specifiers the same way. HTML stamping alone
 // only busts the *entry* script's URL — any module it imports (e.g.
-// content-markers.js) keeps an unversioned URL forever, and under the
+// rich-text.js) keeps an unversioned URL forever, and under the
 // immutable, max-age=1yr header of deploy/nginx.conf a browser or Cloudflare
 // never refetches it, even after the entry script changes. Stamping the
 // import specifier itself changes that URL too, so every deploy forces a

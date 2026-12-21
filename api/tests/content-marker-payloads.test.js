@@ -423,10 +423,9 @@ describe("resolved arrays: multiple items and ordering", () => {
 });
 
 // A document body still carries the resolved marker payloads, and the
-// detail shape states the format and plain shadow beside the body, so a
-// reader takes the format from the record and never guesses it.
+// detail shape states the plain shadow beside the body document.
 describe("document body payloads", () => {
-  test("essay detail states format and plain, sources still resolve", () => {
+  test("essay detail states the plain shadow, sources still resolve", () => {
     const mlaId = seedMlaSource({ mla_book_author: "Doc Author" });
     essayModel.createComposite({
       slug: "essay-document",
@@ -442,31 +441,30 @@ describe("document body payloads", () => {
           ],
         }],
       },
-      essay_content_format: "document",
       essay_content_plain: "client supplied shadow",
       published_draft: 1,
       mla_source_ids: [mlaId],
     });
     const detail = essayModel.getDetailBySlug("essay-document");
-    assert.equal(detail.body_format, "document");
-    assert.equal(detail.essay_content_format, "document");
+    assert.equal("body_format" in detail, false);
+    assert.equal("essay_content_format" in detail, false);
     assert.equal(detail.body_plain, "Cited words.");
     assert.equal(JSON.parse(detail.body).version, 1);
     assert.equal(detail.mla_sources[0].id, mlaId);
     assert.equal(detail.bibliography[0].id, mlaId);
   });
 
-  test("a markdown essay detail states the markdown format", () => {
-    essayModel.createComposite({
-      slug: "essay-markdown",
-      essay_title: "Markdown Essay",
-      essay_content: "## Head\n\n**Bold** words.",
-      published_draft: 1,
-    });
-    const detail = essayModel.getDetailBySlug("essay-markdown");
-    assert.equal(detail.body_format, "markdown");
-    assert.equal(detail.body, "## Head\n\n**Bold** words.");
-    assert.equal(detail.body_plain, "Head\n\nBold words.");
+  test("a non-document essay body is refused naming the field", () => {
+    assert.throws(
+      () =>
+        essayModel.createComposite({
+          slug: "essay-string-body",
+          essay_title: "String Body Essay",
+          essay_content: "## Head\n\n**Bold** words.",
+          published_draft: 1,
+        }),
+      (error) => error.code === "E-INPUT-051" && error.field === "essay_content",
+    );
   });
 
   test("blog list excerpt source is the plain shadow, not truncated body", () => {
@@ -480,14 +478,13 @@ describe("document body payloads", () => {
           content: [{ type: "text", text: "Excerpt words here." }],
         }],
       },
-      blog_content_format: "document",
       published_draft: 1,
     });
     const list = blogPostModel.getAllPublished({});
     const row = (Array.isArray(list) ? list : list.items).find(
       (item) => item.slug === "blog-document",
     );
-    assert.equal(row.blog_content_format, "document");
+    assert.equal("blog_content_format" in row, false);
     assert.equal(row.blog_content_plain, "Excerpt words here.");
     assert.equal(row.blog_content, undefined);
   });

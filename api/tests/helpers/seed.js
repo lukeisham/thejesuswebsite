@@ -59,17 +59,25 @@ function seedTestDb() {
   return db;
 }
 
+// A body fixture is document JSON with its plain shadow beside it.
+const docJson = (text) =>
+  JSON.stringify({
+    version: 1,
+    blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  });
+
 function seedData(db) {
   // --- Evidence ---
   const insertEvidence = db.prepare(`
-    INSERT INTO evidence (title, slug, description, primary_verse, gospel_category, published_draft)
-    VALUES (@title, @slug, @description, @primary_verse, @gospel_category, @published_draft)
+    INSERT INTO evidence (title, slug, description, description_plain, primary_verse, gospel_category, published_draft)
+    VALUES (@title, @slug, @description, @description_plain, @primary_verse, @gospel_category, @published_draft)
   `);
 
   insertEvidence.run({
     title: "The Empty Tomb",
     slug: "the-empty-tomb",
-    description: "Evidence for the empty tomb",
+    description: docJson("Evidence for the empty tomb"),
+    description_plain: "Evidence for the empty tomb",
     primary_verse: "Mark 16:1-8",
     gospel_category: "events",
     published_draft: 1,
@@ -78,7 +86,8 @@ function seedData(db) {
   insertEvidence.run({
     title: "Draft Evidence Item",
     slug: "draft-item",
-    description: "This is a draft",
+    description: docJson("This is a draft"),
+    description_plain: "This is a draft",
     primary_verse: "John 1:1",
     gospel_category: "theme",
     published_draft: 0,
@@ -86,15 +95,16 @@ function seedData(db) {
 
   // --- Challenges ---
   const insertChallenge = db.prepare(`
-    INSERT INTO challenges (slug, academic_popular, challenge_title, challenge_summary, published_draft, challenge_rank_number)
-    VALUES (@slug, @academic_popular, @challenge_title, @challenge_summary, @published_draft, @challenge_rank_number)
+    INSERT INTO challenges (slug, academic_popular, challenge_title, challenge_summary, challenge_summary_plain, published_draft, challenge_rank_number)
+    VALUES (@slug, @academic_popular, @challenge_title, @challenge_summary, @challenge_summary_plain, @published_draft, @challenge_rank_number)
   `);
 
   insertChallenge.run({
     slug: "popular-challenge-1",
     academic_popular: "popular",
     challenge_title: "Popular Challenge One",
-    challenge_summary: "A popular challenge summary",
+    challenge_summary: docJson("A popular challenge summary"),
+    challenge_summary_plain: "A popular challenge summary",
     published_draft: 1,
     challenge_rank_number: 1,
   });
@@ -103,7 +113,8 @@ function seedData(db) {
     slug: "academic-challenge-1",
     academic_popular: "academic",
     challenge_title: "Academic Challenge One",
-    challenge_summary: "An academic challenge summary",
+    challenge_summary: docJson("An academic challenge summary"),
+    challenge_summary_plain: "An academic challenge summary",
     published_draft: 1,
     challenge_rank_number: 1,
   });
@@ -111,53 +122,57 @@ function seedData(db) {
   // --- Responses ---
   db.prepare(
     `
-    INSERT INTO responses (slug, challenge_id, response_title, response_content, published_draft)
-    VALUES (@slug, @challenge_id, @response_title, @response_content, @published_draft)
+    INSERT INTO responses (slug, challenge_id, response_title, response_content, response_content_plain, published_draft)
+    VALUES (@slug, @challenge_id, @response_title, @response_content, @response_content_plain, @published_draft)
   `,
   ).run({
     slug: "response-to-popular",
     challenge_id: 1,
     response_title: "Response to Popular Challenge",
-    response_content: "This is a response.",
+    response_content: docJson("This is a response."),
+    response_content_plain: "This is a response.",
     published_draft: 1,
   });
 
   // --- Context Essays ---
   db.prepare(
     `
-    INSERT INTO context_essays (slug, essay_title, essay_content, published_draft)
-    VALUES (@slug, @essay_title, @essay_content, @published_draft)
+    INSERT INTO context_essays (slug, essay_title, essay_content, essay_content_plain, published_draft)
+    VALUES (@slug, @essay_title, @essay_content, @essay_content_plain, @published_draft)
   `,
   ).run({
     slug: "context-essay-1",
     essay_title: "Context Essay One",
-    essay_content: "Content of the essay.",
+    essay_content: docJson("Content of the essay."),
+    essay_content_plain: "Content of the essay.",
     published_draft: 1,
   });
 
   // --- Blog Posts ---
   db.prepare(
     `
-    INSERT INTO blog_posts (slug, blog_title, blog_content, published_draft)
-    VALUES (@slug, @blog_title, @blog_content, @published_draft)
+    INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_plain, published_draft)
+    VALUES (@slug, @blog_title, @blog_content, @blog_content_plain, @published_draft)
   `,
   ).run({
     slug: "blog-post-1",
     blog_title: "Blog Post One",
-    blog_content: "Blog content.",
+    blog_content: docJson("Blog content."),
+    blog_content_plain: "Blog content.",
     published_draft: 1,
   });
 
   // --- Historiography ---
   db.prepare(
     `
-    INSERT INTO historiography (slug, essay_title, essay_content, published_draft)
-    VALUES (@slug, @essay_title, @essay_content, @published_draft)
+    INSERT INTO historiography (slug, essay_title, essay_content, essay_content_plain, published_draft)
+    VALUES (@slug, @essay_title, @essay_content, @essay_content_plain, @published_draft)
   `,
   ).run({
     slug: "historiography-1",
     essay_title: "Historiography One",
-    essay_content: "Historiography content.",
+    essay_content: docJson("Historiography content."),
+    essay_content_plain: "Historiography content.",
     published_draft: 1,
   });
 

@@ -1,12 +1,8 @@
 // The Images panel — one row per picture in the body, editing
 // caption, alt text, credit and alignment, or removing the picture.
 //
-// With a rich-text editor handle the rows are the document's figure nodes,
-// edited through the wrapper (never by mutating the library model, and with
-// no shortcode splicing). Without one (a body still in
-// Markdown) there is one row per [figure] shortcode in a content
-// textarea, written back via AdminFigureShortcodes, which must then be
-// loaded before this script.
+// The rows are the document's figure nodes, edited through the
+// rich-text editor handle (never by mutating the library model).
 //
 // Used by every record editor through AdminEditorUtils.mountFigureCaptionsPanel.
 
@@ -20,33 +16,6 @@ globalScope.AdminFigureCaptions = {};
 var AdminFigureCaptions = globalScope.AdminFigureCaptions;
 
 var RESCAN_DEBOUNCE_MS = 250;
-
-/**
- * Derive one row view-model per parsed figure, in document order. Pure —
- * no DOM. Re-deriving this from a fresh parseFigures() on every render is
- * what guarantees row N always maps to the Nth *current* figure rather
- * than a stale offset: there is no persisted row/figure mapping to drift.
- *
- * @param {string} text - current textarea value
- * @returns {Array<object>} rows with caption, alt and credit keeping null
- *   (no value of its own) apart from "" (explicitly blank)
- */
-function buildRowViewModels(text) {
-  return AdminFigureShortcodes.parseFigures(text).map(function (figure, index) {
-    return {
-      index: index,
-      captionId: "afig-caption-" + index,
-      altId: "afig-alt-" + index,
-      creditId: "afig-credit-" + index,
-      alignId: "afig-align-" + index,
-      src: figure.src,
-      caption: figure.caption,
-      alt: figure.alt,
-      credit: figure.credit,
-      align: figure.align,
-    };
-  });
-}
 
 /**
  * Create a debounced rescan scheduler. Pure factory — takes the timer
@@ -69,7 +38,6 @@ function createDebouncer(fn, delayMs, setTimeoutFn, clearTimeoutFn) {
   };
 }
 
-AdminFigureCaptions.buildRowViewModels = buildRowViewModels;
 AdminFigureCaptions.createDebouncer = createDebouncer;
 
 /**
@@ -105,197 +73,22 @@ function buildFigureRowViewModels(figures) {
 AdminFigureCaptions.buildFigureRowViewModels = buildFigureRowViewModels;
 
 /**
- * Mount the panel into `container`. With opts.editor the rows track the
- * editor's figure nodes; otherwise they track the textarea identified by
- * opts.textareaId.
+ * Mount the panel into `container`. The rows track the editor's
+ * figure nodes through opts.editor.
  *
  * @param {Element} container
- * @param {{ textareaId?: string, editor?: object|function(): object }} opts
+ * @param {{ editor: object|function(): object }} opts
  * @returns {{ rescan: function }|null}
  */
 AdminFigureCaptions.mount = function (container, opts) {
   opts = opts || {};
-
   if (!container || typeof container.appendChild !== "function") {
     throw new Error("AdminFigureCaptions.mount requires a DOM element container.");
   }
-
-  if (opts.editor) return mountFigureEditorPanel(container, opts);
-
-  var textarea = document.getElementById(opts.textareaId);
-  if (!textarea) {
-    var error = document.createElement("p");
-    error.className = "afig-caption-empty";
-    error.setAttribute("role", "alert");
-    error.textContent =
-      "The Images panel could not load: the text field is missing from " +
-      "this page. Reload the page.";
-    container.appendChild(error);
-    return null;
-  }
-
-  var list = document.createElement("div");
-  list.className = "afig-caption-list";
-  container.appendChild(list);
-
-  var currentFigures = [];
-
-  function writeBack(index, updates) {
-    var figure = currentFigures[index];
-    if (!figure) return;
-
-    var scrollTop = textarea.scrollTop;
-    var selectionStart = textarea.selectionStart;
-    var selectionEnd = textarea.selectionEnd;
-
-    textarea.value = AdminFigureShortcodes.replaceFigureAt(
-      textarea.value,
-      figure,
-      updates,
-    );
-
-    textarea.scrollTop = scrollTop;
-    textarea.setSelectionRange(selectionStart, selectionEnd);
-
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-
-    render();
-  }
-
-  function removeAt(index) {
-    var figure = currentFigures[index];
-    if (!figure) return;
-
-    var scrollTop = textarea.scrollTop;
-
-    textarea.value = AdminFigureShortcodes.removeFigureAt(
-      textarea.value,
-      figure,
-    );
-
-    textarea.scrollTop = scrollTop;
-
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-
-    render();
-  }
-
-  function buildRow(viewModel) {
-    var index = viewModel.index;
-    var row = document.createElement("div");
-    row.className = "afig-caption-row";
-
-    var thumb = document.createElement("img");
-    thumb.className = "afig-caption-row__thumb";
-    thumb.src = viewModel.src;
-    thumb.alt = viewModel.alt || "Picture " + (index + 1) + " in this text";
-    thumb.loading = "lazy";
-    row.appendChild(thumb);
-
-    var fields = document.createElement("div");
-    fields.className = "afig-caption-row__fields";
-    row.appendChild(fields);
-
-    function labelledField(labelText, id, value, spellcheck) {
-      var wrap = document.createElement("div");
-      var label = document.createElement("label");
-      label.className = "admin-form-group__label";
-      label.setAttribute("for", id);
-      label.textContent = labelText;
-      var input = document.createElement("input");
-      input.type = "text";
-      input.className = "admin-input";
-      input.spellcheck = spellcheck;
-      if (spellcheck) input.setAttribute("lang", "en-AU");
-      input.id = id;
-      input.value = value || "";
-      wrap.appendChild(label);
-      wrap.appendChild(input);
-      fields.appendChild(wrap);
-      return input;
-    }
-
-    var captionInput = labelledField("Caption", viewModel.captionId, viewModel.caption, true);
-    var altInput = labelledField("Alt text", viewModel.altId, viewModel.alt, true);
-    var creditInput = labelledField("Credit", viewModel.creditId, viewModel.credit, false);
-
-    var alignLabel = document.createElement("label");
-    alignLabel.className = "admin-form-group__label";
-    alignLabel.setAttribute("for", viewModel.alignId);
-    alignLabel.textContent = "Alignment";
-    var alignSelect = document.createElement("select");
-    alignSelect.className = "admin-input";
-    alignSelect.id = viewModel.alignId;
-    [
-      { value: "", label: "None (in the text flow)" },
-      { value: "left", label: "Left" },
-      { value: "right", label: "Right" },
-    ].forEach(function (opt) {
-      var optionEl = document.createElement("option");
-      optionEl.value = opt.value;
-      optionEl.textContent = opt.label;
-      if ((viewModel.align || "") === opt.value) optionEl.selected = true;
-      alignSelect.appendChild(optionEl);
-    });
-    fields.appendChild(alignLabel);
-    fields.appendChild(alignSelect);
-
-    // Only the field the author changed is written: an untouched null
-    // stays null instead of becoming blank.
-    function commitField(key, input) {
-      var updates = {};
-      updates[key] = input.value;
-      writeBack(index, updates);
-    }
-    captionInput.addEventListener("change", function () { commitField("caption", captionInput); });
-    altInput.addEventListener("change", function () { commitField("alt", altInput); });
-    creditInput.addEventListener("change", function () { commitField("credit", creditInput); });
-    alignSelect.addEventListener("change", function () {
-      writeBack(index, { align: alignSelect.value || null });
-    });
-
-    var removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "admin-btn admin-btn--danger admin-btn--sm";
-    removeBtn.textContent = "Remove image";
-    removeBtn.addEventListener("click", function () {
-      removeAt(index);
-    });
-    fields.appendChild(removeBtn);
-
-    return row;
-  }
-
-  function render() {
-    currentFigures = AdminFigureShortcodes.parseFigures(textarea.value);
-    var viewModels = buildRowViewModels(textarea.value);
-
-    while (list.firstChild) list.removeChild(list.firstChild);
-
-    if (viewModels.length === 0) {
-      var empty = document.createElement("p");
-      empty.className = "afig-caption-empty";
-      empty.textContent =
-        "No pictures in this text yet — use Insert Image to add one.";
-      list.appendChild(empty);
-      return;
-    }
-
-    viewModels.forEach(function (viewModel) {
-      list.appendChild(buildRow(viewModel));
-    });
-  }
-
-  var scheduleRescan = createDebouncer(render, RESCAN_DEBOUNCE_MS);
-
-  textarea.addEventListener("input", scheduleRescan);
-
-  render();
-
-  return { rescan: render };
+  return mountFigureEditorPanel(container, opts);
 };
 
-// Editor mode: rows edit figure nodes through the wrapper commands.
+// Rows edit figure nodes through the wrapper commands.
 function mountFigureEditorPanel(container, opts) {
   function editorHandle() {
     var editor = typeof opts.editor === "function" ? opts.editor() : opts.editor;

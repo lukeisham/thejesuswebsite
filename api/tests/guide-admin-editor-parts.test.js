@@ -346,6 +346,18 @@ describe(`${GUIDE} rows 4 to 9: rich-text editor contract`, () => {
       `${GUIDE} row 6: admin.css must not import the house editor sheet.`);
   });
 
+  test("rows 5 and 9: no editor page keeps a markdown textarea, banner or format field", () => {
+    const pages = [...EDITOR_PAGES,
+      "admin/debate/challenge-edit-page.js", "admin/debate/challenge-new-page.js"];
+    for (const page of pages) {
+      const text = read(page);
+      assert.ok(!/not-yet-converted|notConverted|_format/.test(text),
+        `${GUIDE} rows 5 and 9: ${page} still branches on a body format.`);
+    }
+    assert.ok(/not-yet-converted/.test("not-yet-converted banner"),
+      "The scan cannot fail.");
+  });
+
   test("row 6: no editor assets anywhere in the frontend", () => {
     const files = walkFiles("frontend", [".js", ".html", ".css"]);
     assert.ok(files.length > 50, "The frontend scan found too few files.");

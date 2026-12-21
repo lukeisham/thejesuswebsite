@@ -25,7 +25,7 @@ describe("footnoteListHTML", () => {
     assert.ok(out.includes('aria-label="Back to text"'), out);
   });
 
-  test("a note that no marker cites gets no return link", async () => {
+  test("a note that no rendered link cites gets no return link", async () => {
     const { footnoteListHTML } = await import(MODULE);
     const out = footnoteListHTML(
       [{ content: "Cited." }, { content: "Uncited." }],

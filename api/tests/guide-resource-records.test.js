@@ -144,7 +144,7 @@ describe(`${GUIDE} rows 6 to 8: manuscripts registry`, () => {
     assert.ok(!derivedList(`${model}\n${MS_PREDICATE}`));
     assert.ok(!derivedList(`${model}\nSELECT * FROM resources`));
   });
-  for (const file of ["frontend/assets/js/utils/content-markers.js", "frontend/assets/js/evidence-detail.js"]) {
+  for (const file of ["frontend/assets/js/utils/rich-text.js", "frontend/assets/js/evidence-detail.js"]) {
     test(`row 7: ${file} links a manuscript to its entry anchor`, () => {
       const text = readMs(file);
       assert.ok(anchorIn(text), msgMs("row 7", file, text, "/resources/manuscripts.html#manuscript-"));

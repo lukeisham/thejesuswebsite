@@ -22,6 +22,12 @@
 
 const { test, describe, before, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const express = require("express");
 const http = require("http");
 const path = require("path");
@@ -237,14 +243,14 @@ function seedAll() {
   const popularChallenge = popularChallengeModel.create({
     slug: "test-popular-challenge",
     challenge_title: "Test Popular Challenge",
-    challenge_summary: "Summary",
+    challenge_summary: doc("Summary"),
     published_draft: 1,
   });
 
   const academicChallenge = academicChallengeModel.create({
     slug: "test-academic-challenge",
     challenge_title: "Test Academic Challenge",
-    challenge_summary: "Summary",
+    challenge_summary: doc("Summary"),
     published_draft: 1,
   });
 

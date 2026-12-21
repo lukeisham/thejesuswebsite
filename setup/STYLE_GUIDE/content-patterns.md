@@ -19,14 +19,14 @@ _Part of the [Style Guide](INDEX.md) — §9: content-specific patterns._
 
 ### §9.1 Body Formatting and Tables (body content)
 
-Essay, response, historiography, blog and challenge bodies, challenge summaries and evidence descriptions are written in the rich-text editor and stored as a version 1 JSON document (§14). Abstract, author bio, breakouts, collections, resources, news, identifiers and MLA source fields stay plain text. An unconverted record still shows its markdown in a textarea under a not-yet-converted banner until conversion; no new markdown syntax is added.
+Essay, response, historiography, blog and challenge bodies, challenge summaries and evidence descriptions are written in the rich-text editor and stored as a version 1 JSON document (§14). Abstract, author bio, breakouts, collections, resources, news, identifiers and MLA source fields stay plain text.
 
 The basic formatting set, and nothing beyond it:
 
 | Kind | Rule |
 |---|---|
-| Marks | Bold, italic and a basic link (relative, `http:` or `https:` only). Highlight renders where converted text carries it, with no toolbar button |
-| Blocks | Paragraph, Heading and Subheading (the two body heading levels, rendered `h2` and `h3` under the page `h1`), block quote, flat bulleted and numbered lists, table, picture figure, pull quote in every converted body type, video where the type has it today, and a forced line break |
+| Marks | Bold, italic and a basic link (relative, `http:` or `https:` only). Highlight renders where a document carries it, with no toolbar button |
+| Blocks | Paragraph, Heading and Subheading (the two body heading levels, rendered `h2` and `h3` under the page `h1`), block quote, flat bulleted and numbered lists, table, picture figure, pull quote in every body type, video where the type has it, and a forced line break |
 | Atomic inserts | MLA citation, footnote and identifier nodes inserted from their panels, never hand-typed markers |
 | Out | Colours, fonts, sizes, underline, strikethrough, alignment, code, horizontal rules, nested lists and deeper headings |
 
@@ -52,7 +52,7 @@ Tables render as `.content-table` (look: §8.12). The editor inserts a grid by r
 
 | Part | Rule |
 |---|---|
-| Pictures | The primary image and every figure node (or legacy `[figure]` shortcode in an unconverted description) render in the Pictures section, above the description. Non-aligned figures use the standard figure box (§8.3.1, `.figure-standard`). Aligned figures (`align` left or right) keep their side float instead. Only this module uses the standard box. Essays, responses, historiography, blog and challenge bodies render figures at their natural size |
+| Pictures | The primary image and every figure node render in the Pictures section, above the description. Non-aligned figures use the standard figure box (§8.3.1, `.figure-standard`). Aligned figures (`align` left or right) keep their side float instead. Only this module uses the standard box. Essays, responses, historiography, blog and challenge bodies render figures at their natural size |
 | Page info row | A full-width band below the article. `--bg-surface-alt` fill, a `1px solid var(--border)` top edge, `--space-xl --space-lg` padding. Its content aligns with the article column. Panels sit side by side and wrap. Panel headings: `--text-small`, weight 600, `--text-secondary`. The Identifiers panel is the only panel. The whole row is hidden when it is empty |
 
 ### §9.4 Contextual Essays (journal article format)
@@ -100,7 +100,7 @@ Numbered by CSS counters, never by hand. Body headings come from the editor's He
 
 | Part | Rule |
 |---|---|
-| Footnotes | A `1px solid var(--border)` rule with `--space-lg` margin above and below, then an ordered list in `--text-xs`, `--text-secondary`, `--leading-small`. The items come from the body's footnote nodes (at most 100, each plain text of at most 1000 characters; an unconverted body reads its footnote table by position). The section is hidden when the item has no footnotes. A footnote node (§14.2.2) is a superscript link to its note, numbered by node order. Each item has a return arrow (`↩`) to the first marker that cites it, shown only when a marker cites it. Citations are atomic MLA nodes (§14.2.1) |
+| Footnotes | A `1px solid var(--border)` rule with `--space-lg` margin above and below, then an ordered list in `--text-xs`, `--text-secondary`, `--leading-small`. The items come from the body's footnote nodes (at most 100, each plain text of at most 1000 characters). The section is hidden when the item has no footnotes. A footnote node (§14.2.2) is a superscript link to its note, numbered by node order. Each item has a return arrow (`↩`) to its footnote link in the body. Citations are atomic MLA nodes (§14.2.1) |
 | References | `h2.unnumbered` "References". Hanging-indent list: `--text-small`, `--text-secondary`, line height `1.6`, no bullets, `1.5rem` indent. Entries are the attached MLA sources, formatted in MLA style. A citation node links to its entry. Hidden when no source is linked |
 | Empty state | "This essay is forthcoming." in `--text-muted`, centered |
 | Listing page | A `journal-header` heading block, then `.card-grid.essays-card-grid` (at most `--measure-reading` wide). Each card shows a type badge |
@@ -137,7 +137,7 @@ Each row has:
 
 #### §9.7.2 Challenge detail page
 
-Breadcrumbs, then a column at most `--measure-reading` wide. Title in `--text-h1`, category badge, optional picture, body (a document with figure, citation and identifier nodes, §14; markdown with legacy markers until converted), then "References" as on essays (§9.4.4). Below, a "Responses" section (`h2`, `--text-h2`, `1px` rule above): one entry per response with a bold title link, the date and the author. Empty state: "This challenge is forthcoming."
+Breadcrumbs, then a column at most `--measure-reading` wide. Title in `--text-h1`, category badge, optional picture, body (a document with figure, citation and identifier nodes, §14), then "References" as on essays (§9.4.4). Below, a "Responses" section (`h2`, `--text-h2`, `1px` rule above): one entry per response with a bold title link, the date and the author. Empty state: "This challenge is forthcoming."
 
 ### §9.8 Response Pages (journal article format)
 
@@ -168,7 +168,7 @@ A looser, magazine-style layout. Schema type: `schema.org/BlogPosting`.
 | Reading column | `--measure-reading-wide` (720px), centered |
 | Section headings | `h2` and `h3`, serif, not numbered. `h2` margin top `--space-xl`; `h3` margin top `--space-lg` |
 | Body text | `1rem`, `--leading-long`, `--text-primary` |
-| Pull quotes | A pull-quote block (§14.1.2): centered, `--text-pull-quote`, italic, `--accent`, no border, margin `--space-xl --space-md`. Available in every converted body type, styled per type |
+| Pull quotes | A pull-quote block (§14.1.2): centered, `--text-pull-quote`, italic, `--accent`, no border, margin `--space-xl --space-md`. Available in every body type, styled per type |
 | Citations | An MLA node shows as `(Author)`, not a superscript. No footnotes |
 | Bibliography | `h2.unnumbered` "Bibliography", ordered list in the `.journal-references` style (same as Essay References). Hidden when no source is linked |
 | Empty state | "This post is coming soon." |
@@ -346,7 +346,7 @@ Each image on the site is one of these kinds. There is no per-page image styling
 
 | Pattern | Markup and where it is built | Size on the tag | Loading | Alt text |
 | :--- | :--- | :--- | :--- | :--- |
-| Content figure | `<figure>` + `<figcaption>`. Detail pages get it from figure nodes (`rich-text.js`), legacy `[figure]` shortcodes in unconverted bodies (`content-markers.js`) and `evidence-detail.js`. `about.html` writes it by hand | `width` and `height` (for a figure node or `[figure]`, from its `size` by `figureTagSize()`, else 720 by 480; the stored size for the primary picture of an evidence page, with a 720 px `srcset` copy; the real size on `about.html`). CSS keeps the real shape | `loading="lazy"`, except the primary evidence picture (`fetchpriority="high"`) | From stored data |
+| Content figure | `<figure>` + `<figcaption>`. Detail pages get it from figure nodes (`rich-text.js`) and `evidence-detail.js`. `about.html` writes it by hand | `width` and `height` (for a figure node, from its `size` by `figureTagSize()`, else 720 by 480; the stored size for the primary picture of an evidence page, with a 720 px `srcset` copy; the real size on `about.html`). CSS keeps the real shape | `loading="lazy"`, except the primary evidence picture (`fetchpriority="high"`) | From stored data |
 | Hero figure | The first image on the home page. A hand-written `<figure>` that holds a `<picture>`: AVIF `<source>` files at 480, 768 and 1024 wide, and a JPEG fallback `<img>` | 1024 by 572, the size of the JPEG | Eager with `fetchpriority="high"`, because it is above the fold. A `<link rel="preload">` in `<head>` starts the fetch | Hand-written |
 | Challenge picture | A `<figure>` that `challenge-detail.js` builds, with caption then credit | The registered width and height, joined from the picture registry; the standard 720 by 480 box where no size is registered | `loading="lazy"` | From the stored `challenge_picture_alt` |
 | List thumbnail, `news-blog-row` | Built with `createElement` in `news-and-blog.js`, `blog-list.js` and `news-list.js`, as `.news-blog-row-thumb`, with a `.news-blog-row-thumb--empty` placeholder div where none is set. The blog list alone falls back to the legacy hero image | 80 by 80, matching `news-and-blog.css` | `loading="lazy"` | `alt=""` |

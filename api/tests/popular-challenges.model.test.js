@@ -4,6 +4,12 @@
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const path = require("path");
 const Module = require("module");
 const { createTestDb } = require("./helpers/db");
@@ -35,7 +41,7 @@ function seedPopular(overrides = {}) {
   return popularChallengeModel.create({
     slug: overrides.slug || "test-popular",
     challenge_title: overrides.challenge_title || "Test Popular Challenge",
-    challenge_summary: overrides.challenge_summary || "Summary",
+    challenge_summary: overrides.challenge_summary || doc("Summary"),
     challenge_rank_number:
       overrides.challenge_rank_number !== undefined ? overrides.challenge_rank_number : 1,
     published_draft: overrides.published_draft !== undefined ? overrides.published_draft : 1,
@@ -49,12 +55,13 @@ function seedAcademicDirect(overrides = {}) {
   // academic_popular = "popular".
   const row = testDb
     .prepare(
-      `INSERT INTO challenges (slug, challenge_title, challenge_summary, challenge_rank_number, published_draft, academic_popular)
-       VALUES (?, ?, ?, ?, ?, 'academic')`,
+      `INSERT INTO challenges (slug, challenge_title, challenge_summary, challenge_summary_plain, challenge_rank_number, published_draft, academic_popular)
+       VALUES (?, ?, ?, ?, ?, ?, 'academic')`,
     )
     .run(
       overrides.slug || "test-academic",
       overrides.challenge_title || "Test Academic Challenge",
+      JSON.stringify(doc(overrides.challenge_summary || "Summary")),
       overrides.challenge_summary || "Summary",
       overrides.challenge_rank_number !== undefined ? overrides.challenge_rank_number : 1,
       overrides.published_draft !== undefined ? overrides.published_draft : 1,

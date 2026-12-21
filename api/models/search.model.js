@@ -8,8 +8,8 @@ const db = require("../config");
 // Which entities are searchable and how to join an FTS hit back to a public row.
 // `fts` is the virtual table; `table` the content table it mirrors. Body
 // text is indexed through its plain-text shadow (`plainColumn`, where the
-// type has one), so a snippet can never carry document JSON or markdown
-// syntax; schema.sql defines the indexes that way. `thumbnailColumn` is
+// type has one), so a snippet can never carry document JSON;
+// schema.sql defines the indexes that way. `thumbnailColumn` is
 // the column holding the registered picture's main path; the result
 // thumbnail is the registry thumbnail derivative where one exists,
 // otherwise the stored path itself (a GIF has no derivative, and an

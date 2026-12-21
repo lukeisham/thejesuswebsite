@@ -22,17 +22,25 @@ Module._cache[configPath] = {
 
 const searchModel = require("../models/search.model");
 
+// A body fixture is document JSON with its plain shadow beside it.
+const docJson = (text) =>
+  JSON.stringify({
+    version: 1,
+    blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  });
+
 function seedEvidence(overrides = {}) {
   return db
     .prepare(
       `
-    INSERT INTO evidence (title, slug, description, metadata_keywords, published_draft)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO evidence (title, slug, description, description_plain, metadata_keywords, published_draft)
+    VALUES (?, ?, ?, ?, ?, ?)
   `,
     )
     .run(
       overrides.title || "Test Evidence",
       overrides.slug || "test-evidence",
+      docJson(overrides.description || "Test description."),
       overrides.description || "Test description.",
       overrides.metadata_keywords || "test",
       overrides.published_draft ?? 1,
@@ -43,13 +51,14 @@ function seedEssay(overrides = {}) {
   return db
     .prepare(
       `
-    INSERT INTO context_essays (slug, essay_title, essay_content, metadata_keywords, essay_thumbnail, published_draft)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO context_essays (slug, essay_title, essay_content, essay_content_plain, metadata_keywords, essay_thumbnail, published_draft)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `,
     )
     .run(
       overrides.slug || "test-essay",
       overrides.essay_title || "Test Essay Title",
+      docJson(overrides.essay_content || "Full essay body content here."),
       overrides.essay_content || "Full essay body content here.",
       overrides.metadata_keywords || "test",
       overrides.essay_thumbnail ?? null,
@@ -69,14 +78,15 @@ function seedResponse(overrides = {}) {
   return db
     .prepare(
       `
-    INSERT INTO responses (slug, challenge_id, response_title, response_content, response_thumbnail, published_draft)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO responses (slug, challenge_id, response_title, response_content, response_content_plain, response_thumbnail, published_draft)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `,
     )
     .run(
       overrides.slug || "test-response",
       challengeId,
       overrides.response_title || "Test Response Title",
+      docJson(overrides.response_content || "Full response body content here."),
       overrides.response_content || "Full response body content here.",
       overrides.response_thumbnail ?? null,
       overrides.published_draft ?? 1,
@@ -87,13 +97,14 @@ function seedBlog(overrides = {}) {
   return db
     .prepare(
       `
-    INSERT INTO blog_posts (slug, blog_title, blog_content, blog_thumbnail, published_draft)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_plain, blog_thumbnail, published_draft)
+    VALUES (?, ?, ?, ?, ?, ?)
   `,
     )
     .run(
       overrides.slug || "test-blog",
       overrides.blog_title || "Test Blog Title",
+      docJson(overrides.blog_content || "Full blog body content here."),
       overrides.blog_content || "Full blog body content here.",
       overrides.blog_thumbnail ?? null,
       overrides.published_draft ?? 1,
@@ -706,8 +717,8 @@ describe("search snippets come from the plain shadow", () => {
     });
     db.prepare(
       `INSERT INTO context_essays
-         (slug, essay_title, essay_content, essay_content_format, essay_content_plain, published_draft)
-       VALUES (?, ?, ?, 'document', ?, 1)`,
+         (slug, essay_title, essay_content, essay_content_plain, published_draft)
+       VALUES (?, ?, ?, ?, 1)`,
     ).run("doc-essay", "Document Essay", document, "The resurrection appearances are early.");
 
     const results = searchModel.searchOne("essays", "resurrection");
@@ -723,8 +734,8 @@ describe("search snippets come from the plain shadow", () => {
   test("updating the shadow moves the index with it", () => {
     const id = db.prepare(
       `INSERT INTO blog_posts
-         (slug, blog_title, blog_content, blog_content_format, blog_content_plain, published_draft)
-       VALUES (?, ?, ?, 'document', ?, 1)`,
+         (slug, blog_title, blog_content, blog_content_plain, published_draft)
+       VALUES (?, ?, ?, ?, 1)`,
     ).run("doc-blog", "Document Blog", '{"version":1,"blocks":[]}', "Alpha words here.")
       .lastInsertRowid;
     assert.equal(searchModel.searchOne("blog", "Alpha").length, 1);

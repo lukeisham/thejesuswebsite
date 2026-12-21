@@ -23,7 +23,6 @@
         <script defer src="../assets/js/admin-timeline-taxonomy.js"></script>
         <script defer src="../assets/js/admin-picture-library.js"></script>
         <script defer src="../assets/js/admin-image-picker.js"></script>
-        <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
@@ -593,9 +592,6 @@
                 function bodyValue() {
                     return bodyIsEmpty() ? undefined : JSON.stringify(bodyDocument());
                 }
-                function bodyFormat() {
-                    return bodyIsEmpty() ? undefined : "document";
-                }
 
                 const submitStatus = document.getElementById("submit-status");
                 const titleError = document.getElementById("title-error");
@@ -726,7 +722,6 @@
                         title: titleInput.value.trim(),
                         slug: slugInput.value.trim(),
                         description: bodyValue(),
-                        description_format: bodyFormat(),
                         primary_verse:
                             document
                                 .getElementById("evidence-primary-verse")

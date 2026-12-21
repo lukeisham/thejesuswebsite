@@ -1,20 +1,17 @@
 // The stored rich-text document contract: a versioned JSON document held as
-// JSON text in the existing body column, a `<field>_format` marker
-// ('markdown' | 'document') and a derived `<field>_plain` shadow beside it.
+// JSON text in the body column, with a derived `<field>_plain` shadow
+// beside it. A body is always a document; there is no other body format.
 //
 // This module is the server side of that contract. The admin editor wrapper
 // and the public renderer hold the same block, inline and mark lists on
 // their sides of the boundary; a name added here must be added there, or a
 // body one side writes is a body another side refuses or drops. Models call
-// applyRichTextFields() on every save so the format marker and the plain
-// shadow are maintained here and never trusted from the client, and
-// scripts/convert-markdown-to-rich-text.js validates every converted
-// document through validateDocument() before it writes it.
+// applyRichTextFields() on every save so the plain shadow is maintained
+// here and never trusted from the client.
 
 const ERRORS = require("./error-codes");
 
 const DOCUMENT_VERSION = 1;
-const BODY_FORMATS = ["markdown", "document"];
 
 // Bounded by the 1 MB JSON request cap in server.js: a document that fits
 // the request must fit the column, and one that does not is refused by name
@@ -623,165 +620,13 @@ function findBrokenAtomics(value, linked = {}, field = "body") {
   return broken;
 }
 
-// ── Plain text from a markdown (or plain-with-markers) body ─────────────────
-// The shadow of a body that has not converted yet, so search and excerpts
-// read clean text during the transition instead of markdown syntax. It
-// mirrors the dialect in frontend/assets/js/utils/markdown.js and the
-// markers in content_shortcodes.md §14; the converter's own parse is the
-// authority once a row converts, and its tests hold the two plain texts
-// equal per construct.
-
-const FIGURE_ATTRS = /\[figure\s+([^\]]*)\]/g;
-const ATTR = /(\w+)="([^"]*)"/g;
-
-function figurePlainText(attrs) {
-  const values = {};
-  for (const match of attrs.matchAll(ATTR)) values[match[1]] = match[2];
-  // A placeholder join: the paragraph join below would fold real
-  // newlines to spaces, and the document shadow keeps the parts on
-  // separate lines. It is restored before returning.
-  return [values.caption, values.alt, values.credit]
-    .filter((part, index, all) => part && all.indexOf(part) === index)
-    .join("\u0001");
-}
-
 /**
- * Plain text from a markdown body, or from a plain-with-markers body when
- * `markdown` is false (evidence descriptions: no markdown is read, a single
- * line break is a break). Footnote marker text is taken from `footnotes`
- * by position when the caller holds the child rows.
- *
- * @param {*} text
- * @param {{markdown?: boolean, footnotes?: Array<{content: string}|string>}} [options]
- * @returns {string}
- */
-function plainTextFromMarkdown(text, options = {}) {
-  if (typeof text !== "string") return "";
-  const markdown = options.markdown !== false;
-  const footnotes = options.footnotes || [];
-
-  let body = text.replace(/\r\n?/g, "\n");
-  body = body.replace(/\[pullquote\]([\s\S]*?)\[\/pullquote\]/g, "\n\n$1\n\n");
-  body = body.replace(FIGURE_ATTRS, (_, attrs) => `\n\n${figurePlainText(attrs)}\n\n`);
-  body = body.replace(
-    /\[video\s+id="[A-Za-z0-9_-]{11}"\s+title="([^"]*)"\]/g,
-    "\n\n$1\n\n",
-  );
-  body = body.replace(/\[(?:mla|id):\d+\]/g, "");
-  body = body.replace(/\[fn:(\d+)\]/g, (_, n) => {
-    const note = footnotes[Number(n) - 1];
-    const noteText = typeof note === "string" ? note : note && note.content;
-    return noteText ? ` [${noteText}]` : "";
-  });
-
-  const lines = body.split("\n");
-  const out = [];
-  let paragraph = [];
-  const flush = () => {
-    if (paragraph.length) out.push(paragraph.join(markdown ? " " : "\n"));
-    paragraph = [];
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (line === "") {
-      flush();
-      continue;
-    }
-    if (!markdown) {
-      paragraph.push(line);
-      continue;
-    }
-    // Table: keep the cell text, drop the separator row and span tokens.
-    if (line.startsWith("|") && line.endsWith("|")) {
-      const next = (lines[i + 1] || "").trim();
-      if (/^\|[\s\-:|{}.\w]+\|$/.test(next) && next.includes("-")) {
-        flush();
-        const rows = [line];
-        i += 2;
-        while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
-          rows.push(lines[i].trim());
-          i++;
-        }
-        i--;
-        out.push(
-          rows
-            .map((row) =>
-              row
-                .split("|")
-                .slice(1, -1)
-                .map((cell) =>
-                  cell
-                    .replace(/\{(?:colspan|rowspan|w):[^}]*\}/g, "")
-                    .replace(/\{continue\}/g, "")
-                    .trim(),
-                )
-                .join(" ")
-                .replace(/ {2,}/g, " ")
-                .trim(),
-            )
-            .join("\n"),
-        );
-        continue;
-      }
-    }
-    const heading = line.match(/^#{1,3}\s+(.*)$/);
-    if (heading) {
-      flush();
-      out.push(heading[1].trim());
-      continue;
-    }
-    if (/^[-*]\s/.test(line) || /^\d+\.\s/.test(line)) {
-      // Consecutive items are one list block, one item per line.
-      flush();
-      const items = [];
-      while (
-        i < lines.length &&
-        (/^[-*]\s/.test(lines[i].trim()) || /^\d+\.\s/.test(lines[i].trim()))
-      ) {
-        items.push(lines[i].trim().replace(/^(?:[-*]|\d+\.)\s+/, ""));
-        i++;
-      }
-      i--;
-      out.push(items.join("\n"));
-      continue;
-    }
-    if (line.startsWith(">")) {
-      flush();
-      const quoted = [];
-      while (i < lines.length && lines[i].trim().startsWith(">")) {
-        quoted.push(lines[i].trim().replace(/^>\s?/, ""));
-        i++;
-      }
-      i--;
-      out.push(quoted.filter(Boolean).join("\n\n"));
-      continue;
-    }
-    paragraph.push(line);
-  }
-  flush();
-
-  let result = out.filter((part) => part.trim() !== "").join("\n\n");
-  if (markdown) {
-    result = result
-      .replace(/\*\*(.+?)\*\*/g, "$1")
-      .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, "$1")
-      .replace(/`(.+?)`/g, "$1");
-  }
-  return result
-    .replace(/\u0001/g, "\n")
-    .replace(/\\\\/g, "\n")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-/**
- * Check one body field and its format marker in a request body, for the
- * route validators. Absent fields pass, so a partial update stays valid.
- * A document object with no marker is a document; a document object under
- * a markdown marker, and a markdown string under a document marker, are
- * both refused naming the field.
+ * Check one body field in a request body, for the route validators.
+ * Absent, null and empty fields pass, so a partial update stays valid
+ * and a body can be cleared. A document object, or the JSON text of
+ * one, is validated; any other string is refused naming the field. A
+ * `<field>_format` key is refused naming that key: bodies carry no
+ * format marker.
  *
  * @param {object} data - The request body.
  * @param {string} field - The body column name.
@@ -789,123 +634,75 @@ function plainTextFromMarkdown(text, options = {}) {
  */
 function validateBodyField(data, field) {
   const formatField = `${field}_format`;
-  const format = data ? data[formatField] : undefined;
+  if (data && data[formatField] !== undefined) {
+    return {
+      field: formatField,
+      errorDef: ERRORS.INVALID_RICH_TEXT_DOCUMENT,
+      extra: { path: "", reason: `${formatField} is not accepted; ${field} is a document` },
+    };
+  }
   const value = data ? data[field] : undefined;
-  if (format !== undefined && !BODY_FORMATS.includes(format)) {
-    return { field: formatField, errorDef: ERRORS.INVALID_BODY_FIELD, extra: {} };
-  }
-  if (value === undefined) return null;
-  if (value === null || value === "") return null;
-  if (isPlainObject(value)) {
-    if (format === "markdown") {
-      return {
-        field,
-        errorDef: ERRORS.INVALID_RICH_TEXT_DOCUMENT,
-        extra: { path: "", reason: "a document was sent for a markdown field" },
-      };
-    }
-    const result = validateDocument(value, field);
-    if (!result.ok) {
-      return {
-        field: result.path ? `${field}.${result.path}` : field,
-        errorDef: result.errorDef,
-        extra: { path: result.path, reason: result.reason },
-      };
-    }
-    return null;
-  }
-  if (typeof value !== "string") {
+  if (value === undefined || value === null || value === "") return null;
+  if (!isPlainObject(value) && typeof value !== "string") {
     return { field, errorDef: ERRORS.INVALID_BODY_FIELD, extra: {} };
   }
-  if (format === "document") {
-    const result = validateDocument(value, field);
-    if (!result.ok) {
-      return {
-        field: result.path ? `${field}.${result.path}` : field,
-        errorDef: result.errorDef,
-        extra: { path: result.path, reason: result.reason },
-      };
-    }
+  const result = validateDocument(value, field);
+  if (!result.ok) {
+    return {
+      field: result.path ? `${field}.${result.path}` : field,
+      errorDef: result.errorDef,
+      extra: { path: result.path, reason: result.reason },
+    };
   }
   return null;
 }
 
 /**
- * Maintain the format marker and plain shadow for each rich-text field a
- * save touches, writing them into `row` beside the body. The client's
- * `<field>_plain` is never read. A field the save does not mention keeps
- * its stored format and shadow; a marker sent without a body must match
- * the stored format, because reinterpreting stored text under a new
- * format is the converter's job, never a save's.
+ * Maintain the body JSON and plain shadow for each rich-text field a
+ * save touches, writing them into `row` beside each other. The
+ * client's `<field>_plain` is never read, and a `<field>_format` key
+ * is refused naming that key. A field the save does not mention keeps
+ * its stored body and shadow. A null or empty body clears to the
+ * empty document, so a touched body is always a document.
  *
  * @param {object} row - The writable row being built for insert or update.
  * @param {object} data - The request body the row came from.
  * @param {string[]} fields - Body column names.
- * @param {object|null} [existing] - The stored row on update, null on create.
- * @param {{markdown?: boolean}} [options] - `markdown: false` for a
- *   plain-with-markers body (evidence description).
+ * @param {object|null} [existing] - The stored row on update, null on
+ *   create. Kept for the callers that pass it; the document-only save
+ *   does not read it.
  * @returns {object} `row`, mutated.
- * @throws {Error} Coded (E-INPUT-051/052) on an invalid document or marker.
+ * @throws {Error} Coded (E-INPUT-051/052) on a non-document body or a
+ *   format key.
  */
-function applyRichTextFields(row, data, fields, existing = null, options = {}) {
+function applyRichTextFields(row, data, fields, existing = null) {
+  void existing;
   for (const field of fields) {
     const formatField = `${field}_format`;
     const plainField = `${field}_plain`;
-    const sentFormat = data ? data[formatField] : undefined;
-    const sentValue = data ? data[field] : undefined;
-    if (sentFormat === undefined && sentValue === undefined) continue;
-    if (sentFormat !== undefined && !BODY_FORMATS.includes(sentFormat)) {
+    if (data && data[formatField] !== undefined) {
       throw richTextError(
-        problem(formatField, "", `format must be "markdown" or "document"`, ERRORS.INVALID_BODY_FIELD),
+        problem(
+          formatField,
+          "",
+          `${formatField} is not accepted; ${field} is a document`,
+        ),
       );
     }
-    const storedFormat = existing ? existing[formatField] || "markdown" : "markdown";
-
-    if (sentValue === undefined) {
-      if (sentFormat !== storedFormat) {
-        throw richTextError(
-          problem(field, "", "a format change without a body cannot reinterpret stored text"),
-        );
-      }
-      continue;
-    }
-
-    const format =
-      sentFormat || (isPlainObject(sentValue) ? "document" : existing ? storedFormat : "markdown");
-
-    if (format === "document") {
-      const document =
-        sentValue === null || sentValue === ""
-          ? emptyDocument()
-          : parseDocument(sentValue, field);
-      row[field] = JSON.stringify(document);
-      row[formatField] = "document";
-      row[plainField] = plainText(document, field);
-    } else {
-      if (isPlainObject(sentValue) || Array.isArray(sentValue)) {
-        throw richTextError(
-          problem(field, "", "a document was sent for a markdown field"),
-        );
-      }
-      if (sentValue !== null && typeof sentValue !== "string") {
-        throw richTextError(
-          problem(field, "", "a markdown body must be a string or null", ERRORS.INVALID_BODY_FIELD),
-        );
-      }
-      row[field] = sentValue;
-      row[formatField] = "markdown";
-      row[plainField] =
-        sentValue === null
-          ? null
-          : plainTextFromMarkdown(sentValue, { markdown: options.markdown !== false });
-    }
+    const sentValue = data ? data[field] : undefined;
+    if (sentValue === undefined) continue;
+    const document =
+      sentValue === null || sentValue === ""
+        ? emptyDocument()
+        : parseDocument(sentValue, field);
+    row[field] = JSON.stringify(document);
+    row[plainField] = plainText(document, field);
   }
   return row;
 }
 
 module.exports = {
   DOCUMENT_VERSION,
-  BODY_FORMATS,
   BLOCK_TYPES,
   INLINE_TYPES,
   MARK_TYPES,
@@ -916,7 +713,6 @@ module.exports = {
   parseDocument,
   serialiseDocument,
   plainText,
-  plainTextFromMarkdown,
   findBrokenAtomics,
   validateBodyField,
   applyRichTextFields,

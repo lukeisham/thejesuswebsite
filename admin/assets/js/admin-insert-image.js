@@ -2,9 +2,8 @@
 // or upload one through the one pipeline, then one placement step (caption,
 // alt text, credit, alignment) prefilled from the registry row. The flow
 // resolves {picture, caption, alt, credit, align, size} or null on cancel
-// and never splices text or nodes itself: the markdown wiring inserts a
-// [figure] shortcode at the textarea cursor, the rich-text wiring inserts a
-// figure node at the restored editor cursor. Cancelling after an upload
+// and never splices nodes itself: the wiring inserts a figure node at
+// the restored editor cursor. Cancelling after an upload
 // leaves a registered, unused picture the grid can see.
 //
 // A missing library script disables the button with a visible reason, and
@@ -12,8 +11,7 @@
 // a working click and a dead one must never look the same.
 //
 // Load order: admin-http.js, admin.js, admin-picture-library.js, then this
-// script, plus admin-figure-shortcodes.js for the markdown wiring and
-// admin-rich-text-editor.js for the figure-node wiring.
+// script, plus admin-rich-text-editor.js for the figure-node wiring.
 
 // Runs as a classic script in the browser (window is the global) and via
 // node --test under CommonJS (no window) — fall back to `global` there.
@@ -22,23 +20,6 @@ var globalScope = typeof window !== "undefined" ? window : global;
 globalScope.AdminInsertImage = {};
 
 var AdminInsertImage = globalScope.AdminInsertImage;
-
-/**
- * Insert text at a cursor position, replacing any selection.
- *
- * @param {string} text          current textarea value
- * @param {string} insertion     text to insert
- * @param {number} selectionStart cursor start
- * @param {number} selectionEnd   cursor end
- * @returns {{ text: string, cursorPos: number }}
- */
-function insertAtCursor(text, insertion, selectionStart, selectionEnd) {
-  var before = text.slice(0, selectionStart);
-  var after = text.slice(selectionEnd);
-  var newText = before + insertion + after;
-  var cursorPos = (before + insertion).length;
-  return { text: newText, cursorPos: cursorPos };
-}
 
 function insertLibrary(opts) {
   if (opts && (opts.choosePicture || opts.uploadPicture || opts.pickPicture)) {
@@ -59,7 +40,7 @@ function showToastError(message) {
 /**
  * The placement result for a chosen picture and the placement fields. Text
  * left as prefilled is copied into the result: the public renderer
- * (rich-text.js, content-markers.js) reads only the figure and never the
+ * (rich-text.js) reads only the figure and never the
  * registry, so a value left out here never shows. A cleared field resolves
  * "" (explicitly blank); null means neither side has any text.
  *
@@ -294,29 +275,6 @@ function figureFromPickerResult(result) {
 
 AdminInsertImage.figureFromPickerResult = figureFromPickerResult;
 
-/**
- * The [figure] shortcode for a placement result, through the one grammar.
- *
- * @param {object|null} result
- * @returns {string|null}
- */
-function shortcodeFromResult(result) {
-  if (!result) return null;
-  var picture = result.picture || result;
-  return globalScope.AdminFigureShortcodes.buildFigureShortcode({
-    src: picture.image_path,
-    caption: result.caption === undefined ? picture.caption : result.caption,
-    alt: result.alt === undefined ? picture.alt : result.alt,
-    credit: result.credit === undefined ? picture.credit : result.credit,
-    align: result.align || null,
-    width: picture.width,
-    height: picture.height,
-    size: result.size || null,
-  });
-}
-
-AdminInsertImage.shortcodeFromResult = shortcodeFromResult;
-
 function statusBeside(btn) {
   var statusEl = document.createElement("div");
   statusEl.className = "aimg-insert-status";
@@ -373,69 +331,6 @@ function wireButtonFlow(btn, opts, insertResult) {
 }
 
 /**
- * Wire an "Insert Image" button to a markdown textarea. The shortcode is
- * inserted at the cursor with blank lines around it, so it sits in its own
- * paragraph.
- *
- * @param {string} buttonSelector    CSS selector for the trigger button
- * @param {string} textareaSelector  CSS selector for the target textarea
- * @param {object} [opts]  choosePicture/uploadPicture seams for tests
- * @returns {boolean} wired
- */
-AdminInsertImage.wire = function (buttonSelector, textareaSelector, opts) {
-  opts = opts || {};
-  var btn = document.querySelector(buttonSelector);
-  var textarea = document.querySelector(textareaSelector);
-  if (!btn || !textarea) {
-    var message =
-      "Insert Image is not available: the button or the text field is " +
-      "missing from this page.";
-    if (btn) {
-      btn.disabled = true;
-      btn.title = message;
-      var statusEl = statusBeside(btn);
-      statusEl.textContent = message;
-      statusEl.hidden = false;
-    }
-    showToastError(message);
-    return false;
-  }
-  return wireButtonFlow(btn, opts, function (result, showError, clearError) {
-    if (!globalScope.AdminFigureShortcodes) {
-      showError(
-        "The picture could not be inserted: the figure grammar script " +
-          "is missing from this page. Reload the page.",
-      );
-      return;
-    }
-    var shortcode = shortcodeFromResult(result);
-    var start = textarea.selectionStart || 0;
-    var end = textarea.selectionEnd || 0;
-    var before = textarea.value.slice(0, start);
-    var after = textarea.value.slice(end);
-    var prefix = before && !/\n\n$/.test(before) ? (/\n$/.test(before) ? "\n" : "\n\n") : "";
-    var suffix = after && !/^\n\n/.test(after) ? (/^\n/.test(after) ? "\n" : "\n\n") : "";
-    var inserted = insertAtCursor(
-      textarea.value,
-      prefix + shortcode + suffix,
-      start,
-      end,
-    );
-    textarea.value = inserted.text;
-    if (typeof textarea.focus === "function") textarea.focus();
-    if (typeof textarea.setSelectionRange === "function") {
-      var cursor = start + prefix.length + shortcode.length;
-      textarea.setSelectionRange(cursor, cursor);
-    }
-    // Slug, validation and caption-panel handlers listen for this.
-    if (typeof textarea.dispatchEvent === "function" && typeof Event !== "undefined") {
-      textarea.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-    clearError();
-  });
-};
-
-/**
  * Wire an "Insert Image" button to a rich-text editor. The placement flow
  * resolves the picture contract result (null on cancel) and the figure
  * node is inserted at the restored editor cursor.
@@ -487,10 +382,9 @@ AdminInsertImage.wireRichText = function (buttonSelector, editorOrFn, opts) {
 
 /**
  * Create and wire an "Insert Image" button immediately after a content
- * field. With opts.editor the button inserts figure nodes; without it the
- * field is a markdown textarea and the button inserts shortcodes. A
- * missing library script leaves a disabled button with the reason beside
- * it, never a normal-looking dead button.
+ * field. The button inserts figure nodes into opts.editor. A missing
+ * library script leaves a disabled button with the reason beside it,
+ * never a normal-looking dead button.
  *
  * @param {string} contentFieldId  id of the field to insert the button after
  * @param {{editor?: object|function(): object}} [opts]
@@ -513,11 +407,7 @@ AdminInsertImage.wireButton = function (contentFieldId, opts) {
   insertBtn.id = "insert-image-btn";
   insertBtn.textContent = "Insert Image";
   contentField.parentNode.insertBefore(insertBtn, contentField.nextSibling);
-  if (opts.editor) {
-    AdminInsertImage.wireRichText("#insert-image-btn", opts.editor, opts);
-  } else {
-    AdminInsertImage.wire("#insert-image-btn", "#" + contentFieldId, opts);
-  }
+  AdminInsertImage.wireRichText("#insert-image-btn", opts.editor, opts);
   return insertBtn;
 };
 
@@ -558,10 +448,8 @@ AdminInsertImage.insertIntoEditor = async function (editor, opts) {
 // For node --test. The browser has no `module`.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    insertAtCursor: insertAtCursor,
     figureFromPickerResult: figureFromPickerResult,
     placementResult: placementResult,
     placementProblem: placementProblem,
-    shortcodeFromResult: shortcodeFromResult,
   };
 }

@@ -40,8 +40,8 @@ function sendRichTextError(res, error) {
 
 // Body fields that hold text. A non-string here would reach SQLite as a number
 // or object and be stored silently (API-4). null is allowed: it clears the value.
-// blog_content is not here: it is a rich-text body, checked with its
-// blog_content_format marker by lib/rich-text-document.js.
+// blog_content is not here: it is a rich-text document body, checked
+// by lib/rich-text-document.js.
 const TEXT_FIELDS = [
   "blog_title",
   "blog_date",

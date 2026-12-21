@@ -279,7 +279,6 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
       body: {
         slug: "rich-version",
         essay_content: { version: 2, blocks: [] },
-        essay_content_format: "document",
       },
       headers: { cookie: authCookie() },
     });
@@ -288,11 +287,11 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     assert.equal(result.body.error.context.field, "essay_content.version");
   });
 
-  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+  test("PUT sending only a format key returns 400 E-INPUT-051", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/historiography",
-      body: { slug: "rich-format", essay_content: "Markdown words." },
+      body: { slug: "rich-format", essay_content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }] } },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
@@ -305,7 +304,7 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     });
     assert.equal(result.status, 400);
     assert.equal(result.body.error.code, "E-INPUT-051");
-    assert.equal(result.body.error.context.field, "essay_content");
-    assert.match(result.body.error.context.reason, /format change without a body/);
+    assert.equal(result.body.error.context.field, "essay_content_format");
+    assert.match(result.body.error.context.reason, /is not accepted/);
   });
 });

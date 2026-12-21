@@ -65,25 +65,21 @@ const DEDICATED_SOURCES = [
   ] },
 ];
 
-// Body fields that can hold a figure, with the format marker beside each.
-// A figure is a `[figure]` shortcode in a markdown body and a JSON figure
-// node in a document body; the scan reads both shapes during dual-read.
+// Body fields that can hold a figure. A figure is a JSON figure node
+// in a document body; the scan reads document nodes only.
 const BODY_SOURCES = [
   { type: "evidence", table: "evidence", title: "title", slug: "slug",
-    fields: [{ field: "description", format: "description_format" }] },
+    fields: ["description"] },
   { type: "challenges", table: "challenges", title: "challenge_title", slug: "slug",
-    fields: [
-      { field: "challenge_body", format: "challenge_body_format" },
-      { field: "challenge_summary", format: "challenge_summary_format" },
-    ] },
+    fields: ["challenge_body", "challenge_summary"] },
   { type: "responses", table: "responses", title: "response_title", slug: "slug",
-    fields: [{ field: "response_content", format: "response_content_format" }] },
+    fields: ["response_content"] },
   { type: "essays", table: "context_essays", title: "essay_title", slug: "slug",
-    fields: [{ field: "essay_content", format: "essay_content_format" }] },
+    fields: ["essay_content"] },
   { type: "blog-posts", table: "blog_posts", title: "blog_title", slug: "slug",
-    fields: [{ field: "blog_content", format: "blog_content_format" }] },
+    fields: ["blog_content"] },
   { type: "historiography", table: "historiography", title: "essay_title", slug: "slug",
-    fields: [{ field: "essay_content", format: "essay_content_format" }] },
+    fields: ["essay_content"] },
 ];
 
 const SORTS = {
@@ -291,37 +287,6 @@ function deletePicture(id, database = db) {
 
 // ── Usage scan ────────────────────────────────────────────────────────────────
 
-const FIGURE_SHORTCODE = /\[figure\s+([^\]]*)\]/g;
-const FIGURE_ATTRIBUTE = /(\w+)="([^"]*)"/g;
-
-/** Figure references in one markdown body, plus any malformed shortcode. */
-function shortcodeFigures(text) {
-  const figures = [];
-  let malformed = false;
-  for (const match of text.matchAll(FIGURE_SHORTCODE)) {
-    const attrs = {};
-    for (const attr of match[1].matchAll(FIGURE_ATTRIBUTE)) {
-      attrs[attr[1]] = attr[2];
-    }
-    if (!attrs.src) {
-      malformed = true;
-      continue;
-    }
-    figures.push({
-      path: attrs.src,
-      picture_id: null,
-      alt: attrs.alt ?? null,
-      caption: attrs.caption ?? null,
-      credit: attrs.credit ?? null,
-    });
-  }
-  // A `[figure` the pattern cannot close is a reference the scan cannot
-  // read, so it blocks a delete rather than passing as no usage.
-  const opens = (text.match(/\[figure\b/g) || []).length;
-  if (opens > figures.length + (malformed ? 1 : 0)) malformed = true;
-  return { figures, malformed };
-}
-
 /** Figure nodes anywhere inside one parsed rich-text document. */
 function documentFigures(node, figures = []) {
   if (Array.isArray(node)) {
@@ -342,26 +307,21 @@ function documentFigures(node, figures = []) {
 }
 
 /**
- * Figure references in one body, read in the format the row declares and
- * in the other shape too, so dual-read rows are never under-counted.
- * `unreadable` is true when the declared format cannot be read at all.
+ * Figure references in one body, read as the document it is.
+ * `unreadable` is true when a non-empty body is not a document at
+ * all, so a delete or orphan cleanup that sees one must stop.
  */
-function bodyFigures(text, format) {
+function bodyFigures(text) {
   if (typeof text !== "string" || !text) return { figures: [], unreadable: false };
-  const { figures, malformed } = shortcodeFigures(text);
-  let unreadable = malformed;
-  if (format === "document") {
-    try {
-      const parsed = JSON.parse(text);
-      if (!parsed || !Array.isArray(parsed.blocks)) unreadable = true;
-      else figures.push(...documentFigures(parsed.blocks));
-    } catch {
-      unreadable = true;
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.blocks)) {
+      return { figures: [], unreadable: true };
     }
-  } else if (format !== "markdown") {
-    unreadable = true;
+    return { figures: documentFigures(parsed.blocks), unreadable: false };
+  } catch {
+    return { figures: [], unreadable: true };
   }
-  return { figures, unreadable };
 }
 
 function recordType(source, row) {
@@ -410,13 +370,13 @@ function scanUsages(database = db) {
   for (const source of BODY_SOURCES) {
     const columns = ["id", `${source.title} AS title`, `${source.slug} AS slug`];
     if (source.table === "challenges") columns.push("academic_popular");
-    for (const { field, format } of source.fields) columns.push(field, format);
+    for (const field of source.fields) columns.push(field);
     const rows = database
       .prepare(`SELECT ${[...new Set(columns)].join(", ")} FROM ${source.table}`)
       .all();
     for (const row of rows) {
-      for (const { field, format } of source.fields) {
-        const { figures, unreadable } = bodyFigures(row[field], row[format]);
+      for (const field of source.fields) {
+        const { figures, unreadable } = bodyFigures(row[field]);
         for (const figure of figures) {
           usages.push({
             record_type: recordType(source, row),

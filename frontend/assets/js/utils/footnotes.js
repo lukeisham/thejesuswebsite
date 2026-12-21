@@ -10,19 +10,18 @@ import {
  * Build the <li> markup for an article's footnote list.
  *
  * Each item is <li id="fn-N"> where N is the footnote's 1-based list position,
- * the target of the [fn:N] marker links that content-markers.js builds. The
- * return link points at id="fnref-N", which content-markers.js puts on the
- * first marker for each N. A footnote that no marker cites gets no return
- * link, so a reader never meets a dead link. Called by essay-detail.js,
+ * the target of the footnote links rich-text.js builds. The return link
+ * points at id="fnref-N", which rich-text.js puts on the link for each N.
+ * A footnote that no rendered link cites gets no return link, so a reader
+ * never meets a dead link. Called by essay-detail.js,
  * response-detail.js and historiography-detail.js after the body renders; the
  * lookup runs against the rendered body, so call it after `$body.innerHTML` is
  * set.
  *
  * @param {Array<{content: string}>|object|string} footnotes - Footnotes in
  *   list order, or a version-1 document (object or JSON text) whose
- *   footnote nodes are the list, in body order. A document note is cited
- *   where it stands, so each gets its backref; a list note no marker
- *   cites gets none. Repeat text is repeat notes, never merged.
+ *   footnote nodes are the list, in body order. Repeat text is repeat
+ *   notes, never merged.
  * @param {{querySelector: function(string): ?object}} root - The rendered body element.
  * @returns {string} Safe HTML for the inside of an <ol>.
  */

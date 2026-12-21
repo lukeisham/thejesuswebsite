@@ -2,9 +2,8 @@
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
 // routes/collections.js and routes/publish.js call it. Collections stay
-// plain-with-video: the description_format marker keeps its markdown
-// default and description_plain repeats the description, maintained here
-// on save and never trusted from the client. publish.js needs `update`
+// plain-with-video: description_plain repeats the description, maintained
+// here on save and never trusted from the client. publish.js needs `update`
 // to accept published_draft, or publishing a collection has no effect.
 
 const db = require('../config');
@@ -12,7 +11,7 @@ const { pickWritable, generateUniqueSlug, runUpdate, pagedOrBoundedList, cachedS
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, slug, title, description, description_format, description_plain, published_draft, created_at, updated_at';
+const ALL_COLUMNS = 'id, slug, title, description, description_plain, published_draft, created_at, updated_at';
 const LINK_COLUMNS = 'id, collection_id, evidence_id, sort_order, created_at';
 
 // Columns the admin is allowed to write for collection creation/updates.
@@ -41,7 +40,6 @@ function getAllPublished(filters = {}) {
             c.slug,
             c.title,
             c.description,
-            c.description_format,
             c.description_plain,
             c.published_draft,
             c.created_at,
@@ -70,7 +68,6 @@ function getAllAdmin() {
             c.slug,
             c.title,
             c.description,
-            c.description_format,
             c.description_plain,
             c.published_draft,
             c.created_at,

@@ -1,11 +1,10 @@
 /**
- * Plain-text-first excerpt builder for body text.
+ * Excerpt builder for body text.
  *
- * blog_content is markdown, not HTML — stripping tags alone leaves raw
- * `##`, `**`, `|` table pipes and `[mla:N]` / `[fn:N]` markers visible in summary
- * cards. renderExcerpt() removes shortcodes/block syntax, truncates the
- * remaining plain text at a word boundary, then applies **bold** / *italic*
- * formatting to what's left.
+ * An excerpt reads a version-1 document (object or JSON text), whose
+ * bold/italic marks become <strong>/<em> on the card, or the body's
+ * plain-text shadow (`options.plain`), which is escaped and truncated
+ * as it stands.
  *
  * Safety contract: the return value is safe to assign to `innerHTML`
  * because author text is HTML-escaped *before* any `<strong>`/`<em>` tags
@@ -17,48 +16,6 @@
 
 import { escapeHTML } from "./escape-html.js";
 import { parseRichTextDocument, richTextPlainText } from "./rich-text.js";
-
-/**
- * Strip block-level shortcodes/markers and markdown block syntax, leaving
- * plain text.
- *
- * @param {string} markdown
- * @returns {string}
- */
-function stripToPlainText(markdown) {
-  let text = markdown;
-
-  // Shortcode markers
-  text = text.replace(/\[figure[^\]]*\]/g, "");
-  // Same marker as VIDEO_SHORTCODE in video-embed.js.
-  text = text.replace(/\[video [^\]]*\]/g, "");
-  text = text.replace(/\[(?:mla|id|fn):\d+\]/g, "");
-  text = text.replace(/\[pullquote\]([\s\S]*?)\[\/pullquote\]/g, "$1");
-
-  const lines = text.split("\n").filter((line) => {
-    const trimmed = line.trim();
-    // Drop table rows and separator/horizontal-rule lines
-    if (trimmed.startsWith("|") && trimmed.endsWith("|")) return false;
-    if (/^\|?[\s\-:|]+\|?$/.test(trimmed) && trimmed.includes("-")) return false;
-    return true;
-  });
-
-  text = lines
-    .map((line) => {
-      let l = line.trim();
-      l = l.replace(/^#{1,3}\s+/, "");
-      l = l.replace(/^[\-\*]\s+/, "");
-      l = l.replace(/^\d+\.\s+/, "");
-      return l;
-    })
-    .join(" ");
-
-  // Collapse the paragraph-break token to a space, then all whitespace runs
-  text = text.replace(/\\\\/g, " ");
-  text = text.replace(/\s+/g, " ").trim();
-
-  return text;
-}
 
 /**
  * Truncate plain text to `maxLength` characters at a word boundary.
@@ -73,64 +30,28 @@ function truncatePlain(text, maxLength) {
 }
 
 /**
- * Apply **bold** / *italic* inline formatting to already-escaped text.
+ * Build a formatted excerpt from a document or its plain-text shadow.
  *
- * @param {string} escaped
- * @returns {string}
- */
-function formatInline(escaped) {
-  let result = escaped.replace(/\*\*(.+?)\*\*/g, (_, t) => `<strong>${t}</strong>`);
-  result = result.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, (_, t) => `<em>${t}</em>`);
-  // Any *  / ** left unmatched by truncation is a stray marker, not a tag —
-  // drop it rather than showing raw asterisks in the excerpt.
-  result = result.replace(/\*/g, "");
-  return result;
-}
-
-/**
- * Build a formatted excerpt from a body in any of its stated forms.
- *
- * A document (object, or JSON text with options.format "document") and a
- * plain-text shadow (options.plain, or options.format "plain") need no
- * syntax stripping: the document model and the shadow already know what
- * is text, so nothing is removed by regex. Bold/italic card behaviour is
- * kept for a document, whose marks are read directly. A markdown string
- * with no stated format is the legacy form and is stripped as before;
- * the format is never guessed from content.
- *
- * @param {string|object} body - Document, plain-text shadow, or markdown.
+ * @param {string|object} body - Document (object or JSON text), or the
+ *   plain-text shadow when options.plain is set.
  * @param {number} maxLength - Maximum plain-text character count.
  * @param {object} [options]
- * @param {string} [options.format] - "document", "plain" or "markdown",
- *   as declared on the record.
  * @param {boolean} [options.plain] - The string is a plain-text shadow.
  * @returns {string} Safe HTML string containing only text plus <strong>/<em>.
  */
 export function renderExcerpt(body, maxLength, options = {}) {
-  if (body && typeof body === "object") {
-    return documentExcerpt(body, maxLength);
-  }
-  if (typeof body !== "string" || body.length === 0) return "";
-  if (options.format === "document") {
-    const doc = parseRichTextDocument(body);
-    return doc ? documentExcerpt(doc, maxLength) : "";
-  }
-  if (options.plain || options.format === "plain") {
+  if (options.plain) {
+    if (typeof body !== "string" || body.length === 0) return "";
     const plain = body.replace(/\s+/g, " ").trim();
     return plain ? escapeHTML(truncatePlain(plain, maxLength)) : "";
   }
-
-  const plain = stripToPlainText(body);
-  if (plain.length === 0) return "";
-
-  const truncated = truncatePlain(plain, maxLength);
-  const escaped = escapeHTML(truncated);
-  return formatInline(escaped);
+  const doc = parseRichTextDocument(body);
+  return doc ? documentExcerpt(doc, maxLength) : "";
 }
 
 // Flatten a document to styled text runs (bold/italic only, the card
 // behaviour), truncate by visible characters at a word boundary, then
-// escape each run before wrapping it, as the markdown path does.
+// escape each run before wrapping it.
 function documentExcerpt(doc, maxLength) {
   const runs = [];
   const walkInline = (nodes) => {
@@ -170,8 +91,7 @@ function documentExcerpt(doc, maxLength) {
           runs.push({ text: " ", bold: false, italic: false });
         }
       }
-      // Figures, videos and tables contribute no card text, as the
-      // markdown stripper dropped their shortcodes and rows.
+      // Figures, videos and tables contribute no card text.
     }
   };
   walkBlocks(doc.blocks);

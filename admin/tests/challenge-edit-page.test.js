@@ -41,23 +41,21 @@ const documentWith = (text) => ({
   blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
 });
 
-test("a document summary and body save as JSON text with their format markers", async () => {
+test("a document summary and body save as JSON text", async () => {
   const summary = documentWith("Summary text");
   const body = documentWith("Body text");
   const page = await runPage("challenge-edit-page.js", {
     api: { get: { ...stored,
-      challenge_summary: JSON.stringify(summary), challenge_summary_format: "document",
-      challenge_body: JSON.stringify(body), challenge_body_format: "document" } },
+      challenge_summary: JSON.stringify(summary),
+      challenge_body: JSON.stringify(body) } },
   });
   page.all().find((n) => n.textContent === "Save Changes").fire("click");
   await flush();
   assert.equal(page.calls[1].body.challenge_summary, JSON.stringify(summary));
-  assert.equal(page.calls[1].body.challenge_summary_format, "document");
   assert.equal(page.calls[1].body.challenge_body, JSON.stringify(body));
-  assert.equal(page.calls[1].body.challenge_body_format, "document");
 });
 
-test("an emptied document body sends null with the document marker", async () => {
+test("an emptied document body sends null", async () => {
   const page = await runPage("challenge-edit-page.js", {
     api: { get: { ...stored,
       challenge_body: JSON.stringify({ version: 1, blocks: [] }),
@@ -66,21 +64,17 @@ test("an emptied document body sends null with the document marker", async () =>
   page.all().find((n) => n.textContent === "Save Changes").fire("click");
   await flush();
   assert.equal(page.calls[1].body.challenge_body, null);
-  assert.equal(page.calls[1].body.challenge_body_format, "document");
 });
 
-test("a Markdown body stays in its textarea and saves with its format unchanged", async () => {
+test("a body that is not a document is a visible error and blocks saving", async () => {
   const page = await runPage("challenge-edit-page.js", {
     api: { get: { ...stored,
-      challenge_summary: "Plain summary", challenge_summary_format: "markdown",
-      challenge_body: "## Heading\n\nMarkdown body", challenge_body_format: "markdown" } },
+      challenge_summary: "Plain summary",
+      challenge_body: "## Heading\n\nMarkdown body" } },
   });
-  const banners = page.all().filter((n) => String(n.textContent).startsWith("Not yet converted"));
+  const banners = page.all().filter((n) => String(n.textContent).startsWith("This field could not be read as a document"));
   assert.equal(banners.length, 2);
   page.all().find((n) => n.textContent === "Save Changes").fire("click");
   await flush();
-  assert.equal(page.calls[1].body.challenge_summary, "Plain summary");
-  assert.equal(page.calls[1].body.challenge_summary_format, "markdown");
-  assert.equal(page.calls[1].body.challenge_body, "## Heading\n\nMarkdown body");
-  assert.equal(page.calls[1].body.challenge_body_format, "markdown");
+  assert.equal(page.calls.length, 1);
 });

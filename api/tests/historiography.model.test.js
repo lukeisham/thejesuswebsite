@@ -5,6 +5,12 @@
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const path = require("path");
 const Module = require("module");
 const { createTestDb } = require("./helpers/db");
@@ -43,7 +49,7 @@ function seedMinimalHistoriography(overrides = {}) {
   return historiographyModel.create({
     slug: overrides.slug || "test-essay",
     essay_title: overrides.essay_title || "Test Essay",
-    essay_content: overrides.essay_content || "Test content",
+    essay_content: overrides.essay_content || doc("Test content"),
     published_draft: overrides.published_draft !== undefined ? overrides.published_draft : 1,
     historiography_period: overrides.historiography_period || "early-church",
     period_sort_order: overrides.period_sort_order !== undefined ? overrides.period_sort_order : 1,
@@ -275,7 +281,7 @@ describe("historiography.model: createComposite()", () => {
     const composite = historiographyModel.createComposite({
       slug: "with-breakouts",
       essay_title: "Essay with Breakouts",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 1,
       period_sort_order: 1,
       breakouts: [
@@ -294,7 +300,7 @@ describe("historiography.model: createComposite()", () => {
     const composite = historiographyModel.createComposite({
       slug: "no-relations",
       essay_title: "No Relations",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 1,
       period_sort_order: 1,
     });
@@ -317,7 +323,7 @@ describe("historiography.model: updateComposite()", () => {
     const created = historiographyModel.createComposite({
       slug: "update-test",
       essay_title: "To Update",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 1,
       period_sort_order: 1,
       breakouts: [{ title: "Old", content: "Old content" }],
@@ -339,7 +345,7 @@ describe("historiography.model: updateComposite()", () => {
     const created = historiographyModel.createComposite({
       slug: "keep-relations",
       essay_title: "Keep Relations",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 1,
       period_sort_order: 1,
       breakouts: [{ title: "Original", content: "This" }],
@@ -378,7 +384,7 @@ describe("historiography.model: createComposite atomicity", () => {
     const composite = historiographyModel.createComposite({
       slug: "atomic-test",
       essay_title: "Atomic Test",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 1,
       period_sort_order: 1,
       breakouts: [
@@ -406,7 +412,7 @@ describe("historiography.model: detail assembly", () => {
     historiographyModel.createComposite({
       slug: "detail-test",
       essay_title: "Detail Test",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 1,
       period_sort_order: 1,
       breakouts: [{ title: "Breakout", content: "Content" }],
@@ -422,7 +428,7 @@ describe("historiography.model: detail assembly", () => {
     historiographyModel.create({
       slug: "unpublished",
       essay_title: "Unpublished",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 0,
       period_sort_order: 1,
     });
@@ -435,7 +441,7 @@ describe("historiography.model: detail assembly", () => {
     const created = historiographyModel.createComposite({
       slug: "admin-detail",
       essay_title: "Admin Detail",
-      essay_content: "Content",
+      essay_content: doc("Content"),
       published_draft: 0,
       period_sort_order: 1,
       breakouts: [{ title: "Breakout", content: "Content" }],
@@ -474,7 +480,7 @@ describe("historiography.model: metadata_keywords normalization", () => {
   });
 
   test("getAllPublished rows carry the list fields and no body", () => {
-    seedMinimalHistoriography({ published_draft: 1, essay_content: "Long body" });
+    seedMinimalHistoriography({ published_draft: 1, essay_content: doc("Long body") });
 
     // Compared as sent over HTTP: undefined-valued keys are dropped.
     const [row] = JSON.parse(JSON.stringify(historiographyModel.getAllPublished()));

@@ -20,36 +20,18 @@ const DETAIL_PAGES = [
   "frontend/assets/js/historiography-detail.js",
 ];
 
-describe(`${GUIDE} row 1: every marker list names fn`, () => {
-  const patterns = {
-    "frontend/assets/js/utils/content-markers.js": "(mla|id|fn)",
-    "frontend/assets/js/utils/markdown.js": "(?:mla|id|fn)",
-    "frontend/assets/js/utils/excerpt.js": "(?:mla|id|fn)",
-  };
-
-  for (const [file, expected] of Object.entries(patterns)) {
-    test(`${file} lists fn in its marker pattern`, () => {
-      assert.ok(
-        read(file).includes(expected),
-        `Row 1 of ${GUIDE}: ${file} must contain the marker pattern "${expected}". ` +
-          `A marker type missing here is escaped or left in excerpts.`,
-      );
-    });
-  }
-});
-
-describe("footnotes.js: ids and return links", () => {
-  test("content-markers.js creates fnref ids", () => {
+describe(`${GUIDE} row 1: footnote ids and return links`, () => {
+  test("rich-text.js writes fnref ids on footnote links", () => {
     assert.ok(
-      read("frontend/assets/js/utils/content-markers.js").includes("fnref-"),
-      `footnotes.js: content-markers.js must write id="fnref-N" on the first marker.`,
+      read("frontend/assets/js/utils/rich-text.js").includes('id="fnref-${n}"'),
+      `Row 1 of ${GUIDE}: rich-text.js must write id="fnref-N" on the footnote link.`,
     );
   });
 
-  test("footnotes.js links to fnref ids", () => {
+  test("footnotes.js links back to fnref ids", () => {
     assert.ok(
       read("frontend/assets/js/utils/footnotes.js").includes("#fnref-"),
-      `footnotes.js: footnotes.js must link back to #fnref-N.`,
+      `Row 1 of ${GUIDE}: footnotes.js must link back to #fnref-N.`,
     );
   });
 
@@ -58,7 +40,7 @@ describe("footnotes.js: ids and return links", () => {
       const text = read(page);
       assert.ok(
         text.includes('from "./utils/footnotes.js"') && text.includes("footnoteListHTML("),
-        `footnotes.js: ${page} must import footnoteListHTML from utils/footnotes.js and call it.`,
+        `Row 1 of ${GUIDE}: ${page} must import footnoteListHTML from utils/footnotes.js and call it.`,
       );
     });
   }
@@ -70,11 +52,14 @@ describe("footnotes.js: ids and return links", () => {
 
 const RENDERER = "frontend/assets/js/utils/rich-text.js";
 const VALIDATOR = "api/lib/rich-text-document.js";
-const MARKERS = "frontend/assets/js/utils/content-markers.js";
-const TRANSITION = new Set([
-  "frontend/assets/js/utils/markdown.js",
-  "frontend/assets/js/utils/content-markers.js",
-]);
+const DETAIL_RENDERERS = [
+  "frontend/assets/js/essay-detail.js",
+  "frontend/assets/js/response-detail.js",
+  "frontend/assets/js/historiography-detail.js",
+  "frontend/assets/js/blog-detail.js",
+  "frontend/assets/js/challenge-detail.js",
+  "frontend/assets/js/evidence-detail.js",
+];
 
 function listLiteral(text, name) {
   const m = new RegExp(`${name}\\s*=\\s*(?:new Set\\()?\\[([\\s\\S]*?)\\]`).exec(text);
@@ -115,14 +100,20 @@ function manuscriptBadge(text) {
     text.includes("published_draft");
 }
 
-/** Row 4: renderMarkdown is called only from the transition files. */
-function markdownCallsOutsideTransition(files) {
-  return files.filter(([file, text]) => {
-    if (TRANSITION.has(file)) return false;
+/** Row 4: no markdown rendering path remains anywhere. */
+function markdownCalls(files) {
+  return files.filter(([, text]) => {
     const code = text.replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/^\s*\/\/.*$/gm, "");
-    return /\brenderMarkdown\s*\(/.test(code);
+    return /\b(renderMarkdown|parseContentBody)\s*\(/.test(code) ||
+      /content-markers|utils\/markdown\.js/.test(code);
   }).map(([file]) => file);
+}
+
+/** Row 4: a detail page renders its document direct, with no format read. */
+function rendersDocumentDirect(text) {
+  return text.includes("renderRichText(body.value") &&
+    !text.includes("_format") && !text.includes("body.format");
 }
 
 /** Row 3: no stored body text is inserted as raw HTML. */
@@ -154,20 +145,32 @@ describe(`${GUIDE} row 2: manuscript badge`, () => {
   });
 });
 
-describe(`${GUIDE} rows 3 and 4: document renderer and dual-read`, () => {
+describe(`${GUIDE} rows 3 and 4: document renderer, document only`, () => {
   test("row 3: block, inline and mark lists equal across renderer and validator", () => {
     assert.ok(rendererListsEqual(read(RENDERER), read(VALIDATOR)),
       `${GUIDE} row 3: ${RENDERER} lists differ from ${VALIDATOR}.`);
   });
 
-  test("row 4: no renderMarkdown call outside the transition files", () => {
+  test("row 4: no markdown rendering path remains", () => {
     const files = [...walkFiles("frontend", [".js", ".html"]),
       ...walkFiles("admin", [".js", ".html"])]
       .filter((f) => !f.includes("/vendor/"))
       .map((f) => [f, read(f)]);
     assert.ok(files.length > 50, "The scan found too few files.");
-    assert.deepEqual(markdownCallsOutsideTransition(files), [],
-      `${GUIDE} row 4: renderMarkdown called outside the transition files.`);
+    assert.deepEqual(markdownCalls(files), [],
+      `${GUIDE} row 4: a markdown or marker renderer is still called or imported.`);
+  });
+
+  for (const page of DETAIL_RENDERERS) {
+    test(`row 4: ${page} renders its document direct`, () => {
+      assert.ok(rendersDocumentDirect(read(page)),
+        `${GUIDE} row 4: ${page} does not render its document direct, or still reads a format.`);
+    });
+  }
+
+  test("row 4: bodyFromRecord reads no format marker", () => {
+    assert.ok(!read(RENDERER).includes("_format"),
+      `${GUIDE} row 4: ${RENDERER} still reads a format marker.`);
   });
 
   test("row 3: no raw HTML insertion of body text", () => {
@@ -178,12 +181,6 @@ describe(`${GUIDE} rows 3 and 4: document renderer and dual-read`, () => {
       `${GUIDE} row 3: ${RENDERER} must build escaped strings, never assign innerHTML.`);
   });
 
-  test("row 4: dual-read takes the format from the record marker", () => {
-    const text = read(MARKERS);
-    assert.ok(text.includes('options.format === "document"') &&
-      text.includes("renderRichText(text, options)"),
-      `${GUIDE} row 4: ${MARKERS} does not dual-read by declared format.`);
-  });
 });
 
 describe(`${GUIDE} rows 3 and 4: each scan can fail`, () => {
@@ -195,10 +192,15 @@ describe(`${GUIDE} rows 3 and 4: each scan can fail`, () => {
 
   test("a renderMarkdown call in a detail page is rejected", () => {
     const files = [["frontend/assets/js/essay-detail.js", "el.innerHTML = renderMarkdown(body);"]];
-    assert.deepEqual(markdownCallsOutsideTransition(files),
-      ["frontend/assets/js/essay-detail.js"]);
-    assert.deepEqual(markdownCallsOutsideTransition(
-      [["frontend/assets/js/utils/content-markers.js", "renderMarkdown(text)"]]), []);
+    assert.deepEqual(markdownCalls(files), ["frontend/assets/js/essay-detail.js"]);
+    assert.deepEqual(markdownCalls(
+      [["frontend/assets/js/essay-detail.js", "el.innerHTML = renderRichText(body.value);"]]), []);
+  });
+
+  test("a detail page that reads a format is rejected", () => {
+    assert.ok(!rendersDocumentDirect(
+      "renderRichText(body.value, { format: body.format });"));
+    assert.ok(rendersDocumentDirect("renderRichText(body.value, {});"));
   });
 
   test("raw body insertion is rejected", () => {
@@ -241,29 +243,29 @@ describe(`${GUIDE} row 2: manuscript badge`, () => {
   const pathPic = require("path");
   const rootPic = pathPic.resolve(__dirname, "..", "..");
   const GUIDE_PIC = "setup/ARCHITECTURE/public-text-helpers.md";
-  const FILES_PIC = {"markers": "frontend/assets/js/utils/content-markers.js", "rich": "frontend/assets/js/utils/rich-text.js", "guide": "setup/ARCHITECTURE/public-text-helpers.md"};
+  const FILES_PIC = {"rich": "frontend/assets/js/utils/rich-text.js", "guide": "setup/ARCHITECTURE/public-text-helpers.md"};
   const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
   const textsPic = () => Object.fromEntries(
     Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
-  const holdsPic = (t) => (t.markers.includes("figureAltText") && t.markers.includes("figureCaptionHTML") &&
-    t.rich.includes("figureCaptionHTML") &&
-    t.guide.includes("caption stands in as alt only for an old figure"));
-  describe(`${GUIDE_PIC} row 5: alt and credit rendering, caption fallback for old figures only`, () => {
+  const holdsPic = (t) => (t.rich.includes("figureCaptionHTML") &&
+    t.rich.includes("const alt = textOf(node.alt);") &&
+    t.guide.includes("the caption never stands in for it"));
+  describe(`${GUIDE_PIC} row 5: alt and credit rendering, caption never the alt`, () => {
     test("the scan finds the named files and the rule holds", () => {
       const t = textsPic();
       for (const [key, rel] of Object.entries(FILES_PIC)) {
-        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption never the alt.`);
       }
       assert.ok(holdsPic(t),
-        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption never the alt.`);
     });
     test("a broken copy is rejected", () => {
       const t = textsPic();
-      for (const [key, from, to] of [["markers", "figureAltText", "captionAsAlt"]]) {
+      for (const [key, from, to] of [["rich", "const alt = textOf(node.alt);", "const alt = textOf(node.caption);"]]) {
         assert.ok(t[key].includes(from),
-          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption never the alt.`);
         assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
-          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption never the alt.`);
       }
     });
   });

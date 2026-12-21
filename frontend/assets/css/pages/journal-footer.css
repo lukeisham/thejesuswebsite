@@ -24,7 +24,7 @@
 }
 
 /* Return arrow. The id it points to (fnref-N) is created by
-   frontend/assets/js/utils/content-markers.js; the link is built by
+   frontend/assets/js/utils/rich-text.js; the link is built by
    frontend/assets/js/utils/footnotes.js. */
 .footnote-backref {
   display: inline-block;

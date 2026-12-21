@@ -77,7 +77,9 @@ const usageSources = (model) =>
   ["description", "challenge_body", "challenge_summary", "response_content",
    "essay_content", "blog_content", "og_image", "image_path", "hero_image"]
     .every((field) => model.includes('"' + field + '"')) &&
-  !model.includes("rich_text_originals") && !model.includes("_plain\"");
+  model.includes("documentFigures") &&
+  !model.includes("rich_text_originals") && !model.includes("_plain\"") &&
+  !model.includes("_format\"");
 
 const intakeInterface = (intake, guide) =>
   intake.includes("intakeImage") && intake.includes("removeStoredImage") &&
@@ -142,10 +144,9 @@ describe(`${GUIDE} rows 1 to 8: the picture pipeline and registry`, () => {
       "Orphans are reported, never auto-deleted", "Orphans are auto-deleted"),
       read("api/scripts/check-pictures.js")));
   });
-  test("row 8: usage-scan sources in both body formats", () => {
+  test("row 8: usage-scan sources are document figure nodes", () => {
     const model = read(MODEL);
     assert.ok(usageSources(model), msg(MODEL, model, "challenge_summary", `${GUIDE} row 8`));
-    assert.ok(model.includes("format"), msg(MODEL, model, "format", `${GUIDE} row 8`));
   });
   test("row 8: a scan missing a body source is rejected", () => {
     assert.ok(!usageSources(read(MODEL).replaceAll('"challenge_summary"', '"challenge_notes"')));

@@ -24,7 +24,6 @@
         <script defer src="../assets/js/admin-form-builder.js"></script>
         <script defer src="../assets/js/admin-picture-library.js"></script>
         <script defer src="../assets/js/admin-image-picker.js"></script>
-        <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
@@ -144,20 +143,15 @@
                             maxLength: 2000,
                             value: data.abstract || "",
                         });
-                        // A document body mounts the rich-text editor. A body that is
-                        // not yet converted stays Markdown in its textarea under a
-                        // banner, and saving keeps its format marker unchanged: no
-                        // lossy conversion happens by opening the editor.
-                        var bodyIsDocument = data.essay_content_format === "document";
+                        // The body is a document and mounts the rich-text editor. A body
+                        // that cannot be read as a document is a visible error and
+                        // blocks saving; it is never shown as editable text.
                         var bodyDocumentValue = null;
                         var bodyUnreadable = false;
-                        if (bodyIsDocument) {
-                            try {
-                                bodyDocumentValue = JSON.parse(data.essay_content || "{}");
-                            } catch (err) {
-                                bodyIsDocument = false;
-                                bodyUnreadable = true;
-                            }
+                        try {
+                            bodyDocumentValue = JSON.parse(data.essay_content || "{}");
+                        } catch (err) {
+                            bodyUnreadable = true;
                         }
                         var bodyEditor = null;
                         var bodyDirty = false;
@@ -177,7 +171,7 @@
                                 event.returnValue = "";
                             }
                         });
-                        if (bodyIsDocument) {
+                        if (!bodyUnreadable) {
                             if (typeof AdminFormBuilder.addRichTextField === "function") {
                                 var bodyField = AdminFormBuilder.addRichTextField(contentCard, {
                                     id: "historiography-content",
@@ -198,19 +192,11 @@
                             }
                         } else {
                             var bodyBanner = document.createElement("div");
-                            bodyBanner.className = "admin-form-hint";
-                            bodyBanner.setAttribute("role", "note");
-                            bodyBanner.textContent = bodyUnreadable
-                                ? "Not yet converted: this body could not be read as a document, so it is shown as stored text below. Saving keeps its format unchanged."
-                                : "Not yet converted: this body is still Markdown. Edit it as Markdown below; saving keeps its format unchanged until conversion.";
+                            bodyBanner.className = "admin-error";
+                            bodyBanner.setAttribute("role", "alert");
+                            bodyBanner.textContent =
+                                "This body could not be read as a document, so it cannot be edited or saved here.";
                             contentCard.appendChild(bodyBanner);
-                            AdminFormBuilder.addTextarea(contentCard, {
-                                id: "historiography-content",
-                                label: "Article Content",
-                                placeholder: "Write your article here…",
-                                hint: "Markdown, not yet converted to the rich-text editor.",
-                                value: data.essay_content || "",
-                            });
                         }
                         function documentHasContent(node) {
                             if (!node || typeof node !== "object") return false;
@@ -225,23 +211,15 @@
                             return !documentHasContent(bodyEditor ? bodyEditor.getValue() : null);
                         }
                         function bodyEditorReady() {
-                            if (!bodyIsDocument || (bodyEditor && !bodyEditor.error)) return true;
+                            if (!bodyUnreadable && bodyEditor && !bodyEditor.error) return true;
                             formError.textContent =
                                 "The rich-text editor failed to load. Reload the page before saving.";
                             formError.style.display = "block";
                             return false;
                         }
-                        // An emptied document body sends null, as emptied fields do here,
-                        // with the document marker; a Markdown body sends its text and
-                        // its existing marker, unchanged.
+                        // An emptied document body sends null, as emptied fields do here.
                         function bodyValue() {
-                            if (bodyIsDocument) {
-                                return bodyIsEmpty() ? null : JSON.stringify(bodyEditor.getValue());
-                            }
-                            return document.getElementById("historiography-content").value.trim() || null;
-                        }
-                        function bodyFormat() {
-                            return bodyIsDocument ? "document" : data.essay_content_format || "markdown";
+                            return bodyIsEmpty() ? null : JSON.stringify(bodyEditor.getValue());
                         }
 
                         var sidebar = document.createElement("div");
@@ -388,11 +366,11 @@
                         main.appendChild(actions);
 
                         AdminInsertImage.wireButton("historiography-content",
-                            bodyIsDocument ? { editor: function () { return bodyEditor; } } : {});
+                            { editor: function () { return bodyEditor; } });
 
                         // Images panel — mounted after the insert flow so
                         // inserts and the panel share the body field
-                        AdminEditorUtils.mountFigureCaptionsPanel(                            sidebar, bodyIsDocument ? { editor: function () { return bodyEditor; } } : "historiography-content");
+                        AdminEditorUtils.mountFigureCaptionsPanel(                            sidebar, { editor: function () { return bodyEditor; } });
 
                         var saveBtn = document.createElement("button");
                         saveBtn.type = "button";
@@ -473,7 +451,6 @@
                                 essay_title: titleInput.value.trim(),
                                 slug: slugInput.value.trim(),
                                 essay_content: bodyValue(),
-                                essay_content_format: bodyFormat(),
                                 historiography_thumbnail: thumbnailPicker.getValue().image_path || null,
                                 historiography_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : null,
                                 essay_author:

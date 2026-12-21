@@ -1,6 +1,6 @@
 // AdminInsertImage tests: shortcode building (via the real shared module,
-// SR-4), insertAtCursor, the placement step (copied vs explicitly blank),
-// click wiring and busy/cancel feedback, and the missing-library error.
+// SR-4), the placement step (copied vs explicitly blank), click wiring
+// and busy/cancel feedback, and the missing-library error.
 // Run with: node --test admin/tests/admin-insert-image.test.js
 //
 // An empty caption is written as caption="" (explicitly blank, wins over the
@@ -14,11 +14,9 @@ require('../assets/js/admin-rich-text-table.js');
 require('../assets/js/admin-rich-text-paste.js');
 require('../assets/js/admin-rich-text-editor.js');
 const {
-  insertAtCursor,
   figureFromPickerResult,
   placementResult,
   placementProblem,
-  shortcodeFromResult,
 } = require('../assets/js/admin-insert-image.js');
 const { makeDocument, collect, findByText, flush } = require('./helpers/fake-dom.js');
 
@@ -54,56 +52,6 @@ test('buildShortcode: escapes double-quotes in caption', function () {
 test('buildShortcode: empty imagePath', function () {
   var result = buildShortcode('', 'test');
   assert.strictEqual(result, '[figure src="" caption="test"]');
-});
-
-// ── insertAtCursor ─────────────────────────────────────────────────────────────
-
-test('insertAtCursor: middle of text', function () {
-  var result = insertAtCursor('Hello world', ' beautiful', 5, 5);
-  assert.deepStrictEqual(result, {
-    text: 'Hello beautiful world',
-    cursorPos: 15,
-  });
-});
-
-test('insertAtCursor: start of text', function () {
-  var result = insertAtCursor('world', 'Hello ', 0, 0);
-  assert.deepStrictEqual(result, {
-    text: 'Hello world',
-    cursorPos: 6,
-  });
-});
-
-test('insertAtCursor: end of text', function () {
-  var result = insertAtCursor('Hello', ' world', 5, 5);
-  assert.deepStrictEqual(result, {
-    text: 'Hello world',
-    cursorPos: 11,
-  });
-});
-
-test('insertAtCursor: replaces selection', function () {
-  var result = insertAtCursor('Hello old world', 'brave new ', 6, 10);
-  assert.deepStrictEqual(result, {
-    text: 'Hello brave new world',
-    cursorPos: 16,
-  });
-});
-
-test('insertAtCursor: empty text', function () {
-  var result = insertAtCursor('', 'hello', 0, 0);
-  assert.deepStrictEqual(result, {
-    text: 'hello',
-    cursorPos: 5,
-  });
-});
-
-test('insertAtCursor: empty insertion', function () {
-  var result = insertAtCursor('hello', '', 2, 3);
-  assert.deepStrictEqual(result, {
-    text: 'helo',
-    cursorPos: 2,
-  });
 });
 
 // ── Placement: inherit vs explicitly blank ──────────────────────────────────
@@ -154,162 +102,6 @@ test('placementProblem: alt is required unless decorative', function () {
   assert.strictEqual(placementProblem(decorative, { alt: '' }), null);
 });
 
-test('shortcodeFromResult: fixed order, nulls omitted, blanks written', function () {
-  var result = placementResult(REGISTRY_PICTURE, {
-    caption: '', alt: 'Registry alt', credit: 'New credit', align: 'right',
-  });
-  assert.strictEqual(
-    shortcodeFromResult(result),
-    '[figure src="/uploads/x.jpg" caption="" alt="Registry alt" credit="New credit" align="right" size="800x600"]',
-  );
-  assert.strictEqual(shortcodeFromResult(null), null);
-});
-
-// ── wire: placement dialog, click wiring, busy/cancel ───────────────────────
-
-function wireMarkdown(choosePicture) {
-  var fakeDocument = makeDocument();
-  var parent = fakeDocument.createElement('div');
-  var button = fakeDocument.createElement('button');
-  button.textContent = 'Insert Image';
-  parent.appendChild(button);
-  var textarea = fakeDocument.createElement('textarea');
-  textarea.value = 'Before.';
-  textarea.selectionStart = textarea.value.length;
-  textarea.selectionEnd = textarea.value.length;
-  parent.appendChild(textarea);
-  fakeDocument.registerSelector('#btn', button);
-  fakeDocument.registerSelector('#text', textarea);
-  var savedDocument = global.document;
-  global.document = fakeDocument;
-  var wired = AdminInsertImage.wire('#btn', '#text', { choosePicture: choosePicture });
-  return {
-    document: fakeDocument, parent: parent, button: button, textarea: textarea,
-    wired: wired,
-    restore: function () { global.document = savedDocument; },
-  };
-}
-
-test('wire: Insert click chooses, placement edits caption/alt/credit, shortcode lands at the cursor', async function () {
-  var parts = wireMarkdown(async function () { return REGISTRY_PICTURE; });
-  try {
-    assert.strictEqual(parts.wired, true);
-    var clickPromise = parts.button.fire('click');
-    await flush();
-    assert.strictEqual(parts.button.disabled, true, 'busy while choosing');
-    assert.strictEqual(parts.button.textContent, 'Choosing picture…');
-
-    var captionInput = parts.document.getElementById('aimg-place-caption');
-    var altInput = parts.document.getElementById('aimg-place-alt');
-    var creditInput = parts.document.getElementById('aimg-place-credit');
-    assert.strictEqual(captionInput.value, 'Registry caption');
-    assert.strictEqual(captionInput.spellcheck, true);
-    assert.strictEqual(altInput.spellcheck, true);
-    assert.strictEqual(creditInput.spellcheck, false);
-
-    captionInput.value = '';
-    creditInput.value = 'New credit';
-    parts.document.getElementById('aimg-place-align').value = 'left';
-    await findByText(parts.document.body, 'Insert')[0].fire('click');
-    await clickPromise;
-
-    assert.strictEqual(
-      parts.textarea.value,
-      'Before.\n\n[figure src="/uploads/x.jpg" caption="" alt="Registry alt" credit="New credit" align="left" size="800x600"]',
-    );
-    assert.strictEqual(parts.button.disabled, false, 'busy cleared after insert');
-    assert.strictEqual(parts.button.textContent, 'Insert Image');
-    assert.strictEqual(parts.textarea.dispatched.length, 1, 'input event fired for panels');
-    assert.strictEqual(parts.document.body.children.length, 0, 'dialog removed');
-  } finally {
-    parts.restore();
-  }
-});
-
-test('wire: placement without alt is refused in the dialog, then succeeds once filled', async function () {
-  var picture = Object.assign({}, REGISTRY_PICTURE, { alt: null, caption: null, credit: null });
-  var parts = wireMarkdown(async function () { return picture; });
-  try {
-    var clickPromise = parts.button.fire('click');
-    await flush();
-    await findByText(parts.document.body, 'Insert')[0].fire('click');
-    await flush();
-    var status = collect(parts.document.body, function (el) {
-      return el.className === 'pictures-dialog__status';
-    })[0];
-    assert.match(status.textContent, /Add alt text/);
-    assert.strictEqual(parts.textarea.value, 'Before.', 'nothing inserted yet');
-    assert.strictEqual(parts.document.body.children.length, 1, 'dialog still open');
-
-    parts.document.getElementById('aimg-place-alt').value = 'Now described';
-    await findByText(parts.document.body, 'Insert')[0].fire('click');
-    await clickPromise;
-    assert.match(parts.textarea.value, /alt="Now described"/);
-  } finally {
-    parts.restore();
-  }
-});
-
-test('wire: cancelling placement inserts nothing and clears busy', async function () {
-  var parts = wireMarkdown(async function () { return REGISTRY_PICTURE; });
-  try {
-    var clickPromise = parts.button.fire('click');
-    await flush();
-    await findByText(parts.document.body, 'Cancel')[0].fire('click');
-    await clickPromise;
-    assert.strictEqual(parts.textarea.value, 'Before.');
-    assert.strictEqual(parts.button.disabled, false);
-    assert.strictEqual(parts.button.textContent, 'Insert Image');
-    var status = collect(parts.parent, function (el) {
-      return el.className === 'aimg-insert-status';
-    })[0];
-    assert.strictEqual(status.hidden, true, 'cancel shows no error');
-  } finally {
-    parts.restore();
-  }
-});
-
-test('wire: cancelling the library choice clears busy and inserts nothing', async function () {
-  var parts = wireMarkdown(async function () { return null; });
-  try {
-    await parts.button.fire('click');
-    await flush();
-    assert.strictEqual(parts.textarea.value, 'Before.');
-    assert.strictEqual(parts.button.disabled, false);
-    assert.strictEqual(parts.button.textContent, 'Insert Image');
-  } finally {
-    parts.restore();
-  }
-});
-
-test('wire: a missing library script disables the button with a visible reason', function () {
-  var fakeDocument = makeDocument();
-  var parent = fakeDocument.createElement('div');
-  var button = fakeDocument.createElement('button');
-  button.textContent = 'Insert Image';
-  parent.appendChild(button);
-  var textarea = fakeDocument.createElement('textarea');
-  fakeDocument.registerSelector('#btn', button);
-  fakeDocument.registerSelector('#text', textarea);
-  var savedDocument = global.document;
-  var savedLibrary = global.AdminPictureLibrary;
-  delete global.AdminPictureLibrary;
-  global.document = fakeDocument;
-  try {
-    assert.strictEqual(AdminInsertImage.wire('#btn', '#text'), false);
-    assert.strictEqual(button.disabled, true);
-    assert.match(button.title, /picture library script is missing/);
-    var status = collect(parent, function (el) {
-      return el.className === 'aimg-insert-status';
-    })[0];
-    assert.strictEqual(status.hidden, false);
-    assert.match(status.textContent, /not available/);
-  } finally {
-    global.document = savedDocument;
-    if (savedLibrary) global.AdminPictureLibrary = savedLibrary;
-  }
-});
-
 test('wireButton: creates the Insert Image button after the field; a missing field is reported', async function () {
   var fakeDocument = makeDocument();
   var parent = fakeDocument.createElement('div');
@@ -323,6 +115,7 @@ test('wireButton: creates the Insert Image button after the field; a missing fie
   global.showToast = function (message, kind) { toasts.push([message, kind]); };
   try {
     var btn = AdminInsertImage.wireButton('body', {
+      editor: { insertFigure: function () { return true; } },
       choosePicture: async function () { return null; },
     });
     assert.strictEqual(btn.textContent, 'Insert Image');
@@ -346,10 +139,7 @@ test('Insert click reaches the library dialog, whose Upload click opens the file
   var button = fakeDocument.createElement('button');
   button.textContent = 'Insert Image';
   parent.appendChild(button);
-  var textarea = fakeDocument.createElement('textarea');
-  textarea.value = '';
   fakeDocument.registerSelector('#btn', button);
-  fakeDocument.registerSelector('#text', textarea);
   global.Admin = {
     api: {
       get: async function () {
@@ -360,7 +150,7 @@ test('Insert click reaches the library dialog, whose Upload click opens the file
   var savedDocument = global.document;
   global.document = fakeDocument;
   try {
-    assert.strictEqual(AdminInsertImage.wire('#btn', '#text'), true);
+    assert.strictEqual(AdminInsertImage.wireRichText('#btn', { insertFigure: function () { return true; } }), true);
     var clickPromise = button.fire('click');
     await flush();
     var uploadBtn = findByText(fakeDocument.body, 'Upload new picture')[0];
@@ -374,7 +164,6 @@ test('Insert click reaches the library dialog, whose Upload click opens the file
     await findByText(fakeDocument.body, 'Cancel')[0].fire('click');
     await clickPromise;
     assert.strictEqual(button.disabled, false, 'busy cleared after cancel');
-    assert.strictEqual(textarea.value, '');
   } finally {
     global.document = savedDocument;
     delete global.Admin;

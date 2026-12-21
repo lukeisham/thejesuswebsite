@@ -1,6 +1,6 @@
-// Excerpt builder tests — verifies renderExcerpt() strips markdown/shortcode
-// syntax to plain text, truncates on a word boundary, then applies inline
-// **bold**/*italic* formatting.
+// Excerpt builder tests — verifies renderExcerpt() reads a document
+// body (or its plain-text shadow), truncates on a word boundary, and
+// applies bold/italic marks as <strong>/<em>.
 // Uses node:test + node:assert.
 //
 // The real renderExcerpt lives in a frontend ES module and is loaded
@@ -9,74 +9,137 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 
-// ── Tests ────────────────────────────────────────────────────────────────────
+// A document fixture from blocks, and a paragraph from inline nodes.
+const doc = (...blocks) => ({ version: 1, blocks });
+const para = (...content) => ({ type: "paragraph", content });
+const text = (value, marks) =>
+  marks ? { type: "text", text: value, marks } : { type: "text", text: value };
 
 describe("renderExcerpt", () => {
-
-  test("headings are stripped to plain text", async () => {
+  test("headings read as plain text", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("## Section Heading\n\nBody text follows.", 150);
+    const result = renderExcerpt(
+      doc(
+        { type: "heading", level: 1, content: [text("Section Heading")] },
+        para(text("Body text follows.")),
+      ),
+      150,
+    );
     assert.ok(result.includes("Section Heading"));
-    assert.ok(!result.includes("#"));
+    assert.ok(result.includes("Body text follows."));
   });
 
-  test("**bold** becomes <strong>", async () => {
+  test("a bold mark becomes <strong>", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("This is **bold** text.", 150);
+    const result = renderExcerpt(
+      doc(para(text("This is "), text("bold", [{ type: "bold" }]), text(" text."))),
+      150,
+    );
     assert.ok(result.includes("<strong>bold</strong>"));
   });
 
-  test("*italic* becomes <em>", async () => {
+  test("an italic mark becomes <em>", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("This is *italic* text.", 150);
+    const result = renderExcerpt(
+      doc(para(text("This is "), text("italic", [{ type: "italic" }]), text(" text."))),
+      150,
+    );
     assert.ok(result.includes("<em>italic</em>"));
   });
 
-  test("[fn:N] markers are removed", async () => {
+  test("footnote nodes are removed", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("A claim[fn:3] with a note.", 150);
-    assert.ok(!result.includes("[fn:"));
-    assert.ok(result.includes("A claim"));
+    const result = renderExcerpt(
+      doc(para(text("A claim"), { type: "footnote", text: "A note." }, text(" with a note."))),
+      150,
+    );
+    assert.ok(!result.includes("A note."));
+    assert.ok(result.includes("A claim with a note."));
   });
 
-  test("[mla:N] and [id:N] markers are removed", async () => {
+  test("mla and identifier nodes are removed", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("As Meyers notes[mla:7], the inscription[id:12] dates early.", 150);
-    assert.ok(!result.includes("[mla:"));
-    assert.ok(!result.includes("[id:"));
+    const result = renderExcerpt(
+      doc(para(
+        text("As Meyers notes"),
+        { type: "mla", sourceId: 7 },
+        text(", the inscription"),
+        { type: "identifier", identifierId: 12 },
+        text(" dates early."),
+      )),
+      150,
+    );
     assert.ok(result.includes("Meyers notes"));
-    assert.ok(result.includes("the inscription"));
+    assert.ok(result.includes("the inscription dates early."));
   });
 
-  test("[figure ...] shortcode is removed entirely", async () => {
+  test("a figure block contributes no card text", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt('Before [figure src="/img.webp" caption="A caption"] after.', 150);
-    assert.ok(!result.includes("[figure"));
-    assert.ok(result.includes("Before"));
-    assert.ok(result.includes("after"));
+    const result = renderExcerpt(
+      doc(
+        para(text("Before.")),
+        {
+          type: "figure",
+          pictureId: null,
+          src: "/img.webp",
+          caption: "A caption",
+          alt: null,
+          credit: null,
+          align: null,
+          size: null,
+        },
+        para(text("After.")),
+      ),
+      150,
+    );
+    assert.ok(!result.includes("A caption"));
+    assert.ok(result.includes("Before."));
+    assert.ok(result.includes("After."));
   });
 
-  test("[pullquote]...[/pullquote] is reduced to its inner text", async () => {
+  test("a pullQuote reads as its inner text", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("[pullquote]A memorable passage.[/pullquote] trailing text.", 150);
-    assert.ok(!result.includes("[pullquote]"));
-    assert.ok(!result.includes("[/pullquote]"));
+    const result = renderExcerpt(
+      doc(
+        { type: "pullQuote", content: [text("A memorable passage.")] },
+        para(text("trailing text.")),
+      ),
+      150,
+    );
     assert.ok(result.includes("A memorable passage."));
     assert.ok(result.includes("trailing text."));
   });
 
-  test("table rows are dropped", async () => {
+  test("table blocks are dropped", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("| Name | Age |\n|------|-----|\n| Alice | 30 |\n\nAfter the table.", 150);
-    assert.ok(!result.includes("|"));
+    const cell = (value) => ({
+      header: false,
+      align: null,
+      colspan: 1,
+      rowspan: 1,
+      colwidth: null,
+      content: [para(text(value))],
+    });
+    const result = renderExcerpt(
+      doc(
+        { type: "table", rows: [{ cells: [cell("Alice"), cell("30")] }] },
+        para(text("After the table.")),
+      ),
+      150,
+    );
     assert.ok(!result.includes("Alice"));
     assert.ok(result.includes("After the table."));
   });
 
-  test("list bullets are stripped", async () => {
+  test("list items read as plain text", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("- First item\n- Second item\n1. Ordered item", 150);
-    assert.ok(!result.includes("-"));
+    const result = renderExcerpt(
+      doc(
+        { type: "bulletList", items: [[text("First item")], [text("Second item")]] },
+        { type: "orderedList", items: [[text("Ordered item")]] },
+      ),
+      150,
+    );
     assert.ok(result.includes("First item"));
     assert.ok(result.includes("Second item"));
     assert.ok(result.includes("Ordered item"));
@@ -84,7 +147,10 @@ describe("renderExcerpt", () => {
 
   test("< and & in author text are escaped", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("Use <div> tags and & entities carefully.", 150);
+    const result = renderExcerpt(
+      doc(para(text("Use <div> tags and & entities carefully."))),
+      150,
+    );
     assert.ok(result.includes("&lt;div&gt;"));
     assert.ok(result.includes("&amp;"));
     assert.ok(!result.includes("<div>"));
@@ -92,23 +158,27 @@ describe("renderExcerpt", () => {
 
   test("truncation lands on a word boundary with an ellipsis", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const longText = "word ".repeat(60).trim();
-    const result = renderExcerpt(longText, 30);
+    const result = renderExcerpt(doc(para(text("word ".repeat(60).trim()))), 30);
     assert.ok(result.endsWith("…"));
     assert.ok(result.length <= 31);
-    assert.ok(!/\S…$/.test(result.slice(0, -1)) || result.slice(0, -1).endsWith(" ") === false);
   });
 
-  test("truncation never cuts inside a generated tag — unmatched ** is stripped, not emitted", async () => {
+  test("truncation never cuts inside a generated tag", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const input = "Normal text then **unterminated bold that never closes and keeps going";
-    const result = renderExcerpt(input, 30);
-    assert.ok(!result.includes("<strong>"));
-    assert.ok(!result.includes("*"));
+    const result = renderExcerpt(
+      doc(para(
+        text("Normal text then "),
+        text("bold words that keep going and going", [{ type: "bold" }]),
+      )),
+      30,
+    );
+    assert.ok(!/<strong>[^<]*$/.test(result) || result.includes("</strong>"));
+    assert.ok(result.endsWith("…"));
   });
 
-  test("empty string returns empty string", async () => {
+  test("a non-document string returns empty string", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
+    assert.equal(renderExcerpt("## Heading\n\n**Bold** words.", 150), "");
     assert.equal(renderExcerpt("", 150), "");
   });
 
@@ -119,21 +189,36 @@ describe("renderExcerpt", () => {
     assert.equal(renderExcerpt(42, 150), "");
   });
 
-  test("a body consisting only of a [figure] shortcode returns empty string", async () => {
+  test("a body holding only a figure excerpts its caption", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    assert.equal(renderExcerpt('[figure src="/img.webp" caption="Only a figure"]', 150), "");
+    const result = renderExcerpt(
+      doc({
+        type: "figure",
+        pictureId: null,
+        src: "/img.webp",
+        caption: "Only a figure",
+        alt: null,
+        credit: null,
+        align: null,
+        size: null,
+      }),
+      150,
+    );
+    assert.equal(result, "Only a figure");
   });
 
-  test("the \\\\ paragraph-break token collapses to a space", async () => {
+  test("a hardBreak collapses to a space", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
-    const result = renderExcerpt("First line\\\\second line", 150);
+    const result = renderExcerpt(
+      doc(para(text("First line"), { type: "hardBreak" }, text("second line"))),
+      150,
+    );
     assert.ok(result.includes("First line second line"));
-    assert.ok(!result.includes("\\"));
   });
 });
 
-// Excerpts read the plain-text shadow once a body is a document: plain
-// text in, clean excerpt out, with no document or markdown syntax.
+// Excerpts also read the plain-text shadow: plain text in, clean
+// excerpt out, with no document syntax.
 describe("renderExcerpt from plain text", () => {
   test("plain shadow text excerpts without syntax", async () => {
     const { renderExcerpt } = await import("../../frontend/assets/js/utils/excerpt.js");
@@ -152,10 +237,9 @@ describe("renderExcerpt from plain text", () => {
         },
       ],
     });
-    const result = renderExcerpt(shadow, 150);
+    const result = renderExcerpt(shadow, 150, { plain: true });
     assert.ok(result.includes("Head"), result);
     assert.ok(result.includes("Bold words follow."), result);
     assert.ok(!result.includes("{"), result);
-    assert.ok(!result.includes("[mla:"), result);
   });
 });

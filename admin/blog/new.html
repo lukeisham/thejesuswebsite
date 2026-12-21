@@ -22,7 +22,6 @@
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-picture-library.js"></script>
         <script defer src="../assets/js/admin-image-picker.js"></script>
-        <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
@@ -316,9 +315,6 @@
                 function bodyValue() {
                     return bodyIsEmpty() ? undefined : JSON.stringify(bodyDocument());
                 }
-                function bodyFormat() {
-                    return bodyIsEmpty() ? undefined : "document";
-                }
 
                 var submitStatus = document.getElementById("submit-status");
                 var titleError = document.getElementById("title-error");
@@ -372,7 +368,6 @@
                         blog_title: titleInput.value.trim(),
                         slug: slugInput.value.trim(),
                         blog_content: bodyValue(),
-                        blog_content_format: bodyFormat(),
                         blog_thumbnail: thumbnailPicker.getValue().image_path || undefined,
                         blog_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : undefined,
                         metadata_keywords:

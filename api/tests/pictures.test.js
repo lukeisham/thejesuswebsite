@@ -192,13 +192,28 @@ describe("GET /pictures/:id", () => {
     const picture = seedPicture({ alt: "Canonical alt" });
     testDb
       .prepare(
-        "INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_format) VALUES (?, ?, ?, ?)",
+        "INSERT INTO blog_posts (slug, blog_title, blog_content) VALUES (?, ?, ?)",
       )
       .run(
         "post",
         "Post",
-        `Before.\n\n[figure src="${picture.image_path}" caption="A caption"]\n\nAfter.`,
-        "markdown",
+        JSON.stringify({
+          version: 1,
+          blocks: [
+            { type: "paragraph", content: [{ type: "text", text: "Before." }] },
+            {
+              type: "figure",
+              pictureId: picture.id,
+              src: picture.image_path,
+              caption: "A caption",
+              alt: null,
+              credit: null,
+              align: null,
+              size: null,
+            },
+            { type: "paragraph", content: [{ type: "text", text: "After." }] },
+          ],
+        }),
       );
     const res = await request("GET", `/pictures/${picture.id}`);
     assert.equal(res.status, 200);
@@ -258,9 +273,9 @@ describe("DELETE /pictures/:id", () => {
     const picture = seedPicture();
     testDb
       .prepare(
-        "INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_format) VALUES (?, ?, ?, ?)",
+        "INSERT INTO blog_posts (slug, blog_title, blog_content) VALUES (?, ?, ?)",
       )
-      .run("post", "Post", "{not json", "document");
+      .run("post", "Post", "{not json");
     const res = await request("DELETE", `/pictures/${picture.id}`);
     assert.equal(res.status, 409);
     assert.equal(res.body.error.context.unreadable_count, 1);

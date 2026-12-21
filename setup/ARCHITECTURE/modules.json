@@ -18,9 +18,7 @@
         "database/migrations/",
         "database/seeds/",
         "api/scripts/seed-manuscripts-dev.js",
-        "api/scripts/check-rich-text.js",
-        "api/scripts/convert-markdown-to-rich-text.js",
-        "api/scripts/backfill-plain-shadows.js"
+        "api/scripts/check-rich-text.js"
       ]
     },
     {
@@ -176,13 +174,11 @@
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-text-helpers.md",
       "files": [
-        "frontend/assets/js/utils/markdown.js",
         "frontend/assets/js/utils/footnotes.js",
         "frontend/assets/js/utils/excerpt.js",
         "frontend/assets/js/utils/mla.js",
         "frontend/assets/js/utils/format.js",
         "frontend/assets/js/utils/date-format.js",
-        "frontend/assets/js/utils/content-markers.js",
         "frontend/assets/js/utils/rich-text.js",
         "frontend/assets/js/utils/verse-links.js"
       ]
@@ -209,7 +205,6 @@
       "guide": "setup/ARCHITECTURE/public-figures.md",
       "files": [
         "frontend/assets/js/utils/figures.js",
-        "frontend/assets/js/utils/figure-shortcodes.js",
         "frontend/assets/js/utils/figure-orientation.js"
       ]
     },

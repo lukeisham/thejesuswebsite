@@ -32,7 +32,8 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 
 ## 3. Uses
 
-None.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
 | `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
 
 ## 4. Cross-module behaviour

@@ -13,6 +13,12 @@ process.env.DB_PATH = ":memory:";
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const fs = require("fs");
 const path = require("path");
 
@@ -43,7 +49,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Unconnected Published",
       slug: "unconnected-pub",
       published_draft: 1,
-      description: "Not in any edge",
+      description: doc("Not in any edge"),
       primary_verse: "John 1:1"
     });
 
@@ -61,7 +67,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Published for Admin",
       slug: "test-published-admin",
       published_draft: 1,
-      description: "For admin visibility",
+      description: doc("For admin visibility"),
       primary_verse: "John 1:1"
     });
 
@@ -83,7 +89,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Published for Pen",
       slug: "test-published-pen",
       published_draft: 1,
-      description: "A published evidence record",
+      description: doc("A published evidence record"),
       primary_verse: "John 1:1"
     });
 
@@ -103,7 +109,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Draft",
       slug: "test-draft",
       published_draft: 0,
-      description: "A draft evidence record",
+      description: doc("A draft evidence record"),
       primary_verse: "John 1:1"
     });
 
@@ -121,7 +127,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Draft for Admin",
       slug: "test-draft-admin",
       published_draft: 0,
-      description: "A draft evidence record",
+      description: doc("A draft evidence record"),
       primary_verse: "John 1:1"
     });
 
@@ -141,7 +147,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Draft for Pen",
       slug: "test-draft-pen",
       published_draft: 0,
-      description: "A draft evidence record",
+      description: doc("A draft evidence record"),
       primary_verse: "John 1:1"
     });
 
@@ -161,7 +167,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Published with Position",
       slug: "test-published-positioned",
       published_draft: 1,
-      description: "A published evidence record",
+      description: doc("A published evidence record"),
       primary_verse: "John 1:1"
     });
 
@@ -183,7 +189,7 @@ describe("arbor-unplaced-bug: Published evidence visibility", function () {
       title: "Test Published Placed",
       slug: "test-published-placed",
       published_draft: 1,
-      description: "A published evidence record",
+      description: doc("A published evidence record"),
       primary_verse: "John 1:1"
     });
 

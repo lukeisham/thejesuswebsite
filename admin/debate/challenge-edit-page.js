@@ -6,7 +6,7 @@ import { readChallengeType } from "./challenge-types.js";
 const type = readChallengeType();
 const noun = `${type.adjective.toLowerCase()} challenge`;
 
-// A document field is JSON text in its column plus a format marker.
+// A document field is JSON text in its column.
 // The shared mount fills a host element with the editor; a missing
 // editor is a visible error and blocks saving, never a silent
 // plain-text field.
@@ -66,10 +66,8 @@ function guardUnsavedChanges(isDirty) {
   });
 }
 
-// A body that is not yet converted stays Markdown in its textarea
-// under a banner, and saving keeps its format marker unchanged: no
-// lossy conversion happens by opening the editor. A document that
-// cannot be read is shown as stored text the same way.
+// A field that cannot be read as a document is a visible error and
+// blocks saving; it is never shown as editable text.
 function parseDocument(raw) {
   try {
     return { ok: true, value: JSON.parse(raw || "{}") };
@@ -78,13 +76,11 @@ function parseDocument(raw) {
   }
 }
 
-function notConvertedBanner(unreadable) {
+function unreadableBanner() {
   const banner = document.createElement('div');
-  banner.className = 'admin-form-hint';
-  banner.setAttribute('role', 'note');
-  banner.textContent = unreadable
-    ? 'Not yet converted: this field could not be read as a document, so it is shown as stored text below. Saving keeps its format unchanged.'
-    : 'Not yet converted: this field is still Markdown. Edit it as Markdown below; saving keeps its format unchanged until conversion.';
+  banner.className = 'admin-error';
+  banner.setAttribute('role', 'alert');
+  banner.textContent = 'This field could not be read as a document, so it cannot be edited or saved here.';
   return banner;
 }
 
@@ -205,24 +201,22 @@ async function showPage() {
 
   contentCard.appendChild(formGroup('Title *', 'challenge-title', 'required', type.titleExample, 'The challenge title shown in headings and search results.', false, data.challenge_title || '', true));
   contentCard.appendChild(formGroup('Slug *', 'challenge-slug', 'required', type.slugExample, 'URL-friendly identifier.', false, data.slug || ''));
-  const summaryDocument = data.challenge_summary_format === 'document'
-    ? parseDocument(data.challenge_summary) : { ok: false, value: null };
-  const bodyDocument = data.challenge_body_format === 'document'
-    ? parseDocument(data.challenge_body) : { ok: false, value: null };
+  const summaryDocument = parseDocument(data.challenge_summary);
+  const bodyDocument = parseDocument(data.challenge_body);
   const summaryHint = summaryDocument.ok
     ? 'A short overview of the challenge. Write in the editor: headings, bold, italic, highlight, links, lists and block quotes.'
     : 'A short overview of the challenge.';
   const bodyHint = bodyDocument.ok
     ? 'The full challenge shown on the challenge’s own page. Write in the editor: headings, bold, italic, highlight, links, lists, block quotes and tables, with citations and figures inserted from the panels.'
-    : 'The full challenge shown on the challenge’s own page. Supports [figure] images and [mla:N] inline citations.';
-  const summaryGroup = formGroup('Summary', 'challenge-summary', '', 'Write a brief summary…', summaryHint, true, summaryDocument.ok ? '' : data.challenge_summary || '');
+    : 'The full challenge shown on the challenge’s own page.';
+  const summaryGroup = formGroup('Summary', 'challenge-summary', '', 'Write a brief summary…', summaryHint, true, '');
   if (!summaryDocument.ok) {
-    summaryGroup.appendChild(notConvertedBanner(data.challenge_summary_format === 'document'));
+    summaryGroup.appendChild(unreadableBanner());
   }
   contentCard.appendChild(summaryGroup);
-  const bodyGroup = formGroup('Body', 'challenge-body', '', 'Write the full challenge here…', bodyHint, true, bodyDocument.ok ? '' : data.challenge_body || '');
+  const bodyGroup = formGroup('Body', 'challenge-body', '', 'Write the full challenge here…', bodyHint, true, '');
   if (!bodyDocument.ok) {
-    bodyGroup.appendChild(notConvertedBanner(data.challenge_body_format === 'document'));
+    bodyGroup.appendChild(unreadableBanner());
   }
   const insertBtn = document.createElement('button');
   insertBtn.type = 'button';
@@ -243,23 +237,17 @@ async function showPage() {
     : null;
 
   function editorsReady() {
-    if ((!summaryDocument.ok || (summaryEditor && !summaryEditor.error)) &&
-        (!bodyDocument.ok || (bodyEditor && !bodyEditor.error))) return true;
+    if (summaryDocument.ok && summaryEditor && !summaryEditor.error &&
+        bodyDocument.ok && bodyEditor && !bodyEditor.error) return true;
     formError.textContent =
       'The rich-text editor failed to load. Reload the page before saving.';
     formError.style.display = 'block';
     return false;
   }
 
-  // An emptied document sends null, as emptied fields do here, with
-  // the document marker; a Markdown field sends its text and its
-  // existing marker, unchanged.
-  function fieldValue(editor, parsed, elementId) {
-    if (parsed.ok) return editorIsEmpty(editor) ? null : JSON.stringify(editor.getValue());
-    return document.getElementById(elementId).value.trim() || null;
-  }
-  function fieldFormat(parsed, storedFormat) {
-    return parsed.ok ? 'document' : storedFormat || "markdown";
+  // An emptied document sends null, as emptied fields do here.
+  function fieldValue(editor) {
+    return editorIsEmpty(editor) ? null : JSON.stringify(editor.getValue());
   }
   contentCard.appendChild((function() {
       const picGroup = document.createElement('div');
@@ -396,7 +384,7 @@ async function showPage() {
 
   // Images panel — mounted after the insert flow so inserts and the
   // panel share the body field
-  AdminEditorUtils.mountFigureCaptionsPanel(sidebar, bodyDocument.ok ? { editor: function () { return bodyEditor; } } : 'challenge-body');
+  AdminEditorUtils.mountFigureCaptionsPanel(sidebar, { editor: function () { return bodyEditor; } });
 
   // MLA Bibliography panel — preload with this challenge's linked sources
   const mlaSourcesPanel = AdminMlaSources.mount(
@@ -447,10 +435,8 @@ async function showPage() {
     return {
       challenge_title: titleInput.value.trim(),
       slug: slugInput.value.trim(),
-      challenge_summary: fieldValue(summaryEditor, summaryDocument, 'challenge-summary'),
-      challenge_summary_format: fieldFormat(summaryDocument, data.challenge_summary_format),
-      challenge_body: fieldValue(bodyEditor, bodyDocument, 'challenge-body'),
-      challenge_body_format: fieldFormat(bodyDocument, data.challenge_body_format),
+      challenge_summary: fieldValue(summaryEditor),
+      challenge_body: fieldValue(bodyEditor),
       challenge_picture: challengePicker ? challengePicker.getValue().image_path || null : undefined,
       challenge_picture_alt: challengePicker ? challengePicker.getValue().alt || null : undefined,
       challenge_picture_caption: challengePicker ? challengePicker.getValue().caption || null : undefined,

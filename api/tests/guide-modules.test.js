@@ -893,9 +893,9 @@ describe("modules: rich-text created files (MOD-6)", () => {
     "frontend/assets/js/utils/rich-text.js": "Public text helpers",
     "api/lib/rich-text-document.js": "Essay records",
     "frontend/assets/css/pages/journal-print.css": "Essay records",
-    "api/scripts/convert-markdown-to-rich-text.js": "Database",
     "api/scripts/check-rich-text.js": "Database",
     "database/migrations/061_rich_text_body_format.sql": "Database",
+    "database/migrations/067_drop_markdown_format_and_originals.sql": "Database",
   };
 
   test("each created file is owned exactly once, by the named module", () => {

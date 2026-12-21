@@ -189,45 +189,50 @@ describe("validateJournalFields: rich-text document bodies", () => {
     blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }],
   };
 
-  test("a document body with its marker passes", () => {
+  test("a document body passes, as an object and as JSON text", () => {
     assert.equal(
       validateJournalFields(
-        { essay_content: document, essay_content_format: "document" },
+        { essay_content: document },
         essayOptions,
       ),
       null,
     );
     assert.equal(
       validateJournalFields(
-        { essay_content: JSON.stringify(document), essay_content_format: "document" },
+        { essay_content: JSON.stringify(document) },
         essayOptions,
       ),
       null,
     );
   });
 
-  test("a markdown string in a document field is rejected naming the field", () => {
+  test("a non-document string is rejected naming the field", () => {
     const problem = validateJournalFields(
-      { essay_content: "**markdown**", essay_content_format: "document" },
+      { essay_content: "**markdown**" },
       essayOptions,
     );
     assert.equal(problem.field, "essay_content");
     assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
   });
 
-  test("a document in a markdown field is rejected", () => {
-    const problem = validateJournalFields(
-      { essay_content: document, essay_content_format: "markdown" },
+  test("a format key is rejected naming that key, with or without a body", () => {
+    const withBody = validateJournalFields(
+      { essay_content: document, essay_content_format: "document" },
       essayOptions,
     );
-    assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
+    assert.equal(withBody.field, "essay_content_format");
+    assert.equal(withBody.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
+    const withoutBody = validateJournalFields(
+      { essay_content_format: "document" },
+      essayOptions,
+    );
+    assert.equal(withoutBody.field, "essay_content_format");
   });
 
   test("an unknown block is rejected naming the path", () => {
     const problem = validateJournalFields(
       {
         essay_content: { version: 1, blocks: [{ type: "codeBlock", content: [] }] },
-        essay_content_format: "document",
       },
       essayOptions,
     );
@@ -236,31 +241,22 @@ describe("validateJournalFields: rich-text document bodies", () => {
 
   test("an unsupported version gets its own error code", () => {
     const problem = validateJournalFields(
-      { response_content: { version: 2, blocks: [] }, response_content_format: "document" },
+      { response_content: { version: 2, blocks: [] } },
       { ...RESPONSE, columns: RESPONSE_COLUMNS },
     );
     assert.equal(problem.errorDef, ERRORS.UNSUPPORTED_RICH_TEXT_VERSION);
   });
 
-  test("a bad format marker and a plain markdown body", () => {
-    assert.equal(
-      validateJournalFields({ essay_content_format: "html" }, essayOptions).field,
-      "essay_content_format",
-    );
-    assert.equal(
-      validateJournalFields(
-        { essay_content: "**markdown**", essay_content_format: "markdown" },
-        essayOptions,
-      ),
-      null,
-    );
+  test("absent, null and empty bodies pass", () => {
+    assert.equal(validateJournalFields({}, essayOptions), null);
+    assert.equal(validateJournalFields({ essay_content: null }, essayOptions), null);
+    assert.equal(validateJournalFields({ essay_content: "" }, essayOptions), null);
   });
 
   test("abstract and footnote limits still hold beside a document body", () => {
     const problem = validateJournalFields(
       {
         essay_content: document,
-        essay_content_format: "document",
         abstract: "a".repeat(ABSTRACT_MAX_LENGTH + 1),
       },
       essayOptions,

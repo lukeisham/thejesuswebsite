@@ -81,14 +81,16 @@ describe("blog-post model", () => {
     model.create({
       slug: "long-post",
       blog_title: "Long",
-      blog_content: body,
+      blog_content: {
+        version: 1,
+        blocks: [{ type: "paragraph", content: [{ type: "text", text: body }] }],
+      },
       metadata_keywords: "a, b",
       published_draft: 1,
     });
 
     const [row] = model.getAllPublished();
     assert.deepEqual(Object.keys(row).sort(), [
-      "blog_content_format",
       "blog_content_plain",
       "blog_date",
       "blog_thumbnail",
@@ -102,12 +104,12 @@ describe("blog-post model", () => {
       "slug",
       "updated_at",
     ]);
-    assert.equal(row.blog_content_format, "markdown");
+    assert.equal("blog_content_format" in row, false);
     assert.equal(row.blog_content_plain, "x".repeat(1500));
 
     const [adminRow] = model.getAllAdmin();
-    assert.equal(adminRow.blog_content.length, 3000);
-    assert.equal(adminRow.blog_content_format, "markdown");
+    assert.equal(JSON.parse(adminRow.blog_content).blocks[0].content[0].text.length, 3000);
+    assert.equal("blog_content_format" in adminRow, false);
     assert.equal(adminRow.blog_content_plain, body);
   });
 

@@ -16,8 +16,8 @@
 //
 // External and /assets/ references are listed, never registered. A body
 // the usage scan cannot read blocks orphan cleanup, because it might
-// hold the picture an orphan file belongs to. Retained originals and
-// plain-text shadows are never counted as usages.
+// hold the picture an orphan file belongs to. Plain-text shadows are
+// never counted as usages.
 //
 // Run:  node api/scripts/check-pictures.js --audit
 //       node api/scripts/check-pictures.js --check
@@ -44,19 +44,16 @@ const DEFAULT_UPLOADS_ROOT = path.resolve(__dirname, "..", "..", "public", "uplo
 const MODES = ["audit", "check", "register", "apply", "regenerate-derivatives"];
 const WRITING_MODES = ["register", "apply", "regenerate-derivatives"];
 
-// Body fields whose figure grammar and placement this linter owns, and
-// whose document bodies --apply may stamp a pictureId into. The usage
-// scan itself lives in the picture model; this list is the write side.
+// Body fields whose figure nodes this linter owns, and whose document
+// bodies --apply may stamp a pictureId into. The usage scan itself
+// lives in the picture model; this list is the write side.
 const BODY_SOURCES = [
-  { type: "evidence", table: "evidence", fields: [{ field: "description", format: "description_format" }] },
-  { type: "challenges", table: "challenges", fields: [
-    { field: "challenge_body", format: "challenge_body_format" },
-    { field: "challenge_summary", format: "challenge_summary_format" },
-  ] },
-  { type: "responses", table: "responses", fields: [{ field: "response_content", format: "response_content_format" }] },
-  { type: "essays", table: "context_essays", fields: [{ field: "essay_content", format: "essay_content_format" }] },
-  { type: "blog-posts", table: "blog_posts", fields: [{ field: "blog_content", format: "blog_content_format" }] },
-  { type: "historiography", table: "historiography", fields: [{ field: "essay_content", format: "essay_content_format" }] },
+  { type: "evidence", table: "evidence", fields: ["description"] },
+  { type: "challenges", table: "challenges", fields: ["challenge_body", "challenge_summary"] },
+  { type: "responses", table: "responses", fields: ["response_content"] },
+  { type: "essays", table: "context_essays", fields: ["essay_content"] },
+  { type: "blog-posts", table: "blog_posts", fields: ["blog_content"] },
+  { type: "historiography", table: "historiography", fields: ["essay_content"] },
 ];
 
 const THUMBNAIL_FIELDS = new Set([
@@ -67,13 +64,6 @@ const THUMBNAIL_FIELDS = new Set([
   "historiography_thumbnail",
   "thumbnail_path",
 ]);
-
-// The one shortcode grammar: src first, then caption, alt, credit, align
-// and size in that order, double-quoted. Older shortcodes without alt or
-// credit match it unchanged.
-const FIGURE_GRAMMAR =
-  /^\[figure src="([^"]*)"(?: caption="([^"]*)")?(?: alt="([^"]*)")?(?: credit="([^"]*)")?(?: align="(left|right)")?(?: size="([1-9]\d*x[1-9]\d*)")?\]$/;
-const FIGURE_OPEN = /\[figure\b[^\]]*\]?/g;
 
 function isStoredPath(value) {
   return typeof value === "string" && value.startsWith("/uploads/");
@@ -177,56 +167,28 @@ function documentFigureProblems(parsed) {
   return problems;
 }
 
-/** Figure grammar and placement problems in every body field. */
+/** Figure-node problems in every body field. */
 function figureProblems(database) {
   const problems = [];
   for (const source of BODY_SOURCES) {
-    const columns = ["id"];
-    for (const { field, format } of source.fields) columns.push(field, format);
+    const columns = ["id", ...source.fields];
     const rows = database
       .prepare(`SELECT ${[...new Set(columns)].join(", ")} FROM ${source.table}`)
       .all();
     for (const row of rows) {
-      for (const { field, format } of source.fields) {
+      for (const field of source.fields) {
         const text = row[field];
-        if (typeof text !== "string" || !text) continue;
+        if (typeof text !== "string" || !text.trim()) continue;
         const where = { record_type: source.type, record_id: row.id, field };
-        if (row[format] === "document") {
-          let parsed;
-          try {
-            parsed = JSON.parse(text);
-          } catch {
-            problems.push({ ...where, problem: "document body is not valid JSON" });
-            continue;
-          }
-          for (const problem of documentFigureProblems(parsed)) {
-            problems.push({ ...where, problem });
-          }
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          problems.push({ ...where, problem: "document body is not valid JSON" });
           continue;
         }
-        if (row[format] !== "markdown") {
-          problems.push({ ...where, problem: `unknown body format "${row[format]}"` });
-          continue;
-        }
-        for (const match of text.matchAll(FIGURE_OPEN)) {
-          const grammar = FIGURE_GRAMMAR.exec(match[0]);
-          if (!grammar) {
-            problems.push({ ...where, problem: `figure shortcode breaks the grammar: ${match[0]}` });
-            continue;
-          }
-          if (!isStoredPath(grammar[1]) || !isRasterPath(grammar[1])) {
-            problems.push({ ...where, problem: `figure src is not a stored raster path: ${grammar[1]}` });
-          }
-          // Placement: a figure stands in its own paragraph, with a blank
-          // line around it or the start or end of the body.
-          const before = text.slice(0, match.index);
-          const after = text.slice(match.index + match[0].length);
-          const placed =
-            (before === "" || /\n\s*\n\s*$/.test(before)) &&
-            (after === "" || /^\s*\n\s*\n/.test(after) || /^\s*$/.test(after));
-          if (!placed) {
-            problems.push({ ...where, problem: "figure is not in its own paragraph" });
-          }
+        for (const problem of documentFigureProblems(parsed)) {
+          problems.push({ ...where, problem });
         }
       }
     }
@@ -516,14 +478,13 @@ function stampPictureIds(database, pictures, dryRun) {
   };
 
   for (const source of BODY_SOURCES) {
-    const columns = ["id"];
-    for (const { field, format } of source.fields) columns.push(field, format);
+    const columns = ["id", ...source.fields];
     const rows = database
       .prepare(`SELECT ${[...new Set(columns)].join(", ")} FROM ${source.table}`)
       .all();
     for (const row of rows) {
-      for (const { field, format } of source.fields) {
-        if (row[format] !== "document" || typeof row[field] !== "string") continue;
+      for (const field of source.fields) {
+        if (typeof row[field] !== "string" || !row[field].trim()) continue;
         let parsed;
         try {
           parsed = JSON.parse(row[field]);

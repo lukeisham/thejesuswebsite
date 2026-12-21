@@ -15,7 +15,6 @@ CREATE TABLE evidence (
     title               TEXT NOT NULL,
     slug                TEXT UNIQUE NOT NULL,
     description         TEXT,
-    description_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (description_format IN ('markdown', 'document')),
     description_plain   TEXT,
     primary_verse       TEXT,
     secondary_verse     TEXT,
@@ -137,10 +136,8 @@ CREATE TABLE challenges (
     academic_popular       TEXT CHECK (academic_popular IN ('academic', 'popular')),
     challenge_title        TEXT,
     challenge_summary      TEXT,
-    challenge_summary_format TEXT NOT NULL DEFAULT 'markdown' CHECK (challenge_summary_format IN ('markdown', 'document')),
     challenge_summary_plain  TEXT,
     challenge_body         TEXT,
-    challenge_body_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (challenge_body_format IN ('markdown', 'document')),
     challenge_body_plain   TEXT,
     challenge_picture      TEXT,
     challenge_picture_alt     TEXT,
@@ -158,7 +155,6 @@ CREATE TABLE responses (
     challenge_id       INTEGER REFERENCES challenges(id) ON DELETE CASCADE,
     response_title     TEXT,
     response_content   TEXT,
-    response_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (response_content_format IN ('markdown', 'document')),
     response_content_plain  TEXT,
     response_author    TEXT,
     response_date      TEXT,
@@ -183,7 +179,6 @@ CREATE TABLE context_essays (
     slug             TEXT UNIQUE NOT NULL,
     essay_title      TEXT,
     essay_content    TEXT,
-    essay_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
     essay_content_plain  TEXT,
     essay_author     TEXT,
     essay_date       TEXT,
@@ -207,7 +202,6 @@ CREATE TABLE blog_posts (
     blog_title           TEXT,
     blog_date            TEXT,
     blog_content         TEXT,
-    blog_content_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (blog_content_format IN ('markdown', 'document')),
     blog_content_plain   TEXT,
     hero_image           TEXT,
     hero_image_alt       TEXT,
@@ -227,7 +221,6 @@ CREATE TABLE historiography (
     slug                  TEXT UNIQUE NOT NULL,
     essay_title           TEXT,
     essay_content         TEXT,
-    essay_content_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
     essay_content_plain   TEXT,
     essay_author          TEXT,
     essay_date            TEXT,
@@ -333,9 +326,8 @@ CREATE TABLE collections (
     slug            TEXT UNIQUE NOT NULL,
     title           TEXT NOT NULL,
     description     TEXT,
-    -- Collections stay plain: the marker records that, and the shadow
-    -- repeats the description for plain-text consumers.
-    description_format TEXT NOT NULL DEFAULT 'markdown' CHECK (description_format IN ('markdown', 'document')),
+    -- Collections stay plain: the shadow repeats the description for
+    -- plain-text consumers.
     description_plain  TEXT,
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -781,22 +773,6 @@ CREATE TABLE historiography_footnotes (
     content           TEXT NOT NULL
 );
 
--- The markdown a converted body held before conversion, kept until the
--- retirement step drops it. One row per converted field; the hash is the
--- SHA-256 of the original text (empty string for a null body), which
--- api/scripts/check-rich-text.js verifies.
-CREATE TABLE rich_text_originals (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    table_name      TEXT NOT NULL,
-    record_id       INTEGER NOT NULL,
-    field_name      TEXT NOT NULL,
-    original_format TEXT NOT NULL DEFAULT 'markdown' CHECK (original_format IN ('markdown', 'document')),
-    original_body   TEXT,
-    original_hash   TEXT NOT NULL,
-    converted_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (table_name, record_id, field_name)
-);
-
 -- =====================
 -- ARBOR DIAGRAM
 -- =====================
@@ -967,8 +943,8 @@ CREATE INDEX idx_analytics_session_id      ON analytics (session_id);
 -- FULL TEXT SEARCH
 -- =====================
 -- Body text is indexed through its plain-text shadow, so a document body
--- never puts JSON into the index or a search snippet. The models and the
--- converter maintain the shadow on every save and conversion.
+-- never puts JSON into the index or a search snippet. The models
+-- maintain the shadow on every save.
 
 CREATE VIRTUAL TABLE evidence_fts USING fts5(
     title, description_plain, primary_verse, metadata_keywords,

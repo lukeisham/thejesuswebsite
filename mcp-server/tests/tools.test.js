@@ -143,6 +143,26 @@ describe("getEssayBySlug", () => {
     assert.ok(result.content[0].text.includes("messianic-expectations"));
   });
 
+  it("returns the body as a document object with its plain shadow", async () => {
+    const document = {
+      version: 1,
+      blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }],
+    };
+    const apiRequest = mockApiRequest({
+      slug: "messianic-expectations",
+      essay_content: JSON.stringify(document),
+      essay_content_plain: "Words.",
+    });
+    const result = await getEssayBySlug.handler(
+      { slug: "messianic-expectations" },
+      apiRequest,
+    );
+    const body = JSON.parse(result.content[0].text);
+    assert.deepEqual(body.essay_content, document);
+    assert.equal(body.essay_content_plain, "Words.");
+    assert.equal("essay_content_format" in body, false);
+  });
+
   it("returns error for empty slug", async () => {
     const apiRequest = mockApiRequest(null);
     const result = await getEssayBySlug.handler({ slug: "  " }, apiRequest);
@@ -160,6 +180,26 @@ describe("getBlogPostBySlug", () => {
     await getBlogPostBySlug.handler({ slug: "debate-update" }, apiRequest);
 
     assert.equal(apiRequest.recordedPath(), "/blog-posts/debate-update");
+  });
+
+  it("returns the body as a document object with its plain shadow", async () => {
+    const document = {
+      version: 1,
+      blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }],
+    };
+    const apiRequest = mockApiRequest({
+      slug: "debate-update",
+      blog_content: JSON.stringify(document),
+      blog_content_plain: "Words.",
+    });
+    const result = await getBlogPostBySlug.handler(
+      { slug: "debate-update" },
+      apiRequest,
+    );
+    const body = JSON.parse(result.content[0].text);
+    assert.deepEqual(body.blog_content, document);
+    assert.equal(body.blog_content_plain, "Words.");
+    assert.equal("blog_content_format" in body, false);
   });
 
   it("returns error for empty slug", async () => {

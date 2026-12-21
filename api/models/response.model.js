@@ -46,7 +46,6 @@ const WRITABLE_COLUMNS = [
 const ALL_COLUMN_NAMES = [
   "id",
   ...WRITABLE_COLUMNS,
-  "response_content_format",
   "response_content_plain",
   "created_at",
   "updated_at",
@@ -158,7 +157,6 @@ function addPublicNames(detail) {
     title: detail.response_title,
     author: detail.response_author,
     body: detail.response_content,
-    body_format: detail.response_content_format || "markdown",
     body_plain: detail.response_content_plain ?? null,
     keywords: detail.metadata_keywords
       ? detail.metadata_keywords

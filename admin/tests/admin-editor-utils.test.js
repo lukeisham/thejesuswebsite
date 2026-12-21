@@ -347,11 +347,12 @@ describe("AdminEditorUtils.mountMlaPanel", () => {
 // ── mountFigureCaptionsPanel ──────────────────────────────────────────────────
 
 describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
-  test("builds the Images card and mounts the panel against the given textareaId", () => {
+  test("builds the Images card and mounts the panel against the given editor", () => {
     var { AdminEditorUtils, calls } = makeSandbox();
     var container = makeElement();
 
-    AdminEditorUtils.mountFigureCaptionsPanel(container, "essay-content");
+    var editor = { listFigures: function () { return []; } };
+    AdminEditorUtils.mountFigureCaptionsPanel(container, { editor: editor });
 
     assert.equal(container.children.length, 1, "expected one card appended");
     var card = container.children[0];
@@ -362,13 +363,13 @@ describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
     assert.notEqual(title, undefined, "expected an Images title element");
 
     assert.notEqual(calls.figureCaptionsMount, null);
-    assert.equal(calls.figureCaptionsMount.opts.textareaId, "essay-content");
+    assert.equal(calls.figureCaptionsMount.opts.editor, editor);
   });
 
   test("returns null and warns when containerEl is missing", () => {
     var { AdminEditorUtils, warnings, calls } = makeSandbox();
 
-    var result = AdminEditorUtils.mountFigureCaptionsPanel(null, "essay-content");
+    var result = AdminEditorUtils.mountFigureCaptionsPanel(null, { editor: {} });
 
     assert.equal(result, null);
     assert.equal(calls.figureCaptionsMount, null);
@@ -396,7 +397,7 @@ describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
     var container = makeElement();
     var result = sandbox.window.AdminEditorUtils.mountFigureCaptionsPanel(
       container,
-      "essay-content",
+      { editor: {} },
     );
 
     assert.equal(result, null);

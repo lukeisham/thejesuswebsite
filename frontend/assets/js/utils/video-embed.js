@@ -1,13 +1,12 @@
 /**
- * Turns a `[video]` shortcode into a click-to-play YouTube box. Nothing is
- * requested from YouTube until the visitor presses the button, so the press is
- * the consent. The rules shared with other files are in
- * setup/ARCHITECTURE/video-embed.md.
+ * Turns a `[video]` shortcode in a plain-text collection description into
+ * a click-to-play YouTube box. Nothing is requested from YouTube until the
+ * visitor presses the button, so the press is the consent. The rules
+ * shared with other files are in setup/ARCHITECTURE/video-embed.md.
  *
  * @module utils/video-embed
  */
 
-// excerpt.js strips the same marker from list summaries.
 const VIDEO_SHORTCODE = /^\[video id="([A-Za-z0-9_-]{11})" title="([^"]+)"\]$/;
 
 // Both page policies must allow this origin in frame-src, or the player is

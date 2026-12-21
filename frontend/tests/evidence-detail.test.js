@@ -150,7 +150,12 @@ describe("evidence-detail.js verse block", () => {
     globalThis.Element = class {};
     try {
       renderPictures(
-        "Body text.",
+        {
+          version: 1,
+          blocks: [
+            { type: "paragraph", content: [{ type: "text", text: "Body text." }] },
+          ],
+        },
         "/uploads/stone.jpg",
         "Stone & soil",
         "A <stone>",
@@ -160,7 +165,6 @@ describe("evidence-detail.js verse block", () => {
           displayPath: "/uploads/stone-display.jpg",
           slug: "sample",
         },
-        "markdown",
         "Photo: X",
       );
     } finally {
@@ -196,12 +200,24 @@ describe("evidence-detail.js verse block", () => {
     let cleaned;
     try {
       cleaned = renderPictures(
-        'Before.\n\n[figure src="/uploads/b.jpg" caption="Cap" alt="Alt" credit="Photo: Y"]\n\nAfter.',
+        {
+          version: 1,
+          blocks: [
+            { type: "paragraph", content: [{ type: "text", text: "Before." }] },
+            {
+              type: "figure",
+              src: "/uploads/b.jpg",
+              caption: "Cap",
+              alt: "Alt",
+              credit: "Photo: Y",
+            },
+            { type: "paragraph", content: [{ type: "text", text: "After." }] },
+          ],
+        },
         "/uploads/stone.gif",
         "Alt only",
         "",
         { width: 640, height: 480, displayPath: null, slug: "sample" },
-        "markdown",
         "",
       );
     } finally {
@@ -224,7 +240,10 @@ describe("evidence-detail.js verse block", () => {
       ),
       markup,
     );
-    assert.ok(!cleaned.includes("[figure"), cleaned);
-    assert.ok(cleaned.includes("Before."), cleaned);
+    assert.ok(!cleaned.blocks.some((block) => block.type === "figure"), cleaned);
+    assert.deepEqual(
+      cleaned.blocks.map((block) => block.content[0].text),
+      ["Before.", "After."],
+    );
   });
 });

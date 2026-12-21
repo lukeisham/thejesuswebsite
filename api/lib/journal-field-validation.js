@@ -1,5 +1,5 @@
 // Shared body validation for the journal article routes: the rich-text
-// body and its format marker, abstract, strength,
+// document body, abstract, strength,
 // footnotes, the slug, and a typed check of each other writable column.
 // Called by the POST and PUT handlers in routes/essays.js,
 // routes/responses.js and routes/historiography.js (API-4: validate before the
@@ -38,23 +38,21 @@ const HISTORIOGRAPHY_PERIODS = [
 
 // Spec kinds: text and int accept null (they clear the column); flag is a
 // 0/1 column that has a default, so it never takes null. `abstract` is
-// checked separately for its length limit. A richtext body is checked
-// with its `<field>_format` marker by lib/rich-text-document.js: a
-// document body only through the schema validator, a markdown string
-// only under the markdown marker. The `<field>_plain` shadow is never
-// accepted from the client; the models derive it on save.
+// checked separately for its length limit. A richtext body is a
+// document, checked by lib/rich-text-document.js through the schema
+// validator; a `<field>_format` key is refused there. The
+// `<field>_plain` shadow is never accepted from the client; the
+// models derive it on save.
 const FLAG = { kind: "flag" };
 const TEXT = { kind: "text" };
 const INT = { kind: "int" };
 const RICHTEXT = { kind: "richtext" };
-const BODY_FORMAT = { kind: "body-format" };
 
 const ESSAY_COLUMNS = {
   essay_thumbnail: TEXT,
   essay_thumbnail_alt: TEXT,
   essay_title: TEXT,
   essay_content: RICHTEXT,
-  essay_content_format: BODY_FORMAT,
   essay_author: TEXT,
   essay_date: TEXT,
   essay_publisher: TEXT,
@@ -72,7 +70,6 @@ const RESPONSE_COLUMNS = {
   challenge_id: INT,
   response_title: TEXT,
   response_content: RICHTEXT,
-  response_content_format: BODY_FORMAT,
   response_author: TEXT,
   response_date: TEXT,
   response_publisher: TEXT,
@@ -116,7 +113,9 @@ function checkSlug(value, storedSlug) {
 }
 
 function checkColumn(field, value, spec, data = {}) {
-  if (value === undefined) return null;
+  // A richtext field is checked even when absent, so a lone
+  // `<field>_format` key is refused instead of passing unseen.
+  if (value === undefined && spec.kind !== "richtext") return null;
   const invalid = { field, errorDef: ERRORS.INVALID_BODY_FIELD, extra: {} };
   switch (spec.kind) {
     case "text":
@@ -128,10 +127,6 @@ function checkColumn(field, value, spec, data = {}) {
       return { field, errorDef: ERRORS.INVALID_NUMERIC_PARAM, extra: { received: value } };
     case "enum":
       return value === null || spec.values.includes(value) ? null : invalid;
-    case "body-format":
-      // The marker itself is checked with its body below; here only its
-      // own shape matters, and it never takes null.
-      return value === "markdown" || value === "document" ? null : invalid;
     case "richtext": {
       const problem = validateBodyField(data, field);
       return problem

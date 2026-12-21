@@ -252,15 +252,19 @@ describe("public routes return published posts only", () => {
 });
 
 describe("PUT /blog-posts/:id clears a field sent as null", () => {
-  test("PUT with blog_content null clears the stored content", async () => {
+  test("PUT with blog_content null clears the stored content to the empty document", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/blog-posts",
-      body: { slug: "null-clear", blog_content: "Body text", metadata_keywords: "a, b" },
+      body: {
+        slug: "null-clear",
+        blog_content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Body text" }] }] },
+        metadata_keywords: "a, b",
+      },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
-    assert.equal(created.body.blog_content, "Body text");
+    assert.equal(created.body.blog_content_plain, "Body text");
 
     const cleared = await request(createApp(), {
       method: "PUT",
@@ -269,7 +273,11 @@ describe("PUT /blog-posts/:id clears a field sent as null", () => {
       headers: { cookie: authCookie() },
     });
     assert.equal(cleared.status, 200);
-    assert.equal(cleared.body.blog_content, null);
+    assert.deepStrictEqual(JSON.parse(cleared.body.blog_content), {
+      version: 1,
+      blocks: [{ type: "paragraph", content: [] }],
+    });
+    assert.equal(cleared.body.blog_content_plain, "");
   });
 });
 
@@ -281,7 +289,6 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
       body: {
         slug: "rich-version",
         blog_content: { version: 2, blocks: [] },
-        blog_content_format: "document",
       },
       headers: { cookie: authCookie() },
     });
@@ -290,11 +297,11 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     assert.equal(result.body.error.context.field, "blog_content.version");
   });
 
-  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+  test("PUT sending only a format key returns 400 E-INPUT-051", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/blog-posts",
-      body: { slug: "rich-format", blog_content: "Markdown words." },
+      body: { slug: "rich-format", blog_content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }] } },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
@@ -307,7 +314,7 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     });
     assert.equal(result.status, 400);
     assert.equal(result.body.error.code, "E-INPUT-051");
-    assert.equal(result.body.error.context.field, "blog_content");
-    assert.match(result.body.error.context.reason, /format change without a body/);
+    assert.equal(result.body.error.context.field, "blog_content_format");
+    assert.match(result.body.error.context.reason, /is not accepted/);
   });
 });

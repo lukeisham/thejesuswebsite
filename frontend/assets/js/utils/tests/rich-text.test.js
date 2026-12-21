@@ -199,7 +199,7 @@ describe("utils/rich-text rendering", () => {
 
   test("a non-document or wrong version renders nothing", async () => {
     const { renderRichText, parseRichTextDocument } = await import(MODULE);
-    assert.equal(renderRichText("## markdown, not a document"), "");
+    assert.equal(renderRichText("## Heading, not a document"), "");
     assert.equal(renderRichText({ version: 2, blocks: [] }), "");
     assert.deepEqual(
       parseRichTextDocument(JSON.stringify(doc(para(text("x"))))),
@@ -224,19 +224,28 @@ describe("utils/rich-text rendering", () => {
     assert.equal(cleaned.blocks.length, 2);
   });
 
-  test("bodyFromRecord reads the declared format and plain shadow", async () => {
+  test("bodyFromRecord reads the document value and plain shadow", async () => {
     const { bodyFromRecord } = await import(MODULE);
     const record = {
       body: '{"version":1,"blocks":[]}',
-      essay_content_format: "document",
       essay_content_plain: "Words.",
     };
     assert.deepEqual(bodyFromRecord(record, "essay_content", ["body"]), {
       value: '{"version":1,"blocks":[]}',
-      format: "document",
       plain: "Words.",
     });
-    assert.equal(bodyFromRecord({}, "essay_content", ["body"]).format, null);
+    assert.deepEqual(bodyFromRecord({}, "essay_content", ["body"]), {
+      value: null,
+      plain: null,
+    });
+    assert.deepEqual(
+      bodyFromRecord(
+        { essay_content: { version: 1, blocks: [] }, body_plain: "Alias." },
+        "essay_content",
+        ["body"],
+      ),
+      { value: { version: 1, blocks: [] }, plain: "Alias." },
+    );
   });
 });
 

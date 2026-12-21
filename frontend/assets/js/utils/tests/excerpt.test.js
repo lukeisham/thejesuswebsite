@@ -6,10 +6,29 @@ const assert = require("node:assert/strict");
 const MODULE = "../excerpt.js";
 
 describe("utils/excerpt", () => {
-  test("strips the video shortcode and keeps the prose", async () => {
+  test("a video block contributes no card text and the prose stays", async () => {
     const { renderExcerpt } = await import(MODULE);
-    const body = 'Before.\n\n[video id="abc_DEF-123" title="An invented talk"]\n\nAfter **this**.';
+    const body = {
+      version: 1,
+      blocks: [
+        { type: "paragraph", content: [{ type: "text", text: "Before." }] },
+        { type: "video", videoId: "abc_DEF-123", title: "An invented talk" },
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "After " },
+            { type: "text", text: "this", marks: [{ type: "bold" }] },
+            { type: "text", text: "." },
+          ],
+        },
+      ],
+    };
     assert.equal(renderExcerpt(body, 100), "Before. After <strong>this</strong>.");
+  });
+
+  test("a string that is not a document gives no excerpt", async () => {
+    const { renderExcerpt } = await import(MODULE);
+    assert.equal(renderExcerpt("## Heading\n\nWords **bold**.", 100), "");
   });
 
   test("returns an empty string for a missing body", async () => {
@@ -18,7 +37,7 @@ describe("utils/excerpt", () => {
   });
 });
 
-describe("utils/excerpt: stated body forms", () => {
+describe("utils/excerpt: document and plain shadow", () => {
   test("a plain-text shadow is escaped and truncated with no syntax stripping", async () => {
     const { renderExcerpt } = await import(MODULE);
     assert.equal(
@@ -50,7 +69,7 @@ describe("utils/excerpt: stated body forms", () => {
       "A <strong>bold</strong> claim.",
     );
     assert.equal(
-      renderExcerpt(JSON.stringify(document), 100, { format: "document" }),
+      renderExcerpt(JSON.stringify(document), 100),
       "A <strong>bold</strong> claim.",
     );
   });

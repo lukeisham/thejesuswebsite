@@ -54,7 +54,6 @@ const ALL_COLUMNS =
   [
     "id",
     ...WRITABLE_COLUMNS,
-    "blog_content_format",
     "blog_content_plain",
     "hero_image",
     "hero_image_alt",
@@ -67,9 +66,9 @@ const ALL_COLUMNS =
 
 // Public list rows carry only what the list cards render. The excerpt
 // source is a bounded prefix of the plain-text shadow, never a truncated
-// raw body: a truncated document is invalid JSON and a truncated markdown
-// body leaks syntax into the card. The full body, its format marker and
-// the whole shadow are only on the detail read (SR-3, API-8).
+// raw body: a truncated document is invalid JSON and leaks syntax into
+// the card. The full body and the whole shadow are only on the detail
+// read (SR-3, API-8).
 const LIST_EXCERPT_SOURCE_CHARS = 1500;
 const LIST_COLUMNS = [
   ...[
@@ -77,7 +76,6 @@ const LIST_COLUMNS = [
     "slug",
     "blog_title",
     "blog_date",
-    "blog_content_format",
   ].map((column) => `blog_posts.${column}`),
   `SUBSTR(blog_posts.blog_content_plain, 1, ${LIST_EXCERPT_SOURCE_CHARS}) AS blog_content_plain`,
   ...[

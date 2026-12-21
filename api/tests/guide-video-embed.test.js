@@ -15,8 +15,8 @@ const MODULE = "frontend/assets/js/utils/video-embed.js";
 const EXCERPT = "frontend/assets/js/utils/excerpt.js";
 const STYLESHEET = "/assets/css/components/video-embed.css";
 const POLICY_FILES = ["deploy/nginx-http.conf", "api/middleware/security-headers.js"];
-// Row 3: the only scripts that may embed videos, in the order the scan finds them.
-const CALLERS = ["frontend/assets/js/blog-detail.js", "frontend/assets/js/collection-detail.js"];
+// Row 3: the only script that may embed videos from a plain description.
+const CALLERS = ["frontend/assets/js/collection-detail.js"];
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
 
@@ -30,8 +30,11 @@ function filesUnder(rel, extension) {
 const allowsPlayer = (text) =>
   /"default-src [^"]*; frame-src https:\/\/www\.youtube-nocookie\.com;[^"]*"/.test(text);
 
-/** Row 2: excerpt.js holds a replace for the video marker. */
-const stripsShortcode = (text) => text.includes("text.replace(/\\[video [^\\]]*\\]/g");
+/** Row 2: excerpt.js reads a document or its plain shadow only. */
+const documentExcerptOnly = (text) =>
+  text.includes("parseRichTextDocument(body)") &&
+  text.includes("options.plain") &&
+  !text.includes("[video");
 
 /** Row 3: scripts, other than the module, that name embedVideos. */
 const callersIn = (files) =>
@@ -58,12 +61,12 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     }
   });
 
-  test("row 2: list summaries strip the shortcode", () => {
-    assert.ok(stripsShortcode(read(EXCERPT)), `${GUIDE} row 2: ${EXCERPT} does not strip [video].`);
+  test("row 2: excerpts read a document or its plain shadow", () => {
+    assert.ok(documentExcerptOnly(read(EXCERPT)), `${GUIDE} row 2: ${EXCERPT} is not document-or-shadow only.`);
   });
 
   test("row 3: only the listed scripts embed videos", () => {
-    assert.deepEqual(callersIn(scripts), CALLERS, `${GUIDE} row 3: only blog and collection pages call embedVideos.`);
+    assert.deepEqual(callersIn(scripts), CALLERS, `${GUIDE} row 3: only the collection page calls embedVideos.`);
   });
 
   test("row 4: each page with a caller links the stylesheet", () => {
@@ -84,8 +87,9 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!allowsPlayer('"default-src \'self\'; object-src \'none\'"'));
   });
 
-  test("row 2: an excerpt builder without the replace is rejected", () => {
-    assert.ok(!stripsShortcode("text = text.replace(/\\[figure[^\\]]*\\]/g, '');"));
+  test("row 2: an excerpt builder that strips a video marker is rejected", () => {
+    assert.ok(!documentExcerptOnly(
+      "parseRichTextDocument(body); options.plain; text.replace(/\\[video [^\\]]*\\]/g, '');"));
   });
 
   test("row 3: a second caller is reported", () => {
@@ -94,7 +98,7 @@ describe(`${GUIDE} each scan can fail`, () => {
   });
 
   test("row 4: a page with a caller and no stylesheet is reported", () => {
-    const sample = [["frontend/x.html", '<script src="/assets/js/blog-detail.js"></script>']];
+    const sample = [["frontend/x.html", '<script src="/assets/js/collection-detail.js"></script>']];
     assert.deepEqual(unstyledPages(sample), ["frontend/x.html"]);
   });
 

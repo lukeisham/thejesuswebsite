@@ -10,7 +10,7 @@
 // admin-rich-text-table.js and admin-rich-text-paste.js, then this file.
 // A missing or version-mismatched library, a missing table/paste helper, or
 // a value that does not map shows a visible error in the field, never a
-// silent dead field or a markdown textarea fallback.
+// silent dead field or a plain-text fallback.
 //
 // Tested by: admin/tests/admin-rich-text-editor.test.js
 

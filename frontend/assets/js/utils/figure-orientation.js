@@ -7,7 +7,7 @@
  * `figure--square` class on the parent `<figure>` so the mobile `70vh`
  * portrait rule and portrait centring can target it directly.
  *
- * Called by evidence-detail.js and the [figure] renderers. The width and height
+ * Called by evidence-detail.js. The width and height
  * that classify() leaves or writes on the tag are the box that figures.css
  * reserves before load: change one, check the other
  * (setup/ARCHITECTURE/public-figures.md, row 3).

@@ -16,13 +16,12 @@ import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
 import { html, raw } from "./utils/templates.js";
 import { showToast } from "./utils/toasts.js";
-import { parseContentBody } from "./utils/content-markers.js";
-import { figureCaptionHTML, numberFigures } from "./utils/figures.js";
-import { figureTagSize } from "./utils/figure-shortcodes.js";
+import { figureCaptionHTML, figureTagSize } from "./utils/figures.js";
 import { formatMlaCitation } from "./utils/mla.js";
 import {
   bodyFromRecord,
   hydrateRichTextVideos,
+  renderRichText,
   richTextPlainText,
 } from "./utils/rich-text.js";
 
@@ -179,35 +178,22 @@ function renderBodyContent(challenge) {
     return;
   }
 
-  // The hero picture and the body figures share one Fig. N sequence: a
-  // document body starts numbering after the hero, and the hero takes
-  // Fig. 1 below; the markdown path numbers the whole container at once.
+  // The hero picture and the body figures share one Fig. N sequence: the
+  // body starts numbering after the hero, and the hero takes Fig. 1 below.
   const hasHero = Boolean(challenge.challenge_picture);
-  $body.innerHTML = parseContentBody(body.value, {
-    format: body.format,
+  $body.innerHTML = renderRichText(body.value, {
     figureNumberStart: hasHero ? 2 : 1,
     mlaSources: challenge.mla_sources || [],
     identifiers: challenge.identifiers || [],
     citationStyle: "superscript",
-    useMarkdown: true,
   });
   hydrateRichTextVideos($body);
 
-  if (body.format === "document") {
-    if (hasHero) numberHeroFigure();
-    return;
-  }
-  // numberFigures runs over #challenge-content (not just #challenge-body) so
-  // the picture — rendered just above, inside the same container — and any
-  // inline [figure] shortcodes in the body share one continuous Fig. N
-  // sequence. numberFigures resets its counter on every call, so calling it
-  // separately on #challenge-picture as well would restart the body's
-  // figures at Fig. 1 too.
-  numberFigures($content);
+  if (hasHero) numberHeroFigure();
 }
 
-// The hero picture is Fig. 1 of the shared sequence on a document body,
-// whose figures the renderer numbers from 2.
+// The hero picture is Fig. 1 of the shared sequence; the renderer numbers
+// the body's figures from 2.
 function numberHeroFigure() {
   const figure = $picture?.querySelector("figure");
   if (!figure || figure.querySelector(".fig-number")) return;
@@ -337,11 +323,7 @@ function applySEO(challenge) {
     : `${typeLabel} — The Jesus Website`;
 
   const summary = bodyFromRecord(challenge, "challenge_summary", ["summary"]);
-  const summaryText =
-    summary.plain ??
-    (summary.format === "document"
-      ? richTextPlainText(summary.value)
-      : summary.value);
+  const summaryText = summary.plain ?? richTextPlainText(summary.value);
   const description = summaryText
     ? truncateText(summaryText, 160)
     : `A ${typeLabel.toLowerCase()} from The Jesus Website.`;

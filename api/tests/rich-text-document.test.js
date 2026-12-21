@@ -9,7 +9,6 @@ const {
   parseDocument,
   serialiseDocument,
   plainText,
-  plainTextFromMarkdown,
   findBrokenAtomics,
   validateBodyField,
   applyRichTextFields,
@@ -317,33 +316,6 @@ describe("plainText", () => {
   });
 });
 
-describe("plainTextFromMarkdown", () => {
-  test("markdown syntax and markers leave clean text, tables keep cells", () => {
-    const markdown = [
-      "## Head",
-      "",
-      "A **bold** claim[mla:7] with a note[fn:1].",
-      "",
-      "| A | B |",
-      "|---|---|",
-      "| x | y |",
-      "",
-      '[figure src="/a.webp" caption="Cap"]',
-    ].join("\n");
-    assert.equal(
-      plainTextFromMarkdown(markdown, { footnotes: [{ content: "Note." }] }),
-      "Head\n\nA bold claim with a note [Note.].\n\nA B\nx y\n\nCap",
-    );
-  });
-
-  test("a plain-with-markers body reads no markdown and keeps line breaks", () => {
-    assert.equal(
-      plainTextFromMarkdown("Line **one**\nline two", { markdown: false }),
-      "Line **one**\nline two",
-    );
-  });
-});
-
 describe("findBrokenAtomics", () => {
   test("unlinked MLA and identifier nodes are named by path", () => {
     const broken = findBrokenAtomics(
@@ -358,82 +330,94 @@ describe("findBrokenAtomics", () => {
 });
 
 describe("validateBodyField and applyRichTextFields", () => {
-  test("a markdown string under a document marker is refused", () => {
-    const problem = validateBodyField(
-      { blog_content: "**md**", blog_content_format: "document" },
-      "blog_content",
-    );
+  test("a non-document string is refused naming the field", () => {
+    const problem = validateBodyField({ blog_content: "**md**" }, "blog_content");
     assert.equal(problem.field, "blog_content");
     assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
   });
 
-  test("a document under a markdown marker is refused", () => {
-    const problem = validateBodyField(
-      { blog_content: emptyDocument(), blog_content_format: "markdown" },
-      "blog_content",
+  test("a format key is refused naming that key, with or without a body", () => {
+    assert.equal(
+      validateBodyField(
+        { blog_content: emptyDocument(), blog_content_format: "document" },
+        "blog_content",
+      ).field,
+      "blog_content_format",
     );
-    assert.equal(problem.errorDef, ERRORS.INVALID_RICH_TEXT_DOCUMENT);
-  });
-
-  test("absent fields and a plain markdown body pass", () => {
-    assert.equal(validateBodyField({}, "blog_content"), null);
-    assert.equal(validateBodyField({ blog_content: "**md**" }, "blog_content"), null);
     assert.equal(
       validateBodyField({ blog_content_format: "bogus" }, "blog_content").field,
       "blog_content_format",
     );
   });
 
-  test("a document save stores JSON, marker and derived shadow, ignoring client plain", () => {
+  test("absent, null and empty fields pass; a document and its JSON text pass", () => {
+    assert.equal(validateBodyField({}, "blog_content"), null);
+    assert.equal(validateBodyField({ blog_content: null }, "blog_content"), null);
+    assert.equal(validateBodyField({ blog_content: "" }, "blog_content"), null);
+    assert.equal(validateBodyField({ blog_content: FULL }, "blog_content"), null);
+    assert.equal(
+      validateBodyField({ blog_content: JSON.stringify(FULL) }, "blog_content"),
+      null,
+    );
+  });
+
+  test("a document save stores JSON and the derived shadow, ignoring client plain", () => {
     const row = {};
     applyRichTextFields(
       row,
-      {
-        essay_content: FULL,
-        essay_content_format: "document",
-        essay_content_plain: "client supplied",
-      },
+      { essay_content: FULL, essay_content_plain: "client supplied" },
       ["essay_content"],
     );
-    assert.equal(row.essay_content_format, "document");
+    assert.equal("essay_content_format" in row, false);
     assert.deepStrictEqual(JSON.parse(row.essay_content), FULL);
     assert.equal(row.essay_content_plain, plainText(FULL));
   });
 
-  test("a markdown save derives a clean shadow", () => {
+  test("a document sent as JSON text stores the normalised document", () => {
     const row = {};
-    applyRichTextFields(row, { essay_content: "## Head\n\n**Bold**." }, ["essay_content"]);
-    assert.equal(row.essay_content_format, "markdown");
-    assert.equal(row.essay_content_plain, "Head\n\nBold.");
+    applyRichTextFields(
+      row,
+      { essay_content: JSON.stringify(FULL) },
+      ["essay_content"],
+    );
+    assert.deepStrictEqual(JSON.parse(row.essay_content), FULL);
+    assert.equal(row.essay_content_plain, plainText(FULL));
   });
 
-  test("an untouched field keeps its stored format and shadow", () => {
+  test("a non-document string save is refused naming the field", () => {
+    assert.throws(
+      () =>
+        applyRichTextFields({}, { essay_content: "## Head\n\n**Bold**." }, [
+          "essay_content",
+        ]),
+      (error) => error.code === "E-INPUT-051" && error.field === "essay_content",
+    );
+  });
+
+  test("an untouched field keeps its stored body and shadow", () => {
     const row = { essay_title: "New" };
     applyRichTextFields(row, { essay_title: "New" }, ["essay_content"], {
-      essay_content_format: "document",
       essay_content_plain: "old",
     });
     assert.deepStrictEqual(row, { essay_title: "New" });
   });
 
-  test("a format change without a body is refused", () => {
+  test("a format key without a body is refused naming that key", () => {
     assert.throws(
       () =>
         applyRichTextFields({}, { essay_content_format: "document" }, ["essay_content"], {
-          essay_content_format: "markdown",
+          essay_content_plain: "old",
         }),
-      (error) => error.code === "E-INPUT-051",
+      (error) =>
+        error.code === "E-INPUT-051" && error.field === "essay_content_format",
     );
   });
 
   test("clearing a document body stores the empty document", () => {
     const row = {};
-    applyRichTextFields(
-      row,
-      { essay_content: null, essay_content_format: "document" },
-      ["essay_content"],
-      { essay_content_format: "document" },
-    );
+    applyRichTextFields(row, { essay_content: null }, ["essay_content"], {
+      essay_content_plain: "old",
+    });
     assert.deepStrictEqual(JSON.parse(row.essay_content), emptyDocument());
     assert.equal(row.essay_content_plain, "");
   });

@@ -5,6 +5,12 @@ process.env.DB_PATH = ":memory:";
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const fs = require("fs");
 const path = require("path");
 
@@ -262,14 +268,14 @@ describe("timeline: getTimelineNodes", () => {
     insertEvidence({
       title: "Later",
       slug: "later-node",
-      description: "Long text",
+      description: doc("Long text"),
       timeline_era: "PassionWeek",
       timeline_period: "PassionFridayDeath",
     });
     insertEvidence({
       title: "Earlier",
       slug: "earlier-node",
-      description: "Long text",
+      description: doc("Long text"),
       timeline_era: "Life",
       timeline_period: "LifeBaptism",
       timeline_offset_x: 0.2,

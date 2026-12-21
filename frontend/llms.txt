@@ -56,24 +56,18 @@ back to the raw JSON API described below.
 ## Body format
 
 Essay, response, historiography, challenge and blog bodies, challenge
-summaries and evidence descriptions carry a declared format. Each body
-field `<field>` (for example `essay_content`, `blog_content`,
-`challenge_body`, `challenge_summary`, `description`) arrives with
-`<field>_format` and `<field>_plain`:
+summaries and evidence descriptions are version-1 structured documents.
+Each body field `<field>` (for example `essay_content`, `blog_content`,
+`challenge_body`, `challenge_summary`, `description`) is
+`{"version": 1, "blocks": [...]}` (paragraph, heading, pull-quote,
+blockquote, list, figure, video and table blocks; bold, italic,
+highlight and link marks; atomic MLA, footnote and identifier nodes).
+It is not HTML. Each body field also arrives with `<field>_plain`, the
+body's plain-text form, for reading, search and excerpts. Prefer it
+when you only need the words.
 
-- `<field>_format: "document"` — `<field>` is a version-1 structured
-  document, `{"version": 1, "blocks": [...]}` (paragraph, heading,
-  pull-quote, blockquote, list, figure, video and table blocks; bold,
-  italic, highlight and link marks; atomic MLA, footnote and identifier
-  nodes). It is not HTML and not markdown.
-- `<field>_format: "markdown"` — a legacy markdown body not yet
-  converted, present only during the transition.
-- `<field>_plain` — the body's plain-text form, for reading, search and
-  excerpts. Prefer it when you only need the words.
-
-Read the format from the marker; do not guess it from the content. The
-MCP tools `getEssayBySlug` and `getBlogPostBySlug` return the same
-stated form, with a document body as a JSON object.
+The MCP tools `getEssayBySlug` and `getBlogPostBySlug` return the body
+as a JSON object.
 
 ## Public read-only JSON API
 

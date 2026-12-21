@@ -144,17 +144,17 @@ AdminEditorUtils.wireAutoSlug = function (titleInput, slugInput) {
 
 /**
  * Build the "Images" card (title + mount point) and mount
- * AdminFigureCaptions into it, tracking the given content textarea. Shared
+ * AdminFigureCaptions into it, tracking the editor's figure nodes. Shared
  * so every editor calls one line instead of hand-rolling the same card
  * markup (SR-4) — mirrors mountMlaPanel's shape below.
  *
  * @param {HTMLElement} containerEl  element to append the Images card to
- * @param {string|{editor: object}} textareaIdOrOpts
- *   id of the content textarea to track, or {editor} with the rich-text
- *   editor handle whose figure nodes the panel edits
+ * @param {{editor: object}} opts
+ *   {editor} with the rich-text editor handle whose figure nodes the
+ *   panel edits
  * @returns {{rescan: function}|null} the mounted AdminFigureCaptions panel
  */
-AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaIdOrOpts) {
+AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, opts) {
   if (!containerEl) {
     console.warn(
       "AdminEditorUtils.mountFigureCaptionsPanel: containerEl is required.",
@@ -195,9 +195,7 @@ AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaIdOrO
 
   containerEl.appendChild(imagesCard);
 
-  var panelOpts = typeof textareaIdOrOpts === "string"
-    ? { textareaId: textareaIdOrOpts }
-    : textareaIdOrOpts || {};
+  var panelOpts = opts || {};
   return AdminFigureCaptions.mount(imagesMount, panelOpts);
 };
 

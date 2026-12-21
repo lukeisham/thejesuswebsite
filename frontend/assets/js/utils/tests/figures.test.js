@@ -5,27 +5,27 @@
 const { test, describe, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 
-let figureAltText;
 let figureCaptionHTML;
+let figureTagSize;
 let numberFigures;
 
 before(async () => {
-  ({ figureAltText, figureCaptionHTML, numberFigures } = await import(
+  ({ figureCaptionHTML, figureTagSize, numberFigures } = await import(
     "../figures.js"
   ));
 });
 
-describe("figureAltText", () => {
-  test("a stored alt wins, including an explicitly blank one", () => {
-    assert.equal(figureAltText({ alt: "Alt", caption: "Cap" }), "Alt");
-    assert.equal(figureAltText({ alt: "", caption: "Cap" }), "");
+describe("figureTagSize", () => {
+  test("a standard figure takes the stored size", () => {
+    assert.deepEqual(figureTagSize(1440, 810, true), { width: 1440, height: 810, stored: true });
   });
 
-  test("only an absent alt falls back to the caption", () => {
-    assert.equal(figureAltText({ alt: null, caption: "Cap" }), "Cap");
-    assert.equal(figureAltText({ caption: "Cap" }), "Cap");
-    assert.equal(figureAltText({ alt: null, caption: null }), "");
-    assert.equal(figureAltText({}), "");
+  test("another figure keeps the 720px width and the picture's shape", () => {
+    assert.deepEqual(figureTagSize(640, 960, false), { width: 720, height: 1080, stored: false });
+  });
+
+  test("no size gives 720x480", () => {
+    assert.deepEqual(figureTagSize(null, null, true), { width: 720, height: 480, stored: false });
   });
 });
 

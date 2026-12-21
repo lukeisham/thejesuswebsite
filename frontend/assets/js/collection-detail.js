@@ -71,14 +71,12 @@ function renderDescription(description) {
 }
 
 function evidenceItem(record) {
-  // An evidence description may be a document; its plain-text shadow is
-  // the excerpt source, never the document JSON. renderExcerpt escapes
+  // An evidence description is a document; its plain-text shadow is the
+  // excerpt source where the record carries one. renderExcerpt escapes
   // the text itself, so raw() keeps it from a second escape.
   const excerpt = record.description_plain
     ? renderExcerpt(record.description_plain, EXCERPT_LENGTH, { plain: true })
-    : renderExcerpt(record.description, EXCERPT_LENGTH, {
-        format: record.description_format || null,
-      });
+    : renderExcerpt(record.description, EXCERPT_LENGTH);
   return html`<li class="collection-evidence__item">
     <a href="/evidence/${encodeURIComponent(record.slug)}">${record.title}</a>
     ${excerpt ? html`<p>${raw(excerpt)}</p>` : ""}

@@ -7,6 +7,12 @@ process.env.DB_PATH = ":memory:";
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const fs = require("fs");
 const path = require("path");
 
@@ -335,7 +341,7 @@ describe("essays: composite CRUD", () => {
       slug: "normalized-essay",
       essay_title: "The Title",
       essay_author: "The Author",
-      essay_content: "The Body",
+      essay_content: doc("The Body"),
       metadata_keywords: "one, two, three",
       published_draft: 1,
     });
@@ -352,7 +358,8 @@ describe("essays: composite CRUD", () => {
     assert.equal(item.metadata_keywords, undefined);
 
     const detail = essayModel.getDetailBySlug("normalized-essay");
-    assert.equal(detail.body, "The Body");
+    assert.equal(detail.body_plain, "The Body");
+    assert.equal(JSON.parse(detail.body).version, 1);
     assert.deepEqual(detail.keywords, ["one", "two", "three"]);
   });
 
@@ -362,7 +369,7 @@ describe("essays: composite CRUD", () => {
       slug: "normalized-detail-essay",
       essay_title: "Detail Title",
       essay_author: "Detail Author",
-      essay_content: "Detail Body",
+      essay_content: doc("Detail Body"),
       published_draft: 1,
       mla_source_ids: [mlaId],
     });
@@ -371,7 +378,7 @@ describe("essays: composite CRUD", () => {
 
     assert.equal(detail.title, "Detail Title");
     assert.equal(detail.author, "Detail Author");
-    assert.equal(detail.body, "Detail Body");
+    assert.equal(detail.body_plain, "Detail Body");
     assert.equal(detail.bibliography.length, 1);
     assert.equal(detail.mla_sources.length, 1);
     assert.equal(detail.mla_sources[0].id, mlaId);
@@ -382,7 +389,7 @@ describe("essays: composite CRUD", () => {
       slug: "admin-raw-essay",
       essay_title: "Admin Title",
       essay_author: "Admin Author",
-      essay_content: "Admin Body",
+      essay_content: doc("Admin Body"),
       published_draft: 0,
     });
 
@@ -390,7 +397,7 @@ describe("essays: composite CRUD", () => {
 
     assert.equal(admin.essay_title, "Admin Title");
     assert.equal(admin.essay_author, "Admin Author");
-    assert.equal(admin.essay_content, "Admin Body");
+    assert.equal(admin.essay_content_plain, "Admin Body");
     assert.equal(admin.title, undefined);
   });
 
@@ -622,7 +629,7 @@ describe("historiography: composite CRUD", () => {
       slug: "normalized-hist",
       essay_title: "The Title",
       essay_author: "The Author",
-      essay_content: "The Body",
+      essay_content: doc("The Body"),
       metadata_keywords: "one, two, three",
       published_draft: 1,
       historiography_period: "third-quest",
@@ -643,7 +650,8 @@ describe("historiography: composite CRUD", () => {
     assert.equal(item.historiography_period, "third-quest");
 
     const detail = historiographyModel.getDetailBySlug("normalized-hist");
-    assert.equal(detail.body, "The Body");
+    assert.equal(detail.body_plain, "The Body");
+    assert.equal(JSON.parse(detail.body).version, 1);
     assert.deepEqual(detail.keywords, ["one", "two", "three"]);
   });
 
@@ -653,7 +661,7 @@ describe("historiography: composite CRUD", () => {
       slug: "normalized-detail-hist",
       essay_title: "Detail Title",
       essay_author: "Detail Author",
-      essay_content: "Detail Body",
+      essay_content: doc("Detail Body"),
       published_draft: 1,
       mla_source_ids: [mlaId],
     });
@@ -664,7 +672,7 @@ describe("historiography: composite CRUD", () => {
 
     assert.equal(detail.title, "Detail Title");
     assert.equal(detail.author, "Detail Author");
-    assert.equal(detail.body, "Detail Body");
+    assert.equal(detail.body_plain, "Detail Body");
     assert.equal(detail.bibliography.length, 1);
     assert.equal(detail.mla_sources.length, 1);
     assert.equal(detail.mla_sources[0].id, mlaId);
@@ -876,13 +884,13 @@ describe("journal article fields: response strength", () => {
       published_draft: 1,
       response_title: "A title",
       response_author: "An author",
-      response_content: "Body text.",
+      response_content: doc("Body text."),
       metadata_keywords: "one, two",
     });
     const detail = responseModel.getDetailBySlug("public-names");
     assert.equal(detail.title, "A title");
     assert.equal(detail.author, "An author");
-    assert.equal(detail.body, "Body text.");
+    assert.equal(detail.body_plain, "Body text.");
     assert.deepEqual(detail.keywords, ["one", "two"]);
     assert.deepEqual(detail.bibliography, detail.mla_sources);
     assert.equal(detail.response_title, "A title");

@@ -2,8 +2,8 @@
  * Renders a version-1 structured body document to safe HTML, and derives
  * its plain text and footnote list. The document is the storage contract
  * between the admin editor and this public renderer: no editor library,
- * library HTML or library model reaches the frontend. content-markers.js
- * calls it for document bodies, footnotes.js reads its footnote list, and
+ * library HTML or library model reaches the frontend. The detail pages
+ * call it for their bodies, footnotes.js reads its footnote list, and
  * verse-links.js links the verses in each text node.
  *
  * Every text run, caption, alt text and attribute is escaped here (JS-6).
@@ -17,8 +17,7 @@
 
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
-import { figureTagSize } from "./figure-shortcodes.js";
-import { figureCaptionHTML } from "./figures.js";
+import { figureCaptionHTML, figureTagSize } from "./figures.js";
 import { linkVerseReferences } from "./verse-links.js";
 
 // Also used by the identifiers panel in evidence-detail.js.
@@ -29,8 +28,7 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 /**
  * Read a stored document value: the parsed object, or its JSON text form.
- * Returns null for anything that is not a version-1 document, so callers
- * never guess a format from content.
+ * Returns null for anything that is not a version-1 document.
  *
  * @param {*} value
  * @returns {{version: 1, blocks: Array<object>}|null}
@@ -51,16 +49,15 @@ export function parseRichTextDocument(value) {
 }
 
 /**
- * The body value, declared format and plain-text shadow of one record
- * field, e.g. bodyFromRecord(essay, "essay_content", ["body"]) reads
- * essay_content / essay_content_format / essay_content_plain and falls
- * back to the normalised `body` alias the API also serves. The format is
- * taken from the record only; it is never guessed from the value.
+ * The document value and plain-text shadow of one record field, e.g.
+ * bodyFromRecord(essay, "essay_content", ["body"]) reads essay_content /
+ * essay_content_plain and falls back to the normalised `body` alias the
+ * API also serves.
  *
  * @param {object} record
  * @param {string} field - Stored body field name.
  * @param {string[]} [aliases] - Normalised field names for the same body.
- * @returns {{value: *, format: (string|null), plain: (string|null)}}
+ * @returns {{value: *, plain: (string|null)}}
  */
 export function bodyFromRecord(record, field, aliases = []) {
   const source = record && typeof record === "object" ? record : {};
@@ -73,15 +70,12 @@ export function bodyFromRecord(record, field, aliases = []) {
       }
     }
   }
-  let format = source[`${field}_format`];
   let plain = source[`${field}_plain`];
   for (const alias of aliases) {
-    if (format === undefined || format === null) format = source[`${alias}_format`];
     if (plain === undefined || plain === null) plain = source[`${alias}_plain`];
   }
   return {
     value: value ?? null,
-    format: typeof format === "string" && format ? format : null,
     plain: typeof plain === "string" ? plain : null,
   };
 }
@@ -479,8 +473,7 @@ export function renderRichTextFigure(node, options = {}) {
   const caption = textOf(node.caption);
   const credit = textOf(node.credit);
   // An absent alt and an explicitly blank alt both render no alt text: the
-  // insert flow copies the registry alt into the node, and
-  // conversion stamps alt where a caption doubled as alt, so the caption
+  // insert flow copies the registry alt into the node, and the caption
   // never stands in for it here (the two have different jobs).
   const alt = textOf(node.alt);
   let figureClass = "";
@@ -515,9 +508,9 @@ function renderFigure(block, context) {
   return html;
 }
 
-// Click-to-play, as utils/video-embed.js builds for the shortcode form:
-// nothing is requested from YouTube until the visitor presses the button.
-// hydrateRichTextVideos() wires the press after the HTML is in the page.
+// Click-to-play: nothing is requested from YouTube until the visitor
+// presses the button. hydrateRichTextVideos() wires the press after the
+// HTML is in the page.
 function renderVideo(block) {
   const id = block.videoId ?? block.id;
   const title = textOf(block.title);
@@ -571,12 +564,11 @@ function tableRows(block) {
   );
 }
 
-// A stored colwidth is one width per spanned column: percentages from
-// the markdown converter (a spanned subset sums to at most 100) or
-// pixels from the editor. The cell renders the sum of its columns,
-// as a percentage when that sum is at most 100 — the scalar rule
-// below — and in pixels otherwise. A bare number or a "N%"/"Npx"
-// string is still read the same way for older stored shapes.
+// A stored colwidth is one width per spanned column: percentages (a
+// spanned subset sums to at most 100) or pixels. The cell renders the
+// sum of its columns, as a percentage when that sum is at most 100 —
+// the scalar rule below — and in pixels otherwise. A bare number or a
+// "N%"/"Npx" string is read the same way.
 function cellWidth(colwidth) {
   if (Array.isArray(colwidth)) {
     if (!colwidth.length || colwidth.some(
@@ -627,8 +619,8 @@ function renderTable(block, context) {
     if (width) styles.push(`width:${width}`);
     if (styles.length) attrs.push(`style="${styles.join(";")}"`);
     const content = asArray(cell.content);
-    // A lone paragraph renders as its inline content, matching the cell
-    // look the markdown tables have; richer cell blocks keep their tags.
+    // A lone paragraph renders as its inline content; richer cell blocks
+    // keep their tags.
     const inner =
       content.length === 1 && content[0]?.type === "paragraph"
         ? renderInline(content[0].content, context)

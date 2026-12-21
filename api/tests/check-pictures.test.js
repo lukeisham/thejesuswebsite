@@ -117,22 +117,33 @@ describe("check-pictures audit and check", () => {
     assert.equal(check.exitCode, 0);
   });
 
-  test("figure grammar and placement break the check", async () => {
+  test("an invalid figure node breaks the check", async () => {
     await writePicture("/uploads/2026/01/fig.jpg");
     pictureModel.createPicture(
       { image_path: "/uploads/2026/01/fig.jpg", alt: "Alt", content_hash: "fig" },
       db,
     );
+    const document = {
+      version: 1,
+      blocks: [
+        { type: "figure", pictureId: null, src: "/uploads/2026/01/fig.jpg", align: "centre" },
+      ],
+    };
     db.prepare(
-      "INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_format) VALUES (?, ?, ?, ?)",
-    ).run(
-      "post",
-      "Post",
-      'Inline [figure src="/uploads/2026/01/fig.jpg" align="centre"] here.',
-      "markdown",
-    );
+      "INSERT INTO blog_posts (slug, blog_title, blog_content) VALUES (?, ?, ?)",
+    ).run("post", "Post", JSON.stringify(document));
     const check = await run("check");
     assert.equal(check.counts.invalid_figures, 1);
+    assert.equal(check.exitCode, 1);
+  });
+
+  test("a body that is not a document breaks the check", async () => {
+    db.prepare(
+      "INSERT INTO blog_posts (slug, blog_title, blog_content) VALUES (?, ?, ?)",
+    ).run("post", "Post", 'Inline [figure src="/uploads/2026/01/fig.jpg"] here.');
+    const check = await run("check");
+    assert.equal(check.counts.invalid_figures, 1);
+    assert.match(check.findings.invalid_figures[0].problem, /not valid JSON/);
     assert.equal(check.exitCode, 1);
   });
 });
@@ -194,8 +205,8 @@ describe("check-pictures writing modes", () => {
       blocks: [{ type: "figure", pictureId: null, src: "/uploads/2026/01/used.jpg" }],
     };
     db.prepare(
-      "INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_format) VALUES (?, ?, ?, ?)",
-    ).run("post", "Post", JSON.stringify(document), "document");
+      "INSERT INTO blog_posts (slug, blog_title, blog_content) VALUES (?, ?, ?)",
+    ).run("post", "Post", JSON.stringify(document));
 
     const first = await run("apply", { approved: true });
     assert.deepEqual(first.changed.orphans_removed, ["/uploads/2026/01/leftover.txt"]);
@@ -214,8 +225,8 @@ describe("check-pictures writing modes", () => {
   test("an unreadable body blocks orphan cleanup", async () => {
     writeFile("/uploads/2026/01/leftover.txt");
     db.prepare(
-      "INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_format) VALUES (?, ?, ?, ?)",
-    ).run("post", "Post", "{not json", "document");
+      "INSERT INTO blog_posts (slug, blog_title, blog_content) VALUES (?, ?, ?)",
+    ).run("post", "Post", "{not json");
     const report = await run("apply", { approved: true });
     assert.equal(report.refused, true);
     assert.ok(exists("/uploads/2026/01/leftover.txt"));

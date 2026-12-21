@@ -66,7 +66,7 @@ The page scrolls smoothly to in-page anchors.
 - Upload WebP where possible.
 - Inline critical CSS only when necessary for above-the-fold content (HTML-4).
 - No external font requests. The site uses system font stacks only.
-- **Upload size**: the server (`POST /uploads`, the single upload route) resizes every image to fit inside a `1440 × 960` box. That is 2× the `720 × 480` standard figure box (§8.3.1), so images stay sharp on retina screens. A smaller image is never enlarged.
+- **Upload size**: the server (`POST /uploads`, the single upload route) resizes each JPEG, PNG and WebP image to fit inside a `1440 × 960` box, and stores a GIF untouched. That is 2× the `720 × 480` standard figure box (§8.3.1), so images stay sharp on retina screens. A smaller image is never enlarged.
 
 ### §11.3 Content structure
 
@@ -183,7 +183,7 @@ Paths under `admin/`.
 
 ### §13.3 Rich-text editor
 
-Record editors for essays, responses, historiography, blog posts, challenges and evidence mount the rich-text editor for the body field; new records and document records write documents, and an unconverted record keeps its markdown textarea under a not-yet-converted banner. Abstract, author bio and other plain fields stay plain textareas.
+Record editors for essays, responses, historiography, blog posts, challenges and evidence always mount the rich-text editor for the body field, for new and existing records alike, and saving writes a document. Abstract, author bio and other plain fields stay plain textareas.
 
 | Part | Rule |
 |---|---|

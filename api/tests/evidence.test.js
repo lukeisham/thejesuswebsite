@@ -88,7 +88,19 @@ describe("evidence: getAllPublished", () => {
     evidenceModel.create({
       title: "With Figure",
       slug: "with-figure",
-      description: '[figure src="/uploads/test.webp" caption="Test"]',
+      description: {
+        version: 1,
+        blocks: [{
+          type: "figure",
+          pictureId: null,
+          src: "/uploads/test.webp",
+          caption: "Test",
+          alt: null,
+          credit: null,
+          align: null,
+          size: null,
+        }],
+      },
       published_draft: 1,
     });
 

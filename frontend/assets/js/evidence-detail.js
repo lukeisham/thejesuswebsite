@@ -15,32 +15,21 @@ import { html, raw } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { formatDate, formatVerse } from "./utils/format.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
-import {
-  figureAltText,
-  figureCaptionHTML,
-  numberFigures,
-} from "./utils/figures.js";
+import { figureCaptionHTML, numberFigures } from "./utils/figures.js";
 import { applyFigureOrientation } from "./utils/figure-orientation.js";
 import { showToast } from "./utils/toasts.js";
 import { formatMlaCitation } from "./utils/mla.js";
 import {
-  parseContentBody,
-  getIdentifierLabel,
-  isManuscriptIdentifier,
-  manuscriptEntryHref,
-  EXTERNAL_LINK_ICON,
-} from "./utils/content-markers.js";
-import {
-  FIGURE_SHORTCODE_PATTERN,
-  figureTagSize,
-  parseFigureShortcodes,
-} from "./utils/figure-shortcodes.js";
-import {
   bodyFromRecord,
   extractRichTextFigures,
+  getIdentifierLabel,
   hydrateRichTextVideos,
+  isManuscriptIdentifier,
+  manuscriptEntryHref,
+  renderRichText,
   renderRichTextFigure,
   richTextPlainText,
+  EXTERNAL_LINK_ICON,
 } from "./utils/rich-text.js";
 
 // ─── DOM refs ───────────────────────────────────────────────────────────────
@@ -154,16 +143,14 @@ function renderDescription(item) {
   }
   if ($descSection) $descSection.hidden = false;
   if ($desc) {
-    $desc.innerHTML = parseContentBody(body.value, {
-      format: body.format,
+    $desc.innerHTML = renderRichText(body.value, {
       mlaSources: item.mla_sources || [],
       identifiers: item.identifiers || [],
       citationStyle: "superscript",
       standardFigures: true,
     });
-    // A document body numbers its own remaining figures; extracted
-    // figures are numbered in the Pictures section either way.
-    if (body.format !== "document") numberFigures($desc);
+    // The renderer numbers the description's remaining figures; extracted
+    // figures are numbered in the Pictures section.
     applyFigureOrientation($desc);
     hydrateRichTextVideos($desc);
   }
@@ -174,29 +161,24 @@ function renderDescription(item) {
  * figures, and return the description with those figures removed. Exported
  * for the page test, which reads the section markup it writes.
  *
- * @param {string|object} description - Stored description body.
+ * @param {string|object} description - Stored description document.
  * @param {string} primaryImage - Primary picture path.
  * @param {string} primaryImageAlt - Primary picture alt text.
  * @param {string} primaryImageCaption - Primary picture caption.
  * @param {{width?: number, height?: number, displayPath?: string,
  *   slug?: string}} [primarySize] - Stored size and display copy.
- * @param {string|null} [format] - Declared body format.
  * @param {string} [primaryImageCredit] - Primary picture credit.
- * @returns {string|object} The description without its figures.
+ * @returns {string|object|null} The description without its figures.
  */
-export function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, format = null, primaryImageCredit = "") {
+export function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, primaryImageCredit = "") {
   // The pictures section shows the record's primary picture, then the
-  // description's figures — [figure] shortcodes in a markdown/plain body,
-  // figure nodes in a document body. The figures are removed from the
+  // description's figure nodes. The figures are removed from the
   // returned body, so renderDescription does not draw them a second time.
   if (!$picturesSection || !$pictures) return description || "";
 
-  const isDocument = format === "document";
-  const extracted = isDocument
-    ? extractRichTextFigures(description)
-    : { figures: parseFigureShortcodes(description || ""), document: null };
+  const extracted = extractRichTextFigures(description);
   const figures = extracted.figures;
-  let cleaned = isDocument ? extracted.document : description || "";
+  const cleaned = extracted.document;
 
   if (!primaryImage && figures.length === 0) {
     $picturesSection.hidden = true;
@@ -227,8 +209,8 @@ export function renderPictures(description, primaryImage, primaryImageAlt, prima
     displayPath && hasSize
       ? ` srcset="${html`${displayPath}`} 720w, ${html`${primaryImage}`} ${Number(width)}w" sizes="(max-width: 767px) calc(100vw - 32px), 720px"`
       : "";
-  // The primary picture is the likely LCP element, so it loads eagerly; inline
-  // [figure] pictures below stay lazy.
+  // The primary picture is the likely LCP element, so it loads eagerly; the
+  // extracted figure pictures below stay lazy.
   const primaryHTML = primaryImage
     ? `<figure class="figure-standard">
         <img src="${html`${primaryImage}`}"${srcset} alt="${html`${primaryImageAlt || ""}`}" fetchpriority="high"${hasSize ? " data-stored-size" : ""} width="${hasSize ? Number(width) : 720}" height="${hasSize ? Number(height) : 480}" />
@@ -236,40 +218,16 @@ export function renderPictures(description, primaryImage, primaryImageAlt, prima
       </figure>`
     : "";
 
+  // Each figure node carries its own alt, caption and credit; the
+  // Pictures section numbers it with the primary picture.
   const itemsHTML = figures
-    .map((fig) => {
-      if (isDocument) {
-        // The figure node carries its own alt, caption and credit; the
-        // Pictures section numbers it with the primary picture.
-        return renderRichTextFigure(fig, { standardFigures: true });
-      }
-      // A stored alt wins, including an explicitly blank one; only an old
-      // shortcode with no alt attribute falls back to its caption.
-      const alt = figureAltText(fig);
-      const figClass =
-        fig.align === "left"
-          ? "figure-align-left"
-          : fig.align === "right"
-            ? "figure-align-right"
-            : "figure-standard";
-      const size = figureTagSize(fig.width, fig.height, figClass === "figure-standard");
-      return `<figure class="${figClass}">
-        <img src="${html`${fig.src}`}" alt="${html`${alt}`}" loading="lazy"${size.stored ? " data-stored-size" : ""} width="${size.width}" height="${size.height}" />
-        ${figureCaptionHTML({ caption: fig.caption, credit: fig.credit })}
-      </figure>`;
-    })
+    .map((fig) => renderRichTextFigure(fig, { standardFigures: true }))
     .join("");
 
   $pictures.innerHTML = primaryHTML + itemsHTML;
   numberFigures($pictures);
   applyFigureOrientation($pictures);
 
-  if (!isDocument) {
-    cleaned = cleaned
-      .replace(FIGURE_SHORTCODE_PATTERN(), "")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-  }
   return cleaned;
 }
 
@@ -319,7 +277,7 @@ function renderSources(mlaSources) {
  * Build a single `<li>` for the identifiers panel. A manuscript links
  * same-tab to its Manuscripts page entry (a draft stays unlinked); any
  * other identifier links out with an external-link icon when it has an
- * external_url. The label and manuscript rule come from content-markers.js,
+ * external_url. The label and manuscript rule come from rich-text.js,
  * so the panel and inline badges cannot drift.
  *
  * @param {object} identifier
@@ -382,11 +340,7 @@ function applySEO(item) {
     : "Evidence Detail — The Jesus Website";
 
   const body = bodyFromRecord(item, "description");
-  const plain =
-    body.plain ??
-    (body.format === "document"
-      ? richTextPlainText(body.value)
-      : body.value);
+  const plain = body.plain ?? richTextPlainText(body.value);
   const description = plain
     ? truncateText(plain, 160)
     : "Historical evidence for Jesus of Nazareth.";
@@ -461,7 +415,6 @@ async function init() {
       displayPath: data.image_display_path,
       slug: data.slug,
     },
-    data.description_format || null,
     data.image_credit || "",
   );
   renderDescription({ ...data, description: cleanDescription });

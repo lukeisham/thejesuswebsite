@@ -40,8 +40,8 @@ const WRITABLE_COLUMNS = [
 ];
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
-// plus id, the body format marker and plain shadow, and the timestamps.
-// The marker and shadow are maintained by applyRichTextFields() on save,
+// plus id, the body plain shadow, and the timestamps.
+// The shadow is maintained by applyRichTextFields() on save,
 // never written from the request body.
 // The thumbnail column holds the registered picture's main path. Reads
 // join the registry on it for the thumbnail derivative and the effective
@@ -56,7 +56,6 @@ const ALL_COLUMNS =
   [
     "id",
     ...WRITABLE_COLUMNS,
-    "essay_content_format",
     "essay_content_plain",
     "created_at",
     "updated_at",
@@ -97,13 +96,10 @@ function normalizeForPublic(item) {
     title: essay_title,
     author: essay_author,
     body: essay_content,
-    // List rows carry no body, so they state no format either; detail
-    // rows state both, and a reader never guesses the format.
+    // List rows carry no body; detail rows carry the body document
+    // and its plain shadow.
     ...("essay_content" in item
-      ? {
-          body_format: item.essay_content_format || "markdown",
-          body_plain: item.essay_content_plain ?? null,
-        }
+      ? { body_plain: item.essay_content_plain ?? null }
       : {}),
     keywords: metadata_keywords
       ? metadata_keywords

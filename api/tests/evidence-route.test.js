@@ -231,7 +231,6 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
         title: "Rich version",
         slug: "rich-version",
         description: { version: 2, blocks: [] },
-        description_format: "document",
       },
       headers: { cookie: authCookie() },
     });
@@ -241,11 +240,11 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     assert.equal(result.body.error.context.path, "version");
   });
 
-  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+  test("PUT sending only a format key returns 400 E-INPUT-051", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/evidence",
-      body: { title: "Rich format", slug: "rich-format", description: "Plain words." },
+      body: { title: "Rich format", slug: "rich-format", description: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }] } },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
@@ -258,8 +257,8 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     });
     assert.equal(result.status, 400);
     assert.equal(result.body.error.code, "E-INPUT-051");
-    assert.equal(result.body.error.context.field, "description");
-    assert.match(result.body.error.context.reason, /format change without a body/);
+    assert.equal(result.body.error.context.field, "description_format");
+    assert.match(result.body.error.context.reason, /is not accepted/);
   });
 
   test("POST with a bad document and no session cookie returns 401", async () => {
@@ -270,7 +269,6 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
         title: "Rich anon",
         slug: "rich-anon",
         description: { version: 2, blocks: [] },
-        description_format: "document",
       },
     });
     assert.equal(result.status, 401);

@@ -108,15 +108,15 @@ describe("POST /popular-challenges", () => {
 });
 
 describe("PUT /popular-challenges/:id clears a field sent as null", () => {
-  test("PUT with challenge_summary null clears the stored summary", async () => {
+  test("PUT with challenge_summary null clears the stored summary to the empty document", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/popular-challenges",
-      body: { slug: "null-clear", challenge_summary: "Summary" },
+      body: { slug: "null-clear", challenge_summary: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Summary" }] }] } },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
-    assert.equal(created.body.challenge_summary, "Summary");
+    assert.equal(created.body.challenge_summary_plain, "Summary");
 
     const cleared = await request(createApp(), {
       method: "PUT",
@@ -125,7 +125,11 @@ describe("PUT /popular-challenges/:id clears a field sent as null", () => {
       headers: { cookie: authCookie() },
     });
     assert.equal(cleared.status, 200);
-    assert.equal(cleared.body.challenge_summary, null);
+    assert.deepStrictEqual(JSON.parse(cleared.body.challenge_summary), {
+      version: 1,
+      blocks: [{ type: "paragraph", content: [] }],
+    });
+    assert.equal(cleared.body.challenge_summary_plain, "");
   });
 });
 
@@ -137,7 +141,6 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
       body: {
         slug: "rich-version",
         challenge_summary: { version: 2, blocks: [] },
-        challenge_summary_format: "document",
       },
       headers: { cookie: authCookie() },
     });
@@ -147,11 +150,11 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     assert.equal(result.body.error.context.path, "version");
   });
 
-  test("PUT changing only the format marker returns 400 E-INPUT-051", async () => {
+  test("PUT sending only a format key returns 400 E-INPUT-051", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/popular-challenges",
-      body: { slug: "rich-format", challenge_summary: "Markdown words." },
+      body: { slug: "rich-format", challenge_summary: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words." }] }] } },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
@@ -164,8 +167,8 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     });
     assert.equal(result.status, 400);
     assert.equal(result.body.error.code, "E-INPUT-051");
-    assert.equal(result.body.error.context.field, "challenge_summary");
-    assert.match(result.body.error.context.reason, /format change without a body/);
+    assert.equal(result.body.error.context.field, "challenge_summary_format");
+    assert.match(result.body.error.context.reason, /is not accepted/);
   });
 
   test("POST with a bad document and no session cookie returns 401", async () => {
@@ -175,7 +178,6 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
       body: {
         slug: "rich-anon",
         challenge_summary: { version: 2, blocks: [] },
-        challenge_summary_format: "document",
       },
     });
     assert.equal(result.status, 401);

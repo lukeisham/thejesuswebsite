@@ -1,6 +1,6 @@
 // AdminFigureCaptions unit tests
 // Run with: node --test admin/tests/admin-figure-captions.test.js
-// Covers buildRowViewModels (row->figure index mapping), createDebouncer, and
+// Covers createDebouncer, buildFigureRowViewModels, and
 // the caption/alt/credit inputs that mount() builds, run against a small
 // fake DOM. Only the field the author changed is written back, so an
 // untouched null stays null and clearing a field is an explicit blank.
@@ -8,52 +8,9 @@
 const test = require("node:test");
 const assert = require("node:assert");
 
-// admin-figure-captions.js expects AdminFigureShortcodes to already be a
-// global (it's a classic script loaded after admin-figure-shortcodes.js in
-// the browser) — replicate that load order here.
-require("../assets/js/admin-figure-shortcodes.js");
 const AdminFigureCaptions = require("../assets/js/admin-figure-captions.js");
 
-const { buildRowViewModels, createDebouncer } = AdminFigureCaptions;
-
-// ── buildRowViewModels ───────────────────────────────────────────────────────
-
-test("buildRowViewModels: empty text yields no rows", function () {
-  assert.deepStrictEqual(buildRowViewModels(""), []);
-});
-
-test("buildRowViewModels: row 2 maps to the second figure, not a stale offset", function () {
-  const text =
-    '[figure src="/a.webp" caption="First"]\n\n[figure src="/b.webp" caption="Second"]';
-  const rows = buildRowViewModels(text);
-  assert.strictEqual(rows.length, 2);
-  assert.strictEqual(rows[1].index, 1);
-  assert.strictEqual(rows[1].caption, "Second");
-  assert.strictEqual(rows[1].src, "/b.webp");
-});
-
-test("buildRowViewModels: rebuild after an external textarea edit re-maps correctly", function () {
-  const before = '[figure src="/a.webp" caption="Only"]';
-  const rowsBefore = buildRowViewModels(before);
-  assert.strictEqual(rowsBefore.length, 1);
-
-  // Simulate an external edit (e.g. Insert Image) adding a figure ahead of
-  // the tracked one — a stale index would now point at the wrong figure.
-  const after =
-    '[figure src="/new.webp" caption="Inserted"]\n\n' + before;
-  const rowsAfter = buildRowViewModels(after);
-  assert.strictEqual(rowsAfter.length, 2);
-  assert.strictEqual(rowsAfter[0].caption, "Inserted");
-  assert.strictEqual(rowsAfter[1].caption, "Only");
-});
-
-test("buildRowViewModels: ids are unique per row", function () {
-  const text =
-    '[figure src="/a.webp"]\n\n[figure src="/b.webp"]\n\n[figure src="/c.webp"]';
-  const rows = buildRowViewModels(text);
-  const captionIds = rows.map((r) => r.captionId);
-  assert.strictEqual(new Set(captionIds).size, captionIds.length);
-});
+const { createDebouncer } = AdminFigureCaptions;
 
 // ── createDebouncer ──────────────────────────────────────────────────────────
 
@@ -112,14 +69,17 @@ test("mount: the caption input has spellcheck on", function () {
     },
   });
 
-  var textarea = new FakeElement("textarea");
-  textarea.value = '[figure src="/a.webp" caption="One"]';
+  var editor = {
+    listFigures: function () {
+      return [{ src: "/a.webp", caption: "One", alt: null, credit: null, align: null }];
+    },
+  };
   var savedElement = global.Element;
   var savedDocument = global.document;
   global.Element = FakeElement;
   global.document = {
     getElementById: function () {
-      return textarea;
+      return null;
     },
     createElement: function (tag) {
       return new FakeElement(tag);
@@ -128,7 +88,7 @@ test("mount: the caption input has spellcheck on", function () {
 
   try {
     var container = new FakeElement("div");
-    AdminFigureCaptions.mount(container, { textareaId: "body" });
+    AdminFigureCaptions.mount(container, { editor: editor });
 
     var list = container.children[0];
     var fields = list.children[0].children[1];
@@ -147,7 +107,7 @@ test("mount: the caption input has spellcheck on", function () {
   }
 });
 
-// ── Figure-node rows (editor mode) ──────────────────────────────────────────
+// ── Figure-node rows ──────────────────────────────────────────
 
 test("buildFigureRowViewModels keeps null apart from explicit blank", () => {
   const rows = AdminFigureCaptions.buildFigureRowViewModels([
@@ -169,7 +129,7 @@ test("buildFigureRowViewModels keeps null apart from explicit blank", () => {
   assert.notStrictEqual(rows[0].altId, rows[1].altId);
 });
 
-test("editor mode edits figure nodes through the wrapper, alt and credit included", () => {
+test("mount edits figure nodes through the wrapper, alt and credit included", () => {
   function FakeElement(tag) {
     this.tag = tag;
     this.children = [];
@@ -244,84 +204,3 @@ test("editor mode edits figure nodes through the wrapper, alt and credit include
   }
 });
 
-// ── Textarea mode: alt/credit editing through the shortcode grammar ────────
-
-test("buildRowViewModels keeps absent (null) apart from explicitly blank", () => {
-  const rows = buildRowViewModels(
-    '[figure src="/a.webp"]\n\n[figure src="/b.webp" caption="" alt="" credit="Cr"]',
-  );
-  assert.strictEqual(rows[0].caption, null);
-  assert.strictEqual(rows[0].alt, null);
-  assert.strictEqual(rows[0].credit, null);
-  assert.strictEqual(rows[1].caption, "");
-  assert.strictEqual(rows[1].alt, "");
-  assert.strictEqual(rows[1].credit, "Cr");
-  assert.notStrictEqual(rows[0].altId, rows[1].altId);
-  assert.notStrictEqual(rows[0].creditId, rows[1].creditId);
-});
-
-test("textarea mode edits alt and credit in place, preserving the rest", async () => {
-  const { makeDocument, collect, findByText } = require("./helpers/fake-dom.js");
-  const fakeDocument = makeDocument();
-  const textarea = fakeDocument.createElement("textarea");
-  textarea.id = "body";
-  textarea.value =
-    'Before.\n\n[figure src="/a.webp" caption="Cap" alt="Old alt" credit="Old credit" align="right" size="640x960"]\n\nAfter.';
-  const savedDocument = global.document;
-  global.document = fakeDocument;
-  try {
-    const container = fakeDocument.createElement("div");
-    AdminFigureCaptions.mount(container, { textareaId: "body" });
-
-    const inputs = () =>
-      collect(container, (el) => el.tag === "input");
-    assert.deepStrictEqual(
-      inputs().map((input) => input.value),
-      ["Cap", "Old alt", "Old credit"],
-    );
-
-    const altInput = inputs()[1];
-    altInput.value = "New alt";
-    await altInput.fire("change");
-    assert.strictEqual(
-      textarea.value,
-      'Before.\n\n[figure src="/a.webp" caption="Cap" alt="New alt" credit="Old credit" align="right" size="640x960"]\n\nAfter.',
-    );
-
-    // Clearing the caption is an explicit blank, not a dropped attribute.
-    const captionInput = inputs()[0];
-    captionInput.value = "";
-    await captionInput.fire("change");
-    assert.match(textarea.value, /caption=""/);
-    assert.match(textarea.value, /credit="Old credit"/);
-
-    const creditInput = inputs()[2];
-    creditInput.value = "New credit";
-    await creditInput.fire("change");
-    assert.match(textarea.value, /credit="New credit"/);
-    assert.match(textarea.value, /size="640x960"/);
-
-    await findByText(container, "Remove image")[0].fire("click");
-    assert.ok(!textarea.value.includes("[figure"));
-    assert.match(container.children[0].children[0].textContent, /No pictures/);
-  } finally {
-    global.document = savedDocument;
-  }
-});
-
-test("textarea mode with a missing text field is a visible error", () => {
-  const { makeDocument } = require("./helpers/fake-dom.js");
-  const savedDocument = global.document;
-  global.document = makeDocument();
-  try {
-    const container = global.document.createElement("div");
-    assert.strictEqual(
-      AdminFigureCaptions.mount(container, { textareaId: "missing" }),
-      null,
-    );
-    assert.equal(container.children[0].getAttribute("role"), "alert");
-    assert.match(container.children[0].textContent, /could not load/);
-  } finally {
-    global.document = savedDocument;
-  }
-});

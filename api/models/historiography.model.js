@@ -31,7 +31,7 @@ const THUMBNAIL_COLUMNS =
   "p.thumb_path AS historiography_thumbnail_thumb_path, " +
   "COALESCE(historiography.historiography_thumbnail_alt, p.alt) AS historiography_thumbnail_effective_alt";
 const ALL_COLUMNS =
-  "id, slug, essay_title, essay_content, essay_content_format, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, historiography_thumbnail, historiography_thumbnail_alt, created_at, updated_at"
+  "id, slug, essay_title, essay_content, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, historiography_thumbnail, historiography_thumbnail_alt, created_at, updated_at"
     .split(", ")
     .map((column) => `historiography.${column}`)
     .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
@@ -93,13 +93,10 @@ function normalizeForPublic(item) {
     title: essay_title,
     author: essay_author,
     body: essay_content,
-    // List rows carry no body, so they state no format either; detail
-    // rows state both, and a reader never guesses the format.
+    // List rows carry no body; detail rows carry the body document
+    // and its plain shadow.
     ...("essay_content" in item
-      ? {
-          body_format: item.essay_content_format || "markdown",
-          body_plain: item.essay_content_plain ?? null,
-        }
+      ? { body_plain: item.essay_content_plain ?? null }
       : {}),
     keywords: metadata_keywords
       ? metadata_keywords

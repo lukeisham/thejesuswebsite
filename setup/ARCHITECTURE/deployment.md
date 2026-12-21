@@ -37,7 +37,6 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
-| `api/scripts/backfill-plain-shadows.js` | `service` | Database |
 | `api/server.js` | `service` | API wiring |
 | `db` | `export` | Configuration |
 | `ERRORS`, `sendError` | `export` | Server core |
@@ -87,7 +86,6 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | 32 | A Dependabot pull request follows row 26 before it merges, and is never merged unread | GitHub, `main` | An update reaches the live site without a test run |
 | 33 | Private vulnerability reporting stays on, and `SECURITY.md` points to it | GitHub, reporters | A reporter opens a public issue that describes the hole |
 | 34 | Each installed GitHub App with access to this repository is one that the site or its tooling uses | The GitHub account | An unused app keeps read or write access |
-
 | 35 | The exact upload location in `deploy/nginx.conf` sets `client_max_body_size` no smaller than the picture cap the upload route accepts, and `/uploads/` is cached immutable for a year, which is safe only because every stored and replaced picture takes a new file name (Pictures and Uploads and images guides). Why: nginx refusing a picture the route accepts, or a replaced picture keeping its address, both fail silently for a year | `deploy/nginx.conf`, Pictures, browsers, Cloudflare | A near-limit upload is refused live, or visitors keep a replaced picture from cache |
 
 Rows 3, 4 (order inside `deploy.sh` and the step order in the workflow), 5, 8 and 12 are enforced by `api/tests/guide-deployment.test.js` (TEST-10). Rows 10 (the `claude/**` promotion, and that both test steps run before `Push main`) and 11 (the skill names both scripts and the folder) are enforced by the same file. Rows 15 and 16 are enforced by the same file. Rows 18 to 22 and 35 pin the `Cache-Control` of each nginx location and the upload body-size limit, and rows 23 to 25, 28 and 29 are enforced by the same file. `api/scripts/check-live-headers.js` reads rows 18 to 22 from the live site after each deploy. `node api/scripts/check-github-settings.js`, run by hand, compares GitHub with rows 17, 30, 31 and 33. No test reads GitHub's settings. The other rows are not enforced.

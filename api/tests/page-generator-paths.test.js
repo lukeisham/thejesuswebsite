@@ -67,15 +67,23 @@ const ERRORS = require("../lib/error-codes");
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
+// A body fixture is document JSON with its plain shadow beside it.
+const docJson = (text) =>
+  JSON.stringify({
+    version: 1,
+    blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  });
+
 function seedBlogPost(overrides = {}) {
   return db
     .prepare(
-      `INSERT INTO blog_posts (slug, blog_title, blog_content, published_draft, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
+      `INSERT INTO blog_posts (slug, blog_title, blog_content, blog_content_plain, published_draft, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
     )
     .run(
       overrides.slug || "test-post",
       overrides.blog_title || "Test Post",
+      docJson(overrides.blog_content || "Test content."),
       overrides.blog_content || "Test content.",
       overrides.published_draft ?? 1,
       overrides.created_at || "2026-01-01T00:00:00Z",

@@ -368,7 +368,6 @@ describe("essay: named-column reads return exactly the expected keys", () => {
     "slug",
     "essay_title",
     "essay_content",
-    "essay_content_format",
     "essay_content_plain",
     "essay_author",
     "essay_date",
@@ -426,7 +425,7 @@ describe("essay: named-column reads return exactly the expected keys", () => {
     essayModel.create({
       slug: "published-cols",
       essay_title: "Published Cols",
-      essay_content: "A long body that the list must not return.",
+      essay_content: { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "A long body that the list must not return." }] }] },
       published_draft: 1,
     });
 

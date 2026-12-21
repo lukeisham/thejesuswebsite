@@ -1,5 +1,5 @@
 /**
- * Figure numbering and the shared caption markup.
+ * Figure sizing, numbering and the shared caption markup.
  *
  * Queries all `<figure>` elements inside a container and injects sequential
  * `Fig. N` labels into each `<figcaption>`. Must be called on initial page load
@@ -11,23 +11,6 @@
  */
 
 import { escapeHTML } from "./escape-html.js";
-
-/**
- * The alt text for a body figure. A stored alt wins, including an explicitly
- * blank one. Only an absent alt (null or undefined, an old shortcode written
- * before alt had its own attribute) falls back to the caption, which doubled
- * as the alt text then. A figure node passes its alt alone, so its caption
- * never stands in for alt text.
- *
- * @param {{alt?: (string|null), caption?: (string|null)}} figure
- * @returns {string}
- */
-export function figureAltText(figure) {
-  if (figure && figure.alt !== null && figure.alt !== undefined) {
-    return String(figure.alt);
-  }
-  return figure && figure.caption ? String(figure.caption) : "";
-}
 
 /**
  * The `<figcaption>` for a figure: the Fig. number and caption on one line,
@@ -102,4 +85,23 @@ export function numberFigures(container) {
       prefix.insertAdjacentText('afterend', ' \u2014 ');
     }
   });
+}
+
+/**
+ * The size to write on a figure's `<img>` tag, so the page reserves its box
+ * before the picture loads (setup/ARCHITECTURE/Website_guide.md, app law 10).
+ *
+ * The standard figure box takes the real size, which figure-orientation.js must
+ * then keep (`stored`). Any other figure shows 720px wide, so only the height
+ * follows the picture's shape. A figure with no stored size gets 720x480.
+ *
+ * @param {number|null} width - Stored pixel width.
+ * @param {number|null} height - Stored pixel height.
+ * @param {boolean} isStandard - The figure has class `figure-standard`.
+ * @returns {{width: number, height: number, stored: boolean}}
+ */
+export function figureTagSize(width, height, isStandard) {
+  if (!width || !height) return { width: 720, height: 480, stored: false };
+  if (isStandard) return { width, height, stored: true };
+  return { width: 720, height: Math.round((720 * height) / width), stored: false };
 }

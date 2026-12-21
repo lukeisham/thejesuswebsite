@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Inline Citation & Identifier Markers
-   Styles for [mla:N] superscript citations and [id:N] inline identifier badges.
+   Inline Citation & Identifier Badges
+   Styles for MLA superscript citations and inline identifier badges.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -50,8 +50,8 @@
 }
 
 /* Linked identifier — wraps the badge + external-link icon when the
-   identifier has an external_url. Shared by inline [id:N] markers
-   (content-markers.js) and the evidence detail page-info-row identifiers
+   identifier has an external_url. Shared by inline identifier nodes
+   (rich-text.js) and the evidence detail page-info-row identifiers
    panel (evidence-detail.js). */
 .identifier-link {
   display: inline-flex;

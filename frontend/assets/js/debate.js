@@ -170,15 +170,13 @@ async function loadPage() {
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
 
-// Card summaries read the summary's stated form: the plain-text shadow
-// where the record carries one, the document where it declares one, and
-// the legacy markdown string stripped to an excerpt. No markdown is
-// rendered on a card.
+// Card summaries read the summary's plain-text shadow where the record
+// carries one, and the document itself where it does not.
 function summaryExcerpt(item) {
   const summary = bodyFromRecord(item, 'challenge_summary', ['summary']);
   if (summary.plain) return renderExcerpt(summary.plain, 300, { plain: true });
   if (!summary.value) return '';
-  return renderExcerpt(summary.value, 300, { format: summary.format });
+  return renderExcerpt(summary.value, 300);
 }
 
 function renderChallengeCards(items) {

@@ -191,15 +191,15 @@ git already is one.
 | [`configuration.md`](configuration.md) | The environment file, the production start checks, the content-page list and the one database connection |
 | [`database-access.md`](database-access.md) | Shared query helpers for models: whitelisted writes, unique slugs, paging, child and link rows |
 | [`public-routing.md`](public-routing.md) | Page address reading, and the sidebar and mobile menu class contract with the stylesheets |
-| [`public-figures.md`](public-figures.md) | Figure numbering and the `[figure]` shortcode grammar shared with the admin parser |
-| [`video-embed.md`](video-embed.md) | The `[video]` shortcode and the click-to-play YouTube box |
+| [`public-figures.md`](public-figures.md) | Figure numbering, sizing and caption markup for figure nodes |
+| [`video-embed.md`](video-embed.md) | The collection `[video]` paragraph and the click-to-play YouTube box |
 | [`admin-api-client.md`](admin-api-client.md) | The one admin API client and session check, and the rule that only it calls `fetch()` |
 | [`admin-ranking.md`](admin-ranking.md) | Drag and keyboard reordering of admin lists, and the sort order it saves |
 | [`sign-in.md`](sign-in.md) | Passkey sign-in and enrolment, the passkeys and editors the owner manages, the session routes and the local dev login |
 | [`save-records.md`](save-records.md) | Which writes are recorded as a save by a signed-in person, and the list of recent saves |
 | [`pictures.md`](pictures.md) | The picture registry, the one upload pipeline, the picker, library, insert flow and Pictures page |
 | [`uploads-and-images.md`](uploads-and-images.md) | File intake only: magic-byte typing, derivative copies and writing under the uploads folder |
-| [`sources.md`](sources.md) | The shared bibliography list, its admin panel and the `[mla:N]` marker |
+| [`sources.md`](sources.md) | The shared bibliography list, its admin panel and atomic citation nodes |
 | [`site-settings.md`](site-settings.md) | Site name, description and sharing image, and the admin settings page |
 | [`collections.md`](collections.md) | Named groups of evidence, their admin page and publish state |
 | [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
@@ -212,7 +212,7 @@ git already is one.
 | [`server-core.md`](server-core.md) | Shared API pieces: the sign-in gate, rate limiter, error registry and responses, request checks, safe file access |
 | [`admin-shell.md`](admin-shell.md) | Admin page frame, the shared admin helper, and the canvas zoom for diagram editors |
 | [`admin-components.md`](admin-components.md) | The admin toast bridge and the shared admin component styles |
-| [`public-text-helpers.md`](public-text-helpers.md) | Stored text to page text: markdown, excerpts, citations, footnotes, dates, verse references |
+| [`public-text-helpers.md`](public-text-helpers.md) | Stored documents to page text: rendering, excerpts, citations, footnotes, dates, verse references |
 | [`public-search-page.md`](public-search-page.md) | The search page script, its result types and the filter panel |
 | [`news-and-blog-pages.md`](news-and-blog-pages.md) | The news and blog front page, lists and article pages |
 | [`essay-and-response-pages.md`](essay-and-response-pages.md) | The essay and response lists and article pages |

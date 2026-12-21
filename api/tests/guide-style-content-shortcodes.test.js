@@ -12,7 +12,7 @@ const path = require("path");
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/STYLE_GUIDE/content_shortcodes.md";
 const RENDERERS = [
-  "frontend/assets/js/utils/content-markers.js",
+  "frontend/assets/js/utils/rich-text.js",
   "frontend/assets/js/evidence-detail.js",
 ];
 const ANCHOR = "/resources/manuscripts.html#manuscript-";

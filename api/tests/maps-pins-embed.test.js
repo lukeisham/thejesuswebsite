@@ -11,6 +11,12 @@ process.env.DB_PATH = ":memory:";
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const fs = require("fs");
 const path = require("path");
 const express = require("express");
@@ -48,7 +54,7 @@ function seedPublishedEvidence(overrides = {}) {
     title: overrides.title || "Test Evidence",
     slug: overrides.slug || "test-evidence",
     published_draft: 1,
-    description: "Fixture row for pins-embed verification.",
+    description: doc("Fixture row for pins-embed verification."),
     primary_verse: "John 1:1",
   });
 }

@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/public-figures.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/public-figures.md ("Cross-module behaviour", rows 1 and 2).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -11,48 +11,41 @@ const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/public-figures.md";
-const PUBLIC_GRAMMAR = "frontend/assets/js/utils/figure-shortcodes.js";
-const ADMIN_PARSER = "admin/assets/js/admin-figure-shortcodes.js";
+const FIGURES = "frontend/assets/js/utils/figures.js";
+const SIZING_CALLERS = [
+  "frontend/assets/js/utils/rich-text.js",
+  "frontend/assets/js/challenge-detail.js",
+];
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
 }
 
-/** The regex source that the public module writes as a string literal, unescaped. */
-function publicGrammarSource(text) {
-  const m = /const FIGURE_SHORTCODE_SOURCE =\s*'((?:[^'\\]|\\.)*)'/.exec(text);
-  return m ? Function(`return '${m[1]}';`)() : null;
+/** Row 1: figureTagSize is defined once, in figures.js, and callers import it. */
+function rowOneHolds(figuresText, callerTexts) {
+  return figuresText.includes("export function figureTagSize(") &&
+    callerTexts.every((text) =>
+      /import \{[^}]*\bfigureTagSize\b[^}]*\} from "[^"]*figures\.js"/.test(text) &&
+      !/function figureTagSize\s*\(/.test(text));
 }
 
-/** The regex source of the admin's `var FIGURE_RE = /.../g;` literal. */
-function adminGrammarSource(text) {
-  const m = /var FIGURE_RE = \/(.*)\/g;/.exec(text);
-  return m ? m[1] : null;
-}
-
-/** Row 1: the admin parser reads the same grammar as the public module. */
-function rowOneHolds(publicText, adminText) {
-  const pub = publicGrammarSource(publicText);
-  const adm = adminGrammarSource(adminText);
-  return pub !== null && adm !== null && pub === adm;
-}
-
-describe(`${GUIDE} cross-module behaviour: the admin and public [figure] grammars match`, () => {
-  test("row 1: admin-figure-shortcodes.js reads the public grammar", () => {
+describe(`${GUIDE} cross-module behaviour: one figure sizing rule`, () => {
+  test("row 1: figureTagSize lives in figures.js and callers import it", () => {
     assert.ok(
-      rowOneHolds(read(PUBLIC_GRAMMAR), read(ADMIN_PARSER)),
-      `${GUIDE} row 1: ${ADMIN_PARSER} has a [figure] grammar that differs from ${PUBLIC_GRAMMAR}. A picture inserted in the editor is read differently on the public page.`,
+      rowOneHolds(read(FIGURES), SIZING_CALLERS.map(read)),
+      `${GUIDE} row 1: a figure path sizes its tag without figureTagSize from ${FIGURES}.`,
     );
   });
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
-  test("row 1: an admin grammar with one more alignment is rejected", () => {
-    const publicText = read(PUBLIC_GRAMMAR);
-    const adminText = read(ADMIN_PARSER);
-    const broken = adminText.replace("(left|right)", "(left|right|center)");
-    assert.ok(rowOneHolds(publicText, adminText));
-    assert.ok(!rowOneHolds(publicText, broken), "The check accepted an admin grammar that differs.");
+  test("row 1: a caller with its own sizing rule is rejected", () => {
+    const callers = SIZING_CALLERS.map(read);
+    const broken = [...callers];
+    broken[0] = callers[0].replace("figureTagSize(", "ownFigureSize(") +
+      "\nfunction figureTagSize(w, h) { return { width: w, height: h }; }";
+    assert.ok(rowOneHolds(read(FIGURES), callers));
+    assert.ok(!rowOneHolds(read(FIGURES), broken), "The check accepted a second sizing rule.");
   });
 });
 
@@ -111,15 +104,17 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   // ── Row 6: dynamic figures are numbered ──────────────────────────────────────
 
-  describe(`setup/ARCHITECTURE/public-figures.md row 2: pages that render figures call numberFigures()`, () => {
-    // A top-level script that imports content-markers.js renders [figure] markers.
+  describe(`setup/ARCHITECTURE/public-figures.md row 2: pages that number figures call numberFigures()`, () => {
+    // A top-level script that imports numberFigures numbers a figure sequence
+    // the document renderer did not number itself.
     const figureRenderers = sourceFiles.filter(
       (file) =>
-        path.posix.dirname(file) === JS_DIR && file.endsWith(".js") && /content-markers/.test(read(file))
+        path.posix.dirname(file) === JS_DIR && file.endsWith(".js") &&
+        /import \{[^}]*\bnumberFigures\b[^}]*\} from/.test(read(file))
     );
 
-    test("finds the scripts that render figures", () => {
-      assert.ok(figureRenderers.length > 0, `No script under ${JS_DIR}/ imports content-markers.`);
+    test("finds the scripts that number figures", () => {
+      assert.ok(figureRenderers.length > 0, `No script under ${JS_DIR}/ imports numberFigures.`);
     });
 
     for (const file of figureRenderers) {
@@ -140,30 +135,30 @@ describe(`${GUIDE} each scan can fail`, () => {
   const pathPic = require("path");
   const rootPic = pathPic.resolve(__dirname, "..", "..");
   const GUIDE_PIC = "setup/ARCHITECTURE/public-figures.md";
-  const FILES_PIC = {"pub": "frontend/assets/js/utils/figure-shortcodes.js", "adm": "admin/assets/js/admin-figure-shortcodes.js", "guide": "setup/ARCHITECTURE/public-figures.md"};
+  const FILES_PIC = {"rich": "frontend/assets/js/utils/rich-text.js", "guide": "setup/ARCHITECTURE/public-figures.md"};
   const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
   const textsPic = () => Object.fromEntries(
     Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
-  const holdsPic = (t) => (t.pub.includes('caption="') && /(?<![-\w])alt="/.test(t.pub) && t.pub.includes('credit="') &&
-    t.pub.indexOf('caption=') < t.pub.indexOf('alt=') && t.pub.indexOf('alt=') < t.pub.indexOf('credit=') &&
-    t.adm.includes('alt') && t.adm.includes('credit') &&
-    t.guide.includes("old shortcode without `alt` or `credit` still parses"));
-  describe(`${GUIDE_PIC} rows 4 and 5: grammar equality with alt and credit, old shortcodes parse`, () => {
+  const holdsPic = (t) => (t.rich.includes("const caption = textOf(node.caption);") &&
+    t.rich.includes("const credit = textOf(node.credit);") &&
+    t.rich.includes("const alt = textOf(node.alt);") &&
+    t.guide.includes("the caption is never the alt fallback"));
+  describe(`${GUIDE_PIC} rows 4 and 5: figure fields render, caption never the alt fallback`, () => {
     test("the scan finds the named files and the rule holds", () => {
       const t = textsPic();
       for (const [key, rel] of Object.entries(FILES_PIC)) {
-        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, rows 4 and 5: grammar equality with alt and credit, old shortcodes parse.`);
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, rows 4 and 5: figure fields render, caption never the alt fallback.`);
       }
       assert.ok(holdsPic(t),
-        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, rows 4 and 5: grammar equality with alt and credit, old shortcodes parse.`);
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, rows 4 and 5: figure fields render, caption never the alt fallback.`);
     });
     test("a broken copy is rejected", () => {
       const t = textsPic();
-      for (const [key, from, to] of [["pub", "alt=\"", "data-alt=\""]]) {
+      for (const [key, from, to] of [["rich", "const alt = textOf(node.alt);", "const alt = textOf(node.caption);"]]) {
         assert.ok(t[key].includes(from),
-          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, rows 4 and 5: grammar equality with alt and credit, old shortcodes parse.`);
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, rows 4 and 5: figure fields render, caption never the alt fallback.`);
         assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
-          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, rows 4 and 5: grammar equality with alt and credit, old shortcodes parse.`);
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, rows 4 and 5: figure fields render, caption never the alt fallback.`);
       }
     });
   });

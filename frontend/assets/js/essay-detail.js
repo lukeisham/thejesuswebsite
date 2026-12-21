@@ -12,9 +12,7 @@ import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
 import { html, raw } from "./utils/templates.js";
 import { renderBadge } from "./utils/templates.js";
-import { numberFigures } from "./utils/figures.js";
 import { showToast } from "./utils/toasts.js";
-import { parseContentBody } from "./utils/content-markers.js";
 import { linkVerseReferences } from "./utils/verse-links.js";
 import { escapeHTML } from "./utils/escape-html.js";
 import { footnoteListHTML } from "./utils/footnotes.js";
@@ -23,6 +21,7 @@ import {
   bodyFromRecord,
   collectRichTextFootnotes,
   hydrateRichTextVideos,
+  renderRichText,
 } from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
@@ -209,28 +208,20 @@ function renderBody(essay) {
     return;
   }
 
-  const htmlContent = parseContentBody(body.value, {
-    format: body.format,
+  $body.innerHTML = renderRichText(body.value, {
     mlaSources: essay.mla_sources || [],
     identifiers: essay.identifiers || [],
     footnotes: essay.footnotes || [],
     citationStyle: "superscript",
-    useMarkdown: true,
   });
-  $body.innerHTML = htmlContent;
 
-  // A document body numbers its own figures; the markdown path leaves
-  // numbering to numberFigures(). Video blocks wire up either way.
-  if (body.format !== "document") numberFigures($body);
+  // The renderer numbers the body's figures; video blocks wire up here.
   hydrateRichTextVideos($body);
 }
 
 function renderFootnotes(essay) {
   const body = bodyFromRecord(essay, "essay_content", ["body"]);
-  const notes =
-    body.format === "document"
-      ? collectRichTextFootnotes(body.value)
-      : essay.footnotes;
+  const notes = collectRichTextFootnotes(body.value);
   if (!Array.isArray(notes) || notes.length === 0) {
     if ($footnotes) $footnotes.hidden = true;
     return;

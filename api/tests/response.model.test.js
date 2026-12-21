@@ -5,6 +5,12 @@
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const path = require("path");
 const Module = require("module");
 const { createTestDb } = require("./helpers/db");
@@ -59,7 +65,7 @@ function seedMinimalResponse(overrides = {}) {
   return responseModel.create({
     slug: overrides.slug || "test-response",
     response_title: overrides.response_title || "Test Response",
-    response_content: overrides.response_content || "Test content",
+    response_content: overrides.response_content || doc("Test content"),
     challenge_id: overrides.challenge_id !== undefined ? overrides.challenge_id : challenge.id,
     published_draft: overrides.published_draft !== undefined ? overrides.published_draft : 1,
     ...overrides,
@@ -101,7 +107,7 @@ describe("response.model: create()", () => {
     const row = responseModel.create({
       slug: "response-1",
       response_title: "Test Response",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -117,7 +123,7 @@ describe("response.model: create()", () => {
     const created = responseModel.create({
       slug: "rt-test",
       response_title: "RT Test",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -140,7 +146,7 @@ describe("response.model: create()", () => {
     const created = responseModel.create({
       slug: "draft-only",
       response_title: "Draft",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 0,
     });
@@ -160,14 +166,14 @@ describe("response.model: slug deduplication", () => {
     const first = responseModel.create({
       slug: "base-slug",
       response_title: "First",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
     const second = responseModel.create({
       slug: "base-slug",
       response_title: "Second",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -181,21 +187,21 @@ describe("response.model: slug deduplication", () => {
     responseModel.create({
       slug: "base",
       response_title: "1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
     responseModel.create({
       slug: "base",
       response_title: "2",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
     const third = responseModel.create({
       slug: "base",
       response_title: "3",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -214,21 +220,21 @@ describe("response.model: getAllPublished filtering", () => {
     responseModel.create({
       slug: "pub1",
       response_title: "Pub 1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
     responseModel.create({
       slug: "draft1",
       response_title: "Draft 1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: challenge.id,
       published_draft: 0,
     });
     responseModel.create({
       slug: "pub2",
       response_title: "Pub 2",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -247,21 +253,21 @@ describe("response.model: getAllPublished filtering", () => {
     responseModel.create({
       slug: "resp-c1-1",
       response_title: "C1 Resp 1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: c1.id,
       published_draft: 1,
     });
     responseModel.create({
       slug: "resp-c1-2",
       response_title: "C1 Resp 2",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: c1.id,
       published_draft: 1,
     });
     responseModel.create({
       slug: "resp-c2-1",
       response_title: "C2 Resp 1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: c2.id,
       published_draft: 1,
     });
@@ -281,14 +287,14 @@ describe("response.model: getAllPublished filtering", () => {
     responseModel.create({
       slug: "r1",
       response_title: "R1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: c1.id,
       published_draft: 1,
     });
     responseModel.create({
       slug: "r2",
       response_title: "R2",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: c2.id,
       published_draft: 1,
     });
@@ -310,7 +316,7 @@ describe("response.model: getAllPublished pagination", () => {
       responseModel.create({
         slug: `page-resp-${i}`,
         response_title: `Page Resp ${i}`,
-        response_content: "C",
+        response_content: doc("C"),
         challenge_id: challenge.id,
         published_draft: 1,
       });
@@ -329,7 +335,7 @@ describe("response.model: getAllPublished pagination", () => {
       responseModel.create({
         slug: `c1-resp-${i}`,
         response_title: `C1 Resp ${i}`,
-        response_content: "C",
+        response_content: doc("C"),
         challenge_id: c1.id,
         published_draft: 1,
       });
@@ -337,7 +343,7 @@ describe("response.model: getAllPublished pagination", () => {
     responseModel.create({
       slug: "c2-resp-1",
       response_title: "C2 Resp 1",
-      response_content: "C",
+      response_content: doc("C"),
       challenge_id: c2.id,
       published_draft: 1,
     });
@@ -372,7 +378,7 @@ describe("response.model: createComposite()", () => {
     const composite = responseModel.createComposite({
       slug: "with-breakouts",
       response_title: "With Breakouts",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
       breakouts: [
@@ -392,7 +398,7 @@ describe("response.model: createComposite()", () => {
     const composite = responseModel.createComposite({
       slug: "no-relations",
       response_title: "No Relations",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -416,7 +422,7 @@ describe("response.model: updateComposite()", () => {
     const created = responseModel.createComposite({
       slug: "update-test",
       response_title: "To Update",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
       breakouts: [{ title: "Old", content: "Old content" }],
@@ -439,7 +445,7 @@ describe("response.model: updateComposite()", () => {
     const created = responseModel.createComposite({
       slug: "keep-relations",
       response_title: "Keep Relations",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
       breakouts: [{ title: "Original", content: "This" }],
@@ -478,7 +484,7 @@ describe("response.model: CHECK constraint (published_draft=1 requires challenge
       responseModel.create({
         slug: "no-challenge",
         response_title: "No Challenge",
-        response_content: "Content",
+        response_content: doc("Content"),
         challenge_id: null, // No challenge
         published_draft: 1, // But published
       });
@@ -498,7 +504,7 @@ describe("response.model: CHECK constraint (published_draft=1 requires challenge
       responseModel.create({
         slug: "no-challenge-2",
         response_title: "No Challenge 2",
-        response_content: "Content",
+        response_content: doc("Content"),
         challenge_id: null,
         published_draft: 1,
       });
@@ -516,7 +522,7 @@ describe("response.model: CHECK constraint (published_draft=1 requires challenge
     const row = responseModel.create({
       slug: "draft-no-challenge",
       response_title: "Draft No Challenge",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: null,
       published_draft: 0, // Draft
     });
@@ -530,7 +536,7 @@ describe("response.model: CHECK constraint (published_draft=1 requires challenge
     const row = responseModel.create({
       slug: "with-challenge",
       response_title: "With Challenge",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
     });
@@ -550,7 +556,7 @@ describe("response.model: detail assembly", () => {
     responseModel.createComposite({
       slug: "detail-test",
       response_title: "Detail Test",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
       breakouts: [{ title: "Breakout", content: "Content" }],
@@ -601,7 +607,7 @@ describe("response.model: detail assembly", () => {
     responseModel.create({
       slug: "unpublished",
       response_title: "Unpublished",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 0,
     });
@@ -615,7 +621,7 @@ describe("response.model: detail assembly", () => {
     const created = responseModel.createComposite({
       slug: "admin-detail",
       response_title: "Admin Detail",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 0,
       breakouts: [{ title: "Breakout", content: "Content" }],
@@ -642,7 +648,7 @@ describe("response.model: createComposite atomicity", () => {
     const composite = responseModel.createComposite({
       slug: "atomic-test",
       response_title: "Atomic Test",
-      response_content: "Content",
+      response_content: doc("Content"),
       challenge_id: challenge.id,
       published_draft: 1,
       breakouts: [

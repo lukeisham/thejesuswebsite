@@ -43,7 +43,7 @@ const documentWith = (text) => ({
   blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
 });
 
-test("document summary and body post as JSON text with their format markers", async () => {
+test("document summary and body post as JSON text", async () => {
   const page = await runPage("challenge-new-page.js", { api: { post: { id: 9 } } });
   page.byId("challenge-title").value = "A title";
   page.byId("challenge-slug").value = "a-title";
@@ -52,9 +52,7 @@ test("document summary and body post as JSON text with their format markers", as
   page.byId("btn-save-draft").fire("click");
   await flush();
   assert.equal(page.calls[0].body.challenge_summary, JSON.stringify(documentWith("Summary text")));
-  assert.equal(page.calls[0].body.challenge_summary_format, "document");
   assert.equal(page.calls[0].body.challenge_body, JSON.stringify(documentWith("Body text")));
-  assert.equal(page.calls[0].body.challenge_body_format, "document");
 });
 
 test("an empty document is not posted as a summary or body", async () => {
@@ -64,7 +62,5 @@ test("an empty document is not posted as a summary or body", async () => {
   page.byId("btn-save-draft").fire("click");
   await flush();
   assert.equal(page.calls[0].body.challenge_summary, undefined);
-  assert.equal(page.calls[0].body.challenge_summary_format, undefined);
   assert.equal(page.calls[0].body.challenge_body, undefined);
-  assert.equal(page.calls[0].body.challenge_body_format, undefined);
 });

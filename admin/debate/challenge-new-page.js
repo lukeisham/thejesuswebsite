@@ -112,9 +112,6 @@ async function showPage() {
   function documentValue(editor) {
     return editorIsEmpty(editor) ? undefined : JSON.stringify(editor.getValue());
   }
-  function documentFormat(editor) {
-    return editorIsEmpty(editor) ? undefined : 'document';
-  }
 
   AdminInsertImage.wireRichText('#insert-image-btn', function () { return bodyEditor; });
 
@@ -185,9 +182,7 @@ async function showPage() {
       challenge_title: titleInput.value.trim(),
       slug: slugInput.value.trim(),
       challenge_summary: documentValue(summaryEditor),
-      challenge_summary_format: documentFormat(summaryEditor),
       challenge_body: documentValue(bodyEditor),
-      challenge_body_format: documentFormat(bodyEditor),
       challenge_picture: challengePicker ? challengePicker.getValue().image_path || undefined : undefined,
       challenge_picture_alt: challengePicker ? challengePicker.getValue().alt || undefined : undefined,
       challenge_picture_caption: challengePicker ? challengePicker.getValue().caption || undefined : undefined,

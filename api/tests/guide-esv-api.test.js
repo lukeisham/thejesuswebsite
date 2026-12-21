@@ -372,7 +372,6 @@ const ESV_HOST = /www\.esv\.org/;
 
 // Each file that turns body or plain text into links must import and call linkVerseReferences.
 const LINK_CALLERS = [
-  "frontend/assets/js/utils/content-markers.js",
   "frontend/assets/js/utils/rich-text.js",
   "frontend/assets/js/utils/footnotes.js",
   "frontend/assets/js/essay-detail.js",

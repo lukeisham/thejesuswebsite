@@ -31,9 +31,8 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 | `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `safeHref`, `requireNode` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `renderExcerpt`, `formatDate`, `formatDateShort`, `parseContentBody`, `formatMlaCitation`, `renderCreatedEditedLine`, `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Public text helpers |
+| `renderExcerpt`, `formatDate`, `formatDateShort`, `renderRichText`, `formatMlaCitation`, `renderCreatedEditedLine`, `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
-| `embedVideos` | `export` | Video embed |
 
 ## 4. Cross-module behaviour
 

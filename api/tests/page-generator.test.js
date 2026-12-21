@@ -79,15 +79,21 @@ const { generatePage, removePage } = require("../services/page-generator");
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function seedEvidence(overrides = {}) {
+  const description = overrides.description || "Test description.";
   return db
     .prepare(
-      `INSERT INTO evidence (title, slug, description, published_draft, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
+      `INSERT INTO evidence
+         (title, slug, description, description_plain, published_draft, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
     )
     .run(
       overrides.title || "Test Evidence",
       overrides.slug || "test-evidence",
-      overrides.description || "Test description.",
+      JSON.stringify({
+        version: 1,
+        blocks: [{ type: "paragraph", content: [{ type: "text", text: description }] }],
+      }),
+      description,
       overrides.published_draft ?? 1,
       overrides.created_at || "2026-01-01T00:00:00Z",
     );

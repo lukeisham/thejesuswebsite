@@ -4,6 +4,12 @@
 
 const { test, describe, before, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+
+// A rich-text body fixture: one paragraph holding the given text.
+const doc = (text) => ({
+  version: 1,
+  blocks: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 const Database = require("better-sqlite3");
 const path = require("path");
 const Module = require("module");
@@ -21,10 +27,8 @@ testDb.exec(`
     academic_popular       TEXT CHECK (academic_popular IN ('academic', 'popular')),
     challenge_title        TEXT,
     challenge_summary      TEXT,
-    challenge_summary_format TEXT NOT NULL DEFAULT 'markdown' CHECK (challenge_summary_format IN ('markdown', 'document')),
     challenge_summary_plain  TEXT,
     challenge_body         TEXT,
-    challenge_body_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (challenge_body_format IN ('markdown', 'document')),
     challenge_body_plain   TEXT,
     challenge_picture      TEXT,
     challenge_picture_alt     TEXT,
@@ -163,7 +167,7 @@ describe("Academic Challenge lifecycle", () => {
     const created = academicModel.create({
       slug: "criterion-of-embarrassment",
       challenge_title: "The Criterion of Embarrassment",
-      challenge_summary: "A scholarly challenge about the criterion.",
+      challenge_summary: doc("A scholarly challenge about the criterion."),
       challenge_rank_number: 5,
       published_draft: 0,
       metadata_keywords: "criterion, embarrassment, historical Jesus",
@@ -197,7 +201,7 @@ describe("Academic Challenge lifecycle", () => {
     const created = academicModel.create({
       slug: "test-read",
       challenge_title: "Read Test",
-      challenge_summary: "Testing reads.",
+      challenge_summary: doc("Testing reads."),
       published_draft: 0,
     });
 
@@ -258,7 +262,7 @@ describe("Academic Challenge lifecycle", () => {
     academicModel.create({
       slug: "shape-test-1",
       challenge_title: "Shape Test",
-      challenge_summary: "Testing the response shape.",
+      challenge_summary: doc("Testing the response shape."),
       challenge_rank_pluses: 10,
       challenge_rank_minuses: 3,
       challenge_rank_number: 1,
@@ -271,7 +275,8 @@ describe("Academic Challenge lifecycle", () => {
     if (published.length > 0) {
       const item = published[0];
       assert.equal(item.title, "Shape Test", "should have mapped 'title' field");
-      assert.equal(item.summary, "Testing the response shape.", "should have mapped 'summary' field");
+      assert.equal(item.summary_plain, "Testing the response shape.", "should have mapped 'summary_plain' field");
+      assert.equal(JSON.parse(item.summary).version, 1, "summary is a document");
       assert.equal(item.upvotes, 10, "should have mapped 'upvotes' field");
       assert.equal(item.downvotes, 3, "should have mapped 'downvotes' field");
       assert.ok(Object.hasOwn(item, "response_count"), "should have 'response_count' field");
@@ -386,19 +391,19 @@ describe("Academic Challenge lifecycle", () => {
     const created = academicModel.create({
       slug: "before-update",
       challenge_title: "Before Update",
-      challenge_summary: "Old summary.",
+      challenge_summary: doc("Old summary."),
       published_draft: 0,
     });
 
     const updated = academicModel.update(created.id, {
       challenge_title: "After Update",
-      challenge_summary: "New summary.",
+      challenge_summary: doc("New summary."),
       challenge_rank_number: 10,
     });
 
     assert.ok(updated, "update() should return the updated row");
     assert.equal(updated.challenge_title, "After Update");
-    assert.equal(updated.challenge_summary, "New summary.");
+    assert.equal(updated.challenge_summary_plain, "New summary.");
     assert.equal(updated.challenge_rank_number, 10);
     // Fields not in the update payload should remain unchanged.
     assert.equal(updated.slug, "before-update");
@@ -459,7 +464,7 @@ describe("Academic Challenge lifecycle", () => {
     const created = academicModel.create({
       slug: "round-trip",
       challenge_title: "Round Trip",
-      challenge_summary: "Survives publish cycle.",
+      challenge_summary: doc("Survives publish cycle."),
       challenge_rank_number: 7,
       metadata_keywords: "test, roundtrip",
       published_draft: 0,
@@ -477,7 +482,7 @@ describe("Academic Challenge lifecycle", () => {
 
     // All other fields intact
     assert.equal(current.challenge_title, "Round Trip");
-    assert.equal(current.challenge_summary, "Survives publish cycle.");
+    assert.equal(current.challenge_summary_plain, "Survives publish cycle.");
     assert.equal(current.challenge_rank_number, 7);
     assert.equal(current.metadata_keywords, "test, roundtrip");
   });
@@ -515,7 +520,7 @@ describe("Popular Challenge lifecycle", () => {
     const created = popularModel.create({
       slug: "minimal-facts-argument",
       challenge_title: "The Minimal Facts Argument",
-      challenge_summary: "A popular apologetic challenge.",
+      challenge_summary: doc("A popular apologetic challenge."),
       challenge_rank_number: 3,
       published_draft: 0,
       metadata_keywords: "minimal facts, resurrection, Habermas",
@@ -603,7 +608,7 @@ describe("Popular Challenge lifecycle", () => {
     popularModel.create({
       slug: "pop-shape-test-1",
       challenge_title: "Popular Shape Test",
-      challenge_summary: "Testing popular response shape.",
+      challenge_summary: doc("Testing popular response shape."),
       challenge_rank_pluses: 25,
       challenge_rank_minuses: 7,
       challenge_rank_number: 1,
@@ -616,7 +621,8 @@ describe("Popular Challenge lifecycle", () => {
     if (published.length > 0) {
       const item = published[0];
       assert.equal(item.title, "Popular Shape Test", "should have mapped 'title' field");
-      assert.equal(item.summary, "Testing popular response shape.", "should have mapped 'summary' field");
+      assert.equal(item.summary_plain, "Testing popular response shape.", "should have mapped 'summary_plain' field");
+      assert.equal(JSON.parse(item.summary).version, 1, "summary is a document");
       assert.equal(item.upvotes, 25, "should have mapped 'upvotes' field");
       assert.equal(item.downvotes, 7, "should have mapped 'downvotes' field");
       assert.ok(Object.hasOwn(item, "response_count"), "should have 'response_count' field");
@@ -678,20 +684,20 @@ describe("Popular Challenge lifecycle", () => {
     const created = popularModel.create({
       slug: "pop-before",
       challenge_title: "Before",
-      challenge_summary: "Old.",
+      challenge_summary: doc("Old."),
       challenge_rank_number: 1,
       published_draft: 0,
     });
 
     const updated = popularModel.update(created.id, {
       challenge_title: "After",
-      challenge_summary: "New.",
+      challenge_summary: doc("New."),
       challenge_rank_number: 99,
     });
 
     assert.ok(updated);
     assert.equal(updated.challenge_title, "After");
-    assert.equal(updated.challenge_summary, "New.");
+    assert.equal(updated.challenge_summary_plain, "New.");
     assert.equal(updated.challenge_rank_number, 99);
     assert.equal(updated.slug, "pop-before");
     assert.equal(updated.published_draft, 0);
@@ -726,8 +732,8 @@ describe("Popular Challenge lifecycle", () => {
     const created = popularModel.create({
       slug: "lifecycle-test",
       challenge_title: "Lifecycle Smoke Test",
-      challenge_summary: "Testing the full lifecycle.",
-      challenge_body: "Detailed body content for lifecycle testing.",
+      challenge_summary: doc("Testing the full lifecycle."),
+      challenge_body: doc("Detailed body content for lifecycle testing."),
       challenge_rank_number: 42,
       published_draft: 0,
       metadata_keywords: "lifecycle, smoke, test",
@@ -740,14 +746,14 @@ describe("Popular Challenge lifecycle", () => {
     // 2. READ (admin)
     let read = popularModel.getById(created.id);
     assert.equal(read.challenge_title, "Lifecycle Smoke Test");
-    assert.equal(read.challenge_body, "Detailed body content for lifecycle testing.");
+    assert.equal(read.challenge_body_plain, "Detailed body content for lifecycle testing.");
     // Draft should not be visible publicly
     assert.equal(popularModel.getBySlug("lifecycle-test"), undefined);
 
     // 3. UPDATE fields while still draft
     let updated = popularModel.update(created.id, {
       challenge_title: "Updated Lifecycle Test",
-      challenge_summary: "Updated summary.",
+      challenge_summary: doc("Updated summary."),
     });
     assert.equal(updated.challenge_title, "Updated Lifecycle Test");
     assert.equal(updated.slug, "lifecycle-test");
@@ -822,16 +828,16 @@ describe("Popular Challenge lifecycle", () => {
     const created = popularModel.create({
       slug: "normalized-detail",
       challenge_title: "Normalized Title",
-      challenge_summary: "Normalized summary.",
-      challenge_body: "Normalized body.",
+      challenge_summary: doc("Normalized summary."),
+      challenge_body: doc("Normalized body."),
       published_draft: 1,
     });
 
     const detail = popularModel.getDetailBySlug("normalized-detail");
     assert.ok(detail, "detail should be found");
     assert.equal(detail.title, "Normalized Title");
-    assert.equal(detail.summary, "Normalized summary.");
-    assert.equal(detail.body, "Normalized body.");
+    assert.equal(detail.summary_plain, "Normalized summary.");
+    assert.equal(detail.body_plain, "Normalized body.");
     assert.ok(Array.isArray(detail.mla_sources), "mla_sources should be an array");
     assert.equal(detail.bibliography, detail.mla_sources, "bibliography should alias mla_sources");
     // Raw DB column names must not leak to public
@@ -844,14 +850,14 @@ describe("Popular Challenge lifecycle", () => {
     const created = popularModel.create({
       slug: "body-roundtrip",
       challenge_title: "Body Roundtrip",
-      challenge_body: "long-form\nbody\ncontent",
+      challenge_body: doc("long-form\nbody\ncontent"),
     });
-    assert.equal(created.challenge_body, "long-form\nbody\ncontent");
+    assert.equal(created.challenge_body_plain, "long-form\nbody\ncontent");
 
     const updated = popularModel.update(created.id, {
-      challenge_body: "updated\nbody",
+      challenge_body: doc("updated\nbody"),
     });
-    assert.equal(updated.challenge_body, "updated\nbody");
+    assert.equal(updated.challenge_body_plain, "updated\nbody");
   });
 
   test("createComposite persists mla_source_ids and getAdminById returns them", () => {
@@ -864,13 +870,13 @@ describe("Popular Challenge lifecycle", () => {
     const created = popularModel.createComposite({
       slug: "composite-create",
       challenge_title: "Composite Create",
-      challenge_body: "Body with linked MLA source.",
+      challenge_body: doc("Body with linked MLA source."),
       mla_source_ids: [mlaId],
     });
 
     assert.ok(created.id);
     assert.equal(created.challenge_title, "Composite Create");
-    assert.equal(created.challenge_body, "Body with linked MLA source.");
+    assert.equal(created.challenge_body_plain, "Body with linked MLA source.");
     assert.ok(Array.isArray(created.mla_sources), "mla_sources should be present on admin read");
     assert.equal(created.mla_sources.length, 1);
     // getAdminById resolves through the junction to full mla_sources rows

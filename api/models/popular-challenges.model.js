@@ -19,7 +19,7 @@ const {
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, slug, academic_popular, challenge_title, challenge_summary, challenge_summary_format, challenge_summary_plain, challenge_body, challenge_body_format, challenge_body_plain, challenge_picture, challenge_picture_alt, challenge_picture_caption, challenge_rank_number, challenge_rank_pluses, challenge_rank_minuses, published_draft, metadata_keywords";
+const ALL_COLUMNS = "id, slug, academic_popular, challenge_title, challenge_summary, challenge_summary_plain, challenge_body, challenge_body_plain, challenge_picture, challenge_picture_alt, challenge_picture_caption, challenge_rank_number, challenge_rank_pluses, challenge_rank_minuses, published_draft, metadata_keywords";
 
 // The picture column holds the registered picture's main path. Detail and
 // admin reads join the registry on it for the stored dimensions and the
@@ -73,10 +73,8 @@ function normalizeForPublic(row) {
     slug: row.slug,
     title: row.challenge_title,
     summary: row.challenge_summary,
-    summary_format: row.challenge_summary_format || "markdown",
     summary_plain: row.challenge_summary_plain ?? null,
     body: row.challenge_body,
-    body_format: row.challenge_body_format || "markdown",
     body_plain: row.challenge_body_plain ?? null,
     challenge_picture: row.challenge_picture,
     // The public page renders the effective alt and caption; the admin
@@ -140,7 +138,6 @@ function getAllPublished(filters = {}) {
         c.slug,
         c.challenge_title AS title,
         c.challenge_summary AS summary,
-        c.challenge_summary_format AS summary_format,
         c.challenge_summary_plain AS summary_plain,
         c.challenge_picture,
         c.challenge_rank_number,
