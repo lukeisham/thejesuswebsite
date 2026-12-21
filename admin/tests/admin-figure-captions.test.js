@@ -1,7 +1,10 @@
 // AdminFigureCaptions unit tests
 // Run with: node --test admin/tests/admin-figure-captions.test.js
 // Covers buildRowViewModels (row->figure index mapping), createDebouncer, and
-// the caption input that mount() builds, run against a small fake DOM.
+// the caption/alt/credit inputs that mount() builds, run against a small
+// fake DOM. Stage B: only the field the author changed is written back, so
+// an untouched null keeps inheriting the registry value and clearing a
+// field is an explicit blank.
 
 const test = require("node:test");
 const assert = require("node:assert");
@@ -130,10 +133,15 @@ test("mount: the caption input has spellcheck on", function () {
 
     var list = container.children[0];
     var fields = list.children[0].children[1];
-    var captionInput = fields.children.find(function (c) {
-      return c.tag === "input";
-    });
-    assert.strictEqual(captionInput.spellcheck, true);
+    var inputs = [];
+    (function collect(node) {
+      if (node.tag === "input") inputs.push(node);
+      node.children.forEach(collect);
+    })(fields);
+    assert.strictEqual(inputs.length, 3, "caption, alt and credit inputs");
+    assert.strictEqual(inputs[0].spellcheck, true, "caption spellcheck on");
+    assert.strictEqual(inputs[1].spellcheck, true, "alt spellcheck on");
+    assert.strictEqual(inputs[2].spellcheck, false, "credit spellcheck off");
   } finally {
     global.Element = savedElement;
     global.document = savedDocument;
@@ -218,17 +226,103 @@ test("editor mode edits figure nodes through the wrapper, alt and credit include
 
     inputs[1].value = "Better alt";
     inputs[1].listeners.change[0]();
-    assert.deepEqual(calls.updated, [[0, {
-      caption: "Cap", alt: "Better alt", credit: "", align: null,
-    }]]);
+    // Only the changed field is written: an untouched null credit keeps
+    // inheriting instead of becoming an explicit blank.
+    assert.deepEqual(calls.updated, [[0, { alt: "Better alt" }]]);
+
+    inputs[2].value = "";
+    inputs[2].listeners.change[0]();
+    assert.deepEqual(calls.updated[1], [0, { credit: "" }]);
 
     const removeBtn = fields.children.find((c) => c.textContent === "Remove image");
     removeBtn.listeners.click[0]();
     assert.deepEqual(calls.removed, [0]);
     panel.rescan();
-    assert.match(list.children[0].textContent, /No images/);
+    assert.match(list.children[0].textContent, /No pictures/);
   } finally {
     global.Element = savedElement;
+    global.document = savedDocument;
+  }
+});
+
+// ── Textarea mode: alt/credit editing through the shortcode grammar ────────
+
+test("buildRowViewModels keeps absent (null) apart from explicitly blank", () => {
+  const rows = buildRowViewModels(
+    '[figure src="/a.webp"]\n\n[figure src="/b.webp" caption="" alt="" credit="Cr"]',
+  );
+  assert.strictEqual(rows[0].caption, null);
+  assert.strictEqual(rows[0].alt, null);
+  assert.strictEqual(rows[0].credit, null);
+  assert.strictEqual(rows[1].caption, "");
+  assert.strictEqual(rows[1].alt, "");
+  assert.strictEqual(rows[1].credit, "Cr");
+  assert.notStrictEqual(rows[0].altId, rows[1].altId);
+  assert.notStrictEqual(rows[0].creditId, rows[1].creditId);
+});
+
+test("textarea mode edits alt and credit in place, preserving the rest", async () => {
+  const { makeDocument, collect, findByText } = require("./helpers/fake-dom.js");
+  const fakeDocument = makeDocument();
+  const textarea = fakeDocument.createElement("textarea");
+  textarea.id = "body";
+  textarea.value =
+    'Before.\n\n[figure src="/a.webp" caption="Cap" alt="Old alt" credit="Old credit" align="right" size="640x960"]\n\nAfter.';
+  const savedDocument = global.document;
+  global.document = fakeDocument;
+  try {
+    const container = fakeDocument.createElement("div");
+    AdminFigureCaptions.mount(container, { textareaId: "body" });
+
+    const inputs = () =>
+      collect(container, (el) => el.tag === "input");
+    assert.deepStrictEqual(
+      inputs().map((input) => input.value),
+      ["Cap", "Old alt", "Old credit"],
+    );
+
+    const altInput = inputs()[1];
+    altInput.value = "New alt";
+    await altInput.fire("change");
+    assert.strictEqual(
+      textarea.value,
+      'Before.\n\n[figure src="/a.webp" caption="Cap" alt="New alt" credit="Old credit" align="right" size="640x960"]\n\nAfter.',
+    );
+
+    // Clearing the caption is an explicit blank, not a dropped attribute.
+    const captionInput = inputs()[0];
+    captionInput.value = "";
+    await captionInput.fire("change");
+    assert.match(textarea.value, /caption=""/);
+    assert.match(textarea.value, /credit="Old credit"/);
+
+    const creditInput = inputs()[2];
+    creditInput.value = "New credit";
+    await creditInput.fire("change");
+    assert.match(textarea.value, /credit="New credit"/);
+    assert.match(textarea.value, /size="640x960"/);
+
+    await findByText(container, "Remove image")[0].fire("click");
+    assert.ok(!textarea.value.includes("[figure"));
+    assert.match(container.children[0].children[0].textContent, /No pictures/);
+  } finally {
+    global.document = savedDocument;
+  }
+});
+
+test("textarea mode with a missing text field is a visible error", () => {
+  const { makeDocument } = require("./helpers/fake-dom.js");
+  const savedDocument = global.document;
+  global.document = makeDocument();
+  try {
+    const container = global.document.createElement("div");
+    assert.strictEqual(
+      AdminFigureCaptions.mount(container, { textareaId: "missing" }),
+      null,
+    );
+    assert.equal(container.children[0].getAttribute("role"), "alert");
+    assert.match(container.children[0].textContent, /could not load/);
+  } finally {
     global.document = savedDocument;
   }
 });

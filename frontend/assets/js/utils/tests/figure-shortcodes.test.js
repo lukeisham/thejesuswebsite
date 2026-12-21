@@ -7,11 +7,15 @@ const assert = require("node:assert/strict");
 let parseFigureShortcodes;
 let FIGURE_SHORTCODE_PATTERN;
 let figureTagSize;
+let decodeFigureAttribute;
 
 before(async () => {
-  ({ parseFigureShortcodes, FIGURE_SHORTCODE_PATTERN, figureTagSize } = await import(
-    "../figure-shortcodes.js"
-  ));
+  ({
+    parseFigureShortcodes,
+    FIGURE_SHORTCODE_PATTERN,
+    figureTagSize,
+    decodeFigureAttribute,
+  } = await import("../figure-shortcodes.js"));
 });
 
 // ── parseFigureShortcodes ─────────────────────────────────────────────────────
@@ -21,11 +25,61 @@ describe("parseFigureShortcodes", () => {
     assert.deepEqual(parseFigureShortcodes("just some prose"), []);
   });
 
-  test("one figure, no caption or align", () => {
+  test("one figure, no caption or align: absent attributes are null", () => {
     const figures = parseFigureShortcodes('[figure src="/a.webp"]');
     assert.deepEqual(figures, [
-      { src: "/a.webp", caption: "", align: null, width: null, height: null },
+      {
+        src: "/a.webp",
+        caption: null,
+        alt: null,
+        credit: null,
+        align: null,
+        width: null,
+        height: null,
+      },
     ]);
+  });
+
+  test("caption, alt and credit in the fixed order", () => {
+    const [figure] = parseFigureShortcodes(
+      '[figure src="/a.webp" caption="Cap" alt="Alt text" credit="Photo: X" align="right" size="640x480"]',
+    );
+    assert.equal(figure.caption, "Cap");
+    assert.equal(figure.alt, "Alt text");
+    assert.equal(figure.credit, "Photo: X");
+    assert.equal(figure.align, "right");
+    assert.equal(figure.width, 640);
+    assert.equal(figure.height, 480);
+  });
+
+  test("an empty attribute is explicitly blank, not absent", () => {
+    const [figure] = parseFigureShortcodes(
+      '[figure src="/a.webp" caption="" alt="" credit=""]',
+    );
+    assert.equal(figure.caption, "");
+    assert.equal(figure.alt, "");
+    assert.equal(figure.credit, "");
+  });
+
+  test("an old shortcode without alt or credit parses unchanged", () => {
+    const [figure] = parseFigureShortcodes(
+      '[figure src="/a.webp" caption="Old" align="left" size="320x240"]',
+    );
+    assert.equal(figure.caption, "Old");
+    assert.equal(figure.alt, null);
+    assert.equal(figure.credit, null);
+    assert.equal(figure.align, "left");
+  });
+
+  test("attributes out of the fixed order do not parse as a figure", () => {
+    assert.deepEqual(
+      parseFigureShortcodes('[figure src="/a.webp" alt="Alt" caption="Cap"]'),
+      [],
+    );
+    assert.deepEqual(
+      parseFigureShortcodes('[figure src="/a.webp" align="center"]'),
+      [],
+    );
   });
 
   test("many figures, in document order", () => {
@@ -52,11 +106,14 @@ describe("parseFigureShortcodes", () => {
     );
   });
 
-  test("captions containing escaped quotes are preserved verbatim (caller decodes)", () => {
+  test("escaped quotes decode, as the admin parser decodes them", () => {
     const figures = parseFigureShortcodes(
-      '[figure src="/a.webp" caption="He said &quot;hi&quot;"]',
+      '[figure src="/a.webp" caption="He said &quot;hi&quot;" alt="A &quot;stone&quot;" credit="B &quot;C&quot;"]',
     );
-    assert.equal(figures[0].caption, "He said &quot;hi&quot;");
+    assert.equal(figures[0].caption, 'He said "hi"');
+    assert.equal(figures[0].alt, 'A "stone"');
+    assert.equal(figures[0].credit, 'B "C"');
+    assert.equal(decodeFigureAttribute(""), "");
   });
 
   test("size gives the width and height", () => {

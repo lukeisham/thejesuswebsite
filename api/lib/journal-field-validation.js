@@ -50,6 +50,8 @@ const RICHTEXT = { kind: "richtext" };
 const BODY_FORMAT = { kind: "body-format" };
 
 const ESSAY_COLUMNS = {
+  essay_thumbnail: TEXT,
+  essay_thumbnail_alt: TEXT,
   essay_title: TEXT,
   essay_content: RICHTEXT,
   essay_content_format: BODY_FORMAT,
@@ -65,6 +67,8 @@ const ESSAY_COLUMNS = {
 };
 
 const RESPONSE_COLUMNS = {
+  response_thumbnail: TEXT,
+  response_thumbnail_alt: TEXT,
   challenge_id: INT,
   response_title: TEXT,
   response_content: RICHTEXT,
@@ -80,8 +84,18 @@ const RESPONSE_COLUMNS = {
   author_bio: TEXT,
 };
 
+// Historiography shares the essay fields but names its thumbnail for
+// itself, so the essay thumbnail pair is left out of its spec.
+const {
+  essay_thumbnail: _essayThumbnail,
+  essay_thumbnail_alt: _essayThumbnailAlt,
+  ...ESSAY_COLUMNS_WITHOUT_THUMBNAIL
+} =
+  ESSAY_COLUMNS;
 const HISTORIOGRAPHY_COLUMNS = {
-  ...ESSAY_COLUMNS,
+  ...ESSAY_COLUMNS_WITHOUT_THUMBNAIL,
+  historiography_thumbnail: TEXT,
+  historiography_thumbnail_alt: TEXT,
   historiography_period: { kind: "enum", values: HISTORIOGRAPHY_PERIODS },
   period_sort_order: INT,
 };

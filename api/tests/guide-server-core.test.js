@@ -145,3 +145,37 @@ describe(`${GUIDE} row 5: manuscript error codes`, () => {
     assert.ok(!registryShapeMs({ ...ERRORS, DUPLICATE_MANUSCRIPT: { code: "E-X" } }));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/server-core.md";
+  const FILES_PIC = {"route": "api/routes/pictures.js", "upload": "api/routes/uploads.js", "guide": "setup/ARCHITECTURE/server-core.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.route.includes("requireAuth") && t.route.includes("sendValidationError") &&
+    t.route.includes("parseIdParam") && t.route.includes("validatePageParams") &&
+    t.upload.includes("requireAuth") && t.guide.includes("Pictures uses the shared gate"));
+  describe(`${GUIDE_PIC} row 6: Pictures as a user of the auth gate, error registry and request helpers`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 6: Pictures as a user of the auth gate, error registry and request helpers.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 6: Pictures as a user of the auth gate, error registry and request helpers.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["route", "requireAuth", "requireSession"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 6: Pictures as a user of the auth gate, error registry and request helpers.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 6: Pictures as a user of the auth gate, error registry and request helpers.`);
+      }
+    });
+  });
+}

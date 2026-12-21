@@ -15,6 +15,7 @@ var NAV_ITEMS = [
   { key: "evidence", icon: "📋", label: "Evidence", path: "evidence/index.html" },
   { key: "collections", icon: "📁", label: "Collections", path: "collections/index.html" },
   { key: "resources", icon: "📚", label: "Resources", path: "resources/index.html" },
+  { key: "pictures", icon: "🖼️", label: "Pictures", path: "pictures/index.html" },
   { key: "wikipedia", icon: "📖", label: "Wikipedia", path: "wikipedia/index.html" },
   { key: "essays", icon: "✍️", label: "Essays", path: "essays/index.html" },
   { key: "debate", icon: "🗣️", label: "Responses", path: "debate/index.html" },

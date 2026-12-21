@@ -55,9 +55,11 @@ var HELP_ENTRIES = [
   },
   {
     label: "Picture",
-    text: "Picture inserts a picture at the cursor. Caption, alt text, " +
-      "credit and alignment are edited in the Images panel; alt text " +
-      "describes the picture for readers who cannot see it.",
+    text: "Picture inserts a picture at the cursor: choose one from the " +
+      "library or upload a new one, then set its caption, alt text, " +
+      "credit and alignment. The Images panel edits them afterwards; alt " +
+      "text describes the picture for readers who cannot see it, and is " +
+      "required unless the picture is decorative.",
     feature: "picture",
   },
   {

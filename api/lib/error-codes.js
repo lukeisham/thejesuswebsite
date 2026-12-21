@@ -505,6 +505,56 @@ const CATEGORY_1 = {
       "An atomic MLA or identifier node names a row that is missing or not linked to the record. The context field names the field and the path inside it.",
     severity: "error",
   },
+
+  // ── Pictures ─────────────────────────────────────────────────────────────
+
+  PICTURE_NOT_FOUND: {
+    code: "E-INPUT-054",
+    category: 1,
+    httpStatus: 404,
+    message: "That picture does not exist.",
+    detail: "No pictures registry row has the id in the request path.",
+    severity: "error",
+  },
+
+  PICTURE_IN_USE: {
+    code: "E-INPUT-055",
+    category: 1,
+    httpStatus: 409,
+    message: "This picture is still used. Remove it from those records first.",
+    detail:
+      "A delete named a picture the usage scan still finds in a record column or a body figure. The context carries the usage count.",
+    severity: "error",
+  },
+
+  INVALID_PICTURE_METADATA: {
+    code: "E-INPUT-056",
+    category: 1,
+    httpStatus: 400,
+    message: "A picture field has an invalid value.",
+    detail:
+      "Alt, caption, credit, tags or the decorative flag failed validation, including a decorative picture carrying alt text. The context field names the field.",
+    severity: "error",
+  },
+
+  DUPLICATE_PICTURE_PATH: {
+    code: "E-INPUT-057",
+    category: 1,
+    httpStatus: 409,
+    message: "A picture with that path is already registered.",
+    detail:
+      "The pictures registry already holds a row for the image_path being written.",
+    severity: "error",
+  },
+
+  EMPTY_UPLOAD: {
+    code: "E-INPUT-058",
+    category: 1,
+    httpStatus: 400,
+    message: "The uploaded file is empty.",
+    detail: "The binary upload body held no bytes.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────
@@ -1024,6 +1074,16 @@ const CATEGORY_3 = {
     message: "The deploy failed. Check the deploy log on the server.",
     detail:
       "The git reset or deploy.sh run exited non-zero or could not start. context.output holds the captured log, context.exitCode the exit code and context.spawnError why a run could not start.",
+    severity: "error",
+  },
+
+  PICTURE_REGISTRY_FAILURE: {
+    code: "E-PERSIST-032",
+    category: 3,
+    httpStatus: 500,
+    message: "The picture could not be registered, so it was not saved.",
+    detail:
+      "Writing the pictures registry row failed after the files were stored; the stored files were removed so no unregistered file remains.",
     severity: "error",
   },
 };

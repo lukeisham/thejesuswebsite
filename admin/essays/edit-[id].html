@@ -24,6 +24,8 @@
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-editor-scaffold.js"></script>
         <script defer src="../assets/js/admin-form-builder.js"></script>
+        <script defer src="../assets/js/admin-picture-library.js"></script>
+        <script defer src="../assets/js/admin-image-picker.js"></script>
         <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
@@ -135,6 +137,13 @@
                         function markBodyDirty() {
                             bodyDirty = true;
                         }
+                        function pictureInsert(handle) {
+                            if (typeof AdminInsertImage !== "undefined") {
+                                AdminInsertImage.insertIntoEditor(handle);
+                            } else if (typeof showToast === "function") {
+                                showToast("Insert Image is not available: its script is missing from this page. Reload the page.", "error");
+                            }
+                        }
                         window.addEventListener("beforeunload", function (event) {
                             if (bodyDirty) {
                                 event.preventDefault();
@@ -150,6 +159,7 @@
                                     hint: "The full essay body. Write in the editor: headings, bold, italic, highlight, links, lists, block quotes and tables, with citations, footnotes and figures inserted from the panels.",
                                     value: bodyDocumentValue,
                                     features: { video: false },
+                                    editorOpts: { onInsertPicture: pictureInsert, uploadPicture: function (file) { return AdminPictureLibrary.upload(file); } },
                                     onChange: markBodyDirty,
                                 });
                                 bodyEditor = bodyField ? bodyField.richTextEditor : null;
@@ -273,6 +283,15 @@
                             value: data.author_bio || "",
                         });
 
+                        var thumbnailPicker = AdminImagePicker.mountCard(sidebar, {
+                            title: "Thumbnail",
+                            removeLabel: "Clear thumbnail",
+                            initialPath: data.essay_thumbnail || "",
+                            initialAlt: data.essay_thumbnail_alt ?? null,
+                            initialThumb: data.essay_thumbnail_thumb_path || "",
+                            inheritedAlt: data.essay_thumbnail_alt == null ? (data.essay_thumbnail_effective_alt ?? null) : null,
+                        });
+
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                             sidebar,
                             data.mla_sources,
@@ -291,18 +310,8 @@
                         actions.className = "admin-form-actions";
                         main.appendChild(actions);
 
-                        if (bodyIsDocument) {
-                            var insertBtn = document.createElement("button");
-                            insertBtn.type = "button";
-                            insertBtn.className = "admin-btn admin-btn--secondary admin-btn--sm aimg-insert-btn";
-                            insertBtn.id = "insert-image-btn";
-                            insertBtn.textContent = "Insert Image";
-                            var bodyHost = document.getElementById("essay-content");
-                            bodyHost.parentNode.insertBefore(insertBtn, bodyHost.nextSibling);
-                            AdminInsertImage.wireRichText("#insert-image-btn", function () { return bodyEditor; });
-                        } else {
-                            AdminEditorUtils.wireInsertImageButton("essay-content");
-                        }
+                        AdminInsertImage.wireButton("essay-content",
+                            bodyIsDocument ? { editor: function () { return bodyEditor; } } : {});
 
                         // Images panel — mounted after the insert flow so
                         // inserts and the panel share the body field
@@ -384,6 +393,8 @@
                                 slug: slugInput.value.trim(),
                                 essay_content: bodyValue(),
                                 essay_content_format: bodyFormat(),
+                                essay_thumbnail: thumbnailPicker.getValue().image_path || null,
+                                essay_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : null,
                                 metadata_keywords:
                                     document
                                         .getElementById("essay-keywords")

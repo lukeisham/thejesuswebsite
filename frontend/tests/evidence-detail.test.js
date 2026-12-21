@@ -141,4 +141,90 @@ describe("evidence-detail.js verse block", () => {
     assert.match(markup, /<p data-esv-ref="John 3:16">John 3:16<\/p>/);
     assert.match(markup, /<a href="https:\/\/www\.esv\.org\/John\+3:16\/"[^>]*>John 3:16<\/a><\/p>$/);
   });
+
+  test("the primary picture keeps alt, caption and credit separate, eager with srcset", async () => {
+    const { renderPictures } = await import(
+      `file://${path.join(__dirname, "../assets/js/evidence-detail.js")}`
+    );
+    const savedElement = globalThis.Element;
+    globalThis.Element = class {};
+    try {
+      renderPictures(
+        "Body text.",
+        "/uploads/stone.jpg",
+        "Stone & soil",
+        "A <stone>",
+        {
+          width: 1440,
+          height: 960,
+          displayPath: "/uploads/stone-display.jpg",
+          slug: "sample",
+        },
+        "markdown",
+        "Photo: X",
+      );
+    } finally {
+      if (savedElement === undefined) delete globalThis.Element;
+      else globalThis.Element = savedElement;
+    }
+    const markup = node("evidence-pictures").innerHTML;
+    assert.ok(markup.includes('<figure class="figure-standard">'), markup);
+    assert.ok(
+      markup.includes(
+        'srcset="/uploads/stone-display.jpg 720w, /uploads/stone.jpg 1440w"',
+      ),
+      markup,
+    );
+    assert.ok(markup.includes('alt="Stone &amp; soil"'), markup);
+    assert.ok(markup.includes('fetchpriority="high"'), markup);
+    assert.ok(markup.includes("data-stored-size"), markup);
+    assert.ok(markup.includes('width="1440" height="960"'), markup);
+    assert.ok(
+      markup.includes(
+        '<figcaption><span class="figure-caption">A &lt;stone&gt;</span><span class="figure-credit">Photo: X</span></figcaption>',
+      ),
+      markup,
+    );
+  });
+
+  test("no caption means no caption line: the alt never stands in for it", async () => {
+    const { renderPictures } = await import(
+      `file://${path.join(__dirname, "../assets/js/evidence-detail.js")}`
+    );
+    const savedElement = globalThis.Element;
+    globalThis.Element = class {};
+    let cleaned;
+    try {
+      cleaned = renderPictures(
+        'Before.\n\n[figure src="/uploads/b.jpg" caption="Cap" alt="Alt" credit="Photo: Y"]\n\nAfter.',
+        "/uploads/stone.gif",
+        "Alt only",
+        "",
+        { width: 640, height: 480, displayPath: null, slug: "sample" },
+        "markdown",
+        "",
+      );
+    } finally {
+      if (savedElement === undefined) delete globalThis.Element;
+      else globalThis.Element = savedElement;
+    }
+    const markup = node("evidence-pictures").innerHTML;
+    // A null display copy is normal: the primary file serves alone, with
+    // its stored size and no srcset.
+    assert.ok(markup.includes('src="/uploads/stone.gif"'), markup);
+    assert.ok(!markup.includes("srcset="), markup);
+    assert.ok(markup.includes('alt="Alt only"'), markup);
+    assert.ok(!markup.includes(">Alt only</span>"), markup);
+    // The extracted figure carries its own alt, caption and credit, and
+    // leaves the returned body.
+    assert.ok(markup.includes('alt="Alt"'), markup);
+    assert.ok(
+      markup.includes(
+        '<figcaption><span class="figure-caption">Cap</span><span class="figure-credit">Photo: Y</span></figcaption>',
+      ),
+      markup,
+    );
+    assert.ok(!cleaned.includes("[figure"), cleaned);
+    assert.ok(cleaned.includes("Before."), cleaned);
+  });
 });

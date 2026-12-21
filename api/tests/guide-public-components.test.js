@@ -1,0 +1,58 @@
+// Guide test for setup/ARCHITECTURE/public-components.md rows 1 and 2.
+//
+// This file does not test behaviour. It reads the stylesheets and markup as
+// text; the "is rejected" tests feed each check a broken copy.
+
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
+const lineOf = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msg = (file, text, needle, rule) =>
+  `${file}:${lineOf(text, needle)} lacks "${needle}". Rule: ${rule}.`;
+
+const GUIDE = "setup/ARCHITECTURE/public-components.md";
+const FIGURES_CSS = "frontend/assets/css/components/figures.css";
+const CARDS_CSS = "frontend/assets/css/components/cards.css";
+const PLACEMENT = ["figure-align-left", "figure-align-right", "figure-standard",
+  "fig-number", "figure-caption", "figure-credit"];
+
+const placementHolds = (css, guide) =>
+  PLACEMENT.every((name) => css.includes("." + name) && guide.includes("." + name));
+
+const cardThumbHolds = (css, guide) =>
+  css.includes(".card-thumbnail") && css.includes(".card-thumbnail--empty") &&
+  guide.includes(".card-thumbnail--empty");
+
+describe(`${GUIDE} rows 1 and 2: figure placement and card thumbnail classes`, () => {
+  test("row 1: the placement classes exist in figures.css and the guide", () => {
+    const css = read(FIGURES_CSS);
+    assert.ok(placementHolds(css, read(GUIDE)),
+      msg(FIGURES_CSS, css, ".figure-align-left", `${GUIDE} row 1`));
+  });
+  test("row 1: a missing placement class is rejected", () => {
+    assert.ok(!placementHolds(read(FIGURES_CSS).replaceAll(".figure-align-left", ".figure-float-left"),
+      read(GUIDE)));
+  });
+  test("row 1: no dead placement class remains", () => {
+    const css = read(FIGURES_CSS);
+    const dead = ["figure-centre", "figure-center", "figure-full-width", "figure-wide"]
+      .filter((name) => css.includes("." + name));
+    assert.deepEqual(dead, [], `${FIGURES_CSS}:1 holds a dead placement class. Rule: ${GUIDE} row 1.`);
+  });
+  test("row 2: the card thumbnail and its empty state exist", () => {
+    const css = read(CARDS_CSS);
+    assert.ok(cardThumbHolds(css, read(GUIDE)),
+      msg(CARDS_CSS, css, ".card-thumbnail--empty", `${GUIDE} row 2`));
+  });
+  test("row 2: a missing empty state is rejected", () => {
+    assert.ok(!cardThumbHolds(read(CARDS_CSS).replaceAll(".card-thumbnail--empty", ".card-thumbnail-empty"),
+      read(GUIDE)));
+  });
+});

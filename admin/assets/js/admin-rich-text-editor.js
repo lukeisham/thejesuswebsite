@@ -755,7 +755,7 @@ function errorHandle(message) {
  *   onCitationClick?: function(number, object): void,
  *   onFigureClick?: function(object, object): void,
  *   onInsertPicture?: function(object): void,
- *   uploadImage?: function(object): Promise<object>,
+ *   uploadPicture?: function(object): Promise<object>,
  *   onToast?: function(string, string): void}} [opts]
  *   `sources` names the attached sources; a citation whose source is not
  *   among them (or is in brokenSourceIds) shows the broken-citation state.
@@ -1088,11 +1088,13 @@ AdminRichTextEditor.mount = function (container, opts) {
   }
 
   function uploadPicture(file) {
-    if (opts.uploadImage) return opts.uploadImage(file);
-    if (globalScope.Admin && typeof globalScope.Admin.uploadImage === "function") {
-      return globalScope.Admin.uploadImage(file);
-    }
-    return Promise.reject(new Error("Picture upload is not available on this page."));
+    // The page passes the upload call in: this foundation editor must not
+    // call the Pictures module above its layer.
+    if (opts.uploadPicture) return opts.uploadPicture(file);
+    return Promise.reject(new Error(
+      "Picture upload is not available on this page: no upload call was " +
+        "passed to the editor. Reload the page.",
+    ));
   }
 
   function insertPictureFiles(files) {

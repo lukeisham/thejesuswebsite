@@ -133,6 +133,10 @@ function renderCards(items) {
       description: byline || '',
       url: `/debate/responses/${encodeURIComponent(item.slug || '')}`,
       badges: [],
+      // The registered derivative, or the stored picture itself when no
+      // derivative exists; null renders the placeholder box.
+      thumbnail:
+        item.response_thumbnail_thumb_path || item.response_thumbnail || null,
     });
 
     const temp = document.createElement('div');

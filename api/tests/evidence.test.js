@@ -881,3 +881,92 @@ describe("evidence: picture size columns", () => {
   });
 });
 
+// Registry credit and effective alt/caption on the primary picture.
+describe("evidence: picture registry join", () => {
+  beforeEach(() => {
+    db.exec("DELETE FROM evidence");
+    db.exec("DELETE FROM pictures");
+  });
+
+  function seedPicture(overrides = {}) {
+    db.prepare(
+      "INSERT INTO pictures (image_path, alt, caption, credit) VALUES (?, ?, ?, ?)",
+    ).run(
+      overrides.image_path || "/uploads/evidence.jpg",
+      overrides.alt ?? "Registry alt",
+      overrides.caption ?? "Registry caption",
+      overrides.credit ?? "Photo: Registry",
+    );
+  }
+
+  test("detail read supplies registry credit and effective alt and caption", () => {
+    seedPicture();
+    evidenceModel.create({
+      title: "With Picture",
+      slug: "with-picture",
+      published_draft: 1,
+      image: "/uploads/evidence.jpg",
+    });
+    const detail = evidenceModel.getDetailBySlug("with-picture");
+    assert.equal(detail.image_credit, "Photo: Registry");
+    assert.equal(detail.image_alt, "Registry alt");
+    assert.equal(detail.image_caption, "Registry caption");
+    assert.equal(detail.image_effective_alt, "Registry alt");
+  });
+
+  test("per-use snapshots win on the detail read, blank alt included", () => {
+    seedPicture();
+    evidenceModel.create({
+      title: "Snapshot",
+      slug: "snapshot",
+      published_draft: 1,
+      image: "/uploads/evidence.jpg",
+      image_alt: "",
+      image_caption: "Snapshot caption",
+    });
+    const detail = evidenceModel.getDetailBySlug("snapshot");
+    assert.equal(detail.image_alt, "");
+    assert.equal(detail.image_caption, "Snapshot caption");
+    assert.equal(detail.image_credit, "Photo: Registry");
+  });
+
+  test("admin read keeps the snapshots and carries credit and effective values", () => {
+    seedPicture();
+    const created = evidenceModel.create({
+      title: "Admin Picture",
+      slug: "admin-picture",
+      published_draft: 1,
+      image: "/uploads/evidence.jpg",
+    });
+    const admin = evidenceModel.getAdminById(created.id);
+    assert.equal(admin.image_alt, null);
+    assert.equal(admin.image_caption, null);
+    assert.equal(admin.image_effective_alt, "Registry alt");
+    assert.equal(admin.image_effective_caption, "Registry caption");
+    assert.equal(admin.image_credit, "Photo: Registry");
+  });
+
+  test("public list carries credit and effective alt; unregistered reads null credit", () => {
+    seedPicture();
+    evidenceModel.create({
+      title: "Listed",
+      slug: "listed",
+      published_draft: 1,
+      image: "/uploads/evidence.jpg",
+    });
+    evidenceModel.create({
+      title: "Unregistered",
+      slug: "unregistered",
+      published_draft: 1,
+      image: "/uploads/unregistered.jpg",
+      image_alt: "Snapshot alt",
+    });
+    const items = evidenceModel.getAllPublished();
+    const listed = items.find((item) => item.slug === "listed");
+    const unregistered = items.find((item) => item.slug === "unregistered");
+    assert.equal(listed.image_credit, "Photo: Registry");
+    assert.equal(listed.image_alt, "Registry alt");
+    assert.equal(unregistered.image_credit, null);
+    assert.equal(unregistered.image_alt, "Snapshot alt");
+  });
+});

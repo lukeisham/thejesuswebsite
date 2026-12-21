@@ -1,5 +1,7 @@
-// Upload route tests: POST /uploads with valid, invalid and oversized base64
-// payloads.
+// Upload route tests: POST /uploads with raw binary bodies, the legacy
+// base64 transport, and invalid and oversized payloads. Every accepted
+// upload registers a picture, so the route runs against a fixture
+// database injected in place of the configured one.
 //
 // The suite mounts the real router (routes/uploads.js) (TEST-9). The router
 // writes to public/uploads/<yyyy>/<mm>/, which cannot be injected, so every
@@ -15,6 +17,16 @@ const sharp = require("sharp");
 const requireAuth = require("../middleware/auth");
 const { createTestServer, closeTestServer } = require("./helpers/test-server");
 const { clearAuthSessions } = require("./helpers/test-setup");
+const { createTestDb } = require("./helpers/db");
+
+const testDb = createTestDb();
+const configPath = require.resolve("../config");
+require.cache[configPath] = {
+  id: configPath,
+  filename: configPath,
+  loaded: true,
+  exports: testDb,
+};
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -89,6 +101,47 @@ function request(method, reqPath, body, headers = {}) {
     req.on("error", reject);
     req.write(bodyStr);
     req.end();
+  });
+}
+
+function requestBinary(bodyBuffer, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        hostname: "127.0.0.1",
+        port,
+        path: "/uploads",
+        method: "POST",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "Content-Length": bodyBuffer.length,
+          cookie: authCookie(),
+          ...headers,
+        },
+      },
+      (res) => {
+        let data = "";
+        res.on("data", (chunk) => (data += chunk));
+        res.on("end", () => {
+          let parsed;
+          try {
+            parsed = JSON.parse(data);
+          } catch {
+            parsed = data;
+          }
+          for (const field of ["image_path", "thumb_path", "display_path"]) {
+            if (parsed && parsed[field]) {
+              writtenPaths.push(
+                path.join(UPLOADS_ROOT, parsed[field].replace(/^\/uploads\//, "")),
+              );
+            }
+          }
+          resolve({ status: res.statusCode, body: parsed });
+        });
+      },
+    );
+    req.on("error", reject);
+    req.end(bodyBuffer);
   });
 }
 
@@ -178,6 +231,10 @@ describe("POST /uploads", () => {
 
     assert.equal(status, 201);
     assert.match(body.image_path, /\.gif$/);
+    // A GIF is stored untouched, with no derivative copies, so its
+    // animation survives.
+    assert.equal(body.thumb_path, null);
+    assert.equal(body.display_path, null);
   });
 
   test("201: valid WEBP returns image_path", async () => {
@@ -262,6 +319,70 @@ describe("POST /uploads", () => {
       { cookie: "" },
     );
 
+    assert.equal(status, 401);
+  });
+});
+
+describe("POST /uploads binary transport", () => {
+  test("201: raw PNG bytes register a picture and return its reference", async () => {
+    const png = await sharp({
+      create: { width: 6, height: 5, channels: 3, background: { r: 99, g: 88, b: 77 } },
+    })
+      .png()
+      .toBuffer();
+    const { status, body } = await requestBinary(png, { "Content-Type": "image/png" });
+
+    assert.equal(status, 201);
+    assert.equal(body.deduped, false);
+    assert.ok(body.id);
+    assert.match(body.content_hash, /^[a-f0-9]{64}$/);
+    const row = testDb.prepare("SELECT * FROM pictures WHERE id = ?").get(body.id);
+    assert.equal(row.image_path, body.image_path);
+    assert.equal(row.content_hash, body.content_hash);
+  });
+
+  test("201: the same bytes again dedupe to the existing picture", async () => {
+    const png = await sharp({
+      create: { width: 7, height: 5, channels: 3, background: { r: 11, g: 22, b: 33 } },
+    })
+      .png()
+      .toBuffer();
+    const first = await requestBinary(png);
+    const second = await requestBinary(png);
+
+    assert.equal(first.status, 201);
+    assert.equal(second.status, 201);
+    assert.equal(second.body.deduped, true);
+    assert.equal(second.body.id, first.body.id);
+    assert.equal(second.body.image_path, first.body.image_path);
+    const rows = testDb
+      .prepare("SELECT COUNT(*) AS n FROM pictures WHERE content_hash = ?")
+      .get(first.body.content_hash);
+    assert.equal(rows.n, 1);
+  });
+
+  test("400: bytes that are not a picture, whatever the content type claims", async () => {
+    const { status, body } = await requestBinary(Buffer.from("<svg></svg>"), {
+      "Content-Type": "image/png",
+    });
+    assert.equal(status, 400);
+    assert.equal(body.error.code, "E-INPUT-009");
+  });
+
+  test("400: an empty binary body", async () => {
+    const { status, body } = await requestBinary(Buffer.alloc(0));
+    assert.equal(status, 400);
+    assert.equal(body.error.code, "E-INPUT-058");
+  });
+
+  test("413: a binary body over the 5 MB limit", async () => {
+    const { status, body } = await requestBinary(Buffer.alloc(5 * 1024 * 1024 + 1, 0xff));
+    assert.equal(status, 413);
+    assert.equal(body.error.code, "E-INPUT-008");
+  });
+
+  test("401: a binary body with no session cookie", async () => {
+    const { status } = await requestBinary(Buffer.from([0xff, 0xd8, 0xff]), { cookie: "" });
     assert.equal(status, 401);
   });
 });

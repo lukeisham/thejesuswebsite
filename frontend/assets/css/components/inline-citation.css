@@ -75,43 +75,6 @@
 }
 
 /* -------------------------------------------------------------------------
-   Floated Figures (≥1024px)
-   Breakout for [figure align="left|right"], per STYLE_GUIDE/content_shortcodes.md §14.
-   Full-width below 1024px.
-   ------------------------------------------------------------------------- */
-
-.figure-align-left,
-.figure-align-right {
-  max-width: 100%;
-  margin: var(--space-lg) 0;
-}
-
-@media (min-width: 1024px) {
-  .figure-align-left {
-    float: left;
-    max-width: 320px;
-    margin-left: calc(-1 * (320px + var(--space-lg)));
-    margin-right: var(--space-lg);
-    margin-bottom: var(--space-md);
-  }
-
-  .figure-align-right {
-    float: right;
-    max-width: 320px;
-    margin-right: calc(-1 * (320px + var(--space-lg)));
-    margin-left: var(--space-lg);
-    margin-bottom: var(--space-md);
-  }
-
-  /* Clearfix — ensure parent containers contain the float */
-  .journal-body::after {
-    content: "";
-    display: table;
-    clear: both;
-  }
-}
-
-/* -------------------------------------------------------------------------
    Print — citations and identifier badges legible without colour or
    links; the external-link icon does not print.
    ------------------------------------------------------------------------- */

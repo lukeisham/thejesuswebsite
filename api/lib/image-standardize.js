@@ -3,9 +3,9 @@
 // see Style Guide §8) and bakes in EXIF rotation, so stored files stay
 // sharp on retina displays without shipping camera-resolution originals.
 //
-// Sharp is optional at runtime (SR-2/JS-2), matching routes/uploads.js's
-// existing convention: if it's missing or a resize throws, the caller gets
-// the original buffer back untouched rather than a failed upload.
+// Called by lib/image-intake.js for every stored picture. Sharp is
+// optional at runtime: if it is missing or a resize throws, the caller
+// gets the original buffer back untouched rather than a failed upload.
 
 let sharp;
 try {
@@ -29,8 +29,7 @@ const TARGET_HEIGHT = 960;
  *   (re-encoding drops animation) — GIFs are returned untouched.
  * - Any Sharp failure is swallowed: `console.warn` + the original buffer
  *   comes back with `standardized: false`, so an upload never fails over
- *   this step (JS-2), mirroring the thumbnail-generation precedent on the
- *   same route.
+ *   this step (JS-2), mirroring the thumbnail and display copies.
  *
  * @param {Buffer} buffer - Raw image bytes (already magic-byte sniffed).
  * @param {"jpg"|"png"|"gif"|"webp"} ext - Sniffed extension.

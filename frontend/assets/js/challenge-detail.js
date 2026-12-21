@@ -17,7 +17,8 @@ import { setSEO } from "./seo.js";
 import { html, raw } from "./utils/templates.js";
 import { showToast } from "./utils/toasts.js";
 import { parseContentBody } from "./utils/content-markers.js";
-import { numberFigures } from "./utils/figures.js";
+import { figureCaptionHTML, numberFigures } from "./utils/figures.js";
+import { figureTagSize } from "./utils/figure-shortcodes.js";
 import { formatMlaCitation } from "./utils/mla.js";
 import {
   bodyFromRecord,
@@ -131,21 +132,42 @@ function renderHeader(challenge) {
   if ($title) $title.textContent = challenge.title || "Untitled Challenge";
 }
 
+/**
+ * The challenge picture as safe HTML, or "" when the record has none.
+ * The standard dedicated-picture treatment: dimensions on the tag so the
+ * box is reserved, lazy loading, and alt, caption and credit each in its
+ * own place, none standing in for another. The stored width and height
+ * and the registry credit reach this page as challenge_picture_width,
+ * challenge_picture_height and challenge_picture_credit, joined from the
+ * registry by the challenge read; a picture with no registered size
+ * takes the standard 720x480 box.
+ *
+ * @param {object} challenge - Challenge record from the API.
+ * @returns {string} Safe HTML string.
+ */
+export function buildChallengePictureHTML(challenge) {
+  if (!challenge || !challenge.challenge_picture) return "";
+
+  const size = figureTagSize(
+    Number(challenge.challenge_picture_width) || null,
+    Number(challenge.challenge_picture_height) || null,
+    false,
+  );
+  const caption = figureCaptionHTML({
+    caption: challenge.challenge_picture_caption || "",
+    credit: challenge.challenge_picture_credit || "",
+  });
+  return `<figure>
+      <img src="${html`${challenge.challenge_picture}`}" alt="${html`${challenge.challenge_picture_alt || ""}`}" loading="lazy" width="${size.width}" height="${size.height}" />
+      ${caption}
+    </figure>`;
+}
+
 function renderPicture(challenge) {
   if (!$picture) return;
 
-  if (!challenge.challenge_picture) {
-    $picture.hidden = true;
-    $picture.innerHTML = "";
-    return;
-  }
-
-  const caption = challenge.challenge_picture_caption || "";
-  $picture.innerHTML = `<figure>
-      <img src="${html`${challenge.challenge_picture}`}" alt="${html`${challenge.challenge_picture_alt || ""}`}" loading="lazy" />
-      ${caption ? `<figcaption>${html`${caption}`}</figcaption>` : ""}
-    </figure>`;
-  $picture.hidden = false;
+  $picture.innerHTML = buildChallengePictureHTML(challenge);
+  $picture.hidden = !$picture.innerHTML;
 }
 
 function renderBodyContent(challenge) {
@@ -198,7 +220,9 @@ function numberHeroFigure() {
   prefix.className = "fig-number";
   prefix.textContent = "Fig. 1";
   caption.prepend(prefix);
-  if (caption.textContent.trim() !== "Fig. 1") {
+  // The separator belongs between the number and a caption; a credit-only
+  // caption takes the number, then the credit on its own line.
+  if (caption.querySelector(".figure-caption")) {
     prefix.insertAdjacentText("afterend", " \u2014 ");
   }
 }

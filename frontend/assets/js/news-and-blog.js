@@ -72,7 +72,10 @@ function renderNewsRows(articles) {
     const row = buildRow({
       title: article.news_article_title,
       meta: buildNewsMeta(article),
-      thumbnail: article.news_article_thumbnail || null,
+      thumbnail:
+        article.news_article_thumbnail_thumb_path ||
+        article.news_article_thumbnail ||
+        null,
       url: href,
     });
     if (external) {
@@ -90,7 +93,10 @@ function renderBlogRows(posts) {
     const row = buildRow({
       title: post.blog_title,
       meta: buildBlogMeta(post),
-      thumbnail: post.blog_thumbnail || null,
+      // No hero fallback here: that legacy exception belongs to the blog
+      // list alone and is not extended to this landing page.
+      thumbnail:
+        post.blog_thumbnail_thumb_path || post.blog_thumbnail || null,
       excerpt: renderExcerpt(post.blog_content_plain, 150, { plain: true }),
       url: `/news-and-blog/blog/${encodeURIComponent(post.slug || '')}`,
     });
@@ -121,6 +127,8 @@ function buildRow({ title, meta, thumbnail, excerpt, url }) {
     img.src = thumbnail;
     img.alt = '';
     img.loading = 'lazy';
+    img.width = 80;
+    img.height = 80;
     a.appendChild(img);
   } else {
     const placeholder = document.createElement('div');

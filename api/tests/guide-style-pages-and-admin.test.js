@@ -164,3 +164,36 @@ describe(`${GUIDE} §13.2: Manuscripts backend page`, () => {
     assert.ok(!manuscriptsAdminHolds(html, `${css}\n#manuscripts-table { color: red; }`, js));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/STYLE_GUIDE/pages-and-admin.md";
+  const FILES_PIC = {"guide": "setup/STYLE_GUIDE/pages-and-admin.md", "page": "admin/pictures/index.html"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.guide.includes("`pictures/index.html`") && t.guide.includes("thumbnail grid") &&
+    t.page.includes("pictures"));
+  describe(`${GUIDE_PIC} §13.2: Pictures page layout row`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, §13.2: Pictures page layout row.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, §13.2: Pictures page layout row.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["guide", "thumbnail grid", "thumbnail table"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, §13.2: Pictures page layout row.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, §13.2: Pictures page layout row.`);
+      }
+    });
+  });
+}

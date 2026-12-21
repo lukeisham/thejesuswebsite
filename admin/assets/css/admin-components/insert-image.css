@@ -1,32 +1,36 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Insert Image
-   CSS for the inline Insert Image widget (admin-insert-image.js).
-   Uses --admin-* tokens only.
+   CSS for the Insert Image button, its status line and the placement
+   dialog (admin-insert-image.js). Admin tokens only.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .aimg-insert-btn {
     margin-top: var(--space-sm);
 }
 
-.aimg-insert-prompt {
+.aimg-insert-status {
     margin-top: var(--space-sm);
-    padding: var(--space-md);
-    background: var(--admin-surface);
-    border: 1px solid var(--admin-border-light);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--admin-error-bg);
+    border: 1px solid var(--admin-error-border);
     border-radius: var(--admin-radius);
+    color: var(--admin-error-color);
+    font-size: var(--admin-text-small);
 }
 
-.aimg-insert-prompt__actions {
-    display: flex;
-    gap: var(--space-sm);
-    margin-top: var(--space-sm);
-    justify-content: flex-end;
+.aimg-insert-dialog__preview {
+    width: 100%;
+    max-height: calc(var(--space-2xl) * 5);
+    object-fit: contain;
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface-hover);
+    margin-bottom: var(--space-md);
 }
 
-/* ── Mobile adjustments ─────────────────────────────────────────────────────── */
+/* ── Mobile adjustments ───────────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
-    .aimg-insert-prompt__actions {
-        flex-direction: column;
+    .aimg-insert-btn {
+        width: 100%;
     }
 }

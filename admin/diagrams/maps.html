@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Maps Editor — Admin</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
+        <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-diagrams/maps.css" />
         <link
             rel="stylesheet"
@@ -24,6 +25,9 @@
         />
         <script defer src="../assets/js/admin.js"></script>
         <script defer src="../assets/js/admin-http.js"></script>
+        <script defer src="../assets/js/admin-picture-library.js"></script>
+        <script defer src="../assets/js/admin-image-picker.js"></script>
+        <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script defer src="../assets/js/admin-era-utils.js"></script>
         <script defer src="../assets/js/admin-maps/maps-render.js"></script>
         <script defer src="../assets/js/admin-maps/maps-grid.js"></script>
@@ -152,34 +156,16 @@
 
                 <div class="admin-maps-metadata__field">
                     <label>Base Image</label>
-                    <div class="admin-maps-metadata__image-preview">
-                        <img
-                            id="map-details-preview"
-                            class="admin-maps-metadata__preview-img"
-                            src=""
-                            alt="Map preview"
-                            hidden
-                        />
-                        <span
-                            id="map-details-image-path"
-                            class="admin-pin-panel__hint"
-                            >(none)</span
-                        >
-                    </div>
-                    <div class="admin-maps-metadata__file-row">
-                        <label
-                            for="map-image-replace"
-                            class="admin-maps-metadata__file-label"
-                        >
-                            Replace Image
-                            <input
-                                type="file"
-                                id="map-image-replace"
-                                class="admin-maps-metadata__file-input"
-                                accept="image/png,image/jpeg,image/gif,image/webp"
-                            />
-                        </label>
-                    </div>
+                    <span
+                        id="map-details-image-path"
+                        class="admin-pin-panel__hint"
+                        >(none)</span
+                    >
+                    <div id="map-image-picker-mount"></div>
+                    <p class="admin-pin-panel__hint">
+                        Choose a base image from the picture library or
+                        upload a new one. Choosing saves at once.
+                    </p>
                 </div>
 
                 <div

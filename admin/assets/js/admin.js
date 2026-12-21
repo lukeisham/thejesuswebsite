@@ -286,53 +286,6 @@ Admin.unpublishItem = async function (type, id) {
   return Admin.api.del("/publish/" + type + "/" + id);
 };
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   Image upload helper
-   ───────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Upload an image file to the server. Client-side size guard (reject > 5 MB
- * before encoding), reads the File via FileReader to base64, POSTs to /uploads.
- * The response comes from api/routes/uploads.js: thumb_path is null if the
- * thumbnail failed, and display_path is null if that copy failed or was not
- * needed.
- * @param {File} file
- * @returns {Promise<{ image_path: string, thumb_path: string|null, display_path: string|null, width: number|null, height: number|null }>}
- */
-Admin.uploadImage = async function (file) {
-  if (!(file instanceof File)) {
-    throw new Error("Expected a File object.");
-  }
-
-  var MAX_BYTES = 5 * 1024 * 1024;
-  if (file.size > MAX_BYTES) {
-    throw new Error(
-      "File is too large (" +
-        (file.size / (1024 * 1024)).toFixed(1) +
-        " MB). Maximum is 5 MB.",
-    );
-  }
-
-  var data = await new Promise(function (resolve, reject) {
-    var reader = new FileReader();
-    reader.onload = function () {
-      // result is "data:image/png;base64,xxxxx" — strip the prefix
-      var base64 = reader.result;
-      if (typeof base64 === "string") {
-        var commaIdx = base64.indexOf(",");
-        if (commaIdx !== -1) base64 = base64.slice(commaIdx + 1);
-      }
-      resolve(base64);
-    };
-    reader.onerror = function () {
-      reject(new Error("Failed to read file."));
-    };
-    reader.readAsDataURL(file);
-  });
-
-  return Admin.api.post("/uploads", { filename: file.name, data: data });
-};
-
 // CommonJS export for Node.js test runner (JS-2 — test the real module).
 // The guard prevents errors in the browser where `module` is not defined.
 if (typeof module !== "undefined" && module.exports) {

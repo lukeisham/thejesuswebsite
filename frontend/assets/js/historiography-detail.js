@@ -131,7 +131,7 @@ function renderTitleBlock(article) {
     $author.textContent = article.author || "";
   }
 
-  // Author bio (optional — Issue #2)
+  // Author bio (optional)
   if ($authorBio) {
     if (article.author_bio) {
       $authorBio.textContent = article.author_bio;
@@ -156,7 +156,7 @@ function renderTitleBlock(article) {
     }
   }
 
-  // DOI (optional — Issue #2)
+  // DOI (optional)
   if ($doi) {
     if (article.doi) {
       $doi.textContent = `DOI: ${article.doi}`;

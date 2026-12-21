@@ -33,10 +33,11 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-essay-and-response-pages.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-essay-and-response-pages.test.js` covers rows 1 to 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each page that loads a script of this module has every element id that the script looks up | Essay records, Debate and historiography records | A part of the page stays empty or hidden, with at most a console warning |
 | 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list row or a link leads to the 404 page |
 | 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |
+| 4 | Essay and response list cards pass the registry thumbnail derivative to `renderCard` as `thumbnail`, which renders the `.card-thumbnail` box with empty alt and lazy loading, and the `.card-thumbnail--empty` placeholder where no thumbnail is set, so cards keep one layout with or without a picture | Public components, Essay records, Debate and historiography records, Public DOM helpers | A card shifts layout between rows, or a broken-image glyph shows |

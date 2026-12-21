@@ -37,6 +37,8 @@ const WRITABLE_COLUMNS = [
   "author_bio",
   "abstract",
   "strength",
+  "response_thumbnail",
+  "response_thumbnail_alt",
 ];
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
@@ -49,10 +51,18 @@ const ALL_COLUMN_NAMES = [
   "created_at",
   "updated_at",
 ];
-const ALL_COLUMNS = ALL_COLUMN_NAMES.join(", ");
+// The thumbnail column holds the registered picture's main path. Reads
+// join the registry on it for the thumbnail derivative and the effective
+// alt: the per-use column where present (an empty string is explicitly
+// blank and wins), otherwise the registry alt.
+const PICTURE_JOIN = "LEFT JOIN pictures p ON p.image_path = r.response_thumbnail";
+const ALL_COLUMNS =
+  ALL_COLUMN_NAMES.map((name) => `r.${name}`).join(", ") +
+  ", p.thumb_path AS response_thumbnail_thumb_path" +
+  ", COALESCE(r.response_thumbnail_alt, p.alt) AS response_thumbnail_effective_alt";
 
-// The same list qualified with the `r` alias that getDetailBySlug() joins on.
-const ALL_COLUMNS_ALIASED = ALL_COLUMN_NAMES.map((name) => `r.${name}`).join(", ");
+// The detail read joins challenges on the same `r` alias.
+const ALL_COLUMNS_ALIASED = ALL_COLUMNS;
 
 /**
  * Every response, drafts included, newest first, for the admin list in
@@ -64,8 +74,11 @@ const ALL_COLUMNS_ALIASED = ALL_COLUMN_NAMES.map((name) => `r.${name}`).join(", 
 function getAllAdmin() {
   return cachedStatement(
     db,
-    `SELECT id, slug, challenge_id, response_title, published_draft, created_at
-     FROM responses ORDER BY id DESC`,
+    `SELECT r.id, r.slug, r.challenge_id, r.response_title, r.published_draft,
+            r.created_at, r.response_thumbnail, r.response_thumbnail_alt,
+            p.thumb_path AS response_thumbnail_thumb_path,
+            COALESCE(r.response_thumbnail_alt, p.alt) AS response_thumbnail_effective_alt
+     FROM responses r ${PICTURE_JOIN} ORDER BY r.id DESC`,
   ).all();
 }
 
@@ -79,17 +92,17 @@ function getAllAdmin() {
  */
 function getAllPublished(filters = {}) {
   const { page, limit, ...filterKeys } = filters;
-  const conditions = ["published_draft = 1"];
+  const conditions = ["r.published_draft = 1"];
   const params = [];
 
   if (filterKeys.challenge_id) {
-    conditions.push("challenge_id = ?");
+    conditions.push("r.challenge_id = ?");
     params.push(filterKeys.challenge_id);
   }
 
   const whereClause = conditions.join(" AND ");
-  const itemsSql = `SELECT ${ALL_COLUMNS} FROM responses WHERE ${whereClause} ORDER BY created_at ASC`;
-  const countSql = `SELECT COUNT(*) AS total FROM responses WHERE ${whereClause}`;
+  const itemsSql = `SELECT ${ALL_COLUMNS} FROM responses r ${PICTURE_JOIN} WHERE ${whereClause} ORDER BY r.created_at ASC`;
+  const countSql = `SELECT COUNT(*) AS total FROM responses r WHERE ${whereClause}`;
 
   return paginate(db, itemsSql, countSql, params, { page, limit });
 }
@@ -104,7 +117,7 @@ function getAllPublished(filters = {}) {
 function getByChallenge(challengeId) {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM responses WHERE challenge_id = ? AND published_draft = 1 ORDER BY created_at ASC`,
+    `SELECT ${ALL_COLUMNS} FROM responses r ${PICTURE_JOIN} WHERE r.challenge_id = ? AND r.published_draft = 1 ORDER BY r.created_at ASC`,
   ).all(challengeId);
 }
 
@@ -117,7 +130,7 @@ function getByChallenge(challengeId) {
 function getBySlug(slug) {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM responses WHERE slug = ? AND published_draft = 1`,
+    `SELECT ${ALL_COLUMNS} FROM responses r ${PICTURE_JOIN} WHERE r.slug = ? AND r.published_draft = 1`,
   ).get(slug);
 }
 
@@ -129,7 +142,7 @@ function getBySlug(slug) {
  */
 function getById(id) {
   return db
-    .prepare(`SELECT ${ALL_COLUMNS} FROM responses WHERE id = ?`)
+    .prepare(`SELECT ${ALL_COLUMNS} FROM responses r ${PICTURE_JOIN} WHERE r.id = ?`)
     .get(id);
 }
 
@@ -183,6 +196,7 @@ function getDetailBySlug(slug) {
             c.academic_popular AS challenge_type
      FROM responses r
      LEFT JOIN challenges c ON c.id = r.challenge_id AND c.published_draft = 1
+     ${PICTURE_JOIN}
      WHERE r.slug = ? AND r.published_draft = 1`,
   ).get(slug);
   if (!response) return undefined;

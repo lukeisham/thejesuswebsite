@@ -1,7 +1,8 @@
 // Smoke tests for the infinite-scroll list pages (blog-list, essays-list,
 // historiography-list): each reads page and limit from the paginated API and
 // restores its sessionStorage cache together with the paging state, so a
-// reader who goes back keeps scrolling past the cached pages.
+// reader who goes back keeps scrolling past the cached pages. The list
+// thumbnail standard is covered for every list that shows one.
 // The modules run at import time against document globals, so a small
 // hand-built fake DOM stands in for the page (TEST-8). Each case imports a
 // fresh copy of the module through a query string.
@@ -18,44 +19,63 @@ class FakeElement {
   children = [];
   className = "";
   textContent = "";
+  value = "";
+  dataset = {};
+  attrs = {};
+  classList = { add() {}, remove() {}, toggle() {} };
   _html = "";
+  constructor(tag = "div") { this.tag = tag; }
   appendChild(child) { this.children.push(child); return child; }
-  setAttribute() {}
+  setAttribute(name, value) { this.attrs[name] = value; }
   addEventListener() {}
   removeEventListener() {}
   querySelector() { return null; }
+  querySelectorAll() { return []; }
   set innerHTML(value) { this._html = value; if (value === "") this.children = []; }
   get innerHTML() { return this._html; }
   get firstElementChild() { return this._html ? new FakeElement() : null; }
 }
 
-const makeElement = () => new FakeElement();
-
 let elements;
 let storage;
 let observerCallback;
 let fetchedUrls;
+let createdElements;
+let fetchItems;
+
+const makeElement = (tag) => {
+  const el = new FakeElement(tag);
+  createdElements.push(el);
+  return el;
+};
 
 function installFakeBrowser() {
   elements = new Map();
   storage = new Map();
   observerCallback = null;
   fetchedUrls = [];
+  createdElements = [];
+  fetchItems = [SAMPLE_ITEM];
   const byId = (id) => {
-    if (!elements.has(id)) elements.set(id, makeElement());
+    if (!elements.has(id)) elements.set(id, new FakeElement());
     return elements.get(id);
   };
   globalThis.document = {
     readyState: "complete",
-    body: makeElement(),
+    body: new FakeElement(),
     getElementById: byId,
     createElement: makeElement,
     createElementNS: makeElement,
     createTextNode: (text) => ({ textContent: text }),
+    querySelector: () => null,
     addEventListener() {},
   };
   globalThis.Element = FakeElement;
-  globalThis.window = { scrollY: 0, scrollTo() {} };
+  globalThis.window = {
+    scrollY: 0,
+    scrollTo() {},
+    location: { search: "?q=stone", pathname: "/evidence/search.html" },
+  };
   globalThis.sessionStorage = {
     getItem: (key) => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, String(value)),
@@ -68,7 +88,13 @@ function installFakeBrowser() {
   globalThis.requestAnimationFrame = (callback) => callback();
   globalThis.fetch = async (url) => {
     fetchedUrls.push(url);
-    const body = { items: [SAMPLE_ITEM], total: 1, page: 1, limit: 20, totalPages: 1 };
+    const body = {
+      items: fetchItems,
+      total: fetchItems.length,
+      page: 1,
+      limit: 20,
+      totalPages: 1,
+    };
     return { ok: true, status: 200, json: async () => body };
   };
 }
@@ -152,3 +178,219 @@ for (const page of PAGES) {
     });
   });
 }
+
+// ── List thumbnails ──────────────────────────────────────────────────────────
+// The standard: the registered thumbnail derivative where one exists, the
+// stored picture itself where none does, a placeholder <div> where no
+// thumbnail is set, alt="", lazy loading, and tag dimensions matching the
+// CSS box (80x80 rows and cards, 64x64 evidence and search rows).
+
+const thumbImages = () =>
+  createdElements.filter(
+    (el) => el.tag === "img" && el.className.includes("thumb"),
+  );
+const placeholders = () =>
+  createdElements.filter((el) => el.className.includes("thumb--empty"));
+const cardMarkup = () =>
+  createdElements
+    .map((el) => String(el._html || ""))
+    .filter((markup) => markup.includes("card-thumbnail"))
+    .join("\n");
+
+function assertRowThumbnail(img, src) {
+  assert.equal(img.src, src);
+  assert.equal(img.alt, "");
+  assert.equal(img.loading, "lazy");
+  assert.equal(img.width, 80);
+  assert.equal(img.height, 80);
+}
+
+describe("list thumbnails", () => {
+  test("blog list uses the derivative before the stored picture and hero", async () => {
+    fetchItems = [{
+      ...SAMPLE_ITEM,
+      blog_thumbnail: "/uploads/blog.jpg",
+      blog_thumbnail_thumb_path: "/uploads/blog-thumb.jpg",
+      hero_image: "/uploads/hero.jpg",
+    }];
+    await loadPage("blog-list.js");
+    await settle();
+    assert.equal(thumbImages().length, 1);
+    assertRowThumbnail(thumbImages()[0], "/uploads/blog-thumb.jpg");
+    assert.equal(placeholders().length, 0);
+  });
+
+  test("blog list keeps the hero fallback only where no thumbnail is set", async () => {
+    fetchItems = [{ ...SAMPLE_ITEM, hero_image: "/uploads/hero.jpg" }];
+    await loadPage("blog-list.js");
+    await settle();
+    assertRowThumbnail(thumbImages()[0], "/uploads/hero.jpg");
+  });
+
+  test("blog list with no picture renders the placeholder div", async () => {
+    await loadPage("blog-list.js");
+    await settle();
+    assert.equal(thumbImages().length, 0);
+    assert.equal(placeholders().length, 1);
+    assert.equal(placeholders()[0].tag, "div");
+    assert.equal(placeholders()[0].attrs["aria-hidden"], "true");
+  });
+
+  test("news list uses the derivative, then the stored picture", async () => {
+    fetchItems = [{
+      ...SAMPLE_ITEM,
+      news_article_title: "News",
+      news_article_thumbnail: "/uploads/news.gif",
+      news_article_thumbnail_thumb_path: null,
+    }];
+    await loadPage("news-list.js");
+    await settle();
+    assertRowThumbnail(thumbImages()[0], "/uploads/news.gif");
+  });
+
+  test("landing rows use derivatives and never the blog hero", async () => {
+    fetchItems = [{
+      ...SAMPLE_ITEM,
+      news_article_title: "News",
+      news_article_thumbnail: "/uploads/news.jpg",
+      news_article_thumbnail_thumb_path: "/uploads/news-thumb.jpg",
+      blog_thumbnail: null,
+      blog_thumbnail_thumb_path: null,
+      hero_image: "/uploads/hero.jpg",
+      blog_content_plain: "Words",
+    }];
+    await loadPage("news-and-blog.js");
+    await settle();
+    assert.equal(thumbImages().length, 1);
+    assertRowThumbnail(thumbImages()[0], "/uploads/news-thumb.jpg");
+    assert.equal(placeholders().length, 1);
+  });
+
+  test("essay cards show the derivative thumbnail", async () => {
+    fetchItems = [{
+      ...SAMPLE_ITEM,
+      essay_thumbnail: "/uploads/essay.jpg",
+      essay_thumbnail_thumb_path: "/uploads/essay-thumb.jpg",
+    }];
+    await loadPage("essays-list.js");
+    await settle();
+    assert.ok(
+      cardMarkup().includes(
+        '<img class="card-thumbnail" src="/uploads/essay-thumb.jpg" alt="" loading="lazy" width="80" height="80" />',
+      ),
+      cardMarkup(),
+    );
+  });
+
+  test("essay cards with no thumbnail set show the placeholder", async () => {
+    await loadPage("essays-list.js");
+    await settle();
+    assert.ok(
+      cardMarkup().includes(
+        '<div class="card-thumbnail card-thumbnail--empty" aria-hidden="true"></div>',
+      ),
+      cardMarkup(),
+    );
+  });
+
+  test("response cards fall back to the stored picture without a derivative", async () => {
+    const item = {
+      ...SAMPLE_ITEM,
+      response_title: "Response",
+      response_thumbnail: "/uploads/response.gif",
+      response_thumbnail_thumb_path: null,
+    };
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => [item],
+    });
+    await loadPage("responses-list.js");
+    await settle();
+    assert.ok(
+      cardMarkup().includes('src="/uploads/response.gif"'),
+      cardMarkup(),
+    );
+  });
+
+  test("historiography cards show the derivative, placeholder when unset", async () => {
+    fetchItems = [
+      {
+        ...SAMPLE_ITEM,
+        historiography_thumbnail: "/uploads/hist.jpg",
+        historiography_thumbnail_thumb_path: "/uploads/hist-thumb.jpg",
+      },
+      { ...SAMPLE_ITEM, slug: "b-post" },
+    ];
+    await loadPage("historiography-list.js");
+    await settle();
+    const markup = cardMarkup();
+    assert.ok(markup.includes('src="/uploads/hist-thumb.jpg"'), markup);
+    assert.ok(markup.includes("card-thumbnail--empty"), markup);
+  });
+
+  test("evidence rows use the thumbnail path at the CSS size", async () => {
+    fetchItems = [{
+      ...SAMPLE_ITEM,
+      primary_verse: "John 3:16",
+      thumbnail_path: "/uploads/evidence-thumb.jpg",
+    }];
+    await loadPage("evidence-list.js");
+    await settle();
+    const markup = createdElements.map((el) => String(el._html || "")).join("\n");
+    assert.ok(markup.includes('data-src="/uploads/evidence-thumb.jpg"'), markup);
+    assert.ok(markup.includes('alt=""'), markup);
+    assert.ok(markup.includes('width="64"'), markup);
+    assert.ok(markup.includes('height="64"'), markup);
+    assert.ok(markup.includes('loading="lazy"'), markup);
+  });
+
+  test("evidence rows with no thumbnail render the placeholder", async () => {
+    await loadPage("evidence-list.js");
+    await settle();
+    const markup = createdElements.map((el) => String(el._html || "")).join("\n");
+    assert.ok(
+      markup.includes(
+        '<div class="evidence-row__thumb-placeholder" aria-hidden="true"></div>',
+      ),
+      markup,
+    );
+  });
+
+  test("search rows use the standard thumbnail and placeholder", async () => {
+    const results = [
+      {
+        slug: "a",
+        title: "With picture",
+        snippet: "stone",
+        result_type: "evidence",
+        thumbnail: "/uploads/search-thumb.jpg",
+      },
+      {
+        slug: "b",
+        title: "Without picture",
+        snippet: "stone",
+        result_type: "essays",
+        thumbnail: null,
+      },
+    ];
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => results,
+    });
+    await loadPage("search.js");
+    await settle();
+    const markup = String(elements.get("search-results").innerHTML);
+    assert.ok(markup.includes('data-src="/uploads/search-thumb.jpg"'), markup);
+    assert.ok(markup.includes('alt=""'), markup);
+    assert.ok(markup.includes('width="64"'), markup);
+    assert.ok(markup.includes('height="64"'), markup);
+    assert.ok(
+      markup.includes(
+        '<div class="search-result-row__thumb-placeholder" aria-hidden="true"></div>',
+      ),
+      markup,
+    );
+  });
+});

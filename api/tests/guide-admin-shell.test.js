@@ -170,3 +170,36 @@ describe(`${GUIDE} row 5: Manuscripts navigation`, () => {
     assert.ok(!manuscriptsNav(layout, `${page}\n<nav class="admin-sidebar"></nav>`));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/admin-shell.md";
+  const FILES_PIC = {"layout": "admin/assets/js/admin-layout.js", "shell": "admin/assets/js/admin.js", "guide": "setup/ARCHITECTURE/admin-shell.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.layout.includes('key: "pictures"') && t.layout.includes('path: "pictures/index.html"') &&
+    !t.shell.includes("uploadImage") && t.guide.includes("no upload helper on `Admin`"));
+  describe(`${GUIDE_PIC} row 6: Pictures nav entry and no Admin.uploadImage`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 6: Pictures nav entry and no Admin.uploadImage.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 6: Pictures nav entry and no Admin.uploadImage.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["layout", "key: \"pictures\"", "key: \"media\""]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 6: Pictures nav entry and no Admin.uploadImage.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 6: Pictures nav entry and no Admin.uploadImage.`);
+      }
+    });
+  });
+}

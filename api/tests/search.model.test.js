@@ -43,8 +43,8 @@ function seedEssay(overrides = {}) {
   return db
     .prepare(
       `
-    INSERT INTO context_essays (slug, essay_title, essay_content, metadata_keywords, published_draft)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO context_essays (slug, essay_title, essay_content, metadata_keywords, essay_thumbnail, published_draft)
+    VALUES (?, ?, ?, ?, ?, ?)
   `,
     )
     .run(
@@ -52,6 +52,7 @@ function seedEssay(overrides = {}) {
       overrides.essay_title || "Test Essay Title",
       overrides.essay_content || "Full essay body content here.",
       overrides.metadata_keywords || "test",
+      overrides.essay_thumbnail ?? null,
       overrides.published_draft ?? 1,
     ).lastInsertRowid;
 }
@@ -68,8 +69,8 @@ function seedResponse(overrides = {}) {
   return db
     .prepare(
       `
-    INSERT INTO responses (slug, challenge_id, response_title, response_content, published_draft)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO responses (slug, challenge_id, response_title, response_content, response_thumbnail, published_draft)
+    VALUES (?, ?, ?, ?, ?, ?)
   `,
     )
     .run(
@@ -77,6 +78,7 @@ function seedResponse(overrides = {}) {
       challengeId,
       overrides.response_title || "Test Response Title",
       overrides.response_content || "Full response body content here.",
+      overrides.response_thumbnail ?? null,
       overrides.published_draft ?? 1,
     ).lastInsertRowid;
 }
@@ -122,6 +124,20 @@ function clearAll() {
   db.exec("DELETE FROM challenges");
   db.exec("DELETE FROM news_articles");
   db.exec("DELETE FROM resources");
+  db.exec("DELETE FROM pictures");
+}
+
+function seedPicture(overrides = {}) {
+  return db
+    .prepare(
+      "INSERT INTO pictures (image_path, thumb_path, alt, credit) VALUES (?, ?, ?, ?)",
+    )
+    .run(
+      overrides.image_path,
+      overrides.thumb_path ?? null,
+      overrides.alt ?? null,
+      overrides.credit ?? null,
+    ).lastInsertRowid;
 }
 
 function seedResource(overrides = {}) {
@@ -219,7 +235,44 @@ describe("searchOne includes a thumbnail column", () => {
     assert.equal(results[0].thumbnail, "/uploads/2026/07/abc_thumb.jpg");
   });
 
-  test("blog: thumbnail comes from blog_thumbnail", () => {
+  test("evidence: the registry derivative wins over thumbnail_path and the main path", () => {
+    seedEvidence({ title: "Thumbnail Evidence" });
+    db.prepare(
+      "UPDATE evidence SET image = ?, thumbnail_path = ? WHERE slug = ?",
+    ).run("/uploads/evidence.jpg", "/uploads/evidence-old-thumb.jpg", "test-evidence");
+    seedPicture({
+      image_path: "/uploads/evidence.jpg",
+      thumb_path: "/uploads/evidence-thumb.jpg",
+    });
+    const results = searchModel.searchOne("evidence", "Thumbnail");
+    assert.equal(results[0].thumbnail, "/uploads/evidence-thumb.jpg");
+  });
+
+  test("evidence: a GIF with no derivative falls back to the stored picture", () => {
+    seedEvidence({ title: "Thumbnail Evidence" });
+    db.prepare("UPDATE evidence SET image = ? WHERE slug = ?").run(
+      "/uploads/evidence.gif",
+      "test-evidence",
+    );
+    seedPicture({ image_path: "/uploads/evidence.gif", thumb_path: null });
+    const results = searchModel.searchOne("evidence", "Thumbnail");
+    assert.equal(results[0].thumbnail, "/uploads/evidence.gif");
+  });
+
+  test("blog: the registry derivative wins over the stored picture", () => {
+    seedBlog({
+      blog_title: "Thumbnail Blog",
+      blog_thumbnail: "/uploads/2026/07/blog.jpg",
+    });
+    seedPicture({
+      image_path: "/uploads/2026/07/blog.jpg",
+      thumb_path: "/uploads/2026/07/blog-thumb.jpg",
+    });
+    const results = searchModel.searchOne("blog", "Thumbnail");
+    assert.equal(results[0].thumbnail, "/uploads/2026/07/blog-thumb.jpg");
+  });
+
+  test("blog: an unregistered picture falls back to the stored path", () => {
     seedBlog({
       blog_title: "Thumbnail Blog",
       blog_thumbnail: "/uploads/2026/07/blog_thumb.jpg",
@@ -228,19 +281,57 @@ describe("searchOne includes a thumbnail column", () => {
     assert.equal(results[0].thumbnail, "/uploads/2026/07/blog_thumb.jpg");
   });
 
-  test("news: thumbnail comes from news_article_thumbnail", () => {
+  test("news: a GIF with no derivative falls back to the stored picture", () => {
     seedNews({
       news_article_title: "Thumbnail News",
-      news_article_thumbnail: "/uploads/2026/07/news_thumb.jpg",
+      news_article_thumbnail: "/uploads/2026/07/news.gif",
     });
+    seedPicture({ image_path: "/uploads/2026/07/news.gif", thumb_path: null });
     const results = searchModel.searchOne("news", "Thumbnail");
-    assert.equal(results[0].thumbnail, "/uploads/2026/07/news_thumb.jpg");
+    assert.equal(results[0].thumbnail, "/uploads/2026/07/news.gif");
   });
 
-  test("essays: no thumbnail column configured, always null", () => {
+  test("essays: thumbnail is the registry derivative of essay_thumbnail", () => {
+    seedEssay({
+      essay_title: "Thumbnail Essay",
+      essay_thumbnail: "/uploads/essay.jpg",
+    });
+    seedPicture({
+      image_path: "/uploads/essay.jpg",
+      thumb_path: "/uploads/essay-thumb.jpg",
+    });
+    const results = searchModel.searchOne("essays", "Thumbnail");
+    assert.equal(results[0].thumbnail, "/uploads/essay-thumb.jpg");
+  });
+
+  test("essays: no thumbnail set surfaces as null, not a missing key", () => {
     seedEssay({ essay_title: "Thumbnail Essay" });
     const results = searchModel.searchOne("essays", "Thumbnail");
+    assert.ok("thumbnail" in results[0]);
     assert.equal(results[0].thumbnail, null);
+  });
+
+  test("responses: thumbnail is the registry derivative of response_thumbnail", () => {
+    seedResponse({
+      response_title: "Thumbnail Response",
+      response_thumbnail: "/uploads/response.jpg",
+    });
+    seedPicture({
+      image_path: "/uploads/response.jpg",
+      thumb_path: "/uploads/response-thumb.jpg",
+    });
+    const results = searchModel.searchOne("responses", "Thumbnail");
+    assert.equal(results[0].thumbnail, "/uploads/response-thumb.jpg");
+  });
+
+  test("responses: a GIF with no derivative falls back to the stored picture", () => {
+    seedResponse({
+      response_title: "Thumbnail Response",
+      response_thumbnail: "/uploads/response.gif",
+    });
+    seedPicture({ image_path: "/uploads/response.gif", thumb_path: null });
+    const results = searchModel.searchOne("responses", "Thumbnail");
+    assert.equal(results[0].thumbnail, "/uploads/response.gif");
   });
 
   test("evidence: null thumbnail_path surfaces as null, not a missing key", () => {

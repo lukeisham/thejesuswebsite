@@ -225,8 +225,8 @@ function renderEvidenceRow(item) {
                 data-src="${thumbnail}"
                 src=""
                 alt=""
-                width="80"
-                height="80"
+                width="64"
+                height="64"
                 loading="lazy"
               />`
             : raw(

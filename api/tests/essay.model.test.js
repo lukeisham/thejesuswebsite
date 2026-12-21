@@ -382,10 +382,14 @@ describe("essay: named-column reads return exactly the expected keys", () => {
     "abstract",
     "created_at",
     "updated_at",
+    "essay_thumbnail",
+    "essay_thumbnail_alt",
+    "essay_thumbnail_effective_alt",
+    "essay_thumbnail_thumb_path",
   ].sort();
 
-  // The public list carries only what essays-list.js renders; the body and
-  // the other columns are on the detail read.
+  // The public list carries only what essays-list.js renders, thumbnail
+  // included; the body and the other columns are on the detail read.
   const LIST_COLUMNS = [
     "id",
     "slug",
@@ -394,6 +398,10 @@ describe("essay: named-column reads return exactly the expected keys", () => {
     "title",
     "author",
     "keywords",
+    "essay_thumbnail",
+    "essay_thumbnail_alt",
+    "essay_thumbnail_effective_alt",
+    "essay_thumbnail_thumb_path",
   ].sort();
 
   test("getAllAdmin() rows have exactly the raw column keys", () => {

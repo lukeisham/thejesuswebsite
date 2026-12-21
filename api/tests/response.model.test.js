@@ -673,9 +673,13 @@ describe("response.model: named-column reads return every table column", () => {
   const tableColumns = () =>
     testDb.prepare("PRAGMA table_info(responses)").all().map((col) => col.name).sort();
 
-  test("getAllPublished, getByChallenge, getBySlug and getById return exactly the table columns", () => {
+  test("getAllPublished, getByChallenge, getBySlug and getById return the table columns plus the thumbnail derivative fields", () => {
     const created = seedMinimalResponse({ slug: "named-columns" });
-    const expected = tableColumns();
+    const expected = [
+      ...tableColumns(),
+      "response_thumbnail_effective_alt",
+      "response_thumbnail_thumb_path",
+    ].sort();
 
     assert.deepEqual(Object.keys(responseModel.getAllPublished()[0]).sort(), expected);
     assert.deepEqual(Object.keys(responseModel.getByChallenge(created.challenge_id)[0]).sort(), expected);

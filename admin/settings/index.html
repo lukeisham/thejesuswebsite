@@ -6,10 +6,14 @@
         <title>Admin · Settings</title>
         <link rel="stylesheet" href="../assets/css/admin.css" />
         <link rel="stylesheet" href="../assets/css/settings.css" />
+        <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
         <script defer src="../assets/js/admin-layout.js"></script>
+        <script defer src="../assets/js/admin-picture-library.js"></script>
+        <script defer src="../assets/js/admin-image-picker.js"></script>
+        <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script defer src="../assets/js/passkey.js"></script>
         <script defer src="../assets/js/admin-credentials.js"></script>
         <script type="module" src="../assets/js/admin-editors.js"></script>
@@ -77,24 +81,36 @@
                     form.appendChild(descGroup);
 
                     var ogImageValue = settings.og_image || "";
-                    var ogGroup = buildFormGroup(
-                        "Default OG Image URL",
-                        "ogImage",
-                        "input",
-                        ogImageValue,
-                        "The image shown when any page on the site is shared on social media. Used as a fallback when a content page has no image of its own.",
-                    );
-                    var ogInput = ogGroup.querySelector("#field-ogImage");
-                    var preview = document.createElement("img");
-                    preview.className = "settings-image-preview";
-                    preview.id = "og-image-preview";
-                    preview.alt = "Default OG image preview";
-                    preview.hidden = true;
-                    ogGroup.appendChild(preview);
-                    ogInput.addEventListener("blur", function () {
-                        updateImagePreview(preview, ogInput.value.trim());
-                    });
+                    var ogGroup = document.createElement("div");
+                    ogGroup.className = "admin-form-group";
+                    var ogLabel = document.createElement("label");
+                    ogLabel.className = "admin-form-group__label";
+                    ogLabel.textContent = "Default OG Image";
+                    ogGroup.appendChild(ogLabel);
+                    var ogHint = document.createElement("p");
+                    ogHint.className = "admin-form-hint";
+                    ogHint.textContent =
+                        "The image shown when any page on the site is shared on social media. Used as a fallback when a content page has no image of its own. Choose one from the picture library or upload a new one.";
+                    ogGroup.appendChild(ogHint);
+                    var ogMount = document.createElement("div");
+                    ogMount.id = "og-image-picker-mount";
+                    ogGroup.appendChild(ogMount);
                     form.appendChild(ogGroup);
+                    var ogPicker = null;
+                    if (typeof AdminImagePicker !== "undefined") {
+                        ogPicker = AdminImagePicker.mount(ogMount, {
+                            altMode: "canonical",
+                            removeLabel: "Clear OG image",
+                            initialPath: ogImageValue,
+                        });
+                    } else {
+                        ogMount.textContent =
+                            "The picture picker could not load: its script is missing from this page. Reload the page; the stored OG image will not be changed.";
+                        ogMount.setAttribute("role", "alert");
+                        if (typeof showToast === "function") {
+                            showToast(ogMount.textContent, "error");
+                        }
+                    }
 
                     var btnGroup = document.createElement("div");
                     btnGroup.className = "admin-form-group";
@@ -118,7 +134,6 @@
 
                     main.appendChild(form);
 
-                    updateImagePreview(preview, ogImageValue);
 
                     var savesContainer = document.createElement("section");
                     savesContainer.className = "settings-saves";
@@ -223,20 +238,6 @@
                     );
                 }
 
-                function updateImagePreview(imgEl, url) {
-                    if (!url) {
-                        imgEl.hidden = true;
-                        imgEl.removeAttribute("src");
-                        return;
-                    }
-                    imgEl.onload = function () {
-                        imgEl.hidden = false;
-                    };
-                    imgEl.onerror = function () {
-                        imgEl.hidden = true;
-                    };
-                    imgEl.src = url;
-                }
 
                 async function saveSettings(e) {
                     e.preventDefault();
@@ -253,9 +254,9 @@
                         description: document
                             .getElementById("field-siteDescription")
                             .value.trim(),
-                        og_image: document
-                            .getElementById("field-ogImage")
-                            .value.trim(),
+                        og_image: ogPicker
+                            ? ogPicker.getValue().image_path
+                            : ogImageValue,
                     };
 
                     var originalLabel = saveBtn.textContent;

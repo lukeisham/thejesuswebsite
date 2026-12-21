@@ -1,4 +1,7 @@
 // AdminEditorUtils tests — uses node:test + node:assert.
+// Stage B: wireInsertImageButton is deleted (insert wiring lives in
+// AdminInsertImage.wireButton, Pictures module); the tests below assert its
+// absence and that no editor still calls it.
 // Loads the real admin-editor-utils.js source into a sandboxed VM context
 // with a minimal fake DOM, so we exercise the actual implementation rather
 // than a hand-copied replica.
@@ -51,7 +54,10 @@ function makeElement() {
       this.children.push(child);
       return child;
     },
-    setAttribute: function () {},
+    attrs: {},
+    setAttribute: function (name, v) {
+      this.attrs[name] = v;
+    },
   };
 }
 
@@ -230,7 +236,7 @@ describe("AdminEditorUtils.clearErrors / validate", () => {
   });
 });
 
-// ── wireInsertImageButton ────────────────────────────────────────────────
+// ── validate slug check ─────────────────────────────────────────────────────
 
 describe("AdminEditorUtils.validate slug check", () => {
   function runSlug(value) {
@@ -271,31 +277,28 @@ describe("AdminEditorUtils.validate slug check", () => {
   });
 });
 
-describe("AdminEditorUtils.wireInsertImageButton", () => {
-  test("creates a button after the content field and wires AdminInsertImage", () => {
-    var contentField = makeElement();
-    contentField.parentNode = makeElement();
-    var { AdminEditorUtils, calls } = makeSandbox({ "ev-desc": contentField });
-
-    var btn = AdminEditorUtils.wireInsertImageButton("ev-desc");
-
-    assert.notEqual(btn, null);
-    assert.equal(btn.id, "insert-image-btn");
-    assert.deepEqual(calls.insertImageWire, {
-      buttonSelector: "#insert-image-btn",
-      textareaSelector: "#ev-desc",
-    });
+describe("AdminEditorUtils.wireInsertImageButton (removed)", () => {
+  test("the helper no longer exists on AdminEditorUtils", () => {
+    var { AdminEditorUtils } = makeSandbox();
+    assert.equal(AdminEditorUtils.wireInsertImageButton, undefined);
   });
 
-  test("warns and returns null when the content field is missing", () => {
-    var { AdminEditorUtils, warnings, calls } = makeSandbox({});
-
-    var btn = AdminEditorUtils.wireInsertImageButton("missing-field");
-
-    assert.equal(btn, null);
-    assert.equal(calls.insertImageWire, null);
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /missing-field/);
+  test("no editor page or script calls it", () => {
+    var adminRoot = path.resolve(__dirname, "..");
+    var offenders = [];
+    (function walk(dir) {
+      fs.readdirSync(dir, { withFileTypes: true }).forEach(function (entry) {
+        var full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "tests" && entry.name !== "vendor") walk(full);
+        } else if (/\.(html|js)$/.test(entry.name)) {
+          if (fs.readFileSync(full, "utf8").includes("wireInsertImageButton")) {
+            offenders.push(path.relative(adminRoot, full));
+          }
+        }
+      });
+    })(adminRoot);
+    assert.deepEqual(offenders, []);
   });
 });
 
@@ -373,8 +376,8 @@ describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
     assert.match(warnings[0], /containerEl is required/);
   });
 
-  test("returns null and warns when AdminFigureCaptions is not loaded", () => {
-    var warnings = [];
+  test("returns null with a visible error card when AdminFigureCaptions is not loaded", () => {
+    var errors = [];
     var fakeDocument = {
       getElementById: function () { return null; },
       createElement: function () { return makeElement(); },
@@ -383,21 +386,36 @@ describe("AdminEditorUtils.mountFigureCaptionsPanel", () => {
       window: {},
       document: fakeDocument,
       console: {
-        warn: function (msg) { warnings.push(msg); },
-        error: function () {},
+        warn: function () {},
+        error: function (msg) { errors.push(msg); },
         log: function () {},
       },
     };
     vm.runInNewContext(utilsSource, sandbox);
 
+    var container = makeElement();
     var result = sandbox.window.AdminEditorUtils.mountFigureCaptionsPanel(
-      makeElement(),
+      container,
       "essay-content",
     );
 
     assert.equal(result, null);
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /AdminFigureCaptions is not loaded/);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /AdminFigureCaptions is not loaded/);
+    // Not a console-only failure: the editor shows the reason.
+    assert.equal(container.children.length, 1);
+    var errorText = container.children[0].children.find(
+      (c) => c.attrs && c.attrs.role === "alert",
+    );
+    assert.notEqual(errorText, undefined);
+    assert.match(errorText.textContent, /Images panel could not load/);
+  });
+
+  test("passes an editor handle through for figure-node rows", () => {
+    var { AdminEditorUtils, calls } = makeSandbox();
+    var editor = { listFigures: function () { return []; } };
+    AdminEditorUtils.mountFigureCaptionsPanel(makeElement(), { editor: editor });
+    assert.equal(calls.figureCaptionsMount.opts.editor, editor);
   });
 });
 

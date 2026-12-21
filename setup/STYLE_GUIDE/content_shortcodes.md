@@ -35,7 +35,7 @@ Inserted with the Picture button or Insert Image, never typed. The node carries 
 | `align` | Null in flow, or `left` / `right` floated on screens ≥1024px (§8.3). No centre or full-width form |
 | `size` | Width-by-height pair set at insert from the picture's dimensions, so the page reserves the right box before it loads. Not user-edited |
 
-Evidence descriptions: figure nodes move to the Pictures section above the description, in the standard figure box (§9.3). Aligned figures keep their float. The legacy form is the `[figure src="…" caption="…" align="…" size="…"]` shortcode in an unconverted body, where the caption doubled as alt text; conversion stamps alt explicitly.
+Evidence descriptions: figure nodes move to the Pictures section above the description, in the standard figure box (§9.3). Aligned figures keep their float. The legacy form is the `[figure src="…" caption="…" alt="…" credit="…" align="…" size="…"]` shortcode in an unconverted body, attributes in that fixed order, every attribute after `src` optional; an old shortcode without `alt` or `credit` still parses, with the caption as the alt fallback for that figure only, and conversion stamps alt explicitly. `api/tests/guide-style-content_shortcodes.test.js` checks this field contract against the editor schema, the public renderer and both shortcode parsers.
 
 #### §14.1.2 Pull quote — `pullQuote` block
 

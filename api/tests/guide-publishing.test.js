@@ -235,3 +235,38 @@ describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
     assert.ok(!manuscriptStateGuarded(readMs(MS_PUBLISH), readMs(MS_ROUTE).replaceAll("refuseStateChange", "allowStateChange")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/publishing.md";
+  const FILES_PIC = {"config": "api/config/content-pages.js", "guide": "setup/ARCHITECTURE/publishing.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (["image","essay_thumbnail","response_thumbnail","historiography_thumbnail","blog_thumbnail","news_article_thumbnail","challenge_picture"]
+      .every((c) => t.config.includes('imageColumn: "' + c + '"')) &&
+    (t.config.match(/preloadImageColumn/g) || []).length >= 1 &&
+    t.guide.includes("only the evidence primary picture is preloaded"));
+  describe(`${GUIDE_PIC} rows 5 and 8: sharing-image columns for every thumbnail-bearing type, preload rule`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, rows 5 and 8: sharing-image columns for every thumbnail-bearing type, preload rule.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, rows 5 and 8: sharing-image columns for every thumbnail-bearing type, preload rule.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["config", "imageColumn: \"essay_thumbnail\"", "imageColumn: null"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, rows 5 and 8: sharing-image columns for every thumbnail-bearing type, preload rule.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, rows 5 and 8: sharing-image columns for every thumbnail-bearing type, preload rule.`);
+      }
+    });
+  });
+}

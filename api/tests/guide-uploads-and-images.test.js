@@ -1,8 +1,9 @@
-// Guide test for setup/ARCHITECTURE/uploads-and-images.md ("Cross-module behaviour", row 2).
+// Guide test for setup/ARCHITECTURE/uploads-and-images.md rows 1 to 5.
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when code breaks a rule that the guide states. The check is a pure function
-// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+// when code breaks a rule that the guide states. Each check is a pure
+// function of the file texts, so the "is rejected" tests feed it a broken
+// copy and prove the scan can fail.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,49 +11,81 @@ const fs = require("fs");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
+const lineOf = (text, needle) => {
+  const at = text.indexOf(needle);
+  return at === -1 ? "not found" : text.slice(0, at).split("\n").length;
+};
+const msg = (file, text, needle, rule) =>
+  `${file}:${lineOf(text, needle)} lacks "${needle}". Rule: ${rule}.`;
+
 const GUIDE = "setup/ARCHITECTURE/uploads-and-images.md";
-const ROUTE = "api/routes/uploads.js";
-const CLIENT = "admin/assets/js/admin.js";
-const PATH_KEYS = ["image_path", "thumb_path", "display_path"];
+const INTAKE = "api/lib/image-intake.js";
+const STANDARDIZE = "api/lib/image-standardize.js";
+const DISPLAY = "api/lib/image-display-copy.js";
+const NGINX = "deploy/nginx.conf";
 
-function read(relPath) {
-  return fs.readFileSync(path.join(REPO, relPath), "utf8");
-}
+const magicByteTyping = (intake) =>
+  intake.includes("MAGIC") && intake.includes("sniffExtension") &&
+  intake.includes('"jpg"') && intake.includes('"png"') &&
+  intake.includes('"gif"') && intake.includes('"webp"') &&
+  !intake.includes('"svg"');
 
-/** The path keys that the 201 response of the upload route does not send. */
-function unsentKeys(routeText) {
-  const body = routeText.match(/res\.status\(201\)\.json\(\{([\s\S]*?)\}\)/)?.[1] ?? "";
-  return PATH_KEYS.filter((key) => !new RegExp(`(?:^|[{,\\s])${key}\\s*[:,]`).test(body));
-}
+const derivativeWidths = (intake, standardize, display) =>
+  intake.includes("THUMBNAIL_WIDTH = 80") &&
+  standardize.includes("TARGET_WIDTH = 1440") &&
+  display.includes("DISPLAY_COPY_WIDTH = 720");
 
-/** Whether Admin.uploadImage ends by returning the response of the upload call, with nothing chained to it. */
-function passesResponseOn(clientText) {
-  const body = clientText.match(/Admin\.uploadImage = async function[\s\S]*?\n\};/)?.[0] ?? "";
-  return /return Admin\.api\.post\("\/uploads",\s*\{[^}]*\}\);\s*\n\};$/.test(body);
-}
+const storedUnderUploads = (intake) =>
+  intake.includes('"public", "uploads"') && intake.includes("randomUUID") &&
+  intake.includes("thumb_path") && intake.includes("display_path");
 
-describe(`${GUIDE} cross-module behaviour: the upload paths reach the editors`, () => {
-  test(`row 2: ${ROUTE} sends each path key`, () => {
-    assert.deepEqual(unsentKeys(read(ROUTE)), [], `${ROUTE} does not send these keys. Rule: ${GUIDE}, row 2.`);
+const cacheRule = (nginx, guide) =>
+  nginx.includes("location /uploads/") && nginx.includes("immutable") &&
+  guide.includes("new file name for every store");
+
+const altColumns = (schema) =>
+  ["blog_thumbnail_alt", "news_article_thumbnail_alt", "essay_thumbnail_alt",
+   "response_thumbnail_alt", "historiography_thumbnail_alt"]
+    .every((column) => schema.includes(column));
+
+describe(`${GUIDE} rows 1 to 5: file intake`, () => {
+  test("row 1: magic-byte typing, no SVG", () => {
+    const intake = read(INTAKE);
+    assert.ok(magicByteTyping(intake), msg(INTAKE, intake, "sniffExtension", `${GUIDE} row 1`));
   });
-
-  test(`row 2: ${CLIENT} passes the response on unchanged`, () => {
-    assert.ok(passesResponseOn(read(CLIENT)), `${CLIENT} Admin.uploadImage does not return the response as it is. Rule: ${GUIDE}, row 2.`);
+  test("row 1: typing by extension is rejected", () => {
+    assert.ok(!magicByteTyping(read(INTAKE).replaceAll("sniffExtension", "extensionOf")));
   });
-});
-
-describe(`${GUIDE} each scan can fail`, () => {
-  test("row 2: a renamed response key is rejected", () => {
-    const altered = read(ROUTE).replace("thumb_path: thumbPath", "thumbnail_path: thumbPath");
-    assert.deepEqual(unsentKeys(altered), ["thumb_path"]);
+  test("row 3: derivative widths are the named constants", () => {
+    assert.ok(derivativeWidths(read(INTAKE), read(STANDARDIZE), read(DISPLAY)),
+      msg(INTAKE, read(INTAKE), "THUMBNAIL_WIDTH = 80", `${GUIDE} row 3`));
   });
-
-  test("row 2: a client that changes the response is rejected", () => {
-    const altered = read(CLIENT).replace(
-      /(return Admin\.api\.post\("\/uploads",\s*\{[^}]*\})\);/,
-      "$1).then(trim);",
-    );
-    assert.ok(!passesResponseOn(altered), "The check accepted a changed response.");
+  test("row 3: a changed thumbnail width is rejected", () => {
+    assert.ok(!derivativeWidths(read(INTAKE).replaceAll(
+      "THUMBNAIL_WIDTH = 80", "THUMBNAIL_WIDTH = 64"), read(STANDARDIZE), read(DISPLAY)));
+  });
+  test("row 2: writing under public/uploads with a new file name", () => {
+    const intake = read(INTAKE);
+    assert.ok(storedUnderUploads(intake), msg(INTAKE, intake, "randomUUID", `${GUIDE} row 2`));
+  });
+  test("row 2: a fixed file name is rejected", () => {
+    assert.ok(!storedUnderUploads(read(INTAKE).replaceAll("randomUUID", "fixedName")));
+  });
+  test("row 4: the uploads cache rule", () => {
+    const nginx = read(NGINX);
+    assert.ok(cacheRule(nginx, read(GUIDE)), msg(NGINX, nginx, "location /uploads/", `${GUIDE} row 4`));
+  });
+  test("row 4: a revalidating uploads folder is rejected", () => {
+    assert.ok(!cacheRule(read(NGINX).replaceAll("immutable", "must-revalidate"), read(GUIDE)));
+  });
+  test("row 5: the _alt column rule for every thumbnail", () => {
+    const schema = read("database/schema.sql");
+    assert.ok(altColumns(schema), msg("database/schema.sql", schema, "essay_thumbnail_alt", `${GUIDE} row 5`));
+  });
+  test("row 5: a thumbnail without its alt column is rejected", () => {
+    assert.ok(!altColumns(read("database/schema.sql").replaceAll(
+      "essay_thumbnail_alt", "essay_thumbnail_note")));
   });
 });
 

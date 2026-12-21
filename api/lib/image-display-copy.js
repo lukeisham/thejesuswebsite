@@ -1,8 +1,8 @@
 // Display copy of an uploaded picture, 720 px wide, so small screens download a
 // smaller file than the 1440 px storage copy.
 //
-// Called by routes/uploads.js (every upload) and scripts/backfill-evidence-images.js
-// (existing rows). frontend/assets/js/evidence-detail.js repeats DISPLAY_COPY_WIDTH
+// Called by lib/image-intake.js for every stored picture.
+// frontend/assets/js/evidence-detail.js repeats DISPLAY_COPY_WIDTH
 // as the `720w` descriptor of the primary picture's srcset: change one, change both.
 //
 // Sharp is optional at runtime (SR-2/JS-2), as in image-standardize.js: on any

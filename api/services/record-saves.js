@@ -30,6 +30,13 @@ const RULES = [
   { method: "POST", path: /^\/collections\/(?<id>\d+)\/evidence(\/reorder)?$/i, type: "collections" },
   { method: "DELETE", path: /^\/collections\/(?<id>\d+)\/evidence\/\d+$/i, type: "collections" },
   { method: "PUT", path: /^\/site-settings$/i, type: "site-settings", id: 1 },
+  // An upload registers a picture, so it is the picture's creating save;
+  // its id is in the response body, like any other new record.
+  { method: "POST", path: /^\/uploads$/i, type: "pictures", isNew: true },
+  { method: "PUT", path: /^\/pictures\/(?<id>\d+)$/i, type: "pictures" },
+  // A picture delete is recorded too, so who removed it stays traceable
+  // after the row is gone, as with a manuscript delete.
+  { method: "DELETE", path: /^\/pictures\/(?<id>\d+)$/i, type: "pictures" },
 ];
 
 function matchRule(method, path) {

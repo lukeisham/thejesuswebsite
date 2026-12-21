@@ -19,9 +19,9 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `GET /popular-challenges/:slug`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Public data access |
 | `GET /responses/admin/:id`, `PUT /responses/:id`, `GET /historiography/admin/:id`, `PUT /historiography/:id` | `route` | Admin editor parts |
 | `popularChallengesModel`, `academicChallengesModel`, `responseModel`, `historiographyModel` | `export` | Publishing |
-| `challenges` | `table` | Content index, Publishing |
-| `responses` | `table` | Content index, Publishing, Search |
-| `historiography` | `table` | Content index, Publishing |
+| `challenges` | `table` | Content index, Pictures, Publishing |
+| `responses` | `table` | Content index, Pictures, Publishing, Search |
+| `historiography` | `table` | Content index, Pictures, Publishing |
 
 ## 3. Uses
 
@@ -34,13 +34,15 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS`, `applyRichTextFields` | `export` | Essay records |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
-| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminInsertImage`, `AdminRichTextEditor` | `global` | Admin editor parts |
-| `AdminImagePicker` | `global` | Uploads and images |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminRichTextEditor` | `global` | Admin editor parts |
+| `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
+| `showToast` | `global` | Admin components |
+| `pictures` | `table` | Pictures |
 | `AdminMlaSources` | `global` | Sources |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers rows 1 to 4 by text scan. Row 5 is covered by `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers rows 1 to 4 and 6 by text scan. Row 5 is covered by `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -49,3 +51,4 @@ Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers r
 | 3 | The response routes refuse a published response with no `challenge_id` on `POST` and `PUT`, as the `responses` CHECK does | Database | The save returns a general database error that names no field |
 | 4 | `Admin.getAllChallenges` in `admin/debate/challenge-list.js` reads the two admin challenge lists, which send drafts and published rows as a plain array with `challenge_title` | Response editors in `admin/debate/` | A response editor offers no challenge or not all of them, and a save removes the link |
 | 5 | Response `response_content`, historiography `essay_content`, and challenge `challenge_body` and `challenge_summary` each carry their own format marker and plain-text shadow, maintained server-side on every save: markdown for an unconverted row, a version 1 JSON document for a converted or new one, validated through the same schema as essays. The response challenge-required publish rule and `strength` validation are untouched, challenge picture columns are untouched, and summary cards read the document or its plain shadow with no markdown rendering. Challenges and historiography stay out of full-text search, as before | Essay records, Admin editor parts, Public text helpers | A summary card shows JSON or marker syntax, or a challenge save changes its picture or publish behaviour |
+| 6 | Response and historiography thumbnails are registered pictures chosen through the Pictures picker and insert flow: `response_thumbnail` with `response_thumbnail_alt` and `historiography_thumbnail` with `historiography_thumbnail_alt` are writable columns named in the journal column specs `RESPONSE_COLUMNS` and `HISTORIOGRAPHY_COLUMNS`, and each list read joins `pictures` to name its thumbnail derivative and effective alt. The challenge dedicated picture read joins `pictures` for `challenge_picture_width`, `challenge_picture_height` and `challenge_picture_credit`. `challenges`, `responses` and `historiography` are exposed to Pictures for the usage scan | Pictures, Essay and response pages, Historiography pages, Evidence and challenge pages | A thumbnail save is refused as an unknown field, the challenge picture loses its reserved box or credit, or the usage scan misses a picture and lets it be deleted |

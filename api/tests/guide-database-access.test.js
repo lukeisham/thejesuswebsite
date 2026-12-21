@@ -75,3 +75,36 @@ describe(`${GUIDE} row 3: an emptied field is sent as null`, () => {
     assert.ok(!NULL_SENDERS[file].test(broken));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/database-access.md";
+  const FILES_PIC = {"model": "api/models/picture.model.js", "guide": "setup/ARCHITECTURE/database-access.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.model.includes("pickWritable") && t.model.includes("paginate") &&
+    t.model.includes("cachedStatement") && t.guide.includes("Pictures is a user of the shared model helpers"));
+  describe(`${GUIDE_PIC} row 4: Pictures named as a user of the shared model helpers`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 4: Pictures named as a user of the shared model helpers.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 4: Pictures named as a user of the shared model helpers.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["model", "cachedStatement", "prepareStatement"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 4: Pictures named as a user of the shared model helpers.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 4: Pictures named as a user of the shared model helpers.`);
+      }
+    });
+  });
+}

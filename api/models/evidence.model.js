@@ -31,6 +31,37 @@ const { applyRichTextFields } = require("../lib/rich-text-document");
 // database/schema.sql reaches a response only after it is added here.
 const ALL_COLUMNS = "id, title, slug, description, description_format, description_plain, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, timeline_era, timeline_period, map_location, map_x, map_y, timeline_offset_x, timeline_offset_y, metadata_keywords, published_draft, version_update, created_at, updated_at";
 
+// The image column holds the registered picture's main path. Reads join
+// the registry on it for the canonical credit (there is no per-use credit
+// column) and the effective alt and caption: the per-use snapshot where
+// present (an empty string is explicitly blank and wins), otherwise the
+// registry value. Public reads put the effective alt and caption in
+// image_alt and image_caption, the fields the public page renders; admin
+// reads keep the snapshots there, so an admin save never turns an
+// inherited value into a snapshot, and carry the effective values beside
+// them. ALL_COLUMNS stays the plain table columns for the timeline model,
+// which selects it without the join.
+const PICTURE_JOIN = "LEFT JOIN pictures p ON p.image_path = evidence.image";
+const PICTURE_COLUMNS =
+  "p.credit AS image_credit, " +
+  "COALESCE(evidence.image_alt, p.alt) AS image_effective_alt, " +
+  "COALESCE(evidence.image_caption, p.caption) AS image_effective_caption";
+function qualifiedColumns(effective) {
+  return ALL_COLUMNS.split(", ")
+    .map((column) => {
+      if (effective && column === "image_alt") {
+        return "COALESCE(evidence.image_alt, p.alt) AS image_alt";
+      }
+      if (effective && column === "image_caption") {
+        return "COALESCE(evidence.image_caption, p.caption) AS image_caption";
+      }
+      return `evidence.${column}`;
+    })
+    .join(", ");
+}
+const PUBLIC_COLUMNS = `${qualifiedColumns(true)}, ${PICTURE_COLUMNS}`;
+const ADMIN_COLUMNS = `${qualifiedColumns(false)}, ${PICTURE_COLUMNS}`;
+
 /**
  * Validate numeric offset fields for timeline positioning.
  * Mutates the row object: clamps valid numbers, sets invalid/out-of-range to null.
@@ -135,12 +166,12 @@ const VALID_FILTERS = [
  */
 function getAllPublished(filters = {}) {
   const { page, limit, ...filterKeys } = filters;
-  const conditions = ["e.published_draft = 1"];
+  const conditions = ["evidence.published_draft = 1"];
   const params = [];
 
   for (const key of VALID_FILTERS) {
     if (filterKeys[key]) {
-      conditions.push(`e.${key} = ?`);
+      conditions.push(`evidence.${key} = ?`);
       params.push(filterKeys[key]);
     }
   }
@@ -148,12 +179,12 @@ function getAllPublished(filters = {}) {
   const whereClause = conditions.join(" AND ");
 
   const itemsSql = `
-        SELECT ${ALL_COLUMNS}
-        FROM evidence e
+        SELECT ${PUBLIC_COLUMNS}
+        FROM evidence ${PICTURE_JOIN}
         WHERE ${whereClause}
-        ORDER BY e.created_at DESC
+        ORDER BY evidence.created_at DESC
     `;
-  const countSql = `SELECT COUNT(*) AS total FROM evidence e WHERE ${whereClause}`;
+  const countSql = `SELECT COUNT(*) AS total FROM evidence WHERE ${whereClause}`;
 
   return paginate(db, itemsSql, countSql, params, { page, limit });
 }
@@ -163,13 +194,13 @@ function getAllPublished(filters = {}) {
  * row (API-5).
  */
 function getBySlug(slug) {
-  return cachedStatement(db, "SELECT " + ALL_COLUMNS + " FROM evidence WHERE slug = ? AND published_draft = 1")
+  return cachedStatement(db, "SELECT " + PUBLIC_COLUMNS + " FROM evidence " + PICTURE_JOIN + " WHERE evidence.slug = ? AND evidence.published_draft = 1")
     .get(slug);
 }
 
 /** Single item by id regardless of publish state — for the admin panel. */
 function getById(id) {
-  return cachedStatement(db, "SELECT " + ALL_COLUMNS + " FROM evidence WHERE id = ?").get(id);
+  return cachedStatement(db, "SELECT " + ADMIN_COLUMNS + " FROM evidence " + PICTURE_JOIN + " WHERE evidence.id = ?").get(id);
 }
 
 /**
@@ -464,7 +495,7 @@ function updateComposite(id, data) {
  * never leak accidentally.)
  */
 function getAllAdmin() {
-  return db.prepare("SELECT " + ALL_COLUMNS + " FROM evidence ORDER BY title ASC").all();
+  return db.prepare("SELECT " + ADMIN_COLUMNS + " FROM evidence " + PICTURE_JOIN + " ORDER BY evidence.title ASC").all();
 }
 
 /** Delete by id. Returns true if a row was removed. */

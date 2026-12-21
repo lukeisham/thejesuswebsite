@@ -155,6 +155,63 @@ describe("parseContentBody: [figure] size", () => {
   });
 });
 
+describe("parseContentBody: [figure] alt, caption and credit", () => {
+  test("a stored alt and credit render, credit on its own line", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody(
+      '[figure src="/a.webp" caption="A <stone>" alt="Stone & soil" credit="Photo: X" align="left" size="800x600"]',
+    );
+    assert.ok(out.includes('<figure class="figure-align-left">'), out);
+    assert.ok(out.includes('alt="Stone &amp; soil"'), out);
+    assert.ok(
+      out.includes(
+        '<figcaption><span class="figure-caption">A &lt;stone&gt;</span><span class="figure-credit">Photo: X</span></figcaption>',
+      ),
+      out,
+    );
+  });
+
+  test("an explicitly blank alt wins over the caption", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody(
+      '[figure src="/a.webp" caption="Cap" alt="" credit=""]',
+    );
+    assert.ok(out.includes('alt=""'), out);
+    assert.ok(!out.includes("figure-credit"), out);
+  });
+
+  test("an old figure with no alt attribute falls back to its caption", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody('[figure src="/a.webp" caption="Old cap"]');
+    assert.ok(out.includes('alt="Old cap"'), out);
+    assert.ok(out.includes(">Old cap</span>"), out);
+  });
+
+  test("a credit with no caption still gets a caption line", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody(
+      '[figure src="/a.webp" alt="Alt" credit="Photo: X"]',
+    );
+    assert.ok(
+      out.includes(
+        '<figcaption><span class="figure-credit">Photo: X</span></figcaption>',
+      ),
+      out,
+    );
+  });
+
+  test("the new grammar survives the markdown path", async () => {
+    const { parseContentBody } = await import(MODULE);
+    const out = parseContentBody(
+      'Before.\n\n[figure src="/a.webp" caption="Cap" alt="Alt" credit="Photo: X"]\n\nAfter.',
+      { useMarkdown: true },
+    );
+    assert.ok(out.includes('alt="Alt"'), out);
+    assert.ok(out.includes('<span class="figure-credit">Photo: X</span>'), out);
+    assert.ok(!out.includes("[figure"), out);
+  });
+});
+
 describe("parseContentBody: manuscript [id:N] mentions", () => {
   const published = {
     id: 42,
@@ -306,7 +363,7 @@ describe("parseContentBody: verse references (ESV guide row 10)", () => {
   test("a verse in a figure caption stays plain", async () => {
     const { parseContentBody } = await import(MODULE);
     const out = parseContentBody('[figure src="/a.webp" caption="John 3:16" size="1440x810"]');
-    assert.ok(out.includes("<figcaption>John 3:16</figcaption>"), out);
+    assert.ok(out.includes('<figcaption><span class="figure-caption">John 3:16</span></figcaption>'), out);
     assert.ok(!out.includes("esv.org"), out);
   });
 

@@ -143,45 +143,6 @@ AdminEditorUtils.wireAutoSlug = function (titleInput, slugInput) {
 };
 
 /**
- * Create and wire an "Insert Image" button immediately after a content
- * textarea, delegating the upload/caption/insert flow to AdminInsertImage.
- *
- * @param {string} contentFieldId  id of the textarea to insert the button after
- * @returns {HTMLButtonElement|null} the created button, or null if the
- *   content field wasn't found (guard logs via console.warn per JS-2)
- */
-AdminEditorUtils.wireInsertImageButton = function (contentFieldId) {
-  var contentField = document.getElementById(contentFieldId);
-  if (!contentField || !contentField.parentNode) {
-    console.warn(
-      "AdminEditorUtils.wireInsertImageButton: content field #" +
-        contentFieldId +
-        " not found in the DOM; skipping insert-image wiring.",
-    );
-    return null;
-  }
-
-  var insertBtn = document.createElement("button");
-  insertBtn.type = "button";
-  insertBtn.className =
-    "admin-btn admin-btn--secondary admin-btn--sm aimg-insert-btn";
-  insertBtn.id = "insert-image-btn";
-  insertBtn.textContent = "Insert Image";
-  contentField.parentNode.insertBefore(insertBtn, contentField.nextSibling);
-
-  if (typeof AdminInsertImage !== "undefined") {
-    AdminInsertImage.wire("#insert-image-btn", "#" + contentFieldId);
-  } else {
-    console.warn(
-      "AdminEditorUtils.wireInsertImageButton: AdminInsertImage is not loaded; " +
-        "the button was created but will not respond to clicks.",
-    );
-  }
-
-  return insertBtn;
-};
-
-/**
  * Build the "Images" card (title + mount point) and mount
  * AdminFigureCaptions into it, tracking the given content textarea. Shared
  * so every editor calls one line instead of hand-rolling the same card
@@ -201,9 +162,23 @@ AdminEditorUtils.mountFigureCaptionsPanel = function (containerEl, textareaIdOrO
     return null;
   }
   if (typeof AdminFigureCaptions === "undefined") {
-    console.warn(
+    console.error(
       "AdminEditorUtils.mountFigureCaptionsPanel: AdminFigureCaptions is not loaded.",
     );
+    var errorCard = document.createElement("div");
+    errorCard.className = "admin-form-card admin-form-card--stacked";
+    var errorTitle = document.createElement("div");
+    errorTitle.className = "admin-form-card__title";
+    errorTitle.textContent = "Images";
+    var errorText = document.createElement("p");
+    errorText.setAttribute("role", "alert");
+    errorText.textContent =
+      "The Images panel could not load: its script is missing from this " +
+      "page. Reload the page; picture captions cannot be edited until it loads.";
+    errorCard.appendChild(errorTitle);
+    errorCard.appendChild(errorText);
+    containerEl.appendChild(errorCard);
+    if (typeof showToast === "function") showToast(errorText.textContent, "error");
     return null;
   }
 

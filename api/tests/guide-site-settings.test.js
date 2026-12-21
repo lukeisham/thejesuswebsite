@@ -103,3 +103,36 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!rowThreeHolds(read(PAGE).replace("js/passkey.js", "js/other.js")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/site-settings.md";
+  const FILES_PIC = {"page": "admin/settings/index.html", "picker": "admin/assets/js/admin-image-picker.js", "guide": "setup/ARCHITECTURE/site-settings.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.page.includes("AdminImagePicker.mount") && t.page.includes("og_image") &&
+    t.picker.includes("/assets/") && t.guide.includes("legacy external URL"));
+  describe(`${GUIDE_PIC} row 5: OG image through the Pictures picker, legacy external URL shown until replaced`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 5: OG image through the Pictures picker, legacy external URL shown until replaced.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 5: OG image through the Pictures picker, legacy external URL shown until replaced.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["page", "AdminImagePicker.mount", "AdminImagePicker.render"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 5: OG image through the Pictures picker, legacy external URL shown until replaced.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 5: OG image through the Pictures picker, legacy external URL shown until replaced.`);
+      }
+    });
+  });
+}

@@ -161,3 +161,38 @@ describe(`${GUIDE} row 5: filter keys`, () => {
     assert.ok(!rowFiveHolds(model, listScript, listPage.replace('data-filter="map_location"', 'data-filter="place"')));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/evidence-records.md";
+  const FILES_PIC = {"model": "api/models/evidence.model.js", "modules": "setup/ARCHITECTURE/modules.json", "guide": "setup/ARCHITECTURE/evidence-records.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (!t.model.includes("standardizeImage") && !t.model.includes("createDisplayCopy") &&
+    t.model.includes("image_credit") &&
+    JSON.parse(t.modules).modules.find((m) => m.name === "Pictures").files.includes("api/scripts/backfill-evidence-images.js") &&
+    t.guide.includes("backfill is owned by Pictures"));
+  describe(`${GUIDE_PIC} row 9: no direct intake names, backfill owned by Pictures`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 9: no direct intake names, backfill owned by Pictures.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 9: no direct intake names, backfill owned by Pictures.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["model", "image_credit", "image_caption_only"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 9: no direct intake names, backfill owned by Pictures.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 9: no direct intake names, backfill owned by Pictures.`);
+      }
+    });
+  });
+}

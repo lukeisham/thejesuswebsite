@@ -25,11 +25,11 @@ Shows the people who edit the site who made and last changed each record, so tha
 | `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
 | `record_saves` | `table` | Database |
 | `Admin`, `Admin.api` | `global` | Admin shell |
-| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `wikipedia_articles`, `collections`, `identifiers`, `mla_sources`, `resources`, `maps`, `map_pins`, `arbor_edges`, `arbor_nodes`, `site_settings` | `table` | Database |
+| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `wikipedia_articles`, `collections`, `identifiers`, `mla_sources`, `resources`, `maps`, `map_pins`, `arbor_edges`, `arbor_nodes`, `site_settings`, `pictures` | `table` | Database |
 
 ## 4. Cross-module behaviour
 
-`api/tests/record-saves.test.js` covers rows 1 and 2. `api/tests/guide-save-records.test.js` covers row 4 by text scan.
+`api/tests/record-saves.test.js` covers rows 1, 2 and 5. `api/tests/guide-save-records.test.js` covers row 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -37,3 +37,4 @@ Shows the people who edit the site who made and last changed each record, so tha
 | 2 | A create answers with the `id` of the new record | The record modules | The creator is not recorded, and only the server log says so |
 | 3 | Sign-in names are only in `record_saves`, never in a content table | The record modules | A public read can return the name of an editor |
 | 4 | Manuscripts writes record creator and last saver like identifiers: `manuscripts` is in the `CONTENT_TYPES` rules of `api/services/record-saves.js` (create, update, delete and publish-adjacent writes) and has a type entry in `api/models/record-save.model.js` reading the `identifiers` table, so a manuscript save shows in the list under its common or technical name | Resource records | A manuscript edit is never traced to a person |
+| 5 | Picture writes record creator and last saver like every other content write: The upload, picture update and picture delete routes have `pictures` rules in `api/services/record-saves.js`, and the type entry in `api/models/record-save.model.js` reads the `pictures` table, so an upload, a metadata edit and a delete each show in the list | Pictures | A picture change is never traced to a person |

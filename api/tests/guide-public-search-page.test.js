@@ -119,3 +119,36 @@ describe(`${GUIDE} row 4: filter panel`, () => {
     assert.ok(!filterToggleHolds(altered));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/public-search-page.md";
+  const FILES_PIC = {"search": "frontend/assets/js/search.js", "guide": "setup/ARCHITECTURE/public-search-page.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.search.includes("search-result-row__thumb-placeholder") && t.search.includes('alt=""') &&
+    t.search.includes('width="64"') && t.guide.includes("same placeholder rule as every other list"));
+  describe(`${GUIDE_PIC} row 5: search-row thumbnail placeholder and empty alt`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 5: search-row thumbnail placeholder and empty alt.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 5: search-row thumbnail placeholder and empty alt.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["search", "search-result-row__thumb-placeholder", "search-result-row__thumb-img"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 5: search-row thumbnail placeholder and empty alt.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 5: search-row thumbnail placeholder and empty alt.`);
+      }
+    });
+  });
+}

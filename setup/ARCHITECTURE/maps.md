@@ -17,7 +17,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | :-- | :-- | :-- |
 | `api/routes/maps.js` | `export` | API wiring |
 | `GET /maps`, `GET /maps/:map_key` | `route` | Public data access, MCP server |
-| `maps`, `map_pins` | `table` | Publishing |
+| `maps`, `map_pins` | `table` | Pictures, Publishing |
 
 ## 3. Uses
 
@@ -33,6 +33,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `getById` | `export` | Evidence records |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `parseIdParam`, `escapeHTML` | `export` | Server core |
+| `AdminImagePicker` | `global` | Pictures |
 
 ## 4. Cross-module behaviour
 
@@ -46,3 +47,4 @@ Guide tests: `api/tests/guide-maps.test.js` covers these rows, by number. `api/t
 | 4 | `/assets/images/maps/` revalidates and uses `?v=`. After any change to a map SVG, a new migration bumps `?v=` on `maps.image_path` (checked by `api/tests/guide-maps.test.js`) | Deploy and server, Database | Returning browsers keep the old map artwork |
 | 5 | Each map page has one image with the id `map-image` and an empty `src`. `renderRegion()` sets `src` and `alt`, and `.map-image` stays `width: 100%` and `height: auto`, because the maps differ in shape | Public page shell | A fixed size distorts some maps, or a map page shows an empty box |
 | 6 | Every map page has one element with the id `map-tooltip`, a child of the main element and outside the `map-viewport` element, and `.map-tooltip` is `position: fixed`, so its `left` and `top` are window coordinates from `maps-tooltip-position.js` | Public page shell | The tooltip shows away from its pin |
+| 7 | The map base image is chosen or uploaded through the Pictures picker (`AdminImagePicker.mount`) in the map details panel, and choosing one saves `image_path` at once, unlike the name and description, which wait for the Save button; clearing it saves the empty path at once too. Alt, caption and credit edits keep the path and save to the registry through the picker. `maps` is exposed to Pictures for the usage scan over `image_path` | Pictures | An editor picks a base image, leaves without saving, and the map keeps the old artwork, or the usage scan misses a map picture |

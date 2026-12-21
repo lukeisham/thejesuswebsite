@@ -1,4 +1,4 @@
-// "Images in this post" panel — one row per picture in the body, editing
+// The Images panel — one row per picture in the body, editing
 // caption, alt text, credit and alignment, or removing the picture.
 //
 // With a rich-text editor handle the rows are the document's figure nodes,
@@ -8,7 +8,7 @@
 // textarea, written back via AdminFigureShortcodes, which must then be
 // loaded before this script.
 //
-// Used by: blog editor. It is generic, so other editors can mount it too (SR-4).
+// Used by every record editor through AdminEditorUtils.mountFigureCaptionsPanel.
 
 // Runs as a classic script in the browser (window is the global) and via
 // node --test under CommonJS (no window) — fall back to `global` there, so
@@ -28,16 +28,21 @@ var RESCAN_DEBOUNCE_MS = 250;
  * than a stale offset: there is no persisted row/figure mapping to drift.
  *
  * @param {string} text - current textarea value
- * @returns {Array<{index: number, captionId: string, alignId: string, src: string, caption: string, align: (string|null)}>}
+ * @returns {Array<object>} rows with caption, alt and credit keeping null
+ *   (inherit) apart from "" (explicitly blank)
  */
 function buildRowViewModels(text) {
   return AdminFigureShortcodes.parseFigures(text).map(function (figure, index) {
     return {
       index: index,
       captionId: "afig-caption-" + index,
+      altId: "afig-alt-" + index,
+      creditId: "afig-credit-" + index,
       alignId: "afig-align-" + index,
       src: figure.src,
       caption: figure.caption,
+      alt: figure.alt,
+      credit: figure.credit,
       align: figure.align,
     };
   });
@@ -70,9 +75,10 @@ AdminFigureCaptions.createDebouncer = createDebouncer;
 /**
  * One row view-model per figure node, in document order. Pure — no DOM.
  * Caption, alt and credit keep null (inherit the registry value) apart
- * from "" (explicitly blank); the inputs show "" for both and the panel
- * writes back what the author leaves, so clearing a field is an explicit
- * blank that wins over the registry.
+ * from "" (explicitly blank); the inputs show "" for both, and only a
+ * field the author changes is written back, so clearing a field is an
+ * explicit blank that wins over the registry and an untouched field
+ * keeps inheriting.
  *
  * @param {Array<object>} figures  figure fields from the editor handle
  * @returns {Array<object>}
@@ -110,22 +116,21 @@ AdminFigureCaptions.buildFigureRowViewModels = buildFigureRowViewModels;
 AdminFigureCaptions.mount = function (container, opts) {
   opts = opts || {};
 
-  if (!(container instanceof Element)) {
-    console.warn(
-      "AdminFigureCaptions.mount: container is not a DOM element; skipping mount.",
-    );
-    return null;
+  if (!container || typeof container.appendChild !== "function") {
+    throw new Error("AdminFigureCaptions.mount requires a DOM element container.");
   }
 
   if (opts.editor) return mountFigureEditorPanel(container, opts);
 
   var textarea = document.getElementById(opts.textareaId);
   if (!textarea) {
-    console.warn(
-      "AdminFigureCaptions.mount: textarea #" +
-        opts.textareaId +
-        " not found in the DOM; skipping mount.",
-    );
+    var error = document.createElement("p");
+    error.className = "afig-caption-empty";
+    error.setAttribute("role", "alert");
+    error.textContent =
+      "The Images panel could not load: the text field is missing from " +
+      "this page. Reload the page.";
+    container.appendChild(error);
     return null;
   }
 
@@ -183,7 +188,7 @@ AdminFigureCaptions.mount = function (container, opts) {
     var thumb = document.createElement("img");
     thumb.className = "afig-caption-row__thumb";
     thumb.src = viewModel.src;
-    thumb.alt = "Image " + (index + 1) + " in this post";
+    thumb.alt = viewModel.alt || "Picture " + (index + 1) + " in this text";
     thumb.loading = "lazy";
     row.appendChild(thumb);
 
@@ -191,32 +196,38 @@ AdminFigureCaptions.mount = function (container, opts) {
     fields.className = "afig-caption-row__fields";
     row.appendChild(fields);
 
-    var captionLabel = document.createElement("label");
-    captionLabel.className = "admin-form-group__label";
-    captionLabel.setAttribute("for", viewModel.captionId);
-    captionLabel.textContent = "Caption";
+    function labelledField(labelText, id, value, spellcheck) {
+      var wrap = document.createElement("div");
+      var label = document.createElement("label");
+      label.className = "admin-form-group__label";
+      label.setAttribute("for", id);
+      label.textContent = labelText;
+      var input = document.createElement("input");
+      input.type = "text";
+      input.className = "admin-input";
+      input.spellcheck = spellcheck;
+      if (spellcheck) input.setAttribute("lang", "en-AU");
+      input.id = id;
+      input.value = value || "";
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      fields.appendChild(wrap);
+      return input;
+    }
 
-    var captionInput = document.createElement("input");
-    captionInput.type = "text";
-    captionInput.className = "admin-input";
-    captionInput.spellcheck = true;
-    captionInput.id = viewModel.captionId;
-    captionInput.value = viewModel.caption || "";
-
-    fields.appendChild(captionLabel);
-    fields.appendChild(captionInput);
+    var captionInput = labelledField("Caption", viewModel.captionId, viewModel.caption, true);
+    var altInput = labelledField("Alt text", viewModel.altId, viewModel.alt, true);
+    var creditInput = labelledField("Credit", viewModel.creditId, viewModel.credit, false);
 
     var alignLabel = document.createElement("label");
     alignLabel.className = "admin-form-group__label";
     alignLabel.setAttribute("for", viewModel.alignId);
     alignLabel.textContent = "Alignment";
-
     var alignSelect = document.createElement("select");
     alignSelect.className = "admin-input";
     alignSelect.id = viewModel.alignId;
-
     [
-      { value: "", label: "None" },
+      { value: "", label: "None (in the text flow)" },
       { value: "left", label: "Left" },
       { value: "right", label: "Right" },
     ].forEach(function (opt) {
@@ -226,20 +237,22 @@ AdminFigureCaptions.mount = function (container, opts) {
       if ((viewModel.align || "") === opt.value) optionEl.selected = true;
       alignSelect.appendChild(optionEl);
     });
-
     fields.appendChild(alignLabel);
     fields.appendChild(alignSelect);
 
-    function commit() {
-      writeBack(index, {
-        caption: captionInput.value,
-        align: alignSelect.value,
-      });
+    // Only the field the author changed is written: an untouched null
+    // keeps inheriting the registry value instead of becoming blank.
+    function commitField(key, input) {
+      var updates = {};
+      updates[key] = input.value;
+      writeBack(index, updates);
     }
-
-    captionInput.addEventListener("change", commit);
-    captionInput.addEventListener("blur", commit);
-    alignSelect.addEventListener("change", commit);
+    captionInput.addEventListener("change", function () { commitField("caption", captionInput); });
+    altInput.addEventListener("change", function () { commitField("alt", altInput); });
+    creditInput.addEventListener("change", function () { commitField("credit", creditInput); });
+    alignSelect.addEventListener("change", function () {
+      writeBack(index, { align: alignSelect.value || null });
+    });
 
     var removeBtn = document.createElement("button");
     removeBtn.type = "button";
@@ -263,7 +276,7 @@ AdminFigureCaptions.mount = function (container, opts) {
       var empty = document.createElement("p");
       empty.className = "afig-caption-empty";
       empty.textContent =
-        "No images in this post yet — use Insert Image to add one.";
+        "No pictures in this text yet — use Insert Image to add one.";
       list.appendChild(empty);
       return;
     }
@@ -319,7 +332,7 @@ function mountFigureEditorPanel(container, opts) {
     var thumb = document.createElement("img");
     thumb.className = "afig-caption-row__thumb";
     thumb.src = viewModel.src;
-    thumb.alt = viewModel.alt || "Image " + (index + 1) + " in this post";
+    thumb.alt = viewModel.alt || "Picture " + (index + 1) + " in this text";
     thumb.loading = "lazy";
     row.appendChild(thumb);
 
@@ -355,21 +368,22 @@ function mountFigureEditorPanel(container, opts) {
     fields.appendChild(alignLabel);
     fields.appendChild(alignSelect);
 
-    function commit() {
+    // Only the field the author changed is written: an untouched null
+    // keeps inheriting the registry value instead of becoming blank.
+    function commitField(key, input) {
       var editor = editorHandle();
       if (!editor) return;
-      editor.updateFigure(index, {
-        caption: caption.input.value,
-        alt: alt.input.value,
-        credit: credit.input.value,
-        align: alignSelect.value || null,
-      });
+      var updates = {};
+      updates[key] = input.value;
+      editor.updateFigure(index, updates);
     }
-    [caption.input, alt.input, credit.input].forEach(function (input) {
-      input.addEventListener("change", commit);
-      input.addEventListener("blur", commit);
+    caption.input.addEventListener("change", function () { commitField("caption", caption.input); });
+    alt.input.addEventListener("change", function () { commitField("alt", alt.input); });
+    credit.input.addEventListener("change", function () { commitField("credit", credit.input); });
+    alignSelect.addEventListener("change", function () {
+      var editor = editorHandle();
+      if (editor) editor.updateFigure(index, { align: alignSelect.value || null });
     });
-    alignSelect.addEventListener("change", commit);
 
     var removeBtn = document.createElement("button");
     removeBtn.type = "button";
@@ -393,7 +407,7 @@ function mountFigureEditorPanel(container, opts) {
       var empty = document.createElement("p");
       empty.className = "afig-caption-empty";
       empty.textContent =
-        "No images in this post yet — use Picture on the toolbar to add one.";
+        "No pictures in this text yet — use Picture on the toolbar to add one.";
       list.appendChild(empty);
       return;
     }

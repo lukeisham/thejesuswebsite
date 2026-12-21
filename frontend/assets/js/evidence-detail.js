@@ -15,7 +15,11 @@ import { html, raw } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { formatDate, formatVerse } from "./utils/format.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
-import { numberFigures } from "./utils/figures.js";
+import {
+  figureAltText,
+  figureCaptionHTML,
+  numberFigures,
+} from "./utils/figures.js";
 import { applyFigureOrientation } from "./utils/figure-orientation.js";
 import { showToast } from "./utils/toasts.js";
 import { formatMlaCitation } from "./utils/mla.js";
@@ -165,7 +169,22 @@ function renderDescription(item) {
   }
 }
 
-function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, format = null) {
+/**
+ * Fill the Pictures section with the primary picture and the description's
+ * figures, and return the description with those figures removed. Exported
+ * for the page test, which reads the section markup it writes.
+ *
+ * @param {string|object} description - Stored description body.
+ * @param {string} primaryImage - Primary picture path.
+ * @param {string} primaryImageAlt - Primary picture alt text.
+ * @param {string} primaryImageCaption - Primary picture caption.
+ * @param {{width?: number, height?: number, displayPath?: string,
+ *   slug?: string}} [primarySize] - Stored size and display copy.
+ * @param {string|null} [format] - Declared body format.
+ * @param {string} [primaryImageCredit] - Primary picture credit.
+ * @returns {string|object} The description without its figures.
+ */
+export function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, format = null, primaryImageCredit = "") {
   // The pictures section shows the record's primary picture, then the
   // description's figures — [figure] shortcodes in a markdown/plain body,
   // figure nodes in a document body. The figures are removed from the
@@ -186,9 +205,13 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
 
   $picturesSection.hidden = false;
 
-  // A record with no caption shows its alt text as the caption. The alt
-  // attribute never takes the caption: the two have different jobs (HTML-2).
-  const primaryCaption = primaryImageCaption || primaryImageAlt || "";
+  // Alt, caption and credit are separate: none stands in for another. The
+  // registry credit reaches this page as image_credit, joined from the
+  // registry by the evidence read.
+  const primaryCaption = figureCaptionHTML({
+    caption: primaryImageCaption || "",
+    credit: primaryImageCredit || "",
+  });
   const { width, height, displayPath, slug } = primarySize;
   const hasSize = Boolean(width && height);
   if (primaryImage && !hasSize) {
@@ -198,7 +221,8 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
   // mirrors the figure box in figures.css: 720px on desktop, the viewport minus
   // the page padding below 768px. api/services/page-generator.js preloads this
   // picture with the same srcset and sizes; if they differ, the browser can
-  // download two files.
+  // download two files. A null display copy is normal (a GIF, or a picture
+  // no wider than the display width): the primary file serves alone.
   const srcset =
     displayPath && hasSize
       ? ` srcset="${html`${displayPath}`} 720w, ${html`${primaryImage}`} ${Number(width)}w" sizes="(max-width: 767px) calc(100vw - 32px), 720px"`
@@ -208,7 +232,7 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
   const primaryHTML = primaryImage
     ? `<figure class="figure-standard">
         <img src="${html`${primaryImage}`}"${srcset} alt="${html`${primaryImageAlt || ""}`}" fetchpriority="high"${hasSize ? " data-stored-size" : ""} width="${hasSize ? Number(width) : 720}" height="${hasSize ? Number(height) : 480}" />
-        ${primaryCaption ? `<figcaption>${html`${primaryCaption}`}</figcaption>` : ""}
+        ${primaryCaption}
       </figure>`
     : "";
 
@@ -219,7 +243,9 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
         // Pictures section numbers it with the primary picture.
         return renderRichTextFigure(fig, { standardFigures: true });
       }
-      const alt = fig.caption ? html`${fig.caption}` : "";
+      // A stored alt wins, including an explicitly blank one; only an old
+      // shortcode with no alt attribute falls back to its caption.
+      const alt = figureAltText(fig);
       const figClass =
         fig.align === "left"
           ? "figure-align-left"
@@ -228,8 +254,8 @@ function renderPictures(description, primaryImage, primaryImageAlt, primaryImage
             : "figure-standard";
       const size = figureTagSize(fig.width, fig.height, figClass === "figure-standard");
       return `<figure class="${figClass}">
-        <img src="${html`${fig.src}`}" alt="${alt}" loading="lazy"${size.stored ? " data-stored-size" : ""} width="${size.width}" height="${size.height}" />
-        ${fig.caption ? `<figcaption>${html`${fig.caption}`}</figcaption>` : ""}
+        <img src="${html`${fig.src}`}" alt="${html`${alt}`}" loading="lazy"${size.stored ? " data-stored-size" : ""} width="${size.width}" height="${size.height}" />
+        ${figureCaptionHTML({ caption: fig.caption, credit: fig.credit })}
       </figure>`;
     })
     .join("");
@@ -436,6 +462,7 @@ async function init() {
       slug: data.slug,
     },
     data.description_format || null,
+    data.image_credit || "",
   );
   renderDescription({ ...data, description: cleanDescription });
   renderSources(data.mla_sources);

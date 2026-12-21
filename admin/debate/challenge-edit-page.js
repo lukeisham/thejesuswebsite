@@ -39,7 +39,19 @@ function mountDocumentEditor(element, value, features, onChange, formError) {
     host.id = element.id;
     element.replaceWith(host);
   }
-  const editor = AdminEditorUtils.mountRichTextEditor(host, { value, features, onChange });
+  const editor = AdminEditorUtils.mountRichTextEditor(host, {
+    value, features, onChange,
+    onInsertPicture: function (handle) {
+      if (typeof AdminInsertImage !== "undefined") {
+        AdminInsertImage.insertIntoEditor(handle);
+      } else {
+        formError.textContent =
+          "Insert Image is not available: its script is missing from this page. Reload the page.";
+        formError.style.display = "block";
+      }
+    },
+    uploadPicture: function (file) { return AdminPictureLibrary.upload(file); },
+  });
   host.richTextEditor = editor;
   return editor;
 }
@@ -262,12 +274,12 @@ async function showPage() {
       const picHint = document.createElement('span');
       picHint.className = 'admin-form-hint';
       picHint.id = 'picture-hint';
-      picHint.textContent = 'Upload an image for this challenge.';
+      picHint.textContent = 'Choose a picture from the library or upload one for this challenge.';
       picGroup.appendChild(picHint);
       return picGroup;
   })());
 
-  const challengePicker = AdminImagePicker.mount(document.getElementById('challenge-picker'), { initialPath: data.challenge_picture || '', captionField: true, initialAlt: data.challenge_picture_alt || '', initialCaption: data.challenge_picture_caption || '' });
+  const challengePicker = AdminImagePicker.mount(document.getElementById('challenge-picker'), { altMode: 'snapshot', initialPath: data.challenge_picture || '', initialAlt: data.challenge_picture_alt || '', initialCaption: data.challenge_picture_caption || '' });
 
   const sidebar = document.createElement('div');
   sidebar.className = 'admin-form-grid__sidebar';

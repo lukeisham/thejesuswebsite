@@ -1,0 +1,61 @@
+# Pictures
+
+The home of every registered site picture: it registers each upload once, holds the canonical description, and lets editors pick, place and organise pictures.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Raw picture bytes in the `buffer` of an upload, with optional `alt`, `caption`, `credit`, `tags` and `is_decorative` metadata | `route` | Signed-in admin, through every editor, thumbnail field and the Pictures page |
+| Picture metadata edits: `alt`, `caption`, `credit`, `tags`, `is_decorative` | `route` | Signed-in admin, on the Pictures page |
+| Grid reads naming `search`, `filter`, `sort`, `tag`, `contentType`, `page` and `limit` | `route` | Signed-in admin, on the Pictures page and in the library |
+| The dedicated picture and thumbnail columns and the body columns the usage scan reads, named in row 8 | `table` | The record, Maps and Site settings modules |
+| A picture chosen, placed or cleared in the picker, insert flow or Pictures page | `user action` | Admin |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `POST /uploads`, `GET /pictures`, `GET /pictures/:id`, `PUT /pictures/:id`, `DELETE /pictures/:id` | `route` | Pictures, Save records |
+| `api/routes/uploads.js`, `api/routes/pictures.js` | `export` | API wiring |
+| `uploadPicture` | `export` | Pictures |
+| `listPictures`, `getPicture`, `findPictureByPath`, `findPictureByHash`, `createPicture`, `updatePicture`, `deletePicture`, `listPictureUsages` | `export` | Pictures |
+| `pictures` | `table` | Pictures, Save records, Database |
+| `evidence` | `table` | Evidence records |
+| `AdminPictureLibrary`, `AdminPictureLibrary.mount`, `AdminPictureLibrary.upload`, `AdminPictureLibrary.choose`, `AdminPictureLibrary.fetchPage`, `AdminPictureLibrary.normalisePicture`, `AdminPictureLibrary.pictureFileName`, `AdminPictureLibrary.uploadProblem`, `AdminPictureLibrary.ACCEPT`, `AdminPictureLibrary.MAX_BYTES` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `AdminImagePicker`, `AdminImagePicker.mount`, `AdminImagePicker.mountCard` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Site settings |
+| `AdminInsertImage`, `AdminInsertImage.wire`, `AdminInsertImage.wireButton`, `AdminInsertImage.wireRichText`, `AdminInsertImage.insertIntoEditor`, `AdminInsertImage.choosePicture`, `AdminInsertImage.figureFromPickerResult`, `AdminInsertImage.placementResult`, `AdminInsertImage.placementProblem`, `AdminInsertImage.shortcodeFromResult` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `AdminPicturesPage`, `AdminPicturesPage.mount`, `AdminPicturesPage.figureReference`, `AdminPicturesPage.figureShortcode`, `AdminPicturesPage.usageLabel`, `AdminPicturesPage.usageRecordHref` | `global` | Pictures |
+| `api/scripts/check-pictures.js`, `api/scripts/backfill-evidence-images.js` | `service` | Pictures |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `intakeImage`, `removeStoredImage`, `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH` | `export` | Uploads and images |
+| `AdminFigureShortcodes`, `AdminRichTextEditor` | `global` | Admin editor parts |
+| `Admin`, `AdminLayout` | `global` | Admin shell |
+| `AdminHttp`, `AdminAuth` | `global` | Admin API client |
+| `showToast` | `global` | Admin components |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
+| `db` | `export` | Configuration |
+| `pickWritable`, `paginate`, `cachedStatement` | `export` | Database access |
+| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `site_settings`, `maps` | `table` | Database |
+| `sharp` | `service` | Outside (npm package, optional) |
+| `better-sqlite3` | `service` | Outside (npm package) |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-pictures.test.js` covers rows 1 to 8 by text scan. `api/tests/guide-modules.test.js` covers the tables in sections 1 to 3, ownership, layers and cycles.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | Many doors, one pipeline: editor insert, paste, drag-drop, every thumbnail field, the Pictures page, Maps and Site settings upload only through `AdminPictureLibrary.upload` on the client and `uploadPicture` behind `POST /uploads` on the server. The client sends the raw binary body through the `AdminHttp` request call; no editor, picker or page invents its own upload path, and no foundation module calls Pictures: a page passes the upload call into the editor as an option | Admin editor parts, the record modules, Maps, Site settings | One door skips validation, deduplication or registration, and the registry stops being the list of every picture |
+| 2 | The shared picture contract, stated once here and cross-referenced from Admin editor parts, Public figures and Public text helpers: a figure carries `pictureId` (registry id, null only pre-registry or unregistered), `src` (stored path, never a URL or SVG), `caption`, `alt` and `credit` (per-use override; absent inherits the registry value, empty string is explicitly blank and wins), `align` (null in flow, left or right floated, no centre or full-width form) and `size` (width-by-height set at insert from the registered dimensions, not user-edited), as figure-node fields in a document body and as the same-named attributes of a legacy figure shortcode (`pictureId` omitted, backfilled by path). Alt is required unless the registry row is decorative, caption and credit are optional, and publishing is never blocked. The picker and placement flow resolve null on cancel, else the picture with its caption, alt, credit, align and size for a body insert or the picture reference for a thumbnail or dedicated field; they never splice text or nodes themselves, choosing from the library uploads nothing, and cancelling after an upload leaves a registered unused picture | Admin editor parts, Public figures, Public text helpers, the record modules | The editor, renderer and library disagree on figure fields, or a cancelled pick leaves a half-inserted figure |
+| 3 | Content-hash deduplication: re-uploading the same bytes returns the existing registry entry with `deduped` set and writes no second copy. The upload resolves the picture reference `id`, `image_path`, `thumb_path`, `display_path`, `width`, `height`, `alt`, `caption`, `credit`, `is_decorative`, `tags`, `content_hash` and `deduped`; a registry failure is an error and the files just written are removed, never a silent unregistered file | Every upload door | The same picture is stored twice, or a file exists that no registry row names |
+| 4 | The registry is the home of canonical `alt`, `caption`, `credit`, `tags` and `is_decorative`. The picker prefills from it and a per-use value is a snapshot: editing the registry never rewrites a body figure or a per-use thumbnail alt, and clearing the per-use value falls back to the registry value | The record modules, Public figures | A metadata edit silently changes published pages, or a cleared alt stays blank |
+| 5 | A thumbnail field references the same registered picture: setting it from the library or an upload stores the main path and its own alt column, with no second upload and no second resizing. List reads join the registry for the thumbnail derivative and the effective alt | News and blog records, Essay records, Debate and historiography records | A thumbnail drifts from the registered picture, or a list downloads the main copy |
+| 6 | Delete is guarded: a picture still used anywhere the usage scan reads is refused with the usages named; an unused picture deletes its registry row and then its files, and a file-removal failure is reported as an orphan, never swallowed. Replacing a picture creates a new registry entry and leaves every existing usage unchanged | The record modules, Maps, Site settings | A page loses its picture, or a replace silently repoints published usages |
+| 7 | Orphans are reported, never auto-deleted: `api/scripts/check-pictures.js` audits registry rows, files and usages and writes nothing in audit or check mode; cleanup runs only under its explicit apply switch after the report is approved. A Sharp failure leaves a recorded null derivative (`thumb_path` or `display_path`) that the linter reports, not a silent gap | Deploy and server, Database | Cleanup deletes a picture a page still uses, or a missing derivative hides until a page renders without one |
+| 8 | The usage scan reads the dedicated columns (`image`, `thumbnail_path`, `image_display_path`, `challenge_picture`, `blog_thumbnail`, `hero_image`, `news_article_thumbnail`, `essay_thumbnail`, `response_thumbnail`, `historiography_thumbnail`, `og_image`, `image_path`) and the body columns (`description`, `challenge_body`, `challenge_summary`, `response_content`, `essay_content`, `blog_content`) as shortcodes or JSON figure nodes per each row's declared format during dual-read, never retained originals or plain-text shadows. External and `/assets/` references are reported, never registered, and a body format the scan cannot read blocks delete and orphan cleanup. The evidence Pictures-section extraction exception applies to figure nodes exactly as to shortcodes | Evidence records, Debate and historiography records, Essay records, News and blog records, Maps, Site settings | A used picture looks unused and is deleted, or a backup copy keeps a dead picture alive forever |
+| 9 | The picture dialog layer, `--admin-z-dialog`, is above the sidebar and the modals, because the dialog opens over the first and from inside the second | Admin shell, Admin components | The dialog opens behind the sidebar or a modal, and a picture cannot be chosen |

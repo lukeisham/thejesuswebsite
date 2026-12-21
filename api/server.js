@@ -22,11 +22,18 @@ app.set("trust proxy", 1);
 
 app.use(require("./middleware/security-headers"));
 
-// Upload route mounted BEFORE the global body limit so it can apply its own
-// 8 MB limit (base64 inflates payload size ~33%). If mounted after
-// express.json({ limit: "1mb" }) below, the global parser would reject any
-// upload over 1 MB before the route's own parser ever ran.
+// Before every content route: it sees each save that requireAuth let through.
+// It mounts ahead of the picture routers too, so an upload and a picture
+// edit or delete are recorded like every other content write.
+app.use(require("./services/record-saves"));
+
+// The picture routers mount BEFORE the global body limit: the upload route
+// reads a raw binary body up to its own 5 MB cap (8 MB for the legacy
+// base64 shape), and the pictures route carries its own JSON parser. If
+// mounted after express.json({ limit: "1mb" }) below, the global parser
+// would reject a picture the upload route accepts.
 app.use("/uploads", require("./routes/uploads"));
+app.use("/pictures", require("./routes/pictures"));
 
 app.use(express.json({ limit: "1mb" }));
 
@@ -36,9 +43,7 @@ app.use(express.json({ limit: "1mb" }));
 // `/search` additionally carries its own tighter limit inside the route.
 const publicReadLimit = rateLimit({ maxAttempts: 300, windowMs: 60_000 });
 
-// Before every content route: it sees each save that requireAuth let through.
-app.use(require("./services/record-saves"));
-// Also before every content route: it reads each record before the write.
+// Before every content route: it reads each record before the write.
 app.use(require("./services/page-sync"));
 
 // --- Public + admin content routes ---
@@ -112,10 +117,13 @@ if (process.env.ADMIN_DEV_BYPASS === "1") {
 }
 
 // Static hosting for uploaded files (see project structure: public/uploads).
+// The cache matches the nginx rule for /uploads/: a year, immutable, which
+// is safe because a replaced picture always gets a new file name.
 app.use(
   "/uploads",
   express.static(path.join(__dirname, "..", "public", "uploads"), {
-    maxAge: "7d",
+    maxAge: "365d",
+    immutable: true,
   }),
 );
 

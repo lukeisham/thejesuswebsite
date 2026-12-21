@@ -112,3 +112,40 @@ describe(`${GUIDE} row 5: manuscripts mount`, () => {
     assert.ok(!manuscriptsMounted(server.replaceAll("manuscripts", "manual-list")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/api-wiring.md";
+  const FILES_PIC = {"server": "api/server.js", "modules": "setup/ARCHITECTURE/modules.json", "guide": "setup/ARCHITECTURE/api-wiring.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.server.indexOf('app.use("/uploads"') > -1 &&
+    t.server.indexOf('app.use("/uploads"') < t.server.indexOf("app.use(express.json") &&
+    t.server.indexOf('app.use("/pictures"') > -1 &&
+    t.server.indexOf('app.use("/pictures"') < t.server.indexOf("app.use(express.json") &&
+    JSON.parse(t.modules).modules.find((m) => m.name === "Pictures").files.includes("api/routes/pictures.js") &&
+    t.guide.includes("both owned by Pictures"));
+  describe(`${GUIDE_PIC} rows 1 and 6: both picture routers before the JSON parser, owned by Pictures`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, rows 1 and 6: both picture routers before the JSON parser, owned by Pictures.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, rows 1 and 6: both picture routers before the JSON parser, owned by Pictures.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["server", "app.use(\"/pictures\"", "app.use(\"/media\""]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, rows 1 and 6: both picture routers before the JSON parser, owned by Pictures.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, rows 1 and 6: both picture routers before the JSON parser, owned by Pictures.`);
+      }
+    });
+  });
+}

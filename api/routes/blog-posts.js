@@ -46,6 +46,7 @@ const TEXT_FIELDS = [
   "blog_title",
   "blog_date",
   "blog_thumbnail",
+  "blog_thumbnail_alt",
   "metadata_keywords",
 ];
 

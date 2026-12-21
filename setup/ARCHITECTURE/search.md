@@ -30,6 +30,7 @@ Finds published content of every type from one query, so that visitors and AI ag
 | `responses` | `table` | Debate and historiography records |
 | `blog_posts`, `news_articles` | `table` | News and blog records |
 | `resources` | `table` | Resource records |
+| `pictures` | `table` | Pictures |
 
 ## 4. Cross-module behaviour
 
@@ -38,6 +39,6 @@ Guide test: `api/tests/guide-search.test.js` covers rows 1 to 3 by text scan. Ro
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each index in `SEARCHABLE` is a virtual table in `database/schema.sql` with an insert, a delete and an update trigger | Database | A new or edited record does not show in search, or shows its old text |
-| 2 | Each result has `id`, `slug`, `title`, `result_type`, `snippet` and `thumbnail`. The snippet marks matches with `<mark>` and does not escape the stored text, so a page shows it only through `renderSnippet` | Public search page, MCP server | A result row shows no title, no picture or a broken link |
+| 2 | Each result has `id`, `slug`, `title`, `result_type`, `snippet` and `thumbnail`, the registry thumbnail derivative where the record picture is registered, else the stored path. The snippet marks matches with `<mark>` and does not escape the stored text, so a page shows it only through `renderSnippet` | Public search page, MCP server | A result row shows no title, no picture or a broken link |
 | 3 | The stylesheets of this module define each class that its Exposes table lists | The pages in the Used by cells | A filter row or a result list shows with no layout |
 | 4 | Snippets and the full-text indexes read the plain-text shadow (`description_plain`, `response_content_plain`, `essay_content_plain`, `blog_content_plain`), never the stored body, so no document JSON or markdown syntax reaches a snippet and the match marking is unchanged. The indexed types are unchanged: evidence, responses, essays, blog, news and resources, with challenges and historiography still unindexed, and results stay published-only | Database, Essay records, Evidence records, News and blog records | A snippet shows JSON keys or marker syntax, or a type gains or loses search without a decision |

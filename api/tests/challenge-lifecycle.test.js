@@ -36,6 +36,25 @@ testDb.exec(`
     metadata_keywords      TEXT
   );
 
+  -- The challenge reads join the picture registry on challenge_picture
+  -- for dimensions, credit and the effective alt and caption.
+  CREATE TABLE pictures (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    image_path    TEXT NOT NULL UNIQUE,
+    thumb_path    TEXT,
+    display_path  TEXT,
+    width         INTEGER,
+    height        INTEGER,
+    alt           TEXT,
+    caption       TEXT,
+    credit        TEXT,
+    is_decorative INTEGER NOT NULL DEFAULT 0 CHECK (is_decorative IN (0, 1)),
+    tags          TEXT,
+    content_hash  TEXT,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
   CREATE TABLE mla_sources (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     mla_website_title TEXT, mla_website_url TEXT, mla_website_date TEXT,

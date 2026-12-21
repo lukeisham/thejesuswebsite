@@ -1,9 +1,10 @@
 /**
  * Admin maps metadata module.
  *
- * Manages the "Map details" collapsible panel: displays and saves map_name,
- * description, and base image, plus uploads a replacement raster image via
- * POST /uploads and writes the returned path to image_path.
+ * Manages the "Map details" collapsible panel: displays and saves map_name
+ * and description, and holds the base-image picture picker. Choosing or
+ * uploading a base image through the picker saves image_path at once,
+ * unlike the name and description, which wait for the Save button.
  *
  * All API calls go through Admin.api.* (JS-5). No innerHTML with DB values (JS-6).
  *
@@ -17,6 +18,9 @@ const Metadata = window.AdminMapsMetadata;
 
 /** @type {Object|null} */
 let currentMap = null;
+
+/** @type {Object|null} the base-image picker handle */
+let imagePicker = null;
 
 /* ── Initialisation ────────────────────────────────────────────────────────── */
 
@@ -34,9 +38,36 @@ Metadata.init = function () {
     saveBtn.addEventListener("click", Metadata.onSave);
   }
 
-  const replaceInput = document.getElementById("map-image-replace");
-  if (replaceInput) {
-    replaceInput.addEventListener("change", Metadata.onImageSelected);
+  const pickerMount = document.getElementById("map-image-picker-mount");
+  if (pickerMount && !imagePicker) {
+    if (window.AdminImagePicker) {
+      imagePicker = window.AdminImagePicker.mount(pickerMount, {
+        altMode: "canonical",
+        chooseLabel: "Choose base image",
+        removeLabel: "Clear base image",
+        initialPath: currentMap ? currentMap.image_path || "" : "",
+        onChange: function (value) {
+          // Alt, caption and credit edits keep the path and save to the
+          // registry through the picker; only a new path saves the map.
+          if (
+            currentMap &&
+            currentMap.id &&
+            value.image_path !== (currentMap.image_path || "")
+          ) {
+            Metadata.saveImagePath(value.image_path || null);
+          }
+        },
+      });
+    } else {
+      pickerMount.textContent =
+        "The picture picker could not load: its script is missing from " +
+        "this page. Reload the page; the base image cannot be changed " +
+        "until it loads.";
+      pickerMount.setAttribute("role", "alert");
+      if (typeof window.showToast === "function") {
+        window.showToast(pickerMount.textContent, "error");
+      }
+    }
   }
 };
 
@@ -74,14 +105,10 @@ Metadata.loadMap = function (map) {
   const descInput = document.getElementById("map-details-description");
   if (descInput) descInput.value = map.description || "";
 
-  // Base-image preview
-  const preview = document.getElementById("map-details-preview");
-  if (preview && map.image_path) {
-    preview.src = map.image_path;
-    preview.alt = map.map_name ? "Map of " + map.map_name : "Map preview";
-    preview.hidden = false;
-  } else if (preview) {
-    preview.hidden = true;
+  // Base-image picker: setValue fires onChange with the stored path,
+  // which the change handler ignores because it matches the map.
+  if (imagePicker) {
+    imagePicker.setValue({ image_path: map.image_path || "" });
   }
 
   // Image path display
@@ -94,9 +121,6 @@ Metadata.loadMap = function (map) {
   const errorEl = document.getElementById("map-details-error");
   if (errorEl) errorEl.textContent = "";
 
-  // Clear file input
-  const replaceInput = document.getElementById("map-image-replace");
-  if (replaceInput) replaceInput.value = "";
 };
 
 /* ── Save ──────────────────────────────────────────────────────────────────── */
@@ -153,55 +177,47 @@ Metadata.onSave = async function () {
   }
 };
 
-/* ── Image replacement ─────────────────────────────────────────────────────── */
+/* ── Base image ──────────────────────────────────────────────────────────── */
 
 /**
- * Handle file selection for image replacement. Uploads via Admin.uploadImage
- * and writes the returned path to map.image_path.
+ * Save a newly chosen base image at once and reload the canvas. The picker
+ * has already registered the picture through the one upload pipeline, or
+ * chosen an existing library picture; this only writes its path.
+ *
+ * @param {string|null} imagePath
  */
-Metadata.onImageSelected = async function () {
+Metadata.saveImagePath = async function (imagePath) {
   if (!currentMap || !currentMap.id) return;
-
-  const input = document.getElementById("map-image-replace");
   const errorEl = document.getElementById("map-details-error");
-  if (!input || !input.files || input.files.length === 0) return;
-
-  const file = input.files[0];
-  if (!file.type.startsWith("image/")) {
-    if (errorEl) errorEl.textContent = "Please select an image file (PNG, JPG, GIF, WebP).";
-    input.value = "";
-    return;
-  }
-
   if (errorEl) errorEl.textContent = "";
 
   try {
-    const result = await Admin.uploadImage(file);
-    const imagePath = result.image_path;
-
-    // Update the map's image_path via the API
     const updated = await Admin.api.put("/maps/" + currentMap.id, {
       image_path: imagePath,
     });
-
     currentMap.image_path = updated.image_path;
 
-    // Reload the canvas image
     if (window.AdminMapsRender && window.AdminMapsRender.loadMap) {
       try {
         await window.AdminMapsRender.loadMap(updated);
       } catch (e) {
         console.error("Failed to reload map image:", e);
-        if (errorEl) errorEl.textContent = "Map image uploaded but failed to refresh on canvas: " + (e.message || "Unknown error");
+        if (errorEl) {
+          errorEl.textContent =
+            "Map image saved but failed to refresh on canvas: " +
+            (e.message || "Unknown error");
+        }
       }
     }
 
-    // Refresh the panel
     Metadata.loadMap(updated);
   } catch (e) {
-    console.error("Failed to replace map image:", e);
-    if (errorEl) errorEl.textContent = e.message || "Image upload failed.";
-  } finally {
-    input.value = "";
+    console.error("Failed to save map image:", e);
+    if (errorEl) errorEl.textContent = e.message || "Image save failed.";
+    // Put the picker back on the stored image, so the panel never shows
+    // a base image the map does not hold.
+    if (imagePicker) {
+      imagePicker.setValue({ image_path: currentMap.image_path || "" });
+    }
   }
 };

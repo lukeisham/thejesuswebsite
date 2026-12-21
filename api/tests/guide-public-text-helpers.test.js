@@ -234,3 +234,37 @@ describe(`${GUIDE} row 2: manuscript badge`, () => {
     assert.ok(!manuscriptBadge(readMs(MS_MARKERS).replaceAll("/resources/manuscripts.html#manuscript-", "/elsewhere#")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/public-text-helpers.md";
+  const FILES_PIC = {"markers": "frontend/assets/js/utils/content-markers.js", "rich": "frontend/assets/js/utils/rich-text.js", "guide": "setup/ARCHITECTURE/public-text-helpers.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.markers.includes("figureAltText") && t.markers.includes("figureCaptionHTML") &&
+    t.rich.includes("figureCaptionHTML") &&
+    t.guide.includes("caption stands in as alt only for an old figure"));
+  describe(`${GUIDE_PIC} row 5: alt and credit rendering, caption fallback for old figures only`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["markers", "figureAltText", "captionAsAlt"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 5: alt and credit rendering, caption fallback for old figures only.`);
+      }
+    });
+  });
+}

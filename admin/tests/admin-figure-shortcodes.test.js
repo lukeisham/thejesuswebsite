@@ -1,5 +1,10 @@
 // AdminFigureShortcodes unit tests
 // Run with: node --test admin/tests/admin-figure-shortcodes.test.js
+//
+// Stage B grammar: [figure src caption alt credit align size] in that fixed
+// order. An absent caption/alt/credit is null (inherit the registry value);
+// an empty attribute is "" (explicitly blank and wins). Old shortcodes
+// without alt/credit parse unchanged.
 
 const test = require("node:test");
 const assert = require("node:assert");
@@ -57,9 +62,59 @@ test("buildFigureShortcode: caption with embedded quote round-trips", function (
   assert.strictEqual(out, '[figure src="/a.webp" caption="He said &quot;hi&quot;"]');
 });
 
-test("buildFigureShortcode: empty caption drops caption= attribute", function () {
+test("buildFigureShortcode: empty caption is written as explicitly blank", function () {
   const out = buildFigureShortcode({ src: "/a.webp", caption: "" });
-  assert.ok(!out.includes("caption="));
+  assert.strictEqual(out, '[figure src="/a.webp" caption=""]');
+});
+
+test("buildFigureShortcode: null caption/alt/credit are omitted (inherit)", function () {
+  const out = buildFigureShortcode({
+    src: "/a.webp", caption: null, alt: null, credit: null,
+  });
+  assert.strictEqual(out, '[figure src="/a.webp"]');
+});
+
+test("buildFigureShortcode: full grammar in fixed attribute order", function () {
+  const out = buildFigureShortcode({
+    src: "/a.webp", caption: "Cap", alt: "Alt", credit: "Cr",
+    align: "left", width: 800, height: 600,
+  });
+  assert.strictEqual(
+    out,
+    '[figure src="/a.webp" caption="Cap" alt="Alt" credit="Cr" align="left" size="800x600"]',
+  );
+  assert.deepStrictEqual(
+    parseFigures(out).map(({ src, caption, alt, credit, align, width, height }) =>
+      ({ src, caption, alt, credit, align, width, height })),
+    [{
+      src: "/a.webp", caption: "Cap", alt: "Alt", credit: "Cr",
+      align: "left", width: 800, height: 600,
+    }],
+  );
+});
+
+test("parseFigures: old shortcodes without alt/credit parse with nulls", function () {
+  const [figure] = parseFigures('[figure src="/a.webp" caption="Old" align="right" size="640x960"]');
+  assert.strictEqual(figure.caption, "Old");
+  assert.strictEqual(figure.alt, null);
+  assert.strictEqual(figure.credit, null);
+  assert.strictEqual(figure.align, "right");
+  assert.strictEqual(figure.width, 640);
+});
+
+test("parseFigures: empty alt/credit attributes are explicitly blank, not null", function () {
+  const [figure] = parseFigures('[figure src="/a.webp" caption="" alt="" credit=""]');
+  assert.strictEqual(figure.caption, "");
+  assert.strictEqual(figure.alt, "");
+  assert.strictEqual(figure.credit, "");
+});
+
+test("parseFigures: decodes &quot; in alt and credit", function () {
+  const [figure] = parseFigures(
+    '[figure src="/a.webp" alt="He said &quot;hi&quot;" credit="A &quot;B&quot;"]',
+  );
+  assert.strictEqual(figure.alt, 'He said "hi"');
+  assert.strictEqual(figure.credit, 'A "B"');
 });
 
 test("buildFigureShortcode: align none/empty/undefined drops align= attribute", function () {
@@ -84,11 +139,33 @@ test("replaceFigureAt: align preserved when only caption is edited", function ()
   assert.ok(out.includes('align="right"'));
 });
 
-test("replaceFigureAt: caption cleared drops caption= attribute", function () {
+test("replaceFigureAt: caption cleared becomes explicitly blank, null inherits again", function () {
   const text = '[figure src="/a.webp" caption="Old"]';
   const [figure] = parseFigures(text);
-  const out = replaceFigureAt(text, figure, { caption: "" });
-  assert.ok(!out.includes("caption="));
+  assert.strictEqual(
+    replaceFigureAt(text, figure, { caption: "" }),
+    '[figure src="/a.webp" caption=""]',
+  );
+  assert.strictEqual(
+    replaceFigureAt(text, figure, { caption: null }),
+    '[figure src="/a.webp"]',
+  );
+});
+
+test("replaceFigureAt: editing alt keeps caption, credit, align and size", function () {
+  const text =
+    '[figure src="/a.webp" caption="Cap" alt="Old alt" credit="Cr" align="right" size="640x960"]';
+  const [figure] = parseFigures(text);
+  assert.strictEqual(
+    replaceFigureAt(text, figure, { alt: "New alt" }),
+    '[figure src="/a.webp" caption="Cap" alt="New alt" credit="Cr" align="right" size="640x960"]',
+  );
+  // An untouched absent alt stays absent (inherit), never becomes blank.
+  const [bare] = parseFigures('[figure src="/a.webp" caption="Cap"]');
+  assert.strictEqual(
+    replaceFigureAt('[figure src="/a.webp" caption="Cap"]', bare, { caption: "New" }),
+    '[figure src="/a.webp" caption="New"]',
+  );
 });
 
 test("replaceFigureAt: text outside the shortcode is byte-identical", function () {

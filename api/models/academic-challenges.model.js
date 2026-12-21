@@ -21,6 +21,27 @@ const {
 // database/schema.sql reaches a response only after it is added here.
 const ALL_COLUMNS = "id, slug, academic_popular, challenge_title, challenge_summary, challenge_summary_format, challenge_summary_plain, challenge_body, challenge_body_format, challenge_body_plain, challenge_picture, challenge_picture_alt, challenge_picture_caption, challenge_rank_number, challenge_rank_pluses, challenge_rank_minuses, published_draft, metadata_keywords";
 
+// The picture column holds the registered picture's main path. Detail and
+// admin reads join the registry on it for the stored dimensions and the
+// canonical credit, and for the effective alt and caption: the per-use
+// snapshot where present (an empty string is explicitly blank and wins),
+// otherwise the registry value. The snapshot columns themselves stay in
+// the row, so an admin save never turns an inherited value into a snapshot.
+// A picture with no registry row reads null dimensions and credit, and the
+// public page takes its standard box.
+const PICTURE_JOIN =
+  "LEFT JOIN pictures p ON p.image_path = challenges.challenge_picture";
+const PICTURE_COLUMNS =
+  "p.width AS challenge_picture_width, " +
+  "p.height AS challenge_picture_height, " +
+  "p.credit AS challenge_picture_credit, " +
+  "COALESCE(challenges.challenge_picture_alt, p.alt) AS challenge_picture_effective_alt, " +
+  "COALESCE(challenges.challenge_picture_caption, p.caption) AS challenge_picture_effective_caption";
+const DETAIL_COLUMNS =
+  ALL_COLUMNS.split(", ")
+    .map((column) => `challenges.${column}`)
+    .join(", ") + `, ${PICTURE_COLUMNS}`;
+
 // Columns the admin is allowed to write. Listed explicitly so a stray field in
 // the request body can never reach the database (JS-2: predictable, no surprises).
 const WRITABLE_COLUMNS = [
@@ -58,8 +79,16 @@ function normalizeForPublic(row) {
     body_format: row.challenge_body_format || "markdown",
     body_plain: row.challenge_body_plain ?? null,
     challenge_picture: row.challenge_picture,
-    challenge_picture_alt: row.challenge_picture_alt,
-    challenge_picture_caption: row.challenge_picture_caption,
+    // The public page renders the effective alt and caption; the admin
+    // read keeps the snapshots above them unchanged.
+    challenge_picture_alt:
+      row.challenge_picture_effective_alt ?? row.challenge_picture_alt,
+    challenge_picture_caption:
+      row.challenge_picture_effective_caption ??
+      row.challenge_picture_caption,
+    challenge_picture_width: row.challenge_picture_width ?? null,
+    challenge_picture_height: row.challenge_picture_height ?? null,
+    challenge_picture_credit: row.challenge_picture_credit ?? null,
     challenge_rank_number: row.challenge_rank_number,
     upvotes: row.upvotes !== undefined ? row.upvotes : row.challenge_rank_pluses,
     downvotes: row.downvotes !== undefined ? row.downvotes : row.challenge_rank_minuses,
@@ -146,7 +175,7 @@ function getAllPublished(filters = {}) {
 function getAllAdmin() {
   return db
     .prepare(
-      "SELECT " + ALL_COLUMNS + " FROM challenges WHERE academic_popular = ? ORDER BY challenge_rank_number ASC",
+      "SELECT " + DETAIL_COLUMNS + " FROM challenges " + PICTURE_JOIN + " WHERE challenges.academic_popular = ? ORDER BY challenges.challenge_rank_number ASC",
     )
     .all("academic");
 }
@@ -156,7 +185,7 @@ function getAllAdmin() {
  */
 function getBySlug(slug) {
   return cachedStatement(db, 
-      "SELECT " + ALL_COLUMNS + " FROM challenges WHERE slug = ? AND academic_popular = ? AND published_draft = 1",
+      "SELECT " + DETAIL_COLUMNS + " FROM challenges " + PICTURE_JOIN + " WHERE challenges.slug = ? AND challenges.academic_popular = ? AND challenges.published_draft = 1",
     )
     .get(slug, "academic");
 }
@@ -166,7 +195,7 @@ function getBySlug(slug) {
  */
 function getById(id) {
   return db
-    .prepare("SELECT " + ALL_COLUMNS + " FROM challenges WHERE id = ? AND academic_popular = ?")
+    .prepare("SELECT " + DETAIL_COLUMNS + " FROM challenges " + PICTURE_JOIN + " WHERE challenges.id = ? AND challenges.academic_popular = ?")
     .get(id, "academic");
 }
 

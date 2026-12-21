@@ -139,6 +139,8 @@
     --admin-z-panel-backdrop: 99;
     --admin-z-panel: 100;
     --admin-z-toast: 500;
+    /* Above the sidebar and the modals: a picture dialog opens from inside both. */
+    --admin-z-dialog: 1100;
 
     /* ── Toasts ───────────────────────────────────────────────────────────── */
     --admin-toast-width: 360px;

@@ -44,6 +44,7 @@ const SOURCES = {
     key: "t.evidence_id",
   },
   "site-settings": { from: "site_settings t", title: "'Site settings'" },
+  pictures: { from: "pictures t", title: "COALESCE(t.alt, t.caption, t.image_path)" },
 };
 
 const LIST_SQL = `${Object.entries(SOURCES)

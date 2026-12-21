@@ -20,6 +20,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | :-- | :-- | :-- |
 | `frontend/assets/js/evidence-list.js`, `frontend/assets/js/evidence-detail.js` | `export` | Evidence records |
 | `frontend/assets/js/debate.js`, `frontend/assets/js/challenge-detail.js` | `export` | Debate and historiography records |
+| `buildChallengePictureHTML`, `renderPictures` | `export` | Evidence and challenge pages |
 
 ## 3. Uses
 
@@ -30,14 +31,14 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `parseContentBody`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `renderMarkdown`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos`, `extractRichTextFigures`, `renderRichTextFigure`, `richTextPlainText`, `renderExcerpt` | `export` | Public text helpers |
-| `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN`, `figureTagSize` | `export` | Public figures |
+| `numberFigures`, `applyFigureOrientation`, `parseFigureShortcodes`, `FIGURE_SHORTCODE_PATTERN`, `figureTagSize`, `figureAltText`, `figureCaptionHTML` | `export` | Public figures |
 | `esvPassageUrl` | `export` | Public text helpers |
 | `initFilterPanel` | `export` | Public search page |
 | `enhanceEsvVerses` | `export` | ESV verses |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 6 by text scan.
+Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 7 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -47,3 +48,4 @@ Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1
 | 4 | The `evidence-list-data` block carries `slug`, `title`, `primary_verse` and `thumbnail_path` under the id that `readEmbeddedData` reads | Publishing | The first paint of the evidence list is empty or shows untitled rows |
 | 5 | Each challenge list page sets `data-type` on `main-content` to `popular` or `academic` | Debate and historiography records | The academic page lists the popular challenges |
 | 6 | A manuscript item in the identifiers panel (`buildIdentifierItem` in `frontend/assets/js/evidence-detail.js`) links same-tab to its entry anchor on the Manuscripts page through `manuscriptEntryHref`, with the common-or-technical name as label, and a draft manuscript is unlinked, exactly as `frontend/assets/js/utils/content-markers.js` renders the badge. Other identifiers are unchanged | Resource records, Public text helpers | The panel and the badge send the reader to different places |
+| 7 | The evidence detail page shows its primary picture and extracted figures in the standard figure box, the primary picture eager with `fetchpriority="high"` and the rest lazy, each with alt, caption and credit in their own places. The challenge detail page shows the dedicated picture through `buildChallengePictureHTML` with the registered width and height on the tag, lazy loading, and caption then credit. Evidence list rows show the registry thumbnail derivative in the `.evidence-row__thumb-img` box with `alt=""`, and the `.evidence-row__thumb-placeholder` box where none is set | Evidence records, Debate and historiography records, Public figures, Public components | The primary picture paints late, the challenge page shifts as its picture loads, or a list row shows a broken-image glyph |

@@ -129,6 +129,10 @@ function renderSeoBlock(config, row) {
   const siteName = settings.title;
   const title = row[config.titleColumn] || "";
   const description = metaDescription(config, row);
+  // The sharing image is the record picture the config names in
+  // imageColumn, or the site default when the record has none. Only a
+  // preloadImageColumn picture is preloaded: a thumbnail is a sharing and
+  // list picture, not the page's primary picture.
   const ogImage = absoluteAddress(
     (config.imageColumn ? row[config.imageColumn] || "" : "") ||
       settings.og_image ||

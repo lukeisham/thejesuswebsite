@@ -197,7 +197,8 @@ git already is one.
 | [`admin-ranking.md`](admin-ranking.md) | Drag and keyboard reordering of admin lists, and the sort order it saves |
 | [`sign-in.md`](sign-in.md) | Passkey sign-in and enrolment, the passkeys and editors the owner manages, the session routes and the local dev login |
 | [`save-records.md`](save-records.md) | Which writes are recorded as a save by a signed-in person, and the list of recent saves |
-| [`uploads-and-images.md`](uploads-and-images.md) | Admin image uploads, the image-only rule, and the copies and paths the pages use |
+| [`pictures.md`](pictures.md) | The picture registry, the one upload pipeline, the picker, library, insert flow and Pictures page |
+| [`uploads-and-images.md`](uploads-and-images.md) | File intake only: magic-byte typing, derivative copies and writing under the uploads folder |
 | [`sources.md`](sources.md) | The shared bibliography list, its admin panel and the `[mla:N]` marker |
 | [`site-settings.md`](site-settings.md) | Site name, description and sharing image, and the admin settings page |
 | [`collections.md`](collections.md) | Named groups of evidence, their admin page and publish state |

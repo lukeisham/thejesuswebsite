@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Image Picker
-   CSS for the single-image picker widget (admin-image-picker.js).
-   Uses --admin-* tokens only.
+   CSS for the single-picture picker widget (admin-image-picker.js).
+   Admin tokens only.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .aimg-picker {
@@ -9,32 +9,37 @@
     flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--space-sm);
+    border-radius: var(--admin-radius);
+}
+
+.aimg-picker--drag {
+    outline: var(--admin-focus-ring-width) dashed var(--admin-accent);
+    outline-offset: var(--admin-focus-ring-offset);
 }
 
 .aimg-picker__input {
     display: none; /* hidden file input — triggered by button */
 }
 
-.aimg-picker__upload-btn {
+.aimg-picker__choose-btn,
+.aimg-picker__upload-btn,
+.aimg-picker__remove-btn {
     flex-shrink: 0;
 }
 
 .aimg-picker__thumbnail {
-    max-width: 120px;
-    max-height: 90px;
+    max-width: calc(var(--space-2xl) * 3);
+    max-height: calc(var(--space-2xl) * 2);
     border-radius: var(--admin-radius-sm);
     border: 1px solid var(--admin-border-light);
     object-fit: cover;
     flex-shrink: 0;
 }
 
-.aimg-picker__remove-btn {
-    flex-shrink: 0;
-}
-
 .aimg-picker__status {
     display: block;
     width: 100%;
+    min-height: var(--admin-form-error-min-height);
     font-size: var(--admin-text-xs);
     color: var(--admin-text-muted);
     margin-top: var(--space-xs);
@@ -44,7 +49,21 @@
     color: var(--admin-danger);
 }
 
-/* ── Mobile adjustments ─────────────────────────────────────────────────────── */
+.aimg-picker__field {
+    width: 100%;
+    margin-top: var(--space-sm);
+}
+
+.aimg-picker__inherit-btn {
+    margin-top: var(--space-xs);
+}
+
+.aimg-picker__decorative {
+    width: 100%;
+    margin-top: var(--space-sm);
+}
+
+/* ── Mobile adjustments ───────────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
     .aimg-picker {

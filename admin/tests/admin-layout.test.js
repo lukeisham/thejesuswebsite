@@ -93,7 +93,7 @@ function linkText(a) {
 
 describe("AdminLayout.injectSidebar", () => {
   const SECTIONS = [
-    "evidence", "collections", "resources", "wikipedia", "essays", "debate",
+    "evidence", "collections", "resources", "pictures", "wikipedia", "essays", "debate",
     "historiography", "blog", "identifiers", "news", "settings",
     "dashboard", "analytics", "popular-challenges", "academic-challenges",
   ];
@@ -128,6 +128,25 @@ describe("AdminLayout.injectSidebar", () => {
       assert.equal(bottom.children[0].href, root + "auth/login.html");
     });
   }
+
+  test("Pictures sits after Resources and links to the Pictures page", () => {
+    var { AdminLayout } = makeSandbox();
+    var nav = AdminLayout.injectSidebar(makeParent(), "pictures");
+    var navList = nav.children.find(function (c) {
+      return c.className === "admin-sidebar__nav";
+    });
+    var labels = navList.children.map(function (a) {
+      return linkText(a).trim().replace(/^\S+\s+/, "");
+    });
+    var picturesIndex = labels.indexOf("Pictures");
+    assert.notEqual(picturesIndex, -1);
+    assert.equal(labels[picturesIndex - 1], "Resources");
+    assert.equal(navList.children[picturesIndex].href, "/admin/pictures/index.html");
+    assert.match(
+      navList.children[picturesIndex].className,
+      /admin-sidebar__link--active/,
+    );
+  });
 
   test("warns and returns null when parentEl is missing", () => {
     var { AdminLayout, warnings } = makeSandbox();

@@ -13,7 +13,7 @@ Shared query helpers for the models: whitelisted writes, unique slugs, paging, a
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Resource records, Sign-in, Site settings, Sources, Wikipedia list |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Wikipedia list |
 | `pagedOrBoundedList` | `export` | Collections, News and blog records, Resource records |
 | `getChildren`, `replaceChildren` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 | `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
@@ -27,10 +27,11 @@ Shared query helpers for the models: whitelisted writes, unique slugs, paging, a
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-modules.test.js` covers the names in sections 2 and 3, and `api/tests/guide-database-access.test.js` covers row 3 by text scan. Rows 1 and 2 are rules of meaning, so they stay prose.
+Guide test: `api/tests/guide-modules.test.js` covers the names in sections 2 and 3, and `api/tests/guide-database-access.test.js` covers rows 3 and 4 by text scan. Rows 1 and 2 are rules of meaning, so they stay prose.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | A write sets only the columns that the model names. `pickWritable` keeps those keys, and `replaceChildren` and `replaceLinks` check their table and column names against a whitelist | Every model that writes | A request field that the model did not name reaches the database |
 | 2 | `replaceChildren` and `replaceLinks` run inside the caller's transaction, so a save that fails part way leaves the old rows in place | Models that save a record and its child or link rows | A failed save deletes the old rows and inserts none of the new ones |
 | 3 | A save of an existing record sends `null` for an optional text, number, date or choice field that the admin emptied, because `pickWritable` skips `undefined`. For an emptied linked-ID field it sends `[]`, because a model keeps a link set whose key is absent. A create may omit the field | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Sources | The save reports success and the old value stays |
+| 4 | Pictures is a user of the shared model helpers: the picture model writes through `pickWritable`, pages the grid through `paginate` and caches its statements through `cachedStatement`, like every other model | Pictures | The registry write or grid paging drifts from the shared rules |

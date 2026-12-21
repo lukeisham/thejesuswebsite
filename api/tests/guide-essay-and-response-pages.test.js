@@ -63,3 +63,37 @@ describe(`${GUIDE} row 3: slug position`, () => {
     assert.notEqual(segmentRead(altered), slugIndex(prefix));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/essay-and-response-pages.md";
+  const FILES_PIC = {"essays": "frontend/assets/js/essays-list.js", "responses": "frontend/assets/js/responses-list.js", "card": "frontend/assets/js/utils/templates.js", "guide": "setup/ARCHITECTURE/essay-and-response-pages.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.essays.includes("thumbnail") && t.responses.includes("thumbnail") &&
+    t.card.includes("card-thumbnail--empty") && t.card.includes('alt=""') &&
+    t.guide.includes("placeholder where no thumbnail is set"));
+  describe(`${GUIDE_PIC} row 4: essay and response list thumbnails and placeholder empty state`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 4: essay and response list thumbnails and placeholder empty state.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 4: essay and response list thumbnails and placeholder empty state.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["card", "card-thumbnail--empty", "card-thumbnail"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 4: essay and response list thumbnails and placeholder empty state.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 4: essay and response list thumbnails and placeholder empty state.`);
+      }
+    });
+  });
+}

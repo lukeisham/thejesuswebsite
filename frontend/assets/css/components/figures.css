@@ -12,9 +12,10 @@
 figure {
   margin: var(--space-lg) 0;
   /* Shrink-wrap the figure to its image width so captions never
-     spill wider than the picture they describe. `.figure-full`
-     overrides `width` to `100%`; floated figures carry their own
-     explicit widths and are unaffected. */
+     spill wider than the picture they describe. Floated figures
+     carry their own explicit widths and are unaffected. There is
+     no centre or full-width placement: a figure is in flow, or it
+     floats left or right. */
   width: fit-content;
   max-width: 100%;
 }
@@ -46,27 +47,37 @@ figcaption {
    The prefix span comes from utils/figures.js.
    ------------------------------------------------------------------------- */
 
+/* The caption text span, beside the number and above the credit. */
+.figure-caption {
+  font-style: italic;
+}
+
 figcaption .fig-number {
   font-weight: var(--font-weight-semibold);
   font-style: normal;
 }
 
-/* -------------------------------------------------------------------------
-   Full-width figure (hero image style)
-   ------------------------------------------------------------------------- */
-
-figure.figure-full img {
-  width: 100%;
-  border: none;
-  border-radius: 0;
+/* The credit is its own line under the caption, in roman type so it
+   reads as attribution rather than caption text. */
+.figure-credit {
+  display: block;
+  font-style: normal;
 }
 
 /* -------------------------------------------------------------------------
-   Side-floating figures (≥1024px)
+   Side-floating figures
+   From a figure's align: float outside the reading column from
+   1024px, full width below it and in print (the print block below).
    ------------------------------------------------------------------------- */
 
+.figure-align-left,
+.figure-align-right {
+  max-width: 100%;
+  margin: var(--space-lg) 0;
+}
+
 @media (min-width: 1024px) {
-  .figure-breakout-left {
+  .figure-align-left {
     float: left;
     max-width: 320px;
     margin-left: calc(-1 * (320px + var(--space-lg)));
@@ -74,12 +85,19 @@ figure.figure-full img {
     margin-bottom: var(--space-md);
   }
 
-  .figure-breakout-right {
+  .figure-align-right {
     float: right;
     max-width: 320px;
     margin-right: calc(-1 * (320px + var(--space-lg)));
     margin-left: var(--space-lg);
     margin-bottom: var(--space-md);
+  }
+
+  /* Clearfix — ensure parent containers contain the float */
+  .journal-body::after {
+    content: "";
+    display: table;
+    clear: both;
   }
 }
 
@@ -94,7 +112,7 @@ figure.figure-full img {
 
    figure-orientation.js adds figure--portrait/--landscape/--square, which
    the height-bound rules below read. Never combine this box with the
-   .figure-align-* or .figure-breakout-* floats on one figure.
+   .figure-align-* floats on one figure.
    ------------------------------------------------------------------------- */
 
 figure.figure-standard {
@@ -194,9 +212,5 @@ figure.figure-standard {
     max-height: none;
     overflow: visible;
     margin-inline: auto;
-  }
-
-  .figure-credit {
-    font-style: normal;
   }
 }

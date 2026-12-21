@@ -14,8 +14,8 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Resource records, Sign-in, Site settings, Sources, Timeline, Uploads and images, Wikipedia list |
-| `AdminLayout` | `global` | Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Site settings, Wikipedia list |
+| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list |
+| `AdminLayout` | `global` | Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list |
 | `AdminCanvasZoom` | `global` | Arbor, Timeline |
 
 ## 3. Uses
@@ -26,7 +26,7 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3 and 5 by text scan.
+Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3, 5 and 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -35,3 +35,4 @@ Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3 and 5 by te
 | 3 | An admin page takes its sidebar from `AdminLayout` and holds no sidebar markup | Admin pages | A menu change reaches some pages and not others |
 | 4 | A page that gives `AdminLayout.injectTopbar` an action with an `id` calls it before it looks up that id | Admin pages and editors | The lookup returns null, and the button does nothing |
 | 5 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Manuscripts entry (`key: "manuscripts"`, `path: "manuscripts/index.html"`) beside Identifiers and Resources, and `admin/manuscripts/index.html` takes its sidebar from `AdminLayout` and holds no sidebar markup | Resource records | The Manuscripts backend is reachable only by typing its address, or its menu drifts from the other pages |
+| 6 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Pictures entry (`key: "pictures"`, `path: "pictures/index.html"`), and `admin/pictures/index.html` takes its sidebar from `AdminLayout` with that key and holds no sidebar markup. There is no upload helper on `Admin`: picture upload is `AdminPictureLibrary.upload` in Pictures | Pictures | The Pictures page is reachable only by typing its address, or an editor uploads through a shell helper that bypasses the registry |

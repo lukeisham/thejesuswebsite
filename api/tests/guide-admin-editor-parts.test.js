@@ -415,3 +415,37 @@ describe(`${GUIDE} row 10: manuscript shortcode help`, () => {
     assert.ok(!manuscriptHelp(readMs(MS_HELP).replace(/entry/gi, "place").replace(/renam\w*|correct\w*/gi, "change")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/admin-editor-parts.md";
+  const FILES_PIC = {"editor": "admin/assets/js/admin-rich-text-editor.js", "panel": "admin/assets/js/admin-figure-captions.js", "guide": "setup/ARCHITECTURE/admin-editor-parts.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (!t.editor.includes("AdminPictureLibrary") && !t.editor.includes("AdminInsertImage") &&
+    t.editor.includes("opts.uploadPicture") && t.panel.includes("alt") && t.panel.includes("credit") &&
+    t.guide.includes("no file in this foundation module names a Pictures global"));
+  describe(`${GUIDE_PIC} row 11: no layer-1 call into Pictures, panel edits alt and credit`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 11: no layer-1 call into Pictures, panel edits alt and credit.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 11: no layer-1 call into Pictures, panel edits alt and credit.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["editor", "opts.uploadPicture", "globalScope.AdminPictureLibrary.upload"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 11: no layer-1 call into Pictures, panel edits alt and credit.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 11: no layer-1 call into Pictures, panel edits alt and credit.`);
+      }
+    });
+  });
+}

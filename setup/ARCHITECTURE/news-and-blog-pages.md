@@ -37,7 +37,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-news-and-blog-pages.test.js` covers rows 1 to 4 by text scan.
+Guide test: `api/tests/guide-news-and-blog-pages.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -46,3 +46,4 @@ Guide test: `api/tests/guide-news-and-blog-pages.test.js` covers rows 1 to 4 by 
 | 3 | Each detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every detail page reports that the item is missing |
 | 4 | The article page reads only the columns in `WRITABLE_COLUMNS` of the news model | News and blog records | The article page shows `Untitled`, with no source link or keywords |
 | 5 | `frontend/assets/js/news-and-blog.js`, `frontend/assets/js/blog-list.js` and `frontend/assets/js/news-list.js` each write the same `news-blog-row` classes, so change the three together | None | One list loses its row layout |
+| 6 | Each news and blog list row shows the standard list thumbnail: the registry derivative where one exists, else the stored path, in a `.news-blog-row-thumb` box with `alt=""` and lazy loading, and a `.news-blog-row-thumb--empty` placeholder div where no thumbnail is set, never an image with an empty `src`. The blog list alone falls back to the legacy `hero_image` when no thumbnail is set; that is the only hero exception, and the landing and news lists do not use it | News and blog records, Pictures | A broken-image glyph shows, a screen reader reads each row title twice, or the hero fallback spreads |

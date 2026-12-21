@@ -128,6 +128,10 @@ function renderCards(items) {
       description: byline || "",
       url: `/contextual-essays/${encodeURIComponent(item.slug || "")}`,
       badges: [],
+      // The registered derivative, or the stored picture itself when no
+      // derivative exists; null renders the placeholder box.
+      thumbnail:
+        item.essay_thumbnail_thumb_path || item.essay_thumbnail || null,
     });
 
     const temp = document.createElement("div");

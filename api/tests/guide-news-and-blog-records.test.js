@@ -45,9 +45,9 @@ describe(`${GUIDE} row 1: list columns`, () => {
   });
 
   test("a dropped column is rejected", () => {
-    assert.deepEqual(unsupplied(model.replace('  "blog_thumbnail",\n  "hero_image",', '  "hero_image",'), listScripts), ["blog_thumbnail"]);
+    assert.deepEqual(unsupplied(model.replace('    "blog_thumbnail",\n    "blog_thumbnail_alt",', '    "blog_thumbnail_alt",'), listScripts), ["blog_thumbnail"]);
     assert.deepEqual(unsupplied(model.replace("AS blog_content_plain", "AS excerpt"), listScripts), ["blog_content_plain"]);
-    assert.ok(!listColumns(model.replace('  "blog_content_format",\n  `SUBSTR(blog_content_plain', '  `SUBSTR(blog_content_plain')).includes("blog_content_format"));
+    assert.ok(!listColumns(model.replace('    "blog_date",\n    "blog_content_format",', '    "blog_date",')).includes("blog_content_format"));
     assert.ok(listColumns(model.replace("AS blog_content_plain", "AS blog_content")).includes("blog_content"));
   });
 });
@@ -234,3 +234,38 @@ describe(`${GUIDE} row 6: state changes through the publish route`, () => {
     assert.ok(!changesStateThroughRoute(altered));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/news-and-blog-records.md";
+  const FILES_PIC = {"blog": "api/models/blog-post.model.js", "news": "api/models/news-article.model.js", "guide": "setup/ARCHITECTURE/news-and-blog-records.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.blog.includes("blog_thumbnail_alt") && t.blog.includes("blog_thumbnail_thumb_path") &&
+    t.blog.includes("blog_thumbnail_effective_alt") && t.news.includes("news_article_thumbnail_alt") &&
+    t.news.includes("news_article_thumbnail_thumb_path") && t.news.includes("news_article_thumbnail_effective_alt") &&
+    t.guide.includes("legacy blog `hero_image`"));
+  describe(`${GUIDE_PIC} row 8: thumbnail alt columns and list derivative and effective alt`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 8: thumbnail alt columns and list derivative and effective alt.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 8: thumbnail alt columns and list derivative and effective alt.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["blog", "blog_thumbnail_effective_alt", "blog_thumbnail_alt_only"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 8: thumbnail alt columns and list derivative and effective alt.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 8: thumbnail alt columns and list derivative and effective alt.`);
+      }
+    });
+  });
+}

@@ -30,8 +30,12 @@ let baseUrl;
 
 before(async () => {
   const app = express();
-  app.use(express.json());
   app.use(require("../services/record-saves"));
+  // The picture routers read their own bodies, so they mount before the
+  // shared JSON parser, as in server.js.
+  app.use("/uploads", require("../routes/uploads"));
+  app.use("/pictures", require("../routes/pictures"));
+  app.use(express.json());
   app.use(require("../services/page-sync"));
   for (const name of [
     "essays", "evidence", "responses", "historiography", "blog-posts", "news-articles",
@@ -178,4 +182,44 @@ test("creating, editing, publishing and deleting a manuscript records the saver"
   // The deleted manuscript leaves the list, which joins on the record.
   const listedAfter = (await call("GET", "/record-saves/admin", { as: "admin" })).body;
   assert.ok(!listedAfter.some((row) => row.record_type === "manuscripts"));
+});
+
+test("a picture upload, metadata save and delete are recorded", async () => {
+  const sharp = require("sharp");
+  const png = await sharp({
+    create: { width: 4, height: 4, channels: 3, background: { r: 7, g: 8, b: 9 } },
+  })
+    .png()
+    .toBuffer();
+  const uploaded = await call("POST", "/uploads", {
+    as: "mary",
+    body: { filename: "dot.png", data: png.toString("base64") },
+  });
+  assert.equal(uploaded.status, 201);
+  const pictureId = uploaded.body.id;
+
+  let listed = (await call("GET", "/record-saves/admin", { as: "mary" })).body;
+  const made = listed.find((row) => row.record_type === "pictures" && row.record_id === pictureId);
+  assert.ok(made, "the upload is listed as a picture save");
+  assert.equal(made.created_by, "mary");
+
+  const saved = await call("PUT", `/pictures/${pictureId}`, {
+    as: "john",
+    body: { alt: "A dot" },
+  });
+  assert.equal(saved.status, 200);
+  listed = (await call("GET", "/record-saves/admin", { as: "mary" })).body;
+  const edited = listed.find((row) => row.record_type === "pictures" && row.record_id === pictureId);
+  assert.equal(edited.title, "A dot");
+  assert.equal(edited.created_by, "mary");
+  assert.equal(edited.updated_by, "john");
+
+  const removed = await call("DELETE", `/pictures/${pictureId}`, { as: "john" });
+  assert.equal(removed.status, 200);
+  listed = (await call("GET", "/record-saves/admin", { as: "mary" })).body;
+  assert.equal(
+    listed.some((row) => row.record_type === "pictures" && row.record_id === pictureId),
+    false,
+    "a deleted picture drops out of the list",
+  );
 });

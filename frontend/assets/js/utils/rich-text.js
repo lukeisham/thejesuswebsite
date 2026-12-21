@@ -16,6 +16,7 @@
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
 import { figureTagSize } from "./figure-shortcodes.js";
+import { figureCaptionHTML } from "./figures.js";
 import { linkVerseReferences } from "./verse-links.js";
 
 // Also used by the identifiers panel in evidence-detail.js.
@@ -475,8 +476,10 @@ export function renderRichTextFigure(node, options = {}) {
   }
   const caption = textOf(node.caption);
   const credit = textOf(node.credit);
-  // An absent alt and an explicitly blank alt both mean no alt text; the
-  // caption never stands in for it (the two have different jobs).
+  // An absent alt and an explicitly blank alt both render no alt text: the
+  // insert flow snapshots the inherited registry alt into the node, and
+  // conversion stamps alt where a caption doubled as alt, so the caption
+  // never stands in for it here (the two have different jobs).
   const alt = textOf(node.alt);
   let figureClass = "";
   if (node.align === "left") figureClass = ' class="figure-align-left"';
@@ -491,21 +494,11 @@ export function renderRichTextFigure(node, options = {}) {
   );
   const storedAttr = size.stored ? " data-stored-size" : "";
 
-  const number =
-    Number.isInteger(options.number) && options.number > 0
-      ? `<span class="fig-number">Fig. ${options.number}</span>`
-      : "";
-  const captionParts = [];
-  if (number) captionParts.push(number);
-  if (caption) captionParts.push(escapeHTML(caption));
-  if (credit) {
-    captionParts.push(
-      `<span class="figure-credit">${escapeHTML(credit)}</span>`,
-    );
-  }
-  const figcaption = captionParts.length
-    ? `<figcaption>${captionParts.join(" — ")}</figcaption>`
-    : "";
+  const figcaption = figureCaptionHTML({
+    caption,
+    credit,
+    number: options.number,
+  });
 
   return `<figure${figureClass}><img src="${escapeHTML(node.src)}" alt="${escapeHTML(alt)}" loading="lazy"${storedAttr} width="${size.width}" height="${size.height}">${figcaption}</figure>`;
 }

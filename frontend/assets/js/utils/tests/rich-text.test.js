@@ -95,10 +95,31 @@ describe("utils/rich-text rendering", () => {
     ));
     assert.ok(html.includes('<figure class="figure-align-left">'), html);
     assert.ok(html.includes('alt="Stone &amp; soil"'), html);
-    assert.ok(html.includes('<span class="fig-number">Fig. 1</span> — A &lt;stone&gt;'), html);
-    assert.ok(html.includes('<span class="figure-credit">Photo: X</span>'), html);
+    // Caption on the number line, credit on its own line below it.
+    assert.ok(
+      html.includes(
+        '<figcaption><span class="fig-number">Fig. 1</span> — <span class="figure-caption">A &lt;stone&gt;</span><span class="figure-credit">Photo: X</span></figcaption>',
+      ),
+      html,
+    );
     assert.ok(html.includes('<span class="fig-number">Fig. 2</span>'), html);
     assert.ok(!html.includes("hot.jpg") && !html.includes("c.svg"), html);
+  });
+
+  test("a figure node with no alt renders blank alt, never its caption", async () => {
+    const { renderRichText } = await import(MODULE);
+    const html = renderRichText(doc(
+      { type: "figure", src: "/uploads/a.jpg", caption: "Cap only" },
+      { type: "figure", src: "/uploads/b.jpg", caption: "Cap", alt: "", credit: "Photo: Y" },
+    ));
+    assert.ok(html.includes('src="/uploads/a.jpg" alt=""'), html);
+    assert.ok(html.includes('src="/uploads/b.jpg" alt=""'), html);
+    assert.ok(
+      html.includes(
+        '<span class="fig-number">Fig. 2</span> — <span class="figure-caption">Cap</span><span class="figure-credit">Photo: Y</span>',
+      ),
+      html,
+    );
   });
 
   test("video is click-to-play and a bad id renders nothing", async () => {

@@ -9,26 +9,36 @@ const db = require("../config");
 // `fts` is the virtual table; `table` the content table it mirrors. Body
 // text is indexed through its plain-text shadow (`plainColumn`, where the
 // type has one), so a snippet can never carry document JSON or markdown
-// syntax; schema.sql defines the indexes that way.
+// syntax; schema.sql defines the indexes that way. `thumbnailColumn` is
+// the column holding the registered picture's main path; the result
+// thumbnail is the registry thumbnail derivative where one exists,
+// otherwise the stored path itself (a GIF has no derivative, and an
+// unregistered picture has no registry row). Evidence keeps its own
+// thumbnail derivative column, named by `thumbnailFallbackColumn`, between
+// the registry derivative and the main path. Historiography has no FTS
+// index and no search result type, so it has no entry here.
 const SEARCHABLE = {
   evidence: {
     fts: "evidence_fts",
     table: "evidence",
     titleColumn: "title",
     plainColumn: "description_plain",
-    thumbnailColumn: "thumbnail_path",
+    thumbnailColumn: "image",
+    thumbnailFallbackColumn: "thumbnail_path",
   },
   responses: {
     fts: "responses_fts",
     table: "responses",
     titleColumn: "response_title",
     plainColumn: "response_content_plain",
+    thumbnailColumn: "response_thumbnail",
   },
   essays: {
     fts: "context_essays_fts",
     table: "context_essays",
     titleColumn: "essay_title",
     plainColumn: "essay_content_plain",
+    thumbnailColumn: "essay_thumbnail",
   },
   blog: {
     fts: "blog_posts_fts",
@@ -117,8 +127,15 @@ function searchOne(type, rawQuery, limit = 25) {
   const slugColumn = config.slugColumn || "slug";
   const extraWhere = config.extraWhere ? `AND ${config.extraWhere}` : "";
   const thumbnailSelect = config.thumbnailColumn
-    ? `source.${config.thumbnailColumn} AS thumbnail`
+    ? `COALESCE(p.thumb_path, ${
+        config.thumbnailFallbackColumn
+          ? `source.${config.thumbnailFallbackColumn}, `
+          : ""
+      }source.${config.thumbnailColumn}) AS thumbnail`
     : "NULL AS thumbnail";
+  const pictureJoin = config.thumbnailColumn
+    ? `LEFT JOIN pictures p ON p.image_path = source.${config.thumbnailColumn}`
+    : "";
 
   const sql = `
         SELECT source.id, source.${slugColumn} AS slug, source.${config.titleColumn} AS title, '${type}' AS result_type,
@@ -126,6 +143,7 @@ function searchOne(type, rawQuery, limit = 25) {
                ${thumbnailSelect}
         FROM ${config.fts}
         JOIN ${config.table} AS source ON source.id = ${config.fts}.rowid
+        ${pictureJoin}
         WHERE ${config.fts} MATCH ?
           AND source.published_draft = 1
           ${extraWhere}

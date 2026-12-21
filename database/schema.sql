@@ -160,8 +160,6 @@ CREATE TABLE responses (
     response_content   TEXT,
     response_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (response_content_format IN ('markdown', 'document')),
     response_content_plain  TEXT,
-    response_thumbnail      TEXT,
-    response_thumbnail_alt  TEXT,
     response_author    TEXT,
     response_date      TEXT,
     response_publisher TEXT,
@@ -173,6 +171,8 @@ CREATE TABLE responses (
     author_bio         TEXT,
     abstract           TEXT,
     strength           INTEGER CHECK (strength IS NULL OR strength BETWEEN 1 AND 5),
+    response_thumbnail     TEXT,
+    response_thumbnail_alt TEXT,
     created_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
     CHECK (published_draft = 0 OR challenge_id IS NOT NULL)
@@ -185,8 +185,6 @@ CREATE TABLE context_essays (
     essay_content    TEXT,
     essay_content_format TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
     essay_content_plain  TEXT,
-    essay_thumbnail      TEXT,
-    essay_thumbnail_alt  TEXT,
     essay_author     TEXT,
     essay_date       TEXT,
     essay_publisher  TEXT,
@@ -197,6 +195,8 @@ CREATE TABLE context_essays (
     doi              TEXT,
     author_bio       TEXT,
     abstract         TEXT,
+    essay_thumbnail     TEXT,
+    essay_thumbnail_alt TEXT,
     created_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -229,8 +229,6 @@ CREATE TABLE historiography (
     essay_content         TEXT,
     essay_content_format  TEXT NOT NULL DEFAULT 'markdown' CHECK (essay_content_format IN ('markdown', 'document')),
     essay_content_plain   TEXT,
-    historiography_thumbnail     TEXT,
-    historiography_thumbnail_alt TEXT,
     essay_author          TEXT,
     essay_date            TEXT,
     essay_publisher       TEXT,
@@ -252,6 +250,8 @@ CREATE TABLE historiography (
                               'contemporary'
                           )),
     period_sort_order     INTEGER DEFAULT 0,
+    historiography_thumbnail     TEXT,
+    historiography_thumbnail_alt TEXT,
     created_at            DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at            DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -420,6 +420,28 @@ CREATE TABLE map_pins (
 -- =====================
 -- AUTH & ANALYTICS
 -- =====================
+
+-- The canonical list of uploaded pictures. Record columns and figure
+-- references keep holding the main path; this row holds the derivatives,
+-- dimensions and canonical alt, caption and credit a per-use override may
+-- replace. The content hash is indexed but not unique: duplicate files are
+-- reported without merging, and dedupe picks the earliest row for a hash.
+CREATE TABLE pictures (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    image_path    TEXT NOT NULL UNIQUE,
+    thumb_path    TEXT,
+    display_path  TEXT,
+    width         INTEGER,
+    height        INTEGER,
+    alt           TEXT,
+    caption       TEXT,
+    credit        TEXT,
+    is_decorative INTEGER NOT NULL DEFAULT 0 CHECK (is_decorative IN (0, 1)),
+    tags          TEXT,
+    content_hash  TEXT,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
 CREATE TABLE credentials (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -881,6 +903,16 @@ CREATE INDEX idx_analytics_visited_at      ON analytics (visited_at);
 CREATE INDEX idx_analytics_is_bot          ON analytics (is_bot);
 -- Composite index for getTopPagesWithTrend()'s per-page date-range JOIN.
 CREATE INDEX idx_analytics_page_visited_at ON analytics (page, visited_at);
+-- Picture grid sorts and metadata-gap filters, and the upload hash lookup
+CREATE INDEX idx_pictures_created_at    ON pictures (created_at, id);
+CREATE INDEX idx_pictures_image_path    ON pictures (image_path);
+CREATE INDEX idx_pictures_content_hash  ON pictures (content_hash, id);
+CREATE INDEX idx_pictures_missing_alt   ON pictures (created_at, id)
+    WHERE is_decorative = 0 AND (alt IS NULL OR trim(alt) = '');
+CREATE INDEX idx_pictures_missing_caption ON pictures (created_at, id)
+    WHERE caption IS NULL OR trim(caption) = '';
+CREATE INDEX idx_pictures_missing_credit  ON pictures (created_at, id)
+    WHERE credit IS NULL OR trim(credit) = '';
 
 -- Map pins
 CREATE INDEX idx_map_pins_map_id ON map_pins (map_id);
@@ -1184,26 +1216,3 @@ BEGIN
     INSERT INTO resources_fts(rowid, resource_title, resource_description)
     VALUES (new.id, new.resource_title, new.resource_description);
 END;
-
--- The registry of every uploaded picture. Records and figures keep holding
--- the stored path; a row is found by image_path. content_hash is indexed,
--- not unique: existing duplicate files are reported and never merged.
-CREATE TABLE pictures (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    image_path    TEXT NOT NULL UNIQUE,
-    thumb_path    TEXT,
-    display_path  TEXT,
-    width         INTEGER,
-    height        INTEGER,
-    alt           TEXT,
-    caption       TEXT,
-    credit        TEXT,
-    is_decorative INTEGER NOT NULL DEFAULT 0 CHECK (is_decorative IN (0, 1)),
-    tags          TEXT,
-    content_hash  TEXT NOT NULL,
-    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at    DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX idx_pictures_content_hash ON pictures (content_hash);
-CREATE INDEX idx_pictures_created_at   ON pictures (created_at DESC, id DESC);

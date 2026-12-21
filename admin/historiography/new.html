@@ -21,6 +21,8 @@
         <script defer src="../assets/js/admin-rich-text-editor.js?v=1"></script>
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-editor-scaffold.js"></script>
+        <script defer src="../assets/js/admin-picture-library.js"></script>
+        <script defer src="../assets/js/admin-image-picker.js"></script>
         <script defer src="../assets/js/admin-figure-shortcodes.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
@@ -298,6 +300,13 @@
                 function markBodyDirty() {
                     bodyDirty = true;
                 }
+                function pictureInsert(handle) {
+                    if (typeof AdminInsertImage !== "undefined") {
+                        AdminInsertImage.insertIntoEditor(handle);
+                    } else if (typeof showToast === "function") {
+                        showToast("Insert Image is not available: its script is missing from this page. Reload the page.", "error");
+                    }
+                }
                 window.addEventListener("beforeunload", function (event) {
                     if (bodyDirty) {
                         event.preventDefault();
@@ -312,6 +321,8 @@
                     bodyEditor = AdminEditorUtils.mountRichTextEditor(contentInput, {
                         value: { version: 1, blocks: [] },
                         features: { video: false },
+                        onInsertPicture: pictureInsert,
+                        uploadPicture: function (file) { return AdminPictureLibrary.upload(file); },
                         onChange: markBodyDirty,
                     });
                 } else {
@@ -359,6 +370,11 @@
                 const sidebar = document.querySelector(
                     ".admin-form-grid__sidebar",
                 );
+                var thumbnailPicker = AdminImagePicker.mountCard(sidebar, {
+                    title: "Thumbnail",
+                    removeLabel: "Clear thumbnail",
+                    initialPath: "",
+                });
                 var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                     sidebar,
                     [],
@@ -393,6 +409,8 @@
                         slug: slugInput.value.trim(),
                         essay_content: bodyValue(),
                         essay_content_format: bodyFormat(),
+                        historiography_thumbnail: thumbnailPicker.getValue().image_path || undefined,
+                        historiography_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : undefined,
                         metadata_keywords:
                             document
                                 .getElementById("historiography-keywords")

@@ -201,13 +201,18 @@ function renderCards(items) {
       row.setAttribute('rel', 'noopener noreferrer');
     }
 
-    // Thumbnail
-    if (item.news_article_thumbnail) {
+    // Thumbnail: the registered derivative, or the stored picture itself
+    // when no derivative exists (a GIF, or a picture too small to shrink).
+    const thumbSrc =
+      item.news_article_thumbnail_thumb_path || item.news_article_thumbnail;
+    if (thumbSrc) {
       const img = document.createElement('img');
       img.className = 'news-blog-row-thumb';
-      img.src = item.news_article_thumbnail;
+      img.src = thumbSrc;
       img.alt = '';
       img.loading = 'lazy';
+      img.width = 80;
+      img.height = 80;
       row.appendChild(img);
     } else {
       const placeholder = document.createElement('div');

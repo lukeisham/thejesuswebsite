@@ -9,7 +9,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | Record fields in a `req` body, with `mla_source_ids`, `identifier_ids`, `link_evidence_ids`, `link_context_ids` and `resource_list_keys` | `route` | Signed-in admin |
 | The `timeline_era`, `timeline_period`, `gospel_category`, `map_location`, `page` and `limit` query values | `route` | Visitor and AI agents |
 | Form fields, the publish buttons and the bulk actions of the evidence pages | `user action` | Admin |
-| The `apply` switch of the picture backfill script | `user action` | Whoever runs the script |
+| The dedicated picture fields `image`, `image_alt`, `image_caption`, `thumbnail_path` and `image_display_path` | `route` | Signed-in admin, through the Pictures picker |
 
 ## 2. Exposes
 
@@ -22,7 +22,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence/admin` | `route` | Collections |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `ALL_COLUMNS` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Publishing, Resource records, Timeline |
+| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline |
 
 ## 3. Uses
 
@@ -35,18 +35,18 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `validatePassageFields` | `export` | ESV verses |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Resource records |
 | `resource-lists-field` | `element` | Resource records |
-| `standardizeImage`, `createDisplayCopy` | `export` | Uploads and images |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
-| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminInsertImage`, `AdminRichTextEditor` | `global` | Admin editor parts |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminRichTextEditor` | `global` | Admin editor parts |
 | `applyRichTextFields` | `export` | Essay records |
-| `AdminImagePicker` | `global` | Uploads and images |
+| `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
+| `pictures` | `table` | Pictures |
 | `AdminMlaSources` | `global` | Sources |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by text scan. Rows 6 and 7 are behaviour rules, covered by `api/tests/evidence-route.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 and 9 by text scan. Rows 6 and 7 are behaviour rules, covered by `api/tests/evidence-route.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -58,3 +58,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 by tex
 | 6 | A `primary_verse` or `secondary_verse` that is not a valid reference gets a 400 that names the field, and no record is written. Absent, null or blank values are skipped | ESV verses (`api/lib/passage-reference.js`) | A bad reference is saved, and the verse stays as fallback text |
 | 7 | A record of `gospel_category` `ot-predictions` is always in the `ot-predictions` list and never in `ot-verses`. Leaving the category removes it from `ot-predictions` | Resource records | A prediction shows among the other Old Testament verses, or stays on the predictions page |
 | 8 | Evidence `description` carries `description_format` and `description_plain`: plain-with-markers markdown for an unconverted row, a version 1 JSON document for a converted or new one, with the plain shadow derived server-side on every save. Figure nodes are extracted to the Pictures section in the standard figure box exactly as legacy figure shortcodes were, aligned figures keeping their float, and the primary picture and derivative columns and verse validation are untouched | Essay records, Public text helpers, Public figures | Figures stay buried in the description, or a description save disturbs the primary picture or verse checks |
+| 9 | The dedicated evidence picture is a registered picture chosen through the Pictures picker and insert flow, keeping its derivative and dimension columns; the read joins `pictures` for the registry credit as `image_credit`. No file in this module calls the Uploads and images intake directly: the evidence backfill is owned by Pictures and registers through the upload pipeline. `evidence` is exposed to Pictures for the usage scan over the dedicated columns and `description` | Pictures, Evidence and challenge pages | A second intake path drifts from the pipeline, or the usage scan misses an evidence picture and lets it be deleted |

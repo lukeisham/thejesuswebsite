@@ -713,3 +713,37 @@ describe(`${GUIDE} row 10: manuscripts public contract`, () => {
     assert.ok(!manuscriptsContract(readMs(GUIDE), readMs("api/server.js").replaceAll("manuscripts", "manual-list"), readMs("frontend/llms.txt")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/Website_guide.md";
+  const FILES_PIC = {"guide": "setup/ARCHITECTURE/Website_guide.md", "card": "frontend/assets/js/utils/templates.js", "search": "frontend/assets/js/search.js"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.guide.includes("`Pictures`") && t.guide.includes("Essay and response pages, Evidence and challenge pages, Historiography pages, Public search page") &&
+    !t.guide.includes("challenge picture are the two exceptions") &&
+    t.card.includes("card-thumbnail--empty") && t.search.includes("search-result-row__thumb-placeholder"));
+  describe(`${GUIDE_PIC} section 5 and laws 10 and 11: Pictures layer, thumbnail placeholder on every list`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, section 5 and laws 10 and 11: Pictures layer, thumbnail placeholder on every list.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, section 5 and laws 10 and 11: Pictures layer, thumbnail placeholder on every list.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["guide", "Historiography pages, Public search page", "Public search page"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, section 5 and laws 10 and 11: Pictures layer, thumbnail placeholder on every list.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, section 5 and laws 10 and 11: Pictures layer, thumbnail placeholder on every list.`);
+      }
+    });
+  });
+}

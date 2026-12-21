@@ -103,6 +103,11 @@ export function html(strings, ...values) {
  * @param {string} [data.description]
  * @param {string} [data.url]
  * @param {string[]} [data.badges]
+ * @param {(string|null)} [data.thumbnail] - List thumbnail source. Present
+ *   and empty or null renders the placeholder box, so a list whose records
+ *   have no thumbnail set keeps the same layout as one that does. Absent
+ *   renders no thumbnail area at all. The title sits beside it, so the
+ *   alt text is empty and the size matches cards.css.
  * @returns {SafeString}
  */
 export function renderCard(data) {
@@ -113,8 +118,19 @@ export function renderCard(data) {
     ? html`<p class="card-description">${data.description}</p>`
     : "";
   const badges = safeJoin((data.badges || []).map((b) => renderBadge(b)));
+  const thumbnailSrc =
+    "thumbnail" in data ? safeHref(data.thumbnail || "") : null;
+  const thumbnail =
+    thumbnailSrc === null
+      ? ""
+      : thumbnailSrc
+        ? html`<img class="card-thumbnail" src="${thumbnailSrc}" alt="" loading="lazy" width="80" height="80" />`
+        : raw(
+            '<div class="card-thumbnail card-thumbnail--empty" aria-hidden="true"></div>',
+          );
 
   const inner = html`
+    ${thumbnail}
     <h3 class="card-title">${title}</h3>
     ${desc}
     <div class="card-badges">${badges}</div>

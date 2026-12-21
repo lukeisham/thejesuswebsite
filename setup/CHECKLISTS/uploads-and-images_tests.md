@@ -1,0 +1,218 @@
+## Validation: Picture addition, placement and management
+**Plan:** picture-addition-placement-and-management.md
+**Date:** 2026-12-20
+
+### Manual checks
+- [ ] Tier 3, Luke signed in with passkey: blog draft editor — Insert Image and thumbnail Choose Image each open a file dialog or library, with visible busy state; cancelling clears it and leaves no error.
+- [ ] Insert a picture into an essay, a response and a blog post: same placement step, same caption/alt/credit fields, shortcode inserted at the cursor with blank lines around it, Images panel row matches.
+- [ ] Set the same picture as blog and news thumbnail: alt/caption/credit saved and shown on reload; evidence and challenge pictures keep their derivatives and dimensions.
+- [ ] Many doors, one pipeline: upload the same file from an editor, a thumbnail field and the Pictures page — one registry entry, one set of derivatives, dedupe returns the existing picture; setting a thumbnail from the library uploads nothing.
+- [ ] Essay, response and historiography editors (edit and new): thumbnail picker uploads or chooses from library, alt/caption/credit saved and shown on reload, clear-thumbnail works.
+- [ ] Essay, response and historiography lists: thumbnail shows where set, placeholder empty state where not, no layout shift; sharing image uses the thumbnail where set and the site default where not.
+- [ ] Binary upload: a near-5 MB picture uploads through picker, insert and Pictures page; oversize and wrong-type files are refused with a visible error and no registry row.
+- [ ] Pictures page: every uploaded picture appears as a thumbnail grid; search, used/unused/missing-alt filters and sort work; clicking a thumbnail opens detail with usages linking to the right records.
+- [ ] Delete is refused for a picture in use and allowed, after confirmation, for an unused picture; the grid and linter agree afterwards.
+- [ ] Public pages: body figures show caption, credit line and Fig. numbering; alt text is the alt, not the caption, where alt was set; aligned figures float on desktop and stack on mobile and in print.
+- [ ] List thumbnails (news, blog, landing, evidence, search): placeholder where none, no broken-image glyph, dimensions match the CSS size, no layout shift on a slow connection.
+- [ ] Sharing image: news, challenge, essay, response and historiography pages carry their own picture as og:image where one is set, not the site default.
+- [ ] Run `node api/scripts/check-pictures.js --audit` on a copy: counts print for every check and nothing is written; `--check` exits non-zero on a seeded orphan/missing-alt fixture.
+- [ ] Replace creates a new registry entry and leaves every existing usage unchanged (decided §2.8 A); no record, shortcode or figure node is repointed, and the old picture reaches the orphan report once unused.
+- [ ] Metadata snapshot: editing alt/caption/credit on the Pictures page does not rewrite a body shortcode or a per-use thumbnail alt; clearing the per-use alt falls back to the registry alt, and the picker prefills from the registry.
+- [ ] Live upload limit: a near-5 MB picture uploads on the deployed site, so nginx is not refusing what the route accepts; `/uploads/` responses carry the immutable cache header.
+
+### Code-review checks
+- [x] MOD-1/MOD-6/MOD-8 — new Pictures module beside Uploads and images in `modules.json` with the §1 boundary (Pictures: registry/service/adapter/picker/library/insert/page/scripts; Uploads: intake only), every created source file owned once, no file owned twice, `complete` still true, and `guide-modules.test.js` green on ownership, interface, load order, layers and cycles — every new file listed once, no layer uses a higher layer, `guide-modules.test.js` passes
+- [x] API-5/TEST-7 — every picture write route and admin read is behind `requireAuth`, gate tests pass both ways
+- [ ] MIG-3/MIG-4/MIG-7 — migration idempotent, `schema.sql` mirrors it, nothing dropped, cleanup only after Luke approves an audit report
+- [x] D-116 — old `[figure]` shortcodes without alt/credit/size still parse and render as before
+- [x] App laws 8–11 — no new inline script, lazy/eager rules kept, width/height present, thumbnail placeholder and `alt=""` rule holds
+- [x] MOD-2/MOD-3 — only the declared interface names in plan §1 cross the Pictures boundary; no private import, no shared mutable global, no record module calling the intake directly
+- [x] MOD-5/MOD-8 — no cycle and no upward link: `POST /uploads` owned by Pictures, insert wiring in `AdminInsertImage.wireButton`, upload client in `AdminPictureLibrary.upload`, nothing in a foundation module calling Pictures
+- [x] CORE-3/CORE-6 — every edited guide keeps its intent in cap and its four parts in order, each row in one guide only, no guide still describing the old Uploads/picker split
+- [x] SR-2 — no new dependency: binary upload is a raw body on the existing stack, no multipart parser added
+- [x] JS-5 — raw `fetch()` only in `admin/assets/js/admin-http.js`, including the binary upload
+- [x] Save records row 1 — picture write routes recorded, or the named exception in the guide with its reason
+- [ ] Touch rule + CORE-5 — `database/schema.sql`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/uploads.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/image-standardize.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/image-display-copy.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/error-codes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/server.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/config/content-pages.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/services/page-generator.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/blog-post.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/news-article.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/blog-posts.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/news-articles.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/scripts/backfill-evidence-images.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/uploads.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-image-picker.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-insert-image.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-figure-shortcodes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-figure-captions.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-editor-utils.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-shortcode-help.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-layout.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/css/admin.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/css/admin-components/image-picker.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/css/admin-components/insert-image.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/css/admin-components/figure-captions.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-insert-image.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-image-picker.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-figure-shortcodes.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-figure-captions.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-editor-utils.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-layout.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/essays/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/essays/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/debate/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/debate/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/blog/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/blog/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/historiography/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/historiography/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/evidence/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/evidence/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/debate/challenge-edit-page.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/debate/challenge-new-page.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/news/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/diagrams/maps.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-maps/maps-metadata.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/settings/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/figure-shortcodes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/content-markers.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/evidence-detail.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/challenge-detail.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/blog-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/news-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/news-and-blog.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/evidence-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/search.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/components/figures.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/news-and-blog.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/evidence/evidence-list.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/INDEX.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/Website_guide.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/uploads-and-images.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/admin-editor-parts.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/admin-shell.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-figures.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-text-helpers.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/publishing.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/news-and-blog-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/essay-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/evidence-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/debate-and-historiography-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/database.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/api-wiring.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content-patterns.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content_shortcodes.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/pages-and-admin.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-uploads-and-images.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-public-figures.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-admin-editor-parts.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-publishing.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-website-guide.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/essay.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/response.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/historiography.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/essays.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/responses.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/historiography.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/essays-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/responses-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/historiography-list.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/essays-list.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/journal-responses.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/debate.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/essay-and-response-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/historiography-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-essay-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-debate-and-historiography-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-essay-and-response-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-historiography-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/journal-field-validation.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/services/record-saves.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/record-save.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/record-saves.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `deploy/nginx.conf`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/tests/content-markers.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/utils/tests/figure-shortcodes.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/tests/evidence-detail.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/tests/list-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/admin-api-client.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/admin-components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-components.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/news-and-blog-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/evidence-and-challenge-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/public-search-page.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/maps.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/site-settings.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/database-access.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/configuration.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/server-core.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/save-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/deployment.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-admin-shell.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-admin-api-client.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-admin-components.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-public-text-helpers.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-news-and-blog-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-evidence-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-news-and-blog-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-evidence-and-challenge-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-public-search-page.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-maps.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-site-settings.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-database.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-database-access.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-configuration.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-server-core.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-api-wiring.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-deployment.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-style-pages-and-admin.test.js`: comments give the why and the links, the guide matches the file
+- [x] TEST-10 — `api/tests/guide-uploads-and-images.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-public-figures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-admin-editor-parts.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-publishing.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-website-guide.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-essay-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-debate-and-historiography-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-essay-and-response-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-historiography-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-admin-shell.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-admin-api-client.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-admin-components.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-public-text-helpers.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-public-components.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-news-and-blog-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-news-and-blog-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-evidence-and-challenge-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-public-search-page.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-maps.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-site-settings.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-database.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-database-access.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-configuration.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-server-core.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-api-wiring.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-deployment.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-style-components.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-style-content-patterns.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-style-content_shortcodes.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-style-pages-and-admin.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+### Either-order WYSIWYG checks (added 20 Dec 2026)
+- [x] Usage scan, delete guard and `check-pictures.js` read body figure references in the live format — shortcodes, JSON figure nodes, or both during dual-read — including challenge summary, and never count retained originals or plain-text shadows
+- [x] Picker/library/placement flow resolves the shared contract result (or `null` on cancel) and splices nothing itself; caller inserts shortcode or figure node, or saves thumbnail columns
+- [x] Images panel row shape is unchanged and its write path matches the live editor (shortcode rewrite or figure-node edit through the wrapper)
+- [x] Registry backfill reads shortcodes or figure nodes identically; stamping `pictureId` into stored bodies happens only in an approved `--apply` run
+- [x] Replace never repoints usages in either storage; delete is blocked when a body format exists that the usage scan cannot read
+- [ ] Insert Image diagnosis: done standalone, or closed as superseded by editor replacement with visible-failure/busy rules proved on the toolbar insert and thumbnail Choose Image

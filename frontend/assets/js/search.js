@@ -118,6 +118,9 @@ function renderResultRow(item, type) {
   const snippet = item.snippet || "";
   const url = getResultUrl(item, type);
   const badge = renderBadge(typeLabels[type] || type);
+  // The standard list thumbnail: placeholder box when the result has none,
+  // empty alt beside the title, lazy, and a tag size matching the CSS box.
+  // The search read supplies the stored picture path in `thumbnail`.
   const thumbnail = item.thumbnail || "";
 
   const thumbnailHTML = thumbnail

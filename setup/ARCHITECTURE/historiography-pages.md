@@ -32,10 +32,11 @@ Lets visitors find an article about how Jesus has been studied, and read it with
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-historiography-pages.test.js` covers rows 1 to 3 by text scan.
+Guide test: `api/tests/guide-historiography-pages.test.js` covers rows 1 to 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each page that loads a script of this module has every element id that the script looks up | Debate and historiography records | A part of the page stays empty or hidden, with at most a console warning |
 | 2 | Each detail link that this module builds starts with the `urlPattern` of a content type | Configuration | A list card leads to the 404 page |
 | 3 | The detail script reads the slug from the path segment that follows its `urlPattern` | Configuration | Every article page reports that the article is missing |
+| 4 | Historiography list cards pass the registry thumbnail derivative to `renderCard` as `thumbnail`, which renders the `.card-thumbnail` box with empty alt and lazy loading, and the `.card-thumbnail--empty` placeholder where no thumbnail is set, so cards keep one layout with or without a picture | Public components, Debate and historiography records, Public DOM helpers | A card shifts layout between rows, or a broken-image glyph shows |

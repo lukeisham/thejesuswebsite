@@ -151,3 +151,39 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
     assert.ok(!migrationCopiesLinks(migration.replace(/NOT EXISTS/gi, "EXISTS").replace(/OR IGNORE/gi, "")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/database.md";
+  const FILES_PIC = {"migration": "database/migrations/062_pictures_registry.sql", "schema": "database/schema.sql", "guide": "setup/ARCHITECTURE/database.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.migration.includes("CREATE TABLE IF NOT EXISTS pictures") &&
+    t.schema.includes("CREATE TABLE pictures") &&
+    ["blog_thumbnail_alt","news_article_thumbnail_alt","essay_thumbnail","response_thumbnail","historiography_thumbnail"]
+      .every((c) => t.migration.includes(c) && t.schema.includes(c)) &&
+    t.guide.includes("Migration 062"));
+  describe(`${GUIDE_PIC} row 8: pictures table and thumbnail columns in migration and schema`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 8: pictures table and thumbnail columns in migration and schema.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 8: pictures table and thumbnail columns in migration and schema.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["schema", "CREATE TABLE pictures", "CREATE TABLE picture_registry"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 8: pictures table and thumbnail columns in migration and schema.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 8: pictures table and thumbnail columns in migration and schema.`);
+      }
+    });
+  });
+}

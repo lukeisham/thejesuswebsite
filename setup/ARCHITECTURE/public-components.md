@@ -17,6 +17,8 @@ Shared styles for the parts of the public site: cards, buttons, tables, badges, 
 | `sidebar--open`, `nav-item--active` | class | Public routing (sidebar script) |
 | `.filter-bar`, `.filter-bar__chips`, `.filter-bar__toggle`, `.filter-bar__toggle-label` | `class` | Evidence records, Debate and historiography records |
 | `.scroll-sentinel` | `class` | Evidence and challenge pages, Essay and response pages, News and blog pages, Historiography pages, About and resources pages, Wikipedia list |
+| `.figure-align-left`, `.figure-align-right`, `.figure-standard`, `.fig-number`, `.figure-caption`, `.figure-credit` | `class` | Evidence and challenge pages, Essay and response pages, Historiography pages, News and blog pages, Public figures, Public text helpers |
+| `.card-thumbnail`, `.card-thumbnail--empty` | `class` | Essay and response pages, Historiography pages, Public DOM helpers |
 
 ## 3. Uses
 
@@ -24,4 +26,9 @@ None.
 
 ## 4. Cross-module behaviour
 
-None.
+Guide test: `api/tests/guide-public-components.test.js` covers rows 1 and 2 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The figure placement classes in `frontend/assets/css/components/figures.css` are the whole placement set: `.figure-standard` is the standard box, `.figure-align-left` and `.figure-align-right` float a figure, and no dead placement class remains. A figure is a standard box or a side float, never both | Public figures, Public text helpers, Evidence and challenge pages | A figure renders unplaced, or a dead class invites a second placement rule |
+| 2 | `.card-thumbnail` is the list-thumbnail box on essay, response and historiography cards and `.card-thumbnail--empty` is its placeholder empty state, the same box a thumbnail takes, so a record with no thumbnail keeps the layout of one that has | Essay and response pages, Historiography pages, Public DOM helpers | Cards shift between rows, or a missing thumbnail collapses the card |

@@ -28,6 +28,7 @@ function clearAll() {
   testDb.exec("DELETE FROM challenge_mla_sources");
   testDb.exec("DELETE FROM responses");
   testDb.exec("DELETE FROM challenges");
+  testDb.exec("DELETE FROM pictures");
 }
 
 function seedAcademic(overrides = {}) {
@@ -124,5 +125,80 @@ describe("academic-challenges: getAllPublished pagination", () => {
     assert.equal(result.items.length, 2);
     // total counts only the 3 academic rows, not the popular one.
     assert.equal(result.total, 3);
+  });
+});
+
+// ── Picture registry join ───────────────────────────────────────────────────
+
+describe("academic-challenges: picture registry join", () => {
+  beforeEach(clearAll);
+
+  function seedPicture(overrides = {}) {
+    testDb
+      .prepare(
+        "INSERT INTO pictures (image_path, width, height, alt, caption, credit) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .run(
+        overrides.image_path || "/uploads/stone.jpg",
+        overrides.width ?? 800,
+        overrides.height ?? 600,
+        overrides.alt ?? "Registry alt",
+        overrides.caption ?? "Registry caption",
+        overrides.credit ?? "Photo: Registry",
+      );
+  }
+
+  test("detail read supplies registry dimensions and credit, effective alt and caption", () => {
+    seedPicture();
+    seedAcademic({ slug: "with-picture", challenge_picture: "/uploads/stone.jpg" });
+    const detail = academicChallengeModel.getDetailBySlug("with-picture");
+    assert.equal(detail.challenge_picture_width, 800);
+    assert.equal(detail.challenge_picture_height, 600);
+    assert.equal(detail.challenge_picture_credit, "Photo: Registry");
+    assert.equal(detail.challenge_picture_alt, "Registry alt");
+    assert.equal(detail.challenge_picture_caption, "Registry caption");
+  });
+
+  test("per-use snapshots win, and an explicitly blank alt wins", () => {
+    seedPicture();
+    seedAcademic({
+      slug: "snapshot",
+      challenge_picture: "/uploads/stone.jpg",
+      challenge_picture_alt: "",
+      challenge_picture_caption: "Snapshot caption",
+    });
+    const detail = academicChallengeModel.getDetailBySlug("snapshot");
+    assert.equal(detail.challenge_picture_alt, "");
+    assert.equal(detail.challenge_picture_caption, "Snapshot caption");
+    assert.equal(detail.challenge_picture_credit, "Photo: Registry");
+  });
+
+  test("admin read keeps the snapshots and carries the joined fields beside them", () => {
+    seedPicture();
+    const created = seedAcademic({
+      slug: "admin-picture",
+      challenge_picture: "/uploads/stone.jpg",
+    });
+    const admin = academicChallengeModel.getAdminById(created.id);
+    assert.equal(admin.challenge_picture_alt, null);
+    assert.equal(admin.challenge_picture_caption, null);
+    assert.equal(admin.challenge_picture_effective_alt, "Registry alt");
+    assert.equal(admin.challenge_picture_effective_caption, "Registry caption");
+    assert.equal(admin.challenge_picture_width, 800);
+    assert.equal(admin.challenge_picture_height, 600);
+    assert.equal(admin.challenge_picture_credit, "Photo: Registry");
+  });
+
+  test("an unregistered picture reads null dimensions and credit, snapshots unchanged", () => {
+    seedAcademic({
+      slug: "unregistered",
+      challenge_picture: "/uploads/unregistered.jpg",
+      challenge_picture_alt: "Snapshot alt",
+    });
+    const detail = academicChallengeModel.getDetailBySlug("unregistered");
+    assert.equal(detail.challenge_picture_width, null);
+    assert.equal(detail.challenge_picture_height, null);
+    assert.equal(detail.challenge_picture_credit, null);
+    assert.equal(detail.challenge_picture_alt, "Snapshot alt");
   });
 });

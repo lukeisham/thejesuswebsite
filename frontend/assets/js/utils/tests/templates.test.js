@@ -25,6 +25,45 @@ describe("renderCard", () => {
     assert.ok(out.startsWith('<div class="card">'), out);
     assert.ok(!out.includes("href="), out);
   });
+
+  test("a thumbnail renders the standard list image", async () => {
+    const { renderCard } = await import(MODULE);
+    const out = String(
+      renderCard({
+        title: "A",
+        url: "/contextual-essays/a",
+        thumbnail: "/uploads/2026/01/a-thumb.jpg",
+      }),
+    );
+    assert.ok(
+      out.includes(
+        '<img class="card-thumbnail" src="/uploads/2026/01/a-thumb.jpg" alt="" loading="lazy" width="80" height="80" />',
+      ),
+      out,
+    );
+  });
+
+  test("a null thumbnail renders the placeholder box, an absent one none", async () => {
+    const { renderCard } = await import(MODULE);
+    const unset = String(renderCard({ title: "A", thumbnail: null }));
+    assert.ok(
+      unset.includes(
+        '<div class="card-thumbnail card-thumbnail--empty" aria-hidden="true"></div>',
+      ),
+      unset,
+    );
+    const absent = String(renderCard({ title: "A" }));
+    assert.ok(!absent.includes("card-thumbnail"), absent);
+  });
+
+  test("an unsafe thumbnail source renders the placeholder, never the source", async () => {
+    const { renderCard } = await import(MODULE);
+    const out = String(
+      renderCard({ title: "A", thumbnail: "javascript:alert(1)" }),
+    );
+    assert.ok(!out.includes("javascript:"), out);
+    assert.ok(out.includes("card-thumbnail--empty"), out);
+  });
 });
 
 describe("renderSnippet", () => {

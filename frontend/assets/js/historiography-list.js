@@ -132,6 +132,12 @@ function renderCards(items) {
       description: byline || '',
       url: `/debate/historiography/${encodeURIComponent(item.slug || '')}`,
       badges: [],
+      // The registered derivative, or the stored picture itself when no
+      // derivative exists; null renders the placeholder box.
+      thumbnail:
+        item.historiography_thumbnail_thumb_path ||
+        item.historiography_thumbnail ||
+        null,
     });
 
     const temp = document.createElement('div');

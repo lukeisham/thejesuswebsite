@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Figure Captions
-   CSS for the "Images in this post" caption-editing panel
+   CSS for the Images panel
    (admin-figure-captions.js). Tokens only.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -20,9 +20,9 @@
 }
 
 .afig-caption-row__thumb {
-    flex: 0 0 56px;
-    width: 56px;
-    height: 56px;
+    flex: 0 0 calc(var(--space-2xl) + var(--space-sm));
+    width: calc(var(--space-2xl) + var(--space-sm));
+    height: calc(var(--space-2xl) + var(--space-sm));
     object-fit: cover;
     border-radius: var(--admin-radius);
     border: 1px solid var(--admin-border);
@@ -52,6 +52,6 @@
     .afig-caption-row__thumb {
         width: 100%;
         height: auto;
-        max-height: 120px;
+        max-height: calc(var(--space-2xl) * 3);
     }
 }

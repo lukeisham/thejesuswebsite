@@ -1,7 +1,9 @@
 import {
   FIGURE_SHORTCODE_PATTERN,
+  decodeFigureAttribute,
   figureTagSize,
 } from "./figure-shortcodes.js";
+import { figureAltText, figureCaptionHTML } from "./figures.js";
 import { renderMarkdown } from "./markdown.js";
 import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
@@ -112,11 +114,22 @@ export function parseContentBody(text, options = {}) {
 
   processed = processed.replace(
     FIGURE_SHORTCODE_PATTERN(),
-    (_, src, caption, align, width, height) => {
-      const cap = caption
-        ? `<figcaption>${escapeHTML(caption)}</figcaption>`
-        : "";
-      const alt = escapeHTML(caption || "");
+    (_, src, rawCaption, rawAlt, rawCredit, align, width, height) => {
+      // An absent attribute is null (inherit the registry value, snapshotted
+      // into the shortcode at insert); an empty one is explicitly blank.
+      // Only an absent alt falls back to the caption, as old figures relied
+      // on the caption doubling as alt text.
+      const caption =
+        rawCaption === undefined ? null : decodeFigureAttribute(rawCaption);
+      const alt = figureAltText({
+        alt: rawAlt === undefined ? null : decodeFigureAttribute(rawAlt),
+        caption,
+      });
+      const cap = figureCaptionHTML({
+        caption,
+        credit:
+          rawCredit === undefined ? null : decodeFigureAttribute(rawCredit),
+      });
 
       let figureClass = "";
       if (align === "left") figureClass = ' class="figure-align-left"';
@@ -130,7 +143,7 @@ export function parseContentBody(text, options = {}) {
       );
       const stored = size.stored ? " data-stored-size" : "";
 
-      return `<figure${figureClass}><img src="${escapeHTML(src)}" alt="${alt}" loading="lazy"${stored} width="${size.width}" height="${size.height}">${cap}</figure>`;
+      return `<figure${figureClass}><img src="${escapeHTML(src)}" alt="${escapeHTML(alt)}" loading="lazy"${stored} width="${size.width}" height="${size.height}">${cap}</figure>`;
     },
   );
 

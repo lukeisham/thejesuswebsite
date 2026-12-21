@@ -320,3 +320,36 @@ describe(`${GUIDE} row 6: the map tooltip is fixed and outside #map-viewport`, (
     );
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/maps.md";
+  const FILES_PIC = {"meta": "admin/assets/js/admin-maps/maps-metadata.js", "guide": "setup/ARCHITECTURE/maps.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.meta.includes("AdminImagePicker.mount") && t.meta.includes("saveImagePath") &&
+    t.guide.includes("saves `image_path` at once"));
+  describe(`${GUIDE_PIC} row 7: base image through the Pictures picker, saved at once`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 7: base image through the Pictures picker, saved at once.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 7: base image through the Pictures picker, saved at once.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["meta", "saveImagePath", "queueImagePath"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 7: base image through the Pictures picker, saved at once.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 7: base image through the Pictures picker, saved at once.`);
+      }
+    });
+  });
+}

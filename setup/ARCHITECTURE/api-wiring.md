@@ -33,7 +33,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/collections.js` | `export` | Collections |
 | `api/routes/sources.js` | `export` | Sources |
 | `api/routes/site-settings.js` | `export` | Site settings |
-| `api/routes/uploads.js` | `export` | Uploads and images |
+| `api/routes/uploads.js`, `api/routes/pictures.js` | `export` | Pictures |
 | `api/routes/auth.js`, `api/routes/passkey.js`, `api/routes/dev-bypass.js`, `api/routes/editors.js` | `export` | Sign-in |
 | `api/services/record-saves.js`, `api/routes/record-saves.js` | `export` | Save records |
 | `api/services/page-sync.js` | `export` | Publishing |
@@ -50,12 +50,13 @@ Assembles the server from the feature modules, so that every request meets the s
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-api-wiring.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-api-wiring.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | The `/uploads` router mounts before the global JSON body parser | Uploads and images | An image over the global body limit is refused before the upload route reads it |
+| 1 | The `/uploads` and `/pictures` routers, both owned by Pictures, mount before the global JSON body parser; the upload router reads the raw binary body under its own limit, larger than the global JSON limit and no larger than the picture size cap the route enforces | Pictures | An image over the global body limit is refused before the upload route reads it, or an oversize body is buffered whole |
 | 2 | Each router in `api/routes/` is mounted, and its file is in the Uses table | The modules that own the routes | A new route file answers 404 on every call |
 | 3 | `ecosystem.config.js` starts `api/server.js`. Its health route answers on the port that `scripts/pm2-apply.js` polls and that `location /api/` in `deploy/nginx.conf` proxies to | Deploy and server | A deploy reports a dead server as the fault, or every `/api` call fails after a port change |
 | 4 | The dev login mounts only when `ADMIN_DEV_BYPASS` is `1`, and the process exits if `NODE_ENV` is `production` | Sign-in | A stray environment value opens the admin on the live site |
 | 5 | `api/server.js` mounts `/manuscripts` behind `publicReadLimit`, beside `/resources` and `/identifiers`; the admin read and writes still pass through `requireAuth` in `api/routes/manuscripts.js` | Resource records | The public manuscripts list is unrate-limited, or an unmounted router answers 404 on every call |
+| 6 | The binary upload body limit in `deploy/nginx.conf` for the exact upload location is no smaller than the cap the upload route accepts, so nginx never refuses a picture the route would take (Deployment guide) | Pictures, Deploy and server | A near-limit picture uploads locally and is refused live with no route error |

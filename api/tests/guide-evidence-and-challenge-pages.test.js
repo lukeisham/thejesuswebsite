@@ -138,3 +138,37 @@ describe(`${GUIDE} row 6: manuscript panel item`, () => {
     assert.ok(!manuscriptPanel(readMs(MS_PANEL).replaceAll("manuscriptEntryHref", "entryHref")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/ARCHITECTURE/evidence-and-challenge-pages.md";
+  const FILES_PIC = {"evidence": "frontend/assets/js/evidence-detail.js", "challenge": "frontend/assets/js/challenge-detail.js", "list": "frontend/assets/js/evidence-list.js", "guide": "setup/ARCHITECTURE/evidence-and-challenge-pages.md"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.evidence.includes("figure-standard") && t.evidence.includes('fetchpriority') &&
+    t.challenge.includes("buildChallengePictureHTML") && t.challenge.includes("challenge_picture_width") &&
+    t.list.includes("evidence-row__thumb-placeholder") && t.guide.includes("standard figure box"));
+  describe(`${GUIDE_PIC} row 7: evidence standard box and eager primary, challenge dimensions, list thumbnails`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, row 7: evidence standard box and eager primary, challenge dimensions, list thumbnails.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, row 7: evidence standard box and eager primary, challenge dimensions, list thumbnails.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["challenge", "challenge_picture_width", "challenge_picture"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, row 7: evidence standard box and eager primary, challenge dimensions, list thumbnails.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 7: evidence standard box and eager primary, challenge dimensions, list thumbnails.`);
+      }
+    });
+  });
+}

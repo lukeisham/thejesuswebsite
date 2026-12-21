@@ -21,7 +21,20 @@ const {
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, slug, essay_title, essay_content, essay_content_format, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, created_at, updated_at";
+// The thumbnail column holds the registered picture's main path. Reads
+// join the registry on it for the thumbnail derivative and the effective
+// alt: the per-use column where present (an empty string is explicitly
+// blank and wins), otherwise the registry alt.
+const PICTURE_JOIN =
+  "LEFT JOIN pictures p ON p.image_path = historiography.historiography_thumbnail";
+const THUMBNAIL_COLUMNS =
+  "p.thumb_path AS historiography_thumbnail_thumb_path, " +
+  "COALESCE(historiography.historiography_thumbnail_alt, p.alt) AS historiography_thumbnail_effective_alt";
+const ALL_COLUMNS =
+  "id, slug, essay_title, essay_content, essay_content_format, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, historiography_thumbnail, historiography_thumbnail_alt, created_at, updated_at"
+    .split(", ")
+    .map((column) => `historiography.${column}`)
+    .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
 
 // Columns the admin is allowed to write. Listed explicitly so a stray field in
 // the request body can never reach the database (JS-2: predictable, no surprises).
@@ -41,21 +54,26 @@ const WRITABLE_COLUMNS = [
   "abstract",
   "historiography_period",
   "period_sort_order",
+  "historiography_thumbnail",
+  "historiography_thumbnail_alt",
 ];
 
 // Public list rows carry only what frontend/assets/js/historiography-list.js
 // renders, plus the period fields the list is grouped and ordered by. The body
 // and the other columns are on the detail read (SR-3, API-8).
-const LIST_COLUMNS = [
-  "id",
-  "slug",
-  "essay_title",
-  "essay_author",
-  "historiography_period",
-  "period_sort_order",
-  "created_at",
-  "updated_at",
-].join(", ");
+const LIST_COLUMNS =
+  [
+    "historiography.id",
+    "historiography.slug",
+    "historiography.essay_title",
+    "historiography.essay_author",
+    "historiography.historiography_period",
+    "historiography.period_sort_order",
+    "historiography.historiography_thumbnail",
+    "historiography.historiography_thumbnail_alt",
+    "historiography.created_at",
+    "historiography.updated_at",
+  ].join(", ") + `, ${THUMBNAIL_COLUMNS}`;
 
 /**
  * Map DB-native column names to the names the frontend JS expects. Admin
@@ -105,7 +123,7 @@ function normalizeForPublic(item) {
  */
 function getAllPublished(filters = {}) {
   const { page, limit } = filters;
-  const itemsSql = `SELECT ${LIST_COLUMNS} FROM historiography WHERE published_draft = 1 ORDER BY period_sort_order ASC, created_at DESC`;
+  const itemsSql = `SELECT ${LIST_COLUMNS} FROM historiography ${PICTURE_JOIN} WHERE historiography.published_draft = 1 ORDER BY historiography.period_sort_order ASC, historiography.created_at DESC`;
   const countSql =
     "SELECT COUNT(*) AS total FROM historiography WHERE published_draft = 1";
   const result = paginate(db, itemsSql, countSql, [], { page, limit });
@@ -120,7 +138,7 @@ function getAllPublished(filters = {}) {
 function getBySlug(slug) {
   return cachedStatement(
     db,
-    "SELECT " + ALL_COLUMNS + " FROM historiography WHERE slug = ? AND published_draft = 1",
+    "SELECT " + ALL_COLUMNS + " FROM historiography " + PICTURE_JOIN + " WHERE historiography.slug = ? AND historiography.published_draft = 1",
   ).get(slug);
 }
 
@@ -128,7 +146,7 @@ function getBySlug(slug) {
  * Single historiography essay by id regardless of publish state — for admin.
  */
 function getById(id) {
-  return db.prepare("SELECT " + ALL_COLUMNS + " FROM historiography WHERE id = ?").get(id);
+  return db.prepare("SELECT " + ALL_COLUMNS + " FROM historiography " + PICTURE_JOIN + " WHERE historiography.id = ?").get(id);
 }
 
 /**
@@ -139,7 +157,7 @@ function getById(id) {
 function getAllAdmin() {
   return db
     .prepare(
-      "SELECT " + ALL_COLUMNS + " FROM historiography ORDER BY period_sort_order ASC, created_at DESC",
+      "SELECT " + ALL_COLUMNS + " FROM historiography " + PICTURE_JOIN + " ORDER BY historiography.period_sort_order ASC, historiography.created_at DESC",
     )
     .all();
 }

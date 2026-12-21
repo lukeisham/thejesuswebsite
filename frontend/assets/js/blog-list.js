@@ -151,13 +151,19 @@ function renderCards(items) {
     row.setAttribute('target', '_blank');
     row.setAttribute('rel', 'noopener noreferrer');
 
-    const thumbSrc = item.blog_thumbnail || item.hero_image;
+    // The registered derivative, or the stored picture itself when no
+    // derivative exists. The hero image is the one named legacy fallback,
+    // kept on this list only and only where no thumbnail is set.
+    const thumbSrc =
+      item.blog_thumbnail_thumb_path || item.blog_thumbnail || item.hero_image;
     if (thumbSrc) {
       const img = document.createElement('img');
       img.className = 'news-blog-row-thumb';
       img.src = thumbSrc;
       img.alt = '';
       img.loading = 'lazy';
+      img.width = 80;
+      img.height = 80;
       row.appendChild(img);
     } else {
       const placeholder = document.createElement('div');

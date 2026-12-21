@@ -1,5 +1,6 @@
 // Smoke test for scripts/backfill-evidence-images.js — in-memory database and a
-// temp folder, no network.
+// temp folder, no network. The backfill registers through the upload
+// pipeline, so a fixture database stands in for the configured one.
 
 const { test, describe, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -8,6 +9,14 @@ const os = require("os");
 const path = require("path");
 const sharp = require("sharp");
 const { createTestDb } = require("./helpers/db");
+
+const configPath = require.resolve("../config");
+require.cache[configPath] = {
+  id: configPath,
+  filename: configPath,
+  loaded: true,
+  exports: createTestDb(),
+};
 const { backfillEvidenceImages } = require("../scripts/backfill-evidence-images");
 
 let db;
@@ -25,7 +34,7 @@ function insert(slug, image) {
   db.prepare("INSERT INTO evidence (title, slug, image) VALUES (?, ?, ?)").run(slug, slug, image);
 }
 
-const row = (slug) => db.prepare("SELECT image, image_width, image_height, image_display_path FROM evidence WHERE slug = ?").get(slug);
+const row = (slug) => db.prepare("SELECT image, image_width, image_height, image_display_path, thumbnail_path FROM evidence WHERE slug = ?").get(slug);
 
 beforeEach(() => {
   db = createTestDb();
@@ -61,6 +70,12 @@ describe("backfillEvidenceImages", () => {
     assert.ok(fs.existsSync(path.join(root, after.image.replace(/^\/uploads\//, ""))));
     assert.ok(fs.existsSync(path.join(root, after.image_display_path.replace(/^\/uploads\//, ""))));
     assert.ok(fs.existsSync(path.join(root, "2026/01/a.jpg")), "old file stays");
+    assert.match(after.thumbnail_path, /_thumb\.jpg$/);
+    const registered = db
+      .prepare("SELECT * FROM pictures WHERE image_path = ?")
+      .get(after.image);
+    assert.ok(registered, "the touched picture is registered");
+    assert.equal(registered.thumb_path, after.thumbnail_path);
   });
 
   test("a row with a missing file is skipped with a warning", async (t) => {

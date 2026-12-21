@@ -37,6 +37,18 @@ function isAllowedNewsUrl(value) {
     }
 }
 
+// The thumbnail holds a registered picture path and its alt is the per-use
+// snapshot; both are text or null, checked before the model (API-4).
+function findThumbnailProblem(body) {
+    for (const field of ['news_article_thumbnail', 'news_article_thumbnail_alt']) {
+        const value = (body || {})[field];
+        if (value !== undefined && value !== null && typeof value !== 'string') {
+            return field;
+        }
+    }
+    return null;
+}
+
 // GET /news-articles — public list of published news articles
 router.get('/', (req, res) => {
     try {
@@ -83,6 +95,10 @@ router.post('/', requireAuth, (req, res) => {
         if (!isAllowedNewsUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
         }
+        const thumbnailProblem = findThumbnailProblem(req.body);
+        if (thumbnailProblem) {
+            return sendValidationError(res, thumbnailProblem, ERRORS.INVALID_BODY_FIELD);
+        }
         const created = newsArticleModel.create(req.body);
         res.status(201).json(created);
     } catch (error) {
@@ -99,6 +115,10 @@ router.put('/:id', requireAuth, (req, res) => {
         if (refuseStateChange(req, res)) return;
         if (!isAllowedNewsUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
+        }
+        const thumbnailProblem = findThumbnailProblem(req.body);
+        if (thumbnailProblem) {
+            return sendValidationError(res, thumbnailProblem, ERRORS.INVALID_BODY_FIELD);
         }
         const updated = newsArticleModel.update(id, req.body);
         if (!updated)

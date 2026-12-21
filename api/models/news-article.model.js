@@ -15,6 +15,7 @@ const WRITABLE_COLUMNS = [
     'news_article_author',
     'news_article_publisher',
     'news_article_thumbnail',
+    'news_article_thumbnail_alt',
     'landing_page_display',
     'published_draft',
     'metadata_keywords',
@@ -22,7 +23,16 @@ const WRITABLE_COLUMNS = [
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
 // plus id.
-const ALL_COLUMNS = ['id', ...WRITABLE_COLUMNS].join(', ');
+// The thumbnail column holds the registered picture's main path. Reads
+// join the registry on it for the thumbnail derivative and the effective
+// alt: the per-use column where present (an empty string is explicitly
+// blank and wins), otherwise the registry alt.
+const PICTURE_JOIN =
+    'LEFT JOIN pictures p ON p.image_path = news_articles.news_article_thumbnail';
+const ALL_COLUMNS =
+    ['id', ...WRITABLE_COLUMNS].map((column) => `news_articles.${column}`).join(', ') +
+    ', p.thumb_path AS news_article_thumbnail_thumb_path' +
+    ', COALESCE(news_articles.news_article_thumbnail_alt, p.alt) AS news_article_thumbnail_effective_alt';
 
 /**
  * Every news article, drafts included, newest first, for the admin page
@@ -32,7 +42,7 @@ const ALL_COLUMNS = ['id', ...WRITABLE_COLUMNS].join(', ');
  * @returns {object[]}
  */
 function getAllAdmin() {
-    return cachedStatement(db, `SELECT ${ALL_COLUMNS} FROM news_articles ORDER BY news_article_date DESC, id DESC`)
+    return cachedStatement(db, `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} ORDER BY news_articles.news_article_date DESC, news_articles.id DESC`)
         .all();
 }
 
@@ -48,7 +58,7 @@ function getAllAdmin() {
  */
 function getAllPublished(filters = {}) {
     const { page, limit } = filters;
-    const itemsSql = `SELECT ${ALL_COLUMNS} FROM news_articles WHERE published_draft = 1 ORDER BY news_article_date DESC, id DESC`;
+    const itemsSql = `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.published_draft = 1 ORDER BY news_articles.news_article_date DESC, news_articles.id DESC`;
     const countSql = `SELECT COUNT(*) AS total FROM news_articles WHERE published_draft = 1`;
     return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 }
@@ -62,7 +72,7 @@ function getAllPublished(filters = {}) {
  */
 function getLandingPageArticles() {
     return cachedStatement(db, 
-            `SELECT ${ALL_COLUMNS} FROM news_articles WHERE published_draft = 1 AND landing_page_display = 1 ORDER BY news_article_date DESC, id DESC`
+            `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.published_draft = 1 AND news_articles.landing_page_display = 1 ORDER BY news_articles.news_article_date DESC, news_articles.id DESC`
         )
         .all();
 }
@@ -74,7 +84,7 @@ function getLandingPageArticles() {
  * @returns {object|undefined}
  */
 function getBySlug(slug) {
-    return cachedStatement(db, `SELECT ${ALL_COLUMNS} FROM news_articles WHERE slug = ? AND published_draft = 1`)
+    return cachedStatement(db, `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.slug = ? AND news_articles.published_draft = 1`)
         .get(slug);
 }
 
@@ -85,7 +95,7 @@ function getBySlug(slug) {
  * @returns {object|undefined}
  */
 function getById(id) {
-    return db.prepare(`SELECT ${ALL_COLUMNS} FROM news_articles WHERE id = ?`).get(id);
+    return db.prepare(`SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.id = ?`).get(id);
 }
 
 /**

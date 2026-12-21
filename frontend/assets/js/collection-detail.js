@@ -54,8 +54,9 @@ function renderBreadcrumbs(collection) {
 }
 
 // Collections stay plain-with-video (outside the document scope): the
-// description is plain text, a blank line starts a paragraph. Each block
-// goes in with textContent, so nothing in it is parsed as HTML (JS-6).
+// description is plain text, a blank line starts a paragraph. Each block is
+// escaped before it is written, so nothing in it is parsed as HTML (JS-6),
+// and its verse references are then linked (ESV guide row 10).
 function renderDescription(description) {
   if (!$description) return;
   const blocks = (description ?? "").split(/\n\s*\n/).map((block) => block.trim());

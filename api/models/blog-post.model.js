@@ -30,6 +30,7 @@ const WRITABLE_COLUMNS = [
   "blog_date",
   "blog_content",
   "blog_thumbnail",
+  "blog_thumbnail_alt",
   "published_draft",
   "metadata_keywords",
 ];
@@ -38,17 +39,31 @@ const WRITABLE_COLUMNS = [
 // (schema.sql) so response shapes stay identical for the admin and public
 // readers; hero_image, hero_image_alt and landing_page_display are not
 // writable but existing rows still carry them.
-const ALL_COLUMNS = [
-  "id",
-  ...WRITABLE_COLUMNS,
-  "blog_content_format",
-  "blog_content_plain",
-  "hero_image",
-  "hero_image_alt",
-  "landing_page_display",
-  "created_at",
-  "updated_at",
-].join(", ");
+// The thumbnail column holds the registered picture's main path. Reads
+// join the registry on it for the thumbnail derivative and the effective
+// alt: the per-use column where present (an empty string is explicitly
+// blank and wins), otherwise the registry alt. The per-use column itself
+// stays in the row, so an admin save never turns an inherited alt into a
+// snapshot.
+const PICTURE_JOIN =
+  "LEFT JOIN pictures p ON p.image_path = blog_posts.blog_thumbnail";
+const THUMBNAIL_COLUMNS =
+  "p.thumb_path AS blog_thumbnail_thumb_path, " +
+  "COALESCE(blog_posts.blog_thumbnail_alt, p.alt) AS blog_thumbnail_effective_alt";
+const ALL_COLUMNS =
+  [
+    "id",
+    ...WRITABLE_COLUMNS,
+    "blog_content_format",
+    "blog_content_plain",
+    "hero_image",
+    "hero_image_alt",
+    "landing_page_display",
+    "created_at",
+    "updated_at",
+  ]
+    .map((column) => `blog_posts.${column}`)
+    .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
 
 // Public list rows carry only what the list cards render. The excerpt
 // source is a bounded prefix of the plain-text shadow, never a truncated
@@ -57,16 +72,23 @@ const ALL_COLUMNS = [
 // the whole shadow are only on the detail read (SR-3, API-8).
 const LIST_EXCERPT_SOURCE_CHARS = 1500;
 const LIST_COLUMNS = [
-  "id",
-  "slug",
-  "blog_title",
-  "blog_date",
-  "blog_content_format",
-  `SUBSTR(blog_content_plain, 1, ${LIST_EXCERPT_SOURCE_CHARS}) AS blog_content_plain`,
-  "blog_thumbnail",
-  "hero_image",
-  "created_at",
-  "updated_at",
+  ...[
+    "id",
+    "slug",
+    "blog_title",
+    "blog_date",
+    "blog_content_format",
+  ].map((column) => `blog_posts.${column}`),
+  `SUBSTR(blog_posts.blog_content_plain, 1, ${LIST_EXCERPT_SOURCE_CHARS}) AS blog_content_plain`,
+  ...[
+    "blog_thumbnail",
+    "blog_thumbnail_alt",
+    "hero_image",
+    "created_at",
+    "updated_at",
+  ].map((column) => `blog_posts.${column}`),
+  "p.thumb_path AS blog_thumbnail_thumb_path",
+  "COALESCE(blog_posts.blog_thumbnail_alt, p.alt) AS blog_thumbnail_effective_alt",
 ].join(", ");
 
 /**
@@ -81,7 +103,7 @@ const LIST_COLUMNS = [
 function getAllAdmin() {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM blog_posts ORDER BY created_at DESC`,
+    `SELECT ${ALL_COLUMNS} FROM blog_posts ${PICTURE_JOIN} ORDER BY blog_posts.created_at DESC`,
   ).all();
 }
 
@@ -100,7 +122,7 @@ function getAllAdmin() {
  */
 function getAllPublished(filters = {}) {
   const { page, limit } = filters;
-  const itemsSql = `SELECT ${LIST_COLUMNS} FROM blog_posts WHERE published_draft = 1 ORDER BY created_at DESC`;
+  const itemsSql = `SELECT ${LIST_COLUMNS} FROM blog_posts ${PICTURE_JOIN} WHERE blog_posts.published_draft = 1 ORDER BY blog_posts.created_at DESC`;
   const countSql =
     "SELECT COUNT(*) AS total FROM blog_posts WHERE published_draft = 1";
   return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
@@ -115,7 +137,7 @@ function getAllPublished(filters = {}) {
 function getBySlug(slug) {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM blog_posts WHERE slug = ? AND published_draft = 1`,
+    `SELECT ${ALL_COLUMNS} FROM blog_posts ${PICTURE_JOIN} WHERE blog_posts.slug = ? AND blog_posts.published_draft = 1`,
   ).get(slug);
 }
 
@@ -128,7 +150,7 @@ function getBySlug(slug) {
 function getById(id) {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM blog_posts WHERE id = ?`,
+    `SELECT ${ALL_COLUMNS} FROM blog_posts ${PICTURE_JOIN} WHERE blog_posts.id = ?`,
   ).get(id);
 }
 

@@ -40,7 +40,19 @@ function mountDocumentEditor(element, value, features, onChange, formError) {
     host.id = element.id;
     element.replaceWith(host);
   }
-  const editor = AdminEditorUtils.mountRichTextEditor(host, { value, features, onChange });
+  const editor = AdminEditorUtils.mountRichTextEditor(host, {
+    value, features, onChange,
+    onInsertPicture: function (handle) {
+      if (typeof AdminInsertImage !== "undefined") {
+        AdminInsertImage.insertIntoEditor(handle);
+      } else {
+        formError.textContent =
+          "Insert Image is not available: its script is missing from this page. Reload the page.";
+        formError.style.display = "block";
+      }
+    },
+    uploadPicture: function (file) { return AdminPictureLibrary.upload(file); },
+  });
   host.richTextEditor = editor;
   return editor;
 }
@@ -67,7 +79,7 @@ async function showPage() {
   const submitStatus = document.getElementById('submit-status');
   const titleError = document.getElementById('title-error');
   const slugError = document.getElementById('slug-error');
-  const challengePicker = AdminImagePicker.mount(document.getElementById('challenge-picker'), { initialPath: '', captionField: true });
+  const challengePicker = AdminImagePicker.mount(document.getElementById('challenge-picker'), { initialPath: '', altMode: 'snapshot' });
 
   let bodyDirty = false;
   const markDirty = function () { bodyDirty = true; };
@@ -108,10 +120,17 @@ async function showPage() {
 
   // Images panel — mounted after the insert flow so inserts and the
   // panel share the body field
-  AdminFigureCaptions.mount(
-    document.getElementById('challenge-images-mount'),
-    { editor: function () { return bodyEditor; } },
-  );
+  if (typeof AdminFigureCaptions !== "undefined") {
+    AdminFigureCaptions.mount(
+      document.getElementById('challenge-images-mount'),
+      { editor: function () { return bodyEditor; } },
+    );
+  } else {
+    const imagesMount = document.getElementById('challenge-images-mount');
+    imagesMount.textContent =
+      'The Images panel could not load: its script is missing from this page. Reload the page.';
+    imagesMount.setAttribute('role', 'alert');
+  }
 
   const mlaSourcesPanel = AdminMlaSources.mount(
     document.getElementById('mla-sources-mount'),

@@ -35,32 +35,49 @@ const WRITABLE_COLUMNS = [
   "doi",
   "author_bio",
   "abstract",
+  "essay_thumbnail",
+  "essay_thumbnail_alt",
 ];
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
 // plus id, the body format marker and plain shadow, and the timestamps.
 // The marker and shadow are maintained by applyRichTextFields() on save,
 // never written from the request body.
-const ALL_COLUMNS = [
-  "id",
-  ...WRITABLE_COLUMNS,
-  "essay_content_format",
-  "essay_content_plain",
-  "created_at",
-  "updated_at",
-].join(", ");
+// The thumbnail column holds the registered picture's main path. Reads
+// join the registry on it for the thumbnail derivative and the effective
+// alt: the per-use column where present (an empty string is explicitly
+// blank and wins), otherwise the registry alt.
+const PICTURE_JOIN =
+  "LEFT JOIN pictures p ON p.image_path = context_essays.essay_thumbnail";
+const THUMBNAIL_COLUMNS =
+  "p.thumb_path AS essay_thumbnail_thumb_path, " +
+  "COALESCE(context_essays.essay_thumbnail_alt, p.alt) AS essay_thumbnail_effective_alt";
+const ALL_COLUMNS =
+  [
+    "id",
+    ...WRITABLE_COLUMNS,
+    "essay_content_format",
+    "essay_content_plain",
+    "created_at",
+    "updated_at",
+  ]
+    .map((column) => `context_essays.${column}`)
+    .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
 
 // Public list rows carry only what frontend/assets/js/essays-list.js renders
 // (title, author, slug, date). The body and the other columns are on the
 // detail read (SR-3, API-8).
-const LIST_COLUMNS = [
-  "id",
-  "slug",
-  "essay_title",
-  "essay_author",
-  "created_at",
-  "updated_at",
-].join(", ");
+const LIST_COLUMNS =
+  [
+    "context_essays.id",
+    "context_essays.slug",
+    "context_essays.essay_title",
+    "context_essays.essay_author",
+    "context_essays.essay_thumbnail",
+    "context_essays.essay_thumbnail_alt",
+    "context_essays.created_at",
+    "context_essays.updated_at",
+  ].join(", ") + `, ${THUMBNAIL_COLUMNS}`;
 
 /**
  * Map DB-native column names to the names the frontend JS expects. Admin
@@ -107,7 +124,7 @@ function normalizeForPublic(item) {
 function getAllAdmin() {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM context_essays ORDER BY created_at DESC`,
+    `SELECT ${ALL_COLUMNS} FROM context_essays ${PICTURE_JOIN} ORDER BY context_essays.created_at DESC`,
   ).all();
 }
 
@@ -124,7 +141,7 @@ function getAllAdmin() {
  */
 function getAllPublished(filters = {}) {
   const { page, limit } = filters;
-  const itemsSql = `SELECT ${LIST_COLUMNS} FROM context_essays WHERE published_draft = 1 ORDER BY created_at DESC`;
+  const itemsSql = `SELECT ${LIST_COLUMNS} FROM context_essays ${PICTURE_JOIN} WHERE context_essays.published_draft = 1 ORDER BY context_essays.created_at DESC`;
   const countSql = `SELECT COUNT(*) AS total FROM context_essays WHERE published_draft = 1`;
   const result = paginate(db, itemsSql, countSql, [], { page, limit });
 
@@ -141,7 +158,7 @@ function getAllPublished(filters = {}) {
 function getBySlug(slug) {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM context_essays WHERE slug = ? AND published_draft = 1`,
+    `SELECT ${ALL_COLUMNS} FROM context_essays ${PICTURE_JOIN} WHERE context_essays.slug = ? AND context_essays.published_draft = 1`,
   ).get(slug);
 }
 
@@ -154,7 +171,7 @@ function getBySlug(slug) {
 function getById(id) {
   return cachedStatement(
     db,
-    `SELECT ${ALL_COLUMNS} FROM context_essays WHERE id = ?`,
+    `SELECT ${ALL_COLUMNS} FROM context_essays ${PICTURE_JOIN} WHERE context_essays.id = ?`,
   ).get(id);
 }
 

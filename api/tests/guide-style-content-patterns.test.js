@@ -61,3 +61,37 @@ describe(`${GUIDE} §9.15: manuscript entry variant`, () => {
     assert.ok(!entryHolds(guide, js, css.replaceAll(":target", ":focus")));
   });
 });
+
+// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+{
+  const fsPic = require("fs");
+  const pathPic = require("path");
+  const rootPic = pathPic.resolve(__dirname, "..", "..");
+  const GUIDE_PIC = "setup/STYLE_GUIDE/content-patterns.md";
+  const FILES_PIC = {"guide": "setup/STYLE_GUIDE/content-patterns.md", "card": "frontend/assets/js/utils/templates.js"};
+  const readPic = (rel) => fsPic.readFileSync(pathPic.join(rootPic, rel), "utf8");
+  const textsPic = () => Object.fromEntries(
+    Object.entries(FILES_PIC).map(([key, rel]) => [key, readPic(rel)]));
+  const holdsPic = (t) => (t.guide.includes("§9.19") && t.guide.includes("card-thumbnail--empty") &&
+    t.guide.includes("80 by 80") && t.guide.includes("64 by 64") &&
+    t.guide.includes("registered width and height") && t.card.includes("card-thumbnail--empty"));
+  describe(`${GUIDE_PIC} §9.19: image kinds, sizes and placeholder empty state`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsPic();
+      for (const [key, rel] of Object.entries(FILES_PIC)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. Rule: ${GUIDE_PIC}, §9.19: image kinds, sizes and placeholder empty state.`);
+      }
+      assert.ok(holdsPic(t),
+        `${Object.values(FILES_PIC)[0]}:1 breaks the rule. Rule: ${GUIDE_PIC}, §9.19: image kinds, sizes and placeholder empty state.`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsPic();
+      for (const [key, from, to] of [["guide", "64 by 64", "80 by 80"]]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_PIC[key]}:1 lacks "${from}", so the fail-proof cannot run. Rule: ${GUIDE_PIC}, §9.19: image kinds, sizes and placeholder empty state.`);
+        assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, §9.19: image kinds, sizes and placeholder empty state.`);
+      }
+    });
+  });
+}
