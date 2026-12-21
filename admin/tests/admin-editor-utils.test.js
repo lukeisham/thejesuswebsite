@@ -1,7 +1,7 @@
 // AdminEditorUtils tests — uses node:test + node:assert.
-// Stage B: wireInsertImageButton is deleted (insert wiring lives in
-// AdminInsertImage.wireButton, Pictures module); the tests below assert its
-// absence and that no editor still calls it.
+// Insert wiring belongs to AdminInsertImage.wireButton (Pictures module): a
+// layer 1 helper calling it would break MOD-8, so the tests assert that
+// AdminEditorUtils has no wireInsertImageButton and no editor calls one.
 // Loads the real admin-editor-utils.js source into a sandboxed VM context
 // with a minimal fake DOM, so we exercise the actual implementation rather
 // than a hand-copied replica.

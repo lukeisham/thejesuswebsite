@@ -2,9 +2,8 @@
 // grammar must equal frontend/assets/js/utils/figure-shortcodes.js, or the
 // public page reads an inserted picture differently. The grammar is
 // [figure src="..." caption="..." alt="..." credit="..." align="left|right"
-// size="WxH"] in that fixed order: caption, alt and credit are optional, an
-// absent attribute inherits the registry value, and an empty attribute is
-// explicitly blank and wins. Old shortcodes without alt or credit parse
+// size="WxH"] in that fixed order: caption, alt and credit are optional, an absent attribute means the figure holds no
+// value of its own, and an empty attribute is explicitly blank. Old shortcodes without alt or credit parse
 // unchanged, with alt and credit null.
 
 // Runs as a classic script in the browser (window is the global) and via
@@ -42,8 +41,7 @@ function encodeAttribute(value) {
 
 /**
  * Parse every [figure] shortcode in `text`, in document order. Caption,
- * alt and credit are null when the attribute is absent (inherit the
- * registry value) and "" when it is present and empty (explicitly blank).
+ * alt and credit are null when the attribute is absent (no value of its own) and "" when it is present and empty (explicitly blank).
  *
  * @param {string} text
  * @returns {Array<{src: string, caption: (string|null), alt: (string|null),
@@ -78,7 +76,7 @@ function parseFigures(text) {
 
 /**
  * Build a [figure] shortcode in the fixed attribute order. A caption, alt
- * or credit of null or undefined is left out (inherit the registry value);
+ * or credit of null or undefined is left out;
  * an empty string is written as an empty attribute (explicitly blank).
  * Align and size are left out when they have no usable value, because the
  * grammar does not match align="none" or size="0x0".
@@ -114,7 +112,7 @@ function buildFigureShortcode(figure) {
 /**
  * Replace the shortcode at `figure`'s [start, end) span with a rebuilt
  * shortcode. A field absent from `updates` keeps the figure's stored
- * value, including a null that inherits; the size belongs to the file, so
+ * value, including a null; the size belongs to the file, so
  * it is kept. Splices by offset because two figures can share a src.
  *
  * @param {string} text

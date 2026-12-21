@@ -172,11 +172,11 @@ function addPublicNames(detail) {
 
 /**
  * Full detail for public consumption — the base response row plus all related
- * breakouts, pictures, mla_sources, identifiers, and internal links
+ * breakouts, footnotes, mla_sources, identifiers, and internal links
  * (evidence + context). Filters to published_draft = 1 at the base level.
  *
  * Why composite: the public response detail page needs to display breakouts,
- * pictures, bibliography citations, identifiers, and internal links. Assembling
+ * footnotes, bibliography citations, identifiers, and internal links. Assembling
  * this in one function avoids N+1 query storms on the frontend.
  *
  * The challenge join supplies challenge_title, challenge_slug and
@@ -206,7 +206,7 @@ function getDetailBySlug(slug) {
 /**
  * Full admin detail — the base row regardless of publish state plus all relations.
  * This lets the admin edit form load drafts with their existing breakouts,
- * pictures, sources, identifiers, and links exactly as they were last saved.
+ * footnotes, sources, identifiers, and links exactly as they were last saved.
  *
  * Why separate: the public slug-based read must never leak drafts. The admin
  * id-based read intentionally skips the publish filter so drafts are editable.

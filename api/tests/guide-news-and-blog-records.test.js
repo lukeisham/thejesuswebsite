@@ -235,7 +235,7 @@ describe(`${GUIDE} row 6: state changes through the publish route`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

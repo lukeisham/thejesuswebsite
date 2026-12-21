@@ -64,7 +64,7 @@ describe(`${GUIDE} row 3: slug position`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

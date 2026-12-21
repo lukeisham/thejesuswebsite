@@ -198,7 +198,7 @@ describe(`${GUIDE} row 7: a blog post is registered in every list`, () => {
   });
 }
 
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Manuscripts ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {
@@ -236,7 +236,7 @@ describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

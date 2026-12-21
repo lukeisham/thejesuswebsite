@@ -80,7 +80,8 @@ AdminPicturesPage.usageLabel = usageLabel;
 
 /**
  * The figure reference to copy for a picture: the JSON figure node fields,
- * with null metadata inheriting the registry values.
+ * with null metadata. The public page reads only
+ * the figure, so a pasted reference shows no text until it is typed in.
  *
  * @param {object} picture
  * @returns {string}

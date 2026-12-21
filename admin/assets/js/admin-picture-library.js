@@ -26,8 +26,8 @@ AdminPictureLibrary.MAX_BYTES = MAX_UPLOAD_BYTES;
 
 /**
  * The contract picture reference for a registry row or upload response:
- * absent metadata stays null, so a caller can tell "inherit the registry
- * value" apart from an explicitly blank override.
+ * absent metadata stays null, so a caller can tell "no value
+ * of its own" apart from an explicitly blank one.
  *
  * @param {object} picture
  * @returns {object} {id, image_path, thumb_path, display_path, width,

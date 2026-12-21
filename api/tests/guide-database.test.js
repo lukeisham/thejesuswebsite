@@ -105,7 +105,7 @@ describe(`setup/ARCHITECTURE/database.md row 5: abstract and footnotes stay out 
   });
 });
 
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Manuscripts ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {
@@ -152,7 +152,7 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

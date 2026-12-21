@@ -217,7 +217,7 @@ function remove(id) {
 
 /**
  * Full detail for public consumption — the base blog post row plus all related
- * breakouts, pictures, sources, identifiers, and internal links.
+ * breakouts, sources, identifiers, and internal links.
  * Filters to published_draft = 1 at the base level.
  *
  * @param {string} slug
@@ -232,7 +232,7 @@ function getDetailBySlug(slug) {
 /**
  * Full admin detail — the base row regardless of publish state plus all relations.
  * This lets the admin edit form load drafts with their existing breakouts,
- * pictures, sources, identifiers, and links exactly as they were last saved.
+ * sources, identifiers, and links exactly as they were last saved.
  *
  * @param {number} id
  * @returns {object|undefined}

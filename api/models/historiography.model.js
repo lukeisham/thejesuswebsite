@@ -164,7 +164,7 @@ function getAllAdmin() {
 
 /**
  * Full detail for public consumption — the base historiography row plus all related
- * breakouts, pictures, sources, identifiers, and internal links.
+ * breakouts, footnotes, sources, identifiers, and internal links.
  * Filters to published_draft = 1 at the base level.
  */
 function getDetailBySlug(slug) {

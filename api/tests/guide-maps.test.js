@@ -321,7 +321,7 @@ describe(`${GUIDE} row 6: the map tooltip is fixed and outside #map-viewport`, (
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

@@ -29,9 +29,9 @@ Inserted with the Picture button or Insert Image, never typed. The node carries 
 |---|---|
 | `pictureId` | Registry id, or null only before registration or for an unregistered picture |
 | `src` | Stored raster path, never a URL and never an SVG |
-| `caption` | Visible caption, edited in the Images panel. Absent inherits the registry value; an empty string is explicitly blank and wins |
-| `alt` | Alt text for readers who cannot see the picture, with the same inherit-or-blank rule. The caption never stands in for it. Required unless the registry row is decorative; publishing is never blocked for a missing one |
-| `credit` | Credit line shown after the caption, with the same inherit-or-blank rule |
+| `caption` | Visible caption, edited in the Images panel. Copied from the library at insert. Absent or empty shows no caption |
+| `alt` | Alt text for readers who cannot see the picture, copied from the library at insert. An empty string is explicitly blank. An absent `alt` in a shortcode uses the caption; a document figure never does. Required unless the registry row is decorative; publishing is never blocked for a missing one |
+| `credit` | Credit line shown after the caption, copied from the library at insert. Absent or empty shows no credit |
 | `align` | Null in flow, or `left` / `right` floated on screens ≥1024px (§8.3). No centre or full-width form |
 | `size` | Width-by-height pair set at insert from the picture's dimensions, so the page reserves the right box before it loads. Not user-edited |
 

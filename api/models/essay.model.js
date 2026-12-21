@@ -195,7 +195,7 @@ function getDetailBySlug(slug) {
 
 /**
  * Full admin detail — the base row regardless of publish state plus all relations.
- * This lets the admin edit form load drafts with their existing breakouts, pictures,
+ * This lets the admin edit form load drafts with their existing breakouts, footnotes,
  * sources, identifiers, and links exactly as they were last saved.
  *
  * Why separate: the public slug-based read must never leak drafts. The admin

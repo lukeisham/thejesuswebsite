@@ -209,7 +209,7 @@ describe(`${GUIDE} rows 3 and 4: each scan can fail`, () => {
       [["frontend/assets/js/essay-detail.js", "$body.innerHTML = htmlContent;"]]), []);
   });
 });
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Manuscripts ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {
@@ -235,7 +235,7 @@ describe(`${GUIDE} row 2: manuscript badge`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

@@ -279,7 +279,7 @@ test("a write whose page step failed alerts, and any other write does not", asyn
 });
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Picture upload client (Stage B: moved out of Admin shell)
+   Picture upload client (owned by the Pictures module)
    ───────────────────────────────────────────────────────────────────────────── */
 
 test("Admin.uploadImage no longer exists; AdminPictureLibrary.upload is the one client", function () {

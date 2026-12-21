@@ -479,7 +479,7 @@ export function renderRichTextFigure(node, options = {}) {
   const caption = textOf(node.caption);
   const credit = textOf(node.credit);
   // An absent alt and an explicitly blank alt both render no alt text: the
-  // insert flow snapshots the inherited registry alt into the node, and
+  // insert flow copies the registry alt into the node, and
   // conversion stamps alt where a caption doubled as alt, so the caption
   // never stands in for it here (the two have different jobs).
   const alt = textOf(node.alt);

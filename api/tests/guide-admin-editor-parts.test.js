@@ -391,7 +391,7 @@ describe(`${GUIDE} rows 4 to 9: each scan can fail`, () => {
     assert.ok(!editorAssetsInOrder(swapped));
   });
 });
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Manuscripts ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {
@@ -422,7 +422,7 @@ describe(`${GUIDE} row 10: manuscript shortcode help`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

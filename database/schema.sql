@@ -418,7 +418,7 @@ CREATE TABLE map_pins (
 );
 
 -- =====================
--- AUTH & ANALYTICS
+-- PICTURES, AUTH & ANALYTICS
 -- =====================
 
 -- The canonical list of uploaded pictures. Record columns and figure

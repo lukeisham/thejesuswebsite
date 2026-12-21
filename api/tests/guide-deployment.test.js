@@ -722,7 +722,7 @@ describe(`${GUIDE} row 29: every workflow declares its token permissions`, () =>
   }
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

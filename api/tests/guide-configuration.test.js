@@ -72,7 +72,7 @@ describe(`${GUIDE} each scan can fail`, () => {
   }
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

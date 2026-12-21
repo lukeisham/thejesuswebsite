@@ -4,10 +4,9 @@
 // actual implementation: the contract picture reference from getValue(),
 // the three alt modes, registry metadata saving, and click wiring.
 //
-// Stage B shape change: caption/credit are always present (no captionField
-// opt-in), getValue() returns the whole contract reference (id, derivatives,
-// width/height — not image_width/image_height), and a missing library
-// script disables the controls with a visible error.
+// Editors save whatever getValue() returns, so it must be the whole contract
+// reference (id, derivatives, width, height), and a missing library script
+// must disable the controls with a visible error.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");

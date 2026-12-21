@@ -1,10 +1,10 @@
 // AdminFigureShortcodes unit tests
 // Run with: node --test admin/tests/admin-figure-shortcodes.test.js
 //
-// Stage B grammar: [figure src caption alt credit align size] in that fixed
-// order. An absent caption/alt/credit is null (inherit the registry value);
-// an empty attribute is "" (explicitly blank and wins). Old shortcodes
-// without alt/credit parse unchanged.
+// Grammar: [figure src caption alt credit align size] in that fixed order,
+// shared with the public parser. An absent caption, alt or credit is null; an
+// empty attribute is "" (explicitly blank). Stored bodies can lack alt and
+// credit, so such shortcodes must keep parsing.
 
 const test = require("node:test");
 const assert = require("node:assert");

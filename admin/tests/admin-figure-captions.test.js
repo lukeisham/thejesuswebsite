@@ -2,9 +2,8 @@
 // Run with: node --test admin/tests/admin-figure-captions.test.js
 // Covers buildRowViewModels (row->figure index mapping), createDebouncer, and
 // the caption/alt/credit inputs that mount() builds, run against a small
-// fake DOM. Stage B: only the field the author changed is written back, so
-// an untouched null keeps inheriting the registry value and clearing a
-// field is an explicit blank.
+// fake DOM. Only the field the author changed is written back, so an
+// untouched null stays null and clearing a field is an explicit blank.
 
 const test = require("node:test");
 const assert = require("node:assert");

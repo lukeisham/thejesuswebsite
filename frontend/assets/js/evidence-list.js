@@ -367,7 +367,7 @@ function restoreFromCache() {
     const cached = sessionStorage.getItem(STORAGE_KEY_ITEMS);
     if (cached) {
       const parsed = JSON.parse(cached);
-      // Handle both versioned and legacy (flat array) cache formats
+      // A tab can still hold a bare array in sessionStorage, so accept both shapes.
       const cachedItems = parsed.items || parsed;
       // A cache with no `filters` key counts as unfiltered. It must still match
       // the current URL's filters, parsed into activeFilters before this runs.

@@ -113,7 +113,7 @@ describe(`setup/ARCHITECTURE/essay-records.md the footnote tables exist everywhe
   }
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

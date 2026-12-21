@@ -51,12 +51,12 @@ const dedupeAndReference = (service) =>
 const contractFields = (guide) =>
   ["pictureId", "src", "caption", "alt", "credit", "align", "size"]
     .every((field) => guide.includes("`" + field + "`")) &&
-  guide.includes("empty string is explicitly blank and wins") &&
+  guide.includes("absent means none is shown, empty string is explicitly blank") &&
   guide.includes("resolve null on cancel");
 
 const snapshotRule = (guide, picker) =>
   guide.includes("editing the registry never rewrites") &&
-  guide.includes("clearing the per-use value falls back to the registry") &&
+  guide.includes("a body figure never does") &&
   picker.includes("altMode");
 
 const thumbnailReferencing = (guide, model) =>

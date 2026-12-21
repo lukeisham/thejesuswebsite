@@ -23,9 +23,8 @@ const RETRY_ID = 'retry-load';
 const PAGE_SIZE = 20;
 const SCROLL_THRESHOLD = 300;
 
-// Versioned key: the entry holds the items with the paging state. A bare array
-// under this key is the older format without paging state, and
-// restoreFromCache() discards it.
+// Versioned key: the entry holds the items with the paging state, and
+// restoreFromCache() discards any other shape.
 const STORAGE_KEY_ITEMS = 'news_list_items_v2';
 const STORAGE_KEY_SCROLL = 'news_list_scroll';
 

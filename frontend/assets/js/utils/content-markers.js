@@ -124,8 +124,8 @@ export function parseContentBody(text, options = {}) {
   processed = processed.replace(
     FIGURE_SHORTCODE_PATTERN(),
     (_, src, rawCaption, rawAlt, rawCredit, align, width, height) => {
-      // An absent attribute is null (inherit the registry value, snapshotted
-      // into the shortcode at insert); an empty one is explicitly blank.
+      // An absent attribute is null (the figure holds no value, and the registry
+      // is not read here); an empty one is explicitly blank.
       // Only an absent alt falls back to the caption: a shortcode with no alt
       // attribute has no other text for a screen reader.
       const caption =

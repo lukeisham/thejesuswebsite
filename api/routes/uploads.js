@@ -5,9 +5,8 @@
 // declared content type are never trusted: the pipeline types the file
 // by its first bytes.
 //
-// The base64 JSON body the older admin client sends is still accepted
-// until every caller is on the binary path; both shapes resolve the same
-// picture reference. Mounted in server.js before the global JSON parser,
+// A base64 JSON body is also accepted and resolves the same picture
+// reference; the admin client sends the binary shape. Mounted in server.js before the global JSON parser,
 // because that parser's limit would refuse a picture this route accepts.
 
 const express = require("express");
@@ -49,7 +48,7 @@ function readBody(req, cap) {
   });
 }
 
-/** The file bytes in a legacy base64 JSON body, or a registry refusal. */
+/** The file bytes in a base64 JSON body, or a registry refusal. */
 function decodeBase64Body(buffer) {
   let body;
   try {

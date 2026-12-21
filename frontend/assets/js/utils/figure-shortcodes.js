@@ -6,11 +6,11 @@
  *
  * The grammar is [figure src="..." caption="..." alt="..." credit="..."
  * align="left|right" size="WxH"] in that fixed order. Caption, alt and credit
- * are optional: an absent attribute inherits the registry value, and an empty
- * attribute is explicitly blank and wins. Old shortcodes without alt or
- * credit parse unchanged, with alt and credit null. The insert flow snapshots
- * the inherited alt and credit into the shortcode, so the public page renders
- * the stored values and never fetches the registry.
+ * are optional: an absent attribute means
+ * the figure holds no value of its own, and an empty one is explicitly blank. Old shortcodes without alt or
+ * credit parse unchanged, with alt and credit null. The insert flow copies the registry's alt and
+ * credit into the shortcode: the public page renders only the stored values and
+ * never fetches the registry.
  *
  * @module utils/figure-shortcodes
  */
@@ -44,8 +44,7 @@ export function decodeFigureAttribute(value) {
 
 /**
  * Parse every `[figure]` shortcode in `text`, in document order. Caption, alt
- * and credit are null when the attribute is absent (inherit the registry
- * value) and "" when it is present and empty (explicitly blank).
+ * and credit are null when the attribute is absent (no value of its own) and "" when it is present and empty (explicitly blank).
  *
  * @param {string} text
  * @returns {Array<{src: string, caption: (string|null), alt: (string|null),

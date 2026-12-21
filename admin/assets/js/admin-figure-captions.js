@@ -3,8 +3,8 @@
 //
 // With a rich-text editor handle the rows are the document's figure nodes,
 // edited through the wrapper (never by mutating the library model, and with
-// no shortcode splicing). Without one it keeps the older behaviour for
-// pages not yet on the editor: one row per [figure] shortcode in a content
+// no shortcode splicing). Without one (a body still in
+// Markdown) there is one row per [figure] shortcode in a content
 // textarea, written back via AdminFigureShortcodes, which must then be
 // loaded before this script.
 //
@@ -29,7 +29,7 @@ var RESCAN_DEBOUNCE_MS = 250;
  *
  * @param {string} text - current textarea value
  * @returns {Array<object>} rows with caption, alt and credit keeping null
- *   (inherit) apart from "" (explicitly blank)
+ *   (no value of its own) apart from "" (explicitly blank)
  */
 function buildRowViewModels(text) {
   return AdminFigureShortcodes.parseFigures(text).map(function (figure, index) {
@@ -74,11 +74,11 @@ AdminFigureCaptions.createDebouncer = createDebouncer;
 
 /**
  * One row view-model per figure node, in document order. Pure — no DOM.
- * Caption, alt and credit keep null (inherit the registry value) apart
+ * Caption, alt and credit keep null (no value of its own) apart
  * from "" (explicitly blank); the inputs show "" for both, and only a
  * field the author changes is written back, so clearing a field is an
- * explicit blank that wins over the registry and an untouched field
- * keeps inheriting.
+ * explicit blank and an untouched field
+ * stays absent.
  *
  * @param {Array<object>} figures  figure fields from the editor handle
  * @returns {Array<object>}
@@ -241,7 +241,7 @@ AdminFigureCaptions.mount = function (container, opts) {
     fields.appendChild(alignSelect);
 
     // Only the field the author changed is written: an untouched null
-    // keeps inheriting the registry value instead of becoming blank.
+    // stays null instead of becoming blank.
     function commitField(key, input) {
       var updates = {};
       updates[key] = input.value;
@@ -369,7 +369,7 @@ function mountFigureEditorPanel(container, opts) {
     fields.appendChild(alignSelect);
 
     // Only the field the author changed is written: an untouched null
-    // keeps inheriting the registry value instead of becoming blank.
+    // stays null instead of becoming blank.
     function commitField(key, input) {
       var editor = editorHandle();
       if (!editor) return;

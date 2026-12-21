@@ -22,10 +22,9 @@ const RETRY_ID = 'retry-load';
 const PAGE_SIZE = 20;
 const SCROLL_THRESHOLD = 300;
 
-// Versioned key: excerpts are rendered via innerHTML, so a cache written in an
-// older plain-text format must never be read under this key. The entry holds
-// the items with the paging state; a bare array is the older format without
-// paging state, and restoreFromCache() discards it.
+// Versioned key: excerpts are rendered via innerHTML, so only a cache of
+// escaped excerpts may be read under it. The entry holds the items with the
+// paging state; restoreFromCache() discards any other shape.
 const STORAGE_KEY_ITEMS = 'blog_list_items_v2';
 const STORAGE_KEY_SCROLL = 'blog_list_scroll';
 

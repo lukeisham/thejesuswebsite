@@ -310,8 +310,8 @@ class Validator {
           return this.fail(`${path}.pictureId`, "pictureId must be null or a positive integer");
         }
         const out = { type: "figure", pictureId, src: block.src };
-        // Absent caption/alt/credit inherit the registry value and are
-        // stored null; an empty string is explicitly blank and wins.
+        // Absent caption/alt/credit are stored null: the figure holds no value of
+        // its own. An empty string is explicitly blank.
         for (const name of ["caption", "alt", "credit"]) {
           const value = block[name] ?? null;
           if (value !== null && (typeof value !== "string" || value.length > MAX_CAPTION_CHARS)) {

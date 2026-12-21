@@ -126,7 +126,7 @@ describe(`${GUIDE} §13.1: admin page title`, () => {
   });
 });
 
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Manuscripts ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {
@@ -165,7 +165,7 @@ describe(`${GUIDE} §13.2: Manuscripts backend page`, () => {
   });
 });
 
-// ── Pictures guide rows (plan §2.10) ─────────────────────────────────────────
+// ── Pictures guide rows ─────────────────────────────────────────
 {
   const fsPic = require("fs");
   const pathPic = require("path");

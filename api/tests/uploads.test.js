@@ -1,4 +1,4 @@
-// Upload route tests: POST /uploads with raw binary bodies, the legacy
+// Upload route tests: POST /uploads with raw binary bodies, the 
 // base64 transport, and invalid and oversized payloads. Every accepted
 // upload registers a picture, so the route runs against a fixture
 // database injected in place of the configured one.
