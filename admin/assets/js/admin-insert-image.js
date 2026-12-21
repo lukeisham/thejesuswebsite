@@ -57,10 +57,11 @@ function showToastError(message) {
 }
 
 /**
- * The placement result for a chosen picture and the placement fields: a
- * field left as the registry value resolves null (inherit), a cleared
- * field resolves "" (explicitly blank), and a changed field resolves the
- * new text. Pure, so the inherit/blank rule is testable without a dialog.
+ * The placement result for a chosen picture and the placement fields. Text
+ * left as prefilled is copied into the result: the public renderer
+ * (rich-text.js, content-markers.js) reads only the figure and never the
+ * registry, so a value left out here never shows. A cleared field resolves
+ * "" (explicitly blank); null means neither side has any text.
  *
  * @param {object} picture  contract picture reference
  * @param {{caption?: string, alt?: string, credit?: string,
@@ -70,18 +71,19 @@ function showToastError(message) {
  */
 function placementResult(picture, fields) {
   fields = fields || {};
-  function override(key) {
+  function snapshot(key) {
     var value = fields[key] === undefined ? "" : String(fields[key]).trim();
     var registry = picture[key] === null || picture[key] === undefined
       ? ""
       : String(picture[key]).trim();
-    return value === registry ? null : value;
+    if (value) return value;
+    return registry ? "" : null;
   }
   return {
     picture: picture,
-    caption: override("caption"),
-    alt: picture.is_decorative ? "" : override("alt"),
-    credit: override("credit"),
+    caption: snapshot("caption"),
+    alt: picture.is_decorative ? "" : snapshot("alt"),
+    credit: snapshot("credit"),
     align: fields.align === "left" || fields.align === "right" ? fields.align : null,
     size:
       picture.width && picture.height

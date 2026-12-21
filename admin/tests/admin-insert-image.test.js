@@ -1,12 +1,10 @@
 // AdminInsertImage tests: shortcode building (via the real shared module,
-// SR-4), insertAtCursor, the placement step (inherit vs explicitly blank),
+// SR-4), insertAtCursor, the placement step (copied vs explicitly blank),
 // click wiring and busy/cancel feedback, and the missing-library error.
 // Run with: node --test admin/tests/admin-insert-image.test.js
 //
-// Stage B shape change: an empty caption is written as caption="" (explicitly
-// blank, wins over the registry); only a null caption is left out (inherit).
-// The old wire() caption prompt is gone — caption/alt/credit are edited in
-// the placement dialog after choosing.
+// An empty caption is written as caption="" (explicitly blank, wins over the
+// registry); only a null caption is left out.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -117,18 +115,29 @@ const REGISTRY_PICTURE = {
   is_decorative: false,
 };
 
-test('placementResult: unchanged fields inherit (null), cleared fields are blank ("")', function () {
+test('placementResult: cleared fields are blank (""), changed fields hold the new text', function () {
   var result = placementResult(REGISTRY_PICTURE, {
     caption: 'Registry caption', alt: '', credit: 'New credit', align: 'left',
   });
   assert.deepStrictEqual(result, {
     picture: REGISTRY_PICTURE,
-    caption: null,
+    caption: 'Registry caption',
     alt: '',
     credit: 'New credit',
     align: 'left',
     size: '800x600',
   });
+});
+
+// The public page renders only what the figure itself holds, so a value left
+// as prefilled must be copied into the figure or it never shows.
+test('placementResult: values left as prefilled are copied into the figure', function () {
+  var result = placementResult(REGISTRY_PICTURE, {
+    caption: 'Registry caption', alt: 'Registry alt', credit: 'Registry credit',
+  });
+  assert.strictEqual(result.caption, 'Registry caption');
+  assert.strictEqual(result.alt, 'Registry alt');
+  assert.strictEqual(result.credit, 'Registry credit');
 });
 
 test('placementResult: a decorative picture resolves alt as explicitly blank', function () {
@@ -151,7 +160,7 @@ test('shortcodeFromResult: fixed order, nulls omitted, blanks written', function
   });
   assert.strictEqual(
     shortcodeFromResult(result),
-    '[figure src="/uploads/x.jpg" caption="" credit="New credit" align="right" size="800x600"]',
+    '[figure src="/uploads/x.jpg" caption="" alt="Registry alt" credit="New credit" align="right" size="800x600"]',
   );
   assert.strictEqual(shortcodeFromResult(null), null);
 });
@@ -206,7 +215,7 @@ test('wire: Insert click chooses, placement edits caption/alt/credit, shortcode 
 
     assert.strictEqual(
       parts.textarea.value,
-      'Before.\n\n[figure src="/uploads/x.jpg" caption="" credit="New credit" align="left" size="800x600"]',
+      'Before.\n\n[figure src="/uploads/x.jpg" caption="" alt="Registry alt" credit="New credit" align="left" size="800x600"]',
     );
     assert.strictEqual(parts.button.disabled, false, 'busy cleared after insert');
     assert.strictEqual(parts.button.textContent, 'Insert Image');
