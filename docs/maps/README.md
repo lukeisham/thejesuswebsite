@@ -14,7 +14,8 @@ map keeps the same frame, grid, key, compass, scale and title.
 | `api/scripts/map-furniture/furniture-scale.js` | Scale-bar maths, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/furniture-graticule.js` | Latitude and longitude lines, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/build-map-furniture.js` | Writes the furniture block into every map SVG |
-| `api/scripts/map-places/map-places.js` | The latitude, longitude and source of every place the art marks and names |
+| `api/scripts/map-places/map-places.js` | The latitude, longitude, source and Pleiades page of every place the art marks and names |
+| `api/scripts/map-places/map-labels.js` | The Pleiades page of every region, water, hill and Jerusalem site the maps name |
 | `api/scripts/map-places/place-on-map.js` | `npm run maps:place`: where a place goes on each map, and the units per km there |
 | `api/scripts/map-places/check-map-places.js` | `npm run maps:check-places`: lists each drawn place that is off its coordinates or has none |
 | `api/scripts/map-places/map-position.js` | Latitude and longitude to viewBox units and back, through `map-geo.js` |
@@ -135,4 +136,6 @@ bounds, size or projection.
 | A row's coordinates come from OpenBible.info for a name the Bible uses, and from Pleiades for the rest; `note` gives the reason for any other choice | One source per kind of place, so a new row agrees with the rest |
 | A place counts as off when it is more than 3 units and more than 1 km from its coordinates | 3 units is the size of a town dot; 1 km is the spread of an ancient site and its sources |
 | The check finds a place as a circle followed, in the same `<g>`, by its name set within four font sizes of it | Region, water and hill labels are not places |
+| Each row in `map-places.js`, and each region, water, hill or Jerusalem label in `map-labels.js`, has its Pleiades page (`pleiades`, or `null` with `pleiadesNote` saying why) and `pleiadesMatch`: `sure`, `likely` or `doubtful` | Pleiades is the gazetteer of ancient places, so its ID ties each name to one place that other sites and datasets also cite |
+| A new label in `map-labels.js` lists the maps that write it | `api/tests/map-labels.test.js` checks each name against the art of those maps |
 

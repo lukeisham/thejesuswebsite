@@ -747,6 +747,8 @@ const FOOTPRINT_EXCEPTIONS = {
   "api/lib/rich-text-document.js host relative.invalid": "a placeholder base that is never requested",
   "frontend/assets/js/cookies.js host eur-lex.europa.eu": "a link shown to the reader",
   "frontend/assets/js/cookies.js host www.legislation.gov.uk": "a link shown to the reader",
+  "api/scripts/map-places/map-places.js host pleiades.stoa.org": "a gazetteer link kept with each place, never requested",
+  "api/scripts/map-places/map-labels.js host pleiades.stoa.org": "a gazetteer link kept with each label, never requested",
   "frontend/assets/js/utils/storage.js storage __storage_test__": "a probe key, removed as soon as it is written",
   "api/scripts/run-lighthouse.js file warm-up.json": "a report in a temporary folder that the same run removes",
 };

@@ -13,6 +13,17 @@ test("every place has coordinates and a source, and no name is used twice", () =
   }
 });
 
+test("every place has a Pleiades page and how sure the match is, or says why it has none", () => {
+  for (const place of MAP_PLACES) {
+    if (place.pleiades === null) {
+      assert.ok(place.pleiadesNote, `${place.name} has no Pleiades entry and no note saying why`);
+    } else {
+      assert.match(place.pleiades, /^https:\/\/pleiades\.stoa\.org\/places\/\d+$/, `${place.name}: not a Pleiades place page`);
+      assert.ok(["sure", "likely", "doubtful"].includes(place.pleiadesMatch), `${place.name} does not say how sure its Pleiades match is`);
+    }
+  }
+});
+
 test("a label finds its place whatever its case or question mark", () => {
   assert.equal(findPlace("JERUSALEM").name, "Jerusalem");
   assert.equal(findPlace("Arimathea?").name, "Arimathea");
