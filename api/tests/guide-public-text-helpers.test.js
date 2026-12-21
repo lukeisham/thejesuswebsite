@@ -270,3 +270,46 @@ describe(`${GUIDE} row 2: manuscript badge`, () => {
     });
   });
 }
+
+// ── Row 6: manuscript names in text runs ────────────────────────
+{
+  const FILES_MS6 = {
+    rich: "frontend/assets/js/utils/rich-text.js",
+    evidence: "frontend/assets/js/evidence-detail.js",
+  };
+  const textsMs6 = () => Object.fromEntries(
+    Object.entries(FILES_MS6).map(([key, rel]) => [key, read(rel)]));
+  // The renderer reads the option, shares one anchor builder with the badge,
+  // and links names before verses; the evidence page fetches and passes the list.
+  const holdsMs6 = (t) =>
+    t.rich.includes("manuscriptNameMatcher(options.manuscripts)") &&
+    t.rich.includes("return manuscriptPageHref(identifier.id);") &&
+    t.rich.includes("const href = manuscriptPageHref(manuscript?.id);") &&
+    t.rich.includes("linkVerseReferences(linkManuscriptNames(") &&
+    t.evidence.includes("getManuscripts(") &&
+    /renderRichText\([^)]*\bmanuscripts,/s.test(t.evidence);
+  const RULE_MS6 = `Rule: ${GUIDE}, row 6: manuscript names in text runs link to their entries.`;
+
+  describe(`${GUIDE} row 6: manuscript names link to their Manuscripts page entries`, () => {
+    test("the scan finds the named files and the rule holds", () => {
+      const t = textsMs6();
+      for (const [key, rel] of Object.entries(FILES_MS6)) {
+        assert.ok(t[key].length > 0, `${rel}:1 is empty. ${RULE_MS6}`);
+      }
+      assert.ok(holdsMs6(t), `${FILES_MS6.rich}:1 or ${FILES_MS6.evidence}:1 breaks the rule. ${RULE_MS6}`);
+    });
+    test("a broken copy is rejected", () => {
+      const t = textsMs6();
+      for (const [key, from, to] of [
+        ["rich", "linkVerseReferences(linkManuscriptNames(", "linkManuscriptNames(linkVerseReferences("],
+        ["rich", "return manuscriptPageHref(identifier.id);", "return `/elsewhere#${identifier.id}`;"],
+        ["evidence", "      manuscripts,\n", ""],
+      ]) {
+        assert.ok(t[key].includes(from),
+          `${FILES_MS6[key]}:1 lacks "${from}", so the fail-proof cannot run. ${RULE_MS6}`);
+        assert.ok(!holdsMs6({ ...t, [key]: t[key].replaceAll(from, to) }),
+          `The check accepted a broken ${FILES_MS6[key]}. ${RULE_MS6}`);
+      }
+    });
+  });
+}

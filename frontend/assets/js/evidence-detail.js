@@ -1,12 +1,14 @@
 /**
  * Evidence detail single-page: read slug, fetch full record, render all sections.
- * It fills the ids of evidence/[slug].html from GET /api/evidence/<slug>.
+ * It fills the ids of evidence/[slug].html from GET /api/evidence/<slug>, and
+ * reads GET /api/manuscripts so manuscript names in the description link to
+ * their Manuscripts page entries.
  * See setup/STYLE_GUIDE/content-patterns.md §9.19 for the picture patterns.
  *
  * @module evidence-detail
  */
 
-import { getEvidenceBySlug } from "./api.js";
+import { getEvidenceBySlug, getManuscripts } from "./api.js";
 import { enhanceEsvVerses } from "./esv_verse.js";
 import { getSegment } from "./utils/router.js";
 import { requireNode } from "./utils/template-nodes.js";
@@ -135,7 +137,19 @@ function renderHero(item) {
   }
 }
 
-function renderDescription(item) {
+// Every published manuscript, page by page. A failed read leaves the names
+// plain rather than holding up the record.
+async function loadPublishedManuscripts() {
+  const manuscripts = [];
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await getManuscripts({ page, limit: 100 });
+    if (error || !Array.isArray(data?.items)) return manuscripts;
+    manuscripts.push(...data.items);
+    if (page >= (data.totalPages || 0)) return manuscripts;
+  }
+}
+
+function renderDescription(item, manuscripts) {
   const body = bodyFromRecord(item, "description");
   if (!body.value) {
     if ($descSection) $descSection.hidden = true;
@@ -148,6 +162,7 @@ function renderDescription(item) {
       identifiers: item.identifiers || [],
       citationStyle: "superscript",
       standardFigures: true,
+      manuscripts,
     });
     // The renderer numbers the description's remaining figures; extracted
     // figures are numbered in the Pictures section.
@@ -378,7 +393,10 @@ async function init() {
 
   showSkeleton();
 
-  const { data, error } = await getEvidenceBySlug(slug);
+  const [{ data, error }, manuscripts] = await Promise.all([
+    getEvidenceBySlug(slug),
+    loadPublishedManuscripts(),
+  ]);
 
   if (error) {
     const is404 =
@@ -417,7 +435,7 @@ async function init() {
     },
     data.image_credit || "",
   );
-  renderDescription({ ...data, description: cleanDescription });
+  renderDescription({ ...data, description: cleanDescription }, manuscripts);
   renderSources(data.mla_sources);
   renderDates(data);
   renderIdentifiersPanel(data.identifiers);

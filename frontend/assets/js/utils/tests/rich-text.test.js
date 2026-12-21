@@ -274,3 +274,35 @@ describe("utils/rich-text verse references (ESV guide row 10)", () => {
     assert.equal(esvLinks(out).length, 0, out);
   });
 });
+
+describe("utils/rich-text manuscript names (Public text helpers row 6)", () => {
+  const manuscripts = [
+    { id: 7, common_name: "Codex Vaticanus", technical_name: "B03" },
+    { id: 8, common_name: null, technical_name: "4Q11" },
+  ];
+
+  test("a published name links same-tab to its entry, beside a verse link", async () => {
+    const { renderRichText } = await import(MODULE);
+    const out = renderRichText(
+      doc(para(text("Exodus 12:46 is in the Codex Vaticanus (c325 AD) and 4Q11."))),
+      { manuscripts },
+    );
+    assert.ok(out.includes('<a href="/resources/manuscripts.html#manuscript-7">Codex Vaticanus</a>'), out);
+    assert.ok(out.includes('<a href="/resources/manuscripts.html#manuscript-8">4Q11</a>'), out);
+    assert.ok(out.includes('href="https://www.esv.org/Exodus+12:46/"'), out);
+    assert.ok(!out.includes('manuscript-7" target'), out);
+  });
+
+  test("a name inside a longer word, a link mark or with no list stays plain", async () => {
+    const { renderRichText } = await import(MODULE);
+    const longer = renderRichText(doc(para(text("See 4Q110."))), { manuscripts });
+    assert.ok(!longer.includes("manuscript-8"), longer);
+    const linked = renderRichText(
+      doc(para(text("Codex Vaticanus", [{ type: "link", href: "https://example.org/" }]))),
+      { manuscripts },
+    );
+    assert.equal((linked.match(/<a /g) || []).length, 1, linked);
+    const none = renderRichText(doc(para(text("Codex Vaticanus"))));
+    assert.ok(!none.includes("<a "), none);
+  });
+});

@@ -3,8 +3,10 @@
  * its plain text and footnote list. The document is the storage contract
  * between the admin editor and this public renderer: no editor library,
  * library HTML or library model reaches the frontend. The detail pages
- * call it for their bodies, footnotes.js reads its footnote list, and
- * verse-links.js links the verses in each text node.
+ * call it for their bodies, footnotes.js reads its footnote list,
+ * verse-links.js links the verses in each text node, and the names of the
+ * published manuscripts a caller passes in link to their Manuscripts page
+ * entries.
  *
  * Every text run, caption, alt text and attribute is escaped here (JS-6).
  * Atomic MLA, identifier and footnote nodes resolve against the linked
@@ -105,6 +107,9 @@ function textOf(value) {
  *   hero picture and body figures can share one sequence.
  * @param {boolean} [options.numberFigures] - Set false where the caller
  *   numbers figures itself (the evidence Pictures section).
+ * @param {Array<object>} [options.manuscripts] - Published manuscripts as
+ *   `GET /api/manuscripts` serves them; each common or technical name that
+ *   text runs contain links to its Manuscripts page entry.
  * @returns {string} Safe HTML string.
  */
 export function renderRichText(document, options = {}) {
@@ -123,6 +128,7 @@ export function renderRichText(document, options = {}) {
       : 1,
     numberFigures: options.numberFigures !== false,
     footnoteNumber: 0,
+    manuscriptNames: manuscriptNameMatcher(options.manuscripts),
   };
   return doc.blocks.map((block) => renderBlock(block, context)).join("");
 }
@@ -223,7 +229,7 @@ function renderInlineNode(node, context) {
   }
   switch (node.type) {
     case "text":
-      return renderTextNode(node);
+      return renderTextNode(node, context);
     case "hardBreak":
     case "hard-break":
       return "<br>";
@@ -274,15 +280,19 @@ function normaliseMarks(node) {
   return marks;
 }
 
-function renderTextNode(node) {
+function renderTextNode(node, context) {
   let html = escapeHTML(textOf(node.text));
   // Wrap inside-out in a fixed order so output is stable whatever order
   // the marks were stored in: link outermost, then highlight, bold, italic.
   const marks = normaliseMarks(node);
   const has = (type) => marks.find((mark) => mark.type === type);
   // A link mark already wraps this text, and a link inside a link is invalid HTML.
-  // A reference split across two text nodes stays plain: each node is linked alone.
-  if (!has("link")) html = linkVerseReferences(html);
+  // A reference or name split across two text nodes stays plain: each node is
+  // linked alone. Manuscript names link first, so verse-links.js leaves the
+  // text inside those links alone.
+  if (!has("link")) {
+    html = linkVerseReferences(linkManuscriptNames(html, context.manuscriptNames));
+  }
   for (const mark of marks) {
     if (!["bold", "italic", "highlight", "link"].includes(mark.type)) {
       warn("unknown mark, dropped", mark.type);
@@ -366,8 +376,48 @@ export function isManuscriptIdentifier(identifier) {
 export function manuscriptEntryHref(identifier) {
   if (!isManuscriptIdentifier(identifier)) return "";
   if (identifier.published_draft !== 1) return "";
-  if (typeof identifier.id !== "number") return "";
-  return `/resources/manuscripts.html#manuscript-${identifier.id}`;
+  return manuscriptPageHref(identifier.id);
+}
+
+// The anchor format is the public contract with manuscriptEntryId in
+// manuscripts.js, which writes the id each entry carries.
+function manuscriptPageHref(id) {
+  if (!Number.isInteger(id)) return "";
+  return `/resources/manuscripts.html#manuscript-${id}`;
+}
+
+// The names to find, longest first so "Codex Sinaiticus" wins over a
+// shorter name inside it. Names are matched in their escaped form because
+// the text they are found in is already escaped. A name counts only where
+// no letter or digit touches either end, so "4Q11" stays plain in "4Q110".
+function manuscriptNameMatcher(manuscripts) {
+  const hrefByName = new Map();
+  for (const manuscript of asArray(manuscripts)) {
+    const href = manuscriptPageHref(manuscript?.id);
+    if (!href) continue;
+    for (const name of [manuscript.common_name, manuscript.technical_name]) {
+      const escaped = escapeHTML(identifierText(name));
+      if (escaped && !hrefByName.has(escaped)) hrefByName.set(escaped, href);
+    }
+  }
+  if (!hrefByName.size) return null;
+  const alternation = [...hrefByName.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+  return {
+    pattern: new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternation})(?![\\p{L}\\p{N}])`, "gu"),
+    hrefByName,
+  };
+}
+
+// Same-tab, like a manuscript badge: the entry is on this site.
+function linkManuscriptNames(html, matcher) {
+  if (!matcher) return html;
+  return html.replace(
+    matcher.pattern,
+    (name) => `<a href="${escapeHTML(matcher.hrefByName.get(name))}">${name}</a>`,
+  );
 }
 
 /**

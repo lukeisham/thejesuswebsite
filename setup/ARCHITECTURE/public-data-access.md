@@ -19,7 +19,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
 | `getCollectionBySlug` | `export` | Collections |
 | `getResources` | `export` | About and resources pages |
-| `getManuscripts` | `export` | Resource records |
+| `getManuscripts` | `export` | Evidence and challenge pages, Resource records |
 | `getWikipediaArticles` | `export` | Wikipedia list |
 | `search` | `export` | Public search page |
 | `getTimelineNodes` | `export` | Timeline |
