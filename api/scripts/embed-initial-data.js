@@ -12,6 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const db = require("../config");
 const { getTimelineNodes } = require("../models/timeline.model");
+const { escapeHTML } = require("../lib/escape-html");
 
 const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
 
@@ -201,15 +202,32 @@ function queryMapForKey(mapKey) {
 // ── HTML injection ────────────────────────────────────────────────────────────
 
 /**
- * Remove the blocks of an earlier run, so that a second run does not add a copy.
- * The match ends at the first </script>, so the data in a block must hold none
- * (safeJsonStringify).
+ * Remove the blocks and preload links of an earlier run, so that a second run
+ * does not add a copy. The match ends at the first </script>, so the data in a
+ * block must hold none (safeJsonStringify).
  */
 function removeExistingBlocks(html) {
-  return html.replace(
-    /<script\s+type="application\/json"\s+id="[^"]*">[\s\S]*?<\/script>\s*/g,
-    "",
-  );
+  return html
+    .replace(
+      /<script\s+type="application\/json"\s+id="[^"]*">[\s\S]*?<\/script>\s*/g,
+      "",
+    )
+    .replace(/<link\s+rel="preload"\s+as="image"[^>]*\sdata-embedded-preload[^>]*>\s*/g, "");
+}
+
+/**
+ * Add a preload for the map picture to <head>, so the browser starts it with the
+ * HTML rather than after the module chain sets #map-image src. The href is the
+ * same image_path that maps-render.js assigns (guide: maps.md row 9).
+ *
+ * @param {string} html
+ * @param {string} imagePath - The stored image_path, with its ?v= query.
+ * @returns {string}
+ */
+function injectImagePreload(html, imagePath) {
+  const link = `<link rel="preload" as="image" href="${escapeHTML(imagePath)}" fetchpriority="high" data-embedded-preload />\n`;
+  // A function, so that a `$` in the path is not read as a replacement pattern.
+  return html.replace("</head>", () => link + "</head>");
 }
 
 /**
@@ -262,6 +280,7 @@ function main() {
     let html = fs.readFileSync(filePath, "utf8");
     html = removeExistingBlocks(html);
     html = injectBlock(html, page.scriptId, data);
+    if (data.image_path) html = injectImagePreload(html, data.image_path);
     fs.writeFileSync(filePath, html, "utf8");
 
     const itemCount = Array.isArray(data)
@@ -282,5 +301,6 @@ module.exports = {
   PAGES,
   removeExistingBlocks,
   injectBlock,
+  injectImagePreload,
   safeJsonStringify,
 };

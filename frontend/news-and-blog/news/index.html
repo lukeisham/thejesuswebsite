@@ -75,6 +75,8 @@
             href="/assets/images/feather-sprite.svg"
             fetchpriority="high"
         />
+        <!-- Starts the first list request before the module chain runs. The href must equal the first getNewsArticles call in news-list.js, or the data is fetched twice (guide row 7). No cache header is set on it: the list revalidates on every load. -->
+        <link rel="preload" as="fetch" crossorigin="anonymous" href="/api/news-articles?page=1&limit=20" />
     </head>
     <body>
         <header class="sr-only">

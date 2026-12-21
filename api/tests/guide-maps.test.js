@@ -405,3 +405,68 @@ describe(`${GUIDE} row 6: the map tooltip is fixed and outside #map-viewport`, (
     });
   });
 }
+
+// ── Row 9: the map picture is preloaded and not lazy ─────────────────────────
+{
+  const { imgTags, sourceFiles } = require("./helpers/images");
+
+  const EMBED = "api/scripts/embed-initial-data.js";
+  const RENDER = "frontend/assets/js/maps/maps-render.js";
+
+  // Zoom pages keep loading="lazy" on their map picture. They are not converted
+  // yet, so the test lists them and fails when one is fixed and still listed.
+  const KNOWN_LAZY_MAP_PAGES = {
+    "frontend/evidence/maps/jerusalem/zoom-jerusalem.html": "zoom page, map picture still lazy",
+    "frontend/evidence/maps/galilee/zoom-galilee.html": "zoom page, map picture still lazy",
+    "frontend/evidence/maps/judea/zoom-judea.html": "zoom page, map picture still lazy",
+    "frontend/evidence/maps/levant/zoom-levant.html": "zoom page, map picture still lazy",
+    "frontend/evidence/maps/roman-empire/zoom-roman-empire.html": "zoom page, map picture still lazy",
+  };
+
+  const MAP_IMAGE = /\sid="map-image"/;
+
+  describe(`${GUIDE} row 9: the map picture is not lazy and is preloaded from image_path`, () => {
+    const mapPages = sourceFiles.filter(
+      (file) => file.startsWith("frontend/evidence/maps/") && file.endsWith(".html") && read(file).includes('id="map-viewport"'),
+    );
+
+    test("finds the map pages", () => {
+      assert.ok(mapPages.length >= 6, `${GUIDE} row 9: found ${mapPages.length} map pages, expected at least six.`);
+    });
+
+    for (const page of mapPages) {
+      const known = page in KNOWN_LAZY_MAP_PAGES;
+
+      test(`${page} has no loading="lazy" on #map-image and has fetchpriority="high"`, () => {
+        const [image] = imgTags(page).filter(({ tag }) => MAP_IMAGE.test(tag));
+        assert.ok(image, `${GUIDE} row 9: ${page} has no #map-image.`);
+        const lazy = /loading="lazy"/.test(image.tag);
+        if (known) {
+          assert.ok(lazy, `${GUIDE} row 9: ${page} is no longer lazy. Remove it from KNOWN_LAZY_MAP_PAGES.`);
+          return;
+        }
+        assert.ok(
+          !lazy && /fetchpriority="high"/.test(image.tag),
+          `${page}:${image.line} map picture is lazy or lacks fetchpriority="high". Rule: ${GUIDE}, row 9.`,
+        );
+      });
+    }
+
+    test("embed-initial-data.js writes the preload from the stored image_path", () => {
+      const text = blankComments(read(EMBED));
+      assert.match(
+        text,
+        /if\s*\(\s*data\.image_path\s*\)\s*html\s*=\s*injectImagePreload\(\s*html\s*,\s*data\.image_path\s*\)/,
+        `${GUIDE} row 9: ${EMBED} does not inject the map preload from data.image_path. Rule: ${GUIDE}, row 9.`,
+      );
+    });
+
+    test("maps-render.js assigns the same image_path as the picture src", () => {
+      assert.match(
+        blankComments(read(RENDER)),
+        /mapImageEl\.src\s*=\s*map\.image_path\s*\|\|\s*""/,
+        `${GUIDE} row 9: ${RENDER} no longer sets mapImageEl.src from map.image_path. The preload would fetch another address. Rule: ${GUIDE}, row 9.`,
+      );
+    });
+  });
+}
