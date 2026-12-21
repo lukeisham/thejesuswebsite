@@ -18,7 +18,7 @@ const PLACE_MAP_KEY_SET = new Set(PLACE_MAP_KEYS);
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, list_key, resource_title, resource_url, resource_description, pleiades_number, map_keys, sort_order, published_draft, in_holding_pen, item_type, evidence_id';
+const ALL_COLUMNS = 'id, list_key, resource_title, resource_url, resource_description, biblical_name, pleiades_number, map_keys, sort_order, published_draft, in_holding_pen, item_type, evidence_id';
 
 // Valid resource list keys as defined in schema.
 const VALID_LIST_KEYS = [
@@ -47,6 +47,7 @@ const WRITABLE_COLUMNS = [
     'resource_title',
     'resource_url',
     'resource_description',
+    'biblical_name',
     'pleiades_number',
     'map_keys',
     'sort_order',
@@ -161,6 +162,7 @@ function getPlaces(filters = {}) {
             resource_title: evidenceRow.resource_title,
             resource_url: null,
             resource_description: null,
+            biblical_name: null,
             pleiades_number: evidenceRow.pleiades_number,
             map_keys: mergePlaceMapKeys(evidenceRow.map_keys),
             sort_order: null,

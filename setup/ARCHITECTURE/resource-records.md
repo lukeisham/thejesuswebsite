@@ -6,7 +6,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, `pleiades_number`, `map_keys` and `external_url` | `route` | Signed-in admin |
+| Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, `biblical_name`, `pleiades_number`, `map_keys` and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
@@ -19,7 +19,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `api/routes/resources.js`, `api/routes/identifiers.js`, `api/routes/manuscripts.js` | `export` | API wiring |
 | `GET /resources` | `route` | Public data access |
-| `GET /resources` Places fields `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
+| `GET /resources` Places fields `biblical_name`, `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
 | `GET /resources` verse fields `primary_verse` and `secondary_verse` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |

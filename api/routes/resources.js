@@ -30,7 +30,12 @@ function isInvalidItemTypeError(error) {
 // that the admin checkboxes and places.js use. A drift lets the API accept a key
 // that no Places filter can select.
 function validatePlaceFields(req, res) {
-  const { pleiades_number: number, map_keys: mapKeys } = req.body;
+  const { biblical_name: name, pleiades_number: number, map_keys: mapKeys } = req.body;
+  if (name !== undefined && name !== null && typeof name !== "string") {
+    sendValidationError(res, "biblical_name", ERRORS.INVALID_BIBLICAL_NAME);
+    return false;
+  }
+
   if (
     number !== undefined &&
     number !== null &&

@@ -86,6 +86,8 @@
 .places-table thead th {
   background: var(--bg-surface-alt);
   font-weight: var(--font-weight-semibold);
+  /* A narrow screen scrolls the table instead of splitting a heading word. */
+  overflow-wrap: normal;
 }
 
 .places-table tbody th {

@@ -109,6 +109,9 @@ function buildPlaceRow(record) {
     titleCell.textContent = title;
   }
 
+  const biblicalCell = document.createElement("td");
+  biblicalCell.textContent = textValue(record.biblical_name) || "—";
+
   const numberCell = document.createElement("td");
   const number = textValue(record.pleiades_number);
   if (!number) {
@@ -124,7 +127,7 @@ function buildPlaceRow(record) {
 
   const mapCell = document.createElement("td");
   appendMapList(mapCell, record);
-  row.append(titleCell, numberCell, mapCell);
+  row.append(titleCell, biblicalCell, numberCell, mapCell);
   return row;
 }
 

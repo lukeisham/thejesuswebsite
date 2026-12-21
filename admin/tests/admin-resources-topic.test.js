@@ -159,18 +159,25 @@ test("Places rows render and save the Pleiades number and exactly five map choic
   const page = await loadPage([{
     ...saved,
     resource_title: "Jerusalem",
+    biblical_name: "Zion",
     pleiades_number: "12345",
     map_keys: "judea,jerusalem",
   }], "places");
   const firstEditor = page.placeEditor();
   assert.equal(firstEditor.pleiades.value, "12345");
+  assert.equal(
+    firstEditor.pleiades.parent.children.find((child) => child.className?.includes("res-biblical-name")).value,
+    "Zion",
+  );
   assert.deepEqual(firstEditor.maps.map((checkbox) => checkbox.value), [
     "roman-empire", "levant", "judea", "galilee", "jerusalem",
   ]);
   assert.deepEqual(firstEditor.maps.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value), [
     "judea", "jerusalem",
   ]);
-  const pleiadesLabel = firstEditor.pleiades.parent.children.find((child) => child.tag === "label");
+  const pleiadesLabel = firstEditor.pleiades.parent.children.find(
+    (child) => child.tag === "label" && child.attributes.for === firstEditor.pleiades.id,
+  );
   assert.equal(pleiadesLabel.textContent, "Pleiades number");
   assert.equal(pleiadesLabel.attributes.for, firstEditor.pleiades.id);
   assert.equal(firstEditor.fieldset.children[0].textContent, "Maps");
@@ -183,6 +190,8 @@ test("Places rows render and save the Pleiades number and exactly five map choic
 
   const put = page.calls.find((call) => call.method === "put");
   const post = page.calls.find((call) => call.method === "post" && call.url === "/resources");
+  assert.equal(put.body.biblical_name, "Zion");
+  assert.equal(post.body.biblical_name, null);
   assert.equal(put.body.pleiades_number, "67890");
   assert.equal(put.body.map_keys, "levant,galilee");
   assert.equal(post.body.pleiades_number, null);
@@ -197,6 +206,7 @@ test("non-Places rows omit Places fields from POST and PUT", async () => {
   const saves = page.calls.filter((call) => call.method === "put" || call.url === "/resources");
   assert.equal(saves.length, 2);
   saves.forEach((call) => {
+    assert.ok(!("biblical_name" in call.body));
     assert.ok(!("pleiades_number" in call.body));
     assert.ok(!("map_keys" in call.body));
   });

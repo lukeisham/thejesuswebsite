@@ -437,6 +437,8 @@
           const pleiadesInput = row.querySelector(".res-pleiades-number");
           const mapCheckboxes = row.querySelectorAll(".res-map-key");
           res.pleiades_number = pleiadesInput ? pleiadesInput.value.trim() || null : null;
+          const biblicalInput = row.querySelector(".res-biblical-name");
+          res.biblical_name = biblicalInput ? biblicalInput.value.trim() || null : null;
           res.map_keys = Array.from(mapCheckboxes)
             .filter(function (checkbox) { return checkbox.checked; })
             .map(function (checkbox) { return checkbox.value; })
@@ -479,6 +481,7 @@
           sort_order: r.sort_order,
         };
         if (currentListKey === "places" && r.item_type !== "subheading") {
+          payload.biblical_name = r.biblical_name || null;
           payload.pleiades_number = r.pleiades_number || null;
           payload.map_keys = r.map_keys || "";
         }
@@ -538,8 +541,9 @@
     titleInput.className = "admin-input res-title";
     titleInput.spellcheck = true;
     titleInput.value = r.resource_title || "";
-    titleInput.placeholder = isSubheading ? "Subheading" : "Title";
-    titleInput.setAttribute("aria-label", isSubheading ? "Subheading text" : "Resource title");
+    const titleName = currentListKey === "places" ? "Popular / Modern name" : null;
+    titleInput.placeholder = isSubheading ? "Subheading" : titleName || "Title";
+    titleInput.setAttribute("aria-label", isSubheading ? "Subheading text" : titleName || "Resource title");
     fields.appendChild(titleInput);
 
     let urlInput = null;
@@ -564,6 +568,18 @@
       fields.appendChild(descInput);
 
       if (currentListKey === "places") {
+        const biblicalLabel = document.createElement("label");
+        const biblicalInput = document.createElement("input");
+        const biblicalInputId = "biblical-name-" + r.id;
+        biblicalLabel.setAttribute("for", biblicalInputId);
+        biblicalLabel.textContent = "Biblical name";
+        biblicalInput.id = biblicalInputId;
+        biblicalInput.type = "text";
+        biblicalInput.className = "admin-input res-biblical-name";
+        biblicalInput.spellcheck = true;
+        biblicalInput.value = r.biblical_name || "";
+        fields.append(biblicalLabel, biblicalInput);
+
         const pleiadesLabel = document.createElement("label");
         const pleiadesInput = document.createElement("input");
         const pleiadesInputId = "pleiades-number-" + r.id;
@@ -662,6 +678,11 @@
     });
 
     if (currentListKey === "places" && !isSubheading) {
+      const biblicalInput = row.querySelector(".res-biblical-name");
+      biblicalInput.addEventListener("input", function () {
+        r.biblical_name = biblicalInput.value.trim() || null;
+        isDirty = true;
+      });
       const pleiadesInput = row.querySelector(".res-pleiades-number");
       pleiadesInput.addEventListener("input", function () {
         r.pleiades_number = pleiadesInput.value.trim() || null;

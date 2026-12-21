@@ -565,6 +565,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  INVALID_BIBLICAL_NAME: {
+    code: "E-INPUT-062",
+    category: 1,
+    httpStatus: 400,
+    message: "The biblical name must be text.",
+    detail: "The biblical_name field must be a string or null. The context field names the field.",
+    severity: "error",
+  },
+
   INVALID_PLEIADES_NUMBER: {
     code: "E-INPUT-059",
     category: 1,

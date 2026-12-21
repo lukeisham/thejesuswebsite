@@ -366,8 +366,9 @@ CREATE TABLE resources (
     resource_title       TEXT NOT NULL,
     resource_url         TEXT,
     resource_description TEXT,
-    -- resource.model.js reads these; migration 069 adds and backfills the same fields.
-    -- A mismatch leaves upgraded Places lists without their numbers or map filters.
+    -- resource.model.js reads these three; migrations 069 and 070 add the same
+    -- fields. A mismatch breaks the Places list on an upgraded database.
+    biblical_name        TEXT,
     pleiades_number      TEXT,
     map_keys             TEXT,
     sort_order           INTEGER,
