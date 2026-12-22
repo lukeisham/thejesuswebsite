@@ -1110,9 +1110,9 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 **Date:** 2026-12-22
 
 ### Manual checks
-- [ ] Chrome: `teh recieve` in an essay title and body shows a red underline and right-click suggestions
-- [ ] Chrome: `organisation` is not underlined and `organization` is
-- [ ] Safari: the same underline appears
-- [ ] A slug, keyword and URL box shows no underline
-- [ ] A saved record that holds a misspelling shows the underline on load or on focus
+- [x] Chrome: `teh recieve` in an essay title and body shows a red underline and right-click suggestions (22 Dec 2026)
+- [ ] Chrome: `organisation` is not underlined and `organization` is — 22 Dec 2026: neither is underlined; the Mac checker accepts both.
+- [x] Safari: the same underline appears (Luke, 22 Dec 2026, blog body)
+- [x] A slug, keyword and URL box shows no underline (22 Dec 2026)
+- [ ] A saved record that holds a misspelling shows the underline on load or on focus — 22 Dec 2026: it does not in Chrome; the underline shows after an edit.
 
