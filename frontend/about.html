@@ -237,10 +237,24 @@
                         cookie notification toast is shown to all first-time
                         visitors (it is common practice to show the cookie
                         acceptance notice regardless of the user's geographic
-                        origin). The website uses local cookies to track page
-                        view analytics, but beyond raw page view statistics, no
-                        individual data is collected or stored. Donations can be
-                        made anonymously via a third-party provider.
+                        origin).
+                    </p>
+                    <!-- Describes what POST /analytics stores (api/routes/analytics.js), how long
+                         api/lib/analytics-retention.js keeps it and what the Decline button stops.
+                         Change this text when one of those changes, or visitors are misled. -->
+                    <p>
+                        The website records each page view: the page, the time,
+                        the link you came from (including any search words in
+                        it), your browser and device details, and your country.
+                        A random code links the page views made in one browser
+                        tab. We delete these records after 365 days. We do not
+                        store your name or IP address with them. If you select
+                        Decline on the cookie notice, we do not record your
+                        visits.
+                    </p>
+                    <p>
+                        Donations can be made anonymously via a third-party
+                        provider.
                     </p>
                 </section>
 

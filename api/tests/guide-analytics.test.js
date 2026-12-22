@@ -622,3 +622,19 @@ describe(`${GUIDE} row 13: the stored user agent is capped`, () => {
     );
   });
 });
+
+// ── Row 14: the privacy notice states the retention period ───────────────────
+
+// Only the period is text-searchable. The list of fields is read by hand.
+describe(`${GUIDE} row 14: the privacy notice states the retention period`, () => {
+  test("about.html names RETENTION_DAYS", () => {
+    const days = code("api/lib/analytics-retention.js").match(/const RETENTION_DAYS = (\d+);/);
+    assert.ok(days, `api/lib/analytics-retention.js:1 has no RETENTION_DAYS. Rule: ${GUIDE}, row 14.`);
+    assert.match(
+      code("frontend/about.html"),
+      new RegExp(`delete\\s+these\\s+records\\s+after\\s+${days[1]}\\s+days`),
+      `frontend/about.html:1 does not say that records are deleted after ${days[1]} days. ` +
+        `Rule: ${GUIDE}, Cross-module behaviour row 14.`
+    );
+  });
+});
