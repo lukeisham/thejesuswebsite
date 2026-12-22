@@ -15,27 +15,33 @@
 
 <!-- Add or remove groups as needed. Order by dependency. Number the groups 2.1, 2.2, … in order. -->
 
-### 2.1 <Group — e.g. Database>
+### 2.1 Decisions first
+
+<!-- One task per choice that only Luke can make. A task that depends on it says so. Delete the group if no decision is open. -->
+
+- [ ] **Decide <question>** — the options, the recommended one, and the tasks that wait for the answer. File: `setup/Decisions_log.md`
+
+### 2.2 <Group — e.g. Database>
 
 - [ ] **<Verb> <thing>** — one sentence. File: `path/to/file.ext`
 - [ ] **<Verb> <thing>** — one sentence. File: `path/to/file.ext`
 
-### 2.2 <Group — e.g. API>
+### 2.3 <Group — e.g. API>
 
 - [ ] **<Verb> <thing>** — one sentence. File: `path/to/file.ext`
 
-### 2.3 <Group — e.g. Frontend>
+### 2.4 <Group — e.g. Frontend>
 
 - [ ] **<Verb> <thing>** — one sentence. File: `path/to/file.ext`
 - [ ] **Register `<new page>` with the sitemap generator** — a new HTML page only. `deploy.sh` rebuilds `frontend/sitemap.xml` from this script, so never edit the XML. File: `api/scripts/generate-sitemap.js`
 
-### 2.4 Core Rules pass
+### 2.5 Core Rules pass
 
-<!-- One task per file marked "modified" in the Per-file rule check table. Delete the group if the plan modifies no existing file. -->
+<!-- One task for all files. Section 4 names them, so do not repeat one task for each file. Delete the group if the plan modifies no existing file. -->
 
-- [ ] **Bring `<modified file>` into line with the Core Rules** — apply the Touch rule and CORE-5 steps 1–4 to the whole file. Run `node setup/scripts/check-architecture-docs.js --touched` and compare each guide it lists with the file. Name the file in the final reply if you added a connection comment, a guide row, or a fix from CORE-5 step 4. File: `path/to/file.ext`
+- [ ] **Bring each modified file into line with the Core Rules** — for every file marked `modified` in section 4, apply the Touch rule and CORE-5 steps 1–4 to the whole file. Then run `node setup/scripts/check-architecture-docs.js --touched` and compare each guide it lists with those files. In the final reply, name each file where you added a connection comment, a guide row, or a fix from CORE-5 step 4. Files: section 4
 
-### 2.5 Guides and guide tests
+### 2.6 Guides and guide tests
 
 <!-- One task per guide the plan edits (including its CORE-6 purpose statement), one per guide test file the plan adds or updates (TEST-10), and one for the MOD-7 step that is due. A guide the plan touches keeps its present shape until a MOD-7 step is due: give it only that step, not a full conversion (progressive review), unless Luke approved the conversion in the Decisions log. Delete the group if the plan touches no guide, guide rule or guide test. -->
 
@@ -45,13 +51,13 @@
 - [ ] **Add `<module>` to `modules.json`** — the module's name, one layer from 1 to 4 (MOD-8), its guide path, and every file it owns (MOD-6). A module uses only modules in its own layer or a lower one. File: `setup/ARCHITECTURE/modules.json`
 - [ ] **Write the module guide `<guide>` in the four-part shape** — `## 1. Receives`, `## 2. Exposes`, `## 3. Uses` and `## 4. Cross-module behaviour`, with the intent as the first paragraph under the title (CORE-3, CORE-6). Write each part from the code as it is now. File: `setup/ARCHITECTURE/<guide>.md`
 
-### 2.6 Close out
+### 2.7 Close out
 
 <!-- Only when this plan's goal is to fix rows already in the issue log. Delete the group otherwise. -->
 
 - [ ] **Resolve issue row `<#>`** — once the fix is verified, change only that row's `Status` cell to `resolved`, by script, in the file that holds it. File: `setup/ISSUES/issues.md` or its archive
 
-### 2.7 Deploy & verify
+### 2.8 Deploy & verify
 
 <!-- Verification is a three-tier ladder. Tiers are CUMULATIVE, not alternatives:
      pick the highest tier this plan reaches, and include every tier at or below it.
@@ -71,13 +77,13 @@ Tier 3 supersedes Tier 2 *for the same page*, but a plan touching both public an
 
 - [ ] **Tier 1 — Smoke test** — run the automated test suite for each area changed (`cd api && npm test` also runs the guide tests) plus a targeted check that exercises the changed behaviour: curl the affected API route and assert the response shape, run a migration against a copy, or execute the script and inspect its output.
 - [ ] **Tier 2 — Browser check (local)** — verify in the Claude Browser pane against the local dev server, **before** the push task below. Follow the **Tier 2 playbook**. Pages: `/<page>`.
-- [ ] **Push to GitHub** — stage, commit, and push the completed work. Run `git add -p`, `git commit -m "<feature name>"`, `git push`.
+- [ ] **Push to GitHub** — stage each changed file by name, commit and push. Run `git add <path> …`, `git commit -m "<feature name>"`, `git push`. Never add `setup/PLANS/` or `setup/ISSUES/`: git ignores them. Do not use `git add -p`, which waits for keyboard input.
 - [ ] **Tier 3 — Chrome check (live, needs your sign-in)** — verify on the deployed site in the user's real Chrome. Follow the **Tier 3 playbook**. Pages: `https://thejesuswebsite.org/<page>`. <!-- If this touches /admin/, say so here: the page needs passkey auth and the user must sign in mid-test. -->
 
 <!-- Non-Claude agents (e.g. DeepSeek in Zed) cannot run Tiers 2–3: leave the box unchecked,
      annotate "Deferred to Claude in Chrome: <reason>", and do not move the plan to Completed/. -->
 
-### 2.8 Tier 2 playbook — local browser check
+### 2.9 Tier 2 playbook — local browser check
 
 <!-- Keep verbatim in plans with a Tier 2 task; delete otherwise. -->
 
@@ -88,7 +94,7 @@ Tier 3 supersedes Tier 2 *for the same page*, but a plan touching both public an
 5. If `preview_start` times out, fix the server/URL and call `preview_start` again fresh — don't salvage a half-initialized pane with `navigate`.
 6. **Front the tab before asserting on rendered DOM.** Diagram/canvas pages (timeline, arbor, maps) build their DOM inside `batchWrite()` (`frontend/assets/js/utils/dom.js`), which schedules the write via `requestAnimationFrame` — browsers throttle rAF to near-zero in a backgrounded or hidden tab, so the page can sit in its pre-render state indefinitely even though nothing is wrong. Confirm the tab is actually visible (`tabs_select`, or check `document.visibilityState !== "hidden"` via `javascript_tool`) before treating "nothing rendered yet" as a bug.
 
-### 2.9 Tier 3 playbook — live check in real Chrome
+### 2.10 Tier 3 playbook — live check in real Chrome
 
 <!-- Keep verbatim in plans with a Tier 3 task; delete otherwise. -->
 
@@ -150,7 +156,7 @@ Anything that isn't obvious — edge cases, constraints, ordering dependencies.
 1. **Edit markdown by script, never by hand.** Use a short Python script that parses the file, changes only the intended text, and rewrites it. Imprecise hand edits have spliced stray and duplicated tags into files in this codebase.
 2. **Mark progress.** As each task is implemented and verified, change `- [ ]` to `- [x]`.
 3. **Log new issues.** Add rows to `setup/ISSUES/issues.md` only for problems discovered while generating or implementing this plan. Never log the problem this plan exists to fix. That is its goal.
-4. **Resolve existing issues.** If this plan fixes rows already in the log, find each row in `setup/ISSUES/issues.md` or in the archive `setup/ISSUES/Issues_<first>_to_<last>.md` whose range covers its number. An archived row can still be open. Change only that row's `Status` cell to `resolved` once the fix is verified (task 2.6).
+4. **Resolve existing issues.** If this plan fixes rows already in the log, find each row in `setup/ISSUES/issues.md` or in the archive `setup/ISSUES/Issues_<first>_to_<last>.md` whose range covers its number. An archived row can still be open. Change only that row's `Status` cell to `resolved` once the fix is verified (task 2.7).
 5. **Audit what shipped.** Before completion, confirm that every file in Files touched exists with its planned content, not a stub or a placeholder. A missing or smaller-than-planned file keeps the plan in `PLANS/New/`, with a note that names the gap.
 6. **Complete the plan.** When every box is ticked and the audit passes, change **Status** to `✅ Completed` and move this file to `setup/PLANS/Completed/`. Until then it stays in `setup/PLANS/New/`.
-7. **Push everything last.** The code, any `setup/ISSUES/issues.md` update, and this plan file's edits and move go in the same push as the Deploy & verify group. Nothing is done until it is pushed.
+7. **Push the work.** The code, guides and checklist are not done until they are pushed. This plan file and the issue log stay local, because git ignores them.

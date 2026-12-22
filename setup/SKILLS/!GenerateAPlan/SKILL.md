@@ -25,6 +25,9 @@ template wins for plan content.
    one or two short questions before you read anything else. Do not guess the scope.
 2. List `setup/PLANS/New/`. If a plan for the same feature exists, tell Luke and ask whether
    to extend it or write a new one.
+3. Compare the work with each other open plan in that folder: shared files, tables, error
+   codes and migration numbers. For each overlap, say in Notes which plan goes first and add a
+   task that reads the shared files again before it changes them.
 
 ---
 
@@ -38,8 +41,8 @@ template wins for plan content.
 | `setup/ARCHITECTURE/Website_guide.md` | The edge of the website, the layers and the app laws. A plan must obey them. |
 | `setup/ARCHITECTURE/modules.json` | The module list: each module's layer (MOD-8), guide and owned files. A new module must fit it. |
 | `setup/ARCHITECTURE/INDEX.md` | Lists the subsystem guides. |
-| `database/schema.sql` | Tables, columns, constraints and foreign keys. |
-| `setup/Decisions_log.md` | A plan must not undo a logged decision. Search it for every file and rule the plan touches (CORE-4). |
+| `database/schema.sql` | Tables, columns, constraints and foreign keys. Read the tables that the plan touches. |
+| `setup/Decisions_log.md` | A plan must not undo a logged decision. Do not read it whole: search it for every file and rule the plan touches (CORE-4). |
 | `setup/plan_template.md` | The plan's structure and its fixed text. |
 
 ### 1.2 Read when the plan touches them
@@ -72,11 +75,11 @@ Fill every section of the template, in its order:
 
 1. **Purpose statement** — the first paragraph under the title: what the plan delivers and
    why, in 40 words or fewer (CORE-6, DOC-1). Other sections call it the plan's *goal*.
-2. **Header fields** — module, date, **Status** `Drafting`, and **Live site**. Take the live
+2. **Header fields** — module, date, **Status** `Drafting` (Step 6 sets the final value), and **Live site**. Take the live
    origin from the codebase (`api/config/load-env.js`, `frontend/assets/js/utils/site-meta.js`:
    `https://thejesuswebsite.org`), never from the wording of the request or a bug report.
 3. **Coding rules to keep in mind** — the rule IDs that this plan's work could break.
-4. **Tasks** — grouped by layer in dependency order. See 2.3 and 2.4.
+4. **Tasks** — grouped by layer in dependency order, after any open decisions. See 2.3 and 2.4.
 5. **Files touched** — every file created or modified, marked `created` or `modified`.
 6. **Per-file rule check** — one row per file in Files touched. See 2.5.
 7. **Guide tests** — see 2.6.
@@ -84,22 +87,27 @@ Fill every section of the template, in its order:
    `setup/ARCHITECTURE/server-core.md`.
 9. **Notes** — edge cases, constraints and ordering dependencies.
 10. **Completion Protocol** — keep the template's text. Add the issue-resolving task from
-    Step 6.2 if it applies.
+    Step 5.2 if it applies.
 
 ### 2.3 Task writing rules
 
 - One file or one clearly scoped change per task (SR-1). Never bundle unrelated changes.
 - Dependency order: nothing depends on a later task.
 - Start each title with an imperative verb: `Add`, `Create`, `Update`, `Extend`, `Write`.
-- Name the actual file path in every task.
-- **Automated tests.** If the plan touches a `.js` file in `api/`, `admin/` or `mcp-server/`,
+- Name the actual file path in every task. The Core Rules pass task is the one exception.
+- **Open decisions.** Each choice that only Luke can make gets a task in the Decisions first
+  group, with the options and your recommendation. Never write a task that assumes the answer
+  without saying that it waits for it. Leave the group out if no decision is open.
+- **Automated tests.** If the plan touches a `.js` file in `api/`, `admin/`, `frontend/` or
+  `mcp-server/`,
   add at least one task that creates or updates its test file. If no test is needed, say why
   in Notes.
 - **New HTML page.** Add a task that registers it with the sitemap generator,
   `api/scripts/generate-sitemap.js` (a static page goes in `SECTION_PAGES`). Never edit
   `frontend/sitemap.xml` by hand: `deploy.sh` regenerates it from that script.
-- **Core Rules pass group.** After the implementation groups, add one task for each file
-  marked `modified` in the Per-file rule check. Use the template's task text.
+- **Core Rules pass group.** After the implementation groups, keep the template's one task. It
+  covers every file marked `modified` in the Per-file rule check. Do not write one task for
+  each file.
 - **Guides and guide tests group.** Beside the Core Rules pass, add one task for each guide
   that the plan edits and one for each guide test file that it adds or updates. Leave the
   group out if the Guide tests section says "None".
@@ -112,7 +120,7 @@ Fill every section of the template, in its order:
   not a full conversion, unless Luke has approved the conversion in `setup/Decisions_log.md`
   (MOD-7, D-086).
 - **Close out group.** Just before Deploy & verify, add the issue-resolving task from Step
-  6.2, if any.
+  5.2, if any.
 
 ### 2.4 Deploy & verify group (always last)
 
@@ -130,7 +138,7 @@ and keep only the tasks and playbook blocks for those tiers. Do not paraphrase t
 
 | Kind of file | What its row needs |
 | :-- | :-- |
-| Modified file | The rule IDs that the change can break, plus Touch rule + CORE-5 steps 1–4, and a task in the Core Rules pass group. |
+| Modified file | The rule IDs that the change can break, plus Touch rule + CORE-5 steps 1–4. |
 | Modified doc (guide, style guide, README) | The above, plus its purpose statement in its CORE-6 cap. A guide or guide rule also gets the one MOD-7 step that is due. |
 | Created file | The rule IDs that apply. It meets the Core Rules from the first commit. |
 
@@ -159,14 +167,7 @@ Never plan an exception or a wider pattern only to make a red test pass (AG-4).
 
 ---
 
-## Step 3 — Check the sitemap
-
-If the plan adds a new HTML page, confirm that Step 2 has a task to register it in
-`api/scripts/generate-sitemap.js`. Do not edit `frontend/sitemap.xml`.
-
----
-
-## Step 4 — Create a validation checklist
+## Step 3 — Create a validation checklist
 
 Save it at `setup/CHECKLISTS/<module-name>_tests.md` (for example `frontend_tests.md` or
 `api_tests.md`). If the file exists, append a section. Never overwrite it. These are manual
@@ -182,28 +183,29 @@ checks. Automated tests are tasks in the plan.
 
 ### Code-review checks
 - [ ] <Rule ID> — <check description>
-- [ ] Touch rule + CORE-5 — `<modified file>`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `<guide test file>`: fails with the rule, file, line and guide path; exceptions are named with a reason
 ```
 
-Write one Touch rule + CORE-5 line for each `modified` file, and one TEST-10 line for each
+Write one Touch rule + CORE-5 line for the whole plan, and one TEST-10 line for each
 guide test file. Leave out the TEST-10 line if the plan has no guide test.
 
 ---
 
-## Step 5 — Check the plan
+## Step 4 — Check the plan
 
-Check every file you wrote in Steps 2–4. Fix what you find in those files. Note problems in
-other files for Step 6. Do not fix them.
+Check every file you wrote in Steps 2 and 3. Fix what you find in those files. Note problems in
+other files for Step 5. Do not fix them.
 
 | Area | Check |
 | :-- | :-- |
 | Purpose | The first paragraph under the title is 40 words or fewer and states the intent, not the how. |
 | Live site | The header has the field, and every URL in the plan uses `https://thejesuswebsite.org`. |
-| Tasks | Every task names a file path. Every file in Files touched has a task, except config files changed as a side effect (`package.json`, `.env`). The order respects dependencies. No task bundles unrelated changes. |
+| Tasks | Every task but the Core Rules pass names a file path. Every file in Files touched has a task, except config files changed as a side effect (`package.json`, `.env`). The order respects dependencies. No task bundles unrelated changes. |
 | Code names | Every function, route, table, column and class that a task names was seen in Step 1.3. |
-| Decisions | No task undoes an entry in the decisions log. |
-| Per-file rule check | One row per file in Files touched, and no others. Every `modified` row has a Core Rules pass task. No file is in the plan only to clean it. |
+| Decisions | No task undoes an entry in the decisions log. Every open choice has a task in Decisions first. |
+| Overlap | Each file, table, error code or migration number shared with another open plan is named in Notes. |
+| Per-file rule check | One row per file in Files touched, and no others. If any row says `modified`, the one Core Rules pass task is present. No file is in the plan only to clean it. |
 | Guide tests | All three questions are answered. Every checkable row has a guide test task, and a guide task that names the test. |
 | Modules | A new module has a `modules.json` task with its layer, and a four-part guide task. A touched guide has only its due MOD-7 step. |
 | Tier 1 | Present. It runs `cd api && npm test` when the plan touches `api/` or a guide test. Every command it names is real: in a `package.json` script, or `node --test <area>/tests/<module>.test.js`. |
@@ -215,15 +217,15 @@ other files for Step 6. Do not fix them.
 
 ---
 
-## Step 6 — The issue log
+## Step 5 — The issue log
 
 `setup/ISSUES/issues.md` is the active log. Older rows sit in archives named
 `setup/ISSUES/Issues_<first>_to_<last>.md`. A row's number tells you which archive holds it.
 An archived row can still be `open`.
 
-### 6.1 Log new problems
+### 5.1 Log new problems
 
-Append one row for each problem found in Step 5 that you did not fix: a pre-existing defect,
+Append one row for each problem found in Step 4 that you did not fix: a pre-existing defect,
 an ambiguity you could not resolve, or anything that needs a separate decision. Never log the
 problem that the plan exists to fix. That is its goal. If you found nothing, skip this.
 
@@ -239,7 +241,7 @@ problem that the plan exists to fix. That is its goal. If you found nothing, ski
 
 Only add rows. Never remove or edit an existing row.
 
-### 6.2 Resolve existing rows
+### 5.2 Resolve existing rows
 
 If the plan's goal is to fix rows that are already logged, do not add new rows for them. Find
 each row in `issues.md` or in its archive. Add a Close out task that changes only that row's
@@ -247,11 +249,13 @@ each row in `issues.md` or in its archive. Add a Close out task that changes onl
 
 ---
 
-## Step 7 — Finalise the plan
+## Step 6 — Finalise the plan
 
 > **⚠️ DO NOT SKIP THIS STEP.**
 
-1. Change the plan's **Status** from `Drafting` to `✅ Plan generated — ready for implementation`.
+1. Change the plan's **Status** from `Drafting`. If a decision is open, write
+   `Draft — waiting on decisions`. If none is open, write
+   `✅ Plan generated — ready for implementation`.
 2. Leave every task checkbox unticked. They belong to the implementer.
 3. Confirm the plan ends with the template's **Completion Protocol** section.
 
@@ -269,6 +273,7 @@ Tell Luke:
 6. The verification tiers the plan carries and why, for example "Tiers 1 and 3: the admin
    editor cannot be checked without a login."
 7. Whether the plan resolves existing issue rows, and which.
-8. How many files are `modified` (each with a Core Rules pass task) and how many are `created`.
+8. How many files are `modified` (covered by the Core Rules pass task) and how many are `created`.
 9. The guide tests the plan adds or updates, or "none" with the reason.
 10. The modules the plan adds, with their layers, and the guides it converts, or "none".
+11. The open decisions and the overlaps with other plans, or "none".
