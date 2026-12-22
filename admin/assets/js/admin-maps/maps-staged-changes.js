@@ -2,8 +2,8 @@
  * Admin maps staged-changes store.
  *
  * Collects pin creates (from holding-pen drops) and moves (from drag-reposition)
- * until the user clicks Save. Batch-persists via POST/PUT with explicit
- * per-item failure reporting (JS-2).
+ * until the user clicks Save. Saves each one with PUT /maps/places/:evidenceId
+ * (api/routes/maps.js), with explicit per-item failure reporting (JS-2).
  *
  * @module admin-maps/maps-staged-changes
  */
@@ -16,7 +16,7 @@ const Staged = window.AdminMapsStaged;
 /** @type {Array<Object>}  { map_id, evidence_id, x, y, label, _tempId } */
 let stagedCreates = [];
 
-/** @type {Array<Object>}  { pinId, x, y } */
+/** @type {Array<Object>}  { pinId, map_key, x, y } */
 let stagedMoves = [];
 
 /** @type {number}  Counter for generating temporary IDs. */
@@ -58,10 +58,11 @@ Staged.stageCreate = function (mapId, evidence, x, y) {
  * @param {number} y - percentage y
  */
 Staged.stageMove = function (pinId, x, y) {
-  // Remove any prior staged move for this pin
   stagedMoves = stagedMoves.filter((m) => m.pinId !== pinId);
   stagedMoves.push({
     pinId: pinId,
+    // The map the pin was dragged on, which the admin may leave before saving.
+    map_key: Staged._mapKey(Staged._getCurrentMapId()),
     x: Math.round(x * 100) / 100,
     y: Math.round(y * 100) / 100,
   });
@@ -139,16 +140,13 @@ Staged.saveAll = async function () {
   const saveBtn = document.getElementById("holding-pen-save");
   if (saveBtn) saveBtn.disabled = true;
 
-  // Save creates
   for (let i = 0; i < stagedCreates.length; i++) {
     const c = stagedCreates[i];
     try {
-      await Admin.api.post("/maps/pins", {
-        map_id: c.map_id,
-        evidence_id: c.evidence_id,
+      await Admin.api.put("/maps/places/" + c.evidence_id, {
+        map_key: Staged._mapKey(c.map_id),
         x: c.x,
         y: c.y,
-        label: c.label,
       });
       results.push({ success: true, type: "create", _tempId: c._tempId });
     } catch (e) {
@@ -161,11 +159,11 @@ Staged.saveAll = async function () {
     }
   }
 
-  // Save moves
   for (let j = 0; j < stagedMoves.length; j++) {
     const m = stagedMoves[j];
     try {
-      await Admin.api.put("/maps/pins/" + m.pinId, {
+      await Admin.api.put("/maps/places/" + m.pinId, {
+        map_key: m.map_key,
         x: m.x,
         y: m.y,
       });
@@ -184,7 +182,6 @@ Staged.saveAll = async function () {
   const failedCreates = [];
   for (let k = 0; k < results.length; k++) {
     if (results[k].type === "create" && results[k].success) {
-      // Remove from stagedCreates by _tempId
       stagedCreates = stagedCreates.filter(
         (sc) => sc._tempId !== results[k]._tempId,
       );
@@ -199,7 +196,7 @@ Staged.saveAll = async function () {
         return !results[r].success; // keep if failed
       }
     }
-    return false; // successful moves are removed
+    return false;
   });
 
   if (saveBtn) saveBtn.disabled = false;
@@ -211,7 +208,6 @@ Staged.saveAll = async function () {
     if (mapId) await window.AdminMapsPins.loadPins(mapId);
   }
 
-  // Surface partial failures
   if (failedCreates.length > 0) {
     const msg =
       failedCreates.length +
@@ -221,14 +217,12 @@ Staged.saveAll = async function () {
     if (errorEl) {
       errorEl.textContent = msg;
       errorEl.hidden = false;
-      // Auto-hide after 8 seconds
       setTimeout(() => {
         errorEl.textContent = "";
         errorEl.hidden = true;
       }, 8000);
     }
   } else {
-    // Clear any previous error on successful save
     const errorEl = document.getElementById("holding-pen-error");
     if (errorEl) {
       errorEl.textContent = "";
@@ -247,14 +241,12 @@ Staged.saveAll = async function () {
 Staged._updateUI = function () {
   const count = Staged.count();
 
-  // Staged-count segment
   const badge = document.getElementById("holding-pen-badge");
   if (badge) {
     badge.textContent = String(count);
     badge.classList.toggle("admin-maps-toolbar__btn-count--active", count > 0);
   }
 
-  // beforeunload guard
   if (count > 0) {
     if (!Staged._beforeUnloadWired) {
       window.addEventListener("beforeunload", Staged._onBeforeUnload);
@@ -300,4 +292,13 @@ Staged._getCurrentMapId = function () {
     if (maps[i].map_key === currentKey) return maps[i].id;
   }
   return null;
+};
+
+/**
+ * @param {number} mapId
+ * @returns {string|undefined}
+ */
+Staged._mapKey = function (mapId) {
+  const maps = window.AdminMapsRegions?.getMaps?.() ?? [];
+  return maps.find((m) => m.id === mapId)?.map_key;
 };

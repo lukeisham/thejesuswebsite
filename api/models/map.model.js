@@ -1,10 +1,13 @@
-// Map data access — all SQL for the `maps` and `map_pins` tables lives here.
+// Map data access — all SQL for the `maps` and `place_pins` tables lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
+//
+// A place record has at most one pin, stored as latitude and longitude. Each
+// map in the pin's map_keys gets its x and y from lib/map-geo.js at read time.
 
 const db = require("../config");
 const { pickWritable, runUpdate, cachedStatement } = require("./model-helpers");
-const evidenceModel = require("./evidence.model");
+const { latLngToPercent } = require("../lib/map-geo");
 
 // Columns the admin is allowed to write for map creation/updates.
 // Named columns, not SELECT * (SQL-9). A new column in
@@ -16,25 +19,51 @@ const MAP_WRITABLE_COLUMNS = [
   "image_path",
 ];
 
-// Columns the admin is allowed to write for map pin creation/updates.
-const PIN_WRITABLE_COLUMNS = [
-  "map_id",
-  "evidence_id",
-  "label",
-  "x",
-  "y",
-  "lat",
-  "lng",
-];
-
-const {
-  latLngToPercent,
-  percentToLatLng,
-  isInBounds,
-  getBBox,
-} = require("../lib/map-geo");
-
 const ALL_COLUMNS = "id, map_key, map_name, description, image_path";
+
+// Only a published or draft record of the `places` category shows a pin, so a
+// record that leaves the category loses its marker without losing its position.
+const PINS_SQL = `
+    SELECT pp.evidence_id, pp.lat, pp.lng, pp.map_keys,
+           e.title, e.slug, e.timeline_era, e.gospel_category, e.published_draft
+    FROM place_pins pp
+    JOIN evidence e ON e.id = pp.evidence_id
+    WHERE e.gospel_category = 'places'
+      AND instr(',' || pp.map_keys || ',', ',' || ? || ',') > 0
+      AND (? = 1 OR e.published_draft = 1)
+    ORDER BY e.title, e.id
+    LIMIT 1000
+`;
+
+// The field names are a contract with frontend/assets/js/maps/maps-render.js
+// and admin/assets/js/admin-maps/maps-pins.js. `id` is the evidence id.
+function toMapPin(row, map) {
+  const { x, y } = latLngToPercent(map.map_key, row.lat, row.lng);
+  return {
+    id: row.evidence_id,
+    map_id: map.id,
+    evidence_id: row.evidence_id,
+    label: row.title,
+    x,
+    y,
+    lat: row.lat,
+    lng: row.lng,
+    map_keys: row.map_keys,
+    evidence_title: row.title,
+    evidence_slug: row.slug,
+    timeline_era: row.timeline_era,
+    gospel_category: row.gospel_category,
+    evidence_published: row.published_draft,
+  };
+}
+
+// latLngToPercent throws for a map with no bounds, such as one an admin adds,
+// and no pin can name such a map.
+function getMapPins(map, includeDrafts) {
+  return cachedStatement(db, PINS_SQL)
+    .all(map.map_key, includeDrafts ? 1 : 0)
+    .map((row) => toMapPin(row, map));
+}
 
 /**
  * Get all maps with their pin counts for listing.
@@ -47,10 +76,11 @@ function getAllMaps() {
             m.map_name,
             m.description,
             m.image_path,
-            COUNT(mp.id) AS pin_count
+            (SELECT COUNT(*)
+               FROM place_pins pp
+               JOIN evidence e ON e.id = pp.evidence_id AND e.gospel_category = 'places'
+              WHERE instr(',' || pp.map_keys || ',', ',' || m.map_key || ',') > 0) AS pin_count
         FROM maps m
-        LEFT JOIN map_pins mp ON m.id = mp.map_id
-        GROUP BY m.id
         ORDER BY m.map_key
     `;
   return cachedStatement(db, sql).all();
@@ -70,7 +100,7 @@ function getMapById(id, { includeDrafts } = {}) {
   const map = db.prepare("SELECT " + ALL_COLUMNS + " FROM maps WHERE id = ?").get(id);
   if (!map) return undefined;
 
-  return { ...map, pins: getPinsByMap(id, { includeDrafts }) };
+  return { ...map, pins: getMapPins(map, includeDrafts) };
 }
 
 /**
@@ -87,36 +117,7 @@ function getMapByKey(mapKey, { includeDrafts } = {}) {
   const map = cachedStatement(db, "SELECT " + ALL_COLUMNS + " FROM maps WHERE map_key = ?").get(mapKey);
   if (!map) return undefined;
 
-  let pinsSql = `
-        SELECT
-            mp.id,
-            mp.map_id,
-            mp.evidence_id,
-            mp.label,
-            mp.x,
-            mp.y,
-            mp.lat,
-            mp.lng,
-            e.title AS evidence_title,
-            e.slug AS evidence_slug,
-            e.timeline_era,
-            e.gospel_category,
-            e.published_draft AS evidence_published
-        FROM map_pins mp
-        LEFT JOIN evidence e ON mp.evidence_id = e.id
-        WHERE mp.map_id = ?
-    `;
-  const params = [map.id];
-
-  if (!includeDrafts) {
-    pinsSql += " AND (e.published_draft = 1 OR mp.evidence_id IS NULL)";
-  }
-
-  pinsSql += " ORDER BY mp.label";
-
-  const pins = cachedStatement(db, pinsSql).all(...params);
-
-  return { ...map, pins };
+  return { ...map, pins: getMapPins(map, includeDrafts) };
 }
 
 /**
@@ -151,7 +152,8 @@ function updateMap(id, data) {
 }
 
 /**
- * Delete a map by id. Cascading deletes its pins. Returns true if removed.
+ * Delete a map by id. Returns true if removed. A pin keeps the map's key in its
+ * map_keys, and shows there again if the map returns.
  */
 function removeMap(id) {
   const result = db.prepare("DELETE FROM maps WHERE id = ?").run(id);
@@ -159,274 +161,51 @@ function removeMap(id) {
 }
 
 /**
- * Create a new map pin. Returns the created pin with evidence data.
- * When lat/lng are supplied (both present and finite), x/y are derived
- * from them via the shared projection; otherwise the caller must supply
- * x/y directly.  Supplying both lat/lng AND x/y is valid — lat/lng
- * take precedence.
- * @throws {Error} if evidence_id does not reference an existing evidence row.
- * @throws {Error} if lat/lng are supplied but outside the map's bbox.
- * @throws {Error} if neither lat/lng nor x/y are supplied.
+ * @param {number} evidenceId
+ * @returns {{evidence_id: number, lat: number, lng: number, map_keys: string}|undefined}
  */
-function createPin(data) {
-  // Validate evidence_id references an existing evidence row (draft or published)
-  if (data.evidence_id != null) {
-    const evidence = evidenceModel.getById(data.evidence_id);
-    if (!evidence) {
-      throw Object.assign(new Error("Evidence record not found."), {
-        status: 404,
-      });
-    }
-  }
-
-  // Derive x/y from lat/lng when both are supplied
-  if (
-    data.lat != null &&
-    data.lng != null &&
-    Number.isFinite(Number(data.lat)) &&
-    Number.isFinite(Number(data.lng))
-  ) {
-    const mapKey = _getMapKeyById(data.map_id);
-    if (!mapKey) {
-      throw Object.assign(new Error("map_id does not reference a known map."), {
-        status: 404,
-      });
-    }
-    const lat = Number(data.lat);
-    const lng = Number(data.lng);
-
-    // Per JS-2: reject out-of-bounds coordinates
-    if (!isInBounds(mapKey, lat, lng)) {
-      throw Object.assign(
-        new Error(
-          `Coordinates (${lat}, ${lng}) are outside the ${mapKey} map bounds.`,
-        ),
-        { status: 400 },
-      );
-    }
-
-    const pct = latLngToPercent(mapKey, lat, lng);
-    data.x = pct.x;
-    data.y = pct.y;
-    data.lat = roundToDecimal(lat, 5);
-    data.lng = roundToDecimal(lng, 5);
-  }
-
-  // Must have x/y by now (either provided directly or derived from lat/lng)
-  if (data.x == null || data.y == null) {
-    throw Object.assign(
-      new Error("Either (x, y) or (lat, lng) coordinates are required."),
-      { status: 400 },
-    );
-  }
-
-  const row = pickWritable(data, PIN_WRITABLE_COLUMNS);
-
-  const columns = Object.keys(row);
-  const placeholders = columns.map((column) => `@${column}`);
-
-  const result = db
-    .prepare(
-      `INSERT INTO map_pins (${columns.join(", ")}) VALUES (${placeholders.join(", ")})`,
-    )
-    .run(row);
-
-  return getPinById(result.lastInsertRowid);
+function getPin(evidenceId) {
+  return cachedStatement(db, "SELECT evidence_id, lat, lng, map_keys FROM place_pins WHERE evidence_id = ?").get(evidenceId);
 }
 
 /**
- * Get a single map pin by id, with evidence data.
- */
-function getPinById(id) {
-  return db
-    .prepare(
-      `
-        SELECT
-            mp.id,
-            mp.map_id,
-            mp.evidence_id,
-            mp.label,
-            mp.x,
-            mp.y,
-            mp.lat,
-            mp.lng,
-            e.title AS evidence_title,
-            e.slug AS evidence_slug,
-            e.timeline_era,
-            e.published_draft AS evidence_published
-        FROM map_pins mp
-        LEFT JOIN evidence e ON mp.evidence_id = e.id
-        WHERE mp.id = ?
-    `,
-    )
-    .get(id);
-}
-
-/**
- * Update an existing map pin. Only writable fields in `data` are changed.
- * When lat/lng are supplied, x/y are derived from them (overriding any
- * simultaneously-supplied x/y).  Returns the updated pin, or undefined
- * if not found.
- * @throws {Error} if evidence_id is updated to a non-existent evidence row.
- * @throws {Error} if lat/lng are outside the pin's map bbox.
- */
-function updatePin(id, data) {
-  if (!getPinById(id)) return undefined;
-
-  // Validate evidence_id references an existing evidence row if it's being changed
-  if (data.evidence_id != null) {
-    const evidence = evidenceModel.getById(data.evidence_id);
-    if (!evidence) {
-      throw Object.assign(new Error("Evidence record not found."), {
-        status: 404,
-      });
-    }
-  }
-
-  // Derive x/y from lat/lng when both are supplied
-  if (
-    data.lat != null &&
-    data.lng != null &&
-    Number.isFinite(Number(data.lat)) &&
-    Number.isFinite(Number(data.lng))
-  ) {
-    // Resolve the map_key from the pin's map_id
-    const pin = getPinById(id);
-    const mapKey = _getMapKeyById(pin.map_id);
-    if (!mapKey) {
-      throw Object.assign(
-        new Error("Pin's map_id does not reference a known map."),
-        { status: 404 },
-      );
-    }
-    const lat = Number(data.lat);
-    const lng = Number(data.lng);
-
-    if (!isInBounds(mapKey, lat, lng)) {
-      throw Object.assign(
-        new Error(
-          `Coordinates (${lat}, ${lng}) are outside the ${mapKey} map bounds.`,
-        ),
-        { status: 400 },
-      );
-    }
-
-    const pct = latLngToPercent(mapKey, lat, lng);
-    data.x = pct.x;
-    data.y = pct.y;
-    data.lat = roundToDecimal(lat, 5);
-    data.lng = roundToDecimal(lng, 5);
-  }
-
-  // When only x/y are supplied (no lat/lng) — e.g. a manual drag — re-derive
-  // lat/lng from the new x/y via the shared projection so geo-anchors are
-  // preserved rather than silently destroyed.  (JS-2: never fail silently.)
-  if (
-    (data.x != null || data.y != null) &&
-    !(
-      data.lat != null &&
-      data.lng != null &&
-      Number.isFinite(Number(data.lat)) &&
-      Number.isFinite(Number(data.lng))
-    )
-  ) {
-    // Resolve the map_key from the pin's map_id
-    const pin = getPinById(id);
-    const mapKey = _getMapKeyById(pin.map_id);
-    if (mapKey && data.x != null && data.y != null) {
-      try {
-        const geo = percentToLatLng(mapKey, Number(data.x), Number(data.y));
-        data.lat = geo.lat;
-        data.lng = geo.lng;
-      } catch (_e) {
-        // If the percentages are out of range, leave lat/lng as-is rather
-        // than crashing — the caller may provide lat/lng explicitly instead.
-      }
-    }
-  }
-
-  const row = pickWritable(data, PIN_WRITABLE_COLUMNS);
-
-  runUpdate(db, "map_pins", row, id);
-  return getPinById(id);
-}
-
-/**
- * Delete a map pin by id. Returns true if removed.
- */
-function removePin(id) {
-  const result = db.prepare("DELETE FROM map_pins WHERE id = ?").run(id);
-  return result.changes > 0;
-}
-
-/**
- * Get all pins for a specific map, with evidence data.
- * When `includeDrafts` is false (the default), pins linked to draft evidence
- * are excluded.
+ * Pin a place record, or move its pin. routes/maps.js checks the record, the
+ * keys and the bounds first.
  *
- * @param {number} mapId
- * @param {Object} [opts]
- * @param {boolean} [opts.includeDrafts=false]
- * @returns {Array}
+ * @param {number} evidenceId
+ * @param {{lat: number, lng: number, map_keys: string}} pin
+ * @returns {object} The stored pin, with `id` set to the evidence id.
  */
-function getPinsByMap(mapId, { includeDrafts } = {}) {
-  let sql = `
-        SELECT
-            mp.id,
-            mp.map_id,
-            mp.evidence_id,
-            mp.label,
-            mp.x,
-            mp.y,
-            mp.lat,
-            mp.lng,
-            e.title AS evidence_title,
-            e.slug AS evidence_slug,
-            e.timeline_era,
-            e.gospel_category,
-            e.published_draft AS evidence_published
-        FROM map_pins mp
-        LEFT JOIN evidence e ON mp.evidence_id = e.id
-        WHERE mp.map_id = ?
-    `;
-  const params = [mapId];
-
-  if (!includeDrafts) {
-    sql += " AND (e.published_draft = 1 OR mp.evidence_id IS NULL)";
-  }
-
-  sql += " ORDER BY mp.label";
-
-  return cachedStatement(db, sql).all(...params);
+function savePin(evidenceId, { lat, lng, map_keys }) {
+  cachedStatement(db, `
+    INSERT INTO place_pins (evidence_id, lat, lng, map_keys) VALUES (?, ?, ?, ?)
+    ON CONFLICT (evidence_id) DO UPDATE SET lat = excluded.lat, lng = excluded.lng, map_keys = excluded.map_keys
+  `).run(evidenceId, lat, lng, map_keys);
+  return { id: evidenceId, ...getPin(evidenceId) };
 }
 
 /**
- * Get evidence rows that have a map_location set but no pin on the given map.
- * Includes both draft and published evidence — the admin may place drafts.
- *
- * @param {number} mapId
- * @returns {Array}
+ * @param {number} evidenceId
+ * @returns {boolean} True when a pin was removed.
  */
-function getUnplacedEvidence(mapId) {
-  const sql = `
-        SELECT
-            e.id,
-            e.title,
-            e.slug,
-            e.timeline_era,
-            e.map_location
-        FROM evidence e
-        WHERE e.map_location IS NOT NULL
-          AND e.map_location != ''
-          AND e.id NOT IN (
-              SELECT mp.evidence_id
-              FROM map_pins mp
-              WHERE mp.map_id = ?
-                AND mp.evidence_id IS NOT NULL
-          )
-        ORDER BY e.title
-    `;
-  return db.prepare(sql).all(mapId);
+function removePin(evidenceId) {
+  return cachedStatement(db, "DELETE FROM place_pins WHERE evidence_id = ?").run(evidenceId).changes > 0;
+}
+
+/**
+ * The place records with no pin, drafts included, for the editor's holding pen.
+ *
+ * @returns {Array<{id: number, title: string, slug: string, timeline_era: ?string}>}
+ */
+function getUnplacedEvidence() {
+  return cachedStatement(db, `
+    SELECT e.id, e.title, e.slug, e.timeline_era
+    FROM evidence e
+    WHERE e.gospel_category = 'places'
+      AND NOT EXISTS (SELECT 1 FROM place_pins pp WHERE pp.evidence_id = e.id)
+    ORDER BY e.title
+    LIMIT 1000
+  `).all();
 }
 
 module.exports = {
@@ -436,35 +215,8 @@ module.exports = {
   createMap,
   updateMap,
   removeMap,
-  createPin,
-  getPinById,
-  updatePin,
+  getPin,
+  savePin,
   removePin,
-  getPinsByMap,
   getUnplacedEvidence,
 };
-
-// ── Private helpers ──────────────────────────────────────────────────────────
-
-/**
- * Resolve a map's key from its database id.
- *
- * @param {number} mapId
- * @returns {string|undefined}
- */
-function _getMapKeyById(mapId) {
-  const row = db.prepare("SELECT map_key FROM maps WHERE id = ?").get(mapId);
-  return row ? row.map_key : undefined;
-}
-
-/**
- * Round a number to a fixed number of decimal places.
- *
- * @param {number} n
- * @param {number} decimals
- * @returns {number}
- */
-function roundToDecimal(n, decimals) {
-  const factor = Math.pow(10, decimals);
-  return Math.round(n * factor) / factor;
-}

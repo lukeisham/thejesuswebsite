@@ -38,7 +38,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
-| `maps`, `map_pins` | `table` | Maps |
+| `place_pins` | `table` | Maps |
 | `GET /map-labels/admin` | `route` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
 | `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement`, `MAX_PAGE_LIMIT` | `export` | Database access |

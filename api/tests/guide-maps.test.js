@@ -98,22 +98,23 @@ const SNAPSHOT_KNOWN_GAPS = [];
 describe(`${GUIDE} row 3: the map-data block has each pin field that the renderer reads`, () => {
   const renderer = "frontend/assets/js/maps/maps-render.js";
   const embed = "api/scripts/embed-initial-data.js";
+  const model = "api/models/map.model.js";
 
-  test("only the known gaps are missing from the pin SELECT", () => {
+  test("only the known gaps are missing from the pin fields", () => {
     const readFields = [...new Set(
       [...blankComments(read(renderer)).matchAll(/\bpin\.(\w+)/g)].map((m) => m[1]),
     )];
     assert.ok(readFields.length > 0, `${GUIDE} row 3: found no pin field in ${renderer}.`);
-    const query = blankComments(read(embed)).split("function queryMapForKey")[1] ?? "";
-    const select = query.match(/SELECT(\s+mp\.[\s\S]*?)FROM\s+map_pins/);
-    assert.ok(select, `${GUIDE} row 3: ${embed} has no pin SELECT in queryMapForKey.`);
-    // The alias is the field name when there is one.
-    const selected = select[1].split(",").map((column) => column.trim().split(/\s+AS\s+|\./i).pop());
+    // The snapshot is the public map read, so the fields are those of toMapPin().
+    assert.match(blankComments(read(embed)), /return getMapByKey\(mapKey\)/, `${GUIDE} row 3: ${embed} must build the block with getMapByKey.`);
+    const shape = blankComments(read(model)).match(/function toMapPin\([\s\S]*?return \{([\s\S]*?)\n  \};/);
+    assert.ok(shape, `${GUIDE} row 3: ${model} has no toMapPin.`);
+    const selected = shape[1].split(",").map((entry) => entry.trim().split(":")[0]);
     const missing = readFields.filter((field) => !selected.includes(field)).sort();
     assert.deepEqual(
       missing,
       SNAPSHOT_KNOWN_GAPS,
-      `${GUIDE} row 3: ${embed} queryMapForKey and ${renderer} disagree. Add the field to the SELECT, or remove a fixed field from SNAPSHOT_KNOWN_GAPS.`,
+      `${GUIDE} row 3: ${embed} queryMapForKey and ${renderer} disagree. Add the field to toMapPin, or remove a fixed field from SNAPSHOT_KNOWN_GAPS.`,
     );
   });
 });
@@ -405,3 +406,18 @@ describe(`${GUIDE} row 6: the map tooltip is fixed and outside #map-viewport`, (
     });
   });
 }
+
+describe(`${GUIDE} row 11: the pin panel offers each map`, () => {
+  const { MAP_VIEWBOXES } = require("../lib/map-geo");
+  const page = "admin/diagrams/maps.html";
+  const offered = (html) => [...html.matchAll(/name="pin-map" value="([\w-]+)"/g)].map((m) => m[1]).sort();
+  const keys = Object.keys(MAP_VIEWBOXES).sort();
+
+  test("the checkboxes are the MAP_VIEWBOXES keys", () => {
+    assert.deepEqual(offered(read(page)), keys, `${GUIDE} row 11: ${page} and MAP_VIEWBOXES differ.`);
+  });
+
+  test("a missing checkbox is found", () => {
+    assert.notDeepEqual(offered(read(page).replace('value="judea"', 'value="other"')), keys);
+  });
+});

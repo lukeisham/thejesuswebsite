@@ -45,7 +45,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `blog_posts`, `news_articles` | `table` | News and blog records |
 | `collections` | `table` | Collections |
 | `arbor_nodes`, `arbor_edges` | `table` | Arbor |
-| `maps`, `map_pins` | `table` | Maps |
+| `getMapByKey` | `export` | Maps |
 | `site_settings` | `table` | Site settings |
 | `https://api.cloudflare.com` | `service` | Outside (the cache purge) |
 

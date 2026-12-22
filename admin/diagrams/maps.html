@@ -193,7 +193,7 @@
             <section
                 id="holding-pen"
                 class="holding-pen admin-holding-pen-panel admin-map-editor-canvas__row-1"
-                aria-label="Unplaced evidence"
+                aria-label="Unpinned places"
             >
                 <div
                     id="holding-pen-error"
@@ -201,7 +201,7 @@
                     role="alert"
                     aria-live="assertive"
                 ></div>
-                <p class="holding-pen__empty">Loading unplaced evidence…</p>
+                <p class="holding-pen__empty">Loading unpinned places…</p>
             </section>
 
             <div
@@ -246,41 +246,10 @@
             </div>
 
             <form id="pin-edit-form" class="admin-pin-panel__form" novalidate>
-                <div class="admin-pin-panel__field">
-                    <label for="pin-label-input">Label</label>
-                    <input
-                        type="text"
-                        id="pin-label-input"
-                        spellcheck="false"
-                        class="admin-pin-panel__input"
-                        maxlength="200"
-                        placeholder="e.g. Capernaum"
-                    />
-                </div>
+                <p id="pin-place-title" class="admin-pin-panel__hint"></p>
 
-                <div class="admin-pin-panel__field">
-                    <label for="pin-evidence-input">Evidence ID</label>
-                    <input
-                        type="text"
-                        id="pin-evidence-input"
-                        spellcheck="false"
-                        class="admin-pin-panel__input"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        placeholder="e.g. 42"
-                        aria-describedby="pin-evidence-info"
-                    />
-                    <span
-                        id="pin-evidence-info"
-                        class="admin-pin-panel__hint"
-                    ></span>
-                </div>
-
-                <!-- Geo-anchor fields (optional — derive x/y from lat/lng) -->
                 <fieldset class="admin-pin-panel__fieldset">
-                    <legend class="admin-pin-panel__legend">
-                        Geographic Anchor
-                    </legend>
+                    <legend class="admin-pin-panel__legend">Position</legend>
                     <div class="admin-pin-panel__field-row">
                         <div
                             class="admin-pin-panel__field admin-pin-panel__field--half"
@@ -292,8 +261,6 @@
                                 spellcheck="false"
                                 class="admin-pin-panel__input"
                                 inputmode="decimal"
-                                placeholder="e.g. 32.8811"
-                                aria-describedby="pin-geo-info"
                             />
                         </div>
                         <div
@@ -306,15 +273,33 @@
                                 spellcheck="false"
                                 class="admin-pin-panel__input"
                                 inputmode="decimal"
-                                placeholder="e.g. 35.5751"
-                                aria-describedby="pin-geo-info"
                             />
                         </div>
                     </div>
-                    <span
-                        id="pin-geo-info"
-                        class="admin-pin-panel__hint"
-                    ></span>
+                </fieldset>
+
+                <fieldset class="admin-pin-panel__fieldset">
+                    <legend class="admin-pin-panel__legend">Show on these maps</legend>
+                    <label class="admin-checkbox-group">
+                        <input type="checkbox" name="pin-map" value="roman-empire" />
+                        Roman Empire
+                    </label>
+                    <label class="admin-checkbox-group">
+                        <input type="checkbox" name="pin-map" value="levant" />
+                        The Levant
+                    </label>
+                    <label class="admin-checkbox-group">
+                        <input type="checkbox" name="pin-map" value="judea" />
+                        Judea
+                    </label>
+                    <label class="admin-checkbox-group">
+                        <input type="checkbox" name="pin-map" value="galilee" />
+                        Galilee
+                    </label>
+                    <label class="admin-checkbox-group">
+                        <input type="checkbox" name="pin-map" value="jerusalem" />
+                        Jerusalem
+                    </label>
                 </fieldset>
 
                 <div

@@ -6,7 +6,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `evidence` rows: `id`, `title`, `slug`, `timeline_era`, `gospel_category`, `map_location`, `published_draft` | `table` | Evidence records |
+| `evidence` rows: `id`, `title`, `slug`, `timeline_era`, `gospel_category`, `published_draft` | `table` | Evidence records |
 | `map-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Pin placement and map detail edits | `user action` | Admin |
 | Region choice, pointer, keyboard and zoom | `user action` | Visitor |
@@ -17,7 +17,9 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | :-- | :-- | :-- |
 | `api/routes/maps.js` | `export` | API wiring |
 | `GET /maps`, `GET /maps/:map_key` | `route` | Public data access, MCP server |
-| `maps`, `map_pins` | `table` | Pictures, Publishing, Resource records |
+| `maps` | `table` | Pictures |
+| `place_pins` | `table` | Resource records |
+| `getMapByKey` | `export` | Publishing |
 
 ## 3. Uses
 
@@ -32,7 +34,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `Admin` | `global` | Admin shell |
 | `getById` | `export` | Evidence records |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
-| `requireAuth`, `ERRORS`, `sendError`, `parseIdParam`, `escapeHTML` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `escapeHTML` | `export` | Server core |
 | `AdminImagePicker` | `global` | Pictures |
 | `findPlace` | `export` | Map labels |
 
@@ -50,3 +52,6 @@ Guide tests: `api/tests/guide-maps.test.js` covers these rows, by number. `api/t
 | 6 | Every map page has one element with the id `map-tooltip`, a child of the main element and outside the `map-viewport` element, and `.map-tooltip` is `position: fixed`, so its `left` and `top` are window coordinates from `maps-tooltip-position.js` | Public page shell | The tooltip shows away from its pin |
 | 7 | The map base image is chosen or uploaded through the Pictures picker (`AdminImagePicker.mount`) in the map details panel, and choosing one saves `image_path` at once, unlike the name and description, which wait for the Save button; clearing it saves the empty path at once too. Alt, caption and credit edits keep the path and save to the registry through the picker. `maps` is exposed to Pictures for the usage scan over `image_path` | Pictures | An editor picks a base image, leaves without saving, and the map keeps the old artwork, or the usage scan misses a map picture |
 | 8 | Each map SVG ends with the block between the `START` and `END` markers that `api/scripts/map-furniture/build-map-furniture.js` writes from `MAP_FURNITURE` in `api/scripts/map-furniture/map-furniture-config.js` and from `MAP_BBOXES` and `MAP_VIEWBOXES` (checked by `api/tests/guide-maps.test.js`). The art above the block is drawn by hand and never generated. How to edit either is in `docs/maps/README.md` | Tooling | A hand edit to the key is lost at the next build, or the key and scale bars no longer match the art and its bounds |
+| 9 | A place record has at most one pin, in `place_pins`, stored as `lat` and `lng`. Each reader takes `x` and `y` from `latLngToPercent` for a map in the pin's `map_keys` | Publishing, Resource records | A marker shows on the wrong map, or two readers place it differently |
+| 10 | Only a record of the `places` category shows a pin, and the public map only a published one. The admin pins by hand: a drop or a drag sends `x`, `y` and `map_key`, and the edit panel sends `lat`, `lng` and `map_keys`, both to `PUT /maps/places/:evidenceId` | Evidence records | A draft or a person shows as a place on the public map |
+| 11 | The map checkboxes of the pin panel in `admin/diagrams/maps.html` are the keys of `MAP_VIEWBOXES` (checked by `api/tests/guide-maps.test.js`) | Admin shell | A map cannot be chosen for a pin, or a save is refused |

@@ -1,7 +1,8 @@
 /**
  * Admin maps holding pen module.
  *
- * Renders unplaced evidence as draggable chips above the map canvas.
+ * Renders the place records with no pin as draggable chips above the map canvas
+ * (GET /maps/admin/unplaced, api/routes/maps.js).
  * Dropping a chip onto the map stages a new pin locally (no API call).
  * Depends on AdminMapsRender for coordinate conversion and AdminMapsStaged
  * for the staged-changes store, and on `AdminEraUtils.eraToKebab`
@@ -35,7 +36,6 @@ let selectedChipEl = null;
 HoldingPen.init = function () {
   penContainer = document.getElementById("holding-pen");
 
-  // Wire the canvas as a drop target
   const canvas = document.getElementById("map-canvas");
   if (canvas) {
     canvas.addEventListener("dragover", (e) => {
@@ -104,17 +104,16 @@ HoldingPen.loadForMap = async function (mapId) {
   HoldingPen.clearSelection();
   try {
     unplacedEvidence = await Admin.api.get(
-      "/maps/admin/unplaced?map_id=" + mapId,
+      "/maps/admin/unplaced",
     );
   } catch (e) {
     console.error("Failed to load unplaced evidence:", e);
     unplacedEvidence = [];
-    // Show error in the holding pen area
     if (penContainer) {
       penContainer.innerHTML = "";
       const errorMsg = document.createElement("p");
       errorMsg.style.color = "var(--admin-error-color)";
-      errorMsg.textContent = "Failed to load unplaced evidence: " + (e.message || "Unknown error");
+      errorMsg.textContent = "Failed to load unpinned places: " + (e.message || "Unknown error");
       penContainer.appendChild(errorMsg);
     }
     return;
@@ -135,7 +134,7 @@ HoldingPen.render = function () {
   if (unplacedEvidence.length === 0) {
     const empty = document.createElement("p");
     empty.className = "holding-pen__empty";
-    empty.textContent = "All map-located evidence has been placed.";
+    empty.textContent = "Every place record has a pin.";
     penContainer.appendChild(empty);
     return;
   }
@@ -159,7 +158,6 @@ HoldingPen.createChip = function (evidence) {
   chip.draggable = true;
   chip.dataset.evidenceId = String(evidence.id);
 
-  // Era swatch
   if (evidence.timeline_era) {
     const swatch = document.createElement("span");
     swatch.className =
@@ -168,7 +166,6 @@ HoldingPen.createChip = function (evidence) {
     chip.appendChild(swatch);
   }
 
-  // Title
   const titleEl = document.createElement("span");
   titleEl.className = "holding-pen__chip-title";
   titleEl.textContent = evidence.title;
@@ -180,7 +177,6 @@ HoldingPen.createChip = function (evidence) {
     HoldingPen.selectChip(evidence, chip);
   });
 
-  // Drag start — stash evidence data
   chip.addEventListener("dragstart", (e) => {
     e.dataTransfer.setData("text/plain", String(evidence.id));
     e.dataTransfer.effectAllowed = "copy";
@@ -202,7 +198,6 @@ HoldingPen.createChip = function (evidence) {
     ]);
     if (!result) return;
 
-    // Get current map ID
     var maps = window.AdminMapsRegions.getMaps();
     var currentKey = window.AdminMapsRegions.getCurrentMapKey();
     var mapId = null;
@@ -219,7 +214,6 @@ HoldingPen.createChip = function (evidence) {
       window.AdminMapsStaged.stageCreate(mapId, evidence, 50, 50);
     }
 
-    // Remove the chip from the pen
     unplacedEvidence = unplacedEvidence.filter(function (ev) {
       return ev.id !== evidence.id;
     });
@@ -246,7 +240,6 @@ HoldingPen.onDrop = function (e) {
   const evidenceId = Number(e.dataTransfer.getData("text/plain"));
   if (!evidenceId) return;
 
-  // Find the evidence in our local array
   let evidence = null;
   for (let i = 0; i < unplacedEvidence.length; i++) {
     if (unplacedEvidence[i].id === evidenceId) {
@@ -256,7 +249,6 @@ HoldingPen.onDrop = function (e) {
   }
   if (!evidence) return;
 
-  // Convert drop coordinates to percentages
   const rect = window.AdminMapsRender.getImageRect();
   if (!rect) return;
 
@@ -266,7 +258,6 @@ HoldingPen.onDrop = function (e) {
 
   const pct = window.AdminMapsRender.screenToPercent(screenX, screenY, rect);
 
-  // Get current map ID from AdminMapsRegions
   const maps = window.AdminMapsRegions.getMaps();
   const currentKey = window.AdminMapsRegions.getCurrentMapKey();
   let mapId = null;
@@ -278,12 +269,10 @@ HoldingPen.onDrop = function (e) {
   }
   if (!mapId) return;
 
-  // Stage the new pin
   if (window.AdminMapsStaged) {
     window.AdminMapsStaged.stageCreate(mapId, evidence, pct.x, pct.y);
   }
 
-  // Remove the chip from the pen (evidence now has a staged pin)
   unplacedEvidence = unplacedEvidence.filter((ev) => ev.id !== evidenceId);
   HoldingPen.render();
 };
@@ -313,7 +302,6 @@ HoldingPen.onCanvasClick = function (e) {
 
   const pct = window.AdminMapsRender.screenToPercent(screenX, screenY, rect);
 
-  // Get current map ID from AdminMapsRegions
   const maps = window.AdminMapsRegions.getMaps();
   const currentKey = window.AdminMapsRegions.getCurrentMapKey();
   let mapId = null;
@@ -325,12 +313,10 @@ HoldingPen.onCanvasClick = function (e) {
   }
   if (!mapId) return;
 
-  // Stage the new pin
   if (window.AdminMapsStaged) {
     window.AdminMapsStaged.stageCreate(mapId, evidence, pct.x, pct.y);
   }
 
-  // Remove the chip from the pen (evidence now has a staged pin)
   unplacedEvidence = unplacedEvidence.filter((ev) => ev.id !== evidence.id);
   HoldingPen.clearSelection();
   HoldingPen.render();

@@ -12,6 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const db = require("../config");
 const { getTimelineNodes } = require("../models/timeline.model");
+const { getMapByKey } = require("../models/map.model");
 
 const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
 
@@ -168,34 +169,10 @@ function queryTimelineSnapshot() {
   return getTimelineNodes();
 }
 
+// The same read as the public GET /maps/:map_key, so a map page paints the pins
+// that the live fetch then returns.
 function queryMapForKey(mapKey) {
-  const mapRow = db
-    .prepare(
-      `SELECT id, map_key, map_name, description, image_path FROM maps WHERE map_key = ?`,
-    )
-    .get(mapKey);
-
-  if (!mapRow) return null;
-
-  const pins = db
-    .prepare(
-      `SELECT mp.id, mp.label, mp.x, mp.y, mp.evidence_id,
-              e.slug AS evidence_slug, e.title AS evidence_title,
-              e.timeline_era AS timeline_era, e.gospel_category AS gospel_category
-       FROM map_pins mp
-       LEFT JOIN evidence e ON e.id = mp.evidence_id
-       WHERE mp.map_id = ?
-       ORDER BY mp.id ASC`,
-    )
-    .all(mapRow.id);
-
-  return {
-    map_key: mapRow.map_key,
-    map_name: mapRow.map_name,
-    description: mapRow.description,
-    image_path: mapRow.image_path,
-    pins,
-  };
+  return getMapByKey(mapKey) ?? null;
 }
 
 // ── HTML injection ────────────────────────────────────────────────────────────

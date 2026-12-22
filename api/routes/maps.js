@@ -3,9 +3,11 @@
 
 const express = require("express");
 const mapModel = require("../models/map.model");
+const evidenceModel = require("../models/evidence.model");
+const { getMapKeys, isInBounds, percentToLatLng } = require("../lib/map-geo");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
-const { sendError } = require("../lib/error-handler");
+const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam } = require("../lib/request-params");
 
 const router = express.Router();
@@ -21,133 +23,79 @@ router.get("/", (req, res) => {
   }
 });
 
-// ── Pin endpoints ────────────────────────────────────────────────────────────
-// Registered above GET /:map_key so Express matches the literal "/pins" path
-// segments before the wildcard :map_key param.
+// ── Place pin endpoints ──────────────────────────────────────────────────────
+// One pin for each place record. The editor
+// (admin/assets/js/admin-maps/) calls these.
 
-// POST /maps/pins — create a new pin on a map (admin only)
-router.post("/pins", requireAuth, (req, res) => {
+// A click or drag gives x and y on one map (`map_key`); a typed position gives
+// lat and lng. Returns null when neither is a usable point.
+function readPoint({ lat, lng, x, y, map_key }) {
+  if (lat != null || lng != null) {
+    const point = { lat: Number(lat ?? NaN), lng: Number(lng ?? NaN) };
+    return Number.isFinite(point.lat) && Number.isFinite(point.lng) ? point : null;
+  }
+  const onMap = getMapKeys().includes(map_key) && [x, y].every((n) => typeof n === "number" && n >= 0 && n <= 100);
+  return onMap ? percentToLatLng(map_key, x, y) : null;
+}
+
+// The maps the body names, or the pin's own maps. The map that a point was
+// drawn on is always among them, or the marker would vanish where it was put.
+function readMapKeys({ map_keys, map_key }, pin) {
+  const named = map_keys ?? pin?.map_keys.split(",") ?? [];
+  if (!Array.isArray(named)) return null;
+  const wanted = new Set(map_key ? [...named, map_key] : named);
+  if (wanted.size === 0 || [...wanted].some((key) => !getMapKeys().includes(key))) return null;
+  return getMapKeys().filter((key) => wanted.has(key));
+}
+
+// PUT /maps/places/:evidenceId — pin a place record or move its pin (admin only)
+router.put("/places/:evidenceId", requireAuth, (req, res) => {
   try {
-    const { map_id, x, y, lat, lng } = req.body;
-
-    // Either (x, y) or (lat, lng) must be supplied
-    const hasPercent = x != null && y != null;
-    const hasGeo =
-      lat != null &&
-      lng != null &&
-      Number.isFinite(Number(lat)) &&
-      Number.isFinite(Number(lng));
-
-    if (!map_id) {
-      return sendError(res, ERRORS.MISSING_BODY_FIELD, { field: "map_id" });
+    const evidenceId = parseIdParam(req, res, "evidenceId");
+    if (evidenceId === null) return;
+    const record = evidenceModel.getById(evidenceId);
+    if (!record) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id: evidenceId });
     }
-    if (!hasPercent && !hasGeo) {
-      return sendError(res, ERRORS.MISSING_BODY_FIELD, {
-        fields: ["x", "y", "lat", "lng"],
-      });
+    if (record.gospel_category !== "places") {
+      return sendError(res, ERRORS.NOT_A_PLACE_RECORD, { id: evidenceId });
     }
-
-    const created = mapModel.createPin(req.body);
-    res.status(201).json(created);
-  } catch (error) {
-    if (error.status === 404) {
-      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {
-        detail: error.message,
-      });
-    }
-    if (error.status === 400) {
+    const point = readPoint(req.body);
+    if (!point) return sendError(res, ERRORS.INVALID_COORDINATES);
+    const keys = readMapKeys(req.body, mapModel.getPin(evidenceId));
+    if (!keys) return sendValidationError(res, "map_keys", ERRORS.INVALID_PLACE_MAP_KEYS);
+    const outside = keys.filter((key) => !isInBounds(key, point.lat, point.lng));
+    if (outside.length > 0) {
       return sendError(res, ERRORS.INVALID_COORDINATES, {
-        detail: error.message,
+        detail: `(${point.lat}, ${point.lng}) is outside the ${outside.join(", ")} map.`,
       });
     }
-    console.error("POST /maps/pins failed:", error);
+    res.json(mapModel.savePin(evidenceId, { ...point, map_keys: keys.join(",") }));
+  } catch (error) {
+    console.error("PUT /maps/places/:evidenceId failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });
 
-// PUT /maps/pins/:id — update a pin (admin only)
-router.put("/pins/:id", requireAuth, (req, res) => {
+// DELETE /maps/places/:evidenceId — remove a record's pin from every map (admin only)
+router.delete("/places/:evidenceId", requireAuth, (req, res) => {
   try {
-    const id = parseIdParam(req, res);
-    if (id === null) return;
-    const updated = mapModel.updatePin(id, req.body);
-    if (!updated)
-      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {
-        entity: "pin",
-        id: req.params.id,
-      });
-    res.json(updated);
-  } catch (error) {
-    if (error.status === 404) {
-      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {
-        detail: error.message,
-      });
+    const evidenceId = parseIdParam(req, res, "evidenceId");
+    if (evidenceId === null) return;
+    if (!mapModel.removePin(evidenceId)) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "pin", id: evidenceId });
     }
-    if (error.status === 400) {
-      return sendError(res, ERRORS.INVALID_COORDINATES, {
-        detail: error.message,
-      });
-    }
-    console.error("PUT /maps/pins/:id failed:", error);
-    sendError(res, ERRORS.SQL_QUERY_FAILURE);
-  }
-});
-
-// DELETE /maps/pins/:id — remove a pin (admin only)
-router.delete("/pins/:id", requireAuth, (req, res) => {
-  try {
-    const id = parseIdParam(req, res);
-    if (id === null) return;
-    const removed = mapModel.removePin(id);
-    if (!removed)
-      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, {
-        entity: "pin",
-        id: req.params.id,
-      });
     res.status(204).end();
   } catch (error) {
-    console.error("DELETE /maps/pins/:id failed:", error);
+    console.error("DELETE /maps/places/:evidenceId failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });
 
-// GET /maps/pins/by-map/:mapId — list all pins for a given map (published evidence only)
-router.get("/pins/by-map/:mapId", (req, res) => {
-  try {
-    const mapId = parseIdParam(req, res, "mapId");
-    if (mapId === null) return;
-    const pins = mapModel.getPinsByMap(mapId);
-    res.json(pins);
-  } catch (error) {
-    console.error("GET /maps/pins/by-map/:mapId failed:", error);
-    sendError(res, ERRORS.SQL_QUERY_FAILURE);
-  }
-});
-
-// GET /maps/admin/pins/by-map/:mapId — list all pins for a given map including drafts (admin only)
-router.get("/admin/pins/by-map/:mapId", requireAuth, (req, res) => {
-  try {
-    const mapId = parseIdParam(req, res, "mapId");
-    if (mapId === null) return;
-    const pins = mapModel.getPinsByMap(mapId, {
-      includeDrafts: true,
-    });
-    res.json(pins);
-  } catch (error) {
-    console.error("GET /maps/admin/pins/by-map/:mapId failed:", error);
-    sendError(res, ERRORS.SQL_QUERY_FAILURE);
-  }
-});
-
-// GET /maps/admin/unplaced — list evidence with map_location but no pin on the given map (admin only)
+// GET /maps/admin/unplaced — place records with no pin (admin only)
 router.get("/admin/unplaced", requireAuth, (req, res) => {
   try {
-    const mapId = Number(req.query.map_id);
-    if (!mapId || !Number.isFinite(mapId)) {
-      return sendError(res, ERRORS.MISSING_QUERY_PARAM, { field: "map_id" });
-    }
-    const items = mapModel.getUnplacedEvidence(mapId);
-    res.json(items);
+    res.json(mapModel.getUnplacedEvidence());
   } catch (error) {
     console.error("GET /maps/admin/unplaced failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

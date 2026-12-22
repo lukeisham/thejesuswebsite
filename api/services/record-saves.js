@@ -21,8 +21,8 @@ const RULES = [
   { method: "DELETE", path: /^\/manuscripts\/(?<id>\d+)$/i, type: "manuscripts" },
   { method: "POST", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
   { method: "DELETE", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
-  { method: "POST", path: /^\/maps\/pins$/i, type: "map-pins", isNew: true },
-  { method: "PUT", path: /^\/maps\/pins\/(?<id>\d+)$/i, type: "map-pins" },
+  // A place pin is addressed by its evidence id.
+  { method: "PUT", path: /^\/maps\/places\/(?<id>\d+)$/i, type: "map-pins" },
   { method: "POST", path: /^\/arbor$/i, type: "arbor-edges", isNew: true },
   { method: "PUT", path: /^\/arbor\/(?<id>\d+)$/i, type: "arbor-edges" },
   { method: "PUT", path: /^\/arbor\/nodes\/(?<id>\d+)$/i, type: "arbor-nodes" },

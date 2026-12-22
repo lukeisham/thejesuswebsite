@@ -134,7 +134,6 @@
         "api/routes/maps.js",
         "api/models/map.model.js",
         "api/lib/map-geo.js",
-        "api/scripts/reanchor-pins.js",
         "api/scripts/map-furniture/",
         "api/scripts/map-places/check-map-places.js",
       "api/scripts/map-places/map-position.js",

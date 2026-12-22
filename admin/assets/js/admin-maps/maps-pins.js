@@ -1,9 +1,11 @@
 /**
  * Admin maps pin module.
  *
- * Places a pin on canvas click, drags to reposition, edits label and linked
- * evidence, and creates/updates/deletes via POST/PUT/DELETE /maps/pins.
- * Depends on AdminMapsRender for coordinate conversion and on
+ * Draws the place pins of one map, drags them to a new position, and edits a
+ * pin's position and maps with PUT and DELETE /maps/places/:evidenceId
+ * (api/routes/maps.js). A pin belongs to a place record, so its id is the
+ * evidence id and its label is the record title. A new pin starts in
+ * maps-holding-pen.js. Depends on AdminMapsRender for coordinate conversion and on
  * `AdminEraUtils.eraToKebab` (admin-era-utils.js) for the `era--<kebab>` class.
  *
  * @module admin-maps/maps-pins
@@ -37,7 +39,6 @@ let dragState = null;
 Pins.init = function () {
   pinsLayer = document.getElementById("map-pins-layer");
 
-  // Pin-edit panel actions
   const saveBtn = document.getElementById("pin-save-btn");
   if (saveBtn) saveBtn.addEventListener("click", Pins.onSavePin);
 
@@ -66,11 +67,11 @@ Pins.loadPins = async function (mapId) {
   Pins.closeEditPanel();
 
   try {
-    pins = await Admin.api.get("/maps/admin/pins/by-map/" + mapId);
+    const map = window.AdminMapsRegions.getMaps().find((m) => m.id === mapId);
+    pins = (await Admin.api.get("/maps/admin/" + map.map_key)).pins;
   } catch (e) {
     console.error("Failed to load pins:", e);
     pins = [];
-    // Show error to user
     const loadingEl = document.getElementById("map-loading");
     if (loadingEl) {
       loadingEl.textContent = "Failed to load pins: " + (e.message || "Unknown error");
@@ -90,8 +91,10 @@ Pins.renderPins = function () {
   if (!pinsLayer) return;
   pinsLayer.innerHTML = "";
 
-  const staged =
-    window.AdminMapsStaged ? window.AdminMapsStaged.getCreates() : [];
+  // A staged pin has x and y only on the map it was dropped on.
+  const staged = window.AdminMapsStaged
+    ? window.AdminMapsStaged.getCreates().filter((s) => s.map_id === currentMapId)
+    : [];
 
   // Fan out any pins (saved + staged) that cluster at near-identical
   // coordinates. Admin has no zoom concept, so the clustering module is
@@ -101,7 +104,6 @@ Pins.renderPins = function () {
   const combined = pins.concat(staged);
   const offsets = Pins._computeOffsets(combined);
 
-  // Render existing (saved) pins
   for (let i = 0; i < pins.length; i++) {
     const pin = pins[i];
     const el = Pins.createPinElement(pin, offsets[i]);
@@ -184,7 +186,6 @@ Pins.createPinElement = function (pin, offset) {
   el.dataset.evidenceTitle = pin.evidence_title || "";
   el.dataset.label = pin.label || "";
 
-  // Label span below the dot
   if (pin.label) {
     const labelEl = document.createElement("span");
     labelEl.className = "admin-map-pin-label";
@@ -196,7 +197,6 @@ Pins.createPinElement = function (pin, offset) {
     Pins.onPinClick(e, pin);
   });
 
-  // Drag listeners
   el.addEventListener("mousedown", (e) => {
     Pins.onPinMouseDown(e, pin);
   });
@@ -209,11 +209,11 @@ Pins.createPinElement = function (pin, offset) {
     if (!window.AdminMapsPinMenu || !window.AdminMapsPinMenu.open) return;
 
     var result = await window.AdminMapsPinMenu.open(e.clientX, e.clientY, [
-      { label: "Remove from Map", danger: true },
+      { label: "Remove pin", danger: true },
     ]);
     if (!result) return;
 
-    if (!confirm("Delete this pin? This cannot be undone.")) return;
+    if (!confirm("Remove this place's pin from every map?")) return;
 
     await Pins.removePin(pin.id);
   });
@@ -244,7 +244,6 @@ Pins._createStagedPinElement = function (staged, offset) {
   el.title = staged.label || "";
   el.dataset.tempId = staged._tempId;
 
-  // Label span
   if (staged.label) {
     const labelEl = document.createElement("span");
     labelEl.className = "admin-map-pin-label";
@@ -269,12 +268,10 @@ Pins._createStagedPinElement = function (staged, offset) {
     ]);
     if (!result) return;
 
-    // Unstage the create — no API call needed
     if (window.AdminMapsStaged && window.AdminMapsStaged.unstageCreate) {
       window.AdminMapsStaged.unstageCreate(staged._tempId);
     }
 
-    // Refresh holding pen so the evidence chip reappears
     if (window.AdminMapsHoldingPen && window.AdminMapsHoldingPen.loadForMap) {
       var mapId = window.AdminMapsStaged && window.AdminMapsStaged._getCurrentMapId
         ? window.AdminMapsStaged._getCurrentMapId() : null;
@@ -318,47 +315,17 @@ Pins.selectPin = function (pinId) {
  */
 Pins.openEditPanel = function (pinId) {
   const panel = document.getElementById("pin-edit-panel");
-  if (!panel) return;
+  const pin = pins.find((p) => p.id === pinId);
+  if (!panel || !pin) return;
 
-  let pin = null;
-  for (let i = 0; i < pins.length; i++) {
-    if (pins[i].id === pinId) {
-      pin = pins[i];
-      break;
-    }
-  }
-  if (!pin) return;
+  document.getElementById("pin-place-title").textContent = pin.label;
+  document.getElementById("pin-lat-input").value = String(pin.lat);
+  document.getElementById("pin-lng-input").value = String(pin.lng);
+  document.getElementById("pin-edit-error").textContent = "";
 
-  document.getElementById("pin-label-input").value = pin.label || "";
-  document.getElementById("pin-evidence-input").value =
-    pin.evidence_id != null ? String(pin.evidence_id) : "";
-
-  // Geo-anchor fields
-  const latInput = document.getElementById("pin-lat-input");
-  const lngInput = document.getElementById("pin-lng-input");
-  const geoInfo = document.getElementById("pin-geo-info");
-
-  if (latInput && lngInput) {
-    latInput.value = pin.lat != null ? String(pin.lat) : "";
-    lngInput.value = pin.lng != null ? String(pin.lng) : "";
-  }
-
-  // Show geo-anchored state
-  if (geoInfo) {
-    if (pin.lat != null && pin.lng != null) {
-      geoInfo.textContent = "Geo-anchored: pin position derived from lat/lng.";
-    } else {
-      geoInfo.textContent =
-        "Percentage-only: pin was placed by eye or dragged on the map.";
-    }
-  }
-
-  // Show evidence section if evidence is linked
-  const evidenceInfo = document.getElementById("pin-evidence-info");
-  if (evidenceInfo) {
-    evidenceInfo.textContent = pin.evidence_title
-      ? "Linked: " + pin.evidence_title + " (" + pin.evidence_slug + ")"
-      : "";
+  const chosen = new Set(pin.map_keys.split(","));
+  for (const box of document.querySelectorAll("[name='pin-map']")) {
+    box.checked = chosen.has(box.value);
   }
 
   panel.classList.add("admin-pin-panel--open");
@@ -377,66 +344,39 @@ Pins.closeEditPanel = function () {
 /* ── Save / Delete pin ────────────────────────────────────────────────────── */
 
 /**
- * Save the edit panel form data back to the API.
+ * Save the position and maps of the selected pin.
  */
 Pins.onSavePin = async function () {
   if (!selectedPinId) return;
 
-  const label = document.getElementById("pin-label-input").value.trim();
-  const evidenceRaw = document
-    .getElementById("pin-evidence-input")
-    .value.trim();
+  const errorEl = document.getElementById("pin-edit-error");
   const latRaw = document.getElementById("pin-lat-input").value.trim();
   const lngRaw = document.getElementById("pin-lng-input").value.trim();
+  const mapKeys = [...document.querySelectorAll("[name='pin-map']")]
+    .filter((box) => box.checked)
+    .map((box) => box.value);
 
-  const payload = { label: label || null };
-  if (evidenceRaw !== "") {
-    const evidenceId = Number(evidenceRaw);
-    payload.evidence_id = Number.isFinite(evidenceId) ? evidenceId : null;
-  } else {
-    payload.evidence_id = null;
+  if (!Number.isFinite(Number(latRaw)) || !Number.isFinite(Number(lngRaw)) || !latRaw || !lngRaw) {
+    errorEl.textContent = "Latitude and longitude must both be numbers.";
+    return;
   }
-
-  // Include lat/lng if both are filled, validate before sending
-  if (latRaw !== "" || lngRaw !== "") {
-    // One field filled but not the other — both required for geo-anchoring.
-    if (latRaw === "" || lngRaw === "") {
-      if (errorEl)
-        errorEl.textContent =
-          "Both latitude and longitude are required for geo-anchoring.";
-      return;
-    }
-    const lat = Number(latRaw);
-    const lng = Number(lngRaw);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      if (errorEl)
-        errorEl.textContent = "Latitude and longitude must be valid numbers.";
-      return;
-    }
-    payload.lat = lat;
-    payload.lng = lng;
+  if (mapKeys.length === 0) {
+    errorEl.textContent = "Choose at least one map, or delete the pin.";
+    return;
   }
-
-  // Clear error state
-  const errorEl = document.getElementById("pin-edit-error");
-  if (errorEl) errorEl.textContent = "";
+  errorEl.textContent = "";
 
   try {
-    const updated = await Admin.api.put("/maps/pins/" + selectedPinId, payload);
-
-    // Update local state
-    for (let i = 0; i < pins.length; i++) {
-      if (pins[i].id === updated.id) {
-        pins[i] = updated;
-        break;
-      }
-    }
-
-    Pins.closeEditPanel();
-    Pins.renderPins();
+    await Admin.api.put("/maps/places/" + selectedPinId, {
+      lat: Number(latRaw),
+      lng: Number(lngRaw),
+      map_keys: mapKeys,
+    });
+    // The server works out x and y, and the pin may have left this map.
+    await Pins.loadPins(currentMapId);
   } catch (e) {
     console.error("Failed to update pin:", e);
-    if (errorEl) errorEl.textContent = e.message;
+    errorEl.textContent = e.message;
   }
 };
 
@@ -445,7 +385,7 @@ Pins.onSavePin = async function () {
  */
 Pins.onDeletePin = async function () {
   if (!selectedPinId) return;
-  if (!confirm("Delete this pin? This cannot be undone.")) return;
+  if (!confirm("Remove this place's pin from every map?")) return;
   await Pins.removePin(selectedPinId);
   Pins.closeEditPanel();
   Pins.renderPins();
@@ -464,9 +404,8 @@ Pins.removePin = async function (pinId) {
   if (errorEl) errorEl.textContent = "";
 
   try {
-    await Admin.api.del("/maps/pins/" + pinId);
+    await Admin.api.del("/maps/places/" + pinId);
     pins = pins.filter(function (p) { return p.id !== pinId; });
-    // Refresh the holding pen so the evidence chip reappears
     if (window.AdminMapsHoldingPen && window.AdminMapsHoldingPen.loadForMap) {
       var mapId = window.AdminMapsStaged && window.AdminMapsStaged._getCurrentMapId
         ? window.AdminMapsStaged._getCurrentMapId() : null;
@@ -514,8 +453,6 @@ Pins.onPinMouseDown = function (e, pin) {
 Pins.onPinMouseMove = function (e) {
   if (!dragState) return;
 
-  // Visual feedback: move the pin element — supports both saved pins
-  // (data-pin-id) and staged pins (data-temp-id)
   var selector;
   if (dragState.pin._tempId) {
     selector = '[data-temp-id="' + dragState.pin._tempId + '"]';
@@ -581,14 +518,11 @@ Pins.onPinMouseUp = async function (e) {
     // If staging is available, stage the move instead of PUTting immediately
     if (window.AdminMapsStaged) {
       window.AdminMapsStaged.stageMove(pin.id, pct.x, pct.y);
-      // Update local state visually
       for (let i = 0; i < pins.length; i++) {
         if (pins[i].id === pin.id) {
           pins[i].x = Math.round(pct.x * 100) / 100;
           pins[i].y = Math.round(pct.y * 100) / 100;
-          // lat/lng are now re-derived server-side on save — no need to
-          // clear them here.  The API's updatePin computes percentToLatLng
-          // when it receives x/y without explicit lat/lng.
+          // lat/lng are re-derived by the server on save.
           break;
         }
       }
@@ -596,32 +530,30 @@ Pins.onPinMouseUp = async function (e) {
       return;
     }
 
-    const updated = await Admin.api.put("/maps/pins/" + pin.id, {
+    const map = window.AdminMapsRegions.getMaps().find((m) => m.id === currentMapId);
+    await Admin.api.put("/maps/places/" + pin.id, {
+      map_key: map.map_key,
       x: Math.round(pct.x * 100) / 100,
       y: Math.round(pct.y * 100) / 100,
     });
 
-    // Update local state
     for (let i = 0; i < pins.length; i++) {
       if (pins[i].id === pin.id) {
         pins[i].x = Math.round(pct.x * 100) / 100;
         pins[i].y = Math.round(pct.y * 100) / 100;
-        // lat/lng are now re-derived server-side on save.
+        // lat/lng are re-derived by the server on save.
         break;
       }
     }
     Pins.renderPins();
   } catch (e) {
     console.error("Failed to reposition pin:", e);
-    // Re-render from local state to restore position
     Pins.renderPins();
-    // Show error to user
     const loadingEl = document.getElementById("map-loading");
     if (loadingEl) {
       loadingEl.textContent = "Failed to save pin position: " + (e.message || "Unknown error");
       loadingEl.classList.add("admin-map-loading--error");
       loadingEl.hidden = false;
-      // Auto-hide after 5 seconds
       setTimeout(() => {
         loadingEl.hidden = true;
         loadingEl.classList.remove("admin-map-loading--error");

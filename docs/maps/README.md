@@ -20,7 +20,7 @@ map keeps the same frame, grid, key, compass, scale and title.
 | `api/scripts/map-places/check-map-places.js` | `npm run maps:check-places`: lists each drawn place that is off its coordinates or has none |
 | `api/scripts/map-places/map-position.js` | Latitude and longitude to viewBox units and back, through `map-geo.js` |
 | `api/scripts/map-places/read-map-markers.js` | Finds each named dot or ring in a map's art |
-| `api/tests/guide-maps.test.js` | Checks the rules in `setup/ARCHITECTURE/maps.md`, rows 2, 4 and 8 |
+| `api/tests/guide-maps.test.js` | Checks the rules in `setup/ARCHITECTURE/maps.md`, rows 2, 3, 4, 8 and 11 |
 
 The map keys are `roman-empire`, `levant`, `judea`, `galilee` and `jerusalem`.
 
@@ -139,3 +139,14 @@ bounds, size or projection.
 | Each row in `map-places.js`, and each region, water, hill or Jerusalem label in `map-areas.js`, has its Pleiades page (`pleiades`, or `null` with `pleiadesNote` saying why) and `pleiadesMatch`: `sure`, `likely` or `doubtful` | Pleiades is the gazetteer of ancient places, so its ID ties each name to one place that other sites and datasets also cite |
 | A new label in `map-areas.js` lists the maps that write it | `api/tests/map-labels.test.js` checks each name against the art of those maps |
 
+## 8. Pins and labels
+
+The art's names and the site's pins are separate records, so a change to one never moves the other.
+
+| Thing | Stored in | Added or moved by |
+| :-- | :-- | :-- |
+| A name the art writes (map label) | `map_labels` | A migration. The admin Map Labels page edits its names and Pleiades number |
+| A pin on a place record | `place_pins`, one for each record | The admin Maps Editor: drag a record from the unpinned list, or type its latitude and longitude |
+
+A pin shows on each map chosen for it, and only while its record is in the `places` category. The
+public map also needs the record to be published.

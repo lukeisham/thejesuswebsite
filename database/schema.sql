@@ -400,17 +400,6 @@ INSERT OR IGNORE INTO maps (map_key, map_name, description, image_path) VALUES
   ('galilee',      'Galilee',     'The region of Galilee, where Jesus spent most of his ministry, including Capernaum, Nazareth, and the Sea of Galilee.', '/assets/images/maps/galilee.svg?v=4'),
   ('jerusalem',    'Jerusalem',   'A first-century plan of Jerusalem showing the Temple Mount, First and Second Walls, Kidron and Hinnom Valleys, Mount of Olives, and the districts of the Upper City, Lower City, and City of David.', '/assets/images/maps/jerusalem.svg?v=7');
 
-CREATE TABLE map_pins (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    map_id      INTEGER NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
-    evidence_id INTEGER REFERENCES evidence(id) ON DELETE SET NULL,
-    label       TEXT,
-    x           REAL NOT NULL,
-    y           REAL NOT NULL,
-    lat         REAL,
-    lng         REAL
-);
-
 -- The names the map art writes. They are fixed: the site edits their names and
 -- Pleiades number, and only a migration adds, removes or moves one.
 CREATE TABLE IF NOT EXISTS map_labels (
@@ -920,10 +909,6 @@ CREATE INDEX idx_pictures_missing_caption ON pictures (created_at, id)
     WHERE caption IS NULL OR trim(caption) = '';
 CREATE INDEX idx_pictures_missing_credit  ON pictures (created_at, id)
     WHERE credit IS NULL OR trim(credit) = '';
-
--- Map pins
-CREATE INDEX idx_map_pins_map_id ON map_pins (map_id);
-CREATE INDEX idx_map_pins_evidence_id      ON map_pins (evidence_id);
 
 -- Bibliography junctions (second FK not covered by UNIQUE index)
 CREATE INDEX idx_evidence_mla_source       ON evidence_mla_sources (mla_source_id);

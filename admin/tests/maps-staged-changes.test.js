@@ -3,7 +3,7 @@
 //
 // Tested functions:
 //   - AdminMapsStaged.stageCreate / .stageMove / .getCreates / .getMoves
-//     / .count / .hasChanges
+//     / .count / .hasChanges / .saveAll
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -152,6 +152,25 @@ describe("AdminMapsStaged", () => {
       Staged.stageMove(42, 10, 20);
       Staged.stageMove(43, 30, 40);
       assert.equal(Staged.count(), 3);
+    });
+  });
+
+  describe("saveAll", () => {
+    test("a new pin and a move both go to PUT /maps/places/:evidenceId", async () => {
+      const sandbox = createSandbox();
+      const calls = [];
+      sandbox.Admin.api.put = async (url, body) => calls.push([url, body.map_key, body.x, body.y]);
+      sandbox.window.AdminMapsRegions = {
+        getMaps: () => [{ id: 1, map_key: "galilee" }],
+        getCurrentMapId: () => 1,
+      };
+      vm.runInNewContext(stagedSource, sandbox);
+      const staged = sandbox.window.AdminMapsStaged;
+      staged._getCurrentMapId = () => 1;
+      staged.stageCreate(1, { id: 7, title: "T", timeline_era: null }, 10, 20);
+      staged.stageMove(8, 30, 40);
+      await staged.saveAll();
+      assert.deepEqual(calls, [["/maps/places/7", "galilee", 10, 20], ["/maps/places/8", "galilee", 30, 40]]);
     });
   });
 });

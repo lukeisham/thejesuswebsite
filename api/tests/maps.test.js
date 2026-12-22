@@ -1,8 +1,6 @@
 // Maps API tests — model + route layer, using node:test + node:assert.
-// Covers the map-pin CRUD that the model already provides and the HTTP routes
-// that this plan exposes (POST/PUT/DELETE /maps/pins, GET /maps/pins/by-map/:id).
-// Also verifies the route-ordering constraint: GET /:map_key does not shadow
-// the /pins endpoints.
+// Covers the map rows, and the one pin of a place record: PUT and DELETE
+// /maps/places/:evidenceId, the holding-pen list, and which pins a map shows.
 
 process.env.DB_PATH = ":memory:";
 
@@ -26,6 +24,7 @@ const schema = fs.readFileSync(SCHEMA_PATH, "utf8");
 db.exec(schema);
 
 const mapModel = require("../models/map.model");
+const evidenceModel = require("../models/evidence.model");
 const requireAuth = require("../middleware/auth");
 const { createTestServer, closeTestServer } = require("./helpers/test-server");
 const { createSession } = requireAuth;
@@ -54,16 +53,6 @@ function ensureSeededMap() {
     seededMapId = map.id;
   }
   return seededMapId;
-}
-
-/** Seed a pin and return it. */
-function seedPin(mapId, overrides = {}) {
-  return mapModel.createPin({
-    map_id: mapId || ensureSeededMap(),
-    x: overrides.x != null ? overrides.x : 50,
-    y: overrides.y != null ? overrides.y : 50,
-    label: overrides.label || "Test Pin",
-  });
 }
 
 /** Make an HTTP request against a mounted Express app, resolve { status, body }. */
@@ -111,19 +100,53 @@ function authCookie() {
   return `sid=${token}`;
 }
 
+/** A record pinned at Capernaum unless `record` says otherwise. */
+let records = 0;
+function seedRecord(record = {}) {
+  records += 1;
+  return evidenceModel.create({
+    title: `Record ${records}`,
+    slug: `record-${records}`,
+    gospel_category: "places",
+    published_draft: 1,
+    ...record,
+  });
+}
+
+const CAPERNAUM = { lat: 32.8811, lng: 35.5751 };
+
+function seedPin(record = {}, keys = "galilee") {
+  const { id } = seedRecord(record);
+  mapModel.savePin(id, { ...CAPERNAUM, map_keys: keys });
+  return id;
+}
+
+function clearAll() {
+  db.exec("DELETE FROM place_pins");
+  db.exec("DELETE FROM evidence");
+  db.exec("DELETE FROM maps");
+  seededMapId = undefined;
+}
+
+function buildApp() {
+  const app = express();
+  app.use(express.json());
+  app.use("/maps", require("../routes/maps"));
+  return app;
+}
+
 // ── Model: Maps ───────────────────────────────────────────────────────────────
 
 describe("map model: getAllMaps", () => {
   beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
+    clearAll();
   });
 
-  test("returns maps with pin_count", () => {
-    const map = seedMap({ map_key: "test-1", map_name: "Map One" });
-    seedPin(map.id, { label: "Pin A" });
-    seedPin(map.id, { label: "Pin B" });
+  test("returns maps with pin_count of the place records shown on each", () => {
+    seedMap({ map_key: "galilee", map_name: "Galilee" });
+    seedPin();
+    seedPin({ published_draft: 0 });
+    seedPin({ gospel_category: "people" });
 
     const maps = mapModel.getAllMaps();
     assert.equal(maps.length, 1);
@@ -150,50 +173,44 @@ describe("map model: getAllMaps", () => {
 });
 
 describe("map model: getMapByKey / getMapById", () => {
-  beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
+  beforeEach(clearAll);
+
+  test("a pin shows on each chosen map, at that map's own x and y", () => {
+    seedMap({ map_key: "galilee", map_name: "Galilee" });
+    seedMap({ map_key: "levant", map_name: "Levant" });
+    seedMap({ map_key: "judea", map_name: "Judea" });
+    const id = seedPin({ title: "Capernaum", timeline_era: "Life" }, "levant,galilee");
+
+    const [galilee] = mapModel.getMapByKey("galilee").pins;
+    const [levant] = mapModel.getMapByKey("levant").pins;
+    assert.equal(mapModel.getMapByKey("judea").pins.length, 0);
+    assert.notEqual(galilee.x, levant.x);
+    assert.deepEqual(
+      [galilee.id, galilee.evidence_id, galilee.label, galilee.lat, galilee.timeline_era, galilee.gospel_category],
+      [id, id, "Capernaum", CAPERNAUM.lat, "Life", "places"],
+    );
   });
 
-  test("getMapByKey returns map with embedded pins", () => {
-    const map = seedMap({ map_key: "jerusalem", map_name: "Jerusalem" });
-    seedPin(map.id, { label: "Temple", x: 30, y: 40 });
-    seedPin(map.id, { label: "Golgotha", x: 60, y: 70 });
+  test("a draft record shows only when drafts are asked for, and another category never", () => {
+    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
+    seedPin();
+    seedPin({ published_draft: 0 });
+    seedPin({ gospel_category: "people" });
 
-    const found = mapModel.getMapByKey("jerusalem");
-    assert.ok(found);
-    assert.equal(found.map_name, "Jerusalem");
-    assert.equal(found.pins.length, 2);
-    assert.equal(found.pins[0].label, "Golgotha"); // sorted alphabetically
-    assert.equal(found.pins[1].label, "Temple");
+    assert.equal(mapModel.getMapByKey("galilee").pins.length, 1);
+    assert.equal(mapModel.getMapByKey("galilee", { includeDrafts: true }).pins.length, 2);
+    assert.equal(mapModel.getMapById(map.id).pins.length, 1);
   });
 
-  test("getMapByKey returns undefined for unknown key", () => {
-    assert.equal(mapModel.getMapByKey("atlantis"), undefined);
-  });
-
-  test("getMapById returns map with pins", () => {
-    const map = seedMap({ map_key: "judea", map_name: "Judea" });
-    seedPin(map.id, { label: "Bethlehem" });
-
-    const found = mapModel.getMapById(map.id);
-    assert.ok(found);
-    assert.equal(found.map_name, "Judea");
-    assert.equal(found.pins.length, 1);
-    assert.equal(found.pins[0].label, "Bethlehem");
-  });
-
-  test("getMapById returns undefined for unknown id", () => {
+  test("unknown keys and ids give undefined", () => {
+    assert.equal(mapModel.getMapByKey("nowhere"), undefined);
     assert.equal(mapModel.getMapById(99999), undefined);
   });
 });
 
 describe("map model: createMap / updateMap / removeMap", () => {
   beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
+    clearAll();
   });
 
   test("createMap returns the created map", () => {
@@ -218,16 +235,11 @@ describe("map model: createMap / updateMap / removeMap", () => {
     assert.equal(mapModel.updateMap(99999, { map_name: "Ghost" }), undefined);
   });
 
-  test("removeMap deletes the map and cascades pins", () => {
-    const map = seedMap({ map_key: "to-delete" });
-    seedPin(map.id, { label: "Pin to cascade" });
-
-    const removed = mapModel.removeMap(map.id);
-    assert.equal(removed, true);
-    assert.equal(mapModel.getMapById(map.id), undefined);
-
-    const pins = mapModel.getPinsByMap(map.id);
-    assert.equal(pins.length, 0);
+  test("removeMap deletes the map and keeps the place pin", () => {
+    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
+    const id = seedPin();
+    assert.equal(mapModel.removeMap(map.id), true);
+    assert.ok(mapModel.getPin(id));
   });
 
   test("removeMap returns false for unknown id", () => {
@@ -235,422 +247,84 @@ describe("map model: createMap / updateMap / removeMap", () => {
   });
 });
 
-// ── Model: Pins ───────────────────────────────────────────────────────────────
+// ── Routes: place pins ────────────────────────────────────────────────────────
 
-describe("pin model: createPin / getPinById / updatePin / removePin / getPinsByMap", () => {
+describe("maps routes: place pins", () => {
+  const app = buildApp();
+  const put = (id, body, cookie = authCookie()) => makeRequest(app, "PUT", `/maps/places/${id}`, { cookie, body });
+
   beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
+    clearAll();
+    seedMap({ map_key: "galilee", map_name: "Galilee" });
   });
 
-  test("createPin returns the created pin", () => {
-    const map = seedMap();
-    const pin = mapModel.createPin({
-      map_id: map.id,
-      x: 25.5,
-      y: 75.0,
-      label: "Capernaum",
-    });
-    assert.ok(pin.id > 0);
-    assert.equal(pin.map_id, map.id);
-    assert.equal(pin.x, 25.5);
-    assert.equal(pin.y, 75.0);
-    assert.equal(pin.label, "Capernaum");
+  test("a drop on a map pins the record there, on that map", async () => {
+    const { id } = seedRecord();
+    const res = await put(id, { map_key: "galilee", x: 50, y: 50 });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.map_keys, "galilee");
+    assert.ok(Number.isFinite(res.body.lat) && Number.isFinite(res.body.lng));
+    const [pin] = mapModel.getMapByKey("galilee").pins;
+    assert.ok(Math.abs(pin.x - 50) < 0.1 && Math.abs(pin.y - 50) < 0.1);
   });
 
-  test("getPinById returns pin data", () => {
-    const pin = seedPin(ensureSeededMap(), { label: "Nazareth" });
-    const found = mapModel.getPinById(pin.id);
-    assert.ok(found);
-    assert.equal(found.label, "Nazareth");
-    assert.equal(found.x, 50);
-    assert.equal(found.y, 50);
+  test("a typed position sets the maps, and a later drag keeps them", async () => {
+    const { id } = seedRecord();
+    const typed = await put(id, { ...CAPERNAUM, map_keys: ["galilee", "levant"] });
+    assert.equal(typed.body.map_keys, "levant,galilee");
+    const dragged = await put(id, { map_key: "galilee", x: 60, y: 40 });
+    assert.equal(dragged.body.map_keys, "levant,galilee");
   });
 
-  test("getPinById returns undefined for unknown id", () => {
-    assert.equal(mapModel.getPinById(99999), undefined);
-  });
-
-  test("updatePin changes writable fields", () => {
-    const pin = seedPin(ensureSeededMap(), {
-      label: "Old Label",
-      x: 10,
-      y: 20,
-    });
-    const updated = mapModel.updatePin(pin.id, { label: "New Label", x: 99 });
-    assert.equal(updated.label, "New Label");
-    assert.equal(updated.x, 99);
-    assert.equal(updated.y, 20); // unchanged
-  });
-
-  test("updatePin returns undefined for unknown id", () => {
-    assert.equal(mapModel.updatePin(99999, { label: "Ghost" }), undefined);
-  });
-
-  test("removePin deletes the pin", () => {
-    const pin = seedPin(ensureSeededMap());
-    const removed = mapModel.removePin(pin.id);
-    assert.equal(removed, true);
-    assert.equal(mapModel.getPinById(pin.id), undefined);
-  });
-
-  test("removePin returns false for unknown id", () => {
-    assert.equal(mapModel.removePin(99999), false);
-  });
-
-  test("getPinsByMap returns pins for a specific map ordered by label", () => {
-    const map = seedMap({ map_key: "levant" });
-    seedPin(map.id, { label: "Z", x: 0, y: 0 });
-    seedPin(map.id, { label: "A", x: 10, y: 10 });
-    seedPin(map.id, { label: "M", x: 20, y: 20 });
-
-    const pins = mapModel.getPinsByMap(map.id);
-    assert.equal(pins.length, 3);
-    assert.equal(pins[0].label, "A");
-    assert.equal(pins[1].label, "M");
-    assert.equal(pins[2].label, "Z");
-  });
-
-  test("getPinsByMap returns empty array for map with no pins", () => {
-    const map = seedMap();
-    const pins = mapModel.getPinsByMap(map.id);
-    assert.deepStrictEqual(pins, []);
-  });
-});
-
-// ── Routes: Pin validation & error handling ───────────────────────────────────
-
-describe("maps routes: pin validation", () => {
-  let app;
-  beforeEach(() => {
-    app = express();
-    app.use(express.json());
-    app.use("/maps", require("../routes/maps"));
-  });
-
-  test("POST /maps/pins returns 400 when map_id is missing", async () => {
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      cookie: authCookie(),
-      body: { x: 50, y: 50 },
-    });
+  test("a record that is not a place, or does not exist, is refused", async () => {
+    const person = seedRecord({ gospel_category: "people" });
+    const res = await put(person.id, { map_key: "galilee", x: 50, y: 50 });
     assert.equal(res.status, 400);
-    assert.ok(res.body.error);
+    assert.equal(res.body.error.code, "E-INPUT-063");
+    assert.equal((await put(99999, { map_key: "galilee", x: 50, y: 50 })).status, 404);
   });
 
-  test("POST /maps/pins returns 400 when x is missing", async () => {
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      cookie: authCookie(),
-      body: { map_id: 1, y: 50 },
-    });
-    assert.equal(res.status, 400);
+  test("a bad point, a map that does not hold it, or no map is refused", async () => {
+    const { id } = seedRecord();
+    for (const body of [{}, { lat: 32.8 }, { map_key: "galilee", x: 101, y: 1 }, { lat: 0, lng: 0, map_keys: ["galilee"] }]) {
+      assert.equal((await put(id, body)).status, 400, JSON.stringify(body));
+    }
+    for (const map_keys of [[], ["mars"], "galilee"]) {
+      assert.equal((await put(id, { ...CAPERNAUM, map_keys })).body.error.code, "E-INPUT-060");
+    }
+    assert.equal(mapModel.getPin(id), undefined);
   });
 
-  test("POST /maps/pins returns 400 when y is missing", async () => {
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      cookie: authCookie(),
-      body: { map_id: 1, x: 50 },
-    });
-    assert.equal(res.status, 400);
+  test("DELETE removes the pin, then answers 404", async () => {
+    const id = seedPin();
+    const gone = () => makeRequest(app, "DELETE", `/maps/places/${id}`, { cookie: authCookie() });
+    assert.equal((await gone()).status, 204);
+    assert.equal((await gone()).status, 404);
   });
 
-  test("PUT /maps/pins/:id returns 404 for unknown id", async () => {
-    const res = await makeRequest(app, "PUT", "/maps/pins/99999", {
-      cookie: authCookie(),
-      body: { label: "Ghost" },
-    });
-    assert.equal(res.status, 404);
+  test("PUT and DELETE answer 401 without a session", async () => {
+    const id = seedPin();
+    assert.equal((await put(id, { map_key: "galilee", x: 1, y: 1 }, null)).status, 401);
+    assert.equal((await makeRequest(app, "DELETE", `/maps/places/${id}`)).status, 401);
+    assert.ok(mapModel.getPin(id));
   });
 
-  test("DELETE /maps/pins/:id returns 404 for unknown id", async () => {
-    const res = await makeRequest(app, "DELETE", "/maps/pins/99999", {
-      cookie: authCookie(),
-    });
-    assert.equal(res.status, 404);
-  });
-});
-
-// ── Pin model: lat/lng geo-anchoring ────────────────────────────────────
-
-describe("pin model: lat/lng geo-anchoring", () => {
-  let mapId;
-
-  beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
-    const map = seedMap({
-      map_key: "galilee",
-      map_name: "Galilee",
-    });
-    mapId = map.id;
-    seededMapId = mapId;
+  test("the holding pen lists place records with no pin, drafts included", async () => {
+    seedPin();
+    seedRecord({ title: "Unpinned draft", published_draft: 0 });
+    seedRecord({ gospel_category: "people" });
+    assert.equal((await makeRequest(app, "GET", "/maps/admin/unplaced")).status, 401);
+    const res = await makeRequest(app, "GET", "/maps/admin/unplaced", { cookie: authCookie() });
+    assert.deepEqual(res.body.map((row) => row.title), ["Unpinned draft"]);
   });
 
-  test("createPin with lat/lng derives correct x/y", () => {
-    // Capernaum: ~32.8811, 35.5751
-    const pin = mapModel.createPin({
-      map_id: mapId,
-      lat: 32.8811,
-      lng: 35.5751,
-      label: "Capernaum",
-    });
-
-    assert.ok(pin.id, "pin should be created");
-    assert.ok(pin.x != null, "x should be derived");
-    assert.ok(pin.y != null, "y should be derived");
-    assert.equal(pin.lat, 32.8811);
-    assert.equal(pin.lng, 35.5751);
-    assert.equal(pin.label, "Capernaum");
-
-    // x should land on the NW shore area of the Sea of Galilee
-    assert.ok(pin.x > 40 && pin.x < 80, `x=${pin.x} should be in 40-80`);
-    assert.ok(pin.y > 30 && pin.y < 70, `y=${pin.y} should be in 30-70`);
-  });
-
-  test("createPin with out-of-bbox lat/lng rejects with 400", () => {
-    // Rome is nowhere near the galilee bbox
-    assert.throws(
-      () =>
-        mapModel.createPin({
-          map_id: mapId,
-          lat: 41.9,
-          lng: 12.5,
-          label: "Rome",
-        }),
-      (err) => err.status === 400,
-    );
-  });
-
-  test("createPin with percentage-only still works", () => {
-    const pin = mapModel.createPin({
-      map_id: mapId,
-      x: 42,
-      y: 58,
-      label: "Hand-placed",
-    });
-
-    assert.equal(pin.x, 42);
-    assert.equal(pin.y, 58);
-    assert.equal(pin.lat, null);
-    assert.equal(pin.lng, null);
-  });
-
-  test("createPin with both lat/lng and x/y uses lat/lng to derive x/y", () => {
-    const pin = mapModel.createPin({
-      map_id: mapId,
-      lat: 32.8811,
-      lng: 35.5751,
-      x: 99,
-      y: 99,
-      label: "Capernaum",
-    });
-
-    // x/y should come from lat/lng, not the supplied values
-    assert.ok(pin.x > 40 && pin.x < 80, "x should be derived from lat/lng");
-    assert.ok(pin.y > 30 && pin.y < 70, "y should be derived from lat/lng");
-  });
-
-  test("updatePin with lat/lng derives correct x/y", () => {
-    const pin = seedPin(mapId, { label: "Old", x: 10, y: 10 });
-    const updated = mapModel.updatePin(pin.id, {
-      lat: 32.8811,
-      lng: 35.5751,
-      label: "Capernaum",
-    });
-
-    assert.ok(updated.x > 40 && updated.x < 80);
-    assert.ok(updated.y > 30 && updated.y < 70);
-    assert.equal(updated.lat, 32.8811);
-    assert.equal(updated.lng, 35.5751);
-    assert.equal(updated.label, "Capernaum");
-  });
-
-  test("updatePin with out-of-bbox lat/lng rejects with 400", () => {
-    const pin = seedPin(mapId, { label: "Test" });
-    assert.throws(
-      () =>
-        mapModel.updatePin(pin.id, {
-          lat: 0,
-          lng: 0,
-        }),
-      (err) => err.status === 400,
-    );
-  });
-
-  test("updatePin with percentage-only still works", () => {
-    const pin = seedPin(mapId, { label: "Old" });
-    const updated = mapModel.updatePin(pin.id, { x: 77, y: 33 });
-    assert.equal(updated.x, 77);
-    assert.equal(updated.y, 33);
-  });
-
-  test("updatePin with x/y-only re-derives lat/lng (drag simulation)", () => {
-    // Create a pin with initial lat/lng, then move it by providing only x/y.
-    // The model should re-derive lat/lng from the new x/y via percentToLatLng.
-    const pin = seedPin(mapId, {
-      label: "Movable",
-      lat: 32.8811,
-      lng: 35.5751,
-    });
-    const originalLat = pin.lat;
-    const originalLng = pin.lng;
-
-    // Drag the pin to a new x/y position (no lat/lng in payload).
-    const updated = mapModel.updatePin(pin.id, { x: 60, y: 40 });
-
-    // x/y should be updated.
-    assert.equal(updated.x, 60);
-    assert.equal(updated.y, 40);
-
-    // lat/lng should be re-derived, not nulled.
-    assert.ok(updated.lat != null, "lat should be re-derived, not nulled");
-    assert.ok(updated.lng != null, "lng should be re-derived, not nulled");
-
-    // The re-derived lat/lng should be different from the original
-    // (since the pin moved to a different position).
-    assert.notEqual(updated.lat, originalLat);
-    assert.notEqual(updated.lng, originalLng);
-
-    // Round-trip: using the re-derived lat/lng to create a pin should
-    // produce the same x/y.
-    const roundTrip = mapModel.createPin({
-      map_id: mapId,
-      lat: updated.lat,
-      lng: updated.lng,
-    });
-    assert.equal(roundTrip.x, 60);
-    assert.equal(roundTrip.y, 40);
-  });
-});
-
-// ── Routes: lat/lng validation on pin endpoints ───────────────────────────
-
-describe("maps routes: lat/lng pin validation", () => {
-  let app;
-  beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
-    app = express();
-    app.use(express.json());
-    app.use("/maps", require("../routes/maps"));
-  });
-
-  test("POST /maps/pins accepts lat/lng and derives x/y", async () => {
-    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
-    const cookie = await authCookie();
-
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      cookie,
-      body: { map_id: map.id, lat: 32.8811, lng: 35.5751, label: "Capernaum" },
-    });
-
-    assert.equal(res.status, 201);
-    const pin = res.body;
-    assert.ok(pin.x != null && pin.y != null, "x/y should be derived");
-    assert.equal(pin.lat, 32.8811);
-    assert.equal(pin.lng, 35.5751);
-  });
-
-  test("POST /maps/pins returns 400 for out-of-bounds lat/lng", async () => {
-    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
-    const cookie = await authCookie();
-
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      cookie,
-      body: { map_id: map.id, lat: 0, lng: 0, label: "Nowhere" },
-    });
-
-    assert.equal(res.status, 400);
-  });
-
-  test("POST /maps/pins returns 400 when no coordinates are provided", async () => {
-    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
-    const cookie = await authCookie();
-
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      cookie,
-      body: { map_id: map.id, label: "Missing" },
-    });
-
-    assert.equal(res.status, 400);
-  });
-});
-
-// ── Pin model: evidence_published field ─────────────────────────────────
-
-describe("pin model: evidence_published in responses", () => {
-  beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
-  });
-
-  test("getPinById includes evidence_published when evidence is linked", () => {
-    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
-    // Evidence rows aren't seeded in maps.test.js, so pin without evidence
-    // just has null evidence_published
-    const pin = mapModel.createPin({
-      map_id: map.id,
-      x: 50,
-      y: 50,
-      label: "NoEvidence",
-    });
-
-    const fetched = mapModel.getPinById(pin.id);
-    assert.ok(
-      "evidence_published" in fetched,
-      "response should include evidence_published",
-    );
-    assert.equal(fetched.evidence_published, null);
-  });
-
-  test("pin response does NOT include gospel_category", () => {
-    const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
-    const pin = mapModel.createPin({
-      map_id: map.id,
-      x: 50,
-      y: 50,
-      label: "Test",
-    });
-
-    const fetched = mapModel.getPinById(pin.id);
-    assert.equal(
-      fetched.gospel_category,
-      undefined,
-      "gospel_category should be absent from pin response",
-    );
-  });
-});
-
-// ── Routes: Auth guard on pin write endpoints ─────────────────────────────────
-
-describe("maps routes: pin auth guard", () => {
-  let app;
-  beforeEach(() => {
-    app = express();
-    app.use(express.json());
-    app.use("/maps", require("../routes/maps"));
-  });
-
-  test("POST /maps/pins returns 401 without auth", async () => {
-    const res = await makeRequest(app, "POST", "/maps/pins", {
-      body: { map_id: 1, x: 50, y: 50 },
-    });
-    assert.equal(res.status, 401);
-  });
-
-  test("PUT /maps/pins/:id returns 401 without auth", async () => {
-    const res = await makeRequest(app, "PUT", "/maps/pins/1", {
-      body: { label: "Test" },
-    });
-    assert.equal(res.status, 401);
-  });
-
-  test("DELETE /maps/pins/:id returns 401 without auth", async () => {
-    const res = await makeRequest(app, "DELETE", "/maps/pins/1");
-    assert.equal(res.status, 401);
+  test("the public map hides a draft's pin and the admin map shows it", async () => {
+    seedPin({ published_draft: 0 });
+    assert.equal((await makeRequest(app, "GET", "/maps/galilee")).body.pins.length, 0);
+    assert.equal((await makeRequest(app, "GET", "/maps/admin/galilee")).status, 401);
+    const admin = await makeRequest(app, "GET", "/maps/admin/galilee", { cookie: authCookie() });
+    assert.equal(admin.body.pins.length, 1);
+    assert.equal(admin.body.pins[0].evidence_published, 0);
   });
 });
 
@@ -659,9 +333,7 @@ describe("maps routes: pin auth guard", () => {
 describe("maps routes: map metadata", () => {
   let app;
   beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
+    clearAll();
 
     app = express();
     app.use(express.json());
@@ -731,40 +403,5 @@ describe("maps routes: map metadata", () => {
       body: { map_name: "Hacked" },
     });
     assert.equal(res.status, 401);
-  });
-});
-
-// ── Routes: Route-ordering — GET /:map_key is not shadowed by /pins ───────────
-
-describe("maps routes: route ordering", () => {
-  let app;
-  beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
-    db.exec("DELETE FROM maps");
-    seededMapId = undefined;
-
-    app = express();
-    app.use(express.json());
-    app.use("/maps", require("../routes/maps"));
-  });
-
-  test("GET /maps/pins/by-map/:id is not caught by GET /maps/:map_key", async () => {
-    const map = seedMap({ map_key: "roman-empire", map_name: "Roman Empire" });
-    seedPin(map.id, { label: "Rome", x: 10, y: 20 });
-
-    const res = await makeRequest(app, "GET", `/maps/pins/by-map/${map.id}`);
-    assert.equal(res.status, 200);
-    assert.ok(Array.isArray(res.body));
-    assert.equal(res.body.length, 1);
-    assert.equal(res.body[0].label, "Rome");
-  });
-
-  test("GET /maps/:map_key still resolves a seeded map", async () => {
-    seedMap({ map_key: "roman-empire", map_name: "Roman Empire" });
-
-    const res = await makeRequest(app, "GET", "/maps/roman-empire");
-    assert.equal(res.status, 200);
-    assert.equal(res.body.map_key, "roman-empire");
-    assert.equal(res.body.map_name, "Roman Empire");
   });
 });

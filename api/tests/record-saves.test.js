@@ -107,7 +107,8 @@ test("each kind of record is listed after it is made", async () => {
   await post("/sources", { mla_book_title: "S" });
   await post("/resources", { list_key: "people", resource_title: "Res" });
   const map = await post("/maps", { map_key: "test-map", map_name: "M" });
-  await post("/maps/pins", { map_id: map.id, label: "Pin", x: 1, y: 1 });
+  const town = await post("/evidence", { slug: "town", title: "Town", gospel_category: "places" });
+  assert.equal((await call("PUT", `/maps/places/${town.id}`, { as: "mary", body: { map_key: "galilee", x: 1, y: 1 } })).status, 200);
   await post("/arbor", { source_id: a.id, target_id: b.id, relationship_type: "supports" });
   assert.equal((await call("PUT", `/arbor/nodes/${a.id}`, { as: "mary", body: { x: 1, y: 2 } })).status < 300, true);
   assert.equal((await call("PUT", "/site-settings", { as: "mary", body: { title: "T" } })).status, 200);

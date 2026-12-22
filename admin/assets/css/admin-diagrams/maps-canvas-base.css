@@ -12,6 +12,8 @@
 
 .admin-map-editor-canvas {
     display: grid;
+    /* A tall map is higher than the window, so the editor scrolls to reach it. */
+    overflow-y: auto;
 }
 
 .admin-map-editor-canvas__row-1 {
@@ -23,6 +25,10 @@
     grid-column: 1;
     grid-row: 2;
     justify-self: center;
+    /* The canvas takes the height of its image. The pins layer fills the
+       canvas, and maps-render.js reads a pointer as a share of the image, so
+       a shorter canvas draws each pin away from where it was put. */
+    align-self: start;
     width: calc(100% - var(--space-xl) * 2);
     max-width: 1200px;
 }

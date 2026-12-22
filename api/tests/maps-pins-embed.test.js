@@ -1,11 +1,7 @@
 // Maps pin-embed verification.
 //
-// Proves, at the HTTP layer, that GET /maps/:map_key embeds a map's
-// map_pins rows (joined with their linked evidence) rather than returning
-// the map alone. Closes the gap where the production DB had zero pins,
-// so a missing-pins response couldn't be told apart from "frontend never
-// fetches pins" — this test creates its own fixture rows and asserts on
-// the pin's coordinates/label/evidence link directly.
+// Proves, at the HTTP layer, that GET /maps/:map_key embeds the place pins of
+// that map with their evidence link, and not the map row alone.
 
 process.env.DB_PATH = ":memory:";
 
@@ -54,6 +50,7 @@ function seedPublishedEvidence(overrides = {}) {
     title: overrides.title || "Test Evidence",
     slug: overrides.slug || "test-evidence",
     published_draft: 1,
+    gospel_category: "places",
     description: doc("Fixture row for pins-embed verification."),
     primary_verse: "John 1:1",
   });
@@ -94,11 +91,11 @@ function makeRequest(app, method, reqPath) {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
-describe("GET /maps/:map_key embeds map_pins", () => {
+describe("GET /maps/:map_key embeds place pins", () => {
   let app;
 
   beforeEach(() => {
-    db.exec("DELETE FROM map_pins");
+    db.exec("DELETE FROM place_pins");
     db.exec("DELETE FROM maps");
     db.exec("DELETE FROM evidence");
 
@@ -113,13 +110,7 @@ describe("GET /maps/:map_key embeds map_pins", () => {
       title: "Capernaum Synagogue",
       slug: "capernaum-synagogue",
     });
-    mapModel.createPin({
-      map_id: map.id,
-      evidence_id: evidence.id,
-      label: "Capernaum",
-      x: 42.5,
-      y: 17.25,
-    });
+    mapModel.savePin(evidence.id, { lat: 32.8811, lng: 35.5751, map_keys: map.map_key });
 
     const res = await makeRequest(app, "GET", "/maps/galilee");
     assert.equal(res.status, 200);
@@ -127,9 +118,8 @@ describe("GET /maps/:map_key embeds map_pins", () => {
     assert.equal(res.body.pins.length, 1);
 
     const pin = res.body.pins[0];
-    assert.equal(pin.label, "Capernaum");
-    assert.equal(pin.x, 42.5);
-    assert.equal(pin.y, 17.25);
+    assert.equal(pin.label, "Capernaum Synagogue");
+    assert.ok(pin.x > 0 && pin.x < 100 && pin.y > 0 && pin.y < 100);
     assert.equal(pin.evidence_slug, "capernaum-synagogue");
     assert.equal(pin.evidence_title, "Capernaum Synagogue");
   });

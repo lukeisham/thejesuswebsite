@@ -89,9 +89,7 @@ const PLACE_RECORDS_SQL = `
            JOIN identifiers i ON i.id = ei.identifier_id
           WHERE ei.evidence_id = e.id AND i.published_draft = 1
             AND trim(i.pleiades_number) GLOB '*[0-9]') AS pleiades_number,
-        (SELECT GROUP_CONCAT(m.map_key)
-           FROM map_pins mp JOIN maps m ON m.id = mp.map_id
-          WHERE mp.evidence_id = e.id) AS map_keys
+        (SELECT pp.map_keys FROM place_pins pp WHERE pp.evidence_id = e.id) AS map_keys
     FROM evidence e
     WHERE e.gospel_category = 'places'
       AND e.published_draft = 1

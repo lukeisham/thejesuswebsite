@@ -326,15 +326,10 @@ function linkPlaceIdentifier(evidenceId, number, published = 1) {
     .run(evidenceId, result.lastInsertRowid);
 }
 
-function pinPlaceEvidence(evidenceId, mapKey) {
-  const { id: mapId } = testDb
-    .prepare("SELECT id FROM maps WHERE map_key = ?")
-    .get(mapKey);
+function pinPlaceEvidence(evidenceId, mapKeys) {
   testDb
-    .prepare(
-      "INSERT INTO map_pins (map_id, evidence_id, label, x, y) VALUES (?, ?, ?, 0, 0)",
-    )
-    .run(mapId, evidenceId, mapKey);
+    .prepare("INSERT INTO place_pins (evidence_id, lat, lng, map_keys) VALUES (?, 32.8, 35.5, ?)")
+    .run(evidenceId, mapKeys);
 }
 
 describe("resource: the Places list is the place records", () => {
@@ -347,8 +342,7 @@ describe("resource: the Places list is the place records", () => {
   test("lists each published place record, with or without a Pleiades number", () => {
     const pinned = seedPlaceEvidence("Pinned place", "pinned-place");
     linkPlaceIdentifier(pinned.id, "Pleiades identifier 12345  ");
-    pinPlaceEvidence(pinned.id, "judea");
-    pinPlaceEvidence(pinned.id, "levant");
+    pinPlaceEvidence(pinned.id, "judea,levant");
     seedPlaceEvidence("Unnumbered place", "unnumbered-place");
     seedPlaceEvidence("Wrong category", "wrong-category", { category: "people" });
     seedPlaceEvidence("Draft place", "draft-place", { published: 0 });
