@@ -1,6 +1,6 @@
 /**
- * Cookie consent banner and preference management.
- * Persists consent choice in localStorage via the storage util.
+ * Cookie consent banner and preference management. main.js reads getConsent()
+ * before it records a page view, so only an explicit `false` stops analytics.
  *
  * @module cookies
  */
@@ -54,8 +54,8 @@ export function showConsentBanner() {
       <a href="https://www.legislation.gov.uk/uksi/2003/2426/contents/made" target="_blank" rel="noopener noreferrer">UK PECR</a>
       and
       <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679" target="_blank" rel="noopener noreferrer">GDPR</a>;
-      this site uses local analytical cookies only, no external tracking or
-      advertising. By continuing, you accept our use of cookies.
+      this site uses its own analytics only, with browser storage, and no
+      external tracking or advertising. By continuing, you accept this.
     </p>
     <div class="cookie-consent__actions">
       <button class="cookie-consent__accept btn btn--primary btn--sm">Accept</button>

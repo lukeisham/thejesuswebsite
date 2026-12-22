@@ -417,9 +417,9 @@ export async function probeEsvOrigin(origin) {
 // ─── Analytics (record only — admin reads handled in admin JS) ────────────────
 
 /**
- * Return (or create and store) a persistent session identifier for this visitor
- * across page loads. Lives in sessionStorage so it survives a single browsing
- * session but resets when the tab/window is closed.
+ * Return the random ID that links the page views of one browser tab. It is in
+ * sessionStorage, not localStorage, so that it does not follow a visitor after
+ * the tab closes. The privacy notice in about.html says this.
  *
  * @returns {string} 16-character hex session ID
  */
@@ -441,7 +441,7 @@ function getOrCreateSessionId() {
 /**
  * Record a page view. Fire and forget — never throws, never blocks the page.
  *
- * Sends page path, referrer, a persistent session_id and a touch-screen flag to the analytics
+ * Sends page path, referrer, the tab session_id and a touch-screen flag to the analytics
  * endpoint. The server enriches the record with geo and device data from
  * the request headers — the client never sends its own location or user-agent.
  *
