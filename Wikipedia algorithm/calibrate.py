@@ -716,7 +716,7 @@ def _build_calibration_appendix(best: dict, all_results: list[dict],
 
 Article-tier calibration (below) is the primary measure — see
 CLASSIFIER_DIAGNOSIS.md §C for the standing, automatic paragraph-level
-evaluation harness (Phase 2), which reports confusion matrices, per-class
+evaluation harness, which reports confusion matrices, per-class
 precision/recall/F1, and `neither`-rate against the gold-set articles plus
 `gold-set-three-tier.csv`, with its coverage limits stated explicitly.
 Full corpus-wide (1,219-label) per-paragraph agreement remains unmeasurable
@@ -940,8 +940,8 @@ def run_bakeoff_combination(
                 best_t_d, best_t_c, best_t_i, best_t_r,
                 best_p1["tier_accuracy"], best_p1["ci_lower"], best_p1["ci_upper"])
 
-    # Phase 2: sweep t_sep from cache (instant).
-    logger.info("Phase 2: sweeping t_sep (from cache) ...")
+    # Sweep t_sep from cache (instant).
+    logger.info("Sweeping t_sep (from cache) ...")
     p2 = sweep_t_sep_from_cache(valid, cached_scores,
                                  best_t_d, best_t_c, best_t_i, best_t_r,
                                  scoring_rule=scoring_rule,
@@ -1136,7 +1136,7 @@ def run_paragraph_level_evaluation(
     }
 
 
-DIAGNOSIS_C_HEADER = "## C — Paragraph-level evaluation harness (Phase 2)"
+DIAGNOSIS_C_HEADER = "## C — Paragraph-level evaluation harness"
 
 
 def update_diagnosis_paragraph_eval(result: dict) -> None:
@@ -1279,7 +1279,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
     lines.append(
         "`gold-set-section-classifier.csv`'s `per_paragraph_labels` column carries "
         "labels only, no paragraph text — so there is nothing to text-match "
-        f"against for the 33/{n_gold} articles whose classifier-side paragraph count "
+        "against for the articles whose classifier-side paragraph count "
         "doesn't match gold's (see CLASSIFIER_DIAGNOSIS.md §A.1, "
         "VALIDATION_REPORT.md). Re-deriving the original labellers' paragraph "
         "segmentation is not reproducible after the fact: "

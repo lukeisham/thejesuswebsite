@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared paragraph-level evaluation harness (Phase 2).
+"""Shared paragraph-level evaluation harness.
 
 Provides the confusion-matrix / precision-recall-F1 / restricted-accuracy
 machinery used by BOTH `calibrate.py` (wired into every calibration run,
