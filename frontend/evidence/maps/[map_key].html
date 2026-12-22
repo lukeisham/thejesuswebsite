@@ -98,24 +98,6 @@
             </div>
 
             <div class="map-canvas" id="map-container" hidden>
-                <div class="map-controls" id="map-controls" role="toolbar" aria-label="Zoom controls">
-                    <button class="btn btn--secondary" id="zoom-out" aria-label="Zoom out">
-                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <use href="/assets/images/feather-sprite.svg#icon-zoom-out"></use>
-                        </svg>
-                    </button>
-                    <button class="btn btn--secondary" id="zoom-reset" aria-label="Back to start">
-                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <use href="/assets/images/feather-sprite.svg#icon-maximize"></use>
-                        </svg>
-                    </button>
-                    <button class="btn btn--secondary" id="zoom-in" aria-label="Zoom in">
-                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <use href="/assets/images/feather-sprite.svg#icon-zoom-in"></use>
-                        </svg>
-                    </button>
-                </div>
-
                 <div class="map-viewport diagram-viewport" id="map-viewport">
                     <img class="map-image" id="map-image" src="" alt="" loading="lazy" />
 
@@ -132,6 +114,25 @@
                 <p>
                     © <span id="footer-year"></span> The Jesus Website. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC</a>.
                 </p>
+            </div>
+            <div class="footer__center">
+                <div class="diagram-controls" id="diagram-controls" role="toolbar" aria-label="Zoom controls" hidden>
+                    <button class="btn btn--secondary" id="zoom-out" data-zoom-step aria-label="Zoom out">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                            <use href="/assets/images/feather-sprite.svg#icon-zoom-out"></use>
+                        </svg>
+                    </button>
+                    <button class="btn btn--secondary" id="zoom-reset" aria-label="Back to start">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                            <use href="/assets/images/feather-sprite.svg#icon-maximize"></use>
+                        </svg>
+                    </button>
+                    <button class="btn btn--secondary" id="zoom-in" data-zoom-step aria-label="Zoom in">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                            <use href="/assets/images/feather-sprite.svg#icon-zoom-in"></use>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div class="footer__right">
                 <button class="btn btn--ghost btn--ghost--footer" data-action="print" aria-label="Print page">

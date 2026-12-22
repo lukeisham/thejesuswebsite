@@ -32,6 +32,8 @@ function fakeElement() {
     offsetLeft: 0,
     tabIndex: -1,
     appendChild(child) { this.children.push(child); },
+    append(...nodes) { this.children.push(...nodes); },
+    replaceChildren(...nodes) { this.children = nodes; },
     setAttribute(name, value) { this[name] = value; },
     addEventListener(type, handler) {
       if (!listeners.has(type)) listeners.set(type, []);
@@ -52,30 +54,25 @@ function fakeElement() {
   };
 }
 
-/** A viewport whose world and controls can be replaced, as a render does.
- * The inner element's width is the drawn world width, dense periods and
- * all. */
+/** A viewport whose world can be replaced, as a render does. The inner
+ * element's width is the drawn world width, dense periods and all. */
 function fakeViewport(worldWidth = 4500) {
   const viewport = fakeElement();
   viewport.world = fakeElement();
   viewport.world.inner = { offsetWidth: worldWidth };
   viewport.world.querySelector = (selector) =>
     selector === ".timeline-inner" ? viewport.world.inner : null;
-  viewport.controls = null;
   viewport.querySelector = function (selector) {
-    if (selector === ".timeline-world") return this.world;
-    if (selector === ".timeline-controls") return this.controls;
-    return null;
-  };
-  viewport.appendChild = function (child) {
-    if (child.className === "timeline-controls") this.controls = child;
-    this.children.push(child);
+    return selector === ".timeline-world" ? this.world : null;
   };
   return viewport;
 }
 
-function button(viewport, label) {
-  return viewport.controls.children.find(
+/** The footer slot of a timeline page. */
+const slot = fakeElement();
+
+function button(label) {
+  return slot.children[0].children.find(
     (child) => child["aria-label"] === label,
   );
 }
@@ -93,7 +90,10 @@ before(async () => {
   };
   globalThis.cancelAnimationFrame = () => {};
   delete globalThis.ResizeObserver;
-  globalThis.document = { createElement: fakeElement };
+  globalThis.document = {
+    createElement: fakeElement,
+    getElementById: (id) => (id === "diagram-controls-slot" ? slot : null),
+  };
 
   zoom = await import(pathToFileURL(MODULE).href);
   viewport = fakeViewport();
@@ -116,7 +116,7 @@ function startAt(scale) {
 describe("timeline zoom: buttons", () => {
   test("Zoom in multiplies the scale by 1.25 about the middle of the view", () => {
     startAt(1.0);
-    button(viewport, "Zoom in").fire("click");
+    button("Zoom in").fire("click");
     assert.equal(zoom.getScale(), 1.25);
     // The world point in the middle (500, 300) stayed in the middle.
     const pan = zoom.getPan();
@@ -127,19 +127,19 @@ describe("timeline zoom: buttons", () => {
 
   test("Zoom out divides the scale by 1.25, and stops at SCALE_MIN", () => {
     startAt(0.35);
-    button(viewport, "Zoom out").fire("click");
+    button("Zoom out").fire("click");
     assert.equal(zoom.getScale(), zoom.SCALE_MIN);
   });
 
   test("Zoom in stops at SCALE_MAX", () => {
     startAt(2.5);
-    button(viewport, "Zoom in").fire("click");
+    button("Zoom in").fire("click");
     assert.equal(zoom.getScale(), zoom.SCALE_MAX);
   });
 
   test("Back to start restores the home view", () => {
     zoom.setTransform(-2000, -100, 2);
-    button(viewport, "Back to start").fire("click");
+    button("Back to start").fire("click");
     assert.equal(zoom.getScale(), 1);
     assert.deepEqual(zoom.getPan(), { x: 0, y: 0 });
   });
@@ -148,7 +148,7 @@ describe("timeline zoom: buttons", () => {
     zoom.setHomeView(() => ({ x: -700, y: 0, scale: 1 }));
     try {
       startAt(2);
-      button(viewport, "Back to start").fire("click");
+      button("Back to start").fire("click");
       assert.equal(zoom.getScale(), 1);
       assert.deepEqual(zoom.getPan(), { x: -700, y: 0 });
     } finally {
@@ -158,7 +158,7 @@ describe("timeline zoom: buttons", () => {
 
   test("publishes the scale as --timeline-zoom-scale for the line-stability CSS", () => {
     startAt(1.0);
-    button(viewport, "Zoom in").fire("click");
+    button("Zoom in").fire("click");
     assert.equal(viewport.world.style.props["--timeline-zoom-scale"], "1.25");
     assert.match(viewport.world.style.transform, /scale\(1\.25\)$/);
   });
@@ -219,16 +219,16 @@ describe("timeline zoom: a re-render keeps the view", () => {
     const rendered = fakeViewport();
     startAt(1.0);
     zoom.mountZoomControls(rendered);
-    button(rendered, "Zoom in").fire("click");
+    button("Zoom in").fire("click");
     assert.match(rendered.world.style.transform, /scale\(1\.25\)/);
     const panBefore = zoom.getPan();
 
-    // A render replaces the world and the controls.
+    // A render replaces the world; the controls stay in the footer.
     rendered.world = fakeElement();
     rendered.world.inner = { offsetWidth: 4500 };
     rendered.world.querySelector = () => rendered.world.inner;
-    rendered.controls = null;
     zoom.mountZoomControls(rendered);
+    assert.equal(slot.children.length, 1, "a second mount leaves one toolbar");
 
     assert.match(rendered.world.style.transform, /scale\(1\.25\)/);
     assert.equal(rendered.world.style.props["--timeline-zoom-scale"], "1.25");

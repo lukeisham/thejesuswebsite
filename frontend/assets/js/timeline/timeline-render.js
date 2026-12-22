@@ -1027,9 +1027,8 @@ export function renderTimeline(groupedEvents, activeEra) {
     if (loadingEl) loadingEl.hidden = true;
     if (emptyEl) emptyEl.hidden = built.hasEvents;
 
-    if (!container.querySelector(".timeline-controls")) {
-      mountZoomControls(container);
-    }
+    // Unguarded: the clear above discards the world the controller was on.
+    mountZoomControls(container);
   });
 
   // Runs after the batchWrite callback has flushed, so the height read sees the final layout.

@@ -291,7 +291,7 @@
 
     /* -------------------------------------------------------------------------
         Timeline Layers
-        Low to high: label, dot, stack, heading band, heading text, controls,
+        Low to high: label, dot, stack, heading band, heading text,
         detail panel, tooltip.
         ------------------------------------------------------------------------- */
 
@@ -300,9 +300,20 @@
     --z-timeline-stack: 3;
     --z-timeline-heading: 4;
     --z-timeline-heading-label: 5;
-    --z-timeline-controls: 10;
     --z-timeline-panel: 50;
     --z-timeline-tooltip: 60;
+
+    /* -------------------------------------------------------------------------
+        Diagram Footer
+        The sticky footer of the arbor, map and timeline pages (footer.css).
+        The layer is above the diagrams and below the timeline detail panel,
+        the navigation, the toasts and the cookie banner. The clearances are
+        the footer's height, for scroll-padding-bottom.
+        ------------------------------------------------------------------------- */
+
+    --z-diagram-footer: 20;
+    --diagram-footer-clearance: 5rem;
+    --diagram-footer-clearance-narrow: 15rem;
 
     /* -------------------------------------------------------------------------
         Verse Tooltip

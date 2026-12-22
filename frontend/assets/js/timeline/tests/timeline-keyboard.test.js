@@ -114,6 +114,10 @@ class FakeElement {
     this.parent.children = this.parent.children.filter((c) => c !== this);
     this.parent = null;
   }
+  replaceChildren(...children) {
+    this.innerHTML = "";
+    this.append(...children);
+  }
   querySelectorAll(selector) {
     return this.children.flatMap((child) => [
       ...(matchesClass(child, selector) ? [child] : []),

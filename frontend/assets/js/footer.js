@@ -7,11 +7,11 @@
 import { showToast } from "./utils/toasts.js";
 
 /**
- * Strip navigation, footer, sidebar, and interactive diagram controls from
+ * Strip navigation, footer, sidebar, and interactive diagram layers from
  * body text for "Copy Contents".
  *
  * For diagram pages (maps, timeline, arbor), removes tooltips, detail
- * panels, controls, and SVG/canvas layers so the remaining text is the
+ * panels, and SVG/canvas layers so the remaining text is the
  * page title, description, and visible labels rather than raw diagram markup.
  *
  * @returns {string} Cleaned body text.
@@ -20,6 +20,7 @@ function getStrippedBodyText() {
   try {
     const clone = document.body.cloneNode(true);
 
+    // The diagram zoom controls sit in the footer, so they go with it.
     // Remove nav, footer, sidebar, their toggles/backdrops, and transient
     // overlays (toasts, cookie banner) that live directly in <body>
     clone
@@ -43,9 +44,7 @@ function getStrippedBodyText() {
           ".timeline-tooltip",
           ".timeline-detail-panel",
           ".map-tooltip",
-          ".map-controls",
           ".arbor-tooltip",
-          ".arbor-controls",
           ".arbor-edges",
           ".map-pins-layer",
         ].join(","),

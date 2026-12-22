@@ -1,6 +1,6 @@
 /* ==========================================================================
    Arbor Diagram
-   Canvas container, zoom/pan, phone height, and print. The canvas is the
+   Canvas container, zoomed diagram, phone height, and print. The canvas is the
    .diagram-viewport box (diagram-viewport.css) and the diagram its
    .diagram-world.
    ========================================================================== */
@@ -34,27 +34,9 @@
 }
 
 /* -------------------------------------------------------------------------
-   Zoom Controls (positioned above nodes)
-   ------------------------------------------------------------------------- */
-
-.arbor-controls {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: center;
-    gap: var(--space-sm);
-    background: var(--bg-surface);
-    border-top: 1px solid var(--border);
-    padding: var(--space-sm) var(--space-md);
-}
-
-/* -------------------------------------------------------------------------
    Phone
    The same draggable diagram as a desktop, in a box tall enough to drag
-   in; the controls stay.
+   in.
    ------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
@@ -69,7 +51,6 @@
    ------------------------------------------------------------------------- */
 
 @media print {
-    .arbor-controls,
     .arbor-tooltip {
         display: none;
     }

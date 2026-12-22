@@ -6,7 +6,8 @@
  * timeline container, builds the zoom controls, and keeps the names the
  * rest of the timeline calls: `getScale`, `getPan`, `onTransformChange`,
  * `mountZoomControls`, `setTransform` and `setHomeView`. A press on a dot or a stack can
- * become a drag; a press on the control bar cannot.
+ * become a drag. The controls go in the footer slot
+ * `#diagram-controls-slot` of the timeline pages (layout/footer.css).
  *
  * `renderTimeline` (timeline-render.js) replaces the world element on every
  * render and calls `mountZoomControls` again, so the view is kept here and
@@ -180,31 +181,36 @@ export function mountZoomControls(viewport) {
   world.classList.add("diagram-world");
 
   const controls = document.createElement("div");
-  controls.className = "timeline-controls";
-  controls.setAttribute("data-diagram-controls", "");
+  controls.className = "diagram-controls";
   controls.setAttribute("role", "toolbar");
   controls.setAttribute("aria-label", "Zoom controls");
-  controls.appendChild(
-    controlButton("icon-zoom-out", "Zoom out", () => {
-      if (controller) controller.zoomBy(1 / ZOOM_FACTOR);
-    }),
-  );
-  controls.appendChild(
-    controlButton("icon-maximize", "Back to start", () => {
-      if (controller) controller.goHome();
-    }),
-  );
-  controls.appendChild(
-    controlButton("icon-zoom-in", "Zoom in", () => {
-      if (controller) controller.zoomBy(ZOOM_FACTOR);
-    }),
-  );
-  viewport.appendChild(controls);
+  const zoomOut = controlButton("icon-zoom-out", "Zoom out", () => {
+    if (controller) controller.zoomBy(1 / ZOOM_FACTOR);
+  });
+  const reset = controlButton("icon-maximize", "Back to start", () => {
+    if (controller) controller.goHome();
+  });
+  const zoomIn = controlButton("icon-zoom-in", "Zoom in", () => {
+    if (controller) controller.zoomBy(ZOOM_FACTOR);
+  });
+  // footer.css hides these two on a phone.
+  zoomOut.setAttribute("data-zoom-step", "");
+  zoomIn.setAttribute("data-zoom-step", "");
+  controls.append(zoomOut, reset, zoomIn);
+
+  // replaceChildren, so a redraw never doubles the toolbar.
+  const slot = document.getElementById("diagram-controls-slot");
+  if (slot) {
+    slot.replaceChildren(controls);
+  } else {
+    console.warn("timeline-zoom: no #diagram-controls-slot for the zoom controls");
+  }
 
   const keptView = { ...view };
   controller = mountPanZoom({
     viewport,
     world,
+    controls,
     getContentBox,
     getHomeView: () => homeView(),
     limits: { minScale: SCALE_MIN, maxScale: SCALE_MAX },

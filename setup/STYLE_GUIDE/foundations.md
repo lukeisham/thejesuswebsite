@@ -284,12 +284,16 @@ Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timel
 
 ### §5.2 Footer
 
-`<footer class="site-footer">`. Not on `index.html`.
+`<footer>`, a direct child of `<body>`. Not on `index.html`. Its styles are in `layout/footer.css`.
 
 | Part | Content |
 |---|---|
 | Left | 20px favicon, "© year The Jesus Website.", link "CC BY-NC" |
+| Centre | Arbor, map and timeline pages only: the zoom controls (`.footer__center`, `.diagram-controls`), in the true middle of the footer |
 | Right | Print, Copy Contents and Copy URL ghost buttons. Copy Contents and Copy URL show a toast |
+| Sticky | A footer with a centre slot stays at the bottom of the screen (`--z-diagram-footer`). The timeline detail panel, toasts and the cookie banner cover it. Other footers end the page |
+| Phone (`≤767px`) | The parts stack, with the zoom controls centred. Only Back to start shows (`[data-zoom-step]` buttons hide). A pinch zooms |
+| Print | The centre slot is hidden and the footer is not sticky |
 | Date line | Essay, response, blog and About pages show an italic `--text-xs` `--text-muted` line directly above the footer: `Created: <date>[, Edited: <date>]`. "Edited" appears only when the update day is later than the creation day |
 
 ### §5.3 Invisible header (SEO & accessibility)

@@ -21,7 +21,7 @@ An admin links evidence items into a network. The editor and the public page dra
 | `PUT /arbor/nodes/:evidenceId`, `DELETE /arbor/nodes/:evidenceId` | `route` | Admin shell |
 | `arbor_edges` | `table` | Publishing |
 | `arbor_nodes` | `table` | Publishing |
-| `.arbor-tooltip`, `.arbor-controls`, `.arbor-edges` | `class` | Arbor |
+| `.arbor-tooltip`, `.arbor-edges` | `class` | Arbor |
 
 ## 3. Uses
 

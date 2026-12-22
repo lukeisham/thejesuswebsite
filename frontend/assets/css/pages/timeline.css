@@ -50,7 +50,7 @@
 .timeline-container {
     position: relative;
     /* .timeline-world is absolutely positioned, so without a reserved
-       min-height the clip cuts content and .timeline-controls overlaps it.
+       min-height the clip cuts content.
        CONTAINER_MIN_HEIGHT in timeline-render.js must equal
        --timeline-container-min-height, or its clipping warning checks the
        wrong height (guide row 13). Mirrors .arbor-canvas. */
@@ -90,26 +90,6 @@
 .timeline-inner {
     position: relative;
     min-height: var(--timeline-canvas-height);
-}
-
-/* -------------------------------------------------------------------------
-   Zoom Controls (matching .arbor-controls)
-   Added by timeline-zoom.js at every width. --z-timeline-controls
-   keeps them above the era heading band (--z-timeline-heading) and the dots.
-   ------------------------------------------------------------------------- */
-
-.timeline-controls {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: var(--z-timeline-controls);
-    display: flex;
-    justify-content: center;
-    gap: var(--space-sm);
-    background: var(--bg-surface);
-    border-top: 1px solid var(--border);
-    padding: var(--space-sm) var(--space-md);
 }
 
 /* -------------------------------------------------------------------------
@@ -178,7 +158,7 @@
     }
 
     /* A phone shows the same draggable diagram as a desktop, in a box
-       tall enough to drag in; the controls stay. */
+       tall enough to drag in. */
     .timeline-container {
         height: var(--diagram-viewport-height);
         min-height: 0;

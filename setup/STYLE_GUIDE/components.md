@@ -1,3 +1,5 @@
+# Components
+
 _Part of the [Style Guide](INDEX.md) — §8: core components._
 
 Look up how each shared component should look and behave before you build or change one. You leave with its parts, states and tokens, so the public site and the admin editors match.
@@ -137,11 +139,11 @@ One horizontal timeline on `/evidence/timeline/`, plus one page per era (`/evide
 | Tooltip | After a 200ms hover: title, location, category badge, verse |
 | Tokens | Sizes and layers come from `variables.css` (`--timeline-*`, `--z-timeline-*`). `--timeline-dot-size`, `--timeline-canvas-height` and `--timeline-container-min-height` equal numbers in the timeline scripts, and the admin editor repeats the dot, label, grid and rule sizes in `timeline-tokens.css`. Both rules are in `setup/ARCHITECTURE/timeline.md` rows 13 and 14. The admin timeline files use `--admin-*` tokens for control height, panel width, focus ring, type sizes and layers |
 | Detail panel | Click, or `Enter` / `Space` on a focused dot: §8.11 |
-| Zoom | Three icon buttons: zoom out, Back to start, zoom in. Range `0.3×` to `3.0×`, step `1.25×` about the middle of the view. Drag with mouse, finger or pen to pan; pinch to zoom; a plain vertical wheel scrolls the page, Ctrl/Cmd wheel zooms, sideways wheel pans. Keys while the focus is in the diagram: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. The middle of the view stays on the diagram. No scrollbar. On an era page, Back to start, `0` and `Home` return to that era |
+| Zoom | Three icon buttons in the footer middle (§5.2): zoom out, Back to start, zoom in. A phone shows only Back to start. Range `0.3×` to `3.0×`, step `1.25×` about the middle of the view. Drag with mouse, finger or pen to pan; pinch to zoom; a wheel over the diagram pans it up, down and sideways (Shift turns a vertical wheel sideways) and does not scroll the page, Ctrl/Cmd wheel zooms. Keys while the focus is in the diagram or on its footer buttons: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. The middle of the view stays on the diagram. No scrollbar. On an era page, Back to start, `0` and `Home` return to that era |
 | Stacks (zoomed out) | Events within `44px` on screen along the time axis gather in a column of dots, `13px` apart, at their mean position, with a count badge (`.timeline-stack`, a button) on top. Below `0.6×` events sit in stacks; from `1.0×` (the default) each event sits exactly where the admin put it; in between each moves from its stack spot to its exact spot. A column shows at most 8 dots; its badge counts every event. Titles of stacked events are hidden. A click, `Enter` or `Space` on a stack zooms to at most `2×`, centres its events and the spine, and the stack dissolves. The admin editor never stacks |
 | Wide periods | A period is `100px` wide. A dense period fills columns of 10 dots, `40px` apart with rows `16px` apart, and is as wide as its columns. Only periods in or near the view hold dots; a keyboard focus pans the view to follow |
 | Era chips | Filter Chips (§8.10) do two things at once. They fade dots and labels outside the era to `0.15` opacity, and they move the view to center that era at `1.0×`. "All Eras" clears the fade and resets to `1.0×`, unpanned |
-| Mobile (<768px) | The same diagram in a `70svh` box (`--diagram-viewport-height`), with the zoom controls. A chip click centres that era, as on a desktop |
+| Mobile (<768px) | The same diagram in a `70svh` box (`--diagram-viewport-height`), with Back to start in the footer. A chip click centres that era, as on a desktop |
 | Empty state | "No events in this period." |
 | Admin | The timeline editor (§13.2) uses the same look in admin tokens, on desktop only |
 
@@ -172,7 +174,7 @@ Category rules come after era rules (CSS-5). Keep `timeline/timeline-dots.css` a
 | Overview | A grid of map cards, `repeat(auto-fill, minmax(280px, 1fr))`, gap `--card-gap`. One column below `768px` |
 | Detail | The map image sits in a viewport with a `1px solid var(--border)` border, `--radius-md`, and a `--bg-surface-alt` fill |
 | Pins | `16px` circle, `2px solid var(--bg-surface)` ring, label chip below (`--text-2xs`, `--bg-surface`, `1px` border, `--radius-sm`). Colouring follows the Timeline scheme (§8.7): era-token fill, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
-| Zoom | Buttons zoom out, Back to start and zoom in, about the middle of the view. Keys while the focus is in the diagram: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. Range `0.5×` to `3.0×`, step `1.25×`. Back to start returns to the opening view (a zoom page opens zoomed on the middle). Drag or pinch the picture and pins together; the middle of the view stays on the picture |
+| Zoom | Buttons zoom out, Back to start and zoom in, in the footer middle (§5.2), about the middle of the view; a phone shows only Back to start. A wheel over the picture pans it; Ctrl/Cmd wheel zooms. Keys while the focus is in the diagram or on its footer buttons: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. Range `0.5×` to `3.0×`, step `1.25×`. Back to start returns to the opening view (a zoom page opens zoomed on the middle). Drag or pinch the picture and pins together; the middle of the view stays on the picture |
 | Tooltip | After a 200ms hover: pin label and the linked evidence title. It sits beside the pointer in window coordinates, flips at the right and bottom edge, and never leaves the window; the same on every map page, for mouse and touch |
 | Click a pin | Opens the evidence page in a new tab |
 

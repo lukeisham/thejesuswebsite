@@ -1,6 +1,7 @@
 // Pan and zoom keyboard tests — node:test + node:assert, fake DOM.
-// Keys work when the focus is in the diagram: the controller listens on the
-// viewport, and a key with Ctrl or Cmd is left to the browser.
+// Keys work when the focus is in the diagram or on its footer controls: the
+// controller listens on both, and a key with Ctrl or Cmd is left to the
+// browser.
 
 const { test, describe, before, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -115,6 +116,24 @@ describe("zoom and home keys", () => {
     controller.setView({ x: -2000, y: -500, scale: 2 });
     viewport.fire("keydown", { key: "Home" });
     assert.deepEqual(controller.getView(), { x: -500, y: -200, scale: 1 });
+  });
+});
+
+describe("keys on the footer controls", () => {
+  test("+ and - zoom, until destroy removes the listener", () => {
+    const controls = fakeElement();
+    const panZoom = mountPanZoom({
+      viewport: fakeElement(),
+      world: fakeElement(),
+      controls,
+    });
+    controls.fire("keydown", { key: "+" });
+    assert.equal(panZoom.getView().scale, 1.25);
+    controls.fire("keydown", { key: "-" });
+    assert.equal(panZoom.getView().scale, 1);
+    panZoom.destroy();
+    controls.fire("keydown", { key: "+" });
+    assert.equal(panZoom.getView().scale, 1);
   });
 });
 

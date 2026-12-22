@@ -21,6 +21,8 @@ Shared styles for the parts of the public site: cards, buttons, tables, badges, 
 | `.card-thumbnail`, `.card-thumbnail--empty` | `class` | Essay and response pages, Historiography pages, Public DOM helpers |
 | `.verse-tooltip` | `class` | ESV verses |
 | `.pull-quote` | `class` | Public text helpers |
+| `.footer__center`, `.diagram-controls` | `class` | Timeline, Arbor, Maps |
+| `[data-zoom-step]` | `element` | Timeline, Arbor, Maps |
 
 ## 3. Uses
 

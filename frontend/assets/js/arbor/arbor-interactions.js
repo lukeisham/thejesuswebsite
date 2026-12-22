@@ -208,14 +208,22 @@ async function init() {
   // persists across re-renders, so one mount serves the page; a re-render
   // with new data calls refresh(), keeping the reader's view.
   if (canvasEl && diagramEl) {
+    // The footer toolbar of arbor.html starts hidden, so no button shows
+    // while the diagram loads or on the empty state.
+    const controlsEl = document.getElementById("diagram-controls");
+    if (!controlsEl) {
+      console.warn("arbor-interactions: no #diagram-controls in the footer");
+    }
     controller = mountPanZoom({
       viewport: canvasEl,
       world: diagramEl,
+      controls: controlsEl,
       getContentBox,
       getHomeView,
       limits: { minScale: ZOOM_MIN, maxScale: ZOOM_MAX },
       onGestureStart: hideTooltip,
     });
+    if (controlsEl) controlsEl.hidden = false;
   }
 
   // An embedded snapshot is only as fresh as the last deploy, so check the live

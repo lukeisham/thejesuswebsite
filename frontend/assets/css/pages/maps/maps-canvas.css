@@ -19,16 +19,6 @@
 }
 
 /* -------------------------------------------------------------------------
-   Zoom Controls
-   ------------------------------------------------------------------------- */
-
-.map-controls {
-  display: flex;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-sm);
-}
-
-/* -------------------------------------------------------------------------
    Map Viewport — the .diagram-viewport box (diagram-viewport.css),
    holding the .map-world with the image and pins layer
    ------------------------------------------------------------------------- */

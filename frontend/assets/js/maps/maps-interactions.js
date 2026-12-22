@@ -237,14 +237,22 @@ export function setupInteractions(container) {
       worldEl.appendChild(imageEl);
       worldEl.appendChild(pinsLayer);
     }
+    // The footer toolbar of the map pages starts hidden, so no button shows
+    // on `Map not found`.
+    const controlsEl = document.getElementById("diagram-controls");
+    if (!controlsEl) {
+      console.warn("maps-interactions: no #diagram-controls in the footer");
+    }
     controller = mountPanZoom({
       viewport: viewportEl,
       world: worldEl,
+      controls: controlsEl,
       getContentBox,
       getHomeView,
       limits: { minScale: ZOOM_MIN, maxScale: ZOOM_MAX },
       onGestureStart: hideTooltip,
     });
+    if (controlsEl) controlsEl.hidden = false;
     teardowns.push(() => {
       controller.destroy();
       controller = null;

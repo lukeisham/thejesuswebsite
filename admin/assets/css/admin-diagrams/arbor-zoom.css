@@ -1,7 +1,6 @@
 /* ==========================================================================
    Arbor Zoom (Admin)
-   Zoom controls positioned bottom-right to mirror the public viewer's
-   .arbor-controls. Also holds the backdrop and utility helpers.
+   Zoom controls positioned bottom-right of the canvas. Also holds the backdrop and utility helpers.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------

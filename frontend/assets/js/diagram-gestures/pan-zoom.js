@@ -16,6 +16,8 @@
  * Called by timeline-zoom.js, arbor-interactions.js and
  * maps-interactions.js, which pass their content box, home view and scale
  * limits and keep their own buttons: a button calls `zoomBy` or `goHome`.
+ * The buttons sit in the page footer (layout/footer.css), outside the
+ * diagram box, so each caller also passes their toolbar as `controls`.
  * `onChange` runs after each applied view, for the era heading band and the
  * drawn-period range of the timeline. `onGestureStart` runs when a press
  * becomes a drag or pinch, so a tooltip can hide.
@@ -46,18 +48,14 @@ const KEY_ZOOM_FACTOR = 1.25;
 /** A click this soon after a drag ends is the drag's own click. */
 const SWALLOW_CLICK_MS = 500;
 
-/** Control bars a press must not start a drag from. A press anywhere else,
- * a dot, node or pin included, can become a drag; under the threshold it
- * stays a click. */
-const CONTROL_SELECTOR =
-  "[data-diagram-controls], .timeline-controls, .arbor-controls, .map-controls";
-
 /**
  * Mount pan and zoom on a diagram.
  *
  * @param {Object} options
  * @param {HTMLElement} options.viewport - the `.diagram-viewport` box
  * @param {HTMLElement} options.world - the `.diagram-world` element inside it
+ * @param {HTMLElement} [options.controls] - the zoom toolbar outside the box;
+ *   the keys also work while the focus is on one of its buttons
  * @param {() => {minX:number, minY:number, maxX:number, maxY:number}} [options.getContentBox]
  *   the diagram's extent in world pixels; read again after every change, so
  *   new data with a wider diagram clamps against the new extent
@@ -74,6 +72,7 @@ export function mountPanZoom(options) {
   const {
     viewport,
     world,
+    controls,
     getContentBox,
     getHomeView,
     limits,
@@ -223,13 +222,6 @@ export function mountPanZoom(options) {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
-  const isControlPress = (event) =>
-    Boolean(
-      event.target &&
-        typeof event.target.closest === "function" &&
-        event.target.closest(CONTROL_SELECTOR),
-    );
-
   function capture(pointerId) {
     if (typeof viewport.setPointerCapture !== "function") return;
     try {
@@ -261,10 +253,8 @@ export function mountPanZoom(options) {
   function onPointerDown(event) {
     if (event.button !== undefined && event.button !== 0) return;
     // A fresh press is a new intention; a stale swallow must not eat it. A
-    // touch drag ends with no click of its own, so this comes before the
-    // control check, or a quick tap on a button would be lost.
+    // touch drag ends with no click of its own.
     swallowClickUntil = 0;
-    if (isControlPress(event)) return;
     // No other pointer of its kind is down when a primary one lands, so an
     // entry still here lost its release, and would turn this press into a pinch.
     if (event.isPrimary) pointers.clear();
@@ -373,12 +363,12 @@ export function mountPanZoom(options) {
       setView(next);
       return;
     }
-    if (event.shiftKey || Math.abs(deltaX) > Math.abs(deltaY)) {
-      event.preventDefault();
-      const panX = event.shiftKey && deltaX === 0 ? deltaY : deltaX;
-      setView({ x: view.x - panX, y: view.y - (event.shiftKey ? 0 : deltaY), scale: view.scale });
-    }
-    // A plain vertical wheel is left alone, so the page scrolls.
+    // Every other wheel move pans, so the page does not scroll while the
+    // pointer is over a diagram.
+    event.preventDefault();
+    const panX = event.shiftKey && deltaX === 0 ? deltaY : deltaX;
+    const panY = event.shiftKey ? 0 : deltaY;
+    setView({ x: view.x - panX, y: view.y - panY, scale: view.scale });
   }
 
   // ─── Keys and focus ──────────────────────────────────────────────────────
@@ -426,7 +416,7 @@ export function mountPanZoom(options) {
 
   function onFocusIn(event) {
     const target = event.target;
-    if (!target || target === viewport || isControlPress(event)) return;
+    if (!target || target === viewport) return;
     // Only keyboard focus reveals: a pointer press focuses what is already
     // under the pointer, and panning then would move it away.
     if (
@@ -492,6 +482,8 @@ export function mountPanZoom(options) {
   viewport.addEventListener("click", onClickCapture, true);
   viewport.addEventListener("wheel", onWheel, { passive: false });
   viewport.addEventListener("keydown", onKeyDown);
+  // A click leaves the focus on the footer button, outside the box.
+  controls?.addEventListener("keydown", onKeyDown);
   viewport.addEventListener("focusin", onFocusIn);
 
   apply();
@@ -513,6 +505,7 @@ export function mountPanZoom(options) {
       viewport.removeEventListener("click", onClickCapture, true);
       viewport.removeEventListener("wheel", onWheel);
       viewport.removeEventListener("keydown", onKeyDown);
+      controls?.removeEventListener("keydown", onKeyDown);
       viewport.removeEventListener("focusin", onFocusIn);
       pointers.clear();
     },

@@ -1,4 +1,5 @@
-// Guide test for setup/ARCHITECTURE/diagram-gestures.md rows 1 to 3.
+// Guide test for setup/ARCHITECTURE/diagram-gestures.md rows 1 to 3 and 6,
+// and the footer controls wiring of row 4.
 //
 // This file does not test behaviour. It reads source files as text and
 // fails when code breaks a rule that the guide states, in both directions:
@@ -192,4 +193,79 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       `${GUIDE} row 3: the pages linking diagram-viewport.css are not the 21 diagram pages.`,
     );
   });
+});
+
+// ── Rows 4 and 6: the zoom controls in the footer ────────────────────────────
+
+describe(`${GUIDE} rows 4 and 6: diagram controls sit in the footer`, () => {
+  const STATIC_PAGES = [
+    "frontend/evidence/arbor.html",
+    ...filesUnder("frontend/evidence/maps", ".html").filter((rel) =>
+      read(rel).includes('id="map-viewport"'),
+    ),
+  ];
+  const PAGES = [...filesUnder("frontend/evidence/timeline", ".html"), ...STATIC_PAGES];
+  const CSS = "frontend/assets/css/layout/footer.css";
+  const ZOOM_JS = "frontend/assets/js/timeline/timeline-zoom.js";
+
+  test("all 21 diagram pages have the footer centre slot", () => {
+    assert.equal(PAGES.length, 21, `${GUIDE} row 6: found ${PAGES.length} diagram pages, not 21.`);
+    const missing = PAGES.filter((rel) => !/class="footer__center"/.test(read(rel)));
+    assert.deepEqual(missing, [], `${GUIDE} row 6: no .footer__center in ${missing.join(", ")}.`);
+  });
+
+  for (const rel of STATIC_PAGES) {
+    test(`${rel} marks both zoom buttons data-zoom-step`, () => {
+      const html = read(rel);
+      for (const id of ["zoom-in", "zoom-out"]) {
+        const button = new RegExp(`<button[^>]*\\bid="${id}"[^>]*>`).exec(html);
+        assert.ok(button, `${GUIDE} row 6: ${rel} has no #${id} button.`);
+        assert.match(
+          button[0],
+          /\sdata-zoom-step\b/,
+          `${GUIDE} row 6: ${rel}:${lineOf(html, button.index)} #${id} has no data-zoom-step, so a phone shows it.`,
+        );
+      }
+    });
+  }
+
+  test(`${ZOOM_JS} marks both zoom buttons data-zoom-step`, () => {
+    const code = blankComments(read(ZOOM_JS));
+    for (const name of ["zoomIn", "zoomOut"]) {
+      assert.match(
+        code,
+        new RegExp(`\\b${name}\\.setAttribute\\("data-zoom-step"`),
+        `${GUIDE} row 6: ${ZOOM_JS} does not mark ${name} with data-zoom-step.`,
+      );
+    }
+  });
+
+  test(`${CSS} hides data-zoom-step on a phone and keeps the footer sticky`, () => {
+    const css = blankComments(read(CSS));
+    assert.match(
+      css,
+      /@media \(max-width: 767px\)[\s\S]*\.footer__center \[data-zoom-step\]\s*\{\s*display:\s*none;/,
+      `${GUIDE} row 6: ${CSS} does not hide .footer__center [data-zoom-step] below 767px.`,
+    );
+    assert.match(
+      css,
+      /body > footer:has\(\.footer__center\)\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0;/,
+      `${GUIDE} row 6: ${CSS} does not make the .footer__center footer sticky.`,
+    );
+  });
+
+  for (const rel of [
+    ZOOM_JS,
+    "frontend/assets/js/arbor/arbor-interactions.js",
+    "frontend/assets/js/maps/maps-interactions.js",
+  ]) {
+    test(`${rel} passes controls to mountPanZoom`, () => {
+      const code = blankComments(read(rel));
+      assert.match(
+        code,
+        /\bmountPanZoom\s*\(\s*\{[^}]*\bcontrols\b/,
+        `${GUIDE} row 4: ${rel} passes no controls, so the keys stop after a click on a footer button.`,
+      );
+    });
+  }
 });

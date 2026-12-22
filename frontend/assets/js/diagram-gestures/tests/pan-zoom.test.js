@@ -169,15 +169,6 @@ describe("drag", () => {
     viewport.fire("pointerup", { clientX: 520, clientY: 300 });
   });
 
-  test("a press on a control bar starts no drag", () => {
-    const control = { closest: (selector) => selector, tagName: "BUTTON" };
-    viewport.fire("pointerdown", { clientX: 500, clientY: 300, target: control });
-    viewport.fire("pointermove", { clientX: 400, clientY: 300, target: control });
-    viewport.fire("pointerup", { clientX: 400, clientY: 300, target: control });
-    assert.deepEqual(controller.getView(), { x: -500, y: -200, scale: 1 });
-    assert.equal(gestureStarts, 0);
-  });
-
   test("a far drag is clamped to the content box", () => {
     viewport.fire("pointerdown", { clientX: 500, clientY: 300 });
     viewport.fire("pointermove", { clientX: 510, clientY: 300 });
@@ -281,10 +272,17 @@ describe("pinch", () => {
 });
 
 describe("wheel, buttons and home", () => {
-  test("a plain vertical wheel scrolls the page", () => {
+  test("a plain vertical wheel pans up and down, not the page", () => {
     const wheel = viewport.fire("wheel", { deltaY: 120, deltaX: 0 });
-    assert.equal(wheel.defaultPrevented, undefined);
-    assert.deepEqual(controller.getView(), { x: -500, y: -200, scale: 1 });
+    assert.equal(wheel.defaultPrevented, true);
+    assert.deepEqual(controller.getView(), { x: -500, y: -320, scale: 1 });
+    viewport.fire("wheel", { deltaY: -100, deltaX: 0 });
+    assert.deepEqual(controller.getView(), { x: -500, y: -220, scale: 1 });
+  });
+
+  test("shift turns a vertical wheel sideways", () => {
+    viewport.fire("wheel", { deltaY: 60, deltaX: 0, shiftKey: true });
+    assert.deepEqual(controller.getView(), { x: -560, y: -200, scale: 1 });
   });
 
   test("ctrl wheel zooms at the pointer", () => {

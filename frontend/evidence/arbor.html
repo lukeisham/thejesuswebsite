@@ -123,16 +123,40 @@
                 <div class="arbor-diagram diagram-world" id="arbor-diagram">
                     <svg viewBox="0 0 1 1" class="arbor-edges" id="arbor-edges"></svg>
                 </div>
+            </div>
 
+            <div
+                class="arbor-tooltip"
+                id="arbor-tooltip"
+                hidden
+                role="tooltip"
+            ></div>
+        </main>
+
+        <footer>
+            <div class="footer__left">
+                <img
+                    src="/assets/images/favicon-64.png"
+                    alt=""
+                    width="20"
+                    height="20"
+                />
+                <p>
+                    &copy; <span id="footer-year"></span> The Jesus Website. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC</a>.
+                </p>
+            </div>
+            <div class="footer__center">
                 <div
-                    class="arbor-controls"
-                    id="arbor-controls"
+                    class="diagram-controls"
+                    id="diagram-controls"
                     role="toolbar"
                     aria-label="Zoom controls"
+                    hidden
                 >
                     <button
                         class="btn btn--secondary"
                         id="zoom-out"
+                        data-zoom-step
                         aria-label="Zoom out"
                     >
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -155,6 +179,7 @@
                     <button
                         class="btn btn--secondary"
                         id="zoom-in"
+                        data-zoom-step
                         aria-label="Zoom in"
                     >
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -164,27 +189,6 @@
                         </svg>
                     </button>
                 </div>
-            </div>
-
-            <div
-                class="arbor-tooltip"
-                id="arbor-tooltip"
-                hidden
-                role="tooltip"
-            ></div>
-        </main>
-
-        <footer>
-            <div class="footer__left">
-                <img
-                    src="/assets/images/favicon-64.png"
-                    alt=""
-                    width="20"
-                    height="20"
-                />
-                <p>
-                    &copy; <span id="footer-year"></span> The Jesus Website. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC</a>.
-                </p>
             </div>
             <div class="footer__right">
                 <button

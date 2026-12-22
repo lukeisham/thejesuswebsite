@@ -30,7 +30,7 @@
     overflow: hidden;
     background: var(--bg-primary);
     border-bottom: 1px solid var(--border);
-    z-index: var(--z-timeline-heading); /* above the zoomed world, below the controls */
+    z-index: var(--z-timeline-heading); /* above the zoomed world, below the detail panel */
     pointer-events: none;
 }
 

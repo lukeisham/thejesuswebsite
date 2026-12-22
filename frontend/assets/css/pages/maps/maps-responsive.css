@@ -8,7 +8,6 @@
    ------------------------------------------------------------------------- */
 
 @media print {
-  .map-controls,
   .map-tooltip,
   .maps-region-nav,
   .breadcrumbs {
