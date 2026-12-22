@@ -138,12 +138,12 @@
 **Date:** 2026-12-21
 
 ### Manual checks
-- [ ] Each verse shows once, as a link that opens esv.org in a new tab
-- [ ] Hover and Tab focus show the ESV text with (ESV); Escape closes it
+- [x] Each verse shows once, as a link that opens esv.org in a new tab
+- [x] Hover and Tab focus show the ESV text with (ESV); Escape closes it
 - [ ] With the ESV key wrong or the network off, hover shows no tooltip and one error toast
 - [ ] With the network off, a click opens no tab and shows the error toast
 - [ ] With www.esv.org blocked, the toast appears and stays until dismissed
-- [ ] The evidence list: the verse opens esv.org; the rest of the row opens the record
+- [x] The evidence list: the verse opens esv.org; the rest of the row opens the record
 - [ ] On a phone, a tap opens esv.org
 
 ### Code-review checks

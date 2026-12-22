@@ -221,9 +221,9 @@ each plan's own implementation tasks.
 **Date:** 2026-12-21
 
 ### Manual checks
-- [ ] Places page shows Popular name, Pleiades number and Map; number and map links open the right pages
-- [ ] "All" shows every place; "Map" shows only that map's places
-- [ ] "Pleiades number" finds 678231 (Capernaum); "No Pleiades number" shows only rows with "—"
+- [x] Places page shows Popular name, Pleiades number and Map; number and map links open the right pages
+- [x] "All" shows every place; "Map" shows only that map's places
+- [x] "Pleiades number" finds 678231 (Capernaum); "No Pleiades number" shows only rows with "—"
 - [ ] A published Place record with a Pleiades identifier appears once; with another category it does not
 - [ ] The page is readable at phone width; other resource lists look unchanged
 - [ ] Admin Places list saves a number and maps; a letter in the number shows an error

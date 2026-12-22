@@ -260,12 +260,12 @@
 **Date:** 2026-12-21
 
 ### Manual checks
-- [ ] Each verse shows once, as a link that opens esv.org in a new tab
-- [ ] Hover and Tab focus show the ESV text with (ESV); Escape closes it
+- [x] Each verse shows once, as a link that opens esv.org in a new tab
+- [x] Hover and Tab focus show the ESV text with (ESV); Escape closes it
 - [ ] With the ESV key wrong or the network off, hover shows no tooltip and one error toast
 - [ ] With the network off, a click opens no tab and shows the error toast
 - [ ] With www.esv.org blocked, the toast appears and stays until dismissed
-- [ ] The evidence list: the verse opens esv.org; the rest of the row opens the record
+- [x] The evidence list: the verse opens esv.org; the rest of the row opens the record
 - [ ] On a phone, a tap opens esv.org
 
 ### Code-review checks
@@ -349,13 +349,13 @@
 **Date:** 2026-12-21
 
 ### Manual checks
-- [ ] Desktop: Arbor, a map and the timeline show three buttons in the true middle of the footer, and nothing over the diagram
+- [x] Desktop: Arbor, a map and the timeline show three buttons in the true middle of the footer, and nothing over the diagram
 - [ ] Phone: only Back to start shows, and pinch zooms
-- [ ] `+` and `-` zoom with focus on the diagram and on a footer button
+- [x] `+` and `-` zoom with focus on the diagram and on a footer button
 - [ ] No button shows while loading, on an empty diagram or on "Map not found"
 - [ ] Print preview shows no zoom buttons
 - [ ] A page without a diagram has an unchanged footer
-- [ ] A mouse wheel or two-finger swipe moves each diagram up, down and sideways; the page does not scroll
+- [x] A mouse wheel or two-finger swipe moves each diagram up, down and sideways; the page does not scroll
 - [ ] With the pointer outside the diagram, the wheel scrolls the page; Ctrl or Cmd wheel still zooms
 - [ ] The footer stays at the bottom of the screen on Arbor, Maps and Timeline, on a laptop and a phone
 - [ ] The last item of the page and a focused item are not hidden behind the footer
