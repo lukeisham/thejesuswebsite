@@ -236,9 +236,9 @@
 - [ ] A period with one node shows it on the spine
 - [ ] Same-book nodes in one period form a touching column; a second book sits apart below
 - [ ] Single same-book nodes in consecutive periods step down
-- [ ] Dots keep their era colours
+- [x] Dots keep their era colours
 - [ ] A dragged node stays where it was dragged
-- [ ] The editor and the public page show the same shapes for published records
+- [x] The editor and the public page show the same shapes for published records
 
 ### Code-review checks
 - [ ] SR-4 — only `cluster-placement.js` and `period-patterns.js` hold the placement rule
