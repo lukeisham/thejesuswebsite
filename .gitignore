@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Joined stylesheets, written on the server by api/scripts/combine-css.js
+/frontend/assets/css/bundle/
+
 # Local notes / planning (not for GitHub), except the specific paths
 # re-included below, which are tracked and pushed like any other file.
 !/setup/

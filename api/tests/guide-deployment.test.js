@@ -102,6 +102,14 @@ describe(`${GUIDE} row 4: deploy order`, () => {
     );
   });
 
+  test(`${DEPLOY_SH} joins the stylesheets after the pages and before the stamp`, () => {
+    const text = withoutHashComments(read(DEPLOY_SH));
+    const pages = text.indexOf("npm run pages");
+    const join = text.indexOf("npm run combine-css");
+    const stamp = text.indexOf("npm run version-assets");
+    assert.ok(pages >= 0 && join > pages && stamp > join, `${DEPLOY_SH} must run "npm run combine-css" after "npm run pages" and before "npm run version-assets". Rule: ${GUIDE}, Cross-module behaviour row 36.`);
+  });
+
   test(`${WORKFLOW} runs the webhook, the health check, the purge, the header check and the warm-up in that order, and the warm-up is last`, () => {
     const names = stepNames(read(WORKFLOW));
     const at = (name) => names.findIndex((n) => n.includes(name));

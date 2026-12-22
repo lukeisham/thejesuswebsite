@@ -188,6 +188,11 @@ npm run embed-data
 echo "[deploy] Writing module preload links..."
 npm run preload-modules
 
+# Before the stamp, which adds the version to the joined link. After the pages,
+# so that generated pages and their templates link the joined file.
+echo "[deploy] Joining stylesheets..."
+npm run combine-css
+
 echo "[deploy] Stamping asset references with deploy version..."
 npm run version-assets
 

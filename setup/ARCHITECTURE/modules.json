@@ -671,6 +671,7 @@
         "api/scripts/import-wikipedia-scoring.js",
         "api/scripts/version-assets.js",
         "api/scripts/preload-modules.js",
+        "api/scripts/combine-css.js",
         "api/routes/deploy-webhook.js",
         "api/routes/deploy-status.js",
         "api/lib/deploy-token.js",

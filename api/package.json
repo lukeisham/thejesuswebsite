@@ -19,6 +19,7 @@
     "avif-copies": "node scripts/create-avif-copies.js",
     "preload-modules": "node scripts/preload-modules.js",
     "version-assets": "node scripts/version-assets.js",
+    "combine-css": "node scripts/combine-css.js",
     "stamp-about-dates": "node scripts/stamp-about-dates.js",
     "maps:furniture": "node scripts/map-furniture/build-map-furniture.js",
     "maps:place": "node scripts/map-places/place-on-map.js",
