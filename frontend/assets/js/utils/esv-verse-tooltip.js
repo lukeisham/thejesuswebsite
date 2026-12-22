@@ -104,10 +104,9 @@ function placeTooltip(link) {
   const linkRect = link.getBoundingClientRect();
   const tipRect = tooltip.getBoundingClientRect();
   const edge = 8;
-  let top = linkRect.bottom + edge;
-  if (top + tipRect.height > window.innerHeight) {
-    top = Math.max(edge, linkRect.top - tipRect.height - edge);
-  }
+  let top = linkRect.top - tipRect.height - edge;
+  // A link near the top of the window has no room above it.
+  if (top < edge) top = linkRect.bottom + edge;
   let left = linkRect.left;
   if (left + tipRect.width > window.innerWidth - edge) {
     left = window.innerWidth - tipRect.width - edge;

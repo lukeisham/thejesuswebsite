@@ -175,8 +175,18 @@ function loadTooltip(sandbox) {
   return sandbox.exports.initEsvVerseTooltip;
 }
 
-function setup({ online = true, fetchFails = false } = {}) {
+function setup({
+  online = true,
+  fetchFails = false,
+  viewport = { innerWidth: 0, innerHeight: 0 },
+  tipHeight = 0,
+} = {}) {
   const document = makeDocument();
+  document.createElement = (tag) => {
+    const element = makeElement(tag);
+    element.getBoundingClientRect = () => ({ width: 0, height: tipHeight });
+    return element;
+  };
   const timers = makeTimers();
   const toastCalls = [];
   const showToast = (message, variant, options) => {
@@ -208,7 +218,7 @@ function setup({ online = true, fetchFails = false } = {}) {
     URL,
     setTimeout: timers.setTimeout,
     clearTimeout: timers.clearTimeout,
-    window: { innerWidth: 0, innerHeight: 0 },
+    window: viewport,
     navigator: { onLine: online },
     console: { warn() {} },
   };
@@ -291,6 +301,25 @@ describe("esv-verse-tooltip", () => {
     );
     assert.equal(toastCalls[0].variant, "error");
     assert.equal(toastCalls[0].options.duration, 0);
+  });
+
+  test("the tooltip sits above the link, or below it when there is no room", async () => {
+    const topFor = async (linkTop) => {
+      const { listeners, timers, document } = setup({
+        viewport: { innerWidth: 800, innerHeight: 600 },
+        tipHeight: 100,
+      });
+      const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+      link.getBoundingClientRect = () => ({ left: 10, top: linkTop, bottom: linkTop + 20 });
+
+      listeners.pointerover({ target: link, pointerType: "mouse" });
+      timers.tick(300);
+      await flush();
+      return tooltipOf(document).style.top;
+    };
+
+    assert.equal(await topFor(300), "192px");
+    assert.equal(await topFor(40), "68px");
   });
 
   test("Escape hides the tooltip and its link description", async () => {
