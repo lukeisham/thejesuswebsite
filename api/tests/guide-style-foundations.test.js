@@ -154,6 +154,17 @@ describe(`${GUIDE} §2.1: font-family is a token`, () => {
   }
 });
 
+describe(`${GUIDE} §2.1: a late web font never moves the text`, () => {
+  test("every @font-face sets font-display: optional", () => {
+    const rel = "frontend/assets/css/base/typography.css";
+    const blocks = [...stripped(rel).matchAll(/@font-face\s*\{[^}]*\}/g)];
+    assert.ok(blocks.length > 0, `${rel} has no @font-face block, so this scan found nothing.`);
+    for (const block of blocks) {
+      assert.match(block[0], /font-display:\s*optional;/, `${rel} has an @font-face without font-display: optional. Rule: ${GUIDE} §2.1.`);
+    }
+  });
+});
+
 // ── §2.5: a shared token name has one value, and the admin sizes match ────────
 
 describe(`${GUIDE} §2.5: a name shared by both token files resolves to one value`, () => {
