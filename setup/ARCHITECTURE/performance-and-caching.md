@@ -25,7 +25,7 @@ Pages load fast enough that a visitor sees the content without waiting, and a me
 
 ## 4. Cross-module behaviour
 
-Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 3. Row 4 is owned by `setup/ARCHITECTURE/deployment.md` and is checked there.
+Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 3, 5 and 7. Row 4 is owned by `setup/ARCHITECTURE/deployment.md` and is checked there.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -35,3 +35,4 @@ Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 
 | 4 | The one-year asset cache for `/assets/js/` and `/assets/css/` is owned by `setup/ARCHITECTURE/deployment.md` row 18 | Deploy and server | A browser keeps old code for a year after a deploy |
 | 5 | The public news list route and the public blog list route, each with no slug, send the no-cache directive, so a browser and Cloudflare revalidate each time and an unpublished post leaves the list at the next page load. Detail routes keep the 60-second window. A list page reuses its session-storage copy only on Back or Forward | Deploy and server, News and blog pages | A removed post stays in the list for up to a minute at the browser and edge, and for the whole tab session after a Back visit |
 | 6 | A second Cache Rule in the Cloudflare dashboard, named API public reads - 60s, makes the public read paths under `/api/` eligible for the edge cache and follows the `Cache-Control` header of the reply. So every private or error reply under those paths sends `no-store`, and a public `GET` never varies by cookie. The HTML rule still excludes the whole API | Server core, Deploy and server | An admin reply is stored at the edge and served to a visitor |
+| 7 | The check loads each page over HTTP/2: `CHROME_FLAGS` holds `--disable-quic`. Lighthouse's simulated throttling does not treat HTTP/3 as one shared connection, so over HTTP/3 it overstates LCP | Outside (Lighthouse and Cloudflare) | Pages fail the budget for a delay that the simulation invents, and work goes into the wrong fix |

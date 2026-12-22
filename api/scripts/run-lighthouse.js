@@ -1,9 +1,14 @@
 // Runs Lighthouse (mobile preset) against one representative page of each page
 // type on the deployed site, and saves one JSON report per page in
-// api/perf-results/. Opt-in: nothing in `npm test`, deploy.sh or pm2 calls it.
-// Run it with `cd api && npm run perf:lighthouse`, then check the results with
-// `npm run test:perf` (api/tests/perf/). The workflow
-// .github/workflows/performance-check.yml runs both.
+// api/perf-results/. The live site is measured, never a local copy, because
+// the budget is about what Cloudflare and nginx serve.
+//
+// The check is opt-in: `npm test`, deploy.sh and pm2 never call it. Run it with
+// `cd api && npm run perf:lighthouse`, then check the results with
+// `npm run test:perf` (api/tests/perf/). A WebPageTest result is saved as
+// api/perf-results/webpagetest-<name>-<date>.json.
+// .github/workflows/performance-check.yml runs both, started by hand
+// (`gh workflow run performance-check.yml`); a failed run sends an email.
 //
 // Each page gets one warm-up run that is thrown away, then MEASURED_RUNS real
 // runs, and the middle run by performance score is saved. The warm-up fills the
@@ -21,15 +26,6 @@
 // repo (SR-2). The version is pinned so that a new release cannot change the
 // scores between two runs. The limits it is checked against are in
 // api/scripts/performance-budget.json.
-//
-// The check is opt-in: `npm test` and the deploy never run it. Measure the live
-// site, never a local copy:
-//   npm run perf:lighthouse   warms each page once, then keeps the middle of
-//                             three runs in api/perf-results/
-//   npm run test:perf         checks the newest result of each page and tool
-// A WebPageTest result is saved as api/perf-results/webpagetest-<name>-<date>.json.
-// .github/workflows/performance-check.yml runs both, started by hand
-// (`gh workflow run performance-check.yml`); a failed run sends an email.
 
 const fs = require("fs");
 const os = require("os");
@@ -57,7 +53,11 @@ const PAGES = [
 
 // --no-sandbox: the GitHub runner cannot start Chrome's sandbox. Only our own
 // site is loaded, so the weaker isolation is acceptable.
-const CHROME_FLAGS = "--headless=new --no-sandbox";
+// --disable-quic: the live site answers over HTTP/3, and Lighthouse's simulated
+// throttling treats only HTTP/2 as one shared connection, so it reports HTTP/3
+// pages as much slower than they are. Check how the pinned version simulates
+// HTTP/3 before removing this (setup/ARCHITECTURE/performance-and-caching.md row 7).
+const CHROME_FLAGS = "--headless=new --no-sandbox --disable-quic";
 
 /**
  * Pick the middle run by performance score.

@@ -134,3 +134,18 @@ describe(`${GUIDE} row 5: the news and blog list routes`, () => {
     assert.ok(!pattern.test("/blog-posts/some-slug"), `${SECURITY_HEADERS}:${lineOf(code, /PUBLIC_LIST_PATH =/)} matches a detail route. Rule: ${GUIDE} row 5.`);
   });
 });
+
+// ── Row 7: the check measures over HTTP/2 ────────────────────────────────────
+
+describe(`${GUIDE} row 7: the check measures over HTTP/2`, () => {
+  test("CHROME_FLAGS holds the flag the guide states", () => {
+    assert.ok(guideRow(7)[1].includes("`--disable-quic`"), `${GUIDE} row 7 names no --disable-quic flag.`);
+    const code = read(LIGHTHOUSE);
+    const found = code.match(/const CHROME_FLAGS = "([^"]*)";/);
+    assert.ok(found, `${LIGHTHOUSE} holds no CHROME_FLAGS constant. Rule: ${GUIDE} row 7.`);
+    assert.ok(
+      found[1].split(" ").includes("--disable-quic"),
+      `${LIGHTHOUSE}:${lineOf(code, /const CHROME_FLAGS/)} CHROME_FLAGS lets Chrome use HTTP/3, which the simulation overstates. Rule: ${GUIDE} row 7.`,
+    );
+  });
+});
