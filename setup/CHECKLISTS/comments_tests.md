@@ -58,3 +58,29 @@ A person can confirm that comments work for readers and stay under the owner's c
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/INDEX.md`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/components.md`: comments give the why and the links, the guide matches the file
+
+## Validation: Comments on blog posts
+**Plan:** comments-section.md
+**Date:** 2026-12-23
+
+Replaces the section dated 2026-12-17 above, which still expects comments on news pages.
+
+### Manual checks
+- [ ] Blog post: the comments section shows under the article; a news page has none
+- [ ] Deployed `closed`: a private window shows no section; the signed-in owner can preview it
+- [ ] Sign in with Google: no profile exists until you confirm age, rules and privacy
+- [ ] A new comment shows "Waiting for approval" to its author only, until approved in `/admin/comments/`
+- [ ] An edited approved comment leaves public view until approved again
+- [ ] Deleting a profile removes the name and text and keeps other people's replies
+- [ ] `paused` stops new comments and keeps old ones; `hidden` removes them at once
+- [ ] Commenter, My comments and privacy pages work at 360px and 390px with no horizontal scrolling
+- [ ] An invited editor cannot open the comments admin
+- [ ] A report and a complaint can each be recorded and resolved
+
+### Code-review checks
+- [ ] API-5, TEST-7 — each reader write route has both gate tests and is named in D-136
+- [ ] API-9 — calls in `api/lib/google-oauth.js` have a timeout
+- [ ] JS-6, HTML-6 — comment text is escaped or set as text
+- [ ] SR-5 — no Google secret is in the repo or a log
+- [ ] TEST-10 — `api/tests/guide-comments.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
