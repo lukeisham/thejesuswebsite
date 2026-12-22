@@ -103,9 +103,13 @@
    Region Navigation (detail page)
    ------------------------------------------------------------------------- */
 
+/* renderRegionNav() in maps/maps-render.js fills this row with buttons and a
+   plain span for the current map. Without centring, the span stretches to the
+   button height and its text sits at the top. */
 .maps-region-nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-xs);
     padding: var(--space-sm) var(--space-md) var(--space-lg);
     max-width: var(--container-max);
