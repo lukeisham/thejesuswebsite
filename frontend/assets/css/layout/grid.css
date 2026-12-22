@@ -11,8 +11,8 @@
   max-width: var(--container-max);
   margin-left: auto;
   margin-right: auto;
-  padding-left: var(--space-md);
-  padding-right: var(--space-md);
+  padding-left: var(--page-gutter-mobile);
+  padding-right: var(--page-gutter-mobile);
 }
 
 @media (min-width: 768px) {

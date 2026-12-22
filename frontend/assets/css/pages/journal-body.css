@@ -131,3 +131,14 @@
         page-break-inside: avoid;
     }
 }
+
+/* -------------------------------------------------------------------------
+   Phone side gutter — screen only, because a printed page can be narrower
+   than 768px. Matches .container (layout/grid.css).
+   ------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+    .journal-body {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}

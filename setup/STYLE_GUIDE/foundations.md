@@ -192,7 +192,7 @@ Weights use these tokens, never a literal weight (`bold` or 100-900), in `font-w
 
 | Element | Rule |
 |---|---|
-| `.container` | Max-width `--container-max` (`1280px`), centered. Side padding `1rem` below `768px`, `1.5rem` from `768px`, `2rem` from `1280px` |
+| `.container` | Max-width `--container-max` (`1280px`), centered. Side padding `--page-gutter-mobile` (`1.125rem`) below `768px`, `1.5rem` from `768px`, `2rem` from `1280px` |
 | `.grid` | 12 columns, gutter `--grid-gutter` (`1.5rem`). Columns span 12 below `768px` |
 | `.card-grid` | 1 column, 2 from `768px`, 3 from `1024px`. Gap `--card-gap` (`1.5rem`) |
 
@@ -207,6 +207,7 @@ Weights use these tokens, never a literal weight (`bold` or 100-900), in `font-w
 | `--space-xl` | 2rem |
 | `--space-2xl` | 3rem |
 | `--space-3xl` | 4rem |
+| `--page-gutter-mobile` | 1.125rem (page-level side padding below `768px`, screen only) |
 
 ### §3.3 Radii
 
@@ -293,7 +294,7 @@ Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timel
 | Centre | Arbor, map and timeline pages only: the zoom controls (`.footer__center`, `.diagram-controls`), in the true middle of the footer |
 | Right | Print, Copy Contents and Copy URL ghost buttons. Copy Contents and Copy URL show a toast |
 | Sticky | A footer with a centre slot stays at the bottom of the screen (`--z-diagram-footer`). The timeline detail panel, toasts and the cookie banner cover it. Other footers end the page |
-| Phone (`≤767px`) | The parts stack, with the zoom controls centred. Only Back to start shows (`[data-zoom-step]` buttons hide). A pinch zooms |
+| Phone (`≤767px`) | Two rows on the diagram pages: the copyright with Back to start beside it (a 20px icon in a 44px square, `--touch-target`), then the three page actions. Only Back to start shows (`[data-zoom-step]` buttons hide). A pinch zooms |
 | Print | The centre slot is hidden and the footer is not sticky |
 | Date line | Essay, response, blog and About pages show an italic `--text-xs` `--text-muted` line directly above the footer: `Created: <date>[, Edited: <date>]`. "Edited" appears only when the update day is later than the creation day |
 

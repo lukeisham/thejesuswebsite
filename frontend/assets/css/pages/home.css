@@ -107,3 +107,16 @@
         padding: var(--space-2xl) var(--space-md);
     }
 }
+
+/* -------------------------------------------------------------------------
+   Phone side gutter — screen only, because a printed page can be narrower
+   than 768px. Matches .container (layout/grid.css).
+   ------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+    .home-hero,
+    .home-section,
+    .home-cta {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}

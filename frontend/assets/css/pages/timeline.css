@@ -150,11 +150,11 @@
 
 @media (max-width: 767px) {
     .timeline-header {
-        padding: var(--space-lg) var(--space-md) var(--space-sm);
+        padding: var(--space-lg) var(--page-gutter-mobile) var(--space-sm);
     }
 
     .timeline-era-filters {
-        padding: var(--space-sm) var(--space-md);
+        padding: var(--space-sm) var(--page-gutter-mobile);
     }
 
     /* A phone shows the same draggable diagram as a desktop, in a box

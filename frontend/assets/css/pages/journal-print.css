@@ -175,6 +175,15 @@
         widows: 2;
     }
 
+    /* A bold-only paragraph is a subheading line, set flush left (the class
+       comes from utils/rich-text.js paragraphHTML). */
+    body.print-manuscript .journal-body p.bold-line,
+    body.print-article .blog-body p.bold-line,
+    body.print-article .challenge-detail-body p.bold-line,
+    body.print-article .evidence-section__body p.bold-line {
+        text-indent: 0;
+    }
+
     /* Each page type's screen CSS sets leading and colour on its own reading
        column, so what body inherits from above never reaches the text. */
     body.print-manuscript .journal-body {

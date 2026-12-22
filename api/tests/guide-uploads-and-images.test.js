@@ -32,7 +32,7 @@ const magicByteTyping = (intake) =>
   !intake.includes('"svg"');
 
 const derivativeWidths = (intake, standardize, display) =>
-  intake.includes("THUMBNAIL_WIDTH = 80") &&
+  intake.includes("THUMBNAIL_WIDTH = 160") &&
   standardize.includes("TARGET_WIDTH = 1440") &&
   display.includes("DISPLAY_COPY_WIDTH = 720");
 
@@ -59,11 +59,11 @@ describe(`${GUIDE} rows 1 to 5: file intake`, () => {
   });
   test("row 3: derivative widths are the named constants", () => {
     assert.ok(derivativeWidths(read(INTAKE), read(STANDARDIZE), read(DISPLAY)),
-      msg(INTAKE, read(INTAKE), "THUMBNAIL_WIDTH = 80", `${GUIDE} row 3`));
+      msg(INTAKE, read(INTAKE), "THUMBNAIL_WIDTH = 160", `${GUIDE} row 3`));
   });
   test("row 3: a changed thumbnail width is rejected", () => {
     assert.ok(!derivativeWidths(read(INTAKE).replaceAll(
-      "THUMBNAIL_WIDTH = 80", "THUMBNAIL_WIDTH = 64"), read(STANDARDIZE), read(DISPLAY)));
+      "THUMBNAIL_WIDTH = 160", "THUMBNAIL_WIDTH = 80"), read(STANDARDIZE), read(DISPLAY)));
   });
   test("row 2: writing under public/uploads with a new file name", () => {
     const intake = read(INTAKE);

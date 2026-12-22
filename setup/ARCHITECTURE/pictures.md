@@ -32,12 +32,12 @@ The home of every registered site picture: it registers each upload once, holds 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `intakeImage`, `removeStoredImage`, `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH` | `export` | Uploads and images |
+| `intakeImage`, `removeStoredImage`, `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH`, `makeThumbnailBuffer`, `THUMBNAIL_WIDTH` | `export` | Uploads and images |
 | `AdminFigureShortcodes`, `AdminRichTextEditor` | `global` | Admin editor parts |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminHttp`, `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `safeWriteFile` | `export` | Server core |
 | `db` | `export` | Configuration |
 | `pickWritable`, `paginate`, `cachedStatement` | `export` | Database access |
 | `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `site_settings`, `maps` | `table` | Database |

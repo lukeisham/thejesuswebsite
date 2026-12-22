@@ -111,3 +111,17 @@
     max-width: var(--container-max);
     margin: 0 auto;
 }
+
+/* -------------------------------------------------------------------------
+   Phone side gutter — screen only, because a printed page can be narrower
+   than 768px. Matches .container (layout/grid.css).
+   ------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+    .maps-overview-header,
+    .maps-overview-grid,
+    .maps-region-header,
+    .maps-region-nav {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}

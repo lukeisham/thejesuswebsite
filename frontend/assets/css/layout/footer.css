@@ -50,8 +50,8 @@ body > footer {
 
 .btn--ghost--footer {
   font-size: var(--text-small);
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -120,22 +120,53 @@ html:has(.footer__center) {
     justify-content: flex-start;
   }
 
+  /* Two rows: the copyright with Back to start beside it, then the three
+     page actions. The actions need the whole row for their labels. */
   body > footer:has(.footer__center) {
-    display: flex;
-
-    & .footer__right {
-      justify-content: flex-start;
-    }
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
   }
 
-  .footer__center {
-    align-self: center;
+  body > footer:has(.footer__center) .footer__left {
+    grid-area: 1 / 1;
+  }
+
+  body > footer:has(.footer__center) .footer__center {
+    grid-area: 1 / 2;
+  }
+
+  body > footer:has(.footer__center) .footer__right {
+    grid-area: 2 / 1 / auto / -1;
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  /* Narrow sides, or the three labels do not fit one row at 320px. */
+  body > footer:has(.footer__center) .btn--ghost--footer {
+    padding-inline: var(--space-xs);
   }
 
   /* A phone zooms by pinch, so only Back to start shows. Two classes of
      specificity: buttons.css loads after this file. */
   .footer__center [data-zoom-step] {
     display: none;
+  }
+
+  /* Icon only: the 20px icon sits centred in a touch-target square. */
+  .footer__center .btn {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+  }
+
+  /* A focused item scrolls clear of the compact footer, not of the taller
+     narrow-screen clearance. */
+  html:has(.footer__center) {
+    scroll-padding-bottom: var(--diagram-footer-clearance-phone);
   }
 }
 

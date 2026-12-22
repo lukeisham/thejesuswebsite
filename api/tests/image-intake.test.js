@@ -39,7 +39,7 @@ describe("intakeImage", () => {
     const stored = await intakeImage(wide, { uploadsRoot });
     assert.match(stored.image_path, /^\/uploads\/\d{4}\/\d{2}\/[a-f0-9-]+\.jpg$/);
     assert.ok(fs.existsSync(onDisk(stored.image_path)));
-    assert.equal((await sharp(onDisk(stored.thumb_path)).metadata()).width, 80);
+    assert.equal((await sharp(onDisk(stored.thumb_path)).metadata()).width, 160);
     assert.equal((await sharp(onDisk(stored.display_path)).metadata()).width, 720);
     assert.equal(stored.width, 1000);
   });

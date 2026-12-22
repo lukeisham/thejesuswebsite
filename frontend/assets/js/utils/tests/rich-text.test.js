@@ -30,6 +30,26 @@ describe("utils/rich-text rendering", () => {
     assert.ok(html.includes('<ol start="3"><li>Three</li></ol>'), html);
   });
 
+  test("a paragraph of only bold text is marked bold-line; a mixed one is not", async () => {
+    const { renderRichText } = await import(MODULE);
+    const bold = [{ type: "bold" }];
+    const subheading = renderRichText(doc(para(text("Subheading", bold))));
+    assert.equal(subheading, '<p class="bold-line"><strong>Subheading</strong></p>');
+    const spaced = renderRichText(doc(para(text("One", bold), text(" "), text("Two", bold))));
+    assert.ok(spaced.startsWith('<p class="bold-line">'), spaced);
+    const broken = renderRichText(doc(para(text("Break", bold), { type: "hardBreak" })));
+    assert.equal(broken, '<p class="bold-line"><strong>Break</strong><br></p>');
+    const onlyBreak = renderRichText(doc(para({ type: "hard-break" })));
+    assert.equal(onlyBreak, "<p><br></p>");
+    const middle = renderRichText(doc(para(text("Plain "), text("bold", bold), text(" plain"))));
+    assert.equal(middle, "<p>Plain <strong>bold</strong> plain</p>");
+    assert.ok(!middle.includes("bold-line"), middle);
+    const leading = renderRichText(doc(para(text("Bold", bold), text(" then plain"))));
+    assert.ok(!leading.includes("bold-line"), leading);
+    const empty = renderRichText(doc(para()));
+    assert.equal(empty, "<p></p>");
+  });
+
   test("marks wrap escaped text; an unsafe link renders unlinked", async () => {
     const { renderRichText } = await import(MODULE);
     const html = renderRichText(doc(para(

@@ -765,6 +765,7 @@
         "api/lib/picture-upload-service.js",
         "api/scripts/check-pictures.js",
         "api/scripts/backfill-evidence-images.js",
+        "api/scripts/rebuild-thumbnails.js",
         "admin/assets/js/admin-picture-library.js",
         "admin/assets/js/admin-image-picker.js",
         "admin/assets/js/admin-insert-image.js",

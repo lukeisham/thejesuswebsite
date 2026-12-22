@@ -90,3 +90,14 @@
         font-size: var(--text-h2);
     }
 }
+
+/* -------------------------------------------------------------------------
+   Phone side gutter — screen only, because a printed page can be narrower
+   than 768px. Matches .container (layout/grid.css).
+   ------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+    .challenge-detail {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}

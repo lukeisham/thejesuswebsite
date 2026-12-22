@@ -102,6 +102,10 @@
     --space-2xl: 3rem;
     --space-3xl: 4rem;
 
+    /* Side padding of the page container below 768px. Two pixels wider than
+       --space-md so text clears the phone's left screen edge. */
+    --page-gutter-mobile: 1.125rem;
+
     /* Grid */
     --grid-gutter: 1.5rem;
     --card-gap: 1.5rem;
@@ -315,6 +319,12 @@
     --z-diagram-footer: 20;
     --diagram-footer-clearance: 5rem;
     --diagram-footer-clearance-narrow: 15rem;
+    /* The compact two-row footer below 768px (footer.css) is about 115px tall. */
+    --diagram-footer-clearance-phone: 8rem;
+
+    /* Smallest tap area of a footer button: 44 CSS px, the Apple HIG and
+       WCAG 2.5.5 size. A 20px icon sits centred in it. */
+    --touch-target: 44px;
 
     /* -------------------------------------------------------------------------
         Verse Tooltip

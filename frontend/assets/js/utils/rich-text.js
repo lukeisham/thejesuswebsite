@@ -152,7 +152,7 @@ function renderBlock(block, context) {
   }
   switch (block.type) {
     case "paragraph":
-      return `<p>${renderInline(block.content, context)}</p>`;
+      return paragraphHTML(block, context);
     case "heading": {
       const tag = block.level === 2 ? "h3" : "h2";
       return `<${tag}>${renderInline(block.content, context)}</${tag}>`;
@@ -178,6 +178,34 @@ function renderBlock(block, context) {
       warn("unknown block type, rendered nothing", block.type);
       return "";
   }
+}
+
+// A paragraph whose only words are bold is a subheading line. The print
+// sheet drops its first-line indent. CSS cannot select it: :has() with
+// :only-child ignores text nodes, so "text <strong>x</strong> text" would match.
+function paragraphHTML(block, context) {
+  const content = asArray(block.content);
+  const html = renderInline(content, context);
+  return isAllBold(content) ? `<p class="bold-line">${html}</p>` : `<p>${html}</p>`;
+}
+
+// A trailing Shift+Enter or a space between bold runs must not count as a
+// plain run, or the subheading keeps the print indent.
+function isAllBold(nodes) {
+  const runs = nodes.filter(
+    (node) =>
+      !(node?.type === "text" && textOf(node.text).trim() === "") &&
+      node?.type !== "hardBreak" &&
+      node?.type !== "hard-break",
+  );
+  return (
+    runs.length > 0 &&
+    runs.every(
+      (node) =>
+        node.type === "text" &&
+        normaliseMarks(node).some((mark) => mark.type === "bold"),
+    )
+  );
 }
 
 function renderList(block, context, tag) {

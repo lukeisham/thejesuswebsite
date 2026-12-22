@@ -95,3 +95,16 @@
     margin: 0;
     padding: 0;
 }
+
+/* -------------------------------------------------------------------------
+   Phone side gutter — screen only, because a printed page can be narrower
+   than 768px. Matches .container (layout/grid.css).
+   ------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+    .evidence-hero,
+    .evidence-section,
+    .evidence-dates {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}

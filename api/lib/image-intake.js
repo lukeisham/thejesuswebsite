@@ -23,7 +23,10 @@ try {
   sharp = null;
 }
 
-const THUMBNAIL_WIDTH = 80;
+// Twice the 80 CSS px list box, so a retina screen draws the thumbnail at
+// one device pixel per pixel. Changing it needs the rebuild in
+// api/scripts/rebuild-thumbnails.js, which regenerates older thumbnails.
+const THUMBNAIL_WIDTH = 160;
 const DEFAULT_UPLOADS_ROOT = path.join(__dirname, "..", "..", "public", "uploads");
 
 // Only these bytes decide the extension, never the client's filename or
@@ -59,6 +62,27 @@ function sniffExtension(buffer) {
   return null;
 }
 
+/**
+ * Thumbnail bytes cut from a stored main copy, in the main copy's format.
+ * Intake and api/scripts/rebuild-thumbnails.js both call this, so a rebuilt
+ * thumbnail is byte-for-byte what a new upload would get. The quality
+ * settings match image-standardize.js and image-display-copy.js.
+ *
+ * @param {Buffer} stored - Standardised main copy bytes.
+ * @param {"jpg"|"png"|"webp"} ext - Sniffed extension; the copy keeps the format.
+ * @param {Function} [sharpImpl] - Sharp, or a test seam.
+ * @returns {Promise<Buffer>} Rejects when Sharp cannot resize; callers record a null thumbnail.
+ */
+async function makeThumbnailBuffer(stored, ext, sharpImpl = sharp) {
+  let pipeline = sharpImpl(stored)
+    .rotate()
+    .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true });
+  if (ext === "jpg") pipeline = pipeline.jpeg({ quality: 82, mozjpeg: true });
+  else if (ext === "png") pipeline = pipeline.png({ compressionLevel: 9 });
+  else if (ext === "webp") pipeline = pipeline.webp({ quality: 82 });
+  return pipeline.toBuffer();
+}
+
 /** A refusal the route can map straight to its registry error. */
 function refusal(errorDef, context = {}) {
   const error = new Error(errorDef.message);
@@ -71,8 +95,8 @@ function refusal(errorDef, context = {}) {
 /**
  * Validate image bytes by magic bytes and store the standard derivatives.
  *
- * The main copy is standardised, the thumbnail is 80 px wide and the
- * display copy is made by image-display-copy.js, all under
+ * The main copy is standardised, the thumbnail is THUMBNAIL_WIDTH px wide and
+ * the display copy is made by image-display-copy.js, all under
  * `public/uploads/<YYYY>/<MM>/` with a new file name for every store,
  * because uploads are cached as immutable and a replaced picture must
  * not keep its old address. A GIF is stored untouched with no derivative
@@ -123,9 +147,7 @@ async function intakeImage(buffer, options = {}) {
   if (sharpImpl && ext !== "gif") {
     try {
       const thumbName = `${uuid}_thumb.${ext}`;
-      const thumb = await sharpImpl(stored)
-        .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
-        .toBuffer();
+      const thumb = await makeThumbnailBuffer(stored, ext, sharpImpl);
       if (safeWriteFile(path.join(destDir, thumbName), thumb).ok) {
         thumbPath = `/uploads/${year}/${month}/${thumbName}`;
       } else {
@@ -195,4 +217,9 @@ function removeStoredImage(paths, options = {}) {
   return result;
 }
 
-module.exports = { intakeImage, removeStoredImage };
+module.exports = {
+  intakeImage,
+  removeStoredImage,
+  makeThumbnailBuffer,
+  THUMBNAIL_WIDTH,
+};
