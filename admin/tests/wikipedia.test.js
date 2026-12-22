@@ -104,6 +104,14 @@ describe("admin Wikipedia page script", () => {
     assert.deepEqual(toasts, [{ message: "Failed to save order: server down", type: "error" }]);
   });
 
+  test("the browser checks the spelling of the article title only", () => {
+    const byId = (id) => created.find((el) => el.id === id);
+    assert.equal(byId("inline-title").spellcheck, true);
+    for (const id of ["inline-url", "inline-date", "inline-slug", "bulk-wiki-textarea"]) {
+      assert.equal(byId(id).spellcheck, false, id);
+    }
+  });
+
   test("the inline form wires its slug once, from the title to the slug", () => {
     assert.equal(autoSlugWiring.length, 1);
     const [titleInput, slugInput] = autoSlugWiring[0];

@@ -1102,3 +1102,17 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 - [x] TEST-10 — `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js` pass together: 39 tests, 39 pass, 0 fail, including block/inline/mark and figure-field parity, vendored licence/hash/version against the guide and D-139, no CDN, editor assets in order on editor pages and absent from the frontend, and spellcheck/lang in the wrapper, each new scan fail-proofed
 - [x] VEN-1–VEN-4 — vendored ProseMirror files are owned by Admin editor parts in `modules.json` as third-party files exempt from house-code scans, with the licence beside them and the update procedure in the guide
 - [ ] **DEFERRED** (Luke, 21 Dec 2026) — Guide drift CHANGED items accepted by Luke (`node setup/scripts/guide-drift.js`, no `--accept` by the implementer)
+
+---
+
+## Validation: Admin native spellcheck
+**Plan:** admin-native-spellcheck-activation.md
+**Date:** 2026-12-22
+
+### Manual checks
+- [ ] Chrome: `teh recieve` in an essay title and body shows a red underline and right-click suggestions
+- [ ] Chrome: `organisation` is not underlined and `organization` is
+- [ ] Safari: the same underline appears
+- [ ] A slug, keyword and URL box shows no underline
+- [ ] A saved record that holds a misspelling shows the underline on load or on focus
+

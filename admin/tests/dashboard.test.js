@@ -1,8 +1,8 @@
 // Admin dashboard unit tests — uses node:test + node:assert.
 // Exercises the pure TYPE_LABELS map and contentItemUrl() helper extracted
-// from admin/index.html's inline script into admin/assets/js/dashboard.js.
-// The DOM-bound fetch/filter wiring is validated manually via browser
-// testing (see setup/CHECKLISTS/admin_tests.md).
+// of admin/assets/js/dashboard.js, which admin/index.html loads.
+// Of the DOM-bound wiring only the search box's spelling setting is run here;
+// the fetch and filter behaviour is on setup/CHECKLISTS/admin_tests.md.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -129,5 +129,39 @@ describe("dashboard: contentItemUrl", function () {
 
   test("unknown types return a harmless placeholder link", function () {
     assert.equal(Dashboard.contentItemUrl({ type: "mystery", id: 1 }), "#");
+  });
+});
+
+describe("dashboard: search box", function () {
+  test("the browser does not check the spelling of a search", async function () {
+    const created = [];
+    let onReady;
+    const element = () => ({
+      className: "",
+      style: {},
+      setAttribute() {},
+      appendChild() {},
+      addEventListener() {},
+      querySelector: () => null,
+    });
+    vm.runInNewContext(dashboardSource, {
+      window: {},
+      document: {
+        addEventListener: (_type, handler) => { onReady = handler; },
+        getElementById: element,
+        querySelector: element,
+        createElement: () => {
+          const el = element();
+          created.push(el);
+          return el;
+        },
+      },
+      AdminLayout: { injectSidebar() {} },
+      AdminAuth: { requireSession: async () => true },
+      Admin: { api: { get: async () => [{ id: 1, type: "essays", title: "A" }] }, statusBadge: element, formatDate: () => "" },
+      console: { error() {}, warn() {} },
+    });
+    await onReady();
+    assert.equal(created.find((el) => el.id === "filter-search").spellcheck, false);
   });
 });

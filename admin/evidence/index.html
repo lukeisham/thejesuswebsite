@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="admin-app">
+<html lang="en-AU" class="admin-app">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -303,6 +303,7 @@
                 var bulkTextarea = document.createElement("textarea");
                 bulkTextarea.className = "admin-input";
                 bulkTextarea.id = "bulk-evidence-textarea";
+                bulkTextarea.spellcheck = false;
                 bulkTextarea.rows = 6;
                 bulkTextarea.style.cssText =
                     "width:100%;font-family:monospace;resize:vertical;";

@@ -51,8 +51,10 @@ function appendHintAndError(div, opts) {
 }
 
 /**
- * Append a labeled text/url/date/number input field. The browser checks the
- * spelling only when `spellcheck` is true.
+ * Append a labeled text/url/date/number input field. Pass `spellcheck: true` for
+ * prose only: slugs, keywords, ids, URLs, verses, dates and names stay unchecked
+ * (setup/ARCHITECTURE/admin-editor-parts.md row 13). Autocorrect is left to the
+ * browser and macOS settings.
  *
  * @param {HTMLElement} container
  * @param {{id: string, label: string, type?: string, required?: boolean,
@@ -95,7 +97,9 @@ AdminFormBuilder.addField = function (container, opts) {
 };
 
 /**
- * Append a labeled textarea field.
+ * Append a labeled textarea field. Every textarea built here holds prose, so the
+ * browser checks its spelling. Autocorrect is left to the browser and macOS
+ * settings. A record body uses addRichTextField, whose editor sets its own.
  *
  * @param {HTMLElement} container
  * @param {{id: string, label: string, required?: boolean, placeholder?: string,

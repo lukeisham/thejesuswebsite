@@ -86,6 +86,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         searchInput.type = "text";
         searchInput.className = "admin-input";
         searchInput.id = "filter-search";
+        searchInput.spellcheck = false;
         searchInput.placeholder = "Search by title…";
         searchDiv.appendChild(searchLabel);
         searchDiv.appendChild(searchInput);

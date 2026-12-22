@@ -110,6 +110,7 @@
     const input = document.createElement("textarea");
     input.className = "admin-textarea";
     input.rows = 8;
+    input.spellcheck = false;
     input.setAttribute("aria-label", "Items to add, one per line");
     const addBtn = document.createElement("button");
     addBtn.type = "button";
@@ -587,6 +588,7 @@
         pleiadesLabel.textContent = "Pleiades number";
         pleiadesInput.id = pleiadesInputId;
         pleiadesInput.type = "text";
+        pleiadesInput.spellcheck = false;
         pleiadesInput.className = "admin-input res-pleiades-number";
         pleiadesInput.value = r.pleiades_number || "";
         fields.append(pleiadesLabel, pleiadesInput);

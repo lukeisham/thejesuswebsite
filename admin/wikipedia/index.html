@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="admin-app">
+<html lang="en-AU" class="admin-app">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -384,6 +384,7 @@
                     titleInput.className = "admin-input";
                     titleInput.placeholder = "Article Title";
                     titleInput.id = "inline-title";
+                    titleInput.spellcheck = true;
                     titleInput.setAttribute("aria-label", "Article Title");
                     fields.appendChild(titleInput);
 
@@ -392,6 +393,7 @@
                     urlInput.type = "url";
                     urlInput.placeholder = "Wikipedia URL";
                     urlInput.id = "inline-url";
+                    urlInput.spellcheck = false;
                     urlInput.setAttribute("aria-label", "Wikipedia URL");
                     fields.appendChild(urlInput);
 
@@ -399,6 +401,7 @@
                     dateInput.className = "admin-input";
                     dateInput.type = "date";
                     dateInput.id = "inline-date";
+                    dateInput.spellcheck = false;
                     dateInput.setAttribute(
                         "aria-label",
                         "Latest Revision Date",
@@ -409,6 +412,7 @@
                     slugInput.className = "admin-input";
                     slugInput.placeholder = "slug";
                     slugInput.id = "inline-slug";
+                    slugInput.spellcheck = false;
                     slugInput.setAttribute("aria-label", "Slug");
                     if (article) {
                         titleInput.value = article.wikipedia_article_title || "";
@@ -549,6 +553,7 @@
                 var bulkTextarea = document.createElement("textarea");
                 bulkTextarea.className = "admin-input";
                 bulkTextarea.id = "bulk-wiki-textarea";
+                bulkTextarea.spellcheck = false;
                 bulkTextarea.rows = 6;
                 bulkTextarea.style.cssText =
                     "width:100%;font-family:monospace;resize:vertical;";

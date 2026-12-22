@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="admin-app">
+<html lang="en-AU" class="admin-app">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -528,7 +528,7 @@
                 );
                 const formError = document.getElementById("form-error");
                 // A new body is a structured document: JSON text in the body
-                // column plus its format marker. The shared mount fills the host
+                // column. The shared mount fills the host
                 // element with the editor; a missing editor is a visible
                 // error and blocks saving, never a silent plain-text field.
                 var bodyEditor = null;
@@ -588,7 +588,7 @@
                     formError.style.display = "block";
                     return false;
                 }
-                // An empty new body posts neither the field nor its format marker.
+                // An empty new body is not posted.
                 function bodyValue() {
                     return bodyIsEmpty() ? undefined : JSON.stringify(bodyDocument());
                 }

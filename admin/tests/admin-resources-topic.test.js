@@ -102,6 +102,12 @@ async function loadPage(rows, category = "ot-verses") {
       controls.maps[0].listeners.change();
     },
     publishAll: () => find("btn-publish-all").listeners.click(),
+    spellchecks: () => ({
+      title: byClass("res-title")[0].spellcheck,
+      url: byClass("res-url")[0].spellcheck,
+      description: byClass("res-desc")[0].spellcheck,
+      paste: main.all().find((c) => c.tag === "textarea").spellcheck,
+    }),
     error: () => find("global-error")?.textContent ?? "",
     calls,
     async toggle(index) {
@@ -165,6 +171,7 @@ test("Places rows render and save the Pleiades number and exactly five map choic
   }], "places");
   const firstEditor = page.placeEditor();
   assert.equal(firstEditor.pleiades.value, "12345");
+  assert.equal(firstEditor.pleiades.spellcheck, false);
   assert.equal(
     firstEditor.pleiades.parent.children.find((child) => child.className?.includes("res-biblical-name")).value,
     "Zion",
@@ -212,4 +219,9 @@ test("non-Places rows omit Places fields from POST and PUT", async () => {
   });
   assert.equal(page.placeEditor().pleiades, null);
   assert.deepEqual(page.placeEditor().maps, []);
+});
+
+test("the browser checks spelling in the prose boxes only", async () => {
+  const page = await loadPage([{ ...saved }]);
+  assert.deepEqual(page.spellchecks(), { title: true, url: false, description: true, paste: false });
 });

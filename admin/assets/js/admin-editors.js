@@ -54,6 +54,7 @@ export async function initEditors(container) {
   label.setAttribute("for", "editor-handle");
   const input = element("input", "admin-input");
   input.id = "editor-handle";
+  input.spellcheck = false;
   input.required = true;
   input.maxLength = 64;
   input.pattern = "[a-z0-9_\\-]+";

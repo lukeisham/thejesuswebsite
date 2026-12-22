@@ -27,7 +27,7 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 12 by text scan.
+Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 13 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -43,3 +43,4 @@ Guide test: `api/tests/guide-admin-editor-parts.test.js` covers rows 1 to 12 by 
 | 10 | The identifier help in `admin/assets/js/admin-shortcode-help.js` states the manuscript badge rule: the badge shows the common or technical name, links to the manuscript's entry on the Manuscripts page, and renaming it in Admin Manuscripts corrects every mention | Resource records | An editor expects a manuscript badge to link to an external webpage, or renames it in the wrong place |
 | 11 | Picture insert, paste and drag-drop reach the upload pipeline only through calls the page passes in (`onInsertPicture` and `uploadPicture` editor options, wired by the record pages to Pictures); no file in this foundation module names a Pictures global, and the figure grammar and Images panel stay here while the picker, library and insert flow live in Pictures | Pictures, the record modules | A foundation module calls a layer-2 feature, or paste uploads through a second pipeline |
 | 12 | A body that was never saved is NULL in the database. Every body edit page reads it as `null`, which the editor opens as an empty document, never as `{}`, which the editor refuses. Guide test: `api/tests/guide-admin-editor-parts.test.js` | Essay records, Debate and historiography records, News and blog records, Evidence records | A record saved without a body opens with an error and cannot be saved |
+| 13 | Every admin page sets `lang` to en-AU. A prose box has `spellcheck` true. A slug, keyword, id, URL, verse, date, number, name, author, publisher, place, search, handle or mixed paste box has it false. No admin or API code loads a spelling library. A rich-text surface follows row 7. Guide test: `api/tests/guide-admin-editor-parts.test.js`, which lists the known breaks | Every module with an admin page or field | The browser checks with the wrong dictionary, or underlines slugs and names until real mistakes are missed |

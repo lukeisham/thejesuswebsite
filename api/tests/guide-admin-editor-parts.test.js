@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 9).
+// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 13).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when a copy in the admin drifts from the file it mirrors. Each check is a pure
@@ -502,5 +502,79 @@ describe("an empty stored body opens as an empty document", () => {
     const Editor = loadRichTextEditor();
     assert.deepEqual(Editor.validateDocument(JSON.parse(null || "null")), []);
     assert.notDeepEqual(Editor.validateDocument(JSON.parse(null || "{}")), []);
+  });
+});
+
+// ── Row 13: browser spelling check ──────────────────────────────
+
+/** Ids and script names of boxes that hold no prose, or hold a name or place. */
+const UNCHECKED_ID = /(?:slug|keywords?|url|verse|evidence|identifiers?|lat|lng|date|date-display|search|handle|author|publisher|name|location)$/i;
+const UNCHECKED_VAR = /\b(?:url|slug|date|search|handle|pleiades|bulk|biblical|author|publisher)\w*\.spellcheck = true/i;
+const SPELL_LIBRARY = /\bnspell\b|\btypo\.js\b|\bretext\b|admin-spellcheck|SpellcheckController|spellcheck-dictionary/i;
+
+/** Name and place boxes that the browser still checks, each logged in setup/ISSUES/issues.md. */
+const KNOWN_CHECKED = [
+  "admin/assets/js/admin-resources-topic.js biblicalInput", // Places biblical name
+  "admin/diagrams/maps.html map-details-name", // map display name
+  "admin/manuscripts/index.html ms-common-name", // manuscript common name
+  "admin/manuscripts/index.html ms-location", // where the manuscript is held
+];
+
+const spellLine = (text, index) => text.slice(0, index).split("\n").length;
+
+/** Each break of row 13 in one file, as { key, line, why }. */
+function spellingBreaks(file, text) {
+  const breaks = [];
+  if (file.endsWith(".html") && !/<html lang="en-AU"[ >]/.test(text)) {
+    breaks.push({ key: `${file} html`, line: 1, why: 'the page is not lang="en-AU"' });
+  }
+  for (const tag of text.matchAll(/<(?:input|textarea)\b[^>]*>/g)) {
+    const id = /\bid="([^"]+)"/.exec(tag[0])?.[1] ?? "";
+    if (tag[0].includes('spellcheck="true"') && UNCHECKED_ID.test(id)) {
+      breaks.push({ key: `${file} ${id}`, line: spellLine(text, tag.index), why: `${id} must not be checked` });
+    }
+  }
+  for (const hit of text.matchAll(new RegExp(UNCHECKED_VAR, "gi"))) {
+    const name = hit[0].split(".")[0];
+    breaks.push({ key: `${file} ${name}`, line: spellLine(text, hit.index), why: `${name} must not be checked` });
+  }
+  const library = SPELL_LIBRARY.exec(text);
+  if (library) breaks.push({ key: `${file} library`, line: spellLine(text, library.index), why: `${library[0]} is a spelling library` });
+  return breaks;
+}
+
+const headingsChecked = (text) => /id: "historiography-headings",\s*spellcheck: true,/.test(text);
+
+describe(`${GUIDE} row 13: browser spelling check`, () => {
+  const files = [...walkFiles("admin", [".html", ".js"]), ...walkFiles("api", [".js"])]
+    .filter((f) => !f.startsWith("admin/assets/vendor/"));
+  const found = files.flatMap((f) => spellingBreaks(f, read(f)));
+
+  test("admin pages are en-AU, unchecked boxes stay unchecked, no library loads", () => {
+    assert.ok(files.filter((f) => f.endsWith(".html")).length > 40, "The scan found too few admin pages.");
+    assert.deepEqual(
+      found.filter((b) => !KNOWN_CHECKED.includes(b.key)).map((b) => `${b.key}:${b.line} ${b.why}. Rule: ${GUIDE}, row 13.`),
+      [],
+    );
+  });
+
+  test("each known break is still a break", () => {
+    assert.deepEqual(KNOWN_CHECKED.filter((key) => !found.some((b) => b.key === key)), [],
+      `${GUIDE} row 13: remove these from KNOWN_CHECKED in this test.`);
+  });
+
+  test("the historiography headings box is checked", () => {
+    const page = "admin/historiography/edit-[id].html";
+    assert.ok(headingsChecked(read(page)), `${GUIDE} row 13: ${page} lost spellcheck: true on its headings box.`);
+  });
+
+  test("each scan can fail", () => {
+    const why = (file, text) => spellingBreaks(file, text).length;
+    assert.equal(why("admin/a.html", '<html lang="en">'), 1);
+    assert.equal(why("admin/a.html", '<html lang="en-AU"><input id="x-slug" spellcheck="true">'), 1);
+    assert.equal(why("admin/a.js", "urlInput.spellcheck = true;"), 1);
+    assert.equal(why("admin/a.js", 'require("nspell")'), 1);
+    assert.equal(why("admin/a.html", '<html lang="en-AU"><input id="x-title" spellcheck="true">'), 0);
+    assert.ok(!headingsChecked('id: "historiography-headings",\nlabel: "Headings",'));
   });
 });
