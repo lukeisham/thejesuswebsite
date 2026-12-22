@@ -512,14 +512,6 @@ const UNCHECKED_ID = /(?:slug|keywords?|url|verse|evidence|identifiers?|lat|lng|
 const UNCHECKED_VAR = /\b(?:url|slug|date|search|handle|pleiades|bulk|biblical|author|publisher)\w*\.spellcheck = true/i;
 const SPELL_LIBRARY = /\bnspell\b|\btypo\.js\b|\bretext\b|admin-spellcheck|SpellcheckController|spellcheck-dictionary/i;
 
-/** Name and place boxes that the browser still checks, each logged in setup/ISSUES/issues.md. */
-const KNOWN_CHECKED = [
-  "admin/assets/js/admin-resources-topic.js biblicalInput", // Places biblical name
-  "admin/diagrams/maps.html map-details-name", // map display name
-  "admin/manuscripts/index.html ms-common-name", // manuscript common name
-  "admin/manuscripts/index.html ms-location", // where the manuscript is held
-];
-
 const spellLine = (text, index) => text.slice(0, index).split("\n").length;
 
 /** Each break of row 13 in one file, as { key, line, why }. */
@@ -553,14 +545,9 @@ describe(`${GUIDE} row 13: browser spelling check`, () => {
   test("admin pages are en-AU, unchecked boxes stay unchecked, no library loads", () => {
     assert.ok(files.filter((f) => f.endsWith(".html")).length > 40, "The scan found too few admin pages.");
     assert.deepEqual(
-      found.filter((b) => !KNOWN_CHECKED.includes(b.key)).map((b) => `${b.key}:${b.line} ${b.why}. Rule: ${GUIDE}, row 13.`),
+      found.map((b) => `${b.key}:${b.line} ${b.why}. Rule: ${GUIDE}, row 13.`),
       [],
     );
-  });
-
-  test("each known break is still a break", () => {
-    assert.deepEqual(KNOWN_CHECKED.filter((key) => !found.some((b) => b.key === key)), [],
-      `${GUIDE} row 13: remove these from KNOWN_CHECKED in this test.`);
   });
 
   test("the historiography headings box is checked", () => {

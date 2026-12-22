@@ -173,6 +173,10 @@ test("Places rows render and save the Pleiades number and exactly five map choic
   assert.equal(firstEditor.pleiades.value, "12345");
   assert.equal(firstEditor.pleiades.spellcheck, false);
   assert.equal(
+    firstEditor.pleiades.parent.children.find((child) => child.className?.includes("res-biblical-name")).spellcheck,
+    false,
+  );
+  assert.equal(
     firstEditor.pleiades.parent.children.find((child) => child.className?.includes("res-biblical-name")).value,
     "Zion",
   );

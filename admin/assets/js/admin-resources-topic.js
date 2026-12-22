@@ -577,7 +577,7 @@
         biblicalInput.id = biblicalInputId;
         biblicalInput.type = "text";
         biblicalInput.className = "admin-input res-biblical-name";
-        biblicalInput.spellcheck = true;
+        biblicalInput.spellcheck = false;
         biblicalInput.value = r.biblical_name || "";
         fields.append(biblicalLabel, biblicalInput);
 
