@@ -216,8 +216,34 @@ function figureProblems(database) {
   return problems;
 }
 
+/**
+ * Width of the main copy as a browser draws it. EXIF orientations 5 to 8
+ * turn the picture a quarter, so the stored width and height swap.
+ */
+function uprightSize({ width, height, orientation }) {
+  return orientation >= 5 ? { width: height, height: width } : { width, height };
+}
+
+/**
+ * Whether a picture lacks a display copy that can be made. The audit and
+ * the regeneration both ask here, or the audit reports a gap that no run
+ * can close. A legacy row can hold the width from before EXIF rotation,
+ * so a wide registered width is checked against the file.
+ */
+async function needsDisplayCopy(uploadsRoot, picture) {
+  if (picture.display_path || !(picture.width > DISPLAY_COPY_WIDTH)) return false;
+  if (!sharp) return true;
+  try {
+    const metadata = await sharp(fileFor(uploadsRoot, picture.image_path)).metadata();
+    return uprightSize(metadata).width > DISPLAY_COPY_WIDTH;
+  } catch {
+    // A missing or unreadable file stays a reported gap.
+    return true;
+  }
+}
+
 /** Read the registry, the files and the usages once, and name every gap. */
-function collect(database, uploadsRoot) {
+async function collect(database, uploadsRoot) {
   const pictures = allPictures(database);
   const usages = pictureModel.listPictureUsages(null, database);
   const files = listUploadFiles(uploadsRoot);
@@ -290,7 +316,7 @@ function collect(database, uploadsRoot) {
       if (!picture.thumb_path) {
         findings.missing_derivatives.push({ id: picture.id, path: picture.image_path, missing: "thumb_path" });
       }
-      if (!picture.display_path && picture.width > DISPLAY_COPY_WIDTH) {
+      if (await needsDisplayCopy(uploadsRoot, picture)) {
         findings.missing_derivatives.push({ id: picture.id, path: picture.image_path, missing: "display_path" });
       }
     }
@@ -376,8 +402,9 @@ async function pictureFacts(uploadsRoot, storedPath) {
   if (sharp) {
     try {
       const metadata = await sharp(buffer).metadata();
-      width = metadata.width ?? null;
-      height = metadata.height ?? null;
+      const upright = uprightSize(metadata);
+      width = upright.width ?? null;
+      height = upright.height ?? null;
     } catch (err) {
       console.warn(`Could not read the size of ${storedPath}:`, err.message);
     }
@@ -616,7 +643,7 @@ async function regenerateDerivatives(database, uploadsRoot, pictures, dryRun) {
   for (const picture of pictures) {
     if (/\.gif$/i.test(picture.image_path)) continue;
     const needsThumb = !picture.thumb_path;
-    const needsDisplay = !picture.display_path && picture.width > DISPLAY_COPY_WIDTH;
+    const needsDisplay = await needsDisplayCopy(uploadsRoot, picture);
     if (!needsThumb && !needsDisplay) continue;
     if (!fs.existsSync(fileFor(uploadsRoot, picture.image_path))) {
       changed.failed.push({ id: picture.id, path: picture.image_path, reason: "main file is missing" });
@@ -664,7 +691,7 @@ async function checkPictures(options = {}) {
   const log = options.log || console.log;
   const dryRun = Boolean(options.dryRun);
 
-  const state = collect(database, uploadsRoot);
+  const state = await collect(database, uploadsRoot);
   const counts = countsOf(state.findings);
   log(
     `Pictures: ${state.pictures.length} registered, ${state.files.length} files, ` +

@@ -309,4 +309,44 @@ describe("check-pictures writing modes", () => {
     assert.deepEqual(fs.readFileSync(path.join(uploadsRoot, "2026/01/tall.jpg")), mainBytes);
     assert.equal(after.image_path, "/uploads/2026/01/tall.jpg");
   });
+
+  test("a legacy width from before EXIF rotation is no display-copy gap", async () => {
+    const file = path.join(uploadsRoot, "2026/01/turned.jpg");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    await sharp({ create: { width: 1000, height: 500, channels: 3, background: { r: 3, g: 4, b: 5 } } })
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toFile(file);
+    await writePicture("/uploads/2026/01/turned_thumb.jpg");
+    pictureModel.createPicture(
+      {
+        image_path: "/uploads/2026/01/turned.jpg",
+        thumb_path: "/uploads/2026/01/turned_thumb.jpg",
+        width: 1000,
+        height: 500,
+        alt: "Alt",
+        content_hash: "turned",
+      },
+      db,
+    );
+
+    const audit = await run("audit");
+    assert.deepEqual(audit.findings.missing_derivatives, []);
+    const regenerated = await run("regenerate-derivatives", { approved: true });
+    assert.deepEqual(regenerated.changed.failed, []);
+  });
+
+  test("register stores the size of a turned picture as a browser draws it", async () => {
+    const file = path.join(uploadsRoot, "2026/01/turned.jpg");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    await sharp({ create: { width: 100, height: 50, channels: 3, background: { r: 3, g: 4, b: 5 } } })
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toFile(file);
+
+    await run("register", { approved: true });
+    const [picture] = pictureModel.listPictures({ page: 1, limit: 10, database: db }).items;
+    assert.equal(picture.width, 50);
+    assert.equal(picture.height, 100);
+  });
 });

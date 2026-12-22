@@ -11,6 +11,8 @@ const SIDECAR_BASE_URL =
   process.env.VECTOR_SIDECAR_URL || "http://127.0.0.1:8901";
 const TIMEOUT_MS = 2000;
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+// The key holds caller text, so the time limit alone does not bound memory.
+const MAX_CACHE_ENTRIES = 500;
 
 // Global cap on sidecar calls, shared by all clients. The
 // per-IP rate limit on /wikipedia/signal-check does not stop many IPs at
@@ -46,7 +48,8 @@ function releaseSlot() {
 }
 
 // In-memory response cache, keyed on `${family}::${text}::${k}`.
-// Same eviction pattern as middleware/rate-limit.js's sweep timer.
+// Same expiry sweep as middleware/rate-limit.js. A Map keeps insertion order,
+// so the first key is the oldest and goes first when the cache is full.
 const cache = new Map();
 
 function _evictExpired() {
@@ -70,6 +73,12 @@ class VectorSidecarError extends Error {
 
 function cacheKey(family, text, k) {
   return `${family}::${text}::${k}`;
+}
+
+function storeInCache(key, data) {
+  cache.delete(key);
+  if (cache.size >= MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value);
+  cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
 /**
@@ -164,7 +173,7 @@ async function fetchAndCache(key, family, text, k) {
     );
   }
 
-  cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+  storeInCache(key, data);
   return data;
 }
 
@@ -173,6 +182,7 @@ module.exports = {
   VectorSidecarError,
   MAX_IN_FLIGHT,
   MAX_QUEUED,
+  MAX_CACHE_ENTRIES,
   _cache: cache,
   _evictExpired,
 };

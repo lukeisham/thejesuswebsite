@@ -43,6 +43,21 @@ describe("vector-sidecar-client", () => {
     assert.deepEqual(result, SAMPLE_RESPONSE);
   });
 
+  test("a full cache drops its oldest entry", async () => {
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => SAMPLE_RESPONSE,
+    });
+
+    for (let index = 0; index <= client.MAX_CACHE_ENTRIES; index += 1) {
+      await client.queryFamily("register", `text ${index}`, 5);
+    }
+
+    assert.equal(client._cache.size, client.MAX_CACHE_ENTRIES);
+    assert.equal(client._cache.has("register::text 0::5"), false);
+  });
+
   test("throws VECTOR_SIDECAR_UNREACHABLE when fetch rejects (connection refused)", async () => {
     globalThis.fetch = async () => {
       throw new Error("connect ECONNREFUSED 127.0.0.1:8901");
