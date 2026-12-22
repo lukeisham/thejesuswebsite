@@ -133,13 +133,13 @@ describe(`${GUIDE} row 2: no retired data-esv-ref markup or verse script`, () =>
   });
 });
 
-// ── Row 3: main.js wires the guard and leaves the tooltip off ─────────────────
+// ── Row 3: main.js wires the guard and tooltip ────────────────────────────────
 
 const MAIN = "frontend/assets/js/main.js";
 const GUARD_IMPORT = /import\s*\{[^}]*\binitEsvLinkGuard\b[^}]*\}\s*from\s*["'][^"']*esv-link-guard\.js["']/;
 const TOOLTIP_IMPORT = /import\s*\{[^}]*\binitEsvVerseTooltip\b[^}]*\}\s*from\s*["'][^"']*esv-verse-tooltip\.js["']/;
 
-describe(`${GUIDE} row 3: main.js imports and calls only the guard`, () => {
+describe(`${GUIDE} row 3: main.js imports and calls the guard and tooltip`, () => {
   test("main.js imports and calls initEsvLinkGuard", () => {
     const text = code(MAIN);
     assert.ok(GUARD_IMPORT.test(text) && /\binitEsvLinkGuard\(/.test(text),
@@ -147,10 +147,10 @@ describe(`${GUIDE} row 3: main.js imports and calls only the guard`, () => {
         `Rule: ${GUIDE}, Cross-module behaviour row 3.`);
   });
 
-  test("main.js does not import or call initEsvVerseTooltip", () => {
+  test("main.js imports and calls initEsvVerseTooltip", () => {
     const text = code(MAIN);
-    assert.ok(!TOOLTIP_IMPORT.test(text) && !/\binitEsvVerseTooltip\(/.test(text),
-      `${MAIN}:1 imports or calls initEsvVerseTooltip. No page should fetch ESV text. ` +
+    assert.ok(TOOLTIP_IMPORT.test(text) && /\binitEsvVerseTooltip\(/.test(text),
+      `${MAIN}:1 does not import and call initEsvVerseTooltip. No page shows the ESV text. ` +
         `Rule: ${GUIDE}, Cross-module behaviour row 3.`);
   });
 });

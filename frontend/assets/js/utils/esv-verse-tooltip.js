@@ -216,13 +216,13 @@ function onKeyDown(event) {
 }
 
 /**
- * Attach the pointer, focus and Escape listeners to the document. The listeners
- * are on the document, so links built later, such as an evidence record's verse
- * links, need no wiring.
+ * Attach the pointer, focus and Escape listeners to the document. `main.js`
+ * calls this once per page; the listeners are on the document so links built
+ * later, such as an evidence record's verse links, need no wiring.
  *
  * @returns {void}
  */
-function initEsvVerseTooltip() {
+export function initEsvVerseTooltip() {
   document.addEventListener("pointerdown", onPointerDown);
   document.addEventListener("pointerover", onPointerOver);
   document.addEventListener("pointerout", onPointerOut);
