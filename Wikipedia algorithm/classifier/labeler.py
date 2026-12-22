@@ -5,8 +5,8 @@ Labels every body paragraph as data, interpretation, neither, or other
 rule, and assigns final labels.
 
 Scoring rules:
-  - mean-cosine (original): Threshold the mean cosine of positive exemplars.
-  - centroid (new, numpy-only): Classify by cosine distance to the centroid
+  - mean-cosine: Threshold the mean cosine of positive exemplars.
+  - centroid (numpy-only): Classify by cosine distance to the centroid
     of each class's positive exemplar embeddings, using the embeddings already
     produced by the stores. No new dependency — operates on the embedding
     vectors already returned by StoreManager.query_all_batch().
@@ -352,7 +352,7 @@ def classify_paragraphs(
         article_text: Full article body text.
         store_manager: Initialised StoreManager with built stores.
         top_k: Number of nearest exemplars to retrieve per store per paragraph.
-        scoring_rule: "mean-cosine" (original), "centroid" (numpy-only
+        scoring_rule: "mean-cosine", "centroid" (numpy-only
             centroid decision rule), or "head" (trained linear head on the
             paragraph embedding; needs classifier/paragraph-head.json).
 

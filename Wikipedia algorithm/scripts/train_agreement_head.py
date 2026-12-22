@@ -1,4 +1,4 @@
-"""Train the two-class paragraph head on Jev labels and score it for the gate (issue #231).
+"""Train the two-class paragraph head on Jev labels and score it for the gate.
 
 Run from the "Wikipedia algorithm" directory, with the classifier venv (it has
 numpy and onnxruntime):
@@ -14,8 +14,7 @@ evaluation: an article's target is the tier state of its Jev labels.
   agreement  Jev and DeepSeek give the same label and Jev is confident.
   deepseek   Every DeepSeek label: a control for the labeller.
 --deepseek-labels points at a labels-corpus.json other than the one beside this
-script. The DeepSeek labels came from the old rubric and the agreement and
-deepseek rules fold their "close" labels into data.
+script. The agreement and deepseek rules fold the DeepSeek "close" labels into data.
 
 Steps:
   1. Embed every article of the fetch cache and take its target from the Jev labels.
@@ -24,7 +23,7 @@ Steps:
      states (D-036), not their accuracy.
   3. Pool: cross-validate over all articles, choose the settings by pooled kappa,
      and score every article with a head that never saw it.
-  4. Score the old head (classifier/paragraph-head.json), and an
+  4. Score the current head (classifier/paragraph-head.json), and an
      always-clear_split rule, on the same articles.
   5. Score each head on the human gold paragraphs (gold-set-three-tier.csv).
 

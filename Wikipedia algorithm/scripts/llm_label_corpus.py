@@ -3,7 +3,7 @@
 
 Uses the classifier's own paragraph segmentation (via .calibrate-fetch-cache.json)
 to close the alignment gap. DeepSeek has no batch API (unlike Anthropic's
-Batches endpoint the plan originally assumed — see LLM_LABELLING.md), so
+Batches endpoint, see LLM_LABELLING.md), so
 requests run as concurrent synchronous chat-completion calls instead. DeepSeek
 caches repeated prompt prefixes automatically (no explicit action needed) and
 prices cache hits far below cache misses, so usage is tracked separately for

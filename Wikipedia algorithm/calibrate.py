@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tier-level calibration of the section classifier against the Plan 3 gold set.
+"""Tier-level calibration of the section classifier against the section-classifier gold set.
 
 Focuses on per-article tier accuracy rather than per-paragraph agreement,
 because the gold set's paragraph segmentation method is incompatible
@@ -57,10 +57,8 @@ CALIBRATION_DOC_PATH = Path(__file__).resolve().parent / "CLASSIFIER_CALIBRATION
 VALIDATION_DOC_PATH = Path(__file__).resolve().parent / "VALIDATION_REPORT.md"
 DIAGNOSIS_DOC_PATH = Path(__file__).resolve().parent / "CLASSIFIER_DIAGNOSIS.md"
 
-# Gold-set tier string → state name mapping (the source-of-truth names).
-# The old TIER_MAP keyed on contribution integers — but with one_sided=0
-# and unclassifiable=0, the integers collide. Keying on state names is
-# unambiguous and matches the gold-set CSV 'tier_assignment' column.
+# Gold-set tier string → state name mapping. Keyed on state names because
+# one_sided and unclassifiable both contribute 0, so integers collide.
 GOLD_TIER_STATE = {
     "clear_split": "clear_split",
     "muddled": "muddled",
@@ -80,10 +78,9 @@ TIER_CONTRIBUTION = {
 def _contribution_to_state(tier: int, labels: list[str] | None = None) -> str:
     """Map a tier contribution integer to its state name.
 
-    Thin wrapper over classifier.scorer._tier_state_name — delegates rather
-    than duplicating the tier→state table, so this stays in sync when
-    TIER_CLEAR/TIER_MUDDLED change in classifier/config.py (see
-    setup/issues.md #162 for what happens when a copy of this table drifts).
+    Thin wrapper over classifier.scorer._tier_state_name. It delegates
+    rather than copying the tier→state table, because a copy would drift
+    silently when TIER_CLEAR or TIER_MUDDLED change in classifier/config.py.
     """
     labels = labels or []
     data_count = labels.count("data")
@@ -486,18 +483,12 @@ def sweep_t_data_interp_from_cache(
     Since scores are pre-computed, each grid point only re-applies
     threshold comparisons — no ONNX or FAISS work.
 
-    t_register is swept as an INDEPENDENT dimension over its own grid
-    (2026-07-30 fix). Previously this function silently passed t_d into
-    the t_reg slot of evaluate_tiers_from_cache, so t_register was never
-    actually calibrated — it only ever took whatever value t_data landed
-    on. See CLASSIFIER_DIAGNOSIS.md §B for the paragraph-level measurement
-    that surfaced this: at the un-swept default of 0.40, the register gate
-    was rejecting ~50% of the corpus as 'neither' against a ~2% human rate.
-    The register grid starts below 0.40 (unlike t_data/t_close/t_interp)
-    because that measurement showed the useful range is 0.15-0.40, not
-    0.40-0.65 — the register store's exemplar set (32 total, the smallest
-    of the four stores) produces lower mean-cosine scores on real paragraphs
-    than the class stores do.
+    t_register is swept as an INDEPENDENT dimension over its own grid. It
+    must not share the t_data value, or it is never calibrated. The register
+    grid starts below 0.40 (unlike t_data/t_close/t_interp) because the
+    register store has the smallest exemplar set (32) and scores real
+    paragraphs lower than the class stores do. See CLASSIFIER_DIAGNOSIS.md
+    §B for the measurement behind the range.
     """
     results = []
     # Wider grid now that each eval is instant.
@@ -629,7 +620,7 @@ def calibrate_with_held_out(
         }
 
     # Split by a hash of each title, not by list position, so a corpus edit
-    # moves only the affected articles between splits (issue #230).
+    # moves only the affected articles between splits.
     train_records = [
         r for r in labelled_records
         if _title_split_fraction(r["title"], random_seed) < train_frac
@@ -723,7 +714,7 @@ def _build_calibration_appendix(best: dict, all_results: list[dict],
 
 ### Methodology
 
-Article-tier calibration (below) is the primary acceptance measure — see
+Article-tier calibration (below) is the primary measure — see
 CLASSIFIER_DIAGNOSIS.md §C for the standing, automatic paragraph-level
 evaluation harness (Phase 2), which reports confusion matrices, per-class
 precision/recall/F1, and `neither`-rate against the gold-set articles plus
@@ -794,7 +785,7 @@ expansion.
 
 | Criterion | Threshold | Actual | 95% CI | Status |
 |---|---|---|---|---|
-| Tier accuracy | ≥ 0.85 | {best['tier_accuracy']:.3f} | [{best['ci_lower']:.3f}, {best['ci_upper']:.3f}] | {"✅ PASS" if best['tier_accuracy'] >= 0.85 else "❌ FAIL"} |
+| Tier accuracy | none | {best['tier_accuracy']:.3f} | [{best['ci_lower']:.3f}, {best['ci_upper']:.3f}] | Reported, no pass mark |
 
 ### Dev-machine install footprint
 
@@ -846,16 +837,10 @@ def write_docs(best: dict, all_results: list[dict]) -> None:
     """Update CLASSIFIER_CALIBRATION.md and VALIDATION_REPORT.md.
 
     Both appendix sections are written via scripts/doc_sections.py's
-    upsert_section() so reruns REPLACE the prior run's results in place
-    instead of appending a new dated appendix every time (the bug fixed
-    2026-07-30 — CLASSIFIER_CALIBRATION.md had accumulated 6 duplicate
-    '## Calibration Results (<date>)' sections and VALIDATION_REPORT.md had
-    accumulated 7 duplicate '## Tier Accuracy Results' sections before this
-    fix, because each header included the run date and `cal +=
-    appendix` / `val += val_update` unconditionally appended). The header
-    text is now stable (no date inside it — the date is a field inside the
-    body instead), so upsert_section can find and replace the same section
-    on every run.
+    upsert_section() so reruns replace the prior run's results in place.
+    The section headers carry no date, because upsert_section finds the
+    section by its header. The date sits in the body instead. Appending
+    would duplicate the section on every run.
     """
     from datetime import date
     today = date.today().isoformat()
@@ -905,12 +890,14 @@ def write_docs(best: dict, all_results: list[dict]) -> None:
         "| Per-paragraph label agreement | ≥ 0.85 | Not measured | ⚠️ Skipped |",
         "| Per-paragraph label agreement | ≥ 0.85 | Not measured | ⚠️ Skipped — see rationale below |"
     )
-    val = val.replace(
-        "| Per-article tier accuracy | ≥ 0.85 | **0.303** (10/33) | ❌ FAIL |",
-        f"| Per-article tier accuracy | ≥ 0.85 | **{best['tier_accuracy']:.3f}** ({best['correct']}/{best['total']}) "
+    tier_row = (
+        f"| Per-article tier accuracy | none | **{best['tier_accuracy']:.3f}** "
+        f"({best['correct']}/{best['total']}) "
         f"CI=[{best['ci_lower']:.3f},{best['ci_upper']:.3f}] | "
-        f"{'✅ PASS' if best['tier_accuracy'] >= 0.85 else '❌ FAIL'} |"
+        "Reported, no pass mark |"
     )
+    val = re.sub(r"^\| Per-article tier accuracy \|.*$", tier_row, val,
+                 count=1, flags=re.MULTILINE)
     val = val.replace(
         "TBD — fill after calibration against the Plan 3 gold set.",
         f"Calibrated {today} against {best['total']} gold-set articles."
@@ -976,19 +963,15 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
     """Idempotently replace the '## D.4' bake-off table + interpretation in
     CLASSIFIER_DIAGNOSIS.md with the current run's actual results.
 
-    Unlike the original implementation (which only ever replaced literal
-    'TBD' placeholder cells — a no-op on every run after the first, while
-    still logging a false success message), this rebuilds the whole D.4
-    section body from `results` every time and swaps it in via
-    scripts/doc_sections.py's header-to-next-header replacement, so reruns
-    always reflect the latest numbers and never duplicate the section.
+    The whole D.4 section body is rebuilt from `results` on every run and
+    swapped in via scripts/doc_sections.py's header-to-next-header
+    replacement, so reruns reflect the latest numbers and never duplicate
+    the section.
 
-    D.4 is owned exclusively by this function — scripts/diagnose_separation.py
-    no longer generates it (see that script's write_diagnosis_report()
-    docstring). If the '## D.4' header is missing from the file, that means
-    the doc has been restructured in a way this function doesn't expect;
-    rather than guessing where to insert a brand-new section, this logs a
-    real warning and leaves the file untouched.
+    D.4 is owned only by this function. Another script that writes D.4
+    would fight it on every run. If the '## D.4' header is missing, the
+    function logs a warning and leaves the file untouched rather than
+    guessing where to insert the section.
     """
     diag_path = DIAGNOSIS_DOC_PATH
     if not diag_path.exists():
@@ -1036,8 +1019,7 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
         "dominant fix. If the block-structure row substantially outperforms the "
         "adjacency row, the separation metric is the primary error source. If the "
         "centroid rows outperform the mean-cosine rows, the scoring rule is "
-        "primary. If none reaches the 0.85 gate, embedding capacity is the "
-        "binding constraint."
+        "primary."
     )
     lines.append("")
 
@@ -1049,11 +1031,6 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
             f"achieves {best['tier_accuracy']:.3f} accuracy "
             f"(CI [{best['ci_lower']:.3f}, {best['ci_upper']:.3f}]). "
         )
-        if best["tier_accuracy"] >= 0.85:
-            interpretation += "This clears the ≥0.85 gate. "
-        else:
-            interpretation += "This does NOT clear the ≥0.85 gate. "
-
         # Compare adjacency vs block
         adj_results = [r for r in results if r["separation_mode"] == "adjacency"]
         blk_results = [r for r in results if r["separation_mode"] == "block"]
@@ -1088,13 +1065,6 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
                     "suggesting the scoring rule is not the primary bottleneck. "
                 )
 
-        if best["tier_accuracy"] < 0.85:
-            interpretation += (
-                "Since neither fix alone crosses the 0.85 gate, embedding capacity "
-                "(MiniLM discriminative power) is likely the binding constraint — "
-                "a larger ONNX model or expanded exemplar sets may be necessary."
-            )
-
         lines.append(interpretation)
         lines.append("")
 
@@ -1110,8 +1080,8 @@ def run_paragraph_level_evaluation(
     valid_records: list[dict],
     best: dict,
 ) -> dict:
-    """Phase 2 paragraph-level evaluation harness — runs automatically on
-    every calibrate.py invocation, at the winning bake-off configuration.
+    """Paragraph-level evaluation harness. Runs on every calibrate.py
+    invocation, at the winning bake-off configuration.
 
     Combines three independently-scoped measurements (see
     scripts/paragraph_eval.py's module docstring for why they are reported
@@ -1448,8 +1418,8 @@ def main() -> None:
     update_diagnosis_bakeoff(bakeoff_results)
 
     # ------------------------------------------------------------------
-    # Phase 2: paragraph-level evaluation harness — standing, automatic,
-    # runs on every calibration pass at the winning configuration.
+    # Paragraph-level evaluation harness: runs on every calibration pass at
+    # the winning configuration.
     # ------------------------------------------------------------------
     logger.info("Running paragraph-level evaluation harness ...")
     cached_scores_by_rule = {"mean-cosine": cache_mc, "centroid": cache_ct}

@@ -22,9 +22,9 @@ logger = logging.getLogger("calibrate_passion_margin")
 
 
 def main() -> None:
-    """Placeholder: full calibration requires article text from Plan 2 harvest."""
+    """Placeholder: full calibration requires article text from the harvest."""
     logger.info(
-        "Passion-margin calibration requires the Plan 2 harvested article texts. "
+        "Passion-margin calibration requires the harvested article texts. "
         "Defaulting passion_margin to 0."
     )
 

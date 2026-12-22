@@ -1,4 +1,4 @@
-"""Build the human audit sample for the LLM-labelled corpus (issue #231).
+"""Build the human audit sample for the LLM-labelled corpus.
 
 Run from the "Wikipedia algorithm" directory:
 

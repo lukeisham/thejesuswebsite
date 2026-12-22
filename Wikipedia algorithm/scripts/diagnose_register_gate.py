@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Register-gate coverage diagnostic: measures how often the register gate
 rejects paragraphs the human gold labellers considered legitimate data or
-interpretation content, before and after the t_register independent-sweep
-fix (2026-07-30, calibrate.py sweep_t_data_interp_from_cache).
+interpretation content, at the current t_register and at the pre-fix
+mean-cosine setting (t_register=0.40).
 
 Background: `_label_paragraph()` (classifier/labeler.py) applies the
 register score as a single class-independent gate — any paragraph below
 `t_register` is labelled 'neither' regardless of its data/close/interp
-scores. Prior to this diagnostic, `sweep_t_data_interp_from_cache()`
-(calibrate.py) silently passed the t_data grid value into the t_register
-slot, so t_register was never independently calibrated; it only ever
-tracked whatever value t_data happened to land on. This script measures
-the resulting damage directly against the 1,219 gold-set paragraph labels
+scores. `sweep_t_data_interp_from_cache()` (calibrate.py) once passed the
+t_data grid value into the t_register slot, so any t_register value from
+those runs is a copy of t_data, not a calibrated result. This script
+measures the cost of the gate directly against the 1,219 gold-set paragraph labels
 in gold-set-section-classifier.csv (per_paragraph_labels column), using
 the .calibrate-fetch-cache.json fetch cache so no network access is
 required.
@@ -45,15 +44,13 @@ GOLD_PATH = ALGO_DIR / "gold-set-section-classifier.csv"
 DIAGNOSIS_OUTPUT_PATH = ALGO_DIR / "CLASSIFIER_DIAGNOSIS.md"
 
 # ALIGNED_ARTICLES (the six gold-set articles whose paragraph count exactly
-# matches the classifier's positional-rule extraction) now lives in
-# scripts/paragraph_eval.py as the single source of truth for that list —
-# imported above rather than redefined here.
+# matches the classifier's positional-rule extraction) is defined only in
+# scripts/paragraph_eval.py. Import it there; do not redefine it here.
 
 
 def load_gold_paragraphs() -> dict[str, list[str]]:
-    """Thin wrapper kept for this script's own naming — the actual loader
-    now lives in scripts/paragraph_eval.py (load_gold_paragraph_labels) so
-    calibrate.py can share it rather than re-reading the CSV itself."""
+    """Thin wrapper for this script's naming. The loader lives in
+    scripts/paragraph_eval.py (load_gold_paragraph_labels), shared with calibrate.py."""
     return load_gold_paragraph_labels()
 
 
@@ -164,8 +161,7 @@ def measure_confusion(store_manager: StoreManager, scoring_rule: str, cfg: dict,
 def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> None:
     """Idempotently update the '## B' section of CLASSIFIER_DIAGNOSIS.md.
 
-    This generator owns only '## B — Register-gate coverage diagnostic
-    (2026-07-30)'. It must not disturb any other top-level section (A.1,
+    This generator owns only '## B — Register-gate coverage diagnostic'. It must not disturb any other top-level section (A.1,
     A.3, A.4, A.5 are owned by scripts/diagnose_separation.py; D.4 is owned
     by calibrate.py's update_diagnosis_bakeoff()). Uses
     scripts/doc_sections.py's header-to-next-header replacement so reruns
@@ -176,7 +172,7 @@ def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> N
         return
 
     lines = []
-    lines.append("## B — Register-gate coverage diagnostic (2026-07-30)\n")
+    lines.append("## B — Register-gate coverage diagnostic\n")
     lines.append(
         "Measures the register gate's paragraph-level cost directly against the "
         "1,219 gold-set paragraph labels (`gold-set-section-classifier.csv`, "
@@ -206,14 +202,14 @@ def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> N
         f"(vs 80+ each for data/close/interpretation), so real paragraphs "
         f"routinely score below a 0.40 bar against a small positive set.\n"
     )
-    lines.append("### B.2 — The actual root cause: t_register was never independently calibrated\n")
+    lines.append("### B.2 — Root cause: t_register was not independently calibrated\n")
     lines.append(
         "`calibrate.py`'s `sweep_t_data_interp_from_cache()` silently passed the "
         "`t_data` grid value into `evaluate_tiers_from_cache()`'s `t_reg` "
-        "parameter. `t_register` was therefore never swept on its own axis — "
-        "every past calibration run's reported `t_register=0.40` was an "
-        "artefact of `t_data`'s value, not a calibrated result. Fixed "
-        "2026-07-30 by giving `t_register` its own grid "
+        "parameter, so `t_register` was not swept on its own axis. "
+        "The reported `t_register=0.40` of those runs is an "
+        "artefact of `t_data`'s value, not a calibrated result. The sweep now gives "
+        "`t_register` its own grid "
         "(`np.arange(0.15, 0.45, 0.05)`, independent of the t_data/t_close/"
         "t_interp grid).\n"
     )
@@ -268,7 +264,7 @@ def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> N
     existing = DIAGNOSIS_OUTPUT_PATH.read_text(encoding="utf-8")
     updated = upsert_section(
         existing,
-        "## B — Register-gate coverage diagnostic (2026-07-30)",
+        "## B — Register-gate coverage diagnostic",
         body,
         insert_after="## A.5 — Bootstrap confidence interval",
     )
@@ -284,8 +280,8 @@ def main() -> None:
     sm = StoreManager()
     sm.build_all()
 
-    # Load the 3.6MB fetch cache once and share it across all three
-    # measurements below (each used to re-read and JSON-parse it itself).
+    # Load the 3.6MB fetch cache once and share it across the three
+    # measurements below, so none of them re-reads and parses the file.
     with open(CACHE_PATH) as f:
         fetch_cache = json.load(f)
 

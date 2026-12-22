@@ -16,7 +16,7 @@ Two separation functionals are provided:
    how many transitions occur between them. The adjacency metric over-penalises
    sequences that alternate locally but cluster into blocks globally.
 
-Row 3 contribution tiers (§9, settled 2026-07-30):
+Row 3 contribution tiers (§9):
   +10  clear split (both classes present AND separation >= t_sep)
   -5   muddled split (both classes present BUT separation < t_sep) — worst outcome
    0   one-sided (only one class present) — no split to judge
@@ -58,7 +58,7 @@ def compute_separation_ratio(labels: list[str]) -> float:
     'neither' paragraphs are treated as neutral — they do not count as
     belonging to either class and do not contribute to transitions.
 
-    This is the original adjacency-based measure. It is sensitive to local
+    This is the adjacency-based measure. It is sensitive to local
     alternation: a sequence D,I,D,I (4 blocks) scores identically to one that
     is genuinely interleaved throughout, even though the former has only
     2 transitions and the latter could have many more. For articles where
@@ -158,7 +158,7 @@ def _tier_state_name(tier: int, data_count: int = 0, close_count: int = 0,
     Any tier other than TIER_CLEAR is disambiguated from paragraph counts,
     not from the integer value itself — this holds regardless of what
     TIER_MUDDLED/TIER_ONE_SIDED/TIER_UNCLASSIFIABLE are currently set to
-    (they collide at 0 for one_sided/unclassifiable even under the settled
+    (they collide at 0 for one_sided/unclassifiable under the
     +10/−5/0/0 weighting):
       - clear_split: tier == TIER_CLEAR (+10).
       - muddled: both descriptive (data or close) and interpretive present

@@ -9,5 +9,4 @@ from pathlib import Path
 # discovered as a package, e.g.:
 #   python3 -m unittest discover -s "Wikipedia algorithm/classifier/tests" \
 #       -t "Wikipedia algorithm" -p "test_*.py"
-# (Same insert, same parent.parent.parent depth as the old per-file lines.)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))

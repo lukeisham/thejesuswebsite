@@ -36,7 +36,7 @@ mismatch documented in CLASSIFIER_DIAGNOSIS.md (§A / §C):
 
 Neither slice can be scaled up to the full 1,219-label corpus without new
 data: `gold-set-section-classifier.csv` has no text to align against, and
-re-deriving the original labellers' paragraph segmentation (visual
+re-deriving the labellers' paragraph segmentation (visual
 rendered page, per GOLD_SET_LABELLING_PROCEDURE.md) from the API-extract
 pipeline is not reproducible after the fact. See CLASSIFIER_DIAGNOSIS.md §C
 for the full writeup of why this is a genuine (not merely inconvenient)
@@ -71,7 +71,7 @@ ALIGNED_ARTICLES = [
     "Naked fugitive", "Jesus at Herod's court", "Arrest of Jesus",
 ]
 
-HUMAN_NEITHER_RATE = 28 / 1219  # gold-set-section-classifier.csv, measured 2026-07-30.
+HUMAN_NEITHER_RATE = 28 / 1219  # gold-set-section-classifier.csv.
 
 
 def collapse_label(label: str) -> str:
@@ -162,7 +162,7 @@ def raw_label_distribution(pred_labels: Iterable[str]) -> Counter:
 
 
 def neither_rate(pred_labels: Iterable[str], human_baseline: float = HUMAN_NEITHER_RATE) -> dict:
-    """'neither' rate vs. the 2.3% human gold rate (28/1,219, measured 2026-07-30)."""
+    """'neither' rate vs. the 2.3% human gold rate (28/1,219)."""
     c = Counter(pred_labels)
     total = sum(c.values())
     rate = c.get("neither", 0) / total if total else 0.0

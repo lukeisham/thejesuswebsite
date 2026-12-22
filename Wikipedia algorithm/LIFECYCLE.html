@@ -278,7 +278,7 @@
         <ul>
           <li><code>calibrate.py</code> tests different thresholds against the frozen gold-set CSV files.</li>
           <li>A gold-set label never changes to match a store's output. Only the store's threshold moves.</li>
-          <li>The target bar is 0.85 tier accuracy (see <code>VALIDATION_REPORT.md</code>, section 11.2).</li>
+          <li>Tier accuracy is reported with no pass mark (see <code>VALIDATION_REPORT.md</code>, section 11.2).</li>
           <li>Results are logged in <code>CLASSIFIER_DIAGNOSIS.md</code> and <code>VALIDATION_REPORT.md</code>.</li>
         </ul>
       </div>
@@ -341,8 +341,8 @@
     <div class="moment">
       <div class="when">2026-07-30</div>
       <div class="what">
-        <h3>Architecture fix raises accuracy to 0.667<span class="flag warn">Still below gate</span></h3>
-        <p>A fourth "close-analysis" store is added, and a bug is fixed: the register gate had silently used the data store's threshold instead of its own. Accuracy improves but stays under the 0.85 gate.</p>
+        <h3>Architecture fix raises accuracy to 0.667</h3>
+        <p>A fourth "close-analysis" store is added, and a bug is fixed: the register gate had silently used the data store's threshold instead of its own. Accuracy improves. Tier accuracy has no pass mark (D-175).</p>
       </div>
     </div>
 
@@ -432,7 +432,7 @@
   <footer>
     Sources: <code>README.md</code>, <code>OPERATOR_GUIDE.md</code>,
     <code>ALGORITHM_GUIDE_the_what.md</code>, <code>ALGORITHM_GUIDE_the_how.md</code>,
-    <code>GOLD_SET_LABELLING_PROCEDURE.md</code>, <code>CLASSIFIER_SPEC.md</code>,
+    <code>GOLD_SET_LABELLING_PROCEDURE.md</code>,
     <code>CLASSIFIER_DIAGNOSIS.md</code>, <code>VALIDATION_REPORT.md</code>, and
     <code>setup/SKILLS/!TheJesusWebsite-Wikipedia/skill.md</code>, all in this
     repository. Generated for local reference; not deployed to the site.

@@ -2,7 +2,7 @@
 
 The store-based scorers compare a paragraph with exemplar stores and pick a
 class from four similarity scores. Those scores hold little signal about
-the class (issue #231). The head reads the full embedding of the paragraph
+the class. The head reads the full embedding of the paragraph
 instead. It is a softmax regression: one weight row and one bias per class.
 
 `scripts/train_paragraph_head.py` trains the weights and writes them to

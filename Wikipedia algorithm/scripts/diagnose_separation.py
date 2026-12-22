@@ -121,9 +121,8 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     This generator owns the file preamble and sections A.1, A.3, A.4, A.5.
     It must NOT touch any other section: `scripts/diagnose_register_gate.py`
     owns '## B', and `calibrate.py`'s `update_diagnosis_bakeoff()` owns
-    '## D.4' (this script only ever originated a TBD-placeholder version of
-    D.4 historically; the real numbers are populated and kept up to date by
-    calibrate.py, so ownership belongs there now — ownership is per
+    '## D.4' (calibrate.py fills it with the real numbers, so this script does
+    not write it. Ownership is per
     top-level '## ' section, tracked via scripts/doc_sections.py's
     header-to-next-header replacement so reruns can't duplicate or wipe
     another generator's section).
@@ -224,18 +223,14 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     )
     a3.append("")
     a3.append(
-        "**History:** an older version of this function instead compared the same "
-        "`register_score` against both `t_data` and `t_interp` "
-        "(`is_data = data_score >= t_data and register_score >= t_data`; "
-        "`is_interp = interp_score >= t_interp and register_score >= t_interp`). With "
-        "`t_data == t_interp` those two gates were logically identical, so the "
-        "'per-class register confirmation' the config docstring described never "
-        "actually existed. That double-comparison has been replaced by the single "
-        "class-independent gate shown above."
+        "**Why one gate:** keep the register check as one class-independent gate. "
+        "Per-class checks of `register_score` against `t_data` and `t_interp` look like "
+        "per-class confirmation, but with `t_data == t_interp` they are the same test "
+        "and add nothing."
     )
     a3.append("")
     a3.append(
-        "**The gate's real defect was never this mechanism — it was exemplar coverage.** "
+        "**Finding: the gate's failures come from exemplar coverage, not from this mechanism.** "
         "`scripts/diagnose_register_gate.py` (§B) measured the register gate's actual "
         "failures directly against the gold-set paragraph labels: only **1.0%** of "
         "failures came from the nearest-neighbour-negative rule (a mislabelled or "
@@ -255,11 +250,9 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
         "`t_interp`, and `t_register` as four **independent** grids (nested loops, each "
         "over its own `np.arange(...)`), not a tied pair — asymmetric thresholds (e.g. "
         "`t_data=0.60, t_interp=0.45`) are explored and are in fact what the current "
-        "winning configuration uses. (An earlier version of this diagnostic, when the "
-        "sweep really was 1-D and the classes were swept as a tied pair, is what this "
-        "section originally described — verify against the current function body before "
-        "trusting this claim on a future rerun, since the sweep implementation can "
-        "change independently of this doc.)"
+        "winning configuration uses. Check the current function body before "
+        "trusting this claim on a later rerun, since the sweep implementation can "
+        "change independently of this doc."
     )
     a4.append("")
     a4.append(
@@ -285,10 +278,9 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     )
     a5.append("")
     a5.append(
-        "**Implication for the ≥0.85 gate:** even a future calibration run that reports "
-        f"0.85 should be read against its own CI at this sample size (n={diag['total_articles']}) "
-        "— the 0.85 gate should be interpreted alongside the CI, and gold-set expansion "
-        "should be scoped as a prerequisite for any activation decision."
+        "**Implication for reading tier accuracy:** any tier accuracy from a calibration run "
+        f"should be read against its own CI at this sample size (n={diag['total_articles']}). "
+        "Gold-set expansion should be scoped as a prerequisite for any activation decision."
     )
     a5.append("")
     a5_body = "\n".join(a5) + "\n"
@@ -330,7 +322,7 @@ def main() -> None:
     else:
         print(f"\n  ✓ No metric/label mismatch — all human 'clear_split' articles "
               f"pass the current adjacency metric.")
-        print(f"  → The 0.303 accuracy problem is downstream (embedding or thresholding).")
+        print(f"  → The accuracy gap is downstream (embedding or thresholding).")
 
     print(f"\nPer-article details:")
     for d in diag["details"]:

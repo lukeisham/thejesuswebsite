@@ -1,4 +1,4 @@
-"""Compare the human audit labels with the LLM labels and the head (issue #231).
+"""Compare the human audit labels with the LLM labels and the head.
 
 Run from the "Wikipedia algorithm" directory:
 

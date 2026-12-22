@@ -1,6 +1,6 @@
 """Unit tests for the tier assignment logic.
 
-Tests cover the settled target tier scheme (2026-07-31):
+Tests cover the target tier scheme:
  +10   clear split (both descriptive and interpretive present AND separation >= t_sep)
   -5   muddled split (both present BUT separation < t_sep — the worst outcome)
    0   one-sided (only descriptive or only interpretive present)
@@ -34,9 +34,9 @@ class TestTierAssignment(unittest.TestCase):
     N_MIN = 2
     T_SEP = 0.70
 
-    # --- Settled tier constant assertions ---
+    # --- Tier constant assertions ---
     def test_tier_constants_settled_ordering(self) -> None:
-        """Assert the settled target tier contributions (2026-07-31).
+        """Assert the target tier contributions.
 
         clear=+10, muddled=-5, one_sided=0, unclassifiable=0.
         """
@@ -243,7 +243,7 @@ class TestTierAssignment(unittest.TestCase):
                            n_min=self.N_MIN)
         self.assertEqual(tier, TIER_ONE_SIDED)
 
-        # Regression (issue #231): data + close with no interpretation was
+        # Regression: data + close with no interpretation was
         # named "unclassifiable" instead of "one_sided".
         result = score_article(labels, t_sep_threshold=self.T_SEP,
                                n_min=self.N_MIN)

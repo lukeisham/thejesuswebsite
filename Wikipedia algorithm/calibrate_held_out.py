@@ -2,11 +2,11 @@
 """Held-out validation of the section classifier against the LLM-labelled corpus.
 
 `calibrate.py`'s `choose_best()` picks the highest in-sample tier accuracy over
-all 33-39 hand-labelled gold-set articles with no held-out split — an
-optimistic, statistically underpowered estimate (Issue #155). This script
-wires up the already-written `calibrate_with_held_out()` against the
-270-article LLM-labelled corpus (`labels-corpus.json`) to report an honest
-out-of-sample accuracy instead, without hand-labelling a single new article.
+the hand-labelled gold-set articles with no held-out split. That figure is
+optimistic and statistically underpowered. This script runs
+`calibrate_with_held_out()` against the LLM-labelled corpus
+(`labels-corpus.json`) to report an out-of-sample accuracy, without
+hand-labelling a single new article.
 
 Usage:
     python3 calibrate_held_out.py
@@ -38,10 +38,9 @@ logger = logging.getLogger("calibrate-held-out")
 
 RESULT_PATH = Path(__file__).resolve().parent / "held-out-calibration-result.json"
 
-# Reuse the current winning scoring_rule/separation_mode combo (see
-# CLASSIFIER_DIAGNOSIS.md §D.4 and classifier/config.py) rather than
-# re-running the four-way bake-off — re-litigating which combo wins is out
-# of scope for a held-out validation run.
+# Uses the scoring_rule/separation_mode that the four-way bake-off picked
+# (CLASSIFIER_DIAGNOSIS.md §D.4 and classifier/config.py). This run validates
+# thresholds, not the choice of rule, so the bake-off is not re-run.
 SCORING_RULE = "centroid"
 SEPARATION_MODE = "adjacency"
 
@@ -88,7 +87,7 @@ def _build_diagnosis_section(result: dict, ci_lower: float, ci_upper: float) -> 
     body = f"""{DIAGNOSIS_D5_HEADER}
 
 Validates `calibrate.py`'s `calibrate_with_held_out()` against the
-266-article LLM-labelled corpus (`labels-corpus.json`, 4 articles excluded for empty label arrays — see issue #226), replacing §D.4's
+266-article LLM-labelled corpus (`labels-corpus.json`, 4 articles excluded for empty label arrays), replacing §D.4's
 in-sample-only estimate with an honest ~70/30 train/test split (seed=42,
 assigned per article by a hash of its title).
 Thresholds are swept on the train split only; the reported test accuracy

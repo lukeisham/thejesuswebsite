@@ -1,7 +1,7 @@
 """Train the paragraph head on the LLM-labelled corpus and test it held out.
 
 The head has two classes, data and interpretation (D-042). A "close" label in
-labels-corpus.json, made before close was dropped, counts as data here, as it
+labels-corpus.json counts close as data here, as it
 does in the scorer.
 
 Run from the "Wikipedia algorithm" directory:

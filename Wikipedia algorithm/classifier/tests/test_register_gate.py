@@ -1,11 +1,11 @@
 """Regression tests for the paragraph register-store gate.
 
-The register gate in labeler.py was originally a double-comparison of one
-register_score against two class thresholds (t_data and t_interp). With
-t_data == t_interp, these gates were logically identical and could not
-"confirm the data register" vs "the interpretation register" as claimed.
+The register gate in labeler.py is one threshold on register_score, not a
+double comparison against two class thresholds (t_data and t_interp). With
+t_data == t_interp, a double comparison would give the same result for both
+classes, so it could not tell the data register from the interpretation register.
 
-After the fix (this plan), the register score is applied as a single
+The register score is applied as a single
 class-independent prose-quality gate against its own t_register threshold.
 A paragraph that fails this gate is labelled 'neither' regardless of its
 data, close, or interpretation scores.
@@ -45,7 +45,7 @@ class TestRegisterGate(unittest.TestCase):
         """The register gate is a single threshold comparison.
 
         It must not double-compare register_score against two different
-        class thresholds as the old code did.
+        class thresholds.
         """
         # register_score just above t_register, data_score high, close/interp low.
         label = _label_paragraph(
@@ -133,13 +133,13 @@ class TestRegisterGate(unittest.TestCase):
         self.assertEqual(label, "neither")
 
     def test_no_accidental_double_comparison(self) -> None:
-        """The old code compared register_score against both t_data and t_interp.
+        """The register gate must not depend on t_data or t_interp.
 
         With t_data=t_interp=0.50, both comparisons were identical — meaning
         the register gate could never distinguish between 'data register' and
         'interpretation register' confirmation. This test verifies that the
-        new code does NOT have this bug: changing t_data or t_interp alone
-        does NOT affect the register gate boundary.
+        changing t_data or t_interp alone must not move the register gate
+        boundary.
         """
         # register_score=0.50, data=0.60, close=0.10, interp=0.40
         # With t_register=0.50, register passes. data passes (>=0.50). interp fails.

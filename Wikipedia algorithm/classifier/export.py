@@ -1,7 +1,7 @@
 """Export the section classifier's output as a reusable JSON artifact.
 
 bucket-labels.json is the interface between the classifier and downstream
-work — Plans 5 (vector signals) and 6 (scoring/export) consume it.
+work (vector signals, scoring and export) consumes it.
 
 Schema:
 {
@@ -269,7 +269,7 @@ def validate_bucket_labels(data: dict[str, dict]) -> list[str]:
         if not isinstance(paragraphs, list):
             errors.append(f"'{article_id}': 'paragraphs' is not a list")
 
-        # paragraph_texts is optional (added 2026-07-31 for placement-aware scoring);
+        # paragraph_texts is optional, and is used for placement-aware scoring;
         # when present, it must match paragraphs in length.
         paragraph_texts = record.get("paragraph_texts")
         if paragraph_texts is not None:

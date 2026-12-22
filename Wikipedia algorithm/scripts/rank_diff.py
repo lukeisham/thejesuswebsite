@@ -10,10 +10,9 @@ count and identity of articles whose rank moves.
 Usage:
     python3 scripts/rank_diff.py [--weight WEIGHT]
 
-    Default weight is 10 (the settled target, propagated 2026-07-31). Pass
-    --weight 3 to compare against the interim reduced-weight scheme that
-    shipped 2026-07-30, for verification that propagation didn't silently
-    change more than the tier weights themselves.
+    Default weight is 10, the live target value. Pass --weight 3 to compare
+    against the reduced +3/0/0/0 scheme, to check that a weight change moves
+    only the tier weights and nothing else.
 """
 
 from __future__ import annotations
@@ -29,8 +28,7 @@ ALGO_DIR = Path(__file__).resolve().parent.parent
 SCORING_CSV = ALGO_DIR / "Wikipedia Articles - Scoring Detail.csv"
 EXPORT_JSON = ALGO_DIR / "scoring-export.json"
 
-# Weights under the current (settled target, propagated 2026-07-31) scheme
-# and the interim scheme it replaced (live 2026-07-30 to 2026-07-31).
+# Current target weights, and the reduced +3/0/0/0 scheme that --weight 3 selects.
 CURRENT_WEIGHTS = {"clear_split": 10, "muddled": -5, "one_sided": 0, "unclassifiable": 0}
 PRIOR_WEIGHTS = {"clear_split": 3, "muddled": 0, "one_sided": 0, "unclassifiable": 0}
 
@@ -201,7 +199,7 @@ def main() -> None:
     parser.add_argument(
         "--prior",
         action="store_true",
-        help="Diff against the interim +3/0/0/0 scheme instead of the current target weights.",
+        help="Diff against the reduced +3/0/0/0 scheme instead of the current target weights.",
     )
     parser.add_argument(
         "--json",

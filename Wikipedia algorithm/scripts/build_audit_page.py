@@ -1,4 +1,4 @@
-"""Build the labelling page for the audit sample (issue #231).
+"""Build the labelling page for the audit sample.
 
 Run from the "Wikipedia algorithm" directory, after build_audit_sample.py:
 

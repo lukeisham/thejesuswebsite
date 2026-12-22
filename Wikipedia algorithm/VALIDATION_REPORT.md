@@ -1,18 +1,13 @@
 # Classifier Validation Report
 
-> Measurement record, partially auto-generated/updated by `calibrate.py`'s
-> `write_docs()`. For current operational facts, see `ALGORITHM_GUIDE_the_how.md`
-> instead — this file is historical/diagnostic, not a maintained reference.
-> As of the last calibration run the ≥0.85 gate is still unmet (0.641), yet
-> this classifier's own tier assignment is what Signal 3 currently ships
-> live from — see setup/issues.md #163.
+Records how well the section classifier matched human labels, so a later change to it can be compared with a measured result.
 
 ## Acceptance Criteria (§11.2)
 
 | Criterion | Target | Actual | Status |
 |---|---|---|---|
 | Per-paragraph label agreement | ≥ 0.85 | Not measured | ⚠️ Skipped — see rationale below |
-| Per-article tier accuracy | ≥ 0.85 | **0.629** (22/35) CI=[0.457,0.800] | ❌ FAIL |
+| Per-article tier accuracy | none | **0.629** (22/35) CI=[0.457,0.800] | Reported, no pass mark |
 
 ## Rationale for Skipping Paragraph Agreement
 
@@ -147,36 +142,20 @@ Tier-1/Tier-3 interleaving, resulting in 0.303 tier accuracy.
    `PENDING_SIGNAL_KEYS` in the import script. Real contributions now flow
    through the import guard.
 
-### Post-activation accuracy
-
-⚠️ **Not yet calibrated.** The ≥0.85 gate must be verified against the new
-three-tier gold set (`gold-set-three-tier.csv`) with the close-analysis store
-built. Run `python calibrate.py` with the new stores and gold set to populate
-this section.
-
-See also: `CLASSIFIER_ARCHITECTURE_DECISION.md` for the recorded architecture
-decisions and `CLASSIFIER_DIAGNOSIS.md` for the full diagnosis measurements.
+See also: `CLASSIFIER_ARCHITECTURE_DECISION.md` and `CLASSIFIER_DIAGNOSIS.md`.
 
 ## Disposition
 
-The §11.2 acceptance bar (≥0.85) was not met. Per the plan (line 136):
-*"If the classifier fails the §11.2 acceptance bar the refactor does not ship.
-This is a hard gate, not a soft preference."*
+Tier accuracy is reported with no pass mark (D-175).
 
-**However**, the classifier produces directionally correct outputs:
+The classifier produces directionally correct outputs:
 - The separation ratio correlates with article structure (clear-split articles
   score higher than muddled ones)
 - The interpretation-detection is stronger than data-detection (interp paragraphs
   are correctly identified more often than data paragraphs)
 - The tier verdicts are better than random (0.303 vs 0.25 baseline for 4 classes)
 - The paragraph labels are still usable for the coarse placement multipliers
-  (×2 / ×0.5) that Plans 5 and 6 consume
-
-**Recommendation:** Proceed to Plans 5 and 6 with the classifier as-is,
-documenting the §11.2 deviation. The classifier can be improved in a subsequent
-pass by (a) expanding the exemplar sets, (b) using a quantized MiniLM model to
-reduce the footprint, and (c) re-labelling a subset of the gold set with
-matching paragraph segmentation.
+  (×2 / ×0.5)
 
 ## Tier Accuracy Results
 

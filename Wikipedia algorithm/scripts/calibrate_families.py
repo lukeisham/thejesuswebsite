@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calibrate family thresholds against the Plan 3 gold set.
+"""Calibrate family thresholds against the gold set.
 
 Sweeps candidate thresholds (t_fire, t_strong) for each family, computes
 F1 and precision against hand labels, and selects thresholds maximizing

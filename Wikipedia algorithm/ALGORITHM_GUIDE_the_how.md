@@ -1,20 +1,6 @@
 # 🧠 Wikipedia Algorithm — Implementation Guide
 
-**What it does:** Scores and ranks ~250 Wikipedia articles about Jesus and the
-Gospels against a 25-signal rubric, producing a ranked reliability list published
-at `thejesuswebsite.org/debate/wikipedia`. Each article earns or loses points
-based on how well it substantiates its content: citing primary sources (Bible
-verses, manuscripts, ancient historians, ante-Nicene authors), engaging scholarly
-debate with named representatives on both sides, providing maps, diagrams, and
-peer-reviewed references, and avoiding structural biases (mythicist framing,
-Jesus Seminar dependence, supernatural-criticism presuppositions, Gnostic
-over-emphasis, confessional imbalance). The 5×5 grid widget on the site renders
-these signals in a fixed order — top-left cells are the strongest positive
-contributions, bottom-right cells are the strongest negatives — so a reader can
-see at a glance *why* an article earned its rank, not just what rank it got.
-
-**Purpose of this document:** reference for anyone maintaining or extending the
-scoring pipeline. Describes the current codebase as-is.
+Ranks Wikipedia articles about Jesus by how well they substantiate their content, so readers can see why an article earned its place. This guide is the reference for maintainers of the scoring pipeline.
 
 ---
 
@@ -37,22 +23,19 @@ STAGE 3.5 — HARVEST
 STAGE 4 — CLASSIFY (OFFLINE, DEV MACHINE ONLY)
     classifier/ pipeline (MiniLM ONNX + FAISS)
     → bucket-labels.json (per-paragraph data/close/interpretation/other labels)
-      LIVE as of 2026-07-31 for data_interp_split (row 3). The primary
-      source is now the LLM-labelled corpus (labels-corpus.json, 0.926
-      human-agreement, gate cleared). The embedding classifier (0.641 tier
-      accuracy) is retained as a secondary cross-check — see
-      setup/issues.md #141 and #163 (both resolved by this wiring).
+      data_interp_split (row 3) scores from the LLM-labelled corpus
+      (labels-corpus.json, 0.926 human agreement). The embedding classifier
+      is a cross-check. Tier accuracy is reported with no pass mark.
     families/ pipeline (9 vector-embedding stores)
-    → vector-family-scores.json (per-family contributions)         ⚠ PENDING
-      (all 9 families still under the 0.80 precision floor — vector-family-thresholds.yaml)
+    → vector-family-scores.json (per-family contributions)
+      A family whose precision is under the 0.80 floor uses its keyword
+      fallback (vector-family-thresholds.yaml).
 
-    While vector-family-scores.json is absent, the system uses dormant
-    keyword fallbacks for all 9 vector families. literary_analysis (row 10)
-    has no fallback and scores 0. Five further signals (balanced_debate,
-    confessional_balance, ot_nt_criticism, supernatural_criticism,
-    secular_materialist) are also temporarily pending — see setup/issues.md
-    #161 — because their keyword-fallback detectors were found broken, not
-    because their vector families are ready.
+    While a family has no vector score, the system uses its dormant keyword
+    fallback. Five signals (balanced_debate, confessional_balance,
+    ot_nt_criticism, supernatural_criticism, secular_materialist) are
+    pending because harvest_one() no longer computes the fields their
+    fallbacks read (§2.5).
 
 STAGE 5 — SCORE
     rank_engine.py merges upstream artifacts + keyword fallbacks
@@ -135,13 +118,12 @@ def vec(sig, signal_key, fallback):
 
 - `__vector_<key>` values are pre-computed by the family scorer and merged by
   `merge_upstream_signals()`.
-- If the vector family hasn't shipped or its precision floor wasn't met, `vec()`
+- If the vector family has no score or its precision floor was not met, `vec()`
   returns the dormant keyword-detector fallback.
 - Nine vector families map to signals via `VECTOR_FAMILY_TO_SIGNAL` (L55–65).
 
-**🔵 Current state:** All nine families have precision 0.0 (below the 0.80 floor),
-so every family falls back to keyword. The system is architecturally correct;
-the vector intelligence just isn't producing live numbers yet.
+**🔵 Fallback:** a family whose store has not cleared the 0.80 floor is scored by
+its keyword fallback.
 
 ### 🔒 2.3 All-or-nothing import
 
@@ -174,29 +156,25 @@ propagates to all gated signals silently.
 
 **📊 27.1% of articles carry no flag.**
 
-### ⏳ 2.5 Pending signals — five of 25 currently score 0
+### ⏳ 2.5 Pending signals — five of 25 score 0
 
 All 25 signals are full members of the rubric; their caps always count toward
-`max_possible`. Five currently score 0 for every article:
+`max_possible`. Five score 0 for every article:
 
 - `balanced_debate` (row 5), `confessional_balance` (row 17),
   `ot_nt_criticism` (row 20), `supernatural_criticism` (row 22),
-  `secular_materialist` (row 23) — temporarily pending. Their vector families
-  are below the precision floor, so they should be running on their
-  dormant keyword fallbacks, but `harvest_one()` in `rank_engine.py` no
-  longer computes the fields those fallbacks read (see setup/issues.md
-  #161). Re-pended as a stopgap so Signal 3's activation didn't have to wait
-  on an unrelated fix; remove from the pending list once #161 is fixed and a
-  rescore shows real, varied values.
+  `secular_materialist` (row 23) — pending. Their vector families are below
+  the precision floor, so they run on their dormant keyword fallbacks, but
+  `harvest_one()` in `rank_engine.py` no longer computes the fields those
+  fallbacks read. They stay in `PENDING_SIGNAL_KEYS` until those fields are
+  computed again and a rescore shows varied values.
 
-`data_interp_split` (row 3, target +10/−5/0/0) is **not** pending — it went
-live 2026-07-31. As of the LLM-label activation (2026-07-31), the
-primary source is the LLM-labelled corpus (0.926 human-agreement,
-gate cleared); the embedding classifier is retained as a cross-check.
+`data_interp_split` (row 3, target +10/−5/0/0) is **not** pending. Its primary
+source is the LLM-labelled corpus (0.926 human agreement); the embedding
+classifier is a cross-check.
 
-`literary_analysis` (row 10, +6/+4) is **not** pending — it went live
-2026-07-31 via the vector family store (80 positive + 60 negative exemplars),
-calibrated at t_fire=0.56, firing on ~19% of the corpus.
+`literary_analysis` (row 10, +6/+4) is **not** pending. It scores from the
+vector family store (80 positive and 60 negative exemplars) at t_fire=0.56.
 
 The pending state is tracked by:
 - `PENDING_SIGNAL_KEYS` in `api/scripts/import-wikipedia-scoring.js` (exempts
@@ -231,8 +209,7 @@ balanced-debate presence are used as indirect signals.
 - **197 vector-family rows** across 10 families
 - **37 negative controls** (old keyword detector misfires the vector system must not repeat)
 - Labelled by 14 independent agents reading rendered Wikipedia pages
-- **Single-rater only** — no inter-rater agreement measured (plan calls for
-  multi-rater in a future pass)
+- **Single-rater only** — no inter-rater agreement is measured
 - **Segmentation mismatch**: gold set labelled on visually rendered pages;
   classifier reads parse-API HTML (paragraph counts don't align; lede always
   mismatches by construction)
@@ -256,8 +233,8 @@ Every contribution remains an integer respecting its cap in section 9.
 
 ### 🎯 2.9 Passion sensitivity trigger
 
-The `is_passion` category flag (10.6% of corpus) no longer gates a signal of its
-own. It now acts as a **sensitivity trigger**: Passion articles are where
+The `is_passion` category flag (10.6% of corpus) gates no signal of its
+own. It acts as a **sensitivity trigger**: Passion articles are where
 anti-supernatural framing, mythicist citation, and Gnostic over-emphasis are
 most likely and most consequential, so the detectors for those signals are tuned
 to fire more readily.
@@ -299,14 +276,14 @@ the weights table order (top-left = earn points, bottom-right = lose points). Do
 |---|--------|-----------|-----------|
 | 1 | **Named manuscripts** | Plain list lookup — 12-name fixed list (Codex Sinaiticus → Papyrus 75); generic "papyrus/codex/manuscript" mention = 1 | `rank_engine.py` L228–229, `extract.js` L41–48 |
 | 2 | **Bible verses cited** | Regex match on Book Ch:V patterns; deduplicated via Set | `rank_engine.py` L220, `extract.js` L21–25 |
-| 3 | **Data/interpretation split** — live | Vector — 4 FAISS stores (data-bucket, close-analysis, interpretation-bucket, register) label every body paragraph; separation ratio → tier. Classifier's own tier accuracy (0.641) is below the ≥0.85 accuracy gate — see setup/issues.md #163 | `rank_engine.py` L224–225, `classifier/scorer.py`, `classifier/labeler.py`, `classifier/stores.py`, `classifier/config.py` |
+| 3 | **Data/interpretation split** | LLM-labelled corpus (`labels-corpus.json`) gives each body paragraph its label; the vector classifier (4 FAISS stores: data-bucket, close-analysis, interpretation-bucket, register) is a cross-check. Separation ratio → tier | `rank_engine.py` L224–225, `classifier/scorer.py`, `classifier/labeler.py`, `classifier/stores.py`, `classifier/config.py` |
 | 4 | **Commentary citations** | Plain list lookup — fixed series names (Anchor Bible, Hermeneia, NICNT, etc.) or "commentary" keyword | `rank_engine.py` L254–255, `extract.js` L33–35 |
 | 5 | **Balanced debate** | Vector (the balanced-debate vector store) — store encoding longevity language, named representatives, disagreement across data AND interpretation layers | `rank_engine.py` L247–251, `families/balanced_debate.py`, `exemplars/balanced-debate-positive.jsonl` |
 | 6 | **Ante-Nicene authors** | Plain list lookup — 10-name fixed list (Ignatius → Cyprian) | `rank_engine.py` L278, `extract.js` (anteNiceneCount) |
 | 7 | **Archaeological site/artefact** | Associated term lookup — IAA/archaeolog-/excavat-/ossuary/inscription keywords | `rank_engine.py` L233–234, `extract.js` L37–39 |
 | 8 | **Jewish context** | Plain list lookup — 19-term keyword list (Second Temple, Pharisees, Qumran, Passover, Mishnah, etc.) | `rank_engine.py` L243, `extract.js` (jewishContextHits) |
 | 9 | **Non-Christian ancient historians** | Plain list lookup — 8-name fixed list (Josephus → Phlegon) | `rank_engine.py` L258–259, `extract.js` (ancientHistorianCount) |
-| 10 | **Literary analysis** ⚠ PENDING | Vector (the literary-analysis vector store) — store trained on narrative criticism, rhetorical devices, genre conventions, intertextual allusion | `rank_engine.py` L262, `families/literary_analysis.py` |
+| 10 | **Literary analysis** | Vector (the literary-analysis vector store) — store trained on narrative criticism, rhetorical devices, genre conventions, intertextual allusion | `rank_engine.py` L262, `families/literary_analysis.py` |
 | 11 | **Primary-source quotes** | Blockquote count + long (40+ char) quoted spans | `rank_engine.py` L240, `extract.js` (primarySourceQuoteCount) |
 | 12 | **Journal/book citations** | Reference-list inspection — journal-ish (DOI, JSTOR, volume/issue) vs book-ish (ISBN, University Press) markers | `rank_engine.py` L237, `extract.js` L31–32 |
 | 13 | **Maps and diagrams** | DOM inspection — mapframe templates, location-map elements, SVG diagrams, captions with "map"/"diagram"/"plan"/"floor plan" | `rank_engine.py` L265, `extract.js` (mapsAndDiagramsCount) |
@@ -347,7 +324,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `Wikipedia algorithm/classifier/scorer.py` | Separation ratio computation + tier assignment (+10/−5/0/0). Both adjacency and block-structure functionals. |
 | `Wikipedia algorithm/classifier/labeler.py` | Paragraph splitting, embedding, FAISS querying, label assignment (data/interp/neither/other). |
 | `Wikipedia algorithm/classifier/stores.py` | FAISS store management: Embedder (MiniLM ONNX), VectorStore, StoreManager (4 stores). |
-| `Wikipedia algorithm/classifier/config.py` | Thresholds (current calibration): t_data=0.60, t_interp=0.45, t_register=0.15, t_sep=0.50, N_min=3, TOP_K=5, NN_NEGATIVE_THRESHOLD=0.75. SEPARATION_MODE flag. Values drift with each calibration run — see CLASSIFIER_CALIBRATION.md for the latest measured configuration rather than trusting this row long-term. |
+| `Wikipedia algorithm/classifier/config.py` | Store names, exemplar and bucket-label paths, retrieval size (`TOP_K`), negative-match threshold and the paragraph thresholds (`t_data`, `t_close`, `t_interp`, `t_register`). Measured values are in `CLASSIFIER_CALIBRATION.md`. |
 | `Wikipedia algorithm/classifier/export.py` | Batch export to bucket-labels.json. |
 
 ### 👪 Vector families (9 families, each in `families/`)
@@ -370,8 +347,29 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 |---|---|
 | `exemplars/` | 24 JSONL files, 693 hand-authored exemplar passages |
 | `vector-stores/` | FAISS indexes + JSONL sidecars (8 family stores + 4 utility stores). ~700 KB. |
-| `vector-family-thresholds.yaml` | Calibrated thresholds per family (currently all defaults: t_fire=0.55, precision=0.0) |
+| `vector-family-thresholds.yaml` | Per family: t_fire, t_asym, t_strong, precision and F1 |
 | `calibration-sweep.json` | Grid-search results from calibrate.py |
+
+**Classifier stores.** `StoreManager.EXEMPLAR_FILES` in `classifier/stores.py` loads one positive and one negative file per store. Each file holds `id`, `text` and `type`.
+
+| Store | Positive file (count) | Negative file (count) | Positive holds | Negative holds |
+| :-- | :-- | :-- | :-- | :-- |
+| `data-bucket` | `data-bucket-positive.jsonl` (80) | `data-bucket-negative.jsonl` (12) | Dated facts, places, texts and finds | Debate and argument about those facts |
+| `close-analysis` | `close-analysis-positive.jsonl` (80) | `close-analysis-negative.jsonl` (20) | Close reading of wording, verses and structure | Consensus, dating and historiography |
+| `interpretation-bucket` | `interpretation-bucket-positive.jsonl` (80) | `interpretation-bucket-negative.jsonl` (12) | Scholarly debate and meaning | Consensus statements and established fact |
+| `register` | `register-positive.jsonl` (35) | `register-negative.jsonl` (27) | Narrative and historical prose that is class-bearing | Prose that carries no class: estimates, logistics, background |
+
+**Keys of `bucket-labels.json`.** `classifier/export.py` writes one object per article title with these keys. A failed article has `error: true`, empty `paragraphs`, `separation` 0.0, `tier` 0, `label_source` `embedding_fallback`, and no `tier_state` key.
+
+| Key | Holds |
+| :-- | :-- |
+| `paragraphs` | One label per body paragraph: `data`, `close`, `interpretation`, `other` or `neither` |
+| `paragraph_texts` | The paragraph text, in the same order as `paragraphs` |
+| `separation` | Separation ratio of the article |
+| `tier` | Tier value that Signal 3 scores |
+| `tier_state` | Tier state name for the article |
+| `label_source` | `llm` or `embedding_fallback` |
+| `embedding_tier_state` | Tier state from the embedding classifier; null when `label_source` is `embedding_fallback` |
 
 ### 🥇 Gold set (frozen ground truth)
 
@@ -386,7 +384,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | File | Role |
 |---|---|
 | `api/scripts/import-wikipedia-scoring.js` | Validates and imports scoring-export.json into SQLite. Single transaction, all-or-nothing. |
-| `api/tests/import-wikipedia-scoring.test.js` | 483-line test suite: deriveCap, validateContribution, validateArticle, purge-missing, pending-cap logic. |
+| `api/tests/import-wikipedia-scoring.test.js` | Test suite: deriveCap, validateContribution, validateArticle, purge-missing, pending-cap logic. |
 | `api/tests/wikipedia-extraction.test.js` | Tests for extract.js signal harvesting (maps, religious art conditionals). |
 | `api/tests/wikipedia-routes.test.js` | Route tests asserting encoded `E-*` error shape. |
 
@@ -397,17 +395,16 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `frontend/assets/js/utils/wikipedia-signals.js` | SIGNAL_DICTIONARY (25 entries in the weights table order), fulfilmentRatio, buildStatement. |
 | `frontend/assets/js/wikipedia.js` | Grid rendering (buildGridWidget, 5×5 cells, colour intensity tiers), freshness line, copy button, keyboard navigation. |
 | `frontend/assets/js/wikipedia.test.js` | Grid regression tests: cell classes, tooltip patterns, pending-cell treatment. |
-| `frontend/assets/js/utils/wikipedia-signals.test.js` | 25 entries, renamed key/label, the weights table order preservation. |
+| `frontend/assets/js/utils/wikipedia-signals.test.js` | 25 entries in weights-table order. |
 
 ### 📄 Specification documents
 
 | File | Role |
 |---|---|
-| `ALGORITHM_GUIDE_the_what.md` | Three-stage pipeline spec (pool → select → rank) and the authoritative the weights table weights table. This document (`_the_how.md`) covers the technical pipeline; where the two disagree on a detection detail, fix the drift rather than assuming either wins by default. |
+| `ALGORITHM_GUIDE_the_what.md` | Three-stage pipeline spec (pool → select → rank) and the authoritative weights table. This document (`_the_how.md`) covers the technical pipeline; where the two disagree on a detection detail, fix the drift rather than assuming either wins by default. |
 | `DATA_INTERPRETATION_TIERS.md` | The linguistic definition of the three tiers (data/close/interpretation) that Signal 3 and the LLM labeller are both built from. |
-| `CLASSIFIER_SPEC.md` | Classifier design: stores, algorithm, schema. |
-| `CLASSIFIER_CALIBRATION.md` | Auto-generated calibration measurement record (not hand-maintained) — current tier accuracy 0.641, still below the 0.85 gate. |
-| `VALIDATION_REPORT.md` | Auto-updated validation history — accuracy progression from the 0.303 baseline to the current 0.641, three original failure modes, disposition. |
+| `CLASSIFIER_CALIBRATION.md` | Auto-generated calibration measurement record (not hand-maintained). |
+| `VALIDATION_REPORT.md` | Auto-updated validation history. |
 | `CLASSIFIER_DIAGNOSIS.md` | Auto-generated diagnostic measurements (register-gate audit, bake-off results, paragraph-level confusion matrices). |
 | `GOLD_SET_README.md` | Gold set structure and content. |
 | `GOLD_SET_LABELLING_PROCEDURE.md` | How the gold set was built: 14 agents, single-rater, frozen labels. |
@@ -457,7 +454,7 @@ the pipeline is a bug.
 ### 6.2 Sort order and tie-break
 
 Articles are sorted by `net_score` **descending**. Rank 1 = highest score; the
-last rank equals the article count (currently 255).
+last rank equals the article count.
 
 **There is no tie-break signal.** Articles with equal `net_score` are ranked
 alphabetically by raw article title (before the comma-to-hyphen substitution
@@ -495,7 +492,7 @@ to lift *short* articles toward the ceiling, not to raise the ceiling itself.
 
 The frontend renders every article's score as a **5×5 grid widget** on
 `debate/wikipedia.html`. This section describes the widget's visual behaviour,
-layout, and data contracts — all of which are current, implemented code.
+layout, and data contracts.
 
 ### 7.1 5×5 grid rendering
 
@@ -668,11 +665,11 @@ become list item 1. Marked `aria-hidden="true"` — it's a visual affordance onl
 
 ---
 
-## 🚧 8. Row 3's Activation State, and Row 10's Pending State
+## 🚧 8. Row 3 and Row 10 — how each is scored
 
 ### 📊 Row 3 — Data/interpretation split (+10 / −5 / 0 / 0)
 
-**What it's supposed to do.** This is the dominant matrix signal — the axis the
+**What it does.** This is the dominant matrix signal — the axis the
 whole rubric is built on. A four-store classifier (MiniLM ONNX + FAISS) labels
 every body paragraph as `data`, `close`, `interpretation`, or `neither`,
 computes a separation ratio (data+close collapsed as "descriptive" vs.
@@ -680,36 +677,28 @@ interpretation), and assigns a tier: +10 for a clean split, −5 when both are
 present but interleaved (the worst outcome), 0 when only one side is present
 or there aren't enough class-bearing paragraphs.
 
-**Status — live, on the LLM-labelled corpus.** `data_interp_split` is live.
-The LLM labelling pipeline (`scripts/llm_label_corpus.py`, DeepSeek
-`deepseek-v4-flash`) labels the corpus into `labels-corpus.json`. It reaches
-0.926 agreement against human gold labels. `classifier/llm_labels.py` and
-`export.py` convert those labels into `bucket-labels.json` with `label_source`
-set to `llm`, so Signal 3 scores from them. The embedding classifier (tier
-accuracy 0.641, `CLASSIFIER_CALIBRATION.md`) is kept as a cross-check only.
+**Source.** The LLM labelling pipeline (`scripts/llm_label_corpus.py`) labels
+the corpus into `labels-corpus.json`. It reaches 0.926 agreement against human
+gold labels. `classifier/llm_labels.py` and `export.py` convert those labels
+into `bucket-labels.json` with `label_source` set to `llm`, so Signal 3 scores
+from them. The embedding classifier is kept as a cross-check only. Its tier
+accuracy is in `CLASSIFIER_CALIBRATION.md`, reported with no pass mark.
 
-**Weight propagation status.** The tier weights above (+10/−5/0/0) are the
-settled target and, as of 2026-07-31, are what the code actually implements
-end to end (`classifier/config.py`, `rank_engine.py`, `import-wikipedia-scoring.js`,
-the frontend signal dictionary, and the corresponding tests — see
-`OPERATOR_GUIDE.md`'s propagation checklist for the file list). Interim
-history: shipped 2026-07-30 at a conservative `TIER_CLEAR = +3` / everything
-else `0`; propagated to target the following day. **Not yet done:** a full
-`rank_engine.py rescore` under the new weights has not been run — the export
-currently on disk still reflects the interim weight for every article.
+**Weights.** The tier weights above (+10/−5/0/0) are implemented end to end in
+`classifier/config.py`, `rank_engine.py`, `import-wikipedia-scoring.js`, the
+frontend signal dictionary and their tests. `OPERATOR_GUIDE.md` lists the files.
 
 ### 📖 Row 10 — Literary analysis (+6 / +4)
 
-**Activated 2026-07-31.** Uses the vector family store: 80 positive + 60 negative
-exemplars, calibrated at t_fire=0.56, firing on ~19% of the corpus. A single
+Uses the vector family store: 80 positive + 60 negative exemplars, at
+t_fire=0.56. A single
 vector-embedding store trained on literary-analysis passages — narrative criticism,
 rhetorical devices (inclusio, chiasm, parallelism), genre conventions, intertextual
 allusion, reader-response, form-critical segmentation. Tiered by article category:
 +6 for parable/teaching/Bible-book articles, +4 for all others.
 
-The `rank_engine.py` loader reads `vector-family-scores.json` for this signal;
-activation required the family pipeline to clear the ≥0.80 precision floor on
-the literary-analysis gold set.
+The `rank_engine.py` loader reads `vector-family-scores.json` for this signal.
+The family must clear the ≥0.80 precision floor on the literary-analysis gold set.
 
 ### 🛠️ How the system handles a pending signal
 
@@ -720,16 +709,12 @@ the literary-analysis gold set.
   have ≥1 non-zero value across the corpus or the import aborts). See §2.5
   above for the current list and why each key is on it.
 - `data_interp_split`'s cap stays at its real weight while the
-  `data_interp_pending` flag is true (only true when `bucket-labels.json`
-  itself is absent, not while it's merely below its accuracy gate — see §8
-  above). Every category-flag-derived cap counts toward `max_possible`
+  `data_interp_pending` flag is true (only when `bucket-labels.json` is
+  absent). Every category-flag-derived cap counts toward `max_possible`
   regardless of pending status, so a pending signal's weight still counts
   toward the ceiling.
 - Pending signals render as ordinary empty cells in the 5×5 grid — identical
   styling and tooltip to any signal that simply didn't fire. The distinction
   between "pending" and "measured, didn't fire" lives only in documentation.
-- setup/issues.md tracks the open items blocking each pending signal (#141
-  classifier accuracy, #156 all vector families under the precision floor,
-  #161 the broken keyword-fallback fields, #163 the LLM-vs-classifier
-  discrepancy) — this document records the mechanism, issues.md records what's
-  actually blocking activation today.
+- This document records the mechanism. The open blockers for each pending
+  signal are listed in `setup/ISSUES/issues.md`.

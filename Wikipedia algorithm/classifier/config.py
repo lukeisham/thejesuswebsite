@@ -69,15 +69,13 @@ t_interp: float = 0.45
 # class-independent prose-quality gate: a paragraph must clear this bar to
 # be considered class-bearing at all. If the register score is below this
 # threshold, the paragraph is labelled 'neither' regardless of its data or
-# interpretation scores. This replaces the old double-comparison of one
-# score against two class thresholds, which made the 'per-class register
-# confirmation' described in the original docstring impossible because both
-# gates used the identical condition.
+# interpretation scores. Two class thresholds would make the register check
+# identical for both classes, so the gate takes one threshold alone.
 #
 # Set by an independent sweep in calibrate.py (np.arange(0.15, 0.45, 0.05)). The
 # sweep must not reuse the t_data grid: that passes t_data into this slot, so
-# t_register would track t_data by accident. At the old untuned 0.40 the gate
-# rejected about half of real body paragraphs as 'neither' (CLASSIFIER_DIAGNOSIS.md §B).
+# t_register would track t_data by accident. A value of 0.40 rejects about
+# half of real body paragraphs as 'neither' (CLASSIFIER_DIAGNOSIS.md §B).
 # The winner sits at the grid floor, so a lower value may do better; untested.
 t_register: float = 0.15
 
@@ -95,8 +93,8 @@ t_sep: float = 0.50
 N_min: int = 3
 
 # Separation-mode flag — selects which separation functional to use.
-#   "adjacency"  → compute_separation_ratio() (original adjacency-based)
-#   "block"      → compute_separation_blocks() (new block-structure)
+#   "adjacency"  → compute_separation_ratio() (adjacency-based)
+#   "block"      → compute_separation_blocks() (block-structure)
 # The four-way bake-off crosses this flag with the scoring-rule choice.
 SEPARATION_MODE: str = "adjacency"
 
