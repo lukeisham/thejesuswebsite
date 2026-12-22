@@ -120,7 +120,7 @@
     --figure-standard-height: 480px;
     --figure-mobile-max-height: 70vh;
 
-    /* Phone height of a pan and zoom diagram box (timeline, arbor). svh
+    /* Phone height of a pan and zoom diagram box (arbor). svh
        does not change when the phone address bar hides, so the box does
        not jump while a reader drags it. */
     --diagram-viewport-height: 70svh;
@@ -321,6 +321,9 @@
     --diagram-footer-clearance-narrow: 15rem;
     /* The compact two-row footer below 768px (footer.css) is about 115px tall. */
     --diagram-footer-clearance-phone: 8rem;
+    /* The drawn height of that footer; the phone timeline box stops above it
+       (pages/timeline.css). */
+    --diagram-footer-height-phone: 7.0625rem;
 
     /* Smallest tap area of a footer button: 44 CSS px, the Apple HIG and
        WCAG 2.5.5 size. A 20px icon sits centred in it. */

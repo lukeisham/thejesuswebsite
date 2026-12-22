@@ -18,6 +18,16 @@
     cursor: grab;
 }
 
+/* The timeline pages add this class. Their time axis runs sideways, so on a
+   phone a swipe up or down is left to the page: it moves the page header
+   away and back. The controller still gets a sideways drag and a pinch, and
+   the pinch moves the view up and down. */
+@media (max-width: 767px) {
+    .diagram-viewport.diagram-viewport--page-scroll {
+        touch-action: pan-y;
+    }
+}
+
 .diagram-viewport:focus-visible {
     outline: var(--focus-ring-width) solid var(--accent);
     outline-offset: var(--focus-ring-offset);

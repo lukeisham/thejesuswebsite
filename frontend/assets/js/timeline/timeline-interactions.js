@@ -292,6 +292,9 @@ function zoomToStack(stack) {
     SCALE_MIN,
     Math.min(SCALE_MAX, STACK_ZOOM_MAX),
   );
+  // On a phone the box is as tall as the screen, so its middle is out of
+  // sight while the page header still shows (pages/timeline.css).
+  container.scrollIntoView({ block: "nearest" });
   const world = container.querySelector(".timeline-world");
   const worldTop = world ? world.offsetTop : 0;
   const panY = container.clientHeight / 2 - worldTop - (TIMELINE_CANVAS_HEIGHT_PX / 2) * scale;

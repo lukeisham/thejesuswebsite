@@ -120,6 +120,22 @@ describe(`${GUIDE} row 2: .diagram-viewport keeps touch-action and overflow`, ()
     );
   });
 
+  test("only the timeline pages let a phone swipe scroll the page", () => {
+    const css = blankComments(read(CSS));
+    assert.match(
+      css,
+      /@media \(max-width: 767px\)\s*\{\s*\.diagram-viewport\.diagram-viewport--page-scroll\s*\{\s*touch-action:\s*pan-y\s*;/,
+      `${GUIDE} row 2: ${CSS} does not set pan-y on .diagram-viewport--page-scroll at phone width.`,
+    );
+    const pages = filesUnder("frontend", ".html");
+    const carriers = pages.filter((rel) => read(rel).includes("diagram-viewport--page-scroll"));
+    assert.deepEqual(
+      carriers.sort(),
+      filesUnder("frontend/evidence/timeline", ".html").sort(),
+      `${GUIDE} row 2: diagram-viewport--page-scroll belongs on every timeline page and no other.`,
+    );
+  });
+
   test("no diagram stylesheet takes the gesture back", () => {
     const sheets = [
       ...filesUnder("frontend/assets/css/pages/timeline", ".css"),
@@ -145,7 +161,7 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
   const PAGES = [
     ...filesUnder("frontend/evidence/timeline", ".html").map((rel) => ({
       rel,
-      box: /class="timeline-container diagram-viewport" id="timeline-container"/,
+      box: /class="timeline-container diagram-viewport[\w -]*" id="timeline-container"/,
     })),
     {
       rel: "frontend/evidence/arbor.html",

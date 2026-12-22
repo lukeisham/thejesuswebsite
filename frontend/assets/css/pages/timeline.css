@@ -5,7 +5,7 @@
    pages/timeline/ and components/timeline-era-headings.css style the pieces
    it adds. The files under pages/timeline/ load after this one (see
    evidence/timeline/*.html) and override it at equal specificity.
-   Below 768px the container takes the phone diagram height; the layout
+   Below 768px the container fills the screen above the footer; the layout
    inside it is the same at every width.
    ========================================================================== */
 
@@ -157,10 +157,11 @@
         padding: var(--space-sm) var(--page-gutter-mobile);
     }
 
-    /* A phone shows the same draggable diagram as a desktop, in a box
-       tall enough to drag in. */
+    /* The box and the sticky footer together fill the screen, so the page can
+       scroll the header fully away. lvh, because the phone address bar is
+       hidden once the page has scrolled. */
     .timeline-container {
-        height: var(--diagram-viewport-height);
+        height: calc(100lvh - var(--diagram-footer-height-phone));
         min-height: 0;
     }
 }

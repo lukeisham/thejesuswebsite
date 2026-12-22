@@ -254,7 +254,7 @@ Mobile-first: base styles target the smallest screen. Each `@media` rule adds la
 
 | Width | Layout |
 |---|---|
-| `< 768px` | Single column. The sidebar is closed on load. When open, it stacks above the page content in normal flow (no overlay, no backdrop). Timeline and Arbor show the same draggable diagram as a desktop, in a `70svh` box (`--diagram-viewport-height`), with zoom controls. |
+| `< 768px` | Single column. The sidebar is closed on load. When open, it stacks above the page content in normal flow (no overlay, no backdrop). Timeline and Arbor show the same draggable diagram as a desktop, with zoom controls. The Arbor box is `70svh` (`--diagram-viewport-height`). The Timeline box fills the screen above the footer, and a swipe up or down on it scrolls the page. |
 | `≥ 768px` | The sidebar is open on load and pushes `main` and the footer right by `--sidebar-width` + `1.5rem`. |
 
 ### §4.3 Touch targets
