@@ -17,8 +17,8 @@
     top: var(--space-md);
     left: var(--space-md);
     z-index: 101;
-    width: 44px;
-    height: 44px;
+    width: var(--sidebar-toggle-size);
+    height: var(--sidebar-toggle-size);
     display: flex;
     align-items: center;
     justify-content: center;

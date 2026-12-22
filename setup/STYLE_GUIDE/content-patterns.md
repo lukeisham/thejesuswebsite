@@ -83,7 +83,7 @@ Centered, no hero image, `--space-2xl` top and `--space-xl` bottom padding.
 | Part | Rule |
 |---|---|
 | Reading column | `--measure-reading` (680px), centered, `--space-md` side padding. Body text `1rem` (`0.9375rem` below `768px`), `--leading-long` (1.7), `--text-primary`, paragraphs spaced by `--space-md` |
-| Two-column layout (≥1280px) | Set per row by the `two_column = 1` flag on essays, responses and historiography (admin checkbox). The body gets 2 columns, `--space-2xl` gap and a `1px solid var(--border)` rule between them, and it drops the column width cap. Figures and block quotes span both columns. The title block, abstract and keywords stay single column. Below `1280px` the body is one column |
+| Two-column layout (≥1280px) | Set per row by the `two_column = 1` flag on essays, responses and historiography (admin checkbox). The body gets 2 columns, `--space-2xl` gap and a `1px solid var(--border)` rule between them, and it drops the column width cap. Figures and block quotes span both columns; a side-aligned figure sits at its side without text wrap. The title block, abstract and keywords stay single column. Below `1280px` the body is one column |
 | Block quotes | Distinct from verse blocks (§9.18). Left border `var(--quote-rule-width) solid var(--accent-light)`; transparent background. The same in every body type (`components/quotes.css`). Italic, `--text-secondary`. Padding `--space-md --space-lg`. Margin `--space-lg 0`. A `<footer>` or `<cite>` inside the quote shows the attribution: `--text-xs`, `--text-muted`, not italic, on its own line |
 | Figures | The Pictures / Figures component (§8.3), from figure nodes (§14.1.1). Numbering runs through the whole essay |
 

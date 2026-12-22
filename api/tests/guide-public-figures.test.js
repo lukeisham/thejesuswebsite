@@ -96,6 +96,17 @@ describe(`${GUIDE} each scan can fail`, () => {
       assert.ok(!rowThreeHolds(read(GUIDE), broken));
     });
 
+    test("every orientation class frees the tag width, so the height cap cannot stretch", () => {
+      const css = read(FIGURES_CSS).replace(/\/\*[\s\S]*?\*\//g, "");
+      const freed = css.match(/([^{}]*)\{\s*width:\s*auto;\s*\}/)?.[1] ?? "";
+      for (const orientation of ["portrait", "square", "landscape"]) {
+        assert.ok(
+          freed.includes(`.figure-standard.figure--${orientation} img`),
+          `${FIGURES_CSS} keeps the tag width on a ${orientation} picture, so the height cap stretches it. Rule: ${GUIDE}, row 3.`
+        );
+      }
+    });
+
     test("evidence-detail.js marks a stored size and figure-orientation.js keeps it", () => {
       assert.match(
         read(`${JS_DIR}/evidence-detail.js`),

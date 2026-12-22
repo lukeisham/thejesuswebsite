@@ -122,11 +122,26 @@ figcaption .fig-number {
 
 /* The two-column journal body (journal-two-column.css) spans the whole
    <main>, not the 720px measure, so the measure-based pull would push a
-   float past the viewport edge. Pull 0 keeps it inside the body. */
+   float past the viewport edge. In that body a float cannot span the
+   columns, and CSS moves a float that does not fit to the next column, so
+   a left figure could start column 2. The figure is in flow instead, spans
+   both columns (column-span in journal-two-column.css) and keeps its side
+   through auto margins. */
 @media (min-width: 1280px) {
   .journal-body--two-column .figure-align-left,
   .journal-body--two-column .figure-align-right {
     --figure-pull: 0px;
+    float: none;
+  }
+
+  .journal-body--two-column .figure-align-left {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .journal-body--two-column .figure-align-right {
+    margin-left: auto;
+    margin-right: 0;
   }
 }
 
@@ -162,11 +177,13 @@ figure.figure-standard {
   max-height: var(--figure-standard-height);
 }
 
-/* Height-bound pictures are clamped by max-height on phones. Their width must
-   then follow the ratio, so the hinted width is released once the orientation
-   class is known. */
+/* The hinted width is a definite width. When max-height clamps the picture
+   (desktop cap 480px), a fixed width stops the ratio being kept, so any picture
+   under 1.5:1 stretches. Once the orientation class is known, the width follows
+   the ratio for every orientation. */
 .figure-standard.figure--portrait img,
-.figure-standard.figure--square img {
+.figure-standard.figure--square img,
+.figure-standard.figure--landscape img {
   width: auto;
 }
 

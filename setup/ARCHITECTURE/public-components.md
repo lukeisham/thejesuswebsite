@@ -30,11 +30,12 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide tests: `api/tests/guide-public-components.test.js` covers rows 1, 2 and 4 by text scan, and `api/tests/guide-esv-api.test.js` covers row 3.
+Guide tests: `api/tests/guide-public-components.test.js` covers rows 1, 2, 4 and 5 by text scan, and `api/tests/guide-esv-api.test.js` covers row 3.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | The figure placement classes in `frontend/assets/css/components/figures.css` are the whole placement set: `.figure-standard` is the standard box, `.figure-align-left` and `.figure-align-right` float a figure, and no dead placement class remains. A figure is a standard box or a side float, never both | Public figures, Public text helpers, Evidence and challenge pages | A figure renders unplaced, or a dead class invites a second placement rule |
+| 1 | The figure placement classes in `frontend/assets/css/components/figures.css` are the whole placement set: `.figure-standard` is the standard box, `.figure-align-left` and `.figure-align-right` set a figure's side (floated, or in flow in the two-column journal body), and no dead placement class remains. A figure is a standard box or a side float, never both | Public figures, Public text helpers, Evidence and challenge pages | A figure renders unplaced, or a dead class invites a second placement rule |
 | 2 | `.card-thumbnail` is the list-thumbnail box on essay, response and historiography cards and `.card-thumbnail--empty` is its placeholder empty state, the same box a thumbnail takes, so a record with no thumbnail keeps the layout of one that has | Essay and response pages, Historiography pages, Public DOM helpers | Cards shift between rows, or a missing thumbnail collapses the card |
 | 3 | Each page that loads `frontend/assets/js/main.js` links `frontend/assets/css/components/toasts.css` and `frontend/assets/css/components/verse-tooltip.css` | Site chrome scripts | A toast or the verse tooltip shows with no layout, or a long passage cannot scroll |
 | 4 | Each page whose script calls `renderRichText` links `frontend/assets/css/components/quotes.css` | Evidence and challenge pages, Essay and response pages, Historiography pages, News and blog pages | A block quote reads as a normal paragraph, and a pull quote has no rules |
+| 5 | The sidebar toggle is fixed over the top-left of the page, so below `768px` `frontend/assets/css/layout/navigation.css` pads the top of the main element while the sidebar is closed, and the toggle and both clearances read `--sidebar-toggle-size` | Site chrome scripts | The menu button covers the first heading or control of every page on a phone |

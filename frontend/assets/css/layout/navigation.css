@@ -19,8 +19,8 @@
     top: 0;
     left: 0;
     z-index: 100;
-    /* Top padding clears the viewport-pinned toggle button (44px tall) */
-    padding: calc(44px + 2 * var(--space-md)) 0 var(--space-lg);
+    /* Top padding clears the viewport-pinned toggle button (sidebar.css). */
+    padding: calc(var(--sidebar-toggle-size) + 2 * var(--space-md)) 0 var(--space-lg);
     transform: translateX(-100%);
     transition: transform var(--duration-base) var(--ease-in-out);
 }
@@ -132,6 +132,19 @@ footer,
 
 main {
     min-height: 100vh;
+}
+
+/* Mobile: the closed sidebar leaves the toggle (fixed, top-left, sidebar.css)
+   over the top of <main>. This clears it on every page. An open sidebar
+   already has that clearance in its own padding, so main gets none then. */
+@media (max-width: 767px) {
+    main {
+        padding-top: calc(2 * var(--space-md) + var(--sidebar-toggle-size));
+    }
+
+    .sidebar--open ~ main {
+        padding-top: 0;
+    }
 }
 
 /* Desktop (≥ 768px): open sidebar pushes content right */

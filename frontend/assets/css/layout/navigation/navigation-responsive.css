@@ -18,7 +18,7 @@
         transform: none;
         transition: none;
         /* Top padding clears the viewport-pinned toggle button */
-        padding: calc(44px + var(--space-lg)) var(--space-md) var(--space-md);
+        padding: calc(var(--sidebar-toggle-size) + var(--space-lg)) var(--space-md) var(--space-md);
         border-right: none;
         border-bottom: 1px solid var(--border);
     }

@@ -83,3 +83,23 @@ describe(`${GUIDE} row 4: quote styles on every rich-text page`, () => {
     assert.ok(!quotesLinked(read(pages[0]).replaceAll(QUOTES_CSS, "")));
   });
 });
+
+const NAVIGATION_CSS = "frontend/assets/css/layout/navigation.css";
+const TOGGLE_CSS = "frontend/assets/css/components/sidebar.css";
+
+// Row 5: main clears the fixed toggle, and both sides read one size token.
+const toggleCleared = (navigation, toggle) =>
+  /main\s*\{\s*padding-top:\s*calc\([^;]*var\(--sidebar-toggle-size\)/.test(navigation) &&
+  /width:\s*var\(--sidebar-toggle-size\)/.test(toggle) &&
+  /height:\s*var\(--sidebar-toggle-size\)/.test(toggle);
+
+describe(`${GUIDE} row 5: the menu button covers no page content`, () => {
+  test("row 5: main pads its top by the toggle size", () => {
+    assert.ok(toggleCleared(read(NAVIGATION_CSS), read(TOGGLE_CSS)),
+      `${NAVIGATION_CSS}:1 or ${TOGGLE_CSS}:1 breaks the clearance. Rule: ${GUIDE} row 5.`);
+  });
+  test("row 5: a main without the clearance is rejected", () => {
+    assert.ok(!toggleCleared(read(NAVIGATION_CSS).replaceAll("padding-top: calc", "margin: calc"),
+      read(TOGGLE_CSS)));
+  });
+});

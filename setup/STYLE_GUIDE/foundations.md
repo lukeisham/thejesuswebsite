@@ -273,7 +273,7 @@ Mobile-first: base styles target the smallest screen. Each `@media` rule adds la
 | Property | Rule |
 |---|---|
 | Width | `--sidebar-width` (`260px`). Fixed to the left edge, `--bg-surface`, `1px solid var(--border)` right edge |
-| Toggle button | `#sidebar-toggle`: fixed top-left (`--space-md` inset), `44px × 44px`, visible at every width. `Esc` closes the sidebar and returns focus to the button |
+| Toggle button | `#sidebar-toggle`: fixed top-left (`--space-md` inset), `44px × 44px`, visible at every width. `Esc` closes the sidebar and returns focus to the button. Below `768px`, with the sidebar closed, `<main>` pads its top so the button covers no content |
 | Default state | Open from `768px`, closed below. This holds on every page, including the home page |
 | Motion | Slides in over `--duration-base` / `--ease-in-out` |
 | Hover | `--bg-surface-alt` background on the hovered item |
