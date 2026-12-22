@@ -414,9 +414,7 @@ function getUnplacedEvidence(mapId) {
             e.title,
             e.slug,
             e.timeline_era,
-            e.map_location,
-            e.map_x,
-            e.map_y
+            e.map_location
         FROM evidence e
         WHERE e.map_location IS NOT NULL
           AND e.map_location != ''

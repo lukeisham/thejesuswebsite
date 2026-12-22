@@ -86,7 +86,7 @@ describe("PUT /evidence/:id clears a field sent as null", () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/evidence",
-      body: { title: "Null clear", slug: "null-clear", primary_verse: "John 3:16", map_x: 12.5 },
+      body: { title: "Null clear", slug: "null-clear", primary_verse: "John 3:16", timeline_offset_x: 2.5 },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
@@ -95,12 +95,12 @@ describe("PUT /evidence/:id clears a field sent as null", () => {
     const cleared = await request(createApp(), {
       method: "PUT",
       path: `/evidence/${created.body.id}`,
-      body: { primary_verse: null, map_x: null },
+      body: { primary_verse: null, timeline_offset_x: null },
       headers: { cookie: authCookie() },
     });
     assert.equal(cleared.status, 200);
     assert.equal(cleared.body.primary_verse, null);
-    assert.equal(cleared.body.map_x, null);
+    assert.equal(cleared.body.timeline_offset_x, null);
   });
 });
 

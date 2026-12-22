@@ -334,46 +334,6 @@
                                 >
                             </div>
 
-                            <div
-                                class="admin-form-group"
-                                style="
-                                    display: grid;
-                                    grid-template-columns: 1fr 1fr;
-                                    gap: var(--space-sm);
-                                "
-                            >
-                                <div>
-                                    <label
-                                        class="admin-form-group__label"
-                                        for="evidence-map-x"
-                                        >Map X</label
-                                    >
-                                    <input
-                                        class="admin-input"
-                                        id="evidence-map-x"
-                                        name="map_x"
-                                        type="number"
-                                        step="any"
-                                        placeholder="0.0"
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        class="admin-form-group__label"
-                                        for="evidence-map-y"
-                                        >Map Y</label
-                                    >
-                                    <input
-                                        class="admin-input"
-                                        id="evidence-map-y"
-                                        name="map_y"
-                                        type="number"
-                                        step="any"
-                                        placeholder="0.0"
-                                    />
-                                </div>
-                            </div>
-
                             <div class="admin-form-group">
                                 <label
                                     class="admin-form-group__label"
@@ -754,18 +714,6 @@
                             document
                                 .getElementById("evidence-map-location")
                                 .value.trim() || undefined,
-                        map_x: document.getElementById("evidence-map-x").value
-                            ? parseFloat(
-                                  document.getElementById("evidence-map-x")
-                                      .value,
-                              )
-                            : undefined,
-                        map_y: document.getElementById("evidence-map-y").value
-                            ? parseFloat(
-                                  document.getElementById("evidence-map-y")
-                                      .value,
-                              )
-                            : undefined,
                         metadata_keywords:
                             document
                                 .getElementById("evidence-keywords")

@@ -6,7 +6,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `evidence` rows: `id`, `title`, `slug`, `timeline_era`, `gospel_category`, `map_location`, `map_x`, `map_y`, `published_draft` | `table` | Evidence records |
+| `evidence` rows: `id`, `title`, `slug`, `timeline_era`, `gospel_category`, `map_location`, `published_draft` | `table` | Evidence records |
 | `map-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Pin placement and map detail edits | `user action` | Admin |
 | Region choice, pointer, keyboard and zoom | `user action` | Visitor |

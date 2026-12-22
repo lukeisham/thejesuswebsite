@@ -303,29 +303,6 @@
                             value: data.map_location,
                         });
 
-                        var coordsWrap = document.createElement("div");
-                        coordsWrap.style.cssText =
-                            "display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)";
-                        AdminFormBuilder.addField(coordsWrap, {
-                            id: "ev-map-x",
-                            label: "Map X",
-                            type: "number",
-                            value: data.map_x != null ? data.map_x : "",
-                        });
-                        AdminFormBuilder.addField(coordsWrap, {
-                            id: "ev-map-y",
-                            label: "Map Y",
-                            type: "number",
-                            value: data.map_y != null ? data.map_y : "",
-                        });
-                        mapCard.appendChild(coordsWrap);
-                        // step="any" isn't part of AdminFormBuilder's opts — set directly.
-                        coordsWrap
-                            .querySelectorAll("input")
-                            .forEach(function (input) {
-                                input.step = "any";
-                            });
-
                         AdminFormBuilder.addField(mapCard, {
                             id: "ev-keywords",
                             label: "Keywords",
@@ -558,20 +535,6 @@
                                     document
                                         .getElementById("ev-map-loc")
                                         .value.trim() || null,
-                                map_x: document.getElementById("ev-map-x")
-                                    .value
-                                    ? parseFloat(
-                                          document.getElementById("ev-map-x")
-                                              .value,
-                                      )
-                                    : null,
-                                map_y: document.getElementById("ev-map-y")
-                                    .value
-                                    ? parseFloat(
-                                          document.getElementById("ev-map-y")
-                                              .value,
-                                      )
-                                    : null,
                                 metadata_keywords:
                                     document
                                         .getElementById("ev-keywords")

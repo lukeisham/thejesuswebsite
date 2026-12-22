@@ -37,7 +37,7 @@ describe(`${GUIDE} row 1: named columns`, () => {
   });
 
   test("a missing column is rejected", () => {
-    assert.ok(!same(namedColumns(model.replace("map_x, ", "")), tableColumns(schema)));
+    assert.ok(!same(namedColumns(model.replace("map_location, ", "")), tableColumns(schema)));
   });
 });
 

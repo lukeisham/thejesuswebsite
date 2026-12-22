@@ -54,9 +54,6 @@ CREATE TABLE evidence (
 
     map_location        TEXT,
 
-    map_x               REAL,
-    map_y               REAL,
-
     timeline_offset_x   REAL,
     timeline_offset_y   REAL,
 
