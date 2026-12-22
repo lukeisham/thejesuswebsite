@@ -68,9 +68,11 @@ function guardUnsavedChanges(isDirty) {
 
 // A field that cannot be read as a document is a visible error and
 // blocks saving; it is never shown as editable text.
+// A field that was never saved is NULL, which the editor reads as an empty
+// document; {} is not a document and would block editing.
 function parseDocument(raw) {
   try {
-    return { ok: true, value: JSON.parse(raw || "{}") };
+    return { ok: true, value: JSON.parse(raw || "null") };
   } catch (err) {
     return { ok: false, value: null };
   }

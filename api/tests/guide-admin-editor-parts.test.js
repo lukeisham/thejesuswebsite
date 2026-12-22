@@ -498,6 +498,12 @@ describe("an empty stored body opens as an empty document", () => {
     }
   });
 
+  test("the challenge edit page reads an unsaved summary or body as null", () => {
+    const page = "admin/debate/challenge-edit-page.js";
+    assert.ok(read(page).includes('JSON.parse(raw || "null")'),
+      `${page}: the document read must default to "null" so an unsaved field opens as an empty document.`);
+  });
+
   test("the real editor maps null to an empty document and refuses an empty object", () => {
     const Editor = loadRichTextEditor();
     assert.deepEqual(Editor.validateDocument(JSON.parse(null || "null")), []);
