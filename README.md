@@ -52,3 +52,18 @@ Email **luke@balacalvapc.org** to ask about becoming an editor, or about the arc
 ## 4. License
 
 [CC BY-NC 4.0](LICENSE). You can share and adapt this work for non-commercial use, with credit.
+
+---
+
+## 5. Similar sites
+
+Other sites that gather or discuss evidence about Jesus. Listing a site does not endorse all that it says.
+
+| Site | What it offers |
+| :-- | :-- |
+| [Early Christian Writings](https://www.earlychristianwritings.com/) | Early Christian texts in date order, in and outside the New Testament |
+| [Internet Ancient History Sourcebook](https://sourcebooks.web.fordham.edu/ancient/asbook11.asp) | Ancient sources on Christian origins, from Fordham University |
+| [Biblical Archaeology Society](https://www.biblicalarchaeology.org/) | Articles on archaeology and the Bible |
+| [OpenBible.info Bible Geocoding](https://www.openbible.info/geo/) | Where the places named in the Bible are. Data on [GitHub](https://github.com/openbibleinfo/Bible-Geocoding-Data) |
+| [Bethinking](https://www.bethinking.org/jesus) | Christian articles and talks on questions about Jesus |
+| [Centre for Public Christianity](https://publicchristianity.org/) | Australian articles and videos, including on the historical Jesus |
