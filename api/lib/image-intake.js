@@ -10,7 +10,7 @@ const path = require("path");
 const ERRORS = require("./error-codes");
 const { safeMkdir, safeWriteFile } = require("./io-guard");
 const { standardizeImage } = require("./image-standardize");
-const { createDisplayCopy } = require("./image-display-copy");
+const { createDisplayCopy, createAvifCopy, avifPathFor } = require("./image-display-copy");
 
 // Sharp is optional at runtime: if it is missing or a resize throws, the
 // main file is still stored and the derivative paths are null, so an
@@ -92,6 +92,14 @@ function refusal(errorDef, context = {}) {
   return error;
 }
 
+// A missing AVIF copy is not an error: the page draws the source file instead.
+async function writeAvifCopy(destDir, sourceName, buffer, ext) {
+  const avif = await createAvifCopy(buffer, ext);
+  if (avif && !safeWriteFile(path.join(destDir, avifPathFor(sourceName)), avif).ok) {
+    console.warn("AVIF copy write failed for", sourceName);
+  }
+}
+
 /**
  * Validate image bytes by magic bytes and store the standard derivatives.
  *
@@ -169,6 +177,9 @@ async function intakeImage(buffer, options = {}) {
     }
   }
 
+  await writeAvifCopy(destDir, mainName, stored, ext);
+  if (displayPath) await writeAvifCopy(destDir, `${uuid}_720.${ext}`, displayCopy.buffer, ext);
+
   return {
     image_path: imagePath,
     thumb_path: thumbPath,
@@ -209,6 +220,8 @@ function removeStoredImage(paths, options = {}) {
     try {
       fs.unlinkSync(target);
       result.removed.push(storedPath);
+      // The AVIF copy has no registry row, so it leaves with its source.
+      if (avifPathFor(target) !== target) fs.rmSync(avifPathFor(target), { force: true });
     } catch (err) {
       if (err.code === "ENOENT") result.missing.push(storedPath);
       else result.failed.push({ path: storedPath, reason: err.message });

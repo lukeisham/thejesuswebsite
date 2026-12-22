@@ -30,6 +30,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | :-- | :-- | :-- |
 | `db`, `CONTENT_PAGES` | `export` | Configuration |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `safeReadFile`, `safeWriteFile`, `safeMkdir`, `escapeHTML` | `export` | Server core |
+| `existingAvifPath` | `export` | Uploads and images |
 | `evidenceModel` | `export` | Evidence records |
 | `getTimelineNodes` | `export` | Timeline |
 | `essayModel`, `plainText` | `export` | Essay records |

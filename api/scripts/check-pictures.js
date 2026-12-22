@@ -34,7 +34,7 @@ const fs = require("fs");
 const path = require("path");
 const pictureModel = require("../models/picture.model");
 const { intakeImage, removeStoredImage } = require("../lib/image-intake");
-const { createDisplayCopy, DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
+const { createDisplayCopy, avifPathFor, DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
 
 let sharp;
 try {
@@ -258,9 +258,15 @@ async function collect(database, uploadsRoot) {
     }
   }
   const usedPaths = new Set(usages.map((usage) => usage.path).filter(Boolean));
+  // An AVIF copy has no registry row, so it is kept for as long as its source is.
+  const avifCopies = new Set(
+    [...registryPaths.keys(), ...usedPaths].map(avifPathFor).filter((copy) => copy.endsWith(".avif")),
+  );
 
   const findings = {
-    orphan_files: files.filter((file) => !registryPaths.has(file) && !usedPaths.has(file)),
+    orphan_files: files.filter(
+      (file) => !registryPaths.has(file) && !usedPaths.has(file) && !avifCopies.has(file),
+    ),
     missing_registry_files: [],
     missing_reference_files: [],
     unregistered_references: [],

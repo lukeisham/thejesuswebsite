@@ -168,6 +168,10 @@ echo "[deploy] Generating sitemap..."
 cd "$API_DIR"
 npm run sitemap
 
+# Before the pages, whose picture preloads name the AVIF copies.
+echo "[deploy] Writing missing AVIF picture copies..."
+npm run avif-copies
+
 echo "[deploy] Generating static pages..."
 npm run pages
 

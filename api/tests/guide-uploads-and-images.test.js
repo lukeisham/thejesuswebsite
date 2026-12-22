@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/uploads-and-images.md rows 1 to 5.
+// Guide test for setup/ARCHITECTURE/uploads-and-images.md rows 1 to 6.
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure
@@ -106,3 +106,14 @@ describe(`${GUIDE} rows 1 to 5: file intake`, () => {
     });
   });
 }
+
+// ── Row 6: AVIF copies exist before the pages name them ──────────────────────
+
+describe(`${GUIDE} row 6: AVIF copies`, () => {
+  test("deploy.sh writes missing copies before it generates the pages", () => {
+    const deploy = read("deploy.sh");
+    const copies = deploy.indexOf("\nnpm run avif-copies");
+    const pages = deploy.indexOf("\nnpm run pages");
+    assert.ok(copies !== -1 && copies < pages, msg("deploy.sh", deploy, "npm run pages", `${GUIDE} row 6`));
+  });
+});

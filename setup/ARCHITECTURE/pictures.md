@@ -26,13 +26,13 @@ The home of every registered site picture: it registers each upload once, holds 
 | `AdminImagePicker`, `AdminImagePicker.mount`, `AdminImagePicker.mountCard` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Site settings |
 | `AdminInsertImage`, `AdminInsertImage.wireButton`, `AdminInsertImage.wireRichText`, `AdminInsertImage.insertIntoEditor`, `AdminInsertImage.choosePicture`, `AdminInsertImage.figureFromPickerResult`, `AdminInsertImage.placementResult`, `AdminInsertImage.placementProblem` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records |
 | `AdminPicturesPage`, `AdminPicturesPage.mount`, `AdminPicturesPage.figureReference`, `AdminPicturesPage.figureShortcode`, `AdminPicturesPage.usageLabel`, `AdminPicturesPage.usageRecordHref` | `global` | Pictures |
-| `api/scripts/check-pictures.js`, `api/scripts/backfill-evidence-images.js` | `service` | Pictures |
+| `api/scripts/check-pictures.js`, `api/scripts/backfill-evidence-images.js`, `api/scripts/create-avif-copies.js` | `service` | Pictures |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `intakeImage`, `removeStoredImage`, `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH`, `makeThumbnailBuffer`, `THUMBNAIL_WIDTH` | `export` | Uploads and images |
+| `intakeImage`, `removeStoredImage`, `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH`, `makeThumbnailBuffer`, `THUMBNAIL_WIDTH`, `createAvifCopy`, `avifPathFor`, `existingAvifPath` | `export` | Uploads and images |
 | `AdminFigureShortcodes`, `AdminRichTextEditor` | `global` | Admin editor parts |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminHttp`, `AdminAuth` | `global` | Admin API client |

@@ -107,3 +107,14 @@ describe("removeStoredImage", () => {
     assert.deepEqual(result.removed, []);
   });
 });
+
+describe("AVIF copies", () => {
+  test("are written beside the stored copies and removed with them", async () => {
+    const noise = { create: { width: 1000, height: 600, channels: 3, noise: { type: "gaussian", mean: 128, sigma: 30 } } };
+    const stored = await intakeImage(await require("sharp")(noise).jpeg().toBuffer(), { uploadsRoot });
+    const copies = [stored.image_path, stored.display_path].map((p) => p.replace(/\.jpg$/, ".avif"));
+    for (const copy of copies) assert.equal(fs.existsSync(onDisk(copy)), true, copy);
+    removeStoredImage([stored.image_path, stored.display_path], { uploadsRoot });
+    for (const copy of copies) assert.equal(fs.existsSync(onDisk(copy)), false, copy);
+  });
+});

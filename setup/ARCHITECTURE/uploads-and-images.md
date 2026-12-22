@@ -15,6 +15,8 @@ Turns untrusted image bytes into stored derivative files under the public upload
 | `intakeImage`, `removeStoredImage` | `export` | Pictures |
 | `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH` | `export` | Pictures |
 | `makeThumbnailBuffer`, `THUMBNAIL_WIDTH` | `export` | Pictures |
+| `createAvifCopy`, `avifPathFor` | `export` | Pictures |
+| `existingAvifPath` | `export` | Pictures, Evidence records, Publishing |
 
 ## 3. Uses
 
@@ -26,7 +28,7 @@ Turns untrusted image bytes into stored derivative files under the public upload
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-uploads-and-images.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-uploads-and-images.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -35,3 +37,4 @@ Guide test: `api/tests/guide-uploads-and-images.test.js` covers rows 1 to 5 by t
 | 3 | The derivative widths are constants here: the main copy fits the standardising bound in `api/lib/image-standardize.js`, the thumbnail width is `THUMBNAIL_WIDTH` (160 px, twice the 80 px list box) in `api/lib/image-intake.js`, and `DISPLAY_COPY_WIDTH` in `api/lib/image-display-copy.js` equals the display descriptor in `frontend/assets/js/evidence-detail.js`. A new derivative size is regenerated from the stored main copy by script, never by re-uploading: `api/scripts/rebuild-thumbnails.js` cuts again every thumbnail narrower than `THUMBNAIL_WIDTH` under a new file name and repoints its registry and evidence rows | Pictures, Evidence and challenge pages | The browser picks the wrong file, or a new size forces a re-upload that duplicates the picture |
 | 4 | `/uploads/` is cached immutable for a year (Deployment guide), which is safe only because every store and every replacement takes a new file name | Deploy and server, Pictures | A visitor keeps a replaced picture from cache for a year |
 | 5 | Alt text for an uploaded image comes from a stored alt text column, named with the suffix _alt, that the admin form writes: blog, news, essay, response and historiography thumbnails each have one beside the thumbnail column, as do the evidence and challenge dedicated pictures. A new image field is nullable and has its own such column | News and blog records, Essay records, Debate and historiography records, Evidence records, the public pages | A screen reader gets a missing or stale description |
+| 6 | An AVIF copy sits beside a stored main copy or display copy under the same name ending `.avif`, only when it is smaller. It has no database column: it is found by its name, `removeStoredImage` removes it with its source, the orphan cleanup keeps it, and the evidence page and its generated preload draw it in place of its source. `deploy.sh` writes missing copies before the pages | Pictures, Evidence records, Publishing, Deploy and server | The preload and the page fetch two files, or a cleanup removes a copy that a published page names |

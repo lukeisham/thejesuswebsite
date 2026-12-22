@@ -1,12 +1,19 @@
-// Display copy of an uploaded picture, 720 px wide, so small screens download a
-// smaller file than the 1440 px storage copy.
+// Smaller copies of an uploaded picture: the 720 px display copy, so small
+// screens download less than the 1440 px storage copy, and an AVIF copy beside
+// either one, which the evidence page draws in its place.
 //
 // Called by lib/image-intake.js for every stored picture.
+// An AVIF copy has the name of its source with the extension changed, and no
+// database column: models/evidence.model.js, services/page-generator.js and
+// scripts/check-pictures.js find it by that name.
 // frontend/assets/js/evidence-detail.js repeats DISPLAY_COPY_WIDTH
 // as the `720w` descriptor of the primary picture's srcset: change one, change both.
 //
 // Sharp is optional at runtime (SR-2/JS-2), as in image-standardize.js: on any
 // failure the caller gets null and the page falls back to the storage copy.
+
+const fs = require("fs");
+const path = require("path");
 
 let sharp;
 try {
@@ -16,6 +23,47 @@ try {
 }
 
 const DISPLAY_COPY_WIDTH = 720;
+const AVIF_QUALITY = 50;
+const UPLOADS_ROOT = path.join(__dirname, "..", "..", "public", "uploads");
+
+/**
+ * @param {string} storedPath - A stored `/uploads/...` path.
+ * @returns {string} The path the AVIF copy of that file has.
+ */
+function avifPathFor(storedPath) {
+  return storedPath.replace(/\.(jpe?g|png|webp)$/i, ".avif");
+}
+
+/**
+ * @param {string|null|undefined} storedPath - A stored picture path or URL.
+ * @param {string} [uploadsRoot] - Test seam.
+ * @returns {string|null} The AVIF copy's path, or null when no copy is on disk.
+ */
+function existingAvifPath(storedPath, uploadsRoot = UPLOADS_ROOT) {
+  if (typeof storedPath !== "string" || !storedPath.startsWith("/uploads/")) return null;
+  const avif = avifPathFor(storedPath);
+  if (avif === storedPath) return null;
+  return fs.existsSync(path.join(uploadsRoot, avif.slice("/uploads/".length))) ? avif : null;
+}
+
+/**
+ * Returns null for a GIF (re-encoding drops animation), when the AVIF would
+ * not be smaller than the source, and when Sharp fails.
+ *
+ * @param {Buffer} buffer - Bytes of a stored copy.
+ * @param {"jpg"|"png"|"gif"|"webp"} ext - Extension of that copy.
+ * @returns {Promise<Buffer|null>}
+ */
+async function createAvifCopy(buffer, ext) {
+  if (!sharp || ext === "gif") return null;
+  try {
+    const avif = await sharp(buffer).avif({ quality: AVIF_QUALITY }).toBuffer();
+    return avif.length < buffer.length ? avif : null;
+  } catch (err) {
+    console.warn("AVIF copy generation failed:", err.message);
+    return null;
+  }
+}
 
 /**
  * Resize an already standardised image to the display width.
@@ -47,4 +95,10 @@ async function createDisplayCopy(buffer, ext) {
   }
 }
 
-module.exports = { createDisplayCopy, DISPLAY_COPY_WIDTH };
+module.exports = {
+  createDisplayCopy,
+  createAvifCopy,
+  avifPathFor,
+  existingAvifPath,
+  DISPLAY_COPY_WIDTH,
+};

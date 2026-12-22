@@ -42,6 +42,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `applyRichTextFields` | `export` | Essay records |
 | `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
 | `pictures` | `table` | Pictures |
+| `existingAvifPath` | `export` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
 
 ## 4. Cross-module behaviour

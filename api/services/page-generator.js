@@ -11,6 +11,7 @@ const db = require("../config");
 const { CONTENT_PAGES } = require("../config/content-pages");
 const { safeReadFile, safeMkdir, safeWriteFile } = require("../lib/io-guard");
 const { escapeHTML } = require("../lib/escape-html");
+const { existingAvifPath } = require("../lib/image-display-copy");
 const { plainText } = require("../lib/rich-text-document");
 
 // Named columns, not SELECT * (SQL-9). A new column in
@@ -67,7 +68,8 @@ function truncate(text, maxLen) {
 /**
  * Preload the primary picture, which the page script draws only after its API
  * read. The attributes repeat that <img> tag: with a stored size and a display
- * copy it has a srcset, otherwise only a src.
+ * copy it has a srcset, otherwise only a src. An AVIF copy replaces its source,
+ * as it does in frontend/assets/js/evidence-detail.js.
  *
  * @param {string} image - Address of the storage copy.
  * @param {Object} row - The database row.
@@ -75,10 +77,12 @@ function truncate(text, maxLen) {
  */
 function renderImagePreload(image, row) {
   const width = Number(row.image_width);
+  const large = existingAvifPath(image) || image;
+  const display = existingAvifPath(row.image_display_path) || row.image_display_path;
   const source =
-    row.image_display_path && width && row.image_height
-      ? `imagesrcset="${escapeHTML(row.image_display_path)} 720w, ${escapeHTML(image)} ${width}w" imagesizes="${PRIMARY_IMAGE_SIZES}"`
-      : `href="${escapeHTML(image)}"`;
+    display && width && row.image_height
+      ? `imagesrcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" imagesizes="${PRIMARY_IMAGE_SIZES}"`
+      : `href="${escapeHTML(large)}"`;
   return `  <link rel="preload" as="image" fetchpriority="high" ${source}>\n`;
 }
 

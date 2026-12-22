@@ -424,13 +424,15 @@ async function init() {
   renderHero(data);
   const cleanDescription = renderPictures(
     data.description,
-    data.image,
+    // The AVIF copies, when the server has them. api/services/page-generator.js
+    // preloads by the same rule.
+    data.image_avif_path || data.image,
     data.image_alt,
     data.image_caption,
     {
       width: data.image_width,
       height: data.image_height,
-      displayPath: data.image_display_path,
+      displayPath: data.image_display_avif_path || data.image_display_path,
       slug: data.slug,
     },
     data.image_credit || "",

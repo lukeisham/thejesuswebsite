@@ -26,6 +26,7 @@ const {
 } = require("./model-helpers");
 const resourceModel = require("./resource.model");
 const { applyRichTextFields } = require("../lib/rich-text-document");
+const { existingAvifPath } = require("../lib/image-display-copy");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -192,8 +193,15 @@ function getAllPublished(filters = {}) {
  * row (API-5).
  */
 function getBySlug(slug) {
-  return cachedStatement(db, "SELECT " + PUBLIC_COLUMNS + " FROM evidence " + PICTURE_JOIN + " WHERE evidence.slug = ? AND evidence.published_draft = 1")
+  const row = cachedStatement(db, "SELECT " + PUBLIC_COLUMNS + " FROM evidence " + PICTURE_JOIN + " WHERE evidence.slug = ? AND evidence.published_draft = 1")
     .get(slug);
+  if (!row) return row;
+  // The page script and the generated preload must name the same file.
+  return {
+    ...row,
+    image_avif_path: existingAvifPath(row.image),
+    image_display_avif_path: existingAvifPath(row.image_display_path),
+  };
 }
 
 /** Single item by id regardless of publish state — for the admin panel. */
