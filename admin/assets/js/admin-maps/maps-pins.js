@@ -5,7 +5,9 @@
  * pin's position and maps with PUT and DELETE /maps/places/:evidenceId
  * (api/routes/maps.js). A pin belongs to a place record, so its id is the
  * evidence id and its label is the record title. A new pin starts in
- * maps-holding-pen.js. Depends on AdminMapsRender for coordinate conversion and on
+ * maps-holding-pen.js. A save or a removal here also calls
+ * AdminMapsRegions.refreshPinCounts() (maps-regions.js), or the selector and
+ * gallery counts go stale. Depends on AdminMapsRender for coordinate conversion and on
  * `AdminEraUtils.eraToKebab` (admin-era-utils.js) for the `era--<kebab>` class.
  *
  * @module admin-maps/maps-pins
@@ -34,7 +36,7 @@ let dragState = null;
 /* ── Initialisation ───────────────────────────────────────────────────────── */
 
 /**
- * Cache DOM references and wire canvas click handler.
+ * Cache DOM references and wire the edit panel buttons.
  */
 Pins.init = function () {
   pinsLayer = document.getElementById("map-pins-layer");
@@ -110,7 +112,6 @@ Pins.renderPins = function () {
     pinsLayer.appendChild(el);
   }
 
-  // Render staged creates (drops and clicks from the holding pen)
   for (let j = 0; j < staged.length; j++) {
     const s = staged[j];
     const sel = Pins._createStagedPinElement(s, offsets[pins.length + j]);
@@ -251,7 +252,6 @@ Pins._createStagedPinElement = function (staged, offset) {
     el.appendChild(labelEl);
   }
 
-  // Drag — reuse the same handlers, generalized for staged pins
   el.addEventListener("mousedown", function (e) {
     Pins.onPinMouseDown(e, staged);
   });
@@ -374,6 +374,7 @@ Pins.onSavePin = async function () {
     });
     // The server works out x and y, and the pin may have left this map.
     await Pins.loadPins(currentMapId);
+    await window.AdminMapsRegions.refreshPinCounts();
   } catch (e) {
     console.error("Failed to update pin:", e);
     errorEl.textContent = e.message;
@@ -412,6 +413,7 @@ Pins.removePin = async function (pinId) {
       if (mapId) window.AdminMapsHoldingPen.loadForMap(mapId);
     }
     Pins.renderPins();
+    await window.AdminMapsRegions.refreshPinCounts();
   } catch (e) {
     console.error("Failed to delete pin:", e);
     if (errorEl) errorEl.textContent = e.message;
@@ -506,7 +508,6 @@ Pins.onPinMouseUp = async function (e) {
   const pct = window.AdminMapsRender.screenToPercent(screenX, screenY, rect);
 
   try {
-    // If this is a staged pin (has _tempId), update its position in the store
     if (pin._tempId) {
       if (window.AdminMapsStaged && window.AdminMapsStaged.updateStagedPosition) {
         window.AdminMapsStaged.updateStagedPosition(pin._tempId, pct.x, pct.y);
@@ -515,7 +516,6 @@ Pins.onPinMouseUp = async function (e) {
       return;
     }
 
-    // If staging is available, stage the move instead of PUTting immediately
     if (window.AdminMapsStaged) {
       window.AdminMapsStaged.stageMove(pin.id, pct.x, pct.y);
       for (let i = 0; i < pins.length; i++) {

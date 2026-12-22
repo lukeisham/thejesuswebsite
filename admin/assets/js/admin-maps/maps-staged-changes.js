@@ -3,7 +3,9 @@
  *
  * Collects pin creates (from holding-pen drops) and moves (from drag-reposition)
  * until the user clicks Save. Saves each one with PUT /maps/places/:evidenceId
- * (api/routes/maps.js), with explicit per-item failure reporting (JS-2).
+ * (api/routes/maps.js), with explicit per-item failure reporting (JS-2). The
+ * Save button is wired in admin/diagrams/maps.html. A save then reloads the pins
+ * (maps-pins.js) and the pin counts (maps-regions.js).
  *
  * @module admin-maps/maps-staged-changes
  */
@@ -178,7 +180,6 @@ Staged.saveAll = async function () {
     }
   }
 
-  // Clear only the successfully saved items
   const failedCreates = [];
   for (let k = 0; k < results.length; k++) {
     if (results[k].type === "create" && results[k].success) {
@@ -207,6 +208,7 @@ Staged.saveAll = async function () {
     const mapId = Staged._getCurrentMapId();
     if (mapId) await window.AdminMapsPins.loadPins(mapId);
   }
+  await window.AdminMapsRegions?.refreshPinCounts?.();
 
   if (failedCreates.length > 0) {
     const msg =

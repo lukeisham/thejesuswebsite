@@ -421,3 +421,24 @@ describe(`${GUIDE} row 11: the pin panel offers each map`, () => {
     assert.notDeepEqual(offered(read(page).replace('value="judea"', 'value="other"')), keys);
   });
 });
+
+describe(`${GUIDE} row 12: the editor reads fresh pin counts`, () => {
+  const dir = "admin/assets/js/admin-maps";
+  const code = (name) => blankComments(read(`${dir}/${name}`));
+  const fresh = (text) => /Admin\.api\.get\("\/maps\?at=" \+ Date\.now\(\)\)/.test(text) && !/get\("\/maps"\)/.test(text);
+
+  test("maps-regions.js reads GET /maps past every cache", () => {
+    assert.ok(fresh(code("maps-regions.js")), `${GUIDE} row 12: ${dir}/maps-regions.js:1 reads a cached GET /maps.`);
+  });
+
+  test("a save and a removal read the counts again", () => {
+    for (const [name, calls] of [["maps-pins.js", 2], ["maps-staged-changes.js", 1]]) {
+      const found = code(name).match(/refreshPinCounts(\?\.)?\(\)/g)?.length ?? 0;
+      assert.equal(found, calls, `${GUIDE} row 12: ${dir}/${name}:1 calls refreshPinCounts ${found} times, not ${calls}.`);
+    }
+  });
+
+  test("a cached read is found", () => {
+    assert.ok(!fresh(code("maps-regions.js").replace('"/maps?at=" + Date.now()', '"/maps"')));
+  });
+});

@@ -1,9 +1,9 @@
 /**
  * Admin maps region module.
  *
- * Manages the map-scale selector dropdown (switch between the five maps:
- * roman-empire → levant → judea → galilee → jerusalem) plus region
- * highlight/boundary helpers.
+ * Holds the map list and drives the map selector. maps-gallery.js draws its
+ * cards from `getMaps()`, and maps-pins.js and maps-staged-changes.js call
+ * `refreshPinCounts()` after they change a pin.
  *
  * @module admin-maps/maps-regions
  */
@@ -36,6 +36,11 @@ Regions.init = function () {
 
 /* ── Map loading ──────────────────────────────────────────────────────────── */
 
+// A public GET may be cached for 60 seconds (api/middleware/security-headers.js),
+// which would give back the pin counts from before a save. A new query misses
+// every cache.
+const fetchMaps = () => Admin.api.get("/maps?at=" + Date.now());
+
 /**
  * Fetch all maps and populate the selector dropdown.
  *
@@ -43,11 +48,10 @@ Regions.init = function () {
  */
 Regions.loadMaps = async function () {
   try {
-    allMaps = await Admin.api.get("/maps");
+    allMaps = await fetchMaps();
   } catch (e) {
     console.error("Failed to load maps:", e);
     allMaps = [];
-    // Show error to user in gallery area
     const gridEl = document.getElementById("maps-gallery-grid");
     if (gridEl) {
       gridEl.innerHTML = "";
@@ -59,7 +63,6 @@ Regions.loadMaps = async function () {
     return;
   }
 
-  // Sort into canonical order
   allMaps.sort(
     (a, b) => MAP_KEYS.indexOf(a.map_key) - MAP_KEYS.indexOf(b.map_key),
   );
@@ -68,7 +71,27 @@ Regions.loadMaps = async function () {
 };
 
 /**
- * Fill the map selector dropdown with options.
+ * Read the pin counts again after a pin is saved or removed. Only the counts
+ * change, because maps-metadata.js holds and edits these same map objects.
+ *
+ * @returns {Promise<void>}
+ */
+Regions.refreshPinCounts = async function () {
+  let fresh;
+  try {
+    fresh = await fetchMaps();
+  } catch (e) {
+    console.warn("Regions.refreshPinCounts: the pin counts are out of date", e);
+    return;
+  }
+  for (const map of allMaps) {
+    map.pin_count = fresh.find((m) => m.id === map.id)?.pin_count;
+  }
+  Regions.populateSelector();
+};
+
+/**
+ * Fill the map selector dropdown with options, keeping the current map chosen.
  */
 Regions.populateSelector = function () {
   const selector = document.getElementById("map-selector");
@@ -83,6 +106,7 @@ Regions.populateSelector = function () {
     option.textContent = map.map_name + " (" + (map.pin_count || 0) + " pins)";
     selector.appendChild(option);
   }
+  if (currentMapKey) selector.value = currentMapKey;
 };
 
 /**
@@ -120,7 +144,6 @@ Regions.switchToMap = async function (mapKey) {
     }
   }
 
-  // If not in the cache, fetch it
   if (!map) {
     try {
       map = await Admin.api.get("/maps/" + encodeURIComponent(mapKey));
@@ -138,15 +161,12 @@ Regions.switchToMap = async function (mapKey) {
 
   currentMapKey = mapKey;
 
-  // Update page title
   const titleEl = document.getElementById("map-editor-title");
   if (titleEl) titleEl.textContent = map.map_name || "Map Editor";
 
-  // Update selector
   const selector = document.getElementById("map-selector");
   if (selector) selector.value = mapKey;
 
-  // Show loading and clear any previous error state
   const loadingEl = document.getElementById("map-loading");
   const canvas = document.getElementById("map-canvas");
   if (loadingEl) {
@@ -156,7 +176,6 @@ Regions.switchToMap = async function (mapKey) {
   }
   if (canvas) canvas.hidden = true;
 
-  // Close any open edit panel
   if (window.AdminMapsPins && window.AdminMapsPins.closeEditPanel) {
     window.AdminMapsPins.closeEditPanel();
   }
@@ -165,12 +184,10 @@ Regions.switchToMap = async function (mapKey) {
     await window.AdminMapsRender.loadMap(map);
     await window.AdminMapsPins.loadPins(map.id);
 
-    // Refresh the metadata panel (if the module is loaded)
     if (window.AdminMapsMetadata && window.AdminMapsMetadata.loadMap) {
       window.AdminMapsMetadata.loadMap(map);
     }
 
-    // Load the holding pen for this map
     if (window.AdminMapsHoldingPen && window.AdminMapsHoldingPen.loadForMap) {
       window.AdminMapsHoldingPen.loadForMap(map.id);
     }
