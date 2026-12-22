@@ -6,7 +6,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, `biblical_name`, `pleiades_number`, `map_keys` and `external_url` | `route` | Signed-in admin |
+| Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
@@ -19,7 +19,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `api/routes/resources.js`, `api/routes/identifiers.js`, `api/routes/manuscripts.js` | `export` | API wiring |
 | `GET /resources` | `route` | Public data access |
-| `GET /resources` Places fields `biblical_name`, `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
+| `GET /resources` Places fields `primary_verse`, `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
 | `GET /resources` verse fields `primary_verse` and `secondary_verse` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
@@ -39,6 +39,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
 | `maps`, `map_pins` | `table` | Maps |
+| `GET /map-labels/admin` | `route` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
 | `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement`, `MAX_PAGE_LIMIT` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl` | `export` | Server core |
@@ -52,11 +53,11 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 9 and 10 by text scan. The behaviour of a linked row and the Places merge is tested in `api/tests/resource.model.test.js`.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8 and 10 by text scan. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Each admin copy of the list keys follows the `list_key` CHECK: `admin/resources/index.html`, `admin-resources-topic.js` (keys and labels) and `admin-resources-pen.js` (labels) hold every key; `admin/assets/js/admin-resource-lists-field.js` (labels) holds the same keys minus `manuscripts`, because that list is derived and an evidence record cannot be added to it | Database | A list cannot be chosen, shows a raw key, or a save is refused |
+| 1 | Each admin copy of the list keys follows the `list_key` CHECK: `admin/resources/index.html`, `admin-resources-topic.js` (keys and labels) and `admin-resources-pen.js` (labels) hold every key; `admin/assets/js/admin-resource-lists-field.js` (labels) holds the same keys minus `manuscripts` and `places`, because those lists are derived and an evidence record cannot be added to them | Database | A list cannot be chosen, shows a raw key, or a save is refused |
 | 2 | `IDENTIFIER_COLUMNS` in `api/models/relations/junctions.js` equals `ALL_COLUMNS` in `api/models/identifiers.model.js` | Database access | A public record lacks an identifier field that the admin page shows |
 | 3 | A row with an `evidence_id` takes its title, URL and publish state from that record, by the `resources_evidence_sync` trigger, and holds one place in each list. `api/routes/publish.js` refuses to publish or unpublish it. `database/schema.sql` and its migration state the same trigger and index. A later migration that rebuilds `evidence` creates the trigger again | Database, Evidence records | A list shows an old title or a dead link, or shows an unpublished record |
 | 4 | A bare `GET /identifiers` returns at most `MAX_PAGE_LIMIT` rows, newest first. A caller that needs more sends `page` and `limit` | Database access, `frontend/llms.txt` | An outside reader takes the first 100 numbers as the whole list |
@@ -64,5 +65,5 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 6 | The Manuscripts list is derived from published manuscript identifiers, chronological with undated manuscripts last, and never reads manual `resources` rows. A manuscript is defined by the one predicate in `api/models/manuscripts.model.js`: `manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL`. Common name is `manuscript_title`, technical name is `manuscript_number`, and location is where the manuscript is held now | Public data access, Database | The page shows a hand-ranked list again, or two definitions of a manuscript disagree |
 | 7 | A published manuscript mention badge (`frontend/assets/js/utils/rich-text.js`) and evidence panel item (`frontend/assets/js/evidence-detail.js`) link same-tab to the manuscript entry anchor on the Manuscripts page (built by `manuscriptEntryHref` in `frontend/assets/js/utils/rich-text.js`) with the common-or-technical name as label; a draft manuscript renders unlinked. The generic `title` does not override a manuscript label | Public text helpers, Evidence and challenge pages | A mention goes to an external webpage, or a renamed manuscript keeps its old badge |
 | 8 | Manual manuscripts list rows cannot be created or newly published: `api/models/resource.model.js`, `api/routes/resources.js` and `api/routes/publish.js` each refuse them, and the public resources read refuses that list key. The legacy `manuscripts` key stays in `VALID_LIST_KEYS` and the schema CHECK | Publishing, Database | The manual list quietly returns beside the derived list |
-| 9 | `PLACE_MAP_KEYS` in `api/models/resource.model.js`, the checkboxes of `admin/assets/js/admin-resources-topic.js` and the map list in `frontend/assets/js/places.js` hold the five keys of `MAP_VIEWBOXES` in `api/lib/map-geo.js` | Maps, About and resources pages | A Places filter or admin save accepts a key that no map page has |
+| 9 | The Places list is every published evidence record whose `gospel_category` is `places`. No `resources` row can add one, and `api/routes/resources.js` refuses it | Evidence records, About and resources pages | A place shows twice, or a record is missing |
 | 10 | A resource row linked to an evidence record reads `primary_verse` and `secondary_verse` from that record at request time. The `resources` table does not store either | Evidence records | A list shows no verse, or a copied verse goes stale |

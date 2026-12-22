@@ -8,7 +8,7 @@ const recordSaveModel = require("../models/record-save.model");
 const CONTENT_TYPES = [
   "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
   "wikipedia", "popular-challenges", "academic-challenges", "collections",
-  "identifiers", "sources", "resources", "maps", "manuscripts",
+  "identifiers", "sources", "resources", "maps", "manuscripts", "map-labels",
 ].join("|");
 
 // A rule with no `id` group and no fixed `id` makes a new record, whose id is

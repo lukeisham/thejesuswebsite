@@ -152,6 +152,10 @@ All endpoints are GET-only public reads. Append the path to
 ### Resources
 
 - `GET /api/resources` — List curated resource items by topic.
+  `?list_key=places` is the published place records: title, verse, record page
+  and the maps that mark each one.
+- `GET /api/map-labels` — Every name written on the maps, with its Bible and
+  1st-century names, latitude, longitude, Pleiades number and maps.
 - `GET /api/manuscripts` — Published manuscripts oldest to newest
   (undated last), with common name, technical name, date, location,
   description and webpage links. `?page=&limit=` returns

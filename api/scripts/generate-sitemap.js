@@ -149,6 +149,7 @@ const SECTION_PAGES = [
     changefreq: "monthly",
   },
   { loc: "/resources/places.html", priority: "0.5", changefreq: "monthly" },
+  { loc: "/resources/map-labels.html", priority: "0.5", changefreq: "monthly" },
   {
     loc: "/resources/world-events.html",
     priority: "0.5",

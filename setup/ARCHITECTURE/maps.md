@@ -34,6 +34,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `parseIdParam`, `escapeHTML` | `export` | Server core |
 | `AdminImagePicker` | `global` | Pictures |
+| `findPlace` | `export` | Map labels |
 
 ## 4. Cross-module behaviour
 

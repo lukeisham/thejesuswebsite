@@ -1,5 +1,5 @@
-/* Loaded by resources/places.html; page-scoped rules keep its table separate
-   from the ranked lists styled by resources.css. */
+/* Loaded by resources/places.html and resources/map-labels.html; page-scoped
+   rules keep their tables separate from the ranked lists of resources.css. */
 
 /* -------------------------------------------------------------------------
    Page Header
@@ -16,7 +16,7 @@
 /* -------------------------------------------------------------------------
    Sentence Filter
    The controls read as one sentence (setup/STYLE_GUIDE/components.md §8.20).
-   places.js finds them by id, so the ids in places.html must not change.
+   map-labels.js finds them by id, so the ids in map-labels.html must not change.
    ------------------------------------------------------------------------- */
 
 .places-filter {
@@ -121,6 +121,8 @@ select.places-filter__control {
 
 .places-table tbody th {
   font-weight: var(--font-weight-medium);
+  /* A name breaks between words, not inside one; the table scrolls if need be. */
+  overflow-wrap: break-word;
 }
 
 .places-table a {
@@ -138,6 +140,11 @@ select.places-filter__control {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A map name stays whole; a narrow screen scrolls the table instead. */
+.places-map-list a {
+  white-space: nowrap;
 }
 
 .places-filter__phrase[hidden],

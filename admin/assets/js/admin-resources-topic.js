@@ -10,9 +10,14 @@
  * Publish and Unpublish act at once through /publish/resources/:id. A save sends
  * published_draft only when it creates the row.
  *
- * Every page under admin/resources/ except index.html loads this file. It
- * saves through /resources and hosts the panel of admin-resources-pen.js.
- * AdminRanking (admin-ranking.js) does the drag order of the rows.
+ * Every page under admin/resources/ except index.html and map-labels.html
+ * loads this file. It saves through /resources and hosts the panel of
+ * admin-resources-pen.js. AdminRanking (admin-ranking.js) does the drag order
+ * of the rows.
+ *
+ * The Places page is the exception: that list is made from the place records
+ * (api/models/resource.model.js), so it is read-only here and shows which
+ * records have no map label.
  *
  * @module admin-resources/topic
  */
@@ -44,17 +49,6 @@
     "manuscripts": "Manuscripts",
     "sources": "Sources",
   };
-
-  // The five live map keys. resource.model.js and frontend/assets/js/places.js
-  // hold the same list; guide-resource-records.test.js checks all three against
-  // MAP_VIEWBOXES in api/lib/map-geo.js.
-  const PLACE_MAP_KEYS = [
-    ["roman-empire", "Roman Empire"],
-    ["levant", "Levant"],
-    ["judea", "Judea"],
-    ["galilee", "Galilee"],
-    ["jerusalem", "Jerusalem"],
-  ];
 
   const currentListKey = document.body.dataset.resourceCategory || null;
   let resources = [];
@@ -434,17 +428,6 @@
         if (titleInput) res.resource_title = titleInput.value.trim();
         if (urlInput) res.resource_url = urlInput.value.trim();
         if (descInput) res.resource_description = descInput.value.trim();
-        if (currentListKey === "places" && res.item_type !== "subheading") {
-          const pleiadesInput = row.querySelector(".res-pleiades-number");
-          const mapCheckboxes = row.querySelectorAll(".res-map-key");
-          res.pleiades_number = pleiadesInput ? pleiadesInput.value.trim() || null : null;
-          const biblicalInput = row.querySelector(".res-biblical-name");
-          res.biblical_name = biblicalInput ? biblicalInput.value.trim() || null : null;
-          res.map_keys = Array.from(mapCheckboxes)
-            .filter(function (checkbox) { return checkbox.checked; })
-            .map(function (checkbox) { return checkbox.value; })
-            .join(",");
-        }
         res.sort_order = idx;
       });
 
@@ -481,11 +464,6 @@
           resource_description: r.item_type === "subheading" ? undefined : r.resource_description || null,
           sort_order: r.sort_order,
         };
-        if (currentListKey === "places" && r.item_type !== "subheading") {
-          payload.biblical_name = r.biblical_name || null;
-          payload.pleiades_number = r.pleiades_number || null;
-          payload.map_keys = r.map_keys || "";
-        }
         try {
           if (r._isNew) {
             const tempId = String(r.id);
@@ -542,9 +520,8 @@
     titleInput.className = "admin-input res-title";
     titleInput.spellcheck = true;
     titleInput.value = r.resource_title || "";
-    const titleName = currentListKey === "places" ? "Popular / Modern name" : null;
-    titleInput.placeholder = isSubheading ? "Subheading" : titleName || "Title";
-    titleInput.setAttribute("aria-label", isSubheading ? "Subheading text" : titleName || "Resource title");
+    titleInput.placeholder = isSubheading ? "Subheading" : "Title";
+    titleInput.setAttribute("aria-label", isSubheading ? "Subheading text" : "Resource title");
     fields.appendChild(titleInput);
 
     let urlInput = null;
@@ -568,55 +545,6 @@
       descInput.setAttribute("aria-label", "Resource description");
       fields.appendChild(descInput);
 
-      if (currentListKey === "places") {
-        const biblicalLabel = document.createElement("label");
-        const biblicalInput = document.createElement("input");
-        const biblicalInputId = "biblical-name-" + r.id;
-        biblicalLabel.className = "res-field";
-        biblicalLabel.setAttribute("for", biblicalInputId);
-        biblicalLabel.textContent = "Biblical name";
-        biblicalInput.id = biblicalInputId;
-        biblicalInput.type = "text";
-        biblicalInput.className = "admin-input res-biblical-name";
-        biblicalInput.spellcheck = false;
-        biblicalInput.value = r.biblical_name || "";
-        biblicalLabel.appendChild(biblicalInput);
-        fields.appendChild(biblicalLabel);
-
-        const pleiadesLabel = document.createElement("label");
-        const pleiadesInput = document.createElement("input");
-        const pleiadesInputId = "pleiades-number-" + r.id;
-        pleiadesLabel.className = "res-field";
-        pleiadesLabel.setAttribute("for", pleiadesInputId);
-        pleiadesLabel.textContent = "Pleiades number";
-        pleiadesInput.id = pleiadesInputId;
-        pleiadesInput.type = "text";
-        pleiadesInput.spellcheck = false;
-        pleiadesInput.className = "admin-input res-pleiades-number";
-        pleiadesInput.value = r.pleiades_number || "";
-        pleiadesLabel.appendChild(pleiadesInput);
-        fields.appendChild(pleiadesLabel);
-
-        const mapFieldset = document.createElement("fieldset");
-        mapFieldset.className = "res-map-keys";
-        const mapLegend = document.createElement("legend");
-        mapLegend.textContent = "Maps";
-        mapFieldset.appendChild(mapLegend);
-        const selectedMapKeys = (r.map_keys || "").split(",").map(function (key) { return key.trim(); });
-        PLACE_MAP_KEYS.forEach(function ([key, labelText]) {
-          const label = document.createElement("label");
-          const checkbox = document.createElement("input");
-          const mapName = document.createElement("span");
-          checkbox.type = "checkbox";
-          checkbox.className = "res-map-key";
-          checkbox.value = key;
-          checkbox.checked = selectedMapKeys.includes(key);
-          mapName.textContent = labelText;
-          label.append(checkbox, mapName);
-          mapFieldset.appendChild(label);
-        });
-        fields.appendChild(mapFieldset);
-      }
     }
 
     if (r.evidence_id) {
@@ -653,7 +581,8 @@
       moveSelect.setAttribute("aria-label", "Move \u201c" + (r.resource_title || "untitled") + "\u201d to list");
       let optionsHtml = '<option value="">Move to\u2026</option>';
       VALID_LIST_KEYS.forEach(function (k) {
-        if (k === currentListKey) return;
+        // The API refuses a move into Places: that list is made from records.
+        if (k === currentListKey || k === "places") return;
         optionsHtml += '<option value="' + k + '">' + (CATEGORY_LABELS[k] || k) + "</option>";
       });
       optionsHtml += '<option value="__pen__">Holding pen</option>';
@@ -683,28 +612,6 @@
       });
     });
 
-    if (currentListKey === "places" && !isSubheading) {
-      const biblicalInput = row.querySelector(".res-biblical-name");
-      biblicalInput.addEventListener("input", function () {
-        r.biblical_name = biblicalInput.value.trim() || null;
-        isDirty = true;
-      });
-      const pleiadesInput = row.querySelector(".res-pleiades-number");
-      pleiadesInput.addEventListener("input", function () {
-        r.pleiades_number = pleiadesInput.value.trim() || null;
-        isDirty = true;
-      });
-      row.querySelectorAll(".res-map-key").forEach(function (checkbox) {
-        checkbox.addEventListener("change", function () {
-          r.map_keys = Array.from(row.querySelectorAll(".res-map-key"))
-            .filter(function (mapCheckbox) { return mapCheckbox.checked; })
-            .map(function (mapCheckbox) { return mapCheckbox.value; })
-            .join(",");
-          isDirty = true;
-        });
-      });
-    }
-
     return row;
   }
 
@@ -721,6 +628,66 @@
     }
   }
 
+  // A record has a map label when a label shares its Pleiades number or one of
+  // its names.
+  function hasMapLabel(record, labels) {
+    const title = record.resource_title.toLowerCase();
+    return labels.some(function (label) {
+      if (record.pleiades_number && label.pleiades_number === record.pleiades_number) return true;
+      return [label.popular_name, label.bible_name, label.first_century_name].some(function (name) {
+        return Boolean(name) && name.toLowerCase() === title;
+      });
+    });
+  }
+
+  function textCell(tag, text) {
+    const cell = document.createElement(tag);
+    cell.textContent = text;
+    return cell;
+  }
+
+  async function showPlaceRecords() {
+    let records;
+    let labels;
+    try {
+      [records, labels] = await Promise.all([
+        Admin.api.get("/resources?list_key=places"),
+        Admin.api.get("/map-labels/admin"),
+      ]);
+    } catch (err) {
+      showError("Failed to load places: " + err.message);
+      return;
+    }
+
+    const note = document.createElement("p");
+    note.className = "admin-text--muted resource-status";
+    const unlabelled = records.filter(function (record) { return !hasMapLabel(record, labels); }).length;
+    note.textContent = "Published place records: " + records.length + ". With no map label: " + unlabelled + ".";
+
+    const table = document.createElement("table");
+    table.className = "admin-table";
+    const head = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    headRow.append(textCell("th", "Place record"), textCell("th", "Map label"));
+    head.appendChild(headRow);
+    const body = document.createElement("tbody");
+    records.forEach(function (record) {
+      const row = document.createElement("tr");
+      const name = document.createElement("td");
+      const link = document.createElement("a");
+      link.className = "place-record";
+      link.href = "../evidence/edit-[id].html?id=" + encodeURIComponent(record.evidence_id);
+      link.textContent = record.resource_title;
+      name.appendChild(link);
+      const state = textCell("td", hasMapLabel(record, labels) ? "Yes" : "No map label");
+      state.className = "place-label-state";
+      row.append(name, state);
+      body.appendChild(row);
+    });
+    table.append(head, body);
+    main.append(note, table);
+  }
+
   async function boot() {
     const ok = await AdminAuth.requireSession();
     if (!ok) {
@@ -728,6 +695,10 @@
       return;
     }
     main.innerHTML = "";
+    if (currentListKey === "places") {
+      await showPlaceRecords();
+      return;
+    }
     if (currentListKey) {
       await loadResources(currentListKey);
     }

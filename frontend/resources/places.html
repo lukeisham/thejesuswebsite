@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Places — Resources — The Jesus Website</title>
-  <meta name="description" content="Browse biblical places by popular or modern name, biblical name, Pleiades number and the maps that show them." />
+  <meta name="description" content="Places with a record of their own, each with its verse and the maps that mark it." />
 
   <link rel="icon" href="/assets/images/favicon.png" type="image/png" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -65,45 +65,18 @@
     <div class="container">
       <section class="resources-header places-header">
         <h2 id="resources-title">Places</h2>
-        <p>Browse biblical places by name, Pleiades number and map.</p>
+        <p>Places with a record of their own, and the maps that mark them. For every name written on the maps, see <a href="/resources/map-labels.html">Map Labels</a>.</p>
       </section>
-
-      <form class="places-filter" id="places-filter" aria-label="Filter places">
-        <span class="places-filter__phrase">
-          <label for="places-mode">Show me</label>
-          <select class="places-filter__control" id="places-mode" name="mode">
-            <option value="all">all places</option>
-            <option value="map">places on a map</option>
-            <option value="pleiades">places with a Pleiades number</option>
-            <option value="no-pleiades">places with no Pleiades number</option>
-          </select>
-        </span>
-        <span class="places-filter__phrase" id="places-map-field" hidden>
-          <label for="places-map">of<span class="sr-only"> the map</span></label>
-          <select class="places-filter__control" id="places-map" name="map">
-            <option value="roman-empire">the Roman Empire</option>
-            <option value="levant">the Levant</option>
-            <option value="judea">Judea</option>
-            <option value="galilee">Galilee</option>
-            <option value="jerusalem">Jerusalem</option>
-          </select>
-        </span>
-        <span class="places-filter__phrase" id="places-number-field" hidden>
-          <label for="places-number-prefix"><span class="sr-only">Pleiades number </span>starting with</label>
-          <input class="places-filter__control places-filter__control--number" id="places-number-prefix" name="pleiades-prefix" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
-        </span>
-      </form>
 
       <p class="places-result-count" id="places-result-count" role="status" aria-live="polite" hidden></p>
 
       <div class="places-table-wrap" id="places-table-wrap" hidden>
         <table class="places-table">
-          <caption class="sr-only">Places, their biblical names, Pleiades numbers and associated maps</caption>
+          <caption class="sr-only">Places, their verses and the maps that mark them</caption>
           <thead>
             <tr>
-              <th scope="col">Popular / Modern name</th>
-              <th scope="col">Biblical name</th>
-              <th scope="col">Pleiades number</th>
+              <th scope="col">Place</th>
+              <th scope="col">Verse</th>
               <th scope="col">Map</th>
             </tr>
           </thead>
@@ -119,7 +92,7 @@
       </div>
 
       <div class="empty-state" id="empty-state" role="status" hidden>
-        <p class="empty-state__message">No places in this category yet.</p>
+        <p class="empty-state__message">No places listed yet.</p>
       </div>
 
       <div class="error-state" id="error-state" role="alert" hidden>
@@ -152,7 +125,7 @@
     </div>
   </footer>
 
-  <!-- places.js owns these filter and table ids; mismatches leave the Places list unrendered. -->
+  <!-- place-table.js finds these table ids; a mismatch leaves the table empty. -->
   <script type="module" src="/assets/js/places.js" defer></script>
   <script type="module" src="/assets/js/main.js" defer></script>
   <script type="module" src="/assets/js/utils/site-meta.js" defer></script>

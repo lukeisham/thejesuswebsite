@@ -186,6 +186,7 @@ git already is one.
 | [`timeline.md`](timeline.md) | Timeline: offsets and geometry shared by the editor and the public page, era band, zoom stacks, labels, snapshot |
 | [`arbor.md`](arbor.md) | Arbor: the edge route shared by the editor and the public page |
 | [`maps.md`](maps.md) | Maps: pins shared by the editor and the public page, and the first-paint snapshot |
+| [`map-labels.md`](map-labels.md) | Map labels: the names on the map art, their editor and their public list |
 | [`visual-placement.md`](visual-placement.md) | Placement rules shared by the public pages and the admin editors: dot spacing, labels, offsets, edge routes, zoom stacks, and the editor bridges |
 | [`diagram-gestures.md`](diagram-gestures.md) | Diagram gestures: the shared drag, pinch, wheel and keys of the timeline, arbor and map diagrams |
 | [`configuration.md`](configuration.md) | The environment file, the production start checks, the content-page list and the one database connection |

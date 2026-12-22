@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map Labels — Resources — The Jesus Website</title>
+  <meta name="description" content="The names written on the maps, with their Bible and 1st-century names, Pleiades numbers and the maps that write them." />
+
+  <link rel="icon" href="/assets/images/favicon.png" type="image/png" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/assets/images/site.webmanifest" />
+
+  <link rel="stylesheet" href="/assets/css/base/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base/reset.css" />
+  <link rel="stylesheet" href="/assets/css/base/typography.css" />
+  <link rel="stylesheet" href="/assets/css/base/invisible-header.css" />
+  <link rel="stylesheet" href="/assets/css/base/animations.css" />
+  <link rel="stylesheet" href="/assets/css/layout/grid.css" />
+  <link rel="stylesheet" href="/assets/css/layout/navigation.css" />
+        <link rel="stylesheet" href="/assets/css/layout/navigation/navigation-responsive.css" />
+  <link rel="stylesheet" href="/assets/css/layout/footer.css" />
+  <link rel="stylesheet" href="/assets/css/components/sidebar.css" />
+  <link rel="stylesheet" href="/assets/css/components/icons.css" />
+  <link rel="stylesheet" href="/assets/css/components/cookie-consent.css" />
+  <link rel="stylesheet" href="/assets/css/components/buttons.css" />
+  <link rel="stylesheet" href="/assets/css/components/badges.css" />
+  <link rel="stylesheet" href="/assets/css/components/loading.css" />
+  <link rel="stylesheet" href="/assets/css/components/toasts.css" />
+  <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/pages/places.css" />
+
+  <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
+</head>
+<body data-category="map-labels">
+  <header class="sr-only">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <h1 id="page-h1">Map Labels</h1>
+  </header>
+
+  <div class="sidebar-backdrop" hidden></div>
+  <button class="sidebar__toggle" id="sidebar-toggle" aria-expanded="true" aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-menu"></use></svg>
+  </button>
+  <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+    <ul class="sidebar__nav">
+      <li class="nav-item nav-item--home"><a href="/">The Jesus Website</a></li>
+      <li class="nav-item"><a href="/evidence/">Evidence</a></li>
+      <li class="nav-item"><a href="/evidence/search.html">Search</a></li>
+      <li class="nav-item"><a href="/evidence/arbor.html">Arbor Diagram</a></li>
+      <li class="nav-item"><a href="/evidence/timeline/">Timeline</a></li>
+      <li class="nav-item"><a href="/evidence/maps/">Maps</a></li>
+      <li class="nav-item"><a href="/contextual-essays/">Context</a></li>
+      <li class="nav-item"><a href="/debate/">Debate</a></li>
+      <li class="nav-item"><a href="/resources/">Resources</a></li>
+      <li class="nav-item"><a href="/news-and-blog/">News</a></li>
+      <li class="nav-item"><a href="/about.html">About</a></li>
+      <li class="nav-item nav-item--admin">
+          <a href="/admin/">Admin</a>
+      </li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <div class="container">
+      <section class="resources-header places-header">
+        <h2 id="resources-title">Map Labels</h2>
+        <p>The names written on the maps: regions, waters, hills and towns. For places with their own record, see <a href="/resources/places.html">Places</a>.</p>
+      </section>
+
+      <form class="places-filter" id="map-labels-filter" aria-label="Filter map labels">
+        <span class="places-filter__phrase">
+          <label for="map-labels-mode">Show me</label>
+          <select class="places-filter__control" id="map-labels-mode" name="mode">
+            <option value="all">all map labels</option>
+            <option value="map">labels on a map</option>
+            <option value="pleiades">labels with a Pleiades number</option>
+            <option value="no-pleiades">labels with no Pleiades number</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase" id="map-labels-map-field" hidden>
+          <label for="map-labels-map">of<span class="sr-only"> the map</span></label>
+          <select class="places-filter__control" id="map-labels-map" name="map">
+            <option value="roman-empire">the Roman Empire</option>
+            <option value="levant">the Levant</option>
+            <option value="judea">Judea</option>
+            <option value="galilee">Galilee</option>
+            <option value="jerusalem">Jerusalem</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase" id="map-labels-number-field" hidden>
+          <label for="map-labels-number-prefix"><span class="sr-only">Pleiades number </span>starting with</label>
+          <input class="places-filter__control places-filter__control--number" id="map-labels-number-prefix" name="pleiades-prefix" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+        </span>
+      </form>
+
+      <p class="places-result-count" id="map-labels-result-count" role="status" aria-live="polite" hidden></p>
+
+      <div class="places-table-wrap" id="map-labels-table-wrap" hidden>
+        <table class="places-table">
+          <caption class="sr-only">Map labels, their Bible and 1st-century names, Pleiades numbers and maps</caption>
+          <thead>
+            <tr>
+              <th scope="col">Popular / Modern name</th>
+              <th scope="col">Bible name</th>
+              <th scope="col">1st-century name</th>
+              <th scope="col">Pleiades number</th>
+              <th scope="col">Map</th>
+            </tr>
+          </thead>
+          <tbody id="map-labels-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="loading" id="loading-state" role="status" hidden>
+        <svg viewBox="0 0 24 24" class="loading__spinner" width="24" height="24" aria-hidden="true">
+          <use href="/assets/images/feather-sprite.svg#icon-loader"></use>
+        </svg>
+        <span class="loading__text">Loading map labels…</span>
+      </div>
+
+      <div class="empty-state" id="empty-state" role="status" hidden>
+        <p class="empty-state__message">No map labels listed yet.</p>
+      </div>
+
+      <div class="error-state" id="error-state" role="alert" hidden>
+        <p class="error-state__message">Failed to load map labels.</p>
+        <button class="btn btn--secondary" id="retry-load">Try again</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer__left">
+      <img src="/assets/images/favicon-64.png" alt="" width="20" height="20" />
+      <p>
+          © <span id="footer-year"></span> The Jesus Website. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC</a>.
+      </p>
+    </div>
+    <div class="footer__right">
+      <button class="btn btn--ghost btn--ghost--footer" data-action="print" aria-label="Print page">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-printer"></use></svg>
+        Print
+      </button>
+      <button class="btn btn--ghost btn--ghost--footer" data-action="copy-contents" aria-label="Copy page contents">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-copy"></use></svg>
+        Copy Contents
+      </button>
+      <button class="btn btn--ghost btn--ghost--footer" data-action="copy-url" aria-label="Copy page URL">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-link"></use></svg>
+        Copy URL
+      </button>
+    </div>
+  </footer>
+
+  <!-- map-labels.js owns these filter and table ids; a mismatch leaves the table empty. -->
+  <script type="module" src="/assets/js/map-labels.js" defer></script>
+  <script type="module" src="/assets/js/main.js" defer></script>
+  <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
+</body>
+</html>

@@ -1,52 +1,37 @@
+// Smoke test of assets/js/places.js against a fake DOM.
+
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterPlaces } from "../places.js";
 
-const records = [
-  {
-    resource_title: "Capernaum",
-    pleiades_number: "678460",
-    map_keys: "galilee,levant",
-  },
-  {
-    resource_title: "Jerusalem",
-    pleiades_number: "678420",
-    map_keys: "judea,jerusalem",
-  },
-  {
-    resource_title: "Bethsaida",
-    pleiades_number: null,
-    map_keys: "galilee",
-  },
-];
-
-test("filterPlaces imports and returns every record in All mode", () => {
-  assert.deepEqual(filterPlaces(records), records);
+const element = (tag) => ({
+  tag,
+  children: [],
+  textContent: "",
+  append(...nodes) { this.children.push(...nodes); },
+  appendChild(node) { this.children.push(node); return node; },
 });
 
-test("Map mode returns only records containing the selected map key", () => {
+// No readyState: the module's page start then waits for an event that never fires.
+globalThis.document = { createElement: element, readyState: "loading", addEventListener() {} };
+const { buildPlaceRow } = await import("../places.js");
+
+test("a place row links its record, its verse and each map of its pin", () => {
+  const [name, verse, maps] = buildPlaceRow({
+    resource_title: "Invented place",
+    record_url: "/evidence/invented-place",
+    primary_verse: "Luke 2:4",
+    map_keys: "judea,galilee",
+  }).children;
+  assert.equal(name.children[0].href, "/evidence/invented-place");
+  assert.equal(verse.children[0].textContent, "Luke 2:4");
+  assert.match(verse.children[0].href, /Luke/);
   assert.deepEqual(
-    filterPlaces(records, { mode: "map", mapKey: "galilee" }).map(
-      (record) => record.resource_title,
-    ),
-    ["Capernaum", "Bethsaida"],
+    maps.children[0].children.map((item) => item.children[0].href),
+    ["/evidence/maps/judea.html", "/evidence/maps/galilee.html"],
   );
 });
 
-test("Pleiades number mode matches a numeric prefix against trailing digits", () => {
-  assert.deepEqual(
-    filterPlaces(records, { mode: "pleiades", pleiadesPrefix: "6784" }).map(
-      (record) => record.resource_title,
-    ),
-    ["Capernaum", "Jerusalem"],
-  );
-});
-
-test("No Pleiades number mode returns records without trailing digits", () => {
-  assert.deepEqual(
-    filterPlaces(records, { mode: "no-pleiades" }).map(
-      (record) => record.resource_title,
-    ),
-    ["Bethsaida"],
-  );
+test("a record with no verse and no pin shows dashes", () => {
+  const [, verse, maps] = buildPlaceRow({ resource_title: "Bare", record_url: "/evidence/bare", map_keys: "" }).children;
+  assert.deepEqual([verse.textContent, maps.textContent], ["—", "—"]);
 });

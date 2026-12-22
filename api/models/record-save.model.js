@@ -32,6 +32,7 @@ const SOURCES = {
     title: "COALESCE(t.manuscript_title, t.manuscript_number)",
   },
   maps: { from: "maps t", title: "t.map_name" },
+  "map-labels": { from: "map_labels t", title: "t.popular_name" },
   "map-pins": { from: "map_pins t", title: "t.label" },
   "arbor-edges": {
     from: "arbor_edges t JOIN evidence a ON a.id = t.source_id JOIN evidence b ON b.id = t.target_id",

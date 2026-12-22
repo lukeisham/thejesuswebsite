@@ -288,6 +288,15 @@ export async function getResources(params) {
 }
 
 /**
+ * The names the map art writes, with their points and maps.
+ *
+ * @returns {Promise<ApiResult>}
+ */
+export async function getMapLabels() {
+  return request("/map-labels");
+}
+
+/**
  * Published manuscripts, oldest to newest with undated entries last.
  *
  * @param {Object} [params]

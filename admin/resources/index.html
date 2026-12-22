@@ -67,6 +67,8 @@
                         }
                         return '<option value="' + k + '.html">' + k + "</option>";
                     }).join("") +
+                    // Not a resource list: map labels have their own table and page.
+                    '<option value="map-labels.html">map labels (names on the maps)</option>' +
                     "</select>";
 
                 const header = document.createElement("div");

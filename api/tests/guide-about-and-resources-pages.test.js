@@ -15,7 +15,7 @@ const SCRIPT = "resources.js";
 
 // Row 2 exception: this list page renders its table and filters from its own script.
 const OWN_SCRIPT_PAGES = {
-  places: "places.html renders the Places table and its filters from places.js",
+  places: "places.html renders the Places table from places.js",
 };
 const PAGE_DIR = "frontend/resources";
 const script = read(`frontend/assets/js/${SCRIPT}`);
@@ -47,15 +47,6 @@ describe(`${GUIDE} row 1: page ids`, () => {
     for (const key of Object.keys(OWN_SCRIPT_PAGES)) {
       assert.ok(keys.includes(key), `The exception ${key} is not a list key. Rule: ${GUIDE}, row 1.`);
       assert.ok(resourcePage(key).includes(`src="/assets/js/${scriptOf(key)}"`), `The exception ${key} has no page that loads its script. Rule: ${GUIDE}, row 1.`);
-      assert.ok(idsLookedUp(read(`frontend/assets/js/${scriptOf(key)}`)).length > 0, `The exception ${key} has a script with no id. Rule: ${GUIDE}, row 1.`);
-    }
-  });
-
-  test("each page with its own script has the ids it looks up", () => {
-    for (const key of Object.keys(OWN_SCRIPT_PAGES)) {
-      const ownScript = read(`frontend/assets/js/${scriptOf(key)}`);
-      const page = resourcePage(key);
-      assert.deepEqual(missingIds(ownScript, page), [], `Rule: ${GUIDE}, row 1.`);
     }
   });
 });

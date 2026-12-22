@@ -39,7 +39,7 @@ function fakeElement(tag) {
   };
 }
 
-async function loadPage(rows, category = "ot-verses") {
+async function loadPage(rows, category = "ot-verses", labels = []) {
   const main = fakeElement("main");
   const find = (id) => main.all().find((c) => c.id === id);
   const calls = [];
@@ -60,7 +60,7 @@ async function loadPage(rows, category = "ot-verses") {
     AdminLayout: { injectSidebar() {} },
     Admin: {
       api: {
-        get: async () => rows,
+        get: async (url) => (url.startsWith("/map-labels") ? labels : rows),
         put: async (url, body) => { calls.push({ method: "put", url, body }); },
         post: async (url, body) => { calls.push({ method: "post", url, body }); return { id: 99 }; },
       },
@@ -86,22 +86,8 @@ async function loadPage(rows, category = "ot-verses") {
     addItem() {
       find("btn-add-item").listeners.click();
     },
-    placeEditor(index = 0) {
-      const row = byClass("draggable-row")[index];
-      return {
-        pleiades: row.querySelector(".res-pleiades-number"),
-        biblical: row.querySelector(".res-biblical-name"),
-        maps: row.querySelectorAll(".res-map-key"),
-        fieldset: row.querySelector(".res-map-keys"),
-      };
-    },
-    setPlaceFields(index, number, selectedKeys) {
-      const controls = this.placeEditor(index);
-      controls.pleiades.value = number;
-      controls.pleiades.listeners.input();
-      controls.maps.forEach((checkbox) => { checkbox.checked = selectedKeys.includes(checkbox.value); });
-      controls.maps[0].listeners.change();
-    },
+    placeRecords: () => byClass("place-record").map((c) => c.textContent),
+    labelStates: () => byClass("place-label-state").map((c) => c.textContent),
     publishAll: () => find("btn-publish-all").listeners.click(),
     spellchecks: () => ({
       title: byClass("res-title")[0].spellcheck,
@@ -162,63 +148,19 @@ test("a paste with no title adds nothing and says why", async () => {
   assert.match(page.error(), /Nothing to add/);
 });
 
-test("Places rows render and save the Pleiades number and exactly five map choices", async () => {
-  const page = await loadPage([{
-    ...saved,
-    resource_title: "Jerusalem",
-    biblical_name: "Zion",
-    pleiades_number: "12345",
-    map_keys: "judea,jerusalem",
-  }], "places");
-  const firstEditor = page.placeEditor();
-  assert.equal(firstEditor.pleiades.value, "12345");
-  assert.equal(firstEditor.pleiades.spellcheck, false);
-  assert.equal(firstEditor.biblical.spellcheck, false);
-  assert.equal(firstEditor.biblical.value, "Zion");
-  assert.deepEqual(firstEditor.maps.map((checkbox) => checkbox.value), [
-    "roman-empire", "levant", "judea", "galilee", "jerusalem",
-  ]);
-  assert.deepEqual(firstEditor.maps.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value), [
-    "judea", "jerusalem",
-  ]);
-  // Each label holds its own box, so that a wrapped row cannot part them.
-  for (const [input, name] of [[firstEditor.biblical, "Biblical name"], [firstEditor.pleiades, "Pleiades number"]]) {
-    assert.equal(input.parent.tag, "label");
-    assert.equal(input.parent.textContent, name);
-    assert.equal(input.parent.attributes.for, input.id);
-  }
-  assert.equal(firstEditor.fieldset.children[0].textContent, "Maps");
-
-  page.setPlaceFields(0, "  67890  ", ["levant", "galilee"]);
-  page.addItem();
-  page.type(1, "New place");
-  page.setPlaceFields(1, "   ", ["roman-empire", "levant"]);
-  await page.saveAll();
-
-  const put = page.calls.find((call) => call.method === "put");
-  const post = page.calls.find((call) => call.method === "post" && call.url === "/resources");
-  assert.equal(put.body.biblical_name, "Zion");
-  assert.equal(post.body.biblical_name, null);
-  assert.equal(put.body.pleiades_number, "67890");
-  assert.equal(put.body.map_keys, "levant,galilee");
-  assert.equal(post.body.pleiades_number, null);
-  assert.equal(post.body.map_keys, "roman-empire,levant");
-});
-
-test("non-Places rows omit Places fields from POST and PUT", async () => {
-  const page = await loadPage([{ ...saved }]);
-  page.addItem();
-  await page.saveAll();
-
-  const saves = page.calls.filter((call) => call.method === "put" || call.url === "/resources");
-  assert.equal(saves.length, 2);
-  saves.forEach((call) => {
-    assert.ok(!("biblical_name" in call.body));
-    assert.ok(!("pleiades_number" in call.body));
-    assert.ok(!("map_keys" in call.body));
-  });
-  assert.equal(page.placeEditor().pleiades, null);
-  assert.deepEqual(page.placeEditor().maps, []);
+test("the Places page lists place records read-only and marks those with no map label", async () => {
+  const page = await loadPage(
+    [
+      { evidence_id: 1, resource_title: "Bethlehem", pleiades_number: null },
+      { evidence_id: 2, resource_title: "Invented spring", pleiades_number: "5" },
+      { evidence_id: 3, resource_title: "Invented hill", pleiades_number: null },
+    ],
+    "places",
+    [{ popular_name: "bethlehem" }, { popular_name: "Other", pleiades_number: "5" }],
+  );
+  assert.deepEqual(page.placeRecords(), ["Bethlehem", "Invented spring", "Invented hill"]);
+  assert.deepEqual(page.labelStates(), ["Yes", "Yes", "No map label"]);
+  assert.deepEqual(page.ids(), []);
 });
 
 test("the browser checks spelling in the prose boxes only", async () => {

@@ -29,7 +29,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `setSEO` | `export` | Site chrome scripts |
 | `renderCreatedEditedLine` | `export` | Public text helpers |
 | `esvPassageUrl` | `export` | Public text helpers |
-| `https://pleiades.stoa.org` | `service` | Outside (the Pleiades gazetteer) |
+| `textValue`, `createLink`, `mapCell`, `startPlaceTable` | `export` | Map labels |
 
 ## 4. Cross-module behaviour
 
@@ -37,7 +37,7 @@ Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Each page that loads `resources.js` has every element id that the script looks up; `frontend/resources/places.html` loads `frontend/assets/js/places.js` and has every id that script looks up | Resource records | A part of the list page stays empty or hidden |
+| 1 | Each page that loads `resources.js` has every element id that the script looks up; `frontend/resources/places.html` loads `frontend/assets/js/places.js`, which lists published place records; its element ids are row 4 of the Map labels guide | Resource records | A part of the list page stays empty or hidden |
 | 2 | Each list key has one page in `frontend/resources/`, named for the key, with the key in `data-category` on its body. `places.html` loads `places.js`, as `manuscripts.html` loads `manuscripts.js` (row 4) | Resource records | A list page shows no resources |
 | 3 | `VALID_LIST_KEYS` and `LIST_KEY_LABELS` in `resources.js` hold the same keys as each other, and those keys are `VALID_LIST_KEYS` in `api/models/resource.model.js` and the `list_key` CHECK minus the legacy `manuscripts` key. That one difference is deliberate: the Manuscripts page is derived, not a manual list | Resource records, Database | A list that the admin fills shows as empty, or its title shows the raw key |
 | 4 | `frontend/resources/manuscripts.html` is the one resource page not rendered by `resources.js`: it loads `frontend/assets/js/manuscripts.js`, holds every element id that script looks up, and its entries carry manuscript entry anchors | Resource records | A manuscript mention lands on a page with no entry to scroll to |

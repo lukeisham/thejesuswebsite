@@ -26,37 +26,6 @@ function isInvalidItemTypeError(error) {
   return error && error.code === ERRORS.INVALID_RESOURCE_ITEM_TYPE.code;
 }
 
-// Place fields are validated against the model's PLACE_MAP_KEYS, the same list
-// that the admin checkboxes and places.js use. A drift lets the API accept a key
-// that no Places filter can select.
-function validatePlaceFields(req, res) {
-  const { biblical_name: name, pleiades_number: number, map_keys: mapKeys } = req.body;
-  if (name !== undefined && name !== null && typeof name !== "string") {
-    sendValidationError(res, "biblical_name", ERRORS.INVALID_BIBLICAL_NAME);
-    return false;
-  }
-
-  if (
-    number !== undefined &&
-    number !== null &&
-    (typeof number !== "string" || !/^\d+$/.test(number))
-  ) {
-    sendValidationError(res, "pleiades_number", ERRORS.INVALID_PLEIADES_NUMBER);
-    return false;
-  }
-
-  if (mapKeys !== undefined && mapKeys !== null && mapKeys !== "") {
-    if (
-      typeof mapKeys !== "string" ||
-      mapKeys.split(",").some((key) => !resourceModel.PLACE_MAP_KEYS.includes(key))
-    ) {
-      sendValidationError(res, "map_keys", ERRORS.INVALID_PLACE_MAP_KEYS);
-      return false;
-    }
-  }
-  return true;
-}
-
 // GET /resources — published resources, optionally narrowed to one list
 // e.g. /resources?list_key=sermons-and-sayings
 router.get("/", (req, res) => {
@@ -112,7 +81,6 @@ router.post("/", requireAuth, (req, res) => {
         fields: ["list_key", "resource_title"].filter((f) => !req.body[f]),
       });
     }
-    if (!validatePlaceFields(req, res)) return;
     if (!isAllowedUrl(req.body.resource_url)) {
       return sendValidationError(res, "resource_url", ERRORS.INVALID_RESOURCE_URL);
     }
@@ -165,7 +133,6 @@ router.put("/:id", requireAuth, (req, res) => {
     const id = parseIdParam(req, res);
     if (id === null) return;
     if (refuseStateChange(req, res)) return;
-    if (!validatePlaceFields(req, res)) return;
     if (!isAllowedUrl(req.body.resource_url)) {
       return sendValidationError(res, "resource_url", ERRORS.INVALID_RESOURCE_URL);
     }

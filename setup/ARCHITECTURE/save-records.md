@@ -25,7 +25,7 @@ Shows the people who edit the site who made and last changed each record, so tha
 | `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
 | `record_saves` | `table` | Database |
 | `Admin`, `Admin.api` | `global` | Admin shell |
-| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `wikipedia_articles`, `collections`, `identifiers`, `mla_sources`, `resources`, `maps`, `map_pins`, `arbor_edges`, `arbor_nodes`, `site_settings`, `pictures` | `table` | Database |
+| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `wikipedia_articles`, `collections`, `identifiers`, `mla_sources`, `resources`, `maps`, `map_pins`, `map_labels`, `arbor_edges`, `arbor_nodes`, `site_settings`, `pictures` | `table` | Database |
 
 ## 4. Cross-module behaviour
 

@@ -17,7 +17,7 @@
 // `pleiadesMatch` is how sure the identification is: "sure" when Pleiades
 // names the same place within 3 km of ours, "likely" when it names it under
 // another name or a nearby point, "doubtful" when Pleiades itself marks it
-// uncertain or gives only a rough point. map-labels.js holds the same for
+// uncertain or gives only a rough point. map-areas.js holds the same for
 // the regions, waters and hills the maps name.
 //
 // A new place on a map needs a row here in the same commit, or the check

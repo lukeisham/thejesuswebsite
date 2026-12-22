@@ -581,6 +581,42 @@ const CATEGORY_1 = {
     detail: "The map_keys field must be a comma-separated list of canonical map keys or empty. The context field names the field.",
     severity: "error",
   },
+
+  NOT_A_PLACE_RECORD: {
+    code: "E-INPUT-063",
+    category: 1,
+    httpStatus: 400,
+    message: "Only a place record can be pinned.",
+    detail: "The evidence record's gospel_category is not places.",
+    severity: "error",
+  },
+
+  MISSING_MAP_LABEL_NAME: {
+    code: "E-INPUT-064",
+    category: 1,
+    httpStatus: 400,
+    message: "A map label must have a popular name.",
+    detail: "popular_name was empty or null.",
+    severity: "error",
+  },
+
+  DUPLICATE_MAP_LABEL_NAME: {
+    code: "E-INPUT-065",
+    category: 1,
+    httpStatus: 400,
+    message: "Another map label already has that name.",
+    detail: "popular_name is unique without regard to case.",
+    severity: "error",
+  },
+
+  FIXED_MAP_LABEL_FIELD: {
+    code: "E-INPUT-066",
+    category: 1,
+    httpStatus: 400,
+    message: "That field of a map label cannot be changed.",
+    detail: "Position, certainty and maps follow the map art. The context field names the field.",
+    severity: "error",
+  },
 };
 
 // ── Category 2: Transformation Boundaries (Data Processing) ─────────────────

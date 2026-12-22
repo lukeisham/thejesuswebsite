@@ -470,9 +470,9 @@ describe("resources routes: PUT clears a field sent as null", () => {
   });
 });
 
-// ── Routes: place fields ─────────────────────────────────────────────────────
+// ── Routes: manual Places rows are refused ───────────────────────────────────
 
-describe("resources routes: place fields", () => {
+describe("resources routes: manual Places refusal", () => {
   let app;
   beforeEach(() => {
     clearResources();
@@ -481,55 +481,23 @@ describe("resources routes: place fields", () => {
     app.use("/resources", require("../routes/resources"));
   });
 
-  test("POST /resources rejects a Pleiades number that is not digits", async () => {
+  test("POST /resources to the places list is refused", async () => {
     const res = await makeRequest(app, "POST", "/resources", {
       cookie: authCookie(),
-      body: {
-        list_key: "places",
-        resource_title: "Bad number",
-        pleiades_number: "abc",
-      },
+      body: { list_key: "places", resource_title: "Invented place" },
     });
     assert.equal(res.status, 400);
-    assert.equal(res.body.error.context.field, "pleiades_number");
+    assert.equal(res.body.error.context.field, "list_key");
   });
 
-  test("PUT /resources/:id rejects a biblical name that is not text", async () => {
-    const item = seedResource({ list_key: "places" });
+  test("PUT /resources/:id cannot move a row into the places list", async () => {
+    const item = seedResource();
     const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
       cookie: authCookie(),
-      body: { biblical_name: 7 },
+      body: { list_key: "places" },
     });
     assert.equal(res.status, 400);
-    assert.equal(res.body.error.context.field, "biblical_name");
-  });
-
-  test("PUT /resources/:id rejects an unknown map key", async () => {
-    const item = seedResource({ list_key: "places" });
-    const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
-      cookie: authCookie(),
-      body: { map_keys: "judea,unknown-map" },
-    });
-    assert.equal(res.status, 400);
-    assert.equal(res.body.error.context.field, "map_keys");
-  });
-
-  test("GET /resources?list_key=places returns the place fields", async () => {
-    resourceModel.create({
-      list_key: "places",
-      resource_title: "Capernaum",
-      biblical_name: "Kfar Nahum",
-      pleiades_number: "678460",
-      map_keys: "galilee,levant",
-      published_draft: 1,
-    });
-
-    const res = await makeRequest(app, "GET", "/resources?list_key=places");
-    assert.equal(res.status, 200);
-    const row = res.body.find((item) => item.resource_title === "Capernaum");
-    assert.equal(row.biblical_name, "Kfar Nahum");
-    assert.equal(row.pleiades_number, "678460");
-    assert.equal(row.map_keys, "galilee,levant");
+    assert.equal(res.body.error.context.field, "list_key");
   });
 });
 

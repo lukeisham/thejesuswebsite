@@ -64,6 +64,7 @@ app.use("/historiography", publicReadLimit, require("./routes/historiography"));
 app.use("/responses", publicReadLimit, require("./routes/responses"));
 app.use("/wikipedia", publicReadLimit, require("./routes/wikipedia"));
 app.use("/maps", publicReadLimit, require("./routes/maps"));
+app.use("/map-labels", publicReadLimit, require("./routes/map-labels"));
 app.use("/blog-posts", publicReadLimit, require("./routes/blog-posts"));
 app.use("/news-articles", publicReadLimit, require("./routes/news-articles"));
 app.use("/collections", publicReadLimit, require("./routes/collections"));
