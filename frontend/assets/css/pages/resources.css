@@ -160,6 +160,52 @@
   background: var(--bg-surface-alt);
 }
 
+/* Name Colour by Type
+   ------------------------------------------------------------------------- */
+
+.manuscript-item--codex {
+  --manuscript-ink: var(--manuscript-codex);
+}
+
+.manuscript-item--dead-sea-scroll {
+  --manuscript-ink: var(--manuscript-scroll);
+}
+
+.manuscript-item--papyrus {
+  --manuscript-ink: var(--manuscript-papyrus);
+}
+
+.manuscript-name__text {
+  display: inline-block;
+  color: var(--manuscript-ink, inherit);
+}
+
+/* The gilt sweep clips a gradient to the letters, which are then transparent.
+   Screen only, and not in forced colours: where backgrounds are dropped, as in
+   print, transparent letters would vanish. */
+@media screen and (forced-colors: none) {
+  .manuscript-item:is([class*="--codex"], [class*="--dead-sea-scroll"], [class*="--papyrus"])
+    .manuscript-name__text {
+    background: linear-gradient(
+        100deg,
+        var(--manuscript-ink) 40%,
+        var(--manuscript-gilt) 50%,
+        var(--manuscript-ink) 60%
+      )
+      100% 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* The transition sits on hover only, so the light passes once and does
+     not run back when the pointer leaves. */
+  .manuscript-item:hover .manuscript-name__text {
+    background-position: 0 0;
+    transition: background-position var(--duration-gilt) var(--ease-out);
+  }
+}
+
 .manuscript-meta {
   font-size: var(--text-small);
   color: var(--text-muted);

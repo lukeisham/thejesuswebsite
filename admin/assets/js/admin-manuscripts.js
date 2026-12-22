@@ -212,6 +212,7 @@ function buildPayload(values) {
     date_end_year: endYear,
     location: trimmedOrNull(values.location),
     description: trimmedOrNull(values.description),
+    type: trimmedOrNull(values.type),
     links: cleanLinks(values.links),
   };
 }
@@ -538,6 +539,7 @@ function collectValues() {
     date_end_era: els.dateEndEra.value,
     location: els.location.value,
     description: els.description.value,
+    type: els.type.value,
     links: webpageRows,
   };
 }
@@ -677,6 +679,7 @@ function openEditor(item) {
   els.dateEndEra.value = end.era;
   els.location.value = (item && item.location) || "";
   els.description.value = (item && item.description) || "";
+  els.type.value = (item && item.type) || "";
 
   webpageRows = item && item.links && item.links.length
     ? item.links.map(function (link) {
@@ -830,6 +833,7 @@ AdminManuscripts.init = async function () {
     dateEndEra: document.getElementById("ms-date-end-era"),
     location: document.getElementById("ms-location"),
     description: document.getElementById("ms-description"),
+    type: document.getElementById("ms-type"),
     webpages: document.getElementById("ms-webpages"),
     preview: document.getElementById("ms-preview"),
     save: document.getElementById("btn-save-manuscript"),

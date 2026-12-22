@@ -103,7 +103,7 @@ describe("GET /manuscripts", () => {
     );
     assert.deepStrictEqual(Object.keys(result.body.items[0]).sort(), [
       "common_name", "date_display", "date_end_year", "date_start_year",
-      "description", "id", "links", "location", "technical_name",
+      "description", "id", "links", "location", "technical_name", "type",
     ]);
     assert.deepStrictEqual(result.body.items[0].links, [
       { label: "Webpage", url: "https://example.com/early" },
@@ -313,5 +313,27 @@ describe("manuscripts validation", () => {
       headers: { Cookie: adminCookie() },
     });
     assert.equal(removed.status, 404);
+  });
+});
+
+describe("manuscript type", () => {
+  const save = (type) =>
+    request(createApp(), {
+      method: "POST",
+      path: "/manuscripts",
+      headers: { Cookie: adminCookie() },
+      body: { technical_name: "T9", type },
+    });
+
+  test("a listed type is stored", async () => {
+    const result = await save("papyrus");
+    assert.equal(result.status, 201);
+    assert.equal(result.body.type, "papyrus");
+  });
+
+  test("an unlisted type returns 400 naming type", async () => {
+    const result = await save("vellum");
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error.context.field, "type");
   });
 });

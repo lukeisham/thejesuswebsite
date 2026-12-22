@@ -55,6 +55,15 @@ describe("manuscript row building", () => {
     assert.ok(!html.includes("manuscript-technical"), html);
   });
 
+  test("a listed type adds its class, and any other adds none", () => {
+    const typed = buildManuscriptItemHtml({ ...entry, type: "codex" }, 1);
+    assert.ok(typed.includes("manuscript-item--codex"), typed);
+    for (const type of [null, "vellum"]) {
+      const html = buildManuscriptItemHtml({ ...entry, type }, 1);
+      assert.ok(!/manuscript-item--(codex|dead|papyrus|vellum)/.test(html), html);
+    }
+  });
+
   test("webpage links are labelled, external and carry rel", () => {
     const html = buildManuscriptItemHtml(entry, 1);
     assert.ok(

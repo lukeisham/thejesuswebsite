@@ -19,6 +19,7 @@ Defined in `frontend/assets/css/base/variables.css`.
 | `--duration-fast` | 150ms | Hover states, button feedback, zoom buttons, tooltips |
 | `--duration-base` | 250ms | Sidebar, toasts in, collapsible panels |
 | `--duration-slow` | 400ms | Skeleton → content fade |
+| `--duration-gilt` | 700ms | The gilt light across a manuscript name |
 | `--duration-spin` | 1s | Loading spinners |
 | `--duration-shimmer` | 1.5s | Skeleton shimmer |
 | `--ease-out` | `cubic-bezier(0.25, 0.46, 0.45, 0.94)` | Elements entering |
@@ -34,6 +35,7 @@ Every time value in a `transition`, `transition-duration`, `animation` or `anima
 |---|---|
 | Card hover | `translateY(-2px)` and `--shadow-card-hover`, `--duration-fast` / `--ease-out` |
 | Button hover | `translateY(-1px)` |
+| Manuscript entry hover | A gilt light passes once through the name, `--duration-gilt` / `--ease-out`. It does not run back (§1.8) |
 | Modal | Opens with the `fade-in-scale` keyframe (opacity `0 → 1`, scale `0.97 → 1`) over `--duration-base` |
 | Skeleton → content | `fade-in` over `--duration-slow`. The skeleton itself shimmers for `--duration-shimmer` |
 | Toast | Slides up `12px` while fading in (`--duration-base`). Fades out over `--duration-fast` |

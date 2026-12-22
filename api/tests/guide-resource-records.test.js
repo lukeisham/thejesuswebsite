@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3, 5 to 8 and 10).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3, 5 to 8, 10 and 11).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -190,4 +190,39 @@ describe(`${GUIDE} rows 6 to 8: manuscripts registry`, () => {
     const publish = readMs("api/routes/publish.js").replaceAll("manuscripts", "manual-list");
     assert.ok(!manualRefused(readMs("api/models/resource.model.js"), readMs("api/routes/resources.js"), publish));
   });
+});
+
+// ── Row 11 ───────────────────────────────────────────────────────────────────
+
+const typeSources = {
+  schema,
+  model: read("api/models/manuscripts.model.js"),
+  editor: read("admin/manuscripts/index.html"),
+  page: read("frontend/assets/js/manuscripts.js"),
+  styles: read("frontend/assets/css/pages/resources.css"),
+};
+
+const typesAgree = ({ schema: s, model, editor, page, styles }) => {
+  const stored = found(block(s, /manuscript_type IN \(([^)]*)\)/), /'([\w-]+)'/g);
+  const select = block(editor, /<select[^>]*id="ms-type"[^>]*>([\s\S]*?)<\/select>/);
+  const classes = block(page, /const TYPE_CLASSES = new Map\(\[([\s\S]*?)\]\);/);
+  return (
+    same(found(block(model, /const MANUSCRIPT_TYPES = \[([^\]]*)\]/), /"([\w-]+)"/g), stored) &&
+    same(found(select, /value="([\w-]+)"/g), stored) &&
+    same(found(classes, /\["([\w-]+)",/g), stored) &&
+    stored.every((type) => styles.includes(`.manuscript-item--${type} {`))
+  );
+};
+
+describe(`${GUIDE} row 11: manuscript types`, () => {
+  test("schema, model, editor, page and styles name the same types", () => {
+    assert.ok(typesAgree(typeSources), `The manuscript types differ. Rule: ${GUIDE}, row 11.`);
+  });
+
+  for (const name of Object.keys(typeSources)) {
+    test(`a renamed type in ${name} is rejected`, () => {
+      const broken = typeSources[name].replace(/(['"-])papyrus\b/, "$1vellum");
+      assert.ok(!typesAgree({ ...typeSources, [name]: broken }));
+    });
+  }
 });

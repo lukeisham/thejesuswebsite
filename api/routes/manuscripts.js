@@ -11,7 +11,7 @@ const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/
 
 const router = express.Router();
 
-const TEXT_FIELDS = ["common_name", "technical_name", "location", "date_display", "description"];
+const TEXT_FIELDS = ["common_name", "technical_name", "location", "date_display", "description", "type"];
 
 // Trimmed text, or null when absent or blank, so a blank name is no name.
 function cleanText(value) {
@@ -39,6 +39,7 @@ function validateManuscript(body) {
     location: cleanText(body.location),
     date_display: cleanText(body.date_display),
     description: cleanText(body.description),
+    type: cleanText(body.type),
     date_start_year: body.date_start_year ?? null,
     date_end_year: body.date_end_year ?? null,
     links: body.links ?? [],
@@ -46,6 +47,10 @@ function validateManuscript(body) {
 
   if (!data.common_name && !data.technical_name) {
     return { field: "common_name", error: ERRORS.MISSING_BODY_FIELD };
+  }
+
+  if (data.type !== null && !manuscriptsModel.MANUSCRIPT_TYPES.includes(data.type)) {
+    return { field: "type", error: ERRORS.INVALID_BODY_FIELD };
   }
 
   // Date is all-or-nothing: display text and start year together, end year

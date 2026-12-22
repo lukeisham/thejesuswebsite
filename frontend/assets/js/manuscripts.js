@@ -27,6 +27,14 @@ const SENTINEL_ID = "scroll-sentinel";
 const RETRY_ID = "retry-load";
 const NOT_FOUND_ID = "manuscript-not-found";
 
+// Each type has a name colour in pages/resources.css. An unknown or empty
+// type takes no class, so the name keeps the ordinary title colour.
+const TYPE_CLASSES = new Map([
+  ["codex", " manuscript-item--codex"],
+  ["dead-sea-scroll", " manuscript-item--dead-sea-scroll"],
+  ["papyrus", " manuscript-item--papyrus"],
+]);
+
 // ─── Pure row building (exported for tests) ─────────────────────────────────
 
 function text(value) {
@@ -143,13 +151,13 @@ export function buildManuscriptItemHtml(item, ordinal) {
     id="${manuscriptEntryId(item)}"
     class="resource-item manuscript-item${primary
       ? " manuscript-item--clickable"
-      : ""}"
+      : ""}${TYPE_CLASSES.get(item.type) ?? ""}"
     ${primary ? html`data-primary-url="${primary}"` : ""}
   >
     <span class="resource-ordinal">${ordinal}</span>
     <div class="resource-content">
       <div class="resource-title manuscript-name">
-        ${manuscriptDisplayName(item)}
+        <span class="manuscript-name__text">${manuscriptDisplayName(item)}</span>
       </div>
       <p class="manuscript-meta">${formatManuscriptMeta(item)}</p>
       ${descriptionHTML}${linksHTML}

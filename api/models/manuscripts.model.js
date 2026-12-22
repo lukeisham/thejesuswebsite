@@ -45,7 +45,8 @@ const PUBLIC_COLUMNS = `id, manuscript_title AS common_name,
   manuscript_date_start_year AS date_start_year,
   manuscript_date_end_year AS date_end_year,
   manuscript_location AS location,
-  manuscript_description AS description`;
+  manuscript_description AS description,
+  manuscript_type AS type`;
 
 const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, published_draft,
   ${LINKED_COUNT} AS linked_count, ${MENTION_COUNT} AS mention_count`;
@@ -68,6 +69,10 @@ const ADMIN_FILTERS = {
 };
 
 const DEFAULT_LIMIT = 30;
+
+// The CHECK on identifiers.manuscript_type in database/schema.sql holds the
+// same values; the route refuses any other before it reaches the database.
+const MANUSCRIPT_TYPES = ["codex", "dead-sea-scroll", "papyrus"];
 
 /**
  * The duplicate-check key for a technical name: trimmed, inner whitespace
@@ -214,6 +219,7 @@ function manuscriptRow(data) {
     manuscript_date_start_year: data.date_start_year ?? null,
     manuscript_date_end_year: data.date_end_year ?? null,
     manuscript_description: data.description ?? null,
+    manuscript_type: data.type ?? null,
     manuscript_number_key: normalizeTechnicalName(data.technical_name),
   };
 }
@@ -292,6 +298,7 @@ module.exports = {
   BODY_SOURCES,
   JUNCTION_TABLES,
   ADMIN_FILTERS,
+  MANUSCRIPT_TYPES,
   normalizeTechnicalName,
   isManuscript,
   getPublishedManuscripts,

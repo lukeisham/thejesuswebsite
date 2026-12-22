@@ -158,7 +158,8 @@ All endpoints are GET-only public reads. Append the path to
   1st-century names, latitude, longitude, Pleiades number and maps.
 - `GET /api/manuscripts` — Published manuscripts oldest to newest
   (undated last), with common name, technical name, date, location,
-  description and webpage links. `?page=&limit=` returns
+  description, webpage links and `type` (`codex`, `dead-sea-scroll`,
+  `papyrus` or null). `?page=&limit=` returns
   `{items, total, page, limit, totalPages}`.
 
 ### Identifiers

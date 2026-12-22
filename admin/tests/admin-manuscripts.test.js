@@ -84,6 +84,7 @@ function editorEls(values = {}) {
     dateEndEra: field(values.date_end_era || "AD"),
     location: field(values.location),
     description: field(values.description),
+    type: field(values.type),
     preview: { textContent: "" },
     save: {},
     publish: {},
@@ -257,11 +258,13 @@ describe("save and publish", () => {
       date_end_era: "AD",
       location: "(British Library, London, England)",
       description: "",
+      type: "papyrus",
       links: [],
     });
     assert.ok(!("published_draft" in payload));
     assert.equal(payload.date_start_year, 125);
     assert.equal(payload.description, null);
+    assert.equal(payload.type, "papyrus");
   });
 
   test("a new manuscript saves as one atomic draft, then publish is separate", async () => {
