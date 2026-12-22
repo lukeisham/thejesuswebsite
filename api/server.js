@@ -28,10 +28,9 @@ app.use(require("./middleware/security-headers"));
 app.use(require("./services/record-saves"));
 
 // The picture routers mount BEFORE the global body limit: the upload route
-// reads a raw binary body up to its own 5 MB cap (8 MB for the legacy
-// base64 shape), and the pictures route carries its own JSON parser. If
-// mounted after express.json({ limit: "1mb" }) below, the global parser
-// would reject a picture the upload route accepts.
+// reads a raw binary body up to its own 5 MB cap, and the pictures route
+// carries its own JSON parser. If mounted after express.json({ limit: "1mb" })
+// below, the global parser would reject a picture the upload route accepts.
 app.use("/uploads", require("./routes/uploads"));
 app.use("/pictures", require("./routes/pictures"));
 

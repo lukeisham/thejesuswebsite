@@ -60,10 +60,11 @@ beforeEach(() => {
   auth.clearSessions();
 });
 
-async function call(method, path, { as, body } = {}) {
-  const headers = { "content-type": "application/json" };
+async function call(method, path, { as, body, raw, contentType = "application/json" } = {}) {
+  const headers = { "content-type": contentType };
   if (as) headers.cookie = `${auth.SESSION_COOKIE}=${auth.createSession(as)}`;
-  const res = await fetch(baseUrl + path, { method, headers, body: body && JSON.stringify(body) });
+  const payload = raw ?? (body && JSON.stringify(body));
+  const res = await fetch(baseUrl + path, { method, headers, body: payload });
   const text = await res.text();
   return { status: res.status, body: text && res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text };
 }
@@ -193,7 +194,8 @@ test("a picture upload, metadata save and delete are recorded", async () => {
     .toBuffer();
   const uploaded = await call("POST", "/uploads", {
     as: "mary",
-    body: { filename: "dot.png", data: png.toString("base64") },
+    raw: png,
+    contentType: "image/png",
   });
   assert.equal(uploaded.status, 201);
   const pictureId = uploaded.body.id;

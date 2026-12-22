@@ -84,6 +84,28 @@ describe("check-pictures audit and check", () => {
     assert.equal(check.exitCode, 1);
   });
 
+  test("a registered picture no usage names is reported, and no mode removes it", async () => {
+    await writePicture("/uploads/2026/01/replaced.jpg");
+    const picture = pictureModel.createPicture(
+      { image_path: "/uploads/2026/01/replaced.jpg", alt: "Alt", content_hash: "replaced" },
+      db,
+    );
+
+    const audit = await run("audit");
+    assert.deepEqual(audit.findings.unused_pictures, [
+      { id: picture.id, path: "/uploads/2026/01/replaced.jpg" },
+    ]);
+    assert.deepEqual(audit.findings.orphan_files, []);
+
+    const check = await run("check");
+    assert.equal(check.counts.unused_pictures, 1);
+    assert.equal(check.exitCode, 0);
+
+    await run("apply", { approved: true });
+    assert.ok(exists("/uploads/2026/01/replaced.jpg"));
+    assert.ok(pictureModel.getPicture(picture.id, db));
+  });
+
   // The uploads folder is kept in git by a placeholder, which no record names.
   test("a dot file is not an upload: it is never an orphan and apply keeps it", async () => {
     writeFile("/uploads/.gitkeep", "");
@@ -259,5 +281,32 @@ describe("check-pictures writing modes", () => {
 
     const second = await run("regenerate-derivatives", { approved: true });
     assert.equal(second.changed.regenerated.length, 0);
+  });
+
+  test("regenerate cuts a 720 px display copy from a tall legacy main copy, leaving the main file unchanged", async () => {
+    await writePicture("/uploads/2026/01/tall.jpg", 800, 1600);
+    await writePicture("/uploads/2026/01/tall_thumb.jpg", 40, 80);
+    const picture = pictureModel.createPicture(
+      {
+        image_path: "/uploads/2026/01/tall.jpg",
+        thumb_path: "/uploads/2026/01/tall_thumb.jpg",
+        width: 800,
+        height: 1600,
+        alt: "Alt",
+        content_hash: "tall",
+      },
+      db,
+    );
+    const mainBytes = fs.readFileSync(path.join(uploadsRoot, "2026/01/tall.jpg"));
+
+    const report = await run("regenerate-derivatives", { approved: true });
+    assert.deepEqual(report.changed.failed, []);
+    assert.equal(report.changed.regenerated.length, 1);
+    const after = pictureModel.getPicture(picture.id, db);
+    assert.equal(after.display_path, "/uploads/2026/01/tall_720.jpg");
+    const copy = await sharp(path.join(uploadsRoot, "2026/01/tall_720.jpg")).metadata();
+    assert.equal(copy.width, 720);
+    assert.deepEqual(fs.readFileSync(path.join(uploadsRoot, "2026/01/tall.jpg")), mainBytes);
+    assert.equal(after.image_path, "/uploads/2026/01/tall.jpg");
   });
 });

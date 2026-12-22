@@ -107,16 +107,6 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
-  INVALID_BASE64: {
-    code: "E-INPUT-010",
-    category: 1,
-    httpStatus: 400,
-    message: "The provided data is not valid base64.",
-    detail:
-      "A field expected to contain base64-encoded data failed validation.",
-    severity: "error",
-  },
-
   // ── Search / passage ───────────────────────────────────────────────────────
 
   INVALID_PASSAGE_FORMAT: {

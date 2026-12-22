@@ -9,10 +9,13 @@
 // alt, caption and credit from the usages that hold them. --apply
 // removes orphan files and stamps pictureId into document bodies.
 // --regenerate-derivatives rebuilds missing thumbnail and display copies
-// from the stored main copy. The three writing modes refuse without
-// --approved, which stands for the audit report being approved first;
-// --dry-run reports what a writing mode would do and writes nothing.
-// Every mode prints its counts before it writes.
+// from the stored main copy; a display copy is cut from that copy itself,
+// so a tall picture keeps its width. A registered picture that no usage
+// names is reported as unused_pictures, a warning: no mode removes it,
+// because --apply removes only orphan_files. The three writing modes
+// refuse without --approved, which stands for the audit report being
+// approved first; --dry-run reports what a writing mode would do and
+// writes nothing. Every mode prints its counts before it writes.
 //
 // External and /assets/ references are listed, never registered. A body
 // the usage scan cannot read blocks orphan cleanup, because it might
@@ -31,7 +34,7 @@ const fs = require("fs");
 const path = require("path");
 const pictureModel = require("../models/picture.model");
 const { intakeImage, removeStoredImage } = require("../lib/image-intake");
-const { DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
+const { createDisplayCopy, DISPLAY_COPY_WIDTH } = require("../lib/image-display-copy");
 
 let sharp;
 try {
@@ -78,6 +81,23 @@ function isExternalReference(value) {
 
 function isRasterPath(value) {
   return /\.(jpe?g|png|gif|webp)$/i.test(String(value).split(/[?#]/)[0]);
+}
+
+/**
+ * True when no usage names the picture by any of its stored paths or by
+ * its registry id. Report-only: a picture a body cannot be read for is
+ * still reported, so the warning can be wrong but never hides a use.
+ *
+ * @param {object} picture - A registry row.
+ * @param {Set<string>} usedPaths - Every path a usage names.
+ * @param {Set<number>} usedPictureIds - Every picture_id a usage names.
+ * @returns {boolean}
+ */
+function isUnusedPicture(picture, usedPaths, usedPictureIds) {
+  if (usedPictureIds.has(picture.id)) return false;
+  return ![picture.image_path, picture.thumb_path, picture.display_path].some(
+    (storedPath) => storedPath && usedPaths.has(storedPath),
+  );
 }
 
 function fileFor(uploadsRoot, storedPath) {
@@ -229,7 +249,9 @@ function collect(database, uploadsRoot) {
     duplicate_content_hashes: [],
     unreadable_bodies: usages.filter((usage) => usage.unreadable),
     invalid_registry_rows: [],
+    unused_pictures: [],
   };
+  const usedPictureIds = new Set(usages.map((usage) => usage.picture_id).filter(Number.isInteger));
 
   for (const picture of pictures) {
     for (const kind of ["image_path", "thumb_path", "display_path"]) {
@@ -237,6 +259,9 @@ function collect(database, uploadsRoot) {
       if (stored && isStoredPath(stored) && !fileSet.has(stored)) {
         findings.missing_registry_files.push({ id: picture.id, field: kind, path: stored });
       }
+    }
+    if (isUnusedPicture(picture, usedPaths, usedPictureIds)) {
+      findings.unused_pictures.push({ id: picture.id, path: picture.image_path });
     }
     if (!isStoredPath(picture.image_path) || !isRasterPath(picture.image_path)) {
       findings.invalid_registry_rows.push({
@@ -333,6 +358,7 @@ const WARNING_RULES = [
   "thumbnail_alt_gaps",
   "duplicate_content_hashes",
   "external_references",
+  "unused_pictures",
 ];
 
 function countsOf(findings) {
@@ -509,7 +535,82 @@ function stampPictureIds(database, pictures, dryRun) {
   return stamped;
 }
 
-/** Rebuild missing derivatives from each stored main copy. */
+/** The stored path of a derivative: the main path with a suffix before its extension. */
+function derivativePath(storedPath, suffix) {
+  return storedPath.replace(/(\.[^.]+)$/, `${suffix}$1`);
+}
+
+/**
+ * Thumbnail for a picture that has none, cut by intake from the stored main
+ * copy. Intake also writes a new main copy and a display copy; both are
+ * removed again, because the registry keeps the existing main path and the
+ * display copy is cut by makeDisplayCopy.
+ *
+ * @returns {Promise<{path?: string, reason?: string}>}
+ */
+async function makeThumbnail(uploadsRoot, mainPath, dryRun) {
+  if (dryRun) return { path: derivativePath(mainPath, "_thumb") };
+  const stored = await intakeImage(fs.readFileSync(fileFor(uploadsRoot, mainPath)), { uploadsRoot });
+  removeStoredImage([stored.image_path, stored.display_path], { uploadsRoot });
+  if (!stored.thumb_path) return { reason: "thumbnail could not be made (Sharp missing or resize failed)" };
+  return { path: stored.thumb_path };
+}
+
+/**
+ * Display copy of raw main-copy bytes, or the reason none can be made.
+ * EXIF rotation is applied first, because createDisplayCopy expects it
+ * already applied; the rotated width can differ from the registered width.
+ *
+ * @returns {Promise<{buffer: Buffer|null, reason: string|null}>}
+ */
+async function cutDisplayCopy(raw, ext) {
+  const { orientation } = await sharp(raw).metadata();
+  const upright = orientation > 1 ? await sharp(raw).rotate().toBuffer() : raw;
+  const { width } = await sharp(upright).metadata();
+  if (!width || width <= DISPLAY_COPY_WIDTH) {
+    return { buffer: null, reason: `width ${width} after rotation is not over ${DISPLAY_COPY_WIDTH}` };
+  }
+  const copy = await createDisplayCopy(upright, ext);
+  if (!copy) return { buffer: null, reason: "the display copy could not be encoded" };
+  return { buffer: copy.buffer, reason: null };
+}
+
+/**
+ * Display copy cut from the stored main copy, beside it as `<name>_720.<ext>`.
+ * Intake fits the main copy inside 1440 x 960 before it cuts a display copy,
+ * so a tall picture is narrower than the display width by then and gets none.
+ * The main file is only read, never written.
+ *
+ * @returns {Promise<{path?: string, reason?: string}>}
+ */
+async function makeDisplayCopy(uploadsRoot, mainPath, dryRun) {
+  if (!sharp) return { reason: "Sharp is not installed" };
+  const predicted = derivativePath(mainPath, `_${DISPLAY_COPY_WIDTH}`);
+  const target = fileFor(uploadsRoot, predicted);
+  let copy;
+  try {
+    const extension = path.extname(mainPath).slice(1).toLowerCase().replace("jpeg", "jpg");
+    copy = await cutDisplayCopy(fs.readFileSync(fileFor(uploadsRoot, mainPath)), extension);
+  } catch (err) {
+    return { reason: `the stored main copy could not be read: ${err.message}` };
+  }
+  if (!copy.buffer) return { reason: copy.reason };
+  if (fs.existsSync(target)) return { reason: `${predicted} already exists and is not registered` };
+  if (dryRun) return { path: predicted };
+  try {
+    fs.writeFileSync(target, copy.buffer, { flag: "wx" });
+  } catch (err) {
+    return { reason: `could not write ${predicted}: ${err.message}` };
+  }
+  return { path: predicted };
+}
+
+/**
+ * Rebuild missing derivatives from each stored main copy. A picture is
+ * `regenerated` only when every derivative it needed was made. Otherwise
+ * it is in `failed` with the reasons; any derivative that was made is
+ * still recorded on the registry row.
+ */
 async function regenerateDerivatives(database, uploadsRoot, pictures, dryRun) {
   const changed = { regenerated: [], failed: [] };
   for (const picture of pictures) {
@@ -517,36 +618,32 @@ async function regenerateDerivatives(database, uploadsRoot, pictures, dryRun) {
     const needsThumb = !picture.thumb_path;
     const needsDisplay = !picture.display_path && picture.width > DISPLAY_COPY_WIDTH;
     if (!needsThumb && !needsDisplay) continue;
-    const mainFile = fileFor(uploadsRoot, picture.image_path);
-    if (!fs.existsSync(mainFile)) {
+    if (!fs.existsSync(fileFor(uploadsRoot, picture.image_path))) {
       changed.failed.push({ id: picture.id, path: picture.image_path, reason: "main file is missing" });
       continue;
     }
-    if (dryRun) {
-      changed.regenerated.push({ id: picture.id, path: picture.image_path });
-      continue;
-    }
-    const stored = await intakeImage(fs.readFileSync(mainFile), { uploadsRoot });
     const update = {};
-    if (needsThumb && stored.thumb_path) update.thumb_path = stored.thumb_path;
-    if (needsDisplay && stored.display_path) update.display_path = stored.display_path;
-    // The intake stored a fresh main copy beside the derivatives; the
-    // registered main path does not move, so that copy and any derivative
-    // the registry did not take are removed again.
-    const keep = new Set(Object.values(update));
-    removeStoredImage(
-      [stored.image_path, stored.thumb_path, stored.display_path].filter(
-        (storedPath) => storedPath && !keep.has(storedPath),
-      ),
-      { uploadsRoot },
-    );
-    if (!Object.keys(update).length) {
-      changed.failed.push({ id: picture.id, path: picture.image_path, reason: "derivative could not be made" });
-      continue;
+    const reasons = [];
+    if (needsThumb) {
+      const thumb = await makeThumbnail(uploadsRoot, picture.image_path, dryRun);
+      if (thumb.path) update.thumb_path = thumb.path;
+      else reasons.push(thumb.reason);
     }
-    pictureModel.updatePicture(picture.id, update, database);
-    Object.assign(picture, update);
-    changed.regenerated.push({ id: picture.id, path: picture.image_path, fields: Object.keys(update) });
+    if (needsDisplay) {
+      const display = await makeDisplayCopy(uploadsRoot, picture.image_path, dryRun);
+      if (display.path) update.display_path = display.path;
+      else reasons.push(display.reason);
+    }
+    const made = Object.keys(update);
+    if (made.length && !dryRun) {
+      pictureModel.updatePicture(picture.id, update, database);
+      Object.assign(picture, update);
+    }
+    if (reasons.length) {
+      changed.failed.push({ id: picture.id, path: picture.image_path, reason: reasons.join("; "), made });
+    } else {
+      changed.regenerated.push({ id: picture.id, path: picture.image_path, fields: made });
+    }
   }
   return changed;
 }
@@ -625,6 +722,11 @@ async function checkPictures(options = {}) {
   return report;
 }
 
+/**
+ * @param {string[]} argv - Command-line arguments after the script name.
+ * @returns {{mode: string, approved: boolean, dryRun: boolean,
+ *   dbPath?: string, uploadsRoot?: string}}
+ */
 function parseArgs(argv) {
   const options = { mode: "audit", approved: false, dryRun: false };
   for (let i = 0; i < argv.length; i++) {

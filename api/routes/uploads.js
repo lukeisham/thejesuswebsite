@@ -3,11 +3,9 @@
 // lib/picture-upload-service.js, which validates, deduplicates, stores
 // the derivatives and registers the picture. The filename and the
 // declared content type are never trusted: the pipeline types the file
-// by its first bytes.
-//
-// A base64 JSON body is also accepted and resolves the same picture
-// reference; the admin client sends the binary shape. Mounted in server.js before the global JSON parser,
-// because that parser's limit would refuse a picture this route accepts.
+// by its first bytes, so a JSON body is refused there as an unsupported
+// file type. Mounted in server.js before the global JSON parser, because
+// that parser's limit would refuse a picture this route accepts.
 
 const express = require("express");
 const requireAuth = require("../middleware/auth");
@@ -16,8 +14,6 @@ const { sendError } = require("../lib/error-handler");
 const { uploadPicture } = require("../lib/picture-upload-service");
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-// Base64 inflates the file by about a third, plus the JSON around it.
-const MAX_JSON_BYTES = 8 * 1024 * 1024;
 
 const router = express.Router();
 
@@ -48,48 +44,14 @@ function readBody(req, cap) {
   });
 }
 
-/** The file bytes in a base64 JSON body, or a registry refusal. */
-function decodeBase64Body(buffer) {
-  let body;
-  try {
-    body = JSON.parse(buffer.toString("utf8"));
-  } catch {
-    return { error: ERRORS.INVALID_JSON, context: {} };
-  }
-  const { data } = body || {};
-  if (!data || typeof data !== "string") {
-    return { error: ERRORS.MISSING_BODY_FIELD, context: { field: "data" } };
-  }
-  const decoded = Buffer.from(data, "base64");
-  // Buffer.from does not throw on garbage input; it can decode to nothing.
-  if (decoded.length === 0 && data.length > 0) {
-    return { error: ERRORS.INVALID_BASE64, context: { field: "data" } };
-  }
-  return { buffer: decoded };
-}
-
 router.post("/", requireAuth, async (req, res) => {
   try {
-    const isJson = /application\/json/i.test(req.headers["content-type"] || "");
-    const { buffer, total } = await readBody(
-      req,
-      isJson ? MAX_JSON_BYTES : MAX_FILE_BYTES,
-    );
-    if (total > (isJson ? MAX_JSON_BYTES : MAX_FILE_BYTES)) {
+    const { buffer, total } = await readBody(req, MAX_FILE_BYTES);
+    if (total > MAX_FILE_BYTES) {
       return sendError(res, ERRORS.FILE_TOO_LARGE, { maxBytes: MAX_FILE_BYTES });
     }
 
-    let fileBytes = buffer;
-    if (isJson) {
-      const decoded = decodeBase64Body(buffer);
-      if (decoded.error) return sendError(res, decoded.error, decoded.context);
-      fileBytes = decoded.buffer;
-      if (fileBytes.length > MAX_FILE_BYTES) {
-        return sendError(res, ERRORS.FILE_TOO_LARGE, { maxBytes: MAX_FILE_BYTES });
-      }
-    }
-
-    const picture = await uploadPicture(fileBytes);
+    const picture = await uploadPicture(buffer);
     res.status(201).json(picture);
   } catch (error) {
     if (error && error.errorDef) {

@@ -1,7 +1,7 @@
-// Upload route tests: POST /uploads with raw binary bodies, the 
-// base64 transport, and invalid and oversized payloads. Every accepted
-// upload registers a picture, so the route runs against a fixture
-// database injected in place of the configured one.
+// Upload route tests: POST /uploads with raw binary bodies, and invalid
+// and oversized payloads. Every accepted upload registers a picture, so
+// the route runs against a fixture database injected in place of the
+// configured one.
 //
 // The suite mounts the real router (routes/uploads.js) (TEST-9). The router
 // writes to public/uploads/<yyyy>/<mm>/, which cannot be injected, so every
@@ -37,8 +37,8 @@ let port;
 const UPLOADS_ROOT = path.resolve(__dirname, "..", "..", "public", "uploads");
 const writtenPaths = [];
 
-// Random garbage that won't match any magic bytes
-const GARBAGE_BASE64 = "AAAAAA";
+// Four zero bytes: they match no picture's magic bytes.
+const GARBAGE_BYTES = Buffer.alloc(4);
 
 // A genuinely-decodable PNG, generated via sharp itself rather than a
 // hand-copied byte literal — some minimal hand-written PNG fixtures pass a
@@ -60,48 +60,6 @@ function createApp() {
   const app = express();
   app.use("/uploads", require("../routes/uploads"));
   return app;
-}
-
-function request(method, reqPath, body, headers = {}) {
-  return new Promise((resolve, reject) => {
-    const bodyStr = typeof body === "string" ? body : JSON.stringify(body || {});
-    const reqHeaders = {
-      "Content-Type": "application/json",
-      "Content-Length": Buffer.byteLength(bodyStr),
-      cookie: authCookie(),
-      ...headers,
-    };
-
-    const req = http.request(
-      { hostname: "127.0.0.1", port, path: reqPath, method, headers: reqHeaders },
-      (res) => {
-        let data = "";
-        res.on("data", (chunk) => (data += chunk));
-        res.on("end", () => {
-          let parsed;
-          try {
-            parsed = JSON.parse(data);
-          } catch {
-            parsed = data;
-          }
-          if (parsed && parsed.image_path) {
-            writtenPaths.push(path.join(UPLOADS_ROOT, parsed.image_path.replace(/^\/uploads\//, "")));
-          }
-          if (parsed && parsed.thumb_path) {
-            writtenPaths.push(path.join(UPLOADS_ROOT, parsed.thumb_path.replace(/^\/uploads\//, "")));
-          }
-          if (parsed && parsed.display_path) {
-            writtenPaths.push(path.join(UPLOADS_ROOT, parsed.display_path.replace(/^\/uploads\//, "")));
-          }
-          resolve({ status: res.statusCode, headers: res.headers, body: parsed });
-        });
-      },
-    );
-
-    req.on("error", reject);
-    req.write(bodyStr);
-    req.end();
-  });
 }
 
 function requestBinary(bodyBuffer, headers = {}) {
@@ -196,10 +154,7 @@ after(async () => {
 describe("POST /uploads", () => {
   test("201: valid PNG returns image_path and dimensions", async () => {
     const png = await makeSmallPng();
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "test.png",
-      data: png.toString("base64"),
-    });
+    const { status, body } = await requestBinary(png, { "Content-Type": "image/png" });
 
     assert.equal(status, 201);
     assert.ok(body.image_path);
@@ -212,10 +167,8 @@ describe("POST /uploads", () => {
   });
 
   test("201: valid JPEG returns image_path", async () => {
-    const jpegMagic = Buffer.from([0xff, 0xd8, 0xff, 0xdb]).toString("base64");
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "test.jpg",
-      data: jpegMagic,
+    const { status, body } = await requestBinary(Buffer.from([0xff, 0xd8, 0xff, 0xdb]), {
+      "Content-Type": "image/jpeg",
     });
 
     assert.equal(status, 201);
@@ -223,11 +176,10 @@ describe("POST /uploads", () => {
   });
 
   test("201: valid GIF returns image_path, standardisation skipped", async () => {
-    const gifMagic = Buffer.from([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]).toString("base64");
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "test.gif",
-      data: gifMagic,
-    });
+    const { status, body } = await requestBinary(
+      Buffer.from([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]),
+      { "Content-Type": "image/gif" },
+    );
 
     assert.equal(status, 201);
     assert.match(body.image_path, /\.gif$/);
@@ -241,11 +193,8 @@ describe("POST /uploads", () => {
     const riff = Buffer.from("RIFF");
     const size = Buffer.alloc(4, 0);
     const webp = Buffer.from("WEBP");
-    const webpMagic = Buffer.concat([riff, size, webp]).toString("base64");
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "test.webp",
-      data: webpMagic,
-    });
+    const webpMagic = Buffer.concat([riff, size, webp]);
+    const { status, body } = await requestBinary(webpMagic, { "Content-Type": "image/webp" });
 
     assert.equal(status, 201);
     assert.match(body.image_path, /\.webp$/);
@@ -253,10 +202,7 @@ describe("POST /uploads", () => {
 
   test("201: oversized JPEG is standardised to at most 1440x960 on disk", async () => {
     const oversized = await makeOversizedJpeg();
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "big.jpg",
-      data: oversized.toString("base64"),
-    });
+    const { status, body } = await requestBinary(oversized, { "Content-Type": "image/jpeg" });
 
     assert.equal(status, 201);
     assert.equal(body.width, 1280);
@@ -269,55 +215,31 @@ describe("POST /uploads", () => {
     assert.ok(onDisk.height <= 960);
   });
 
-  test("400: garbage base64 that doesn't match any magic bytes", async () => {
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "fake.jpg",
-      data: GARBAGE_BASE64,
-    });
+  test("400: garbage bytes that don't match any magic bytes", async () => {
+    const { status, body } = await requestBinary(GARBAGE_BYTES, { "Content-Type": "image/jpeg" });
 
     assert.equal(status, 400);
     assert.equal(body.error.code, "E-INPUT-009");
   });
 
-  test("400: missing data field", async () => {
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "test.png",
-    });
+  test("400: a JSON body is refused by the magic-byte check, not parsed", async () => {
+    const jsonBody = Buffer.from(JSON.stringify({ filename: "test.png", data: "AAAA" }));
+    const { status, body } = await requestBinary(jsonBody, { "Content-Type": "application/json" });
 
     assert.equal(status, 400);
-    assert.equal(body.error.code, "E-INPUT-001");
-  });
-
-  test("400: empty data string", async () => {
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "test.png",
-      data: "",
-    });
-
-    assert.equal(status, 400);
-    assert.equal(body.error.code, "E-INPUT-001");
+    assert.equal(body.error.code, "E-INPUT-009");
   });
 
   test("413: file exceeding the 5 MB limit", async () => {
-    // Just over MAX_FILE_BYTES (5 MB) post-decode, but its base64 form stays
-    // safely under the route's own 8 MB JSON body limit.
     const big = Buffer.alloc(5.05 * 1024 * 1024, 0xff);
-    const { status, body } = await request("POST", "/uploads", {
-      filename: "huge.jpg",
-      data: big.toString("base64"),
-    });
+    const { status, body } = await requestBinary(big, { "Content-Type": "image/jpeg" });
 
     assert.equal(status, 413);
     assert.equal(body.error.code, "E-INPUT-008");
   });
 
   test("401: no session cookie", async () => {
-    const { status } = await request(
-      "POST",
-      "/uploads",
-      { filename: "test.png", data: "AAAA" },
-      { cookie: "" },
-    );
+    const { status } = await requestBinary(Buffer.from([0xff, 0xd8, 0xff]), { cookie: "" });
 
     assert.equal(status, 401);
   });
@@ -389,8 +311,7 @@ describe("POST /uploads binary transport", () => {
 
 describe("POST /uploads display copy", () => {
   test("a wide JPEG returns display_path, a file 720 px wide on disk", async () => {
-    const data = (await makeOversizedJpeg()).toString("base64");
-    const res = await request("POST", "/uploads", { filename: "wide.jpg", data });
+    const res = await requestBinary(await makeOversizedJpeg(), { "Content-Type": "image/jpeg" });
     assert.equal(res.status, 201);
     assert.match(res.body.display_path, /^\/uploads\/\d{4}\/\d{2}\/.+_720\.jpg$/);
     const onDisk = path.join(UPLOADS_ROOT, res.body.display_path.replace(/^\/uploads\//, ""));
@@ -398,8 +319,7 @@ describe("POST /uploads display copy", () => {
   });
 
   test("a small PNG returns display_path null", async () => {
-    const data = (await makeSmallPng()).toString("base64");
-    const res = await request("POST", "/uploads", { filename: "small.png", data });
+    const res = await requestBinary(await makeSmallPng(), { "Content-Type": "image/png" });
     assert.equal(res.status, 201);
     assert.equal(res.body.display_path, null);
   });

@@ -28,6 +28,7 @@ const LIBRARY = "admin/assets/js/admin-picture-library.js";
 const PICKER = "admin/assets/js/admin-image-picker.js";
 const INSERT = "admin/assets/js/admin-insert-image.js";
 const INTAKE = "api/lib/image-intake.js";
+const LINTER = "api/scripts/check-pictures.js";
 
 // Named exceptions: files allowed to name the intake directly, with the
 // reason. A listed file that no longer exists fails the exception test.
@@ -72,6 +73,10 @@ const orphanPolicy = (guide, linter) =>
   guide.includes("Orphans are reported, never auto-deleted") &&
   guide.includes("recorded null derivative") &&
   linter.includes("orphan");
+
+// The linter lists unused_pictures among its warnings, and the guide names it.
+const unusedReport = (guide, linter) =>
+  guide.includes("`unused_pictures`") && linter.includes('"unused_pictures",');
 
 const usageSources = (model) =>
   ["description", "challenge_body", "challenge_summary", "response_content",
@@ -143,6 +148,14 @@ describe(`${GUIDE} rows 1 to 8: the picture pipeline and registry`, () => {
     assert.ok(!orphanPolicy(read(GUIDE).replaceAll(
       "Orphans are reported, never auto-deleted", "Orphans are auto-deleted"),
       read("api/scripts/check-pictures.js")));
+  });
+  test("row 7: unused pictures are named in the guide and the linter", () => {
+    const guide = read(GUIDE);
+    assert.ok(unusedReport(guide, read(LINTER)),
+      msg(GUIDE, guide, "unused_pictures", `${GUIDE} row 7`));
+  });
+  test("row 7: an unused picture the guide does not name is rejected", () => {
+    assert.ok(!unusedReport(read(GUIDE).replaceAll("`unused_pictures`", "unused"), read(LINTER)));
   });
   test("row 8: usage-scan sources are document figure nodes", () => {
     const model = read(MODEL);
