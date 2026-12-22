@@ -116,8 +116,9 @@ Every `font-family` value is a `var(--…)` token or `inherit`, print blocks inc
 | Web font | Files in `frontend/assets/fonts/` | Weights |
 |---|---|---|
 | Marcellus | `marcellus-latin*.woff2` | 400 only |
-| Source Serif 4 | `source-serif-4-*.woff2`, upright and italic | 400 to 700 |
+| Source Serif 4 | `source-serif-4-text-*.woff2`, upright and italic | 400 to 700 |
 
+- The Source Serif 4 files have one optical size, `16`. A browser cannot change their letter shapes with the text size. This keeps each file about one third as large.
 - Every `@font-face` sets `font-display: optional`. A first visit on a slow connection keeps the system stack, and later pages use the web font. `api/tests/guide-style-foundations.test.js` checks this.
 - The site serves both fonts itself. `base/typography.css` declares them, and lists the interface elements that take `--font-heading`.
 - The browser makes no false bold (`font-synthesis-weight: none`). Marcellus text stays at 400, whatever weight a rule asks for. Do not use weight as the only signal in it.
