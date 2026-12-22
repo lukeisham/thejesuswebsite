@@ -90,6 +90,7 @@ async function loadPage(rows, category = "ot-verses") {
       const row = byClass("draggable-row")[index];
       return {
         pleiades: row.querySelector(".res-pleiades-number"),
+        biblical: row.querySelector(".res-biblical-name"),
         maps: row.querySelectorAll(".res-map-key"),
         fieldset: row.querySelector(".res-map-keys"),
       };
@@ -172,25 +173,20 @@ test("Places rows render and save the Pleiades number and exactly five map choic
   const firstEditor = page.placeEditor();
   assert.equal(firstEditor.pleiades.value, "12345");
   assert.equal(firstEditor.pleiades.spellcheck, false);
-  assert.equal(
-    firstEditor.pleiades.parent.children.find((child) => child.className?.includes("res-biblical-name")).spellcheck,
-    false,
-  );
-  assert.equal(
-    firstEditor.pleiades.parent.children.find((child) => child.className?.includes("res-biblical-name")).value,
-    "Zion",
-  );
+  assert.equal(firstEditor.biblical.spellcheck, false);
+  assert.equal(firstEditor.biblical.value, "Zion");
   assert.deepEqual(firstEditor.maps.map((checkbox) => checkbox.value), [
     "roman-empire", "levant", "judea", "galilee", "jerusalem",
   ]);
   assert.deepEqual(firstEditor.maps.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value), [
     "judea", "jerusalem",
   ]);
-  const pleiadesLabel = firstEditor.pleiades.parent.children.find(
-    (child) => child.tag === "label" && child.attributes.for === firstEditor.pleiades.id,
-  );
-  assert.equal(pleiadesLabel.textContent, "Pleiades number");
-  assert.equal(pleiadesLabel.attributes.for, firstEditor.pleiades.id);
+  // Each label holds its own box, so that a wrapped row cannot part them.
+  for (const [input, name] of [[firstEditor.biblical, "Biblical name"], [firstEditor.pleiades, "Pleiades number"]]) {
+    assert.equal(input.parent.tag, "label");
+    assert.equal(input.parent.textContent, name);
+    assert.equal(input.parent.attributes.for, input.id);
+  }
   assert.equal(firstEditor.fieldset.children[0].textContent, "Maps");
 
   page.setPlaceFields(0, "  67890  ", ["levant", "galilee"]);

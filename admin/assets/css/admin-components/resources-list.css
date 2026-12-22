@@ -114,6 +114,36 @@
     min-width: 120px;
 }
 
+/* A label wraps its own box, so that a wrapped row never parts the two. */
+.res-field {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-xs);
+    white-space: nowrap;
+}
+
+.res-map-keys {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    border: 1px solid var(--admin-border-light);
+    border-radius: var(--admin-radius-sm);
+
+    & label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
+    /* Undoes the text-box sizing above, which would push each tick box off its name. */
+    & input {
+        flex: none;
+        min-width: 0;
+    }
+}
+
 .resource-actions {
     display: flex;
     gap: var(--space-xs);

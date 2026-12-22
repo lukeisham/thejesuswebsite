@@ -572,6 +572,7 @@
         const biblicalLabel = document.createElement("label");
         const biblicalInput = document.createElement("input");
         const biblicalInputId = "biblical-name-" + r.id;
+        biblicalLabel.className = "res-field";
         biblicalLabel.setAttribute("for", biblicalInputId);
         biblicalLabel.textContent = "Biblical name";
         biblicalInput.id = biblicalInputId;
@@ -579,11 +580,13 @@
         biblicalInput.className = "admin-input res-biblical-name";
         biblicalInput.spellcheck = false;
         biblicalInput.value = r.biblical_name || "";
-        fields.append(biblicalLabel, biblicalInput);
+        biblicalLabel.appendChild(biblicalInput);
+        fields.appendChild(biblicalLabel);
 
         const pleiadesLabel = document.createElement("label");
         const pleiadesInput = document.createElement("input");
         const pleiadesInputId = "pleiades-number-" + r.id;
+        pleiadesLabel.className = "res-field";
         pleiadesLabel.setAttribute("for", pleiadesInputId);
         pleiadesLabel.textContent = "Pleiades number";
         pleiadesInput.id = pleiadesInputId;
@@ -591,7 +594,8 @@
         pleiadesInput.spellcheck = false;
         pleiadesInput.className = "admin-input res-pleiades-number";
         pleiadesInput.value = r.pleiades_number || "";
-        fields.append(pleiadesLabel, pleiadesInput);
+        pleiadesLabel.appendChild(pleiadesInput);
+        fields.appendChild(pleiadesLabel);
 
         const mapFieldset = document.createElement("fieldset");
         mapFieldset.className = "res-map-keys";
