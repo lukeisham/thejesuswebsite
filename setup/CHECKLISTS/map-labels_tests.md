@@ -1,0 +1,77 @@
+## Validation: Map Labels
+**Plan:** map-labels.md
+**Date:** 2026-12-22
+
+### Manual checks
+- [ ] Map Labels page lists every published label; each has a latitude and longitude in the admin
+- [ ] The admin can edit only the names and Pleiades number of a label; it cannot add, delete or move one
+- [ ] Places page lists only records, each linking to the maps of its pin
+- [ ] A place pinned by hand shows on each map chosen for it
+- [ ] A draft record shows no public pin
+- [ ] A record in any other category cannot be pinned
+
+### Code-review checks
+- [ ] MIG-7 — Luke said yes before `073` was written
+- [ ] API-5, TEST-7 — `api/routes/map-labels.js` writes are gated and tested
+- [ ] MOD-5 — map label files do not require `evidence.model`
+- [ ] JS-6 — new tables use `textContent`
+- [ ] Touch rule + CORE-5 — `api/scripts/map-places/map-areas.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/map-areas.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `database/schema.sql`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/lib/error-codes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/server.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/services/record-saves.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/record-save.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/resource.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/resources.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resource.model.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/resources.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/resources/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-resources-topic.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-resource-lists-field.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-resources-topic.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/admin-resource-lists-field.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/evidence/new.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/evidence/edit-[id].html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/api.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/places.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/places.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/css/pages/places.css`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/resources/index.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/assets/js/tests/places.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/scripts/generate-sitemap.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `frontend/llms.txt`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/models/map.model.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/routes/maps.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/maps.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/scripts/embed-initial-data.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/maps-pins-embed.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-maps/maps-pins.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-maps/maps-holding-pen.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/assets/js/admin-maps/maps-staged-changes.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/diagrams/maps.html`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/maps.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `admin/tests/maps-staged-changes.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `mcp-server/tools/getMapData.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `docs/maps/README.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/modules.json`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/INDEX.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/maps.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/resource-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/about-and-resources-pages.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/publishing.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/database.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/save-records.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/mcp-server.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `setup/ARCHITECTURE/api-wiring.md`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-maps.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-resource-records.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-about-and-resources-pages.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/guide-modules.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/record-saves.test.js`: comments give the why and the links, the guide matches the file
+- [ ] Touch rule + CORE-5 — `api/tests/visual-placement.test.js`: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-map-labels.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-maps.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-resource-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-about-and-resources-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
