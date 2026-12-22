@@ -1,7 +1,8 @@
 /* ==========================================================================
    Cookie Consent
    Fixed bottom-right banner, styled like a compact toast. Persists until the
-   user accepts or declines (see assets/js/cookies.js).
+   user accepts or declines (see assets/js/cookies.js, which builds the
+   markup and applies these class names).
    ========================================================================== */
 
 .cookie-consent {
@@ -37,4 +38,15 @@
     padding: 0.1875rem 0.375rem;
     font-size: 0.40625rem;
     min-height: 18px;
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+/* A fixed box repeats on every printed page and covers the text. */
+@media print {
+    .cookie-consent {
+        display: none;
+    }
 }

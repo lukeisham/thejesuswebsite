@@ -68,15 +68,17 @@
    near-white); force solid black borders and cancel the mobile
    horizontal-scroll layout.
 
-   Also carries .page-break-before/.page-break-inside-avoid, generic
-   print utility classes usable on any element (not content-table-
-   specific — they live here because they were grouped with the table
-   page-break rules in the print stylesheet this was split from).
+   Also carries .page-break-before/.page-break-inside-avoid, print utility
+   classes usable on any element. A page gets them only if it loads this
+   file.
    ------------------------------------------------------------------------- */
 
 @media print {
+    /* base/typography.css gives every table the interface font, so the
+       print serif does not inherit from body. */
     .content-table {
         display: table;
+        font-family: var(--print-font);
     }
 
     .content-table th,

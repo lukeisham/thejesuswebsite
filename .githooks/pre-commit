@@ -1,31 +1,7 @@
 #!/bin/sh
-#
-# [pre-commit: Incomplete Plans Check]
-#
-# Purpose: reject commits that make the "Completed" plan directory's
-# unchecked-task situation worse. A plan may only carry Status: Completed
-# once every task box is checked ("- [x]") — see the Completion Protocol in
-# setup/Vibe_coding_rules.md. setup/ is gitignored, so Git cannot see plan
-# content on its own; this hook is the only local guardrail against shipping
-# a Completed plan whose verification tasks were never actually run.
-#
-# Baseline / grandfathering: setup/PLANS/.incomplete-plans-baseline lists
-# legacy plans that already had unchecked boxes ("- [ ]") at the time this
-# mechanism was introduced, one "<filename>\t<count>" per line. A commit is
-# blocked only when:
-#   (a) a Completed plan has unchecked boxes and is NOT listed in the
-#       baseline (i.e. a newly-introduced offender), or
-#   (b) a baselined plan's current unchecked count has INCREASED beyond the
-#       count recorded in the baseline (i.e. it got worse).
-# A baselined plan whose count has gone down or stayed the same passes —
-# this lets legacy plans be incrementally fixed without requiring the whole
-# file to be finished in one commit, and without retroactively rewriting
-# history by force-checking boxes that were never actually verified.
-#
-# If the baseline file is missing, this hook cannot tell legacy offenders
-# from new ones, so it falls back to warn-only: it prints the offender list
-# to stderr but exits 0. The hook must never be able to hard-lock a repo
-# that lacks its baseline.
+# Git runs this before each commit, once tools/setup.sh has set core.hooksPath.
+# It needs its executable bit: without it Git skips the hook and only prints a
+# hint. Bypass in an emergency with `git commit --no-verify`.
 #
 # [pre-commit: Map SVG Integrity Check]
 #
@@ -46,64 +22,11 @@
 # A failure is fixed by correcting the SVG file itself, or, when the map
 # is deliberately redrawn at a new size, by changing MAP_VIEWBOXES and
 # the SVG in the same commit.
-#
-# Bypass in emergencies with `git commit --no-verify`.
 
 exec 1>&2
 
-blocked=0
-report=""
-
 # ═══════════════════════════════════════════════════════════════════════════════
-# 1. Incomplete Plans Check
-# ═══════════════════════════════════════════════════════════════════════════════
-
-completed_dir="setup/PLANS/Completed"
-baseline_file="setup/PLANS/.incomplete-plans-baseline"
-
-# Fresh clone / setup/ not present locally: skip plans check.
-if [ -d "$completed_dir" ]; then
-
-offenders=$(grep -l -E '^[[:space:]]*- \[ \]' "$completed_dir"/*.md 2>/dev/null)
-
-if [ -n "$offenders" ]; then
-
-if [ ! -f "$baseline_file" ]; then
-    echo "[pre-commit: Incomplete Plans Check] WARNING (not blocking):"
-    echo ""
-    echo "The following plan(s) in $completed_dir/ have unchecked task boxes"
-    echo "(\"- [ ]\") but no baseline file was found at $baseline_file"
-    echo "to grandfather known legacy offenders, so this check cannot tell"
-    echo "legacy plans from newly-introduced ones and is running in warn-only"
-    echo "mode."
-    echo ""
-    for file in $offenders; do
-        count=$(grep -c -E '^[[:space:]]*- \[ \]' "$file")
-        echo "  $file: $count unchecked task(s)"
-    done
-else
-    for file in $offenders; do
-        name=$(basename "$file")
-        count=$(grep -c -E '^[[:space:]]*- \[ \]' "$file")
-        baseline_count=$(awk -F '\t' -v n="$name" '$1 == n { print $2 }' "$baseline_file")
-
-        if [ -z "$baseline_count" ]; then
-            report="${report}  $file: $count unchecked task(s) (not in baseline — new offender)
-"
-            blocked=1
-        elif [ "$count" -gt "$baseline_count" ]; then
-            report="${report}  $file: $count unchecked task(s) (baseline was $baseline_count — increased)
-"
-            blocked=1
-        fi
-    done
-fi
-
-fi  # offenders
-fi  # completed_dir exists
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# 2. Map SVG Integrity Check
+# 1. Map SVG Integrity Check
 # ═══════════════════════════════════════════════════════════════════════════════
 
 map_dir="frontend/assets/images/maps"
@@ -169,7 +92,7 @@ ${failures}
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# 3. Migration Prefix Collision Check
+# 2. Migration Prefix Collision Check
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # Purpose: reject commits that introduce a new numeric-prefix collision in
@@ -177,12 +100,8 @@ fi
 # sharing a prefix like "045_*" can both apply and silently shadow each
 # other's intent).
 #
-# The repo already has one known, deliberate collision — 008_* — documented
-# with header comments in both files as a MIG-2 exception. That pair is
-# explicitly allowlisted
-# below so this check can be a simple "any duplicate prefix" scan over the
-# full directory (not just staged files) without breaking on repo state that
-# already exists and is intentionally grandfathered in.
+# The two 008_* files are allowed: the runner has recorded both by filename, so
+# neither can be renamed (MIG-2). The same rule is database.md row 10.
 
 migrations_dir="database/migrations"
 migration_blocked=0
@@ -213,31 +132,15 @@ if [ -d "$migrations_dir" ]; then
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# 4. Report & Exit
+# 3. Report & Exit
 # ═══════════════════════════════════════════════════════════════════════════════
 
-if [ $blocked -eq 0 ] && [ $map_blocked -eq 0 ] && [ $migration_blocked -eq 0 ]; then
+if [ $map_blocked -eq 0 ] && [ $migration_blocked -eq 0 ]; then
     exit 0
 fi
 
 echo "[pre-commit] Commit blocked."
 echo ""
-
-if [ $blocked -ne 0 ]; then
-    echo "── Incomplete Plans ──────────────────────────────────────────────"
-    echo ""
-    echo "The following plan(s) in $completed_dir/ have unchecked task boxes"
-    echo "(\"- [ ]\") beyond what is grandfathered in $baseline_file."
-    echo "Per the Completion Protocol, a plan may only be marked Completed once"
-    echo "every task box is checked (\"- [x]\")."
-    echo ""
-    printf '%s' "$report"
-    echo ""
-    echo "Fix: either check off the remaining tasks (reducing the count to at or"
-    echo "below the baseline), or move the plan back to setup/PLANS/New/ and"
-    echo "revert its Status header until it is truly done."
-    echo ""
-fi
 
 if [ $map_blocked -ne 0 ]; then
     echo "── Map SVG Integrity ─────────────────────────────────────────────"

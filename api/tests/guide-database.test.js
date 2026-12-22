@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/database.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/database.md ("Cross-module behaviour").
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -9,6 +9,7 @@ const assert = require("node:assert/strict");
 const { read } = require("./helpers/page-contract");
 const { createTestDb } = require("./helpers/db");
 const { execFileSync } = require("child_process");
+const { statSync } = require("fs");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
@@ -184,6 +185,29 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
         assert.ok(!holdsPic({ ...t, [key]: t[key].replaceAll(from, to) }),
           `The check accepted a broken ${FILES_PIC[key]}. Rule: ${GUIDE_PIC}, row 8: pictures table and thumbnail columns in migration and schema.`);
       }
+    });
+  });
+}
+
+// ── Row 10: one migration per number ────────────────────────────────────────
+{
+  const HOOK = ".githooks/pre-commit";
+  const repeated = (files) => {
+    const numbers = files.map((file) => path.basename(file).split("_")[0]);
+    return [...new Set(numbers.filter((n, i) => n !== "008" && numbers.indexOf(n) !== i))];
+  };
+
+  describe(`${GUIDE} row 10: no two migrations share a number`, () => {
+    test("the migrations on disk have different numbers", () => {
+      assert.ok(migrations().length > 0, `The scan found no migrations. Rule: ${GUIDE}, row 10.`);
+      assert.deepEqual(repeated(migrations()), [], `database/migrations/ repeats a number. Rule: ${GUIDE}, row 10.`);
+    });
+    test("the pre-commit hook checks the numbers and can run", () => {
+      assert.ok(read(HOOK).includes('migrations_dir="database/migrations"'), `${HOOK}:1 lost its migration check. Rule: ${GUIDE}, row 10.`);
+      assert.ok(statSync(path.join(REPO, HOOK)).mode & 0o100, `${HOOK}:1 is not executable, so Git skips it. Rule: ${GUIDE}, row 10.`);
+    });
+    test("a repeated number is rejected", () => {
+      assert.deepEqual(repeated(["010_a.sql", "010_b.sql"]), ["010"]);
     });
   });
 }

@@ -110,6 +110,12 @@
   flex-wrap: wrap;
 }
 
+/* essay-detail.js, historiography-detail.js and response-detail.js set
+   `hidden` when there are no keywords; the `display` above would override it. */
+.journal-keywords[hidden] {
+  display: none;
+}
+
 .journal-keywords-label {
   font-size: var(--text-2xs);
   font-weight: var(--font-weight-semibold);

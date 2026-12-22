@@ -121,6 +121,12 @@
         text-align: center;
     }
 
+    /* blog.css lays the byline out as a flex row, which text-align cannot
+       centre. */
+    body.print-article .blog-byline {
+        justify-content: center;
+    }
+
     body.print-manuscript .journal-byline-bio {
         font-size: var(--print-small-size);
         color: var(--color-black);
