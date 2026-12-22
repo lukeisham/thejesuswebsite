@@ -63,7 +63,10 @@ function makeSandbox({ writeText, noClipboard = false } = {}) {
     setTimeout() {},
     console: { warn: (...args) => warnings.push(args) },
   };
-  vm.runInNewContext(source + "\nthis.showToast = showToast;", sandbox);
+  vm.runInNewContext(
+    source + "\nthis.showToast = showToast; this.noteFailedRequest = noteFailedRequest;",
+    sandbox,
+  );
   return { sandbox, body, warnings };
 }
 
@@ -91,7 +94,7 @@ describe("toasts: details and Copy", () => {
     const copy = find(toastsOf(body)[0], "toast__copy");
     copy.click();
     await flushPromises();
-    assert.deepEqual(written, ["Could not save\n\nE-PERSIST-001"]);
+    assert.match(written[0], /^Could not save\n\nE-PERSIST-001\n\nPage: unknown\nTime: \d{4}-/);
     assert.equal(copy.textContent, "Copied");
     assert.equal(copy.getAttribute("aria-label"), "Copied to clipboard");
   });
@@ -118,13 +121,29 @@ describe("toasts: details and Copy", () => {
     assert.equal(copy.textContent, "Copy");
   });
 
-  test("guard: no Copy button without details, or on a non-error variant", () => {
+  test("an error toast without details still has Copy, and no details line", () => {
     const { sandbox, body } = makeSandbox();
     sandbox.showToast("Plain failure", "error");
+    const [toast] = toastsOf(body);
+    assert.ok(find(toast, "toast__copy"));
+    assert.equal(find(toast, "toast__details"), null);
+  });
+
+  test("guard: a non-error variant has no Copy button or details", () => {
+    const { sandbox, body } = makeSandbox();
     sandbox.showToast("Saved", "success", { details: "ignored" });
-    for (const toast of toastsOf(body)) {
-      assert.equal(find(toast, "toast__copy"), null);
-      assert.equal(find(toast, "toast__details"), null);
-    }
+    const [toast] = toastsOf(body);
+    assert.equal(find(toast, "toast__copy"), null);
+    assert.equal(find(toast, "toast__details"), null);
+  });
+
+  test("Copy names the failed request, without its query string", async () => {
+    const written = [];
+    const { sandbox, body } = makeSandbox({ writeText: async (t) => { written.push(t); } });
+    sandbox.noteFailedRequest({ method: "put", url: "/api/essays/1?x=y", status: 500, code: "E-PERSIST-001" });
+    sandbox.showToast("Could not save", "error");
+    find(toastsOf(body)[0], "toast__copy").click();
+    await flushPromises();
+    assert.match(written[0], /Request: PUT \/api\/essays\/1 -> 500 E-PERSIST-001$/);
   });
 });

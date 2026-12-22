@@ -38,6 +38,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `noteFailedRequest` | `export` | Public DOM helpers |
 | `GET /evidence`, `GET /evidence/:slug` | `route` | Evidence records |
 | `GET /essays`, `GET /essays/:slug` | `route` | Essay records |
 | `GET /popular-challenges`, `GET /popular-challenges/:slug`, `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Debate and historiography records |

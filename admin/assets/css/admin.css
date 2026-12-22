@@ -16,6 +16,7 @@
 
 /* ── Components ───────────────────────────────────────────────────────────── */
 @import "./admin-components/buttons.css";
+@import "./admin-components/toasts.css";
 @import "./admin-components/forms.css";
 /* Rich-text editor styles are not imported here: an editor page links the
    vendored library stylesheet (admin/assets/vendor/prosemirror/

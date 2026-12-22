@@ -17,6 +17,7 @@ None.
 | `debounce`, `throttle` | `export` | Arbor, Public search page, Timeline |
 | `announce` | `export` | Timeline |
 | `initLazyLoad` | `export` | Site chrome scripts |
+| `noteFailedRequest` | `export` | Admin components, Public data access |
 | `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Collections |
 | `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list, Collections |
 | `safeJoin` | `export` | Public search page, Wikipedia list, Collections |
@@ -37,4 +38,4 @@ Guide test: `api/tests/guide-public-dom-helpers.test.js` covers row 1 by text sc
 | :-- | :-- | :-- | :-- |
 | 1 | No file defines its own escapeHTML or esc function. Escaping comes from `escape-html.js` only | Every page script, and the admin editor | A local copy misses a character, and database text is written into the page unescaped |
 | 2 | A URL in an `href` goes through `safeHref`, never through `escapeHTML`, because escaping does not stop a javascript: URL | Every module that puts a database URL in a link | An unsafe link renders on the page and runs when a reader clicks it |
-| 3 | `showToast` is the only way a page shows a failure (D-058). `details` adds the technical cause with a Copy button | Every public page module | A second display looks and behaves differently, and a reader cannot copy the cause |
+| 3 | `showToast` is the only way a page shows a failure (D-058). Every error toast stays open and has a Copy button. The copied report holds the message, `details`, page, time and recent failed requests | Every public page module | A second display looks and behaves differently, and a reader cannot copy the cause |

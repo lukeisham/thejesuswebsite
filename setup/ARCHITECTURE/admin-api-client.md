@@ -15,7 +15,9 @@ None.
 
 ## 3. Uses
 
-None.
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `noteFailedRequest`, `admin-toasts-ready` | `global` | Admin components |
 
 ## 4. Cross-module behaviour
 
@@ -27,3 +29,4 @@ Guide test: `api/tests/guide-admin-api-client.test.js` covers rows 1 and 4 by te
 | 2 | A 401 response sends the user to the sign-in page, and the client throws an error instead of returning a result that looks like success | Admin pages | An expired session shows an empty page, not the sign-in page |
 | 3 | The admin client and the frontend client stay separate (D-017). The admin client throws, and the frontend client never throws | Public data access | A shared client changes one side's error handling without warning |
 | 4 | `AdminHttp.request` carries a raw binary body unchanged, which is how Pictures posts an uploaded picture file; `fetch()` still appears only in `admin/assets/js/admin-http.js`, including on the binary upload path | Pictures | The upload bypasses the sign-in redirect and error text, or the binary body is mangled into JSON |
+| 5 | `admin/assets/js/admin-http.js` loads admin-toasts.js beside itself and reports each failed request, except a 401, to `noteFailedRequest`. A screen needs no toast code of its own to offer Copy | Admin components, `admin/assets/css/admin.css` | A failed request shows only as a line of text, with nothing to copy |

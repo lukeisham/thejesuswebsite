@@ -9,6 +9,9 @@
  * The "/assets/" path resolves against frontend/ on both nginx (root is
  * frontend/, /admin/ is an alias) and dev-proxy.js.
  */
-import { showToast } from "/assets/js/utils/toasts.js";
+import { showToast, noteFailedRequest } from "/assets/js/utils/toasts.js";
 
 window.showToast = showToast;
+window.noteFailedRequest = noteFailedRequest;
+// admin-http.js waits for this to report a request that failed before this module ran.
+window.dispatchEvent(new Event("admin-toasts-ready"));

@@ -314,11 +314,11 @@ Each variant has a `4px` left border on a `--bg-surface` background:
 | Success | `--success` | 4 seconds |
 | Info (default) | `--info` | 4 seconds |
 | Warning | `--warning` | 7 seconds |
-| Error | `--error` | 7 seconds |
+| Error | `--error` | Stays until closed |
 
 #### §8.18.1 Error details and Copy
 
-For errors that carry details a reader can copy. `showToast(message, "error", { details })` shows the details under the message in `--font-mono` and `--text-muted`, and adds a Copy button. Copy puts the message and details on the clipboard, then the button reads "Copied". An error toast without details has no Copy button. Position, width, stacking and the 7-second auto-dismiss are the same as for every toast.
+So that a reader can report an error in one click. Every error toast has a Copy button and stays until it is closed. Copy puts the message, any details, the page, the time and recent failed requests on the clipboard, then the button reads "Copied". `showToast(message, "error", { details })` also shows the details under the message in `--font-mono` and `--text-muted`. When three toasts are open, a new one replaces the oldest toast that does not time out. Position, width and stacking are the same as for every toast.
 
 ### §8.19 Rich-text editor and body parts
 

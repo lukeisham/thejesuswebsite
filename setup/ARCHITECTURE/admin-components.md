@@ -11,13 +11,14 @@ None.
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `showToast` | `global` | Admin editor parts, Arbor, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list |
+| `noteFailedRequest`, `admin-toasts-ready` | `global` | Admin API client |
 | `.admin-form-card--stacked` | `class` | Admin editor parts |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `showToast` | `export` | Public DOM helpers |
+| `showToast`, `noteFailedRequest` | `export` | Public DOM helpers |
 
 ## 4. Cross-module behaviour
 

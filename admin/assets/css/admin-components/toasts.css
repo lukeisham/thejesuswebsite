@@ -80,6 +80,7 @@
 }
 
 .toast__dismiss {
+    order: 5;
     flex-shrink: 0;
     width: var(--space-lg);
     height: var(--space-lg);

@@ -189,3 +189,42 @@ describe("AdminHttp.request — 401 redirect", () => {
     );
   });
 });
+
+// ── Failed requests are reported to the toast ────────────────────────────────
+
+describe("AdminHttp.request — reports a failed request", () => {
+  function reportsFor(response) {
+    const reports = [];
+    const sandbox = {
+      window: {
+        location: { pathname: "/admin/essays/index.html" },
+        noteFailedRequest: (request, options) => reports.push({ ...request, ...options }),
+      },
+      fetch: async () => response,
+      Object,
+      Error,
+      console,
+    };
+    vm.runInNewContext(httpSource, sandbox);
+    return { AdminHttp: sandbox.window.AdminHttp, reports };
+  }
+
+  test("sends the method, status, code and message, and asks for a toast", async () => {
+    const body = JSON.stringify({ error: { code: "E-PERSIST-001", message: "Could not save." } });
+    const { AdminHttp, reports } = reportsFor(new Response(body, { status: 500 }));
+    const res = await AdminHttp.request("/api/essays/1", { method: "PUT" });
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].method, "PUT");
+    assert.equal(reports[0].status, 500);
+    assert.equal(reports[0].code, "E-PERSIST-001");
+    assert.equal(reports[0].message, "Could not save.");
+    assert.equal(reports[0].announce, true);
+    assert.equal((await res.json()).error.code, "E-PERSIST-001", "the caller can still read the body");
+  });
+
+  test("guard: a successful request reports nothing", async () => {
+    const { AdminHttp, reports } = reportsFor(new Response("{}", { status: 200 }));
+    await AdminHttp.request("/api/essays");
+    assert.equal(reports.length, 0);
+  });
+});

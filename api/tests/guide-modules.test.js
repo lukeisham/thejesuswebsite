@@ -177,7 +177,7 @@ const label = (name) => (typeof name === "string" ? name : name.binding);
 const globalDefiners = new Map();
 for (const file of sourceFiles.filter((f) => f.startsWith("admin/") && f.endsWith(".js"))) {
   for (const m of code(file).matchAll(/(?:window|globalScope)\.([A-Za-z]\w*)\s*=(?!=|\s*(?:window|globalScope)\.\1\b)/g)) {
-    if (/^(Admin|UpdateRecord|showToast)/.test(m[1]) && !globalDefiners.has(m[1])) globalDefiners.set(m[1], file);
+    if (/^(Admin|UpdateRecord|showToast|noteFailedRequest)/.test(m[1]) && !globalDefiners.has(m[1])) globalDefiners.set(m[1], file);
   }
 }
 

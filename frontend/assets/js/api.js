@@ -5,6 +5,10 @@
  * @module api
  */
 
+// Only records the failure: the page decides whether to show a toast, and
+// toasts.js adds this request to that toast's Copy text.
+import { noteFailedRequest } from "./utils/toasts.js";
+
 const BASE = "/api";
 
 /**
@@ -39,6 +43,8 @@ async function request(url, options = {}) {
     if (!res.ok) {
       // The structured object is passed through whole so callers can branch on `code`.
       const errPayload = data.error;
+      noteFailedRequest({ method: rest.method, url: BASE + url, status: res.status, code: errPayload?.code });
+      noteFailedRequest({ method: rest.method, url: BASE + url, status: res.status, code: errPayload?.code });
       let error = `Request failed (${res.status})`;
       if (typeof errPayload === "string" && errPayload) {
         error = errPayload;
@@ -50,6 +56,7 @@ async function request(url, options = {}) {
 
     return { data, error: null };
   } catch (err) {
+    noteFailedRequest({ method: rest.method, url: BASE + url });
     return { data: null, error: err.message || "Network error" };
   }
 }

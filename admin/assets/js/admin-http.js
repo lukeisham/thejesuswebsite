@@ -8,6 +8,35 @@
 window.AdminHttp = {};
 const AdminHttp = window.AdminHttp;
 
+// Loads admin-toasts.js on every page that calls the API, so no failed request goes
+// unseen. The URL is this script's own, renamed: it keeps the deploy's `?v=` stamp,
+// so it is the same module a page's own tag loads, and never a stale cached copy.
+if (typeof document !== "undefined" && document.currentScript?.src) {
+  const bridge = document.createElement("script");
+  bridge.type = "module";
+  bridge.src = document.currentScript.src.replace("admin-http.js", "admin-toasts.js");
+  document.head?.appendChild(bridge);
+}
+
+async function reportFailure(url, options, response) {
+  let error;
+  try {
+    error = (await response?.clone().json())?.error;
+  } catch (parseError) {
+    console.warn("AdminHttp: no JSON error body from", url, parseError);
+  }
+  const request = {
+    method: options?.method,
+    url,
+    status: response?.status,
+    code: error?.code,
+    message: typeof error === "string" ? error : error?.message,
+  };
+  const send = () => window.noteFailedRequest(request, { announce: true });
+  if (window.noteFailedRequest) send();
+  else window.addEventListener?.("admin-toasts-ready", send, { once: true });
+}
+
 /**
  * Low-level request wrapper around fetch(). Catches network errors and throws a
  * typed error with a user-friendly message. Returns the Response unchanged on
@@ -21,10 +50,17 @@ AdminHttp.request = async function (url, options) {
   let response;
   try {
     response = await fetch(url, options);
-  } catch (_networkError) {
+  } catch (networkError) {
+    // An aborted request is the page's own choice, not a failure.
+    if (networkError?.name !== "AbortError") await reportFailure(url, options);
     throw new Error(
       "Could not reach the server. Check your connection and try again.",
     );
+  }
+
+  // 401 is left out: it redirects, or the sign-in page shows its own message.
+  if (!response.ok && response.status !== 401) {
+    await reportFailure(url, options, response);
   }
 
   // (JS-2) 401 auto-redirect for expired sessions.
