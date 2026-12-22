@@ -44,7 +44,6 @@ async function request(url, options = {}) {
       // The structured object is passed through whole so callers can branch on `code`.
       const errPayload = data.error;
       noteFailedRequest({ method: rest.method, url: BASE + url, status: res.status, code: errPayload?.code });
-      noteFailedRequest({ method: rest.method, url: BASE + url, status: res.status, code: errPayload?.code });
       let error = `Request failed (${res.status})`;
       if (typeof errPayload === "string" && errPayload) {
         error = errPayload;
