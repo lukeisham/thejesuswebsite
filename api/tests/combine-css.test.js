@@ -45,12 +45,19 @@ test("joins a run of links in order and keeps the media link apart", (t) => {
   assert.equal(run(root).changed, 0);
 });
 
-test("a missing stylesheet throws and leaves the page as it was", (t) => {
+test("a run that names a missing stylesheet stays, and other pages are joined", (t) => {
   const page =
     '<link rel="stylesheet" href="/assets/css/a.css" /><link rel="stylesheet" href="/assets/css/gone.css" />';
-  const root = makeSite({ "assets/css/a.css": "a {}", "page.html": page });
+  const root = makeSite({
+    "assets/css/a.css": "a {}",
+    "assets/css/b.css": "b {}",
+    "old.html": page,
+    "page.html": page.replace("gone.css", "b.css"),
+  });
   t.after(() => fs.rmSync(root, { recursive: true }));
 
-  assert.throws(() => run(root), /ENOENT/);
-  assert.equal(read(root, "page.html"), page);
+  t.mock.method(console, "warn", () => {});
+  assert.equal(run(root).changed, 1);
+  assert.equal(read(root, "old.html"), page);
+  assert.equal(console.warn.mock.callCount(), 1);
 });

@@ -57,8 +57,8 @@ function joinStylesheets(hrefs, frontendDir) {
 
 /**
  * Replace each run of stylesheet links in every page under `frontend/` with one
- * link, and write the joined files. A missing stylesheet throws before the page
- * that names it is changed, which stops the deploy.
+ * link, and write the joined files. A run that names a missing stylesheet stays
+ * as it is, with a warning.
  *
  * @param {string} rootDir - Repository root.
  * @returns {{ scanned: number, changed: number, bundles: number }}
@@ -74,6 +74,14 @@ function run(rootDir) {
     const html = fs.readFileSync(pagePath, "utf8");
     const updated = html.replace(RUN_RE, (run) => {
       const hrefs = [...run.matchAll(HREF_RE)].map((match) => match[1]);
+      // The server keeps pages that an older template wrote, and they can name
+      // a removed stylesheet. A throw here would stop the deploy before the
+      // version stamp, so such a page keeps its links.
+      const missing = hrefs.find((href) => !fs.existsSync(path.join(frontendDir, href)));
+      if (missing) {
+        console.warn(`[combine-css] ${path.relative(rootDir, pagePath)}: ${missing} does not exist, links left as they are`);
+        return run;
+      }
       const key = hrefs.join();
       if (!bundles.has(key)) {
         const css = joinStylesheets(hrefs, frontendDir);
