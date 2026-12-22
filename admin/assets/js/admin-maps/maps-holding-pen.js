@@ -95,7 +95,8 @@ HoldingPen.clearSelection = function () {
 /* ── Loading ──────────────────────────────────────────────────────────────── */
 
 /**
- * Fetch unplaced evidence for a map and render the pen.
+ * Fetch the unpinned place records and render the pen. The list is the same
+ * for every map.
  *
  * @param {number} mapId
  * @returns {Promise<void>}

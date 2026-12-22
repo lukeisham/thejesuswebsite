@@ -41,8 +41,8 @@ const VALID_LIST_KEYS = [
 
 // Columns the admin is allowed to write for resource creation/updates.
 // evidence_id is absent: only setEvidenceLists links a row to a record.
-// biblical_name, pleiades_number and map_keys are absent: they belonged to
-// manual Places rows, and map_labels holds those facts.
+// biblical_name, pleiades_number and map_keys are absent: the Places list takes
+// them from the place record, and map_labels holds them for the names on a map.
 const WRITABLE_COLUMNS = [
     'list_key',
     'resource_title',
@@ -70,7 +70,8 @@ const SECONDARY_VERSE =
 
 // Lists built from other records. A manual row in one would be a second copy of
 // those records that drifts from them, so new and newly published manual rows
-// are refused. Old rows stay readable, and the keys stay valid so they parse.
+// are refused. Manual rows already stored stay readable to the admin, and the
+// keys stay valid so they parse.
 const DERIVED_LIST_KEYS = ['manuscripts', 'places'];
 
 // The Places list: published place records, with the maps of their pins. The
@@ -128,7 +129,7 @@ function getPlaces(filters = {}) {
     return paginatePlaceRows(rows, filters);
 }
 
-// A record can be pinned twice on one map, and the page lists maps in one order.
+// The page lists maps in one order (PLACE_MAP_KEYS), not the order a pin stores.
 function orderMapKeys(value) {
     const keys = new Set(value?.split(',') ?? []);
     return PLACE_MAP_KEYS.filter((key) => keys.has(key)).join(',');

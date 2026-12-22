@@ -374,7 +374,7 @@
                 if (saveBtn) {
                     saveBtn.addEventListener("click", () => {
                         AdminMapsStaged.saveAll().then(() => {
-                            // Reload holding pen after save (new pins may have used evidence)
+                            // A record that the save pinned leaves the holding pen.
                             const mapId = AdminMapsStaged._getCurrentMapId
                                 ? AdminMapsStaged._getCurrentMapId()
                                 : null;

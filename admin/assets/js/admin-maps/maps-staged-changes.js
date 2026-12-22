@@ -25,7 +25,7 @@ let tempIdCounter = 0;
 /* ── Public API ───────────────────────────────────────────────────────────── */
 
 /**
- * Stage a new pin creation (from holding-pen drop or add-mode click).
+ * Stage a new pin creation (from a holding-pen drop or click).
  *
  * @param {number} mapId
  * @param {Object} evidence - evidence row with at least id, title, timeline_era

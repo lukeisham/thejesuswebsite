@@ -1,8 +1,7 @@
 // Visual editors placement eligibility tests.
-// Covers arbor, timeline, and map publishing gates:
+// Covers the arbor and timeline publishing gates:
 //   - Public endpoints exclude drafts
 //   - Admin endpoints include drafts
-//   - Pin placement is rejected when evidence_id doesn't exist
 
 process.env.DB_PATH = ":memory:";
 

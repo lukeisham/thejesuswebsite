@@ -110,7 +110,7 @@ Pins.renderPins = function () {
     pinsLayer.appendChild(el);
   }
 
-  // Render staged creates (holding-pen drops / staged add-mode clicks)
+  // Render staged creates (drops and clicks from the holding pen)
   for (let j = 0; j < staged.length; j++) {
     const s = staged[j];
     const sel = Pins._createStagedPinElement(s, offsets[pins.length + j]);
@@ -201,7 +201,7 @@ Pins.createPinElement = function (pin, offset) {
     Pins.onPinMouseDown(e, pin);
   });
 
-  // Right-click → "Remove from Map" (with confirmation for saved pins)
+  // Removing a saved pin takes it off every map, so it asks first.
   el.addEventListener("contextmenu", async function (e) {
     e.preventDefault();
     e.stopPropagation();
@@ -256,7 +256,7 @@ Pins._createStagedPinElement = function (staged, offset) {
     Pins.onPinMouseDown(e, staged);
   });
 
-  // Right-click → "Remove from Map" (no confirmation for unsaved pins)
+  // A staged pin is not saved yet, so removing it asks nothing.
   el.addEventListener("contextmenu", async function (e) {
     e.preventDefault();
     e.stopPropagation();

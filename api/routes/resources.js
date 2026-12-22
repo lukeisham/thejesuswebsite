@@ -31,8 +31,8 @@ function isInvalidItemTypeError(error) {
 router.get("/", (req, res) => {
   try {
     if (!validatePageParams(req, res)) return;
-    // The manuscripts list is derived from the registry; the manual list
-    // is never publicly readable again. The admin read below stays.
+    // The manuscripts list is derived from the registry, so manual rows with this
+    // key are not public. The admin read below returns them.
     if (req.query.list_key === "manuscripts") {
       return sendValidationError(res, "list_key", ERRORS.INVALID_LIST_KEY);
     }

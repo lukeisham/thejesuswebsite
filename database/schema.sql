@@ -89,7 +89,7 @@ CREATE TABLE identifiers (
     manuscript_number TEXT,
     manuscript_title TEXT,
     manuscript_location TEXT,
-    -- Manuscript registry fields (migration 059). Display date and start
+    -- Manuscript registry fields. Display date and start
     -- year come together, so a dated manuscript can never sort as undated;
     -- years are signed (BC negative) and never 0.
     manuscript_date_display TEXT
@@ -363,8 +363,9 @@ CREATE TABLE resources (
     resource_title       TEXT NOT NULL,
     resource_url         TEXT,
     resource_description TEXT,
-    -- resource.model.js reads these three; migrations 069 and 070 add the same
-    -- fields. A mismatch breaks the Places list on an upgraded database.
+    -- No write path sets these three: the Places list takes its number and maps
+    -- from the place record. resource.model.js selects them by name, so they
+    -- must match what migrations 069 and 070 add to an upgraded database.
     biblical_name        TEXT,
     pleiades_number      TEXT,
     map_keys             TEXT,
