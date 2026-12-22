@@ -5,6 +5,8 @@
  * and description, and holds the base-image picture picker. Choosing or
  * uploading a base image through the picker saves image_path at once,
  * unlike the name and description, which wait for the Save button.
+ * maps-regions.js calls `loadMap()` on each map switch, and a save redraws its
+ * selector from the same map object.
  *
  * All API calls go through Admin.api.* (JS-5). No innerHTML with DB values (JS-6).
  *
@@ -97,11 +99,9 @@ Metadata.loadMap = function (map) {
   currentMap = map;
   if (!map) return;
 
-  // Map name
   const nameInput = document.getElementById("map-details-name");
   if (nameInput) nameInput.value = map.map_name || "";
 
-  // Description
   const descInput = document.getElementById("map-details-description");
   if (descInput) descInput.value = map.description || "";
 
@@ -111,13 +111,11 @@ Metadata.loadMap = function (map) {
     imagePicker.setValue({ image_path: map.image_path || "" });
   }
 
-  // Image path display
   const pathDisplay = document.getElementById("map-details-image-path");
   if (pathDisplay) {
     pathDisplay.textContent = map.image_path || "(none)";
   }
 
-  // Clear error
   const errorEl = document.getElementById("map-details-error");
   if (errorEl) errorEl.textContent = "";
 
@@ -151,26 +149,16 @@ Metadata.onSave = async function () {
 
   try {
     const updated = await Admin.api.put("/maps/" + currentMap.id, payload);
+    // The reply has no pin_count and is not the object in the Regions list, so
+    // copy its fields into that object and never replace it.
     currentMap.map_name = updated.map_name;
     currentMap.description = updated.description;
 
-    // Update page title
     const titleEl = document.getElementById("map-editor-title");
     if (titleEl) titleEl.textContent = updated.map_name || "Map Editor";
 
-    // Update selector option
-    const selector = document.getElementById("map-selector");
-    if (selector && selector.selectedOptions.length > 0) {
-      const opt = selector.selectedOptions[0];
-      opt.textContent =
-        updated.map_name +
-        " (" +
-        (updated.pin_count != null ? updated.pin_count : "?") +
-        " pins)";
-    }
-
-    // Refresh the canvas image alt and the panel
-    Metadata.loadMap(updated);
+    window.AdminMapsRegions.populateSelector();
+    Metadata.loadMap(currentMap);
   } catch (e) {
     console.error("Failed to save map metadata:", e);
     if (errorEl) errorEl.textContent = e.message || "Save failed.";
@@ -210,7 +198,7 @@ Metadata.saveImagePath = async function (imagePath) {
       }
     }
 
-    Metadata.loadMap(updated);
+    Metadata.loadMap(currentMap);
   } catch (e) {
     console.error("Failed to save map image:", e);
     if (errorEl) errorEl.textContent = e.message || "Image save failed.";
