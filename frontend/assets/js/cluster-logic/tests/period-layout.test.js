@@ -61,6 +61,6 @@ describe("visiblePeriodRange", () => {
     const layout = periods.computePeriodLayout(new Array(47).fill(0));
     // View 0..500 px, so periods from -500 to 1000 px are drawn.
     assert.deepEqual(periods.visiblePeriodRange(layout, 0, 1, 500), { first: 0, last: 8 });
-    assert.deepEqual(periods.visiblePeriodRange(layout, -2000, 1, 500), { first: 11, last: 26 });
+    assert.deepEqual(periods.visiblePeriodRange(layout, -2000, 1, 500), { first: 9, last: 24 });
   });
 });

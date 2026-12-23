@@ -24,29 +24,31 @@
         transform var(--duration-fast) var(--ease-out);
 }
 
+/* The ring and the raise pick this dot out from its period, which is lit at
+   the same time (Cluster Glow below). */
 .timeline-dot:hover {
-    box-shadow: var(--timeline-hover-shadow);
+    box-shadow:
+        0 0 0 var(--focus-ring-width) var(--text-primary),
+        var(--timeline-hover-shadow);
     transform: translate(-50%, -50%) scale(var(--timeline-dot-hover-scale));
+    z-index: calc(var(--z-timeline-dot) + 1);
 }
 
-/* WCAG 44×44px minimum touch target (--timeline-hit-area) — transparent,
-   doesn't affect the visible dot. Dots in one book column sit 12px apart
+/* A transparent touch target (--timeline-hit-area) around the dot. A finger
+   only: a mouse hovers the dot itself, or a neighbour's larger target takes the
+   pointer and the wrong dot answers. Dots in a column sit close
    (manual-placement.js DOT_PITCH_PX), so the height is capped to
-   --timeline-hit-cap (12px) — a full 44px there would make adjacent dots'
-   invisible hit areas overlap and steal taps meant for a neighbour. */
-.timeline-dot::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--timeline-hit-area);
-    height: var(--timeline-hit-area);
-    transform: translate(-50%, -50%);
-}
-
-/* Same-period dots stack down a column at every width, so cap the height. */
-.timeline-dot::before {
-    height: var(--timeline-hit-cap);
+   --timeline-hit-cap. */
+@media (pointer: coarse) {
+    .timeline-dot::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--timeline-hit-area);
+        height: var(--timeline-hit-cap);
+        transform: translate(-50%, -50%);
+    }
 }
 
 .timeline-dot:focus-visible {

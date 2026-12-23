@@ -961,3 +961,19 @@ describe(`${GUIDE} row 22: one period caption module for both pages`, () => {
     });
   }
 });
+
+// ── Row 23: a hovered dot lights its period on both pages ───────────────────
+
+describe(`${GUIDE} row 23: hover lights a period on both pages`, () => {
+  const SIDES = [
+    ["timeline-dot--cluster-glow", "frontend/assets/js/timeline/timeline-interactions.js", "frontend/assets/css/pages/timeline/timeline-dots.css"],
+    ["admin-timeline-event--cluster-glow", "admin/assets/js/admin-timeline/timeline-events.js", "admin/assets/css/admin-diagrams/timeline-dots.css"],
+  ];
+
+  for (const [name, script, sheet] of SIDES) {
+    test(`${name} is set by the script and drawn by the stylesheet`, () => {
+      assert.ok(blankComments(read(script)).includes(`"${name}"`), `${GUIDE} row 23: ${script} does not set ${name}.`);
+      assert.ok(blankComments(read(sheet)).includes(`.${name}`), `${GUIDE} row 23: ${sheet} does not draw ${name}.`);
+    });
+  }
+});

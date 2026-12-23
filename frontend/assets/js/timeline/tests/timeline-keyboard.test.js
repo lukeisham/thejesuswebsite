@@ -155,8 +155,8 @@ class FakeElement {
   }
 }
 
-/** Events in period order: three at index 1, three at 16 and three at 40. */
-const PERIODS = ["OldTestamentLaw", "LifeBaptism", "PassionSundayResurrection"];
+/** Events in period order: three at index 1, three at 14 and three at 40. */
+const PERIODS = ["OldTestamentLaw", "EarlyLifeChildhood", "PassionSundayResurrection"];
 const EVENTS = PERIODS.flatMap((period, p) =>
   [0, 1, 2].map((i) => ({
     id: p * 3 + i + 1,

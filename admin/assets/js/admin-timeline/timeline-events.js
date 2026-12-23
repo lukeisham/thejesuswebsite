@@ -256,6 +256,7 @@ Events.createEventElement = function (ev, x, y) {
   el.style.top = y;
   el.setAttribute("aria-label", ev.title || "Timeline event");
   el.dataset.eventId = String(ev.id);
+  el.dataset.period = window.AdminTimelineAxis.placementPeriod(ev);
   el.type = "button";
 
   if (ev.id === selectedEventId) {
@@ -273,8 +274,35 @@ Events.createEventElement = function (ev, x, y) {
     Events.selectEvent(ev.id);
   });
 
+  // The public page lights a period the same way (timeline-interactions.js
+  // setClusterGlow). A mouse only, so a touch never leaves a period lit.
+  el.addEventListener("pointerenter", function (e) {
+    if (e.pointerType === "mouse") setClusterGlow(el.dataset.period, true);
+  });
+  el.addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "mouse") setClusterGlow(el.dataset.period, false);
+  });
+
   return el;
 };
+
+/**
+ * Light or unlight every dot of a period. timeline-dots.css draws the class.
+ *
+ * @param {string} period
+ * @param {boolean} on
+ * @returns {void}
+ */
+function setClusterGlow(period, on) {
+  const axisEl = document.getElementById("timeline-axis");
+  if (!axisEl) {
+    console.warn("timeline-events.js: #timeline-axis is missing. The period is not lit.", { period: period });
+    return;
+  }
+  axisEl.querySelectorAll(".admin-timeline-event").forEach(function (dot) {
+    if (dot.dataset.period === period) dot.classList.toggle("admin-timeline-event--cluster-glow", on);
+  });
+}
 
 /* ── Era heading band ──────────────────────────────────────────────────────── */
 

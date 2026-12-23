@@ -232,13 +232,14 @@ describe("eraStartX", function () {
   });
 
   test("maps GalileeMinistry era to the left edge of GalileeCallingTwelve", function () {
-    // GalileeCallingTwelve is period index 19, after a 170 px first period.
-    assert.equal(eraStartX("GalileeMinistry"), 2150);
+    // GalileeCallingTwelve is period index 19, after a 170 px first period
+    // and a 600 px Isaiah period.
+    assert.equal(eraStartX("GalileeMinistry"), 2370);
   });
 
   test("maps PassionWeek era to the left edge of PassionPalmSunday", function () {
     // PassionPalmSunday is period index 28.
-    assert.equal(eraStartX("PassionWeek"), 3050);
+    assert.equal(eraStartX("PassionWeek"), 3270);
   });
 
   test("returns 0 for an unknown era", function () {
@@ -249,10 +250,10 @@ describe("eraStartX", function () {
 // ── totalWidth ───────────────────────────────────────────────────────────────
 
 describe("totalWidth", function () {
-  test("is 100 px a period when no period is dense, and 170 px for the first", function () {
+  test("is 100 px a period when no period is dense, 170 px for the first and 600 px for Isaiah", function () {
     var w = totalWidth();
-    // 47 periods * 100px + the 170px first period
-    assert.equal(w, 5050);
+    // 45 periods * 100px + the 170px first period + the 600px Isaiah period
+    assert.equal(w, 5270);
   });
 });
 
@@ -300,8 +301,8 @@ describe("a 30-node period", function () {
       assert.equal(periodToX("OldTestamentLaw"), 230);
       assert.equal(periodToX("OldTestamentHistory"), 340);
       assert.equal(xToPeriod(289), "OldTestamentLaw");
-      assert.equal(eraStartX("EarlyLife"), 1470);
-      assert.equal(totalWidth(), 5070);
+      assert.equal(eraStartX("EarlyLife"), 1690);
+      assert.equal(totalWidth(), 5290);
     } finally {
       Axis.renderAxis(periodLayout.computePeriodLayout(new Array(47).fill(0)));
     }
