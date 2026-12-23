@@ -36,7 +36,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminRichTextEditor` | `global` | Admin editor parts |
-| `applyRichTextFields`, `validateBodyField`, `isAiUses` | `export` | Essay records |
+| `applyRichTextFields`, `validateBodyField`, `isAiUses`, `DEFAULT_AI_USES` | `export` | Essay records |
 | `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
 | `showToast` | `global` | Admin components |
 | `pictures` | `table` | Pictures |

@@ -23,6 +23,7 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `applyRichTextFields`, `validateBodyField`, `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics` | `export` | Debate and historiography records, Evidence records, News and blog records, Publishing, Database |
 | `context_essays` | `table` | Content index, Pictures, Publishing, Search |
 | `isAiUses` | `export` | Evidence records, News and blog records |
+| `DEFAULT_AI_USES` | `export` | News and blog records |
 
 ## 3. Uses
 

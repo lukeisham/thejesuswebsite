@@ -340,7 +340,7 @@
                     return valid;
                 }
 
-                const aiUses = mountAiUses(document.getElementById("essay-keywords").closest(".admin-form-card"), null);
+                const aiUses = mountAiUses(document.getElementById("essay-keywords").closest(".admin-form-card"), "search,spelling,analysis,generation");
 
                 function buildPayload(publish) {
                     return {

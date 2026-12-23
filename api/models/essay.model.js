@@ -3,6 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { DEFAULT_AI_USES } = require("../lib/ai-uses");
 const {
   pickWritable,
   generateUniqueSlug,
@@ -258,6 +259,8 @@ function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
   applyRichTextFields(row, data, ["essay_content"]);
   row.slug = generateUniqueSlug(db, "context_essays", row.slug);
+  // An explicit null stays: the editor sends it for "no declaration".
+  if (row.ai_uses === undefined) row.ai_uses = DEFAULT_AI_USES;
 
   const columns = Object.keys(row);
   const placeholders = columns.map((column) => `@${column}`);

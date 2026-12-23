@@ -6,6 +6,7 @@
 // setup/ARCHITECTURE/publishing.md, row 7.
 
 const db = require("../config");
+const { DEFAULT_AI_USES } = require("../lib/ai-uses");
 const {
   pickWritable,
   generateUniqueSlug,
@@ -164,6 +165,8 @@ function create(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
   applyRichTextFields(row, data, ["blog_content"]);
   row.slug = generateUniqueSlug(db, "blog_posts", row.slug);
+  // An explicit null stays: the editor sends it for "no declaration".
+  if (row.ai_uses === undefined) row.ai_uses = DEFAULT_AI_USES;
 
   const columns = Object.keys(row);
   const placeholders = columns.map((column) => `@${column}`);

@@ -5,6 +5,10 @@
 
 const AI_USE_KEYS = ["search", "spelling", "brainstorming", "analysis", "generation"];
 
+// A new essay or blog post starts with these. Evidence takes the same list from
+// its column default in database/schema.sql, so change the two together.
+const DEFAULT_AI_USES = "search,spelling,analysis,generation";
+
 /**
  * @param {*} value - A request body's ai_uses field.
  * @returns {boolean} True for absent, null (no declaration), "" (no AI used)
@@ -17,4 +21,4 @@ function isAiUses(value) {
   return new Set(keys).size === keys.length && keys.every((key) => AI_USE_KEYS.includes(key));
 }
 
-module.exports = { AI_USE_KEYS, isAiUses };
+module.exports = { AI_USE_KEYS, DEFAULT_AI_USES, isAiUses };
