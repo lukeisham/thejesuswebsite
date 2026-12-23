@@ -5,11 +5,13 @@
 // art of frontend/assets/images/maps/<key>.svg.
 //
 // It also prints how many viewBox units make 1 km there, east–west and
-// north–south. Four maps are stretched east–west, by an amount that changes
-// with latitude, so a label offset, a ring or a hill drawn to a size in km
-// uses the figure for its direction. Positions come from api/lib/map-geo.js
-// through map-position.js, so they follow any change to a map's bounds or
-// projection. check-map-places.js checks the result once it is drawn.
+// north–south. Each map is true, or nearly so, at its middle latitude, and
+// the east–west stretch grows away from it, most on the Roman Empire map, so
+// a label offset, a ring or a hill drawn to a size in km uses the figure for
+// its direction at its own point. Positions come from api/lib/map-geo.js
+// through map-position.js, which measures the stretch there, so they follow
+// any change to a map's bounds, size or projection. check-map-places.js checks
+// the result once it is drawn.
 //
 // Run:  npm run maps:place -- Capernaum          (from api/)
 //       npm run maps:place -- 32.8811 35.5750    (latitude, then longitude)

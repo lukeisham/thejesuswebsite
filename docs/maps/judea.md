@@ -1,11 +1,13 @@
 # Judea — Grid Reference
 
+Gives editors of this map a shared way to say where a feature sits, so that a position can be named and checked without guesswork.
+
 Admin editor reference grid: 20 columns (A–T) × 20 rows (1–20), each cell = 5% of image width/height.
 This grid overlay is admin-only and does not appear on the public site.
 
-SVG viewBox: 900 × 1000
+SVG viewBox: 800 × 1000
 
-## Labeled features
+## 1. Labeled features
 
 | Feature | Type | SVG x,y (px) | Image position (%) | Grid cell |
 |---|---|---|---|---|
@@ -16,7 +18,7 @@ SVG viewBox: 900 × 1000
 | IDUMEA | region-label | 450, 853 | 50.0%, 85.3% | K18 |
 | Jordan River | river-label | 759, 412 | 84.3%, 41.2% | Q9 |
 
-## Landmarks (hills)
+## 2. Landmarks (hills)
 
 | Landmark | SVG cx,cy (px) | Image position (%) | Grid cell |
 |---|---|---|---|

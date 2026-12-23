@@ -58,7 +58,9 @@ function buildLabelRow(label) {
   titleCell.scope = "row";
   titleCell.textContent = textValue(label.popular_name);
 
-  row.append(titleCell, textCell(label.bible_name), textCell(label.first_century_name), pleiadesCell(label), mapCell(label));
+  // The cell order is the column order of resources/map-labels.html.
+  const names = [label.bible_name, label.first_century_name, label.modern_name].map(textCell);
+  row.append(titleCell, ...names, pleiadesCell(label), mapCell(label));
   return row;
 }
 

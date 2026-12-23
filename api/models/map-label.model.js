@@ -8,10 +8,12 @@ const { pickWritable, runUpdate, cachedStatement } = require("./model-helpers");
 // Named columns, not SELECT * (SQL-9). admin/assets/js/admin-map-labels.js and
 // frontend/assets/js/map-labels.js read these names.
 const COLUMNS =
-  "id, popular_name, bible_name, first_century_name, lat, lng, pleiades_number, position_certainty, map_keys";
+  "id, popular_name, bible_name, first_century_name, modern_name, lat, lng, pleiades_number, position_certainty, map_keys";
 
 // Position and maps follow the art, which only a migration may change.
-const WRITABLE_COLUMNS = ["popular_name", "bible_name", "first_century_name", "pleiades_number"];
+const WRITABLE_COLUMNS = [
+  "popular_name", "bible_name", "first_century_name", "modern_name", "pleiades_number",
+];
 
 // The set is fixed at a few hundred rows, so one read returns it all; the
 // limit only bounds the response if a later migration grows it (API-8).

@@ -6,9 +6,9 @@
 // api/lib/map-geo.js, the sums the pin API uses, and MAP_VIEWBOXES, so a map
 // redrawn to new bounds or a new projection there moves these answers with
 // it. Nothing here assumes the maps are equirectangular: the stretch of a
-// map is measured from those sums at the point asked about, because a map
-// drawn to a viewBox of the wrong shape is stretched east–west by an amount
-// that changes with latitude.
+// map is measured from those sums at the point asked about. Each map is true,
+// or nearly so, at its middle latitude, and the east–west stretch grows away
+// from it, most on the Roman Empire map.
 
 const {
   MAP_VIEWBOXES,

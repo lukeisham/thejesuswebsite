@@ -6,7 +6,7 @@ Each named place has one trusted record, so that every map and list agrees about
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `popular_name`, `bible_name`, `first_century_name` and `pleiades_number` in a `req` body | `route` | Signed-in admin |
+| `popular_name`, `bible_name`, `first_century_name`, `modern_name` and `pleiades_number` in a `req` body | `route` | Signed-in admin |
 | The name fields, the Save buttons and the list filters | `user action` | Admin and visitor |
 
 ## 2. Exposes

@@ -137,7 +137,7 @@ bounds, size or projection.
 | A place counts as off when it is more than 3 units and more than 1 km from its coordinates | 3 units is the size of a town dot; 1 km is the spread of an ancient site and its sources |
 | The check finds a place as a circle followed, in the same `<g>`, by its name set within four font sizes of it | Region, water and hill labels are not places |
 | Each row in `map-places.js`, and each region, water, hill or Jerusalem label in `map-areas.js`, has its Pleiades page (`pleiades`, or `null` with `pleiadesNote` saying why) and `pleiadesMatch`: `sure`, `likely` or `doubtful` | Pleiades is the gazetteer of ancient places, so its ID ties each name to one place that other sites and datasets also cite |
-| A new label in `map-areas.js` lists the maps that write it | `api/tests/map-labels.test.js` checks each name against the art of those maps |
+| A new label in `map-areas.js` lists the maps that write it | `api/tests/map-areas.test.js` checks each name against the art of those maps |
 
 ## 8. Pins and labels
 

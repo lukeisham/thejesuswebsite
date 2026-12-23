@@ -12,6 +12,7 @@ const EDITABLE = [
   ["popular_name", "Popular name"],
   ["bible_name", "Bible name"],
   ["first_century_name", "1st-century name"],
+  ["modern_name", "Modern name"],
   ["pleiades_number", "Pleiades number"],
 ];
 
@@ -30,11 +31,12 @@ function element(tag, properties = {}, children = []) {
 }
 
 /**
- * @param {{ bible_name: ?string, first_century_name: ?string }} label
- * @returns {boolean} True when the label has neither a Bible nor a 1st-century name.
+ * @param {{ bible_name: ?string, first_century_name: ?string, modern_name: ?string }} label
+ * @returns {boolean} True when the label has no modern name, or has neither a
+ *   Bible nor a 1st-century name.
  */
-export function lacksAncientName(label) {
-  return !label.bible_name && !label.first_century_name;
+export function lacksName(label) {
+  return !label.modern_name || (!label.bible_name && !label.first_century_name);
 }
 
 function buildRow(label, onSaved) {
@@ -96,15 +98,15 @@ export function renderMapLabels(main, labels) {
 
   const rows = new Map();
   const showCount = () => {
-    const unnamed = labels.filter(lacksAncientName).length;
-    count.textContent = `${labels.length} labels. ${unnamed} with no Bible or 1st-century name.`;
+    const unnamed = labels.filter(lacksName).length;
+    count.textContent = `${labels.length} labels. ${unnamed} with no modern name, or no Bible or 1st-century name.`;
   };
   for (const label of labels) rows.set(label, buildRow(label, showCount));
 
   // Rows stay built, so that unsaved text survives a change of filter.
   const showRows = () => {
     body.replaceChildren(
-      ...labels.filter((label) => !filter.checked || lacksAncientName(label)).map((label) => rows.get(label)),
+      ...labels.filter((label) => !filter.checked || lacksName(label)).map((label) => rows.get(label)),
     );
   };
   filter.addEventListener("change", showRows);
@@ -114,7 +116,7 @@ export function renderMapLabels(main, labels) {
   main.replaceChildren(
     element("div", { className: "admin-checkbox-group" }, [
       filter,
-      element("label", { htmlFor: filter.id, textContent: "Only labels with no Bible or 1st-century name" }),
+      element("label", { htmlFor: filter.id, textContent: "Only labels with no modern name, or no Bible or 1st-century name" }),
     ]),
     count,
     element("div", { className: "map-labels-scroll" }, [

@@ -38,13 +38,17 @@ before(async () => {
 });
 
 const label = (id, name, extra = {}) => ({
-  id, popular_name: name, bible_name: null, first_century_name: null, pleiades_number: null,
+  id, popular_name: name, bible_name: null, first_century_name: null, modern_name: "Invented modern", pleiades_number: null,
   lat: 1, lng: 2, position_certainty: "sure", map_keys: "judea,galilee", ...extra,
 });
 
 function draw() {
   const main = fakeElement("main");
-  page.renderMapLabels(main, [label(1, "Invented town"), label(2, "Invented hill", { bible_name: "Old name" })]);
+  page.renderMapLabels(main, [
+    label(1, "Invented town"),
+    label(2, "Invented hill", { bible_name: "Old name" }),
+    label(3, "Invented lake", { bible_name: "Old name", modern_name: null }),
+  ]);
   const find = (tag) => main.all().filter((node) => node.tag === tag);
   return {
     main,
@@ -56,14 +60,14 @@ function draw() {
   };
 }
 
-test("shows each label with four editable fields and counts those with no ancient name", () => {
+test("shows each label with five editable fields and counts those that lack a name", () => {
   const view = draw();
-  assert.equal(view.rows().length, 2);
-  assert.equal(view.inputs(view.rows()[0]).length, 4);
-  assert.match(view.count(), /^2 labels\. 1 with no/);
+  assert.equal(view.rows().length, 3);
+  assert.equal(view.inputs(view.rows()[0]).length, 5);
+  assert.match(view.count(), /^3 labels\. 2 with no/);
   view.filter.checked = true;
   view.filter.listeners.change();
-  assert.deepEqual(view.rows().map((row) => view.inputs(row)[0].value), ["Invented town"]);
+  assert.deepEqual(view.rows().map((row) => view.inputs(row)[0].value), ["Invented town", "Invented lake"]);
 });
 
 test("Save sends only the names and the Pleiades number, and a failure says why", async () => {
@@ -74,9 +78,9 @@ test("Save sends only the names and the Pleiades number, and a failure says why"
   await view.button(row).listeners.click();
   assert.deepEqual(calls.at(-1), {
     url: "/map-labels/1",
-    body: { popular_name: "Invented town", bible_name: "Bible name", first_century_name: "", pleiades_number: "" },
+    body: { popular_name: "Invented town", bible_name: "Bible name", first_century_name: "", modern_name: "Invented modern", pleiades_number: "" },
   });
-  assert.match(view.count(), /0 with no/);
+  assert.match(view.count(), /1 with no/);
 
   failure = "Another map label already has that name.";
   await view.button(row).listeners.click();

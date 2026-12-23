@@ -1,8 +1,10 @@
 // Smoke tests for api/models/map-label.model.js and api/routes/map-labels.js,
-// on the seeded labels of database/schema.sql.
+// on the seeded labels of database/schema.sql, and for the names that schema.sql
+// and database/migrations/083_add_map_label_modern_names.sql give them.
 
 const { test, describe, after, before } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("fs");
 const path = require("path");
 const Module = require("module");
 const express = require("express");
@@ -26,6 +28,47 @@ async function request({ port }, method, url, { cookie, body } = {}) {
 }
 
 const labelNamed = (name) => mapLabelModel.list().find((label) => label.popular_name === name);
+
+// Places that no Bible, Greek or Latin text is known to name.
+const NO_ANCIENT_NAME = {
+  "Bay of Acre": "no attested name for the bay itself",
+  "Garden Tomb": "a site first proposed in the 19th century",
+  "Horns of Hattin": "no ancient name is attested for the hill",
+  "Kidron tombs (Absalom, Zechariah)": "the names are later traditions",
+  "Mt. Meron": "ancient texts name a village, not the mountain",
+};
+
+test("every seeded label has a modern name and an ancient name", () => {
+  const labels = mapLabelModel.list();
+  assert.deepEqual(labels.filter((label) => !label.modern_name).map((label) => label.popular_name), []);
+  const unnamed = labels.filter((label) => !label.bible_name && !label.first_century_name);
+  assert.deepEqual(unnamed.map((label) => label.popular_name).sort(), Object.keys(NO_ANCIENT_NAME).sort());
+});
+
+test("migration 083 gives an old database the seeded names and keeps a typed one", () => {
+  const db = createTestDb();
+  // As before the migration: no column, and only one name, typed on the site.
+  db.exec("ALTER TABLE map_labels DROP COLUMN modern_name;");
+  db.exec("UPDATE map_labels SET bible_name = '', first_century_name = NULL;");
+  db.exec("UPDATE map_labels SET bible_name = 'Typed name' WHERE popular_name = 'Azotus';");
+  const sql = fs.readFileSync(
+    path.resolve(__dirname, "../../database/migrations/083_add_map_label_modern_names.sql"),
+    "utf8",
+  );
+  db.exec(sql.replace(/^\.bail on$/m, "")); // a command of the sqlite3 shell, not SQL
+
+  const names = (source) =>
+    source
+      .prepare(
+        `SELECT popular_name, NULLIF(bible_name, '') AS bible_name, first_century_name, modern_name
+         FROM map_labels ORDER BY popular_name`,
+      )
+      .all();
+  const expected = names(testDb).map((row) =>
+    row.popular_name === "Azotus" ? { ...row, bible_name: "Typed name" } : row,
+  );
+  assert.deepEqual(names(db), expected);
+});
 
 describe("map labels", () => {
   let server;

@@ -1,11 +1,13 @@
 # Roman Empire — Grid Reference
 
+Gives editors of this map a shared way to say where a feature sits, so that a position can be named and checked without guesswork.
+
 Admin editor reference grid: 20 columns (A–T) × 20 rows (1–20), each cell = 5% of image width/height.
 This grid overlay is admin-only and does not appear on the public site.
 
-SVG viewBox: 1200 × 700
+SVG viewBox: 1116 × 700
 
-## Labeled features
+## 1. Labeled features
 
 | Feature | Type | SVG x,y (px) | Image position (%) | Grid cell |
 |---|---|---|---|---|
@@ -21,7 +23,7 @@ SVG viewBox: 1200 × 700
 | GALLIA | region-label | 268, 130 | 22.3%, 18.6% | E4 |
 | AFRICA | region-label | 436, 454 | 36.3%, 64.9% | H13 |
 
-## Landmarks (hills)
+## 2. Landmarks (hills)
 
 | Landmark | SVG cx,cy (px) | Image position (%) | Grid cell |
 |---|---|---|---|
