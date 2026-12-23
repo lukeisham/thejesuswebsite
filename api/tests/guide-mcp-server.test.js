@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2 and 4 to 6).
+// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2, 4 to 7 and 9).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -176,7 +176,7 @@ describe(`${GUIDE} row 6: agents get the bare domain`, () => {
   });
 });
 
-// ── Manuscripts (plan §2.9) ──────────────────────────────────────────────────
+// ── Row 7: manuscripts in llms.txt ──────────────────────────────────────────────────
 const fsMs = require("fs");
 const pathMs = require("path");
 const readMs = (rel) => {
@@ -206,5 +206,32 @@ describe(`${GUIDE} row 7: manuscripts in llms.txt`, () => {
   });
   test("a copy without the endpoint is rejected", () => {
     assert.ok(!manuscriptsLlms(readMs("frontend/llms.txt"), readMs("frontend/.well-known/llms.txt").replaceAll("GET /api/manuscripts", "GET /api/manual-list")));
+  });
+});
+
+// ── Row 9: the registry listing points at the live endpoint ──────────────────
+
+const LISTING = "mcp-server/server.json";
+const MCP_PACKAGE = "mcp-server/package.json";
+const REGISTRY_NAME = "io.github.lukeisham/thejesuswebsite";
+
+/** Each way the listing breaks row 9, as a message; empty when it holds. */
+const listingBreaks = (listing, pkg) => [
+  listing.name !== REGISTRY_NAME && `name is "${listing.name}", not "${REGISTRY_NAME}"`,
+  listing.version !== pkg.version && `version ${listing.version} is not ${MCP_PACKAGE} version ${pkg.version}`,
+  !(listing.description?.length <= 100) && "description is missing or over 100 characters",
+  !(listing.remotes?.length === 1 && listing.remotes[0].type === "streamable-http" && listing.remotes[0].url === "https://thejesuswebsite.org/mcp") &&
+    "remotes is not the one streamable-http remote https://thejesuswebsite.org/mcp",
+].filter(Boolean);
+
+describe(`${GUIDE} row 9: the registry listing`, () => {
+  test(`${LISTING} names the live endpoint and the package version`, () => {
+    const breaks = listingBreaks(JSON.parse(read(LISTING)), JSON.parse(read(MCP_PACKAGE)));
+    assert.deepEqual(breaks, [], `${LISTING}: ${breaks.join("; ")}. Rule: ${GUIDE}, row 9.`);
+  });
+
+  test("a listing with the www endpoint is reported", () => {
+    const listing = { ...JSON.parse(read(LISTING)), remotes: [{ type: "streamable-http", url: "https://www.thejesuswebsite.org/mcp" }] };
+    assert.equal(listingBreaks(listing, JSON.parse(read(MCP_PACKAGE))).length, 1);
   });
 });

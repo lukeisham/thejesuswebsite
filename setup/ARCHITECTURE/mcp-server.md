@@ -30,7 +30,7 @@ Lets AI assistants read published content through named tools, with the same pub
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 6 and 7 by text scan. Setup steps are in `mcp-server/README.md`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7 and 9 by text scan. Setup steps are in `mcp-server/README.md`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -42,3 +42,4 @@ Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 6 and 7 
 | 6 | Files that name the MCP or API address for agents use the bare domain, and the `www` redirects use 308 | Deploy and server, AI agents | A 301 lets a client repeat a POST as a GET, so an agent that follows a `www` link gets a 400 while the site still works |
 | 7 | `frontend/llms.txt` and `frontend/.well-known/llms.txt` document the manuscripts endpoint (published manuscripts oldest to newest, paginated) and the identifier payload fields `manuscript_date_display`, `manuscript_date_start_year`, `manuscript_date_end_year` and `manuscript_description`, and the two copies stay in sync. No MCP tool is added for manuscripts | AI agents, Resource records | An agent does not find the manuscripts endpoint, or the two copies disagree |
 | 8 | Essay and blog reads serve the body as the parsed version 1 JSON document with its plain-text shadow beside it and no format marker. `frontend/llms.txt` and its well-known copy state the same body shape for agents who read the raw API. The tools stay read-only | Essay records, News and blog records | An agent reads document JSON as plain text, or a removed format field is presented as current |
+| 9 | `mcp-server/server.json` names the bare-domain `/mcp` endpoint as its one `streamable-http` remote, carries the `version` of `mcp-server/package.json`, and keeps `name` as `io.github.lukeisham/thejesuswebsite` (D-217) with a `description` of 100 characters or fewer | The MCP Registry, and the directories that copy it | The registry refuses the publish, or a listing sends agents to a dead URL, or a new name starts a second listing beside the old one |

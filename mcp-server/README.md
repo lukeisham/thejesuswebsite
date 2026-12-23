@@ -59,31 +59,32 @@ AI agents can discover this server through these channels:
 | Homepage `<link>` tag | `<link rel="llms.txt" href="/llms.txt">` in `<head>` on every page. |
 | `Link` HTTP header | `Link: </llms.txt>; rel="llms.txt"` is sent with every HTML response, so an agent finds it without parsing the page. |
 | Direct URL | `https://thejesuswebsite.org/mcp` is the hosted Streamable HTTP endpoint. A client that supports URL connections can use it without reading `llms.txt`. |
-| MCP server list | Submit a PR to the official [MCP server list](https://github.com/modelcontextprotocol/servers) with the entry in section 3.1. |
-| Aggregators | Submit to [glama.ai/mcp](https://glama.ai/mcp), [mcp.so](https://mcp.so), and [smithery.ai](https://smithery.ai) for broader discoverability. |
+| Directories | The MCP Registry lists the server from `server.json`. The directories in section 3.1 copy it from there or scan the endpoint. |
 
-### 3.1 Registry entry
+### 3.1 Directory listings
 
-```json
-{
-  "thejesuswebsite": {
-    "name": "The Jesus Website",
-    "description": "Read-only access to published scholarly content about the historical Jesus — evidence items, essays, blog posts, news articles, witness documents, timeline events, and maps.",
-    "repository": "https://github.com/your-org/thejesuswebsite",
-    "url": "https://thejesuswebsite.org/mcp",
-    "tools": [
-      "searchEvidence",
-      "getItemBySlug",
-      "getEssayBySlug",
-      "getBlogPostBySlug",
-      "getNewsArticleBySlug",
-      "getWitnessBySlug",
-      "getTimelineEvents",
-      "getMapData"
-    ]
-  }
-}
-```
+| Directory | How the server gets listed | File it reads |
+|---|---|---|
+| [MCP Registry](https://registry.modelcontextprotocol.io) | `mcp-publisher publish`, signed in as the GitHub user in `name` (section 3.2) | `server.json` |
+| [Glama](https://glama.ai/mcp/connectors) | Copies Streamable HTTP servers from the MCP Registry every hour | `server.json`, through the registry |
+| [Smithery](https://smithery.ai/new) | Submit the endpoint URL; Smithery scans the live server for its tools | The live endpoint |
+| [mcp.so](https://mcp.so/submit) | Submit the repository or endpoint URL; listed after review | The live endpoint |
+
+The registry checks only that the publisher controls the GitHub account in `name`. It does not
+check the URL, so `server.json` must name the live endpoint before each publish.
+
+### 3.2 Publish to the MCP Registry
+
+Run these from this folder, with `server.json` as it is on `main`. Raise `version` in both
+`server.json` and `package.json` before each new publish, because the registry refuses a version
+it already holds.
+
+| Step | Command |
+|---|---|
+| Install the publisher (macOS) | `brew install mcp-publisher` |
+| Sign in through GitHub's device page | `mcp-publisher login github` |
+| Publish | `mcp-publisher publish` |
+| Check the listing | `curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lukeisham/thejesuswebsite"` |
 
 ## 4. Prerequisites
 
@@ -300,8 +301,10 @@ mcp-server/
 │   ├── getTimelineEvents.js
 │   └── getMapData.js
 ├── tests/
-│   └── tools.test.js  # Offline tests for every tool + health endpoint
+│   ├── tools.test.js  # Offline tests for every tool + health endpoint
+│   └── getWitnessBySlug.test.js
 ├── package.json
+├── server.json        # MCP Registry listing (section 3.2)
 ├── .env.example       # Environment variable reference
 └── README.md          # This file
 ```

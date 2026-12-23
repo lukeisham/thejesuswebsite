@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lukeisham/thejesuswebsite",
+  "title": "The Jesus Website",
+  "description": "Read-only evidence, essays, witnesses, timeline and maps about the historical Jesus of Nazareth.",
+  "version": "1.0.0",
+  "websiteUrl": "https://thejesuswebsite.org",
+  "repository": {
+    "url": "https://github.com/lukeisham/thejesuswebsite",
+    "source": "github",
+    "subfolder": "mcp-server"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://thejesuswebsite.org/mcp"
+    }
+  ]
+}
