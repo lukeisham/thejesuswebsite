@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="/assets/css/components/infinite-scroll.css">
   <link rel="stylesheet" href="/assets/css/components/toasts.css" />
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
   <link rel="stylesheet" href="/assets/css/pages/journal-header.css">
   <link rel="stylesheet" href="/assets/css/pages/essays-list.css">
 </head>
@@ -76,6 +77,14 @@
 
   <main id="main-content">
     <div class="container">
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+          <span class="breadcrumb-item"><a href="/">Home</a></span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item"><a href="/debate/">Debate</a></span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item current">Responses</span>
+      </nav>
+
       <header class="journal-header">
       <h2>Responses</h2>
       <p class="journal-header__paragraph">Scholarly responses to the popular and academic challenges raised against the historical Jesus.</p>

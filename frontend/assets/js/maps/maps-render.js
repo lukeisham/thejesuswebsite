@@ -131,6 +131,33 @@ export function showRegionEmpty() {
   if (emptyEl) emptyEl.hidden = false;
 }
 
+// The region, zoom and [map_key] pages ship an empty #breadcrumbs: the map's
+// name is known only from the data, so the whole trail is built here.
+function renderBreadcrumbs(mapName) {
+  const nav = document.getElementById("breadcrumbs");
+  if (!nav) {
+    console.warn("maps-render: #breadcrumbs is missing from this map page");
+    return;
+  }
+
+  const link = (label, href) =>
+    createElement("span", { className: "breadcrumb-item" }, [
+      createElement("a", { href }, [label]),
+    ]);
+  const separator = () =>
+    createElement("span", { className: "breadcrumb-separator" }, ["/"]);
+
+  nav.replaceChildren(
+    link("Home", "/"),
+    separator(),
+    link("Evidence", "/evidence/"),
+    separator(),
+    link("Maps", "/evidence/maps/"),
+    separator(),
+    createElement("span", { className: "breadcrumb-item current" }, [mapName]),
+  );
+}
+
 /**
  * Render a single map region: background image + pins.
  *
@@ -154,6 +181,7 @@ export function renderRegion(map) {
 
     document.getElementById("map-page-title").textContent =
       map.map_name || "Map";
+    renderBreadcrumbs(map.map_name || "Map");
 
     // Render pins, fanning out any that cluster at near-identical coordinates.
     // Offsets are computed in the same percentage-space as pin.x/pin.y, so

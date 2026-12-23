@@ -538,6 +538,8 @@ describe(`${GUIDE} row 10: the pages in frontend/evidence/timeline/ share identi
       .replace(/<meta\s+name="description"[^>]*>/, "")
       .replace(/<link\s+rel="canonical"[^>]*>/, "")
       .replace(/<body[^>]*>/, "<body>")
+      // Only the steps after "Evidence" name the era; the rest of the trail is shared.
+      .replace(/(<span class="breadcrumb-item"><a href="\/evidence\/">Evidence<\/a><\/span>)[\s\S]*?<\/nav>/, "$1</nav>")
       .replace(/<h1>[\s\S]*?<\/h1>/, "<h1></h1>")
       .replace(/<h2>[\s\S]*?<\/h2>/, "<h2></h2>")
       .replace(/<p class="timeline-description">[\s\S]*?<\/p>/, '<p class="timeline-description"></p>')
@@ -568,7 +570,7 @@ describe(`${GUIDE} row 10: the pages in frontend/evidence/timeline/ share identi
         actual,
         expected,
         `${GUIDE} row 10: ${rel} differs from ${reference} near "${actual.slice(Math.max(0, i - 40), i + 60)}". ` +
-          "Change shared markup in every page. Only the title, description, data-initial-era, h1, h2, intro and snapshot differ.",
+          "Change shared markup in every page. Only the title, description, data-initial-era, breadcrumb ending, h1, h2, intro and snapshot differ.",
       );
     });
   }

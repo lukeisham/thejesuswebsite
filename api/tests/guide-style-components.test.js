@@ -83,3 +83,32 @@ describe(`${GUIDE} §8.3: pictures and figures`, () => {
     assert.ok(!standardBoxHolds(read(GUIDE), broken));
   });
 });
+
+// §8.15: a page added to one of these folders must carry the trail too.
+const TRAIL_DIRS = ["frontend/evidence", "frontend/resources"];
+const TRAIL_LISTS = ["frontend/contextual-essays/index.html",
+  "frontend/debate/responses/index.html", "frontend/debate/historiography/index.html"];
+
+const trailPages = () => [
+  ...TRAIL_DIRS.flatMap((dir) =>
+    fs.readdirSync(path.join(REPO, dir), { recursive: true })
+      .filter((name) => name.endsWith(".html"))
+      .map((name) => `${dir}/${name}`)),
+  ...TRAIL_LISTS,
+];
+
+const hasTrail = (html) =>
+  html.includes('id="breadcrumbs"') && html.includes("components/breadcrumbs.css");
+
+describe(`${GUIDE} §8.15: breadcrumbs`, () => {
+  test("every Evidence, Resources, essay-list and response-list page has a trail", () => {
+    const pages = trailPages();
+    assert.ok(pages.length > TRAIL_LISTS.length, "no pages found to check");
+    for (const page of pages) {
+      assert.ok(hasTrail(read(page)), `${page} lacks breadcrumbs. Rule: ${GUIDE} §8.15.`);
+    }
+  });
+  test("a page without a trail is rejected", () => {
+    assert.equal(hasTrail("<main></main>"), false);
+  });
+});

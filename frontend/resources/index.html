@@ -54,6 +54,7 @@
         <link rel="stylesheet" href="/assets/css/components/cards.css" />
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+        <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
         <link rel="stylesheet" href="/assets/css/pages/resources-index.css" />
 
         <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
@@ -99,6 +100,12 @@
 
         <main id="main-content">
             <div class="container">
+            <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+                <span class="breadcrumb-item"><a href="/">Home</a></span>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-item current">Resources</span>
+            </nav>
+
             <section class="resources-header">
                 <h2 class="resources-header__title">Resources</h2>
                 <p class="resources-header__description">

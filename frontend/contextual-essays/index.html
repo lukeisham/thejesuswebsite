@@ -94,6 +94,7 @@
         />
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+        <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
         <link rel="stylesheet" href="/assets/css/pages/journal-header.css" />
         <link rel="stylesheet" href="/assets/css/pages/essays-list.css" />
     </head>
@@ -145,6 +146,12 @@
 
         <main id="main-content">
             <div class="container">
+                <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+                    <span class="breadcrumb-item"><a href="/">Home</a></span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item current">Context</span>
+                </nav>
+
                 <!-- Page header -->
                 <header class="journal-header">
                     <h2>Contextual Essays</h2>

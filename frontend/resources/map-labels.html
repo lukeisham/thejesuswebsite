@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/assets/css/components/loading.css" />
   <link rel="stylesheet" href="/assets/css/components/toasts.css" />
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
   <link rel="stylesheet" href="/assets/css/pages/places.css" />
 
   <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
@@ -63,6 +64,14 @@
 
   <main id="main-content">
     <div class="container">
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+          <span class="breadcrumb-item"><a href="/">Home</a></span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item"><a href="/resources/">Resources</a></span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item current">Map Labels</span>
+      </nav>
+
       <section class="resources-header places-header">
         <h2 id="resources-title">Map Labels</h2>
         <p>The names written on the maps: regions, waters, hills and towns. For places with their own record, see <a href="/resources/places.html">Places</a>.</p>

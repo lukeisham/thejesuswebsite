@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/assets/css/components/loading.css" />
   <link rel="stylesheet" href="/assets/css/components/toasts.css" />
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
   <link rel="stylesheet" href="/assets/css/pages/resources.css" />
 
   <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
@@ -64,6 +65,14 @@
 
   <main id="main-content">
     <div class="container">
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+          <span class="breadcrumb-item"><a href="/">Home</a></span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item"><a href="/resources/">Resources</a></span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item current">OT Verses</span>
+      </nav>
+
       <section class="resources-header">
       <h2 id="resources-title">OT Verses</h2>
       <p id="resources-description" hidden></p>
