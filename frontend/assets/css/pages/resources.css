@@ -21,6 +21,26 @@
 }
 
 /* -------------------------------------------------------------------------
+   People Sentence Search
+   ------------------------------------------------------------------------- */
+
+.people-search {
+  max-width: var(--measure-list);
+  margin: 0 auto var(--space-xl);
+  font-size: var(--text-h4);
+  line-height: 2.5;
+}
+
+.people-search__select {
+  font: inherit;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
    Resource Sections
    One <section> per subheading (plus a leading, unlabelled section for
    items before the first heading). Numbering restarts inside each <ol>.

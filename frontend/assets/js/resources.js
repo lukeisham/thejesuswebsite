@@ -15,6 +15,7 @@ import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
 import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
+import { createPeopleSearch } from "./people-search.js";
 
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
@@ -200,19 +201,38 @@ async function loadResources(key) {
   }
 
   allRows = Array.isArray(data) ? data : [];
-  renderPlan = buildRenderPlan(allRows);
+
+  // Created here, not in people.html: every list page shares this script, and
+  // each id it looks up must exist on all of them.
+  if (key === "people" && allRows.length > 0) {
+    $list?.before(createPeopleSearch(allRows, showRows));
+  }
+
+  showRows(allRows);
+}
+
+// Draws the list afresh: on load, and after each choice in the People search.
+function showRows(rows) {
+  renderPlan = buildRenderPlan(rows);
   itemCount = renderPlan.filter((entry) => entry.type === "item").length;
   planIndex = 0;
   $currentSectionOl = null;
   hasMore = true;
   if ($list) $list.innerHTML = "";
+  // An observer reports only a change, so a sentinel still on screen after a
+  // redraw has to be observed again to load the next batch.
+  if ($sentinel) observer?.unobserve($sentinel);
 
   if (itemCount === 0) {
     showState("empty");
     const emptyMsg = document.querySelector(
       "#empty-state .empty-state__message",
     );
-    if (emptyMsg) emptyMsg.textContent = `No resources in this category yet.`;
+    if (emptyMsg) {
+      emptyMsg.textContent = allRows.length
+        ? "No people match this search."
+        : "No resources in this category yet.";
+    }
     return;
   }
 

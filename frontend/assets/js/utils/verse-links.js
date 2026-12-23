@@ -14,7 +14,9 @@ import { safeHref } from "./safe-url.js";
 // Accepted book names, canonical name first. Matching is case-sensitive, so
 // "is 3:1" and "am 3:16" stay plain. Longer forms are tried first (see
 // BOOK_ALTERNATION) so "1 John" wins over "John".
-const BOOK_FORMS = [
+// people-search.js orders its book choices by this list, so it stays in Bible order.
+/** @type {string[]} */
+export const BOOK_FORMS = [
   "Genesis", "Gen", "Exodus", "Exod", "Ex", "Leviticus", "Lev", "Numbers",
   "Num", "Deuteronomy", "Deut", "Joshua", "Josh", "Judges", "Judg", "Ruth",
   "1 Samuel", "1 Sam", "2 Samuel", "2 Sam", "1 Kings", "1 Kgs", "2 Kings",

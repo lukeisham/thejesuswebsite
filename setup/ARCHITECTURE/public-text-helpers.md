@@ -28,6 +28,7 @@ Readers see stored writing as clear pages, with its sources and Bible references
 | `formatItemsLoaded` | `export` | Evidence and challenge pages |
 | `linkVerseReferences` | `export` | Collections, Essay and response pages, Historiography pages, Resource records |
 | `esvPassageUrl` | `export` | About and resources pages, Evidence and challenge pages, Timeline |
+| `BOOK_FORMS` | `export` | About and resources pages |
 | `ESV_ORIGIN` | `export` | ESV verses |
 
 ## 3. Uses
