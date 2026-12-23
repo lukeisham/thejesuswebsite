@@ -335,3 +335,12 @@ describe("utils/rich-text footnotes", () => {
     assert.ok(!out.includes("A note."), out);
   });
 });
+
+describe("utils/rich-text site number labels", () => {
+  test("an untitled site number is its own label, and a title wins", async () => {
+    const { getIdentifierLabel } = await import("../rich-text.js");
+    assert.equal(getIdentifierLabel({ mega_jordan_number: "2743" }), "2743");
+    assert.equal(getIdentifierLabel({ eamena_number: "EAMENA-0000001" }), "EAMENA-0000001");
+    assert.equal(getIdentifierLabel({ title: "Madaba", mega_jordan_number: "2743" }), "Madaba");
+  });
+});

@@ -470,6 +470,8 @@ export function getIdentifierLabel(identifier) {
     identifier.title ||
     identifier.iaa_number ||
     identifier.pleiades_name ||
+    identifier.mega_jordan_number ||
+    identifier.eamena_number ||
     identifier.source_title ||
     identifier.event_name ||
     identifier.individual ||

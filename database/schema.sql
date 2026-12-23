@@ -114,6 +114,8 @@ CREATE TABLE identifiers (
     title TEXT,
     external_url TEXT,
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
+    mega_jordan_number TEXT,
+    eamena_number TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL

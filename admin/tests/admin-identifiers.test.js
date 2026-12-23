@@ -138,3 +138,14 @@ describe("AdminIdentifiers form actions", () => {
     assert.equal(calls[1].url, "publish identifiers/5");
   });
 });
+
+describe("AdminIdentifiers type column", () => {
+  function typeLabel(item) {
+    return loadBuildRow()(item).children[3].children[0].textContent;
+  }
+
+  test("a site number names its own type", () => {
+    assert.equal(typeLabel({ id: 6, mega_jordan_number: "2743" }), "MEGA-Jordan");
+    assert.equal(typeLabel({ id: 7, eamena_number: "EAMENA-0000001" }), "EAMENA");
+  });
+});

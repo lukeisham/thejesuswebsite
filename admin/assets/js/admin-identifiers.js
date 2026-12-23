@@ -44,6 +44,16 @@ var FIELD_GROUPS = [
     ],
   },
   {
+    key: "mega-jordan",
+    label: "MEGA-Jordan",
+    fields: [{ name: "mega_jordan_number", label: "MEGA-Jordan number" }],
+  },
+  {
+    key: "eamena",
+    label: "EAMENA",
+    fields: [{ name: "eamena_number", label: "EAMENA ID" }],
+  },
+  {
     key: "event",
     label: "Event",
     fields: [

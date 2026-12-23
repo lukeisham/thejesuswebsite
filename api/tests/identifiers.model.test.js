@@ -194,3 +194,16 @@ describe("identifiers: manuscript registry columns", () => {
     );
   });
 });
+
+describe("identifiers: site numbers", () => {
+  beforeEach(clearAll);
+
+  test("keeps the MEGA-Jordan number and the EAMENA ID on create", () => {
+    const created = identifiersModel.create({
+      mega_jordan_number: "2743",
+      eamena_number: "EAMENA-0000001",
+    });
+    assert.equal(created.mega_jordan_number, "2743");
+    assert.equal(created.eamena_number, "EAMENA-0000001");
+  });
+});
