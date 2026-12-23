@@ -16,7 +16,8 @@
 /* -------------------------------------------------------------------------
    Sentence Filter
    The controls read as one sentence (setup/STYLE_GUIDE/components.md §8.20).
-   map-labels.js finds them by id, so the ids in map-labels.html must not change.
+   places.js and map-labels.js find them by id, so the ids in the two pages
+   must not change.
    ------------------------------------------------------------------------- */
 
 .places-filter {
@@ -131,6 +132,11 @@ select.places-filter__control {
 
 .places-table a:hover {
   color: var(--link-hover);
+}
+
+/* "Map label" reads as one term. */
+.places-type {
+  white-space: nowrap;
 }
 
 .places-map-list {

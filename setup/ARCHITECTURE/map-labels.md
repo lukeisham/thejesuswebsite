@@ -18,7 +18,7 @@ Each named place has one trusted record, so that every map and list agrees about
 | `GET /map-labels/admin`, `PUT /map-labels/:id` | `route` | Resource records, Map labels |
 | `map_labels` | `table` | Save records |
 | `findPlace` | `export` | Maps |
-| `textValue`, `createLink`, `mapCell`, `startPlaceTable` | `export` | About and resources pages |
+| `textValue`, `createLink`, `mapCell`, `pleiadesCell`, `recordMapKeys`, `startPlaceTable` | `export` | About and resources pages |
 
 ## 3. Uses
 

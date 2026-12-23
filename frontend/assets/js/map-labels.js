@@ -7,7 +7,7 @@
  */
 
 import { getMapLabels } from "./api.js";
-import { createLink, mapCell, recordMapKeys, startPlaceTable, textValue } from "./utils/place-table.js";
+import { mapCell, pleiadesCell, recordMapKeys, startPlaceTable, textValue } from "./utils/place-table.js";
 
 function trailingPleiadesDigits(value) {
   return textValue(value).match(/(\d+)$/)?.[1] || "";
@@ -58,16 +58,7 @@ function buildLabelRow(label) {
   titleCell.scope = "row";
   titleCell.textContent = textValue(label.popular_name);
 
-  const numberCell = textCell(label.pleiades_number);
-  const number = textValue(label.pleiades_number);
-  if (/^\d+$/.test(number)) {
-    const link = createLink(number, `https://pleiades.stoa.org/places/${number}`);
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    numberCell.replaceChildren(link);
-  }
-
-  row.append(titleCell, textCell(label.bible_name), textCell(label.first_century_name), numberCell, mapCell(label));
+  row.append(titleCell, textCell(label.bible_name), textCell(label.first_century_name), pleiadesCell(label), mapCell(label));
   return row;
 }
 

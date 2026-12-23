@@ -1,6 +1,6 @@
 /**
- * What the Places and Map Labels pages share: the map links of a row, and the
- * table's loading, empty, error and retry states. places.js and map-labels.js
+ * What the Places and Map Labels pages share: the map and Pleiades cells of a
+ * row, and the table's loading, empty, error and retry states. places.js and map-labels.js
  * call it. Each page's element ids start with that page's `prefix`, and its
  * styles are assets/css/pages/places.css.
  *
@@ -71,6 +71,25 @@ export function mapCell(record) {
     list.appendChild(item);
   });
   cell.appendChild(list);
+  return cell;
+}
+
+/**
+ * @param {{ pleiades_number?: string }} record
+ * @returns {HTMLTableCellElement} The number, linked to its gazetteer page when
+ *   it is digits only, or a dash.
+ */
+export function pleiadesCell(record) {
+  const cell = document.createElement("td");
+  const number = textValue(record.pleiades_number);
+  if (/^\d+$/.test(number)) {
+    const link = createLink(number, `https://pleiades.stoa.org/places/${number}`);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    cell.appendChild(link);
+  } else {
+    cell.textContent = number || "—";
+  }
   return cell;
 }
 
