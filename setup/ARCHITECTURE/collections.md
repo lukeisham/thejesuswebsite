@@ -1,6 +1,6 @@
 # Collections
 
-Groups evidence and witness records under one title, so that the admin can present related material together.
+Gathers records under one title or question, in the admin or on a hand-written page, so that a visitor meets related evidence together.
 
 ## 1. Receives
 
@@ -14,13 +14,15 @@ Groups evidence and witness records under one title, so that the admin can prese
 | Rows of `collection_evidence` and `collection_witnesses`: the records of each collection and their order | `table` | The database |
 | The slug in the page address | `snapshot` | Browser address bar |
 | Collection fields `title`, `description`, `evidence` and `witnesses` | `service` | Public data access |
+| Rows of the `ot-predictions` and `people` lists: `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
+| The `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/collections.js` | `export` | API wiring |
-| `GET /collections/:slug` | `route` | Public data access |
+| `GET /collections`, `GET /collections/:slug` | `route` | Public data access |
 | `collectionModel`, `update` | `export` | Publishing |
 | `collections` | `table` | Content index, Publishing |
 
@@ -40,17 +42,18 @@ Groups evidence and witness records under one title, so that the admin can prese
 | `GET /witnesses/admin` | `route` | Witnesses |
 | `witnesses` | `table` | Database |
 | `collection_witnesses` | `table` | Database |
-| `getCollectionBySlug` | `export` | Public data access |
+| `getCollectionBySlug`, `getCollections`, `getResources` | `export` | Public data access |
+| `bookOf`, `isNamed` | `export` | About and resources pages |
 | `getSegment` | `export` | Public routing |
-| `html`, `raw`, `safeJoin`, `requireNode`, `showToast` | `export` | Public DOM helpers |
+| `html`, `raw`, `safeJoin`, `renderCard`, `requireNode`, `safeHref`, `showToast` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `renderExcerpt`, `renderCreatedEditedLine`, `linkVerseReferences` | `export` | Public text helpers |
+| `renderExcerpt`, `renderCreatedEditedLine`, `linkVerseReferences`, `esvPassageUrl` | `export` | Public text helpers |
 | `escapeHTML` | `export` | Public DOM helpers |
 | `embedVideos`, `frontend/assets/css/components/video-embed.css` | `export` | Video embed |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 10 by text scan.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 by text scan. `frontend/tests/named-in-gospels.test.js` covers row 14.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -64,3 +67,7 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 10 by text sc
 | 8 | `frontend/assets/js/collection-detail.js` reads the slug from the path segment that follows the `urlPattern` of `collections` | Configuration | Every collection page reports that the collection is missing |
 | 9 | `admin/collections/index.html` changes a collection's state only through `Admin.publishItem` and `Admin.unpublishItem`. Only a create sends `published_draft` | Publishing | The API refuses the save, or a state change leaves the page behind |
 | 10 | The public read by slug returns a linked witness only when its `published_draft` is 1 | Witnesses | Visitors and AI agents read draft witnesses |
+| 11 | Each hand-written page in `frontend/collections/` has its name in `reservedSlugs` of `collections` in `api/config/content-pages.js`, and a `!` line in `.gitignore` | Publishing | An admin collection overwrites the page, or the page never reaches the server |
+| 12 | Each hand-written page in `frontend/collections/` has a card on the contents page `frontend/collections/index.html` and an entry in `SECTION_PAGES` in `api/scripts/generate-sitemap.js` | Publishing | Visitors and search engines cannot find the collection |
+| 13 | Each hand-written page has every element id that its script and `frontend/assets/js/collection-list-page.js` look up | Public DOM helpers | A part of the page stays empty or hidden, with at most a console warning |
+| 14 | The people page keeps the named people whose `primary_verse` is in a Gospel, less the record addresses in `NOT_CONTEMPORARIES` in `frontend/assets/js/named-in-gospels.js` | Evidence records | Jesus himself, or an unnamed or earlier figure, shows as a contemporary of Jesus |

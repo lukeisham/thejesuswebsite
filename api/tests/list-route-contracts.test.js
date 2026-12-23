@@ -134,8 +134,8 @@ const FIELD_MANIFESTS = {
   // article.news_article_url
   "/news-articles": ["news_article_title", "news_article_url"],
 
-  // No dedicated frontend list consumer found for GET /collections; assert
-  // bare-array shape and the DB's own slug/title columns.
+  // frontend/assets/js/collections-index.js collectionCard(): collection.slug,
+  // collection.title
   "/collections": ["slug", "title"],
 
   // frontend/assets/js/resources.js renderResources(): item.resource_url,

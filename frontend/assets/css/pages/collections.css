@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Collections
+   The contents page and the hand-written collection pages. A collection made
+   in the admin has its own file, collection.css.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Header Note
+   ------------------------------------------------------------------------- */
+
+.collections-header {
+  max-width: var(--measure-reading-wide);
+  margin-bottom: var(--space-xl);
+  color: var(--text-secondary);
+}
+
+.collections-header h2 {
+  margin-bottom: var(--space-sm);
+}
+
+.collections-header__tests {
+  margin-block: var(--space-md);
+  padding-inline-start: var(--space-lg);
+}
+
+.collections-header__tests li {
+  margin-bottom: var(--space-xs);
+}
+
+/* -------------------------------------------------------------------------
+   Contents Cards
+   ------------------------------------------------------------------------- */
+
+.collections-grid {
+  margin-bottom: var(--space-xl);
+}
+
+/* -------------------------------------------------------------------------
+   Names by Gospel
+   ------------------------------------------------------------------------- */
+
+.collection-group {
+  margin-bottom: var(--space-xl);
+}
+
+.collection-names {
+  list-style: none;
+  padding: 0;
+}
+
+.collection-names__item {
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--border);
+}

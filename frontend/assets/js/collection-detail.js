@@ -51,6 +51,8 @@ function renderBreadcrumbs(collection) {
   $breadcrumbs.innerHTML = html`
     <span class="breadcrumb-item"><a href="/">Home</a></span>
     <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-item"><a href="/collections/">Collections</a></span>
+    <span class="breadcrumb-separator">/</span>
     <span class="breadcrumb-item current">${collection.title}</span>
   `;
 }

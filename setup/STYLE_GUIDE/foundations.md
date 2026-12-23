@@ -299,7 +299,7 @@ Mobile-first: base styles target the smallest screen. Each `@media` rule adds la
 | Active | Current page or its parent path: `--accent` text, weight 500, `3px solid var(--accent)` left border, `--bg-surface-alt` background |
 | Home link | On hover or focus it scales to `0.985` and shows a 1px `--accent-gold` underline |
 
-Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timeline, Maps, Context, Debate, Resources, News, About, then Admin. Admin is pinned to the bottom behind a top border.
+Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timeline, Maps, Context, Debate, Resources, Collections, News, About, then Admin. Admin is pinned to the bottom behind a top border.
 
 ### §5.2 Footer
 

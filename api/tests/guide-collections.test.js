@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 9).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 13).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -10,6 +10,7 @@ const fs = require("fs");
 const path = require("path");
 const { idsLookedUp, missingIds, slugIndex, segmentRead } = require("./helpers/page-contract");
 const { CONTENT_PAGES } = require("../config/content-pages");
+const { SECTION_PAGES } = require("../scripts/generate-sitemap");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/collections.md";
@@ -25,6 +26,37 @@ const CAP_HELPER = "pagedOrBoundedList";
 const PAGE_SCRIPT = "frontend/assets/js/collection-detail.js";
 const TEMPLATE = "frontend/collections/[slug].html";
 const ADMIN_PAGE = "admin/collections/index.html";
+const PAGES_DIR = "frontend/collections";
+const CONTENTS_PAGE = `${PAGES_DIR}/index.html`;
+const LIST_PAGE_SCRIPT = "frontend/assets/js/collection-list-page.js";
+
+// A generated page of an admin collection sits in the same folder, so the
+// hand-written pages are the ones that do not load its script.
+const handWrittenPages = () =>
+  fs
+    .readdirSync(path.join(REPO, PAGES_DIR))
+    .filter((name) => name.endsWith(".html") && !read(`${PAGES_DIR}/${name}`).includes("/assets/js/collection-detail.js"));
+const collectionPages = () => handWrittenPages().filter((name) => name !== "index.html");
+
+/** Row 11: hand-written pages that a record can overwrite, or that git ignores. */
+const unprotectedPages = (names, reserved, ignoreText) =>
+  names.filter(
+    (name) =>
+      !reserved.includes(name.replace(/\.html$/, "")) || !ignoreText.split("\n").includes(`!${PAGES_DIR}/${name}`),
+  );
+
+/** Row 12: hand-written collections with no contents card or no sitemap entry. */
+const unlistedPages = (names, contentsText, locs) =>
+  names.filter((name) => !contentsText.includes(`href="/collections/${name}"`) || !locs.includes(`/collections/${name}`));
+
+/** Row 13: ids that a page's own script, or the shared one it calls, looks up in vain. */
+function pageIdGaps(pageText) {
+  const own = pageText.match(/src="\/assets\/js\/(?!main\.js)([\w-]+\.js)"/)?.[1];
+  const ownText = read(`frontend/assets/js/${own}`);
+  const source = ownText.includes("startCollectionPage(") ? ownText + read(LIST_PAGE_SCRIPT) : ownText;
+  assert.ok(idsLookedUp(source).length > 0, `The scan found no id in ${own}. Rule: ${GUIDE}, row 13.`);
+  return missingIds(source, pageText);
+}
 
 /** Row 9: the page publishes and unpublishes through the route, and only its create sends the state. */
 function rowNineHolds(pageText) {
@@ -126,6 +158,41 @@ describe(`${GUIDE} the public page`, () => {
 
   test(`row 8: ${PAGE_SCRIPT} reads the slug from the right path segment`, () => {
     assert.equal(segmentRead(read(PAGE_SCRIPT)), slugIndex(CONTENT_PAGES.collections.urlPattern), `${PAGE_SCRIPT} reads the wrong segment. Rule: ${GUIDE}, row 8.`);
+  });
+});
+
+describe(`${GUIDE} hand-written pages`, () => {
+  const locs = SECTION_PAGES.map((page) => page.loc);
+
+  test("the scan finds the hand-written pages", () => {
+    assert.ok(collectionPages().length >= 2, `Too few pages found in ${PAGES_DIR}. Rule: ${GUIDE}, row 11.`);
+  });
+
+  test("row 11: each page is reserved and tracked", () => {
+    const unprotected = unprotectedPages(handWrittenPages(), CONTENT_PAGES.collections.reservedSlugs, read(".gitignore"));
+    assert.deepEqual(unprotected, [], `Reserve each in api/config/content-pages.js and add its ! line to .gitignore. Rule: ${GUIDE}, row 11.`);
+  });
+
+  test("row 12: each page has a contents card and a sitemap entry", () => {
+    const unlisted = unlistedPages(collectionPages(), read(CONTENTS_PAGE), locs);
+    assert.deepEqual(unlisted, [], `Add a card to ${CONTENTS_PAGE} and an entry to SECTION_PAGES. Rule: ${GUIDE}, row 12.`);
+  });
+
+  for (const name of handWrittenPages()) {
+    test(`row 13: ${PAGES_DIR}/${name} has each id that its scripts look up`, () => {
+      assert.deepEqual(pageIdGaps(read(`${PAGES_DIR}/${name}`)), [], `${PAGES_DIR}/${name} lacks ids. Rule: ${GUIDE}, row 13.`);
+    });
+  }
+
+  test("rows 11 to 13: a broken copy is rejected", () => {
+    const [name] = collectionPages();
+    const reserved = CONTENT_PAGES.collections.reservedSlugs;
+    assert.deepEqual(unprotectedPages([name], [], read(".gitignore")), [name]);
+    assert.deepEqual(unprotectedPages([name], reserved, ""), [name]);
+    assert.deepEqual(unlistedPages([name], "", locs), [name]);
+    assert.deepEqual(unlistedPages([name], read(CONTENTS_PAGE), []), [name]);
+    const altered = read(`${PAGES_DIR}/${name}`).replace('id="retry-load"', 'id="other"');
+    assert.deepEqual(pageIdGaps(altered), ["retry-load"]);
   });
 });
 

@@ -228,7 +228,7 @@ const CONTENT_PAGES = {
   },
   collections: {
     type: "collections",
-    reservedSlugs: RESERVED_SLUGS,
+    reservedSlugs: [...RESERVED_SLUGS, "old-testament-prophecies", "named-in-the-gospels"],
     templatePath: path.join(FRONTEND_DIR, "collections", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "collections"),
     urlPattern: "/collections/",
@@ -240,7 +240,7 @@ const CONTENT_PAGES = {
     imageColumn: null,
     sectionLabel: "Collections",
     jsonLdType: "CollectionPage",
-    breadcrumbTrail: [],
+    breadcrumbTrail: [{ name: "Collections", path: "/collections/" }],
     dateColumn: "created_at",
     bodyFields: [{ field: "description", plainColumn: "description_plain" }],
   },

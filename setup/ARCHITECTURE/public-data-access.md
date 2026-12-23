@@ -17,10 +17,10 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Essay and response pages |
 | `getHistoriography`, `getHistoriographyBySlug` | `export` | Historiography pages |
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
-| `getCollectionBySlug` | `export` | Collections |
+| `getCollections`, `getCollectionBySlug` | `export` | Collections |
 | `getSites`, `getSiteBySlug` | `export` | Archaeological sites |
 | `getWitnessBySlug` | `export` | Witnesses |
-| `getResources` | `export` | About and resources pages |
+| `getResources` | `export` | About and resources pages, Collections |
 | `getMapLabels` | `export` | Map labels |
 | `getManuscripts` | `export` | Evidence and challenge pages, Resource records |
 | `getWikipediaArticles` | `export` | Wikipedia list |
@@ -45,7 +45,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `GET /essays`, `GET /essays/:slug` | `route` | Essay records |
 | `GET /popular-challenges`, `GET /popular-challenges/:slug`, `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Debate and historiography records |
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |
-| `GET /collections/:slug` | `route` | Collections |
+| `GET /collections`, `GET /collections/:slug` | `route` | Collections |
 | `GET /sites`, `GET /sites/:slug` | `route` | Archaeological sites |
 | `GET /witnesses/:slug` | `route` | Witnesses |
 | `GET /resources`, `GET /manuscripts` | `route` | Resource records |

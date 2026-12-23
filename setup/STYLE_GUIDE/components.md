@@ -261,7 +261,7 @@ All four chip and badge variants at a glance. Admin `--admin-text-xs` is `11px`;
 
 ### §8.15 Breadcrumbs
 
-On record detail pages (evidence, site, witness, essay, response, historiography, blog, challenge, collection), every Evidence and Resources page, and the essay and response list pages. The trail runs `Home / Section / Page title`, with a middle step for a sub-section (`Home / Evidence / Timeline / Passion Week`). Checked by `api/tests/guide-style-components.test.js`.
+On record detail pages (evidence, site, witness, essay, response, historiography, blog, challenge, collection), every Evidence, Resources and Collections page, and the essay and response list pages. The trail runs `Home / Section / Page title`, with a middle step for a sub-section (`Home / Evidence / Timeline / Passion Week`). Checked by `api/tests/guide-style-components.test.js`.
 
 | Part | Rule |
 |---|---|

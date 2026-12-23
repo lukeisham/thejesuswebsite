@@ -83,6 +83,15 @@ export async function getEvidenceBySlug(slug) {
 // ─── Collections ─────────────────────────────────────────────────────────────
 
 /**
+ * Published collections made in the admin, newest first.
+ *
+ * @returns {Promise<ApiResult>}
+ */
+export async function getCollections() {
+  return request("/collections");
+}
+
+/**
  * @param {string} slug
  * @returns {Promise<ApiResult>}
  */

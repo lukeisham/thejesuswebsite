@@ -884,8 +884,16 @@
         "admin/assets/js/admin-collection-evidence.js",
         "admin/collections/index.html",
         "frontend/assets/js/collection-detail.js",
+        "frontend/assets/js/collection-list-page.js",
+        "frontend/assets/js/collections-index.js",
+        "frontend/assets/js/named-in-gospels.js",
+        "frontend/assets/js/ot-prophecies.js",
         "frontend/assets/css/pages/collection.css",
+        "frontend/assets/css/pages/collections.css",
         "frontend/collections/[slug].html",
+        "frontend/collections/index.html",
+        "frontend/collections/named-in-the-gospels.html",
+        "frontend/collections/old-testament-prophecies.html",
         "api/models/collection.model.js",
         "api/routes/collections.js"
       ]

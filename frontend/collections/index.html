@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections — The Jesus Website</title>
+  <meta name="description" content="Hand-picked sets of evidence about Jesus, each gathered around one question." />
+  <link rel="canonical" href="https://thejesuswebsite.org/collections/" />
+
+  <link rel="icon" href="/assets/images/favicon-64.png" type="image/png" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/assets/images/site.webmanifest" />
+
+  <link rel="stylesheet" href="/assets/css/base/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base/reset.css" />
+  <link rel="stylesheet" href="/assets/css/base/typography.css" />
+  <link rel="stylesheet" href="/assets/css/base/invisible-header.css" />
+  <link rel="stylesheet" href="/assets/css/base/animations.css" />
+  <link rel="stylesheet" href="/assets/css/layout/grid.css" />
+  <link rel="stylesheet" href="/assets/css/layout/navigation.css" />
+  <link rel="stylesheet" href="/assets/css/layout/navigation/navigation-responsive.css" />
+  <link rel="stylesheet" href="/assets/css/layout/footer.css" />
+  <link rel="stylesheet" href="/assets/css/components/sidebar.css" />
+  <link rel="stylesheet" href="/assets/css/components/icons.css" />
+  <link rel="stylesheet" href="/assets/css/components/cookie-consent.css" />
+  <link rel="stylesheet" href="/assets/css/components/buttons.css" />
+  <link rel="stylesheet" href="/assets/css/components/badges.css" />
+  <link rel="stylesheet" href="/assets/css/components/loading.css" />
+  <link rel="stylesheet" href="/assets/css/components/toasts.css" />
+  <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
+  <link rel="stylesheet" href="/assets/css/components/cards.css" />
+  <link rel="stylesheet" href="/assets/css/pages/collections.css" />
+
+  <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
+</head>
+<body>
+  <header class="sr-only">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <h1>Collections</h1>
+  </header>
+
+  <div class="sidebar-backdrop" hidden></div>
+  <button class="sidebar__toggle" id="sidebar-toggle" aria-expanded="true" aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-menu"></use></svg>
+  </button>
+  <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+    <ul class="sidebar__nav">
+      <li class="nav-item nav-item--home"><a href="/">The Jesus Website</a></li>
+      <li class="nav-item"><a href="/evidence/">Evidence</a></li>
+      <li class="nav-item"><a href="/evidence/search.html">Search</a></li>
+      <li class="nav-item"><a href="/evidence/arbor.html">Arbor Diagram</a></li>
+      <li class="nav-item"><a href="/evidence/timeline/">Timeline</a></li>
+      <li class="nav-item"><a href="/evidence/maps/">Maps</a></li>
+      <li class="nav-item"><a href="/contextual-essays/">Context</a></li>
+      <li class="nav-item"><a href="/debate/">Debate</a></li>
+      <li class="nav-item"><a href="/resources/">Resources</a></li>
+      <li class="nav-item"><a href="/collections/">Collections</a></li>
+      <li class="nav-item"><a href="/news-and-blog/">News</a></li>
+      <li class="nav-item"><a href="/about.html">About</a></li>
+      <li class="nav-item nav-item--admin">
+          <a href="/admin/">Admin</a>
+      </li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
+        <span class="breadcrumb-item"><a href="/">Home</a></span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-item current">Collections</span>
+      </nav>
+
+      <section class="collections-header">
+        <h2>Collections</h2>
+        <p>Hand-picked sets of evidence, each gathered around one question.</p>
+      </section>
+
+      <div class="card-grid collections-grid">
+        <a class="card" href="/collections/old-testament-prophecies.html">
+          <h3 class="card-title">Old Testament prophecies fulfilled by Jesus</h3>
+          <p class="card-description">Old Testament verses that the New Testament quotes and applies to Jesus.</p>
+          <div class="card-badges"><span class="badge">Web page</span></div>
+        </a>
+        <a class="card" href="/collections/named-in-the-gospels.html">
+          <h3 class="card-title">Everyone named in the Gospels</h3>
+          <p class="card-description">The contemporaries of Jesus whom the four Gospels mention by name.</p>
+          <div class="card-badges"><span class="badge">Web page</span></div>
+        </a>
+      </div>
+
+      <!-- collections-index.js fills this with the collections published in the admin. -->
+      <div class="card-grid collections-grid" id="published-collections" hidden></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer__left">
+      <img src="/assets/images/favicon-64.png" alt="" width="20" height="20" />
+      <p>
+          © <span id="footer-year"></span> The Jesus Website. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC</a>.
+      </p>
+    </div>
+    <div class="footer__right">
+      <button class="btn btn--ghost btn--ghost--footer" data-action="print" aria-label="Print page">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-printer"></use></svg>
+        Print
+      </button>
+      <button class="btn btn--ghost btn--ghost--footer" data-action="copy-contents" aria-label="Copy page contents">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-copy"></use></svg>
+        Copy Contents
+      </button>
+      <button class="btn btn--ghost btn--ghost--footer" data-action="copy-url" aria-label="Copy page URL">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-link"></use></svg>
+        Copy URL
+      </button>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/collections-index.js" defer></script>
+  <script type="module" src="/assets/js/main.js" defer></script>
+  <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
+</body>
+</html>

@@ -90,6 +90,9 @@ frontend/evidence/single/*.html
 !frontend/evidence/single/\[slug\].html
 frontend/collections/*.html
 !frontend/collections/\[slug\].html
+!frontend/collections/index.html
+!frontend/collections/old-testament-prophecies.html
+!frontend/collections/named-in-the-gospels.html
 frontend/contextual-essays/*.html
 !frontend/contextual-essays/\[slug\].html
 !frontend/contextual-essays/index.html
