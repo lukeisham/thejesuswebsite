@@ -46,11 +46,16 @@
     max-height: var(--print-map-max-height);
   }
 
-  /* A pin is a button, and layout/navigation.css hides buttons in print. */
-  .map-pin {
-    display: block;
-    background: var(--color-black);
-    border-color: var(--color-white);
+  /* The overview. maps/maps-render.js builds its cards with the card classes
+     of components/cards.css. Two short columns keep the first cards on the
+     sheet with the heading. */
+  .maps-overview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .maps-overview-card .card-image {
+    height: var(--print-map-card-height);
+    object-fit: contain;
   }
 
   .map-pin-label {
@@ -64,7 +69,9 @@
    Responsive
    ------------------------------------------------------------------------- */
 
-@media (max-width: 767px) {
+/* Screen only: a printed page can be narrower than 768px, and these rules
+   would undo the print columns above. */
+@media screen and (max-width: 767px) {
   .maps-overview-grid {
     grid-template-columns: 1fr;
     padding: var(--space-sm) var(--space-md);

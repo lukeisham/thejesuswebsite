@@ -446,10 +446,11 @@ describe(`${GUIDE} row 12: the editor reads fresh pin counts`, () => {
 describe(`${GUIDE} row 13: a map prints whole, on one sheet, with its pins`, () => {
   const sheet = "frontend/assets/css/pages/maps/maps-responsive.css";
   const script = "frontend/assets/js/maps/maps-interactions.js";
+  const pinSheet = "frontend/assets/css/pages/maps-pins.css";
   const needed = [
     [sheet, /max-height:\s*var\(--print-map-max-height\)/],
     [sheet, /\.map-viewport,\s*\.map-world\s*\{[^}]*width:\s*fit-content/],
-    [sheet, /\.map-pin\s*\{[^}]*display:\s*block/],
+    [pinSheet, /@media print\s*\{\s*\.map-pin,\s*\.map-pin\[class\]\s*\{[^}]*display:\s*block;\s*background:\s*var\(--color-black\)/],
     [script, /addEventListener\("beforeprint"/],
     [script, /addEventListener\("afterprint"/],
   ];

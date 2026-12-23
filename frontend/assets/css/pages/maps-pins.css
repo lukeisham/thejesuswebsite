@@ -52,3 +52,19 @@
 .map-pin.dot-cat--object {
     background: var(--text-muted);
 }
+
+/* ── Print ──────────────────────────────────────────────────────────────────
+   Here, after the era and category rules, so black wins over each of them.
+   A pin is a button, and layout/navigation.css hides buttons in print. */
+
+@media print {
+  .map-pin,
+  .map-pin[class] {
+    display: block;
+    background: var(--color-black);
+    border-color: var(--color-white);
+    /* Browsers leave backgrounds off paper by default, and a pin is one. */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
