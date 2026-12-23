@@ -100,6 +100,14 @@ describe("cross-app behaviour rows", () => {
     );
   });
 
+  test("row 11: robots.txt allows AI answers and refuses training", () => {
+    assert.match(
+      read("frontend/robots.txt"),
+      /^Content-Signal: ai-train=no, search=yes, ai-input=yes$/m,
+      `${GUIDE} cross-app row 11: frontend/robots.txt must send Content-Signal: ai-train=no, search=yes, ai-input=yes.`,
+    );
+  });
+
   test("row 9: the dev-login route refuses production", () => {
     assert.match(
       read("api/routes/dev-bypass.js"),
@@ -747,3 +755,48 @@ describe(`${GUIDE} row 10: manuscripts public contract`, () => {
     });
   });
 }
+
+// ── Law 12: each hand-written page names its canonical address ───────────────
+
+const SITE_ORIGIN = "https://thejesuswebsite.org";
+
+/** The public address of a hand-written page: a folder address for index.html. */
+function canonicalAddressOf(rel) {
+  const servedPath = rel.replace(/^frontend/, "").replace(/(^|\/)index\.html$/, "$1");
+  return `${SITE_ORIGIN}${servedPath}`;
+}
+
+/** The law 12 breach in one page's text, or null. */
+function canonicalBreak(rel, text) {
+  const links = text.match(/<link\s+rel="canonical"[^>]*>/g) || [];
+  const expected = `<link rel="canonical" href="${canonicalAddressOf(rel)}"`;
+  if (links.length === 1 && links[0].startsWith(expected)) return null;
+  return `${rel} needs exactly one ${expected} />, found ${links.length}. Rule: ${GUIDE}, app law 12.`;
+}
+
+// 404.html answers every unknown address, and a [name].html file is a template
+// whose canonical link the page generator writes.
+const canonicalPages = pages.filter(
+  (rel) => !/(^|\/)tests?\//.test(rel) && !/\/404\.html$/.test(rel) && !/\/\[[^\]]+\]\.html$/.test(rel),
+);
+
+describe(`${GUIDE} law 12: each hand-written page names its canonical address`, () => {
+  test("finds pages to scan", () => {
+    assert.ok(canonicalPages.length > 40, `Found only ${canonicalPages.length} hand-written pages under frontend/.`);
+  });
+
+  for (const rel of canonicalPages) {
+    test(`${rel} has its canonical link`, () => {
+      assert.equal(canonicalBreak(rel, read(rel)), null);
+    });
+  }
+
+  test("a missing or wrong canonical link is reported", () => {
+    assert.match(canonicalBreak("frontend/debate/index.html", "<head></head>"), /found 0/);
+    assert.match(
+      canonicalBreak("frontend/debate/index.html", '<link rel="canonical" href="https://thejesuswebsite.org/debate/index.html" />'),
+      /debate\/"/,
+    );
+    assert.equal(canonicalBreak("frontend/about.html", '<link rel="canonical" href="https://thejesuswebsite.org/about.html" />'), null);
+  });
+});

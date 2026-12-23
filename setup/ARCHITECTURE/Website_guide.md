@@ -53,7 +53,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 
 ## 4. Cross-app behaviour
 
-Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5, 9 and 10, the shape of this table, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
+Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5, 9, 10 and 11, the shape of this table, and sections 2, 3, 5 and 6, by text scan. `api/tests/guide-modules.test.js` covers the section order and the intent.
 
 | # | Must hold | Outside party | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -67,6 +67,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5, 9 and 10, 
 | 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
 | 10 | `GET /manuscripts` is a public read contract: published manuscripts only, oldest to newest with undated last, paginated like the other lists. The manuscripts list is derived from manuscript identifiers, not a manual `resources` list, and each entry is anchored on the Manuscripts page | Visitors and AI agents | An agent reads a hand-ranked list, or a mention anchor has no entry |
+| 11 | `frontend/robots.txt` sends `Content-Signal: ai-train=no, search=yes, ai-input=yes`, so AI search and answer tools may read and cite pages, but no model may train on them (D-210) | Search engines, AI crawlers and answer tools | AI answer tools leave the site out of their answers, or train on it |
 
 ## 5. Layers
 
@@ -81,7 +82,7 @@ A module uses only modules in its own layer or a lower one (MOD-8). `modules.jso
 
 ## 6. App laws
 
-Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 11 by text scan.
+Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 12 by text scan.
 
 | # | Must hold | Applies to | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -96,3 +97,4 @@ Guide test: `api/tests/guide-website-guide.test.js` covers laws 1 to 11 by text 
 | 9 | ES modules load at the bottom of `<body>` or with `defer`, and images use `loading="lazy"` or `data-src`. Only the home hero, the footer mark and the primary evidence picture (`fetchpriority="high"`) load eagerly. A `data-src` image needs `main.js` on the page | Every public page module | A page loads slower and no test fails |
 | 10 | Every content `<img>` carries `width` and `height`. The map background is the one exception | Every public page module | The page shifts when an image loads, which shows only on a slow connection |
 | 11 | A list row with no thumbnail renders a placeholder `<div>`, never an `<img>` with an empty `src`, and a row thumbnail has `alt=""` | News and blog pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Public search page | A broken-image glyph shows, or a screen reader reads each row title twice |
+| 12 | Each hand-written page in `frontend/` has one `<link rel="canonical">` to `https://thejesuswebsite.org` and its path, with a folder address for an `index.html`. `404.html` and the `[name].html` templates have none, because `api/services/page-generator.js` writes the link into each generated page | Every public page module | Search engines split one page's ranking across its `.html`, folder and query-string addresses |

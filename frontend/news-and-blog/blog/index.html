@@ -8,9 +8,9 @@
             name="description"
             content="Blog posts exploring the historical evidence for Jesus of Nazareth."
         />
+        <link rel="canonical" href="https://thejesuswebsite.org/news-and-blog/blog/" />
         <meta name="robots" content="index, follow" />
 
-        <!-- Open Graph / Twitter Card -->
         <meta property="og:title" content="Blog — The Jesus Website" />
         <meta
             property="og:description"
@@ -123,17 +123,14 @@
 
         <main id="main-content">
             <div class="container">
-                <!-- Page header -->
                 <section class="evidence-list-header">
                     <h2>Blog</h2>
                 </section>
 
-                <!-- Back link -->
                 <a class="news-blog-back-link" href="/news-and-blog/">
                     &larr; Back to News &amp; Blog
                 </a>
 
-                <!-- Blog row list -->
                 <section
                     class="news-blog-list"
                     id="card-grid"
@@ -142,7 +139,6 @@
                     <!-- Cards rendered by blog-list.js -->
                 </section>
 
-                <!-- Loading state -->
                 <div class="loading" id="loading-state" hidden>
                     <svg
                         class="loading__spinner"
@@ -158,7 +154,6 @@
                     <span class="loading__text">Loading blog posts…</span>
                 </div>
 
-                <!-- Empty state -->
                 <div class="empty-state" id="empty-state" hidden>
                     <p class="empty-state__message">No blog posts yet.</p>
                     <a href="/news-and-blog/" class="btn btn--secondary"
@@ -166,7 +161,6 @@
                     >
                 </div>
 
-                <!-- Error state -->
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">
                         Failed to load blog posts.
@@ -176,10 +170,8 @@
                     </button>
                 </div>
 
-                <!-- Infinite-scroll sentinel -->
                 <div class="scroll-sentinel" id="scroll-sentinel" hidden></div>
 
-                <!-- End-of-list message -->
                 <p class="end-of-list" id="end-of-list" hidden></p>
             </div>
         </main>
