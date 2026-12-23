@@ -1,0 +1,144 @@
+-- Need: spelling and grammar mistakes in published records.
+-- Fix: replace each phrase in its record, in the stored document and in its
+-- _plain copy (search reads the copy). A phrase that was edited since is left alone.
+-- Run: deploy.sh applies numbered migrations and records this filename.
+
+.bail on
+
+BEGIN;
+
+UPDATE blog_posts SET blog_content = replace(blog_content, 'parables etc)', 'parables etc.)'),
+  blog_content_plain = replace(blog_content_plain, 'parables etc)', 'parables etc.)')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'they''re open-sourced they are', 'they''re open-source, they are'),
+  blog_content_plain = replace(blog_content_plain, 'they''re open-sourced they are', 'they''re open-source, they are')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'attention then others', 'attention than others'),
+  blog_content_plain = replace(blog_content_plain, 'attention then others', 'attention than others')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'at the offset anything didn''t match', 'at the outset anything that didn''t match'),
+  blog_content_plain = replace(blog_content_plain, 'at the offset anything didn''t match', 'at the outset anything that didn''t match')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'about about', 'about'),
+  blog_content_plain = replace(blog_content_plain, 'about about', 'about')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'manuscript, ante-Nicean', 'manuscripts, ante-Nicene'),
+  blog_content_plain = replace(blog_content_plain, 'manuscript, ante-Nicean', 'manuscripts, ante-Nicene')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'Mythcist', 'Mythicist'),
+  blog_content_plain = replace(blog_content_plain, 'Mythcist', 'Mythicist')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'anti-Supernatural', 'anti-supernatural'),
+  blog_content_plain = replace(blog_content_plain, 'anti-Supernatural', 'anti-supernatural')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'I use as bias as the colloplquial term', 'I use \"bias\" as the colloquial term'),
+  blog_content_plain = replace(blog_content_plain, 'I use as bias as the colloplquial term', 'I use "bias" as the colloquial term')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'dominate view', 'dominant view'),
+  blog_content_plain = replace(blog_content_plain, 'dominate view', 'dominant view')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'those presupposition needs', 'those presuppositions need'),
+  blog_content_plain = replace(blog_content_plain, 'those presupposition needs', 'those presuppositions need')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'put the breaks on', 'put the brakes on'),
+  blog_content_plain = replace(blog_content_plain, 'put the breaks on', 'put the brakes on')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'would be more straightforward regex search', 'would be a more straightforward regex search'),
+  blog_content_plain = replace(blog_content_plain, 'would be more straightforward regex search', 'would be a more straightforward regex search')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'to computes', 'to compute'),
+  blog_content_plain = replace(blog_content_plain, 'to computes', 'to compute')
+WHERE slug = 'wikipedia-algorithm';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'between a direct quote from', 'a direct quote from'),
+  blog_content_plain = replace(blog_content_plain, 'between a direct quote from', 'a direct quote from')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'approach is focusing on', 'approach focuses on'),
+  blog_content_plain = replace(blog_content_plain, 'approach is focusing on', 'approach focuses on')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'biblical rationale this website', 'biblical rationale, this website'),
+  blog_content_plain = replace(blog_content_plain, 'biblical rationale this website', 'biblical rationale, this website')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'Simeon - an old devout man in Jerusalem summarises', 'Simeon, a devout old man in Jerusalem, summarises'),
+  blog_content_plain = replace(blog_content_plain, 'Simeon - an old devout man in Jerusalem summarises', 'Simeon, a devout old man in Jerusalem, summarises')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'Old Testament, than the', 'Old Testament than the'),
+  blog_content_plain = replace(blog_content_plain, 'Old Testament, than the', 'Old Testament than the')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'concerning himself.\".', 'concerning himself.\"'),
+  blog_content_plain = replace(blog_content_plain, 'concerning himself.".', 'concerning himself."')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'trickier task but', 'trickier task, but'),
+  blog_content_plain = replace(blog_content_plain, 'trickier task but', 'trickier task, but')
+WHERE slug = 'messanic-prophecies';
+UPDATE blog_posts SET blog_content = replace(blog_content, 'expression eg ', 'expression e.g. '),
+  blog_content_plain = replace(blog_content_plain, 'expression eg ', 'expression e.g. ')
+WHERE slug = 'messanic-prophecies';
+UPDATE historiography SET essay_content = replace(essay_content, 'Christian documents; ', 'Christian documents, '),
+  essay_content_plain = replace(essay_content_plain, 'Christian documents; ', 'Christian documents, ')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, ' (70 AD) are important; both for their historical testimony about Jesus, but also provide evidence for how', ' (70 AD), are important, both for their historical testimony about Jesus and for their evidence of how'),
+  essay_content_plain = replace(essay_content_plain, ' (70 AD) are important; both for their historical testimony about Jesus, but also provide evidence for how', ' (70 AD), are important, both for their historical testimony about Jesus and for their evidence of how')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'two dominate critical', 'two dominant critical'),
+  essay_content_plain = replace(essay_content_plain, 'two dominate critical', 'two dominant critical')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'the dominate view', 'the dominant view'),
+  essay_content_plain = replace(essay_content_plain, 'the dominate view', 'the dominant view')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, '''The Bauer Thesis''(', '''The Bauer Thesis'' ('),
+  essay_content_plain = replace(essay_content_plain, '''The Bauer Thesis''(', '''The Bauer Thesis'' (')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'the Epistles, is either pastoral and or theological', 'the Epistles is pastoral or theological'),
+  essay_content_plain = replace(essay_content_plain, 'the Epistles, is either pastoral and or theological', 'the Epistles is pastoral or theological')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'authorial intent is vital', 'authorial intent are vital'),
+  essay_content_plain = replace(essay_content_plain, 'authorial intent is vital', 'authorial intent are vital')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'documents themselves or provide', 'documents themselves and provide'),
+  essay_content_plain = replace(essay_content_plain, 'documents themselves or provide', 'documents themselves and provide')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, '70AD', '70 AD'),
+  essay_content_plain = replace(essay_content_plain, '70AD', '70 AD')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'twelve-year old', 'twelve-year-old'),
+  essay_content_plain = replace(essay_content_plain, 'twelve-year old', 'twelve-year-old')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'very-early church', 'very early church'),
+  essay_content_plain = replace(essay_content_plain, 'very-early church', 'very early church')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE historiography SET essay_content = replace(essay_content, 'Nestle Alland', 'Nestle-Aland'),
+  essay_content_plain = replace(essay_content_plain, 'Nestle Alland', 'Nestle-Aland')
+WHERE slug = 'jesus-and-the-apostolic-church';
+UPDATE context_essays SET essay_content = replace(essay_content, 'Empire-wide census,', 'Empire-wide censuses,'),
+  essay_content_plain = replace(essay_content_plain, 'Empire-wide census,', 'Empire-wide censuses,')
+WHERE slug = 'census-of-quirinius';
+UPDATE context_essays SET essay_content = replace(essay_content, 'chronology in 8 BC and', 'chronology, in 8 BC, and'),
+  essay_content_plain = replace(essay_content_plain, 'chronology in 8 BC and', 'chronology, in 8 BC, and')
+WHERE slug = 'census-of-quirinius';
+UPDATE context_essays SET essay_content = replace(essay_content, 'event in Judea, but connected', 'event in Judea, one connected'),
+  essay_content_plain = replace(essay_content_plain, 'event in Judea, but connected', 'event in Judea, one connected')
+WHERE slug = 'census-of-quirinius';
+UPDATE context_essays SET essay_content = replace(essay_content, 'solutions, the first is the ''double governorship''; Quirinius', 'solutions: the first is the ''double governorship'', where Quirinius'),
+  essay_content_plain = replace(essay_content_plain, 'solutions, the first is the ''double governorship''; Quirinius', 'solutions: the first is the ''double governorship'', where Quirinius')
+WHERE slug = 'census-of-quirinius';
+UPDATE context_essays SET essay_content = replace(essay_content, 'BC  - the best possible date range for Jesus'' birth, Judea', 'BC (the best possible date range for Jesus'' birth), Judea'),
+  essay_content_plain = replace(essay_content_plain, 'BC  - the best possible date range for Jesus'' birth, Judea', 'BC (the best possible date range for Jesus'' birth), Judea')
+WHERE slug = 'census-of-quirinius';
+UPDATE evidence SET description = replace(description, 'descedent of Eve with crush', 'descendant of Eve will crush'),
+  description_plain = replace(description_plain, 'descedent of Eve with crush', 'descendant of Eve will crush')
+WHERE slug = 'protoevangelium';
+UPDATE evidence SET description = replace(description, 'interpretated', 'interpreted'),
+  description_plain = replace(description_plain, 'interpretated', 'interpreted')
+WHERE slug = 'protoevangelium';
+UPDATE evidence SET description = replace(description, 'anticpated arrival ', 'anticipated arrival of '),
+  description_plain = replace(description_plain, 'anticpated arrival ', 'anticipated arrival of ')
+WHERE slug = 'the-anointed-one';
+UPDATE evidence SET description = replace(description, 'almost complete John''s Gospel', 'almost complete copy of John''s Gospel'),
+  description_plain = replace(description_plain, 'almost complete John''s Gospel', 'almost complete copy of John''s Gospel')
+WHERE slug = 'the-logos';
+UPDATE evidence SET title = 'Your throne, O God, is forever' WHERE slug = 'your-throne-o-god-is-forever';
+UPDATE evidence SET title = 'My God, why have you forsaken me' WHERE slug = 'my-god-why-have-you-forsaken-me';
+UPDATE mla_sources SET mla_book_title = replace(mla_book_title, 'Hermeneutrical', 'Hermeneutical');
+UPDATE site_settings SET description = replace(description, 'life and ministry and context', 'life, ministry and context');
+
+COMMIT;
