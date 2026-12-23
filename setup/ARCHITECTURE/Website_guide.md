@@ -68,7 +68,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5, 9, 10 and 
 | 8 | A push to `main` runs `deploy.yml`, which resets the VPS to `origin/main` and runs `deploy.sh`. pm2 starts every process from `ecosystem.config.js` | GitHub Actions, VPS | A hand-started process drifts from the config |
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
 | 10 | `GET /manuscripts` is a public read contract: published manuscripts only, oldest to newest with undated last, paginated like the other lists. The manuscripts list is derived from manuscript identifiers, not a manual `resources` list, and each entry is anchored on the Manuscripts page | Visitors and AI agents | An agent reads a hand-ranked list, or a mention anchor has no entry |
-| 11 | `frontend/robots.txt` sends `Content-Signal: ai-train=no, search=yes, ai-input=yes`, so AI search and answer tools may read and cite pages, but no model may train on them (D-210) | Search engines, AI crawlers and answer tools | AI answer tools leave the site out of their answers, or train on it |
+| 11 | `frontend/robots.txt` sends `Content-Signal: ai-train=no, search=yes, ai-input=yes`, so AI search and answer tools may read and cite pages, but no model may train on them (D-210). It sends no `Crawl-delay` (D-216) | Search engines, AI crawlers and answer tools | AI answer tools leave the site out of their answers, or train on it, or Bing indexes the site slowly |
 
 ## 5. Layers
 

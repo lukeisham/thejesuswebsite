@@ -15,11 +15,9 @@ Disallow: /api/deploy-webhook
 Disallow: /api/deploy-status
 Disallow: /*?q=
 
-# Advisory crawl delay — honored by Bing/Yandex/others, ignored by Google.
-# This is a polite-bot hint only. Real flood protection lives in
-# the nginx rate-limiting layer (see setup/nginx-hardening.md) and the
-# API-level per-IP limiters in server.js + routes/search.js.
-Crawl-delay: 5
+# No Crawl-delay: Bing and Yandex obey it and index the site slowly. Flood
+# protection is nginx's rate limit (Website guide, cross-app row 6) and the
+# per-IP limiters in the API.
 
 Sitemap: https://thejesuswebsite.org/sitemap.xml
 
