@@ -17,4 +17,11 @@ describe("site.model", () => {
     assert.deepEqual(siteModel.getBySlug("invented").identifiers.map((i) => i.id), [1]);
     assert.equal(siteModel.getAllPublished().length, 1);
   });
+
+  test("deleting the linked place record keeps the site", () => {
+    db.exec("INSERT INTO evidence (id, title, slug, gospel_category) VALUES (1, 'Invented town', 'invented-town', 'places')");
+    const site = siteModel.create({ title: "Kept", slug: "kept", evidence_id: 1 });
+    db.exec("DELETE FROM evidence WHERE id = 1");
+    assert.equal(siteModel.getById(site.id).evidence_id, null);
+  });
 });

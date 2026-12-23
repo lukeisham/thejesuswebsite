@@ -18,8 +18,8 @@ const publicReadsFiltered = (text) =>
 
 describe(GUIDE, () => {
   test("row 1: publishing reaches the model", () => {
-    assert.match(model, /"published_draft"/, `Rule: ${GUIDE}, row 1.`);
-    assert.match(read("api/routes/publish.js"), /sites: siteModel/, `Rule: ${GUIDE}, row 1.`);
+    assert.match(model, /"published_draft"/, `api/models/site.model.js. Rule: ${GUIDE}, row 1.`);
+    assert.match(read("api/routes/publish.js"), /sites: siteModel/, `api/routes/publish.js. Rule: ${GUIDE}, row 1.`);
   });
 
   test("row 2: both public reads are published only", () => {
@@ -29,8 +29,8 @@ describe(GUIDE, () => {
 
   test("row 3: the Sites list is derived and links to the site pages", () => {
     const resources = read("api/models/resource.model.js");
-    assert.match(resources, /'\/evidence\/sites\/' \|\| s\.slug/, `Rule: ${GUIDE}, row 3.`);
-    assert.match(resources, /DERIVED_LIST_KEYS = \[[^\]]*'sites'/, `Rule: ${GUIDE}, row 3.`);
+    assert.match(resources, /'\/evidence\/sites\/' \|\| s\.slug/, `api/models/resource.model.js. Rule: ${GUIDE}, row 3.`);
+    assert.match(resources, /DERIVED_LIST_KEYS = \[[^\]]*'sites'/, `api/models/resource.model.js. Rule: ${GUIDE}, row 3.`);
   });
 
   test("row 4: the template has every id the script looks up", () => {
@@ -42,6 +42,6 @@ describe(GUIDE, () => {
   test("row 5: the slug is the segment after urlPattern", () => {
     const { CONTENT_PAGES } = require("../config/content-pages");
     const depth = CONTENT_PAGES.sites.urlPattern.split("/").filter(Boolean).length;
-    assert.match(page, new RegExp(`getSegment\\(${depth}\\)`), `Rule: ${GUIDE}, row 5.`);
+    assert.match(page, new RegExp(`getSegment\\(${depth}\\)`), `frontend/assets/js/site-detail.js. Rule: ${GUIDE}, row 5.`);
   });
 });

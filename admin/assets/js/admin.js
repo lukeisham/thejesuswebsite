@@ -222,7 +222,7 @@ Admin.formatDate = function (isoString) {
  * Whether a stored address is safe to use as an href: only an absolute http or
  * https URL, so a `javascript:` address never becomes a link. Allows the same
  * protocols as safeHref in frontend/assets/js/utils/safe-url.js, which admin
- * pages must not load (D-017). Called by admin-identifiers.js,
+ * pages must not load: the admin and the public site stay separate. Called by admin-identifiers.js,
  * admin/news/index.html and admin/wikipedia/index.html.
  *
  * @param {*} value

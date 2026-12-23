@@ -15,9 +15,10 @@
  * admin-resources-pen.js. AdminRanking (admin-ranking.js) does the drag order
  * of the rows.
  *
- * The Places page is the exception: that list is made from the place records
- * (api/models/resource.model.js), so it is read-only here and shows which
- * records have no map label.
+ * The Places and Sites pages are the exceptions: api/models/resource.model.js
+ * makes those lists from records, so no row is added by hand. The Places page
+ * is read-only and shows which records have no map label. The Sites page links
+ * to admin/sites/.
  *
  * @module admin-resources/topic
  */

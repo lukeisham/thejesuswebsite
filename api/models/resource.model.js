@@ -336,8 +336,8 @@ function setEvidenceLists(evidence, listKeys) {
 
     const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
     for (const listKey of current) {
-        // Rows linked to the Sites list stay stored although the list is now
-        // made from the site records.
+        // The Sites list is made from the site records, so a row linked to it
+        // is not shown. It is never dropped here, which would delete stored data.
         if (listKey !== 'sites' && !wanted.has(listKey)) drop.run(evidence.id, listKey);
     }
 

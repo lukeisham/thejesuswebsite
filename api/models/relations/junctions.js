@@ -15,8 +15,7 @@ const IDENTIFIER_COLUMNS = "i.id, i.isbn, i.isbn_book_title, i.isbn_book_author,
 // SQL-4: identifiers interpolated into raw SQL below must come from these
 // hardcoded whitelists, never from caller-supplied variables, so a future
 // caller can never turn `table`/`sourceColumn`/etc. into an injection vector.
-// Derived from every call site across evidence/response/essay/historiography/
-// blog-post/academic-challenges/popular-challenges models.
+// A model with a new junction table adds it here, or its link calls throw.
 const JUNCTION_TABLES = new Set([
   "evidence_mla_sources",
   "evidence_identifiers",
