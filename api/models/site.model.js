@@ -44,10 +44,12 @@ function withNumbers(sites) {
      WHERE i.published_draft = 1 AND si.site_id IN (${sites.map(() => "?").join(", ")})
      ORDER BY si.site_id, si.citation_order`,
   ).all(...sites.map((site) => site.id));
-  const bySite = Map.groupBy(rows, (row) => row.site_id);
+  // A plain loop: package.json allows Node versions that lack Map.groupBy.
+  const bySite = new Map(sites.map((site) => [site.id, []]));
+  for (const { site_id, ...identifier } of rows) bySite.get(site_id).push(identifier);
   return sites.map((site) => ({
     ...site,
-    identifiers: (bySite.get(site.id) ?? []).map(({ site_id, ...identifier }) => identifier),
+    identifiers: bySite.get(site.id),
   }));
 }
 
