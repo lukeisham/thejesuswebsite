@@ -98,8 +98,8 @@ export function siteItemHTML(site, ordinal) {
     split(site.periods).map((value) => SITE_PERIOD_LABELS[value] ?? value).join(", "),
     split(site.find_types).map((value) => FIND_LABELS[value] ?? value).join(", "),
   ].filter(Boolean);
-  const website = safeHref(site.website_url);
-  const links = [...siteNumbers(site), ...(website ? [{ text: "Website", href: website }] : [])].map(({ text, href }) =>
+  // The site's own website is left to the site page (site-detail.js).
+  const links = siteNumbers(site).map(({ text, href }) =>
     href
       ? html`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`
       : html`<span>${text}</span>`,
