@@ -4,6 +4,9 @@ name: Performance check
 # normal deploy and the claude/** promotion do not wait for it. A failed run
 # means the live site broke the budget in
 # api/scripts/performance-budget.json, and GitHub emails the failure.
+# It publishes the Lighthouse reports as a run artifact, kept 14 days, which
+# any signed-in GitHub user can download. They describe public pages only, and
+# the job needs no secret.
 on:
   workflow_dispatch: {}
 
@@ -28,3 +31,12 @@ jobs:
       - name: Check the result against the guide
         working-directory: api
         run: npm run test:perf
+
+      # A failed budget is when the reports matter, so this step always runs.
+      - name: Save the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: api/perf-results/
+          retention-days: 14

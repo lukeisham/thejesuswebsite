@@ -149,3 +149,14 @@ describe(`${GUIDE} row 7: the check measures over HTTP/2`, () => {
     );
   });
 });
+
+describe(`${GUIDE} row 8: the check keeps its reports`, () => {
+  test("the workflow uploads api/perf-results/ even when the budget fails", () => {
+    const code = read(".github/workflows/performance-check.yml");
+    assert.match(
+      code,
+      /if: always\(\)\s+uses: actions\/upload-artifact@v\d+\s+with:[\s\S]*?path: api\/perf-results\//,
+      `.github/workflows/performance-check.yml does not save the reports. Rule: ${GUIDE} row 8.`,
+    );
+  });
+});
