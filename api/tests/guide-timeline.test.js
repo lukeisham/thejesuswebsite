@@ -979,3 +979,25 @@ describe(`${GUIDE} row 23: hover lights a period on both pages`, () => {
     });
   }
 });
+
+// ── Row 24: the Parables box covers the periods that hold parable dots ──────
+
+describe(`${GUIDE} row 24: the Parables box covers the parable dots`, () => {
+  const RENDER = "frontend/assets/js/timeline/timeline-render.js";
+  const DATA = "frontend/assets/js/timeline/timeline-data.js";
+  const MIGRATION = "database/migrations/092_move_parables_by_setting.sql";
+
+  const periods = [...read(DATA).match(/TIMELINE_PERIODS = \[([\s\S]*?)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  const box = read(RENDER).match(/PARABLES_PERIODS = \{ first: "(\w+)", last: "(\w+)" \}/);
+  const stored = [...read(MIGRATION).matchAll(/'(?:GalileeMinistry|JudeanMinistry|PassionWeek)', '(\w+)'/g)].map((m) => m[1]);
+  const outside = (first, last) =>
+    stored.filter((name) => periods.indexOf(name) < periods.indexOf(first) || periods.indexOf(name) > periods.indexOf(last));
+
+  test("every period that the migration files a parable in is under the box", () => {
+    assert.ok(box && stored.length > 0, `${GUIDE} row 24: found no box periods or no parable periods.`);
+    assert.deepEqual(outside(box[1], box[2]), [], `${GUIDE} row 24: ${RENDER} leaves these periods outside the box.`);
+  });
+  test("a box as wide as the Judean Ministry alone is rejected", () => {
+    assert.ok(outside("JudeanOutsideJudea", "JudeanFinalJourney").length > 0);
+  });
+});

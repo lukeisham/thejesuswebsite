@@ -400,17 +400,22 @@ function layoutEraMarkersHorizontal(inner) {
   }
 }
 
+/** The first and last period under the Parables box: the end of the Galilee
+ * ministry to the start of Passion Week. The dots of the parable records are
+ * stored in these periods and the ones between (timeline.md row 24). */
+const PARABLES_PERIODS = { first: "GalileeMiraclesSea", last: "PassionTuesdayTeaching" };
+
 /**
- * The "Parables" box above the spine, as wide as the Judean Ministry era: the
- * later ministry, ending where Passion Week starts. It is inside the world, so
- * it pans and zooms with the periods it covers. Styled by pages/timeline.css.
+ * The "Parables" box above the spine. It is inside the world, so it pans and
+ * zooms with the periods it covers. Styled by pages/timeline.css.
  *
  * @param {HTMLElement} inner - the .timeline-inner element
  */
 function layoutParablesBox(inner) {
-  const { start, end } = ERA_BOUNDARIES.JudeanMinistry;
-  const left = periodLayout.starts[start];
-  const width = periodLayout.starts[end] + periodLayout.widths[end] - left;
+  const first = getPeriodIndex(PARABLES_PERIODS.first);
+  const last = getPeriodIndex(PARABLES_PERIODS.last);
+  const left = periodLayout.starts[first];
+  const width = periodLayout.starts[last] + periodLayout.widths[last] - left;
   inner.appendChild(
     createElement("div", {
       className: "timeline-parables",
