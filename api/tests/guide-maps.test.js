@@ -129,11 +129,11 @@ const crypto = require("crypto");
 // matches only after a migration bumps ?v=. It cannot see an update of the hash
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
-  galilee: { sha: "f18aeedfc1387feb", v: 7 },
+  galilee: { sha: "0871a47e591f39b6", v: 8 },
   jerusalem: { sha: "72712434e9e58d99", v: 9 },
-  judea: { sha: "0f639dc3b6163949", v: 6 },
-  levant: { sha: "e493a3a2e9749cb0", v: 8 },
-  "roman-empire": { sha: "bd0ad98d98330dae", v: 6 },
+  judea: { sha: "b252e3916c8ea099", v: 7 },
+  levant: { sha: "9d7bcd7737bb5f53", v: 9 },
+  "roman-empire": { sha: "25e23d86b93fe41e", v: 7 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";
 const MIGRATIONS_DIR = "database/migrations";

@@ -46,8 +46,8 @@ test("every area has a Pleiades page and how sure the match is, or says why it h
 // Features that run past a map's edge, or whose only published point does, so
 // the map names them without holding their centre.
 const LEAVES_A_MAP = [
-  "MEDITERRANEAN SEA", "ATLANTIC OCEAN", "RED SEA", "Jabbok", "Nilus", "PEREA", "NABATAEA",
-  "SYRIA", "EGYPT", "BRITANNIA", "GERMANIA", "PARTHIAN EMPIRE", "ARABIA",
+  "MEDITERRANEAN SEA", "ATLANTIC OCEAN", "RED SEA", "PEREA", "NABATAEA",
+  "EGYPT", "BRITANNIA", "GERMANIA", "PARTHIAN EMPIRE", "ARABIA",
 ];
 
 test("every area has a sourced point inside each map that names it", () => {

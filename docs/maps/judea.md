@@ -4,6 +4,7 @@ Gives editors of this map a shared way to say where a feature sits, so that a po
 
 Admin editor reference grid: 20 columns (A–T) × 20 rows (1–20), each cell = 5% of image width/height.
 This grid overlay is admin-only and does not appear on the public site.
+`SVG x,y` is the anchor point of the label text in the map art.
 
 SVG viewBox: 800 × 1000
 
@@ -11,16 +12,16 @@ SVG viewBox: 800 × 1000
 
 | Feature | Type | SVG x,y (px) | Image position (%) | Grid cell |
 |---|---|---|---|---|
-| MEDITERRANEAN SEA | sea-label | 112, 412 | 12.4%, 41.2% | C9 |
-| DEAD SEA | sea-label | 731, 647 | 81.2%, 64.7% | Q13 |
-| JUDEA | region-label | 534, 618 | 59.3%, 61.8% | L13 |
-| SAMARIA | region-label | 563, 206 | 62.6%, 20.6% | M5 |
-| IDUMEA | region-label | 450, 853 | 50.0%, 85.3% | K18 |
-| Jordan River | river-label | 759, 412 | 84.3%, 41.2% | Q9 |
+| MEDITERRANEAN SEA | sea-label | 133.3, 470 | 16.7%, 47.0% | D10 |
+| DEAD SEA | sea-label | 644.4, 612 | 80.5%, 61.2% | Q13 |
+| JUDEA | region-label | 400, 509 | 50.0%, 50.9% | K11 |
+| SAMARIA | region-label | 434.7, 141 | 54.3%, 14.1% | K3 |
+| IDUMEA | region-label | 390.2, 729 | 48.8%, 72.9% | J15 |
+| Jordan River | river-label | 656, 229 | 82.0%, 22.9% | Q5 |
 
 ## 2. Landmarks (hills)
 
 | Landmark | SVG cx,cy (px) | Image position (%) | Grid cell |
 |---|---|---|---|
-| Mt. of Olives | 585, 482 | 65.0%, 48.2% | N10 |
-| Judean Hills | 506, 559 | 56.2%, 55.9% | L12 |
+| Mt. of Olives | 530.5, 476 | 66.3%, 47.6% | N10 |
+| Judean Hills | 432, 566 | 54.0%, 56.6% | K12 |

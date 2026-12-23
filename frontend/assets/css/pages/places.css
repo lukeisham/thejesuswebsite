@@ -110,7 +110,8 @@ select.places-filter__control {
   /* A th centres its text by default and ignores the table's alignment. */
   text-align: start;
   vertical-align: top;
-  overflow-wrap: anywhere;
+  /* A name breaks between words, not inside one; the table scrolls if need be. */
+  overflow-wrap: break-word;
 }
 
 .places-table thead th {
@@ -122,8 +123,6 @@ select.places-filter__control {
 
 .places-table tbody th {
   font-weight: var(--font-weight-medium);
-  /* A name breaks between words, not inside one; the table scrolls if need be. */
-  overflow-wrap: break-word;
 }
 
 .places-table a {

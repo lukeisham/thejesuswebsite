@@ -10,8 +10,17 @@ const SQL = fs
   .readFileSync(path.resolve(__dirname, "../../database/migrations/078_add_commentary_and_scroll_types.sql"), "utf8")
   .replace(/^\.bail on$/m, "");
 
-test("the named records move, the rest and their links stay, twice over", () => {
+// 078 copies the table with SELECT *, and deploy.sh applies it before any later
+// migration, so it must meet identifiers without the columns added after it.
+function createDbAsOf078() {
   const db = createTestDb();
+  db.exec("ALTER TABLE identifiers DROP COLUMN mega_jordan_number");
+  db.exec("ALTER TABLE identifiers DROP COLUMN eamena_number");
+  return db;
+}
+
+test("the named records move, the rest and their links stay, twice over", () => {
+  const db = createDbAsOf078();
   const add = db.prepare("INSERT INTO identifiers (manuscript_number, manuscript_type) VALUES (?, ?)");
   for (const number of ["1QpHab", "Mur 88", "4Q11"]) add.run(number, "dead-sea-scroll");
   add.run("4Q252", "codex");
@@ -24,7 +33,7 @@ test("the named records move, the rest and their links stay, twice over", () => 
 });
 
 test("a column that the copy would lose stops the migration", () => {
-  const db = createTestDb();
+  const db = createDbAsOf078();
   db.exec("ALTER TABLE identifiers ADD COLUMN extra TEXT");
   db.exec("INSERT INTO identifiers (manuscript_number) VALUES ('Invented 1')");
   assert.throws(() => db.exec(SQL), /datatype mismatch/);
