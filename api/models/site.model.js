@@ -18,7 +18,7 @@ const WRITABLE_COLUMNS = [
   "slug", "title", "description", "modern_name", "latitude", "longitude",
   "excavation_dates", "excavators", "main_finds", "pleiades_number",
   "image", "image_alt", "evidence_id", "published_draft",
-  "location", "country", "periods", "find_types",
+  "location", "country", "periods", "find_types", "website_url",
 ];
 
 // The values a site can hold. admin/assets/js/admin-sites.js offers them and
@@ -64,7 +64,7 @@ function getAllPublished(filters = {}) {
   const list = pagedOrBoundedList(
     db,
     `SELECT s.id, s.slug, s.title, s.modern_name, s.image, p.thumb_path AS image_thumb_path,
-       s.location, s.country, s.periods, s.find_types, s.pleiades_number ${FROM}
+       s.location, s.country, s.periods, s.find_types, s.pleiades_number, s.website_url ${FROM}
      WHERE s.published_draft = 1 ORDER BY s.title COLLATE NOCASE, s.id`,
     "SELECT COUNT(*) AS total FROM archaeological_sites WHERE published_draft = 1",
     [],

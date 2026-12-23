@@ -60,6 +60,15 @@ describe(GUIDE, () => {
     assert.match(page, /showCredit\(site\.image_credit\)/, `frontend/assets/js/site-detail.js. Rule: ${GUIDE}, row 7.`);
   });
 
+  test("row 9: both pages take the register order from one list, before Pleiades", () => {
+    const list = read("frontend/assets/js/sites.js");
+    const ordered = (js) => js.lastIndexOf("SITE_REGISTERS") > 0 && /SITE_REGISTERS[\s\S]*site\.pleiades_number/.test(js.slice(js.indexOf("export function site")));
+    assert.match(list, /SITE_REGISTERS = \[\s*\["IAA site"/, `frontend/assets/js/sites.js. Rule: ${GUIDE}, row 9.`);
+    assert.ok(ordered(list), `frontend/assets/js/sites.js. Rule: ${GUIDE}, row 9.`);
+    assert.ok(ordered(page), `frontend/assets/js/site-detail.js. Rule: ${GUIDE}, row 9.`);
+    assert.ok(!ordered(page.replaceAll("SITE_REGISTERS", "OTHER")));
+  });
+
   test("row 5: the slug is the segment after urlPattern", () => {
     const { CONTENT_PAGES } = require("../config/content-pages");
     const depth = CONTENT_PAGES.sites.urlPattern.split("/").filter(Boolean).length;

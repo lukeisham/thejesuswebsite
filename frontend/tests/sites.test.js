@@ -22,6 +22,12 @@ test("a site row shows the location and numbers, and escapes text", () => {
   assert.doesNotMatch(row, /javascript:/);
 });
 
+test("the IAA number is before the Pleiades number, and the website is last", () => {
+  const row = siteItemHTML({ ...site, website_url: "https://example.org/dig" }, 1);
+  assert.match(row, /IAA site 0\/0[\s\S]*Pleiades 123[\s\S]*href="https:\/\/example\.org\/dig"[^>]*>Website/);
+  assert.doesNotMatch(siteItemHTML({ ...site, website_url: "javascript:alert(1)" }, 1), /Website/);
+});
+
 test("every chosen filter must match", () => {
   assert.equal(filterSites([site], { country: "Israel", period: "iron-age", find: "manuscripts" }).length, 1);
   assert.equal(filterSites([site], { country: "Israel", find: "buildings" }).length, 0);

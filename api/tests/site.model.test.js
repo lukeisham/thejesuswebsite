@@ -27,9 +27,10 @@ describe("site.model", () => {
 
   test("the public list carries published numbers only", () => {
     db.exec("INSERT INTO identifiers (id, iaa_number, published_draft) VALUES (10, '0/1', 1), (11, '0/2', 0)");
-    siteModel.create({ title: "Numbered", slug: "numbered", country: "Israel", identifier_ids: [10, 11], published_draft: 1 });
+    siteModel.create({ title: "Numbered", slug: "numbered", country: "Israel", website_url: "https://example.org", identifier_ids: [10, 11], published_draft: 1 });
     const listed = siteModel.getAllPublished({ page: 1, limit: 50 }).items.find((s) => s.slug === "numbered");
     assert.equal(listed.country, "Israel");
+    assert.equal(listed.website_url, "https://example.org");
     assert.deepEqual(listed.identifiers.map((i) => i.iaa_number), ["0/1"]);
   });
 });

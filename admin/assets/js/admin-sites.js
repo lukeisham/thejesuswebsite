@@ -25,6 +25,7 @@ const SITE_FIELDS = [
   { name: "excavators", label: "Excavators", spellcheck: true },
   { name: "main_finds", label: "Main finds", multiline: true, spellcheck: true },
   { name: "pleiades_number", label: "Pleiades number" },
+  { name: "website_url", label: "Website" },
   { name: "evidence_id", label: "Place record", select: true, number: true },
 ];
 

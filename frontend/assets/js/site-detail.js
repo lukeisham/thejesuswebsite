@@ -11,7 +11,7 @@ import { getSegment } from "./utils/router.js";
 import { safeHref } from "./utils/safe-url.js";
 import { getIdentifierLabel } from "./utils/rich-text.js";
 import { showToast } from "./utils/toasts.js";
-import { FIND_LABELS, SITE_PERIOD_LABELS } from "./sites.js";
+import { FIND_LABELS, SITE_PERIOD_LABELS, SITE_REGISTERS } from "./sites.js";
 
 /**
  * The fact rows that have a value, in page order.
@@ -34,16 +34,22 @@ export function siteFacts(site) {
   add("Excavation dates", plain(site.excavation_dates));
   add("Excavators", plain(site.excavators));
   add("Main finds", plain(site.main_finds));
+  const identifiers = site.identifiers ?? [];
+  const link = (text, identifier) => ({ text, href: safeHref(identifier.external_url) || null });
+  // A title hides the number in getIdentifierLabel, so each register has its own line.
+  // The registered name shows when a number covers a wider area than the site.
+  for (const [label, key] of SITE_REGISTERS) {
+    add(`${label} number`, ...identifiers.filter((i) => i[key]).map((i) =>
+      link(key === "iaa_number" && i.iaa_location ? `${i[key]} (${i.iaa_location})` : i[key], i)));
+  }
   if (site.pleiades_number) {
     add("Pleiades", { text: site.pleiades_number, href: `https://pleiades.stoa.org/places/${encodeURIComponent(site.pleiades_number)}` });
   }
-  const identifiers = site.identifiers ?? [];
-  const link = (text, identifier) => ({ text, href: safeHref(identifier.external_url) || null });
-  // A title hides the number in getIdentifierLabel, so the IAA number has its own line.
-  add("IAA site number", ...identifiers.map((i) => link(i.iaa_number || "", i)));
   add("Identifiers", ...identifiers
-    .filter((i) => !i.iaa_number || getIdentifierLabel(i) !== i.iaa_number)
+    .filter((i) => !SITE_REGISTERS.some(([, key]) => i[key] && getIdentifierLabel(i) === i[key]))
     .map((i) => link(getIdentifierLabel(i), i)));
+  const website = safeHref(site.website_url);
+  if (website) add("Website", { text: new URL(website, "https://thejesuswebsite.org").hostname.replace(/^www\./, ""), href: website });
   if (site.place) add("Place record", { text: site.place.title, href: `/evidence/${encodeURIComponent(site.place.slug)}` });
   return facts;
 }

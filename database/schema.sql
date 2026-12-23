@@ -465,7 +465,9 @@ CREATE TABLE IF NOT EXISTS archaeological_sites (
     country         TEXT,
     -- Comma-joined values that api/models/site.model.js lists.
     periods         TEXT,
-    find_types      TEXT
+    find_types      TEXT,
+    -- The page of the body that runs, digs or publishes the site.
+    website_url     TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_archaeological_sites_published ON archaeological_sites (published_draft, title);

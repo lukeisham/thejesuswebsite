@@ -17,7 +17,7 @@ const router = express.Router();
 const TEXT_FIELDS = [
   "title", "description", "modern_name", "excavation_dates", "excavators",
   "main_finds", "pleiades_number", "image", "image_alt", "location", "country",
-  "periods", "find_types",
+  "periods", "find_types", "website_url",
 ];
 const RANGES = { latitude: 90, longitude: 180 };
 
@@ -47,7 +47,8 @@ function findBadField(body) {
   const badList = [["periods", siteModel.PERIODS], ["find_types", siteModel.FIND_TYPES]]
     .find(([f, allowed]) => body[f] && !body[f].split(",").every((v) => allowed.includes(v)));
   if (badList) return badList[0];
-  if (body.image && !isAllowedUrl(body.image)) return "image";
+  const badUrl = ["image", "website_url"].find((f) => body[f] && !isAllowedUrl(body[f]));
+  if (badUrl) return badUrl;
   if (![undefined, 0, 1].includes(body.published_draft)) return "published_draft";
   const place = body.evidence_id;
   if (place !== undefined && place !== null && !(Number.isInteger(place) && siteModel.isPlaceRecord(place)))

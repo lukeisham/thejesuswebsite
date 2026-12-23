@@ -45,6 +45,14 @@ export function filterSites(sites, { country = "", period = "", find = "" } = {}
   );
 }
 
+// The registers that number a site, in the order that both site pages show them.
+// Pleiades follows them. site-detail.js imports this list.
+export const SITE_REGISTERS = [
+  ["IAA site", "iaa_number"],
+  ["MEGA-Jordan", "mega_jordan_number"],
+  ["EAMENA", "eamena_number"],
+];
+
 /**
  * The official numbers of one site, IAA first.
  *
@@ -53,11 +61,7 @@ export function filterSites(sites, { country = "", period = "", find = "" } = {}
  */
 export function siteNumbers(site) {
   const identifiers = site.identifiers ?? [];
-  const numbers = [
-    ["IAA site", "iaa_number"],
-    ["MEGA-Jordan", "mega_jordan_number"],
-    ["EAMENA", "eamena_number"],
-  ].flatMap(([label, key]) =>
+  const numbers = SITE_REGISTERS.flatMap(([label, key]) =>
     identifiers
       .filter((identifier) => identifier[key])
       .map((identifier) => ({ text: `${label} ${identifier[key]}`, href: safeHref(identifier.external_url) })),
@@ -94,7 +98,8 @@ export function siteItemHTML(site, ordinal) {
     split(site.periods).map((value) => SITE_PERIOD_LABELS[value] ?? value).join(", "),
     split(site.find_types).map((value) => FIND_LABELS[value] ?? value).join(", "),
   ].filter(Boolean);
-  const numbers = siteNumbers(site).map(({ text, href }) =>
+  const website = safeHref(site.website_url);
+  const links = [...siteNumbers(site), ...(website ? [{ text: "Website", href: website }] : [])].map(({ text, href }) =>
     href
       ? html`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`
       : html`<span>${text}</span>`,
@@ -106,7 +111,7 @@ export function siteItemHTML(site, ordinal) {
     <div class="resource-content">
       <div class="resource-title"><a href="${href}">${site.title}</a></div>
       <p class="resource-description">${about.join(" · ")}</p>
-      ${numbers.length ? html`<p class="resource-description site-numbers">${safeJoin(numbers, raw(" · "))}</p>` : ""}
+      ${links.length ? html`<p class="resource-description site-numbers">${safeJoin(links, raw(" · "))}</p>` : ""}
     </div>
   </li>`);
 }
