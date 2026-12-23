@@ -34,6 +34,24 @@
 }
 
 /* -------------------------------------------------------------------------
+   Branch Headings
+   ------------------------------------------------------------------------- */
+
+/* arbor-render.js sets left and top to the left middle of the branch's top
+   card; the translate puts the heading beside that point. */
+.arbor-branch-heading {
+    position: absolute;
+    margin: 0;
+    padding-block-end: var(--space-xs);
+    border-block-end: 2px solid var(--accent-gold);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    color: var(--accent);
+    white-space: nowrap;
+    translate: calc(-100% - var(--space-lg)) -50%;
+}
+
+/* -------------------------------------------------------------------------
    Phone
    The same draggable diagram as a desktop, in a box tall enough to drag
    in.
@@ -73,6 +91,7 @@
         background: var(--color-white);
     }
 
+    .arbor-branch-heading,
     .arbor-node-title,
     .arbor-node-verse {
         color: var(--color-black);

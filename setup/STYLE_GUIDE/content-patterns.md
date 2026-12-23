@@ -323,6 +323,7 @@ A warm information page with no article structure.
 | Canvas | `--bg-primary` with a dot grid (`24px` spacing, `--border` dots, `1px`), `min-height: 600px` |
 | Node | `--bg-surface`, `1px solid var(--border)`, `--radius-md`, `--space-sm --space-md` padding, `--shadow-card`. At most `200px` wide, at least `80px` high, centered text. It shows the evidence **title** (`--text-h4`, weight 600, `--text-primary`) and the **primary verse** below it (`--text-small`, italic, `--text-muted`) |
 | Edges | Behind the nodes, `1.5px`, `--border-strong`, round caps |
+| Branch heading | Beside the top node of each branch, on its left. `--text-h2`, `--font-heading`, `--accent`, with a `2px` `--accent-gold` rule below |
 | Hover | On a node: `--shadow-card-hover` and `scale(1.02)`. After 300ms a tooltip shows title, verse and description |
 | Click | Opens the evidence page |
 | Zoom | Three icon buttons (zoom out, Back to start, zoom in) in the footer middle (§5.2). Range `0.05×` to `1.0×`, step `1.25×` about the middle of the view. Drag or wheel to pan; pinch or Ctrl/Cmd wheel to zoom; Back to start centres the root node near the top, which is also the opening view. These bounds differ from the Timeline's (`0.3×`–`3.0×`) |

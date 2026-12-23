@@ -1,10 +1,10 @@
 /**
  * Arbor render module.
  *
- * Hand-written tree layout algorithm that positions nodes top-to-bottom,
- * left-to-right by traversal depth/order, at every width: one layout,
+ * Places nodes at their saved positions, or by tree depth and order when
+ * unplaced, at every width: one layout,
  * dragged and pinched on a phone as on a desktop. Renders `.arbor-node`
- * elements and SVG edges into the `.arbor-edges` layer, and exports the
+ * elements, branch headings and SVG edges into the `.arbor-edges` layer, and exports the
  * node content box and root centre that arbor-interactions.js gives the
  * shared gesture controller (diagram-gestures/pan-zoom.js).
  *
@@ -30,6 +30,16 @@ import { computeEdgePath } from "../cluster-logic/edge-path.js";
 // Must equal --arbor-canvas-min-height in variables.css, or the clipping
 // warning in renderArbor() checks the wrong height.
 const CONTAINER_MIN_HEIGHT = 600;
+
+// Keyed by the slug of the evidence record at the top of each branch. A changed
+// slug loses its heading, with only a console warning.
+const BRANCH_HEADINGS = new Map([
+  ["protoevangelium", "Mission"],
+  ["the-anointed-one", "Passion"],
+  ["the-righteous-branch", "Identity"],
+  ["the-sceptre-of-judah", "Person"],
+  ["his-feet-on-the-mount-of-olives", "Place"],
+]);
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
 
@@ -106,8 +116,6 @@ function bfsLevels(root, adjacency) {
     const next = [];
     for (const nodeId of current) {
       for (const child of getChildren(adjacency, nodeId)) {
-        // Only follow non-root relationship types for tree layout
-        // Skip 'root' edges (they point away from root) and 'related' (cross-edges)
         if (child.relationshipType === "root") continue;
         if (!visited.has(child.targetId)) {
           visited.add(child.targetId);
@@ -159,11 +167,8 @@ function computeLayout(root, adjacency, nodesById) {
 /**
  * Render the full arbor diagram. Called by arbor-interactions.js.
  *
- * When every node has a saved position (non-null x/y from the API), those
- * positions are used verbatim — the layout mirrors the admin editor exactly.
- * Otherwise, the existing BFS tree layout is used for the whole diagram
- * (mixed positions would produce overlapping layouts). The same layout
- * serves every width.
+ * A saved position (non-null x/y from the API) is used as it is, so the layout
+ * mirrors the admin editor. The same layout serves every width.
  *
  * @param {Array} nodes - Evidence nodes.
  * @param {Array} edges - Arbor edges.
@@ -230,15 +235,14 @@ export function renderArbor(nodes, edges) {
   }
 
   batchWrite(() => {
-    // ── Clear existing content ────────────────────────────────────────────
     diagramEl.innerHTML = "";
     svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svgEl.setAttribute("class", "arbor-edges");
     svgEl.id = "arbor-edges";
     diagramEl.appendChild(svgEl);
 
-    // ── Render nodes ──────────────────────────────────────────────────────
     const nodeEls = new Map();
+    const headingEls = new Map();
     for (const [nodeId, pos] of layout) {
       const node = nodesById.get(nodeId);
       if (!node) continue;
@@ -286,11 +290,28 @@ export function renderArbor(nodes, edges) {
         [titleEl, verseEl],
       );
 
+      // Appended before its card, so a screen reader meets the heading first.
+      const heading = BRANCH_HEADINGS.get(node.slug);
+      if (heading) {
+        const headingEl = createElement(
+          "h3",
+          { className: "arbor-branch-heading", style: `left:${pos.x}px` },
+          [heading],
+        );
+        diagramEl.appendChild(headingEl);
+        headingEls.set(nodeId, headingEl);
+      }
+
       diagramEl.appendChild(nodeEl);
       nodeEls.set(nodeId, nodeEl);
     }
 
-    // ── State visibility ──────────────────────────────────────────────────
+    if (headingEls.size < BRANCH_HEADINGS.size) {
+      console.warn(
+        `arbor-render: ${BRANCH_HEADINGS.size - headingEls.size} branch heading slug(s) in BRANCH_HEADINGS match no node.`,
+      );
+    }
+
     if (loadingEl) loadingEl.hidden = true;
     canvasEl.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
@@ -310,8 +331,10 @@ export function renderArbor(nodes, edges) {
       for (const [nodeId, nodeEl] of nodeEls) {
         nodeEl.style.top = `${nodePositions.get(nodeId).y}px`;
       }
+      for (const [nodeId, headingEl] of headingEls) {
+        headingEl.style.top = `${nodePositions.get(nodeId).y + heightOf(nodeId) / 2}px`;
+      }
 
-      // ── Compute diagram bounds ────────────────────────────────────────────
       let maxX = 0;
       let maxY = 0;
       for (const [nodeId, pos] of nodePositions) {
@@ -333,10 +356,8 @@ export function renderArbor(nodes, edges) {
       svgEl.setAttribute("height", String(maxY));
       svgEl.setAttribute("viewBox", `0 0 ${maxX} ${maxY}`);
 
-      // ── Draw edges ────────────────────────────────────────────────────────
       svgEl.replaceChildren();
 
-      // Count parallel edges per (sourceId, targetId) for offsetIndex
       const pairCounts = new Map();
       for (const [sourceId, targets] of adjacency) {
         for (const { targetId } of targets) {
@@ -387,8 +408,7 @@ export function renderArbor(nodes, edges) {
     document.fonts.ready.then(place);
   });
 
-  // Follow-up read-phase pass, scheduled after the batchWrite() callback
-  // above so it runs once the batched writes have flushed (JS-2/SR-3).
+  // Waits a frame so that batchWrite() has flushed before the height is read.
   requestAnimationFrame(() => {
     if (!canvasEl || !diagramEl || canvasEl.hidden) return;
     const contentHeight = diagramEl.getBoundingClientRect().height;

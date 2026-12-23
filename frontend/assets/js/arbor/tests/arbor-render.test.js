@@ -347,3 +347,54 @@ describe("arbor-render: position-vs-fallback decision", function () {
     assert.ok(Number.isFinite(merged.get(3).x));
   });
 });
+
+// ── Branch headings, run against the real module and a fake DOM ──────────────
+
+describe("arbor-render: branch headings", function () {
+  function fakeElement(tag) {
+    return {
+      tag, className: "", style: {}, dataset: {}, children: [], offsetHeight: 80,
+      set innerHTML(_value) { this.children = []; },
+      setAttribute(name, value) {
+        if (name === "style") {
+          for (const part of value.split(";")) {
+            const [key, v] = part.split(":");
+            this.style[key] = v;
+          }
+        }
+      },
+      appendChild(child) { this.children.push(child); },
+      replaceChildren() { this.children = []; },
+      getBoundingClientRect: () => ({ height: 0 }),
+    };
+  }
+
+  test("puts a heading beside the top card of a listed branch only", async function (t) {
+    const diagram = fakeElement("div");
+    const byId = { "arbor-canvas": fakeElement("div"), "arbor-diagram": diagram };
+    globalThis.document = {
+      getElementById: (id) => byId[id] || null,
+      createElement: fakeElement,
+      createElementNS: (_ns, tag) => fakeElement(tag),
+      createTextNode: (text) => ({ text }),
+      fonts: { ready: Promise.resolve() },
+    };
+    globalThis.requestAnimationFrame = (fn) => fn();
+    t.mock.method(console, "warn", () => {});
+    const render = await import("../arbor-render.js");
+    render.init();
+
+    const node = (id, slug, x, y) => ({ id, slug, title: slug, x, y });
+    render.renderArbor(
+      [node(1, "the-logos", 500, 40), node(2, "protoevangelium", 500, 230)],
+      [{ source_id: 1, target_id: 2, relationship_type: "root" }],
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+
+    const headings = diagram.children.filter((el) => el.className === "arbor-branch-heading");
+    assert.equal(headings.length, 1);
+    assert.equal(headings[0].children[0].text, "Mission");
+    assert.deepEqual({ ...headings[0].style }, { left: "500px", top: "270px" });
+    assert.equal(console.warn.mock.callCount(), 1, "the four absent slugs are reported");
+  });
+});
