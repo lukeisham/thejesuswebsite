@@ -55,7 +55,10 @@
 }
 
 /* Dates line */
+/* evidence-detail.js fills this; this page has no .created-edited-line, so
+   the italic must be set here as well as in layout/footer.css. */
 .evidence-dates {
+    font-style: italic;
     font-size: var(--text-small);
     color: var(--text-muted);
     padding: var(--space-md) var(--space-md) var(--space-xl);

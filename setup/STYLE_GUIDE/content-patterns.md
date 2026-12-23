@@ -50,7 +50,7 @@ Tables render as `.content-table` (look: §8.12). The editor inserts a grid by r
 ### §9.3 Evidence Detail Page
 
 - Content column: at most `--container-max`, one column. Breadcrumbs above it.
-- Order: hero, Pictures, Description, Bibliography, then a muted `--text-small` dates line. Sections are divided by `1px solid var(--border)`. The Pictures and Description headings are hidden.
+- Order: hero, Pictures, Description, Bibliography, then an italic, muted `--text-small` dates line (§5.2). Sections are divided by `1px solid var(--border)`. The Pictures and Description headings are hidden.
 - Hero: title in `--text-h1`; primary verse in monospace `--text-h4`, `--text-secondary`.
 - Arbor diagram: §9.17.
 

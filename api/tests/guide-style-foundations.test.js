@@ -539,3 +539,19 @@ describe(`${GUIDE} §5.2: the footer does not print`, () => {
         });
     }
 });
+
+describe(`${GUIDE} §5.2: created and edited dates lines are italic`, () => {
+    const isItalic = (css, selector) =>
+        /font-style:\s*italic/.test((css.split(`\n${selector} {`)[1] ?? "").split("}")[0]);
+
+    for (const [file, selector] of [
+        ["frontend/assets/css/layout/footer.css", ".created-edited-line"],
+        ["frontend/assets/css/pages/evidence.css", ".evidence-dates"],
+    ]) {
+        test(`${file} sets ${selector} in italic`, () => {
+            const css = stripped(file);
+            assert.ok(isItalic(css, selector), `§5.2: ${file} must set ${selector} in italic (${GUIDE})`);
+            assert.ok(!isItalic(css.replaceAll("italic", "normal"), selector));
+        });
+    }
+});
