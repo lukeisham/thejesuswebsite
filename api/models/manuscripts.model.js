@@ -72,7 +72,7 @@ const DEFAULT_LIMIT = 30;
 
 // The CHECK on identifiers.manuscript_type in database/schema.sql holds the
 // same values; the route refuses any other before it reaches the database.
-const MANUSCRIPT_TYPES = ["codex", "dead-sea-scroll", "papyrus"];
+const MANUSCRIPT_TYPES = ["codex", "dead-sea-scroll", "papyrus", "commentary", "scroll"];
 
 /**
  * The duplicate-check key for a technical name: trimmed, inner whitespace

@@ -33,6 +33,8 @@ const TYPE_CLASSES = new Map([
   ["codex", " manuscript-item--codex"],
   ["dead-sea-scroll", " manuscript-item--dead-sea-scroll"],
   ["papyrus", " manuscript-item--papyrus"],
+  ["commentary", " manuscript-item--commentary"],
+  ["scroll", " manuscript-item--scroll"],
 ]);
 
 // ─── Pure row building (exported for tests) ─────────────────────────────────

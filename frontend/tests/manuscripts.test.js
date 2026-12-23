@@ -60,7 +60,7 @@ describe("manuscript row building", () => {
     assert.ok(typed.includes("manuscript-item--codex"), typed);
     for (const type of [null, "vellum"]) {
       const html = buildManuscriptItemHtml({ ...entry, type }, 1);
-      assert.ok(!/manuscript-item--(codex|dead|papyrus|vellum)/.test(html), html);
+      assert.ok(!/manuscript-item--(codex|dead|papyrus|commentary|scroll|vellum)/.test(html), html);
     }
   });
 

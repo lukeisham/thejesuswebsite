@@ -105,7 +105,7 @@ CREATE TABLE identifiers (
                    AND manuscript_date_end_year <> 0)),
     manuscript_description TEXT,
     manuscript_type TEXT
-        CHECK (manuscript_type IS NULL OR manuscript_type IN ('codex', 'dead-sea-scroll', 'papyrus')),
+        CHECK (manuscript_type IS NULL OR manuscript_type IN ('codex', 'dead-sea-scroll', 'papyrus', 'commentary', 'scroll')),
     -- Normalised technical name, maintained by the models on every write;
     -- the partial unique index below makes duplicates impossible.
     manuscript_number_key TEXT,

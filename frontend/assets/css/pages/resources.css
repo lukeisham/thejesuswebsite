@@ -168,11 +168,19 @@
 }
 
 .manuscript-item--dead-sea-scroll {
-  --manuscript-ink: var(--manuscript-scroll);
+  --manuscript-ink: var(--manuscript-dead-sea-scroll);
 }
 
 .manuscript-item--papyrus {
   --manuscript-ink: var(--manuscript-papyrus);
+}
+
+.manuscript-item--commentary {
+  --manuscript-ink: var(--manuscript-commentary);
+}
+
+.manuscript-item--scroll {
+  --manuscript-ink: var(--manuscript-scroll);
 }
 
 .manuscript-name__text {
@@ -189,7 +197,13 @@
    opacity move, so the specks are painted once and then composited. Screen
    only, and not in forced colours: they are decoration. */
 @media screen and (forced-colors: none) {
-  .manuscript-item:is([class*="--codex"], [class*="--dead-sea-scroll"], [class*="--papyrus"]):hover
+  .manuscript-item:is(
+      .manuscript-item--codex,
+      .manuscript-item--dead-sea-scroll,
+      .manuscript-item--papyrus,
+      .manuscript-item--commentary,
+      .manuscript-item--scroll
+    ):hover
     .manuscript-name__text::after {
     --speck: var(--manuscript-dust) var(--dust-speck-size), transparent calc(var(--dust-speck-size) * 2);
 

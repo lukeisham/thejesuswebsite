@@ -159,7 +159,7 @@ All endpoints are GET-only public reads. Append the path to
 - `GET /api/manuscripts` — Published manuscripts oldest to newest
   (undated last), with common name, technical name, date, location,
   description, webpage links and `type` (`codex`, `dead-sea-scroll`,
-  `papyrus` or null). `?page=&limit=` returns
+  `papyrus`, `commentary`, `scroll` or null). `?page=&limit=` returns
   `{items, total, page, limit, totalPages}`.
 
 ### Identifiers

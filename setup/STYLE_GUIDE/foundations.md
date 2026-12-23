@@ -106,8 +106,10 @@ The name colour on the Manuscripts page, one for each type. Faint `--manuscript-
 | Token | Value | Use |
 |---|---|---|
 | `--manuscript-codex` | `#6A2E38` | Codex names |
-| `--manuscript-scroll` | `#73521F` | Dead Sea Scroll names |
+| `--manuscript-dead-sea-scroll` | `#73521F` | Dead Sea Scroll names |
 | `--manuscript-papyrus` | `#44603A` | Papyrus names |
+| `--manuscript-commentary` | `#2F4D7A` | Commentary names |
+| `--manuscript-scroll` | `#5E3A6E` | Names of other scrolls |
 | `--manuscript-dust` | `#8C7B60` | The dust specks |
 | `--dust-speck-size` | `0.6px` | Speck radius |
 | `--dust-opacity` | `0.45` | Strongest the specks show |

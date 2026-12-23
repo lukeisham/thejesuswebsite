@@ -1,0 +1,31 @@
+// Migration 078 adds the commentary and scroll types and moves six records.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { createTestDb } = require("./helpers/db");
+
+// `.bail on` is a sqlite3 shell command, which db.exec does not read.
+const SQL = fs
+  .readFileSync(path.resolve(__dirname, "../../database/migrations/078_add_commentary_and_scroll_types.sql"), "utf8")
+  .replace(/^\.bail on$/m, "");
+
+test("the named records move, the rest and their links stay, twice over", () => {
+  const db = createTestDb();
+  const add = db.prepare("INSERT INTO identifiers (manuscript_number, manuscript_type) VALUES (?, ?)");
+  for (const number of ["1QpHab", "Mur 88", "4Q11"]) add.run(number, "dead-sea-scroll");
+  add.run("4Q252", "codex");
+  db.exec("INSERT INTO identifier_links (identifier_id, label, url) VALUES (1, 'Invented', 'https://example.org/a')");
+  db.exec(SQL);
+  db.exec(SQL);
+  const types = db.prepare("SELECT manuscript_type FROM identifiers ORDER BY id").pluck().all();
+  assert.deepEqual(types, ["commentary", "scroll", "dead-sea-scroll", "codex"]);
+  assert.equal(db.prepare("SELECT count(*) FROM identifier_links").pluck().get(), 1);
+});
+
+test("a column that the copy would lose stops the migration", () => {
+  const db = createTestDb();
+  db.exec("ALTER TABLE identifiers ADD COLUMN extra TEXT");
+  db.exec("INSERT INTO identifiers (manuscript_number) VALUES ('Invented 1')");
+  assert.throws(() => db.exec(SQL), /datatype mismatch/);
+});

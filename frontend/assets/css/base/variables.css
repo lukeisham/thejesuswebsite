@@ -48,8 +48,10 @@
     /* Manuscript name inks, one for each type, and the dust that lifts off a
        name on hover (pages/resources.css). */
     --manuscript-codex: #6a2e38;
-    --manuscript-scroll: #73521f;
+    --manuscript-dead-sea-scroll: #73521f;
     --manuscript-papyrus: #44603a;
+    --manuscript-commentary: #2f4d7a;
+    --manuscript-scroll: #5e3a6e;
     --manuscript-dust: #8c7b60;
     --dust-speck-size: 0.6px;
     --dust-opacity: 0.45;
