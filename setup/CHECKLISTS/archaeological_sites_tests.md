@@ -3,8 +3,8 @@
 **Date:** 2026-12-23
 
 ### Manual checks
-- [ ] Admin: create a draft site, save, reload. All fields stay.
-- [ ] A draft site is not on `/resources/sites.html` and its address gives the 404 page.
+- [x] Admin: create a draft site, save, reload. All fields stay.
+- [x] A draft site is not on `/resources/sites.html` and its address gives the 404 page.
 - [ ] Publish: the page appears and is in `sitemap.xml`. Unpublish: the page goes.
 - [ ] `/resources/sites.html` and the detail page read well at phone width.
 - [ ] A linked place record opens from the site page.
