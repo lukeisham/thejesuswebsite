@@ -101,7 +101,7 @@ function metadataProblem(body) {
 router.get("/", requireAuth, (req, res) => {
   try {
     if (!validatePageParams(req, res)) return;
-    const { search, filter, sort, tag, contentType } = req.query;
+    const { search, mode, filter, sort, tag, contentType } = req.query;
     if (filter !== undefined && !FILTERS.includes(filter)) {
       return sendValidationError(res, "filter", ERRORS.INVALID_BODY_FIELD, {
         allowed: FILTERS,
@@ -129,6 +129,7 @@ router.get("/", requireAuth, (req, res) => {
       page: req.query.page ? Number(req.query.page) : 1,
       limit: req.query.limit ? Number(req.query.limit) : 60,
       search,
+      mode,
       filter,
       sort,
       tag,

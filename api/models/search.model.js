@@ -4,6 +4,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { words, typoDistance } = require("../lib/fuzzy");
 
 // Which entities are searchable and how to join an FTS hit back to a public row.
 // `fts` is the virtual table; `table` the content table it mirrors. Body
@@ -77,19 +78,19 @@ const SEARCHABLE = {
  *   partial words match — e.g. `"resur"*`.
  * - Interior double quotes are stripped from all token content.
  * - An unbalanced trailing quote is treated as if closed at end of input.
- * - Returns an object `{ match, ftsTokens }`; `match` is `""` when the query
+ * - Returns `{ match, tokens, ftsTokens }`; `match` is `""` when the query
  *   reduces to nothing.
  */
 function toMatchExpression(rawQuery) {
   const input = String(rawQuery).trim();
-  if (!input) return { match: "", ftsTokens: [] };
+  if (!input) return { match: "", tokens: [], ftsTokens: [] };
 
   // Unbalanced trailing quote — treat as if closed at end of input.
   const quoteCount = (input.match(/(?<!\\)"/g) || []).length;
   const adjusted = quoteCount % 2 !== 0 ? input + '"' : input;
 
   const tokens = [];
-  // Extract quoted phrases first, then bare words — order matters (plan note).
+  // Extract quoted phrases first, then bare words — order matters so a phrase is not split into words.
   const re = /"([^"]*)"|(\S+)/g;
   let m;
   while ((m = re.exec(adjusted)) !== null) {
@@ -104,7 +105,7 @@ function toMatchExpression(rawQuery) {
     }
   }
 
-  if (tokens.length === 0) return { match: "", ftsTokens: [] };
+  if (tokens.length === 0) return { match: "", tokens, ftsTokens: [] };
 
   const ftsTokens = tokens.map(
     (t) =>
@@ -113,15 +114,54 @@ function toMatchExpression(rawQuery) {
         : `"${t.text}"*`, // prefix match: partial words match
   );
 
-  return { match: ftsTokens.join(" "), ftsTokens };
+  return { match: ftsTokens.join(" "), tokens, ftsTokens };
 }
 
-/** Search one entity type. Returns published rows with a highlighted snippet. */
-function searchOne(type, rawQuery, limit = 25) {
+// Caps on one fuzzy query, so a long public query cannot multiply the work.
+const MAX_FUZZY_WORDS = 8;
+const MAX_NEAR_TERMS = 30;
+
+// The words one index holds. The vocabulary table lives in the temp schema, so
+// it needs no migration. Its terms only widen the query and are never returned,
+// so words from drafts do not leak: the published filter still applies.
+function indexTerms(fts) {
+  db.prepare(
+    `CREATE VIRTUAL TABLE IF NOT EXISTS temp.${fts}_vocab USING fts5vocab(main, ${fts}, row)`,
+  ).run();
+  return db.prepare(`SELECT term FROM temp.${fts}_vocab`).pluck().all();
+}
+
+// One OR group for each typed word: the word as a prefix, then the index terms
+// that are a typo away, closest first. Quoted phrases stay exact.
+function fuzzyGroups(tokens, terms) {
+  let fuzzed = 0;
+  return tokens.map((token) => {
+    if (token.type === "phrase") return `"${token.text}"`;
+    const alternatives = [`"${token.text}"*`];
+    const [word, ...rest] = words(token.text);
+    if (word && rest.length === 0 && fuzzed < MAX_FUZZY_WORDS) {
+      fuzzed += 1;
+      const near = [];
+      for (const term of terms) {
+        const distance = typoDistance(word, term);
+        if (distance !== null && !term.startsWith(word)) near.push({ term, distance });
+      }
+      near.sort((a, b) => a.distance - b.distance);
+      alternatives.push(...near.slice(0, MAX_NEAR_TERMS).map(({ term }) => `"${term}"`));
+    }
+    return `(${alternatives.join(" OR ")})`;
+  });
+}
+
+/**
+ * Search one entity type. Returns published rows with a highlighted snippet.
+ * With `fuzzy`, rows that match as typed stay first and near misses follow.
+ */
+function searchOne(type, rawQuery, limit = 25, fuzzy = false) {
   if (!Object.hasOwn(SEARCHABLE, type)) return [];
   const config = SEARCHABLE[type];
 
-  const { match, ftsTokens } = toMatchExpression(rawQuery);
+  const { match, tokens, ftsTokens } = toMatchExpression(rawQuery);
   if (!match) return [];
 
   const slugColumn = config.slugColumn || "slug";
@@ -153,12 +193,20 @@ function searchOne(type, rawQuery, limit = 25) {
 
   const stmt = db.prepare(sql);
   let results = stmt.all(match, limit);
+  let alternatives = ftsTokens;
+
+  if (fuzzy) {
+    alternatives = fuzzyGroups(tokens, indexTerms(config.fts));
+    const found = new Set(results.map((row) => row.id));
+    const near = stmt.all(alternatives.join(" AND "), limit).filter((row) => !found.has(row.id));
+    results = results.concat(near).slice(0, limit);
+  }
 
   // OR fallback: when strict (AND) returns nothing and the query has 2+ tokens,
   // re-run with OR so near-miss queries surface partial matches instead of
   // "no results". Quoted phrase tokens stay intact — exact phrases stay exact.
-  if (results.length === 0 && ftsTokens.length >= 2) {
-    results = stmt.all(ftsTokens.join(" OR "), limit);
+  if (results.length === 0 && alternatives.length >= 2) {
+    results = stmt.all(alternatives.join(" OR "), limit);
   }
 
   return results;
@@ -168,10 +216,10 @@ function searchOne(type, rawQuery, limit = 25) {
  * Search every entity type and merge the results. When `type` is supplied and
  * valid, only that entity is searched.
  */
-function search(rawQuery, type = null, limit = 25) {
-  if (type) return searchOne(type, rawQuery, limit);
+function search(rawQuery, type = null, limit = 25, fuzzy = false) {
+  if (type) return searchOne(type, rawQuery, limit, fuzzy);
   return Object.keys(SEARCHABLE).flatMap((entity) =>
-    searchOne(entity, rawQuery, limit),
+    searchOne(entity, rawQuery, limit, fuzzy),
   );
 }
 

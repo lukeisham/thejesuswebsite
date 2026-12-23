@@ -11,10 +11,11 @@ const { sendError } = require("../lib/error-handler");
 
 const router = express.Router();
 
-// GET /content — every content item across all entities (admin only)
+// GET /content?search=term&mode=fuzzy — every content item across all entities
+// (admin only). Both values are optional.
 router.get("/", requireAuth, (req, res) => {
   try {
-    res.json(contentModel.getAllContent());
+    res.json(contentModel.getAllContent(req.query));
   } catch (error) {
     console.error("GET /content failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

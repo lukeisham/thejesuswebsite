@@ -745,3 +745,23 @@ describe("search snippets come from the plain shadow", () => {
     assert.equal(searchModel.searchOne("blog", "Beta").length, 1);
   });
 });
+
+describe("search: fuzzy mode", () => {
+  beforeEach(() => db.prepare("DELETE FROM evidence").run());
+
+  test("finds a misspelt word that exact mode misses", () => {
+    seedEvidence({ title: "Pilate inscription", slug: "pilate" });
+    assert.equal(searchModel.searchOne("evidence", "inscrption", 25).length, 0);
+    const [hit] = searchModel.searchOne("evidence", "inscrption", 25, true);
+    assert.equal(hit.slug, "pilate");
+    assert.match(hit.snippet, /<mark>inscription<\/mark>/i);
+  });
+
+  test("lists typed matches before near misses, and no drafts", () => {
+    seedEvidence({ title: "Gallio", slug: "near", description: "Gallic wars." });
+    seedEvidence({ title: "Gallia", slug: "typed", description: "Gallia." });
+    seedEvidence({ title: "Gallia draft", slug: "draft", published_draft: 0 });
+    const slugs = searchModel.searchOne("evidence", "gallia", 25, true).map((r) => r.slug);
+    assert.deepEqual(slugs, ["typed", "near"]);
+  });
+});

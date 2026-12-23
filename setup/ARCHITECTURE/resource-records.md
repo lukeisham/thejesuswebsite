@@ -42,7 +42,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `GET /map-labels/admin` | `route` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
 | `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement`, `MAX_PAGE_LIMIT` | `export` | Database access |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl`, `registerFuzzyMatch` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |

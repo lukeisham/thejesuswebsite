@@ -9,13 +9,17 @@ const { sendError } = require("../lib/error-handler");
 
 const router = express.Router();
 
-// Tighter per-IP limit on search (60 req/min) in addition to the shared
+// Tighter per-IP limit on search (120 req/min) in addition to the shared
 // public-read budget (300 req/min) applied in server.js. Search fans out
-// across four FTS tables and is the most expensive + abuse-attractive endpoint.
-const searchLimit = rateLimit({ maxAttempts: 60, windowMs: 60_000 });
+// across every FTS table and is the most expensive and abuse-attractive
+// endpoint. The search page sends a request at each pause in typing, so a
+// lower limit stops an ordinary visitor.
+const searchLimit = rateLimit({ maxAttempts: 120, windowMs: 60_000 });
 
-// GET /search?q=term&type=evidence&limit=25
+// GET /search?q=term&type=evidence&limit=25&mode=fuzzy
 // `type` is optional; when omitted (or unknown) every searchable entity is queried.
+// Any `mode` but `fuzzy` is exact, so a caller that sends none (the MCP server)
+// gets exact matching.
 router.get("/", searchLimit, (req, res) => {
   try {
     const query = (req.query.q || "").trim();
@@ -26,7 +30,7 @@ router.get("/", searchLimit, (req, res) => {
       ? req.query.type
       : null;
     const limit = Math.min(Number(req.query.limit) || 25, 100);
-    res.json(searchModel.search(query, type, limit));
+    res.json(searchModel.search(query, type, limit, req.query.mode === "fuzzy"));
   } catch (error) {
     console.error("GET /search failed:", error);
     const msg = String(error.message || "").toLowerCase();

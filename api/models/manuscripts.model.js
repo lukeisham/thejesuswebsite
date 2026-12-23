@@ -4,6 +4,7 @@
 // the body/junction lists below so every caller counts the same way.
 
 const db = require("../config");
+const { registerFuzzyMatch } = require("../lib/fuzzy");
 const { paginate } = require("./model-helpers");
 const ERRORS = require("../lib/error-codes");
 
@@ -157,12 +158,20 @@ function escapeLike(text) {
 /**
  * Every manuscript for the admin, drafts included, chronological like the
  * public list, with mention and linked counts. `filter` is one of
- * ADMIN_FILTERS; `search` matches name, location or description.
+ * ADMIN_FILTERS; `search` matches name, location or description, and with
+ * `mode` "fuzzy" also forgives typos.
  */
-function getAdminManuscripts({ page, limit, filter = "all", search } = {}) {
+function getAdminManuscripts({ page, limit, filter = "all", search, mode } = {}) {
   const conditions = [MANUSCRIPT_PREDICATE, ADMIN_FILTERS[filter] ?? ADMIN_FILTERS.all];
   const params = [];
-  if (typeof search === "string" && search.trim() !== "") {
+  if (typeof search === "string" && search.trim() !== "" && mode === "fuzzy") {
+    registerFuzzyMatch(db);
+    conditions.push(
+      `fuzzy_match(concat_ws(' ', manuscript_title, manuscript_number,
+        manuscript_location, manuscript_description), ?) = 1`,
+    );
+    params.push(search);
+  } else if (typeof search === "string" && search.trim() !== "") {
     const pattern = `%${escapeLike(search.trim())}%`;
     conditions.push(
       `(manuscript_title LIKE ? ESCAPE '\\' OR manuscript_number LIKE ? ESCAPE '\\'

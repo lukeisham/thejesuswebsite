@@ -92,6 +92,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         searchDiv.appendChild(searchInput);
         filterBar.appendChild(searchDiv);
 
+        var modeDiv = document.createElement("div");
+        modeDiv.className = "admin-form-group";
+        var modeLabel = document.createElement("label");
+        modeLabel.className = "admin-form-group__label";
+        modeLabel.setAttribute("for", "filter-mode");
+        modeLabel.textContent = "Match";
+        var modeSelect = document.createElement("select");
+        modeSelect.className = "admin-select";
+        modeSelect.id = "filter-mode";
+        modeSelect.innerHTML =
+            '<option value="fuzzy">Fuzzy</option>' +
+            '<option value="exact">Exact</option>';
+        modeSelect.value = "fuzzy";
+        modeDiv.appendChild(modeLabel);
+        modeDiv.appendChild(modeSelect);
+        filterBar.appendChild(modeDiv);
+
         var types = [];
         var seenTypes = {};
         data.forEach(function (item) {
@@ -219,18 +236,45 @@ document.addEventListener("DOMContentLoaded", async function () {
         main.appendChild(wrapper);
 
 
+        // The "type:id" of each title that the server matched; null shows all.
+        // The API matches, so this box and the site search forgive the same typos.
+        var matches = null;
+        var latestSearch = 0;
+        var searchTimer = null;
+
+        async function runSearch() {
+            var request = ++latestSearch;
+            var term = searchInput.value.trim();
+            if (!term) {
+                matches = null;
+                applyFilters();
+                return;
+            }
+            try {
+                var found = await Admin.api.get(
+                    "/content?search=" + encodeURIComponent(term) +
+                        "&mode=" + encodeURIComponent(modeSelect.value),
+                );
+                if (request !== latestSearch) return;
+                matches = new Set(
+                    found.map(function (item) {
+                        return item.type + ":" + item.id;
+                    }),
+                );
+                applyFilters();
+            } catch (err) {
+                if (request !== latestSearch) return;
+                console.warn("dashboard: GET /content search failed:", err);
+                wrapper.textContent = "Search failed: " + err.message;
+            }
+        }
+
         function applyFilters() {
-            var searchVal = searchInput.value.toLowerCase().trim();
             var typeVal = typeSelect.value;
             var statusVal = statusSelect.value;
 
             var filtered = data.filter(function (item) {
-                if (
-                    searchVal &&
-                    !(item.title || "")
-                        .toLowerCase()
-                        .includes(searchVal)
-                ) {
+                if (matches && !matches.has(item.type + ":" + item.id)) {
                     return false;
                 }
                 if (typeVal && item.type !== typeVal) {
@@ -250,7 +294,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             renderTable(filtered);
         }
 
-        searchInput.addEventListener("input", applyFilters);
+        searchInput.addEventListener("input", function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runSearch, 200);
+        });
+        modeSelect.addEventListener("change", runSearch);
         typeSelect.addEventListener("change", applyFilters);
         statusSelect.addEventListener("change", applyFilters);
     } catch (err) {

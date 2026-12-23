@@ -4,6 +4,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require('../config');
+const { fuzzyMatch } = require('../lib/fuzzy');
 
 // Every content entity the viewer should list. `type` matches the URL slug used
 // by the matching route and by /publish.
@@ -42,10 +43,16 @@ function getContentFor(entity) {
 /**
  * Every content record across every entity, most-recently-updated first.
  * Includes both published and draft rows (no published_draft filter).
+ * `search` narrows by title: as typed, ignoring case, or with `mode` "fuzzy"
+ * also forgiving typos.
  */
-function getAllContent() {
+function getAllContent({ search, mode } = {}) {
+    const wanted = typeof search === 'string' ? search.trim().toLowerCase() : '';
+    const matches = (title) =>
+        mode === 'fuzzy' ? fuzzyMatch(title, wanted) : String(title ?? '').toLowerCase().includes(wanted);
     return CONTENT_ENTITIES
         .flatMap(getContentFor)
+        .filter((row) => !wanted || matches(row.title))
         .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
 }
 

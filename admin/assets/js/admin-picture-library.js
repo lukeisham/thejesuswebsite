@@ -136,7 +136,7 @@ AdminPictureLibrary.upload = async function (file) {
 /**
  * One page of the registry grid through the admin API client.
  *
- * @param {object} params  {page, limit, search, filter, sort, tag,
+ * @param {object} params  {page, limit, search, mode, filter, sort, tag,
  *   contentType}
  * @returns {Promise<object>} {items, total, page, limit, totalPages}
  */
@@ -151,7 +151,7 @@ function fetchPicturePage(params) {
     );
   }
   var query = [];
-  ["page", "limit", "search", "filter", "sort", "tag", "contentType"].forEach(
+  ["page", "limit", "search", "mode", "filter", "sort", "tag", "contentType"].forEach(
     function (key) {
       var value = params[key];
       if (value !== undefined && value !== null && value !== "") {
@@ -201,7 +201,9 @@ var libraryCounter = 0;
  * editor by accident.
  *
  * @param {Element} container
- * @param {{mode?: string, limit?: number, search?: string, filter?: string,
+ * `opts.mode` is what a click does; `opts.match` is how the search matches.
+ *
+ * @param {{mode?: string, limit?: number, search?: string, match?: string, filter?: string,
  *   sort?: string, tag?: string, contentType?: string,
  *   onSelect?: function(object), onDetail?: function(object),
  *   loadPage?: function(object): Promise<object>}} [opts]
@@ -221,6 +223,7 @@ AdminPictureLibrary.mount = function (container, opts) {
     page: 1,
     limit: opts.limit || 60,
     search: opts.search || "",
+    match: opts.match || "fuzzy",
     filter: opts.filter || "all",
     sort: opts.sort || "newest",
     tag: opts.tag || "",
@@ -245,6 +248,16 @@ AdminPictureLibrary.mount = function (container, opts) {
   searchInput.placeholder = "Name, alt text, caption, credit or tag";
   searchInput.value = state.search;
   controls.appendChild(labelledControl("Search pictures", searchInput));
+
+  var matchSelect = selectControl(
+    uid + "-match",
+    [
+      { value: "fuzzy", label: "Fuzzy" },
+      { value: "exact", label: "Exact" },
+    ],
+    state.match,
+  );
+  controls.appendChild(labelledControl("Match", matchSelect));
 
   var filterSelect = selectControl(
     uid + "-filter",
@@ -410,6 +423,7 @@ AdminPictureLibrary.mount = function (container, opts) {
       page: state.page,
       limit: state.limit,
       search: state.search,
+      mode: state.match,
       filter: state.filter,
       sort: state.sort,
       tag: state.tag,
@@ -458,6 +472,11 @@ AdminPictureLibrary.mount = function (container, opts) {
   searchInput.addEventListener("input", function () {
     state.search = searchInput.value.trim();
     queueRefresh();
+  });
+  matchSelect.addEventListener("change", function () {
+    state.match = matchSelect.value;
+    state.page = 1;
+    refresh();
   });
   tagInput.addEventListener("input", function () {
     state.tag = tagInput.value.trim();

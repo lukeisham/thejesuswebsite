@@ -1,5 +1,6 @@
 /**
- * Search page: debounced input, API search, result rendering, and type filters.
+ * Search page: results that update while the visitor types, a fuzzy or exact
+ * toggle, and type filters.
  *
  * @module search
  */
@@ -19,10 +20,16 @@ const $empty = document.getElementById("empty-state");
 const $noResults = document.getElementById("no-results-state");
 const $error = document.getElementById("error-state");
 const $typeChips = document.getElementById("type-chips");
+const $modeChips = document.getElementById("mode-chips");
 
-const DEBOUNCE_MS = 300;
+// Each pause this long sends one request, counted against the search rate
+// limit in api/routes/search.js, so a shorter wait needs a higher limit.
+const DEBOUNCE_MS = 200;
 
 let activeType = "all";
+let activeMode = "fuzzy";
+// Replies can arrive out of order. Only the latest request may draw.
+let latestRequest = 0;
 
 // ─── State helpers ───────────────────────────────────────────────────────────
 
@@ -51,15 +58,19 @@ function showResults() {
 // ─── Search ──────────────────────────────────────────────────────────────────
 
 async function performSearch(query) {
+  const request = ++latestRequest;
   if (!query || query.trim().length === 0) {
     showState("empty");
     return;
   }
 
-  showState("loading");
+  // Results already on screen stay until the new ones replace them, so typing
+  // does not flash the list away.
+  if ($results?.hidden !== false) showState("loading");
 
   const typeParam = activeType === "all" ? null : activeType;
-  const { data, error } = await apiSearch(query, typeParam);
+  const { data, error } = await apiSearch(query, typeParam, activeMode);
+  if (request !== latestRequest) return;
 
   if (error) {
     showState("error");
@@ -195,21 +206,25 @@ function groupBy(arr, key) {
 
 // ─── Filter chips ────────────────────────────────────────────────────────────
 
-function bindTypeChips() {
-  if (!$typeChips) return;
+function selectChip($group, chip) {
+  $group.querySelectorAll(".filter-chip").forEach((c) => {
+    c.classList.toggle("filter-chip--active", c === chip);
+    if (c.hasAttribute("aria-pressed")) c.setAttribute("aria-pressed", String(c === chip));
+  });
+}
 
-  $typeChips.addEventListener("click", (e) => {
+function bindChips($group, apply) {
+  if (!$group) return;
+
+  $group.addEventListener("click", (e) => {
     const chip = e.target.closest(".filter-chip");
     if (!chip) return;
 
-    $typeChips.querySelectorAll(".filter-chip").forEach((c) => {
-      c.classList.remove("filter-chip--active");
-    });
-    chip.classList.add("filter-chip--active");
-
-    activeType = chip.dataset.type || "all";
+    selectChip($group, chip);
+    apply(chip);
 
     if ($input && $input.value.trim()) {
+      debouncedSearch.cancel();
       performSearch($input.value.trim());
     }
   });
@@ -229,10 +244,7 @@ function initFromUrl() {
   if (initialType && $typeChips) {
     const chip = $typeChips.querySelector(`[data-type="${initialType}"]`);
     if (chip) {
-      $typeChips.querySelectorAll(".filter-chip").forEach((c) => {
-        c.classList.remove("filter-chip--active");
-      });
-      chip.classList.add("filter-chip--active");
+      selectChip($typeChips, chip);
       activeType = initialType;
     }
   }
@@ -243,15 +255,22 @@ function initFromUrl() {
 function init() {
   if (!$input) return;
 
-  bindTypeChips();
+  bindChips($typeChips, (chip) => {
+    activeType = chip.dataset.type || "all";
+  });
+  bindChips($modeChips, (chip) => {
+    activeMode = chip.dataset.mode;
+  });
 
   $input.addEventListener("input", () => {
     const query = $input.value.trim();
     if (query) {
       debouncedSearch(query);
     } else {
+      // A cleared box must not be filled again by a search still on its way.
+      debouncedSearch.cancel();
+      latestRequest += 1;
       showState("empty");
-      if ($results) $results.hidden = true;
     }
   });
 

@@ -29,6 +29,9 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |
 | `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images |
 | `escapeHTML` | `export` | Maps, Publishing |
+| `words`, `typoDistance` | `export` | Search |
+| `fuzzyMatch` | `export` | Content index |
+| `registerFuzzyMatch` | `export` | Pictures, Resource records |
 | `api/middleware/security-headers.js` | `export` | API wiring |
 
 ## 3. Uses

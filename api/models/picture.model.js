@@ -7,6 +7,7 @@
 // counting them would keep a deleted picture alive forever.
 
 const db = require("../config");
+const { registerFuzzyMatch } = require("../lib/fuzzy");
 const { pickWritable, paginate, cachedStatement } = require("./model-helpers");
 
 // Columns a caller may write. `id` and the timestamps are the database's,
@@ -131,11 +132,11 @@ function escapeLike(text) {
  * `filter` is one of `all`, `used`, `unused`, `missing-alt`,
  * `missing-caption` or `missing-credit`; `contentType` narrows to pictures
  * used by that record type; `search` matches path, alt, caption, credit
- * and tags; `tag` matches one whole tag; `sort` is `newest`, `oldest` or
+ * and tags, and with `mode` "fuzzy" also forgives typos; `tag` matches one whole tag; `sort` is `newest`, `oldest` or
  * `name`. Unknown filter or sort values fall back to `all` and `newest`,
  * because the route validates them before the model (API-4).
  *
- * @param {{page?: number, limit?: number, search?: string, filter?: string,
+ * @param {{page?: number, limit?: number, search?: string, mode?: string, filter?: string,
  *   sort?: string, tag?: string, contentType?: string, database?: object}} [options]
  *   `database` is a test and script seam; routes use the configured one.
  * @returns {{items: object[], total: number, page: number, limit: number, totalPages: number}}
@@ -146,7 +147,11 @@ function listPictures(options = {}) {
   const params = [];
 
   const search = typeof options.search === "string" ? options.search.trim() : "";
-  if (search) {
+  if (search && options.mode === "fuzzy") {
+    registerFuzzyMatch(database);
+    conditions.push("fuzzy_match(concat_ws(' ', image_path, alt, caption, credit, tags), ?) = 1");
+    params.push(search);
+  } else if (search) {
     const like = `%${escapeLike(search)}%`;
     conditions.push(
       "(image_path LIKE ? ESCAPE '\\' OR alt LIKE ? ESCAPE '\\' OR caption LIKE ? ESCAPE '\\'" +

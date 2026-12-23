@@ -126,9 +126,18 @@
                     </div>
 
                     <p class="search-hint" id="search-hint">
-                        Tip: wrap words in &quot;quotation marks&quot; for an
-                        exact phrase — otherwise similar words match too.
+                        Fuzzy forgives spelling mistakes. Wrap words in
+                        &quot;quotation marks&quot; for an exact phrase.
                     </p>
+
+                    <div class="filter-bar__chips" id="mode-chips" role="group" aria-label="Match">
+                        <button class="filter-chip filter-chip--active" type="button" data-mode="fuzzy" aria-pressed="true">
+                            Fuzzy
+                        </button>
+                        <button class="filter-chip" type="button" data-mode="exact" aria-pressed="false">
+                            Exact
+                        </button>
+                    </div>
 
                     <div class="filter-bar__chips" id="type-chips">
                         <button

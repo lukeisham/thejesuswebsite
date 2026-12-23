@@ -8,7 +8,7 @@ The home of every registered site picture: it registers each upload once, holds 
 | :-- | :-- | :-- |
 | Raw picture bytes in the `buffer` of an upload, with optional `alt`, `caption`, `credit`, `tags` and `is_decorative` metadata | `route` | Signed-in admin, through every editor, thumbnail field and the Pictures page |
 | Picture metadata edits: `alt`, `caption`, `credit`, `tags`, `is_decorative` | `route` | Signed-in admin, on the Pictures page |
-| Grid reads naming `search`, `filter`, `sort`, `tag`, `contentType`, `page` and `limit` | `route` | Signed-in admin, on the Pictures page and in the library |
+| Grid reads naming `search`, `mode`, `filter`, `sort`, `tag`, `contentType`, `page` and `limit` | `route` | Signed-in admin, on the Pictures page and in the library |
 | The dedicated picture and thumbnail columns and the body columns the usage scan reads, named in row 8 | `table` | The record, Maps and Site settings modules |
 | A picture chosen, placed or cleared in the picker, insert flow or Pictures page | `user action` | Admin |
 
@@ -37,7 +37,7 @@ The home of every registered site picture: it registers each upload once, holds 
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminHttp`, `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `safeWriteFile` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `safeWriteFile`, `registerFuzzyMatch` | `export` | Server core |
 | `db` | `export` | Configuration |
 | `pickWritable`, `paginate`, `cachedStatement` | `export` | Database access |
 | `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `site_settings`, `maps` | `table` | Database |

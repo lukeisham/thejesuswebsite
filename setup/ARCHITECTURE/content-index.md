@@ -6,7 +6,7 @@ Lists every content record, published or not, so that the admin can find and ope
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `req` for `GET /content` | `route` | Signed-in admin |
+| `req` for `GET /content`, with optional `search` and `mode` in `req.query` | `route` | Signed-in admin |
 
 ## 2. Exposes
 
@@ -20,7 +20,7 @@ Lists every content record, published or not, so that the admin can find and ope
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
-| `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `fuzzyMatch` | `export` | Server core |
 | `evidence` | `table` | Evidence records |
 | `context_essays` | `table` | Essay records |
 | `responses`, `historiography`, `challenges` | `table` | Debate and historiography records |

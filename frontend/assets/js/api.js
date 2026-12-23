@@ -160,12 +160,13 @@ export async function getArbor(params) {
 
 /**
  * @param {string} query
- * @param {string} [type] - Optional type filter (evidence, essays, responses, blog).
+ * @param {string|null} type - One result type, or null for all.
+ * @param {"fuzzy"|"exact"} mode - Only "fuzzy" forgives typos.
  * @returns {Promise<ApiResult>}
  */
-export async function search(query, type) {
+export async function search(query, type, mode) {
   if (!query) return { data: [], error: null };
-  let url = `/search?q=${encodeURIComponent(query)}`;
+  let url = `/search?q=${encodeURIComponent(query)}&mode=${encodeURIComponent(mode)}`;
   if (type) url += `&type=${encodeURIComponent(type)}`;
   return request(url);
 }

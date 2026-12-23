@@ -27,6 +27,13 @@
         <input class="admin-input" id="ms-search" name="search" type="search" spellcheck="false" placeholder="Name, date or location">
       </div>
       <div class="admin-form-group">
+        <label class="admin-form-group__label" for="ms-mode">Match</label>
+        <select class="admin-select" id="ms-mode" name="mode">
+          <option value="fuzzy">Fuzzy</option>
+          <option value="exact">Exact</option>
+        </select>
+      </div>
+      <div class="admin-form-group">
         <label class="admin-form-group__label" for="ms-filter">Show</label>
         <select class="admin-select" id="ms-filter" name="filter">
           <option value="all">All</option>

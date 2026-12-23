@@ -143,6 +143,7 @@ router.get("/admin", requireAuth, (req, res) => {
         limit: req.query.limit,
         filter,
         search: req.query.search,
+        mode: req.query.mode,
       }),
     );
   } catch (error) {

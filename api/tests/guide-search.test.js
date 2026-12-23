@@ -81,3 +81,18 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.deepEqual(undefinedClasses(["filter-chip", "filter-chi"], styles()), ["filter-chi"]);
   });
 });
+
+// Row 5: the route, the page and its caller name the same mode value.
+const fuzzyValueShared = (route, page, html) =>
+  route.includes('req.query.mode === "fuzzy"') && page.includes('let activeMode = "fuzzy"') && html.includes('data-mode="fuzzy"');
+
+describe(`${GUIDE} row 5: the fuzzy value`, () => {
+  const sources = () => [read("api/routes/search.js"), read(PAGE), read("frontend/evidence/search.html")];
+  test("the route and the search page agree on it", () => {
+    assert.ok(fuzzyValueShared(...sources()), `The search page and the route name different mode values. Rule: ${GUIDE}, row 5.`);
+  });
+  test("a renamed chip value is reported", () => {
+    const [route, page, html] = sources();
+    assert.equal(fuzzyValueShared(route, page, html.replace('data-mode="fuzzy"', 'data-mode="loose"')), false);
+  });
+});

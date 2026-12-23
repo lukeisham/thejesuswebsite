@@ -40,6 +40,8 @@ var currentPage = 1;
 var totalPages = 1;
 var totalCount = 0;
 var searchTimer = null;
+// Replies can arrive out of order while the admin types. Only the latest draws.
+var latestLoad = 0;
 var els = {};
 
 /* ── pure helpers ──────────────────────────────────────────────────────── */
@@ -139,7 +141,10 @@ function buildListUrl(options) {
   params.set("page", String(options.page || 1));
   params.set("limit", String(options.limit || PAGE_LIMIT));
   params.set("filter", options.filter || "all");
-  if (hasValue(options.search)) params.set("search", String(options.search).trim());
+  if (hasValue(options.search)) {
+    params.set("search", String(options.search).trim());
+    if (options.mode) params.set("mode", options.mode);
+  }
   return "/manuscripts/admin?" + params.toString();
 }
 
@@ -406,14 +411,17 @@ function renderPagination() {
 }
 
 async function loadManuscripts() {
+  var request = ++latestLoad;
   var result = await Admin.api.get(
     buildListUrl({
       page: currentPage,
       limit: PAGE_LIMIT,
       filter: els.filter ? els.filter.value : "all",
       search: els.search ? els.search.value : "",
+      mode: els.mode ? els.mode.value : "exact",
     }),
   );
+  if (request !== latestLoad) return;
   manuscripts = sortManuscripts(result.items || []);
   totalCount = Number(result.total) || 0;
   currentPage = Number(result.page) || currentPage;
@@ -821,6 +829,7 @@ AdminManuscripts.init = async function () {
     loading: document.getElementById("manuscripts-loading"),
     error: document.getElementById("manuscripts-error"),
     search: document.getElementById("ms-search"),
+    mode: document.getElementById("ms-mode"),
     filter: document.getElementById("ms-filter"),
     editor: document.getElementById("manuscript-editor"),
     editorTitle: document.getElementById("manuscript-editor-title"),
@@ -878,7 +887,11 @@ AdminManuscripts.init = async function () {
     searchTimer = setTimeout(function () {
       currentPage = 1;
       reloadList();
-    }, 300);
+    }, 200);
+  });
+  els.mode.addEventListener("change", function () {
+    currentPage = 1;
+    reloadList();
   });
   els.filter.addEventListener("change", function () {
     currentPage = 1;
