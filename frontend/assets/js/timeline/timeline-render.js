@@ -401,6 +401,26 @@ function layoutEraMarkersHorizontal(inner) {
 }
 
 /**
+ * The "Parables" box above the spine, as wide as the Judean Ministry era: the
+ * later ministry, ending where Passion Week starts. It is inside the world, so
+ * it pans and zooms with the periods it covers. Styled by pages/timeline.css.
+ *
+ * @param {HTMLElement} inner - the .timeline-inner element
+ */
+function layoutParablesBox(inner) {
+  const { start, end } = ERA_BOUNDARIES.JudeanMinistry;
+  const left = periodLayout.starts[start];
+  const width = periodLayout.starts[end] + periodLayout.widths[end] - left;
+  inner.appendChild(
+    createElement("div", {
+      className: "timeline-parables",
+      textContent: "Parables",
+      style: `left:${left}px;width:${width}px`,
+    }),
+  );
+}
+
+/**
  * List the events of every period and lay the periods out to hold them.
  *
  * @param {Map<string, Array>} groupedEvents
@@ -462,6 +482,7 @@ function buildHorizontalLayout(groupedEvents) {
   );
 
   layoutEraMarkersHorizontal(inner);
+  layoutParablesBox(inner);
 
   return { innerEl: inner, hasEvents: periods.length > 0, periods };
 }

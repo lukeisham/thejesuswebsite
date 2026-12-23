@@ -122,6 +122,24 @@
 }
 
 /* -------------------------------------------------------------------------
+   Parables Box
+   timeline-render.js (layoutParablesBox) sets `left` and `width`. `top` keeps
+   it well clear of both the heading band above and the spine at mid-height
+   below. The border is counter-scaled like the spine.
+   ------------------------------------------------------------------------- */
+
+.timeline-parables {
+    position: absolute;
+    top: var(--space-2xl);
+    padding: var(--space-xs) var(--space-sm);
+    border: max(1px, calc(var(--timeline-rule-width) / var(--timeline-zoom-scale, 1))) solid var(--accent-gold);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-size: var(--text-small);
+    text-align: center;
+}
+
+/* -------------------------------------------------------------------------
    Print
    ------------------------------------------------------------------------- */
 
