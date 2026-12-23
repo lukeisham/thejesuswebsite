@@ -1,7 +1,7 @@
-// Admin timeline-transform tests — node:test + node:assert + vm.
-// Tests the admin transform math module: era bounds, pan computation,
-// and pan clamping.  Mirrors the frontend timeline-transform.test.js
-// but runs against the admin implementation.
+// The expected numbers are written out by hand from a layout of 47 periods,
+// 100 px each, so a change to the era spans in timeline-geometry.js fails here.
+// The maths is a hand-kept copy of the public timeline-transform.js, and
+// frontend/assets/js/timeline/tests/timeline-transform.test.js guards that one.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -9,16 +9,9 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const geomPath = path.resolve(
-  __dirname,
-  "..",
-  "timeline-geometry.js",
-);
-const transformPath = path.resolve(
-  __dirname,
-  "..",
-  "timeline-transform.js",
-);
+const sourceDir = path.resolve(__dirname, "..", "assets", "js", "admin-timeline");
+const geomPath = path.join(sourceDir, "timeline-geometry.js");
+const transformPath = path.join(sourceDir, "timeline-transform.js");
 
 const geomSource = fs.readFileSync(geomPath, "utf8");
 const transformSource = fs.readFileSync(transformPath, "utf8");
@@ -36,7 +29,7 @@ function fakeAxis(widths) {
   return { getPeriodLayout: () => ({ starts, widths, total }) };
 }
 
-function createSandbox(widths = new Array(45).fill(100)) {
+function createSandbox(widths = new Array(47).fill(100)) {
   var sandbox = {
     window: { AdminTimelineAxis: fakeAxis(widths) },
     document: {},
@@ -74,17 +67,17 @@ describe("AdminTimelineTransform — getEraWorldBounds", () => {
     var ctx = createSandbox();
     var bounds = ctx.Transform.getEraWorldBounds("Life");
     assert.ok(bounds !== null);
-    // Life spans periods 13-15 of 100 px each.
-    assert.strictEqual(bounds.minX, 1300);
-    assert.strictEqual(bounds.maxX, 1600);
+    // Life spans period indexes 15-17.
+    assert.strictEqual(bounds.minX, 1500);
+    assert.strictEqual(bounds.maxX, 1800);
   });
 
-  test("bounds for PassionWeek cover 16 periods (25-40)", () => {
+  test("bounds for PassionWeek cover 16 periods (indexes 27-42)", () => {
     var ctx = createSandbox();
     var bounds = ctx.Transform.getEraWorldBounds("PassionWeek");
     assert.ok(bounds !== null);
-    assert.strictEqual(bounds.minX, 2500);
-    assert.strictEqual(bounds.maxX, 4100);
+    assert.strictEqual(bounds.minX, 2700);
+    assert.strictEqual(bounds.maxX, 4300);
   });
 
   test("returns null for an unrecognised era key", () => {
@@ -98,7 +91,7 @@ describe("AdminTimelineTransform — getEraWorldBounds", () => {
     var allBounds = ctx.Transform.getEraWorldBounds("all");
     assert.ok(allBounds !== null);
     assert.strictEqual(allBounds.minX, 0);
-    assert.strictEqual(allBounds.maxX, 4500);
+    assert.strictEqual(allBounds.maxX, 4700);
 
     var AllBounds = ctx.Transform.getEraWorldBounds("All");
     assert.deepStrictEqual(AllBounds, allBounds);
@@ -107,13 +100,13 @@ describe("AdminTimelineTransform — getEraWorldBounds", () => {
 
 describe("AdminTimelineTransform — a wide period", () => {
   test("widens its era and moves the eras after it", () => {
-    const widths = new Array(45).fill(100);
-    widths[14] = 800;
+    const widths = new Array(47).fill(100);
+    widths[16] = 800;
     const ctx = createSandbox(widths);
     const life = ctx.Transform.getEraWorldBounds("Life");
-    assert.deepStrictEqual([life.minX, life.maxX], [1300, 2300]);
-    assert.strictEqual(ctx.Transform.getEraWorldBounds("PassionWeek").minX, 3200);
-    assert.strictEqual(ctx.Transform.computePanForEra("Life", 1280, 1.0).panX, 640 - 1800);
+    assert.deepStrictEqual([life.minX, life.maxX], [1500, 2500]);
+    assert.strictEqual(ctx.Transform.getEraWorldBounds("PassionWeek").minX, 3400);
+    assert.strictEqual(ctx.Transform.computePanForEra("Life", 1280, 1.0).panX, 640 - 2000);
   });
 });
 
@@ -122,8 +115,8 @@ describe("AdminTimelineTransform — computePanForEra", () => {
     var ctx = createSandbox();
     var pan = ctx.Transform.computePanForEra("Life", 1280, 1.0);
     assert.ok(pan !== null);
-    // Life centre = (1300+1600)/2 = 1450; panX = 640 - 1450 = -810
-    assert.strictEqual(pan.panX, -810);
+    // Life centre = (1500+1800)/2 = 1650; panX = 640 - 1650 = -1010
+    assert.strictEqual(pan.panX, -1010);
     assert.strictEqual(pan.panY, 0);
   });
 
@@ -131,15 +124,15 @@ describe("AdminTimelineTransform — computePanForEra", () => {
     var ctx = createSandbox();
     var pan = ctx.Transform.computePanForEra("Life", 1280, 2.0);
     assert.ok(pan !== null);
-    assert.strictEqual(pan.panX, -2260);
+    assert.strictEqual(pan.panX, -2660);
   });
 
   test('returns valid pan for "all" era (reset to default)', () => {
     var ctx = createSandbox();
     var pan = ctx.Transform.computePanForEra("all", 1280, 1.0);
     assert.ok(pan !== null);
-    // Full timeline centre = 2250; panX = 640 - 2250 = -1610
-    assert.strictEqual(pan.panX, -1610);
+    // Full timeline centre = 2350; panX = 640 - 2350 = -1710
+    assert.strictEqual(pan.panX, -1710);
   });
 
   test("defaults scale to 1.0 when omitted", () => {

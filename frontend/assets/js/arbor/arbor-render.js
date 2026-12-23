@@ -99,13 +99,15 @@ export function showEmpty() {
 }
 
 /**
- * Traverse the tree BFS by level, returning arrays of node IDs per level.
+ * Group node IDs into rows by BFS depth from the root. Nodes that no directed
+ * path reaches share a last row, so the fallback layout still draws them.
  *
  * @param {Object} root - The root node.
  * @param {Map} adjacency - Source ID → children array.
+ * @param {Map<number, Object>} nodesById - Every node to place.
  * @returns {Array<Array<number>>} Each element is an array of node IDs at that level.
  */
-function bfsLevels(root, adjacency) {
+function bfsLevels(root, adjacency, nodesById) {
   const levels = [];
   const visited = new Set();
   let current = [root.id];
@@ -116,7 +118,6 @@ function bfsLevels(root, adjacency) {
     const next = [];
     for (const nodeId of current) {
       for (const child of getChildren(adjacency, nodeId)) {
-        if (child.relationshipType === "root") continue;
         if (!visited.has(child.targetId)) {
           visited.add(child.targetId);
           next.push(child.targetId);
@@ -125,6 +126,9 @@ function bfsLevels(root, adjacency) {
     }
     current = next;
   }
+
+  const unreached = [...nodesById.keys()].filter((id) => !visited.has(id));
+  if (unreached.length > 0) levels.push(unreached);
 
   return levels;
 }
@@ -142,7 +146,7 @@ function computeLayout(root, adjacency, nodesById) {
 
   if (!root) return positions;
 
-  const levels = bfsLevels(root, adjacency);
+  const levels = bfsLevels(root, adjacency, nodesById);
 
   const maxWidth = Math.max(...levels.map((l) => l.length), 1);
   const levelWidth = maxWidth * (NODE_WIDTH + H_GAP) - H_GAP;
@@ -187,10 +191,9 @@ export function renderArbor(nodes, edges) {
   let layout;
 
   {
-    // Fallback is per node, as in the admin editor: one unplaced node must not
-    // discard the saved positions of the others. GET /arbor returns published
-    // nodes only and the editor also gets drafts, so the set of unplaced nodes
-    // can differ between the two pages.
+    // Fallback is per node: one unplaced node must not discard the saved
+    // positions of the others. GET /arbor returns a linked node even with no
+    // arbor_nodes row (arbor.model.js), so x and y can be null.
     const savedPositions = new Map();
     const unplacedNodeIds = [];
     for (const [nodeId, node] of nodesById) {

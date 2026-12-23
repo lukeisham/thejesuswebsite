@@ -397,4 +397,23 @@ describe("arbor-render: branch headings", function () {
     assert.deepEqual({ ...headings[0].style }, { left: "500px", top: "270px" });
     assert.equal(console.warn.mock.callCount(), 1, "the four absent slugs are reported");
   });
+
+  test("draws every unplaced node, under the root or out of its reach", async function () {
+    // Runs after the test above, which installed the fake DOM and called init().
+    const render = await import("../arbor-render.js");
+    const node = (id) => ({ id, slug: `n${id}`, title: `n${id}`, x: null, y: null });
+    render.renderArbor(
+      [node(1), node(2), node(3), node(4)],
+      [
+        { source_id: 1, target_id: 2, relationship_type: "root" },
+        { source_id: 2, target_id: 3, relationship_type: "supports" },
+        { source_id: 4, target_id: 2, relationship_type: "related" },
+      ],
+    );
+
+    const positions = render.getNodePositions();
+    assert.deepEqual([...positions.keys()].sort(), [1, 2, 3, 4]);
+    assert.ok(positions.get(2).y > positions.get(1).y);
+    assert.ok(positions.get(4).y > positions.get(3).y);
+  });
 });
