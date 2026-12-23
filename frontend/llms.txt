@@ -163,7 +163,7 @@ All endpoints are GET-only public reads. Append the path to
   `{items, total, page, limit, totalPages}`.
   Filters: `?type=`, `?location=` (part of the holding place), `?from_year=`
   and `?to_year=` (signed years, BC negative) and `?min_citations=` (published
-  pages that cite the manuscript).
+  pages that cite the manuscript or name it in their text).
 
 ### Identifiers
 

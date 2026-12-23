@@ -59,13 +59,34 @@ const CHRONOLOGICAL_ORDER = `ORDER BY (manuscript_date_start_year IS NULL) ASC,
   manuscript_date_start_year ASC, manuscript_date_end_year ASC,
   COALESCE(manuscript_title, manuscript_number) ASC, id ASC`;
 
-// The public "times cited" figure: published records that cite the manuscript.
-// It reads the junctions, not MENTION_COUNT, because a save refuses a citation
-// without a junction row and a draft record must not count.
+// A name counts only where no letter or digit touches either end, the rule
+// linkManuscriptNames in frontend/assets/js/utils/rich-text.js links by, so
+// "4Q11" is not found in "4Q110".
+const namePatterns = new Map();
+function namePattern(name) {
+  if (!namePatterns.has(name)) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    namePatterns.set(name, new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u"));
+  }
+  return namePatterns.get(name);
+}
+
+db.function("names_manuscript", { deterministic: true }, (body, common, technical) =>
+  [common, technical].some((name) => name?.trim() && namePattern(name.trim()).test(body ?? "")) ? 1 : 0,
+);
+
+// The public "times cited" figure: published records that attach the
+// manuscript or name it in their text, each counted once. Attachment reads the
+// junctions, not MENTION_COUNT, because a save refuses a citation without a
+// junction row. instr() spares the regular expression on bodies without the name.
 const PUBLISHED_CITATION_COUNT = `(${BODY_SOURCES.map(
-  ({ table, junction, sourceColumn }) =>
-    `(SELECT COUNT(*) FROM ${junction} j JOIN ${table} t ON t.id = j.${sourceColumn}
-      WHERE j.identifier_id = identifiers.id AND t.published_draft = 1)`,
+  ({ table, column, junction, sourceColumn }) =>
+    `(SELECT COUNT(*) FROM ${table} t WHERE t.published_draft = 1 AND (
+      EXISTS (SELECT 1 FROM ${junction} j
+        WHERE j.${sourceColumn} = t.id AND j.identifier_id = identifiers.id)
+      OR ((instr(t.${column}_plain, trim(identifiers.manuscript_title)) > 0
+          OR instr(t.${column}_plain, trim(identifiers.manuscript_number)) > 0)
+        AND names_manuscript(t.${column}_plain, identifiers.manuscript_title, identifiers.manuscript_number))))`,
 ).join(" + ")})`;
 
 const ADMIN_FILTERS = {

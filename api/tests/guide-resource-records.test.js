@@ -192,6 +192,19 @@ describe(`${GUIDE} rows 6 to 8: manuscripts registry`, () => {
   });
 });
 
+// ── Row 12 ───────────────────────────────────────────────────────────────────
+
+describe(`${GUIDE} row 12: the whole-name rule`, () => {
+  const holds = (text) => /\(\?<!\[\\{1,2}p\{L\}\\{1,2}p\{N\}\]\)/.test(text);
+
+  test("the citation count and the name links bound a name the same way", () => {
+    for (const file of [MS_MODEL, "frontend/assets/js/utils/rich-text.js"]) {
+      assert.ok(holds(read(file)), `${file} lost the whole-name rule. Rule: ${GUIDE}, row 12.`);
+    }
+    assert.ok(!holds("new RegExp(name)"));
+  });
+});
+
 // ── Row 11 ───────────────────────────────────────────────────────────────────
 
 const typeSources = {

@@ -214,6 +214,17 @@ describe("manuscripts model: public search filters", () => {
     assert.deepEqual(names({ location: "0%" }), ["Undated"]);
     assert.deepEqual(names({ minCitations: 1 }), ["Early"]);
     assert.deepEqual(names({ minCitations: 2 }), [], "a draft citation does not count");
+
+    // The attached record also names it, and must still count once.
+    testDb.prepare("UPDATE evidence SET description_plain = 'See Early.' WHERE id = ?").run(published);
+    testDb
+      .prepare("INSERT INTO blog_posts (slug, blog_title, blog_content_plain, published_draft) VALUES ('n', 'N', 'Read E1, not E10 or Earlyish.', 1)")
+      .run();
+    testDb
+      .prepare("INSERT INTO blog_posts (slug, blog_title, blog_content_plain, published_draft) VALUES ('x', 'X', 'E10 and Earlyish only.', 1)")
+      .run();
+    assert.deepEqual(names({ minCitations: 2 }), ["Early"]);
+    assert.deepEqual(names({ minCitations: 3 }), []);
     assert.equal(manuscriptsModel.getPublishedManuscripts({ type: "papyrus" }).total, 1);
   });
 });
