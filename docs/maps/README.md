@@ -146,7 +146,8 @@ The art's names and the site's pins are separate records, so a change to one nev
 | Thing | Stored in | Added or moved by |
 | :-- | :-- | :-- |
 | A name the art writes (map label) | `map_labels` | A migration. The admin Map Labels page edits its names and Pleiades number |
-| A pin on a place record | `place_pins`, one for each record | The admin Maps Editor: drag a record from the unpinned list, or type its latitude and longitude |
+| A pin on an evidence record | `place_pins`, one for each record | The admin Maps Editor: drag a record from the unpinned list, or type its latitude and longitude |
 
-A pin shows on each map chosen for it, and only while its record is in the `places` category. The
-public map also needs the record to be published.
+A pin shows on each map chosen for it, and only while its record is in a category that can
+have pins: people, places, objects, events, miracles, or sayings and sermons. The public map also
+needs the record to be published.

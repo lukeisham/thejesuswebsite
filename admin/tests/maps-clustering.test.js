@@ -194,7 +194,7 @@ describe("computeRadialOffset", function () {
     assert.ok(Math.abs(a.yOffset - -b.yOffset) < 1e-9);
   });
 
-  test("every pin in a cluster is the same radial distance from the anchor", function () {
+  test("every pin in the first ring is the same radial distance from the anchor", function () {
     var size = 5;
     var spacing = 3;
     for (var i = 0; i < size; i++) {
@@ -218,6 +218,26 @@ describe("computeRadialOffset", function () {
     assert.ok(Math.abs(offsets[0].yOffset - -offsets[2].yOffset) < 1e-9);
     assert.ok(Math.abs(offsets[1].xOffset - -offsets[3].xOffset) < 1e-9);
     assert.ok(Math.abs(offsets[1].yOffset - -offsets[3].yOffset) < 1e-9);
+  });
+});
+
+describe("computeRadialOffset rings", function () {
+  test("a crowded cluster keeps its pins about one spacing apart", function () {
+    var size = 31;
+    var spacing = 3;
+    var points = [];
+    for (var i = 0; i < size; i++) points.push(computeRadialOffset(size, i, spacing));
+
+    var closest = Infinity;
+    for (var a = 0; a < size; a++) {
+      for (var b = a + 1; b < size; b++) {
+        closest = Math.min(closest, Math.hypot(
+          points[a].xOffset - points[b].xOffset,
+          points[a].yOffset - points[b].yOffset,
+        ));
+      }
+    }
+    assert.ok(closest > spacing * 0.95, "closest pair is " + closest);
   });
 });
 

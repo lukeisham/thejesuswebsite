@@ -23,8 +23,8 @@ router.get("/", (req, res) => {
   }
 });
 
-// ── Place pin endpoints ──────────────────────────────────────────────────────
-// One pin for each place record. The editor
+// ── Pin endpoints ────────────────────────────────────────────────────────────
+// One pin for each evidence record of a pinnable category. The editor
 // (admin/assets/js/admin-maps/) calls these.
 
 // A click or drag gives x and y on one map (`map_key`); a typed position gives
@@ -48,7 +48,7 @@ function readMapKeys({ map_keys, map_key }, pin) {
   return getMapKeys().filter((key) => wanted.has(key));
 }
 
-// PUT /maps/places/:evidenceId — pin a place record or move its pin (admin only)
+// PUT /maps/places/:evidenceId — pin an evidence record or move its pin (admin only)
 router.put("/places/:evidenceId", requireAuth, (req, res) => {
   try {
     const evidenceId = parseIdParam(req, res, "evidenceId");
@@ -57,8 +57,8 @@ router.put("/places/:evidenceId", requireAuth, (req, res) => {
     if (!record) {
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id: evidenceId });
     }
-    if (record.gospel_category !== "places") {
-      return sendError(res, ERRORS.NOT_A_PLACE_RECORD, { id: evidenceId });
+    if (!mapModel.PINNABLE_CATEGORIES.includes(record.gospel_category)) {
+      return sendError(res, ERRORS.CATEGORY_NOT_PINNABLE, { id: evidenceId });
     }
     const point = readPoint(req.body);
     if (!point) return sendError(res, ERRORS.INVALID_COORDINATES);
@@ -92,7 +92,7 @@ router.delete("/places/:evidenceId", requireAuth, (req, res) => {
   }
 });
 
-// GET /maps/admin/unplaced — place records with no pin (admin only)
+// GET /maps/admin/unplaced — pinnable records with no pin (admin only)
 router.get("/admin/unplaced", requireAuth, (req, res) => {
   try {
     res.json(mapModel.getUnplacedEvidence());

@@ -422,6 +422,24 @@ describe(`${GUIDE} row 11: the pin panel offers each map`, () => {
   });
 });
 
+describe(`${GUIDE} row 14: the unpinned list offers each pinnable category`, () => {
+  const { PINNABLE_CATEGORIES } = require("../models/map.model");
+  const page = "admin/diagrams/maps.html";
+  const offered = (html) => {
+    const select = html.match(/<select id="holding-pen-category"[\s\S]*?<\/select>/)?.[0] ?? "";
+    return [...select.matchAll(/value="([\w-]+)"/g)].map((m) => m[1]).sort();
+  };
+  const wanted = [...PINNABLE_CATEGORIES].sort();
+
+  test("the choices are PINNABLE_CATEGORIES", () => {
+    assert.deepEqual(offered(read(page)), wanted, `${GUIDE} row 14: ${page} and PINNABLE_CATEGORIES in api/models/map.model.js differ.`);
+  });
+
+  test("a missing choice is found", () => {
+    assert.notDeepEqual(offered(read(page).replace('value="people"', 'value="other"')), wanted);
+  });
+});
+
 describe(`${GUIDE} row 12: the editor reads fresh pin counts`, () => {
   const dir = "admin/assets/js/admin-maps";
   const code = (name) => blankComments(read(`${dir}/${name}`));

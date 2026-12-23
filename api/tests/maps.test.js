@@ -1,5 +1,5 @@
 // Maps API tests — model + route layer, using node:test + node:assert.
-// Covers the map rows, and the one pin of a place record: PUT and DELETE
+// Covers the map rows, and the one pin of a record: PUT and DELETE
 // /maps/places/:evidenceId, the holding-pen list, and which pins a map shows.
 
 process.env.DB_PATH = ":memory:";
@@ -142,11 +142,11 @@ describe("map model: getAllMaps", () => {
     clearAll();
   });
 
-  test("returns maps with pin_count of the place records shown on each", () => {
+  test("returns maps with pin_count of the pinnable records shown on each", () => {
     seedMap({ map_key: "galilee", map_name: "Galilee" });
     seedPin();
     seedPin({ published_draft: 0 });
-    seedPin({ gospel_category: "people" });
+    seedPin({ gospel_category: "parables" });
 
     const maps = mapModel.getAllMaps();
     assert.equal(maps.length, 1);
@@ -191,11 +191,11 @@ describe("map model: getMapByKey / getMapById", () => {
     );
   });
 
-  test("a draft record shows only when drafts are asked for, and another category never", () => {
+  test("a draft record shows only when drafts are asked for, and a category without pins never", () => {
     const map = seedMap({ map_key: "galilee", map_name: "Galilee" });
     seedPin();
     seedPin({ published_draft: 0 });
-    seedPin({ gospel_category: "people" });
+    seedPin({ gospel_category: "parables" });
 
     assert.equal(mapModel.getMapByKey("galilee").pins.length, 1);
     assert.equal(mapModel.getMapByKey("galilee", { includeDrafts: true }).pins.length, 2);
@@ -276,11 +276,22 @@ describe("maps routes: place pins", () => {
     assert.equal(dragged.body.map_keys, "levant,galilee");
   });
 
-  test("a record that is not a place, or does not exist, is refused", async () => {
-    const person = seedRecord({ gospel_category: "people" });
-    const res = await put(person.id, { map_key: "galilee", x: 50, y: 50 });
-    assert.equal(res.status, 400);
-    assert.equal(res.body.error.code, "E-INPUT-063");
+  test("a record of each pinnable category is pinned and shown", async () => {
+    for (const gospel_category of ["events", "miracles", "objects", "people", "places", "sayings-and-sermons"]) {
+      const { id } = seedRecord({ gospel_category });
+      assert.equal((await put(id, { map_key: "galilee", x: 50, y: 50 })).status, 200, gospel_category);
+      assert.ok(mapModel.getMapByKey("galilee").pins.some((pin) => pin.id === id), gospel_category);
+    }
+  });
+
+  test("a prediction, a parable, a theme, no category or no record is refused", async () => {
+    for (const gospel_category of ["ot-predictions", "parables", "theme", null]) {
+      const { id } = seedRecord({ gospel_category });
+      const res = await put(id, { map_key: "galilee", x: 50, y: 50 });
+      assert.equal(res.status, 400, String(gospel_category));
+      assert.equal(res.body.error.code, "E-INPUT-063");
+      assert.equal(mapModel.getPin(id), undefined);
+    }
     assert.equal((await put(99999, { map_key: "galilee", x: 50, y: 50 })).status, 404);
   });
 
@@ -309,13 +320,14 @@ describe("maps routes: place pins", () => {
     assert.ok(mapModel.getPin(id));
   });
 
-  test("the holding pen lists place records with no pin, drafts included", async () => {
+  test("the holding pen lists pinnable records with no pin, drafts included", async () => {
     seedPin();
     seedRecord({ title: "Unpinned draft", published_draft: 0 });
-    seedRecord({ gospel_category: "people" });
+    seedRecord({ title: "Unpinned person", gospel_category: "people" });
+    seedRecord({ gospel_category: "parables" });
     assert.equal((await makeRequest(app, "GET", "/maps/admin/unplaced")).status, 401);
     const res = await makeRequest(app, "GET", "/maps/admin/unplaced", { cookie: authCookie() });
-    assert.deepEqual(res.body.map((row) => row.title), ["Unpinned draft"]);
+    assert.deepEqual(res.body.map((row) => [row.title, row.gospel_category]), [["Unpinned draft", "places"], ["Unpinned person", "people"]]);
   });
 
   test("the public map hides a draft's pin and the admin map shows it", async () => {

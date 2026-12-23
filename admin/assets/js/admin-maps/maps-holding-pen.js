@@ -1,8 +1,9 @@
 /**
  * Admin maps holding pen module.
  *
- * Renders the place records with no pin as draggable chips above the map canvas
- * (GET /maps/admin/unplaced, api/routes/maps.js).
+ * Renders the records with no pin as draggable chips above the map canvas
+ * (GET /maps/admin/unplaced, api/routes/maps.js), narrowed by the category and
+ * title filter of admin/diagrams/maps.html.
  * Dropping a chip onto the map stages a new pin locally (no API call).
  * Depends on AdminMapsRender for coordinate conversion and AdminMapsStaged
  * for the staged-changes store, and on `AdminEraUtils.eraToKebab`
@@ -16,8 +17,8 @@ const HoldingPen = window.AdminMapsHoldingPen;
 
 /* ── State ────────────────────────────────────────────────────────────────── */
 
-/** @type {HTMLElement|null} */
-let penContainer = null;
+/** @type {HTMLElement|null}  Holds chips only: a render clears it. */
+let penList = null;
 
 /** @type {Array<Object>} */
 let unplacedEvidence = [];
@@ -31,10 +32,18 @@ let selectedChipEl = null;
 /* ── Initialisation ───────────────────────────────────────────────────────── */
 
 /**
- * Cache DOM refs and wire drop target + click-to-place on the canvas.
+ * Cache DOM refs and wire the filter, the drop target and click-to-place.
  */
 HoldingPen.init = function () {
-  penContainer = document.getElementById("holding-pen");
+  penList = document.getElementById("holding-pen-list");
+
+  // A chip that the filter hides must not stay armed for the next map click.
+  const onFilter = () => {
+    HoldingPen.clearSelection();
+    HoldingPen.render();
+  };
+  document.getElementById("holding-pen-category")?.addEventListener("change", onFilter);
+  document.getElementById("holding-pen-search")?.addEventListener("input", onFilter);
 
   const canvas = document.getElementById("map-canvas");
   if (canvas) {
@@ -95,7 +104,7 @@ HoldingPen.clearSelection = function () {
 /* ── Loading ──────────────────────────────────────────────────────────────── */
 
 /**
- * Fetch the unpinned place records and render the pen. The list is the same
+ * Fetch the unpinned records and render the pen. The list is the same
  * for every map.
  *
  * @param {number} mapId
@@ -110,13 +119,14 @@ HoldingPen.loadForMap = async function (mapId) {
   } catch (e) {
     console.error("Failed to load unplaced evidence:", e);
     unplacedEvidence = [];
-    if (penContainer) {
-      penContainer.innerHTML = "";
+    if (penList) {
+      penList.innerHTML = "";
       const errorMsg = document.createElement("p");
       errorMsg.style.color = "var(--admin-error-color)";
-      errorMsg.textContent = "Failed to load unpinned places: " + (e.message || "Unknown error");
-      penContainer.appendChild(errorMsg);
+      errorMsg.textContent = "Failed to load unpinned records: " + (e.message || "Unknown error");
+      penList.appendChild(errorMsg);
     }
+    showCount("");
     return;
   }
   HoldingPen.render();
@@ -125,25 +135,54 @@ HoldingPen.loadForMap = async function (mapId) {
 /* ── Rendering ────────────────────────────────────────────────────────────── */
 
 /**
- * Render chips for all unplaced evidence.
+ * The records that match the chosen category and title text. An empty choice
+ * matches every record.
+ *
+ * @param {Array<{title: string, gospel_category: string}>} records
+ * @param {{category: string, text: string}} filter
+ * @returns {Array<Object>}
+ */
+HoldingPen.filterRecords = function (records, { category, text }) {
+  const wanted = text.trim().toLowerCase();
+  return records.filter(
+    (record) =>
+      (!category || record.gospel_category === category) &&
+      record.title.toLowerCase().includes(wanted),
+  );
+};
+
+function showCount(text) {
+  const countEl = document.getElementById("holding-pen-count");
+  if (countEl) countEl.textContent = text;
+}
+
+/**
+ * Render chips for the unplaced evidence that matches the filter.
  */
 HoldingPen.render = function () {
-  if (!penContainer) return;
+  if (!penList) return;
 
-  penContainer.innerHTML = "";
+  penList.innerHTML = "";
 
-  if (unplacedEvidence.length === 0) {
+  const shown = HoldingPen.filterRecords(unplacedEvidence, {
+    category: document.getElementById("holding-pen-category")?.value ?? "",
+    text: document.getElementById("holding-pen-search")?.value ?? "",
+  });
+  showCount(`${shown.length} of ${unplacedEvidence.length} unpinned`);
+
+  if (shown.length === 0) {
     const empty = document.createElement("p");
     empty.className = "holding-pen__empty";
-    empty.textContent = "Every place record has a pin.";
-    penContainer.appendChild(empty);
+    empty.textContent =
+      unplacedEvidence.length === 0
+        ? "Every record that can have a pin has one."
+        : "No unpinned record matches.";
+    penList.appendChild(empty);
     return;
   }
 
-  for (let i = 0; i < unplacedEvidence.length; i++) {
-    const ev = unplacedEvidence[i];
-    const chip = HoldingPen.createChip(ev);
-    penContainer.appendChild(chip);
+  for (const record of shown) {
+    penList.appendChild(HoldingPen.createChip(record));
   }
 };
 

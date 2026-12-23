@@ -193,15 +193,40 @@
             <section
                 id="holding-pen"
                 class="holding-pen admin-holding-pen-panel admin-map-editor-canvas__row-1"
-                aria-label="Unpinned places"
+                aria-label="Unpinned records"
             >
+                <div class="holding-pen__filter">
+                    <label for="holding-pen-category" class="admin-arbor-visually-hidden">Category</label>
+                    <!-- The values are PINNABLE_CATEGORIES in api/models/map.model.js. -->
+                    <select id="holding-pen-category" class="admin-maps-toolbar__select">
+                        <option value="">All categories</option>
+                        <option value="events">Events</option>
+                        <option value="miracles">Miracles</option>
+                        <option value="objects">Objects</option>
+                        <option value="people">People</option>
+                        <option value="places">Places</option>
+                        <option value="sayings-and-sermons">Sayings &amp; Sermons</option>
+                    </select>
+                    <label for="holding-pen-search" class="admin-arbor-visually-hidden">Search titles</label>
+                    <input
+                        type="search"
+                        id="holding-pen-search"
+                        class="admin-maps-toolbar__select"
+                        placeholder="Search titles…"
+                        spellcheck="false"
+                        autocomplete="off"
+                    />
+                    <span id="holding-pen-count" class="holding-pen__count" role="status"></span>
+                </div>
                 <div
                     id="holding-pen-error"
                     class="admin-pin-panel__error"
                     role="alert"
                     aria-live="assertive"
                 ></div>
-                <p class="holding-pen__empty">Loading unpinned places…</p>
+                <div id="holding-pen-list" class="holding-pen__list">
+                    <p class="holding-pen__empty">Loading unpinned records…</p>
+                </div>
             </section>
 
             <div

@@ -8,7 +8,7 @@
 export const name = 'getMapData';
 
 export const description =
-  'Fetch a map and its pins by the unique map key. Returns the map metadata and one pin for each published place record shown on the map, with its latitude and longitude.';
+  'Fetch a map and its pins by the unique map key. Returns the map metadata and one pin for each published record shown on the map (a person, place, object, event, miracle, or saying or sermon), with its category, latitude and longitude.';
 
 export const inputSchema = {
   type: 'object',

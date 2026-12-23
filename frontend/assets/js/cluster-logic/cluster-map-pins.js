@@ -3,7 +3,7 @@
  *
  * Pure, DOM-free module that detects pins sharing identical or
  * near-identical coordinates (in percentage-space, 0-100 on x/y) and fans
- * them radially outward from their shared anchor point, so overlapping pins
+ * them outward in rings from their shared anchor point, so overlapping pins
  * remain distinguishable and clickable. Spacing scales with the public
  * frontend's zoom level (tighter when zoomed in, wider when zoomed out);
  * admin has no zoom concept and calls with the default zoomLevel of 1.0.
@@ -29,6 +29,12 @@ export const PROXIMITY_THRESHOLD = 2;
  * zoomLevel 1.0.
  */
 const BASE_RADIUS = 2.5;
+
+/**
+ * Pins in the first ring. Ring n holds n times as many at n times the radius,
+ * so neighbours in every full ring are about one ring spacing apart.
+ */
+const FIRST_RING_SIZE = 6;
 
 /** Public frontend zoom range, mirrored from maps-interactions.js. */
 const ZOOM_MIN = 0.5;
@@ -116,9 +122,9 @@ export function getZoomScaledSpacing(zoomLevel = 1.0) {
 }
 
 /**
- * Compute a radial offset (in percentage-space units) for each pin in a
- * cluster, fanning outward evenly from the shared anchor. A cluster of size
- * 1 gets a zero offset (no fan needed).
+ * Compute a radial offset (in percentage-space units) for one pin of a
+ * cluster. Pins fill rings around the shared anchor from the inside, evenly
+ * spaced in each ring. A cluster of size 1 gets a zero offset (no fan needed).
  *
  * @param {number} clusterSize - number of pins in the cluster.
  * @param {number} indexInCluster - this pin's index within the cluster (0-based).
@@ -128,11 +134,19 @@ export function getZoomScaledSpacing(zoomLevel = 1.0) {
 export function computeRadialOffset(clusterSize, indexInCluster, spacing) {
   if (clusterSize <= 1) return { xOffset: 0, yOffset: 0 };
 
-  const angleStep = (2 * Math.PI) / clusterSize;
-  const angle = indexInCluster * angleStep - Math.PI / 2; // start pointing up
+  let ring = 1;
+  let ringStart = 0;
+  while (indexInCluster >= ringStart + ring * FIRST_RING_SIZE) {
+    ringStart += ring * FIRST_RING_SIZE;
+    ring += 1;
+  }
+  const pinsInRing = Math.min(ring * FIRST_RING_SIZE, clusterSize - ringStart);
+
+  const angleStep = (2 * Math.PI) / pinsInRing;
+  const angle = (indexInCluster - ringStart) * angleStep - Math.PI / 2; // start pointing up
   return {
-    xOffset: Math.cos(angle) * spacing,
-    yOffset: Math.sin(angle) * spacing,
+    xOffset: Math.cos(angle) * spacing * ring,
+    yOffset: Math.sin(angle) * spacing * ring,
   };
 }
 

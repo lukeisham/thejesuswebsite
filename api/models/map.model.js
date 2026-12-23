@@ -2,7 +2,7 @@
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
 //
-// A place record has at most one pin, stored as latitude and longitude. Each
+// An evidence record has at most one pin, stored as latitude and longitude. Each
 // map in the pin's map_keys gets its x and y from lib/map-geo.js at read time.
 
 const db = require("../config");
@@ -21,14 +21,22 @@ const MAP_WRITABLE_COLUMNS = [
 
 const ALL_COLUMNS = "id, map_key, map_name, description, image_path";
 
-// Only a published or draft record of the `places` category shows a pin, so a
-// record that leaves the category loses its marker without losing its position.
+// The gospel categories whose records can have a pin. routes/maps.js refuses a
+// pin for any other, and the category choice of the unpinned list in
+// admin/diagrams/maps.html offers these values, or records there cannot be found.
+const PINNABLE_CATEGORIES = ["events", "miracles", "objects", "people", "places", "sayings-and-sermons"];
+
+// Constants only, never input (SQL-4). A record with no category does not match.
+const IS_PINNABLE = `e.gospel_category IN (${PINNABLE_CATEGORIES.map((category) => `'${category}'`).join(", ")})`;
+
+// The category is tested at read time too, so a record that moves to a category
+// without pins loses its marker without losing its position.
 const PINS_SQL = `
     SELECT pp.evidence_id, pp.lat, pp.lng, pp.map_keys,
            e.title, e.slug, e.timeline_era, e.gospel_category, e.published_draft
     FROM place_pins pp
     JOIN evidence e ON e.id = pp.evidence_id
-    WHERE e.gospel_category = 'places'
+    WHERE ${IS_PINNABLE}
       AND instr(',' || pp.map_keys || ',', ',' || ? || ',') > 0
       AND (? = 1 OR e.published_draft = 1)
     ORDER BY e.title, e.id
@@ -78,7 +86,7 @@ function getAllMaps() {
             m.image_path,
             (SELECT COUNT(*)
                FROM place_pins pp
-               JOIN evidence e ON e.id = pp.evidence_id AND e.gospel_category = 'places'
+               JOIN evidence e ON e.id = pp.evidence_id AND ${IS_PINNABLE}
               WHERE instr(',' || pp.map_keys || ',', ',' || m.map_key || ',') > 0) AS pin_count
         FROM maps m
         ORDER BY m.map_key
@@ -169,7 +177,7 @@ function getPin(evidenceId) {
 }
 
 /**
- * Pin a place record, or move its pin. routes/maps.js checks the record, the
+ * Pin an evidence record, or move its pin. routes/maps.js checks the record, the
  * keys and the bounds first.
  *
  * @param {number} evidenceId
@@ -193,15 +201,17 @@ function removePin(evidenceId) {
 }
 
 /**
- * The place records with no pin, drafts included, for the editor's holding pen.
+ * The records that can have a pin and have none, drafts included, for the
+ * editor's holding pen (admin/assets/js/admin-maps/maps-holding-pen.js), which
+ * filters them by gospel_category.
  *
- * @returns {Array<{id: number, title: string, slug: string, timeline_era: ?string}>}
+ * @returns {Array<{id: number, title: string, slug: string, timeline_era: ?string, gospel_category: string}>}
  */
 function getUnplacedEvidence() {
   return cachedStatement(db, `
-    SELECT e.id, e.title, e.slug, e.timeline_era
+    SELECT e.id, e.title, e.slug, e.timeline_era, e.gospel_category
     FROM evidence e
-    WHERE e.gospel_category = 'places'
+    WHERE ${IS_PINNABLE}
       AND NOT EXISTS (SELECT 1 FROM place_pins pp WHERE pp.evidence_id = e.id)
     ORDER BY e.title
     LIMIT 1000
@@ -209,6 +219,7 @@ function getUnplacedEvidence() {
 }
 
 module.exports = {
+  PINNABLE_CATEGORIES,
   getAllMaps,
   getMapById,
   getMapByKey,

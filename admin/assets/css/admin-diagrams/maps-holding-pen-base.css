@@ -1,6 +1,6 @@
 /* ==========================================================================
    Holding Pen Base (Admin Maps)
-   Container, chip styles, drop target, staged pin, toolbar save button.
+   Container, filter, chip styles, drop target, staged pin, toolbar save button.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -9,9 +9,31 @@
 
 .holding-pen {
     display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.holding-pen__filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+.holding-pen__count {
+    color: var(--admin-text-secondary);
+    font-size: var(--admin-text-label);
+}
+
+/* The list scrolls inside itself, so a long one leaves the map in reach of a
+   drag. */
+.holding-pen__list {
+    display: flex;
     flex-wrap: wrap;
     gap: var(--space-sm);
     min-height: 52px;
+    max-height: 30vh;
+    overflow-y: auto;
     align-items: center;
 }
 

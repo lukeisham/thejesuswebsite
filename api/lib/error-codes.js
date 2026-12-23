@@ -582,12 +582,12 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
-  NOT_A_PLACE_RECORD: {
+  CATEGORY_NOT_PINNABLE: {
     code: "E-INPUT-063",
     category: 1,
     httpStatus: 400,
-    message: "Only a place record can be pinned.",
-    detail: "The evidence record's gospel_category is not places.",
+    message: "A record of this category cannot be pinned to a map.",
+    detail: "The evidence record's gospel_category is empty or is not in PINNABLE_CATEGORIES.",
     severity: "error",
   },
 

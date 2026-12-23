@@ -429,7 +429,7 @@ CREATE TABLE IF NOT EXISTS map_labels (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_map_labels_popular_name ON map_labels (popular_name);
 
--- One pin for each place record, shown on every map in map_keys. The primary
+-- One pin for each evidence record, shown on every map in map_keys. The primary
 -- key is the record, and deleting the record removes its pin.
 CREATE TABLE IF NOT EXISTS place_pins (
     evidence_id INTEGER PRIMARY KEY REFERENCES evidence(id) ON DELETE CASCADE,

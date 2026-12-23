@@ -1,9 +1,9 @@
 /**
  * Admin maps pin module.
  *
- * Draws the place pins of one map, drags them to a new position, and edits a
+ * Draws the pins of one map, drags them to a new position, and edits a
  * pin's position and maps with PUT and DELETE /maps/places/:evidenceId
- * (api/routes/maps.js). A pin belongs to a place record, so its id is the
+ * (api/routes/maps.js). A pin belongs to an evidence record, so its id is the
  * evidence id and its label is the record title. A new pin starts in
  * maps-holding-pen.js. A save or a removal here also calls
  * AdminMapsRegions.refreshPinCounts() (maps-regions.js), or the selector and
@@ -32,6 +32,9 @@ let pinsLayer = null;
 
 /** @type {Object|null}  Pin currently being dragged. */
 let dragState = null;
+
+/** Pointer travel, in pixels, below which a press is a click and not a drag. */
+const DRAG_THRESHOLD_PX = 4;
 
 /* ── Initialisation ───────────────────────────────────────────────────────── */
 
@@ -214,7 +217,7 @@ Pins.createPinElement = function (pin, offset) {
     ]);
     if (!result) return;
 
-    if (!confirm("Remove this place's pin from every map?")) return;
+    if (!confirm("Remove this pin from every map?")) return;
 
     await Pins.removePin(pin.id);
   });
@@ -386,7 +389,7 @@ Pins.onSavePin = async function () {
  */
 Pins.onDeletePin = async function () {
   if (!selectedPinId) return;
-  if (!confirm("Remove this place's pin from every map?")) return;
+  if (!confirm("Remove this pin from every map?")) return;
   await Pins.removePin(selectedPinId);
   Pins.closeEditPanel();
   Pins.renderPins();
@@ -493,8 +496,12 @@ Pins.onPinMouseUp = async function (e) {
 
   if (!dragState) return;
 
-  const pin = dragState.pin;
+  const { pin, startX, startY } = dragState;
   dragState = null;
+
+  // A fanned pin is drawn away from its true point, so a click that saved the
+  // pointer position would move the record.
+  if (Math.hypot(e.clientX - startX, e.clientY - startY) < DRAG_THRESHOLD_PX) return;
 
   const rect = window.AdminMapsRender.getImageRect();
   if (!rect) return;
