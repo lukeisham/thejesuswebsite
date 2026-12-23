@@ -7,11 +7,11 @@
  */
 
 const TYPES = [
-  ["search", "Search"],
-  ["spelling", "Spelling & grammar"],
   ["brainstorming", "Brainstorming"],
+  ["search", "Search"],
   ["analysis", "Analysis"],
   ["generation", "Generation"],
+  ["spelling", "Spelling & grammar"],
 ];
 
 function addCheckbox(parent, id, label, checked) {

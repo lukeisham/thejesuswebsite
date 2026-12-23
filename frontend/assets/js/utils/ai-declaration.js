@@ -11,34 +11,34 @@
 // Keys match api/lib/ai-uses.js.
 const TYPES = [
   {
-    key: "search",
-    label: "Search",
-    icon: '<use href="/assets/images/feather-sprite.svg#icon-search"></use>',
-    definition: "AI helped to locate primary and secondary sources and evidence. It does not cover judging what they show, which is Analysis.",
-  },
-  {
-    key: "spelling",
-    label: "Spelling &amp; grammar",
-    icon: '<path d="M3 15 8 4l5 11M5 11h6M12 18l3 3 6-7" />',
-    definition: "AI checked spelling and grammar. It does not cover rewriting passages or adding content.",
-  },
-  {
     key: "brainstorming",
     label: "Brainstorming",
     icon: '<path d="M9 18h6M10 21h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7z" />',
-    definition: "AI proposing topics, arguments or outlines before writing.",
+    definition: "AI proposing and exploring possible topics, arguments or outlines before writing begins.",
+  },
+  {
+    key: "search",
+    label: "Search",
+    icon: '<use href="/assets/images/feather-sprite.svg#icon-search"></use>',
+    definition: "AI searching for, locating and gathering relevant primary and secondary historical sources.",
   },
   {
     key: "analysis",
     label: "Analysis",
     icon: '<path d="M4 4v16h16M9 16v-5M13 16V7M17 16v-8" />',
-    definition: "AI verified sources and organised information already gathered. It does not cover writing the published text.",
+    definition: "AI sorting and organising gathered information.",
   },
   {
     key: "generation",
     label: "Generation",
     icon: '<path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4M5 3v5M2.5 5.5h5" />',
-    definition: "AI composing the published written text. This covers prose only, not the website code or the AI-generated reconstructions and illustrations.",
+    definition: "AI drafting and composing original prose for publication.",
+  },
+  {
+    key: "spelling",
+    label: "Spelling &amp; grammar",
+    icon: '<path d="M3 15 8 4l5 11M5 11h6M12 18l3 3 6-7" />',
+    definition: "AI proofreading written text to identify spelling mistakes and grammatical errors.",
   },
 ];
 
