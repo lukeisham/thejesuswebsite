@@ -59,7 +59,8 @@ function itemMarkup({ key, label, icon, definition }, used) {
  * Lets Escape close a definition without moving the pointer or the focus
  * (WCAG 1.4.13).
  *
- * @param {HTMLElement} list - The bar's .ai-declaration__list.
+ * @param {HTMLElement} list - The bar's .ai-declaration__list, or its
+ *   .ai-declaration__heading.
  * @returns {void}
  */
 export function enableDefinitionDismiss(list) {
@@ -89,10 +90,13 @@ export function renderAiDeclaration(parent, uses, before = null, size = null) {
   const bar = document.createElement("div");
   bar.className = "ai-declaration ai-declaration--compact";
   if (size === "mini") bar.classList.add("ai-declaration--mini");
-  bar.innerHTML = `<h3 class="ai-declaration__title" id="ai-declaration-title">AI declaration</h3>
-    <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title"></ul>
-    <p class="ai-declaration__key">Solid: used. Dashed: not used.
-      <a href="/about.html#ai-declaration">How AI is used on this site</a></p>`;
+  bar.innerHTML = `<div class="ai-declaration__heading">
+      <h3 class="ai-declaration__title"><span id="ai-declaration-title" tabindex="0" aria-describedby="ai-def-key">Artificial Intelligence declaration</span></h3>
+      <div class="ai-declaration__definition" id="ai-def-key">Solid outline: used. Dashed outline: not used.
+        <a href="/about.html#ai-declaration">How AI is used on this site</a></div>
+    </div>
+    <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title"></ul>`;
+  enableDefinitionDismiss(bar.querySelector(".ai-declaration__heading"));
   const list = bar.querySelector("ul");
   list.innerHTML = TYPES.map((type) => itemMarkup(type, used.includes(type.key))).join("");
   enableDefinitionDismiss(list);
