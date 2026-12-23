@@ -68,7 +68,18 @@ function factNodes({ label, items }) {
   })];
 }
 
+// The page's HTML holds the trail up to "Sites"; the name is known only from the data.
+function addCurrentCrumb(title) {
+  const crumb = (className, textContent) =>
+    Object.assign(document.createElement("span"), { className, textContent });
+  byId("breadcrumbs").append(
+    crumb("breadcrumb-separator", "/"),
+    crumb("breadcrumb-item current", title),
+  );
+}
+
 function render(site) {
+  addCurrentCrumb(site.title);
   byId("page-h1").textContent = site.title;
   byId("site-title").textContent = site.title;
   byId("site-modern-name").textContent = site.modern_name ? `Modern name: ${site.modern_name}` : "";
