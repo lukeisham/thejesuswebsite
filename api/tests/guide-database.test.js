@@ -26,12 +26,16 @@ const migrations = () =>
 // A table rebuild copies rows into "<table>_new", an "_fts" insert rebuilds an
 // index, and an INSERT ... SELECT copies rows that already exist (migration
 // 059 copying external_url into identifier_links). None of them seeds a row a
-// new database lacks; only INSERT ... VALUES does.
+// new database lacks; only INSERT ... VALUES does. A temporary table that the same
+// migration creates ends with its connection, so no database keeps its rows.
+const temporaryTables = (sql) =>
+  [...sql.matchAll(/^CREATE TEMP(?:ORARY)? TABLE (?:IF NOT EXISTS )?(\w+)/gm)].map((m) => m[1]);
+
 const seededTables = (sql) =>
   [...sql.matchAll(/^INSERT (?:OR IGNORE )?INTO (\w+)[\s\S]*?;/gm)]
     .filter((m) => /\bVALUES\b/.test(m[0]))
     .map((m) => m[1])
-    .filter((t) => !/_(new|fts)$/.test(t));
+    .filter((t) => !/_(new|fts)$/.test(t) && !temporaryTables(sql).includes(t));
 
 const unseeded = (migrationTexts, schemaText) => {
   const wanted = [...new Set(migrationTexts.flatMap(seededTables))];
@@ -78,6 +82,10 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!marksFreshMigrations(read(DEPLOY).replace("INSERT OR IGNORE INTO schema_migrations", "SELECT 1 FROM schema_migrations")));
     assert.deepEqual(unseeded(["INSERT INTO sources (id) VALUES (1);"], read(SCHEMA)), ["sources"]);
     assert.deepEqual(unseeded(["INSERT OR IGNORE INTO identifier_links (identifier_id) SELECT id FROM identifiers;"], read(SCHEMA)), []);
+    const temporary = "CREATE TEMP TABLE staged (id);\nINSERT INTO staged VALUES (1);";
+    assert.deepEqual(unseeded([temporary], read(SCHEMA)), []);
+    assert.deepEqual(unseeded([`${temporary}\nINSERT INTO sources (id) VALUES (1);`], read(SCHEMA)), ["sources"]);
+    assert.deepEqual(unseeded([temporary, "INSERT INTO staged VALUES (1);"], read(SCHEMA)), ["staged"]);
   });
 
   test("row 2: a new skip is seen", () => {
