@@ -14,6 +14,8 @@ const GUIDE = "setup/ARCHITECTURE/deployment.md";
 const WORKFLOW = ".github/workflows/deploy.yml";
 const DEPLOY_SH = "deploy.sh";
 const WEBHOOK = "api/routes/deploy-webhook.js";
+const PING_SCRIPT = "api/scripts/indexnow-ping.js";
+const { INDEXNOW_KEY, KEY_LOCATION } = require("../scripts/indexnow-ping");
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -39,6 +41,7 @@ const STEP_WEBHOOK = "Deploy via webhook";
 const STEP_HEALTH = "Check restart and health";
 const STEP_PURGE = "Purge Cloudflare cache";
 const STEP_HEADERS = "Check live cache headers";
+const STEP_PING = "Ping IndexNow";
 const STEP_WARM = "Warm Cloudflare cache";
 
 function stepNames(workflowText) {
@@ -110,16 +113,16 @@ describe(`${GUIDE} row 4: deploy order`, () => {
     assert.ok(pages >= 0 && join > pages && stamp > join, `${DEPLOY_SH} must run "npm run combine-css" after "npm run pages" and before "npm run version-assets". Rule: ${GUIDE}, Cross-module behaviour row 36.`);
   });
 
-  test(`${WORKFLOW} runs the webhook, the health check, the purge, the header check and the warm-up in that order, and the warm-up is last`, () => {
+  test(`${WORKFLOW} runs the webhook, the health check, the purge, the header check, the IndexNow ping and the warm-up in that order, and the warm-up is last`, () => {
     const names = stepNames(read(WORKFLOW));
     const at = (name) => names.findIndex((n) => n.includes(name));
     assert.ok(
-      at(STEP_WEBHOOK) >= 0 && at(STEP_HEALTH) >= 0 && at(STEP_PURGE) >= 0 && at(STEP_HEADERS) >= 0 && at(STEP_WARM) >= 0,
-      `${WORKFLOW} must have the steps "${STEP_WEBHOOK}", "${STEP_HEALTH}", "${STEP_PURGE}", "${STEP_HEADERS}" and "${STEP_WARM}". Found: ${names.join(" | ")}. If you renamed a step, update this test and ${GUIDE}.`
+      at(STEP_WEBHOOK) >= 0 && at(STEP_HEALTH) >= 0 && at(STEP_PURGE) >= 0 && at(STEP_HEADERS) >= 0 && at(STEP_PING) >= 0 && at(STEP_WARM) >= 0,
+      `${WORKFLOW} must have the steps "${STEP_WEBHOOK}", "${STEP_HEALTH}", "${STEP_PURGE}", "${STEP_HEADERS}", "${STEP_PING}" and "${STEP_WARM}". Found: ${names.join(" | ")}. If you renamed a step, update this test and ${GUIDE}.`
     );
     assert.ok(
-      at(STEP_WEBHOOK) < at(STEP_HEALTH) && at(STEP_HEALTH) < at(STEP_PURGE) && at(STEP_PURGE) < at(STEP_HEADERS) && at(STEP_HEADERS) < at(STEP_WARM),
-      `${WORKFLOW} must run "${STEP_WEBHOOK}", "${STEP_HEALTH}", "${STEP_PURGE}", "${STEP_HEADERS}", then "${STEP_WARM}". The header check before the purge would read old edge copies. Found: ${names.join(" | ")}. Rule: ${GUIDE}, Cross-module behaviour row 4.`
+      at(STEP_WEBHOOK) < at(STEP_HEALTH) && at(STEP_HEALTH) < at(STEP_PURGE) && at(STEP_PURGE) < at(STEP_HEADERS) && at(STEP_HEADERS) < at(STEP_PING) && at(STEP_PING) < at(STEP_WARM),
+      `${WORKFLOW} must run "${STEP_WEBHOOK}", "${STEP_HEALTH}", "${STEP_PURGE}", "${STEP_HEADERS}", "${STEP_PING}", then "${STEP_WARM}". The header check before the purge would read old edge copies, and a ping before the purge sends crawlers to old pages. Found: ${names.join(" | ")}. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
     assert.equal(
       at(STEP_WARM),
@@ -143,6 +146,31 @@ describe(`${GUIDE} row 5: no continue-on-error in the workflow`, () => {
   });
 });
 
+// ── Row 37: the IndexNow key file and the ping that never fails the job ───────
+
+describe(`${GUIDE} row 37: the IndexNow ping`, () => {
+  test(`frontend/ serves the key that ${PING_SCRIPT} sends, at the key location it names`, () => {
+    const keyFile = `frontend/${INDEXNOW_KEY}.txt`;
+    assert.ok(fs.existsSync(path.join(REPO, keyFile)), `${keyFile} is missing. IndexNow fetches it to check the key in ${PING_SCRIPT}, and refuses every ping without it. Rule: ${GUIDE}, Cross-module behaviour row 37.`);
+    assert.equal(read(keyFile).trim(), INDEXNOW_KEY, `${keyFile} must hold exactly the key in ${PING_SCRIPT}. Rule: ${GUIDE}, Cross-module behaviour row 37.`);
+    assert.equal(KEY_LOCATION, `https://thejesuswebsite.org/${INDEXNOW_KEY}.txt`, `${PING_SCRIPT}: KEY_LOCATION must be the key file at the site root. Rule: ${GUIDE}, Cross-module behaviour row 37.`);
+  });
+
+  test(`every 32-character key file in frontend/ is the one that ${PING_SCRIPT} sends`, () => {
+    const keyFiles = fs.readdirSync(path.join(REPO, "frontend")).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+    assert.deepEqual(keyFiles, [`${INDEXNOW_KEY}.txt`], `frontend/ holds key files ${keyFiles.join(", ")}. Keep only the one that ${PING_SCRIPT} sends. Rule: ${GUIDE}, Cross-module behaviour row 37.`);
+  });
+
+  test(`the "${STEP_PING}" step turns a failed ping into a warning`, () => {
+    const text = withoutHashComments(read(WORKFLOW));
+    const start = text.indexOf(`name: ${STEP_PING}`);
+    const stepText = text.slice(start, text.indexOf("- name:", start + 1));
+    assert.ok(start >= 0, `${WORKFLOW} has no "${STEP_PING}" step. Rule: ${GUIDE}, Cross-module behaviour row 37.`);
+    assert.match(stepText, /node scripts\/indexnow-ping\.js/, `${WORKFLOW}:${lineOf(text, start)}: "${STEP_PING}" must run ${PING_SCRIPT}. Rule: ${GUIDE}, Cross-module behaviour row 37.`);
+    assert.match(stepText, /\|\| echo "::warning::/, `${WORKFLOW}:${lineOf(text, start)}: "${STEP_PING}" must end in || echo "::warning::...", so a missed ping never fails the deploy. Rule: ${GUIDE}, Cross-module behaviour rows 5 and 37.`);
+  });
+});
+
 // ── Row 12: the purge lists HTML only, and covers every section ───────────────
 
 // Top-level entries of frontend/ that the purge lists need not name. A new
@@ -153,6 +181,7 @@ const PURGE_FOLDER_EXCEPTIONS = {
 };
 const PURGE_FILE_EXCEPTIONS = {
   "404.html": "An error page. The Cloudflare Cache Rule keeps only status 200 for a day.",
+  [`${INDEXNOW_KEY}.txt`]: "The IndexNow key file. Its text never changes, so the edge copy never goes stale (row 37).",
 };
 const ORIGIN_HOST = "thejesuswebsite.org";
 

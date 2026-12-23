@@ -1,4 +1,5 @@
-# Publishes main to the VPS by calling the deploy webhook, then checks the live site.
+# Publishes main to the VPS by calling the deploy webhook, then checks the live site
+# and tells IndexNow which pages changed (no secret: the IndexNow key is public).
 # This file is the source of truth for the step order. setup/ARCHITECTURE/deployment.md describes it.
 name: Deploy to VPS
 
@@ -7,11 +8,13 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
-# Read-only token: the job only checks out main to read deploy/nginx.conf.
-# It reaches the VPS and Cloudflare with its own secrets, not this token
-# (setup/ARCHITECTURE/deployment.md, rows 28 to 34).
+# Read-only token: the job checks out main to read deploy/nginx.conf, and reads
+# this workflow's past runs to know when the last deploy succeeded ("Ping
+# IndexNow"). It reaches the VPS and Cloudflare with its own secrets, not this
+# token (setup/ARCHITECTURE/deployment.md, rows 28 to 34).
 permissions:
   contents: read
+  actions: read
 
 # One deploy at a time. A second push waits for the running
 # deploy to finish instead of starting a second deploy.sh on the VPS. The
@@ -201,6 +204,22 @@ jobs:
       - name: Check live cache headers
         working-directory: api
         run: node scripts/check-live-headers.js
+
+      # Tell IndexNow (Bing, Yandex and others) which pages have a <lastmod>
+      # on or after the day the last successful deploy started
+      # (api/scripts/indexnow-ping.js, deployment.md row 37). This run is still
+      # in progress, so the query returns the one before it. It runs after the
+      # purge, so the sitemap and the pages it names are the new ones. A failed
+      # ping warns and never fails the job, because a missed ping is not a
+      # failed deploy: the engines still read the sitemap.
+      - name: Ping IndexNow
+        working-directory: api
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // empty') \
+            && node scripts/indexnow-ping.js "$since" \
+            || echo "::warning::IndexNow ping not sent. See the log of this step."
 
       # Fetch every page of the sitemap once, so the first visitor to a page
       # does not wait for the VPS. It only reads: it never changes the origin

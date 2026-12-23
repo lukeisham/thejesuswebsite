@@ -45,6 +45,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `https://api.esv.org/v3/passage/text/` | `service` | Outside (ESV API), called by ESV verses |
 | `https://web.archive.org/cdx/search/cdx`, `https://web.archive.org/save/` | `service` | Outside (Internet Archive), called by News and blog records |
 | `https://api.cloudflare.com/client/v4/zones/` | `service` | Outside (Cloudflare), called by Deploy and server |
+| `https://api.indexnow.org/indexnow` | `service` | Outside (IndexNow, which passes changed pages to Bing, Yandex and others), called by Deploy and server |
 | `npm install` | `service` | Outside (npm registry), called by Deploy and server |
 | `https://en.wikipedia.org/w/api.php` | `service` | Outside (Wikipedia), called by Wikipedia algorithm |
 | `https://api.typesafe.ai/v1/systemone` | `service` | Outside (Jev), called by Wikipedia algorithm |

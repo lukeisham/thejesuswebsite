@@ -681,6 +681,7 @@
       "files": [
         "api/scripts/check-github-settings.js",
         "api/scripts/check-live-headers.js",
+        "api/scripts/indexnow-ping.js",
         "api/scripts/deploy-step-cache.js",
         "api/scripts/import-wikipedia-scoring.js",
         "api/scripts/version-assets.js",
@@ -692,6 +693,7 @@
         "deploy.sh",
         "deploy/",
         "ecosystem.config.js",
+        "frontend/a24d17dfe29b9111d9332981dc0ae8da.txt",
         ".github/workflows/",
         "scripts/pm2-apply.js",
         "scripts/sync-vector-sidecar.sh",
