@@ -440,7 +440,7 @@ async function init() {
   );
   renderDescription({ ...data, description: cleanDescription }, manuscripts);
   renderSources(data.mla_sources);
-  renderAiDeclaration(document.getElementById("evidence-content"), data.ai_uses, $dates);
+  renderAiDeclaration(document.getElementById("evidence-content"), data.ai_uses, $dates, "mini");
   renderDates(data);
   renderIdentifiersPanel(data.identifiers);
 

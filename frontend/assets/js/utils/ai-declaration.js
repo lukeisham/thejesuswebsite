@@ -77,18 +77,21 @@ export function enableDefinitionDismiss(list) {
  *   bar; "" shows every type as not used.
  * @param {Node|null} [before] - A child of parent that the bar goes above;
  *   at the end when absent.
+ * @param {"mini"|null} [size] - evidence-detail.js sends "mini" for the
+ *   smallest bar.
  * @returns {void}
  */
-export function renderAiDeclaration(parent, uses, before = null) {
+export function renderAiDeclaration(parent, uses, before = null, size = null) {
   parent.querySelector(".ai-declaration")?.remove();
   if (uses == null) return;
 
   const used = uses.split(",");
   const bar = document.createElement("div");
-  bar.className = "ai-declaration";
+  bar.className = "ai-declaration ai-declaration--compact";
+  if (size === "mini") bar.classList.add("ai-declaration--mini");
   bar.innerHTML = `<h3 class="ai-declaration__title" id="ai-declaration-title">AI declaration</h3>
     <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title"></ul>
-    <p class="ai-declaration__key">Solid outline: used. Dashed outline: not used. Hover, tap or focus a type for its definition.
+    <p class="ai-declaration__key">Solid: used. Dashed: not used.
       <a href="/about.html#ai-declaration">How AI is used on this site</a></p>`;
   const list = bar.querySelector("ul");
   list.innerHTML = TYPES.map((type) => itemMarkup(type, used.includes(type.key))).join("");

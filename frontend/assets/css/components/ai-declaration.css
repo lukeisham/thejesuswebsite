@@ -127,6 +127,126 @@
 }
 
 /* -------------------------------------------------------------------------
+   Compact — record pages only; about.html keeps the full size. Two columns
+   on a phone, one row where the five chips fit. 36px chips are the small
+   touch target of the style guide.
+   ------------------------------------------------------------------------- */
+
+.ai-declaration--compact {
+    max-width: var(--ai-declaration-compact-width);
+    padding: var(--space-xs) var(--space-sm);
+
+    & .ai-declaration__title {
+        margin-bottom: var(--space-xs);
+        font-size: var(--text-xs);
+    }
+
+    & .ai-declaration__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: start;
+        gap: var(--space-xs);
+    }
+
+    & .ai-declaration__item:nth-child(even) {
+        justify-self: end;
+    }
+
+    & .ai-declaration__item:nth-child(even) .ai-declaration__definition {
+        right: 0;
+        left: auto;
+    }
+
+    & .ai-declaration__chip {
+        min-height: calc(var(--touch-target) - var(--space-sm));
+        padding: 0 var(--space-xs);
+        font-size: var(--text-2xs);
+    }
+
+    & .ai-declaration__key {
+        margin-top: var(--space-xs);
+        font-size: var(--text-2xs);
+    }
+}
+
+@container (min-width: 31rem) {
+    .ai-declaration--compact {
+        & .ai-declaration__list {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        & .ai-declaration__item:nth-child(even) .ai-declaration__definition {
+            right: auto;
+            left: 0;
+        }
+
+        & .ai-declaration__item:nth-last-child(-n + 2) .ai-declaration__definition {
+            right: 0;
+            left: auto;
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Mini — evidence pages only, about a quarter of the full bar. Chips wrap,
+   drop their icons and are 24px high, the smallest target WCAG 2.5.8 allows.
+   Every definition spans the bar, so none opens past an edge. Follows Compact,
+   which it overrides.
+   ------------------------------------------------------------------------- */
+
+.ai-declaration--mini {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "title key" "list list";
+    align-items: baseline;
+    gap: var(--space-xs);
+    position: relative;
+    max-width: var(--ai-declaration-mini-width);
+    padding: var(--space-xs);
+
+    & .ai-declaration__title {
+        grid-area: title;
+        margin: 0;
+        font-size: var(--text-2xs);
+    }
+
+    & .ai-declaration__key {
+        grid-area: key;
+        margin: 0;
+        text-align: end;
+    }
+
+    & .ai-declaration__list {
+        grid-area: list;
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: flex-start;
+    }
+
+    & .ai-declaration__item {
+        position: static;
+    }
+
+    & .ai-declaration__item .ai-declaration__definition {
+        top: auto;
+        right: 0;
+        left: 0;
+        width: auto;
+    }
+
+    & .ai-declaration__chip {
+        display: flex;
+        min-height: var(--space-lg);
+
+        & svg {
+            display: none;
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------
    Print — the declaration is for the screen only
    ------------------------------------------------------------------------- */
 
