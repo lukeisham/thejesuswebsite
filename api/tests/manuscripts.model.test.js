@@ -185,6 +185,39 @@ describe("manuscripts model: admin list, counts and filters", () => {
   });
 });
 
+describe("manuscripts model: public search filters", () => {
+  beforeEach(clearAll);
+
+  const names = (filters) =>
+    manuscriptsModel.getPublishedManuscripts(filters).items.map((item) => item.common_name);
+
+  test("type, years, location and citation count each narrow the list", () => {
+    const early = seed({
+      common_name: "Early", technical_name: "E1", published: true, location: "Invented Library, Town",
+      date_display: "c. 90–110 AD", date_start_year: 90, date_end_year: 110,
+    });
+    seed({ common_name: "Undated", technical_name: "U1", published: true, location: "100% Museum" });
+    testDb.prepare("UPDATE identifiers SET manuscript_type = 'papyrus' WHERE id = ?").run(early.id);
+    const published = testDb
+      .prepare("INSERT INTO evidence (title, slug, published_draft) VALUES ('P', 'p', 1)")
+      .run().lastInsertRowid;
+    const draft = testDb
+      .prepare("INSERT INTO blog_posts (slug, blog_title, published_draft) VALUES ('d', 'D', 0)")
+      .run().lastInsertRowid;
+    testDb.prepare("INSERT INTO evidence_identifiers (evidence_id, identifier_id) VALUES (?, ?)").run(published, early.id);
+    testDb.prepare("INSERT INTO blog_post_identifiers (blog_post_id, identifier_id) VALUES (?, ?)").run(draft, early.id);
+
+    assert.deepEqual(names({ type: "papyrus" }), ["Early"]);
+    assert.deepEqual(names({ fromYear: 101, toYear: 200 }), ["Early"]);
+    assert.deepEqual(names({ fromYear: 201, toYear: 300 }), []);
+    assert.deepEqual(names({ location: "town" }), ["Early"]);
+    assert.deepEqual(names({ location: "0%" }), ["Undated"]);
+    assert.deepEqual(names({ minCitations: 1 }), ["Early"]);
+    assert.deepEqual(names({ minCitations: 2 }), [], "a draft citation does not count");
+    assert.equal(manuscriptsModel.getPublishedManuscripts({ type: "papyrus" }).total, 1);
+  });
+});
+
 describe("manuscripts model: writes", () => {
   beforeEach(clearAll);
 

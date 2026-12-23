@@ -8,6 +8,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
+| The `type`, `location`, `from_year`, `to_year` and `min_citations` query values of `GET /manuscripts` | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
 | Manuscript common and technical names, date, location, description, type and ordered webpage links in a `req` body | `route` | Signed-in admin |
@@ -53,6 +54,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `getManuscripts` | `export` | Public data access |
 | `html`, `raw`, `safeJoin`, `safeHref`, `showToast`, `escapeHTML` | `export` | Public DOM helpers |
 | `linkVerseReferences` | `export` | Public text helpers |
+| `print:prepare` | `global` | Site chrome scripts |
 
 ## 4. Cross-module behaviour
 
@@ -70,4 +72,5 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 8 | Manual manuscripts list rows cannot be created or newly published: `api/models/resource.model.js`, `api/routes/resources.js` and `api/routes/publish.js` each refuse them, and the public resources read refuses that list key. The legacy `manuscripts` key stays in `VALID_LIST_KEYS` and the schema CHECK | Publishing, Database | The manual list quietly returns beside the derived list |
 | 9 | The Places list is every published evidence record whose `gospel_category` is `places`. No `resources` row can add one, and `api/routes/resources.js` refuses it. The Places page shows these records only; map labels have their own page, and each page links to the other | Evidence records, About and resources pages | A place shows twice, or a record is missing |
 | 10 | A resource row linked to an evidence record reads `primary_verse` and `secondary_verse` from that record at request time. The `resources` table does not store either | Evidence records | A list shows no verse, or a copied verse goes stale |
-| 11 | The manuscript types are `codex`, `dead-sea-scroll`, `papyrus`, `commentary` and `scroll`, or none. The CHECK on `identifiers.manuscript_type`, `MANUSCRIPT_TYPES` in `api/models/manuscripts.model.js`, the Type options in `admin/manuscripts/index.html` and `TYPE_CLASSES` in `frontend/assets/js/manuscripts.js` hold the same values, and `pages/resources.css` colours the class of each | Database, About and resources pages | A save is refused, or a name shows no colour |
+| 11 | The manuscript types are `codex`, `dead-sea-scroll`, `papyrus`, `commentary` and `scroll`, or none. The CHECK on `identifiers.manuscript_type`, `MANUSCRIPT_TYPES` in `api/models/manuscripts.model.js`, the Type options in `admin/manuscripts/index.html` and `TYPE_CLASSES` in `frontend/assets/js/manuscripts.js` hold the same values, and `pages/resources.css` colours the class of each. The type options of the sentence filter in `frontend/resources/manuscripts.html` hold them too | Database, About and resources pages | A save is refused, or a name shows no colour |
+| 12 | The sentence filter of `frontend/resources/manuscripts.html` sends only the query values that `api/routes/manuscripts.js` reads. "Cited" counts published records that cite the manuscript through a junction table, never a draft | Public data access, Database | A search returns the whole list, or a draft raises a count |

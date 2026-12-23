@@ -118,10 +118,47 @@ function sendModelRefusal(res, error) {
   return null;
 }
 
+/**
+ * Check the public list's filter query values and shape them for the model.
+ * Returns { filters } or { field, error } like validateManuscript. A blank
+ * value is no filter.
+ */
+function parseListFilters(query) {
+  const filters = {};
+  for (const name of ["type", "location", "from_year", "to_year", "min_citations"]) {
+    if (query[name] !== undefined && typeof query[name] !== "string") {
+      return { field: name, error: ERRORS.INVALID_BODY_FIELD };
+    }
+  }
+  const type = cleanText(query.type);
+  if (type !== null) {
+    if (!manuscriptsModel.MANUSCRIPT_TYPES.includes(type)) {
+      return { field: "type", error: ERRORS.INVALID_BODY_FIELD };
+    }
+    filters.type = type;
+  }
+  const location = cleanText(query.location);
+  if (location !== null) filters.location = location;
+  for (const [name, key, pattern] of [
+    ["from_year", "fromYear", /^-?[1-9]\d{0,3}$/],
+    ["to_year", "toYear", /^-?[1-9]\d{0,3}$/],
+    ["min_citations", "minCitations", /^[1-9]\d{0,5}$/],
+  ]) {
+    const raw = cleanText(query[name]);
+    if (raw === null) continue;
+    if (!pattern.test(raw)) return { field: name, error: ERRORS.INVALID_NUMERIC_PARAM };
+    filters[key] = Number(raw);
+  }
+  return { filters };
+}
+
 router.get("/", (req, res) => {
   try {
     if (!validatePageParams(req, res)) return;
-    res.json(manuscriptsModel.getPublishedManuscripts(req.query));
+    const { filters, field, error } = parseListFilters(req.query);
+    if (error) return sendValidationError(res, field, error);
+    const { page, limit } = req.query;
+    res.json(manuscriptsModel.getPublishedManuscripts({ ...filters, page, limit }));
   } catch (error) {
     console.error("GET /manuscripts failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

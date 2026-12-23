@@ -3,7 +3,9 @@
  * identifiers, oldest to newest with undated entries last. Batches load from
  * `GET /api/manuscripts` as the reader scrolls; a `#manuscript-<id>` arrival
  * loads further batches until that entry exists, so a mention link lands on
- * its entry however deep in the list it sits.
+ * its entry however deep in the list it sits. The sentence filter of
+ * `resources/manuscripts.html` restarts the list with the server's filters.
+ * The footer Print button (footer.js) asks for the whole list first.
  *
  * @module manuscripts
  */
@@ -26,6 +28,15 @@ const END_ID = "end-of-list";
 const SENTINEL_ID = "scroll-sentinel";
 const RETRY_ID = "retry-load";
 const NOT_FOUND_ID = "manuscript-not-found";
+const COUNT_ID = "manuscripts-result-count";
+const FILTER_ID = "manuscripts-filter";
+const MODE_ID = "manuscripts-mode";
+const TYPE_ID = "manuscripts-type";
+const DATE_ID = "manuscripts-date";
+const LOCATION_ID = "manuscripts-location";
+const CITED_ID = "manuscripts-cited";
+// Typing restarts the list only after a pause, to spare the API rate limit.
+const TYPING_PAUSE_MS = 300;
 
 // Each type has a name colour in pages/resources.css. An unknown or empty
 // type takes no class, so the name keeps the ordinary title colour.
@@ -205,6 +216,31 @@ export function shouldOpenPrimaryWebpage({
   return !selectionText.trim();
 }
 
+/**
+ * The query values of GET /manuscripts for the sentence filter's choice. Only
+ * the control the chosen mode shows counts, and an empty one filters nothing.
+ *
+ * @param {object} choice
+ * @param {"all"|"type"|"date"|"location"|"cited"} choice.mode
+ * @param {string} [choice.type]
+ * @param {string} [choice.years] - "from,to" signed years of a date option.
+ * @param {string} [choice.location]
+ * @param {string} [choice.minCitations]
+ * @returns {Record<string, string>}
+ */
+export function manuscriptFilterParams({ mode, type, years, location, minCitations }) {
+  if (mode === "type" && text(type)) return { type: text(type) };
+  if (mode === "date" && text(years)) {
+    const [from_year, to_year] = text(years).split(",");
+    return { from_year, to_year };
+  }
+  if (mode === "location" && text(location)) return { location: text(location) };
+  if (mode === "cited" && /^[1-9]\d{0,5}$/.test(text(minCitations))) {
+    return { min_citations: text(minCitations) };
+  }
+  return {};
+}
+
 // ─── Pager (exported for tests) ─────────────────────────────────────────────
 
 /**
@@ -287,9 +323,18 @@ export function createManuscriptPager({
       : { status: "not-found", entries: [] };
   }
 
+  async function loadAll() {
+    while (hasMore) {
+      const result = await loadNext();
+      if (result.status === "error") return result;
+    }
+    return { status: "done", entries: [] };
+  }
+
   return {
     loadNext,
     loadUntil,
+    loadAll,
     hasLoaded: (id) => loadedIds.has(id),
     get loadedCount() {
       return loaded;
@@ -317,21 +362,74 @@ if (typeof document !== "undefined") {
     const $retry = document.getElementById(RETRY_ID);
     const $notFound = document.getElementById(NOT_FOUND_ID);
 
+    const $count = document.getElementById(COUNT_ID);
+    const $filter = document.getElementById(FILTER_ID);
+    const $mode = document.getElementById(MODE_ID);
+    const controls = {
+      type: document.getElementById(TYPE_ID),
+      date: document.getElementById(DATE_ID),
+      location: document.getElementById(LOCATION_ID),
+      cited: document.getElementById(CITED_ID),
+    };
+    const hasFilter = Boolean($filter && $mode && Object.values(controls).every(Boolean));
+    if (!hasFilter) console.warn("manuscripts.js: required filter elements are missing");
+
     let busy = false;
     let pendingAnchorId = null;
     let observer = null;
+    let filters = {};
+    let typingTimer = null;
+    let pager = createPager();
 
-    const pager = createManuscriptPager({
-      fetchPage: (page, limit) => getManuscripts({ page, limit }),
-      onBatch(entries) {
-        $list.insertAdjacentHTML(
-          "beforeend",
-          entries
-            .map(({ item, ordinal }) => buildManuscriptItemHtml(item, ordinal))
-            .join(""),
-        );
-      },
-    });
+    // Each filter change makes a new pager. A batch that an old pager still
+    // had on the way is dropped, so it cannot join the new list.
+    function createPager() {
+      const query = filters;
+      const own = createManuscriptPager({
+        fetchPage: (page, limit) => getManuscripts({ ...query, page, limit }),
+        onBatch(entries) {
+          if (own !== pager) return;
+          $list.insertAdjacentHTML(
+            "beforeend",
+            entries
+              .map(({ item, ordinal }) => buildManuscriptItemHtml(item, ordinal))
+              .join(""),
+          );
+        },
+      });
+      return own;
+    }
+
+    function readFilters() {
+      return manuscriptFilterParams({
+        mode: $mode.value,
+        type: controls.type.value,
+        years: controls.date.value,
+        location: controls.location.value,
+        minCitations: controls.cited.value,
+      });
+    }
+
+    function showChosenControl() {
+      for (const [mode, control] of Object.entries(controls)) {
+        control.closest(".places-filter__phrase").hidden = $mode.value !== mode;
+      }
+    }
+
+    function restart() {
+      clearTimeout(typingTimer);
+      showChosenControl();
+      const next = readFilters();
+      if (JSON.stringify(next) === JSON.stringify(filters)) return;
+      filters = next;
+      pager = createPager();
+      busy = false;
+      pendingAnchorId = null;
+      $list.replaceChildren();
+      if ($count) $count.hidden = true;
+      if ($notFound) $notFound.hidden = true;
+      loadNextBatch();
+    }
 
     function showState(name) {
       [$loading, $empty, $error, $end].forEach(
@@ -348,7 +446,17 @@ if (typeof document !== "undefined") {
     }
 
     function settle() {
+      if ($count && pager.total !== null) {
+        $count.textContent = `${pager.total} manuscript${pager.total !== 1 ? "s" : ""}`;
+        $count.hidden = false;
+      }
       if (pager.total === 0) {
+        const $message = $empty?.querySelector(".empty-state__message");
+        if ($message) {
+          $message.textContent = Object.keys(filters).length
+            ? "No manuscripts match this search."
+            : "No manuscripts yet.";
+        }
         showState("empty");
       } else if (!pager.hasMore) {
         showState("end");
@@ -371,7 +479,9 @@ if (typeof document !== "undefined") {
       if (busy || !pager.hasMore) return;
       busy = true;
       showState("loading");
-      const result = await pager.loadNext();
+      const current = pager;
+      const result = await current.loadNext();
+      if (current !== pager) return;
       busy = false;
       if (result.status === "error") {
         fail();
@@ -391,7 +501,9 @@ if (typeof document !== "undefined") {
       busy = true;
       pendingAnchorId = id;
       showState("loading");
-      const result = await pager.loadUntil(id);
+      const current = pager;
+      const result = await current.loadUntil(id);
+      if (current !== pager) return;
       busy = false;
 
       if (result.status === "error") {
@@ -410,6 +522,18 @@ if (typeof document !== "undefined") {
       }
     }
 
+    async function loadWholeList() {
+      const current = pager;
+      if (current.hasMore) showState("loading");
+      const result = await current.loadAll();
+      if (current !== pager) throw new Error("The search changed while loading.");
+      if (result.status === "error") {
+        fail();
+        throw new Error(String(result.error));
+      }
+      settle();
+    }
+
     function handleAnchor() {
       const id = parseManuscriptAnchor(window.location.hash);
       if (id === null) {
@@ -421,6 +545,11 @@ if (typeof document !== "undefined") {
           $notFound.hidden = false;
         }
         return false;
+      }
+      // A filtered list may not hold the entry, so an anchor clears the search.
+      if (hasFilter && Object.keys(filters).length) {
+        $filter.reset();
+        restart();
       }
       seekAnchor(id);
       return true;
@@ -463,8 +592,34 @@ if (typeof document !== "undefined") {
     }
 
     window.addEventListener("hashchange", handleAnchor);
+    // Sent by footer.js. The browser's own print command cannot wait for a
+    // fetch, so only the Print button reaches this.
+    document.addEventListener("print:prepare", (event) =>
+      event.detail.waitUntil(loadWholeList()),
+    );
+
+    if (hasFilter) {
+      $filter.addEventListener("submit", (event) => {
+        event.preventDefault();
+        restart();
+      });
+      $filter.addEventListener("change", restart);
+      $filter.addEventListener("input", (event) => {
+        if (event.target.tagName !== "INPUT") return;
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(restart, TYPING_PAUSE_MS);
+      });
+    }
 
     const init = () => {
+      // A browser can restore old choices on Back; the list must match them,
+      // except on an anchor arrival, which needs the whole list.
+      if (hasFilter) {
+        if (parseManuscriptAnchor(window.location.hash) !== null) $filter.reset();
+        showChosenControl();
+        filters = readFilters();
+        pager = createPager();
+      }
       if (!handleAnchor()) loadNextBatch();
     };
     if (document.readyState === "loading") {

@@ -6,6 +6,7 @@ import {
   formatManuscriptMeta,
   parseManuscriptAnchor,
   shouldOpenPrimaryWebpage,
+  manuscriptFilterParams,
 } from "../assets/js/manuscripts.js";
 import { getManuscripts } from "../assets/js/api.js";
 
@@ -278,6 +279,31 @@ describe("manuscript pager", () => {
     assert.deepEqual(calls, [1, 2, 3]);
   });
 
+  test("loadAll fetches every remaining batch once, for printing", async () => {
+    const calls = [];
+    const pager = createManuscriptPager({
+      fetchPage: fakeFetchPage(65, calls),
+    });
+
+    await pager.loadNext();
+    const result = await pager.loadAll();
+
+    assert.equal(result.status, "done");
+    assert.deepEqual(calls, [1, 2, 3]);
+    assert.equal(pager.loadedCount, 65);
+  });
+
+  test("loadAll stops at a failed batch", async () => {
+    const pager = createManuscriptPager({
+      fetchPage: async () => ({ data: null, error: "offline" }),
+    });
+
+    const result = await pager.loadAll();
+
+    assert.equal(result.status, "error");
+    assert.equal(pager.loadedCount, 0);
+  });
+
   test("a failed batch is retried as the same page", async () => {
     const calls = [];
     let failuresLeft = 1;
@@ -312,6 +338,23 @@ describe("manuscript pager", () => {
     assert.equal(result.status, "not-found");
     assert.deepEqual(calls, [1]);
     assert.equal(pager.total, 0);
+  });
+});
+
+describe("manuscriptFilterParams", () => {
+  const choice = { type: "papyrus", years: "101,200", location: " Town ", minCitations: "2" };
+
+  test("sends only the value of the chosen mode", () => {
+    assert.deepEqual(manuscriptFilterParams({ ...choice, mode: "all" }), {});
+    assert.deepEqual(manuscriptFilterParams({ ...choice, mode: "type" }), { type: "papyrus" });
+    assert.deepEqual(manuscriptFilterParams({ ...choice, mode: "date" }), { from_year: "101", to_year: "200" });
+    assert.deepEqual(manuscriptFilterParams({ ...choice, mode: "location" }), { location: "Town" });
+    assert.deepEqual(manuscriptFilterParams({ ...choice, mode: "cited" }), { min_citations: "2" });
+  });
+
+  test("an empty or unusable value filters nothing", () => {
+    assert.deepEqual(manuscriptFilterParams({ mode: "location", location: "  " }), {});
+    assert.deepEqual(manuscriptFilterParams({ mode: "cited", minCitations: "0" }), {});
   });
 });
 

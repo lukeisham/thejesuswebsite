@@ -86,6 +86,22 @@ beforeEach(() => {
   testDb.exec("DELETE FROM identifier_links; DELETE FROM identifiers");
 });
 
+describe("GET /manuscripts filters", () => {
+  test("a filter narrows the list and a bad value names its field", async () => {
+    seedManuscript({ technical: "T1", start: 100 });
+    seedManuscript({ technical: "T2", start: 400 });
+
+    const found = await request(createApp(), { method: "GET", path: "/manuscripts?from_year=301&to_year=400" });
+    assert.deepEqual(found.body.items.map((item) => item.technical_name), ["T2"]);
+
+    for (const [query, field] of [["type=vellum", "type"], ["min_citations=0", "min_citations"], ["from_year=x", "from_year"]]) {
+      const refused = await request(createApp(), { method: "GET", path: `/manuscripts?${query}` });
+      assert.equal(refused.status, 400, query);
+      assert.ok(JSON.stringify(refused.body).includes(field), query);
+    }
+  });
+});
+
 describe("GET /manuscripts", () => {
   test("public list shape, chronological, drafts excluded, paginated", async () => {
     seedManuscript({ technical: "LATE", start: 300 });

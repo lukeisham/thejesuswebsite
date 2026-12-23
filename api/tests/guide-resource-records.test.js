@@ -200,22 +200,24 @@ const typeSources = {
   editor: read("admin/manuscripts/index.html"),
   page: read("frontend/assets/js/manuscripts.js"),
   styles: read("frontend/assets/css/pages/resources.css"),
+  search: read("frontend/resources/manuscripts.html"),
 };
 
-const typesAgree = ({ schema: s, model, editor, page, styles }) => {
+const typesAgree = ({ schema: s, model, editor, page, styles, search }) => {
   const stored = found(block(s, /manuscript_type IN \(([^)]*)\)/), /'([\w-]+)'/g);
   const select = block(editor, /<select[^>]*id="ms-type"[^>]*>([\s\S]*?)<\/select>/);
   const classes = block(page, /const TYPE_CLASSES = new Map\(\[([\s\S]*?)\]\);/);
   return (
     same(found(block(model, /const MANUSCRIPT_TYPES = \[([^\]]*)\]/), /"([\w-]+)"/g), stored) &&
     same(found(select, /value="([\w-]+)"/g), stored) &&
+    same(found(block(search, /<select[^>]*id="manuscripts-type"[^>]*>([\s\S]*?)<\/select>/), /value="([\w-]+)"/g), stored) &&
     same(found(classes, /\["([\w-]+)",/g), stored) &&
     stored.every((type) => styles.includes(`.manuscript-item--${type} {`))
   );
 };
 
 describe(`${GUIDE} row 11: manuscript types`, () => {
-  test("schema, model, editor, page and styles name the same types", () => {
+  test("schema, model, editor, pages and styles name the same types", () => {
     assert.ok(typesAgree(typeSources), `The manuscript types differ. Rule: ${GUIDE}, row 11.`);
   });
 

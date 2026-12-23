@@ -59,6 +59,15 @@ const CHRONOLOGICAL_ORDER = `ORDER BY (manuscript_date_start_year IS NULL) ASC,
   manuscript_date_start_year ASC, manuscript_date_end_year ASC,
   COALESCE(manuscript_title, manuscript_number) ASC, id ASC`;
 
+// The public "times cited" figure: published records that cite the manuscript.
+// It reads the junctions, not MENTION_COUNT, because a save refuses a citation
+// without a junction row and a draft record must not count.
+const PUBLISHED_CITATION_COUNT = `(${BODY_SOURCES.map(
+  ({ table, junction, sourceColumn }) =>
+    `(SELECT COUNT(*) FROM ${junction} j JOIN ${table} t ON t.id = j.${sourceColumn}
+      WHERE j.identifier_id = identifiers.id AND t.published_draft = 1)`,
+).join(" + ")})`;
+
 const ADMIN_FILTERS = {
   all: "1 = 1",
   published: "published_draft = 1",
@@ -138,21 +147,30 @@ function pagedManuscripts(columns, where, params, { page, limit }) {
   return result;
 }
 
+function escapeLike(text) {
+  return text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
 /**
  * Published manuscripts only, oldest first, each with its ordered links.
  * Always the paginated envelope, so a bare call is bounded too (API-8).
+ * The filters come validated from routes/manuscripts.js. A date filter keeps
+ * each manuscript whose date range overlaps the years, so it drops undated ones.
  */
-function getPublishedManuscripts({ page, limit } = {}) {
-  return pagedManuscripts(
-    PUBLIC_COLUMNS,
-    `published_draft = 1 AND ${MANUSCRIPT_PREDICATE}`,
-    [],
-    { page, limit },
-  );
-}
-
-function escapeLike(text) {
-  return text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+function getPublishedManuscripts({ page, limit, type, fromYear, toYear, location, minCitations } = {}) {
+  const conditions = ["published_draft = 1", MANUSCRIPT_PREDICATE];
+  const params = [];
+  const add = (condition, value) => {
+    if (value === undefined) return;
+    conditions.push(condition);
+    params.push(value);
+  };
+  add("manuscript_type = ?", type);
+  add("COALESCE(manuscript_date_end_year, manuscript_date_start_year) >= ?", fromYear);
+  add("manuscript_date_start_year <= ?", toYear);
+  add("manuscript_location LIKE ? ESCAPE '\\'", location && `%${escapeLike(location)}%`);
+  add(`${PUBLISHED_CITATION_COUNT} >= ?`, minCitations);
+  return pagedManuscripts(PUBLIC_COLUMNS, conditions.join(" AND "), params, { page, limit });
 }
 
 /**

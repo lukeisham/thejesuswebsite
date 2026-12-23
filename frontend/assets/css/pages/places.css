@@ -1,5 +1,6 @@
-/* Loaded by resources/places.html and resources/map-labels.html; page-scoped
-   rules keep their tables separate from the ranked lists of resources.css. */
+/* Loaded by resources/places.html and resources/map-labels.html, and by
+   resources/manuscripts.html for the sentence filter; page-scoped rules keep
+   the tables separate from the ranked lists of resources.css. */
 
 /* -------------------------------------------------------------------------
    Page Header
@@ -16,8 +17,8 @@
 /* -------------------------------------------------------------------------
    Sentence Filter
    The controls read as one sentence (setup/STYLE_GUIDE/components.md §8.20).
-   places.js and map-labels.js find them by id, so the ids in the two pages
-   must not change.
+   places.js, map-labels.js and manuscripts.js find them by id, so the ids in
+   the three pages must not change.
    ------------------------------------------------------------------------- */
 
 .places-filter {

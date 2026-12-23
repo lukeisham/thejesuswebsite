@@ -90,9 +90,25 @@ async function copyToClipboard(text, successLabel) {
 }
 
 /**
- * Handler for the "Print" button.
+ * Handler for the "Print" button. A page that loads its list in batches
+ * (manuscripts.js) listens for `print:prepare` and passes `waitUntil` the
+ * promise of the rest, so the sheet holds every entry of the chosen search.
+ * A failed load prints nothing, because part of a list looks like all of it.
  */
-function handlePrint() {
+async function handlePrint() {
+  const pending = [];
+  document.dispatchEvent(
+    new CustomEvent("print:prepare", {
+      detail: { waitUntil: (promise) => pending.push(promise) },
+    }),
+  );
+  try {
+    await Promise.all(pending);
+  } catch (error) {
+    console.warn("footer.js: the page was not ready to print:", error);
+    showToast("Could not load the whole list to print", "error");
+    return;
+  }
   window.print();
 }
 

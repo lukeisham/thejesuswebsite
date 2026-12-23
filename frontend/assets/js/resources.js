@@ -254,6 +254,12 @@ function finishLoading() {
     $end.textContent = `All ${itemCount} item${itemCount !== 1 ? "s" : ""} loaded`;
 }
 
+// The whole list is already in memory, so it can be drawn inside `beforeprint`,
+// which covers both the footer Print button and the browser's print command.
+function renderAllForPrint() {
+  while (hasMore && planIndex < renderPlan.length) renderNextBatch();
+}
+
 function loadNextPage() {
   if (isLoading || !hasMore) return;
   renderNextBatch();
@@ -449,9 +455,10 @@ function bindRetry() {
 function init() {
   bindRetry();
   initInfiniteScroll();
+  window.addEventListener("beforeprint", renderAllForPrint);
 
   // Read `list_key` from URL param (supports both `key` and `list_key`),
-  // falling back to `data-category` attribute on `<body>` for `list-N.html` pages.
+  // falling back to the `data-category` attribute on `<body>` of each list page.
   const params = getParams();
   activeKey =
     params.get("key") ||

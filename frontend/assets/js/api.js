@@ -320,10 +320,11 @@ export async function getMapLabels() {
  * @param {Object} [params]
  * @param {number} [params.page]
  * @param {number} [params.limit]
+ * Any other key is a filter of routes/manuscripts.js, such as `type`.
  * @returns {Promise<ApiResult>} `data` is `{ items, total, page, limit, totalPages }`.
  */
-export async function getManuscripts({ page = 1, limit = 30 } = {}) {
-  const qs = new URLSearchParams({ page, limit }).toString();
+export async function getManuscripts({ page = 1, limit = 30, ...filters } = {}) {
+  const qs = new URLSearchParams({ page, limit, ...filters }).toString();
   return request(`/manuscripts?${qs}`);
 }
 

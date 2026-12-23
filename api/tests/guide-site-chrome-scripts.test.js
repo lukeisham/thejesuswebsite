@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -56,6 +56,22 @@ describe(`${GUIDE} cross-module behaviour: the banner classes exist in cookie-co
 
   test("row 1: cookies.js applies all five banner classes, so the scan finds something", () => {
     assert.deepEqual(appliedClasses(read(COOKIES_JS)), BANNER_CLASSES);
+  });
+});
+
+describe(`${GUIDE} row 3: a batched list prints whole`, () => {
+  const sends = (jsText) => jsText.includes('new CustomEvent("print:prepare"') && jsText.includes("waitUntil");
+  const answers = (jsText) => jsText.includes('addEventListener("print:prepare"') && jsText.includes("waitUntil(");
+
+  test("footer.js sends print:prepare and manuscripts.js answers it", () => {
+    assert.ok(sends(read("frontend/assets/js/footer.js")), `${GUIDE} row 3: footer.js does not send print:prepare.`);
+    assert.ok(answers(read("frontend/assets/js/manuscripts.js")), `${GUIDE} row 3: manuscripts.js does not answer print:prepare.`);
+  });
+
+  test("a script with another event name is rejected", () => {
+    const rename = (file) => read(file).replaceAll("print:prepare", "print:other");
+    assert.ok(!sends(rename("frontend/assets/js/footer.js")));
+    assert.ok(!answers(rename("frontend/assets/js/manuscripts.js")));
   });
 });
 

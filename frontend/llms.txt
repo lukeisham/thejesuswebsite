@@ -161,6 +161,9 @@ All endpoints are GET-only public reads. Append the path to
   description, webpage links and `type` (`codex`, `dead-sea-scroll`,
   `papyrus`, `commentary`, `scroll` or null). `?page=&limit=` returns
   `{items, total, page, limit, totalPages}`.
+  Filters: `?type=`, `?location=` (part of the holding place), `?from_year=`
+  and `?to_year=` (signed years, BC negative) and `?min_citations=` (published
+  pages that cite the manuscript).
 
 ### Identifiers
 

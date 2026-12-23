@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="/assets/css/components/toasts.css" />
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
   <link rel="stylesheet" href="/assets/css/pages/resources.css" />
+  <link rel="stylesheet" href="/assets/css/pages/places.css" />
 
   <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
 </head>
@@ -69,6 +70,57 @@
       <h2 id="resources-title">Manuscripts</h2>
       <p id="resources-description">Manuscripts listed oldest to newest, with date and location.</p>
       </section>
+
+      <form class="places-filter" id="manuscripts-filter" aria-label="Search manuscripts">
+        <span class="places-filter__phrase">
+          <label for="manuscripts-mode">Show me</label>
+          <select class="places-filter__control" id="manuscripts-mode" name="mode">
+            <option value="all">all manuscripts</option>
+            <option value="type">manuscripts of the type</option>
+            <option value="date">manuscripts dated</option>
+            <option value="location">manuscripts held in</option>
+            <option value="cited">manuscripts cited at least</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase" hidden>
+          <label class="sr-only" for="manuscripts-type">Manuscript type</label>
+          <select class="places-filter__control" id="manuscripts-type" name="type">
+            <option value="codex">codex</option>
+            <option value="dead-sea-scroll">Dead Sea Scroll</option>
+            <option value="papyrus">papyrus</option>
+            <option value="commentary">commentary</option>
+            <option value="scroll">scroll</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase" hidden>
+          <label class="sr-only" for="manuscripts-date">Manuscript date</label>
+          <select class="places-filter__control" id="manuscripts-date" name="date">
+            <option value="-3000,-1">before AD 1</option>
+            <option value="1,100">in the 1st century</option>
+            <option value="101,200">in the 2nd century</option>
+            <option value="201,300">in the 3rd century</option>
+            <option value="301,400">in the 4th century</option>
+            <option value="401,500">in the 5th century</option>
+            <option value="501,600">in the 6th century</option>
+            <option value="601,700">in the 7th century</option>
+            <option value="701,800">in the 8th century</option>
+            <option value="801,900">in the 9th century</option>
+            <option value="901,1000">in the 10th century</option>
+            <option value="1001,2100">after AD 1000</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase" hidden>
+          <label class="sr-only" for="manuscripts-location">Place where the manuscript is held</label>
+          <input class="places-filter__control" id="manuscripts-location" name="location" type="text" placeholder="a city or library" autocomplete="off" />
+        </span>
+        <span class="places-filter__phrase" hidden>
+          <label class="sr-only" for="manuscripts-cited">Lowest number of citations</label>
+          <input class="places-filter__control places-filter__control--number" id="manuscripts-cited" name="cited" type="text" inputmode="numeric" pattern="[0-9]*" value="1" autocomplete="off" />
+          <span>times on this site</span>
+        </span>
+      </form>
+
+      <p class="places-result-count" id="manuscripts-result-count" role="status" aria-live="polite" hidden></p>
 
       <p class="manuscript-not-found" id="manuscript-not-found" role="status" hidden>
         That manuscript could not be found. It may be unpublished or deleted.
