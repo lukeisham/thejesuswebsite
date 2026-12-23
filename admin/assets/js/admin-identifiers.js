@@ -31,7 +31,8 @@ var FIELD_GROUPS = [
     key: "iaa",
     label: "IAA",
     fields: [
-      { name: "iaa_number", label: "IAA number" },
+      // The Israel Antiquities Authority number of a site, never of an object.
+      { name: "iaa_number", label: "IAA site number" },
       { name: "iaa_location", label: "IAA location" },
     ],
   },

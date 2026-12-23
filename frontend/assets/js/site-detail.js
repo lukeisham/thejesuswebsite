@@ -32,7 +32,13 @@ export function siteFacts(site) {
   if (site.pleiades_number) {
     add("Pleiades", { text: site.pleiades_number, href: `https://pleiades.stoa.org/places/${encodeURIComponent(site.pleiades_number)}` });
   }
-  add("Identifiers", ...(site.identifiers ?? []).map((i) => ({ text: getIdentifierLabel(i), href: safeHref(i.external_url) || null })));
+  const identifiers = site.identifiers ?? [];
+  const link = (text, identifier) => ({ text, href: safeHref(identifier.external_url) || null });
+  // A title hides the number in getIdentifierLabel, so the IAA number has its own line.
+  add("IAA site number", ...identifiers.map((i) => link(i.iaa_number || "", i)));
+  add("Identifiers", ...identifiers
+    .filter((i) => !i.iaa_number || getIdentifierLabel(i) !== i.iaa_number)
+    .map((i) => link(getIdentifierLabel(i), i)));
   if (site.place) add("Place record", { text: site.place.title, href: `/evidence/${encodeURIComponent(site.place.slug)}` });
   return facts;
 }
