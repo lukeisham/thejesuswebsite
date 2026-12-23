@@ -60,6 +60,9 @@ const DEDICATED_SOURCES = [
   { type: "historiography", table: "historiography", title: "essay_title", slug: "slug", fields: [
     { field: "historiography_thumbnail", alt: "historiography_thumbnail_alt" },
   ] },
+  { type: "sites", table: "archaeological_sites", title: "title", slug: "slug", fields: [
+    { field: "image", alt: "image_alt" },
+  ] },
   { type: "site-settings", table: "site_settings", title: "title", slug: null, fields: [
     { field: "og_image" },
   ] },

@@ -26,6 +26,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |
 | `normalizeTechnicalName` | `export` | Resource records |
 | `identifiersModel`, `resourceModel` | `export` | Publishing |
+| `GET /identifiers/admin` | `route` | Archaeological sites |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Evidence records |
 | `resource-lists-field` | `element` | Evidence records |
 | `resources` | `table` | Content index, Search |
@@ -38,6 +39,8 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
+| `archaeological_sites` | `table` | Database |
+| `pictures` | `table` | Pictures |
 | `place_pins` | `table` | Maps |
 | `GET /map-labels/admin` | `route` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |

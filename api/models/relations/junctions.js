@@ -40,6 +40,7 @@ const JUNCTION_TABLES = new Set([
   "blog_post_links_context",
   "challenge_mla_sources",
   "challenge_identifiers",
+  "site_identifiers",
 ]);
 
 const JUNCTION_SOURCE_COLUMNS = new Set([
@@ -54,6 +55,7 @@ const JUNCTION_SOURCE_COLUMNS = new Set([
   "source_context_essay_id",
   "source_historiography_id",
   "source_blog_post_id",
+  "site_id",
 ]);
 
 const JUNCTION_TARGET_COLUMNS = new Set([

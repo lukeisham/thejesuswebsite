@@ -581,8 +581,8 @@
       moveSelect.setAttribute("aria-label", "Move \u201c" + (r.resource_title || "untitled") + "\u201d to list");
       let optionsHtml = '<option value="">Move to\u2026</option>';
       VALID_LIST_KEYS.forEach(function (k) {
-        // The API refuses a move into Places: that list is made from records.
-        if (k === currentListKey || k === "places") return;
+        // The API refuses a move into Places or Sites: those lists are made from records.
+        if (k === currentListKey || k === "places" || k === "sites") return;
         optionsHtml += '<option value="' + k + '">' + (CATEGORY_LABELS[k] || k) + "</option>";
       });
       optionsHtml += '<option value="__pen__">Holding pen</option>';
@@ -695,6 +695,13 @@
       return;
     }
     main.innerHTML = "";
+    if (currentListKey === "sites") {
+      const link = document.createElement("a");
+      link.href = "../sites/index.html";
+      link.textContent = "Edit the site records";
+      main.append("This list shows the published archaeological sites. ", link);
+      return;
+    }
     if (currentListKey === "places") {
       await showPlaceRecords();
       return;

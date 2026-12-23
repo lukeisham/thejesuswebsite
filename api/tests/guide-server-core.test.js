@@ -34,6 +34,7 @@ const DETAIL_PAGES = {
   "challenge-detail.js": ["academic-challenges.js", "popular-challenges.js"],
   "news-detail.js": ["news-articles.js"],
   "collection-detail.js": ["collections.js"],
+  "site-detail.js": ["sites.js"],
 };
 
 // Detail pages that do not compare the not-found code, with the reason.

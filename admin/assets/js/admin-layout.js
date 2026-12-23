@@ -13,6 +13,7 @@ var ADMIN_ROOT = new URL("../../", document.currentScript.src).pathname;
 var NAV_ITEMS = [
   { key: "dashboard", icon: "📊", label: "Dashboard", path: "index.html" },
   { key: "evidence", icon: "📋", label: "Evidence", path: "evidence/index.html" },
+  { key: "sites", icon: "🏺", label: "Sites", path: "sites/index.html" },
   { key: "collections", icon: "📁", label: "Collections", path: "collections/index.html" },
   { key: "resources", icon: "📚", label: "Resources", path: "resources/index.html" },
   { key: "pictures", icon: "🖼️", label: "Pictures", path: "pictures/index.html" },

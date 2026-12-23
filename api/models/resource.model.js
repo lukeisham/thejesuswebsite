@@ -72,7 +72,7 @@ const SECONDARY_VERSE =
 // those records that drifts from them, so new and newly published manual rows
 // are refused. Manual rows already stored stay readable to the admin, and the
 // keys stay valid so they parse.
-const DERIVED_LIST_KEYS = ['manuscripts', 'places'];
+const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites'];
 
 // The Places list: published place records, with the maps of their pins. The
 // WHERE clause matches idx_evidence_places_published in database/schema.sql, so
@@ -97,9 +97,25 @@ const PLACE_RECORDS_SQL = `
     ORDER BY e.title COLLATE NOCASE, e.id
 `;
 
+// The Sites list: published archaeological sites, each linking to its own page.
+// frontend/assets/js/resources.js draws each row with its picture, like a News row.
+const SITE_RECORDS_SQL = `
+    SELECT
+        s.title AS resource_title,
+        '/evidence/sites/' || s.slug AS resource_url,
+        s.modern_name AS resource_description,
+        COALESCE(p.thumb_path, s.image) AS thumbnail,
+        'sites' AS list_key,
+        'item' AS item_type
+    FROM archaeological_sites s
+    LEFT JOIN pictures p ON p.image_path = s.image
+    WHERE s.published_draft = 1
+    ORDER BY s.title COLLATE NOCASE, s.id
+`;
+
 /**
  * Get all resources for a specific list. Most lists are ordered by sort_order;
- * the Places list is the published place records, sorted by name.
+ * the Places and Sites lists are published records, sorted by name.
  * Parked items are excluded — list_key alone is not proof of membership.
  *
  * When `page` and `limit` are provided, returns a paginated response:
@@ -110,6 +126,7 @@ function getByListKey(listKey, filters = {}) {
     if (!VALID_LIST_KEYS.includes(listKey)) return [];
 
     if (listKey === 'places') return getPlaces(filters);
+    if (listKey === 'sites') return paginateRecordRows(cachedStatement(db, SITE_RECORDS_SQL).all(), filters);
 
     const { page, limit } = filters;
     const itemsSql =
@@ -126,7 +143,7 @@ function getPlaces(filters = {}) {
         list_key: 'places',
         map_keys: orderMapKeys(row.map_keys),
     }));
-    return paginatePlaceRows(rows, filters);
+    return paginateRecordRows(rows, filters);
 }
 
 // The page lists maps in one order (PLACE_MAP_KEYS), not the order a pin stores.
@@ -135,7 +152,7 @@ function orderMapKeys(value) {
     return PLACE_MAP_KEYS.filter((key) => keys.has(key)).join(',');
 }
 
-function paginatePlaceRows(rows, { page, limit } = {}) {
+function paginateRecordRows(rows, { page, limit } = {}) {
     if (page === undefined && limit === undefined) return rows;
 
     let pageNum = 1;
@@ -203,7 +220,7 @@ function getAllPublishedByListKey() {
             GROUP_CONCAT(id) AS resource_ids
         FROM resources
         WHERE published_draft = 1 AND in_holding_pen = 0 AND item_type = 'item'
-          AND list_key NOT IN ('manuscripts', 'places')
+          AND list_key NOT IN ('manuscripts', 'places', 'sites')
         GROUP BY list_key
         ORDER BY list_key
     `;
@@ -319,7 +336,9 @@ function setEvidenceLists(evidence, listKeys) {
 
     const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
     for (const listKey of current) {
-        if (!wanted.has(listKey)) drop.run(evidence.id, listKey);
+        // Rows linked to the Sites list stay stored although the list is now
+        // made from the site records.
+        if (listKey !== 'sites' && !wanted.has(listKey)) drop.run(evidence.id, listKey);
     }
 
     const add = db.prepare(`

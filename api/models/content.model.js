@@ -19,6 +19,7 @@ const CONTENT_ENTITIES = [
     { type: 'historiography',      table: 'historiography', title: 'essay_title',         hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'blog-posts',          table: 'blog_posts',     title: 'blog_title',          hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'collections',         table: 'collections',    title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
+    { type: 'sites',               table: 'archaeological_sites', title: 'title',         hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'resources',           table: 'resources',      title: 'resource_title',      hasSlug: false, hasUpdated: false, hasListKey: true  },
     { type: 'popular-challenges',  table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'popular'" },
     { type: 'academic-challenges', table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'academic'" },

@@ -1,0 +1,55 @@
+# Archaeological sites
+
+Gives each excavation its own record and page, so that a visitor can see what was found at a place apart from the place itself.
+
+## 1. Receives
+
+| Input | Kind | From |
+| :-- | :-- | :-- |
+| Site fields and `identifier_ids` in a `req` body | `route` | Signed-in admin |
+| `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
+| Create, edit, publish and delete buttons | `user action` | Admin on the sites page |
+| Rows of `site_identifiers`: the identifiers of each site | `table` | The database |
+| The slug in the page address | `snapshot` | Browser address bar |
+
+## 2. Exposes
+
+| Name | Kind | Used by |
+| :-- | :-- | :-- |
+| `api/routes/sites.js` | `export` | API wiring |
+| `GET /sites/:slug` | `route` | Public data access |
+| `siteModel`, `update` | `export` | Publishing |
+| `archaeological_sites` | `table` | Content index, Publishing |
+
+## 3. Uses
+
+| Name | Kind | Owner |
+| :-- | :-- | :-- |
+| `db` | `export` | Configuration |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement`, `validateSlug`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl`, `isIdArray` | `export` | Server core |
+| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
+| `AdminEditorUtils`, `AdminEditorUtils.wireAutoSlug` | `global` | Admin editor parts |
+| `Admin`, `Admin.api`, `Admin.publishItem`, `Admin.unpublishItem`, `Admin.statusBadge`, `AdminLayout` | `global` | Admin shell |
+| `AdminImagePicker`, `AdminImagePicker.mount` | `global` | Admin components |
+| `GET /evidence/admin` | `route` | Evidence records |
+| `GET /identifiers/admin` | `route` | Resource records |
+| `evidence` | `table` | Evidence records |
+| `pictures` | `table` | Pictures |
+| `https://pleiades.stoa.org` | `service` | Outside (a link on the site page) |
+| `getSiteBySlug` | `export` | Public data access |
+| `getSegment` | `export` | Public routing |
+| `safeHref`, `showToast` | `export` | Public DOM helpers |
+| `getIdentifierLabel` | `export` | Public text helpers |
+
+## 4. Cross-module behaviour
+
+Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 5 by text scan.
+
+| # | Must hold | Other side | Breaks silently if violated |
+| :-- | :-- | :-- | :-- |
+| 1 | The model lets `update` write `published_draft`, and `api/routes/publish.js` maps `sites` to this model | Publishing | The publish button reports success and the site keeps its old state |
+| 2 | The public reads return only sites with `published_draft` 1 | Visitors and AI agents | Drafts are read by anyone |
+| 3 | The Sites list in `api/models/resource.model.js` links each published site to `/evidence/sites/`, and takes no manual row | Resource records | The list is empty, or holds a second copy of a site |
+| 4 | `frontend/evidence/sites/[slug].html` has every element id that `site-detail.js` looks up | Publishing, which writes each public page from that template | A part of the page stays empty or hidden |
+| 5 | `site-detail.js` reads the slug from the path segment that follows the `urlPattern` of `sites` | Configuration | Every site page reports that the site is missing |

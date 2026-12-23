@@ -38,12 +38,14 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `blogPostModel`, `newsArticleModel` | `export` | News and blog records |
 | `wikipediaModel` | `export` | Wikipedia list |
 | `collectionModel` | `export` | Collections |
+| `siteModel` | `export` | Archaeological sites |
 | `identifiersModel`, `resourceModel` | `export` | Resource records |
 | `evidence` | `table` | Evidence records |
 | `context_essays` | `table` | Essay records |
 | `responses`, `historiography`, `challenges` | `table` | Debate and historiography records |
 | `blog_posts`, `news_articles` | `table` | News and blog records |
 | `collections` | `table` | Collections |
+| `archaeological_sites` | `table` | Archaeological sites |
 | `arbor_nodes`, `arbor_edges` | `table` | Arbor |
 | `getMapByKey` | `export` | Maps |
 | `site_settings` | `table` | Site settings |

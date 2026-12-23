@@ -9,15 +9,14 @@
  * @module admin-resource-lists-field
  */
 
-// The list_key CHECK in database/schema.sql, less manuscripts and places: those
-// lists are derived, from manuscript identifiers and from each record's
-// category, so no record is added to them by hand.
+// The list_key CHECK in database/schema.sql, less manuscripts, places and sites:
+// those lists are derived, from manuscript identifiers, from each record's
+// category and from the site records, so no record is added to them by hand.
 const LIST_LABELS = {
   "sermons-and-sayings": "Sermons & Sayings",
   "parables": "Parables",
   "objects": "Objects",
   "people": "People",
-  "sites": "Sites",
   "ot-verses": "OT Verses",
   "ot-predictions": "OT Predictions",
   "internal-witnesses": "Internal Witnesses",

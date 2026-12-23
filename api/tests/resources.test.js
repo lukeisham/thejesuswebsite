@@ -152,25 +152,25 @@ describe("resource model: holding pen", () => {
   });
 
   test("parking then filing moves an item between the pen and its list", () => {
-    const item = seedResource({ resource_title: "Movable", list_key: "sites" });
+    const item = seedResource({ resource_title: "Movable", list_key: "objects" });
 
     const parked = resourceModel.update(item.id, { in_holding_pen: 1 });
     assert.equal(parked.in_holding_pen, 1);
-    assert.equal(parked.list_key, "sites"); // list_key preserved while parked
-    assert.equal(resourceModel.getByListKeyAdmin("sites").length, 0);
+    assert.equal(parked.list_key, "objects"); // list_key preserved while parked
+    assert.equal(resourceModel.getByListKeyAdmin("objects").length, 0);
     assert.equal(resourceModel.getHoldingPen().length, 1);
 
     const filed = resourceModel.update(item.id, {
-      list_key: "sites",
+      list_key: "objects",
       in_holding_pen: 0,
     });
     assert.equal(filed.in_holding_pen, 0);
-    assert.equal(resourceModel.getByListKeyAdmin("sites").length, 1);
+    assert.equal(resourceModel.getByListKeyAdmin("objects").length, 1);
     assert.equal(resourceModel.getHoldingPen().length, 0);
   });
 
   test("update() rejects an invalid list_key", () => {
-    const item = seedResource({ list_key: "sites" });
+    const item = seedResource({ list_key: "objects" });
     assert.throws(
       () => resourceModel.update(item.id, { list_key: "not-a-real-list" }),
       (err) => err.code === "E-INPUT-035",
@@ -209,7 +209,7 @@ describe("resource model: subheadings", () => {
   beforeEach(clearResources);
 
   test("update() rejects an invalid item_type", () => {
-    const item = seedResource({ list_key: "sites" });
+    const item = seedResource({ list_key: "objects" });
     assert.throws(
       () => resourceModel.update(item.id, { item_type: "not-a-real-type" }),
       (err) => err.code === "E-INPUT-036",
@@ -220,7 +220,7 @@ describe("resource model: subheadings", () => {
     assert.throws(
       () =>
         resourceModel.create({
-          list_key: "sites",
+          list_key: "objects",
           resource_title: "Bad",
           item_type: "not-a-real-type",
         }),
@@ -229,10 +229,10 @@ describe("resource model: subheadings", () => {
   });
 
   test("a subheading appears in the admin list", () => {
-    seedResource({ resource_title: "Section A", list_key: "sites", item_type: "subheading" });
-    seedResource({ resource_title: "Item under it", list_key: "sites" });
+    seedResource({ resource_title: "Section A", list_key: "objects", item_type: "subheading" });
+    seedResource({ resource_title: "Item under it", list_key: "objects" });
 
-    const items = resourceModel.getByListKeyAdmin("sites");
+    const items = resourceModel.getByListKeyAdmin("objects");
     const types = items.map((r) => r.item_type);
     assert.ok(types.includes("subheading"));
     assert.ok(types.includes("item"));
@@ -241,14 +241,14 @@ describe("resource model: subheadings", () => {
   test("a subheading is excluded from the public list count", () => {
     seedResource({
       resource_title: "Section A",
-      list_key: "sites",
+      list_key: "objects",
       item_type: "subheading",
       published_draft: 1,
     });
-    seedResource({ resource_title: "Item under it", list_key: "sites", published_draft: 1 });
+    seedResource({ resource_title: "Item under it", list_key: "objects", published_draft: 1 });
 
     const grouped = resourceModel.getAllPublishedByListKey();
-    const row = grouped.find((g) => g.list_key === "sites");
+    const row = grouped.find((g) => g.list_key === "objects");
     assert.equal(row.count, 1);
   });
 });
@@ -315,7 +315,7 @@ describe("resources routes: admin read endpoints", () => {
   });
 
   test("PUT /resources/:id rejects an invalid list_key with 400", async () => {
-    const item = seedResource({ list_key: "sites" });
+    const item = seedResource({ list_key: "objects" });
     const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
       cookie: authCookie(),
       body: { list_key: "not-a-real-list" },
@@ -325,7 +325,7 @@ describe("resources routes: admin read endpoints", () => {
   });
 
   test("PUT /resources/:id rejects an invalid item_type with 400", async () => {
-    const item = seedResource({ list_key: "sites" });
+    const item = seedResource({ list_key: "objects" });
     const res = await makeRequest(app, "PUT", `/resources/${item.id}`, {
       cookie: authCookie(),
       body: { item_type: "not-a-real-type" },
@@ -341,9 +341,9 @@ describe("resource model: reorderList() bulk transaction", () => {
   beforeEach(clearResources);
 
   test("reorderList updates sort_order for multiple rows in one transaction", () => {
-    const a = seedResource({ resource_title: "A", list_key: "sites", sort_order: 0 });
-    const b = seedResource({ resource_title: "B", list_key: "sites", sort_order: 1 });
-    const c = seedResource({ resource_title: "C", list_key: "sites", sort_order: 2 });
+    const a = seedResource({ resource_title: "A", list_key: "objects", sort_order: 0 });
+    const b = seedResource({ resource_title: "B", list_key: "objects", sort_order: 1 });
+    const c = seedResource({ resource_title: "C", list_key: "objects", sort_order: 2 });
 
     const count = resourceModel.reorderList([
       { id: a.id, sort_order: 2 },
@@ -355,7 +355,7 @@ describe("resource model: reorderList() bulk transaction", () => {
 
     const rows = db
       .prepare("SELECT id, sort_order FROM resources WHERE list_key = ? ORDER BY sort_order")
-      .all("sites");
+      .all("objects");
     assert.equal(rows[0].id, b.id);
     assert.equal(rows[0].sort_order, 0);
     assert.equal(rows[1].id, c.id);
@@ -389,8 +389,8 @@ describe("resources routes: POST /resources/reorder", () => {
   });
 
   test("POST /resources/reorder succeeds with valid payload when authed", async () => {
-    const a = seedResource({ resource_title: "First", list_key: "sites", sort_order: 0 });
-    const b = seedResource({ resource_title: "Second", list_key: "sites", sort_order: 1 });
+    const a = seedResource({ resource_title: "First", list_key: "objects", sort_order: 0 });
+    const b = seedResource({ resource_title: "Second", list_key: "objects", sort_order: 1 });
 
     const res = await makeRequest(app, "POST", "/resources/reorder", {
       cookie: authCookie(),
@@ -403,7 +403,7 @@ describe("resources routes: POST /resources/reorder", () => {
 
     const rows = db
       .prepare("SELECT id, sort_order FROM resources WHERE list_key = ? ORDER BY sort_order")
-      .all("sites");
+      .all("objects");
     assert.equal(rows[0].id, b.id);
     assert.equal(rows[0].sort_order, 0);
     assert.equal(rows[1].id, a.id);
@@ -617,5 +617,17 @@ describe("resources routes: resource link URL check", () => {
     });
     assert.equal(res.status, 200);
     assert.equal(res.body.resource_url, "https://example.org/person");
+  });
+});
+
+describe("resources: the Sites list", () => {
+  test("is the published site records, and takes no manual row", () => {
+    const db = require("../config");
+    db.exec("INSERT INTO archaeological_sites (slug, title, modern_name, published_draft) VALUES ('invented', 'Invented', 'Tel Invented', 1), ('draft', 'Draft', NULL, 0)");
+    assert.deepEqual(
+      resourceModel.getByListKey("sites").map((r) => [r.resource_title, r.resource_url]),
+      [["Invented", "/evidence/sites/invented"]],
+    );
+    assert.throws(() => resourceModel.create({ list_key: "sites", resource_title: "Manual" }));
   });
 });

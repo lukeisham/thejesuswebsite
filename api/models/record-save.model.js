@@ -18,6 +18,7 @@ const SOURCES = {
   "popular-challenges": challenge,
   "academic-challenges": challenge,
   collections: { from: "collections t", title: "t.title" },
+  sites: { from: "archaeological_sites t", title: "t.title" },
   identifiers: {
     from: "identifiers t",
     title: "COALESCE(t.title, t.source_title, t.isbn_book_title, t.event_name, t.individual, t.manuscript_title)",

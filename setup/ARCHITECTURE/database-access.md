@@ -13,11 +13,12 @@ Shared query helpers for the models: whitelisted writes, unique slugs, paging, a
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Wikipedia list |
-| `pagedOrBoundedList` | `export` | Collections, News and blog records, Resource records |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Analytics, Arbor, Archaeological sites, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Wikipedia list |
+| `validateSlug` | `export` | Archaeological sites |
+| `pagedOrBoundedList` | `export` | Archaeological sites, Collections, News and blog records, Resource records |
 | `MAX_PAGE_LIMIT` | `export` | Resource records |
 | `getChildren`, `replaceChildren` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
-| `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Archaeological sites, Debate and historiography records, Essay records, Evidence records, News and blog records |
 
 ## 3. Uses
 

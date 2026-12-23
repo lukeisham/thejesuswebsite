@@ -245,6 +245,17 @@ export async function getHistoriographyBySlug(slug) {
   return request(`/historiography/${encodeURIComponent(slug)}`);
 }
 
+// ─── Archaeological sites ────────────────────────────────────────────────────
+
+/**
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getSiteBySlug(slug) {
+  if (!slug) return { data: null, error: "Slug is required" };
+  return request(`/sites/${encodeURIComponent(slug)}`);
+}
+
 // ─── Blog & News ──────────────────────────────────────────────────────────────
 
 /**

@@ -202,6 +202,7 @@ git already is one.
 | [`uploads-and-images.md`](uploads-and-images.md) | File intake only: magic-byte typing, derivative copies and writing under the uploads folder |
 | [`sources.md`](sources.md) | The shared bibliography list, its admin panel and atomic citation nodes |
 | [`site-settings.md`](site-settings.md) | Site name, description and sharing image, and the admin settings page |
+| [`archaeological-sites.md`](archaeological-sites.md) | Excavation records, their admin page and public pages |
 | [`collections.md`](collections.md) | Named groups of evidence, their admin page and publish state |
 | [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
 | [`public-dom-helpers.md`](public-dom-helpers.md) | Shared page helpers: the one escaper, safe links, templates, delegation, toasts |

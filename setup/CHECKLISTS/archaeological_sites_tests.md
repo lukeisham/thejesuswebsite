@@ -13,6 +13,6 @@
 - [ ] API-5, TEST-7 — each guarded route in `api/routes/sites.js` has both auth tests
 - [ ] API-7 — `/admin` routes come before `/:slug`
 - [ ] JS-6, HTML-6 — site values are escaped in both page scripts and the generated page
-- [ ] MIG-3, MIG-4 — migration 085 runs twice; `schema.sql` matches it
+- [ ] MIG-3, MIG-4 — migration 087 runs twice; `schema.sql` matches it
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-archaeological-sites.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

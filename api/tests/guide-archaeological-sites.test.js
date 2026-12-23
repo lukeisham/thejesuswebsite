@@ -1,0 +1,47 @@
+const { describe, test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const REPO = path.resolve(__dirname, "..", "..");
+const read = (file) => fs.readFileSync(path.join(REPO, file), "utf8");
+const GUIDE = "setup/ARCHITECTURE/archaeological-sites.md";
+
+const model = read("api/models/site.model.js");
+const page = read("frontend/assets/js/site-detail.js");
+const template = read("frontend/evidence/sites/[slug].html");
+
+const lookedUp = [...page.matchAll(/byId\("([\w-]+)"\)/g)].map((m) => m[1]);
+const missingIds = (html) => lookedUp.filter((id) => !html.includes(`id="${id}"`));
+const publicReadsFiltered = (text) =>
+  [...text.matchAll(/WHERE (?:s\.slug = \? AND )?s\.published_draft = 1/g)].length === 2;
+
+describe(GUIDE, () => {
+  test("row 1: publishing reaches the model", () => {
+    assert.match(model, /"published_draft"/, `Rule: ${GUIDE}, row 1.`);
+    assert.match(read("api/routes/publish.js"), /sites: siteModel/, `Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 2: both public reads are published only", () => {
+    assert.ok(publicReadsFiltered(model), `api/models/site.model.js. Rule: ${GUIDE}, row 2.`);
+    assert.ok(!publicReadsFiltered(model.replace("s.published_draft = 1", "1")));
+  });
+
+  test("row 3: the Sites list is derived and links to the site pages", () => {
+    const resources = read("api/models/resource.model.js");
+    assert.match(resources, /'\/evidence\/sites\/' \|\| s\.slug/, `Rule: ${GUIDE}, row 3.`);
+    assert.match(resources, /DERIVED_LIST_KEYS = \[[^\]]*'sites'/, `Rule: ${GUIDE}, row 3.`);
+  });
+
+  test("row 4: the template has every id the script looks up", () => {
+    assert.ok(lookedUp.length > 0, "No byId() call found.");
+    assert.deepEqual(missingIds(template), [], `frontend/evidence/sites/[slug].html. Rule: ${GUIDE}, row 4.`);
+    assert.notDeepEqual(missingIds(template.replaceAll('id="site-facts"', "")), []);
+  });
+
+  test("row 5: the slug is the segment after urlPattern", () => {
+    const { CONTENT_PAGES } = require("../config/content-pages");
+    const depth = CONTENT_PAGES.sites.urlPattern.split("/").filter(Boolean).length;
+    assert.match(page, new RegExp(`getSegment\\(${depth}\\)`), `Rule: ${GUIDE}, row 5.`);
+  });
+});

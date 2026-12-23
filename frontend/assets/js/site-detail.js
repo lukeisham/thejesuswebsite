@@ -1,0 +1,89 @@
+/**
+ * Archaeological site page (frontend/evidence/sites/[slug].html). The static
+ * head comes from api/services/page-generator.js; this fills the body from
+ * GET /sites/:slug. Every value is set as text, never as HTML (JS-6).
+ *
+ * @module site-detail
+ */
+
+import { getSiteBySlug } from "./api.js";
+import { getSegment } from "./utils/router.js";
+import { safeHref } from "./utils/safe-url.js";
+import { getIdentifierLabel } from "./utils/rich-text.js";
+import { showToast } from "./utils/toasts.js";
+
+/**
+ * The fact rows that have a value, in page order.
+ *
+ * @param {object} site
+ * @returns {Array<{label: string, items: Array<{text: string, href: string|null}>}>}
+ */
+export function siteFacts(site) {
+  const facts = [];
+  const add = (label, ...items) => {
+    const shown = items.filter((item) => item.text);
+    if (shown.length) facts.push({ label, items: shown });
+  };
+  const plain = (value) => ({ text: value || "", href: null });
+  if (site.latitude != null && site.longitude != null) add("Coordinates", plain(`${site.latitude}, ${site.longitude}`));
+  add("Excavation dates", plain(site.excavation_dates));
+  add("Excavators", plain(site.excavators));
+  add("Main finds", plain(site.main_finds));
+  if (site.pleiades_number) {
+    add("Pleiades", { text: site.pleiades_number, href: `https://pleiades.stoa.org/places/${encodeURIComponent(site.pleiades_number)}` });
+  }
+  add("Identifiers", ...(site.identifiers ?? []).map((i) => ({ text: getIdentifierLabel(i), href: safeHref(i.external_url) || null })));
+  if (site.place) add("Place record", { text: site.place.title, href: `/evidence/${encodeURIComponent(site.place.slug)}` });
+  return facts;
+}
+
+const byId = (id) => document.getElementById(id);
+
+function show(id) {
+  for (const section of ["loading-state", "error-state", "empty-state", "site-content"]) {
+    byId(section).hidden = section !== id;
+  }
+}
+
+function factNodes({ label, items }) {
+  const term = document.createElement("dt");
+  term.textContent = label;
+  return [term, ...items.map(({ text, href }) => {
+    const value = document.createElement("dd");
+    const node = href ? Object.assign(document.createElement("a"), { href }) : value;
+    node.textContent = text;
+    if (node !== value) value.append(node);
+    return value;
+  })];
+}
+
+function render(site) {
+  byId("page-h1").textContent = site.title;
+  byId("site-title").textContent = site.title;
+  byId("site-modern-name").textContent = site.modern_name ? `Modern name: ${site.modern_name}` : "";
+  byId("site-modern-name").hidden = !site.modern_name;
+  if (site.image) {
+    Object.assign(byId("site-picture"), { src: site.image, alt: site.image_effective_alt || "", hidden: false });
+  }
+  byId("site-description").replaceChildren(
+    Object.assign(document.createElement("p"), { textContent: site.description || "" }),
+  );
+  byId("site-facts").replaceChildren(...siteFacts(site).flatMap(factNodes));
+}
+
+async function init() {
+  const slug = getSegment(2);
+  const { data, error } = slug ? await getSiteBySlug(slug) : {};
+  if (error) {
+    if (error.code === "E-PERSIST-004") return show("empty-state");
+    byId("error-state").querySelector(".error-state__message").textContent = "Failed to load this site.";
+    show("error-state");
+    showToast("Failed to load site", "error");
+    return;
+  }
+  if (!data) return show("empty-state");
+  render(data);
+  show("site-content");
+}
+
+if (typeof document !== "undefined") init();

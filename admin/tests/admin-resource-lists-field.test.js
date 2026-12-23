@@ -42,7 +42,7 @@ describe("admin-resource-lists-field", () => {
     assert.deepEqual(field.selectedKeys, ["miracles"]);
 
     const others = [
-      "sermons-and-sayings", "parables", "objects", "people", "sites",
+      "sermons-and-sayings", "parables", "objects", "people",
       "ot-verses", "ot-predictions", "internal-witnesses",
       "external-witnesses", "world-events", "miracles", "events",
       "apologetics", "sources",

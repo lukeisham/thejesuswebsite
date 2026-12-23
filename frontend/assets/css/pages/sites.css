@@ -1,0 +1,34 @@
+/* ==========================================================================
+   Archaeological site page
+   ========================================================================== */
+
+.site-record {
+  max-width: var(--measure-reading);
+  margin-inline: auto;
+}
+
+.site-record__picture {
+  max-width: 100%;
+  height: auto;
+}
+
+/* reset.css gives every img a display value, which would otherwise beat hidden. */
+.site-record__picture[hidden] {
+  display: none;
+}
+
+/* The description and the finds are plain text, so its line breaks carry the paragraphs. */
+.site-record p,
+.site-record dd {
+  white-space: pre-line;
+}
+
+/* ── Facts ─────────────────────────────────────────────────────────────── */
+
+.site-record__facts dt {
+  font-weight: var(--font-weight-semibold);
+}
+
+.site-record__facts dd {
+  margin-inline-start: 0;
+}

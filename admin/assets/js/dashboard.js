@@ -11,6 +11,7 @@ var TYPE_LABELS = {
     historiography: "Historiography",
     "blog-posts": "Blog Post",
     collections: "Collection",
+    sites: "Site",
     resources: "Resource",
     "popular-challenges": "Popular Challenge",
     "academic-challenges": "Academic Challenge",
@@ -36,6 +37,8 @@ function contentItemUrl(item) {
             return (
                 "debate/academic-challenges/edit-[id].html?id=" + item.id
             );
+        case "sites":
+            return "sites/index.html";
         case "collections":
             return "collections/index.html";
         case "resources":

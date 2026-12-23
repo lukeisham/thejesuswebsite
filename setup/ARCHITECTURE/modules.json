@@ -884,6 +884,20 @@
         "api/models/collection.model.js",
         "api/routes/collections.js"
       ]
+    },
+    {
+      "name": "Archaeological sites",
+      "layer": 2,
+      "guide": "setup/ARCHITECTURE/archaeological-sites.md",
+      "files": [
+        "admin/assets/js/admin-sites.js",
+        "admin/sites/",
+        "frontend/assets/js/site-detail.js",
+        "frontend/assets/css/pages/sites.css",
+        "frontend/evidence/sites/[slug].html",
+        "api/models/site.model.js",
+        "api/routes/sites.js"
+      ]
     }
   ]
 }

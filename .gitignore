@@ -96,6 +96,8 @@ frontend/contextual-essays/*.html
 frontend/debate/responses/*.html
 !frontend/debate/responses/\[slug\].html
 !frontend/debate/responses/index.html
+frontend/evidence/sites/*.html
+!frontend/evidence/sites/\[slug\].html
 frontend/debate/historiography/*.html
 !frontend/debate/historiography/\[slug\].html
 !frontend/debate/historiography/index.html

@@ -185,6 +185,13 @@ const CONTENT_TYPES = [
     priority: "0.8",
   },
   {
+    table: "archaeological_sites",
+    urlPrefix: "/evidence/sites/",
+    slugColumn: "slug",
+    dateColumn: "updated_at",
+    priority: "0.7",
+  },
+  {
     table: "context_essays",
     urlPrefix: "/contextual-essays/",
     slugColumn: "slug",

@@ -52,7 +52,7 @@ const RESERVED_SLUGS = ["index", "[slug]"];
 const CONTENT_PAGES = {
   evidence: {
     type: "evidence",
-    reservedSlugs: [...RESERVED_SLUGS, "arbor", "search"],
+    reservedSlugs: [...RESERVED_SLUGS, "arbor", "search", "sites"],
     templatePath: path.join(FRONTEND_DIR, "evidence", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "evidence"),
     urlPattern: "/evidence/",
@@ -66,6 +66,22 @@ const CONTENT_PAGES = {
     jsonLdType: "CreativeWork",
     dateColumn: "created_at",
     bodyFields: [{ field: "description", plainColumn: "description_plain" }],
+  },
+  sites: {
+    type: "sites",
+    reservedSlugs: RESERVED_SLUGS,
+    templatePath: path.join(FRONTEND_DIR, "evidence", "sites", "[slug].html"),
+    outputDir: path.join(FRONTEND_DIR, "evidence", "sites"),
+    urlPattern: "/evidence/sites/",
+    table: "archaeological_sites",
+    slugColumn: "slug",
+    titleColumn: "title",
+    descriptionColumn: "description",
+    imageColumn: "image",
+    sectionLabel: "Archaeological Sites",
+    jsonLdType: "Place",
+    dateColumn: null,
+    bodyFields: [],
   },
   essays: {
     type: "essays",
