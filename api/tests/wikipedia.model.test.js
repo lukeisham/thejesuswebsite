@@ -93,6 +93,15 @@ describe("wikipedia: create() and read round-trip", () => {
 describe("wikipedia: getAllPublished ordering and signals", () => {
   beforeEach(clearAll);
 
+  test("rows with one rank come in id order across pages", () => {
+    seedArticle({ slug: "older", wikipedia_article_rank_number: 1 });
+    seedArticle({ slug: "newer", wikipedia_article_rank_number: 1 });
+
+    const slugs = [1, 2].map((page) => wikipediaModel.getAllPublished({ page, limit: 1 }).items[0].slug);
+
+    assert.deepEqual(slugs, ["older", "newer"]);
+  });
+
   test("orders by wikipedia_article_rank_number ascending", () => {
     seedArticle({ slug: "third", wikipedia_article_rank_number: 3 });
     seedArticle({ slug: "first", wikipedia_article_rank_number: 1 });

@@ -4,7 +4,8 @@
 Reads the two files that jev_pilot_label.py wrote. Prints accuracy against the
 human labels, Cohen's kappa for each pair (kappa corrects for the larger share of
 "data" that makes raw accuracy weak), a confusion matrix against the human
-labels, and Jev's accuracy by confidence band.
+labels, and Jev's accuracy by confidence band. Against the human labels it also
+prints macro-F1 and the recall of each class.
 
 Usage:
     python3 scripts/jev_pilot_report.py --jev jev.json --deepseek deepseek.json
@@ -20,27 +21,12 @@ ALGO_DIR = Path(__file__).resolve().parent.parent
 if str(ALGO_DIR) not in sys.path:
     sys.path.insert(0, str(ALGO_DIR))
 
+from scripts.label_metrics import accuracy, cohen_kappa, macro_f1, per_label_recall
 from scripts.paragraph_eval import load_three_tier_gold
 
 LABELS = ("data", "interpretation")
 # Upper edges of the Jev confidence bands; the last band runs to 1.0.
 CONFIDENCE_EDGES = (0.6, 0.8, 0.95)
-
-
-def accuracy(first: list[str], second: list[str]) -> float:
-    return sum(a == b for a, b in zip(first, second)) / len(first)
-
-
-def cohen_kappa(first: list[str], second: list[str]) -> float:
-    """Agreement beyond chance. 1 is perfect, 0 is what chance gives, below 0 is worse.
-
-    Works for any label set, so train_agreement_head.py also uses it on tier states.
-    """
-    n = len(first)
-    observed = accuracy(first, second)
-    counts_a, counts_b = Counter(first), Counter(second)
-    expected = sum(counts_a[label] * counts_b[label] for label in set(counts_a) | set(counts_b)) / (n * n)
-    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
 
 
 def confusion(human: list[str], predicted: list[str]) -> dict[tuple[str, str], int]:
@@ -100,6 +86,12 @@ def main() -> None:
         ("Jev vs DeepSeek", jev, deepseek),
     ):
         print(f"{name:24}{accuracy(first, second):>10.3f}{cohen_kappa(first, second):>10.3f}")
+
+    print(f"\n{'Against human':24}{'Macro-F1':>10}" + "".join(f"{'Recall ' + label:>24}" for label in LABELS))
+    for name, predicted in (("Jev", jev), ("DeepSeek", deepseek)):
+        recall = per_label_recall(human, predicted)
+        shown = "".join(f"{recall[label]:>24.3f}" if label in recall else f"{'n/a':>24}" for label in LABELS)
+        print(f"{name:24}{macro_f1(human, predicted):>10.3f}{shown}")
 
     print_confusion("Jev", human, jev)
     print_confusion("DeepSeek", human, deepseek)

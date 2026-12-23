@@ -1,6 +1,6 @@
 """Similarity-to-contribution mapper for vector signal families.
 
-Implements the §3.4.1 nearest-neighbour-label rule:
+Implements the nearest-neighbour-label rule:
   - Retrieve top-k=5 nearest exemplars.
   - If the nearest neighbour is a negative exemplar → score = 0 regardless of cosine.
   - Otherwise → score = mean cosine of positive exemplars in the top-k.
@@ -9,7 +9,6 @@ Implements the §3.4.1 nearest-neighbour-label rule:
 """
 
 import logging
-from typing import Optional
 
 import numpy as np
 
@@ -87,7 +86,7 @@ def score_span(
     results = query_store(text, store, embedder, k)
     score = nearest_neighbour_score(results)
 
-    matched_id: Optional[str] = None
+    matched_id: str | None = None
     for r in results:
         if r.get("type") == "positive":
             matched_id = r.get("id")

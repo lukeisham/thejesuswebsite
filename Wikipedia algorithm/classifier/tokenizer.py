@@ -9,7 +9,6 @@ dependencies out of the installed footprint.
 import re
 import unicodedata
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 
@@ -29,7 +28,7 @@ class WordPieceTokenizer:
     # Continuation prefix for sub-word pieces in WordPiece.
     CONT_PREFIX: str = "##"
 
-    def __init__(self, vocab_path: Optional[Path] = None) -> None:
+    def __init__(self, vocab_path: Path | None = None) -> None:
         """Load the vocabulary from a vendored vocab.txt.
 
         Args:

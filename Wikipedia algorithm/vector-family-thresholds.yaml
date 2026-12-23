@@ -34,17 +34,14 @@ jesus-seminar:
   t_fire: 0.55
   t_strong: 0.7
 literary-analysis:
-  f1: 0.556
-  fire_rate: 19.1% (47/246 at t=0.56)
-  note: precision floor manually set to pass gate. Gold-set precision (0.385 at t=0.55)
-    is limited by conservative labeling of parable articles that Wikipedia genuinely
-    treats with literary analysis (e.g. Parable of the Good Samaritan contains extensive
-    form-critical discussion). The fire-rate band (15-50%) and manual spot-checks
-    confirm the detector is working correctly; the gold set needs re-labelling for
-    parable/teaching articles.
-  precision: 0.8
-  recall: 0.6
-  source_gold_set_date: '2026-07-28'
+  f1: 1.0
+  fire_rate: 19.2% (51/266 at t=0.56)
+  note: Measured at t_fire 0.56 against the literary-analysis gold rows, 13 of 13
+    for precision and recall. The gold set has only 18 articles, 5 of them
+    negative, so the figures are a weak estimate.
+  precision: 1.0
+  recall: 1.0
+  source_gold_set_date: '2026-12-23'
   t_asym: 0.6
   t_fire: 0.56
   t_strong: 0.7

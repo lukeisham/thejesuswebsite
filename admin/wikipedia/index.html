@@ -82,12 +82,31 @@
                     return;
                 }
 
-                articles.sort(function (a, b) {
+                // The id tie-break matches the ORDER BY of
+                // api/models/wikipedia.model.js, so the numbers match the
+                // public page.
+                function byStoredRank(a, b) {
                     return (
                         (a.wikipedia_article_rank_number || 0) -
-                        (b.wikipedia_article_rank_number || 0)
+                            (b.wikipedia_article_rank_number || 0) ||
+                        a.id - b.id
                     );
-                });
+                }
+
+                articles.sort(byStoredRank);
+
+                // Stores the list order as ranks 1..N. Drafts take a rank too,
+                // to keep their place; public numbers skip them.
+                function putRanks() {
+                    return Promise.all(
+                        articles.map(function (article, i) {
+                            article.wikipedia_article_rank_number = i + 1;
+                            return Admin.api.put("/wikipedia/" + article.id, {
+                                wikipedia_article_rank_number: i + 1,
+                            });
+                        }),
+                    );
+                }
 
                 var listEl = document.createElement("ul");
                 listEl.className = "rank-list";
@@ -108,6 +127,7 @@
 
                 function renderRows() {
                     listEl.innerHTML = "";
+                    var publicPosition = 0;
                     articles.forEach(function (article, idx) {
                         var row = document.createElement("li");
                         row.className = "rank-row draggable-row";
@@ -127,7 +147,14 @@
 
                         var pos = document.createElement("span");
                         pos.className = "rank-position";
-                        pos.textContent = idx + 1;
+                        // The number that the public page shows, so it
+                        // counts published articles only.
+                        if (article.published_draft) {
+                            publicPosition += 1;
+                            pos.textContent = publicPosition;
+                        } else {
+                            pos.appendChild(Admin.statusBadge(0));
+                        }
                         row.appendChild(pos);
 
                         var info = document.createElement("div");
@@ -187,9 +214,10 @@
 
                         row.appendChild(meta);
 
-                        row.appendChild(
-                            Admin.statusBadge(article.published_draft),
-                        );
+                        // A draft already has its mark in the number slot.
+                        if (article.published_draft) {
+                            row.appendChild(Admin.statusBadge(1));
+                        }
 
                         var editBtn = document.createElement("button");
                         editBtn.type = "button";
@@ -256,12 +284,7 @@
                     btnSave.textContent = "Saving…";
 
                     try {
-                        var promises = articles.map(function (article, i) {
-                            return Admin.api.put("/wikipedia/" + article.id, {
-                                wikipedia_article_rank_number: i + 1,
-                            });
-                        });
-                        await Promise.all(promises);
+                        await putRanks();
                         btnSave.textContent = "Order Saved ✓";
                         setTimeout(function () {
                             btnSave.textContent = "Save Order";
@@ -330,13 +353,8 @@
 
                         renderRows();
 
-                        var promises = articles.map(function (article, i) {
-                            return Admin.api.put("/wikipedia/" + article.id, {
-                                wikipedia_article_rank_number: i + 1,
-                            });
-                        });
                         try {
-                            await Promise.all(promises);
+                            await putRanks();
                         } catch (err) {
                             // window.showToast comes from admin-toasts.js. The
                             // rethrow lets AdminRanking log the cause.
@@ -497,8 +515,15 @@
                                             urlInput.value.trim() || undefined,
                                         wikipedia_article_latest_revision_date:
                                             dateInput.value || undefined,
+                                        // Stored ranks can have gaps, so
+                                        // the list length is not the end.
                                         wikipedia_article_rank_number:
-                                            articles.length + 1,
+                                            Math.max(
+                                                0,
+                                                ...articles.map(function (a) {
+                                                    return a.wikipedia_article_rank_number || 0;
+                                                }),
+                                            ) + 1,
                                         published_draft: publish ? 1 : 0,
                                     }),
                                 );
@@ -643,12 +668,7 @@
                         }
                     }
 
-                    articles.sort(function (a, b) {
-                        return (
-                            (a.wikipedia_article_rank_number || 0) -
-                            (b.wikipedia_article_rank_number || 0)
-                        );
-                    });
+                    articles.sort(byStoredRank);
                     renderRows();
                     // Keep the text when any line was skipped, so the editor can fix it.
                     if (skipped === 0) bulkTextarea.value = "";

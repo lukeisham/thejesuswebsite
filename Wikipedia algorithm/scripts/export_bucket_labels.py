@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 """Persistent driver for regenerating bucket-labels.json from the full corpus.
 
-Replaces the ad hoc Python snippet in README.md's "Export bucket labels"
-section. Builds articles from the now-complete fetch cache, initialises
-StoreManager, and calls export_batch() — this is the command used both for
-Tier 1 smoke tests and by any future operator regenerating the bucket labels.
+Builds articles from the fetch cache, initialises StoreManager, and calls
+export_batch(). Also serves as a smoke test of the export.
 
 Usage:
     python3 scripts/export_bucket_labels.py
 """
-
-from __future__ import annotations
 
 import logging
 import sys

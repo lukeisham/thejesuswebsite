@@ -95,18 +95,17 @@ STEP 0b — WEIGHT-TABLE CHANGE (run instead of the flow below when Luke changes
      (d) the vector-store threshold config file (`vector-family-thresholds.yaml`:
         `t_fire`, `t_strong`, `t_asym`, `t_sep`, and the Passion margin)
         for any vector-scored signal being changed;
-     (e) the gold-set label files (the acceptance criteria in `ALGORITHM_GUIDE_the_how.md` §11.4
+     (e) the gold-set label files (the acceptance criteria in `ALGORITHM_GUIDE_the_how.md` §2.2
         must be re-checked against the frozen labels before a rescore is trusted — a weight change
         does not require re-labelling, but the criteria must be re-verified);
      (f) the per-family vector-store index itself, if the change alters
         what the store should fire on (re-seeding/re-embedding, not
         just re-weighting).
      A change is not safe to `rescore` under until every applicable one of these six has moved.
-     Note: the vector classifier (`ALGORITHM_GUIDE_the_how.md` §3.1.1) is the sole paragraph-level
-     bucketing authority for the whole rubric — heading-based section bucketing is retired. It has
-     no per-signal detection logic to "move together" the way individual weights do — it is
-     calibrated once, separately, against its own gold set (§11.2), and any change to its behaviour
-     requires re-validating every placement-sensitive signal downstream, not just the classifier itself.
+     Note: the Jev paragraph labels (`ALGORITHM_GUIDE_the_how.md` §8.1) are the only paragraph-level
+     bucketing authority for the whole rubric — heading-based section bucketing is retired. The labels
+     have no per-signal detection logic to "move together" the way individual weights do. Any change to
+     them requires re-validating every placement-sensitive signal downstream.
   2. RUN `python3 "setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py" rescore`
      — this fully re-harvests and rescores EVERY currently-present article from scratch under the
      new rubric (it does not reuse old signals the way `add` does), so the whole list stays judged
@@ -170,8 +169,8 @@ STEP 4 — HARVEST, SCORE, MERGE, WRITE (deterministic — the script does this 
   rows with the existing already-scored rows (reusing their stored signals — never re-harvests what's
   already scored).
 
-  Before any signal is scored, the §3.1.1 vector classifier runs once per article and labels every
-  body paragraph data/close/interpretation/other; every other placement-sensitive signal reads
+  Before any signal is scored, every body paragraph has a data or interpretation label in
+  `bucket-labels.json` (`ALGORITHM_GUIDE_the_how.md` §8.1); every other placement-sensitive signal reads
   those labels rather than re-deriving them from headings. If the classifier fails its own
   acceptance gate for an article, that article's whole score is invalid, not just the split signal.
 

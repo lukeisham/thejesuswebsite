@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests for the Jev pilot scripts: parsing of both engines and the agreement maths."""
+"""Smoke tests for the Jev pilot scripts: parsing of both engines and the confidence bands."""
 import sys
 import unittest
 from pathlib import Path
@@ -67,18 +67,7 @@ class TestCorpusRows(unittest.TestCase):
         self.assertEqual(rows[0]["paragraph_index"], 0)
 
 
-class TestAgreementMaths(unittest.TestCase):
-    def test_kappa_is_one_for_identical_and_zero_for_chance(self):
-        same = ["data", "close", "interpretation", "data"]
-        self.assertEqual(jev_pilot_report.cohen_kappa(same, same), 1.0)
-        # Always "data" against a mixed list agrees by chance only.
-        mixed = ["data", "close", "data", "close"]
-        self.assertEqual(jev_pilot_report.cohen_kappa(["data"] * 4, mixed), 0.0)
-
-    def test_kappa_accepts_labels_outside_the_paragraph_set(self):
-        states = ["clear_split", "one_sided", "clear_split", "muddled"]
-        self.assertEqual(jev_pilot_report.cohen_kappa(states, states), 1.0)
-
+class TestConfidenceBands(unittest.TestCase):
     def test_accuracy_by_confidence_puts_each_record_in_one_band(self):
         records = [{"label": "data", "confidence": 0.5}, {"label": "close", "confidence": 0.99}]
         rows = jev_pilot_report.accuracy_by_confidence(["data", "data"], records)

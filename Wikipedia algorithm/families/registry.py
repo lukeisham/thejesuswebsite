@@ -5,7 +5,7 @@ Each family is addressable by name and returns a score dict.
 """
 
 import logging
-from typing import Callable, Optional
+from typing import Callable
 
 from . import (
     balanced_debate,
@@ -39,7 +39,7 @@ FAMILIES: dict[str, object] = {
     "gnostic-over-emphasis": gnostic_over_emphasis,
 }
 
-# Fallback signal keys — the old keyword-detector signal names to use
+# Fallback signal keys — the keyword-detector signal names to use
 # when a family's precision floor is not met.
 FALLBACK_SIGNAL_KEYS: dict[str, str] = {
     "balanced-debate": "balanced_debate",

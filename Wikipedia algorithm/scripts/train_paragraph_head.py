@@ -1,8 +1,7 @@
 """Train the paragraph head on the LLM-labelled corpus and test it held out.
 
-The head has two classes, data and interpretation (D-042). A "close" label in
-labels-corpus.json counts close as data here, as it
-does in the scorer.
+The head has two classes, data and interpretation, as have the Jev labels of
+labels-corpus.json that it learns from.
 
 Run from the "Wikipedia algorithm" directory:
 
@@ -24,15 +23,15 @@ Steps:
   3. Choose the regularisation, the class weighting, the interpretation
      intercept shift, and t_sep using cross-validation on the train split
      only. The choice maximises Cohen's kappa of the predicted tier state
-     against the gold tier state (D-036), not tier accuracy.
+     against the gold tier state, not tier accuracy: always guessing the most
+     common tier scores a high accuracy and a kappa of 0.
   4. Fit the head on the whole train split and measure it once on the test
      split.
   5. Write classifier/paragraph-head.json, paragraph-head-result.json, and
-     section D.6 of CLASSIFIER_DIAGNOSIS.md.
+     section D.6 of CLASSIFIER_EXPERIMENTS.md.
 
 The weights come from the train split only, so the test result stays
-honest. Training on the whole corpus is a later step, after the gate is
-decided.
+honest.
 """
 
 import argparse
@@ -50,7 +49,7 @@ if str(ALGO_DIR) not in sys.path:
     sys.path.insert(0, str(ALGO_DIR))
 
 from calibrate import (  # noqa: E402
-    DIAGNOSIS_DOC_PATH,
+    EXPERIMENTS_DOC_PATH,
     StoreManager,
     _load_fetch_cache,
     _title_split_fraction,
@@ -74,7 +73,7 @@ from scripts.head_training import (  # noqa: E402
     balanced_class_weights,
     fit_softmax_regression,
 )
-from scripts.jev_pilot_report import cohen_kappa  # noqa: E402
+from scripts.label_metrics import cohen_kappa  # noqa: E402
 
 logger = logging.getLogger("train-paragraph-head")
 
@@ -114,8 +113,8 @@ def build_articles(
     """Embed every labelled article.
 
     `labels_by_title` holds one label per fetched paragraph. It defaults to
-    the DeepSeek labels of labels-corpus.json; train_agreement_head.py passes
-    the Jev labels. The article's gold tier state comes from these labels.
+    labels-corpus.json; train_agreement_head.py passes the labels of the file
+    named on its command line. The article's gold tier state comes from them.
 
     Some articles have a different LLM label count than paragraph count.
     The labels of those articles cannot be matched to paragraphs by
@@ -209,6 +208,12 @@ def predicted_states(
     return [score_article(predicted[a.title], t_sep)["tier_state"] for a in articles]
 
 
+def tier_states(head: ParagraphHead, articles: list[Article], t_sep: float) -> list[str]:
+    """Tier state of each article when `head` labels its paragraphs."""
+    return predicted_states(
+        articles, {a.title: predict_article_labels(head, a) for a in articles}, t_sep)
+
+
 def tier_accuracy(
     articles: list[Article], predicted: dict[str, list[str]], t_sep: float,
 ) -> float:
@@ -220,7 +225,7 @@ def tier_accuracy(
 def tier_kappa(
     articles: list[Article], predicted: dict[str, list[str]], t_sep: float,
 ) -> float:
-    """Cohen's kappa between the predicted and the gold tier states (D-036)."""
+    """Cohen's kappa between the predicted and the gold tier states."""
     return cohen_kappa(
         predicted_states(articles, predicted, t_sep), [a.gold_state for a in articles])
 
@@ -253,8 +258,8 @@ def cross_validate(train: list[Article]) -> list[dict]:
     Each article is predicted by a head that never saw it, so the scores pool
     every article's out-of-fold prediction. The folds come from a hash of the
     title, so they do not depend on list order. Called on the train split it
-    picks settings for the head; train_agreement_head.py also calls it on all
-    articles for the pooled evaluation.
+    picks settings for the head; pooled_evaluation.py calls it on all
+    articles.
     """
     folds = fold_numbers(train)
     rows: list[dict] = []
@@ -292,7 +297,7 @@ def cross_validate(train: list[Article]) -> list[dict]:
 
 
 def choose_config(cv_rows: list[dict], forced_offset: float | None = None) -> dict:
-    """Pick the highest CV kappa (D-036).
+    """Pick the highest CV kappa.
 
     Ties go to the smaller interpretation shift, then to the lower t_sep
     (the value already in classifier/config.py). When `forced_offset` is
@@ -407,7 +412,7 @@ def write_weights(head: ParagraphHead, chosen: dict, result: dict) -> None:
 
 
 def build_d6_section(result: dict) -> str:
-    """Build section D.6 of CLASSIFIER_DIAGNOSIS.md (header included)."""
+    """Build section D.6 of CLASSIFIER_EXPERIMENTS.md (header included)."""
     para = result["test_paragraph_metrics"]
     base = result.get("baseline")
     rows = "\n".join(
@@ -488,16 +493,16 @@ a separate decision.
 
 def update_diagnosis(result: dict) -> None:
     """Write or replace section D.6 right after section D.5."""
-    if not DIAGNOSIS_DOC_PATH.exists():
-        logger.warning("%s not found — cannot write §D.6.", DIAGNOSIS_DOC_PATH)
+    if not EXPERIMENTS_DOC_PATH.exists():
+        logger.warning("%s not found — cannot write §D.6.", EXPERIMENTS_DOC_PATH)
         return
-    content = DIAGNOSIS_DOC_PATH.read_text(encoding="utf-8")
+    content = EXPERIMENTS_DOC_PATH.read_text(encoding="utf-8")
     content = upsert_section(
         content, DIAGNOSIS_D6_HEADER, build_d6_section(result),
         insert_after=DIAGNOSIS_D5_HEADER,
     )
-    DIAGNOSIS_DOC_PATH.write_text(content, encoding="utf-8")
-    logger.info("Updated %s with §D.6", DIAGNOSIS_DOC_PATH)
+    EXPERIMENTS_DOC_PATH.write_text(content, encoding="utf-8")
+    logger.info("Updated %s with §D.6", EXPERIMENTS_DOC_PATH)
 
 
 def parse_args() -> argparse.Namespace:

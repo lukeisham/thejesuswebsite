@@ -19,6 +19,7 @@ from pathlib import Path
 
 from calibrate import (
     DIAGNOSIS_DOC_PATH,
+    EXPERIMENTS_DOC_PATH,
     TIER_CONTRIBUTION,
     StoreManager,
     _load_fetch_cache,
@@ -26,6 +27,7 @@ from calibrate import (
     calibrate_with_held_out,
     precompute_classifications,
 )
+from classifier.config import SCORING_RULE
 from classifier.llm_labels import load_llm_corpus
 from classifier.scorer import score_article
 from scripts.doc_sections import upsert_section
@@ -38,10 +40,9 @@ logger = logging.getLogger("calibrate-held-out")
 
 RESULT_PATH = Path(__file__).resolve().parent / "held-out-calibration-result.json"
 
-# Uses the scoring_rule/separation_mode that the four-way bake-off picked
-# (CLASSIFIER_DIAGNOSIS.md §D.4 and classifier/config.py). This run validates
-# thresholds, not the choice of rule, so the bake-off is not re-run.
-SCORING_RULE = "centroid"
+# This run validates thresholds, not the choice of rule, so the bake-off is not
+# re-run: the scoring rule comes from classifier/config.py, and the separation
+# mode is the bake-off's pick (CLASSIFIER_EXPERIMENTS.md §D.4).
 SEPARATION_MODE = "adjacency"
 
 # Mirrors calibrate_with_held_out()'s own "< 20 articles" skip contract.
@@ -49,10 +50,10 @@ MIN_LABELLED_ARTICLES = 20
 
 DIAGNOSIS_D5_HEADER = "## D.5 — Held-out validation (LLM-labelled corpus)"
 DIAGNOSIS_A4_ANCHOR = (
-    "the reported tier accuracy (see §D.4) is an in-sample optimum, and the "
+    "the reported tier accuracy (see `CLASSIFIER_EXPERIMENTS.md` §D.4) is an in-sample optimum, and the "
     "true out-of-sample accuracy could be lower."
 )
-DIAGNOSIS_A4_POINTER = " See §D.5 for the honest out-of-sample estimate against the LLM-labelled corpus."
+DIAGNOSIS_A4_POINTER = " See `CLASSIFIER_EXPERIMENTS.md` §D.5 for the honest out-of-sample estimate against the LLM-labelled corpus."
 
 
 def build_held_out_records(
@@ -80,7 +81,7 @@ def build_held_out_records(
 
 
 def _build_diagnosis_section(result: dict, ci_lower: float, ci_upper: float) -> str:
-    """Build the body of CLASSIFIER_DIAGNOSIS.md's '## D.5' section (header
+    """Build the body of CLASSIFIER_EXPERIMENTS.md's '## D.5' section (header
     included) for the current held-out run. Pure string-building —
     update_diagnosis_held_out() is responsible for actually writing it."""
     best = result["best_config"]
@@ -133,38 +134,37 @@ report.
 
 
 def update_diagnosis_held_out(result: dict, ci_lower: float, ci_upper: float) -> None:
-    """Idempotently write/replace '## D.5' in CLASSIFIER_DIAGNOSIS.md
-    (immediately after '## D.4') and extend §A.4's closing sentence to
-    point at it, mirroring calibrate.py's update_diagnosis_bakeoff()."""
-    diag_path = DIAGNOSIS_DOC_PATH
-    if not diag_path.exists():
-        logger.warning("%s not found — cannot write §D.5.", diag_path)
-        return
+    """Write '## D.5' in CLASSIFIER_EXPERIMENTS.md (immediately after '## D.4')
+    and point CLASSIFIER_DIAGNOSIS.md §A.4's closing sentence at it."""
+    for path in (EXPERIMENTS_DOC_PATH, DIAGNOSIS_DOC_PATH):
+        if not path.exists():
+            logger.warning("%s not found — cannot write §D.5.", path)
+            return
 
-    with open(diag_path, "r", encoding="utf-8") as fh:
-        content = fh.read()
-
+    content = EXPERIMENTS_DOC_PATH.read_text(encoding="utf-8")
     body = _build_diagnosis_section(result, ci_lower, ci_upper)
     content = upsert_section(
         content, DIAGNOSIS_D5_HEADER, body,
         insert_after="## D.4 — Four-way bake-off results",
     )
 
-    if DIAGNOSIS_A4_ANCHOR in content and DIAGNOSIS_A4_POINTER not in content:
-        content = content.replace(
-            DIAGNOSIS_A4_ANCHOR, DIAGNOSIS_A4_ANCHOR + DIAGNOSIS_A4_POINTER,
-        )
-    elif DIAGNOSIS_A4_ANCHOR not in content:
+    EXPERIMENTS_DOC_PATH.write_text(content, encoding="utf-8")
+    logger.info("Updated %s with §D.5 held-out results", EXPERIMENTS_DOC_PATH)
+
+    diagnosis = DIAGNOSIS_DOC_PATH.read_text(encoding="utf-8")
+    if DIAGNOSIS_A4_ANCHOR not in diagnosis:
         logger.warning(
             "Could not find §A.4's closing sentence anchor in %s — leaving "
             "it untouched. This usually means the doc's wording changed and "
             "this anchor needs updating.",
-            diag_path,
+            DIAGNOSIS_DOC_PATH,
         )
-
-    with open(diag_path, "w", encoding="utf-8") as fh:
-        fh.write(content)
-    logger.info("Updated %s with §D.5 held-out results", diag_path)
+    elif DIAGNOSIS_A4_POINTER not in diagnosis:
+        DIAGNOSIS_DOC_PATH.write_text(
+            diagnosis.replace(
+                DIAGNOSIS_A4_ANCHOR, DIAGNOSIS_A4_ANCHOR + DIAGNOSIS_A4_POINTER),
+            encoding="utf-8",
+        )
 
 
 def main() -> None:

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Smoke tests for train_agreement_head: the label rules and the Jev label grouping."""
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -82,6 +85,17 @@ class TestTrainingArticles(unittest.TestCase):
         (prepared,) = agreement.training_articles(
             [make_article("A", n=2)], {}, {"A": ["data"]}, "deepseek")
         self.assertFalse(prepared.aligned)
+
+
+class TestDeepseekLabelsRequired(unittest.TestCase):
+    def test_a_rule_that_reads_deepseek_stops_without_its_labels(self):
+        for rule in ("agreement", "deepseek"):
+            argv = ["train_agreement_head.py", "--jev-labels", "unused", "--label-rule", rule]
+            stderr = io.StringIO()
+            with patch.object(sys, "argv", argv), contextlib.redirect_stderr(stderr), \
+                    self.assertRaises(SystemExit):
+                agreement.main()
+            self.assertIn("needs --deepseek-labels", stderr.getvalue())
 
 
 class TestFoldNumbers(unittest.TestCase):

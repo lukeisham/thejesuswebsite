@@ -51,7 +51,7 @@
 }
 
 .rank-position {
-    width: var(--space-xl);
+    width: var(--space-2xl);
     font-weight: var(--admin-font-weight-semibold);
     text-align: center;
     flex-shrink: 0;

@@ -4,19 +4,20 @@ generators.
 
 Several scripts write into the same target files (CLASSIFIER_DIAGNOSIS.md is
 touched by scripts/diagnose_separation.py, scripts/diagnose_register_gate.py,
-and calibrate.py's update_diagnosis_bakeoff()). Each generator must replace
+and calibrate.py's paragraph-level evaluation). Each generator must replace
 only the section(s) it owns and leave everything else byte-for-byte
 untouched, including on repeated reruns (no duplication, no data loss).
 
 A "section" here is a top-level markdown header line (`^## ...$`) plus
 everything up to (not including) the next top-level header or EOF. The
-preamble (everything before the first `## ` header) is handled separately
-via `upsert_preamble()`.
+preamble (everything before the first `## ` header) is shared with hand-written
+text, so `upsert_preamble()` rewrites only the generator's `**Name:**` lines.
 """
 
 import re
 
 _TOP_HEADER_RE = re.compile(r"^## .*$", re.MULTILINE)
+_FIELD_RE = re.compile(r"^\*\*[^*\n]+:\*\*.*$", re.MULTILINE)
 
 
 def _find_section_span(text: str, header: str) -> tuple[int, int] | None:
@@ -67,11 +68,23 @@ def upsert_section(text: str, header: str, body: str, insert_after: str | None =
 
 
 def upsert_preamble(text: str, preamble: str) -> str:
-    """Replace everything before the first top-level '## ' header with
-    `preamble`. If there is no top-level header yet, the whole document
-    is replaced by `preamble`.
+    """Bring the `**Name:** value` lines of `preamble` into the text above the
+    first top-level '## ' header, and keep everything else written there.
+
+    A document with nothing above its sections gets `preamble` whole.
     """
     m = _TOP_HEADER_RE.search(text)
-    if m is None:
-        return preamble
-    return preamble + text[m.start():]
+    split = m.start() if m else len(text)
+    head, sections = text[:split], text[split:]
+    if not head.strip():
+        return preamble + sections
+
+    for field in _FIELD_RE.findall(preamble):
+        label = field[: field.index(":**") + 3]
+        head, found = re.subn(
+            r"^" + re.escape(label) + r".*$", lambda _: field, head,
+            count=1, flags=re.MULTILINE,
+        )
+        if not found:
+            head = head.rstrip("\n") + "\n" + field + "\n\n"
+    return head + sections

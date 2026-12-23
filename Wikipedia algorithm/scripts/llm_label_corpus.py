@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Label every body paragraph of all ~255 Wikipedia articles using an LLM.
+"""Label every body paragraph of all ~255 Wikipedia articles with DeepSeek, for comparison.
 
 Uses the classifier's own paragraph segmentation (via .calibrate-fetch-cache.json)
 to close the alignment gap. DeepSeek has no batch API (unlike Anthropic's
@@ -17,17 +17,15 @@ Usage:
 
     # Step 2: Run all requests concurrently and save results.
     python3 scripts/llm_label_corpus.py --run labels-requests.jsonl \\
-        --output labels-corpus.json
+        --output labels-corpus-deepseek.json
 
     # Step 3: Check staleness (compare content hashes).
-    python3 scripts/llm_label_corpus.py --stale labels-corpus.json
+    python3 scripts/llm_label_corpus.py --stale labels-corpus-deepseek.json
 
 Requires:
     pip install openai   (DeepSeek's API is OpenAI-compatible)
     DEEPSEEK_API_KEY environment variable set.
 """
-
-from __future__ import annotations
 
 import argparse
 import csv
@@ -38,12 +36,13 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Optional
 
 ALGO_DIR = Path(__file__).resolve().parent.parent
 FETCH_CACHE_PATH = ALGO_DIR / ".calibrate-fetch-cache.json"
 ARTICLES_CSV_PATH = ALGO_DIR / "Wikipedia Articles.csv"
-DEFAULT_OUTPUT = ALGO_DIR / "labels-corpus.json"
+# DeepSeek is a comparison labeller only, so its default output must not replace
+# labels-corpus.json, which classifier/llm_labels.py reads.
+DEFAULT_OUTPUT = ALGO_DIR / "labels-corpus-deepseek.json"
 
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 
@@ -57,7 +56,7 @@ MODEL_PRICING = {
 # llm_label_validate.py cannot drift apart (llm_prompts.py).
 if str(ALGO_DIR) not in sys.path:
     sys.path.insert(0, str(ALGO_DIR))
-from scripts.llm_prompts import SYSTEM_PROMPT, RUBRIC
+from scripts.llm_prompts import PROMPT_VERSION, SYSTEM_PROMPT, RUBRIC
 
 
 # Max paragraphs per request (~500 tokens each, well under context limits).
@@ -85,7 +84,11 @@ def load_corpus_titles() -> list[dict]:
         print(f"ERROR: {ARTICLES_CSV_PATH} not found.", file=sys.stderr)
         sys.exit(1)
     with open(ARTICLES_CSV_PATH, encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+        rows = list(csv.DictReader(fh))
+    # rank_engine.py's to_output_title() writes each comma as " -" in this CSV. The
+    # title is the key of the fetch cache and the label files, and rank_engine.py
+    # looks those up by the real title, so a title left encoded is never scored.
+    return [{**row, "title": row["title"].replace(" -", ",")} for row in rows]
 
 
 def ensure_full_corpus_cached() -> dict:
@@ -114,7 +117,7 @@ def ensure_full_corpus_cached() -> dict:
         except (OSError, json.JSONDecodeError) as exc:
             print(f"  ERROR fetching {title!r}: {exc}", file=sys.stderr)
             continue
-        time.sleep(8.0)  # be polite to Wikipedia's API — 0.5s and 2s both tripped 429s in testing
+        time.sleep(8.0)  # be polite to Wikipedia's API — 0.5s and 2s both trip 429s
         if i % 20 == 0 or i == len(missing):
             print(f"  ... {i}/{len(missing)} fetched")
             with open(FETCH_CACHE_PATH, "w", encoding="utf-8") as fh:
@@ -135,7 +138,7 @@ def prepare_requests(model_id: str, output_path: Path) -> dict:
     """Build a JSONL request file from the fetch cache.
 
     Each line is one request: one article's paragraphs (split into chunks
-    if needed) labelled with the three-tier rubric. Fetches any corpus
+    if needed) labelled with the rubric in llm_prompts.py. Fetches any corpus
     articles not yet cached before building requests.
 
     Returns summary stats for recording.
@@ -163,7 +166,7 @@ def prepare_requests(model_id: str, output_path: Path) -> dict:
 
                 # max_tokens=16000: deepseek-v4-flash is a reasoning model whose hidden
                 # reasoning_content consumes the same budget as the visible JSON answer.
-                # 4096 was measured to truncate mid-reasoning on ~100-paragraph chunks,
+                # 4096 truncates mid-reasoning on ~100-paragraph chunks,
                 # producing empty/short label arrays with finish_reason="length".
                 custom_id = f"{title}::chunk{chunk_idx // MAX_PARAGRAPHS_PER_REQUEST}"
                 request = {
@@ -202,8 +205,8 @@ def _run_one_request(client, request: dict) -> dict:
 
     Retries when the response's label count doesn't match the paragraph
     count sent (empty/malformed JSON, or the model dropping paragraphs),
-    not just on hard exceptions — an early corpus run found 44 articles
-    with 0 labels because only exception-based retry existed.
+    not just on hard exceptions — those responses raise nothing, and would
+    otherwise leave an article with no labels.
     """
     import openai
 
@@ -259,7 +262,7 @@ def run_requests(
     output_path: Path,
     model_id: str,
     concurrency: int,
-    stats: Optional[dict] = None,
+    stats: dict | None = None,
 ) -> None:
     """Execute all requests concurrently and save results to output_path."""
     try:
@@ -329,7 +332,7 @@ def run_requests(
 
     output = {
         "model_id": model_id,
-        "prompt_version": "v1",
+        "prompt_version": PROMPT_VERSION,
         "stats": {
             "articles_labelled": len(articles),
             "total_paragraphs": sum(len(a["labels"]) for a in articles.values()),

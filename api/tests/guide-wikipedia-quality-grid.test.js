@@ -334,3 +334,23 @@ describe(`${GUIDE} row 10: scored_at reaches the page`, () => {
     find(SCRIPT, code(SCRIPT), /\.scored_at\b/, 10, "read of scored_at");
   });
 });
+
+// ── Row 11: one number in the admin and on the public page ────────────────────
+
+describe(`${GUIDE} row 11: admin and public lists share one order`, () => {
+  test("both model lists order by rank, then id", () => {
+    const model = code(MODEL);
+    const orders = [...model.matchAll(/ORDER BY ([^']+)'/g)];
+    assert.equal(orders.length, 2, `${MODEL}:1 should have two ordered lists. ${rule(11)}`);
+    const wrong = orders
+      .filter((m) => m[1] !== "wikipedia_article_rank_number ASC, id ASC")
+      .map((m) => at(MODEL, model, m));
+    assert.deepEqual(wrong, [], `A list has another order. ${rule(11)}`);
+  });
+
+  test("the admin page sorts by rank then id, and numbers published rows", () => {
+    const page = code(ADMIN_PAGE);
+    find(ADMIN_PAGE, page, /function byStoredRank\b[\s\S]*?a\.id - b\.id/, 11, "rank then id sort");
+    find(ADMIN_PAGE, page, /if \(article\.published_draft\) \{\s*publicPosition \+= 1;/, 11, "published-only count");
+  });
+});

@@ -1,7 +1,7 @@
 // Wikipedia quality grid tests — uses node:test + node:assert.
 // wikipedia.js reads the DOM at import time, so most of its logic is mirrored
 // here (TEST-9). The last block imports the real module over a fake DOM
-// (TEST-8) to check the title link and the copy button.
+// (TEST-8) to check paging, the title link and the copy button.
 //
 // Run with: node --test frontend/assets/js/wikipedia.test.js
 
@@ -260,16 +260,29 @@ describe("buildClipboardText: §6 format", () => {
 describe("wikipedia.js page script", () => {
   const listeners = {};
   const cards = [];
+  const requested = [];
+  const endOfList = fakeElement();
+  const revisedLine = fakeElement();
+  let scrollToSentinel;
+  let cardTarget = 20;
   let finishRender;
-  const rendered = new Promise((resolve) => { finishRender = resolve; });
+  let rendered = new Promise((resolve) => { finishRender = resolve; });
   const saved = {};
+
+  // 21 articles: one full page, then a page of one.
+  const articles = Array.from({ length: 21 }, (_, i) => ({
+    id: i + 1,
+    wikipedia_article_title: `Article ${i + 1}`,
+    wikipedia_article_url: i === 0 ? "javascript:alert(1)" : "https://example.org/a",
+    scored_at: i === 20 ? "2030-01-01 12:00:00" : "2030-03-05 12:00:00",
+  }));
 
   function fakeElement() {
     return { hidden: false, textContent: "", addEventListener() {}, setAttribute() {} };
   }
 
   before(async () => {
-    for (const name of ["document", "Element", "fetch"]) saved[name] = globalThis[name];
+    for (const name of ["document", "Element", "fetch", "IntersectionObserver"]) saved[name] = globalThis[name];
 
     class Element {
       addEventListener(type, listener) { (listeners[type] ??= []).push(listener); }
@@ -278,7 +291,7 @@ describe("wikipedia.js page script", () => {
     }
     const list = {
       querySelectorAll: () => cards,
-      appendChild(li) { cards.push(li); finishRender(); },
+      appendChild(li) { cards.push(li); if (cards.length === cardTarget) finishRender(); },
     };
     globalThis.Element = Element;
     globalThis.document = {
@@ -289,23 +302,55 @@ describe("wikipedia.js page script", () => {
         if (id === "agent-data") {
           return { textContent: JSON.stringify({ article: "A", net_score: 0, max_possible: 0, signals: [] }) };
         }
-        return id === "scroll-sentinel" ? null : fakeElement();
+        if (id === "end-of-list") return endOfList;
+        if (id === "wikipedia-revised-line") return revisedLine;
+        return fakeElement();
       },
       createElement: () => ({ setAttribute() {}, innerHTML: "" }),
     };
-    globalThis.fetch = async () => ({
-      ok: true,
-      status: 200,
-      json: async () => [
-        { id: 1, wikipedia_article_title: "Bad", wikipedia_article_url: "javascript:alert(1)" },
-      ],
-    });
+    globalThis.IntersectionObserver = class {
+      constructor(callback) { scrollToSentinel = () => callback([{ isIntersecting: true }]); }
+      observe() {}
+    };
+    globalThis.fetch = async (url) => {
+      requested.push(url);
+      const query = new URL(url, "http://localhost").searchParams;
+      const page = Number(query.get("page"));
+      const limit = Number(query.get("limit"));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          items: articles.slice((page - 1) * limit, page * limit),
+          total: articles.length,
+          page,
+          limit,
+          totalPages: Math.ceil(articles.length / limit),
+        }),
+      };
+    };
 
     await import(`file://${__dirname}/wikipedia.js`);
     await rendered;
   });
 
   after(() => Object.assign(globalThis, saved));
+
+  test("each scroll asks for one page, and `total` ends the list", async () => {
+    assert.equal(requested.length, 1);
+    assert.equal(endOfList.textContent, "");
+
+    cardTarget = 21;
+    rendered = new Promise((resolve) => { finishRender = resolve; });
+    scrollToSentinel();
+    await rendered;
+    scrollToSentinel();
+
+    assert.deepEqual(requested, ["/api/wikipedia?page=1&limit=20", "/api/wikipedia?page=2&limit=20"]);
+    assert.match(String(cards[20].innerHTML), /rank-number">21</);
+    assert.equal(endOfList.textContent, "All 21 articles loaded");
+    assert.equal(revisedLine.textContent, "Scores last updated: 5 March 2030");
+  });
 
   test("a javascript: article URL does not reach the href", () => {
     const markup = String(cards[0].innerHTML);

@@ -23,15 +23,9 @@ class TestGateCandidates(unittest.TestCase):
 
     def test_perfect_prediction_scores_one(self):
         gold = ["clear_split", "one_sided", "muddled"]
-        self.assertEqual(gate_metrics.macro_f1(gold, gold), 1.0)
         metrics = gate_metrics.gate_candidates(gold * 5, gold * 5)
         self.assertEqual(metrics["kappa"], 1.0)
         self.assertEqual(metrics["minority_recall"], 1.0)
-
-    def test_per_label_recall_counts_each_gold_label(self):
-        recall = gate_metrics.per_label_recall(
-            ["a", "a", "b", "b"], ["a", "b", "b", "b"])
-        self.assertEqual(recall, {"a": 0.5, "b": 1.0})
 
     def test_interval_brackets_the_point_estimate(self):
         gold = ["clear_split"] * 30 + ["muddled"] * 10

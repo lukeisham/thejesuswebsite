@@ -8,7 +8,6 @@
  * copy-results button, and an invisible agent-readable JSON block describing
  * the exact scoring behind the grid. The class names built here must exist in
  * wikipedia-quality-grid.css; see setup/ARCHITECTURE/wikipedia-quality-grid.md.
- * This file wins a disagreement with setup/ARCHITECTURE/wikipedia-quality-grid.md.
  *
  * @module wikipedia
  */
@@ -49,7 +48,7 @@ const SOURCE_LINE = 'Source: thejesuswebsite.org/debate/wikipedia';
 let currentPage = 1;
 let hasMore = true;
 let isLoading = false;
-let allItems = [];
+let latestScoredMs = null;
 let observer = null;
 let retryTeardown = null;
 let copyTeardown = null;
@@ -83,37 +82,50 @@ function hideAllStates() {
 
 /**
  * Shows when scores were most recently (re-)imported, as one page-level line.
- * This is the newest `scored_at` (last scoring-import time) across the
- * dataset — it has nothing to do with the Wikipedia articles' own revision
- * dates. Stays hidden if no article has a valid date (JS-2).
+ * This is the newest `scored_at` (last scoring-import time) — it has nothing to
+ * do with the Wikipedia articles' own revision dates. Only one page of the list
+ * arrives at a time, so the newest time is carried across calls. The first page
+ * already holds the right date because
+ * api/scripts/import-wikipedia-scoring.js stamps every row it keeps in one run.
+ * Stays hidden if no article has a valid date (JS-2).
  */
 function updateRevisedLine(items) {
-  if (!$revisedLine || !Array.isArray(items)) return;
+  if (!$revisedLine) return;
 
   const validDates = items
     .map((item) => item.scored_at && Date.parse(item.scored_at))
     .filter((parsed) => !Number.isNaN(parsed) && parsed);
 
-  if (validDates.length === 0) {
+  if (validDates.length > 0) latestScoredMs = Math.max(latestScoredMs ?? 0, ...validDates);
+
+  if (latestScoredMs === null) {
     $revisedLine.hidden = true;
     return;
   }
 
-  const latestMs = Math.max(...validDates);
-
-  const dateStr = new Date(latestMs).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+  const dateStr = new Date(latestScoredMs).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
   $revisedLine.textContent = `Scores last updated: ${dateStr}`;
   $revisedLine.hidden = false;
 }
 
 // ─── Data fetching ───────────────────────────────────────────────────────────
 
+function showEnd(total) {
+  hasMore = false;
+  $sentinel && ($sentinel.hidden = true);
+  showState('end');
+  if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
+}
+
+// The page and limit parameters make the API answer with one page inside
+// { items, total, totalPages } instead of the flat list (paginate() in
+// api/models/model-helpers.js). Rank order across pages is the server's.
 async function loadPage() {
   if (isLoading || !hasMore) return;
   isLoading = true;
   showState('loading');
 
-  const { data, error } = await getWikipediaArticles();
+  const { data, error } = await getWikipediaArticles({ page: currentPage, limit: PAGE_SIZE });
 
   isLoading = false;
 
@@ -123,42 +135,19 @@ async function loadPage() {
     return;
   }
 
-  updateRevisedLine(data);
+  const { items, total, totalPages } = data;
 
-  if (!data || data.length === 0) {
-    if (allItems.length === 0) {
-      showState('empty');
-    } else {
-      hasMore = false;
-      $sentinel && ($sentinel.hidden = true);
-      showState('end');
-      const total = allItems.length;
-      if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
-    }
+  updateRevisedLine(items);
+
+  if (total === 0) {
+    showState('empty');
     return;
   }
 
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = data.slice(start, start + PAGE_SIZE);
+  renderArticles(items);
 
-  if (pageItems.length === 0) {
-    hasMore = false;
-    $sentinel && ($sentinel.hidden = true);
-    showState('end');
-    const total = allItems.length;
-    if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
-    return;
-  }
-
-  allItems = [...allItems, ...pageItems];
-  renderArticles(pageItems);
-
-  if (pageItems.length < PAGE_SIZE || start + pageItems.length >= data.length) {
-    hasMore = false;
-    $sentinel && ($sentinel.hidden = true);
-    showState('end');
-    const total = allItems.length;
-    if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
+  if (currentPage >= totalPages) {
+    showEnd(total);
   } else {
     currentPage++;
     hideAllStates();
@@ -517,7 +506,7 @@ function bindRetry() {
   retryTeardown = delegate(document.body, `#${RETRY_ID}`, 'click', () => {
     currentPage = 1;
     hasMore = true;
-    allItems = [];
+    latestScoredMs = null;
     if ($list) $list.innerHTML = '';
     hideAllStates();
     $sentinel && ($sentinel.hidden = false);

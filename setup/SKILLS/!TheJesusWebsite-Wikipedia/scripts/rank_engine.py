@@ -93,7 +93,7 @@ def load_bucket_labels() -> dict:
     if not BUCKET_LABELS_JSON.exists():
         raise FileNotFoundError(
             f"bucket-labels.json not found at {BUCKET_LABELS_JSON} — the "
-            "section classifier must be run before scoring/ranking (§11.4 "
+            "section classifier must be run before scoring/ranking (§2.2 "
             "criterion 1: blocking for everything else)."
         )
     with open(BUCKET_LABELS_JSON, encoding="utf-8") as f:
@@ -106,7 +106,7 @@ def load_bucket_labels() -> dict:
 def load_vector_family_scores() -> dict:
     """Family-scorer output — one contribution per article per vector
     family, keyed by article id. A family absent from an article's record
-    means that family fell back to its dormant keyword detector (§11.4) —
+    means that family fell back to its dormant keyword detector (§2.2) —
     the caller, not this loader, resolves that fallback. Fails loudly if
     the file is missing or malformed."""
     if not VECTOR_FAMILY_SCORES_JSON.exists():
@@ -133,7 +133,7 @@ def merge_upstream_signals(
     entire-file-absent case. A missing per-family entry in vector-family-scores.json
     means that family fell back to its dormant keyword detector — `sig`'s existing
     keyword-derived fields are left untouched in that case, which is exactly the
-    dormant-fallback path (§11.4).
+    dormant-fallback path (§2.2).
 
     `bucket_labels`/`family_scores` may each be None — the file-absence case,
     handled by the caller as the documented pending state rather than an
@@ -370,7 +370,7 @@ def vec(sig: dict, signal_key: str, fallback: float) -> float:
     """Read a vector-family contribution merged onto `sig` by
     merge_upstream_signals() (as `__vector_<signal_key>`); fall back to the
     dormant keyword-detector value when the family hasn't shipped or its
-    precision floor wasn't met for this article (§11.4)."""
+    precision floor wasn't met for this article (§2.2)."""
     v = sig.get(f"__vector_{signal_key}")
     return v if v is not None else fallback
 
@@ -383,8 +383,8 @@ def net_score_from_signals(sig: dict) -> float:
     # Row 2: Bible verse citations — +3 per, capped +12
     s += min(sig["verseCount"], 4) * 3
 
-    # Row 3: Data/interpretation split — vector (§3.1.1). No dormant fallback exists
-    # for this signal (the classifier has no fallback — §11.4); "unclassifiable" scores 0.
+    # Row 3: Data/interpretation split — vector (§8.1). No dormant fallback exists
+    # for this signal (the classifier has no fallback — §2.2); "unclassifiable" scores 0.
     # Weight values mirror classifier/config.py (source of truth) — see TIER_CLEAR/TIER_MUDDLED.
     tier = sig.get("dataInterpTier", "unclassifiable")
     s += {"clear_split": 10, "muddled": -5, "one_sided": 0}.get(tier, 0)
@@ -442,7 +442,7 @@ def net_score_from_signals(sig: dict) -> float:
     # Row 6: Ante-Nicene authors — +2 per, capped +6
     s += min(sig.get("anteNiceneCount", 0), 3) * 2
 
-    # Row 16: Gnostic over-emphasis — vector (§3.1.10), -2/-4 tiered. Dormant fallback
+    # Row 16: Gnostic over-emphasis — vector (§2.8), -2/-4 tiered. Dormant fallback
     # reads the boolean gnostic_quoted hit conservatively as the -2 "contextualised"
     # tier. Paragraph placement was considered but deferred: (a) the vector path is
     # the intended long-term mechanism for this signal and (b) the fallback is already
@@ -1080,7 +1080,7 @@ EXPORT_REPO_JSON = _REPO_ROOT / "database" / "scoring-export.json"
 # §9 of ALGORITHM_GUIDE_the_how.md.
 SIGNAL_DICTIONARY = {
     "bible_verses":        {"label": "Bible verses cited", "weight": "+3 per, capped +12", "caveat": None},
-    "data_interp_split": {"label": "Data/interpretation section split", "weight": "+10 clear split / -5 muddled / 0 one-sided / 0 unclassifiable", "caveat": "vector-classified (§3.1.1); no keyword fallback"},
+    "data_interp_split": {"label": "Data/interpretation section split", "weight": "+10 clear split / -5 muddled / 0 one-sided / 0 unclassifiable", "caveat": "vector-classified (§8.1); no keyword fallback"},
     "manuscripts":         {"label": "Named manuscripts", "weight": "+2 per, capped +6; +8 flat for teachings/books of the Bible", "caveat": "fixed list; generic mention counts as 1"},
     "ante_nicene":         {"label": "Ante-Nicene authors", "weight": "+2 per, capped +6", "caveat": None},
     "arch_site":           {"label": "Archaeological site/artefact", "weight": "+2 flat; +8 for location articles", "caveat": "absorbs the old location bonus"},
@@ -1092,7 +1092,7 @@ SIGNAL_DICTIONARY = {
     "ancient_historians":  {"label": "Non-Christian ancient historians", "weight": "+2 per, capped +6; capped +3 for parables", "caveat": "8-name list incl. Mara bar Serapion, Lucian, Celsus, Phlegon"},
     "wiki_quality":        {"label": "Wikipedia Good/Featured Article", "weight": "+1 flat", "caveat": None},
     "confessional_balance": {"label": "Confessional balance", "weight": "0 / -1 / -3 conditional", "caveat": "vector-classified; dormant keyword fallback now reaches the -3 tier via paragraph placement (2026-07-31)"},
-    "gnostic_over_emphasis": {"label": "Gnostic over-emphasis", "weight": "-2 contextualised / -4 privileged", "caveat": "vector-classified (§3.1.10); dormant keyword fallback reads as the -2 tier"},
+    "gnostic_over_emphasis": {"label": "Gnostic over-emphasis", "weight": "-2 contextualised / -4 privileged", "caveat": "vector-classified (§2.8); dormant keyword fallback reads as the -2 tier"},
     "jesus_seminar":       {"label": "Jesus Seminar citations", "weight": "-3 per, capped -6; x2 in data/close sections, x0.5 if interpretation-only; further -2 if balanced debate scored 0", "caveat": "vector-classified; dormant fallback now computes placement from paragraph labels (2026-07-31)"},
     "ot_nt_criticism":     {"label": "OT-NT continuity criticism", "weight": "-3 per distinct pattern, capped -6", "caveat": "vector-classified; dormant fallback now excludes hits in data/close paragraphs (2026-07-31)"},
     "supernatural_criticism": {"label": "Supernatural-worldview criticism", "weight": "-2 per, capped -8", "caveat": "vector-classified; Miracle- and Passion-scoped; dormant fallback now excludes hits in data/close paragraphs (2026-07-31)"},

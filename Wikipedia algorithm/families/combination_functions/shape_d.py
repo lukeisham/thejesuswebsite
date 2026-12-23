@@ -1,24 +1,23 @@
-"""Shape D — Tiered presence (§3.4.1).
+"""Shape D — Tiered presence.
 
 Store fires or not; tier chosen by category flags or store strength + placement.
 Handles the 7-dimension system's two-stage splits.
 
-Designated by ALGORITHM_GUIDE_the_how.md §2.8 for literary-analysis (row 10),
+Designated by ALGORITHM_GUIDE_the_how.md for literary-analysis (row 10),
 Gnostic over-emphasis (row 16), anti-supernatural (row 22) and
 secular-materialist (row 23). shape_d_tiered is wired into literary-analysis;
 shape_d_boolean is spec-scaffolding — no family imports it yet, so it is kept
-so the designed shape stays available for the refactor.
+so the designed shape stays available.
 """
 
-from typing import Optional
 
 
 def shape_d_tiered(
     store_fires: bool,
     tier_weights: dict[str, int],
-    selected_tier: Optional[str] = None,
-    category_flags: Optional[dict[str, bool]] = None,
-    tier_by_category: Optional[dict[str, dict[str, int]]] = None,
+    selected_tier: str | None = None,
+    category_flags: dict[str, bool] | None = None,
+    tier_by_category: dict[str, dict[str, int]] | None = None,
 ) -> dict:
     """Compute a Shape D contribution by tiered presence.
 
@@ -45,7 +44,7 @@ def shape_d_tiered(
             "tier": None,
         }
 
-    tier: Optional[str] = selected_tier
+    tier: str | None = selected_tier
     weight: int = 0
 
     if tier is not None and tier in tier_weights:

@@ -1,4 +1,4 @@
-"""Literary-analysis vector family (§3.1.9).
+"""Literary-analysis vector family.
 
 Detects narrative criticism, rhetorical devices (inclusio, chiasm, parallelism),
 genre conventions, intertextual allusion, reader-response, and form-critical
@@ -9,7 +9,6 @@ Tiered by category flags: +6 for parable/teaching/bible-book, +4 for others,
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     LITERARY_TIER_PARABLE,

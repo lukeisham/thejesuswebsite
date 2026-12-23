@@ -357,7 +357,7 @@ describe("deleted signals are absent", () => {
   });
 });
 
-// ── Dormant fallbacks (§11.4) ─────────────────────────────────────────────────
+// ── Dormant fallbacks (§2.2) ─────────────────────────────────────────────────
 
 describe("dormant fallbacks default off", () => {
   test("all dormant fields are absent by default", () => {

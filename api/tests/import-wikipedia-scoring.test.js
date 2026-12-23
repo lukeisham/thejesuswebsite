@@ -9,6 +9,18 @@
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
+const path = require("path");
+const Module = require("module");
+const { createTestDb } = require("./helpers/db");
+
+// The script requires ../config at load, which opens the real database file.
+const configPath = require.resolve(path.resolve(__dirname, "..", "config"));
+Module._cache[configPath] = {
+  id: configPath,
+  filename: configPath,
+  loaded: true,
+  exports: createTestDb(),
+};
 
 const {
   deriveCap,
@@ -19,6 +31,7 @@ const {
   PENDING_SIGNAL_KEYS,
   checkNonPendingSignalsNonZero,
   parseArgs,
+  writeArticles,
 } = require("../scripts/import-wikipedia-scoring");
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -1338,244 +1351,65 @@ describe("parseArgs", () => {
   });
 });
 
-// ── purge-missing integration (with test DB) ──────────────────────────────────
+// ── writeArticles (in-memory database) ────────────────────────────────────────
 
-describe("purge-missing integration", () => {
-  const Database = require("better-sqlite3");
-  const path = require("path");
-  const Module = require("module");
-  const fs = require("fs");
+describe("writeArticles", () => {
+  const url = (name) => `https://en.wikipedia.org/wiki/${name}`;
+  const caps = Object.fromEntries([...KNOWN_SIGNAL_KEYS].map((k) => [k, 0]));
+  const entry = (name, ranking) => ({
+    article: makeArticle({ title: `Export ${name}`, url: url(name), ranking }),
+    caps,
+  });
 
-  function setupDb() {
-    const testDb = new Database(":memory:");
-    testDb.pragma("foreign_keys = ON");
-
-    const schemaPath = path.resolve(
-      __dirname,
-      "..",
-      "..",
-      "database",
-      "schema.sql",
-    );
-    const schema = fs.readFileSync(schemaPath, "utf8");
-    const createArticles = schema.match(
-      /CREATE TABLE wikipedia_articles[\s\S]*?;(?=\s*(?:CREATE|--|$))/i,
-    )?.[0];
-    const createSignals = schema.match(
-      /CREATE TABLE wikipedia_article_signals[\s\S]*?;(?=\s*(?:CREATE|--|$))/i,
-    )?.[0];
-    if (createArticles) testDb.exec(createArticles);
-    if (createSignals) testDb.exec(createSignals);
-
-    return testDb;
+  function seed(database, slug, articleUrl, published) {
+    database
+      .prepare(
+        "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number, published_draft) VALUES (?, ?, ?, 99, ?)",
+      )
+      .run(slug, `Admin ${slug}`, articleUrl, published);
   }
 
-  test("existing articles absent from export are retained when --purge-missing is false", () => {
-    const testDb = setupDb();
-
-    testDb
+  const rows = (database) =>
+    database
       .prepare(
-        "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number) VALUES (?, ?, ?, ?)",
+        "SELECT slug, wikipedia_article_title AS title, wikipedia_article_rank_number AS rank, published_draft AS published FROM wikipedia_articles ORDER BY slug",
       )
-      .run("old-article", "Old Article", "https://en.wikipedia.org/wiki/Old", 99);
+      .all();
 
-    const configPath = require.resolve(
-      path.resolve(__dirname, "..", "config"),
-    );
-    Module._cache[configPath] = {
-      id: configPath,
-      filename: configPath,
-      loaded: true,
-      exports: testDb,
-    };
+  test("a URL match keeps the admin title and takes the new rank", () => {
+    const database = createTestDb();
+    seed(database, "kept", url("Kept"), 1);
 
-    const validated = [
-      {
-        article: makeArticle({
-          url: "https://en.wikipedia.org/wiki/New",
-          net_score: 0,
-        }),
-        caps: Object.fromEntries([...KNOWN_SIGNAL_KEYS].map((k) => [k, 0])),
-      },
-    ];
+    const counts = writeArticles(database, [entry("Kept", 2), entry("New", 1)], { publish: true, purgeMissing: false });
 
-    const exportUrls = new Set(validated.map((v) => v.article.url));
-    const txn = testDb.transaction(() => {
-      for (const { article } of validated) {
-        const existing = testDb
-          .prepare(
-            "SELECT id FROM wikipedia_articles WHERE wikipedia_article_url = ?",
-          )
-          .get(article.url);
-        if (!existing) {
-          testDb
-            .prepare(
-              "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number) VALUES (?, ?, ?, ?)",
-            )
-            .run(
-              slugFromTitle(article.title),
-              article.title,
-              article.url,
-              article.ranking,
-            );
-        }
-      }
-
-      const dbArticles = testDb
-        .prepare(
-          "SELECT id, wikipedia_article_url FROM wikipedia_articles",
-        )
-        .all();
-      const absent = dbArticles.filter(
-        (row) => !exportUrls.has(row.wikipedia_article_url),
-      );
-      return absent;
-    });
-
-    const absentBefore = txn();
-    assert.equal(absentBefore.length, 1);
-
-    const oldArticle = testDb
-      .prepare(
-        "SELECT id FROM wikipedia_articles WHERE wikipedia_article_url = ?",
-      )
-      .get("https://en.wikipedia.org/wiki/Old");
-    assert.ok(oldArticle, "absent article should be retained without --purge-missing");
-
-    const newArticle = testDb
-      .prepare(
-        "SELECT id FROM wikipedia_articles WHERE wikipedia_article_url = ?",
-      )
-      .get("https://en.wikipedia.org/wiki/New");
-    assert.ok(newArticle, "new article should be inserted");
-
-    delete Module._cache[configPath];
+    assert.equal(counts.updatedCount, 1);
+    assert.equal(counts.createdCount, 1);
+    assert.deepEqual(rows(database), [
+      { slug: "export-new", title: "Export New", rank: 1, published: 1 },
+      { slug: "kept", title: "Admin kept", rank: 2, published: 1 },
+    ]);
   });
 
-  test("existing articles absent from export are deleted when --purge-missing is true", () => {
-    const testDb = setupDb();
+  test("--purge-missing deletes absent published rows and keeps drafts", () => {
+    const database = createTestDb();
+    seed(database, "draft", url("Draft"), 0);
+    seed(database, "draft-no-url", null, 0);
+    seed(database, "gone", url("Gone"), 1);
+    seed(database, "gone-no-url", null, 1);
 
-    const oldUrl = "https://en.wikipedia.org/wiki/Old";
-    testDb
-      .prepare(
-        "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number) VALUES (?, ?, ?, ?)",
-      )
-      .run("old-article", "Old Article", oldUrl, 99);
+    const counts = writeArticles(database, [entry("New", 1)], { publish: true, purgeMissing: true });
 
-    const configPath = require.resolve(
-      path.resolve(__dirname, "..", "config"),
-    );
-    Module._cache[configPath] = {
-      id: configPath,
-      filename: configPath,
-      loaded: true,
-      exports: testDb,
-    };
-
-    const validated = [
-      {
-        article: makeArticle({
-          url: "https://en.wikipedia.org/wiki/New",
-          net_score: 0,
-        }),
-        caps: Object.fromEntries([...KNOWN_SIGNAL_KEYS].map((k) => [k, 0])),
-      },
-    ];
-
-    const exportUrls = new Set(validated.map((v) => v.article.url));
-    const txn = testDb.transaction(() => {
-      for (const { article } of validated) {
-        const existing = testDb
-          .prepare(
-            "SELECT id FROM wikipedia_articles WHERE wikipedia_article_url = ?",
-          )
-          .get(article.url);
-        if (!existing) {
-          testDb
-            .prepare(
-              "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number) VALUES (?, ?, ?, ?)",
-            )
-            .run(
-              slugFromTitle(article.title),
-              article.title,
-              article.url,
-              article.ranking,
-            );
-        }
-      }
-
-      const dbArticles = testDb
-        .prepare(
-          "SELECT id, wikipedia_article_url FROM wikipedia_articles",
-        )
-        .all();
-      const absent = dbArticles.filter(
-        (row) => !exportUrls.has(row.wikipedia_article_url),
-      );
-      const purgeStmt = testDb.prepare(
-        "DELETE FROM wikipedia_articles WHERE id = ?",
-      );
-      for (const row of absent) {
-        purgeStmt.run(row.id);
-      }
-    });
-
-    txn();
-
-    const oldArticle = testDb
-      .prepare(
-        "SELECT id FROM wikipedia_articles WHERE wikipedia_article_url = ?",
-      )
-      .get(oldUrl);
-    assert.equal(oldArticle, undefined, "absent article should be purged with --purge-missing");
-
-    const newArticle = testDb
-      .prepare(
-        "SELECT id FROM wikipedia_articles WHERE wikipedia_article_url = ?",
-      )
-      .get("https://en.wikipedia.org/wiki/New");
-    assert.ok(newArticle, "new article should still exist after purge");
-
-    delete Module._cache[configPath];
+    assert.equal(counts.purgedCount, 2);
+    assert.deepEqual(rows(database).map((r) => r.slug), ["draft", "draft-no-url", "export-new"]);
   });
 
-  test("purge cascades to delete associated signal rows", () => {
-    const testDb = setupDb();
+  test("without --purge-missing every absent row stays", () => {
+    const database = createTestDb();
+    seed(database, "gone", url("Gone"), 1);
 
-    const oldUrl = "https://en.wikipedia.org/wiki/Old";
-    const result = testDb
-      .prepare(
-        "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number) VALUES (?, ?, ?, ?)",
-      )
-      .run("old-article", "Old Article", oldUrl, 99);
-    const oldId = result.lastInsertRowid;
+    const counts = writeArticles(database, [entry("New", 1)], { publish: false, purgeMissing: false });
 
-    testDb
-      .prepare(
-        "INSERT INTO wikipedia_article_signals (wikipedia_article_id, signal_key, contribution, cap) VALUES (?, ?, ?, ?)",
-      )
-      .run(oldId, "bible_verses", 5, 12);
-
-    const signalBefore = testDb
-      .prepare(
-        "SELECT id FROM wikipedia_article_signals WHERE wikipedia_article_id = ?",
-      )
-      .get(oldId);
-    assert.ok(signalBefore, "signal should exist before purge");
-
-    testDb
-      .prepare("DELETE FROM wikipedia_articles WHERE id = ?")
-      .run(oldId);
-
-    const signalAfter = testDb
-      .prepare(
-        "SELECT id FROM wikipedia_article_signals WHERE wikipedia_article_id = ?",
-      )
-      .get(oldId);
-    assert.equal(
-      signalAfter,
-      undefined,
-      "signal should be cascade-deleted with article",
-    );
+    assert.equal(counts.purgedCount, 0);
+    assert.deepEqual(rows(database).map((r) => r.slug), ["export-new", "gone"]);
   });
 });

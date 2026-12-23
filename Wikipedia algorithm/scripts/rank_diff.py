@@ -15,14 +15,11 @@ Usage:
     only the tier weights and nothing else.
 """
 
-from __future__ import annotations
-
 import argparse
 import csv
 import json
 import sys
 from pathlib import Path
-from typing import Optional
 
 ALGO_DIR = Path(__file__).resolve().parent.parent
 SCORING_CSV = ALGO_DIR / "Wikipedia Articles - Scoring Detail.csv"

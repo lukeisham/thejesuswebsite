@@ -1,4 +1,4 @@
-"""Secular-materialist vector family (§3.1.7).
+"""Secular-materialist vector family.
 
 Detects miracle-specific naturalistic/psychosomatic/hallucination/legendary-
 development framing. Same 7-dimension bias system as anti-supernatural, applied
@@ -10,7 +10,6 @@ Max −2×4 = −8. Placement multiplier does NOT apply.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     SECULAR_MAX,
@@ -44,7 +43,7 @@ def score(
         embedder: Shared Embedder instance.
         store: Pre-loaded VectorStore.
         t_fire: Fire threshold.
-        passion_margin: Passion margin (§3.9).
+        passion_margin: Passion margin.
 
     Returns:
         Dict with contribution and breakdown.

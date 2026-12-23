@@ -107,7 +107,7 @@ potential error sources:
 
 **The 0.303 figure is the prior measurement and is kept as-is.** The revised
 calibration results (post-diagnosis) are recorded in CLASSIFIER_CALIBRATION.md
-and the bake-off table in CLASSIFIER_DIAGNOSIS.md.
+and the bake-off table in CLASSIFIER_EXPERIMENTS.md (§D.4).
 
 ## Signal 3 Activation (2026-07-30)
 
@@ -142,7 +142,7 @@ Tier-1/Tier-3 interleaving, resulting in 0.303 tier accuracy.
    `PENDING_SIGNAL_KEYS` in the import script. Real contributions now flow
    through the import guard.
 
-See also: `CLASSIFIER_ARCHITECTURE_DECISION.md` and `CLASSIFIER_DIAGNOSIS.md`.
+See also: `CLASSIFIER_ARCHITECTURE_DECISION.md` and `CLASSIFIER_DIAGNOSIS.md`, `CLASSIFIER_EXPERIMENTS.md`.
 
 ## Disposition
 

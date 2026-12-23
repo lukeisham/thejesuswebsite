@@ -16,7 +16,7 @@ Two separation functionals are provided:
    how many transitions occur between them. The adjacency metric over-penalises
    sequences that alternate locally but cluster into blocks globally.
 
-Row 3 contribution tiers (§9):
+Row 3 contribution tiers:
   +10  clear split (both classes present AND separation >= t_sep)
   -5   muddled split (both classes present BUT separation < t_sep) — worst outcome
    0   one-sided (only one class present) — no split to judge
@@ -24,7 +24,6 @@ Row 3 contribution tiers (§9):
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     t_sep,
@@ -49,7 +48,7 @@ def compute_separation_ratio(labels: list[str]) -> float:
 
     separation = 1 - (transitions / (len(labels) - 1))
 
-    Three-tier semantics (Signal 3 activation): data (Tier 1) and close (Tier 2)
+    Three-tier semantics: data (Tier 1) and close (Tier 2)
     are collapsed into one "descriptive" class; interpretation (Tier 3) is the
     other class. This measures how cleanly descriptive paragraphs are separated
     from interpretive paragraphs.
@@ -104,7 +103,7 @@ def compute_separation_blocks(labels: list[str]) -> float:
 
     separation = 1 - (block_count - 1) / (n - 1)
 
-    Three-tier semantics (Signal 3 activation): data (Tier 1) and close (Tier 2)
+    Three-tier semantics: data (Tier 1) and close (Tier 2)
     are collapsed into one "descriptive" class; interpretation (Tier 3) is the
     other class. 'other' and 'neither' paragraphs are excluded before counting
     blocks.
@@ -152,7 +151,7 @@ def compute_separation_blocks(labels: list[str]) -> float:
 
 def _tier_state_name(tier: int, data_count: int = 0, close_count: int = 0,
                     interp_count: int = 0,
-                    n_min: Optional[int] = None) -> str:
+                    n_min: int | None = None) -> str:
     """Map a tier contribution integer to its state name.
 
     Any tier other than TIER_CLEAR is disambiguated from paragraph counts,
@@ -200,12 +199,12 @@ def _tier_state_name(tier: int, data_count: int = 0, close_count: int = 0,
 def assign_tier(
     labels: list[str],
     separation: float,
-    t_sep_threshold: Optional[float] = None,
-    n_min: Optional[int] = None,
+    t_sep_threshold: float | None = None,
+    n_min: int | None = None,
 ) -> int:
     """Assign the row-3 tier contribution based on labels and separation.
 
-    Three-tier semantics (Signal 3 activation):
+    Three-tier semantics:
     - data (Tier 1) and close (Tier 2) are collapsed as "descriptive".
     - interpretation (Tier 3) is "interpretive".
     - A clear split requires both a descriptive and an interpretive class
@@ -259,9 +258,9 @@ def assign_tier(
 
 def score_article(
     labels: list[str],
-    t_sep_threshold: Optional[float] = None,
-    n_min: Optional[int] = None,
-    separation_mode: Optional[str] = None,
+    t_sep_threshold: float | None = None,
+    n_min: int | None = None,
+    separation_mode: str | None = None,
 ) -> dict:
     """Full article scoring: compute separation ratio and assign tier.
 

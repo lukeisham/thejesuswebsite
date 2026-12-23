@@ -4,6 +4,9 @@ This module reuses load_fetch_cache() and content_hash() from
 scripts/llm_label_corpus.py (the single source of truth for hashing and
 fetch-cache I/O) rather than re-implementing them.
 
+scripts/import_jev_labels.py writes labels-corpus.json from the raw Jev labels
+and calls build_llm_bucket_entry(). classifier/export.py calls both functions.
+
 Design:
 - load_llm_corpus() loads labels-corpus.json and returns {title: labels}
   only for articles whose content_hash matches the current fetch cache.
@@ -18,13 +21,10 @@ content_hash has drifted, or if the paragraph count doesn't match the
 fetch cache, the caller must fall back to the embedding classifier.
 """
 
-from __future__ import annotations
-
 import json
 import logging
 import sys
 from pathlib import Path
-from typing import Optional
 
 # Import content_hash and load_fetch_cache from the single source of truth
 # rather than re-implementing hashing or cache I/O.
@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_CORPUS_PATH: Path = _ALGO_DIR / "labels-corpus.json"
 
 
-def load_llm_corpus(path: Optional[Path] = None) -> dict[str, list[str]]:
+def load_llm_corpus(path: Path | None = None) -> dict[str, list[str]]:
     """Load labels-corpus.json and return {title: labels} for current articles.
 
     Only includes articles whose stored content_hash matches a freshly
@@ -53,8 +53,8 @@ def load_llm_corpus(path: Optional[Path] = None) -> dict[str, list[str]]:
         path: Path to labels-corpus.json. Defaults to DEFAULT_CORPUS_PATH.
 
     Returns:
-        Dict mapping Wikipedia article title → list of LLM labels
-        (each label is one of "data", "close", "interpretation").
+        Dict mapping Wikipedia article title → list of LLM labels, each
+        "data" or "interpretation".
 
         Articles whose content_hash no longer matches the fetch cache,
         or whose title is absent from the fetch cache, are excluded.
@@ -119,7 +119,7 @@ def build_llm_bucket_entry(
     title: str,
     labels: list[str],
     fetch_cache: dict[str, list[str]],
-) -> Optional[dict]:
+) -> dict | None:
     """Build a bucket-labels.json record from LLM labels.
 
     Reuses score_article() (the single source of truth for tier assignment)
@@ -133,7 +133,7 @@ def build_llm_bucket_entry(
 
     Args:
         title: Wikipedia article title.
-        labels: List of LLM labels (data/close/interpretation).
+        labels: List of LLM labels ("data" or "interpretation").
         fetch_cache: Dict from load_fetch_cache() mapping title → paragraphs.
 
     Returns:

@@ -142,6 +142,31 @@ describe(`${GUIDE}: values that two files share`, () => {
   });
 });
 
+// ── The label files ───────────────────────────────────────────────────────────
+
+describe(`${GUIDE}: label files`, () => {
+  test("a DeepSeek run does not write the live labels file by default", () => {
+    const file = `${ALGO}/scripts/llm_label_corpus.py`;
+    const output = read(file).match(/^DEFAULT_OUTPUT = .*"([^"]+)"$/m);
+    assert.ok(output, `${file}: DEFAULT_OUTPUT was not found. Rule: ${GUIDE}, Cross-module behaviour row 20.`);
+    assert.notEqual(output[1], "labels-corpus.json", `${file} writes over the live labels. Rule: ${GUIDE}, Cross-module behaviour row 20.`);
+  });
+
+  test("no label file is keyed by a title in its CSV form", () => {
+    for (const file of [".calibrate-fetch-cache.json", "bucket-labels.json"]) {
+      const encoded = Object.keys(JSON.parse(read(`${ALGO}/${file}`))).filter((title) => title.includes(" - "));
+      assert.deepEqual(encoded, [], `${ALGO}/${file} has titles with " -" in place of a comma. Rule: ${GUIDE}, Cross-module behaviour row 21.`);
+    }
+  });
+
+  test("the raw Jev labels hold no paragraph text", () => {
+    const { records } = JSON.parse(read(`${ALGO}/jev-corpus.json`));
+    const fields = new Set(records.flatMap(Object.keys));
+    assert.deepEqual([...fields].sort(), ["article_title", "confidence", "label", "paragraph_index", "probabilities"],
+      `${ALGO}/jev-corpus.json has a new field. A git-tracked label file must not hold paragraph text. Rule: ${GUIDE}, Cross-module behaviour row 13.`);
+  });
+});
+
 // ── Shape: the cross-module table has the template columns (CORE-3) ───────────
 
 describe(`${GUIDE} cross-module table: template columns and row numbers`, () => {

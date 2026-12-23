@@ -1,4 +1,4 @@
-"""Anti-supernatural vector family (§3.1.3).
+"""Anti-supernatural vector family.
 
 Two-stage pipeline:
   Stage A: Labels sentence spans as supernatural-view / naturalistic-view / neither
@@ -17,7 +17,6 @@ Returns max −2×4 = −8, Miracle & Passion scoped, raised sensitivity on is_p
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     ANTI_SUPERNATURAL_MAX,
@@ -65,7 +64,7 @@ def score(
         embedder: Shared Embedder instance.
         store: Pre-loaded VectorStore. Loaded if not provided.
         t_fire: Fire threshold for embedding dimensions.
-        passion_margin: Additional margin for Passion-category articles (§3.9).
+        passion_margin: Additional margin for Passion-category articles.
 
     Returns:
         Dict with:
@@ -90,7 +89,7 @@ def score(
 
     # Stage A: Label spans (simplified — in a full implementation, this would
     # split the article into sentence-level spans and classify each).
-    # For the MVP, we score the full article text against the store.
+    # For simplicity, we score the full article text against the store.
     span_result = score_span(article_text, store, embedder, k=TOP_K,
                              t_fire=t_fire)
 
@@ -154,7 +153,7 @@ def score(
             total += dim_data["weight"]
             firing_dims += 1
 
-    # Apply Passion margin (§3.9).
+    # Apply Passion margin.
     if is_passion and passion_margin != 0:
         total += passion_margin
 

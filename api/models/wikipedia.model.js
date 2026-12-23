@@ -57,16 +57,20 @@ function attachSignals(articles) {
  * Published Wikipedia articles, ranked by wikipedia_article_rank_number.
  * Each article carries a `signals` array (see attachSignals).
  *
- * When `page` and `limit` are provided, returns a paginated response:
+ * With `page` or `limit`, returns a paginated response, which
+ * frontend/assets/js/wikipedia.js reads:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array, which
- * frontend/assets/js/wikipedia.js reads. Either way, attachSignals() runs only
- * on the returned rows.
+ * With neither, returns a flat array. Either way, attachSignals() runs only on
+ * the returned rows.
+ *
+ * The id tie-break keeps pages stable when two rows hold one rank. The order
+ * must equal getAllAdmin(), or admin/wikipedia/index.html numbers articles
+ * differently from the public page.
  */
 function getAllPublished(filters = {}) {
     const { page, limit } = filters;
     const itemsSql =
-        'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles WHERE published_draft = 1 ORDER BY wikipedia_article_rank_number ASC';
+        'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles WHERE published_draft = 1 ORDER BY wikipedia_article_rank_number ASC, id ASC';
     const countSql =
         'SELECT COUNT(*) AS total FROM wikipedia_articles WHERE published_draft = 1';
     const result = paginate(db, itemsSql, countSql, [], { page, limit });
@@ -80,7 +84,7 @@ function getAllPublished(filters = {}) {
  * Requires auth at the route level.
  */
 function getAllAdmin() {
-    return cachedStatement(db, 'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles ORDER BY wikipedia_article_rank_number ASC')
+    return cachedStatement(db, 'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles ORDER BY wikipedia_article_rank_number ASC, id ASC')
         .all();
 }
 

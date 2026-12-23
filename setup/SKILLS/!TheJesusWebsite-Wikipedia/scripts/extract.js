@@ -1,5 +1,5 @@
 (function(){
-  // --- Dormant fallback flags (§11.4 of ALGORITHM_GUIDE_the_how.md) ------------------------------
+  // --- Dormant fallback flags (§2.2 of ALGORITHM_GUIDE_the_how.md) ------------------------------
   // Each vector family (balanced debate, confessional balance, Jesus Seminar, mythicist, OT-NT
   // continuity, supernatural criticism, miracle criticism) keeps its old keyword/list detector in
   // this file, gated off by default. Flip a family's flag to `true` to reactivate its dormant
@@ -144,7 +144,7 @@
   // --- Dormant fallback: named-list count with generic-phrase fallback --------------------------
   // Shared by the Jesus Seminar, mythicist, and confessional-balance (critical-scholar) families.
   // Returns a raw count only — no section placement. Placement for a dormant family, when
-  // activated, is resolved in rank_engine.py against the §3.1.1 classifier's paragraph labels
+  // activated, is resolved in rank_engine.py against the §8.1 classifier's paragraph labels
   // (bucket-labels.json), never against headings — see ALGORITHM_GUIDE_the_how.md's "Open
   // dependency" note. This file does not revive heading-based bucketing under any path.
   function matchCount(nameRes, genericRe, scanText){

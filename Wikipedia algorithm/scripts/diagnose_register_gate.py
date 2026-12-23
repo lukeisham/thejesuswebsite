@@ -162,8 +162,7 @@ def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> N
     """Idempotently update the '## B' section of CLASSIFIER_DIAGNOSIS.md.
 
     This generator owns only '## B — Register-gate coverage diagnostic'. It must not disturb any other top-level section (A.1,
-    A.3, A.4, A.5 are owned by scripts/diagnose_separation.py; D.4 is owned
-    by calibrate.py's update_diagnosis_bakeoff()). Uses
+    A.3, A.4, A.5 are owned by scripts/diagnose_separation.py). Uses
     scripts/doc_sections.py's header-to-next-header replacement so reruns
     replace this section in place instead of duplicating it.
     """

@@ -7,10 +7,13 @@ a change to RUBRIC needs the same change there, or the engines label different t
 The wording follows DATA_INTERPRETATION_TIERS.md and the human labels in
 gold-set-three-tier.csv. The scorer merges data and close into one descriptive
 class (scorer.compute_separation_ratio), so the labeller does not assign close.
-labels-corpus.json records the prompt version it was made with
-(llm_label_corpus.py), and its labels do not change when this file changes:
-relabel the corpus after an edit.
+A labels file records the PROMPT_VERSION it was made with (llm_label_corpus.py),
+and its labels do not change when this file changes: after an edit, raise
+PROMPT_VERSION and relabel.
 """
+
+# Names the wording of SYSTEM_PROMPT and RUBRIC in each labels file.
+PROMPT_VERSION = "v2"
 
 SYSTEM_PROMPT = """You are labelling Wikipedia paragraphs about Jesus and the New Testament.
 

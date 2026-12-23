@@ -41,9 +41,8 @@ main record already carries the embedding state).
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
-from .config import BUCKET_LABELS_PATH
+from .config import SCORING_RULE, BUCKET_LABELS_PATH
 from .labeler import classify_paragraphs, get_labels_only
 from .llm_labels import build_llm_bucket_entry, load_llm_corpus
 from .scorer import score_article
@@ -77,7 +76,9 @@ def export_article(
             other_count (int),
             neither_count (int),
     """
-    labelled = classify_paragraphs(article_text, store_manager)
+    labelled = classify_paragraphs(
+        article_text, store_manager, scoring_rule=SCORING_RULE
+    )
     labels = get_labels_only(labelled)
     # Paragraph texts come from the classifier's own segmentation so they are
     # always aligned with the label sequence — no separate fetch needed.
@@ -102,7 +103,7 @@ def export_article(
 def export_batch(
     articles: dict[str, str],
     store_manager: StoreManager,
-    output_path: Optional[Path] = None,
+    output_path: Path | None = None,
 ) -> Path:
     """Classify a batch of articles and write bucket-labels.json.
 
@@ -219,7 +220,7 @@ def export_batch(
     return output_path
 
 
-def load_bucket_labels(path: Optional[Path] = None) -> dict[str, dict]:
+def load_bucket_labels(path: Path | None = None) -> dict[str, dict]:
     """Load and parse bucket-labels.json for downstream consumption.
 
     Args:

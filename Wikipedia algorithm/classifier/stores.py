@@ -1,9 +1,10 @@
 """FAISS vector store management for the section classifier.
 
-Three stores are built from hand-authored exemplars (§3.1.1):
+Four stores are built from hand-authored exemplars:
   1. Information/Data bucket  — passages embodying data/narrative semantics
-  2. Context/Interpretation bucket — passages embodying interpretation/analysis
-  3. Linguistic Register  — passages capturing stylistic shift (tense, specificity, etc.)
+  2. Close analysis — passages embodying close reading of texts and sources
+  3. Context/Interpretation bucket — passages embodying interpretation/analysis
+  4. Linguistic Register  — passages capturing stylistic shift (tense, specificity, etc.)
 
 Each store is a FAISS flat inner-product index paired with a sidecar JSON file
 holding per-vector metadata. FAISS stores only vectors; the sidecar carries
@@ -15,7 +16,6 @@ The ONNX model is loaded once and shared across all stores.
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 
@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 class Embedder:
     """Loads the vendored MiniLM ONNX model and embeds text into vectors."""
 
-    def __init__(self, model_path: Optional[Path] = None) -> None:
+    def __init__(self, model_path: Path | None = None) -> None:
         """Initialise the embedding model.
 
         Args:
@@ -190,11 +190,12 @@ class VectorStore:
     carrying per-vector exemplar metadata (id, type, source, text).
     """
 
-    def __init__(self, name: str, dim: int, store_dir: Optional[Path] = None) -> None:
+    def __init__(self, name: str, dim: int, store_dir: Path | None = None) -> None:
         """Initialise or load a vector store.
 
         Args:
-            name: Store name — one of 'data-bucket', 'interpretation-bucket', 'register'.
+            name: Store name — one of 'data-bucket', 'close-analysis',
+                'interpretation-bucket', 'register'.
             dim: Embedding dimension (from the shared model).
             store_dir: Directory for FAISS indexes. Defaults to config value.
         """
@@ -383,7 +384,7 @@ class StoreManager:
         ),
     }
 
-    def __init__(self, embedder: Optional[Embedder] = None) -> None:
+    def __init__(self, embedder: Embedder | None = None) -> None:
         """Initialise the store manager.
 
         Args:
@@ -402,7 +403,7 @@ class StoreManager:
     def stores(self) -> dict[str, VectorStore]:
         return self._stores
 
-    def build_all(self, exemplars_dir: Optional[Path] = None) -> None:
+    def build_all(self, exemplars_dir: Path | None = None) -> None:
         """Build all four stores from the exemplar JSONL files.
 
         If a store's index already exists on disk, it is re-loaded rather
@@ -424,7 +425,7 @@ class StoreManager:
                 store.add_exemplars(exemplars, self._embedder)
                 store.save()
 
-    def force_rebuild(self, exemplars_dir: Optional[Path] = None) -> None:
+    def force_rebuild(self, exemplars_dir: Path | None = None) -> None:
         """Rebuild all stores from scratch, overwriting existing indexes."""
         if exemplars_dir is None:
             exemplars_dir = EXEMPLARS_DIR
@@ -448,7 +449,7 @@ class StoreManager:
     def query_all(
         self, text: str, k: int = TOP_K
     ) -> dict[str, list[dict]]:
-        """Query all three stores with a single text.
+        """Query all four stores with a single text.
 
         Args:
             text: The paragraph text to classify.
@@ -467,7 +468,7 @@ class StoreManager:
         self, texts: list[str], k: int = TOP_K,
         include_embeddings: bool = False,
     ) -> list[dict[str, object]]:
-        """Query all three stores with a batch of texts.
+        """Query all four stores with a batch of texts.
 
         Args:
             texts: List of paragraph texts.

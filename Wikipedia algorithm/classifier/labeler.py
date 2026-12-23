@@ -1,7 +1,7 @@
 """Paragraph classification logic for the section classifier.
 
-Labels every body paragraph as data, interpretation, neither, or other
-(positional). Runs the three-store query, applies the nearest-neighbour-label
+Labels every body paragraph as data, close, interpretation, neither, or
+other (positional). Runs the four-store query, applies the nearest-neighbour-label
 rule, and assigns final labels.
 
 Scoring rules:
@@ -16,7 +16,6 @@ Scoring rules:
 
 import logging
 import re
-from typing import Optional
 
 import numpy as np
 
@@ -26,6 +25,7 @@ from .config import (
     t_interp,
     t_register,
     TOP_K,
+    SCORING_RULE,
     LABEL_DATA,
     LABEL_CLOSE_ANALYSIS,
     LABEL_INTERPRETATION,
@@ -104,7 +104,7 @@ def _is_reference_heading(paragraph_text: str) -> bool:
 def _apply_nearest_neighbour_rule(results: list[dict]) -> float:
     """Compute the similarity score for one store's query results.
 
-    Nearest-neighbour-label rule (§3.4.1), with a similarity threshold:
+    Nearest-neighbour-label rule, with a similarity threshold:
     - If the nearest neighbour is a negative exemplar AND its similarity
       exceeds NN_NEGATIVE_THRESHOLD, score = 0 (the match is too strong
       to ignore).
@@ -206,11 +206,11 @@ def _label_paragraph(
     t_interp_threshold: float = 0.50,
     t_register_threshold: float = 0.50,
     scoring_rule: str = "mean-cosine",
-    query_embedding: Optional[np.ndarray] = None,
-    data_results: Optional[list[dict]] = None,
-    close_results: Optional[list[dict]] = None,
-    interp_results: Optional[list[dict]] = None,
-    register_results: Optional[list[dict]] = None,
+    query_embedding: np.ndarray | None = None,
+    data_results: list[dict] | None = None,
+    close_results: list[dict] | None = None,
+    interp_results: list[dict] | None = None,
+    register_results: list[dict] | None = None,
 ) -> str:
     """Assign a label to one paragraph given its four-store scores.
 
@@ -219,7 +219,7 @@ def _label_paragraph(
     at all. If the register score is below this threshold, the paragraph is
     'neither' regardless of its other scores.
 
-    Three-tier classification (§3.1.1, Signal 3 activation plan):
+    Three-tier classification:
       - data (Tier 1): factual reporting, citation, description
       - close (Tier 2): close analysis — synoptic comparison, Greek/Hebrew
         analysis, text-critical evaluation, form-critical categorisation
@@ -337,7 +337,7 @@ def classify_paragraphs(
     article_text: str,
     store_manager,
     top_k: int = TOP_K,
-    scoring_rule: str = "mean-cosine",
+    scoring_rule: str = SCORING_RULE,
 ) -> list[dict]:
     """Label every body paragraph in an article.
 
@@ -419,7 +419,7 @@ def classify_paragraphs(
             "register": register_score,
         }
 
-        # --- Positional rules (§3.1.1) ---
+        # --- Positional rules ---
         # The lede and the reference section are always 'other'.
         if is_positional:
             label_data["label"] = LABEL_OTHER

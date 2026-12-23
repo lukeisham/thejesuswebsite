@@ -3,7 +3,7 @@
 
 Focuses on per-article tier accuracy rather than per-paragraph agreement,
 because the gold set's paragraph segmentation method is incompatible
-with the classifier's API-extract paragraph boundaries (§3.1.1 positional rules
+with the classifier's API-extract paragraph boundaries (positional rules
 and visual-vs-extract segmentation differences prevent alignment).
 
 Supports a four-way bake-off: {adjacency, block} × {mean-cosine, centroid}.
@@ -18,8 +18,8 @@ import re
 import sys
 import time
 from html.parser import HTMLParser
+from http.client import HTTPException
 from pathlib import Path
-from typing import Optional
 from urllib.request import urlopen, Request
 from urllib.parse import unquote
 
@@ -27,7 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from classifier.config import N_min, SEPARATION_MODE
+from classifier.config import N_min, SCORING_RULE, SEPARATION_MODE
 from classifier.stores import StoreManager
 from classifier.labeler import classify_paragraphs, get_labels_only
 from classifier.scorer import (
@@ -56,6 +56,8 @@ GOLD_SET_PATH = Path(__file__).resolve().parent / "gold-set-section-classifier.c
 CALIBRATION_DOC_PATH = Path(__file__).resolve().parent / "CLASSIFIER_CALIBRATION.md"
 VALIDATION_DOC_PATH = Path(__file__).resolve().parent / "VALIDATION_REPORT.md"
 DIAGNOSIS_DOC_PATH = Path(__file__).resolve().parent / "CLASSIFIER_DIAGNOSIS.md"
+# Holds §D.4 to §D.8; this module and calibrate_held_out.py write into it.
+EXPERIMENTS_DOC_PATH = DIAGNOSIS_DOC_PATH.with_name("CLASSIFIER_EXPERIMENTS.md")
 
 # Gold-set tier string → state name mapping. Keyed on state names because
 # one_sided and unclassifiable both contribute 0, so integers collide.
@@ -148,7 +150,9 @@ def fetch_article_paragraphs(url: str) -> list[str]:
             with urlopen(req, timeout=30) as resp:
                 data = json.loads(resp.read().decode())
             break
-        except Exception as e:
+        # Network and socket errors, a broken HTTP reply, and a body or URL that
+        # does not decode.
+        except (OSError, HTTPException, ValueError) as e:
             if attempt < 2:
                 wait = 2 ** (attempt + 1)
                 logger.warning("Attempt %d: %s; retrying in %ds ...", attempt + 1, e, wait)
@@ -186,9 +190,8 @@ def bootstrap_ci(
         return (0.0, 1.0)
     rng = np.random.default_rng(42)
     data = np.array([1] * correct + [0] * (total - correct))
-    # Vectorized bootstrap: one (n_bootstrap, total) draw of the same
-    # rng.choice(..., replace=True) calls the loop made, then a single
-    # axis-1 mean. Same statistic, same seed — just no Python loop.
+    # Vectorized bootstrap: one (n_bootstrap, total) draw with replacement,
+    # then a single axis-1 mean.
     samples = rng.choice(data, size=(n_bootstrap, total), replace=True)
     means = samples.mean(axis=1)
     lower = np.percentile(means, 100 * alpha / 2)
@@ -218,7 +221,7 @@ def _save_fetch_cache(cache: dict[str, list[str]]) -> None:
 def _classify_one_article(
     article_text: str,
     store_manager: StoreManager,
-    scoring_rule: str = "mean-cosine",
+    scoring_rule: str = SCORING_RULE,
 ) -> dict:
     """Classify one article and return raw scores + labels.
 
@@ -294,7 +297,7 @@ def _apply_scores(
 def precompute_classifications(
     records: list[dict],
     store_manager: StoreManager,
-    scoring_rule: str = "mean-cosine",
+    scoring_rule: str = SCORING_RULE,
 ) -> dict[str, dict]:
     """Run the full ONNX+FAISS pipeline ONCE per article.
 
@@ -491,7 +494,7 @@ def sweep_t_data_interp_from_cache(
     §B for the measurement behind the range.
     """
     results = []
-    # Wider grid now that each eval is instant.
+    # A wide grid is affordable because each eval reads cached scores.
     t_values = [round(float(v), 2) for v in np.arange(0.40, 0.70, 0.05)]
     t_reg_values = [round(float(v), 2) for v in np.arange(0.15, 0.45, 0.05)]
     for t_d in t_values:
@@ -528,8 +531,11 @@ def choose_best(results: list[dict]) -> dict:
     return best
 
 
-def update_config(t_data: float, t_close: float, t_interp: float, t_sep: float, t_register: float, separation_mode: str) -> None:
-    """Write calibrated thresholds to config.py."""
+def update_config(
+    t_data: float, t_close: float, t_interp: float, t_sep: float,
+    t_register: float, separation_mode: str, scoring_rule: str,
+) -> None:
+    """Write the calibrated thresholds, and the rule they hold for, to config.py."""
     config_path = Path(__file__).resolve().parent / "classifier" / "config.py"
     content = config_path.read_text(encoding="utf-8")
     content = re.sub(r"^t_data: float = [\d.]+", f"t_data: float = {t_data:.2f}",
@@ -545,6 +551,9 @@ def update_config(t_data: float, t_close: float, t_interp: float, t_sep: float, 
                      content, flags=re.MULTILINE)
     content = re.sub(r'^SEPARATION_MODE: str = "\w+"',
                      f'SEPARATION_MODE: str = "{separation_mode}"',
+                     content, flags=re.MULTILINE)
+    content = re.sub(r'^SCORING_RULE: str = "[\w-]+"',
+                     f'SCORING_RULE: str = "{scoring_rule}"',
                      content, flags=re.MULTILINE)
     config_path.write_text(content, encoding="utf-8")
     logger.info("Updated %s", config_path)
@@ -578,11 +587,11 @@ def calibrate_with_held_out(
 ) -> dict:
     """Calibrate on a train split and evaluate on a held-out test split.
 
-    This addresses the overfitting concern with the small gold set:
+    The gold set is small, so it is easy to overfit:
     `choose_best()` picks the highest in-sample accuracy and reports it as
-    the result, which is an optimistic estimate. With ~255 LLM-labelled
-    articles, we can finally calibrate on one split and report accuracy on
-    a held-out split for an honest out-of-sample estimate.
+    the result, which is an optimistic estimate. This function calibrates on
+    one split of the LLM-labelled articles and reports accuracy on a held-out
+    split for an honest out-of-sample estimate.
 
     The held-out set uses LLM labels as pseudo-gold (the labeller's
     agreement against human labels must have passed the >= 0.85 gate before
@@ -961,7 +970,7 @@ DIAGNOSIS_D4_HEADER = "## D.4 — Four-way bake-off results"
 
 def update_diagnosis_bakeoff(results: list[dict]) -> None:
     """Idempotently replace the '## D.4' bake-off table + interpretation in
-    CLASSIFIER_DIAGNOSIS.md with the current run's actual results.
+    CLASSIFIER_EXPERIMENTS.md with the current run's actual results.
 
     The whole D.4 section body is rebuilt from `results` on every run and
     swapped in via scripts/doc_sections.py's header-to-next-header
@@ -973,7 +982,7 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
     function logs a warning and leaves the file untouched rather than
     guessing where to insert the section.
     """
-    diag_path = DIAGNOSIS_DOC_PATH
+    diag_path = EXPERIMENTS_DOC_PATH
     if not diag_path.exists():
         logger.warning("%s not found — cannot update bake-off table.", diag_path)
         return
@@ -993,7 +1002,7 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
     rows = []
     for r in results:
         sep_mode = r.get("separation_mode", "adjacency")
-        scoring = r.get("scoring_rule", "mean-cosine")
+        scoring = r.get("scoring_rule", SCORING_RULE)
         sep_label = "Block-structure (new)" if sep_mode == "block" else "Adjacency (current)"
         scoring_label = "Centroid" if scoring == "centroid" else "Mean-cosine (current)"
         t_close_val = r.get("t_close", r["t_data"])
@@ -1069,7 +1078,7 @@ def update_diagnosis_bakeoff(results: list[dict]) -> None:
         lines.append("")
 
     body = "\n".join(lines) + "\n"
-    updated = upsert_section(content, DIAGNOSIS_D4_HEADER, body, insert_after="## A.5 — Bootstrap confidence interval")
+    updated = upsert_section(content, DIAGNOSIS_D4_HEADER, body)
     diag_path.write_text(updated, encoding="utf-8")
     logger.info("Updated %s with bake-off results (%d rows)", diag_path, len(rows))
 
@@ -1308,7 +1317,7 @@ def update_diagnosis_paragraph_eval(result: dict) -> None:
         body += "\n"
 
     updated = upsert_section(content, DIAGNOSIS_C_HEADER, body,
-                              insert_after=DIAGNOSIS_D4_HEADER)
+                              insert_after="## A.5 — Bootstrap confidence interval")
     diag_path.write_text(updated, encoding="utf-8")
     logger.info("Updated %s with paragraph-level evaluation harness (%s)",
                 diag_path, DIAGNOSIS_C_HEADER)
@@ -1340,7 +1349,7 @@ def main() -> None:
             logger.info("    → %d paragraphs", len(record["paragraphs"]))
             fetch_cache[title] = record["paragraphs"]
             time.sleep(3.0)
-        except Exception as e:
+        except (OSError, HTTPException, ValueError) as e:
             logger.error("    Failed: %s", e)
             record["paragraphs"] = []
 
@@ -1409,12 +1418,13 @@ def main() -> None:
     update_config(overall_best["t_data"], overall_best["t_close"],
                   overall_best["t_interp"],
                   overall_best["t_sep"], overall_best["t_register"],
-                  overall_best["separation_mode"])
+                  overall_best["separation_mode"],
+                  overall_best["scoring_rule"])
 
     # Write docs.
     write_docs(overall_best, bakeoff_results)
 
-    # Update the bake-off table in CLASSIFIER_DIAGNOSIS.md.
+    # Update the bake-off table in CLASSIFIER_EXPERIMENTS.md.
     update_diagnosis_bakeoff(bakeoff_results)
 
     # ------------------------------------------------------------------

@@ -22,7 +22,7 @@ VOCAB_PATH = MODEL_DIR / "vocab.txt"
 # FAISS store names (one index + one sidecar JSON per store).
 # Four stores: data (Tier 1), close-analysis (Tier 2), interpretation (Tier 3),
 # and register (class-independent prose-quality gate).
-# Decision 1 of CLASSIFIER_ARCHITECTURE_DECISION.md: Tier-2 store is mandatory.
+# The Tier-2 (close-analysis) store is mandatory.
 STORE_NAMES = ("data-bucket", "close-analysis", "interpretation-bucket", "register")
 
 # ---------------------------------------------------------------------------
@@ -55,8 +55,7 @@ t_data: float = 0.60
 
 # t_close — threshold for the close-analysis (Tier 2) similarity score.
 # A paragraph whose close-analysis mean cosine exceeds this value is
-# considered to have a close-analysis signal. Introduced as part of the
-# three-tier architecture (CLASSIFIER_ARCHITECTURE_DECISION.md Decision 1).
+# considered to have a close-analysis signal.
 t_close: float = 0.60
 
 # t_interp — threshold for the interpretation-bucket similarity score.
@@ -79,13 +78,18 @@ t_interp: float = 0.45
 # The winner sits at the grid floor, so a lower value may do better; untested.
 t_register: float = 0.15
 
+# The thresholds above and t_sep hold only for the rule that produced the scores
+# they were calibrated on: each rule puts scores on a different scale.
+# calibrate.py's update_config() writes this value together with them.
+SCORING_RULE: str = "centroid"
+
 # ---------------------------------------------------------------------------
 # Separation ratio & tier assignment
 # ---------------------------------------------------------------------------
 
 # Clean-split threshold: an article whose separation ratio >= t_sep
 # is treated as having a clear data/interpretation split.
-# Comes from the centroid calibration sweep (CLASSIFIER_DIAGNOSIS.md §D.4).
+# Comes from the centroid calibration sweep (CLASSIFIER_EXPERIMENTS.md §D.4).
 t_sep: float = 0.50
 
 # Minimum number of labelled paragraphs (data or interpretation, not other)
@@ -148,9 +152,11 @@ POSITIONAL_OTHER_PATTERNS: tuple[str, ...] = (
 # Trained paragraph head
 # ---------------------------------------------------------------------------
 # Weights of the linear head that classify_paragraphs(scoring_rule="head")
-# loads. scripts/train_paragraph_head.py writes this file. The head is not
-# the default scoring rule: the activation gate in CLASSIFIER_DIAGNOSIS.md
-# is not met yet.
+# loads. scripts/train_paragraph_head.py writes this file. The head is parked
+# and not in use: the Jev labels are the source for row 3. It matters again only
+# if Jev stops and new articles need labels. Its pass bars stay provisional.
+# The weights hold three classes, so scoring_rule="head" can return a "close"
+# label, although the labelling rubric has only data and interpretation.
 PARAGRAPH_HEAD_PATH = CLASSIFIER_DIR / "paragraph-head.json"
 
 # ---------------------------------------------------------------------------

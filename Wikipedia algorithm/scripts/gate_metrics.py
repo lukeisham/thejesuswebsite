@@ -6,13 +6,15 @@ tier-state targets. The gate is Cohen's kappa plus a floor on minority recall
 in this file are provisional and activate no head; the ruling is in
 Wikipedia algorithm/Classifier_decisions.md.
 
-kappa and accuracy come from jev_pilot_report.py, so one definition of kappa
-serves the labeller comparison and the gate.
+The scores come from label_metrics.py, so the gate and the labeller comparison
+cannot disagree on a definition.
 """
+
+from collections.abc import Callable
 
 import numpy as np
 
-from scripts.jev_pilot_report import accuracy, cohen_kappa
+from scripts.label_metrics import accuracy, cohen_kappa, macro_f1, per_label_recall
 
 BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 42
@@ -26,26 +28,9 @@ KAPPA_PASS = 0.40
 MINORITY_RECALL_FLOOR = 0.50
 
 
-def macro_f1(gold: list[str], predicted: list[str]) -> float:
-    """Mean F1 over the labels that occur in `gold`. A label never predicted scores 0."""
-    scores = []
-    for label in sorted(set(gold)):
-        hits = sum(g == label == p for g, p in zip(gold, predicted))
-        precision = hits / max(predicted.count(label), 1)
-        recall = hits / gold.count(label)
-        scores.append(0.0 if hits == 0 else 2 * precision * recall / (precision + recall))
-    return float(np.mean(scores))
-
-
-def per_label_recall(gold: list[str], predicted: list[str]) -> dict[str, float]:
-    """Recall of each label that occurs in `gold`."""
-    return {
-        label: round(sum(g == label == p for g, p in zip(gold, predicted)) / gold.count(label), 4)
-        for label in sorted(set(gold))
-    }
-
-
-def bootstrap_interval(metric, gold: list[str], predicted: list[str]) -> tuple[float, float]:
+def bootstrap_interval(
+    metric: Callable[[list[str], list[str]], float], gold: list[str], predicted: list[str],
+) -> tuple[float, float]:
     """95% bootstrap interval of metric(gold, predicted), resampling articles."""
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     n = len(gold)

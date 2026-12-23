@@ -141,7 +141,7 @@ def main() -> None:
     info: dict[str, dict] = {}
     for a in aligned:
         head_labels = predict_article_labels(head, a)
-        # The evaluation in CLASSIFIER_DIAGNOSIS.md D.6 uses `llm_tier`.
+        # The evaluation in CLASSIFIER_EXPERIMENTS.md D.6 uses `llm_tier`.
         # `llm_tier_body` ignores the LLM labels on positional paragraphs
         # (lede, references), the way the classifier does.
         body_labels = [LABEL_OTHER if pos else lab

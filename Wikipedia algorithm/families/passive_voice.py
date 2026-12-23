@@ -9,7 +9,6 @@ The patterns are plain regex, so the module needs no NLP dependency.
 
 import re
 import logging
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 

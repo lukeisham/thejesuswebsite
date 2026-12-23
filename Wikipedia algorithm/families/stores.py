@@ -1,16 +1,15 @@
 """Generalized FAISS vector-store loader/builder for signal families.
 
-Extends Plan 4's stores.py pattern to build or load an arbitrary family's
+Extends the classifier/stores.py pattern to build or load an arbitrary family's
 exemplar-backed store. Each family's store lives at:
     vector-stores/<family>/  (one FAISS index + one sidecar JSONL per family)
 
-Reuses the shared MiniLM ONNX model vendored by Plan 4.
+Reuses the shared MiniLM ONNX model vendored with the classifier.
 """
 
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 
@@ -28,7 +27,7 @@ from .config import (
 
 logger = logging.getLogger(__name__)
 
-# Import Plan 4's embedder and tokenizer — the shared infrastructure.
+# Import the classifier's embedder and tokenizer — the shared infrastructure.
 from classifier.stores import Embedder, VectorStore
 
 
@@ -51,9 +50,9 @@ def get_family_store_path(family_name: str) -> Path:
 def build_family_store(
     family_name: str,
     embedder: Embedder,
-    exemplars_dir: Optional[Path] = None,
+    exemplars_dir: Path | None = None,
     force: bool = False,
-) -> Optional[VectorStore]:
+) -> VectorStore | None:
     """Build or load a single family's vector store from exemplar JSONL files.
 
     Args:
@@ -118,9 +117,9 @@ def build_family_store(
 
 def build_all_family_stores(
     embedder: Embedder,
-    exemplars_dir: Optional[Path] = None,
+    exemplars_dir: Path | None = None,
     force: bool = False,
-) -> dict[str, Optional[VectorStore]]:
+) -> dict[str, VectorStore | None]:
     """Build or load all family vector stores.
 
     Args:
@@ -131,7 +130,7 @@ def build_all_family_stores(
     Returns:
         Dict mapping family_name → VectorStore (or None if exemplars are missing).
     """
-    stores: dict[str, Optional[VectorStore]] = {}
+    stores: dict[str, VectorStore | None] = {}
     for name in FAMILY_STORE_NAMES:
         try:
             store = build_family_store(name, embedder, exemplars_dir, force)
@@ -145,7 +144,7 @@ def build_all_family_stores(
     return stores
 
 
-def load_family_store(family_name: str, embedder: Embedder) -> Optional[VectorStore]:
+def load_family_store(family_name: str, embedder: Embedder) -> VectorStore | None:
     """Load an already-built family store from disk.
 
     Args:

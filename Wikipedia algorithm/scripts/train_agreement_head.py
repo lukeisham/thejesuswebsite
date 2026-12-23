@@ -13,14 +13,17 @@ evaluation: an article's target is the tier state of its Jev labels.
   jev        Jev's label wherever Jev is confident (default).
   agreement  Jev and DeepSeek give the same label and Jev is confident.
   deepseek   Every DeepSeek label: a control for the labeller.
---deepseek-labels points at a labels-corpus.json other than the one beside this
-script. The agreement and deepseek rules fold the DeepSeek "close" labels into data.
+labels-corpus.json, beside this script, holds Jev labels. So --deepseek-labels
+must name a file of DeepSeek labels for the agreement and deepseek rules, and
+only that file gives agreement figures. Both rules fold the DeepSeek "close"
+labels into data.
 
 Steps:
   1. Embed every article of the fetch cache and take its target from the Jev labels.
   2. Split: choose the head settings by cross-validation on the train split, fit
      once, and score the test split. Settings maximise the kappa of the tier
-     states (D-036), not their accuracy.
+     states, not their accuracy, because always guessing the most common state
+     scores a high accuracy and a kappa of 0.
   3. Pool: cross-validate over all articles, choose the settings by pooled kappa,
      and score every article with a head that never saw it.
   4. Score the current head (classifier/paragraph-head.json), and an
@@ -61,17 +64,20 @@ from classifier.paragraph_head import (  # noqa: E402
     load_paragraph_head,
 )
 from classifier.scorer import score_article  # noqa: E402
-from scripts.gate_metrics import (  # noqa: E402
-    gate_candidates,
+from scripts.gate_metrics import gate_candidates  # noqa: E402
+from scripts.label_metrics import (  # noqa: E402
+    accuracy,
+    cohen_kappa,
     macro_f1,
     per_label_recall,
 )
-from scripts.head_training import assign_folds  # noqa: E402
-from scripts.jev_pilot_report import accuracy, cohen_kappa  # noqa: E402
 from scripts.paragraph_eval import load_three_tier_gold  # noqa: E402
+from scripts.pooled_evaluation import (  # noqa: E402
+    evaluate_pooled,
+    out_of_fold_paragraph_labels,
+)
 from scripts.train_paragraph_head import (  # noqa: E402
     CLASSES,
-    CV_SEED,
     SPLIT_SEED,
     TRAIN_FRACTION,
     Article,
@@ -80,12 +86,10 @@ from scripts.train_paragraph_head import (  # noqa: E402
     confusion_counts,
     cross_validate,
     fit_head,
-    fold_numbers,
-    out_of_fold_heads,
     paragraph_metrics,
     predict_article_labels,
-    predicted_states,
     tier_accuracy,
+    tier_states,
     two_class,
 )
 
@@ -95,7 +99,6 @@ LABEL_RULES = ("jev", "agreement", "deepseek")
 # Jev calls at 0.95 or higher were 98.8% right on the human gold; 0.8 keeps
 # most agreed paragraphs and drops the coin-flip calls.
 MIN_JEV_CONFIDENCE = 0.8
-TOP_CONFIGS_SHOWN = 5
 
 
 def load_jev_records(path: Path) -> dict[tuple[str, int], dict]:
@@ -227,21 +230,6 @@ def training_articles(
     return prepared
 
 
-def tier_states(head: ParagraphHead, articles: list[Article], t_sep: float) -> list[str]:
-    """Tier state of each article when `head` labels its paragraphs."""
-    return predicted_states(
-        articles, {a.title: predict_article_labels(head, a) for a in articles}, t_sep)
-
-
-def out_of_fold_states(
-    articles: list[Article], heads: list[ParagraphHead], t_sep: float,
-) -> list[str]:
-    """Tier state of each article from the fold head that never saw it."""
-    folds = fold_numbers(articles)
-    predicted = {a.title: predict_article_labels(heads[f], a) for a, f in zip(articles, folds)}
-    return predicted_states(articles, predicted, t_sep)
-
-
 def human_gold_score(predicted: list[str], human: list[str]) -> dict:
     """Accuracy, kappa and recall of paragraph labels against the human gold."""
     return {
@@ -273,11 +261,8 @@ def score_on_human_gold(
     in_test = [
         _title_split_fraction(r["article_title"], SPLIT_SEED) >= TRAIN_FRACTION for r in rows
     ]
-    pooled_fold = assign_folds(
-        [_title_split_fraction(r["article_title"], CV_SEED) for r in rows], len(fold_heads))
-    pooled = [
-        fold_heads[f].predict_labels(embeddings[i:i + 1])[0] for i, f in enumerate(pooled_fold)
-    ]
+    pooled = out_of_fold_paragraph_labels(
+        [r["article_title"] for r in rows], embeddings, fold_heads)
     predictions = {
         "split_head": split_head.predict_labels(embeddings),
         "pooled_out_of_fold": pooled,
@@ -295,13 +280,6 @@ def score_on_human_gold(
     results["split_head"]["accuracy_test_articles"] = round(
         accuracy([p for _, p in test_pairs], [h for h, _ in test_pairs]), 4)
     return results
-
-
-def top_configs(cv_rows: list[dict]) -> list[dict]:
-    """The best settings by pooled kappa, with the rows' tier accuracy beside it."""
-    ranked = sorted(
-        cv_rows, key=lambda r: (-r["cv_kappa"], r["interp_offset"], r["t_sep"]))
-    return ranked[:TOP_CONFIGS_SHOWN]
 
 
 def write_weights(head: ParagraphHead, chosen: dict, result: dict, path: Path) -> None:
@@ -329,9 +307,16 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--jev-labels", type=Path, required=True)
-    parser.add_argument("--deepseek-labels", type=Path)
+    parser.add_argument(
+        "--deepseek-labels", type=Path,
+        help="DeepSeek labels in the labels-corpus.json format. The labels-corpus.json "
+             "beside this script holds Jev labels. Required for agreement and deepseek.")
     parser.add_argument("--label-rule", choices=LABEL_RULES, default="jev")
     args = parser.parse_args()
+    if args.label_rule != "jev" and not args.deepseek_labels:
+        parser.error(
+            f"--label-rule {args.label_rule} needs --deepseek-labels: labels-corpus.json "
+            "holds Jev labels, so the default would compare Jev with itself.")
     weights_path = ALGO_DIR / f"paragraph-head-twoclass-{args.label_rule}.json"
     result_path = ALGO_DIR / f"paragraph-head-twoclass-{args.label_rule}-result.json"
     if args.deepseek_labels:
@@ -340,9 +325,11 @@ def main() -> None:
         llm_labels.DEFAULT_CORPUS_PATH = args.deepseek_labels
 
     jev = load_jev_records(args.jev_labels)
-    deepseek = load_llm_corpus()
-    stats = agreement_stats(jev)
-    logger.info("Agreement with DeepSeek: %s", stats)
+    deepseek, stats = {}, None
+    if args.deepseek_labels:
+        deepseek = load_llm_corpus()
+        stats = agreement_stats(jev)
+        logger.info("Agreement with DeepSeek: %s", stats)
 
     store_manager = StoreManager()
     articles, _ = build_articles(store_manager, group_jev_labels(jev))
@@ -375,22 +362,9 @@ def main() -> None:
         "paragraph_metrics_old_head": paragraph_metrics(old_head, test),
     }
 
-    # Pooled evaluation: every article scored by a head that never saw it.
-    fit_all = training_articles(articles, jev, deepseek, args.label_rule)
-    pooled_rows = cross_validate(fit_all)
-    pooled_chosen = choose_config(pooled_rows)
-    logger.info("Pooled-chosen settings: %s", pooled_chosen)
-    fold_heads = out_of_fold_heads(
-        fit_all, pooled_chosen["c"], pooled_chosen["class_weight"], pooled_chosen["interp_offset"])
-    all_gold = [a.gold_state for a in articles]
-    pooled = {
-        "new_head": gate_candidates(
-            all_gold, out_of_fold_states(articles, fold_heads, pooled_chosen["t_sep"])),
-        "old_head": gate_candidates(all_gold, tier_states(old_head, articles, old_t_sep)),
-        "always_clear_split": gate_candidates(all_gold, ["clear_split"] * len(articles)),
-        "gold_state_mix": dict(Counter(all_gold)),
-        "top_configs": top_configs(pooled_rows),
-    }
+    pooled = evaluate_pooled(
+        articles, training_articles(articles, jev, deepseek, args.label_rule),
+        old_head, old_t_sep)
 
     result = {
         "label_rule": args.label_rule,
@@ -400,11 +374,11 @@ def main() -> None:
         "test_n": len(test),
         "train_paragraphs": train_paragraphs,
         "chosen": chosen,
-        "pooled_chosen": pooled_chosen,
+        "pooled_chosen": pooled.chosen,
         "old_head_t_sep": old_t_sep,
         "split": split,
-        "pooled": pooled,
-        "human_gold": score_on_human_gold(store_manager, split_head, fold_heads, old_head),
+        "pooled": pooled.report,
+        "human_gold": score_on_human_gold(store_manager, split_head, pooled.fold_heads, old_head),
         "test_tier_accuracy_new_head": round(tier_accuracy(
             test, test_pred, chosen["t_sep"]), 4),
     }
@@ -412,8 +386,8 @@ def main() -> None:
     result_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     logger.info("Split kappa: new %.3f  old %.3f", split["new_head"]["kappa"],
                 split["old_head"]["kappa"])
-    logger.info("Pooled kappa: new %.3f  old %.3f", pooled["new_head"]["kappa"],
-                pooled["old_head"]["kappa"])
+    logger.info("Pooled kappa: new %.3f  old %.3f", pooled.report["new_head"]["kappa"],
+                pooled.report["old_head"]["kappa"])
     logger.info("Wrote %s and %s", weights_path, result_path)
 
 

@@ -1,4 +1,4 @@
-"""OT-NT-discontinuity vector family (§3.1.4).
+"""OT-NT-discontinuity vector family.
 
 Same 7-dimension bias system as anti-supernatural, applied to four critique
 schools (proof-texting, divergent messianic expectations, Law abrogation,
@@ -9,7 +9,6 @@ section-awareness). Returns max −3×2 = −6.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     OT_NT_DISCONTINUITY_MAX,
@@ -110,7 +109,7 @@ def score(
         if fires:
             total += weight
 
-    # Cap at −6 (3 dimensions × 2 points per §3.1.4, or 6 dimensions × 1 point).
+    # Cap at −6 (3 dimensions × 2 points, or 6 dimensions × 1 point).
     total = max(total, OT_NT_DISCONTINUITY_MAX)
 
     return {

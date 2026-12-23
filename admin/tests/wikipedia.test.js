@@ -63,13 +63,14 @@ describe("admin Wikipedia page script", () => {
     const Admin = {
       api: {
         get: async () => [
-          { id: 1, wikipedia_article_title: "Bad", wikipedia_article_url: "javascript:alert(1)" },
-          { id: 2, wikipedia_article_title: "Good", wikipedia_article_url: "https://example.org/a" },
+          { id: 3, wikipedia_article_title: "Later", wikipedia_article_rank_number: 7, published_draft: 1 },
+          { id: 1, wikipedia_article_title: "Bad", wikipedia_article_url: "javascript:alert(1)", wikipedia_article_rank_number: 1, published_draft: 0 },
+          { id: 2, wikipedia_article_title: "Good", wikipedia_article_url: "https://example.org/a", wikipedia_article_rank_number: 2, published_draft: 1 },
         ],
         put: fail,
         post: fail,
       },
-      statusBadge: () => fakeElement("span"),
+      statusBadge: (published) => Object.assign(fakeElement("span"), { textContent: published ? "Published" : "Draft" }),
       publishItem: async (type, id) => {
         calls.push({ method: "publish", url: `${type}/${id}` });
         return { published_draft: 1 };
@@ -92,6 +93,33 @@ describe("admin Wikipedia page script", () => {
     );
     adminApi = Admin.api;
     await onReady();
+  });
+
+  // The number slot of each row that the last render drew, in list order.
+  const slots = () =>
+    descendants(main)
+      .filter((el) => el.className === "rank-position")
+      .map((el) => el.textContent ?? el.children[0].textContent);
+
+  test("numbers count published articles only and a draft shows its mark", () => {
+    assert.deepEqual(slots(), ["Draft", 1, 2]);
+  });
+
+  test("a reorder stores ranks 1..N, drafts included, and Add goes to the end", async () => {
+    const sent = [];
+    const { put, post } = adminApi;
+    adminApi.put = async (url, body) => { sent.push([url, body.wikipedia_article_rank_number]); };
+    adminApi.post = async (_url, body) => { sent.push(["post", body.wikipedia_article_rank_number]); return { id: 4, ...body }; };
+
+    await ranking.save([]);
+    const byId = (id) => created.filter((el) => el.id === id).at(-1);
+    byId("inline-title").value = "New";
+    byId("inline-slug").value = "new";
+    await created.filter((el) => el.textContent === "Save as Draft").at(-1).listeners.click();
+    Object.assign(adminApi, { put, post });
+
+    assert.deepEqual(sent, [["/wikipedia/1", 1], ["/wikipedia/2", 2], ["/wikipedia/3", 3], ["post", 4]]);
+    assert.deepEqual(slots(), ["Draft", 1, 2, "Draft"]);
   });
 
   test("only an http(s) article URL becomes a link", () => {
@@ -140,7 +168,7 @@ describe("admin Wikipedia page script", () => {
     adminApi.put = async (url, body) => { sent.push({ url, body }); return body; };
     created.filter((el) => el.textContent === "Edit").at(-1).listeners.click({ stopPropagation() {} });
     await created.filter((el) => el.textContent === "Save Changes").at(-1).listeners.click();
-    assert.equal(sent[0].url, "/wikipedia/2");
+    assert.equal(sent[0].url, "/wikipedia/4");
     assert.deepEqual(Object.keys(sent[0].body), [
       "wikipedia_article_title",
       "wikipedia_article_url",

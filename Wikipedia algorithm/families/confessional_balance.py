@@ -1,4 +1,4 @@
-"""Confessional-balance vector family (§3.1.8).
+"""Confessional-balance vector family.
 
 Uses the balanced-debate store directly (no separate exemplar set). Fires when
 critical-scholar names (Ehrman, Lüdemann, Pagels, etc.) are cited without
@@ -11,7 +11,6 @@ confessional-balance → balanced-debate by design.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     CRITICAL_SCHOLAR_NAMES,
@@ -40,7 +39,7 @@ def score(
 
     Args:
         article_text: Full article body text.
-        paragraph_labels: Per-paragraph labels from Plan 4.
+        paragraph_labels: Per-paragraph labels from the section classifier.
         embedder: Shared Embedder instance (unused if no store needed).
         store: Pre-loaded balanced-debate VectorStore. Loaded if not provided.
         t_fire: Fire threshold.

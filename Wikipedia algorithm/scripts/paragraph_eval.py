@@ -20,7 +20,7 @@ mismatch documented in CLASSIFIER_DIAGNOSIS.md (§A / §C):
 
 2. **Three-tier standalone** — `gold-set-three-tier.csv` carries the actual
    `paragraph_text` alongside a human `tier` (1=data, 3=interpretation;
-   tier 2 no longer exists) label. Because the text is present, these 136
+   there is no tier 2) label. Because the text is present, these 136
    paragraphs can be classified *standalone* (fed straight to the four
    vector stores with no surrounding article, no positional lede/reference
    rule applied) and compared 1:1 against gold with **zero alignment risk**
@@ -43,13 +43,11 @@ for the full writeup of why this is a genuine (not merely inconvenient)
 blocker.
 """
 
-from __future__ import annotations
-
 import csv
 import json
 from collections import Counter
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Iterable
 
 ALGO_DIR = Path(__file__).resolve().parent.parent
 THREE_TIER_PATH = ALGO_DIR / "gold-set-three-tier.csv"
@@ -59,9 +57,8 @@ RAW_CLASSES = ("data", "close", "interpretation", "neither", "other")
 COLLAPSED_CLASSES = ("data", "interpretation", "neither")
 
 # Tier integer (gold-set-three-tier.csv's 'tier' column) -> classifier label.
-# The file name keeps "three-tier" for its many references. Tier 2 (close) was
-# dropped, so a "2" in the file is a row nobody converted: load_three_tier_gold
-# raises on it.
+# Despite the "three-tier" file name, the file has no tier 2 (close): a "2" is a
+# bad row, and load_three_tier_gold raises on it.
 THREE_TIER_LABEL_MAP = {"1": "data", "3": "interpretation"}
 
 # The 6 gold-set articles whose classifier segmentation exactly matches the
@@ -360,8 +357,8 @@ LABELS_CORPUS_PATH = ALGO_DIR / "labels-corpus.json"
 def load_llm_labels() -> dict[str, list[str]]:
     """Load LLM labels from labels-corpus.json.
 
-    Returns article_title -> ordered list of labels ("data", "close",
-    "interpretation", or "other"). The labels are in the same paragraph
+    Returns article_title -> ordered list of labels. The file holds Jev labels,
+    "data" or "interpretation". The labels are in the same paragraph
     order as the classifier's segmentation (both use .calibrate-fetch-cache.json).
 
     Returns an empty dict if the file does not exist (corpus not yet labelled).
@@ -386,7 +383,7 @@ def load_llm_labels() -> dict[str, list[str]]:
 
 def evaluate_llm_labels(
     pred_paragraph_labels: dict[str, list[str]],
-    llm_labels: Optional[dict[str, list[str]]] = None,
+    llm_labels: dict[str, list[str]] | None = None,
 ) -> dict:
     """Slice 3: compare classifier paragraph labels against LLM labels.
 

@@ -1,4 +1,4 @@
-"""Balanced-debate vector family (§3.1.2).
+"""Balanced-debate vector family.
 
 Detects genuine scholarly debate across data and interpretation layers:
   - Longevity language ("long-running debate", "continues to be discussed")
@@ -6,12 +6,11 @@ Detects genuine scholarly debate across data and interpretation layers:
   - Disagreement across data AND interpretation layers
   - Properly-anchored consensus language (not bare "scholars agree")
 
-Queries interpretation-section text (from Plan 4's bucket labels) against
+Queries interpretation-section text (from the classifier's bucket labels) against
 its vector store. Shape A — distinct-pattern count with named-representative bonus.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     BALANCED_DEBATE_CAP,
@@ -42,7 +41,7 @@ def score(
     Args:
         article_text: Full article body text (unused — only interp sections scanned).
         interpretation_paragraphs: List of paragraphs labelled 'interpretation'
-                                   by Plan 4's classifier.
+                                   by the section classifier.
         embedder: Shared Embedder instance.
         store: Pre-loaded VectorStore. Loaded if not provided.
         t_fire: Fire threshold.

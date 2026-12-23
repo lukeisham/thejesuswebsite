@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Re-extract every gold-set article's paragraphs from the Wikipedia parse API.
 
-The current gold set was labelled on visually rendered pages while the classifier
+The gold set is labelled on visually rendered pages while the classifier
 reads parse-API HTML, so paragraph indices do not align and the lede mismatches
 by construction. This script re-extracts paragraphs from the parse API for every
 article in the gold set, producing a clean mapping of paragraph index → text
@@ -24,7 +24,6 @@ import sys
 import time
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Optional
 from urllib.request import urlopen, Request
 from urllib.parse import quote
 
@@ -121,7 +120,7 @@ def fetch_article_paragraphs(title: str) -> list[str]:
     return extractor.paragraphs
 
 
-def load_gold_titles(path: Optional[Path] = None) -> list[str]:
+def load_gold_titles(path: Path | None = None) -> list[str]:
     """Load the list of unique article titles from the gold-set CSV.
 
     Args:
@@ -148,7 +147,7 @@ def load_gold_titles(path: Optional[Path] = None) -> list[str]:
     return titles
 
 
-def load_cache(path: Optional[Path] = None) -> dict[str, list[str]]:
+def load_cache(path: Path | None = None) -> dict[str, list[str]]:
     """Load the fetch cache if it exists."""
     if path is None:
         path = CACHE_PATH
@@ -158,7 +157,7 @@ def load_cache(path: Optional[Path] = None) -> dict[str, list[str]]:
     return {}
 
 
-def save_cache(cache: dict[str, list[str]], path: Optional[Path] = None) -> None:
+def save_cache(cache: dict[str, list[str]], path: Path | None = None) -> None:
     """Save the fetch cache."""
     if path is None:
         path = CACHE_PATH

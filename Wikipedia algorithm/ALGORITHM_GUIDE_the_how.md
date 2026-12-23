@@ -22,9 +22,9 @@ STAGE 3.5 — HARVEST
 
 STAGE 4 — CLASSIFY (OFFLINE, DEV MACHINE ONLY)
     classifier/ pipeline (MiniLM ONNX + FAISS)
-    → bucket-labels.json (per-paragraph data/close/interpretation/other labels)
+    → bucket-labels.json (per-paragraph data/interpretation labels)
       data_interp_split (row 3) scores from the LLM-labelled corpus
-      (labels-corpus.json, 0.926 human agreement). The embedding classifier
+      (labels-corpus.json, made from the Jev labels). The embedding classifier
       is a cross-check. Tier accuracy is reported with no pass mark.
     families/ pipeline (9 vector-embedding stores)
     → vector-family-scores.json (per-family contributions)
@@ -32,10 +32,8 @@ STAGE 4 — CLASSIFY (OFFLINE, DEV MACHINE ONLY)
       fallback (vector-family-thresholds.yaml).
 
     While a family has no vector score, the system uses its dormant keyword
-    fallback. Five signals (balanced_debate, confessional_balance,
-    ot_nt_criticism, supernatural_criticism, secular_materialist) are
-    pending because harvest_one() no longer computes the fields their
-    fallbacks read (§2.5).
+    fallback. One signal, balanced_debate, is pending because it has no
+    per-paragraph fallback (§2.5).
 
 STAGE 5 — SCORE
     rank_engine.py merges upstream artifacts + keyword fallbacks
@@ -156,22 +154,20 @@ propagates to all gated signals silently.
 
 **📊 27.1% of articles carry no flag.**
 
-### ⏳ 2.5 Pending signals — five of 25 score 0
+### ⏳ 2.5 Pending signals — one of 25 scores 0
 
 All 25 signals are full members of the rubric; their caps always count toward
-`max_possible`. Five score 0 for every article:
+`max_possible`. One scores 0 for every article: `balanced_debate` (row 5). Its vector
+family is below the precision floor, its keyword fallback is off in `extract.js`, and no
+per-paragraph detector exists in Python. It stays in `PENDING_SIGNAL_KEYS` until a
+detector exists and a rescore shows varied values.
 
-- `balanced_debate` (row 5), `confessional_balance` (row 17),
-  `ot_nt_criticism` (row 20), `supernatural_criticism` (row 22),
-  `secular_materialist` (row 23) — pending. Their vector families are below
-  the precision floor, so they run on their dormant keyword fallbacks, but
-  `harvest_one()` in `rank_engine.py` no longer computes the fields those
-  fallbacks read. They stay in `PENDING_SIGNAL_KEYS` until those fields are
-  computed again and a rescore shows varied values.
+`confessional_balance` (row 17), `ot_nt_criticism` (row 20), `supernatural_criticism`
+(row 22) and `secular_materialist` (row 23) also have families below the floor. They score
+from their keyword fallbacks, and their placement depends on the section labels.
 
 `data_interp_split` (row 3, target +10/−5/0/0) is **not** pending. Its primary
-source is the LLM-labelled corpus (0.926 human agreement); the embedding
-classifier is a cross-check.
+source is the LLM-labelled corpus; the embedding classifier is a cross-check.
 
 `literary_analysis` (row 10, +6/+4) is **not** pending. It scores from the
 vector family store (80 positive and 60 negative exemplars) at t_fire=0.56.
@@ -181,7 +177,7 @@ The pending state is tracked by:
   pending keys from the all-zero integrity check).
 - `data_interp_pending` flag in `rank_engine.py` (keeps a signal's cap at its
   real weight rather than collapsing it to 0 while pending).
-- The activation checklist in §8 below.
+- The pending-signal handling in §8.3 below.
 
 Pending cells render in the grid identically to ordinary unfired signals — no
 distinct styling or tooltip. The distinction lives only in documentation.
@@ -206,8 +202,8 @@ balanced-debate presence are used as indirect signals.
 ### 🥇 2.7 Gold set — frozen, single-rater, segmentation-mismatched
 
 - **36 classifier articles** with per-paragraph data/interpretation/neither labels
-- **197 vector-family rows** across 10 families
-- **37 negative controls** (old keyword detector misfires the vector system must not repeat)
+- **192 vector-family rows** across 10 families
+- **34 negative controls** (keyword-detector misfires the vector system must not repeat)
 - Labelled by 14 independent agents reading rendered Wikipedia pages
 - **Single-rater only** — no inter-rater agreement is measured
 - **Segmentation mismatch**: gold set labelled on visually rendered pages;
@@ -229,7 +225,7 @@ shapes is the fastest way to reason about how a signal produces its contribution
 | **D — Tiered presence** | Literary analysis (row 10), Gnostic over-emphasis (row 16), anti-supernatural (row 22), secular-materialist (row 23) | The store fires or does not; if it fires, the tier is chosen by category flags (literary analysis) or by the store's own strength verdict plus placement (Gnostic). Anti-supernatural and secular-materialist use the 7-dimension bias system split into embedding-detected markers and computed metrics |
 
 Placement multipliers (shapes B and D) read the classifier's paragraph labels.
-Every contribution remains an integer respecting its cap in section 9.
+Every contribution remains an integer respecting its cap in the weights table.
 
 ### 🎯 2.9 Passion sensitivity trigger
 
@@ -279,9 +275,9 @@ the weights table order (top-left = earn points, bottom-right = lose points). Do
 | 3 | **Data/interpretation split** | LLM-labelled corpus (`labels-corpus.json`) gives each body paragraph its label; the vector classifier (4 FAISS stores: data-bucket, close-analysis, interpretation-bucket, register) is a cross-check. Separation ratio → tier | `rank_engine.py` L224–225, `classifier/scorer.py`, `classifier/labeler.py`, `classifier/stores.py`, `classifier/config.py` |
 | 4 | **Commentary citations** | Plain list lookup — fixed series names (Anchor Bible, Hermeneia, NICNT, etc.) or "commentary" keyword | `rank_engine.py` L254–255, `extract.js` L33–35 |
 | 5 | **Balanced debate** | Vector (the balanced-debate vector store) — store encoding longevity language, named representatives, disagreement across data AND interpretation layers | `rank_engine.py` L247–251, `families/balanced_debate.py`, `exemplars/balanced-debate-positive.jsonl` |
-| 6 | **Ante-Nicene authors** | Plain list lookup — 10-name fixed list (Ignatius → Cyprian) | `rank_engine.py` L278, `extract.js` (anteNiceneCount) |
+| 6 | **Ante-Nicene authors** | Plain list lookup — 11-name fixed list (Ignatius → Cyprian) | `rank_engine.py` L278, `extract.js` (anteNiceneCount) |
 | 7 | **Archaeological site/artefact** | Associated term lookup — IAA/archaeolog-/excavat-/ossuary/inscription keywords | `rank_engine.py` L233–234, `extract.js` L37–39 |
-| 8 | **Jewish context** | Plain list lookup — 19-term keyword list (Second Temple, Pharisees, Qumran, Passover, Mishnah, etc.) | `rank_engine.py` L243, `extract.js` (jewishContextHits) |
+| 8 | **Jewish context** | Plain list lookup — 21-term keyword list (Second Temple, Pharisees, Qumran, Passover, Mishnah, etc.) | `rank_engine.py` L243, `extract.js` (jewishContextHits) |
 | 9 | **Non-Christian ancient historians** | Plain list lookup — 8-name fixed list (Josephus → Phlegon) | `rank_engine.py` L258–259, `extract.js` (ancientHistorianCount) |
 | 10 | **Literary analysis** | Vector (the literary-analysis vector store) — store trained on narrative criticism, rhetorical devices, genre conventions, intertextual allusion | `rank_engine.py` L262, `families/literary_analysis.py` |
 | 11 | **Primary-source quotes** | Blockquote count + long (40+ char) quoted spans | `rank_engine.py` L240, `extract.js` (primarySourceQuoteCount) |
@@ -302,14 +298,14 @@ the weights table order (top-left = earn points, bottom-right = lose points). Do
 
 **📌 Tie-break:** alphabetical by raw article title (before comma-to-hyphen substitution).
 No verse-count or reference-count secondary keys — this is a deliberate simplification
-(see §6.2 above for the tie-break rule). Ties are expected; alphabetical ordering inside a
+(see §6.2 below for the tie-break rule). Ties are expected; alphabetical ordering inside a
 score-cluster is arbitrary by design, not a claim about relative quality.
 
 ---
 
 ## 📁 4. Key Files — Complete Map
 
-### ⚙️ Scoring pipeline
+### ⚙️ 4.1 Scoring pipeline
 
 | File | Role |
 |---|---|
@@ -317,7 +313,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/extract.js` | Harvest script. Injected into Wikipedia pages via Headless Chrome. DOM + regex extraction of ~40 raw signal fields. |
 | `database/scoring-export.json` | The shipped artifact. 255 articles x 25 signal contributions x signal dictionary. Committed to git, consumed by import script and frontend. |
 
-### 🧪 Vector classifier
+### 🧪 4.2 Vector classifier
 
 | File | Role |
 |---|---|
@@ -327,7 +323,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `Wikipedia algorithm/classifier/config.py` | Store names, exemplar and bucket-label paths, retrieval size (`TOP_K`), negative-match threshold and the paragraph thresholds (`t_data`, `t_close`, `t_interp`, `t_register`). Measured values are in `CLASSIFIER_CALIBRATION.md`. |
 | `Wikipedia algorithm/classifier/export.py` | Batch export to bucket-labels.json. |
 
-### 👪 Vector families (9 families, each in `families/`)
+### 👪 4.3 Vector families (9 families, each in `families/`)
 
 | File | Signal |
 |---|---|
@@ -341,7 +337,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `families/literary_analysis.py` | Row 10 — Literary analysis |
 | `families/gnostic_over_emphasis.py` | Row 16 — Gnostic over-emphasis |
 
-### 📚 Exemplars and vector stores
+### 📚 4.4 Exemplars and vector stores
 
 | Path | Contents |
 |---|---|
@@ -371,15 +367,15 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `label_source` | `llm` or `embedding_fallback` |
 | `embedding_tier_state` | Tier state from the embedding classifier; null when `label_source` is `embedding_fallback` |
 
-### 🥇 Gold set (frozen ground truth)
+### 🥇 4.5 Gold set (frozen ground truth)
 
 | File | Contents |
 |---|---|
 | `gold-set-section-classifier.csv` | 36 articles with per-paragraph labels + tier assignments |
-| `gold-set-vector-families.csv` | 197 rows across 10 families: per-article signal-fires judgement |
-| `gold-set-negative-controls.csv` | 37 cases where old keyword detector misfired — regression test set |
+| `gold-set-vector-families.csv` | 192 rows across 10 families: per-article signal-fires judgement |
+| `gold-set-negative-controls.csv` | 34 cases where the keyword detector misfires — regression test set |
 
-### 🛡️ Import and validation
+### 🛡️ 4.6 Import and validation
 
 | File | Role |
 |---|---|
@@ -388,7 +384,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `api/tests/wikipedia-extraction.test.js` | Tests for extract.js signal harvesting (maps, religious art conditionals). |
 | `api/tests/wikipedia-routes.test.js` | Route tests asserting encoded `E-*` error shape. |
 
-### 🎨 Frontend
+### 🎨 4.7 Frontend
 
 | File | Role |
 |---|---|
@@ -397,21 +393,22 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 | `frontend/assets/js/wikipedia.test.js` | Grid regression tests: cell classes, tooltip patterns, pending-cell treatment. |
 | `frontend/assets/js/utils/wikipedia-signals.test.js` | 25 entries in weights-table order. |
 
-### 📄 Specification documents
+### 📄 4.8 Specification documents
 
 | File | Role |
 |---|---|
 | `ALGORITHM_GUIDE_the_what.md` | Three-stage pipeline spec (pool → select → rank) and the authoritative weights table. This document (`_the_how.md`) covers the technical pipeline; where the two disagree on a detection detail, fix the drift rather than assuming either wins by default. |
-| `DATA_INTERPRETATION_TIERS.md` | The linguistic definition of the three tiers (data/close/interpretation) that Signal 3 and the LLM labeller are both built from. |
+| `DATA_INTERPRETATION_TIERS.md` | The linguistic definition of the two classes (data and interpretation) that Signal 3 and the LLM labeller are both built from. |
 | `CLASSIFIER_CALIBRATION.md` | Auto-generated calibration measurement record (not hand-maintained). |
 | `VALIDATION_REPORT.md` | Auto-updated validation history. |
-| `CLASSIFIER_DIAGNOSIS.md` | Auto-generated diagnostic measurements (register-gate audit, bake-off results, paragraph-level confusion matrices). |
+| `CLASSIFIER_DIAGNOSIS.md` | Auto-generated diagnostic measurements (current state, register-gate audit, paragraph-level confusion matrices). |
+| `CLASSIFIER_EXPERIMENTS.md` | Past experiments and the rules each was made under (bake-off, held-out, paragraph head). |
 | `GOLD_SET_README.md` | Gold set structure and content. |
 | `GOLD_SET_LABELLING_PROCEDURE.md` | How the gold set was built: 14 agents, single-rater, frozen labels. |
 | `CATEGORY_FLAGS_VALIDATION.md` | Category flag detection rules and behavioural effects. |
 | `extraction-signals.md` | Non-vector signal documentation for `extract.js`. |
 
-### 💾 Data files
+### 💾 4.9 Data files
 
 | File | Contents |
 |---|---|
@@ -667,7 +664,7 @@ become list item 1. Marked `aria-hidden="true"` — it's a visual affordance onl
 
 ## 🚧 8. Row 3 and Row 10 — how each is scored
 
-### 📊 Row 3 — Data/interpretation split (+10 / −5 / 0 / 0)
+### 📊 8.1 Row 3 — Data/interpretation split (+10 / −5 / 0 / 0)
 
 **What it does.** This is the dominant matrix signal — the axis the
 whole rubric is built on. A four-store classifier (MiniLM ONNX + FAISS) labels
@@ -677,9 +674,10 @@ interpretation), and assigns a tier: +10 for a clean split, −5 when both are
 present but interleaved (the worst outcome), 0 when only one side is present
 or there aren't enough class-bearing paragraphs.
 
-**Source.** The LLM labelling pipeline (`scripts/llm_label_corpus.py`) labels
-the corpus into `labels-corpus.json`. It reaches 0.926 agreement against human
-gold labels. `classifier/llm_labels.py` and `export.py` convert those labels
+**Source.** `scripts/jev_pilot_label.py` labels every paragraph as data or
+interpretation into `jev-corpus.json`, and `scripts/import_jev_labels.py` turns that
+file into `labels-corpus.json`. Jev matches 131 of the 136 human gold paragraphs (96%),
+but that gold also shaped the rules, so the figure is not an independent test. `classifier/llm_labels.py` and `export.py` convert those labels
 into `bucket-labels.json` with `label_source` set to `llm`, so Signal 3 scores
 from them. The embedding classifier is kept as a cross-check only. Its tier
 accuracy is in `CLASSIFIER_CALIBRATION.md`, reported with no pass mark.
@@ -688,7 +686,7 @@ accuracy is in `CLASSIFIER_CALIBRATION.md`, reported with no pass mark.
 `classifier/config.py`, `rank_engine.py`, `import-wikipedia-scoring.js`, the
 frontend signal dictionary and their tests. `OPERATOR_GUIDE.md` lists the files.
 
-### 📖 Row 10 — Literary analysis (+6 / +4)
+### 📖 8.2 Row 10 — Literary analysis (+6 / +4)
 
 Uses the vector family store: 80 positive + 60 negative exemplars, at
 t_fire=0.56. A single
@@ -700,7 +698,7 @@ allusion, reader-response, form-critical segmentation. Tiered by article categor
 The `rank_engine.py` loader reads `vector-family-scores.json` for this signal.
 The family must clear the ≥0.80 precision floor on the literary-analysis gold set.
 
-### 🛠️ How the system handles a pending signal
+### 🛠️ 8.3 How the system handles a pending signal
 
 - Every signal, pending or not, remains a full member of `KNOWN_SIGNAL_KEYS`
   (25 entries) and `SIGNAL_DICTIONARY`.

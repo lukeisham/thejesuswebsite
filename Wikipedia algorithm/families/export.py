@@ -1,15 +1,14 @@
 """Export runner — scores all articles across all nine vector families.
 
-Reads Plan 4's bucket-labels.json (paragraph labels) and outputs
-vector-family-scores.json for Plan 6's rank_engine.py to consume.
+Reads the classifier's bucket-labels.json (paragraph labels) and outputs
+vector-family-scores.json for rank_engine.py to consume.
 
-File-based interface handoff — no live call between this plan and Plan 6.
+File-based interface handoff — no live call between the two.
 """
 
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
 from .config import (
     BUCKET_LABELS_PATH,
@@ -41,7 +40,7 @@ def run_family(
     Args:
         family_name: The family name.
         article_text: Full article body text.
-        paragraph_labels: Per-paragraph labels from Plan 4.
+        paragraph_labels: Per-paragraph labels from the section classifier.
         category_flags: Category flags dict.
         balanced_debate_score: The balanced-debate family's contribution.
         embedder: Shared Embedder instance.
@@ -158,8 +157,8 @@ def _extract_interpretation_paragraphs(
 
 def export_batch(
     articles: dict[str, dict],
-    output_path: Optional[Path] = None,
-    thresholds_path: Optional[Path] = None,
+    output_path: Path | None = None,
+    thresholds_path: Path | None = None,
 ) -> Path:
     """Score all articles across all families and write vector-family-scores.json.
 
@@ -182,8 +181,8 @@ def export_batch(
 
     # Surface, once and loudly, how many families are currently dormant
     # (precision below PRECISION_FLOOR, silently falling back to their
-    # keyword detector per-family below) — this used to be indistinguishable
-    # from "everything is calibrated and simply not firing" (Issues.md #156).
+    # keyword detector per-family below) — without this message that looks
+    # the same as "everything is calibrated and simply not firing".
     dormant = [
         name for name in FAMILIES
         if thresholds.get(name, {}).get("precision", 0.0) < PRECISION_FLOOR
@@ -222,7 +221,7 @@ def export_batch(
                 contribution = result.get("contribution", 0)
 
                 # Don't store fallback markers in the output — the keyword
-                # detector value from Plan 2 is substituted at the Plan 6 level.
+                # detector value is substituted by the ranking step.
                 if not result.get("fallback"):
                     article_scores[family_name] = contribution
 

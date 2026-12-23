@@ -1,14 +1,13 @@
-"""Gnostic-over-emphasis vector family (§3.1.10).
+"""Gnostic-over-emphasis vector family.
 
 Distinguishes contextualised mention of Gnostic material (−2) from privileged/
 evidentiary use (−4, if in data/narrative or treated as evidentiary basis).
 
-Scans all three buckets (data, interpretation, other), restoring footnote parity.
+Scans all three buckets (data, interpretation, other), so that footnotes count.
 Raised sensitivity on is_passion. Max −4.
 """
 
 import logging
-from typing import Optional
 
 from .config import (
     GNOSTIC_CONTEXTUALISED,
@@ -39,12 +38,12 @@ def score(
 
     Args:
         article_text: Full article body text.
-        paragraph_labels: Per-paragraph labels from Plan 4.
+        paragraph_labels: Per-paragraph labels from the section classifier.
         category_flags: Category flags dict (is_passion).
         embedder: Shared Embedder instance.
         store: Pre-loaded VectorStore.
         t_fire: Fire threshold.
-        passion_margin: Passion margin (§3.9).
+        passion_margin: Passion margin.
 
     Returns:
         Dict with:

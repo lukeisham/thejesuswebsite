@@ -15,6 +15,7 @@
  *                     deploy.sh passes it together with --purge-missing.
  *   --purge-missing   DELETE articles from the DB whose URLs are absent from the
  *                     export (default: warn only). Signals cascade via FK.
+ *                     Drafts are never deleted: the admin adds them by hand.
  *
  * Design: single transaction, all-or-nothing (JS-2). Validates every article
  * record before writing — URL present, all 25 contribution keys known,
@@ -23,10 +24,11 @@
  *
  * Matches existing DB articles by wikipedia_article_url (never by title —
  * titles diverge between the DB and the export for articles whose titles
- * contain characters that the bulk-paste pipeline normalised). Updates matched
- * rows' title + rank; creates unmatched rows (slug from title). Signals are
- * delete-and-reinserted wholesale (prepared named-parameter INSERT inside the
- * transaction), which also purges stale signal keys from earlier dev seeding.
+ * contain characters that the bulk-paste pipeline normalised, and the admin
+ * can edit them). A matched row takes the new rank and keeps its title, so an
+ * admin title edit survives; unmatched rows are created (slug and title from
+ * the export). Signals are delete-and-reinserted wholesale (prepared
+ * named-parameter INSERT inside the transaction), so no retired key remains.
  *
  * Matches the shape of api/scripts/import-geoip.js (plain Node script, npm run
  * entry, invoked from deploy.sh). Pure helpers exported via module.exports for
@@ -119,11 +121,6 @@ function deriveCap(key, categories, rawSignals) {
     // +10 clear split, -5 muddled (the worst outcome — mixing description and
     // interpretation without a clean separation), 0 one-sided (short
     // single-tier articles aren't penalised), 0 unclassifiable.
-    //
-    // The classifier's own tier accuracy (0.641) is still below its
-    // acceptance gate (0.85) — see setup/issues.md #163 for the open
-    // question of whether classifier-derived tiers or the separately
-    // validated LLM labels should drive this signal.
     data_interp_split() {
       if (rawSignals.data_interp_pending) return 10;
       const tier = rawSignals.data_interp_tier;
@@ -140,7 +137,7 @@ function deriveCap(key, categories, rawSignals) {
     },
 
     // row 7: arch_site — +2 flat; +8 for location-category articles with an
-    // archaeology hit. Absorbs the old location_bonus key. No parable
+    // archaeology hit. No parable
     // exception (row 7 scores +2 for parables, same as the default).
     arch_site() {
       return categories.is_location ? 8 : 2;
@@ -217,8 +214,8 @@ function deriveCap(key, categories, rawSignals) {
       return capped;
     },
 
-    // row 22: supernatural_criticism — −2 per instance, capped −8; absorbs
-    // the old miracle_criticism key — Miracle- and Passion-scoped
+    // row 22: supernatural_criticism — −2 per instance, capped −8; Miracle- and
+    // Passion-scoped
     supernatural_criticism() {
       if (!categories.is_miracle && !categories.is_passion) return 0;
       return -8;
@@ -456,6 +453,132 @@ function checkNonPendingSignalsNonZero(validatedArticles, pendingKeys) {
   return zeroKeys;
 }
 
+// ── Database write ──────────────────────────────────────────────────────────
+
+// Rows whose URL is not in the export. A NULL URL counts as absent: NOT IN
+// alone is never true for NULL. The parameter is a JSON array of export URLs.
+const ABSENT_FROM_EXPORT =
+  "(wikipedia_article_url IS NULL OR wikipedia_article_url NOT IN (SELECT value FROM json_each(?)))";
+
+/**
+ * Upsert the validated articles, replace their signals and handle rows that the
+ * export does not list, all in one transaction. main() calls it; the tests call
+ * it with an in-memory database.
+ *
+ * @param {import("better-sqlite3").Database} database
+ * @param {Array<{article: Object, caps: Object}>} validated
+ * @param {{ publish: boolean, purgeMissing: boolean }} options
+ * @returns {{ updatedCount: number, createdCount: number, signalCount: number, purgedCount: number }}
+ */
+function writeArticles(database, validated, { publish, purgeMissing }) {
+  const matchByUrl = database.prepare(`
+    SELECT id
+    FROM wikipedia_articles
+    WHERE wikipedia_article_url = ?
+  `);
+
+  // The title is left alone, so an admin edit survives the import.
+  const updateArticle = database.prepare(`
+    UPDATE wikipedia_articles
+    SET wikipedia_article_rank_number = ?,
+        scored_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `);
+
+  const insertArticle = database.prepare(`
+    INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number, published_draft, scored_at)
+    VALUES (@slug, @title, @url, @rank, @published, CURRENT_TIMESTAMP)
+  `);
+
+  const slugExists = database.prepare(`
+    SELECT 1 FROM wikipedia_articles WHERE slug = ?
+  `);
+
+  const deleteSignals = database.prepare(`
+    DELETE FROM wikipedia_article_signals
+    WHERE wikipedia_article_id = ?
+  `);
+
+  const insertSignal = database.prepare(`
+    INSERT INTO wikipedia_article_signals (wikipedia_article_id, signal_key, contribution, cap)
+    VALUES (@articleId, @key, @contribution, @cap)
+  `);
+
+  // Drafts (published_draft = 0) are the admin's own work and are never purged.
+  const purgeAbsent = database.prepare(`
+    DELETE FROM wikipedia_articles
+    WHERE published_draft = 1 AND ${ABSENT_FROM_EXPORT}
+    RETURNING id, wikipedia_article_title, wikipedia_article_url
+  `);
+
+  const selectAbsent = database.prepare(`
+    SELECT id, wikipedia_article_title, wikipedia_article_url
+    FROM wikipedia_articles
+    WHERE ${ABSENT_FROM_EXPORT}
+  `);
+
+  const exportUrls = JSON.stringify(validated.map((v) => v.article.url));
+  const counts = { updatedCount: 0, createdCount: 0, signalCount: 0, purgedCount: 0 };
+
+  database.transaction(() => {
+    for (const { article, caps } of validated) {
+      const existing = matchByUrl.get(article.url);
+
+      let articleId;
+      if (existing) {
+        updateArticle.run(article.ranking, existing.id);
+        articleId = existing.id;
+        counts.updatedCount++;
+      } else {
+        // Different titles can map to the same slug after
+        // lowercasing/punctuation-stripping.
+        const slug = uniqueSlug(article.title, slugExists);
+        const result = insertArticle.run({
+          slug,
+          title: article.title,
+          url: article.url,
+          rank: article.ranking,
+          published: publish ? 1 : 0,
+        });
+        articleId = result.lastInsertRowid;
+        counts.createdCount++;
+      }
+
+      deleteSignals.run(articleId);
+
+      const contributions = article.contributions;
+      for (const key of KNOWN_SIGNAL_KEYS) {
+        const contribution = contributions[key] !== undefined ? contributions[key] : 0;
+        insertSignal.run({ articleId, key, contribution, cap: caps[key] });
+        counts.signalCount++;
+      }
+    }
+
+    if (purgeMissing) {
+      const purged = purgeAbsent.all(exportUrls);
+      for (const row of purged) {
+        console.warn(`  • Purging #${row.id}: ${row.wikipedia_article_title} (${row.wikipedia_article_url})`);
+      }
+      counts.purgedCount = purged.length;
+      if (purged.length > 0) {
+        console.warn(`\n⚠  Purged ${purged.length} article(s) absent from the export.`);
+      }
+    } else {
+      const absent = selectAbsent.all(exportUrls);
+      if (absent.length > 0) {
+        console.warn(
+          `\n⚠  ${absent.length} article(s) in the database are absent from the export (not deleted):`,
+        );
+        for (const row of absent) {
+          console.warn(`  • #${row.id}: ${row.wikipedia_article_title} (${row.wikipedia_article_url})`);
+        }
+      }
+    }
+  })();
+
+  return counts;
+}
+
 // ── Main import logic ───────────────────────────────────────────────────────
 
 /**
@@ -568,122 +691,9 @@ function main() {
     process.exit(1);
   }
 
-  // ── Upsert articles and replace signals (single transaction) ────────────
   console.log(`[wikipedia-import] Importing into database...`);
 
-  const matchByUrl = db.prepare(`
-    SELECT id, slug, wikipedia_article_title
-    FROM wikipedia_articles
-    WHERE wikipedia_article_url = ?
-  `);
-
-  const updateArticle = db.prepare(`
-    UPDATE wikipedia_articles
-    SET wikipedia_article_title = ?,
-        wikipedia_article_rank_number = ?,
-        scored_at = CURRENT_TIMESTAMP
-    WHERE id = ?
-  `);
-
-  const insertArticle = db.prepare(`
-    INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number, published_draft, scored_at)
-    VALUES (@slug, @title, @url, @rank, @published, CURRENT_TIMESTAMP)
-  `);
-
-  const slugExists = db.prepare(`
-    SELECT 1 FROM wikipedia_articles WHERE slug = ?
-  `);
-
-  const deleteSignals = db.prepare(`
-    DELETE FROM wikipedia_article_signals
-    WHERE wikipedia_article_id = ?
-  `);
-
-  const insertSignal = db.prepare(`
-    INSERT INTO wikipedia_article_signals (wikipedia_article_id, signal_key, contribution, cap)
-    VALUES (@articleId, @key, @contribution, @cap)
-  `);
-
-  const publishDraft = args.publish ? 1 : 0;
-
-  let updatedCount = 0;
-  let createdCount = 0;
-  let signalCount = 0;
-  let purgedCount = 0;
-
-  // URL set built before the transaction so the closure can reference it.
-  const exportUrls = new Set(validated.map((v) => v.article.url));
-
-  const txn = db.transaction(() => {
-    for (const { article, caps } of validated) {
-      const existing = matchByUrl.get(article.url);
-
-      let articleId;
-      if (existing) {
-        // Update existing
-        updateArticle.run(article.title, article.ranking, existing.id);
-        articleId = existing.id;
-        updatedCount++;
-      } else {
-        // Create new — ensure slug is unique (different titles can map to
-        // the same slug after lowercasing/punctuation-stripping).
-        const slug = uniqueSlug(article.title, slugExists);
-        const result = insertArticle.run({
-          slug,
-          title: article.title,
-          url: article.url,
-          rank: article.ranking,
-          published: publishDraft,
-        });
-        articleId = result.lastInsertRowid;
-        createdCount++;
-      }
-
-      // Delete-and-reinsert signals for this article
-      deleteSignals.run(articleId);
-
-      const contributions = article.contributions;
-      for (const key of KNOWN_SIGNAL_KEYS) {
-        const contribution = contributions[key] !== undefined ? contributions[key] : 0;
-        const cap = caps[key];
-
-        insertSignal.run({
-          articleId,
-          key,
-          contribution,
-          cap,
-        });
-        signalCount++;
-      }
-    }
-
-    // ── Purge / warn about DB articles absent from the export ──────────────
-    const dbArticles = db
-      .prepare("SELECT id, wikipedia_article_title, wikipedia_article_url FROM wikipedia_articles")
-      .all();
-
-    const absent = dbArticles.filter((row) => !exportUrls.has(row.wikipedia_article_url));
-    if (absent.length > 0) {
-      if (args.purgeMissing) {
-        const purgeStmt = db.prepare("DELETE FROM wikipedia_articles WHERE id = ?");
-        for (const row of absent) {
-          console.warn(`  • Purging #${row.id}: ${row.wikipedia_article_title} (${row.wikipedia_article_url})`);
-          purgeStmt.run(row.id);
-          purgedCount++;
-        }
-        console.warn(`\n⚠  Purged ${purgedCount} article(s) absent from the export.`);
-      } else {
-        console.warn(
-          `\n⚠  ${absent.length} article(s) in the database are absent from the export (not deleted):`,
-        );
-        for (const row of absent) {
-          console.warn(`  • #${row.id}: ${row.wikipedia_article_title} (${row.wikipedia_article_url})`);
-        }
-      }
-    }
-  });
-
-  txn();
+  const { updatedCount, createdCount, signalCount, purgedCount } = writeArticles(db, validated, args);
 
   console.log(
     `[wikipedia-import] Updated: ${updatedCount} | Created: ${createdCount} | Signals written: ${signalCount}` +
@@ -705,6 +715,7 @@ module.exports = {
   PENDING_SIGNAL_KEYS,
   checkNonPendingSignalsNonZero,
   parseArgs,
+  writeArticles,
 };
 
 // Only run main() when invoked directly (require.main === module).

@@ -1,24 +1,23 @@
-# The Three Tiers of Linguistic Clues in Academic Writing
+# Data and Interpretation: Linguistic Clues
 
-This document defines the linguistic boundary between data presentation and
-interpretation — the axis Signal 3 (row 3, §3.1.1 of `ALGORITHM_GUIDE_the_how.md`)
-is built on. The classifier and the LLM labeller must both distinguish
-paragraphs that merely *present* what primary sources say from paragraphs
-that *analyse, evaluate, or draw conclusions from* those sources. Getting
-this boundary right is the single most important classification task in
+The site must know which paragraphs present evidence and which make claims about it, so every
+labeller has to draw that line the same way. This is the most important classification task in
 the pipeline.
 
-**Domain focus:** Wikipedia articles about Jesus and the four Gospels. Primary
-texts means the Bible (Gospels, OT quotations/allusions), ancient historians
-(Josephus, Tacitus, Pliny, Suetonius, Mara bar Serapion, Lucian, Celsus,
-Phlegon), Ante-Nicene authors (Ignatius through Cyprian), named manuscripts
-(Sinaiticus, Vaticanus, P52, P66, P75, Bezae, etc.), and archaeological
-reports about New-Testament-period sites.
+The line is the axis of Signal 3 (row 3, §8 of `ALGORITHM_GUIDE_the_how.md`). The classifier and
+the LLM labeller both use it.
+
+**Domain focus:** Wikipedia articles about Jesus and the four Gospels. Primary texts means the
+Bible (Gospels, OT quotations and allusions), ancient historians (Josephus, Tacitus, Pliny,
+Suetonius, Mara bar Serapion, Lucian, Celsus, Phlegon), ancient authors who wrote before AD 451,
+the Council of Chalcedon (Ignatius, Cyprian, Chrysostom, Jerome), named manuscripts (Sinaiticus,
+Vaticanus, P52, P66, P75, Bezae, and others), and archaeological reports about
+New-Testament-period sites.
 
 ## Current labelling rules (two classes)
 
-The labeller assigns two classes: **data** (descriptive) and **interpretation**. Tier 2 below is
-no longer assigned, because the scorer merges data and close into one descriptive class. Use the
+The labeller assigns two classes: **data** (descriptive) and **interpretation**. There is no
+`close` class, because the scorer merges data and close into one descriptive class. Use the
 quick test: can a reader check the claim by opening the text or the record? If yes, it is data.
 If it is a claim that someone makes about a text, it is interpretation. A paragraph with any
 interpretation in it, even beside data, is interpretation. Only a paragraph with data alone is data.
@@ -45,11 +44,6 @@ interpretation in it, even beside data, is interpretation. Only a paragraph with
 | A phrase that names an interpretive school or judges, even when ancient authors are named | "The ancient Christian tradition… unanimously recognized Nicopolis as Emmaus." |
 | A claim of significance with no source quoted | "The city is central to the narratives of the gospels." |
 
-The long sections below explain the linguistic signals. Where they place a case in Tier 2, read it
-as data or interpretation by the table above: a plain statement about a text's structure, wording
-or style is data, and a claim about who wrote it, when, from which sources or to which genre is
-interpretation. Where a boundary table below shows "2", read the same split.
-
 A belief, a debate or a hedge beside a find report makes the whole paragraph interpretation. A
 report of an excavation, a find or who did the work, with no belief or hedge, is data.
 
@@ -57,17 +51,14 @@ report of an excavation, a find or who did the work, with no belief or hedge, is
 
 ## Determination and weighting principle
 
-The classifier looks for a distinction between tiers 1 & 2 (descriptive) and
-tier 3 (interpretive). Every Wikipedia article is about *something*; the
-question is whether its content splits between describing that thing and
-interpreting or contextualising it. Tier 1 is often concentrated in the lede
-or opening paragraphs. Tiers 2 and 3 sometimes mix together, and articles
-that mix them without a clean separation should be scored worse than
-articles with a clean split — that decision is made on content, not on
-whether the paragraphs or headings are tidy. Articles with no discernible
-separation between tiers are the hardest case for the detector, since
-getting the +10/−5/0/0 weighting right (`ALGORITHM_GUIDE_the_how.md` §9)
-depends on the detection itself being accurate.
+The classifier looks for the distinction between data (descriptive) and interpretation
+(interpretive). Every Wikipedia article is about *something*. The question is whether its content
+splits between describing that thing and interpreting or contextualising it. Data is often
+concentrated in the lede or opening paragraphs. Where data and interpretation mix without a clean
+separation, the article scores worse than one with a clean split. That decision is made on
+content, not on whether the paragraphs or headings are tidy. Articles with no discernible
+separation are the hardest case for the detector, because the +10/−5/0/0 weighting
+(`ALGORITHM_GUIDE_the_how.md` §8) depends on accurate detection.
 
 ---
 
@@ -87,7 +78,7 @@ claim is advanced; the paragraph's work is citation and description.
 | **Verse-level anchors** | Chapter:verse references used as sentence subjects or direct objects: "John 20:28 calls Jesus 'my Lord and my God'" |
 | **Direct quotation** | Block quotes, inline quotes with attribution, quotation marks around verbatim text: "Jesus said to them, '…'" |
 | **Manuscript description** | "Codex Sinaiticus reads…", "P52 contains…", "the Western text has…", "folio 14r preserves…", precise codicological/palaeographic detail |
-| **Source attribution** | Simple attribution verbs (*states, writes, records, reports, notes, lists, mentions, describes*) with a named source agent |
+| **Source attribution** | Simple attribution verbs (*states, writes, records, reports, lists, mentions, describes*) with a named primary or ancient source. What a modern scholar *notes* is interpretation |
 | **Synoptic parallels (descriptive)** | "Matthew's version includes the Beatitudes (5:3-12); Luke's parallel (6:20-23) lists four blessings followed by four woes" — differences listed without explanation |
 | **Archaeological reporting** | "Excavations at Capernaum uncovered a first-century basalt synagogue foundation beneath the fourth-century white limestone synagogue" |
 | **Paraphrase without analysis** | Stating what a passage says in the author's own words without adding evaluation: "The parable describes a man who sows seed on four types of soil" |
@@ -119,7 +110,7 @@ claim is advanced; the paragraph's work is citation and description.
 > and lists seventy-seven generations (Luke 3:23-38). Matthew names four women
 > in the genealogy (Tamar, Rahab, Ruth, Bathsheba); Luke names none.
 
-**Ante-Nicene citation (reporting what a church father wrote):**
+**Ancient-author citation (reporting what a church father wrote):**
 > Irenaeus (*Against Heresies* 3.1.1) states that "Matthew published his
 > Gospel among the Hebrews in their own language, while Peter and Paul were
 > preaching the gospel in Rome and founding the church there."
@@ -127,8 +118,7 @@ claim is advanced; the paragraph's work is citation and description.
 **Archaeological data point:**
 > The Pilate inscription, a limestone block discovered at Caesarea Maritima in
 > 1961, bears a Latin dedication reading "[…]TIVS PILATVS[…]PRAEFECTVS
-> IVDA[EAE]," confirming Pilate's title as *praefectus* rather than
-> *procurator*.
+> IVDA[EAE]," which gives Pilate's title as *praefectus*.
 
 **Descriptive paraphrase (what the text contains, not what it means):**
 > The parable describes a father with two sons. The younger son demands his
@@ -136,96 +126,74 @@ claim is advanced; the paragraph's work is citation and description.
 > runs to meet him, clothes him, and throws a feast. The older son refuses to
 > join.
 
-### What this tier is NOT
+### What data is NOT
 
 - It is NOT evaluating whether a source is reliable or authentic.
-- It is NOT explaining *why* an author wrote something.
+- It is NOT explaining *why* an author wrote something. An ancient author's own explanation,
+  reported or quoted, is data.
 - It is NOT comparing sources to draw a conclusion (though it may list differences factually).
 - It is NOT using a quotation as evidence *for* a claim the paragraph is making.
 
 ---
 
-## 2. Internal / Close Analysis (The "How")
+## 2. Analysis of the Text Itself (The "How")
 
-**Function:** Extended examination of the primary text's internal mechanics —
-syntax, rhetoric, structure, vocabulary, genre, source relationships,
-manuscript tradition. The paragraph stays *within* the text and its material
-features; it does not yet reach outward to historical reconstruction or
-theological meaning. It answers "how does this text work?" rather than "what
-does this text mean?"
+A paragraph about how a text works (syntax, rhetoric, structure, vocabulary, sources,
+manuscripts) has no class of its own. It is data when a reader can see the statement in the text
+or the record. It is interpretation when it makes a claim that reaches beyond that.
 
-### Linguistic Clues
+| Kind of content | Signals | Class |
+|---|---|---|
+| **Comparison of texts** | "whereas Matthew has…", "Luke omits Mark's…", "both accounts agree that…", "only John includes…", "the Synoptics lack this detail" | Data. Interpretation if it says why |
+| **Source criticism** | "the Q source…", "Markan priority…", "the two-source hypothesis…" | Interpretation: a theory about the sources |
+| **Form criticism** | "follows the form of a miracle story…", "the structure of a pronouncement story…", "conforms to the pattern of a healing narrative…" | Interpretation: a claim about genre |
+| **Manuscript readings and counts** | "the majority reading…", "attested in P75 and B…" | Data |
+| **Text-critical judgement** | "the harder reading is…", "a scribal harmonisation to the Matthean parallel…", "the *lectio difficilior* is…" | Interpretation: an inference |
+| **Rhetoric and literary technique** | "the inclusio frames…", "the chiasm centres on…", "Mark sandwiches this episode between…", "the repetition of 'immediately' (*euthys*)…" | Data |
+| **Word origin and translation** | where a New Testament word comes from, "*talitha koum* is translated as…" | Data |
+| **Structure** | "the pericope divides into three movements…", "an A-B-A' ring structure…", "the discourse is framed by…" | Data |
 
-| Category | Signals |
-|---|---|
-| **Comparative analysis** | "whereas Matthew has…", "Luke omits Mark's…", "both accounts agree that…", "only John includes…", "the Synoptics lack this detail" |
-| **Source-critical language** | "the triple tradition…", "M material…", "L material…", "the Q source…", "the Markan priority…", "the two-source hypothesis…", "minor agreements of Matthew and Luke against Mark" |
-| **Form-critical categorisation** | "follows the form of a miracle story…", "exhibits the structure of a pronouncement story…", "conforms to the pattern of a healing narrative…", "the elements of a call story are present here…" |
-| **Text-critical evaluation** | "the majority reading…", "attested in P75 and B…", "the harder reading is…", "a scribal harmonisation to the Matthean parallel…", "the *lectio difficilior* is…" |
-| **Rhetorical / literary analysis** | "the inclusio frames…", "the chiasm centres on…", "Mark sandwiches this episode between…", "the repetition of 'immediately' (*euthys*) drives…", "the narrative slows at…" |
-| **Greek / Hebrew / Aramaic analysis** | "the aorist ἐβαπτίσθη indicates punctiliar action…", "the Hebrew imperfect conveys ongoing…", "the Aramaic *talitha koum* is translated for Mark's Greek audience as…", "*logos* carries the double sense of…" |
-| **Structural observation** | "the pericope divides into three movements…", "the parable follows an A-B-A' ring structure…", "the discourse is framed by…", "the narrative hinge occurs at verse 28 where…" |
-| **Tense patterns** | Literary present tense dominant ("Mark constructs…", "the verb shifts from imperfect to aorist…"); present tense used for text-internal features |
-| **Confidence register** | High confidence for observable features ("the text clearly places…", "the structure reveals…"); lower hedging than Tier 3 |
+A literary present tense and a confident register are common in plain statements about a text.
+Any hedge makes the paragraph interpretation.
 
 ### Examples (Jesus / Gospels Domain)
 
-**Synoptic literary analysis (structure, not meaning):**
+**Literary structure (data):**
 > Mark sandwiches the cleansing of the temple (11:15-19) between the two
-> halves of the fig tree episode (11:12-14 and 11:20-25). This Markan
-> intercalation links the two episodes structurally — the fig tree's withering
-> frames the temple action — so that the reader interprets one through the
-> other.
+> halves of the fig tree episode (11:12-14 and 11:20-25).
 
-**Greek vocabulary analysis:**
+If the paragraph adds that the reader is meant to interpret one episode through the other, it is
+interpretation.
+
+**Word counts (data):**
 > The phrase "kingdom of God" (βασιλεία τοῦ θεοῦ) appears fourteen times in
 > Mark but is consistently replaced with "kingdom of heaven" (βασιλεία τῶν
 > οὐρανῶν) in Matthew's parallel passages, with only four exceptions (Matthew
-> 12:28; 19:24; 21:31; 21:43). This pattern reflects Matthew's characteristic
-> Jewish reverential circumlocution for the divine name.
+> 12:28; 19:24; 21:31; 21:43).
 
-**Text-critical evaluation of a variant:**
+If the paragraph adds that the pattern reflects Matthew's reverential circumlocution for the
+divine name, it is interpretation.
+
+**Manuscript evidence (data):**
 > The longer ending of Mark (16:9-20) is absent from Codex Sinaiticus (א) and
 > Codex Vaticanus (B), the two earliest complete manuscripts of Mark. It
 > appears in a shorter, independent form in one Old Latin manuscript (Codex
-> Bobbiensis, *k*). The vocabulary of verses 9-20 is markedly non-Markan:
-> eighteen words appear nowhere else in Mark's Gospel, and the transition from
-> verse 8 to verse 9 is grammatically awkward — the subject of the sentence
-> shifts from the women to Jesus without a connecting particle.
+> Bobbiensis, *k*). Eighteen words in verses 9-20 appear nowhere else in Mark's
+> Gospel, and at the transition from verse 8 to verse 9 the subject of the
+> sentence shifts from the women to Jesus without a connecting particle.
 
-**Source-critical observation (structural, not interpretive):**
+**Source theory (interpretation, because of the last clause):**
 > Of the 661 verses in Mark, approximately 600 appear in Matthew, and roughly
 > 350 in Luke. The material shared by Matthew and Luke but absent from Mark —
 > approximately 235 verses, predominantly sayings — constitutes the
-> hypothetical Q source. Matthew's unique material (M) includes the visit of
-> the Magi (2:1-12) and the parable of the unforgiving servant (18:23-35);
-> Luke's unique material (L) includes the parables of the Good Samaritan
-> (10:25-37) and the Prodigal Son (15:11-32).
+> hypothetical Q source.
 
-**Form-critical analysis of genre:**
+**Form-critical analysis of genre (interpretation):**
 > The healing of the paralytic lowered through the roof (Mark 2:1-12) embeds a
 > controversy dialogue (verses 6-10) within a miracle story frame (verses
 > 1-5, 11-12). The pronouncement "the Son of Man has authority on earth to
 > forgive sins" (verse 10) functions as the climactic saying typical of the
 > pronouncement-story form identified by Bultmann.
-
-**Narrative-critical observation of characterisation:**
-> In Mark's Gospel, the disciples consistently fail to understand Jesus's
-> identity and mission. Mark uses the verb ἀκολουθέω ("to follow") for the
-> disciples in the early chapters (1:18; 2:14-15), but after Peter's
-> confession at Caesarea Philippi (8:29), the disciples shift from following
-> to misunderstanding (8:32-33; 9:32; 10:35-37), culminating in their flight
-> at the arrest (14:50).
-
-### What this tier is NOT
-
-- It is NOT asking what the passage meant to its original audience (that's Tier 3).
-- It is NOT drawing theological conclusions (that's Tier 3).
-- It is NOT connecting to external historical data outside the text.
-- It is NOT arguing for or against the authenticity of a saying (that's Tier 3).
-- It IS sometimes a close call with Tier 3 — the key test is: does the paragraph
-  reach beyond the observable features of the text itself? If it stays within the
-  text's language and structure, it's Tier 2.
 
 ---
 
@@ -246,7 +214,7 @@ the source. It answers "what does this mean?" and "why does it matter?"
 | **Redaction-critical conclusions** | "Matthew's addition of… reflects his community's concern with…", "Luke alters Mark's portrait of the disciples in order to…", "by relocating this saying to the Sermon on the Mount, Matthew presents Jesus as…" |
 | **Theological interpretation** | "this passage teaches…", "the theological significance of…", "Christologically, the passage asserts…", "the eschatological dimension of…", "the soteriological implication is…" |
 | **Methodological framing** | "applying a postcolonial reading of…", "through a feminist hermeneutical lens…", "using social-scientific models of honour and shame…", "employing reader-response criticism…", "drawing on memory theory…" |
-| **Epistemic hedging** | *probably, may reflect, could suggest, it is plausible that, appears to indicate, seems to imply, might be, is best understood as, likely represents* — high density of these signals is the single strongest Tier-3 indicator |
+| **Epistemic hedging** | *probably, may reflect, could suggest, it is plausible that, appears to indicate, seems to imply, might be, is best understood as, likely represents* — high density of these signals is the single strongest sign of interpretation |
 | **Modal verbs** | *would have, could have, might have, must have* — reconstructing counterfactuals or inferring unobservable states |
 | **Abstract / theoretical vocabulary** | *agency, social stratification, honour-shame dynamics, covenant theology, realised eschatology, high Christology, proto-orthodox, community formation, identity construction, power relations* |
 | **Scholarly attribution + stance** | "Ehrman argues…", "Wright contends…", "Meier concludes…", "Sanders demonstrates…", "Dunn has shown…" — naming a scholar AND characterising their contribution as persuasive |
@@ -318,10 +286,9 @@ the source. It answers "what does this mean?" and "why does it matter?"
 > prophetic critique of the entire temple economy, not merely an objection to
 > commercial activity in a sacred space.
 
-### What this tier is NOT
+### What interpretation includes and excludes
 
-- It is NOT simply reporting that a scholar holds a view — it is advancing,
-  evaluating, or synthesising that view into a claim.
+- It includes a plain report that a scholar holds a view, with no evaluation of it.
 - It is NOT listing differences between sources — it is explaining *why* those
   differences matter.
 
@@ -329,80 +296,80 @@ the source. It answers "what does this mean?" and "why does it matter?"
 
 ## Boundary Cases: Common Grey Zones
 
-Real paragraphs frequently mix tiers. The following heuristics help assign the
-dominant tier when signals are ambiguous.
+Real paragraphs frequently mix both classes. Any interpretation makes the whole paragraph
+interpretation. The following cases help where signals are ambiguous.
 
 ### 1. "According to [source], [claim]"
 
-| Construction | Tier | Why |
+| Construction | Class | Why |
 |---|---|---|
-| "According to Mark 1:15, Jesus proclaimed the kingdom." | **1** | Reports what the text says; no analysis |
-| "According to Schweitzer, Jesus proclaimed an imminent apocalyptic kingdom." | **3** | Cites a scholar to advance a specific interpretive claim |
-| "According to Matthew 5:17, Jesus came not to abolish the law but to fulfil it — a statement that Matthew's community likely deployed against Pauline-influenced critics." | **3** | The first clause is Tier-1 citation; the second clause is Tier-3 redactional inference. The paragraph's *work* is interpretive, so it's Tier 3 |
+| "According to Mark 1:15, Jesus proclaimed the kingdom." | **data** | Reports what the text says; no analysis |
+| "According to Schweitzer, Jesus proclaimed an imminent apocalyptic kingdom." | **interpretation** | Cites a scholar to advance a specific interpretive claim |
+| "According to Matthew 5:17, Jesus came not to abolish the law but to fulfil it — a statement that Matthew's community likely deployed against Pauline-influenced critics." | **interpretation** | The first clause is data; the second is a redactional inference. Any interpretation makes the paragraph interpretation |
 
 **Heuristic:** if the paragraph uses the source as a launchpad for a claim the source
-itself doesn't make, it's Tier 3.
+itself doesn't make, it's interpretation.
 
 ### 2. Synoptic comparison: data or interpretation?
 
-| Paragraph shape | Tier | Why |
+| Paragraph shape | Class | Why |
 |---|---|---|
-| "Matthew has 'kingdom of heaven'; Mark has 'kingdom of God.'" | **1** | Pure difference listing |
-| "Matthew has 'kingdom of heaven'; Mark has 'kingdom of God.' Matthew substitutes 'heaven' for 'God' as a Jewish reverential circumlocution." | **3** | The second sentence explains the difference |
-| "Matthew has 'kingdom of heaven' (32×) while Mark uses 'kingdom of God' (14×). Matthew retains 'kingdom of God' in only four passages (12:28; 19:24; 21:31; 21:43)." | **1** | Counts and a list of passages: a direct observation about the texts |
-| "Matthew has 'kingdom of heaven' (32×) while Mark uses 'kingdom of God' (14×). The consistent substitution pattern is a well-established feature of Matthew's redaction." | **2** | Adds a claim about how the text was made (redaction), without reaching for theological meaning or community context |
+| "Matthew has 'kingdom of heaven'; Mark has 'kingdom of God.'" | **data** | Pure difference listing |
+| "Matthew has 'kingdom of heaven'; Mark has 'kingdom of God.' Matthew substitutes 'heaven' for 'God' as a Jewish reverential circumlocution." | **interpretation** | The second sentence explains the difference |
+| "Matthew has 'kingdom of heaven' (32×) while Mark uses 'kingdom of God' (14×). Matthew retains 'kingdom of God' in only four passages (12:28; 19:24; 21:31; 21:43)." | **data** | Counts and a list of passages: a direct observation about the texts |
+| "Matthew has 'kingdom of heaven' (32×) while Mark uses 'kingdom of God' (14×). The consistent substitution pattern is a well-established feature of Matthew's redaction." | **interpretation** | Claims an established scholarly view about how the text was made (redaction) |
 
 **Heuristic:** setting texts side by side, counting words and listing where a phrase occurs are
-Tier 1. Claiming how a text was made (authorship, dating, sources, redaction, genre) is
+data. Claiming how a text was made (authorship, dating, sources, redaction, genre) is
 interpretation. Plain statements about structure, wording or style are data. If the paragraph stays at the level of *what* the texts say and *how*
 they relate structurally, it's data. The moment it explains *why* the
 difference exists in terms of authorial intent, community context, or theological
-program, it's Tier 3.
+program, it's interpretation.
 
 ### 3. Paraphrasing a gospel narrative or parable
 
-| Paragraph shape | Tier | Why |
+| Paragraph shape | Class | Why |
 |---|---|---|
-| "The parable of the Good Samaritan (Luke 10:30-35) describes a man beaten by robbers. A priest and a Levite pass by; a Samaritan stops, bandages his wounds, and pays for his care." | **1** | Pure descriptive paraphrase |
-| "The parable's structure places the priest and Levite in parallel — both 'see' and 'pass by on the other side' (10:31-32) — before the Samaritan's series of seven compassionate actions (10:33-35) breaks the pattern emphatically." | **2** | Close structural analysis; no claim about meaning |
-| "Luke places this parable immediately after a lawyer's question about inheriting eternal life (10:25), forcing the reader to reinterpret 'neighbour' not as a fellow Israelite but as the ethnic outsider — a Lukan theme that culminates in the mission to the Gentiles in Acts." | **3** | Uses the structure to make a claim about Luke's theological program |
+| "The parable of the Good Samaritan (Luke 10:30-35) describes a man beaten by robbers. A priest and a Levite pass by; a Samaritan stops, bandages his wounds, and pays for his care." | **data** | Pure descriptive paraphrase |
+| "The parable's structure places the priest and Levite in parallel — both 'see' and 'pass by on the other side' (10:31-32) — before the Samaritan's series of seven compassionate actions (10:33-35) breaks the pattern emphatically." | **data** | A plain statement about structure; no claim about meaning |
+| "Luke places this parable immediately after a lawyer's question about inheriting eternal life (10:25), forcing the reader to reinterpret 'neighbour' not as a fellow Israelite but as the ethnic outsider — a Lukan theme that culminates in the mission to the Gentiles in Acts." | **interpretation** | Uses the structure to make a claim about Luke's theological program |
 
 ### 4. Reporting scholarly views
 
-| Paragraph shape | Tier | Why |
+| Paragraph shape | Class | Why |
 |---|---|---|
-| "Scholars are divided on the dating of Mark's Gospel, with proposals ranging from the mid-50s to the early 70s CE." | **3** | Cites secondary sources who debate a date; the reader cannot check it by opening a primary source |
-| "The majority of scholars date Mark to shortly before or after 70 CE, citing the Olivet Discourse's apparent allusion to the temple's destruction (Mark 13:2, 14)." | **3** | Reports a scholarly consensus and the evidence it cites; still a claim made by secondary sources |
-| "Mark's Gospel is best dated to shortly after 70 CE. The specificity of Mark 13:14's 'abomination of desolation' and the Gospel's concern with suffering and persecution fit a post-war context in which the temple's destruction required theological explanation." | **3** | Takes a position and argues for it using evidence |
+| "Scholars are divided on the dating of Mark's Gospel, with proposals ranging from the mid-50s to the early 70s CE." | **interpretation** | Cites secondary sources who debate a date; the reader cannot check it by opening a primary source |
+| "The majority of scholars date Mark to shortly before or after 70 CE, citing the Olivet Discourse's apparent allusion to the temple's destruction (Mark 13:2, 14)." | **interpretation** | Reports a scholarly consensus and the evidence it cites; still a claim made by secondary sources |
+| "Mark's Gospel is best dated to shortly after 70 CE. The specificity of Mark 13:14's 'abomination of desolation' and the Gospel's concern with suffering and persecution fit a post-war context in which the temple's destruction required theological explanation." | **interpretation** | Takes a position and argues for it using evidence |
 
 **Heuristic:** any sentence that says what scholars hold, date, agree on, or dispute is
-Tier 3, whether it reports a debate, a consensus, or one scholar's note on a source
+interpretation, whether it reports a debate, a consensus, or one scholar's note on a source
 ("which some scholars note conflicts with Mishnaic law"). Words such as "scholars",
 "most scholars", "virtually all scholars" and "which some scholars note" are the clue.
 
 ### 5. Presenting archaeological evidence
 
-| Paragraph shape | Tier | Why |
+| Paragraph shape | Class | Why |
 |---|---|---|
-| "Excavations at Capernaum uncovered a first-century basalt synagogue foundation." | **1** | Reports a finding |
-| "The Capernaum synagogue's first-century basalt foundation underlies the fourth-century limestone structure, indicating continuous sacred use of the site across at least three centuries." | **2** | Observes a structural/chronological relationship within the data |
-| "The existence of a first-century synagogue at Capernaum corroborates the Gospel accounts of Jesus teaching in Galilean synagogues (Mark 1:21; Luke 4:31), suggesting the evangelists' portrayal of Jesus's Galilean ministry has a plausible archaeological foundation." | **3** | Uses the data to support a claim about historical reliability of the Gospels |
+| "Excavations at Capernaum uncovered a first-century basalt synagogue foundation." | **data** | Reports a finding |
+| "The Capernaum synagogue's first-century basalt foundation underlies the fourth-century limestone structure, indicating continuous sacred use of the site across at least three centuries." | **interpretation** | Infers continuous use from the find |
+| "The existence of a first-century synagogue at Capernaum corroborates the Gospel accounts of Jesus teaching in Galilean synagogues (Mark 1:21; Luke 4:31), suggesting the evangelists' portrayal of Jesus's Galilean ministry has a plausible archaeological foundation." | **interpretation** | Uses the data to support a claim about historical reliability of the Gospels |
 
 ### 6. Naming where something appears, and what believers hold
 
-| Paragraph shape | Tier | Why |
+| Paragraph shape | Class | Why |
 |---|---|---|
-| "The feeding of the five thousand is a miracle of Jesus reported in all four gospels." | **1** | Names which sources contain the event; no comparison of what they say |
-| "It appears in all three Synoptic Gospels: Mark 13, Matthew 24-25, and Luke 21." | **1** | Same: a list of where the passage is |
-| "All four gospels report that women were the first to discover the empty tomb." | **1** | Same |
-| "The resurrection of Jesus is the Christian belief that God raised Jesus from the dead on the third day." | **3** | States what believers hold, which cannot be checked in a source |
-| "The Ascension of Jesus is the Christian teaching that Christ physically departed from Earth." | **3** | Same |
-| "The city is central to the narratives of the gospels, particularly the events of Jesus's final week." | **3** | A claim of significance with no source quoted |
-| "The Golden Legend records the grand lifestyle imagined for Martha and her siblings." | **3** | What a later legend says about a figure |
+| "The feeding of the five thousand is a miracle of Jesus reported in all four gospels." | **data** | Names which sources contain the event; no comparison of what they say |
+| "It appears in all three Synoptic Gospels: Mark 13, Matthew 24-25, and Luke 21." | **data** | Same: a list of where the passage is |
+| "All four gospels report that women were the first to discover the empty tomb." | **data** | Same |
+| "The resurrection of Jesus is the Christian belief that God raised Jesus from the dead on the third day." | **interpretation** | States what believers hold, which cannot be checked in a source |
+| "The Ascension of Jesus is the Christian teaching that Christ physically departed from Earth." | **interpretation** | Same |
+| "The city is central to the narratives of the gospels, particularly the events of Jesus's final week." | **interpretation** | A claim of significance with no source quoted |
+| "The Golden Legend records the grand lifestyle imagined for Martha and her siblings." | **interpretation** | What a later legend says about a figure |
 
 **Heuristic:** naming the sources that contain something, or comparing and counting what they say,
-is Tier 1. Claiming how a text was made is Tier 2. Stating what believers, scholars, later writers or
-legends hold or say, or that something is significant, with no source quoted, is Tier 3.
+is data. Claiming how a text was made is interpretation. Stating what believers, scholars, later writers or
+legends hold or say, or that something is significant, with no source quoted, is interpretation.
 
 ---
 

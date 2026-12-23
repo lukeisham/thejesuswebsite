@@ -18,8 +18,6 @@ Requires:
     DEEPSEEK_API_KEY environment variable set.
 """
 
-from __future__ import annotations
-
 import argparse
 import csv
 import json

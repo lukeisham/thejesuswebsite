@@ -120,10 +120,7 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
 
     This generator owns the file preamble and sections A.1, A.3, A.4, A.5.
     It must NOT touch any other section: `scripts/diagnose_register_gate.py`
-    owns '## B', and `calibrate.py`'s `update_diagnosis_bakeoff()` owns
-    '## D.4' (calibrate.py fills it with the real numbers, so this script does
-    not write it. Ownership is per
-    top-level '## ' section, tracked via scripts/doc_sections.py's
+    owns '## B'. Ownership is per top-level '## ' section, tracked via scripts/doc_sections.py's
     header-to-next-header replacement so reruns can't duplicate or wipe
     another generator's section).
     """
@@ -132,7 +129,6 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     preamble_lines = []
     preamble_lines.append("# Classifier Diagnosis")
     preamble_lines.append("")
-    preamble_lines.append(f"**Date:** (see git log)")
     preamble_lines.append(f"**Gold set articles:** {diag['total_articles']}")
     preamble_lines.append(f"**Articles with human labels:** {diag['articles_with_labels']}")
     preamble_lines.append("")
@@ -173,7 +169,7 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
             "**Finding:** All human `clear_split` articles pass the current "
             f"t_sep={diag['t_sep']:.2f} threshold on their own gold labels. The metric "
             "and the labelling construct are consistent — whatever accuracy gap remains "
-            "is downstream of this metric (embedding or thresholding). See §D.4 for the "
+            "is downstream of this metric (embedding or thresholding). See `CLASSIFIER_EXPERIMENTS.md` §D.4 for the "
             "currently measured tier accuracy."
         )
     a1.append("")
@@ -230,14 +226,13 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     )
     a3.append("")
     a3.append(
-        "**Finding: the gate's failures come from exemplar coverage, not from this mechanism.** "
+        "**Finding: the gate's failures split between the negative-exemplar rule and low scores.** "
         "`scripts/diagnose_register_gate.py` (§B) measured the register gate's actual "
-        "failures directly against the gold-set paragraph labels: only **1.0%** of "
-        "failures came from the nearest-neighbour-negative rule (a mislabelled or "
-        "overly-broad negative exemplar); **49.8%** were plain mean-cosine-below-"
-        "threshold, because the register store has only 32 exemplars (20 positive / "
-        "12 negative) versus 80+ for each of the other three stores. See §B for the "
-        "full paragraph-level before/after measurement."
+        "failures directly against the gold-set paragraph labels. Of 28 failures, **13 "
+        "(46.4%)** came from the nearest-neighbour-negative rule and **15 (53.6%)** were "
+        "plain mean-cosine below `t_register`. The register store has only 32 exemplars "
+        "(20 positive / 12 negative) versus 80+ for each of the other three stores. See "
+        "§B for the full paragraph-level before/after measurement."
     )
     a3.append("")
     a3_body = "\n".join(a3) + "\n"
@@ -258,7 +253,7 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     a4.append(
         "`calibrate.py`'s `choose_best()` maximises accuracy over all "
         f"{diag['total_articles']} gold-set articles with **no held-out set** — the "
-        "reported tier accuracy (see §D.4) is an in-sample optimum, and the true "
+        "reported tier accuracy (see `CLASSIFIER_EXPERIMENTS.md` §D.4) is an in-sample optimum, and the true "
         "out-of-sample accuracy could be lower."
     )
     a4.append("")
@@ -270,7 +265,7 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     a5.append(
         f"At n={diag['total_articles']} gold-set articles, a Wilson-score 95% CI band "
         "for a proportion near 0.5 is roughly ±0.15 — the sample is small enough that "
-        "tier accuracy alone is a noisy signal. §D.4 reports the actual bootstrap 95% "
+        "tier accuracy alone is a noisy signal. `CLASSIFIER_EXPERIMENTS.md` §D.4 reports the actual bootstrap 95% "
         "CI for the current calibrated configuration (computed directly by "
         "`calibrate.py`'s `bootstrap_ci()`, which is more precise than this generic "
         "approximation); read the accuracy number there alongside its CI rather than "

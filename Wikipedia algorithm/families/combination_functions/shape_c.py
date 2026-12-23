@@ -1,15 +1,14 @@
-"""Shape C — Structural boolean (§3.4.1).
+"""Shape C — Structural boolean.
 
 Two or more stores must fire for the signal to resolve true; weight is flat.
 
-Designated by ALGORITHM_GUIDE_the_how.md §2.8 for the data/interpretation
-split (row 3) and confessional-balance (row 17). Not yet wired into those
-families — the D/I split currently lives in classifier/scorer.py and
+Designated by ALGORITHM_GUIDE_the_how.md for the data/interpretation
+split (row 3) and confessional-balance (row 17). Not wired into those
+families — the D/I split lives in classifier/scorer.py and
 confessional-balance implements its checks inline — so this module is
-spec-scaffolding, kept so the designed shape stays available for the refactor.
+spec-scaffolding, kept so the designed shape stays available.
 """
 
-from typing import Optional
 
 
 def shape_c_score(
