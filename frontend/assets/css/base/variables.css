@@ -146,6 +146,18 @@
     --arbor-grid-size: 24px;
     --arbor-grid-dot-radius: 1px;
 
+    /* Arbor branch headings (pages/arbor.css) are lettered like the sea names
+       drawn into assets/images/maps/roman-empire.svg. An SVG cannot read
+       these, so a colour change there must be repeated here. */
+    --arbor-heading-font: Georgia, "Times New Roman", serif;
+    --arbor-heading-ink: #5e7480;
+    --arbor-heading-halo: #c9d4d8;
+    --arbor-heading-halo-width: 3.4px;
+    --arbor-heading-tracking: 0.25em;
+    /* The second, smaller name of a sea, for the branch sub-headings. */
+    --arbor-subheading-ink: #5e7e8d;
+    --arbor-subheading-tracking: 0.12em;
+
     /* -------------------------------------------------------------------------
        Breakpoints
        CSS custom properties cannot be used directly in @media query conditions

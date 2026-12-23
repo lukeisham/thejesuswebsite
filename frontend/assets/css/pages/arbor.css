@@ -42,13 +42,35 @@
 .arbor-branch-heading {
     position: absolute;
     margin: 0;
-    padding-block-end: var(--space-xs);
-    border-block-end: 2px solid var(--accent-gold);
-    font-family: var(--font-heading);
-    font-size: var(--text-h2);
-    color: var(--accent);
+    font-family: var(--arbor-heading-font);
+    font-size: var(--text-h3);
+    font-style: italic;
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--arbor-heading-tracking);
+    text-transform: uppercase;
+    color: var(--arbor-heading-ink);
+    -webkit-text-stroke: var(--arbor-heading-halo-width) var(--arbor-heading-halo);
+    /* Without this the halo is drawn over the letters and thins them. */
+    paint-order: stroke fill;
     white-space: nowrap;
     translate: calc(-100% - var(--space-lg)) -50%;
+}
+
+/* arbor-render.js sets left, top and width. */
+.arbor-branch-subheading {
+    position: absolute;
+    margin: 0;
+    font-family: var(--arbor-heading-font);
+    font-size: var(--text-body);
+    font-style: italic;
+    font-weight: var(--font-weight-regular);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--arbor-subheading-tracking);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--arbor-subheading-ink);
+    -webkit-text-stroke: var(--arbor-heading-halo-width) var(--arbor-heading-halo);
+    paint-order: stroke fill;
 }
 
 /* -------------------------------------------------------------------------
@@ -92,6 +114,12 @@
     }
 
     .arbor-branch-heading,
+    .arbor-branch-subheading {
+        -webkit-text-stroke: 0;
+    }
+
+    .arbor-branch-heading,
+    .arbor-branch-subheading,
     .arbor-node-title,
     .arbor-node-verse {
         color: var(--color-black);

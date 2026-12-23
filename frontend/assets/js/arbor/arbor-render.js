@@ -4,7 +4,7 @@
  * Places nodes at their saved positions, or by tree depth and order when
  * unplaced, at every width: one layout,
  * dragged and pinched on a phone as on a desktop. Renders `.arbor-node`
- * elements, branch headings and SVG edges into the `.arbor-edges` layer, and exports the
+ * elements, branch headings and sub-headings, and SVG edges into the `.arbor-edges` layer, and exports the
  * node content box and root centre that arbor-interactions.js gives the
  * shared gesture controller (diagram-gestures/pan-zoom.js).
  *
@@ -40,6 +40,29 @@ const BRANCH_HEADINGS = new Map([
   ["the-sceptre-of-judah", "People"],
   ["his-feet-on-the-mount-of-olives", "Place"],
 ]);
+
+// Lower-level groups drawn in rows below every card of a branch, keyed as
+// BRANCH_HEADINGS is. They are not evidence records, so they have no card, no
+// edge and no saved position, and the admin editor does not show them: a card
+// saved below its branch can sit on them.
+const BRANCH_SUBHEADINGS = new Map([
+  [
+    "the-sceptre-of-judah",
+    [
+      "Family of Jesus",
+      "The birth and John the Baptist",
+      "The Twelve and their families",
+      "Followers and friends",
+      "The healed and their families",
+      "People he met",
+      "Rulers and their households",
+      "Priests and teachers",
+      "The trial and the cross",
+    ],
+  ],
+]);
+
+const SUBHEADINGS_PER_ROW = 5;
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
 
@@ -169,6 +192,23 @@ function computeLayout(root, adjacency, nodesById) {
 }
 
 /**
+ * The lowest drawn edge of a card and every card under it.
+ *
+ * @param {number} topId
+ * @param {Map} adjacency
+ * @param {(nodeId: number) => number} bottomOf
+ * @returns {number}
+ */
+function branchBottom(topId, adjacency, bottomOf) {
+  const seen = new Set([topId]);
+  // A Set also visits the entries added while it is iterated.
+  for (const nodeId of seen) {
+    for (const { targetId } of getChildren(adjacency, nodeId)) seen.add(targetId);
+  }
+  return Math.max(...[...seen].map(bottomOf));
+}
+
+/**
  * Render the full arbor diagram. Called by arbor-interactions.js.
  *
  * A saved position (non-null x/y from the API) is used as it is, so the layout
@@ -246,6 +286,7 @@ export function renderArbor(nodes, edges) {
 
     const nodeEls = new Map();
     const headingEls = new Map();
+    const subheadingEls = new Map();
     for (const [nodeId, pos] of layout) {
       const node = nodesById.get(nodeId);
       if (!node) continue;
@@ -305,6 +346,19 @@ export function renderArbor(nodes, edges) {
         headingEls.set(nodeId, headingEl);
       }
 
+      const subheadings = BRANCH_SUBHEADINGS.get(node.slug);
+      if (subheadings) {
+        const elements = subheadings.map((text) =>
+          createElement(
+            "h4",
+            { className: "arbor-branch-subheading", style: `width:${NODE_WIDTH}px` },
+            [text],
+          ),
+        );
+        for (const element of elements) diagramEl.appendChild(element);
+        subheadingEls.set(nodeId, elements);
+      }
+
       diagramEl.appendChild(nodeEl);
       nodeEls.set(nodeId, nodeEl);
     }
@@ -343,6 +397,23 @@ export function renderArbor(nodes, edges) {
       for (const [nodeId, pos] of nodePositions) {
         maxX = Math.max(maxX, pos.x + NODE_WIDTH);
         maxY = Math.max(maxY, pos.y + heightOf(nodeId));
+      }
+      const bottomOf = (nodeId) =>
+        nodePositions.has(nodeId) ? nodePositions.get(nodeId).y + heightOf(nodeId) : 0;
+      for (const [topId, elements] of subheadingEls) {
+        const centre = nodePositions.get(topId).x + NODE_WIDTH / 2;
+        const firstRowY = branchBottom(topId, adjacency, bottomOf) + V_GAP;
+        elements.forEach((element, index) => {
+          const row = Math.floor(index / SUBHEADINGS_PER_ROW);
+          const inRow = Math.min(SUBHEADINGS_PER_ROW, elements.length - row * SUBHEADINGS_PER_ROW);
+          const rowWidth = inRow * (NODE_WIDTH + H_GAP) - H_GAP;
+          const x = centre - rowWidth / 2 + (index % SUBHEADINGS_PER_ROW) * (NODE_WIDTH + H_GAP);
+          const y = firstRowY + row * NODE_HEIGHT;
+          element.style.left = `${x}px`;
+          element.style.top = `${y}px`;
+          maxX = Math.max(maxX, x + NODE_WIDTH);
+          maxY = Math.max(maxY, y + NODE_HEIGHT);
+        });
       }
       maxX += LEFT_MARGIN;
       maxY += TOP_MARGIN;
