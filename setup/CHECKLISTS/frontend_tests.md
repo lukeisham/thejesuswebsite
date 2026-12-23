@@ -409,3 +409,23 @@
 - [ ] Touch rule + CORE-5 — `setup/STYLE_GUIDE/content-patterns.md`: comments give the why and the links, the guide matches the file
 - [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-diagram-gestures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Pre-render record pages
+**Plan:** prerender-record-pages.md
+**Date:** 2026-12-24
+
+### Manual checks
+- [ ] `curl -s https://thejesuswebsite.org/evidence/bethlehem-ephrathah` shows "Bethlehem Ephrathah" in the `<h1>`, both verses and the description paragraphs, before any `<script>`.
+- [ ] The same page in a browser shows the text at once, then the full record (pictures, links, sources, identifiers), with no text shown twice and no visible jump.
+- [ ] A published parable page and a published site page pass the same two checks; the site page shows one current breadcrumb, not two.
+- [ ] With the API blocked in DevTools, an evidence page keeps its pre-rendered text and shows an error toast.
+- [ ] `cd api && npm run perf:lighthouse && npm run test:perf` passes after deploy, and CLS on `/evidence/the-logos` is no higher than the baseline in the plan's Notes.
+- [ ] `https://thejesuswebsite.org/llms.txt` and `/.well-known/llms.txt` carry the same new opening note.
+
+### Code-review checks
+- [ ] JS-6, HTML-6 — every value the generator writes into the body goes through `escapeHTML()`.
+- [ ] Publishing row 13 — no body text in the generated `<head>`.
+- [ ] Deployment row 23 — evidence and sites stay on `PRELOAD_PAGES` only if the re-test shows a 150 ms LCP gain.
+- [ ] App law 4 — each record page still has exactly one `<h1>`, in the hidden header.
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-publishing.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

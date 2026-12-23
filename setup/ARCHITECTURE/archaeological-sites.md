@@ -45,7 +45,7 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 9 by text scan.
+Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 9 by text scan. `frontend/tests/site-detail.test.js` covers the behaviour of row 10.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -58,3 +58,4 @@ Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 9 by
 | 7 | The site page shows `image_credit`, which `api/models/site.model.js` reads from the `credit` column of `pictures`. Parts of a credit are divided by " · ", and a part that ends in an https address is shown as a link | Pictures | A photo is published without the credit that its licence requires |
 | 8 | A thumbnail on the Sites list is the site's own picture and links to the site page, which shows its credit. A site with no picture has no thumbnail | Pictures | A photo is published with no route to the credit that its licence requires |
 | 9 | The Sites list and the site page show the numbers of `identifiers` in the order of `SITE_REGISTERS` in `sites.js` (IAA first), then the Pleiades number. The site page adds the registered name to an IAA number | Resource records, which own `iaa_location` | The two pages disagree, or a number for a wider area reads as the number of the site alone |
+| 10 | On a site page marked `data-prerendered`, `site-detail.js` keeps the title and description through a failed read (an error toast only). The trail in the HTML is not pre-rendered, because `addCurrentCrumb()` appends the current crumb to it | Publishing (row 14) | The text that crawlers read disappears, or the current crumb shows twice |

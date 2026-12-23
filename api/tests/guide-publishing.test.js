@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 10 except 6 and 9).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12 and 14).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -270,3 +270,54 @@ describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
     });
   });
 }
+
+// ── Row 14: pre-rendered record text ─────────────────────────────────────────
+
+// The placeholders each pre-rendered template holds, with their counts. A type
+// not listed holds none. Sites have no breadcrumb placeholder, because
+// site-detail.js appends the current crumb to the trail in the HTML.
+const PRERENDER_TEMPLATES = {
+  evidence: { TITLE: 2, BREADCRUMBS: 1, VERSES: 1, BODY: 1 },
+  sites: { TITLE: 2, BODY: 1 },
+};
+
+const countOf = (text, needle) => text.split(needle).length - 1;
+
+/** Row 14: the breaches in one template's text, as messages. */
+function prerenderBreaches(type, text) {
+  const wanted = PRERENDER_TEMPLATES[type] || {};
+  const found = Object.fromEntries(
+    [...text.matchAll(/<!-- PRERENDER:([A-Z]+) -->/g)].reduce((counts, [, name]) => {
+      counts.set(name, (counts.get(name) || 0) + 1);
+      return counts;
+    }, new Map()),
+  );
+  const breaches = [];
+  if (JSON.stringify(found, Object.keys(found).sort()) !== JSON.stringify(wanted, Object.keys(wanted).sort())) {
+    breaches.push(`${type} holds placeholders ${JSON.stringify(found)}, expected ${JSON.stringify(wanted)}`);
+  }
+  const markers = Object.keys(wanted).length ? 1 : 0;
+  if (countOf(text, "hidden data-prerender-reveal") !== markers) breaches.push(`${type} needs ${markers} "hidden data-prerender-reveal"`);
+  if (countOf(text, "data-prerender-hide") !== markers) breaches.push(`${type} needs ${markers} "data-prerender-hide"`);
+  return breaches;
+}
+
+describe(`${GUIDE} row 14: pre-rendered record text`, () => {
+  test("each template holds exactly its placeholders and markers", () => {
+    const breaches = TYPES.flatMap((type, i) => prerenderBreaches(type, readTemplate(TEMPLATES[i])));
+    assert.deepEqual(breaches, [], `Rule: ${GUIDE}, row 14.`);
+  });
+
+  test("the generator fills the placeholders after the head", () => {
+    const generator = read(GENERATOR);
+    assert.match(generator, /renderPrerender\(\s*template\.replace\("<!-- SEO -->"/, `${GENERATOR} must pass the filled head to renderPrerender(). Rule: ${GUIDE}, row 14.`);
+    assert.match(generator, /data-prerendered/, `${GENERATOR} must mark a shown article data-prerendered. Rule: ${GUIDE}, row 14.`);
+  });
+
+  test("a broken template is reported", () => {
+    const evidence = readTemplate(TEMPLATES[TYPES.indexOf("evidence")]);
+    assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace("<!-- PRERENDER:BODY -->", "")), []);
+    assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-hide", "")), []);
+    assert.notDeepEqual(prerenderBreaches("essays", "<!-- PRERENDER:TITLE -->"), []);
+  });
+});

@@ -57,14 +57,14 @@
     <body class="print-article">
         <header class="sr-only">
             <a class="skip-link" href="#main-content">Skip to content</a>
-            <h1 id="page-h1">Evidence Detail</h1>
+            <h1 id="page-h1"><!-- PRERENDER:TITLE --></h1>
         </header>
 
         <noscript>
             <div class="noscript-notice" role="status">
                 <p>
-                    This page loads its content dynamically with JavaScript. You
-                    can access the raw data through the
+                    The pictures, sources and identifiers of this record need
+                    JavaScript. You can read the whole record through the
                     <a href="/api/evidence">JSON API</a>, or see
                     <a href="/llms.txt">/llms.txt</a> for all available
                     machine-readable endpoints.
@@ -117,9 +117,9 @@
                 class="breadcrumbs"
                 id="breadcrumbs"
                 aria-label="Breadcrumb"
-            ></nav>
+            ><!-- PRERENDER:BREADCRUMBS --></nav>
 
-            <div class="skeleton" id="skeleton-state">
+            <div class="skeleton" id="skeleton-state" data-prerender-hide>
                 <div class="skeleton__title"></div>
                 <div class="skeleton__verse"></div>
                 <div class="skeleton__line skeleton__line--short"></div>
@@ -137,13 +137,13 @@
                 >
             </div>
 
-            <article class="evidence-detail" id="evidence-content" hidden>
+            <article class="evidence-detail" id="evidence-content" hidden data-prerender-reveal>
                 <header class="evidence-hero">
-                    <h2 class="evidence-hero__title" id="evidence-title"></h2>
+                    <h2 class="evidence-hero__title" id="evidence-title"><!-- PRERENDER:TITLE --></h2>
                     <blockquote
                         class="verse-block verse-block--subtle"
                         id="evidence-verse"
-                    ></blockquote>
+                    ><!-- PRERENDER:VERSES --></blockquote>
                 </header>
 
                 <!-- Pictures section. The ids on both sections are read by evidence-detail.js; the stylesheet selects the modifier classes. -->
@@ -167,7 +167,7 @@
                     <div
                         class="evidence-section__body"
                         id="evidence-description"
-                    ></div>
+                    ><!-- PRERENDER:BODY --></div>
                 </section>
 
                 <section class="journal-body" id="evidence-footnotes" hidden>

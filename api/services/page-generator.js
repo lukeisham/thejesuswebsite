@@ -1,7 +1,8 @@
 // page-generator.js — static page generator service.
 //
 // Writes one real HTML file per published row, so search engines and the first
-// paint read the page head without running a script. services/page-sync.js calls
+// paint read the page head, and on a template with PRERENDER placeholders the
+// record's text, without running a script. services/page-sync.js calls
 // it after each record write, and scripts/regenerate-pages.js calls it at deploy.
 // See setup/ARCHITECTURE/publishing.md.
 
@@ -13,6 +14,7 @@ const { safeReadFile, safeMkdir, safeWriteFile } = require("../lib/io-guard");
 const { escapeHTML } = require("../lib/escape-html");
 const { existingAvifPath } = require("../lib/image-display-copy");
 const { plainText } = require("../lib/rich-text-document");
+const { normalizePassageReference } = require("../lib/passage-reference");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -204,6 +206,104 @@ function renderSeoBlock(config, row) {
   return html;
 }
 
+// ── Body pre-render ──────────────────────────────────────────────────────────
+//
+// A template that holds a PRERENDER placeholder gets the record's title,
+// breadcrumbs, verses and plain text in its <main>, so a crawler that runs no
+// script still reads the record. The page script draws over the same elements
+// once its API read returns, and keeps this text when the read fails
+// (frontend/assets/js/evidence-detail.js, site-detail.js). Nothing here enters
+// the head (Publishing guide rows 13 and 14).
+
+const PRERENDER_MARK = "<!-- PRERENDER:";
+
+/**
+ * The record's plain text as paragraphs: the plain shadow that the config
+ * names, or the plain text of its body document. Blocks in a plain shadow are
+ * separated by a blank line (api/lib/rich-text-document.js).
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @returns {string[]}
+ */
+function bodyParagraphs(config, row) {
+  let text = config.descriptionColumn ? row[config.descriptionColumn] || "" : "";
+  if (!text) {
+    const bodyField = (config.bodyFields || [])[0];
+    const body = bodyField ? row[bodyField.field] : null;
+    if (body) {
+      try {
+        text = plainText(body, bodyField.field);
+      } catch {
+        text = "";
+      }
+    }
+  }
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+/**
+ * The verse lines of an evidence row. Like renderHero() in
+ * frontend/assets/js/evidence-detail.js, a secondary verse shows only beside a
+ * primary one. The links to esv.org are left to the page script.
+ *
+ * @param {Object} row - The database row
+ * @returns {string[]}
+ */
+function verseLines(row) {
+  const primary = normalizePassageReference(row.primary_verse);
+  if (!primary) return [];
+  return [primary, normalizePassageReference(row.secondary_verse)].filter(Boolean);
+}
+
+/**
+ * The breadcrumb trail, in the markup of renderBreadcrumbs() in
+ * frontend/assets/js/evidence-detail.js, so the script's redraw matches it.
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {string} title
+ * @returns {string}
+ */
+function breadcrumbHtml(config, title) {
+  return [
+    `<span class="breadcrumb-item"><a href="/">Home</a></span>`,
+    `<span class="breadcrumb-separator">/</span>`,
+    `<span class="breadcrumb-item"><a href="${escapeHTML(config.urlPattern)}">${escapeHTML(config.sectionLabel)}</a></span>`,
+    `<span class="breadcrumb-separator">/</span>`,
+    `<span class="breadcrumb-item current">${escapeHTML(title)}</span>`,
+  ].join("\n");
+}
+
+/**
+ * Fill the PRERENDER placeholders of a page and show the pre-rendered parts:
+ * `hidden data-prerender-reveal` becomes `data-prerendered`, which the page
+ * script reads, and `data-prerender-hide` becomes `hidden`. A page with no
+ * placeholder is returned unchanged.
+ *
+ * @param {string} page - The template with its head already filled
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @returns {string}
+ */
+function renderPrerender(page, config, row) {
+  if (!page.includes(PRERENDER_MARK)) return page;
+  const title = row[config.titleColumn] || "";
+  const parts = {
+    TITLE: escapeHTML(title),
+    BREADCRUMBS: breadcrumbHtml(config, title),
+    VERSES: verseLines(row).map((verse) => `<p>${escapeHTML(verse)}</p>`).join(""),
+    BODY: bodyParagraphs(config, row).map((paragraph) => `<p>${escapeHTML(paragraph)}</p>`).join("\n"),
+  };
+  // Functions, because a string replacement reads `$&` in a title as a pattern.
+  return page
+    .replace(/<!-- PRERENDER:([A-Z]+) -->/g, (mark, name) => (name in parts ? parts[name] : mark))
+    .replace(/hidden data-prerender-reveal/g, () => "data-prerendered")
+    .replace(/data-prerender-hide/g, () => "hidden");
+}
+
 // ── Public API ───────────────────────────────────────────────────────────────
 
 /**
@@ -271,7 +371,11 @@ function generatePage(type, slug) {
   const seoBlock = renderSeoBlock(config, row);
 
   // A function, because a string replacement reads `$&` in a title as a pattern.
-  const output = template.replace("<!-- SEO -->", () => seoBlock);
+  const output = renderPrerender(
+    template.replace("<!-- SEO -->", () => seoBlock),
+    config,
+    row,
+  );
   const outputPath = path.join(config.outputDir, `${slug}.html`);
 
   if (!fs.existsSync(config.outputDir)) {

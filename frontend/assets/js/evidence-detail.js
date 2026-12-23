@@ -388,21 +388,38 @@ function truncateText(text, maxLen) {
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
+// A generated page arrives with the record's text already in the article
+// (api/services/page-generator.js marks it data-prerendered). That text stays
+// on screen while the read runs and after a failed read; each render function
+// below replaces its element's content, so nothing shows twice.
+function isPrerendered() {
+  return Boolean($content && "prerendered" in $content.dataset);
+}
+
 async function init() {
   const slug = getSlugFromUrl();
   if (!slug) return;
 
-  showSkeleton();
+  const prerendered = isPrerendered();
+  if (!prerendered) showSkeleton();
 
   const [{ data, error }, manuscripts] = await Promise.all([
     getEvidenceBySlug(slug),
     loadPublishedManuscripts(),
   ]);
 
+  const is404 =
+    Boolean(error) &&
+    (error === "Slug is required" ||
+      (typeof error === "object" && error.code === "E-PERSIST-004"));
+
+  // A failed read keeps the pre-rendered text; a record that is gone does not.
+  if (error && !is404 && prerendered) {
+    showToast("Failed to load evidence", "error");
+    return;
+  }
+
   if (error) {
-    const is404 =
-      error === "Slug is required" ||
-      (typeof error === "object" && error.code === "E-PERSIST-004");
     if (error === "Slug is required") {
       showError("No evidence item specified.");
     } else if (is404) {

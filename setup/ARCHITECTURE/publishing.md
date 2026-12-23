@@ -31,6 +31,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `db`, `CONTENT_PAGES` | `export` | Configuration |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `safeReadFile`, `safeWriteFile`, `safeMkdir`, `escapeHTML` | `export` | Server core |
 | `existingAvifPath` | `export` | Uploads and images |
+| `normalizePassageReference` | `export` | ESV verses |
 | `evidenceModel` | `export` | Evidence records |
 | `getTimelineNodes` | `export` | Timeline |
 | `essayModel`, `plainText` | `export` | Essay records |
@@ -55,7 +56,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 to 12 by text scan. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12 and 14 by text scan. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -72,3 +73,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5 and 7 to 12 
 | 11 | Publishing a manual manuscripts list row is refused in `api/routes/publish.js`, beside the evidence-linked refusal, so a manual row can never be republished over the derived Manuscripts list | Resource records | The manual list returns over the derived list |
 | 12 | A manuscript publishes only with a technical name (`manuscript_number`); a missing date or location warns in the admin and the linter but does not block publishing. Its state changes only through the publish route for identifiers: the manuscripts update route calls `refuseStateChange` and refuses a `published_draft` in the body | Resource records, Server core | A manuscript with no technical name goes public, or a save publishes without the admin asking |
 | 13 | A generated page's meta description, social description and structured-data description come from the plain-text shadow named in the content-page config, truncated and escaped; a body document is never embedded in the generated head. The sitemap stays slug and date only. New editor and renderer assets are ordinary versioned script and stylesheet links: the vendored editor files and licence deploy with the admin, an editor update changes the asset version so caches fetch the new file, and no page references a CDN for the editor | Essay records, Admin editor parts, Deploy and server | A search result or social preview shows JSON, or a stale cached editor mismatches its wrapper after an update |
+| 14 | A template that holds the placeholders that `renderPrerender()` fills gets the record's title, breadcrumbs, verses and plain text from `generatePage()`, escaped, in the main element only. `hidden data-prerender-reveal` becomes `data-prerendered` and `data-prerender-hide` becomes `hidden`. The evidence and site templates hold them; no other template does (D-214) | Evidence and challenge pages, Archaeological sites | A crawler that runs no script finds an empty page, or the page script hides the text it was given |

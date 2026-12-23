@@ -41,14 +41,14 @@
         <!-- Visually-hidden header for SEO & a11y (HTML-3) -->
         <header class="sr-only">
             <a class="skip-link" href="#main-content">Skip to content</a>
-            <h1 id="page-h1">Archaeological Site</h1>
+            <h1 id="page-h1"><!-- PRERENDER:TITLE --></h1>
         </header>
 
         <noscript>
             <div class="noscript-notice" role="status">
                 <p>
-                    This page loads its content dynamically with JavaScript. You
-                    can access the raw data through the
+                    The picture and facts of this site need JavaScript. You can
+                    read the whole record through the
                     <a href="/api/sites">JSON API</a>, or see
                     <a href="/llms.txt">/llms.txt</a> for all available
                     machine-readable endpoints.
@@ -103,7 +103,7 @@
             <span class="breadcrumb-item"><a href="/resources/sites.html">Sites</a></span>
         </nav>
 
-        <section id="loading-state" class="loading-state">
+        <section id="loading-state" class="loading-state" data-prerender-hide>
             <div class="loading-state__spinner" aria-label="Loading site"></div>
         </section>
 
@@ -115,12 +115,12 @@
             <p class="empty-state__message">No published site has this address.</p>
         </section>
 
-        <article id="site-content" class="site-record" hidden>
-            <h2 id="site-title"></h2>
+        <article id="site-content" class="site-record" hidden data-prerender-reveal>
+            <h2 id="site-title"><!-- PRERENDER:TITLE --></h2>
             <p class="site-record__modern" id="site-modern-name" hidden></p>
             <img class="site-record__picture" id="site-picture" alt="" width="800" height="600" fetchpriority="high" hidden />
             <p class="site-record__credit" id="site-picture-credit" hidden></p>
-            <div id="site-description"></div>
+            <div id="site-description"><!-- PRERENDER:BODY --></div>
             <dl class="site-record__facts" id="site-facts"></dl>
         </article>
         </main>

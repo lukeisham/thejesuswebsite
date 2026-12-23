@@ -40,6 +40,19 @@ fs.copyFileSync(
   path.join(tempEvidenceDir, "[slug].html"),
 );
 
+const realSiteTemplate = path.resolve(
+  __dirname,
+  "..",
+  "..",
+  "frontend",
+  "evidence",
+  "sites",
+  "[slug].html",
+);
+const tempSitesDir = path.join(tmpDir, "sites");
+fs.mkdirSync(tempSitesDir, { recursive: true });
+fs.copyFileSync(realSiteTemplate, path.join(tempSitesDir, "[slug].html"));
+
 const contentPagesPath = require.resolve(
   path.resolve(__dirname, "..", "config", "content-pages"),
 );
@@ -54,6 +67,11 @@ Module._cache[contentPagesPath] = {
         ...realContentPages.CONTENT_PAGES.evidence,
         templatePath: path.join(tempEvidenceDir, "[slug].html"),
         outputDir: tempEvidenceDir,
+      },
+      sites: {
+        ...realContentPages.CONTENT_PAGES.sites,
+        templatePath: path.join(tempSitesDir, "[slug].html"),
+        outputDir: tempSitesDir,
       },
       essays: {
         ...realContentPages.CONTENT_PAGES.essays,
@@ -104,11 +122,13 @@ function clearAll() {
   db.exec("DELETE FROM context_essays");
   db.exec("DELETE FROM blog_posts");
   db.exec("DELETE FROM challenges");
+  db.exec("DELETE FROM archaeological_sites");
 }
 
 afterEach(() => {
   for (const dir of [
     tempEvidenceDir,
+    tempSitesDir,
     path.join(tmpDir, "contextual-essays"),
     path.join(tmpDir, "news-and-blog", "blog"),
   ]) {
@@ -443,6 +463,103 @@ describe("generatePage", () => {
 });
 
 // ── removePage ───────────────────────────────────────────────────────────────
+
+describe("body pre-render", () => {
+  beforeEach(clearAll);
+
+  function seedPrerendered() {
+    seedEvidence({
+      slug: "pre-item",
+      title: "Stone <script>alert(1)</script> & co",
+      description: "First paragraph.",
+    });
+    db.prepare(
+      `UPDATE evidence
+          SET description_plain = ?, primary_verse = ?, secondary_verse = ?
+        WHERE slug = ?`,
+    ).run("First <b>paragraph</b>.\n\nSecond   paragraph.", "Micah 5:2", "Matthew 2:6", "pre-item");
+    const result = generatePage("evidence", "pre-item");
+    assert.ok(result.ok, result.error);
+    return fs.readFileSync(result.path, "utf8");
+  }
+
+  const bodyOf = (page) => page.slice(page.indexOf("<body"));
+  const headOf = (page) => page.slice(0, page.indexOf("</head>"));
+
+  test("the title fills the h1 and the visible heading, escaped", () => {
+    const body = bodyOf(seedPrerendered());
+    const escaped = "Stone &lt;script&gt;alert(1)&lt;/script&gt; &amp; co";
+    assert.ok(body.includes(`<h1 id="page-h1">${escaped}</h1>`), body);
+    assert.ok(body.includes(`id="evidence-title">${escaped}</h2>`), body);
+    assert.ok(!body.includes("<script>alert(1)"));
+  });
+
+  test("the description becomes escaped paragraphs and the verses plain lines", () => {
+    const body = bodyOf(seedPrerendered());
+    assert.ok(body.includes("<p>First &lt;b&gt;paragraph&lt;/b&gt;.</p>\n<p>Second paragraph.</p>"), body);
+    assert.ok(body.includes("<p>Micah 5:2</p><p>Matthew 2:6</p>"), body);
+  });
+
+  test("the breadcrumbs link home and to the section", () => {
+    const body = bodyOf(seedPrerendered());
+    assert.ok(body.includes('<a href="/evidence/">Evidence</a>'), body);
+    assert.ok(body.includes('<span class="breadcrumb-item current">Stone &lt;script&gt;'), body);
+  });
+
+  test("the article is shown and the skeleton hidden", () => {
+    const body = bodyOf(seedPrerendered());
+    assert.ok(body.includes('id="evidence-content" data-prerendered'), body);
+    assert.ok(body.includes('id="skeleton-state" hidden'), body);
+    assert.ok(!body.includes("data-prerender-"), body);
+    assert.ok(!body.includes("<!-- PRERENDER:"), body);
+  });
+
+  // The head keeps only its description from the plain shadow; the
+  // paragraphs and verses go into <main> alone.
+  test("no pre-rendered markup enters the head (Publishing row 13)", () => {
+    const head = headOf(seedPrerendered());
+    assert.ok(!head.includes("<p>"), head);
+    assert.ok(!head.includes("Micah 5:2"), head);
+    assert.ok(!head.includes("breadcrumb-item"), head);
+  });
+
+  test("a row with no primary verse writes no verse line", () => {
+    seedEvidence({ slug: "no-verse", title: "No Verse" });
+    db.prepare("UPDATE evidence SET secondary_verse = ? WHERE slug = ?").run("John 3:16", "no-verse");
+    const body = bodyOf(fs.readFileSync(generatePage("evidence", "no-verse").path, "utf8"));
+    assert.ok(!body.includes("John 3:16"), body);
+  });
+
+  test("a site page gets its title and plain description, and no breadcrumb", () => {
+    db.prepare(
+      "INSERT INTO archaeological_sites (slug, title, description, published_draft) VALUES (?, ?, ?, 1)",
+    ).run("sample-site", "Tel Sample", "Walls & gates.\n\nA later tower.");
+    const result = generatePage("sites", "sample-site");
+    assert.ok(result.ok, result.error);
+    const body = bodyOf(fs.readFileSync(result.path, "utf8"));
+    assert.ok(body.includes('<h2 id="site-title">Tel Sample</h2>'), body);
+    assert.ok(body.includes("<p>Walls &amp; gates.</p>\n<p>A later tower.</p>"), body);
+    assert.ok(!body.includes("breadcrumb-item current"), body);
+    assert.ok(body.includes('id="site-content" class="site-record" data-prerendered'), body);
+    assert.ok(body.includes('class="loading-state" hidden'), body);
+  });
+
+  test("a template with no placeholder is written as before", () => {
+    const template = fs.readFileSync(path.join(tempEvidenceDir, "[slug].html"), "utf8");
+    const plainTemplate = template
+      .replace(/<!-- PRERENDER:[A-Z]+ -->/g, "")
+      .replace(/ data-prerender-(reveal|hide)/g, "");
+    fs.writeFileSync(path.join(tempEvidenceDir, "[slug].html"), plainTemplate);
+    try {
+      seedEvidence({ slug: "plain-item", title: "Plain Item" });
+      const body = bodyOf(fs.readFileSync(generatePage("evidence", "plain-item").path, "utf8"));
+      assert.ok(body.includes('id="evidence-content" hidden>'), body);
+      assert.ok(!body.includes("data-prerendered"), body);
+    } finally {
+      fs.writeFileSync(path.join(tempEvidenceDir, "[slug].html"), template);
+    }
+  });
+});
 
 describe("removePage", () => {
   test("deletes a generated file", () => {

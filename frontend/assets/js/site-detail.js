@@ -106,11 +106,24 @@ function render(site) {
   byId("site-facts").replaceChildren(...siteFacts(site).flatMap(factNodes));
 }
 
+// A generated page arrives with the site's title and description already in
+// the article (api/services/page-generator.js marks it data-prerendered). A
+// failed read keeps that text on screen; render() replaces each element's
+// content, so nothing shows twice. The breadcrumb trail is not pre-rendered,
+// because addCurrentCrumb() appends to the trail in the HTML.
+function isPrerendered() {
+  return "prerendered" in byId("site-content").dataset;
+}
+
 async function init() {
   const slug = getSegment(2);
   const { data, error } = slug ? await getSiteBySlug(slug) : {};
   if (error) {
     if (error.code === "E-PERSIST-004") return show("empty-state");
+    if (isPrerendered()) {
+      showToast("Failed to load site", "error");
+      return;
+    }
     byId("error-state").querySelector(".error-state__message").textContent = "Failed to load this site.";
     show("error-state");
     showToast("Failed to load site", "error");

@@ -250,3 +250,82 @@ describe("evidence-detail.js verse block", () => {
     );
   });
 });
+
+// A generated page carries the record's text, marked data-prerendered by
+// api/services/page-generator.js. A failed read must leave that text on
+// screen: no skeleton over it, and no error state in its place.
+describe("evidence-detail.js on a pre-rendered page", () => {
+  const saved = {};
+  const nodes = new Map();
+  const events = [];
+
+  function fakeNode(id) {
+    let hidden = false;
+    return {
+      get hidden() { return hidden; },
+      set hidden(value) { hidden = value; events.push(`${id}:${value}`); },
+      innerHTML: "",
+      textContent: "",
+      dataset: id === "evidence-content" ? { prerendered: "" } : {},
+      style: {},
+      classList: { add() {}, remove() {}, contains: () => false },
+      setAttribute() {},
+      appendChild() {},
+      append() {},
+      remove() {},
+      addEventListener() {},
+      // The error toast builds its own nodes and appends into them.
+      querySelector: () => fakeNode("child"),
+      querySelectorAll: () => [],
+    };
+  }
+
+  function node(id) {
+    if (!nodes.has(id)) nodes.set(id, fakeNode(id));
+    return nodes.get(id);
+  }
+
+  before(async () => {
+    for (const name of ["document", "window", "fetch", "requestAnimationFrame"]) saved[name] = globalThis[name];
+    globalThis.requestAnimationFrame = () => 0;
+    let fetched;
+    const readDone = new Promise((resolve) => { fetched = resolve; });
+    globalThis.window = {
+      location: {
+        pathname: "/evidence/sample",
+        href: "https://example.test/evidence/sample",
+        origin: "https://example.test",
+      },
+    };
+    globalThis.document = {
+      readyState: "complete",
+      title: "",
+      head: fakeNode("head"),
+      body: fakeNode("body"),
+      getElementById: node,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      createElement: () => fakeNode("new"),
+      createTextNode: (text) => ({ textContent: text }),
+      createElementNS: () => fakeNode("new"),
+    };
+    globalThis.fetch = async () => {
+      fetched();
+      return { ok: false, status: 500, json: async () => ({ error: { code: "E-SERVER-001" } }) };
+    };
+    await import(`file://${path.join(__dirname, "../assets/js/evidence-detail.js")}?prerendered`);
+    await readDone;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  after(() => Object.assign(globalThis, saved));
+
+  test("the pre-rendered article is never hidden and the skeleton never shown", () => {
+    assert.ok(!events.includes("evidence-content:true"), events.join(", "));
+    assert.ok(!events.includes("skeleton-state:false"), events.join(", "));
+  });
+
+  test("a failed read shows no error state over the pre-rendered text", () => {
+    assert.ok(!events.includes("error-state:false"), events.join(", "));
+  });
+});

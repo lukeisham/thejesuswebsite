@@ -1,9 +1,11 @@
 # llms.txt — The Jesus Website
 
-> This site is built as a static frontend hydrated by client-side JavaScript
-> against a JSON API. Non-JS agents (crawlers, LLM tools, link-unfurlers)
-> should consume the public JSON API directly rather than scraping rendered
-> HTML. The API returns clean, machine-readable JSON for every content type.
+> Evidence and archaeological site pages carry their title, scripture
+> references and text in the HTML. Their pictures, sources and identifiers,
+> and the content of every other page, are drawn by client-side JavaScript
+> from a JSON API. Non-JS agents (crawlers, LLM tools, link-unfurlers) get the
+> complete records from the public JSON API, which returns clean,
+> machine-readable JSON for every content type.
 
 > A copy of this file is also served at `/.well-known/llms.txt` for
 > crawlers that check that location first. Keep both in sync on edits.

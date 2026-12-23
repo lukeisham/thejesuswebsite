@@ -34,3 +34,61 @@ test("a credit part that ends in an https address is a link", () => {
   ]);
   assert.deepEqual(creditParts(null), []);
 });
+
+// A generated page carries the site's text, marked data-prerendered by
+// api/services/page-generator.js. A failed read must leave the article shown.
+test("a failed read keeps a pre-rendered site on screen", async () => {
+  const events = [];
+  const nodes = new Map();
+  const fakeNode = (id) => {
+    let hidden = false;
+    return {
+      get hidden() { return hidden; },
+      set hidden(value) { hidden = value; events.push(`${id}:${value}`); },
+      dataset: id === "site-content" ? { prerendered: "" } : {},
+      textContent: "",
+      classList: { add() {}, remove() {}, contains: () => false },
+      setAttribute() {},
+      appendChild: (child) => child,
+      append() {},
+      replaceChildren() {},
+      addEventListener() {},
+      querySelector: () => fakeNode("child"),
+      querySelectorAll: () => [],
+    };
+  };
+  const node = (id) => {
+    if (!nodes.has(id)) nodes.set(id, fakeNode(id));
+    return nodes.get(id);
+  };
+  const saved = {};
+  for (const name of ["document", "window", "fetch", "requestAnimationFrame", "location"]) saved[name] = globalThis[name];
+  let fetched;
+  const readDone = new Promise((resolve) => { fetched = resolve; });
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.window = { location: { pathname: "/evidence/sites/sample", href: "https://example.test/evidence/sites/sample", origin: "https://example.test" } };
+  globalThis.document = {
+    readyState: "complete",
+    body: fakeNode("body"),
+    head: fakeNode("head"),
+    getElementById: node,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createElement: () => fakeNode("new"),
+    createElementNS: () => fakeNode("new"),
+    createTextNode: (text) => ({ textContent: text }),
+  };
+  globalThis.fetch = async () => {
+    fetched();
+    return { ok: false, status: 500, json: async () => ({ error: { code: "E-SERVER-001" } }) };
+  };
+  try {
+    await import("../assets/js/site-detail.js?prerendered");
+    await readDone;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(!events.includes("site-content:true"), events.join(", "));
+    assert.ok(!events.includes("error-state:false"), events.join(", "));
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+});
