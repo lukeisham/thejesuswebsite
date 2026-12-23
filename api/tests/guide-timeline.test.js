@@ -985,16 +985,23 @@ describe(`${GUIDE} row 23: hover lights a period on both pages`, () => {
 describe(`${GUIDE} row 24: the Parables box covers the parable dots`, () => {
   const RENDER = "frontend/assets/js/timeline/timeline-render.js";
   const DATA = "frontend/assets/js/timeline/timeline-data.js";
-  const MIGRATION = "database/migrations/092_move_parables_by_setting.sql";
+  // In the order they run: a later file moves some of the dots of an earlier one.
+  const MIGRATIONS = [
+    "database/migrations/092_move_parables_by_setting.sql",
+    "database/migrations/093_file_parables_by_period.sql",
+  ];
 
   const periods = [...read(DATA).match(/TIMELINE_PERIODS = \[([\s\S]*?)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
   const box = read(RENDER).match(/PARABLES_PERIODS = \{ first: "(\w+)", last: "(\w+)" \}/);
-  const stored = [...read(MIGRATION).matchAll(/'(?:GalileeMinistry|JudeanMinistry|PassionWeek)', '(\w+)'/g)].map((m) => m[1]);
+  const NEW_PERIOD = /\('(parable-[\w-]+)', .*'(\w+)', [-\d.]+, [-\d.]+\)/g;
+  const stored = [
+    ...new Map(MIGRATIONS.flatMap((file) => [...read(file).matchAll(NEW_PERIOD)].map((m) => [m[1], m[2]]))).values(),
+  ];
   const outside = (first, last) =>
     stored.filter((name) => periods.indexOf(name) < periods.indexOf(first) || periods.indexOf(name) > periods.indexOf(last));
 
-  test("every period that the migration files a parable in is under the box", () => {
-    assert.ok(box && stored.length > 0, `${GUIDE} row 24: found no box periods or no parable periods.`);
+  test("every period that the migrations file a parable in is under the box", () => {
+    assert.ok(box && stored.length === 88, `${GUIDE} row 24: found no box periods or no parable periods.`);
     assert.deepEqual(outside(box[1], box[2]), [], `${GUIDE} row 24: ${RENDER} leaves these periods outside the box.`);
   });
   test("a box as wide as the Judean Ministry alone is rejected", () => {

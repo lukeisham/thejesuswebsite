@@ -400,10 +400,10 @@ function layoutEraMarkersHorizontal(inner) {
   }
 }
 
-/** The first and last period under the Parables box: the end of the Galilee
- * ministry to the start of Passion Week. The dots of the parable records are
+/** The first and last period under the Parables box: the calling of the Twelve
+ * to the crucifixion. The dots of the parable records are
  * stored in these periods and the ones between (timeline.md row 24). */
-const PARABLES_PERIODS = { first: "GalileeMiraclesSea", last: "PassionTuesdayTeaching" };
+const PARABLES_PERIODS = { first: "GalileeCallingTwelve", last: "PassionFridayCrucifixionBegins" };
 
 /**
  * The "Parables" box above the spine. It is inside the world, so it pans and
