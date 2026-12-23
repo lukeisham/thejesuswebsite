@@ -49,6 +49,9 @@ Staged.stageCreate = function (mapId, evidence, x, y) {
   };
   stagedCreates.push(staged);
   Staged._updateUI();
+  // The holding pen drops the chip at once, so without a redraw the record is
+  // in neither place until Save.
+  window.AdminMapsPins?.renderPins();
   return staged;
 };
 

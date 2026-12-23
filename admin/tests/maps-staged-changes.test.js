@@ -77,6 +77,17 @@ describe("AdminMapsStaged", () => {
       assert.equal(Staged.count(), 1);
     });
 
+    test("redraws the pins with the new one already staged", () => {
+      const sandbox = createSandbox();
+      const drawn = [];
+      sandbox.window.AdminMapsPins = {
+        renderPins: () => drawn.push(sandbox.window.AdminMapsStaged.getCreates().map((c) => c.evidence_id)),
+      };
+      vm.runInNewContext(stagedSource, sandbox);
+      sandbox.window.AdminMapsStaged.stageCreate(1, { id: 7, title: "A", timeline_era: null }, 10, 20);
+      assert.equal(JSON.stringify(drawn), "[[7]]");
+    });
+
     test("increments tempId counter", () => {
       const ev = { id: 2, title: "B", timeline_era: null };
       const a = Staged.stageCreate(
