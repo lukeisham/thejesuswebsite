@@ -9,7 +9,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
 | Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
-| Scrolling to `scroll-sentinel`, the `retry-load` button the People search and the Places filters | `user action` | Visitor |
+| Scrolling to `scroll-sentinel`, the `retry-load` button the People and Parables searches and the Places filters | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -35,7 +35,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5 and 7 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -45,3 +45,4 @@ Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to
 | 4 | `frontend/resources/manuscripts.html` lists identifiers, not a list key, so it loads `frontend/assets/js/manuscripts.js`, holds every element id that script looks up, and its entries carry manuscript entry anchors | Resource records | A manuscript mention lands on a page with no entry to scroll to |
 | 5 | Only the `ot-predictions` page shows a row's `secondary_verse`: the row shows the primary verse, then an arrow, then the secondary verse. Every other list shows the primary verse only | Resource records | An arrow suggests a fulfilment on a list where the verses have no such relation, or the New Testament verse is missing |
 | 6 | The People search counts a person as unnamed only when the title starts with `Unnamed`, and takes the person's book from `primary_verse` alone | Resource records, Evidence records | A person shows as named, or is missing from a book that mentions them |
+| 7 | The Parables search shows a parable for the book of its `primary_verse` or of its `secondary_verse`, its parallel passage. `resources.js` mounts it on the `parables` list only | Resource records, Evidence records | A parable is missing from a Gospel that tells it |

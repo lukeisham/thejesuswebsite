@@ -14,7 +14,7 @@ import { safeHref } from "./safe-url.js";
 // Accepted book names, canonical name first. Matching is case-sensitive, so
 // "is 3:1" and "am 3:16" stay plain. Longer forms are tried first (see
 // BOOK_ALTERNATION) so "1 John" wins over "John".
-// people-search.js orders its book choices by this list, so it stays in Bible order.
+// people-search.js (booksIn) orders the sentence searches' book choices by this list, so it stays in Bible order.
 /** @type {string[]} */
 export const BOOK_FORMS = [
   "Genesis", "Gen", "Exodus", "Exod", "Ex", "Leviticus", "Lev", "Numbers",

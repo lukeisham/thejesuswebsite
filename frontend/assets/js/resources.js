@@ -16,6 +16,7 @@ import { setSEO } from "./seo.js";
 import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
 import { createPeopleSearch } from "./people-search.js";
+import { createParablesSearch } from "./parables-search.js";
 
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
@@ -51,6 +52,14 @@ const LIST_KEY_LABELS = {
   events: "Events",
   apologetics: "Apologetics",
   sources: "Sources",
+};
+
+// The lists with a sentence search above them. It is mounted from here, not from
+// the page's HTML: every list page shares this script, and each id it looks up
+// must exist on all of them.
+const SEARCHES = {
+  people: { create: createPeopleSearch, noMatch: "No people match this search." },
+  parables: { create: createParablesSearch, noMatch: "No parables match this search." },
 };
 
 const SENTINEL_ID = "scroll-sentinel";
@@ -202,16 +211,14 @@ async function loadResources(key) {
 
   allRows = Array.isArray(data) ? data : [];
 
-  // Created here, not in people.html: every list page shares this script, and
-  // each id it looks up must exist on all of them.
-  if (key === "people" && allRows.length > 0) {
-    $list?.before(createPeopleSearch(allRows, showRows));
+  if (SEARCHES[key] && allRows.length > 0) {
+    $list?.before(SEARCHES[key].create(allRows, showRows));
   }
 
   showRows(allRows);
 }
 
-// Draws the list afresh: on load, and after each choice in the People search.
+// Draws the list afresh: on load, and after each choice in a sentence search.
 function showRows(rows) {
   renderPlan = buildRenderPlan(rows);
   itemCount = renderPlan.filter((entry) => entry.type === "item").length;
@@ -230,7 +237,7 @@ function showRows(rows) {
     );
     if (emptyMsg) {
       emptyMsg.textContent = allRows.length
-        ? "No people match this search."
+        ? SEARCHES[activeKey].noMatch
         : "No resources in this category yet.";
     }
     return;

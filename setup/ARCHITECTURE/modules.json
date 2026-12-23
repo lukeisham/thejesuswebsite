@@ -335,6 +335,7 @@
         "frontend/assets/js/about.js",
         "frontend/assets/js/resources.js",
         "frontend/assets/js/people-search.js",
+        "frontend/assets/js/parables-search.js",
         "frontend/assets/js/places.js",
         "frontend/assets/js/tests/places.test.js",
         "frontend/assets/css/pages/places.css"

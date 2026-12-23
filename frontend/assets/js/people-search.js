@@ -33,13 +33,16 @@ export function bookOf(reference) {
 }
 
 /**
- * The books that the rows' primary references come from, in Bible order.
+ * The books that the rows' references come from, in Bible order.
  *
- * @param {Array<{primary_verse?: string}>} rows
+ * @param {Array<{primary_verse?: string, secondary_verse?: string}>} rows
+ * @param {string[]} [fields] - The reference fields to read from each row.
  * @returns {string[]}
  */
-export function booksIn(rows) {
-  const books = new Set(rows.map((row) => bookOf(row.primary_verse)));
+export function booksIn(rows, fields = ["primary_verse"]) {
+  const books = new Set(
+    rows.flatMap((row) => fields.map((field) => bookOf(row[field]))),
+  );
   books.delete("");
   return [...books].sort((a, b) => BOOK_FORMS.indexOf(a) - BOOK_FORMS.indexOf(b));
 }
@@ -60,9 +63,18 @@ export function filterPeople(rows, { naming, book }) {
   );
 }
 
-function buildSelect(name, label, options) {
+/**
+ * A drop-down that reads as part of a sentence; parables-search.js builds its
+ * own sentence with it.
+ *
+ * @param {string} name
+ * @param {string} label - The accessible name, because the sentence has no <label>.
+ * @param {Array<[string, string]>} options - [value, text] pairs.
+ * @returns {HTMLSelectElement}
+ */
+export function buildSelect(name, label, options) {
   const select = document.createElement("select");
-  select.className = "people-search__select";
+  select.className = "sentence-search__select";
   select.name = name;
   select.setAttribute("aria-label", label);
   select.append(...options.map(([value, text]) => new Option(text, value)));
@@ -76,7 +88,7 @@ function buildSelect(name, label, options) {
  */
 export function createPeopleSearch(rows, onChange) {
   const form = document.createElement("form");
-  form.className = "people-search";
+  form.className = "sentence-search";
   form.setAttribute("role", "search");
   form.setAttribute("aria-label", "Search people");
 

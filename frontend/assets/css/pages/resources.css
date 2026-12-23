@@ -21,17 +21,17 @@
 }
 
 /* -------------------------------------------------------------------------
-   People Sentence Search
+   Sentence Search (People and Parables lists)
    ------------------------------------------------------------------------- */
 
-.people-search {
+.sentence-search {
   max-width: var(--measure-list);
   margin: 0 auto var(--space-xl);
   font-size: var(--text-h4);
   line-height: 2.5;
 }
 
-.people-search__select {
+.sentence-search__select {
   font: inherit;
   color: var(--text-primary);
   background: transparent;

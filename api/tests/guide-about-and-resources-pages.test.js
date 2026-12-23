@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/about-and-resources-pages.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/about-and-resources-pages.md ("Cross-module behaviour", rows 1 to 5 and 7).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -166,5 +166,18 @@ describe(`${GUIDE} row 4: the manuscripts page`, () => {
     assert.ok(!manuscriptsPageHolds(html.replace('src="/assets/js/manuscripts.js"', 'src="/assets/js/resources.js"'), js));
     const [id] = idsLookedUp(js);
     if (id) assert.ok(!manuscriptsPageHolds(html.replace(`id="${id}"`, 'id="other"'), js));
+  });
+});
+
+const PARABLES_SEARCH = "frontend/assets/js/parables-search.js";
+const readsBothVerses = (js) => /VERSE_FIELDS = \["primary_verse", "secondary_verse"\]/.test(js);
+
+describe(`${GUIDE} row 7: the Parables search`, () => {
+  test("it reads both verses, and resources.js mounts it for parables", () => {
+    assert.ok(readsBothVerses(read(PARABLES_SEARCH)), `${PARABLES_SEARCH} does not read both verses. Rule: ${GUIDE}, row 7.`);
+    assert.match(script, /parables: \{ create: createParablesSearch/, `Rule: ${GUIDE}, row 7.`);
+  });
+  test("a search on the primary verse alone is rejected", () => {
+    assert.equal(readsBothVerses(read(PARABLES_SEARCH).replace(', "secondary_verse"]', "]")), false);
   });
 });
