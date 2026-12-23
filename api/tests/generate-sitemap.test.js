@@ -1,6 +1,7 @@
 // Sitemap generator tests — uses node:test + node:assert with an in-memory
 // SQLite database. Tests that the generator produces well-formed XML, includes
-// published detail slugs, excludes unpublished rows, and lists section index URLs.
+// published detail slugs, excludes unpublished rows, lists section index URLs,
+// and dates each page by its content (setup/ARCHITECTURE/publishing.md, row 15).
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -22,7 +23,10 @@ Module._cache[configPath] = {
   exports: db,
 };
 
-const { buildSitemap, renderXml, writeSitemap } = require("../scripts/generate-sitemap");
+const { execFileSync } = require("child_process");
+const { buildSitemap, renderXml, writeSitemap, sectionFile, SECTION_PAGES } = require("../scripts/generate-sitemap");
+
+const REPO_DIR = path.resolve(__dirname, "..", "..");
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -74,6 +78,7 @@ function clearAll() {
     "historiography",
     "challenges",
     "news_articles",
+    "archaeological_sites",
   ];
   for (const t of tables) {
     db.exec(`DELETE FROM ${t}`);
@@ -344,5 +349,50 @@ describe("sitemap witness pages", () => {
     const locs = buildSitemap().map((u) => u.loc);
     assert.ok(locs.some((loc) => loc.endsWith("/resources/witnesses/invented-letter")));
     assert.ok(!locs.some((loc) => loc.endsWith("/invented-draft")));
+  });
+});
+
+// ── Dates ────────────────────────────────────────────────────────────────────
+
+describe("sitemap lastmod dates", () => {
+  beforeEach(clearAll);
+
+  const entry = (loc) => buildSitemap().find((u) => u.loc === `https://thejesuswebsite.org${loc}`);
+
+  test("every section page is served by a file in frontend/", () => {
+    const missing = SECTION_PAGES.map((page) => sectionFile(page.loc)).filter((file) => !fs.existsSync(path.join(REPO_DIR, file)));
+    assert.deepEqual(missing, []);
+  });
+
+  test("a page that lists no records takes its file's last commit date", () => {
+    const committed = execFileSync("git", ["log", "-1", "--format=%cI", "--", "frontend/about.html"], { cwd: REPO_DIR, encoding: "utf8" }).trim();
+    assert.equal(entry("/about.html").lastmod, new Date(committed).toISOString().slice(0, 10));
+  });
+
+  test("a list page takes the date of its newest published record when that is later", () => {
+    seedEvidence({ slug: "edited-later" });
+    db.prepare("UPDATE evidence SET updated_at = '2099-03-04 10:00:00' WHERE slug = 'edited-later'").run();
+    seedEvidence({ slug: "draft-even-later", published_draft: 0 });
+    db.prepare("UPDATE evidence SET updated_at = '2099-05-06 10:00:00' WHERE slug = 'draft-even-later'").run();
+
+    assert.equal(entry("/evidence/").lastmod, "2099-03-04");
+    assert.notEqual(entry("/about.html").lastmod, "2099-03-04");
+  });
+
+  test("a record page takes the record's own updated date", () => {
+    seedEvidence({ slug: "dated" });
+    db.prepare("UPDATE evidence SET updated_at = '2026-11-12 08:00:00' WHERE slug = 'dated'").run();
+    assert.equal(entry("/evidence/dated").lastmod, "2026-11-12");
+  });
+
+  test("a page with no known date has no lastmod, never today's date", () => {
+    db.prepare("INSERT INTO news_articles (slug, news_article_title, published_draft) VALUES ('undated-news', 'Undated', 1)").run();
+    seedEvidence({ slug: "no-date" });
+    db.prepare("UPDATE evidence SET updated_at = NULL WHERE slug = 'no-date'").run();
+
+    assert.equal(entry("/news-and-blog/news/undated-news").lastmod, null);
+    assert.equal(entry("/evidence/no-date").lastmod, null);
+    const xml = renderXml([{ loc: "https://thejesuswebsite.org/x", lastmod: null }]);
+    assert.doesNotMatch(xml, /<lastmod>/);
   });
 });

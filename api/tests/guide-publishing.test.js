@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12 and 14).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12, 14 and 15).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -326,3 +326,22 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
     assert.notDeepEqual(prerenderBreaches("essays", "<!-- PRERENDER:TITLE -->"), []);
   });
 });
+
+// ── Sitemap dates ───────────────────────────────────────────────────────────
+{
+  const SITEMAP = "api/scripts/generate-sitemap.js";
+
+  /** Row 15: no run date stands in for a page's date, and a missing date writes no <lastmod>. */
+  const datesHonest = (text) => !/new Date\(\)\.toISOString\(\)/.test(text) && /if \(url\.lastmod\) \{\s*xml \+= `    <lastmod>/.test(text);
+
+  describe(`${GUIDE} row 15: a sitemap date is when the page last changed`, () => {
+    test(`${SITEMAP} never writes the day it runs`, () => {
+      assert.ok(datesHonest(read(SITEMAP)), `${SITEMAP} writes a run date or an empty <lastmod>. Rule: ${GUIDE}, row 15.`);
+    });
+
+    test("the scan rejects a run date and an unconditional <lastmod>", () => {
+      assert.ok(!datesHonest(read(SITEMAP) + "\nconst today = new Date().toISOString();"));
+      assert.ok(!datesHonest(read(SITEMAP).replace("if (url.lastmod) {", "{")));
+    });
+  });
+}
