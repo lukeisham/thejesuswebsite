@@ -33,8 +33,9 @@ CREATE TABLE evidence (
 
     timeline_period     TEXT CHECK (timeline_period IN (
                             'PreIncarnation',
-                            'OldTestamentLaw', 'OldTestamentHistory', 'OldTestamentPsalmsEarly',
-                            'OldTestamentPsalmsLater', 'OldTestamentIsaiahEarly', 'OldTestamentIsaiahLater',
+                            'OldTestamentLaw', 'OldTestamentHistory', 'OldTestamentPsalmsBook1',
+                            'OldTestamentPsalmsBook2', 'OldTestamentPsalmsBook3', 'OldTestamentPsalmsBook4',
+                            'OldTestamentPsalmsBook5', 'OldTestamentIsaiah',
                             'OldTestamentMajorProphets', 'OldTestamentMinorProphets',
                             'EarlyLifeUnborn', 'EarlyLifeBirth', 'EarlyLifeInfancy', 'EarlyLifeChildhood',
                             'LifeTradie', 'LifeBaptism', 'LifeTemptation',

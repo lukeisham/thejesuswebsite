@@ -42,8 +42,7 @@ Every time value in a `transition`, `transition-duration`, `animation` or `anima
 | Wikipedia grid tooltip | `translateY(4px) → 0` with opacity `0 → 1`, `--duration-fast` / `--ease-out`. Pointer devices only (§9.14) |
 | Timeline, Map and Arbor tooltips | No motion. They appear after a hover delay: 200ms (Timeline, Map) and 300ms (Arbor) |
 | Diagram zoom buttons, Back to start, keys and Timeline era-chip jumps | The canvas moves with `--duration-fast` / `--ease-out`. Timeline era heading bars and headings follow a zoom with the same duration and easing |
-| Drag, pinch and wheel pan or zoom, zoom stack regrouping | No transition while the gesture is live. Zoom stacks regroup in one step |
-| Admin timeline titles | Glide to their new spot (`left` and `top`, `--duration-fast` / `--ease-out`) while a node is dragged, and their leader lines follow |
+| Drag, pinch and wheel pan or zoom | No transition while the gesture is live |
 
 ### §6.3 General rules
 

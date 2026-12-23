@@ -6,8 +6,8 @@
  * wide as its nodes need, so no period position can be worked out from its
  * index alone.
  *
- * Called by timeline-render.js, timeline-zoom.js, cluster-placement.js and
- * cluster-labels.js on the public page, and by the admin editor through
+ * Called by timeline-render.js, timeline-zoom.js and manual-placement.js on
+ * the public page, and by the admin editor through
  * cluster-logic-bridge/timeline-bridge.js. timeline-transform.js and
  * timeline-era-heading-placement.js take a layout as input.
  *
@@ -16,12 +16,22 @@
 
 import { BASE_PX_PER_PERIOD } from "../timeline/timeline-geometry.js";
 
-/** A period with more nodes than this is dense: its nodes sit in columns. */
+/** Periods that are wider than `BASE_PX_PER_PERIOD` whatever their node count,
+ * by index in the period list (`TIMELINE_PERIODS` in timeline-data.js, mirrored
+ * by the admin timeline-geometry.js;
+ * period-layout.test.js checks the two names).
+ * 0, PreIncarnation: its era has no other period, and at zoom 1 its heading must
+ * fit over its own bar, or that heading and the next one stack in two lanes
+ * (timeline-era-heading-placement.js).
+ * 8, OldTestamentIsaiah: its dots are stacked by hand, one column per chapter,
+ * and clampToPeriod would squeeze the outer columns of a narrower period. */
+export const MIN_PERIOD_PX = new Map([[0, 170], [8, 200]]);
+
+/** A period with more nodes than this is dense: it widens to fit them. */
 const DENSE_ABOVE = 10;
 
-/** Columns of a dense period on the horizontal layout and in the editor.
- * `computeDotPositions` places the nodes with the same two numbers, so a period
- * is always wide enough for its columns. */
+/** Columns of the unplaced nodes of a period. `placeNode` wraps them with the
+ * same two numbers, so a period is always wide enough for its columns. */
 export const DENSE_COLUMN_OPTIONS = { rowsPerColumn: 10, columnPitchPx: 40 };
 
 /**
@@ -43,7 +53,8 @@ export function isDensePeriod(count) {
 
 /**
  * Lay the periods end to end. A period that is not dense keeps
- * `BASE_PX_PER_PERIOD`; a dense one is as wide as its columns.
+ * `BASE_PX_PER_PERIOD`, or its `MIN_PERIOD_PX`; a dense one is as wide as its
+ * columns, and no narrower than that.
  *
  * @param {number[]} counts - number of nodes in each period, by period index
  * @param {{rowsPerColumn:number, columnPitchPx:number}} [options]
@@ -63,9 +74,10 @@ export function computePeriodLayout(counts, options = DENSE_COLUMN_OPTIONS) {
       count = 0;
     }
     const columns = Math.ceil(count / options.rowsPerColumn);
+    const narrowest = MIN_PERIOD_PX.get(i) ?? BASE_PX_PER_PERIOD;
     const width = isDensePeriod(count)
-      ? Math.max(BASE_PX_PER_PERIOD, columns * options.columnPitchPx)
-      : BASE_PX_PER_PERIOD;
+      ? Math.max(narrowest, columns * options.columnPitchPx)
+      : narrowest;
     layout.starts.push(layout.total);
     layout.widths.push(width);
     layout.total += width;

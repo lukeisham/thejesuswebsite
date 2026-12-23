@@ -9,11 +9,10 @@
  * transform on the wrapper, so every dot shares one coordinate system. The era
  * heading band sits in the canvas, outside that wrapper.
  *
- * Stored offsets (timeline_offset_x and timeline_offset_y) replace the cluster
- * position. The public page applies the same offsets in
- * frontend/assets/js/timeline/timeline-render.js, with the same two scales
- * (setup/ARCHITECTURE/timeline.md). A node must land on the same spot
- * in both places.
+ * Each dot sits at its stored or staged offset. Both pages place dots with
+ * cluster-logic/manual-placement.js (setup/ARCHITECTURE/timeline.md), so a
+ * node lands on the same spot in both places. A dot has no label: hovering it
+ * shows a tooltip (timeline-tooltip.js).
  *
  * Dragging is in timeline-node-drag.js (left drag past 4px, or right drag in
  * SPREAD density) and stages offsets in timeline-staged-changes.js. A click
@@ -24,12 +23,12 @@
  * Every render makes new dots, so the era fade that timeline-era-filter.js
  * applies is lost unless it is applied again: `renderEvents` calls
  * `AdminTimelineEraFilter.reapplyFilter`. The filter finds dots by the
- * `era--<kebab>` class that `createEventElement` sets, and finds labels by
- * `data-event-id`. Change either here and the fade stops matching.
+ * `era--<kebab>` class that `createEventElement` sets. Change it here and the
+ * fade stops matching.
  *
  * Reads the globals published by the timeline bridge
- * (cluster-logic-bridge/timeline-bridge.js: density, placement, labels, label
- * layout, period layout, offsets, era heading placement, period captions) and
+ * (cluster-logic-bridge/timeline-bridge.js: density, placement, period
+ * layout, offsets, era heading placement, period captions) and
  * AdminTimelineGeometry. All of
  * them load before this file (admin/diagrams/timeline.html).
  * `UpdateRecord.saveEvent` (update-record.js) saves edits. The `era--<kebab>`
@@ -62,7 +61,6 @@ let selectedEventId = null;
 Events.init = function () {
   window.AdminTimelineZoom.onTransformChange(Events.syncEraBand);
   window.AdminTimelineZoom.onTransformChange(Events.syncPeriodBand);
-  window.AdminTimelineZoom.onTransformChange(Events.syncDenseLabels);
 
   const saveBtn = document.getElementById("timeline-event-save-btn");
   if (saveBtn) saveBtn.addEventListener("click", Events.onSaveEvent);
@@ -144,10 +142,6 @@ Events.getEventById = function (id) {
 
 /* ── Rendering ─────────────────────────────────────────────────────────────── */
 
-/** Whether the last render had a dense period, and drew its labels. */
-let hasDensePeriod = false;
-let denseLabelsShown = false;
-
 /**
  * Lay out the periods for the loaded records, and redraw the axis and the era
  * band when a period changed width.
@@ -159,8 +153,6 @@ function syncPeriodLayout(eventsByPeriod) {
   const counts = window.AdminTimelineGeometry.TIMELINE_PERIODS.map(function (period) {
     return eventsByPeriod.has(period) ? eventsByPeriod.get(period).length : 0;
   });
-  hasDensePeriod = counts.some(window.AdminTimelinePeriodLayout.isDensePeriod);
-
   const periodLayout = window.AdminTimelinePeriodLayout.computePeriodLayout(counts);
   if (periodLayout.widths.join() === window.AdminTimelineAxis.getPeriodLayout().widths.join()) return;
   window.AdminTimelineAxis.renderAxis(periodLayout);
@@ -173,25 +165,9 @@ function syncPeriodLayout(eventsByPeriod) {
 }
 
 /**
- * Draw the events again when a zoom crosses `DENSE_LABEL_SCALE`, so a dense
- * period gains or loses its labels. Registered with
- * `AdminTimelineZoom.onTransformChange` in `Events.init`.
- *
- * @param {{scale: number}} state
- * @returns {void}
- */
-Events.syncDenseLabels = function (state) {
-  if (!hasDensePeriod) return;
-  if (state.scale >= window.AdminTimelineClusterLabels.DENSE_LABEL_SCALE !== denseLabelsShown) {
-    Events.renderEvents();
-  }
-};
-
-/**
- * Render all event markers and labels onto the timeline axis, and make sure the
- * era heading band exists. Stored and staged offsets replace the
- * cluster-computed positions. Ends by applying the active era fade again,
- * because every render makes new dots.
+ * Render all event markers onto the timeline axis, and make sure the era
+ * heading band exists. Staged offsets replace stored ones. Ends by applying
+ * the active era fade again, because every render makes new dots.
  *
  * @returns {void}
  */
@@ -202,17 +178,9 @@ Events.renderEvents = function () {
     return;
   }
 
-  axisEl
-    .querySelectorAll(".admin-timeline-event, .admin-timeline-event-label, .admin-timeline-leaders")
-    .forEach(function (el) { el.remove(); });
+  if (window.AdminTimelineTooltip) window.AdminTimelineTooltip.hide();
+  axisEl.querySelectorAll(".admin-timeline-event").forEach(function (el) { el.remove(); });
 
-  // The same two scales convert a stored offset to pixels on the public page
-  // (frontend/assets/js/timeline/timeline-render.js).
-  const basePx = window.AdminTimelineGeometry.BASE_PX_PER_PERIOD;
-  const { offsetXToPixels, offsetYToPixels, crossAxisToTopPercent } =
-    window.AdminTimelineOffsets;
-
-  // The canonical placement function takes and returns a Map (period -> events).
   const eventsByPeriod = new Map();
   for (const event of events) {
     const period = window.AdminTimelineAxis.placementPeriod(event);
@@ -221,77 +189,25 @@ Events.renderEvents = function () {
   }
   syncPeriodLayout(eventsByPeriod);
 
-  // Density tiers compare against the effective px-per-period: the base scale
-  // times the current zoom.
-  const effectivePx = window.AdminTimelineZoom
-    ? window.AdminTimelineZoom.effectivePxPerPeriod()
-    : basePx;
-
-  // The public renderer passes its TIMELINE_PERIODS (timeline-data.js, the same
-  // list as timeline-geometry.js; guide row 9). A different list here would end
-  // a staircase run in the editor but not on the public page.
-  const positionsByPeriod = window.AdminTimelineClusterPlacement.computeDotPositions(
-    eventsByPeriod,
-    { periodOrder: window.AdminTimelineGeometry.TIMELINE_PERIODS },
-  );
-  const densityTier = window.AdminTimelineClusterDensity.getClusterDensity(
-    null,
-    effectivePx,
-  );
-  const scale = window.AdminTimelineZoom ? window.AdminTimelineZoom.getScale() : 1;
-  denseLabelsShown = scale >= window.AdminTimelineClusterLabels.DENSE_LABEL_SCALE;
-
-  const labelDescriptors = [];
-  for (const [period, placedDots] of positionsByPeriod) {
-    for (const placed of placedDots) {
-      labelDescriptors.push({ event: placed.event, timeline_period: period });
-    }
-  }
-  const labelModeByEventId = {};
-  for (const { event, mode } of window.AdminTimelineClusterLabels.computeLabelModes(
-    labelDescriptors,
-    densityTier,
-    scale,
-  )) {
-    labelModeByEventId[event.id] = mode;
-  }
-
-  for (const [period, placedDots] of positionsByPeriod) {
-    const slotX = window.AdminTimelineAxis.periodToX(period);
+  for (const [period, periodEvents] of eventsByPeriod) {
+    const centre = window.AdminTimelineAxis.periodToX(period);
     const width = window.AdminTimelineAxis.periodWidth(period);
 
-    for (const placed of placedDots) {
-      const ev = placed.event;
-      let dotX = slotX + (placed.xFan || 0);
-      let dotY = placed.yOffset;
-
-      // Offset precedence: staged (if present) > saved API offset > cluster placement
-      let stagedOffset = null;
-      if (window.AdminTimelineStaged && window.AdminTimelineStaged.getOffset) {
-        stagedOffset = window.AdminTimelineStaged.getOffset(ev.id);
-      }
-
-      if (stagedOffset) {
-        dotX = slotX + offsetXToPixels(window.AdminTimelinePeriodLayout.clampToPeriod(stagedOffset.timeline_offset_x, width));
-        dotY = offsetYToPixels(stagedOffset.timeline_offset_y);
-      } else if (ev.timeline_offset_x != null || ev.timeline_offset_y != null) {
-        dotX = slotX + offsetXToPixels(window.AdminTimelinePeriodLayout.clampToPeriod(ev.timeline_offset_x ?? 0, width));
-        if (ev.timeline_offset_y != null) {
-          dotY = offsetYToPixels(ev.timeline_offset_y);
-        }
-      }
-
-      // The public renderer converts the cross-axis pixels to the same percentage
-      // (crossAxisToTopPercent); a different mapping puts the dot elsewhere.
-      const topPercent = crossAxisToTopPercent(dotY) + "%";
-      const labelMode = labelModeByEventId[ev.id] || "full";
-      axisEl.appendChild(Events.createEventElement(ev, dotX, topPercent));
-
-      if (labelMode !== "hidden") {
-        const labelEl = createLabelElement(ev, labelMode, dotX, topPercent);
-        if (labelEl) axisEl.appendChild(labelEl);
-      }
-    }
+    periodEvents.forEach(function (ev, index) {
+      const staged = window.AdminTimelineStaged && window.AdminTimelineStaged.getOffset
+        ? window.AdminTimelineStaged.getOffset(ev.id)
+        : null;
+      const offsets = staged || ev;
+      const spot = window.AdminTimelinePlacement.placeNode({
+        index: index,
+        count: periodEvents.length,
+        offsetX: offsets.timeline_offset_x,
+        offsetY: offsets.timeline_offset_y,
+        centre: centre,
+        width: width,
+      });
+      axisEl.appendChild(Events.createEventElement(ev, spot.x, spot.topPercent + "%"));
+    });
   }
 
   // timeline-node-drag.js listens on #timeline-axis by delegation, so the new dots
@@ -300,45 +216,13 @@ Events.renderEvents = function () {
   if (window.AdminTimelineNodeDrag && window.AdminTimelineNodeDrag.attachDragListeners) {
     window.AdminTimelineNodeDrag.attachDragListeners();
   }
-
-  Events.relayoutLabels(false);
+  if (window.AdminTimelineTooltip) window.AdminTimelineTooltip.attach();
 
   Events.renderEraBand();
   Events.renderPeriodBand();
 
   if (window.AdminTimelineEraFilter) window.AdminTimelineEraFilter.reapplyFilter();
 };
-
-/**
- * Create the title label for one dot. Labels are siblings of the dots in
- * #timeline-axis, the same DOM shape as the public page, and carry
- * `data-event-id` so `relayoutLabels` and the era filter can pair them with
- * their dot.
- *
- * @param {Object} ev
- * @param {string} labelMode - "full"|"truncated" ("hidden" has no label)
- * @param {number} x - the dot's x position, in world pixels
- * @param {string} topPercent - the dot's top as a CSS percentage string
- * @returns {HTMLElement|null} null when the event has no title
- */
-function createLabelElement(ev, labelMode, x, topPercent) {
-  let labelText = ev.title || "";
-  if (labelMode === "truncated" && labelText.length > 28) {
-    labelText = labelText.slice(0, 26) + "…";
-  }
-  if (!labelText) return null;
-
-  const label = document.createElement("span");
-  label.className = labelMode === "truncated"
-    ? "admin-timeline-event-label label--truncated"
-    : "admin-timeline-event-label";
-  // Starts at the dot; relayoutLabels moves it beside the dot.
-  label.style.left = x + "px";
-  label.style.top = topPercent;
-  label.textContent = labelText;
-  label.dataset.eventId = String(ev.id);
-  return label;
-}
 
 /**
  * Create a DOM element for a single timeline event marker.
@@ -371,7 +255,6 @@ Events.createEventElement = function (ev, x, y) {
   el.style.left = x + "px";
   el.style.top = y;
   el.setAttribute("aria-label", ev.title || "Timeline event");
-  el.title = ev.title || "";
   el.dataset.eventId = String(ev.id);
   el.type = "button";
 
@@ -391,147 +274,6 @@ Events.createEventElement = function (ev, x, y) {
   });
 
   return el;
-};
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-/** The leader-line layer and what it connects, kept for the animation frames. */
-let leaderLayer = null;
-let leaderTargets = [];
-let leaderFrame = 0;
-
-/**
- * Draw the leader lines from the start of each moved title to its dot. A label
- * that is gliding is read from its computed position, so the line and the title
- * stay joined for the whole move.
- */
-function drawLeaders() {
-  if (!leaderLayer) return;
-  const layout = window.AdminTimelineClusterLabelLayout;
-  leaderLayer.replaceChildren();
-
-  for (const target of leaderTargets) {
-    const style = window.getComputedStyle(target.label);
-    const shown = {
-      left: parseFloat(style.left),
-      top: parseFloat(style.top),
-      width: target.spot.width,
-      height: target.spot.height,
-      side: target.spot.side,
-    };
-    const line = layout.computeLeaderLine(target.node, layout.DOT_CLEARANCE_PX - 2, shown);
-    const el = document.createElementNS(SVG_NS, "line");
-    el.setAttribute("x1", String(line.x1));
-    el.setAttribute("y1", String(line.y1));
-    el.setAttribute("x2", String(line.x2));
-    el.setAttribute("y2", String(line.y2));
-    leaderLayer.appendChild(el);
-  }
-}
-
-/**
- * Keep the leader lines in step with gliding labels. The window is twice the
- * label `left`/`top` transition (`--duration-fast`, 150ms, in timeline-dots.css);
- * lengthen the transition and the lines stop following before the label arrives.
- */
-function followGlidingLabels() {
-  cancelAnimationFrame(leaderFrame);
-  const until = performance.now() + 300;
-  const tick = function () {
-    drawLeaders();
-    if (performance.now() < until) leaderFrame = requestAnimationFrame(tick);
-  };
-  tick();
-}
-
-/**
- * Place every title beside its dot, and draw a leader line for each title that
- * had to move. The placement is `layoutLabelsBesideNodes`, the function that
- * the public timeline calls (cluster-logic-bridge/timeline-bridge.js),
- * so a title sits where the editor shows it. `renderEvents` calls this after it
- * attaches the labels; `timeline-node-drag.js` calls it while a node is dragged
- * and when it is dropped.
- *
- * With `glide` true the labels move from where they were to where they now go
- * (the `left` and `top` transition in timeline-dots.css) and the leader lines
- * follow them.
- *
- * @param {boolean} glide - animate the move
- * @returns {void}
- */
-Events.relayoutLabels = function (glide) {
-  const axisEl = document.getElementById("timeline-axis");
-  if (!axisEl) {
-    console.warn("timeline-events.js: #timeline-axis is missing. Labels are not placed.");
-    return;
-  }
-  const layout = window.AdminTimelineClusterLabelLayout;
-  if (!layout) {
-    console.warn(
-      "timeline-events.js: window.AdminTimelineClusterLabelLayout is missing. Labels are not placed.",
-    );
-    return;
-  }
-
-  const fieldHeight = window.AdminTimelineGeometry.CANVAS_HEIGHT_PX;
-  const dots = [...axisEl.querySelectorAll(".admin-timeline-event")];
-  const labelById = {};
-  axisEl.querySelectorAll(".admin-timeline-event-label").forEach(function (label) {
-    labelById[label.dataset.eventId] = label;
-  });
-
-  const nodes = dots.map(function (dot) {
-    const label = labelById[dot.dataset.eventId];
-    return {
-      x: parseFloat(dot.style.left),
-      y: (parseFloat(dot.style.top) / 100) * fieldHeight,
-      width: label ? label.offsetWidth : 0,
-      height: label ? label.offsetHeight : 0,
-    };
-  });
-  const placed = layout.layoutLabelsBesideNodes(nodes, {
-    width: axisEl.offsetWidth,
-    height: fieldHeight,
-  });
-
-  if (!glide) {
-    for (const label of Object.values(labelById)) label.style.transition = "none";
-  }
-
-  leaderTargets = [];
-  dots.forEach(function (dot, i) {
-    const label = labelById[dot.dataset.eventId];
-    const spot = placed[i];
-    // A height of 0 is a node without a visible label; it has nothing to place.
-    if (!label || !spot || spot.height === 0) return;
-    // As on the public page, a title with no free spot is left out.
-    label.classList.toggle("label--unplaced", !spot.placed);
-    if (!spot.placed) return;
-
-    label.style.left = spot.left + "px";
-    label.style.top = spot.top + "px";
-    label.classList.toggle("admin-timeline-event-label--left", spot.side === "left");
-    if (spot.leader) leaderTargets.push({ label: label, node: nodes[i], spot: spot });
-  });
-
-  if (!leaderLayer || !leaderLayer.isConnected) {
-    leaderLayer = document.createElementNS(SVG_NS, "svg");
-    leaderLayer.setAttribute("class", "admin-timeline-leaders");
-    leaderLayer.setAttribute("aria-hidden", "true");
-    axisEl.appendChild(leaderLayer);
-  }
-  leaderLayer.setAttribute("width", String(axisEl.offsetWidth));
-  leaderLayer.setAttribute("height", String(fieldHeight));
-  leaderLayer.setAttribute("viewBox", "0 0 " + axisEl.offsetWidth + " " + fieldHeight);
-
-  if (glide) {
-    followGlidingLabels();
-    return;
-  }
-
-  void axisEl.offsetWidth; // apply the positions before the transition is back on
-  for (const label of Object.values(labelById)) label.style.transition = "";
-  drawLeaders();
 };
 
 /* ── Era heading band ──────────────────────────────────────────────────────── */

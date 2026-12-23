@@ -22,13 +22,12 @@
     OldTestament: [
       { value: "OldTestamentLaw", label: "Old Testament — Law" },
       { value: "OldTestamentHistory", label: "Old Testament — History and Job" },
-      { value: "OldTestamentPsalmsEarly", label: "Old Testament — Psalms 1–41" },
-      {
-        value: "OldTestamentPsalmsLater",
-        label: "Old Testament — Psalms 42–150 and Wisdom",
-      },
-      { value: "OldTestamentIsaiahEarly", label: "Old Testament — Isaiah 1–39" },
-      { value: "OldTestamentIsaiahLater", label: "Old Testament — Isaiah 40–66" },
+      { value: "OldTestamentPsalmsBook1", label: "Old Testament — Psalms 1–41 (Book 1)" },
+      { value: "OldTestamentPsalmsBook2", label: "Old Testament — Psalms 42–72 (Book 2)" },
+      { value: "OldTestamentPsalmsBook3", label: "Old Testament — Psalms 73–89 (Book 3)" },
+      { value: "OldTestamentPsalmsBook4", label: "Old Testament — Psalms 90–106 (Book 4)" },
+      { value: "OldTestamentPsalmsBook5", label: "Old Testament — Psalms 107–150 and Wisdom (Book 5)" },
+      { value: "OldTestamentIsaiah", label: "Old Testament — Isaiah" },
       {
         value: "OldTestamentMajorProphets",
         label: "Old Testament — Jeremiah, Ezekiel and Daniel",

@@ -21,33 +21,17 @@ const BRIDGES = [
   },
   {
     file: "timeline-bridge.js",
-    global: "AdminTimelineClusterPlacement",
-    canonical: CLUSTER + "cluster-placement.js",
-    names: ["computeDotPositions"],
-  },
-  {
-    file: "timeline-bridge.js",
-    global: "AdminTimelineClusterLabels",
-    canonical: CLUSTER + "cluster-labels.js",
-    names: ["computeLabelModes", "DENSE_LABEL_SCALE"],
+    global: "AdminTimelinePlacement",
+    canonical: CLUSTER + "manual-placement.js",
+    names: ["placeNode"],
   },
   {
     file: "timeline-bridge.js",
     global: "AdminTimelinePeriodLayout",
     canonical: CLUSTER + "period-layout.js",
-    names: ["computePeriodLayout", "periodCentre", "isDensePeriod", "clampToPeriod"],
+    names: ["computePeriodLayout", "periodCentre", "clampToPeriod"],
     // The one name of this global that another module owns.
     from: { clampToPeriod: CLUSTER + "timeline-offsets.js" },
-  },
-  {
-    file: "timeline-bridge.js",
-    global: "AdminTimelineClusterLabelLayout",
-    canonical: CLUSTER + "cluster-label-layout.js",
-    names: [
-      "DOT_CLEARANCE_PX",
-      "layoutLabelsBesideNodes",
-      "computeLeaderLine",
-    ],
   },
   {
     file: "cluster-map-pins-bridge.js",
@@ -83,6 +67,12 @@ const BRIDGES = [
     canonical: "/assets/js/timeline/timeline-period-captions.js",
     names: ["computePeriodCaptionLayout", "PERIOD_LABELS"],
   },
+  {
+    file: "timeline-bridge.js",
+    global: "AdminTimelineText",
+    canonical: "/assets/js/utils/format.js",
+    names: ["formatVerse"],
+  },
 ];
 
 describe("cluster-logic bridges are pure re-exports", () => {
@@ -114,13 +104,12 @@ describe("cluster-logic bridges are pure re-exports", () => {
     const win = loadBridge("timeline-bridge.js");
     assert.deepEqual(Object.keys(win).sort(), [
       "AdminTimelineClusterDensity",
-      "AdminTimelineClusterLabelLayout",
-      "AdminTimelineClusterLabels",
-      "AdminTimelineClusterPlacement",
       "AdminTimelineEraHeadingPlacement",
       "AdminTimelineOffsets",
       "AdminTimelinePeriodCaptions",
       "AdminTimelinePeriodLayout",
+      "AdminTimelinePlacement",
+      "AdminTimelineText",
     ]);
   });
 

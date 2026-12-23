@@ -15,9 +15,7 @@
  * back with `topPercentToCrossAxis`), not from the stored offset, so a dot
  * that has never been moved does not jump.
  *
- * While a node is dragged, and when it is dropped, the labels are placed again
- * (`AdminTimelineEvents.relayoutLabels`), so titles move out of each other's
- * way and keep a leader line to their dot. A drop stages the offsets with
+ * A drag hides the hover tooltip. A drop stages the offsets with
  * `AdminTimelineStaged.stageOffset`; the toolbar button saves them.
  *
  * Connections:
@@ -29,7 +27,7 @@
  *   `AdminTimelineNodeBounds` and `AdminTimelineClusterDensity`; all load
  *   before this file (admin/diagrams/timeline.html).
  * - timeline-events.js calls `attachDragListeners` after every render and
- *   supplies `getEventById` and `relayoutLabels`.
+ *   supplies `getEventById`.
  * - Click suppression: a drag sets `dot._timelineDragActive`. The dot's click
  *   handler in timeline-events.js reads and deletes it, so the click that ends
  *   a drag does not select the event. The next pointer-down clears it, for a
@@ -57,9 +55,6 @@ window.AdminTimelineNodeDrag = {};
 
   /** @type {Object|null} Current drag state. */
   var dragState = null;
-
-  /** Id of the queued animation frame that lays the labels out, or 0. */
-  var relayoutFrame = 0;
 
   /* ── Initialisation ────────────────────────────────────────────────────────── */
 
@@ -137,24 +132,9 @@ window.AdminTimelineNodeDrag = {};
     };
   }
 
-  /** Lay the labels out again once per animation frame while a node moves. */
-  function scheduleRelayout() {
-    if (relayoutFrame) return;
-    relayoutFrame = requestAnimationFrame(function () {
-      relayoutFrame = 0;
-      window.AdminTimelineEvents.relayoutLabels(true);
-    });
-  }
-
-  function cancelRelayout() {
-    if (!relayoutFrame) return;
-    cancelAnimationFrame(relayoutFrame);
-    relayoutFrame = 0;
-  }
-
   /* ── Pointer event handlers ─────────────────────────────────────────────────── */
 
-  /** The dot under a pointer event on the axis, or null for the axis line, a label or a leader. */
+  /** The dot under a pointer event on the axis, or null for the axis line. */
   function dotFromEvent(e) {
     return e.target.closest(DOT_SELECTOR);
   }
@@ -239,6 +219,7 @@ window.AdminTimelineNodeDrag = {};
 
     dot.setPointerCapture(e.pointerId);
     dot.classList.add("admin-timeline-event--dragging");
+    if (window.AdminTimelineTooltip) window.AdminTimelineTooltip.hide();
   }
 
   function onDocPointerMove(e) {
@@ -256,7 +237,6 @@ window.AdminTimelineNodeDrag = {};
 
     var offsets = offsetsForPointer(dragState, e.clientX, e.clientY);
     updateDotPosition(dragState, offsets.x, offsets.y);
-    scheduleRelayout();
   }
 
   function onDocPointerUp(e) {
@@ -277,9 +257,6 @@ window.AdminTimelineNodeDrag = {};
     updateDotPosition(dragState, offsets.x, offsets.y);
     window.AdminTimelineStaged.stageOffset(dragState.eventId, offsets.x, offsets.y);
 
-    cancelRelayout();
-    window.AdminTimelineEvents.relayoutLabels(true);
-
     dragState = null;
   }
 
@@ -287,7 +264,7 @@ window.AdminTimelineNodeDrag = {};
 
   /**
    * Move the dragged dot to an offset, with the same mapping as
-   * `Events.renderEvents`. The label is moved by the layout pass that follows.
+   * `Events.renderEvents`.
    *
    * @param {Object} state - the drag state; supplies the dot and its period centre
    * @param {number} offsetX

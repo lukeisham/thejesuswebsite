@@ -1,6 +1,6 @@
 // Timeline transform tests — node:test + node:assert.
 // Imports the real timeline-transform.js. The expected numbers are written out
-// by hand from a layout of 45 periods of 100 px, so a change to the era spans
+// by hand from a layout of 47 periods, 100 px each but the first (170 px), so a change to the era spans
 // fails here. One case widens a period.
 
 const { test, describe, before } = require("node:test");
@@ -19,7 +19,7 @@ let uniform;
 before(async () => {
   ({ getEraWorldBounds, computePanForEra } = await import(pathToFileURL(MODULE).href));
   ({ computePeriodLayout } = await import(pathToFileURL(LAYOUT_MODULE).href));
-  uniform = computePeriodLayout(new Array(45).fill(0));
+  uniform = computePeriodLayout(new Array(47).fill(0));
 });
 
 // ── Tests ────────────────────────────────────────────────────────────────────
@@ -30,19 +30,16 @@ describe("TimelineTransform — getEraWorldBounds", () => {
     assert.ok(bounds !== null);
     assert.ok(typeof bounds.minX === "number");
     assert.ok(typeof bounds.maxX === "number");
-    // Life spans periods 13-15: first period centre = 13*100+50 = 1350
-    assert.strictEqual(bounds.minX, 1350 - 50); // 1300
-    // Life ends at period 15: centre = 15*100+50 = 1550
-    assert.strictEqual(bounds.maxX, 1550 + 50); // 1600
+    // Life spans periods 16-18; period i starts at 100 * i + 70.
+    assert.strictEqual(bounds.minX, 1670);
+    assert.strictEqual(bounds.maxX, 1970);
   });
 
-  test("bounds for PassionWeek cover 16 periods (25-40)", () => {
+  test("bounds for PassionWeek cover 16 periods (27-42)", () => {
     const bounds = getEraWorldBounds("PassionWeek", uniform);
     assert.ok(bounds !== null);
-    // start=25: periodX(25)=2550, minX=2500
-    assert.strictEqual(bounds.minX, 2500);
-    // end=40: periodX(40)=4050, maxX=4100
-    assert.strictEqual(bounds.maxX, 4100);
+    assert.strictEqual(bounds.minX, 2870);
+    assert.strictEqual(bounds.maxX, 4470);
   });
 
   test("returns null for an unrecognised era key", () => {
@@ -54,8 +51,8 @@ describe("TimelineTransform — getEraWorldBounds", () => {
     const allBounds = getEraWorldBounds("all", uniform);
     assert.ok(allBounds !== null);
     assert.strictEqual(allBounds.minX, 0);
-    // Last period index: 44, periodX(44)=4450, maxX=4450+50=4500
-    assert.strictEqual(allBounds.maxX, 4500);
+    // The last period, 46, ends at 4870.
+    assert.strictEqual(allBounds.maxX, 4870);
 
     // "All" (capital A) returns the same
     const AllBounds = getEraWorldBounds("All", uniform);
@@ -65,14 +62,14 @@ describe("TimelineTransform — getEraWorldBounds", () => {
 
 describe("TimelineTransform — a wide period", () => {
   test("widens its era and moves the eras after it", () => {
-    const counts = new Array(45).fill(0);
-    counts[14] = 200; // 800 px, inside the Life era
+    const counts = new Array(47).fill(0);
+    counts[17] = 200; // 800 px, inside the Life era
     const layout = computePeriodLayout(counts);
     const life = getEraWorldBounds("Life", layout);
-    assert.deepStrictEqual([life.minX, life.maxX], [1300, 2300]);
-    assert.strictEqual(getEraWorldBounds("PassionWeek", layout).minX, 3200);
-    assert.strictEqual(computePanForEra("Life", layout, 1280, 1.0).panX, 640 - 1800);
-    assert.strictEqual(getEraWorldBounds("all", layout).maxX, 5200);
+    assert.deepStrictEqual([life.minX, life.maxX], [1670, 2670]);
+    assert.strictEqual(getEraWorldBounds("PassionWeek", layout).minX, 3570);
+    assert.strictEqual(computePanForEra("Life", layout, 1280, 1.0).panX, 640 - 2170);
+    assert.strictEqual(getEraWorldBounds("all", layout).maxX, 5570);
   });
 });
 
@@ -80,25 +77,23 @@ describe("TimelineTransform — computePanForEra", () => {
   test("centres Life era at scale 1.0 in a 1280px viewport", () => {
     const pan = computePanForEra("Life", uniform, 1280, 1.0);
     assert.ok(pan !== null);
-    // Life centre = (1300 + 1600)/2 = 1450
-    // panX = 1280/2 - 1450*1.0 = 640 - 1450 = -810
-    assert.strictEqual(pan.panX, -810);
+    // Life centre = (1670 + 1970)/2 = 1820
+    assert.strictEqual(pan.panX, -1180);
     assert.strictEqual(pan.panY, 0);
   });
 
   test("centres Life era at scale 2.0 in a 1280px viewport", () => {
     const pan = computePanForEra("Life", uniform, 1280, 2.0);
     assert.ok(pan !== null);
-    // panX = 640 - 1450*2.0 = 640 - 2900 = -2260
-    assert.strictEqual(pan.panX, -2260);
+    // panX = 640 - 1820*2.0
+    assert.strictEqual(pan.panX, -3000);
   });
 
   test('returns valid pan for "all" era (reset to default)', () => {
     const pan = computePanForEra("all", uniform, 1280, 1.0);
     assert.ok(pan !== null);
-    // Full timeline centre = 4500/2 = 2250
-    // panX = 640 - 2250*1.0 = -1610
-    assert.strictEqual(pan.panX, -1610);
+    // Full timeline centre = 4870/2 = 2435
+    assert.strictEqual(pan.panX, -1795);
   });
 
   test("defaults scale to 1.0 when omitted", () => {
@@ -112,13 +107,9 @@ describe("TimelineTransform — computePanForEra", () => {
   });
 
   test("Post-Passion era at scale 0.5 centres correctly", () => {
-    // Post-Passion: start=41, end=44 (4 periods)
-    // periodX(41)=4150, minX=4100; periodX(44)=4450, maxX=4500
-    // centre = 4300
+    // Post-Passion: periods 43-46, from 4470 to 4870, centre 4670
     const pan = computePanForEra("Post-Passion", uniform, 1280, 0.5);
     assert.ok(pan !== null);
-    assert.strictEqual(pan.panX, 640 - 4300 * 0.5); // 640 - 2150 = -1510
-    assert.strictEqual(pan.panX, -1510);
+    assert.strictEqual(pan.panX, -1695);
   });
 });
-

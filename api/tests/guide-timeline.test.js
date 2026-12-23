@@ -52,36 +52,32 @@ function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
 
-// ── Row 1: both timelines place labels with one module ───────────────────────
+// ── Row 1: both timelines place nodes with one function ─────────────────────
 
-describe(`${GUIDE} row 1: labels are placed by cluster-label-layout.js`, () => {
-  const LAYOUT = "frontend/assets/js/cluster-logic/cluster-label-layout.js";
+describe(`${GUIDE} row 1: nodes are placed by manual-placement.js`, () => {
+  const PLACEMENT = "frontend/assets/js/cluster-logic/manual-placement.js";
   const CALLERS = [
     "frontend/assets/js/timeline/timeline-render.js",
     "admin/assets/js/admin-timeline/timeline-events.js",
   ];
 
   for (const rel of CALLERS) {
-    test(`${rel} calls layoutLabelsBesideNodes and computeLeaderLine`, () => {
-      const code = blankComments(read(rel));
-      for (const name of ["layoutLabelsBesideNodes", "computeLeaderLine"]) {
-        // A call site, not a bare name: an import or a mention would pass a name search.
-        assert.match(
-          code,
-          new RegExp(`\\b${name}\\s*\\(`),
-          `${GUIDE} row 1: ${rel} does not call ${name}() from ${LAYOUT}. Both timelines must place labels with it.`,
-        );
-      }
+    test(`${rel} calls placeNode`, () => {
+      assert.match(
+        blankComments(read(rel)),
+        /\bplaceNode\s*\(/,
+        `${GUIDE} row 1: ${rel} does not call placeNode() from ${PLACEMENT}. Both timelines must place nodes with it.`,
+      );
     });
   }
 
-  test("the layout module is pure: it uses no document or window", () => {
-    const code = blankStrings(blankComments(read(LAYOUT)));
+  test("the placement module is pure: it uses no document or window", () => {
+    const code = blankStrings(blankComments(read(PLACEMENT)));
     const m = /\b(document|window)\b/.exec(code);
     assert.equal(
       m,
       null,
-      `${GUIDE} row 1: ${LAYOUT}:${m ? lineOf(code, m.index) : 0} uses ${m && m[1]}. The layout takes numbers in and returns numbers.`,
+      `${GUIDE} row 1: ${PLACEMENT}:${m ? lineOf(code, m.index) : 0} uses ${m && m[1]}. The module takes numbers in and returns numbers.`,
     );
   });
 });
@@ -165,6 +161,7 @@ describe(`${GUIDE} row 2: admin geometry equals frontend geometry`, () => {
 
 // Files that convert offsets. They must read the geometry constant.
 const OFFSET_FILES = [
+  "frontend/assets/js/cluster-logic/manual-placement.js",
   "frontend/assets/js/timeline/timeline-render.js",
   "admin/assets/js/admin-timeline/timeline-events.js",
   "admin/assets/js/admin-timeline/timeline-node-drag.js",
@@ -267,46 +264,20 @@ describe(`${GUIDE} row 4: era heading band tokens and lanes agree`, () => {
   });
 });
 
-// ── Row 5: zoom stacks are public only, and the spacing matches the CSS ──────
+// ── Row 5: a dot has no label, leader line or stack ─────────────────────────
 
-describe(`${GUIDE} row 5: zoom stacks`, () => {
-  const STACKS = "frontend/assets/js/cluster-logic/timeline-zoom-stacks.js";
-
-  test("the stacks module is pure: it uses no document or window", () => {
-    const code = blankStrings(blankComments(read(STACKS)));
-    const m = /\b(document|window)\b/.exec(code);
-    assert.equal(
-      m,
-      null,
-      `${GUIDE} row 5: ${STACKS}:${m ? lineOf(code, m.index) : 0} uses ${m && m[1]}. The module takes numbers in and returns numbers.`,
-    );
-  });
-
-  test("no admin file uses the stacks: the editor always shows exact positions", () => {
-    for (const rel of jsFilesUnder("admin/assets/js")) {
+describe(`${GUIDE} row 5: the timeline draws dots only`, () => {
+  const CALLERS = [
+    "frontend/assets/js/timeline/timeline-render.js",
+    "admin/assets/js/admin-timeline/timeline-events.js",
+  ];
+  for (const rel of CALLERS) {
+    test(`${rel} draws no label, leader line or stack for a dot`, () => {
       const code = blankComments(read(rel));
-      assert.doesNotMatch(
-        code,
-        /timeline-zoom-stacks|computeZoomStacks/,
-        `${GUIDE} row 5: ${rel} uses the zoom stacks. An admin must drag exact dots, so only the public timeline stacks.`,
-      );
-    }
-  });
-
-  test("STACK_SPACING_PX equals --timeline-stack-spacing", () => {
-    const px = Number(
-      /export const STACK_SPACING_PX\s*=\s*(\d+)/.exec(blankComments(read(STACKS)))[1],
-    );
-    const css = /--timeline-stack-spacing:\s*([\d.]+)rem/.exec(
-      blankComments(read("frontend/assets/css/base/variables.css")),
-    );
-    assert.ok(css, `${GUIDE} row 5: --timeline-stack-spacing is missing in variables.css.`);
-    assert.equal(
-      Number(css[1]) * 16,
-      px,
-      `${GUIDE} row 5: --timeline-stack-spacing (${css[1]}rem) differs from STACK_SPACING_PX (${px}px) in ${STACKS}.`,
-    );
-  });
+      const m = /timeline-(?:event-label|label|leader(?:s)?|stack)\b/.exec(code);
+      assert.equal(m, null, `${GUIDE} row 5: ${rel}:${m ? lineOf(code, m.index) : 0} draws ${m && m[0]}. A dot's name shows only in its tooltip.`);
+    });
+  }
 });
 
 // ── Row 6: the era-page snapshot carries both offsets ───────────────────────
@@ -463,7 +434,6 @@ describe(`${GUIDE} row 8: no second layout by width`, () => {
   const CSS_FILES = [
     "frontend/assets/css/pages/timeline.css",
     "frontend/assets/css/pages/timeline/timeline-dots.css",
-    "frontend/assets/css/pages/timeline/timeline-labels.css",
     "frontend/assets/css/pages/timeline/timeline-detail-panel.css",
     "frontend/assets/css/components/timeline-era-headings.css",
   ];
@@ -709,8 +679,6 @@ describe(`${GUIDE} row 14: shared timeline tokens are equal on both pages`, () =
   const ADMIN_TOKENS = "admin/assets/css/admin-diagrams/timeline-tokens.css";
   const TOKENS = [
     "--timeline-dot-size",
-    "--timeline-label-max-width",
-    "--timeline-label-max-width-truncated",
     "--timeline-grid-size",
     "--timeline-grid-dot-radius",
     "--timeline-rule-width",
@@ -741,8 +709,6 @@ describe(`${GUIDE} row 15: timeline stylesheets hold no weight, layer, opacity o
   const STYLESHEETS = [
     "frontend/assets/css/pages/timeline.css",
     "frontend/assets/css/pages/timeline/timeline-dots.css",
-    "frontend/assets/css/pages/timeline/timeline-stacks.css",
-    "frontend/assets/css/pages/timeline/timeline-labels.css",
     "frontend/assets/css/pages/timeline/timeline-detail-panel.css",
     "frontend/assets/css/components/timeline-era-headings.css",
     ...fs
@@ -806,11 +772,6 @@ describe(`${GUIDE} row 19: only period-layout.js turns a period index into a pos
       reason: "converts half a period width to offset units",
     },
     {
-      file: "frontend/assets/js/timeline/timeline-render.js",
-      code: "BASE_PX_PER_PERIOD * getScale()",
-      reason: "the zoomed base width that sets the density tier",
-    },
-    {
       file: "admin/assets/js/admin-timeline/timeline-zoom.js",
       code: "BASE_PX_PER_PERIOD * Zoom.getScale()",
       reason: "the zoomed base width that sets the density tier",
@@ -846,19 +807,15 @@ describe(`${GUIDE} row 19: only period-layout.js turns a period index into a pos
 
 // ── Row 20: both renderers keep each node inside its period ──────────────────
 
-describe(`${GUIDE} row 20: both renderers clamp each drawn x to its period`, () => {
-  for (const rel of [
-    "frontend/assets/js/timeline/timeline-render.js",
-    "admin/assets/js/admin-timeline/timeline-events.js",
-  ]) {
-    test(`${rel} calls clampToPeriod`, () => {
-      assert.match(
-        blankComments(read(rel)),
-        /\bclampToPeriod\s*\(/,
-        `${GUIDE} row 20: ${rel} does not call clampToPeriod(). A stored offset can point past a period that narrowed.`,
-      );
-    });
-  }
+describe(`${GUIDE} row 20: the shared placement keeps each node inside its period`, () => {
+  const PLACEMENT = "frontend/assets/js/cluster-logic/manual-placement.js";
+  test(`${PLACEMENT} calls clampToPeriod`, () => {
+    assert.match(
+      blankComments(read(PLACEMENT)),
+      /\bclampToPeriod\s*\(/,
+      `${GUIDE} row 20: ${PLACEMENT} does not call clampToPeriod(). A stored offset can point past a period that narrowed.`,
+    );
+  });
 });
 
 // ── Row 16: one era list for the API, the MCP tool and the snapshots ─────────
@@ -899,23 +856,20 @@ describe(`${GUIDE} row 16: the era list is the same outside the timeline`, () =>
   });
 });
 
-// ── Row 21: a label with no free spot is left out ────────────────────────────
+// ── Row 21: both tooltips show the same fields ──────────────────────────────
 
-describe(`${GUIDE} row 21: both pages leave out a label with no free spot`, () => {
-  const CALLERS = [
-    ["frontend/assets/js/timeline/timeline-render.js", "frontend/assets/css/pages/timeline/timeline-labels.css"],
-    ["admin/assets/js/admin-timeline/timeline-events.js", "admin/assets/css/admin-diagrams/timeline-dots.css"],
+describe(`${GUIDE} row 21: both tooltips name a dot with the same fields`, () => {
+  const TOOLTIPS = [
+    ["frontend/assets/js/timeline/timeline-interactions.js", ["dataset.title", "dataset.location", "dataset.category", "dataset.verse"]],
+    ["admin/assets/js/admin-timeline/timeline-tooltip.js", ["ev.title", "ev.map_location", "ev.gospel_category", "ev.primary_verse"]],
   ];
-  for (const [script, styles] of CALLERS) {
-    test(`${script} hides it`, () => {
-      const code = blankComments(read(script));
-      assert.match(code, /!spot\.placed/, `${GUIDE} row 21: ${script} does not test spot.placed.`);
-      assert.match(code, /label--unplaced/, `${GUIDE} row 21: ${script} does not set label--unplaced.`);
-      assert.match(
-        blankComments(read(styles)),
-        /\.label--unplaced\s*\{\s*display:\s*none;/,
-        `${GUIDE} row 21: ${styles} does not hide .label--unplaced.`,
-      );
+  for (const [file, fields] of TOOLTIPS) {
+    test(`${file} shows title, location, category and verse in that order`, () => {
+      const code = blankComments(read(file));
+      const body = code.slice(code.search(/function (?:showTooltip|show)\(/));
+      const at = fields.map((field) => body.indexOf(field));
+      assert.ok(at.every((i) => i >= 0), `${GUIDE} row 21: ${file} leaves out one of ${fields.join(", ")}.`);
+      assert.deepEqual(at, [...at].sort((x, y) => x - y), `${GUIDE} row 21: ${file} shows the fields in another order.`);
     });
   }
 });

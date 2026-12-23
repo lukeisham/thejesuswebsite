@@ -91,15 +91,15 @@ describe("periodOrdinal", function () {
 
   test("returns correct ordinals for known periods", function () {
     assert.equal(periodOrdinal("OldTestamentLaw"), 1);
-    assert.equal(periodOrdinal("OldTestamentMinorProphets"), 8);
-    assert.equal(periodOrdinal("EarlyLifeBirth"), 10);
-    assert.equal(periodOrdinal("GalileeSermonMount"), 17);
+    assert.equal(periodOrdinal("OldTestamentMinorProphets"), 10);
+    assert.equal(periodOrdinal("EarlyLifeBirth"), 12);
+    assert.equal(periodOrdinal("GalileeSermonMount"), 19);
   });
 
   test("returns last index for unknown periods (sorts last)", function () {
     var ord = periodOrdinal("NonExistentPeriod");
     // Should equal PERIOD_ORDER.length since it's unknown
-    assert.ok(ord >= 44, "unknown period should sort at or after the end");
+    assert.ok(ord >= 47, "unknown period should sort at or after the end");
   });
 });
 
@@ -130,15 +130,14 @@ describe("eraOrdinal", function () {
 // ── periodToX ────────────────────────────────────────────────────────────────
 
 describe("periodToX", function () {
-  test("maps the first period to x = 50 at default scale (centred in slot)", function () {
-    // PreIncarnation at index 0 with scale 100: 0*100 + 100/2 = 50
+  test("maps the first period to x = 85, the centre of its 170 px slot", function () {
     var x = periodToX("PreIncarnation");
-    assert.equal(x, 50);
+    assert.equal(x, 85);
   });
 
-  test("an empty layout gives each period 100 px", function () {
-    // OldTestamentLaw is index 1: 1*100 + 100/2 = 150
-    assert.equal(periodToX("OldTestamentLaw"), 150);
+  test("an empty layout gives each later period 100 px", function () {
+    // OldTestamentLaw is index 1: 170 + 100/2 = 220
+    assert.equal(periodToX("OldTestamentLaw"), 220);
   });
 
   test("BASE_PX_PER_PERIOD is 100", function () {
@@ -157,25 +156,17 @@ describe("periodToX", function () {
 // ── xToPeriod ────────────────────────────────────────────────────────────────
 
 describe("xToPeriod", function () {
-  test("maps x = 50 to PreIncarnation at default scale (centred snap)", function () {
-    // With centering: period 0 centre is at 50, snap range for period 0 is x ∈ [0, 100)
-    var period = xToPeriod(50);
-    assert.equal(period, "PreIncarnation");
+  test("maps x = 85 to PreIncarnation", function () {
+    assert.equal(xToPeriod(85), "PreIncarnation");
   });
 
-  test("maps x = 150 to OldTestamentLaw at default scale", function () {
-    var period = xToPeriod(150);
-    assert.equal(period, "OldTestamentLaw");
+  test("maps x = 220 to OldTestamentLaw", function () {
+    assert.equal(xToPeriod(220), "OldTestamentLaw");
   });
 
-  test("snaps to the nearest period", function () {
-    // x = 110 is between OldTestamentLaw (centre 150) and OldTestamentHistory (centre 250) → closer to OldTestamentLaw
-    var period = xToPeriod(110);
-    assert.equal(period, "OldTestamentLaw");
-
-    // x = 200 is closer to OldTestamentHistory (centre 250)
-    period = xToPeriod(200);
-    assert.equal(period, "OldTestamentHistory");
+  test("gives the period whose slot holds the position", function () {
+    assert.equal(xToPeriod(260), "OldTestamentLaw");
+    assert.equal(xToPeriod(280), "OldTestamentHistory");
   });
 
   test("clamps to the valid range", function () {
@@ -189,15 +180,12 @@ describe("xToPeriod", function () {
   });
 
   test("finds the first period of an empty layout", function () {
-    var period = xToPeriod(50);
-    assert.equal(period, "PreIncarnation");
+    assert.equal(xToPeriod(50), "PreIncarnation");
   });
 
-  test("boundary between adjacent periods handles centring correctly", function () {
-    // At scale 100, period 0 centre = 50, period 1 centre = 150, boundary = 100.
-    // x = 99 should snap to period 0, x = 101 should snap to period 1.
-    assert.equal(xToPeriod(99), "PreIncarnation");
-    assert.equal(xToPeriod(101), "OldTestamentLaw");
+  test("changes period at the slot edge", function () {
+    assert.equal(xToPeriod(169), "PreIncarnation");
+    assert.equal(xToPeriod(171), "OldTestamentLaw");
   });
 });
 
@@ -244,13 +232,13 @@ describe("eraStartX", function () {
   });
 
   test("maps GalileeMinistry era to the left edge of GalileeCallingTwelve", function () {
-    // GalileeCallingTwelve is period index 16.
-    assert.equal(eraStartX("GalileeMinistry"), 1600);
+    // GalileeCallingTwelve is period index 19, after a 170 px first period.
+    assert.equal(eraStartX("GalileeMinistry"), 1970);
   });
 
   test("maps PassionWeek era to the left edge of PassionPalmSunday", function () {
-    // PassionPalmSunday is period index 25.
-    assert.equal(eraStartX("PassionWeek"), 2500);
+    // PassionPalmSunday is period index 28.
+    assert.equal(eraStartX("PassionWeek"), 2870);
   });
 
   test("returns 0 for an unknown era", function () {
@@ -261,10 +249,10 @@ describe("eraStartX", function () {
 // ── totalWidth ───────────────────────────────────────────────────────────────
 
 describe("totalWidth", function () {
-  test("is 100 px a period when no period is dense", function () {
+  test("is 100 px a period when no period is dense, and 170 px for the first", function () {
     var w = totalWidth();
-    // 45 periods * 100px = 4500
-    assert.equal(w, 4500);
+    // 47 periods * 100px + the 170px first period
+    assert.equal(w, 4870);
   });
 });
 
@@ -304,18 +292,18 @@ describe("a 30-node period", function () {
   const periodLayout = axisSandbox.window.AdminTimelinePeriodLayout;
 
   test("widens its period and moves every later one", function () {
-    const counts = new Array(45).fill(0);
+    const counts = new Array(47).fill(0);
     counts[1] = 30; // OldTestamentLaw: 3 columns of 40 px
     Axis.renderAxis(periodLayout.computePeriodLayout(counts));
     try {
       assert.equal(Axis.periodWidth("OldTestamentLaw"), 120);
-      assert.equal(periodToX("OldTestamentLaw"), 160);
-      assert.equal(periodToX("OldTestamentHistory"), 270);
-      assert.equal(xToPeriod(219), "OldTestamentLaw");
-      assert.equal(eraStartX("EarlyLife"), 920);
-      assert.equal(totalWidth(), 4520);
+      assert.equal(periodToX("OldTestamentLaw"), 230);
+      assert.equal(periodToX("OldTestamentHistory"), 340);
+      assert.equal(xToPeriod(289), "OldTestamentLaw");
+      assert.equal(eraStartX("EarlyLife"), 1290);
+      assert.equal(totalWidth(), 4890);
     } finally {
-      Axis.renderAxis(periodLayout.computePeriodLayout(new Array(45).fill(0)));
+      Axis.renderAxis(periodLayout.computePeriodLayout(new Array(47).fill(0)));
     }
   });
 });
@@ -332,10 +320,12 @@ describe("period ordering consistency", function () {
       "PreIncarnation",
       "OldTestamentLaw",
       "OldTestamentHistory",
-      "OldTestamentPsalmsEarly",
-      "OldTestamentPsalmsLater",
-      "OldTestamentIsaiahEarly",
-      "OldTestamentIsaiahLater",
+      "OldTestamentPsalmsBook1",
+      "OldTestamentPsalmsBook2",
+      "OldTestamentPsalmsBook3",
+      "OldTestamentPsalmsBook4",
+      "OldTestamentPsalmsBook5",
+      "OldTestamentIsaiah",
       "OldTestamentMajorProphets",
       "OldTestamentMinorProphets",
       "EarlyLifeUnborn",
@@ -390,7 +380,8 @@ describe("era-for-period mapping matches schema CHECK groupings", function () {
       var era = eras[e];
       var firstPeriod = expectedBoundaries[era];
       var x = eraStartX(era);
-      var expectedX = periodToX(firstPeriod) - 50;
+      var halfSlot = era === "PreIncarnation" ? 85 : 50;
+      var expectedX = periodToX(firstPeriod) - halfSlot;
       assert.equal(
         x,
         expectedX,
@@ -433,10 +424,12 @@ describe("drag-snap round-trip identity for every period", function () {
       "PreIncarnation",
       "OldTestamentLaw",
       "OldTestamentHistory",
-      "OldTestamentPsalmsEarly",
-      "OldTestamentPsalmsLater",
-      "OldTestamentIsaiahEarly",
-      "OldTestamentIsaiahLater",
+      "OldTestamentPsalmsBook1",
+      "OldTestamentPsalmsBook2",
+      "OldTestamentPsalmsBook3",
+      "OldTestamentPsalmsBook4",
+      "OldTestamentPsalmsBook5",
+      "OldTestamentIsaiah",
       "OldTestamentMajorProphets",
       "OldTestamentMinorProphets",
       "EarlyLifeUnborn",
@@ -528,152 +521,6 @@ describe("cluster density tiers", function () {
 
   test("spread at 200 px/period", function () {
     assert.equal(getClusterDensity(null, 200), DENSITY_SPREAD);
-  });
-});
-
-// ── Dot Placement ─────────────────────────────────────────────────────────
-
-describe("dot placement", function () {
-  const placeDots =
-    axisSandbox.window.AdminTimelineClusterPlacement.computeDotPositions;
-  const TIMELINE_PERIODS =
-    axisSandbox.window.AdminTimelineGeometry.TIMELINE_PERIODS;
-  const DOT_PITCH =
-    axisSandbox.window.AdminTimelineOffsets.boxPixelsToCrossAxisPixels(12);
-
-  // The canonical function takes and returns a Map (period -> events).
-  function computeDotPositions(groupedObject) {
-    return placeDots(new Map(Object.entries(groupedObject)), {
-      periodOrder: TIMELINE_PERIODS,
-    });
-  }
-
-  test("single event per period — y offset is 0", function () {
-    var grouped = {
-      PreIncarnation: [{ id: 1, primary_verse: "John 3:16", title: "Test" }],
-    };
-    var result = computeDotPositions(grouped);
-    var positions = result.get("PreIncarnation");
-    assert.equal(positions.length, 1);
-    assert.equal(positions[0].yOffset, 0);
-    assert.equal(positions[0].xFan, 0);
-  });
-
-  test("two events of one book — a column grows up from the spine", function () {
-    var grouped = {
-      PreIncarnation: [
-        { id: 1, primary_verse: "John 3:16" },
-        { id: 2, primary_verse: "John 1:1" },
-      ],
-    };
-    var result = computeDotPositions(grouped);
-    var positions = result.get("PreIncarnation");
-    assert.equal(positions.length, 2);
-    assert.equal(positions[0].event.id, 2);
-    assert.equal(positions[0].yOffset, 0);
-    assert.equal(positions[1].event.id, 1);
-    assert.equal(positions[1].yOffset, -DOT_PITCH);
-  });
-
-  test("a book column gives every dot its own offset", function () {
-    var grouped = {
-      PreIncarnation: [
-        { id: 1, primary_verse: "John 1:1" },
-        { id: 2, primary_verse: "John 1:2" },
-        { id: 3, primary_verse: "John 1:3" },
-        { id: 4, primary_verse: "John 1:4" },
-        { id: 5, primary_verse: "John 1:5" },
-      ],
-    };
-    var result = computeDotPositions(grouped);
-    var positions = result.get("PreIncarnation");
-    assert.equal(positions.length, 5);
-    var offsets = positions.map(function (p) {
-      return p.yOffset;
-    });
-    assert.equal(new Set(offsets).size, offsets.length);
-  });
-
-  test("non-dense placement has no horizontal fan", function () {
-    var grouped = {
-      PreIncarnation: [
-        { id: 1, primary_verse: "John 1:1" },
-        { id: 2, primary_verse: "John 1:2" },
-        { id: 3, primary_verse: "John 1:3" },
-      ],
-    };
-    var result = computeDotPositions(grouped);
-    var positions = result.get("PreIncarnation");
-    assert.ok(
-      positions.every(function (p) {
-        return p.xFan === 0;
-      }),
-      "non-dense placement should not fan out",
-    );
-  });
-});
-
-// ── Label Modes ───────────────────────────────────────────────────────────
-
-describe("label modes", function () {
-  // The mode constants are expected values in this test only; no editor script
-  // reads them, so the bridge does not publish them. Read them from the
-  // canonical module (TEST-9).
-  const labels = loadCanonical("/assets/js/cluster-logic/cluster-labels.js");
-  const LABEL_FULL = labels.LABEL_FULL;
-  const LABEL_TRUNCATED = labels.LABEL_TRUNCATED;
-  const LABEL_HIDDEN = labels.LABEL_HIDDEN;
-  const computeLabelModes =
-    axisSandbox.window.AdminTimelineClusterLabels.computeLabelModes.bind(
-      axisSandbox.window.AdminTimelineClusterLabels,
-    );
-
-  test("single event — full label in all tiers", function () {
-    var descs = [{ event: { id: 1 }, timeline_period: "PreIncarnation" }];
-    var modes = computeLabelModes(descs, "compact");
-    assert.equal(modes[0].mode, LABEL_FULL);
-
-    modes = computeLabelModes(descs, "normal");
-    assert.equal(modes[0].mode, LABEL_FULL);
-
-    modes = computeLabelModes(descs, "spread");
-    assert.equal(modes[0].mode, LABEL_FULL);
-  });
-
-  test("compact tier: 2-3 events → truncated, 4+ → hidden", function () {
-    var twoEvents = [
-      { event: { id: 1 }, timeline_period: "Life" },
-      { event: { id: 2 }, timeline_period: "Life" },
-    ];
-    var modes = computeLabelModes(twoEvents, "compact");
-    assert.equal(modes[0].mode, LABEL_TRUNCATED);
-    assert.equal(modes[1].mode, LABEL_TRUNCATED);
-
-    var fourEvents = [
-      { event: { id: 1 }, timeline_period: "Life" },
-      { event: { id: 2 }, timeline_period: "Life" },
-      { event: { id: 3 }, timeline_period: "Life" },
-      { event: { id: 4 }, timeline_period: "Life" },
-    ];
-    modes = computeLabelModes(fourEvents, "compact");
-    assert.equal(modes[0].mode, LABEL_HIDDEN);
-  });
-
-  test("normal and spread tiers: all labels full", function () {
-    var descs = [
-      { event: { id: 1 }, timeline_period: "Life" },
-      { event: { id: 2 }, timeline_period: "Life" },
-      { event: { id: 3 }, timeline_period: "Life" },
-    ];
-    var modes = computeLabelModes(descs, "normal");
-    for (var i = 0; i < modes.length; i++) {
-      assert.equal(modes[i].mode, LABEL_FULL);
-    }
-
-    modes = computeLabelModes(descs, "spread");
-    for (var i = 0; i < modes.length; i++) {
-      assert.equal(modes[i].mode, LABEL_FULL);
-    }
   });
 });
 

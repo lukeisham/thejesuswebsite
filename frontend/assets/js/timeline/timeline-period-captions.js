@@ -32,10 +32,12 @@ import { periodCentre } from "../cluster-logic/period-layout.js";
 export const PERIOD_LABELS = Object.freeze({
   OldTestamentLaw: "Law",
   OldTestamentHistory: "History",
-  OldTestamentPsalmsEarly: "Psalms 1–41",
-  OldTestamentPsalmsLater: "Psalms 42–150",
-  OldTestamentIsaiahEarly: "Isaiah 1–39",
-  OldTestamentIsaiahLater: "Isaiah 40–66",
+  OldTestamentPsalmsBook1: "Psalms 1–41",
+  OldTestamentPsalmsBook2: "Psalms 42–72",
+  OldTestamentPsalmsBook3: "Psalms 73–89",
+  OldTestamentPsalmsBook4: "Psalms 90–106",
+  OldTestamentPsalmsBook5: "Psalms 107–150",
+  OldTestamentIsaiah: "Isaiah",
   OldTestamentMajorProphets: "Major Prophets",
   OldTestamentMinorProphets: "Minor Prophets",
 });

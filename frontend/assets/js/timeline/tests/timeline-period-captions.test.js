@@ -32,8 +32,8 @@ describe("timeline-period-captions", () => {
       result.map((c) => c.period),
       ["OldTestamentLaw", "OldTestamentHistory"],
     );
-    assert.equal(result[0].left, 150 - 12);
-    assert.equal(result[1].left, 250 - 20);
+    assert.equal(result[0].left, 220 - 12);
+    assert.equal(result[1].left, 320 - 20);
     assert.ok(result.every((c) => c.visible));
   });
 
@@ -44,14 +44,16 @@ describe("timeline-period-captions", () => {
     assert.equal(result[1].visible, false);
   });
 
-  test("names the eight Old Testament periods and no other", () => {
+  test("names the ten Old Testament periods and no other", () => {
     assert.deepEqual(Object.keys(PERIOD_LABELS), [
       "OldTestamentLaw",
       "OldTestamentHistory",
-      "OldTestamentPsalmsEarly",
-      "OldTestamentPsalmsLater",
-      "OldTestamentIsaiahEarly",
-      "OldTestamentIsaiahLater",
+      "OldTestamentPsalmsBook1",
+      "OldTestamentPsalmsBook2",
+      "OldTestamentPsalmsBook3",
+      "OldTestamentPsalmsBook4",
+      "OldTestamentPsalmsBook5",
+      "OldTestamentIsaiah",
       "OldTestamentMajorProphets",
       "OldTestamentMinorProphets",
     ]);

@@ -111,7 +111,7 @@ Numbered by CSS counters, never by hand. Body headings come from the editor's He
 
 ### §9.5 Timeline View (`/evidence/timeline/`)
 
-Header block (`h2` "Timeline" plus a description at most `--measure-reading` wide), then the era filter chips, then the canvas. The canvas is at least `600px` high. Dots, labels, zoom, chips, era headings and the detail panel are in §8.7.
+Header block (`h2` "Timeline" plus a description at most `--measure-reading` wide), then the era filter chips, then the canvas. The canvas is at least `600px` high. Dots, tooltips, zoom, chips, era headings and the detail panel are in §8.7.
 
 ### §9.6 Map View (`/evidence/maps/`)
 

@@ -48,7 +48,7 @@
        holds three heading lanes and the era bar; ERA_BAND_LANES in
        frontend/assets/js/timeline/timeline-era-heading-placement.js must stay 3
        while the band height is this value. */
-    --timeline-label-font-size: 0.75rem;
+    --timeline-tooltip-font-size: 0.75rem;
     --timeline-heading-font-size: 0.75rem;
     --timeline-heading-lane-height: 1.125rem;
     --timeline-heading-bar-height: 0.3125rem;
@@ -63,8 +63,7 @@
        and label sizes are also laid out in JS (guide row 13), and the grid
        tokens draw the canvas grid on both pages (guide row 14). */
     --timeline-dot-size: 10px;
-    --timeline-label-max-width: 100px;
-    --timeline-label-max-width-truncated: 76px;
+    --timeline-tooltip-width: 240px;
     --timeline-grid-size: 24px;
     --timeline-grid-dot-radius: 1px;
     --timeline-rule-width: 2px;

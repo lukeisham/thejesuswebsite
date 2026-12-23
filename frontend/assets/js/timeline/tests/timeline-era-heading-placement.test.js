@@ -13,13 +13,13 @@ const MODULE = path.resolve(__dirname, "..", "timeline-era-heading-placement.js"
 // Same eras and spans as ERA_BOUNDARIES in timeline-data.js.
 const ERA_BOUNDARIES = {
   PreIncarnation: { start: 0, end: 0, label: "Pre-Incarnation" },
-  OldTestament: { start: 1, end: 8, label: "Old Testament" },
-  EarlyLife: { start: 9, end: 12, label: "Early Life" },
-  Life: { start: 13, end: 15, label: "Life" },
-  GalileeMinistry: { start: 16, end: 19, label: "Galilee Ministry" },
-  JudeanMinistry: { start: 20, end: 24, label: "Judean Ministry" },
-  PassionWeek: { start: 25, end: 40, label: "Passion Week" },
-  "Post-Passion": { start: 41, end: 44, label: "Post-Passion" },
+  OldTestament: { start: 1, end: 10, label: "Old Testament" },
+  EarlyLife: { start: 11, end: 14, label: "Early Life" },
+  Life: { start: 15, end: 17, label: "Life" },
+  GalileeMinistry: { start: 18, end: 21, label: "Galilee Ministry" },
+  JudeanMinistry: { start: 22, end: 26, label: "Judean Ministry" },
+  PassionWeek: { start: 27, end: 42, label: "Passion Week" },
+  "Post-Passion": { start: 43, end: 46, label: "Post-Passion" },
 };
 
 // Heading widths in px, as a browser measures them at the fixed heading size.
@@ -43,7 +43,7 @@ let uniform;
 async function load() {
   if (!placement) {
     ({ computePeriodLayout } = await import(pathToFileURL(LAYOUT_MODULE).href));
-    uniform = computePeriodLayout(new Array(45).fill(0));
+    uniform = computePeriodLayout(new Array(47).fill(0));
     placement = await import(pathToFileURL(MODULE).href);
   }
   return placement;
@@ -76,7 +76,7 @@ describe("computeEraBandLayout", () => {
     const { computeEraBandLayout } = await load();
     const layout = computeEraBandLayout(ERA_BOUNDARIES, uniform, 0.5, TEXT_WIDTHS);
     const early = layout.find((e) => e.era === "EarlyLife");
-    assert.equal(early.x, 450);
+    assert.equal(early.x, 635);
     assert.equal(early.width, 200);
   });
 
@@ -94,16 +94,17 @@ describe("computeEraBandLayout", () => {
     assert.equal(galilee.leader, false);
   });
 
-  test("Pre-Incarnation is wider than its 100 px era, so it gets a leader", async () => {
+  test("Pre-Incarnation fits its own era at zoom 1: first lane, no leader", async () => {
     const { computeEraBandLayout } = await load();
     const layout = computeEraBandLayout(ERA_BOUNDARIES, uniform, 1, TEXT_WIDTHS);
     const pre = layout.find((e) => e.era === "PreIncarnation");
-    assert.equal(pre.leader, true);
+    assert.deepEqual([pre.lane, pre.leader], [0, false]);
+    assert.equal(layout.find((e) => e.era === "OldTestament").lane, 0);
   });
 
   test("a heading whose lane is taken moves down and gets a leader", async () => {
     const { computeEraBandLayout } = await load();
-    const layout = computeEraBandLayout(ERA_BOUNDARIES, uniform, 1, TEXT_WIDTHS);
+    const layout = computeEraBandLayout(ERA_BOUNDARIES, uniform, 0.5, TEXT_WIDTHS);
     const old = layout.find((e) => e.era === "OldTestament");
     assert.equal(old.lane, 1);
     assert.equal(old.leader, true);
@@ -162,13 +163,13 @@ describe("computeEraBandLayout", () => {
 describe("an era that holds a wide period", () => {
   test("is as wide as its periods, and the eras after it move along", async () => {
     const { computeEraBandLayout } = await load();
-    const counts = new Array(45).fill(0);
-    counts[14] = 200; // 800 px, inside the Life era
+    const counts = new Array(47).fill(0);
+    counts[16] = 200; // 800 px, inside the Life era
     const layout = computePeriodLayout(counts);
     const band = computeEraBandLayout(ERA_BOUNDARIES, layout, 0.5, TEXT_WIDTHS);
     const life = band.find((e) => e.era === "Life");
-    assert.deepEqual([life.x, life.width], [650, 500]);
-    assert.equal(band.find((e) => e.era === "GalileeMinistry").x, 1150);
+    assert.deepEqual([life.x, life.width], [835, 500]);
+    assert.equal(band.find((e) => e.era === "GalileeMinistry").x, 1335);
   });
 });
 

@@ -8,7 +8,7 @@
  * frontend's zoom level (tighter when zoomed in, wider when zoomed out);
  * admin has no zoom concept and calls with the default zoomLevel of 1.0.
  *
- * Mirrors the timeline's cluster-density.js / cluster-placement.js /
+ * Mirrors the timeline's cluster-density.js and
  * cluster-labels.js pattern, but fans radially (angle + radius) instead of
  * stacking vertically, since map pins have no natural "period" axis.
  *

@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Timeline Dots (Admin) — event markers and labels
-   Dots and title labels that look like the public ones
-   (frontend/assets/css/pages/timeline/timeline-dots.css and timeline-labels.css),
-   plus the editor's own hover scale and selection ring. The dots, labels and
-   leader lines are created by admin-timeline/timeline-events.js, which sets the
-   era--, dot-cat--, --selected and label-mode classes used here;
+   Timeline Dots (Admin) — event markers
+   Dots that look like the public ones
+   (frontend/assets/css/pages/timeline/timeline-dots.css), plus the editor's
+   own hover scale and selection ring. The dots are created by
+   admin-timeline/timeline-events.js, which sets the era--, dot-cat-- and
+   --selected classes used here;
    timeline-node-drag.js adds --dragging (timeline-node-drag.css).
    ========================================================================== */
 
@@ -75,78 +75,4 @@
 }
 .admin-timeline-event.dot-cat--object {
     background: var(--text-muted);
-}
-
-/* ── Event Labels ──────────────────────────────────────────────────────── */
-
-/* Labels are siblings of the dots in #timeline-axis, like the public
-   .timeline-label. timeline-events.js (Events.relayoutLabels) sets `left` and
-   `top` in px for the label's top-left corner, so the label starts beside its
-   dot. Size and wrapping follow the public label: at most
-   --timeline-label-max-width wide, two lines. */
-.admin-timeline-event-label {
-    position: absolute;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    font-size: var(--timeline-label-font-size);
-    font-weight: var(--admin-font-weight-medium);
-    font-family: var(--font-sans);
-    color: var(--text-primary);
-    pointer-events: none;
-    user-select: none;
-    line-height: var(--leading-small);
-    max-width: var(--timeline-label-max-width);
-    text-align: left;
-    /* A label glides to its new spot when a node is dragged. Events.relayoutLabels
-       turns this off inline when it places labels without an animation. */
-    transition:
-        left var(--duration-fast) var(--ease-out),
-        top var(--duration-fast) var(--ease-out);
-}
-
-.admin-timeline-event-label--left {
-    text-align: right;
-}
-
-/* ── Leader Lines ──────────────────────────────────────────────────────── */
-
-/* One line from the start of a moved title to its dot, drawn by
-   Events.relayoutLabels in an SVG with the size of the dot field. */
-.admin-timeline-leaders {
-    position: absolute;
-    top: 0;
-    left: 0;
-    overflow: visible;
-    pointer-events: none;
-    color: var(--text-muted);
-}
-
-.admin-timeline-leaders line {
-    stroke: currentColor;
-    stroke-width: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .admin-timeline-event-label {
-        transition: none;
-    }
-}
-
-/* ── Label Modes ───────────────────────────────────────────────────────── */
-
-/* Set by timeline-events.js when the density tier asks for a short title. A
-   tier that hides a title creates no label, so there is no hidden mode. */
-.admin-timeline-event-label.label--truncated {
-    display: block;
-    max-width: var(--timeline-label-max-width-truncated);
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-/* Events.relayoutLabels found no free spot, as on the public page. */
-.admin-timeline-event-label.label--unplaced {
-    display: none;
 }

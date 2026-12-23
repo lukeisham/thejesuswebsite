@@ -26,6 +26,10 @@
             rel="stylesheet"
             href="../assets/css/admin-diagrams/timeline-node-drag.css"
         />
+        <link
+            rel="stylesheet"
+            href="../assets/css/admin-diagrams/timeline-tooltip.css"
+        />
         <!-- Script order matters: classic deferred scripts run in this order, and
              the module bridge (timeline-bridge.js) must run before the readers
              of window.AdminTimeline* globals (timeline-axis.js onward). See
@@ -64,6 +68,10 @@
         <script
             defer
             src="../assets/js/admin-timeline/timeline-nav.js"
+        ></script>
+        <script
+            defer
+            src="../assets/js/admin-timeline/timeline-tooltip.js"
         ></script>
         <script
             defer
@@ -234,6 +242,13 @@
                 </div>
             </form>
         </aside>
+
+        <div
+            class="admin-timeline-tooltip"
+            id="admin-timeline-tooltip"
+            role="tooltip"
+            hidden
+        ></div>
 
         <div
             id="timeline-panel-backdrop"

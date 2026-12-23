@@ -2,9 +2,8 @@
  * Timeline interactions module: the entry script of every page under
  * /evidence/timeline/. It loads the events, calls `renderTimeline`, then wires
  * dot hover (tooltip, cluster glow), dot focus (keyboard panning), dot click
- * (detail panel), stack click, era chips and panel dismiss. Dot, stack and
- * era-chip handlers are delegated
- * (JS-6); the panel close button, document click and Escape key use direct
+ * (detail panel), era chips and panel dismiss. Dot and era-chip handlers are
+ * delegated (JS-6); the panel close button, document click and Escape key use direct
  * listeners.
  *
  * Zoom and pan live in timeline-zoom.js, which `renderTimeline` mounts.
@@ -41,18 +40,12 @@ import { readEmbeddedData } from "../api.js";
 import { announce } from "../utils/announce.js";
 import { revalidateInBackground } from "../utils/data-revalidation.js";
 import { jumpToEra, openAtEra } from "./timeline-nav.js";
-// Zoom limits and `setTransform` are the zoom module's contract: a stack click
-// asks `fitStackView` for a scale inside SCALE_MIN..SCALE_MAX and applies it.
 import {
   setTransform,
   getPan,
   getScale,
   onGestureStart,
-  SCALE_MIN,
-  SCALE_MAX,
 } from "./timeline-zoom.js";
-import { fitStackView } from "../cluster-logic/timeline-zoom-stacks.js";
-import { TIMELINE_CANVAS_HEIGHT_PX } from "./timeline-geometry.js";
 
 // ─── DOM references ────────────────────────────────────────────────────────────
 
@@ -260,48 +253,6 @@ function panDotIntoView(dot) {
   refreshDrawnPeriods();
 }
 
-// ─── Zoom stacks ───────────────────────────────────────────────────────────────
-
-/** Largest zoom that a stack click asks for. A tighter zoom would show too
- * little of the timeline around the stack. */
-const STACK_ZOOM_MAX = 2;
-
-/**
- * Zoom to a stack so that its events sit at their exact positions, with the
- * stack in the middle of the view. The scale and the horizontal pan come from
- * `fitStackView`; the vertical pan puts the spine in the middle of the view.
- *
- * @param {HTMLElement} stack - the stack button; its `data-min-x` and `data-max-x` hold the events' range
- */
-function zoomToStack(stack) {
-  if (!container) {
-    console.warn("timeline-interactions: zoomToStack called before init found the container");
-    return;
-  }
-  const minX = Number(stack.dataset.minX);
-  const maxX = Number(stack.dataset.maxX);
-  if (!Number.isFinite(minX) || !Number.isFinite(maxX)) {
-    console.warn("timeline-interactions: stack button has no usable x range", stack.dataset);
-    return;
-  }
-
-  const { scale, panX } = fitStackView(
-    minX,
-    maxX,
-    container.clientWidth,
-    SCALE_MIN,
-    Math.min(SCALE_MAX, STACK_ZOOM_MAX),
-  );
-  // On a phone the box is as tall as the screen, so its middle is out of
-  // sight while the page header still shows (pages/timeline.css).
-  container.scrollIntoView({ block: "nearest" });
-  const world = container.querySelector(".timeline-world");
-  const worldTop = world ? world.offsetTop : 0;
-  const panY = container.clientHeight / 2 - worldTop - (TIMELINE_CANVAS_HEIGHT_PX / 2) * scale;
-  setTransform(panX, panY, scale);
-  announce(`${stack.getAttribute("aria-label") || "Stack"} Zoomed in.`);
-}
-
 // ─── Era Filters ───────────────────────────────────────────────────────────────
 
 /**
@@ -394,7 +345,7 @@ async function loadAndRender() {
 }
 
 /**
- * Wire hover, click and keyboard handling for the dots and stacks. Delegated
+ * Wire hover, click and keyboard handling for the dots. Delegated
  * from the container, so the dots that `renderTimeline` redraws keep working.
  */
 function wireDotInteractions() {
@@ -432,11 +383,6 @@ function wireDotInteractions() {
       showDetailPanel(dot);
       announce(`${dot.dataset.title || "Event"}, details shown`);
     }
-  });
-
-  // A stack is a real button, so Enter and Space fire this click too.
-  delegate(container, ".timeline-stack", "click", (_e, stack) => {
-    zoomToStack(stack);
   });
 
   // Hovering one dot lights every dot of its period. A real mouse only, as for

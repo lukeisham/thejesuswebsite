@@ -1,0 +1,30 @@
+/* ==========================================================================
+   Timeline Tooltip (Admin)
+   The box that admin-timeline/timeline-tooltip.js fills and places beside the
+   pointer. It looks like the public .timeline-tooltip
+   (frontend/assets/css/pages/timeline/timeline-detail-panel.css); the tokens
+   come from timeline-tokens.css and admin-base/variables.css.
+   ========================================================================== */
+
+.admin-timeline-tooltip {
+    position: fixed;
+    z-index: var(--admin-z-toast);
+    max-width: var(--timeline-tooltip-width);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--admin-shadow);
+    font-size: var(--timeline-tooltip-font-size);
+    line-height: var(--leading-small);
+    pointer-events: none;
+}
+
+.admin-timeline-tooltip[hidden] {
+    display: none;
+}
+
+.admin-timeline-tooltip__line {
+    display: block;
+}

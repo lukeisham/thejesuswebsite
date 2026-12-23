@@ -225,11 +225,6 @@
     --bg-hover-subtle: rgba(0, 0, 0, 0.03);
     --overlay-backdrop: rgba(0, 0, 0, 0.3);
     --timeline-hover-shadow: 0 0 0 4px rgba(92, 64, 51, 0.15);
-
-    /* Distance between dots in a zoom stack. STACK_SPACING_PX in
-       cluster-logic/timeline-zoom-stacks.js must equal this value in pixels. */
-    --timeline-stack-spacing: 0.8125rem;
-
     /* Era heading band above the timeline dots (timeline-era-headings.css).
        The band holds three heading lanes and the era bar; ERA_BAND_LANES in
        timeline-era-heading-placement.js must stay 3 while the band height is
@@ -283,12 +278,8 @@
 
     --timeline-dot-size: 10px;
     --timeline-hit-area: 44px;
-    /* equals DOT_PITCH_PX in cluster-placement.js */
+    /* equals DOT_PITCH_PX in manual-placement.js */
     --timeline-hit-cap: 12px;
-    --timeline-label-max-width: 100px;
-    --timeline-label-max-width-truncated: 76px;
-    --timeline-label-max-width-mobile: 72px;
-    --timeline-label-font-size-mobile: 0.625rem;
     --timeline-grid-size: 24px;
     --timeline-grid-dot-radius: 1px;
     /* equals TIMELINE_CANVAS_HEIGHT_PX (timeline-geometry.js) */
@@ -297,9 +288,6 @@
     --timeline-container-min-height: 600px;
     --timeline-tooltip-width: 240px;
     --timeline-panel-width: 320px;
-    --timeline-stack-size: 1.25rem;
-    --timeline-stack-offset: 0.75rem;
-    --timeline-stack-line-height: 1.125rem;
     --timeline-rule-width: 2px;
 
     /* -------------------------------------------------------------------------
@@ -308,9 +296,7 @@
         detail panel, tooltip.
         ------------------------------------------------------------------------- */
 
-    --z-timeline-label: 1;
     --z-timeline-dot: 2;
-    --z-timeline-stack: 3;
     --z-timeline-heading: 4;
     --z-timeline-heading-label: 5;
     --z-timeline-panel: 50;

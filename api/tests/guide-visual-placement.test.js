@@ -102,7 +102,7 @@ describe(`${GUIDE} bridge rule (pure modules): cluster-logic modules use no docu
   const files = jsFilesUnder("frontend/assets/js/cluster-logic");
 
   test("finds the modules", () => {
-    assert.ok(files.length >= 8, "Expected the cluster-logic modules.");
+    assert.ok(files.length >= 7, "Expected the cluster-logic modules.");
   });
 
   for (const rel of files) {
@@ -218,40 +218,11 @@ describe(`${GUIDE} bridge rule (exports): readers use only what a bridge exports
   }
 });
 
-// ── Placement rows: both renderers pass their period list and the pitch matches ─
-
-describe(`${GUIDE} row 6: both renderers pass their period list to computeDotPositions`, () => {
-  const RENDERERS = [
-    {
-      file: "frontend/assets/js/timeline/timeline-render.js",
-      periodOrder: /computeDotPositions\s*\([^;]*periodOrder\s*:\s*TIMELINE_PERIODS\b/,
-      names: "TIMELINE_PERIODS",
-    },
-    {
-      file: "admin/assets/js/admin-timeline/timeline-events.js",
-      periodOrder:
-        /computeDotPositions\s*\([^;]*periodOrder\s*:\s*window\.AdminTimelineGeometry\.TIMELINE_PERIODS\b/,
-      names: "window.AdminTimelineGeometry.TIMELINE_PERIODS",
-    },
-  ];
-
-  for (const { file, periodOrder, names } of RENDERERS) {
-    test(`${file} passes ${names} as periodOrder`, () => {
-      const code = blankComments(read(file));
-      const match = periodOrder.exec(code);
-      const callAt = code.indexOf("computeDotPositions");
-      assert.ok(
-        match,
-        `${GUIDE} row 6: ${file}:${callAt >= 0 ? lineOf(code, callAt) : 1} must pass its period list as periodOrder to computeDotPositions, ` +
-          `or a staircase run ends at a different period than on the other side.`,
-      );
-    });
-  }
-});
+// ── Row 7: the dot pitch matches the hit cap ─────────────────────────────────
 
 describe(`${GUIDE} row 7: DOT_PITCH_PX equals --timeline-hit-cap`, () => {
   test("the pitch constant and the hit-cap token have the same value", () => {
-    const placementFile = "frontend/assets/js/cluster-logic/cluster-placement.js";
+    const placementFile = "frontend/assets/js/cluster-logic/manual-placement.js";
     const cssFile = "frontend/assets/css/base/variables.css";
     const placement = blankComments(read(placementFile));
     const css = read(cssFile);

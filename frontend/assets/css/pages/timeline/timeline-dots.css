@@ -7,8 +7,6 @@
    Event Dots
    timeline-render.js (createDot) positions each dot with inline `left` and
    `top`, and adds the era--, dot-cat-- and filtered-out classes used below.
-   Dots sit above the labels (--z-timeline-label) and below the stacks
-   (--z-timeline-stack).
    ------------------------------------------------------------------------- */
 
 .timeline-dot {
@@ -33,7 +31,7 @@
 
 /* WCAG 44×44px minimum touch target (--timeline-hit-area) — transparent,
    doesn't affect the visible dot. Dots in one book column sit 12px apart
-   (cluster-placement.js DOT_PITCH_PX), so the height is capped to
+   (manual-placement.js DOT_PITCH_PX), so the height is capped to
    --timeline-hit-cap (12px) — a full 44px there would make adjacent dots'
    invisible hit areas overlap and steal taps meant for a neighbour. */
 .timeline-dot::before {
@@ -128,8 +126,7 @@
     }
 
     /* navigation.css hides every button in print; dots are buttons, so show them again. */
-    .timeline-container .timeline-dot,
-    .timeline-container .timeline-stack {
+    .timeline-container .timeline-dot {
         display: block;
     }
 }

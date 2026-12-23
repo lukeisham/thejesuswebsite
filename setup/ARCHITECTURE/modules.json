@@ -82,6 +82,7 @@
         "admin/assets/css/admin-diagrams/timeline-panel.css",
         "admin/assets/css/admin-diagrams/timeline-tokens.css",
         "admin/assets/css/admin-diagrams/timeline-toolbar.css",
+        "admin/assets/css/admin-diagrams/timeline-tooltip.css",
         "api/routes/timeline.js",
         "api/models/timeline.model.js"
       ]
