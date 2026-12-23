@@ -27,3 +27,9 @@ test("every chosen filter must match", () => {
   assert.equal(filterSites([site], { country: "Israel", find: "buildings" }).length, 0);
   assert.equal(filterSites([site]).length, 1);
 });
+
+test("a site with a picture has a thumbnail that links to its page", () => {
+  const row = siteItemHTML({ ...site, image: "/full.jpg", image_thumb_path: "/small.jpg" }, 1);
+  assert.match(row, /<a href="\/evidence\/sites\/invented"[^>]*>?\s*><img class="card-thumbnail" src="\/small.jpg"/);
+  assert.doesNotMatch(siteItemHTML(site, 1), /<img/);
+});

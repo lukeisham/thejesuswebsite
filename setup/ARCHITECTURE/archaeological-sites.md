@@ -45,7 +45,7 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 7 by text scan.
+Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 8 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -56,3 +56,4 @@ Guide test: `api/tests/guide-archaeological-sites.test.js` covers rows 1 to 7 by
 | 5 | `site-detail.js` reads the slug from the path segment that follows the `urlPattern` of `sites` | Configuration | Every site page reports that the site is missing |
 | 6 | The countries, periods and finds are the same values in `api/models/site.model.js`, `admin/assets/js/admin-sites.js`, `frontend/assets/js/sites.js` and the options of `frontend/resources/sites.html` | Visitors, the admin | A choice finds no site, or a saved value is refused |
 | 7 | The site page shows `image_credit`, which `api/models/site.model.js` reads from the `credit` column of `pictures`. Parts of a credit are divided by " · ", and a part that ends in an https address is shown as a link | Pictures | A photo is published without the credit that its licence requires |
+| 8 | A thumbnail on the Sites list is the site's own picture and links to the site page, which shows its credit. A site with no picture has no thumbnail | Pictures | A photo is published with no route to the credit that its licence requires |

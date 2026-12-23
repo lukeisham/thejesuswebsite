@@ -71,6 +71,17 @@ export function siteNumbers(site) {
   return numbers;
 }
 
+// The thumbnail must stay a link to the site page: that page carries the photo
+// credit that the picture's licence requires (archaeological-sites.md row 8).
+// The title beside it is the same link, so keyboard and screen reader skip this one.
+function thumbnailHTML(site, href) {
+  const src = site.image_thumb_path || site.image;
+  if (!src) return "";
+  return html`<a href="${href}" tabindex="-1" aria-hidden="true"
+    ><img class="card-thumbnail" src="${src}" alt="" width="80" height="80" loading="lazy"
+  /></a>`;
+}
+
 /**
  * @param {object} site A row of GET /sites.
  * @param {number} ordinal
@@ -88,10 +99,12 @@ export function siteItemHTML(site, ordinal) {
       ? html`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`
       : html`<span>${text}</span>`,
   );
+  const href = `/evidence/sites/${encodeURIComponent(site.slug)}`;
   return String(html`<li class="resource-item">
     <span class="resource-ordinal">${ordinal}</span>
+    ${raw(String(thumbnailHTML(site, href)))}
     <div class="resource-content">
-      <div class="resource-title"><a href="/evidence/sites/${encodeURIComponent(site.slug)}">${site.title}</a></div>
+      <div class="resource-title"><a href="${href}">${site.title}</a></div>
       <p class="resource-description">${about.join(" · ")}</p>
       ${numbers.length ? html`<p class="resource-description site-numbers">${safeJoin(numbers, raw(" · "))}</p>` : ""}
     </div>

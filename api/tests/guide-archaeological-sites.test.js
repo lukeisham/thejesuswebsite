@@ -66,3 +66,14 @@ describe(GUIDE, () => {
     assert.match(page, new RegExp(`getSegment\\(${depth}\\)`), `frontend/assets/js/site-detail.js. Rule: ${GUIDE}, row 5.`);
   });
 });
+
+describe("setup/ARCHITECTURE/archaeological-sites.md row 8: list thumbnails", () => {
+  const source = () => fs.readFileSync(path.join(__dirname, "..", "..", "frontend/assets/js/sites.js"), "utf8");
+  const linked = (js) => /<a href="\$\{href\}"[^>]*\n?\s*><img class="card-thumbnail"/.test(js);
+  test("the thumbnail on the Sites list links to the site page", () => {
+    assert.ok(linked(source()), "archaeological-sites.md row 8: sites.js draws a thumbnail with no link.");
+  });
+  test("an unlinked thumbnail is rejected", () => {
+    assert.equal(linked(source().replace('<a href="${href}" tabindex', "<span tabindex")), false);
+  });
+});
