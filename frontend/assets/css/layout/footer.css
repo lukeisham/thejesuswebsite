@@ -38,6 +38,14 @@ body > footer {
   margin: 0;
 }
 
+/* Larger than the button icons: the mark's lettering sits inside a ring, so
+   at icon size it reads much smaller than the text. Overrides the width and
+   height attributes that every page writes on the <img>. */
+.footer__left img {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+
 /* -------------------------------------------------------------------------
    Footer Actions (right)
    ------------------------------------------------------------------------- */
