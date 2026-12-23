@@ -45,12 +45,16 @@
     --grid-blue-3: #364760;
     --grid-blue-4: #314158;
 
-    /* Manuscript name inks, one for each type, and the light that crosses a
+    /* Manuscript name inks, one for each type, and the dust that lifts off a
        name on hover (pages/resources.css). */
     --manuscript-codex: #6a2e38;
     --manuscript-scroll: #73521f;
     --manuscript-papyrus: #44603a;
-    --manuscript-gilt: #c9a46a;
+    --manuscript-dust: #8c7b60;
+    --dust-speck-size: 0.6px;
+    --dust-opacity: 0.45;
+    --dust-drift-x: 14px;
+    --dust-drift-y: -5px;
 
     /* Borders & Dividers */
     --border: #d4c9b8;
@@ -173,7 +177,7 @@
     --duration-fast: 150ms;
     --duration-base: 250ms;
     --duration-slow: 400ms;
-    --duration-gilt: 700ms;
+    --duration-dust: 1200ms;
     --duration-spin: 1s;
     --duration-shimmer: 1.5s;
     --timeline-dot-hover-scale: 1.3;

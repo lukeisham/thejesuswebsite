@@ -101,14 +101,17 @@ No `.css` file under `frontend/` contains `--admin-`, as a definition or a read 
 
 ### §1.8 Manuscript inks
 
-The name colour on the Manuscripts page, one for each type. A light of `--manuscript-gilt` crosses the name on hover (§6). The name, the technical name or the description names the manuscript, so colour is never the only information.
+The name colour on the Manuscripts page, one for each type. Faint `--manuscript-dust` specks lift off the name on hover (§6). The effect is barely noticeable by design. The name, the technical name or the description names the manuscript, so colour is never the only information.
 
 | Token | Value | Use |
 |---|---|---|
 | `--manuscript-codex` | `#6A2E38` | Codex names |
 | `--manuscript-scroll` | `#73521F` | Dead Sea Scroll names |
 | `--manuscript-papyrus` | `#44603A` | Papyrus names |
-| `--manuscript-gilt` | `#C9A46A` | The passing light |
+| `--manuscript-dust` | `#8C7B60` | The dust specks |
+| `--dust-speck-size` | `0.6px` | Speck radius |
+| `--dust-opacity` | `0.45` | Strongest the specks show |
+| `--dust-drift-x`, `--dust-drift-y` | `14px`, `-5px` | How far the dust drifts |
 
 ---
 
