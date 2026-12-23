@@ -93,7 +93,7 @@ export function renderAiDeclaration(parent, uses, before = null, size = null) {
   bar.innerHTML = `<div class="ai-declaration__heading">
       <h3 class="ai-declaration__title"><span id="ai-declaration-title" tabindex="0" aria-describedby="ai-def-key">Artificial Intelligence declaration</span></h3>
       <div class="ai-declaration__definition" id="ai-def-key">Solid outline: used. Dashed outline: not used.
-        <a href="/about.html#ai-declaration">How AI is used on this site</a></div>
+        <a href="/about.html#ai-declaration">How AI is used on this page</a></div>
     </div>
     <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title"></ul>`;
   enableDefinitionDismiss(bar.querySelector(".ai-declaration__heading"));

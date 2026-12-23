@@ -153,7 +153,7 @@
     padding: var(--space-xs) var(--space-sm);
 
     & .ai-declaration__title {
-        margin-bottom: var(--space-xs);
+        margin-bottom: calc(var(--space-xs) * 1.5);
         font-size: var(--text-xs);
     }
 
@@ -213,7 +213,7 @@
     padding: var(--space-xs);
 
     & .ai-declaration__title {
-        margin: 0 0 var(--space-xs);
+        margin: 0 0 calc(var(--space-xs) * 1.5);
         font-size: var(--text-2xs);
     }
 
@@ -254,7 +254,7 @@
     box-shadow: var(--shadow-card);
 
     & .ai-declaration__title span {
-        text-decoration-color: var(--border-strong);
+        text-decoration-color: var(--border);
         text-underline-offset: var(--space-xs);
     }
 
