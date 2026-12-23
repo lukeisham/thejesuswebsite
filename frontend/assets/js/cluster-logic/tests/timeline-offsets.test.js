@@ -64,7 +64,7 @@ describe("timeline offsets: pointer distance", () => {
 describe("timeline offsets: clamps", () => {
   test("limits match the API limits and the drag margin", () => {
     assert.equal(offsets.OFFSET_LIMIT_X, 10);
-    assert.equal(offsets.OFFSET_LIMIT_Y, 0.4);
+    assert.equal(offsets.OFFSET_LIMIT_Y, 0.7);
     assert.equal(offsets.DRAG_MARGIN_X, 0.05);
   });
 
@@ -113,9 +113,9 @@ describe("timeline offsets: clamps", () => {
     assert.equal(warned, 1);
   });
 
-  test("y stops at 0.4", () => {
-    assert.equal(offsets.clampOffsetY(0.9), 0.4);
-    assert.equal(offsets.clampOffsetY(-0.9), -0.4);
+  test("y stops at 0.7", () => {
+    assert.equal(offsets.clampOffsetY(0.9), 0.7);
+    assert.equal(offsets.clampOffsetY(-0.9), -0.7);
     assert.equal(offsets.clampOffsetY(-0.1), -0.1);
   });
 });

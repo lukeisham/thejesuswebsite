@@ -37,7 +37,7 @@ import {
 export const OFFSET_LIMIT_X = 10;
 
 /** Largest absolute `timeline_offset_y` the API stores. */
-export const OFFSET_LIMIT_Y = 0.4;
+export const OFFSET_LIMIT_Y = 0.7;
 
 /** How far inside its period's edge a drag stops, in offset units, so a dragged
  * dot stays clear of the next period (a stored value may sit on the edge). */

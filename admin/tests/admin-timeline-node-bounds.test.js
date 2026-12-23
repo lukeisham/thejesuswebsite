@@ -100,29 +100,29 @@ describe("AdminTimelineNodeBounds", () => {
   });
 
   describe("clampOffsetY", () => {
-    test("clamps values in range [-0.4, 0.4]", () => {
+    test("clamps values in range [-0.7, 0.7]", () => {
       const bounds = createSandbox();
       assert.strictEqual(bounds.clampOffsetY(0), 0);
       assert.strictEqual(bounds.clampOffsetY(0.2), 0.2);
       assert.strictEqual(bounds.clampOffsetY(-0.2), -0.2);
     });
 
-    test("clamps negative overflow to -0.4", () => {
+    test("clamps negative overflow to -0.7", () => {
       const bounds = createSandbox();
-      assert.strictEqual(bounds.clampOffsetY(-0.5), -0.4);
-      assert.strictEqual(bounds.clampOffsetY(-1), -0.4);
+      assert.strictEqual(bounds.clampOffsetY(-0.8), -0.7);
+      assert.strictEqual(bounds.clampOffsetY(-1), -0.7);
     });
 
-    test("clamps positive overflow to 0.4", () => {
+    test("clamps positive overflow to 0.7", () => {
       const bounds = createSandbox();
-      assert.strictEqual(bounds.clampOffsetY(0.5), 0.4);
-      assert.strictEqual(bounds.clampOffsetY(1), 0.4);
+      assert.strictEqual(bounds.clampOffsetY(0.8), 0.7);
+      assert.strictEqual(bounds.clampOffsetY(1), 0.7);
     });
 
     test("preserves boundary values", () => {
       const bounds = createSandbox();
-      assert.strictEqual(bounds.clampOffsetY(-0.4), -0.4);
-      assert.strictEqual(bounds.clampOffsetY(0.4), 0.4);
+      assert.strictEqual(bounds.clampOffsetY(-0.7), -0.7);
+      assert.strictEqual(bounds.clampOffsetY(0.7), 0.7);
     });
   });
 });

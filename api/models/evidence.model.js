@@ -86,7 +86,7 @@ function validateOffsets(row) {
     }
   }
 
-  // timeline_offset_y: fraction of canvas height, clamped -0.4..0.4
+  // timeline_offset_y: fraction of canvas height, clamped -0.7..0.7
   if (row.timeline_offset_y !== undefined) {
     if (row.timeline_offset_y === null) {
       // null is valid: the node has no manual offset.
@@ -95,8 +95,8 @@ function validateOffsets(row) {
       Number.isFinite(row.timeline_offset_y)
     ) {
       row.timeline_offset_y = Math.max(
-        -0.4,
-        Math.min(0.4, row.timeline_offset_y),
+        -0.7,
+        Math.min(0.7, row.timeline_offset_y),
       );
     } else {
       row.timeline_offset_y = null;

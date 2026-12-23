@@ -241,11 +241,11 @@ describe("AdminTimelineNodeDrag: the dot follows the pointer", () => {
     assert.equal(dot.style.left, "770px");
   });
 
-  test("y stops at the stored limit of 0.4", () => {
+  test("y stops at the stored limit of 0.7", () => {
     const dot = makeDot(7, "220px", "50%");
     const env = createEnv({ dots: [dot], events: EVENTS });
     drag(env, dot, [100, 100], [[100, 110], [100, 5000]]);
-    assert.equal(env.staged[0].y, 0.4);
+    assert.equal(env.staged[0].y, 0.7);
   });
 });
 

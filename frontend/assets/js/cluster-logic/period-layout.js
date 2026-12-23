@@ -25,7 +25,7 @@ import { BASE_PX_PER_PERIOD } from "../timeline/timeline-geometry.js";
  * (timeline-era-heading-placement.js).
  * 8, OldTestamentIsaiah: its dots are stacked by hand, one column per chapter,
  * and clampToPeriod would squeeze the outer columns of a narrower period. */
-export const MIN_PERIOD_PX = new Map([[0, 170], [8, 200]]);
+export const MIN_PERIOD_PX = new Map([[0, 170], [8, 380]]);
 
 /** A period with more nodes than this is dense: it widens to fit them. */
 const DENSE_ABOVE = 10;
