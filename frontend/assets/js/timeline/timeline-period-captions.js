@@ -22,9 +22,9 @@ import { periodCentre } from "../cluster-logic/period-layout.js";
 
 /**
  * Caption text by period key: the Old Testament periods, which say which books
- * a column holds, and the periods under the Parables box
- * (`PARABLES_PERIODS` in timeline-render.js), which say when its parables are
- * told. A period missing here gets no caption. A name must stay short enough
+ * a column holds, and every period from the calling of the Twelve onward. Those
+ * under the Parables box (`PARABLES_PERIODS` in timeline-render.js) also say
+ * when its parables are told. A period missing here gets no caption. A name must stay short enough
  * for a period of `BASE_PX_PER_PERIOD`, or it is hidden at zoom 1. The admin's
  * longer names for the same periods are in
  * admin/assets/js/admin-timeline-taxonomy.js; a period that changes its
@@ -63,6 +63,15 @@ export const PERIOD_LABELS = Object.freeze({
   PassionFridaySanhedrin: "Sanhedrin",
   PassionFridayCivilTrials: "Civil Trials",
   PassionFridayCrucifixionBegins: "Crucifixion",
+  PassionFridayDarkness: "Darkness",
+  PassionFridayDeath: "Death",
+  PassionFridayBurial: "Burial",
+  PassionSaturdayWatch: "Saturday",
+  PassionSundayResurrection: "Resurrection",
+  PostResurrectionAppearances: "Appearances",
+  Ascension: "Ascension",
+  OurResponse: "Our Response",
+  ReturnOfJesus: "His Return",
 });
 
 /** Space kept free between two shown captions, in screen pixels. */

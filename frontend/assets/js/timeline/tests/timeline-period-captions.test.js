@@ -44,7 +44,7 @@ describe("timeline-period-captions", () => {
     assert.equal(result[1].visible, false);
   });
 
-  test("names the Old Testament periods and those under the Parables box", () => {
+  test("names the Old Testament periods and every period from the Twelve onward", () => {
     assert.deepEqual(Object.keys(PERIOD_LABELS), [
       "OldTestamentLaw",
       "OldTestamentHistory",
@@ -76,6 +76,15 @@ describe("timeline-period-captions", () => {
       "PassionFridaySanhedrin",
       "PassionFridayCivilTrials",
       "PassionFridayCrucifixionBegins",
+      "PassionFridayDarkness",
+      "PassionFridayDeath",
+      "PassionFridayBurial",
+      "PassionSaturdayWatch",
+      "PassionSundayResurrection",
+      "PostResurrectionAppearances",
+      "Ascension",
+      "OurResponse",
+      "ReturnOfJesus",
     ]);
     assert.ok(Object.isFrozen(PERIOD_LABELS));
   });
