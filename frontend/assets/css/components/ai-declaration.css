@@ -50,9 +50,8 @@
    ------------------------------------------------------------------------- */
 
 .ai-declaration__close {
-    position: absolute;
-    top: var(--space-xs);
-    right: var(--space-xs);
+    flex: none;
+    margin-left: auto;
     display: grid;
     place-items: center;
     width: var(--space-lg);
@@ -95,7 +94,8 @@
     }
 }
 
-/* The switch sits in a row with the title, never over the chips. */
+/* The switch or close button sits in a row with the title, never over the
+   chips. */
 .ai-declaration__header {
     display: flex;
     flex-wrap: wrap;
@@ -210,12 +210,10 @@
     visibility: visible;
 }
 
-/* Record pages put the colour key and the About link behind the heading. The
-   right margin keeps a long title clear of the close button. */
+/* Record pages put the colour key and the About link behind the heading. */
 .ai-declaration__heading {
     position: relative;
     width: fit-content;
-    margin-right: var(--space-lg);
 
     & .ai-declaration__definition {
         top: 100%;

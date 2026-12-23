@@ -131,13 +131,15 @@ export function renderAiDeclaration(parent, uses, before = null) {
   const used = uses.split(",");
   const bar = document.createElement("div");
   bar.className = "ai-declaration ai-declaration--closable";
-  bar.innerHTML = `<button type="button" class="ai-declaration__close" aria-label="Hide AI declarations" title="Hide AI declarations">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-    </button>
+  bar.innerHTML = `<div class="ai-declaration__header">
     <div class="ai-declaration__heading">
       <h3 class="ai-declaration__title"><span id="ai-declaration-title" tabindex="0" aria-describedby="ai-def-key">Artificial Intelligence declaration</span></h3>
       <div class="ai-declaration__definition" id="ai-def-key">Solid outline: used. Dashed outline: not used.
         <a href="/about.html#ai-declaration">How AI is used on this page</a></div>
+    </div>
+    <button type="button" class="ai-declaration__close" aria-label="Hide AI declarations" title="Hide AI declarations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
     </div>
     <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title"></ul>`;
   enableDefinitionDismiss(bar.querySelector(".ai-declaration__heading"));
