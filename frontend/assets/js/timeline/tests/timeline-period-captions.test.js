@@ -44,7 +44,7 @@ describe("timeline-period-captions", () => {
     assert.equal(result[1].visible, false);
   });
 
-  test("names the ten Old Testament periods and no other", () => {
+  test("names the Old Testament periods and those under the Parables box", () => {
     assert.deepEqual(Object.keys(PERIOD_LABELS), [
       "OldTestamentLaw",
       "OldTestamentHistory",
@@ -56,6 +56,26 @@ describe("timeline-period-captions", () => {
       "OldTestamentIsaiah",
       "OldTestamentMajorProphets",
       "OldTestamentMinorProphets",
+      "GalileeCallingTwelve",
+      "GalileeSermonMount",
+      "GalileeMiraclesSea",
+      "GalileeTransfiguration",
+      "JudeanOutsideJudea",
+      "JudeanMissionSeventy",
+      "JudeanTeachingTemple",
+      "JudeanRaisingLazarus",
+      "JudeanFinalJourney",
+      "PassionPalmSunday",
+      "PassionMondayCleansing",
+      "PassionTuesdayTeaching",
+      "PassionWednesdaySilent",
+      "PassionMaundyThursday",
+      "PassionMaundyLastSupper",
+      "PassionMaundyGethsemane",
+      "PassionMaundyBetrayal",
+      "PassionFridaySanhedrin",
+      "PassionFridayCivilTrials",
+      "PassionFridayCrucifixionBegins",
     ]);
     assert.ok(Object.isFrozen(PERIOD_LABELS));
   });

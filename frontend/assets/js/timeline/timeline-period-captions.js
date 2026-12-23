@@ -3,7 +3,7 @@
  *
  * Pure, DOM-free names and layout for the small period captions (for example
  * "Psalms 1–41") that sit under the era band, one over each named period's
- * dot columns, so a reader knows which books a column holds without opening a
+ * dot columns, so a reader knows what a column holds without opening a
  * dot. Captions keep a fixed screen size while the world zooms, so a caption
  * that no longer fits its period, or would touch the caption before it, is
  * hidden rather than overlapped.
@@ -21,11 +21,14 @@
 import { periodCentre } from "../cluster-logic/period-layout.js";
 
 /**
- * Caption text by period key. Only the Old Testament periods have one: each
- * holds several books, so the name says which books a column holds. A period
- * missing here gets no caption. The admin's longer names for the same periods
- * are in admin/assets/js/admin-timeline-taxonomy.js; a period that changes its
- * books changes both.
+ * Caption text by period key: the Old Testament periods, which say which books
+ * a column holds, and the periods under the Parables box
+ * (`PARABLES_PERIODS` in timeline-render.js), which say when its parables are
+ * told. A period missing here gets no caption. A name must stay short enough
+ * for a period of `BASE_PX_PER_PERIOD`, or it is hidden at zoom 1. The admin's
+ * longer names for the same periods are in
+ * admin/assets/js/admin-timeline-taxonomy.js; a period that changes its
+ * meaning changes both.
  *
  * @type {Readonly<Object<string, string>>}
  */
@@ -40,6 +43,26 @@ export const PERIOD_LABELS = Object.freeze({
   OldTestamentIsaiah: "Isaiah",
   OldTestamentMajorProphets: "Major Prophets",
   OldTestamentMinorProphets: "Minor Prophets",
+  GalileeCallingTwelve: "The Twelve",
+  GalileeSermonMount: "On the Mount",
+  GalileeMiraclesSea: "By the Sea",
+  GalileeTransfiguration: "Transfiguration",
+  JudeanOutsideJudea: "Outside Judea",
+  JudeanMissionSeventy: "The Seventy",
+  JudeanTeachingTemple: "At the Temple",
+  JudeanRaisingLazarus: "Lazarus",
+  JudeanFinalJourney: "Final Journey",
+  PassionPalmSunday: "Palm Sunday",
+  PassionMondayCleansing: "Monday",
+  PassionTuesdayTeaching: "Tuesday",
+  PassionWednesdaySilent: "Wednesday",
+  PassionMaundyThursday: "Thursday",
+  PassionMaundyLastSupper: "Last Supper",
+  PassionMaundyGethsemane: "Gethsemane",
+  PassionMaundyBetrayal: "Betrayal",
+  PassionFridaySanhedrin: "Sanhedrin",
+  PassionFridayCivilTrials: "Civil Trials",
+  PassionFridayCrucifixionBegins: "Crucifixion",
 });
 
 /** Space kept free between two shown captions, in screen pixels. */

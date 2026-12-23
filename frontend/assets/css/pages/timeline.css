@@ -124,14 +124,14 @@
 /* -------------------------------------------------------------------------
    Parables Box
    timeline-render.js (layoutParablesBox) sets `left` and `width`. `top` keeps
-   it well clear of both the heading band above and the spine at mid-height
-   below. The dots of the parable records sit inside it at stored offsets, so a
-   change of `top` or height leaves them outside. The border is counter-scaled like the spine.
+   it high, to leave a wide gap above the spine at mid-height. The dots of the
+   parable records sit inside it at stored offsets, so a change of `top` or
+   height needs a migration that moves them. The border is counter-scaled like the spine.
    ------------------------------------------------------------------------- */
 
 .timeline-parables {
     position: absolute;
-    top: var(--space-2xl);
+    top: var(--space-sm);
     height: var(--timeline-parables-height);
     padding: var(--space-xs) var(--space-sm);
     border: max(1px, calc(var(--timeline-rule-width) / var(--timeline-zoom-scale, 1))) solid var(--accent-gold);
