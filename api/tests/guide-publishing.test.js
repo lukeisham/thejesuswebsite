@@ -277,7 +277,7 @@ describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
 // not listed holds none. Sites have no breadcrumb placeholder, because
 // site-detail.js appends the current crumb to the trail in the HTML.
 const PRERENDER_TEMPLATES = {
-  evidence: { TITLE: 2, BREADCRUMBS: 1, VERSES: 1, BODY: 1 },
+  evidence: { TITLE: 2, BREADCRUMBS: 1, VERSES: 1, PICTURES: 1, BODY: 1 },
   sites: { TITLE: 2, BODY: 1 },
 };
 
@@ -299,6 +299,10 @@ function prerenderBreaches(type, text) {
   const markers = Object.keys(wanted).length ? 1 : 0;
   if (countOf(text, "hidden data-prerender-reveal") !== markers) breaches.push(`${type} needs ${markers} "hidden data-prerender-reveal"`);
   if (countOf(text, "data-prerender-hide") !== markers) breaches.push(`${type} needs ${markers} "data-prerender-hide"`);
+  const pictureMarkers = wanted.PICTURES ? 1 : 0;
+  if (countOf(text, "hidden data-prerender-picture") !== pictureMarkers) {
+    breaches.push(`${type} needs ${pictureMarkers} "hidden data-prerender-picture"`);
+  }
   return breaches;
 }
 
@@ -318,6 +322,7 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
     const evidence = readTemplate(TEMPLATES[TYPES.indexOf("evidence")]);
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace("<!-- PRERENDER:BODY -->", "")), []);
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-hide", "")), []);
+    assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-picture", "")), []);
     assert.notDeepEqual(prerenderBreaches("essays", "<!-- PRERENDER:TITLE -->"), []);
   });
 });

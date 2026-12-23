@@ -217,28 +217,46 @@ function renderSeoBlock(config, row) {
 
 const PRERENDER_MARK = "<!-- PRERENDER:";
 
+// The page script moves figures to the Pictures section and draws videos as
+// players, so their caption text would leave the description when it draws.
+const BLOCKS_LEFT_TO_THE_SCRIPT = new Set(["figure", "video"]);
+
 /**
- * The record's plain text as paragraphs: the plain shadow that the config
- * names, or the plain text of its body document. Blocks in a plain shadow are
- * separated by a blank line (api/lib/rich-text-document.js).
+ * The plain text of a body document without the blocks the script draws
+ * elsewhere, or null when the row has no readable document.
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @returns {string|null}
+ */
+function documentText(config, row) {
+  const bodyField = (config.bodyFields || [])[0];
+  const body = bodyField ? row[bodyField.field] : null;
+  if (!body) return null;
+  try {
+    // plainText() validates the filtered copy, so a malformed body still
+    // falls back to the plain column.
+    const document = typeof body === "string" ? JSON.parse(body) : body;
+    const blocks = (document.blocks || []).filter((block) => !BLOCKS_LEFT_TO_THE_SCRIPT.has(block.type));
+    return plainText({ ...document, blocks }, bodyField.field);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The record's plain text as paragraphs: its body document's text, or the
+ * plain column that the config names. Blocks are separated by a blank line
+ * (api/lib/rich-text-document.js).
  *
  * @param {import('../config/content-pages').ContentPageConfig} config
  * @param {Object} row - The database row
  * @returns {string[]}
  */
 function bodyParagraphs(config, row) {
-  let text = config.descriptionColumn ? row[config.descriptionColumn] || "" : "";
-  if (!text) {
-    const bodyField = (config.bodyFields || [])[0];
-    const body = bodyField ? row[bodyField.field] : null;
-    if (body) {
-      try {
-        text = plainText(body, bodyField.field);
-      } catch {
-        text = "";
-      }
-    }
-  }
+  const text =
+    documentText(config, row) ??
+    (config.descriptionColumn ? row[config.descriptionColumn] || "" : "");
   return text
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.replace(/\s+/g, " ").trim())
@@ -278,10 +296,53 @@ function breadcrumbHtml(config, title) {
 }
 
 /**
+ * The primary picture of a row as renderPictures() in
+ * frontend/assets/js/evidence-detail.js draws it: the same files, srcset,
+ * sizes and box size as renderImagePreload() above, and the effective alt,
+ * caption and credit that the evidence read joins from the picture registry.
+ * Drawing it here keeps the picture's box from pushing the text down when the
+ * script draws the record. Only the evidence primary picture
+ * (preloadImageColumn) is drawn; figures inside the body stay with the script.
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @returns {string} A <figure>, or "" when the row has no picture.
+ */
+function primaryFigureHtml(config, row) {
+  const image = config.preloadImageColumn ? row[config.preloadImageColumn] : null;
+  if (!image) return "";
+  const registry =
+    db.prepare("SELECT alt, caption, credit FROM pictures WHERE image_path = ?").get(image) || {};
+  const alt = row.image_alt ?? registry.alt ?? "";
+  const caption = row.image_caption ?? registry.caption ?? "";
+  const credit = registry.credit || "";
+  const width = Number(row.image_width);
+  const height = Number(row.image_height);
+  const hasSize = Boolean(width && height);
+  const large = existingAvifPath(image) || image;
+  const display = existingAvifPath(row.image_display_path) || row.image_display_path;
+  const srcset =
+    display && hasSize
+      ? ` srcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" sizes="${PRIMARY_IMAGE_SIZES}"`
+      : "";
+  const captionHead = [`<span class="fig-number">Fig. 1</span>`];
+  if (caption) captionHead.push(`<span class="figure-caption">${escapeHTML(caption)}</span>`);
+  const creditLine = credit ? `<span class="figure-credit">${escapeHTML(credit)}</span>` : "";
+  return (
+    `<figure class="figure-standard">` +
+    `<img src="${escapeHTML(large)}"${srcset} alt="${escapeHTML(alt)}" fetchpriority="high"` +
+    `${hasSize ? " data-stored-size" : ""} width="${hasSize ? width : 720}" height="${hasSize ? height : 480}" />` +
+    `<figcaption>${captionHead.join(" \u2014 ")}${creditLine}</figcaption>` +
+    `</figure>`
+  );
+}
+
+/**
  * Fill the PRERENDER placeholders of a page and show the pre-rendered parts:
  * `hidden data-prerender-reveal` becomes `data-prerendered`, which the page
- * script reads, and `data-prerender-hide` becomes `hidden`. A page with no
- * placeholder is returned unchanged.
+ * script reads, and `data-prerender-hide` becomes `hidden`. The pictures
+ * section (`hidden data-prerender-picture`) is shown only when the row has a
+ * picture. A page with no placeholder is returned unchanged.
  *
  * @param {string} page - The template with its head already filled
  * @param {import('../config/content-pages').ContentPageConfig} config
@@ -291,7 +352,9 @@ function breadcrumbHtml(config, title) {
 function renderPrerender(page, config, row) {
   if (!page.includes(PRERENDER_MARK)) return page;
   const title = row[config.titleColumn] || "";
+  const picture = primaryFigureHtml(config, row);
   const parts = {
+    PICTURES: picture,
     TITLE: escapeHTML(title),
     BREADCRUMBS: breadcrumbHtml(config, title),
     VERSES: verseLines(row).map((verse) => `<p>${escapeHTML(verse)}</p>`).join(""),
@@ -301,6 +364,7 @@ function renderPrerender(page, config, row) {
   return page
     .replace(/<!-- PRERENDER:([A-Z]+) -->/g, (mark, name) => (name in parts ? parts[name] : mark))
     .replace(/hidden data-prerender-reveal/g, () => "data-prerendered")
+    .replace(/ hidden data-prerender-picture/g, () => (picture ? "" : " hidden"))
     .replace(/data-prerender-hide/g, () => "hidden");
 }
 

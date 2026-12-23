@@ -473,11 +473,19 @@ describe("body pre-render", () => {
       title: "Stone <script>alert(1)</script> & co",
       description: "First paragraph.",
     });
+    const document = {
+      version: 1,
+      blocks: [
+        { type: "paragraph", content: [{ type: "text", text: "First <b>paragraph</b>." }] },
+        { type: "figure", src: "/uploads/body.jpg", caption: "Body figure caption" },
+        { type: "paragraph", content: [{ type: "text", text: "Second   paragraph." }] },
+      ],
+    };
     db.prepare(
       `UPDATE evidence
-          SET description_plain = ?, primary_verse = ?, secondary_verse = ?
+          SET description = ?, primary_verse = ?, secondary_verse = ?
         WHERE slug = ?`,
-    ).run("First <b>paragraph</b>.\n\nSecond   paragraph.", "Micah 5:2", "Matthew 2:6", "pre-item");
+    ).run(JSON.stringify(document), "Micah 5:2", "Matthew 2:6", "pre-item");
     const result = generatePage("evidence", "pre-item");
     assert.ok(result.ok, result.error);
     return fs.readFileSync(result.path, "utf8");
@@ -497,6 +505,8 @@ describe("body pre-render", () => {
   test("the description becomes escaped paragraphs and the verses plain lines", () => {
     const body = bodyOf(seedPrerendered());
     assert.ok(body.includes("<p>First &lt;b&gt;paragraph&lt;/b&gt;.</p>\n<p>Second paragraph.</p>"), body);
+    // A body figure moves to the Pictures section when the script draws.
+    assert.ok(!body.includes("Body figure caption"), body);
     assert.ok(body.includes("<p>Micah 5:2</p><p>Matthew 2:6</p>"), body);
   });
 
@@ -521,6 +531,44 @@ describe("body pre-render", () => {
     assert.ok(!head.includes("<p>"), head);
     assert.ok(!head.includes("Micah 5:2"), head);
     assert.ok(!head.includes("breadcrumb-item"), head);
+  });
+
+  test("the primary picture keeps its box, files, alt and registry credit", () => {
+    seedEvidence({ slug: "pic-item", title: "Picture Item" });
+    db.prepare(
+      `UPDATE evidence
+          SET image = ?, image_width = 1600, image_height = 1200,
+              image_display_path = ?, image_alt = NULL, image_caption = ?
+        WHERE slug = ?`,
+    ).run("/uploads/stone.jpg", "/uploads/stone_720.jpg", "A stone & its cast", "pic-item");
+    db.prepare("INSERT INTO pictures (image_path, alt, caption, credit) VALUES (?, ?, ?, ?)").run(
+      "/uploads/stone.jpg",
+      "Registry alt",
+      "Registry caption",
+      "Photo: Someone",
+    );
+    try {
+      const body = bodyOf(fs.readFileSync(generatePage("evidence", "pic-item").path, "utf8"));
+      assert.ok(!/id="evidence-pictures-section"\s+hidden/.test(body), body);
+      assert.ok(
+        body.includes(
+          '<img src="/uploads/stone.jpg" srcset="/uploads/stone_720.jpg 720w, /uploads/stone.jpg 1600w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" alt="Registry alt" fetchpriority="high" data-stored-size width="1600" height="1200" />',
+        ),
+        body,
+      );
+      assert.ok(
+        body.includes('<figcaption><span class="fig-number">Fig. 1</span> \u2014 <span class="figure-caption">A stone &amp; its cast</span><span class="figure-credit">Photo: Someone</span></figcaption>'),
+        body,
+      );
+    } finally {
+      db.exec("DELETE FROM pictures");
+    }
+  });
+
+  test("a row with no picture keeps the pictures section hidden", () => {
+    const body = bodyOf(seedPrerendered());
+    assert.ok(/id="evidence-pictures-section"\s+hidden\s*>/.test(body), body);
+    assert.ok(!body.includes("<figure"), body);
   });
 
   test("a row with no primary verse writes no verse line", () => {
