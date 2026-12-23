@@ -68,7 +68,7 @@ function factNodes({ label, items }) {
   })];
 }
 
-// The page's HTML holds the trail up to "Sites"; the name is known only from the data.
+// The page's HTML holds the trail as far as "Sites"; the name is known only from the data.
 function addCurrentCrumb(title) {
   const crumb = (className, textContent) =>
     Object.assign(document.createElement("span"), { className, textContent });
