@@ -14,6 +14,8 @@ const SQL = fs
 /** A database whose timeline_period CHECK still names the two old periods. */
 function oldDb(rows) {
   const db = createTestDb();
+  // Added after 075, whose table copy refuses a column it does not name.
+  db.exec("ALTER TABLE evidence DROP COLUMN ai_uses");
   db.pragma("ignore_check_constraints = ON");
   const add = db.prepare(
     "INSERT INTO evidence (title, slug, primary_verse, timeline_period, timeline_offset_x) VALUES ('Invented', ?, ?, ?, 0.2)",

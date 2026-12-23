@@ -32,6 +32,7 @@ const WRITABLE_COLUMNS = [
   "response_headings",
   "published_draft",
   "metadata_keywords",
+  "ai_uses",
   "two_column",
   "doi",
   "author_bio",

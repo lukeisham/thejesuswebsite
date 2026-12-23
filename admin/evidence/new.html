@@ -451,6 +451,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 const adminShell = document.querySelector(".admin-shell");
                 AdminLayout.injectSidebar(adminShell, "evidence");
                 AdminLayout.injectTopbar(
@@ -677,6 +678,8 @@
                     return valid;
                 }
 
+                const aiUses = mountAiUses(document.getElementById("evidence-keywords").closest(".admin-form-card"), "search,spelling,analysis,generation");
+
                 function buildPayload(publish) {
                     return {
                         title: titleInput.value.trim(),
@@ -714,6 +717,7 @@
                             document
                                 .getElementById("evidence-map-location")
                                 .value.trim() || undefined,
+                        ai_uses: aiUses.getValue(),
                         metadata_keywords:
                             document
                                 .getElementById("evidence-keywords")

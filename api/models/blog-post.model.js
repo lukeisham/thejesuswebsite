@@ -33,6 +33,7 @@ const WRITABLE_COLUMNS = [
   "blog_thumbnail_alt",
   "published_draft",
   "metadata_keywords",
+  "ai_uses",
 ];
 
 // SQL-9: named columns instead of SELECT *. Lists every column of the table

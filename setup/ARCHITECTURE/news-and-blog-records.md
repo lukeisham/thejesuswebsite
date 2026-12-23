@@ -28,6 +28,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
@@ -35,7 +36,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminRichTextEditor` | `global` | Admin editor parts |
-| `applyRichTextFields`, `validateBodyField` | `export` | Essay records |
+| `applyRichTextFields`, `validateBodyField`, `isAiUses` | `export` | Essay records |
 | `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
 | `showToast` | `global` | Admin components |
 | `pictures` | `table` | Pictures |

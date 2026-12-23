@@ -27,6 +27,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `renderAiDeclaration` | `export` | Public DOM helpers |
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | Public data access |
 | `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `safeHref`, `requireNode` | `export` | Public DOM helpers |

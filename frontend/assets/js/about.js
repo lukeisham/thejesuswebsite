@@ -9,25 +9,12 @@
 
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 import { getAboutDates } from "./api.js";
-
-// A definition opened by hover or focus must close without moving either
-// (WCAG 1.4.13). ai-declaration.css hides every definition under .is-dismissed.
-function enableDefinitionDismiss() {
-  const list = document.querySelector(".ai-declaration__list");
-  if (!list) {
-    console.warn("about.js: no .ai-declaration__list on the page");
-    return;
-  }
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") list.classList.add("is-dismissed");
-  });
-  const restore = () => list.classList.remove("is-dismissed");
-  list.addEventListener("pointerleave", restore);
-  list.addEventListener("focusin", restore);
-}
+import { enableDefinitionDismiss } from "./utils/ai-declaration.js";
 
 async function init() {
-  enableDefinitionDismiss();
+  const list = document.querySelector(".ai-declaration__list");
+  if (list) enableDefinitionDismiss(list);
+  else console.warn("about.js: no .ai-declaration__list on the page");
   const { data, error } = await getAboutDates();
   if (error) {
     // Missing until the first deploy has run stamp-about-dates (e.g. local

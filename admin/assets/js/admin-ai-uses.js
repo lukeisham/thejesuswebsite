@@ -1,0 +1,57 @@
+/**
+ * The "AI declaration" tick boxes of the evidence, essay, response and blog
+ * editors. Each editor imports this and sends getValue() as `ai_uses`.
+ * The keys match api/lib/ai-uses.js, which refuses any other on save.
+ *
+ * @module admin-ai-uses
+ */
+
+const TYPES = [
+  ["search", "Search"],
+  ["spelling", "Spelling & grammar"],
+  ["brainstorming", "Brainstorming"],
+  ["analysis", "Analysis"],
+  ["generation", "Generation"],
+];
+
+function addCheckbox(parent, id, label, checked) {
+  const row = document.createElement("div");
+  row.className = "admin-checkbox-group";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.id = id;
+  box.checked = checked;
+  const text = document.createElement("label");
+  text.htmlFor = id;
+  text.textContent = label;
+  row.append(box, text);
+  parent.append(row);
+  return box;
+}
+
+/**
+ * @param {HTMLElement} container - The form card that receives the tick boxes.
+ * @param {string|null} value - The stored ai_uses: null shows no declaration,
+ *   "" declares that no AI was used.
+ * @returns {{ getValue: () => (string|null) }}
+ */
+export function mountAiUses(container, value) {
+  const group = document.createElement("fieldset");
+  group.className = "admin-form-group";
+  const legend = document.createElement("legend");
+  legend.className = "admin-form-group__label";
+  legend.textContent = "AI declaration";
+  group.append(legend);
+  container.append(group);
+
+  const stored = value == null ? [] : value.split(",");
+  const show = addCheckbox(group, "ai-uses-show", "Show a declaration on this page", value != null);
+  const boxes = TYPES.map(([key, label]) => [key, addCheckbox(group, `ai-uses-${key}`, `Used: ${label}`, stored.includes(key))]);
+  const sync = () => boxes.forEach(([, box]) => { box.disabled = !show.checked; });
+  show.addEventListener("change", sync);
+  sync();
+
+  return {
+    getValue: () => (show.checked ? boxes.filter(([, box]) => box.checked).map(([key]) => key).join(",") : null),
+  };
+}

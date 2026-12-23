@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/public-dom-helpers.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/public-dom-helpers.md ("Cross-module behaviour", rows 1 and 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when a second escaping function appears. Each check is a pure function of the
@@ -64,5 +64,25 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(localEscapers("function escapeHTML(s) { return s; }"));
     assert.ok(localEscapers("const esc = (s) => s;"));
     assert.ok(!localEscapers("import { escapeHTML } from './escape-html.js'; escapeHTML(x);"));
+  });
+});
+
+describe(`${GUIDE} row 4: the explainer and the record bar agree`, () => {
+  const script = read("frontend/assets/js/utils/ai-declaration.js");
+  const about = read("frontend/about.html").replace(/\s+/g, " ");
+  const texts = [...script.matchAll(/\b(?:label|definition): "([^"]+)"/g)].map((m) => m[1]);
+  const missing = (page) => texts.filter((text) => !page.includes(text));
+
+  test("about.html holds each label and definition", () => {
+    assert.equal(texts.length, 10);
+    assert.deepEqual(missing(about), [], `${GUIDE} row 4: frontend/about.html differs from ai-declaration.js.`);
+  });
+
+  test("a changed definition is found", () => {
+    assert.equal(missing(about.replace(texts[1], "changed")).length, 1);
+  });
+
+  test("the bar is hidden in print", () => {
+    assert.match(read("frontend/assets/css/components/ai-declaration.css"), /@media print \{\s*\.ai-declaration \{\s*display: none;/);
   });
 });

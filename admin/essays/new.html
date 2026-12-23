@@ -207,6 +207,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 const adminShell = document.querySelector(".admin-shell");
                 AdminLayout.injectSidebar(adminShell, "essays");
                 AdminLayout.injectTopbar(
@@ -339,6 +340,8 @@
                     return valid;
                 }
 
+                const aiUses = mountAiUses(document.getElementById("essay-keywords").closest(".admin-form-card"), null);
+
                 function buildPayload(publish) {
                     return {
                         essay_title: titleInput.value.trim(),
@@ -346,6 +349,7 @@
                         essay_content: bodyValue(),
                         essay_thumbnail: thumbnailPicker.getValue().image_path || undefined,
                         essay_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : undefined,
+                        ai_uses: aiUses.getValue(),
                         metadata_keywords:
                             document
                                 .getElementById("essay-keywords")

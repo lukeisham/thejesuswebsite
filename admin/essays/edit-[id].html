@@ -41,6 +41,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 var shell = document.getElementById("admin-shell");
                 AdminLayout.injectSidebar(shell, "essays");
                 AdminLayout.injectTopbar(
@@ -246,6 +247,8 @@
                             "Render the article body in two columns on wide screens.";
                         metaCard.appendChild(twoColHint);
 
+                        var aiUses = mountAiUses(metaCard, data.ai_uses);
+
                         AdminFormBuilder.addField(metaCard, {
                             id: "essay-doi",
                             label: "DOI / Citation",
@@ -372,6 +375,7 @@
                                 essay_content: bodyValue(),
                                 essay_thumbnail: thumbnailPicker.getValue().image_path || null,
                                 essay_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : null,
+                                ai_uses: aiUses.getValue(),
                                 metadata_keywords:
                                     document
                                         .getElementById("essay-keywords")

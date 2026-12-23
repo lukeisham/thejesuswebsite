@@ -27,6 +27,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `renderAiDeclaration` | `export` | Public DOM helpers |
 | `getEvidence`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
 | `getParams`, `pushState`, `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |

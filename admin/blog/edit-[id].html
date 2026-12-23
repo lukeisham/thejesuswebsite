@@ -40,6 +40,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 var shell = document.getElementById("admin-shell");
                 AdminLayout.injectSidebar(shell, "blog");
                 AdminLayout.injectTopbar(
@@ -221,6 +222,8 @@
                                 .join(", "),
                         });
 
+                        var aiUses = mountAiUses(metaCard, data.ai_uses);
+
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
                             sidebar,
                             data.mla_sources,
@@ -345,6 +348,7 @@
                                     thumbnailPicker.getValue().image_path ||
                                     null,
                                 blog_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : null,
+                                ai_uses: aiUses.getValue(),
                                 metadata_keywords:
                                     document
                                         .getElementById("blog-keywords")

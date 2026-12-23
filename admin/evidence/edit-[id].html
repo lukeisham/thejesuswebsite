@@ -43,6 +43,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 var shell = document.getElementById("admin-shell");
                 AdminLayout.injectSidebar(shell, "evidence");
                 AdminLayout.injectTopbar(
@@ -345,6 +346,8 @@
                                 .join(", "),
                         });
 
+                        var aiUses = mountAiUses(mapCard, data.ai_uses);
+
                         rightCol.appendChild(mapCard);
 
                         AdminShortcodeHelp.mountFormattingReference(rightCol);
@@ -535,6 +538,7 @@
                                     document
                                         .getElementById("ev-map-loc")
                                         .value.trim() || null,
+                                ai_uses: aiUses.getValue(),
                                 metadata_keywords:
                                     document
                                         .getElementById("ev-keywords")

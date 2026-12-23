@@ -225,6 +225,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 const adminShell = document.querySelector(".admin-shell");
                 AdminLayout.injectSidebar(adminShell, "blog");
                 AdminLayout.injectTopbar(
@@ -363,6 +364,8 @@
                     ]);
                 }
 
+                const aiUses = mountAiUses(document.getElementById("blog-keywords").closest(".admin-form-card"), null);
+
                 function buildPayload(publish) {
                     return {
                         blog_title: titleInput.value.trim(),
@@ -370,6 +373,7 @@
                         blog_content: bodyValue(),
                         blog_thumbnail: thumbnailPicker.getValue().image_path || undefined,
                         blog_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : undefined,
+                        ai_uses: aiUses.getValue(),
                         metadata_keywords:
                             document
                                 .getElementById("blog-keywords")

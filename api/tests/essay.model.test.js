@@ -378,6 +378,7 @@ describe("essay: named-column reads return exactly the expected keys", () => {
     "two_column",
     "doi",
     "author_bio",
+    "ai_uses",
     "abstract",
     "created_at",
     "updated_at",

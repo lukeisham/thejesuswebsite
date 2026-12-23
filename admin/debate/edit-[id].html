@@ -42,6 +42,7 @@
 
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 var shell = document.getElementById("admin-shell");
                 AdminLayout.injectSidebar(shell, "debate");
                 AdminLayout.injectTopbar(
@@ -329,6 +330,8 @@
 
                         AdminShortcodeHelp.mountFormattingReference(sidebar);
 
+                        var aiUses = mountAiUses(metaCard, data.ai_uses);
+
                         var actions = document.createElement("div");
                         actions.className = "admin-form-actions";
                         main.appendChild(actions);
@@ -475,6 +478,7 @@
                                 challenge_id: challengeVal
                                     ? parseInt(challengeVal, 10)
                                     : null,
+                                ai_uses: aiUses.getValue(),
                                 metadata_keywords:
                                     document
                                         .getElementById("response-keywords")

@@ -9,6 +9,7 @@ const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validatePassageFields } = require("../lib/passage-reference");
+const { isAiUses } = require("../lib/ai-uses");
 
 const router = express.Router();
 
@@ -115,6 +116,9 @@ router.post("/", requireAuth, (req, res) => {
       });
     }
     if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
+    if (!isAiUses(req.body.ai_uses)) {
+      return sendValidationError(res, "ai_uses", ERRORS.INVALID_BODY_FIELD);
+    }
     if (!hasValidListKeys(req.body)) {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
     }
@@ -139,6 +143,9 @@ router.put("/:id", requireAuth, (req, res) => {
       });
     }
     if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
+    if (!isAiUses(req.body.ai_uses)) {
+      return sendValidationError(res, "ai_uses", ERRORS.INVALID_BODY_FIELD);
+    }
     if (!hasValidListKeys(req.body)) {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
     }

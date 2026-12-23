@@ -24,6 +24,7 @@ import {
   renderRichText,
 } from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
+import { renderAiDeclaration } from "./utils/ai-declaration.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -342,6 +343,7 @@ async function init() {
   renderBody(data);
   renderFootnotes(data);
   renderBibliography(data);
+  renderAiDeclaration(document.getElementById("essay-content"), data.ai_uses);
   renderCreatedEditedLine(data.created_at, data.updated_at);
 
   applySEO(data);

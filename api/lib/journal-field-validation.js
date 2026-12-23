@@ -14,6 +14,7 @@
 // schema CHECK that changes needs the same change here, or a bad value reaches
 // SQLite and comes back as a generic E-PERSIST-002.
 
+const { isAiUses } = require("./ai-uses");
 const ERRORS = require("./error-codes");
 const { validateBodyField } = require("./rich-text-document");
 
@@ -46,6 +47,7 @@ const HISTORIOGRAPHY_PERIODS = [
 const FLAG = { kind: "flag" };
 const TEXT = { kind: "text" };
 const INT = { kind: "int" };
+const AI_USES = { kind: "aiUses" };
 const RICHTEXT = { kind: "richtext" };
 
 const ESSAY_COLUMNS = {
@@ -62,6 +64,7 @@ const ESSAY_COLUMNS = {
   two_column: FLAG,
   doi: TEXT,
   author_bio: TEXT,
+  ai_uses: AI_USES,
 };
 
 const RESPONSE_COLUMNS = {
@@ -79,6 +82,7 @@ const RESPONSE_COLUMNS = {
   two_column: FLAG,
   doi: TEXT,
   author_bio: TEXT,
+  ai_uses: AI_USES,
 };
 
 // Historiography shares the essay fields but names its thumbnail for
@@ -120,6 +124,8 @@ function checkColumn(field, value, spec, data = {}) {
   switch (spec.kind) {
     case "text":
       return value === null || typeof value === "string" ? null : invalid;
+    case "aiUses":
+      return isAiUses(value) ? null : invalid;
     case "flag":
       return value === 0 || value === 1 ? null : invalid;
     case "int":

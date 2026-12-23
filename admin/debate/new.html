@@ -237,6 +237,7 @@
 
         <script>
             document.addEventListener('DOMContentLoaded', async function () {
+                const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
                 const adminShell = document.querySelector('.admin-shell');
                 AdminLayout.injectSidebar(adminShell, 'debate');
                 AdminLayout.injectTopbar(
@@ -404,6 +405,8 @@
                     return valid;
                 }
 
+                const aiUses = mountAiUses(document.getElementById("response-keywords").closest(".admin-form-card"), null);
+
                 function buildPayload(publish) {
                     var challengeVal = document
                         .getElementById("response-challenge")
@@ -417,6 +420,7 @@
                         challenge_id: challengeVal
                             ? parseInt(challengeVal, 10)
                             : undefined,
+                        ai_uses: aiUses.getValue(),
                         metadata_keywords:
                             document
                                 .getElementById("response-keywords")

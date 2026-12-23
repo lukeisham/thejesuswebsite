@@ -60,6 +60,8 @@ CREATE TABLE evidence (
 
     -- Relationships & Metadata
     metadata_keywords   TEXT,
+    -- Comma-separated keys of api/lib/ai-uses.js; NULL shows no AI declaration.
+    ai_uses             TEXT DEFAULT 'search,spelling,analysis,generation',
 
     -- Publishing & Versioning
     published_draft     INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
@@ -169,6 +171,7 @@ CREATE TABLE responses (
     strength           INTEGER CHECK (strength IS NULL OR strength BETWEEN 1 AND 5),
     response_thumbnail     TEXT,
     response_thumbnail_alt TEXT,
+    ai_uses TEXT,
     created_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
     CHECK (published_draft = 0 OR challenge_id IS NOT NULL)
@@ -192,6 +195,7 @@ CREATE TABLE context_essays (
     abstract         TEXT,
     essay_thumbnail     TEXT,
     essay_thumbnail_alt TEXT,
+    ai_uses TEXT,
     created_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -212,6 +216,7 @@ CREATE TABLE blog_posts (
     landing_page_display INTEGER DEFAULT 0,
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords    TEXT,
+    ai_uses TEXT,
     created_at           DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at           DATETIME DEFAULT CURRENT_TIMESTAMP
 );

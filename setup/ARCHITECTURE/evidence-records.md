@@ -28,6 +28,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
@@ -39,7 +40,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
 | `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminRichTextEditor` | `global` | Admin editor parts |
-| `applyRichTextFields` | `export` | Essay records |
+| `applyRichTextFields`, `isAiUses` | `export` | Essay records |
 | `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
 | `pictures` | `table` | Pictures |
 | `existingAvifPath` | `export` | Uploads and images |

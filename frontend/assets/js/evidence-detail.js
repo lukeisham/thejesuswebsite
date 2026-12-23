@@ -33,6 +33,7 @@ import {
   EXTERNAL_LINK_ICON,
 } from "./utils/rich-text.js";
 import { renderFootnoteSection } from "./utils/footnotes.js";
+import { renderAiDeclaration } from "./utils/ai-declaration.js";
 
 // ─── DOM refs ───────────────────────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -439,6 +440,7 @@ async function init() {
   );
   renderDescription({ ...data, description: cleanDescription }, manuscripts);
   renderSources(data.mla_sources);
+  renderAiDeclaration(document.getElementById("evidence-content"), data.ai_uses, $dates);
   renderDates(data);
   renderIdentifiersPanel(data.identifiers);
 
