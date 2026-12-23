@@ -245,6 +245,46 @@
 }
 
 /* -------------------------------------------------------------------------
+   Finish — record pages. Corners, depth and colour only, so no box changes
+   size. The mini chips share out the spare width of their one row.
+   ------------------------------------------------------------------------- */
+
+.ai-declaration--compact {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+
+    & .ai-declaration__title span {
+        text-decoration-color: var(--border-strong);
+        text-underline-offset: var(--space-xs);
+    }
+
+    & .ai-declaration__chip {
+        transition:
+            color var(--duration-fast) var(--ease-in-out),
+            background-color var(--duration-fast) var(--ease-in-out),
+            border-color var(--duration-fast) var(--ease-in-out);
+
+        &:is(:hover, :focus-visible) {
+            color: var(--accent);
+            background: var(--bg-surface-alt);
+            border-color: var(--accent);
+        }
+    }
+}
+
+@container (min-width: 26rem) {
+    .ai-declaration--mini {
+        & .ai-declaration__item {
+            flex: auto;
+        }
+
+        & .ai-declaration__chip {
+            justify-content: center;
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------
    Print — the declaration is for the screen only
    ------------------------------------------------------------------------- */
 
