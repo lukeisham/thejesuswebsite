@@ -312,7 +312,7 @@ Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timel
 | Right | Print, Copy Contents and Copy URL ghost buttons. Copy Contents and Copy URL show a toast |
 | Sticky | A footer with a centre slot stays at the bottom of the screen (`--z-diagram-footer`). The timeline detail panel, toasts and the cookie banner cover it. Other footers end the page |
 | Phone (`≤767px`) | Two rows on the diagram pages: the copyright with Back to start beside it (a 20px icon in a 44px square, `--touch-target`), then the three page actions. Only Back to start shows (`[data-zoom-step]` buttons hide). A pinch zooms |
-| Print | The centre slot is hidden and the footer is not sticky |
+| Print | The footer does not print (§12.1) |
 | Date line | Essay, response, blog and About pages show an italic `--text-xs` `--text-muted` line directly above the footer: `Created: <date>[, Edited: <date>]`. "Edited" appears only when the update day is later than the creation day |
 
 ### §5.3 Invisible header (SEO & accessibility)

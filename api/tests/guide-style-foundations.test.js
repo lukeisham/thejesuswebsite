@@ -519,3 +519,23 @@ describe(`${GUIDE} §1.7: frontend stylesheets hold no --admin- token`, () => {
     });
   }
 });
+
+describe(`${GUIDE} §5.2: the footer does not print`, () => {
+    // Each file sets `display` on its own element and loads after
+    // navigation.css, so it needs its own print rule.
+    for (const [file, selector] of [
+        ["frontend/assets/css/layout/footer.css", "body > footer:has(.footer__center)"],
+        ["frontend/assets/css/components/sidebar.css", ".sidebar__toggle"],
+    ]) {
+        test(`${file} hides ${selector} in print`, () => {
+            const [, ...printBlocks] = stripped(file).split("@media print");
+            const rule = `${selector} {`;
+            const after = printBlocks.join("").split(rule)[1] ?? "";
+            assert.match(
+                after.split("}")[0],
+                /display:\s*none/,
+                `§5.2: ${file} must hide ${selector} in print (${GUIDE})`,
+            );
+        });
+    }
+});

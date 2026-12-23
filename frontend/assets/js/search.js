@@ -13,6 +13,9 @@ import { showToast } from "./utils/toasts.js";
 
 // ─── DOM refs ────────────────────────────────────────────────────────────────
 
+// evidence/search.html writes these ids. The data-type and data-mode values of
+// its chips go to the search API unchanged (api/routes/search.js).
+
 const $input = document.getElementById("search-input");
 const $results = document.getElementById("search-results");
 const $loading = document.getElementById("loading-state");
@@ -234,12 +237,6 @@ function bindChips($group, apply) {
 
 function initFromUrl() {
   const params = getParams();
-  const q = params.get("q");
-  if (q && $input) {
-    $input.value = q;
-    performSearch(q);
-  }
-
   const initialType = params.get("type");
   if (initialType && $typeChips) {
     const chip = $typeChips.querySelector(`[data-type="${initialType}"]`);
@@ -247,6 +244,13 @@ function initFromUrl() {
       selectChip($typeChips, chip);
       activeType = initialType;
     }
+  }
+
+  // Last, because the request carries the type that is active when it starts.
+  const q = params.get("q");
+  if (q && $input) {
+    $input.value = q;
+    performSearch(q);
   }
 }
 

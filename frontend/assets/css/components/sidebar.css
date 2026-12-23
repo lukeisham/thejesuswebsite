@@ -35,10 +35,22 @@
 }
 
 /* -------------------------------------------------------------------------
-   Backdrop (no longer used — sidebar stacks in flow on mobile and shifts
-   content on desktop; kept for safety in case stale markup references it).
+   Backdrop. Pages still write an empty .sidebar-backdrop. It never shows,
+   because the sidebar stacks in flow on mobile and shifts content on desktop.
    ------------------------------------------------------------------------- */
 
 .sidebar-backdrop {
     display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+/* navigation.css hides the toggle too, but this file loads after it, so the
+   `display: flex` above would win. */
+@media print {
+    .sidebar__toggle {
+        display: none;
+    }
 }

@@ -182,12 +182,11 @@ html:has(.footer__center) {
    Print
    ------------------------------------------------------------------------- */
 
+/* The print rule for the footer is in navigation.css too, but the `display`
+   rules above load after it and win, so it must be repeated here. */
 @media print {
+  body > footer,
   body > footer:has(.footer__center) {
-    position: static;
-  }
-
-  .footer__center {
     display: none;
   }
 }
