@@ -89,4 +89,10 @@ p {
     border-radius: 0;
     background-color: transparent;
   }
+
+  /* In print, 100vh is one whole sheet, so a full-height body adds a blank
+     page. main in layout/navigation.css needs the same reset. */
+  body {
+    min-height: 0;
+  }
 }

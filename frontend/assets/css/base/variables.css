@@ -384,4 +384,7 @@
     --print-hanging-indent: 1.27cm;
     --print-blockquote-indent: 1.27cm;
     --print-space: 12pt;
+    /* A share of the sheet, so it holds for any paper and orientation; the
+       rest is for the map title (pages/maps/maps-responsive.css). */
+    --print-map-max-height: 70vh;
 }

@@ -138,6 +138,8 @@ Blog, challenge and evidence pages print in the same family at article leading, 
 ### §12.4 Page breaks
 
 - `page-break-inside: avoid` on cards, verse blocks, figures and diagram canvases.
+- A printed page has no screen-height minimum, so it never ends in a blank sheet.
+- A map and its title print on one sheet, with the pins on their places.
 - Two utility classes, `.page-break-before` and `.page-break-inside-avoid`, work on any element.
 
 ## §13 Admin Page Layouts

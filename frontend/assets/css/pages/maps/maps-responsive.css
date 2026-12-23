@@ -25,11 +25,30 @@
     overflow: visible;
   }
 
-  .map-image {
-    max-width: 100%;
+  /* The height limit makes a tall picture narrower than the page. The frame
+     and .map-world must shrink with it: the pins are placed in percentages of
+     .map-world. */
+  .map-viewport,
+  .map-world {
+    width: fit-content;
+    margin-inline: auto;
   }
 
+  /* maps-interactions.js drops the zoom before printing; a transition would
+     print the map part of the way there. */
+  .map-world {
+    transition: none;
+  }
+
+  .map-image {
+    width: auto;
+    max-width: 100%;
+    max-height: var(--print-map-max-height);
+  }
+
+  /* A pin is a button, and layout/navigation.css hides buttons in print. */
   .map-pin {
+    display: block;
     background: var(--color-black);
     border-color: var(--color-white);
   }

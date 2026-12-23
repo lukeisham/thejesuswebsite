@@ -259,6 +259,25 @@ export function setupInteractions(container) {
     });
   }
 
+  // ── Print ────────────────────────────────────────────────────────────────
+  // Paper gets the whole map. The controller writes the zoom as an inline
+  // transform, which no print stylesheet can override without !important.
+  let screenTransform = "";
+  const onBeforePrint = () => {
+    if (!worldEl) return;
+    screenTransform = worldEl.style.transform;
+    worldEl.style.transform = "";
+  };
+  const onAfterPrint = () => {
+    if (worldEl) worldEl.style.transform = screenTransform;
+  };
+  window.addEventListener("beforeprint", onBeforePrint);
+  window.addEventListener("afterprint", onAfterPrint);
+  teardowns.push(() => {
+    window.removeEventListener("beforeprint", onBeforePrint);
+    window.removeEventListener("afterprint", onAfterPrint);
+  });
+
   // ── Zoom controls ────────────────────────────────────────────────────────
   // Buttons zoom about the middle of the view; Back to start returns to
   // the opening view. Keys are the controller's, while the focus is in

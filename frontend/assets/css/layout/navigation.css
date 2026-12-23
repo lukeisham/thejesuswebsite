@@ -185,6 +185,12 @@ main {
         display: none;
     }
 
+    /* The screen height on main would add a blank sheet, as for body in
+       base/reset.css. */
+    main {
+        min-height: 0;
+    }
+
     /* Sidebar content shift — when the sidebar is open on desktop, the
        rule above pushes main/footer right via margin-left. Zero it out
        so the printed page uses the full width. */

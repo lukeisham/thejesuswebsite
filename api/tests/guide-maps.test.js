@@ -442,3 +442,26 @@ describe(`${GUIDE} row 12: the editor reads fresh pin counts`, () => {
     assert.ok(!fresh(code("maps-regions.js").replace('"/maps?at=" + Date.now()', '"/maps"')));
   });
 });
+
+describe(`${GUIDE} row 13: a map prints whole, on one sheet, with its pins`, () => {
+  const sheet = "frontend/assets/css/pages/maps/maps-responsive.css";
+  const script = "frontend/assets/js/maps/maps-interactions.js";
+  const needed = [
+    [sheet, /max-height:\s*var\(--print-map-max-height\)/],
+    [sheet, /\.map-viewport,\s*\.map-world\s*\{[^}]*width:\s*fit-content/],
+    [sheet, /\.map-pin\s*\{[^}]*display:\s*block/],
+    [script, /addEventListener\("beforeprint"/],
+    [script, /addEventListener\("afterprint"/],
+  ];
+
+  test("the print rules and the zoom reset are in place", () => {
+    for (const [rel, pattern] of needed) {
+      assert.match(blankComments(read(rel)), pattern, `${GUIDE} row 13: ${rel}:1 lacks ${pattern}.`);
+    }
+  });
+
+  test("a missing height limit is found", () => {
+    const [rel, pattern] = needed[0];
+    assert.doesNotMatch(read(rel).replace("var(--print-map-max-height)", "none"), pattern);
+  });
+});
