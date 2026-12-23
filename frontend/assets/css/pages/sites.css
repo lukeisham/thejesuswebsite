@@ -17,6 +17,11 @@
   display: none;
 }
 
+.site-record__credit {
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
 /* The description and the finds are plain text, so its line breaks carry the paragraphs. */
 .site-record p,
 .site-record dd {

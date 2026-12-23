@@ -55,6 +55,11 @@ describe(GUIDE, () => {
     }
   });
 
+  test("row 7: the photo credit reaches the page", () => {
+    assert.match(model, /p\.credit AS image_credit/, `api/models/site.model.js. Rule: ${GUIDE}, row 7.`);
+    assert.match(page, /showCredit\(site\.image_credit\)/, `frontend/assets/js/site-detail.js. Rule: ${GUIDE}, row 7.`);
+  });
+
   test("row 5: the slug is the segment after urlPattern", () => {
     const { CONTENT_PAGES } = require("../config/content-pages");
     const depth = CONTENT_PAGES.sites.urlPattern.split("/").filter(Boolean).length;

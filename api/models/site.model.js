@@ -32,7 +32,7 @@ const FIND_TYPES = ["manuscripts", "inscriptions", "artefacts", "buildings"];
 const ALL_COLUMNS = ["id", ...WRITABLE_COLUMNS, "created_at", "updated_at"]
   .map((column) => `s.${column}`)
   .join(", ") +
-  ", p.thumb_path AS image_thumb_path, COALESCE(s.image_alt, p.alt) AS image_effective_alt";
+  ", p.thumb_path AS image_thumb_path, COALESCE(s.image_alt, p.alt) AS image_effective_alt, p.credit AS image_credit";
 const FROM = "FROM archaeological_sites s LEFT JOIN pictures p ON p.image_path = s.image";
 
 // One query for every listed site (SQL-9); unpublished identifiers stay hidden.

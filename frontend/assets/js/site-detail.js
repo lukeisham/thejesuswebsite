@@ -48,12 +48,40 @@ export function siteFacts(site) {
   return facts;
 }
 
+/**
+ * The parts of a picture's credit. Parts are divided by " · ", and a part that
+ * ends in an https address is a link with the rest of the part as its text,
+ * which is how a licence asks for its licence and source to be named.
+ *
+ * @param {string|null|undefined} credit - `pictures.credit`, as site.model.js sends it.
+ * @returns {Array<{text: string, href: string|null}>}
+ */
+export function creditParts(credit) {
+  return (credit ?? "").split(" · ").filter(Boolean).map((part) => {
+    const [, text, href] = part.match(/^(.+) (https:\/\/\S+)$/) ?? [];
+    return href ? { text, href: safeHref(href) || null } : { text: part, href: null };
+  });
+}
+
 const byId = (id) => document.getElementById(id);
 
 function show(id) {
   for (const section of ["loading-state", "error-state", "empty-state", "site-content"]) {
     byId(section).hidden = section !== id;
   }
+}
+
+function linkNode({ text, href }) {
+  if (!href) return document.createTextNode(text);
+  return Object.assign(document.createElement("a"), { href, textContent: text });
+}
+
+function showCredit(credit) {
+  const parts = creditParts(credit);
+  byId("site-picture-credit").replaceChildren(
+    ...parts.flatMap((part, i) => (i ? [" · ", linkNode(part)] : [linkNode(part)])),
+  );
+  byId("site-picture-credit").hidden = !parts.length;
 }
 
 function factNodes({ label, items }) {
@@ -86,6 +114,7 @@ function render(site) {
   byId("site-modern-name").hidden = !site.modern_name;
   if (site.image) {
     Object.assign(byId("site-picture"), { src: site.image, alt: site.image_effective_alt || "", hidden: false });
+    showCredit(site.image_credit);
   }
   byId("site-description").replaceChildren(
     Object.assign(document.createElement("p"), { textContent: site.description || "" }),
