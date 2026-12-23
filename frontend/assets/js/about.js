@@ -2,16 +2,35 @@
  * About page enhancement: fetches the deploy-time git-stamped Created/Edited
  * dates for the static about.html file (via getAboutDates in api.js) and renders
  * them via the shared renderCreatedEditedLine util also used by the DB-backed
- * detail pages. Also closes the AI declaration definitions on Escape.
+ * detail pages. Also closes the AI declaration definitions on Escape, and wires the tick
+ * that shows or hides the AI declaration on record pages.
  *
  * @module about
  */
 
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 import { getAboutDates } from "./api.js";
-import { enableDefinitionDismiss } from "./utils/ai-declaration.js";
+import {
+  enableDefinitionDismiss,
+  isAiDeclarationHidden,
+  setAiDeclarationHidden,
+} from "./utils/ai-declaration.js";
+
+function initDeclarationToggle() {
+  const tick = document.getElementById("ai-declaration-show");
+  if (!tick) {
+    console.warn("about.js: no #ai-declaration-show on the page");
+    return;
+  }
+  const sync = () => (tick.checked = !isAiDeclarationHidden());
+  sync();
+  // Back restores this page with the tick as it was left.
+  window.addEventListener("pageshow", sync);
+  tick.addEventListener("change", () => setAiDeclarationHidden(!tick.checked));
+}
 
 async function init() {
+  initDeclarationToggle();
   const list = document.querySelector(".ai-declaration__list");
   if (list) enableDefinitionDismiss(list);
   else console.warn("about.js: no .ai-declaration__list on the page");

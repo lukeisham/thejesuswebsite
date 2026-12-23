@@ -86,3 +86,19 @@ describe(`${GUIDE} row 4: the explainer and the record bar agree`, () => {
     assert.match(read("frontend/assets/css/components/ai-declaration.css"), /@media print \{\s*\.ai-declaration \{\s*display: none;/);
   });
 });
+
+describe(`${GUIDE} row 5: a closed AI declaration comes back`, () => {
+  test("main.js resets the choice on reload", () => {
+    assert.match(read("frontend/assets/js/main.js"), /^\s*resetAiDeclarationOnReload\(\);/m);
+  });
+
+  test("the About page has the tick and no closable bar", () => {
+    const about = read("frontend/about.html");
+    assert.match(about, /id="ai-declaration-show"/);
+    assert.ok(!about.includes("ai-declaration--closable"), `${GUIDE} row 5: the About bar must not close.`);
+  });
+
+  test("the choice is not kept past the tab", () => {
+    assert.ok(!/localStorage\.|document\.cookie/.test(read("frontend/assets/js/utils/ai-declaration.js")));
+  });
+});

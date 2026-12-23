@@ -34,8 +34,8 @@ const CONTAINER_MIN_HEIGHT = 600;
 // Keyed by the slug of the evidence record at the top of each branch. A changed
 // slug loses its heading, with only a console warning.
 const BRANCH_HEADINGS = new Map([
-  ["protoevangelium", "Purpose"],
-  ["the-anointed-one", "Passion"],
+  ["protoevangelium", "Redemptive purpose"],
+  ["the-anointed-one", "Messianic role"],
   ["the-righteous-branch", "Identity"],
   ["the-sceptre-of-judah", "People"],
   ["his-feet-on-the-mount-of-olives", "Place"],

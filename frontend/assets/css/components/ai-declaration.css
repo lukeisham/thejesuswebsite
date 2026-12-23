@@ -1,8 +1,9 @@
 /* ==========================================================================
    AI Declaration
    The bar of AI-use types, each with a definition shown on hover or focus.
-   about.html writes it by hand; utils/ai-declaration.js builds it on record
-   pages and adds .is-dismissed when the reader presses Escape.
+   One size everywhere. about.html writes it by hand, with a tick at the top
+   right; utils/ai-declaration.js builds it on record pages, with a close
+   button there, and adds .is-dismissed when the reader presses Escape.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -11,51 +12,66 @@
 
 .ai-declaration {
     container-type: inline-size;
+    position: relative;
+    max-width: var(--ai-declaration-width);
     margin-block: var(--space-lg);
-    padding: var(--space-md);
+    padding: var(--space-xs);
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
 }
 
 .ai-declaration .ai-declaration__title {
-    margin: 0 0 var(--space-sm);
+    margin: 0 0 calc(var(--space-xs) * 1.5);
     font-family: var(--font-heading);
-    font-size: var(--text-h4);
+    font-size: var(--text-2xs);
 }
 
 .ai-declaration__list {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-sm);
+    flex-flow: row wrap;
+    gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .ai-declaration .ai-declaration__key {
-    margin-top: var(--space-sm);
-    font-size: var(--text-xs);
+    margin: var(--space-xs) 0 0;
+    font-size: var(--text-2xs);
     color: var(--text-muted);
 }
 
 /* -------------------------------------------------------------------------
-   Chips — the dashed border marks "not used", so colour is not the only signal
+   Close button and tick — top right. The button shows on hover or keyboard
+   focus, and always where there is no pointer to hover with. 24px is the
+   smallest target WCAG 2.5.8 allows.
    ------------------------------------------------------------------------- */
 
-.ai-declaration__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-sm);
-    color: var(--accent);
-    background: var(--bg-surface-alt);
-    border: 1px solid var(--accent);
+.ai-declaration__close,
+.ai-declaration__toggle {
+    position: absolute;
+    top: var(--space-xs);
+    right: var(--space-xs);
+}
+
+.ai-declaration__close {
+    display: grid;
+    place-items: center;
+    width: var(--space-lg);
+    height: var(--space-lg);
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
     border-radius: var(--radius-lg);
-    font-size: var(--text-xs);
-    cursor: help;
+    cursor: pointer;
+    opacity: 0;
+    transition:
+        opacity var(--duration-fast) var(--ease-in-out),
+        color var(--duration-fast) var(--ease-in-out),
+        background-color var(--duration-fast) var(--ease-in-out);
 
     & svg {
         width: var(--icon-sm);
@@ -64,8 +80,58 @@
         stroke: currentColor;
         stroke-width: 2;
         stroke-linecap: round;
-        stroke-linejoin: round;
     }
+
+    &:is(:hover, :focus-visible) {
+        color: var(--accent);
+        background: var(--bg-surface-alt);
+    }
+}
+
+.ai-declaration:hover .ai-declaration__close,
+.ai-declaration__close:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .ai-declaration__close {
+        opacity: 1;
+    }
+}
+
+.ai-declaration__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--space-lg);
+    font-size: var(--text-2xs);
+    color: var(--text-muted);
+    cursor: pointer;
+
+    & input {
+        accent-color: var(--accent);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Chips — the dashed border marks "not used", so colour is not the only signal
+   ------------------------------------------------------------------------- */
+
+.ai-declaration__chip {
+    display: flex;
+    align-items: center;
+    min-height: var(--space-lg);
+    padding: 0 var(--space-xs);
+    color: var(--accent);
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-2xs);
+    cursor: help;
+    transition:
+        color var(--duration-fast) var(--ease-in-out),
+        background-color var(--duration-fast) var(--ease-in-out),
+        border-color var(--duration-fast) var(--ease-in-out);
 }
 
 .ai-declaration__chip--unused {
@@ -74,23 +140,23 @@
     border: 1px dashed var(--border-strong);
 }
 
+.ai-declaration__chip:is(:hover, :focus-visible) {
+    color: var(--accent);
+    background: var(--bg-surface-alt);
+    border-color: var(--accent);
+}
+
 /* -------------------------------------------------------------------------
    Definitions — each touches its chip, so the pointer can move onto it
-   (WCAG 1.4.13)
+   (WCAG 1.4.13), and spans the bar, so none opens past an edge
    ------------------------------------------------------------------------- */
-
-.ai-declaration__item {
-    position: relative;
-}
 
 .ai-declaration__definition {
     visibility: hidden;
     position: absolute;
-    top: 100%;
+    right: 0;
     left: 0;
     z-index: var(--z-verse-tooltip);
-    width: max-content;
-    max-width: min(var(--verse-tooltip-width), 100cqi);
     padding: var(--space-sm) var(--space-md);
     color: var(--text-primary);
     background: var(--bg-surface);
@@ -105,10 +171,19 @@
     visibility: visible;
 }
 
-/* Record pages put the colour key and the About link behind the heading. */
+/* Record pages put the colour key and the About link behind the heading. The
+   right margin keeps a long title clear of the close button. */
 .ai-declaration__heading {
     position: relative;
     width: fit-content;
+    margin-right: var(--space-lg);
+
+    & .ai-declaration__definition {
+        top: 100%;
+        right: auto;
+        width: max-content;
+        max-width: min(var(--verse-tooltip-width), 100cqi);
+    }
 
     &:is(:hover, :focus-within) .ai-declaration__definition {
         visibility: visible;
@@ -116,7 +191,8 @@
 
     & span[tabindex] {
         cursor: help;
-        text-decoration: underline dotted;
+        text-decoration: underline dotted var(--border);
+        text-underline-offset: var(--space-xs);
     }
 }
 
@@ -126,161 +202,17 @@
 }
 
 /* -------------------------------------------------------------------------
-   One row where all five chips fit. The last two definitions open leftwards
-   to stay inside the bar. A container query cannot read a custom property.
+   One row — the chips share out the spare width. A container query cannot
+   read a custom property.
    ------------------------------------------------------------------------- */
-
-@container (min-width: 40rem) {
-    .ai-declaration__list {
-        flex-direction: row;
-        justify-content: space-between;
-    }
-
-    .ai-declaration__item:nth-last-child(-n + 2) .ai-declaration__definition {
-        right: 0;
-        left: auto;
-    }
-}
-
-/* -------------------------------------------------------------------------
-   Compact — record pages only; about.html keeps the full size. Two columns
-   on a phone, one row where the five chips fit. 36px chips are the small
-   touch target of the style guide.
-   ------------------------------------------------------------------------- */
-
-.ai-declaration--compact {
-    max-width: var(--ai-declaration-compact-width);
-    padding: var(--space-xs) var(--space-sm);
-
-    & .ai-declaration__title {
-        margin-bottom: calc(var(--space-xs) * 1.5);
-        font-size: var(--text-xs);
-    }
-
-    & .ai-declaration__list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        justify-items: start;
-        gap: var(--space-xs);
-    }
-
-    & .ai-declaration__item:nth-child(even) {
-        justify-self: end;
-    }
-
-    & .ai-declaration__item:nth-child(even) .ai-declaration__definition {
-        right: 0;
-        left: auto;
-    }
-
-    & .ai-declaration__chip {
-        min-height: calc(var(--touch-target) - var(--space-sm));
-        padding: 0 var(--space-xs);
-        font-size: var(--text-2xs);
-    }
-}
-
-@container (min-width: 31rem) {
-    .ai-declaration--compact {
-        & .ai-declaration__list {
-            display: flex;
-            flex-direction: row;
-            justify-content: space-between;
-        }
-
-        & .ai-declaration__item:nth-child(even) .ai-declaration__definition {
-            right: auto;
-            left: 0;
-        }
-
-        & .ai-declaration__item:nth-last-child(-n + 2) .ai-declaration__definition {
-            right: 0;
-            left: auto;
-        }
-    }
-}
-
-/* -------------------------------------------------------------------------
-   Mini — evidence pages only, about a quarter of the full bar. Chips wrap,
-   drop their icons and are 24px high, the smallest target WCAG 2.5.8 allows.
-   Every definition spans the bar, so none opens past an edge. Follows Compact,
-   which it overrides.
-   ------------------------------------------------------------------------- */
-
-.ai-declaration--mini {
-    position: relative;
-    max-width: var(--ai-declaration-mini-width);
-    padding: var(--space-xs);
-
-    & .ai-declaration__title {
-        margin: 0 0 calc(var(--space-xs) * 1.5);
-        font-size: var(--text-2xs);
-    }
-
-    & .ai-declaration__list {
-        display: flex;
-        flex-flow: row wrap;
-        justify-content: flex-start;
-    }
-
-    & .ai-declaration__item {
-        position: static;
-    }
-
-    & .ai-declaration__item .ai-declaration__definition {
-        top: auto;
-        right: 0;
-        left: 0;
-        width: auto;
-    }
-
-    & .ai-declaration__chip {
-        display: flex;
-        min-height: var(--space-lg);
-
-        & svg {
-            display: none;
-        }
-    }
-}
-
-/* -------------------------------------------------------------------------
-   Finish — record pages. Corners, depth and colour only, so no box changes
-   size. The mini chips share out the spare width of their one row.
-   ------------------------------------------------------------------------- */
-
-.ai-declaration--compact {
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-card);
-
-    & .ai-declaration__title span {
-        text-decoration-color: var(--border);
-        text-underline-offset: var(--space-xs);
-    }
-
-    & .ai-declaration__chip {
-        transition:
-            color var(--duration-fast) var(--ease-in-out),
-            background-color var(--duration-fast) var(--ease-in-out),
-            border-color var(--duration-fast) var(--ease-in-out);
-
-        &:is(:hover, :focus-visible) {
-            color: var(--accent);
-            background: var(--bg-surface-alt);
-            border-color: var(--accent);
-        }
-    }
-}
 
 @container (min-width: 26rem) {
-    .ai-declaration--mini {
-        & .ai-declaration__item {
-            flex: auto;
-        }
+    .ai-declaration__item {
+        flex: auto;
+    }
 
-        & .ai-declaration__chip {
-            justify-content: center;
-        }
+    .ai-declaration__chip {
+        justify-content: center;
     }
 }
 

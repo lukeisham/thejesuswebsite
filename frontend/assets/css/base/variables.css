@@ -337,9 +337,8 @@
 
     --verse-tooltip-width: 420px;
 
-    /* The AI declaration on record pages (components/ai-declaration.css). */
-    --ai-declaration-compact-width: 34rem;
-    --ai-declaration-mini-width: 27rem;
+    /* The AI declaration (components/ai-declaration.css). */
+    --ai-declaration-width: 27rem;
     --verse-tooltip-max-height: 60vh;
     --z-verse-tooltip: 70;
 

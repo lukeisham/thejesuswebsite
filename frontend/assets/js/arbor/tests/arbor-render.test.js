@@ -389,7 +389,7 @@ describe("arbor-render: branch headings", function () {
 
     const headings = diagram.children.filter((el) => el.className === "arbor-branch-heading");
     assert.equal(headings.length, 1);
-    assert.equal(headings[0].children[0].text, "Purpose");
+    assert.equal(headings[0].children[0].text, "Redemptive purpose");
     assert.deepEqual({ ...headings[0].style }, { left: "500px", top: "270px" });
     assert.equal(console.warn.mock.callCount(), 1, "the four absent slugs are reported");
   });

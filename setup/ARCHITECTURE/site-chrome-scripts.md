@@ -22,7 +22,7 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `initSidebar`, `initHamburger` | export | Public routing |
-| `initLazyLoad`, `showToast` | export | Public DOM helpers |
+| `initLazyLoad`, `showToast`, `resetAiDeclarationOnReload` | export | Public DOM helpers |
 | `recordPageView`, `getSiteSettings`, `get`, `set` | export | Public data access |
 | `initEsvLinkGuard`, `initEsvVerseTooltip` | export | ESV verses |
 

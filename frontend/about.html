@@ -147,12 +147,13 @@
                          the AI assistance paragraph above, so change both together. -->
                     <div class="ai-declaration" id="ai-declaration">
                         <h3 class="ai-declaration__title" id="ai-declaration-title">AI declaration</h3>
+                        <label class="ai-declaration__toggle">
+                            <input type="checkbox" id="ai-declaration-show" checked />
+                            Show on other pages
+                        </label>
                         <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title">
                             <li class="ai-declaration__item">
                                 <span class="ai-declaration__chip ai-declaration__chip--unused" tabindex="0" aria-describedby="ai-def-brainstorming">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="M9 18h6M10 21h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7z" />
-                                    </svg>
                                     Brainstorming
                                 </span>
                                 <span class="ai-declaration__definition" id="ai-def-brainstorming" role="tooltip">
@@ -162,9 +163,6 @@
                             </li>
                             <li class="ai-declaration__item">
                                 <span class="ai-declaration__chip" tabindex="0" aria-describedby="ai-def-search">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <use href="/assets/images/feather-sprite.svg#icon-search"></use>
-                                    </svg>
                                     Search
                                 </span>
                                 <span class="ai-declaration__definition" id="ai-def-search" role="tooltip">
@@ -174,9 +172,6 @@
                             </li>
                             <li class="ai-declaration__item">
                                 <span class="ai-declaration__chip" tabindex="0" aria-describedby="ai-def-analysis">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="M4 4v16h16M9 16v-5M13 16V7M17 16v-8" />
-                                    </svg>
                                     Analysis
                                 </span>
                                 <span class="ai-declaration__definition" id="ai-def-analysis" role="tooltip">
@@ -186,9 +181,6 @@
                             </li>
                             <li class="ai-declaration__item">
                                 <span class="ai-declaration__chip ai-declaration__chip--unused" tabindex="0" aria-describedby="ai-def-generation">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4M5 3v5M2.5 5.5h5" />
-                                    </svg>
                                     Generation
                                 </span>
                                 <span class="ai-declaration__definition" id="ai-def-generation" role="tooltip">
@@ -198,9 +190,6 @@
                             </li>
                             <li class="ai-declaration__item">
                                 <span class="ai-declaration__chip" tabindex="0" aria-describedby="ai-def-spelling">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="M3 15 8 4l5 11M5 11h6M12 18l3 3 6-7" />
-                                    </svg>
                                     Spelling &amp; grammar
                                 </span>
                                 <span class="ai-declaration__definition" id="ai-def-spelling" role="tooltip">
