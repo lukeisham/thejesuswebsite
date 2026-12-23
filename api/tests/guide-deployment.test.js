@@ -794,3 +794,29 @@ describe(`${GUIDE} row 29: every workflow declares its token permissions`, () =>
     });
   });
 }
+
+// ── Row 38: the MCP listing workflow starts by hand and runs a checked release ──
+
+const PUBLISH_WORKFLOW = ".github/workflows/publish-mcp-listing.yml";
+
+/** Each way the workflow breaks row 38, as a message; empty when it holds. */
+const publishWorkflowBreaks = (text) => [
+  !/^on:\n  workflow_dispatch: \{\}\n\n/m.test(text) && "on: holds more than workflow_dispatch",
+  !text.includes("mcp-publisher login github-oidc") && "the sign-in is not login github-oidc",
+  /secrets\./.test(text) && "the workflow reads a secret",
+  !/MCP_PUBLISHER_VERSION: v\d+\.\d+\.\d+\n/.test(text) && "MCP_PUBLISHER_VERSION is not a pinned release",
+  !/MCP_PUBLISHER_SHA256: [0-9a-f]{64}\n/.test(text) && "MCP_PUBLISHER_SHA256 is not a SHA-256 hash",
+  !text.includes("| sha256sum --check") && "the download is not checked against the hash",
+].filter(Boolean);
+
+describe(`${GUIDE} row 38: the MCP listing workflow`, () => {
+  test(`${PUBLISH_WORKFLOW} starts by hand and runs the pinned, checked release`, () => {
+    const breaks = publishWorkflowBreaks(read(PUBLISH_WORKFLOW));
+    assert.deepEqual(breaks, [], `${PUBLISH_WORKFLOW}: ${breaks.join("; ")}. Rule: ${GUIDE}, row 38.`);
+  });
+
+  test("a workflow that also runs on push is reported", () => {
+    const text = read(PUBLISH_WORKFLOW).replace("  workflow_dispatch: {}\n", "  workflow_dispatch: {}\n  push:\n    branches: [main]\n");
+    assert.deepEqual(publishWorkflowBreaks(text), ["on: holds more than workflow_dispatch"]);
+  });
+});

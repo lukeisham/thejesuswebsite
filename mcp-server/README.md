@@ -75,16 +75,19 @@ check the URL, so `server.json` must name the live endpoint before each publish.
 
 ### 3.2 Publish to the MCP Registry
 
-Run these from this folder, with `server.json` as it is on `main`. Raise `version` in both
-`server.json` and `package.json` before each new publish, because the registry refuses a version
-it already holds.
+Raise `version` in both `server.json` and `package.json` before each new publish, because the
+registry refuses a version it already holds. Then publish from `main` in one of two ways.
 
-| Step | Command |
+| Way | Steps |
 |---|---|
-| Install the publisher (macOS) | `brew install mcp-publisher` |
-| Sign in through GitHub's device page | `mcp-publisher login github` |
-| Publish | `mcp-publisher publish` |
-| Check the listing | `curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lukeisham/thejesuswebsite"` |
+| GitHub Actions (no sign-in) | On GitHub, open **Actions**, choose **Publish MCP listing**, then **Run workflow** on `main` |
+| From a Mac | In this folder: `brew install mcp-publisher`, `mcp-publisher login github` (approve the code on GitHub's device page), `mcp-publisher publish` |
+
+Check the listing afterwards:
+
+```bash
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lukeisham/thejesuswebsite"
+```
 
 ## 4. Prerequisites
 
