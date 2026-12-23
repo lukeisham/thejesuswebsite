@@ -242,6 +242,29 @@ describe("generatePage", () => {
     assert.equal(JSON.parse(block).headline, title);
   });
 
+  test("names the publisher, and writes it with the breadcrumb list in a kept block", () => {
+    seedEvidence({ slug: "test-item", title: "Test Item" });
+
+    const output = fs.readFileSync(generatePage("evidence", "test-item").path, "utf8");
+    const [record, kept] = [...output.matchAll(/<script type="application\/ld\+json"( data-seo-keep)?>([\s\S]*?)<\/script>/g)];
+    const graph = JSON.parse(kept[2])["@graph"];
+    const publisher = graph.find((node) => node["@type"] === "Person");
+    const trail = graph.find((node) => node["@type"] === "BreadcrumbList").itemListElement;
+
+    assert.equal(record[1], undefined);
+    assert.equal(kept[1], " data-seo-keep");
+    assert.equal(JSON.parse(record[2]).publisher["@id"], publisher["@id"]);
+    assert.equal(publisher.name, "Luke Isham");
+    assert.deepEqual(
+      trail.map((crumb) => [crumb.position, crumb.name, crumb.item]),
+      [
+        [1, "Home", "https://thejesuswebsite.org/"],
+        [2, "Evidence", "https://thejesuswebsite.org/evidence/"],
+        [3, "Test Item", "https://thejesuswebsite.org/evidence/test-item"],
+      ],
+    );
+  });
+
   test("a title that holds replacement patterns is written as it is", () => {
     const title = "Cost $& and $' and $` and $$";
     seedEvidence({ slug: "dollars", title });

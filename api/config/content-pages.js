@@ -44,9 +44,24 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
  * @property {string} [extraWhere] - SQL appended to the row query; a literal, never user input (SQL-4)
  * @property {string} [preloadImageColumn] - Column of the page's primary picture, preloaded in the head. The
  *   row also needs image_width and image_display_path, and the page script must draw the same srcset
+ * @property {BreadcrumbTrail|null} breadcrumbTrail - The crumbs between Home and the record that the page
+ *   shows, or a function of the row that returns them; null when the page shows no trail. The generator
+ *   writes them as the page's BreadcrumbList, so they must match the template or page script
+ *   (setup/ARCHITECTURE/publishing.md row 16)
+ */
+
+/**
+ * @typedef {Array<{name: string, path: string}> | ((row: Object) => Array<{name: string, path: string}>)} BreadcrumbTrail
  */
 
 const RESERVED_SLUGS = ["index", "[slug]"];
+
+// The list page that holds each kind of witness, as LISTS in
+// frontend/assets/js/witness-detail.js draws it in the trail.
+const WITNESS_LISTS = {
+  internal: { name: "Internal Witnesses", path: "/resources/internal-witnesses.html" },
+  external: { name: "External Witnesses", path: "/resources/external-witnesses.html" },
+};
 
 /** @type {Record<string, ContentPageConfig>} */
 const CONTENT_PAGES = {
@@ -64,6 +79,7 @@ const CONTENT_PAGES = {
     preloadImageColumn: "image",
     sectionLabel: "Evidence",
     jsonLdType: "CreativeWork",
+    breadcrumbTrail: [{ name: "Evidence", path: "/evidence/" }],
     dateColumn: "created_at",
     bodyFields: [{ field: "description", plainColumn: "description_plain" }],
   },
@@ -80,6 +96,10 @@ const CONTENT_PAGES = {
     imageColumn: "image",
     sectionLabel: "Archaeological Sites",
     jsonLdType: "Place",
+    breadcrumbTrail: [
+      { name: "Resources", path: "/resources/" },
+      { name: "Sites", path: "/resources/sites.html" },
+    ],
     dateColumn: null,
     bodyFields: [],
   },
@@ -96,6 +116,10 @@ const CONTENT_PAGES = {
     imageColumn: "image",
     sectionLabel: "Witnesses",
     jsonLdType: "CreativeWork",
+    breadcrumbTrail: (row) => [
+      { name: "Resources", path: "/resources/" },
+      WITNESS_LISTS[row.witness_type],
+    ],
     dateColumn: null,
     bodyFields: [{ field: "description", plainColumn: "description_plain" }],
   },
@@ -112,6 +136,7 @@ const CONTENT_PAGES = {
     imageColumn: "essay_thumbnail",
     sectionLabel: "Contextual Essays",
     jsonLdType: "ScholarlyArticle",
+    breadcrumbTrail: [{ name: "Contextual Essays", path: "/contextual-essays/" }],
     dateColumn: "created_at",
     bodyFields: [{ field: "essay_content", plainColumn: "essay_content_plain" }],
   },
@@ -128,6 +153,10 @@ const CONTENT_PAGES = {
     imageColumn: "response_thumbnail",
     sectionLabel: "Response",
     jsonLdType: "ScholarlyArticle",
+    breadcrumbTrail: [
+      { name: "Debate", path: "/debate/" },
+      { name: "Responses", path: "/debate/responses/" },
+    ],
     dateColumn: "created_at",
     bodyFields: [{ field: "response_content", plainColumn: "response_content_plain" }],
   },
@@ -149,6 +178,7 @@ const CONTENT_PAGES = {
     imageColumn: "historiography_thumbnail",
     sectionLabel: "Historiography",
     jsonLdType: "ScholarlyArticle",
+    breadcrumbTrail: [{ name: "Historiography", path: "/debate/historiography/" }],
     dateColumn: "created_at",
     bodyFields: [{ field: "essay_content", plainColumn: "essay_content_plain" }],
   },
@@ -170,6 +200,7 @@ const CONTENT_PAGES = {
     imageColumn: "blog_thumbnail",
     sectionLabel: "Blog",
     jsonLdType: "BlogPosting",
+    breadcrumbTrail: [{ name: "News & Blog", path: "/news-and-blog/" }],
     dateColumn: "created_at",
     bodyFields: [{ field: "blog_content", plainColumn: "blog_content_plain" }],
   },
@@ -191,6 +222,7 @@ const CONTENT_PAGES = {
     imageColumn: "news_article_thumbnail",
     sectionLabel: "News",
     jsonLdType: "NewsArticle",
+    breadcrumbTrail: null,
     dateColumn: null,
     bodyFields: [],
   },
@@ -208,6 +240,7 @@ const CONTENT_PAGES = {
     imageColumn: null,
     sectionLabel: "Collections",
     jsonLdType: "CollectionPage",
+    breadcrumbTrail: [],
     dateColumn: "created_at",
     bodyFields: [{ field: "description", plainColumn: "description_plain" }],
   },
@@ -229,6 +262,10 @@ const CONTENT_PAGES = {
     imageColumn: "challenge_picture",
     sectionLabel: "Popular Challenge",
     jsonLdType: "Article",
+    breadcrumbTrail: [
+      { name: "Debate", path: "/debate/" },
+      { name: "Popular Challenges", path: "/debate/popular-challenges.html" },
+    ],
     dateColumn: null,
     // Both challenge types share one table.
     extraWhere: "AND academic_popular = 'popular'",
@@ -252,6 +289,10 @@ const CONTENT_PAGES = {
     imageColumn: "challenge_picture",
     sectionLabel: "Academic Challenge",
     jsonLdType: "Article",
+    breadcrumbTrail: [
+      { name: "Debate", path: "/debate/" },
+      { name: "Academic Challenges", path: "/debate/academic-challenges.html" },
+    ],
     dateColumn: null,
     extraWhere: "AND academic_popular = 'academic'",
     bodyFields: [{ field: "challenge_body", plainColumn: "challenge_body_plain" }, { field: "challenge_summary", plainColumn: "challenge_summary_plain" }],

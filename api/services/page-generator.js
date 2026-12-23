@@ -36,6 +36,24 @@ function absoluteAddress(address) {
     : address;
 }
 
+// The person who publishes the site, as the About page presents him. The
+// homepage's WebSite block in frontend/index.html names the same @id, so search
+// engines and AI tools join each record to one publisher
+// (setup/ARCHITECTURE/publishing.md row 17).
+const PUBLISHER = {
+  "@type": "Person",
+  "@id": `${BASE_URL}/about.html#luke-isham`,
+  name: "Luke Isham",
+  url: `${BASE_URL}/about.html`,
+  jobTitle: "Pastor",
+  worksFor: {
+    "@type": "Organization",
+    name: "Balaclava Presbyterian Church",
+    url: "https://www.balaclavapc.org",
+  },
+  sameAs: ["https://github.com/lukeisham", "https://twitter.com/lukeisham"],
+};
+
 // Must equal the `sizes` of the primary picture in
 // frontend/assets/js/evidence-detail.js, or the browser can preload one file and
 // then fetch another (api/tests/guide-publishing.test.js).
@@ -118,6 +136,44 @@ function metaDescription(config, row) {
 }
 
 /**
+ * JSON for a <script> block. escapeHTML() cannot be used inside a script, and
+ * JSON.stringify leaves `<` as it is, so a title with `</script>` would end the
+ * block. \u003c is the same character to a JSON reader (HTML-6).
+ *
+ * @param {Object} data
+ * @returns {string}
+ */
+function scriptJson(data) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/**
+ * The page's BreadcrumbList: Home, the crumbs the config names, then the
+ * record. Null when the page shows no trail, because the list must match
+ * the trail a reader sees.
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @param {string} title
+ * @param {string} canonicalUrl
+ * @returns {Object|null}
+ */
+function breadcrumbList(config, row, title, canonicalUrl) {
+  const trail = config.breadcrumbTrail;
+  if (!trail) return null;
+  const middle = typeof trail === "function" ? trail(row) : trail;
+  const crumbs = [
+    { name: "Home", item: `${BASE_URL}/` },
+    ...middle.map((crumb) => ({ name: crumb.name, item: `${BASE_URL}${crumb.path}` })),
+    { name: title, item: canonicalUrl },
+  ];
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+  };
+}
+
+/**
  * Build the complete <head> SEO replacement block for a content item.
  * This replaces the <!-- SEO --> placeholder in the template.
  *
@@ -197,11 +253,14 @@ function renderSeoBlock(config, row) {
   ) {
     jsonLd.author = { "@type": "Person", name: "Luke Isham" };
   }
-  // escapeHTML() cannot be used inside a script, and JSON.stringify leaves `<` as
-  // it is, so a title with `</script>` would end the block. \u003c is the same
-  // character to a JSON reader (HTML-6).
-  const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
-  html += `  <script type="application/ld+json">\n  ${jsonLdText}\n  </script>\n`;
+  jsonLd.publisher = { "@id": PUBLISHER["@id"] };
+  html += `  <script type="application/ld+json">\n  ${scriptJson(jsonLd)}\n  </script>\n`;
+
+  // A second block, which setSEO() in frontend/assets/js/seo.js leaves in
+  // place when the page script replaces the record block above: the record
+  // block's publisher @id points into it.
+  const graph = [PUBLISHER, breadcrumbList(config, row, title, canonicalUrl)].filter(Boolean);
+  html += `  <script type="application/ld+json" data-seo-keep>\n  ${scriptJson({ "@context": "https://schema.org", "@graph": graph })}\n  </script>\n`;
 
   return html;
 }

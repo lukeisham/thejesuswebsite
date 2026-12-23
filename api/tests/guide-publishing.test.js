@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12, 14 and 15).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12 and 14 to 17).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -342,6 +342,73 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
     test("the scan rejects a run date and an unconditional <lastmod>", () => {
       assert.ok(!datesHonest(read(SITEMAP) + "\nconst today = new Date().toISOString();"));
       assert.ok(!datesHonest(read(SITEMAP).replace("if (url.lastmod) {", "{")));
+    });
+  });
+}
+
+// ── Structured data ─────────────────────────────────────────────────────────
+{
+  const { escapeHTML } = require("../lib/escape-html");
+  const SEO = "frontend/assets/js/seo.js";
+  const HOME = "frontend/index.html";
+
+  /** The text of a template and of the page scripts it loads, without the shared main.js. */
+  const pageText = (templatePath) => {
+    const html = readTemplate(templatePath);
+    const scripts = [...html.matchAll(/src="\/assets\/js\/([\w-]+\.js)"/g)].map((m) => m[1]).filter((file) => file !== "main.js");
+    return [html, ...scripts.map((file) => read(`frontend/assets/js/${file}`))].join("\n");
+  };
+
+  /** The crumbs a config names, for every kind of row its trail reads. */
+  const crumbsOf = (page) => {
+    const trail = page.breadcrumbTrail;
+    if (typeof trail !== "function") return trail;
+    return ["internal", "external"].flatMap((witnessType) => trail({ witness_type: witnessType }));
+  };
+
+  /** Row 16: crumbs that the page's own trail does not draw, as "name (path)". */
+  function undrawnCrumbs(crumbs, text) {
+    return crumbs
+      .filter((crumb) => !crumb || !text.includes(crumb.path) || !(text.includes(crumb.name) || text.includes(escapeHTML(crumb.name))))
+      .map((crumb) => (crumb ? `${crumb.name} (${crumb.path})` : "a missing crumb"));
+  }
+
+  /** Row 17: the record names the kept publisher, seo.js keeps it, and the homepage names the same @id. */
+  function onePublisher(generatorText, seoText, homeText) {
+    const id = generatorText.match(/"@id": `\$\{BASE_URL\}(\/about\.html#[\w-]+)`/)?.[1];
+    return (
+      Boolean(id) &&
+      generatorText.includes('jsonLd.publisher = { "@id": PUBLISHER["@id"] };') &&
+      generatorText.includes('<script type="application/ld+json" data-seo-keep>') &&
+      seoText.includes(':not([data-seo-keep])') &&
+      homeText.includes(`"@id": "https://thejesuswebsite.org${id}"`)
+    );
+  }
+
+  describe(`${GUIDE} rows 16 and 17: structured data`, () => {
+    for (const [type, page] of Object.entries(CONTENT_PAGES)) {
+      test(`row 16: the ${type} breadcrumb list matches the trail its page draws`, () => {
+        const text = pageText(page.templatePath);
+        if (page.breadcrumbTrail === null) {
+          assert.ok(!text.includes("breadcrumb-item"), `${page.templatePath} draws a trail, but its breadcrumbTrail is null. Rule: ${GUIDE}, row 16.`);
+          return;
+        }
+        assert.deepEqual(undrawnCrumbs(crumbsOf(page), text), [], `api/config/content-pages.js names crumbs that the ${type} page does not draw. Rule: ${GUIDE}, row 16.`);
+      });
+    }
+
+    test("row 17: records and the homepage name one publisher, and seo.js keeps its block", () => {
+      assert.ok(onePublisher(read(GENERATOR), read(SEO), read(HOME)), `${GENERATOR}, ${SEO} and ${HOME} no longer agree on the kept publisher block. Rule: ${GUIDE}, row 17.`);
+    });
+
+    test("each scan can fail", () => {
+      assert.deepEqual(undrawnCrumbs([{ name: "Debate", path: "/debate/" }], 'href="/debate/">Debates'), []);
+      assert.deepEqual(undrawnCrumbs([{ name: "Sites", path: "/resources/sites.html" }], "Sites"), ["Sites (/resources/sites.html)"]);
+      assert.deepEqual(undrawnCrumbs([undefined], ""), ["a missing crumb"]);
+      const [generatorText, seoText, homeText] = [read(GENERATOR), read(SEO), read(HOME)];
+      assert.ok(!onePublisher(generatorText, seoText.replace(":not([data-seo-keep])", ""), homeText));
+      assert.ok(!onePublisher(generatorText, seoText, homeText.replace("about.html#luke-isham", "about.html#someone")));
+      assert.ok(!onePublisher(generatorText.replace(' data-seo-keep>', '>'), seoText, homeText));
     });
   });
 }

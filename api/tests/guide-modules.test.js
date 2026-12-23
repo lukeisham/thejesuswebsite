@@ -751,6 +751,9 @@ const FOOTPRINT_EXCEPTIONS = {
   "api/scripts/map-places/map-areas.js host pleiades.stoa.org": "a gazetteer link kept with each area, never requested",
   "frontend/assets/js/utils/storage.js storage __storage_test__": "a probe key, removed as soon as it is written",
   "api/scripts/run-lighthouse.js file warm-up.json": "a report in a temporary folder that the same run removes",
+  "api/services/page-generator.js host github.com": "a profile address in the publisher's structured data, never requested",
+  "api/services/page-generator.js host twitter.com": "a profile address in the publisher's structured data, never requested",
+  "api/services/page-generator.js host www.balaclavapc.org": "the publisher's church in his structured data, never requested",
 };
 
 /** The text of one file without its comments, so that a name in a comment is not a use. */

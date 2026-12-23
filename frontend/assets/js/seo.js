@@ -1,7 +1,8 @@
 /**
  * SEO helper: updates <title>, meta tags, OG tags, and JSON-LD script blocks.
  *
- * Called on every page load and client-side navigation.
+ * The detail page scripts call setSEO() once their API read returns
+ * (setup/ARCHITECTURE/site-chrome-scripts.md).
  *
  * @module seo
  */
@@ -80,13 +81,17 @@ function setMetaProperty(property, content) {
 }
 
 /**
- * Inject or replace JSON-LD structured data scripts into the <head>.
+ * Replace the page's JSON-LD with these objects. A block marked
+ * `data-seo-keep` stays: api/services/page-generator.js writes the publisher
+ * and the breadcrumb trail there, and the record block it writes points to
+ * that publisher (setup/ARCHITECTURE/publishing.md row 17).
  *
  * @param {Object|Object[]} data - One or more JSON-LD objects.
  */
 function injectJsonLd(data) {
-  // Remove previous JSON-LD scripts
-  document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => s.remove());
+  document
+    .querySelectorAll('script[type="application/ld+json"]:not([data-seo-keep])')
+    .forEach((s) => s.remove());
 
   const items = Array.isArray(data) ? data : [data];
 
