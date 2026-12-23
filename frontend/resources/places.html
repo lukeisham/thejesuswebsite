@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Places — Resources — The Jesus Website</title>
-  <meta name="description" content="Places and the names written on the maps, with their maps and Pleiades numbers." />
+  <meta name="description" content="Places with a record of their own, with their verses, maps and Pleiades numbers." />
 
   <link rel="icon" href="/assets/images/favicon-64.png" type="image/png" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -65,20 +65,12 @@
     <div class="container">
       <section class="resources-header places-header">
         <h2 id="resources-title">Places</h2>
-        <p>Places with a record of their own, and every name written on the maps. For Bible and 1st-century names, see <a href="/resources/map-labels.html">Map Labels</a>.</p>
+        <p>Places with a record of their own, and the maps that mark them. For every name written on the maps, see <a href="/resources/map-labels.html">Map Labels</a>.</p>
       </section>
 
-      <form class="places-filter" id="places-filter" aria-label="Filter places and map labels">
+      <form class="places-filter" id="places-filter" aria-label="Filter places">
         <span class="places-filter__phrase">
-          <label for="places-kind">Show me</label>
-          <select class="places-filter__control" id="places-kind" name="kind">
-            <option value="">places and map labels</option>
-            <option value="place">places</option>
-            <option value="label">map labels</option>
-          </select>
-        </span>
-        <span class="places-filter__phrase">
-          <label for="places-map">on<span class="sr-only"> the map</span></label>
+          <label for="places-map">Show me places on<span class="sr-only"> the map</span></label>
           <select class="places-filter__control" id="places-map" name="map">
             <option value="">any map or none</option>
             <option value="roman-empire">the Roman Empire</option>
@@ -103,11 +95,10 @@
 
       <div class="places-table-wrap" id="places-table-wrap" hidden>
         <table class="places-table">
-          <caption class="sr-only">Places and map labels, their types, verses, Pleiades numbers and maps</caption>
+          <caption class="sr-only">Places, their verses, Pleiades numbers and maps</caption>
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Type</th>
+              <th scope="col">Place</th>
               <th scope="col">Verse</th>
               <th scope="col">Pleiades number</th>
               <th scope="col">Map</th>
@@ -121,15 +112,15 @@
         <svg viewBox="0 0 24 24" class="loading__spinner" width="24" height="24" aria-hidden="true">
           <use href="/assets/images/feather-sprite.svg#icon-loader"></use>
         </svg>
-        <span class="loading__text">Loading places and map labels…</span>
+        <span class="loading__text">Loading places…</span>
       </div>
 
       <div class="empty-state" id="empty-state" role="status" hidden>
-        <p class="empty-state__message">No results listed yet.</p>
+        <p class="empty-state__message">No places listed yet.</p>
       </div>
 
       <div class="error-state" id="error-state" role="alert" hidden>
-        <p class="error-state__message">Failed to load places and map labels.</p>
+        <p class="error-state__message">Failed to load places.</p>
         <button class="btn btn--secondary" id="retry-load">Try again</button>
       </div>
     </div>

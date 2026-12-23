@@ -9,7 +9,6 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
 | Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
-| Map label rows with `popular_name`, `pleiades_number` and `map_keys` | `service` | Public data access |
 | Scrolling to `scroll-sentinel`, the `retry-load` button and the Places filters | `user action` | Visitor |
 
 ## 2. Exposes
@@ -25,7 +24,6 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | :-- | :-- | :-- |
 | `enableDefinitionDismiss`, `isAiDeclarationHidden`, `setAiDeclarationHidden` | `export` | Public DOM helpers |
 | `getResources` | `export` | Public data access |
-| `getMapLabels` | `export` | Public data access |
 | `getAboutDates` | `export` | Public data access |
 | `getParams` | `export` | Public routing |
 | `html`, `raw`, `showToast`, `delegate`, `safeHref` | `export` | Public DOM helpers |
@@ -41,7 +39,7 @@ Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Each page that loads `resources.js` has every element id that the script looks up; `frontend/resources/places.html` loads `frontend/assets/js/places.js`, which lists published place records and map labels together; its element ids are row 4 of the Map labels guide | Resource records | A part of the list page stays empty or hidden |
+| 1 | Each page that loads `resources.js` has every element id that the script looks up; `frontend/resources/places.html` loads `frontend/assets/js/places.js`, which lists published place records only and links to the Map Labels page, which links back; its element ids are row 4 of the Map labels guide | Resource records | A part of the list page stays empty or hidden |
 | 2 | Each list key has one page in `frontend/resources/`, named for the key, with the key in `data-category` on its body. `places.html` loads `places.js`, as `manuscripts.html` loads `manuscripts.js` (row 4) | Resource records | A list page shows no resources |
 | 3 | `VALID_LIST_KEYS` and `LIST_KEY_LABELS` in `resources.js` hold the same keys as each other, and those keys are `VALID_LIST_KEYS` in `api/models/resource.model.js` and the `list_key` CHECK minus the legacy `manuscripts` key. That one difference is deliberate: the Manuscripts page is derived, not a manual list | Resource records, Database | A list that the admin fills shows as empty, or its title shows the raw key |
 | 4 | `frontend/resources/manuscripts.html` is the one resource page not rendered by `resources.js`: it loads `frontend/assets/js/manuscripts.js`, holds every element id that script looks up, and its entries carry manuscript entry anchors | Resource records | A manuscript mention lands on a page with no entry to scroll to |

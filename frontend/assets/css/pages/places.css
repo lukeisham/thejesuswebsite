@@ -134,11 +134,6 @@ select.places-filter__control {
   color: var(--link-hover);
 }
 
-/* "Map label" reads as one term. */
-.places-type {
-  white-space: nowrap;
-}
-
 .places-map-list {
   display: flex;
   flex-wrap: wrap;
