@@ -28,8 +28,9 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-site-chrome-scripts.test.js` covers row 1 by text scan.
+Guide test: `api/tests/guide-site-chrome-scripts.test.js` covers rows 1 and 2 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `cookies.js` applies the classes `cookie-consent`, `cookie-consent__text`, `cookie-consent__actions`, `cookie-consent__accept` and `cookie-consent__decline`, and `frontend/assets/css/components/cookie-consent.css` defines each of them | Public components | The consent banner shows with no layout, or its buttons have no style |
+| 2 | `frontend/news-and-blog/news/index.html` loads the cookie banner entry script before its other module scripts. Why: module scripts run in page order, and the banner text is the largest item on a first visit | News and blog pages | The banner draws late and the page fails its load budget |

@@ -264,6 +264,7 @@
         "frontend/assets/js/main.js",
         "frontend/assets/js/footer.js",
         "frontend/assets/js/cookies.js",
+        "frontend/assets/js/cookie-banner.js",
         "frontend/assets/js/donation.js",
         "frontend/assets/js/seo.js",
         "frontend/assets/js/utils/site-meta.js"

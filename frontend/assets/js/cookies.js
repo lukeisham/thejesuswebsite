@@ -39,6 +39,9 @@ function markSeenThisSession() {
 export function showConsentBanner() {
   if (getConsent() !== null) return;
   if (hasSeenThisSession()) return;
+  // cookie-banner.js and main.js both call this, and without session storage
+  // nothing above stops the second call.
+  if (document.querySelector('.cookie-consent')) return;
 
   markSeenThisSession();
 

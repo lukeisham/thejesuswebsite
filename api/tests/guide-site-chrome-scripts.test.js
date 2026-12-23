@@ -68,3 +68,11 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.ok(!rowOneHolds(jsText, withoutAccept), "The check accepted a stylesheet with no cookie-consent__accept selector.");
   });
 });
+
+describe(`${GUIDE} row 2: the news list draws the banner early`, () => {
+  test("cookie-banner.js is the first module script of the news list", () => {
+    const page = "frontend/news-and-blog/news/index.html";
+    const first = read(page).match(/<script type="module" src="([^"]+)"/);
+    assert.equal(first?.[1], "/assets/js/cookie-banner.js", `${GUIDE} row 2: ${page} does not load cookie-banner.js first.`);
+  });
+});
