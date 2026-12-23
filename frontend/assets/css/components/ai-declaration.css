@@ -1,8 +1,8 @@
 /* ==========================================================================
    AI Declaration
    The bar of AI-use types, each with a definition shown on hover or focus.
-   One size everywhere. about.html writes it by hand, with a tick at the top
-   right; utils/ai-declaration.js builds it on record pages, with a close
+   One size everywhere. about.html writes it by hand, with a switch at the
+   top right; utils/ai-declaration.js builds it on record pages, with a close
    button there, and adds .is-dismissed when the reader presses Escape.
    ========================================================================== */
 
@@ -44,19 +44,15 @@
 }
 
 /* -------------------------------------------------------------------------
-   Close button and tick — top right. The button shows on hover or keyboard
+   Close button and switch — top right. The button shows on hover or keyboard
    focus, and always where there is no pointer to hover with. 24px is the
    smallest target WCAG 2.5.8 allows.
    ------------------------------------------------------------------------- */
 
-.ai-declaration__close,
-.ai-declaration__toggle {
+.ai-declaration__close {
     position: absolute;
     top: var(--space-xs);
     right: var(--space-xs);
-}
-
-.ai-declaration__close {
     display: grid;
     place-items: center;
     width: var(--space-lg);
@@ -99,17 +95,60 @@
     }
 }
 
+/* The switch sits in a row with the title, never over the chips. */
+.ai-declaration__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+
+    & .ai-declaration__title {
+        margin-bottom: 0;
+    }
+}
+
 .ai-declaration__toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
     min-height: var(--space-lg);
+    margin-left: auto;
     font-size: var(--text-2xs);
     color: var(--text-muted);
     cursor: pointer;
 
     & input {
-        accent-color: var(--accent);
+        appearance: none;
+        position: relative;
+        width: var(--space-xl);
+        height: var(--space-md);
+        margin: 0;
+        background: var(--border-strong);
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: background-color var(--duration-fast) var(--ease-in-out);
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: calc(var(--space-xs) / 2);
+            left: calc(var(--space-xs) / 2);
+            width: calc(var(--space-md) - var(--space-xs));
+            height: calc(var(--space-md) - var(--space-xs));
+            background: var(--bg-surface);
+            border-radius: 50%;
+            transition: translate var(--duration-fast) var(--ease-in-out);
+        }
+
+        &:checked {
+            background: var(--accent);
+        }
+
+        &:checked::before {
+            translate: calc(var(--space-xl) - var(--space-md)) 0;
+        }
     }
 }
 

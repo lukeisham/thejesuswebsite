@@ -146,11 +146,13 @@
                     <!-- Each state is a public claim about how the site is made. It must agree with
                          the AI assistance paragraph above, so change both together. -->
                     <div class="ai-declaration" id="ai-declaration">
-                        <h3 class="ai-declaration__title" id="ai-declaration-title">AI declaration</h3>
-                        <label class="ai-declaration__toggle">
-                            <input type="checkbox" id="ai-declaration-show" checked />
-                            Show on other pages
-                        </label>
+                        <div class="ai-declaration__header">
+                            <h3 class="ai-declaration__title" id="ai-declaration-title">AI declaration</h3>
+                            <label class="ai-declaration__toggle">
+                                Show on other pages
+                                <input type="checkbox" role="switch" id="ai-declaration-show" checked />
+                            </label>
+                        </div>
                         <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title">
                             <li class="ai-declaration__item">
                                 <span class="ai-declaration__chip ai-declaration__chip--unused" tabindex="0" aria-describedby="ai-def-brainstorming">
