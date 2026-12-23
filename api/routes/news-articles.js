@@ -68,6 +68,9 @@ router.post('/', requireAuth, (req, res) => {
         if (!isAllowedUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
         }
+        if (!isAllowedUrl(req.body.news_article_archive_url)) {
+            return sendValidationError(res, 'news_article_archive_url', ERRORS.INVALID_ARTICLE_URL);
+        }
         const thumbnailProblem = findThumbnailProblem(req.body);
         if (thumbnailProblem) {
             return sendValidationError(res, thumbnailProblem, ERRORS.INVALID_BODY_FIELD);
@@ -88,6 +91,9 @@ router.put('/:id', requireAuth, (req, res) => {
         if (refuseStateChange(req, res)) return;
         if (!isAllowedUrl(req.body.news_article_url)) {
             return sendValidationError(res, 'news_article_url', ERRORS.INVALID_ARTICLE_URL);
+        }
+        if (!isAllowedUrl(req.body.news_article_archive_url)) {
+            return sendValidationError(res, 'news_article_archive_url', ERRORS.INVALID_ARTICLE_URL);
         }
         const thumbnailProblem = findThumbnailProblem(req.body);
         if (thumbnailProblem) {

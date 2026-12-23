@@ -236,6 +236,9 @@
       modalBody.appendChild(field('Publisher', 'modal-publisher', 'text', 'e.g. The Times of Israel', articleData ? articleData.news_article_publisher : ''));
       modalBody.appendChild(field('Author', 'modal-author', 'text', 'e.g. John Smith', articleData ? articleData.news_article_author : ''));
 
+      // The hourly archiving job (api/lib/news-archiving.js) fills an empty one
+      // after the article leaves the front page.
+      modalBody.appendChild(field('Archive link', 'modal-archive-url', 'url', 'https://web.archive.org/web/…', articleData ? articleData.news_article_archive_url : ''));
       var thumbnailGroup = document.createElement('div');
       thumbnailGroup.className = 'admin-form-group';
       var thumbnailLabel = document.createElement('label');
@@ -308,6 +311,7 @@
           slug: slugVal,
           news_article_title: titleVal,
           news_article_url: document.getElementById('modal-url').value.trim() || null,
+          news_article_archive_url: document.getElementById('modal-archive-url').value.trim() || null,
           news_article_publisher: document.getElementById('modal-publisher').value.trim() || null,
           news_article_author: document.getElementById('modal-author').value.trim() || null,
           news_article_thumbnail: thumbnailPicker ? (thumbnailPicker.getValue().image_path || null) : undefined,

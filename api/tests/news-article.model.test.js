@@ -31,7 +31,7 @@ function clearAll() {
 // ── Module loading ──────────────────────────────────────────────────────────
 
 describe("model: news-article.model", () => {
-  test("module requires cleanly and exports 7 functions", () => {
+  test("module requires cleanly and exports its functions", () => {
     const exports = [
       "getAllAdmin",
       "getAllPublished",
@@ -40,6 +40,8 @@ describe("model: news-article.model", () => {
       "create",
       "update",
       "remove",
+      "getAwaitingArchive",
+      "setArchiveUrl",
     ];
 
     for (const fn of exports) {
@@ -273,6 +275,7 @@ describe("news-article: named-column reads return exactly the expected keys", ()
     "landing_page_display",
     "published_draft",
     "metadata_keywords",
+    "news_article_archive_url",
   ].sort();
 
   test("getAllPublished() rows have exactly the expected keys", () => {

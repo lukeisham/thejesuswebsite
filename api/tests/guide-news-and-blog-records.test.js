@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 6).
+// Guide test for setup/ARCHITECTURE/news-and-blog-records.md ("Cross-module behaviour", rows 1 to 6 and 9).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -79,7 +79,7 @@ function handlerChecksUrl(routeText, verb) {
   if (start === -1) return false;
   const next = routeText.indexOf("\nrouter.", start + 1);
   const span = routeText.slice(start, next === -1 ? undefined : next);
-  return span.includes("isAllowedUrl(req.body.news_article_url)");
+  return ["news_article_url", "news_article_archive_url"].every((field) => span.includes(`isAllowedUrl(req.body.${field})`));
 }
 
 describe(`${GUIDE} row 3: news URL check`, () => {
@@ -234,3 +234,26 @@ describe(`${GUIDE} row 6: state changes through the publish route`, () => {
     });
   });
 }
+
+// ── Row 9 ────────────────────────────────────────────────────────────────────
+
+const landing = read("frontend/assets/js/news-and-blog.js");
+
+/** True when the archiving job and the front page agree on how many news items it shows. */
+function frontPageSizesAgree(modelText, scriptText) {
+  const stored = modelText.match(/const FRONT_PAGE_NEWS = (\d+);/)?.[1];
+  const shown = scriptText.match(/getNewsArticles\(\{ limit: (\d+) \}\)/)?.[1];
+  return stored !== undefined && stored === shown;
+}
+
+describe(`${GUIDE} row 9: front page size`, () => {
+  test("the archiving job skips exactly the news that the front page shows", () => {
+    assert.ok(frontPageSizesAgree(newsModel, landing), `The sizes differ. Rule: ${GUIDE}, row 9.`);
+  });
+
+  test("a changed front page size is rejected", () => {
+    const altered = landing.replace("getNewsArticles({ limit: 5 })", "getNewsArticles({ limit: 8 })");
+    assert.notEqual(altered, landing);
+    assert.ok(!frontPageSizesAgree(newsModel, altered));
+  });
+});

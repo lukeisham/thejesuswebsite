@@ -26,3 +26,15 @@ export function resolveRowLink(item) {
   if (/^https?:/i.test(articleUrl)) return { href: articleUrl, external: true };
   return { href: `/news-and-blog/news/${encodeURIComponent(item.slug || '')}`, external: false };
 }
+
+/**
+ * The archive copy's address, or "" when the article has none that is safe to
+ * link. api/lib/news-archiving.js or the admin News page fills the field.
+ *
+ * @param {{news_article_archive_url?: *}} item
+ * @returns {string}
+ */
+export function resolveArchiveHref(item) {
+  const href = safeHref(item.news_article_archive_url);
+  return /^https?:/i.test(href) ? href : "";
+}

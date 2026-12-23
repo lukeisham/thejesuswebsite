@@ -60,3 +60,13 @@ describe("resolveRowLink", () => {
     assert.deepEqual(resolveRowLink({}), { href: "/news-and-blog/news/", external: false });
   });
 });
+
+describe("resolveArchiveHref", () => {
+  test("links an http(s) copy and nothing else", async () => {
+    const { resolveArchiveHref } = await import(MODULE);
+    const copy = "https://web.archive.org/web/20200101000000/https://example.org/a";
+    assert.equal(resolveArchiveHref({ news_article_archive_url: copy }), copy);
+    assert.equal(resolveArchiveHref({ news_article_archive_url: "javascript:alert(1)" }), "");
+    assert.equal(resolveArchiveHref({ news_article_archive_url: null }), "");
+  });
+});

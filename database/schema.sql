@@ -284,7 +284,8 @@ CREATE TABLE news_articles (
     news_article_thumbnail_alt TEXT,
     landing_page_display   INTEGER DEFAULT 0,
     published_draft        INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
-    metadata_keywords      TEXT
+    metadata_keywords      TEXT,
+    news_article_archive_url TEXT
 );
 
 CREATE TABLE wikipedia_articles (

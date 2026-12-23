@@ -81,6 +81,25 @@
 }
 
 /* -------------------------------------------------------------------------
+   Archive line (under a row that has an archive copy)
+   ------------------------------------------------------------------------- */
+
+/* The line takes over the row's divider, so the two read as one entry. */
+.news-blog-row--archived {
+  border-bottom: none;
+}
+
+.news-blog-row-archive {
+  font-size: var(--text-xs);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.news-blog-row-archive:last-child {
+  border-bottom: none;
+}
+
+/* -------------------------------------------------------------------------
    Thumbnail (80x80px square)
    ------------------------------------------------------------------------- */
 

@@ -7,7 +7,7 @@ Shows visitors the latest news and the author's posts, as a combined front page,
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | The slug in the page address | `snapshot` | Browser address bar |
-| News fields such as `news_article_title`, `news_article_url`, `news_article_date` and `metadata_keywords` | `service` | Public data access |
+| News fields such as `news_article_title`, `news_article_url`, `news_article_archive_url`, `news_article_date` and `metadata_keywords` | `service` | Public data access |
 | Post fields such as `blog_title`, `blog_content` and `mla_sources` | `service` | Public data access |
 | Lists saved under `news_list_items_v2` and `blog_list_items_v2`, and scroll positions under `news_list_scroll` and `blog_list_scroll`, read only on a Back or Forward visit; a new visit fetches the list again | `snapshot` | Browser session storage |
 | Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |

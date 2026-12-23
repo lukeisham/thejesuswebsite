@@ -11,7 +11,7 @@ import { getNewsArticles } from './api.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
 import { isBackForwardVisit } from './utils/router.js';
-import { resolveRowLink } from './news-row-link.js';
+import { resolveRowLink, resolveArchiveHref } from './news-row-link.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
 const CARD_GRID_ID = 'card-grid';
@@ -234,7 +234,26 @@ function renderCards(items) {
 
     row.appendChild(body);
     $grid.appendChild(row);
+
+    // A sibling of the row, because a link cannot sit inside the row's own link.
+    const archiveHref = resolveArchiveHref(item);
+    if (archiveHref) {
+      row.classList.add('news-blog-row--archived');
+      $grid.appendChild(buildArchiveLine(archiveHref));
+    }
   });
+}
+
+function buildArchiveLine(href) {
+  const line = document.createElement('p');
+  line.className = 'news-blog-row-archive';
+  const link = document.createElement('a');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Archived copy on the Internet Archive';
+  line.appendChild(link);
+  return line;
 }
 
 // ─── Infinite scroll (JS-6) ───────────────────────────────────────────────────

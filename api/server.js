@@ -13,6 +13,7 @@ const fs = require("fs");
 const rateLimit = require("./middleware/rate-limit");
 const ERRORS = require("./lib/error-codes");
 const { startAnalyticsPruning } = require("./lib/analytics-retention");
+const { startNewsArchiving } = require("./lib/news-archiving");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -292,6 +293,8 @@ app.listen(PORT, () => {
   // Inside the listen callback, not at module load, so requiring this file
   // never deletes data; analytics rows past the retention window are pruned daily.
   startAnalyticsPruning();
+  // Calls the Internet Archive, so it too waits for a real server start.
+  startNewsArchiving();
 });
 
 module.exports = app;

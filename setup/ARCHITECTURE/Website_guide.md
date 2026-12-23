@@ -15,6 +15,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `ORIGIN`, `RP_ID`, `NODE_ENV`, `SETUP_TOKEN`, `ESV_API_KEY`, `DEPLOY_WEBHOOK_SECRET` | `user action` | A person who writes `.env` on the server |
 | `GeoLite2-Country-Blocks-IPv4.csv`, `GeoLite2-Country-Locations-en.csv` | `snapshot` | MaxMind, placed on the server by hand |
 | Passage text | `service` | ESV API |
+| Saved copy addresses of news pages | `service` | Internet Archive |
 | Article text, paragraph labels and model files | `service` | Wikipedia, Jev, DeepSeek and Hugging Face, to offline scoring |
 
 ## 2. Exposes
@@ -41,6 +42,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `https://api.esv.org/v3/passage/text/` | `service` | Outside (ESV API), called by ESV verses |
+| `https://web.archive.org/cdx/search/cdx`, `https://web.archive.org/save/` | `service` | Outside (Internet Archive), called by News and blog records |
 | `https://api.cloudflare.com/client/v4/zones/` | `service` | Outside (Cloudflare), called by Deploy and server |
 | `npm install` | `service` | Outside (npm registry), called by Deploy and server |
 | `https://en.wikipedia.org/w/api.php` | `service` | Outside (Wikipedia), called by Wikipedia algorithm |

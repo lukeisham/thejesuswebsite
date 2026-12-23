@@ -22,7 +22,16 @@ const WRITABLE_COLUMNS = [
     'landing_page_display',
     'published_draft',
     'metadata_keywords',
+    'news_article_archive_url',
 ];
+
+// The number of articles on the News and Blog front page. It must equal the
+// news `limit` in frontend/assets/js/news-and-blog.js, or an article is archived
+// while still on that page, or never archived after it leaves.
+const FRONT_PAGE_NEWS = 5;
+
+// Bounds one archiving run (API-8). A later run takes the rest.
+const ARCHIVE_BATCH = 50;
 
 // SQL-9: named columns instead of SELECT * — the full WRITABLE_COLUMNS set
 // plus id.
@@ -64,6 +73,43 @@ function getAllPublished(filters = {}) {
     const itemsSql = `SELECT ${ALL_COLUMNS} FROM news_articles ${PICTURE_JOIN} WHERE news_articles.published_draft = 1 ORDER BY news_articles.news_article_date DESC, news_articles.id DESC`;
     const countSql = `SELECT COUNT(*) AS total FROM news_articles WHERE published_draft = 1`;
     return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
+}
+
+/**
+ * Published articles that have left the front page, have a web address and have
+ * no archive copy, newest first. The order matches getAllPublished, so "left the
+ * front page" means what a visitor sees. Read by lib/news-archiving.js.
+ *
+ * @returns {{id: number, news_article_url: string}[]}
+ */
+function getAwaitingArchive() {
+    return cachedStatement(db, `SELECT id, news_article_url FROM (
+            SELECT id, news_article_url, news_article_archive_url FROM news_articles
+            WHERE published_draft = 1
+            ORDER BY news_article_date DESC, id DESC
+            LIMIT -1 OFFSET ?
+        )
+        WHERE news_article_archive_url IS NULL
+          AND (news_article_url LIKE 'http://%' OR news_article_url LIKE 'https://%')
+        LIMIT ?`)
+        .all(FRONT_PAGE_NEWS, ARCHIVE_BATCH);
+}
+
+/**
+ * Store a found or created archive address. The write is skipped when the
+ * article's address changed or an archive address arrived while the Internet
+ * Archive was answering, so a slow reply never overwrites an admin's save.
+ *
+ * @param {number} id
+ * @param {string} articleUrl The address that was archived.
+ * @param {string} archiveUrl
+ * @returns {boolean} True when the row was written.
+ */
+function setArchiveUrl(id, articleUrl, archiveUrl) {
+    const result = cachedStatement(db, `UPDATE news_articles SET news_article_archive_url = ?
+        WHERE id = ? AND news_article_url = ? AND news_article_archive_url IS NULL`)
+        .run(archiveUrl, id, articleUrl);
+    return result.changes > 0;
 }
 
 /**
@@ -118,9 +164,16 @@ function create(data) {
  * @returns {object|undefined}
  */
 function update(id, data) {
-    if (!getById(id)) return undefined;
+    const existing = getById(id);
+    if (!existing) return undefined;
 
     const row = pickWritable(data, WRITABLE_COLUMNS);
+    // An archive copy belongs to one address. The admin form resends the old
+    // copy with a new address, so an unchanged value is cleared too.
+    const addressChanged = row.news_article_url !== undefined && row.news_article_url !== existing.news_article_url;
+    const copyUnchanged = row.news_article_archive_url === undefined
+        || row.news_article_archive_url === existing.news_article_archive_url;
+    if (addressChanged && copyUnchanged) row.news_article_archive_url = null;
     if (row.slug !== undefined) {
         row.slug = generateUniqueSlug(db, 'news_articles', row.slug, id);
     }
@@ -148,4 +201,7 @@ module.exports = {
     create,
     update,
     remove,
+    getAwaitingArchive,
+    setArchiveUrl,
+    FRONT_PAGE_NEWS,
 };

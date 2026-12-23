@@ -46,6 +46,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `rateLimit`, `ERRORS`, `api/middleware/security-headers.js` | `export` | Server core |
 | `startAnalyticsPruning` | `export` | Analytics |
 | `countAll` | `export` | Sign-in |
+| `startNewsArchiving` | `export` | News and blog records |
 | `deploy/nginx.conf` | `service` | Deploy and server |
 | `express` | `service` | Outside (npm package) |
 

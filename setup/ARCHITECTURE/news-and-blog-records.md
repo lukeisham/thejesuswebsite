@@ -6,9 +6,11 @@ Holds the news links and the author's posts, so that visitors can follow what is
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| News and post fields in a `req` body, such as `news_article_title`, `blog_content`, `mla_source_ids` and `link_evidence_ids` | `route` | Signed-in admin |
+| News and post fields in a `req` body, such as `news_article_title`, `news_article_archive_url`, `blog_content`, `mla_source_ids` and `link_evidence_ids` | `route` | Signed-in admin |
 | The `page` and `limit` query values | `route` | Visitor and AI agents |
 | Form fields, the publish buttons and the delete buttons of the news and blog pages | `user action` | Admin |
+| Capture lists and saved copy addresses | `service` | Internet Archive (Wayback Machine) |
+| A hand run of the news archiving script | `user action` | Operator |
 
 ## 2. Exposes
 
@@ -20,6 +22,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `GET /blog-posts/admin/:id`, `PUT /blog-posts/:id` | `route` | Admin editor parts |
 | `blogPostModel`, `newsArticleModel` | `export` | Publishing |
 | `blog_posts`, `news_articles` | `table` | Content index, Pictures, Publishing, Search |
+| `startNewsArchiving` | `export` | API wiring |
 
 ## 3. Uses
 
@@ -37,10 +40,12 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `showToast` | `global` | Admin components |
 | `pictures` | `table` | Pictures |
 | `AdminMlaSources` | `global` | Sources |
+| `loadEnv` | `export` | Configuration |
+| `https://web.archive.org/cdx/search/cdx`, `https://web.archive.org/save/` | `service` | Outside (Internet Archive) |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6 and 8 by text scan. Row 7 is covered by `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6, 8 and 9 by text scan. Row 7 is covered by `api/tests/guide-admin-editor-parts.test.js` and `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -52,3 +57,4 @@ Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6 a
 | 6 | `admin/news/index.html` changes an article's state only through `Admin.publishItem` and `Admin.unpublishItem`. Only a create sends `published_draft` | Publishing | The API refuses the save, or a state change leaves the page behind |
 | 7 | Blog `blog_content` is a version 1 JSON document with `blog_content_plain` beside it and no format marker: parenthetical MLA nodes, pull-quote and video blocks, and the plain shadow derived server-side on every save. The list read serves the plain shadow for excerpting and never truncates the raw body. News stays body-less: a news article is a curated external link with no body column and no editor | Essay records, Admin editor parts, Public text helpers, Search | A blog excerpt cuts document JSON in half, a citation renders as a superscript, or news grows a body nothing renders |
 | 8 | Blog and news thumbnails are registered pictures chosen through the Pictures picker and insert flow: `blog_thumbnail` with `blog_thumbnail_alt` and `news_article_thumbnail` with `news_article_thumbnail_alt` store the main path and the per-use alt snapshot, and each list read joins `pictures` to name the derivative (`blog_thumbnail_thumb_path`, `news_article_thumbnail_thumb_path`) and the effective alt (`blog_thumbnail_effective_alt`, `news_article_thumbnail_effective_alt`, the per-use alt falling back to the registry alt) in its list columns. The legacy blog `hero_image` stays a read-only fallback on the blog list only | Pictures, News and blog pages | A list downloads the main copy, shows a stale alt, or the hero fallback spreads to pages that never had it |
+| 9 | `FRONT_PAGE_NEWS` in `api/models/news-article.model.js` equals the news `limit` that `frontend/assets/js/news-and-blog.js` sends. Only articles past that number are archived | News and blog pages | An article is archived while still on the front page, or is never archived after it leaves |
