@@ -9,8 +9,8 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 
 // ── Replicate the position-vs-fallback logic from arbor-render.js ────────────
-// The render module checks: "when every node has non-null x/y, use them verbatim;
-// otherwise fall back to BFS for the whole diagram."
+// The render module keeps each valid saved x/y, and gives a BFS position to
+// each node without one.
 
 const NODE_WIDTH = 200;
 const NODE_HEIGHT = 80;
@@ -201,7 +201,6 @@ describe("arbor-render: position-vs-fallback decision", function () {
 
     const positions = computeBFSLayout(1, nodesById, adjacency);
 
-    // Root at level 0, child at level 1 — child should be below
     const rootY = positions.get(1).y;
     const childY = positions.get(2).y;
     assert.ok(childY > rootY, "child should be below root");
@@ -221,8 +220,6 @@ describe("arbor-render: position-vs-fallback decision", function () {
   });
 
   test("integration: decision uses saved when all valid, BFS when any invalid", function () {
-    // Simulates the renderArbor decision:
-    // if allHaveSavedPositions → use saved, else → BFS
     const nodesWithAll = [
       { id: 1, x: 100, y: 200 },
       { id: 2, x: 300, y: 400 },
@@ -235,7 +232,6 @@ describe("arbor-render: position-vs-fallback decision", function () {
     assert.equal(allHaveSavedPositions(nodesWithAll), true);
     assert.equal(allHaveSavedPositions(nodesWithNull), false);
 
-    // When all valid: use saved
     const nodesById = new Map();
     for (const n of nodesWithAll) nodesById.set(n.id, n);
     const saved = buildSavedPositions(nodesById);
@@ -254,7 +250,7 @@ describe("arbor-render: position-vs-fallback decision", function () {
   });
 
   test("per-node fallback: nodes with saved positions keep them, unplaced nodes get BFS fallback", function () {
-    // Simulates the new per-node fallback logic in renderArbor.
+    // Simulates the per-node fallback logic in renderArbor.
     // Node 1 has a saved position at (500, 300). Node 2 has no position (null x/y).
     // After per-node fallback: node 1 should stay at (500, 300); node 2 should
     // get a BFS-computed fallback (not overlapping node 1).
@@ -393,7 +389,7 @@ describe("arbor-render: branch headings", function () {
 
     const headings = diagram.children.filter((el) => el.className === "arbor-branch-heading");
     assert.equal(headings.length, 1);
-    assert.equal(headings[0].children[0].text, "Mission");
+    assert.equal(headings[0].children[0].text, "Purpose");
     assert.deepEqual({ ...headings[0].style }, { left: "500px", top: "270px" });
     assert.equal(console.warn.mock.callCount(), 1, "the four absent slugs are reported");
   });
