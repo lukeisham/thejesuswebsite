@@ -38,8 +38,8 @@ export function createParablesSearch(rows, onChange) {
   form.setAttribute("role", "search");
   form.setAttribute("aria-label", "Search parables");
 
-  const book = buildSelect("book", "Book of the Bible", [
-    ["", "any book of the Bible"],
+  const book = buildSelect("book", "Book of the gospels", [
+    ["", "any book of the gospels"],
     ...booksIn(rows, VERSE_FIELDS).map((name) => [name, name]),
   ]);
   form.append("Show parables from ", book, ".");
