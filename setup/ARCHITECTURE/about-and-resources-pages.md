@@ -10,6 +10,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
 | Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
 | Map label rows with `popular_name`, `pleiades_number` and `map_keys` | `service` | Public data access |
+| The `Escape` key, which closes an open AI declaration definition | `user action` | Visitor |
 | Scrolling to `scroll-sentinel`, the `retry-load` button and the Places filters | `user action` | Visitor |
 
 ## 2. Exposes

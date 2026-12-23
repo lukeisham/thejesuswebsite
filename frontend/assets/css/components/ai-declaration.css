@@ -1,0 +1,149 @@
+/* ==========================================================================
+   AI Declaration
+   The bar of AI-use types on about.html, each with a definition shown on
+   hover or focus. about.js adds .is-dismissed when the reader presses Escape.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Bar
+   ------------------------------------------------------------------------- */
+
+.ai-declaration {
+    container-type: inline-size;
+    margin-block: var(--space-lg);
+    padding: var(--space-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.about-section .ai-declaration__title {
+    margin: 0 0 var(--space-sm);
+    font-family: var(--font-heading);
+    font-size: var(--text-h4);
+}
+
+.ai-declaration__list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ai-declaration .ai-declaration__key {
+    margin-top: var(--space-sm);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Chips — the dashed border marks "not used", so colour is not the only signal
+   ------------------------------------------------------------------------- */
+
+.ai-declaration__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-sm);
+    color: var(--accent);
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-xs);
+    cursor: help;
+
+    & svg {
+        width: var(--icon-sm);
+        height: var(--icon-sm);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+.ai-declaration__chip--unused {
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px dashed var(--border-strong);
+}
+
+/* -------------------------------------------------------------------------
+   Definitions — each touches its chip, so the pointer can move onto it
+   (WCAG 1.4.13)
+   ------------------------------------------------------------------------- */
+
+.ai-declaration__item {
+    position: relative;
+}
+
+.ai-declaration__definition {
+    visibility: hidden;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: var(--z-verse-tooltip);
+    width: max-content;
+    max-width: min(var(--verse-tooltip-width), 100cqi);
+    padding: var(--space-sm) var(--space-md);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.ai-declaration__item:is(:hover, :focus-within) .ai-declaration__definition {
+    visibility: visible;
+}
+
+.ai-declaration__list.is-dismissed .ai-declaration__definition {
+    visibility: hidden;
+}
+
+/* -------------------------------------------------------------------------
+   One row where all five chips fit. The last two definitions open leftwards
+   to stay inside the bar. A container query cannot read a custom property.
+   ------------------------------------------------------------------------- */
+
+@container (min-width: 40rem) {
+    .ai-declaration__list {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .ai-declaration__item:nth-last-child(-n + 2) .ai-declaration__definition {
+        right: 0;
+        left: auto;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Print — paper has no hover, so every definition is written out
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .ai-declaration__list {
+        flex-direction: column;
+    }
+
+    .ai-declaration__definition {
+        visibility: visible;
+        position: static;
+        display: block;
+        width: auto;
+        max-width: none;
+        box-shadow: none;
+    }
+
+    .ai-declaration__key {
+        display: none;
+    }
+}

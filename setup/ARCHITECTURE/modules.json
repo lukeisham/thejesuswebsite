@@ -330,6 +330,7 @@
       "guide": "setup/ARCHITECTURE/about-and-resources-pages.md",
       "files": [
         "frontend/about.html",
+        "frontend/assets/css/components/ai-declaration.css",
         "frontend/assets/js/about.js",
         "frontend/assets/js/resources.js",
         "frontend/assets/js/places.js",
