@@ -119,3 +119,17 @@ describe(`${GUIDE} row 5: the arbor grid tokens are equal on both pages`, () => 
     });
   }
 });
+
+// ── Row 6: one card height under the saved positions ─────────────────────────
+
+describe(`${GUIDE} row 6: NODE_HEIGHT equals the card min-height`, () => {
+  const GEOMETRY = "frontend/assets/js/arbor/arbor-geometry.js";
+  const CSS = "frontend/assets/css/pages/arbor/arbor-nodes.css";
+
+  test(`${GEOMETRY} and ${CSS} agree`, () => {
+    const js = blankComments(read(GEOMETRY)).match(/NODE_HEIGHT = (\d+)/);
+    const css = blankComments(read(CSS)).match(/\.arbor-node \{[^}]*?min-height:\s*(\d+)px/);
+    assert.ok(js && css, `${GUIDE} row 6: a card height was not found.`);
+    assert.equal(css[1], js[1], `${GUIDE} row 6: ${CSS} and ${GEOMETRY} differ.`);
+  });
+});

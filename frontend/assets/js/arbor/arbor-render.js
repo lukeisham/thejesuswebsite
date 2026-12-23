@@ -22,13 +22,11 @@ import {
   LEFT_MARGIN,
   EDGE_STYLES,
   nodeClassModifier,
+  rowPush,
 } from "./arbor-geometry.js";
 import { computeEdgePath } from "../cluster-logic/edge-path.js";
 
 // ─── Configuration ────────────────────────────────────────────────────────────
-// Node dimensions, spacing, and margins are imported from arbor-geometry.js
-// so the admin editor renders with the same values.
-
 // Must equal --arbor-canvas-min-height in variables.css, or the clipping
 // warning in renderArbor() checks the wrong height.
 const CONTAINER_MIN_HEIGHT = 600;
@@ -50,6 +48,7 @@ let loadingEl = null;
 /** @type {HTMLElement|null} */
 let emptyEl = null;
 
+/** Drawn positions: the saved or computed ones, moved down by rowPush(). */
 /** @type {Map<number, { x: number, y: number }>} */
 let nodePositions = new Map();
 
@@ -179,6 +178,9 @@ export function renderArbor(nodes, edges) {
     return;
   }
 
+  // Positions before rowPush(), so a second placement never pushes twice.
+  let layout;
+
   {
     // Fallback is per node, as in the admin editor: one unplaced node must not
     // discard the saved positions of the others. GET /arbor returns published
@@ -200,16 +202,16 @@ export function renderArbor(nodes, edges) {
     }
 
     if (unplacedNodeIds.length === 0) {
-      nodePositions = savedPositions;
+      layout = savedPositions;
     } else if (savedPositions.size === 0) {
-      nodePositions = computeLayout(root, adjacency, nodesById);
+      layout = computeLayout(root, adjacency, nodesById);
     } else {
-      nodePositions = new Map(savedPositions);
+      layout = new Map(savedPositions);
       const fallbackPositions = computeLayout(root, adjacency, nodesById);
       for (const nodeId of unplacedNodeIds) {
         const fallback = fallbackPositions.get(nodeId);
         if (fallback) {
-          nodePositions.set(nodeId, fallback);
+          layout.set(nodeId, fallback);
         }
       }
     }
@@ -235,78 +237,9 @@ export function renderArbor(nodes, edges) {
     svgEl.id = "arbor-edges";
     diagramEl.appendChild(svgEl);
 
-    // ── Compute diagram bounds ────────────────────────────────────────────
-    let maxX = 0;
-    let maxY = 0;
-    for (const [, pos] of nodePositions) {
-      maxX = Math.max(maxX, pos.x + NODE_WIDTH);
-      maxY = Math.max(maxY, pos.y + NODE_HEIGHT);
-    }
-    maxX += LEFT_MARGIN;
-    maxY += TOP_MARGIN;
-    contentBox = { minX: 0, minY: 0, maxX, maxY };
-    const rootPos = nodePositions.get(root.id);
-    rootCentre = rootPos
-      ? { x: rootPos.x + NODE_WIDTH / 2, y: rootPos.y + NODE_HEIGHT / 2 }
-      : null;
-
-    diagramEl.style.position = "absolute";
-    diagramEl.style.width = `${maxX}px`;
-    diagramEl.style.height = `${maxY}px`;
-    svgEl.setAttribute("width", String(maxX));
-    svgEl.setAttribute("height", String(maxY));
-    svgEl.setAttribute("viewBox", `0 0 ${maxX} ${maxY}`);
-
-    // ── Draw edges ────────────────────────────────────────────────────────
-    const drawNodeWidth = NODE_WIDTH;
-
-    // Count parallel edges per (sourceId, targetId) for offsetIndex
-    const pairCounts = new Map();
-    for (const [sourceId, targets] of adjacency) {
-      for (const { targetId } of targets) {
-        const key = sourceId + "-" + targetId;
-        pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
-      }
-    }
-    const pairIndex = new Map();
-
-    for (const [sourceId, targets] of adjacency) {
-      const sourcePos = nodePositions.get(sourceId);
-      if (!sourcePos) continue;
-
-      for (const { targetId, relationshipType, edge } of targets) {
-        const targetPos = nodePositions.get(targetId);
-        if (!targetPos) continue;
-
-        const sx = sourcePos.x + drawNodeWidth / 2;
-        const sy = sourcePos.y + NODE_HEIGHT;
-        const tx = targetPos.x + drawNodeWidth / 2;
-        const ty = targetPos.y;
-
-        const pairKey = sourceId + "-" + targetId;
-        if (!pairIndex.has(pairKey)) pairIndex.set(pairKey, 0);
-        const offsetIdx = pairIndex.get(pairKey);
-        pairIndex.set(pairKey, offsetIdx + 1);
-
-        const d = computeEdgePath(sx, sy, tx, ty, offsetIdx, edge && edge.waypoints);
-
-        const path = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
-        path.setAttribute("d", d);
-
-        const style = EDGE_STYLES[relationshipType] || EDGE_STYLES.default;
-        for (const [attr, value] of Object.entries(style)) {
-          path.setAttribute(attr, value);
-        }
-
-        svgEl.appendChild(path);
-      }
-    }
-
     // ── Render nodes ──────────────────────────────────────────────────────
-    for (const [nodeId, pos] of nodePositions) {
+    const nodeEls = new Map();
+    for (const [nodeId, pos] of layout) {
       const node = nodesById.get(nodeId);
       if (!node) continue;
 
@@ -334,7 +267,7 @@ export function renderArbor(nodes, edges) {
         "div",
         {
           className: ["arbor-node", modifier].filter(Boolean).join(" "),
-          style: `left:${pos.x}px;top:${pos.y}px;width:${NODE_WIDTH}px`,
+          style: `left:${pos.x}px;width:${NODE_WIDTH}px`,
           tabIndex: "0",
           role: "link",
           "aria-label": node.title
@@ -354,12 +287,104 @@ export function renderArbor(nodes, edges) {
       );
 
       diagramEl.appendChild(nodeEl);
+      nodeEls.set(nodeId, nodeEl);
     }
 
     // ── State visibility ──────────────────────────────────────────────────
     if (loadingEl) loadingEl.hidden = true;
     canvasEl.hidden = false;
     if (emptyEl) emptyEl.hidden = true;
+
+    // Card heights depend on the wrapped title, so they are only known once
+    // the cards are in a visible document.
+    const place = () => {
+      const heightOf = (nodeId) => nodeEls.get(nodeId)?.offsetHeight || NODE_HEIGHT;
+      const cards = [...nodeEls.keys()].map((nodeId) => ({
+        y: layout.get(nodeId).y,
+        height: heightOf(nodeId),
+      }));
+      const push = ({ x, y }) => ({ x, y: y + rowPush(y, cards) });
+      nodePositions = new Map(
+        [...layout].map(([nodeId, pos]) => [nodeId, push(pos)]),
+      );
+      for (const [nodeId, nodeEl] of nodeEls) {
+        nodeEl.style.top = `${nodePositions.get(nodeId).y}px`;
+      }
+
+      // ── Compute diagram bounds ────────────────────────────────────────────
+      let maxX = 0;
+      let maxY = 0;
+      for (const [nodeId, pos] of nodePositions) {
+        maxX = Math.max(maxX, pos.x + NODE_WIDTH);
+        maxY = Math.max(maxY, pos.y + heightOf(nodeId));
+      }
+      maxX += LEFT_MARGIN;
+      maxY += TOP_MARGIN;
+      contentBox = { minX: 0, minY: 0, maxX, maxY };
+      const rootPos = nodePositions.get(root.id);
+      rootCentre = rootPos
+        ? { x: rootPos.x + NODE_WIDTH / 2, y: rootPos.y + NODE_HEIGHT / 2 }
+        : null;
+
+      diagramEl.style.position = "absolute";
+      diagramEl.style.width = `${maxX}px`;
+      diagramEl.style.height = `${maxY}px`;
+      svgEl.setAttribute("width", String(maxX));
+      svgEl.setAttribute("height", String(maxY));
+      svgEl.setAttribute("viewBox", `0 0 ${maxX} ${maxY}`);
+
+      // ── Draw edges ────────────────────────────────────────────────────────
+      svgEl.replaceChildren();
+
+      // Count parallel edges per (sourceId, targetId) for offsetIndex
+      const pairCounts = new Map();
+      for (const [sourceId, targets] of adjacency) {
+        for (const { targetId } of targets) {
+          const key = sourceId + "-" + targetId;
+          pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+        }
+      }
+      const pairIndex = new Map();
+
+      for (const [sourceId, targets] of adjacency) {
+        const sourcePos = nodePositions.get(sourceId);
+        if (!sourcePos) continue;
+
+        for (const { targetId, relationshipType, edge } of targets) {
+          const targetPos = nodePositions.get(targetId);
+          if (!targetPos) continue;
+
+          const sx = sourcePos.x + NODE_WIDTH / 2;
+          const sy = sourcePos.y + heightOf(sourceId);
+          const tx = targetPos.x + NODE_WIDTH / 2;
+          const ty = targetPos.y;
+
+          const pairKey = sourceId + "-" + targetId;
+          if (!pairIndex.has(pairKey)) pairIndex.set(pairKey, 0);
+          const offsetIdx = pairIndex.get(pairKey);
+          pairIndex.set(pairKey, offsetIdx + 1);
+
+          const d = computeEdgePath(sx, sy, tx, ty, offsetIdx, edge && edge.waypoints && edge.waypoints.map(push));
+
+          const path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path",
+          );
+          path.setAttribute("d", d);
+
+          const style = EDGE_STYLES[relationshipType] || EDGE_STYLES.default;
+          for (const [attr, value] of Object.entries(style)) {
+            path.setAttribute(attr, value);
+          }
+
+          svgEl.appendChild(path);
+        }
+      }
+    };
+
+    place();
+    // A web font that arrives late rewraps titles and changes the heights.
+    document.fonts.ready.then(place);
   });
 
   // Follow-up read-phase pass, scheduled after the batchWrite() callback

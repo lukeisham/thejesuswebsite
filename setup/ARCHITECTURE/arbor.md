@@ -47,3 +47,4 @@ Guide tests: `api/tests/guide-arbor.test.js` covers these rows, by number. `api/
 | 3 | The `arbor-data` block has the node fields `x`, `y` and `description` and the edge field `waypoints`, as `GET /arbor` does | Publishing | The first view differs from the live view |
 | 4 | `--arbor-canvas-min-height` equals `CONTAINER_MIN_HEIGHT` | None | The clipping warning checks a height that the stylesheet does not draw |
 | 5 | `--arbor-grid-size` and `--arbor-grid-dot-radius` are equal in the public and admin token files | None | The editor draws a grid that the public page does not |
+| 6 | Saved positions assume a card `NODE_HEIGHT` tall, which equals the `.arbor-node` `min-height`. The public page moves rows down by `rowPush()` at draw time and never saves the result | Admin shell | Cards with wrapped titles cover the rows and links under them |
