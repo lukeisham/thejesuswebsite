@@ -25,12 +25,12 @@
   <link rel="stylesheet" href="/assets/css/components/cookie-consent.css" />
   <link rel="stylesheet" href="/assets/css/components/buttons.css" />
   <link rel="stylesheet" href="/assets/css/components/badges.css" />
-  <link rel="stylesheet" href="/assets/css/components/infinite-scroll.css" />
+  <link rel="stylesheet" href="/assets/css/components/empty-states.css" />
   <link rel="stylesheet" href="/assets/css/components/loading.css" />
   <link rel="stylesheet" href="/assets/css/components/toasts.css" />
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
   <link rel="stylesheet" href="/assets/css/pages/resources.css" />
-  <link rel="stylesheet" href="/assets/css/pages/news-and-blog.css" />
+  <link rel="stylesheet" href="/assets/css/pages/places.css" />
 
   <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
 </head>
@@ -67,33 +67,64 @@
     <div class="container">
       <section class="resources-header">
       <h2 id="resources-title">Sites</h2>
-      <p id="resources-description" hidden></p>
+      <p id="resources-description">Archaeological sites, with their location and official numbers.</p>
       </section>
 
-      <!-- Resource sections: one per subheading, restarted numbering -->
-      <div class="resources-sections" id="resources-list" aria-label="Resource items">
-      <!-- Sections rendered by resources.js -->
-      </div>
+      <form class="places-filter" id="sites-filter" aria-label="Search sites">
+        <span class="places-filter__phrase">
+          <label for="sites-country">Show me sites in</label>
+          <select class="places-filter__control" id="sites-country" name="country" aria-label="Country">
+            <option value="">any country</option>
+            <option value="Israel">Israel</option>
+            <option value="Jordan">Jordan</option>
+            <option value="Lebanon">Lebanon</option>
+            <option value="Egypt">Egypt</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase">
+          <label for="sites-period">from</label>
+          <select class="places-filter__control" id="sites-period" name="period" aria-label="Time period">
+            <option value="">any period</option>
+            <option value="bronze-age">the Bronze Age</option>
+            <option value="iron-age">the Iron Age</option>
+            <option value="persian">the Persian period</option>
+            <option value="hellenistic">the Hellenistic period</option>
+            <option value="early-roman">the Early Roman period</option>
+            <option value="late-roman">the Late Roman period</option>
+            <option value="byzantine">the Byzantine period</option>
+          </select>
+        </span>
+        <span class="places-filter__phrase">
+          <label for="sites-finds">with</label>
+          <select class="places-filter__control" id="sites-finds" name="find" aria-label="Finds">
+            <option value="">any finds</option>
+            <option value="manuscripts">manuscripts</option>
+            <option value="inscriptions">inscriptions</option>
+            <option value="artefacts">artefacts</option>
+            <option value="buildings">buildings</option>
+          </select>
+        </span>
+      </form>
+
+      <p class="places-result-count" id="sites-result-count" role="status" aria-live="polite" hidden></p>
+
+      <ol class="resources-list" id="sites-list" aria-label="Sites"></ol>
 
       <div class="loading" id="loading-state" hidden>
       <svg viewBox="0 0 24 24" class="loading__spinner" width="24" height="24" aria-hidden="true">
       <use href="/assets/images/feather-sprite.svg#icon-loader"></use>
       </svg>
-      <span class="loading__text">Loading resources…</span>
+      <span class="loading__text">Loading sites…</span>
       </div>
 
       <div class="empty-state" id="empty-state" hidden>
-      <p class="empty-state__message">No resources in this category yet.</p>
+      <p class="empty-state__message">No sites yet.</p>
       </div>
 
       <div class="error-state" id="error-state" hidden>
-      <p class="error-state__message">Failed to load resources.</p>
+      <p class="error-state__message">Failed to load sites.</p>
       <button class="btn btn--secondary" id="retry-load">Try again</button>
       </div>
-
-      <div class="scroll-sentinel" id="scroll-sentinel" hidden></div>
-
-      <p class="end-of-list" id="end-of-list" hidden></p>
     </div>
   </main>
 
@@ -120,7 +151,7 @@
     </div>
   </footer>
 
-  <script type="module" src="/assets/js/resources.js" defer></script>
+  <script type="module" src="/assets/js/sites.js" defer></script>
   <script type="module" src="/assets/js/main.js" defer></script>
   <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
 </body>

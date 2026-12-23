@@ -18,7 +18,14 @@ const WRITABLE_COLUMNS = [
   "slug", "title", "description", "modern_name", "latitude", "longitude",
   "excavation_dates", "excavators", "main_finds", "pleiades_number",
   "image", "image_alt", "evidence_id", "published_draft",
+  "location", "country", "periods", "find_types",
 ];
+
+// The values a site can hold. admin/assets/js/admin-sites.js offers them and
+// frontend/assets/js/sites.js filters by them, so the three lists must match.
+const COUNTRIES = ["Israel", "Jordan", "Lebanon", "Egypt"];
+const PERIODS = ["bronze-age", "iron-age", "persian", "hellenistic", "early-roman", "late-roman", "byzantine"];
+const FIND_TYPES = ["manuscripts", "inscriptions", "artefacts", "buildings"];
 
 // Named columns, not SELECT * (SQL-9). A new column in database/schema.sql
 // reaches a response only after it is added here.
@@ -28,6 +35,22 @@ const ALL_COLUMNS = ["id", ...WRITABLE_COLUMNS, "created_at", "updated_at"]
   ", p.thumb_path AS image_thumb_path, COALESCE(s.image_alt, p.alt) AS image_effective_alt";
 const FROM = "FROM archaeological_sites s LEFT JOIN pictures p ON p.image_path = s.image";
 
+// One query for every listed site (SQL-9); unpublished identifiers stay hidden.
+function withNumbers(sites) {
+  if (!sites.length) return sites;
+  const rows = db.prepare(
+    `SELECT si.site_id, i.iaa_number, i.mega_jordan_number, i.eamena_number, i.external_url
+     FROM site_identifiers si JOIN identifiers i ON i.id = si.identifier_id
+     WHERE i.published_draft = 1 AND si.site_id IN (${sites.map(() => "?").join(", ")})
+     ORDER BY si.site_id, si.citation_order`,
+  ).all(...sites.map((site) => site.id));
+  const bySite = Map.groupBy(rows, (row) => row.site_id);
+  return sites.map((site) => ({
+    ...site,
+    identifiers: (bySite.get(site.id) ?? []).map(({ site_id, ...identifier }) => identifier),
+  }));
+}
+
 /**
  * Published sites by title. Flat and capped with no page or limit, else paged (API-8).
  *
@@ -36,14 +59,16 @@ const FROM = "FROM archaeological_sites s LEFT JOIN pictures p ON p.image_path =
  */
 function getAllPublished(filters = {}) {
   const { page, limit } = filters;
-  return pagedOrBoundedList(
+  const list = pagedOrBoundedList(
     db,
-    `SELECT s.id, s.slug, s.title, s.modern_name, s.image, p.thumb_path AS image_thumb_path ${FROM}
+    `SELECT s.id, s.slug, s.title, s.modern_name, s.image, p.thumb_path AS image_thumb_path,
+       s.location, s.country, s.periods, s.find_types, s.pleiades_number ${FROM}
      WHERE s.published_draft = 1 ORDER BY s.title COLLATE NOCASE, s.id`,
     "SELECT COUNT(*) AS total FROM archaeological_sites WHERE published_draft = 1",
     [],
     { page, limit },
   );
+  return Array.isArray(list) ? withNumbers(list) : { ...list, items: withNumbers(list.items) };
 }
 
 /** @returns {object[]} Every site, drafts included, for signed-in routes only. */
@@ -154,6 +179,7 @@ function remove(id) {
 }
 
 module.exports = {
+  COUNTRIES, PERIODS, FIND_TYPES,
   getAllPublished, getAllAdmin, getById, getAdminById, getBySlug,
   isPlaceRecord, identifiersExist, create, update, remove,
 };

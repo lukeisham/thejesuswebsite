@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { filterSites, siteItemHTML } from "../assets/js/sites.js";
+
+const site = {
+  slug: "invented",
+  title: "<Invented>",
+  location: "Tel Invented",
+  country: "Israel",
+  periods: "iron-age,early-roman",
+  find_types: "manuscripts",
+  pleiades_number: "123",
+  identifiers: [{ iaa_number: "0/0", external_url: "javascript:alert(1)" }],
+};
+
+test("a site row shows the location and numbers, and escapes text", () => {
+  const row = siteItemHTML(site, 1);
+  assert.match(row, /&lt;Invented&gt;/);
+  assert.match(row, /Tel Invented, Israel · Iron Age, Early Roman · Manuscripts/);
+  assert.match(row, /<span>IAA site 0\/0<\/span>/);
+  assert.match(row, /pleiades\.stoa\.org\/places\/123/);
+  assert.doesNotMatch(row, /javascript:/);
+});
+
+test("every chosen filter must match", () => {
+  assert.equal(filterSites([site], { country: "Israel", period: "iron-age", find: "manuscripts" }).length, 1);
+  assert.equal(filterSites([site], { country: "Israel", find: "buildings" }).length, 0);
+  assert.equal(filterSites([site]).length, 1);
+});

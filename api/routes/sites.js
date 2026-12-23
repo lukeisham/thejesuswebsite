@@ -16,7 +16,8 @@ const router = express.Router();
 
 const TEXT_FIELDS = [
   "title", "description", "modern_name", "excavation_dates", "excavators",
-  "main_finds", "pleiades_number", "image", "image_alt",
+  "main_finds", "pleiades_number", "image", "image_alt", "location", "country",
+  "periods", "find_types",
 ];
 const RANGES = { latitude: 90, longitude: 180 };
 
@@ -42,6 +43,10 @@ function findBadField(body) {
   });
   if (badNumber) return badNumber;
   if (body.pleiades_number && !/^\d+$/.test(body.pleiades_number)) return "pleiades_number";
+  if (body.country && !siteModel.COUNTRIES.includes(body.country)) return "country";
+  const badList = [["periods", siteModel.PERIODS], ["find_types", siteModel.FIND_TYPES]]
+    .find(([f, allowed]) => body[f] && !body[f].split(",").every((v) => allowed.includes(v)));
+  if (badList) return badList[0];
   if (body.image && !isAllowedUrl(body.image)) return "image";
   if (![undefined, 0, 1].includes(body.published_draft)) return "published_draft";
   const place = body.evidence_id;

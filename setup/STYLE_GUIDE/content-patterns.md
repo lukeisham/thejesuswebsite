@@ -273,7 +273,7 @@ A ghost button, `--signal-btn-size` (34px) square, right of the score panel. It 
 
 ### §9.15 Resources Lists
 
-Curated lists, one page per category (parables, people, sites and others). Manuscripts is the one derived list: the manuscript entry variant below.
+Curated lists, one page per category (parables, people, sites and others). Manuscripts and Sites have their own entry variants: see below.
 
 | Part | Rule |
 |---|---|
@@ -292,6 +292,8 @@ Each list item:
 | Verse | After the title, the primary verse in parentheses, linked to its ESV passage. Only on the OT predictions list, a small `→` (`--text-muted`, `--text-small`) follows, then the secondary verse in parentheses, also linked. A row with no primary verse shows no verse |
 | Description | `--text-small`, `--text-secondary`, cut at 3 lines |
 | Separator | A `1px solid var(--border)` rule under each item |
+
+**Site entry variant** (`/resources/sites.html`, rendered by `frontend/assets/js/sites.js` from `GET /sites`). Entries are in title order, in the item shape above. Each has the name, linked to its site page, then the location, periods and finds, then the official numbers. A sentence filter (§8.20) sits above the list.
 
 **Manuscript entry variant** (`/resources/manuscripts.html`, rendered by `frontend/assets/js/manuscripts.js` from `GET /manuscripts`, never by the generic list renderer). Entries are chronological, oldest to newest, with undated manuscripts last; there are no subheadings and no manual order. Each entry has three text lines: the name, then the technical name with the date and location, then the description. Each entry is an `li` with `id="manuscript-<id>"` in the item shape above (`.resource-item`, number column, `--measure-list`, `1px solid var(--border)` separator), and ordinal numbering continues across batches.
 

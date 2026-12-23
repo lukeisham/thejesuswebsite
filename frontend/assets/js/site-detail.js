@@ -11,6 +11,7 @@ import { getSegment } from "./utils/router.js";
 import { safeHref } from "./utils/safe-url.js";
 import { getIdentifierLabel } from "./utils/rich-text.js";
 import { showToast } from "./utils/toasts.js";
+import { FIND_LABELS, SITE_PERIOD_LABELS } from "./sites.js";
 
 /**
  * The fact rows that have a value, in page order.
@@ -25,6 +26,10 @@ export function siteFacts(site) {
     if (shown.length) facts.push({ label, items: shown });
   };
   const plain = (value) => ({ text: value || "", href: null });
+  const labelled = (value, labels) => (value ? value.split(",").map((v) => labels[v] ?? v).join(", ") : "");
+  add("Location", plain([site.location, site.country].filter(Boolean).join(", ")));
+  add("Periods", plain(labelled(site.periods, SITE_PERIOD_LABELS)));
+  add("Finds", plain(labelled(site.find_types, FIND_LABELS)));
   if (site.latitude != null && site.longitude != null) add("Coordinates", plain(`${site.latitude}, ${site.longitude}`));
   add("Excavation dates", plain(site.excavation_dates));
   add("Excavators", plain(site.excavators));

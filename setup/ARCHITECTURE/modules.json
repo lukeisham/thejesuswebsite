@@ -893,6 +893,7 @@
       "files": [
         "admin/assets/js/admin-sites.js",
         "admin/sites/",
+        "frontend/assets/js/sites.js",
         "frontend/assets/js/site-detail.js",
         "frontend/assets/css/pages/sites.css",
         "frontend/evidence/sites/[slug].html",

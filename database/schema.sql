@@ -460,7 +460,12 @@ CREATE TABLE IF NOT EXISTS archaeological_sites (
     evidence_id     INTEGER REFERENCES evidence(id) ON DELETE SET NULL,
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    location        TEXT,
+    country         TEXT,
+    -- Comma-joined values that api/models/site.model.js lists.
+    periods         TEXT,
+    find_types      TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_archaeological_sites_published ON archaeological_sites (published_draft, title);

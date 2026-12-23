@@ -18,7 +18,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getHistoriography`, `getHistoriographyBySlug` | `export` | Historiography pages |
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
 | `getCollectionBySlug` | `export` | Collections |
-| `getSiteBySlug` | `export` | Archaeological sites |
+| `getSites`, `getSiteBySlug` | `export` | Archaeological sites |
 | `getResources` | `export` | About and resources pages |
 | `getMapLabels` | `export` | Map labels |
 | `getManuscripts` | `export` | Evidence and challenge pages, Resource records |
@@ -45,7 +45,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `GET /popular-challenges`, `GET /popular-challenges/:slug`, `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Debate and historiography records |
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |
 | `GET /collections/:slug` | `route` | Collections |
-| `GET /sites/:slug` | `route` | Archaeological sites |
+| `GET /sites`, `GET /sites/:slug` | `route` | Archaeological sites |
 | `GET /resources`, `GET /manuscripts` | `route` | Resource records |
 | `GET /map-labels` | `route` | Map labels |
 | `GET /timeline/nodes` | `route` | Timeline |

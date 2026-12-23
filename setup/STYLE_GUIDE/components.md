@@ -332,7 +332,7 @@ So that a reader can report an error in one click. Every error toast has a Copy 
 
 ### §8.20 Sentence Filter
 
-A filter made of select menus reads as one sentence, for example "Show me places on a map of Galilee". The Places, Map Labels and Manuscripts lists use it (`pages/places.css`).
+A filter made of select menus reads as one sentence, for example "Show me places on a map of Galilee". The Places, Map Labels, Manuscripts and Sites lists use it (`pages/places.css`).
 
 | Part | Rule |
 |---|---|

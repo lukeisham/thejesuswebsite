@@ -248,6 +248,15 @@ export async function getHistoriographyBySlug(slug) {
 // ─── Archaeological sites ────────────────────────────────────────────────────
 
 /**
+ * Published sites by title, with their numbers.
+ *
+ * @returns {Promise<ApiResult>} `data` is an array.
+ */
+export async function getSites() {
+  return request("/sites");
+}
+
+/**
  * @param {string} slug
  * @returns {Promise<ApiResult>}
  */

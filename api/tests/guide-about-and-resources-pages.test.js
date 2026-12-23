@@ -13,9 +13,10 @@ const { read, loadersOf, idsLookedUp, missingIds, pageIdBreaks } = require("./he
 const GUIDE = "setup/ARCHITECTURE/about-and-resources-pages.md";
 const SCRIPT = "resources.js";
 
-// Row 2 exception: this list page renders its table and filters from its own script.
+// Row 2 exception: these list pages render their rows and filters from their own script.
 const OWN_SCRIPT_PAGES = {
-  places: "places.html renders the Places table from places.js",
+  places: "places.js",
+  sites: "sites.js",
 };
 const PAGE_DIR = "frontend/resources";
 const script = read(`frontend/assets/js/${SCRIPT}`);
@@ -51,7 +52,7 @@ describe(`${GUIDE} row 1: page ids`, () => {
   });
 });
 
-const scriptOf = (key) => (Object.hasOwn(OWN_SCRIPT_PAGES, key) ? "places.js" : SCRIPT);
+const scriptOf = (key) => (Object.hasOwn(OWN_SCRIPT_PAGES, key) ? OWN_SCRIPT_PAGES[key] : SCRIPT);
 
 /** Keys whose page is absent, does not load its script, or names another category. */
 const keysWithoutPage = (keys, pageOf) =>

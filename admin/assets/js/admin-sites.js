@@ -14,6 +14,11 @@ const SITE_FIELDS = [
   { name: "slug", label: "Slug" },
   { name: "modern_name", label: "Modern name", spellcheck: true },
   { name: "description", label: "Description", multiline: true, spellcheck: true },
+  { name: "location", label: "Location", spellcheck: true },
+  // The values of the three lists below are the ones api/models/site.model.js accepts.
+  { name: "country", label: "Country", select: true, options: ["Israel", "Jordan", "Lebanon", "Egypt"] },
+  { name: "periods", label: "Time periods", checks: ["bronze-age", "iron-age", "persian", "hellenistic", "early-roman", "late-roman", "byzantine"] },
+  { name: "find_types", label: "Finds", checks: ["manuscripts", "inscriptions", "artefacts", "buildings"] },
   { name: "latitude", label: "Latitude", number: true },
   { name: "longitude", label: "Longitude", number: true },
   { name: "excavation_dates", label: "Excavation dates" },
@@ -74,13 +79,42 @@ function clearError() {
   byId("sites-error").hidden = true;
 }
 
+// A checkbox group's value is its ticked values, comma-joined, as stored.
+function checkGroup(field) {
+  return el("fieldset", { className: "admin-form-group", id: `site-${field.name}` },
+    el("legend", { className: "admin-form-group__label", textContent: field.label }),
+    ...field.checks.map((value) => el("label", {},
+      el("input", { type: "checkbox", value }), ` ${value.replaceAll("-", " ")}`, el("br"))));
+}
+
+const groupBoxes = (field) => [...byId(`site-${field.name}`).querySelectorAll("input")];
+
+function readField(field) {
+  if (!field.checks) return byId(`site-${field.name}`).value;
+  return groupBoxes(field).filter((box) => box.checked).map((box) => box.value).join(",");
+}
+
+function writeField(field, value) {
+  if (!field.checks) {
+    byId(`site-${field.name}`).value = value;
+    return;
+  }
+  const ticked = String(value).split(",");
+  for (const box of groupBoxes(field)) box.checked = ticked.includes(box.value);
+}
+
 function buildFields(places) {
   const container = byId("site-fields");
   for (const field of SITE_FIELDS) {
+    if (field.checks) {
+      container.append(checkGroup(field));
+      continue;
+    }
     const id = `site-${field.name}`;
+    const choices = field.options?.map((value) => ({ id: value, title: value })) ?? places;
     const input = field.select
       ? el("select", { className: "admin-input", id }, el("option", { value: "", textContent: "None" }),
-          ...places.map((p) => el("option", { value: String(p.id), textContent: p.title })))
+          ...choices.map((p) => el("option", { value: String(p.id), textContent: p.title })))
       : el(field.multiline ? "textarea" : "input", {
           className: field.multiline ? "admin-textarea" : "admin-input",
           id,
@@ -114,7 +148,7 @@ function openForm(site) {
   clearError();
   editing = site;
   byId("site-form-title").textContent = site ? "Edit Site" : "New Site";
-  for (const field of SITE_FIELDS) byId(`site-${field.name}`).value = site?.[field.name] ?? "";
+  for (const field of SITE_FIELDS) writeField(field, site?.[field.name] ?? "");
   const linked = new Set((site?.identifiers ?? []).map((i) => i.id));
   for (const box of identifierBoxes()) box.checked = linked.has(Number(box.value));
   byId("site-picture").replaceChildren();
@@ -162,7 +196,7 @@ async function removeSite(site) {
 
 async function save(publish) {
   clearError();
-  const values = Object.fromEntries(SITE_FIELDS.map((f) => [f.name, byId(`site-${f.name}`).value]));
+  const values = Object.fromEntries(SITE_FIELDS.map((f) => [f.name, readField(f)]));
   const picture = picker.getValue();
   const payload = {
     ...sitePayload(values),

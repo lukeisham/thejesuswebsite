@@ -361,36 +361,7 @@ export function resourceVerseHTML(item, listKey) {
   return String(html`${primary}${secondary}`);
 }
 
-/**
- * A Sites entry, in the row layout of the News list. Its classes are styled by
- * assets/css/pages/news-and-blog.css, which resources/sites.html loads.
- *
- * @param {{resource_title: string, resource_url: string, resource_description?: string, thumbnail?: string}} item
- * @returns {string} Escaped HTML.
- */
-export function siteRowHTML(item) {
-  const picture = item.thumbnail
-    ? html`<img class="news-blog-row-thumb" src="${item.thumbnail}" alt="" loading="lazy" width="80" height="80" />`
-    : raw('<div class="news-blog-row-thumb news-blog-row-thumb--empty" aria-hidden="true"></div>');
-  const meta = item.resource_description
-    ? html`<p class="news-blog-row-meta">${item.resource_description}</p>`
-    : "";
-  return String(html`<a class="news-blog-row" href="${safeHref(item.resource_url)}">
-    ${picture}
-    <div class="news-blog-row-body">
-      <h3 class="news-blog-row-title">${item.resource_title}</h3>
-      ${meta}
-    </div>
-  </a>`);
-}
-
 function buildResourceItem(item, ordinal) {
-  if (activeKey === "sites") {
-    const row = document.createElement("li");
-    row.innerHTML = siteRowHTML(item);
-    return row;
-  }
-
   // A stored javascript: address would run when clicked, so the title links
   // only through safeHref(); an empty result leaves the title as plain text.
   const href = safeHref(item.resource_url);

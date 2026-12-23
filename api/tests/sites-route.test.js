@@ -54,7 +54,7 @@ describe("/sites", () => {
   });
 
   test("a value the table cannot store is refused", async () => {
-    for (const bad of [{ latitude: 91 }, { pleiades_number: "x" }, { evidence_id: 99 }, { identifier_ids: [99] }]) {
+    for (const bad of [{ latitude: 91 }, { pleiades_number: "x" }, { evidence_id: 99 }, { identifier_ids: [99] }, { country: "Atlantis" }, { periods: "iron-age,later" }, { find_types: "gold" }]) {
       const res = await send("POST", "", { title: "A", slug: "a", ...bad });
       assert.equal(res.status, 400, Object.keys(bad)[0]);
     }

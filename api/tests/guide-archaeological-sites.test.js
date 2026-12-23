@@ -39,6 +39,22 @@ describe(GUIDE, () => {
     assert.notDeepEqual(missingIds(template.replaceAll('id="site-facts"', "")), []);
   });
 
+  test("row 6: the search values are the same in all four files", () => {
+    const { COUNTRIES, PERIODS, FIND_TYPES } = require("../models/site.model");
+    const editor = read("admin/assets/js/admin-sites.js");
+    const list = read("frontend/assets/js/sites.js");
+    const html = read("frontend/resources/sites.html");
+    const options = (id) => [...html.match(new RegExp(`id="${id}"[\\s\\S]*?</select>`))[0].matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+    const rule = `Rule: ${GUIDE}, row 6.`;
+    for (const [id, values] of [["sites-country", COUNTRIES], ["sites-period", PERIODS], ["sites-finds", FIND_TYPES]]) {
+      assert.deepEqual(options(id), values, `frontend/resources/sites.html ${id}. ${rule}`);
+      assert.ok(editor.includes(JSON.stringify(values).replaceAll(",", ", ")), `admin/assets/js/admin-sites.js. ${rule}`);
+    }
+    for (const value of [...PERIODS, ...FIND_TYPES]) {
+      assert.match(list, new RegExp(`(?:"${value}"|\\b${value}):`), `frontend/assets/js/sites.js lacks ${value}. ${rule}`);
+    }
+  });
+
   test("row 5: the slug is the segment after urlPattern", () => {
     const { CONTENT_PAGES } = require("../config/content-pages");
     const depth = CONTENT_PAGES.sites.urlPattern.split("/").filter(Boolean).length;
