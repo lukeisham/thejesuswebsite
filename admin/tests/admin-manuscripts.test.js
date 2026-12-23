@@ -212,6 +212,7 @@ describe("preview line", () => {
         common_name: "Codex Sinaiticus",
         technical_name: "",
         date_display: "c. 330–360 AD",
+        date_start_year: "330",
         location: "(British Library, London, England)",
       }),
       "Preview: Codex Sinaiticus — c. 330–360 AD · (British Library, London, England). " +
@@ -231,6 +232,34 @@ describe("preview line", () => {
       "Preview: Codex Sinaiticus — א · No date yet · No location yet. " +
         "Mention badge: Codex Sinaiticus.",
     );
+  });
+});
+
+describe("part-filled date", () => {
+  const cases = [
+    [{ date_start_year: "125" }, "Add the Date shown text, or clear the years."],
+    [{ date_display: "c. 125 AD" }, "Add the Earliest year, or clear Date shown."],
+    [{ date_end_year: "175" }, "Add the Earliest year, or clear the Latest year."],
+  ];
+
+  test("the preview and the save name the missing box, and nothing is sent", async () => {
+    for (const [date, message] of cases) {
+      const { sandbox, toasts, api } = load();
+      let posts = 0;
+      sandbox.Admin.api.post = async () => {
+        posts += 1;
+        return { id: 9 };
+      };
+      assert.ok(api.previewText({ technical_name: "𝔓7", ...date }).includes(message));
+      sandbox.els = editorEls({ technical_name: "𝔓7", ...date });
+      sandbox.webpageRows = [];
+      sandbox.editingId = null;
+      sandbox.editingItem = null;
+
+      await sandbox.saveManuscript();
+      assert.equal(toasts[0].options.details, message);
+      assert.equal(posts, 0);
+    }
   });
 });
 

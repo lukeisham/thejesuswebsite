@@ -195,6 +195,22 @@ function moveLink(rows, index, direction) {
 }
 
 /**
+ * The date box still to fill, or null. validateManuscript in
+ * api/routes/manuscripts.js refuses a date that is only part filled, with one
+ * message for every case, so this names the box before the save is sent.
+ */
+function dateGap(values) {
+  var shown = hasValue(values.date_display);
+  var start = hasValue(values.date_start_year);
+  if (hasValue(values.date_end_year) && !start) {
+    return "Add the Earliest year, or clear the Latest year.";
+  }
+  if (start && !shown) return "Add the Date shown text, or clear the years.";
+  if (shown && !start) return "Add the Earliest year, or clear Date shown.";
+  return null;
+}
+
+/**
  * Collect the editor values into the one atomic save payload. It never
  * carries published_draft: publishing is a separate step.
  */
@@ -206,6 +222,8 @@ function buildPayload(values) {
   }
   var startYear = signedYear(values.date_start_year, values.date_start_era);
   var endYear = signedYear(values.date_end_year, values.date_end_era);
+  var gap = dateGap(values);
+  if (gap) throw new Error(gap);
   if (startYear !== null && endYear !== null && startYear > endYear) {
     throw new Error("The earliest year must not be after the latest year.");
   }
@@ -222,12 +240,15 @@ function buildPayload(values) {
   };
 }
 
-/** Exactly how the public entry and its mention badge will read. */
+/**
+ * How the public entry and its mention badge will read. A part-filled date
+ * cannot be saved, so its place says what is missing.
+ */
 function previewText(values) {
   var name = displayName(values) || "Unnamed manuscript";
   var common = trimmedOrNull(values.common_name);
   var technical = trimmedOrNull(values.technical_name);
-  var date = trimmedOrNull(values.date_display) || "No date yet";
+  var date = dateGap(values) || trimmedOrNull(values.date_display) || "No date yet";
   var location = trimmedOrNull(values.location) || "No location yet";
   var technicalPrefix =
     common && technical && common !== technical ? technical + " · " : "";
