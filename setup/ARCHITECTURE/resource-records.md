@@ -42,6 +42,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `evidence` | `table` | Evidence records |
 | `archaeological_sites` | `table` | Database |
 | `pictures` | `table` | Pictures |
+| `witnesses` | `table` | Database |
 | `place_pins` | `table` | Maps |
 | `GET /map-labels/admin` | `route` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
@@ -62,7 +63,7 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Each admin copy of the list keys follows the `list_key` CHECK: `admin/resources/index.html`, `admin-resources-topic.js` (keys and labels) and `admin-resources-pen.js` (labels) hold every key; `admin/assets/js/admin-resource-lists-field.js` (labels) holds the same keys minus `manuscripts` and `places`, because those lists are derived and an evidence record cannot be added to them | Database | A list cannot be chosen, shows a raw key, or a save is refused |
+| 1 | Each admin copy of the list keys follows the `list_key` CHECK: `admin/resources/index.html`, `admin-resources-topic.js` (keys and labels) and `admin-resources-pen.js` (labels) hold every key; `admin/assets/js/admin-resource-lists-field.js` (labels) holds the same keys minus `manuscripts`, `places`, `sites`, `internal-witnesses` and `external-witnesses`, because those lists are derived and an evidence record cannot be added to them | Database | A list cannot be chosen, shows a raw key, or a save is refused |
 | 2 | `IDENTIFIER_COLUMNS` in `api/models/relations/junctions.js` equals `ALL_COLUMNS` in `api/models/identifiers.model.js` | Database access | A public record lacks an identifier field that the admin page shows |
 | 3 | A row with an `evidence_id` takes its title, URL and publish state from that record, by the `resources_evidence_sync` trigger, and holds one place in each list. `api/routes/publish.js` refuses to publish or unpublish it. `database/schema.sql` and its migration state the same trigger and index. A later migration that rebuilds `evidence` creates the trigger again | Database, Evidence records | A list shows an old title or a dead link, or shows an unpublished record |
 | 4 | A bare `GET /identifiers` returns at most `MAX_PAGE_LIMIT` rows, newest first. A caller that needs more sends `page` and `limit` | Database access, `frontend/llms.txt` | An outside reader takes the first 100 numbers as the whole list |
@@ -74,3 +75,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 10 | A resource row linked to an evidence record reads `primary_verse` and `secondary_verse` from that record at request time. The `resources` table does not store either | Evidence records | A list shows no verse, or a copied verse goes stale |
 | 11 | The manuscript types are `codex`, `dead-sea-scroll`, `papyrus`, `commentary` and `scroll`, or none. The CHECK on `identifiers.manuscript_type`, `MANUSCRIPT_TYPES` in `api/models/manuscripts.model.js`, the Type options in `admin/manuscripts/index.html` and `TYPE_CLASSES` in `frontend/assets/js/manuscripts.js` hold the same values, and `pages/resources.css` colours the class of each. The type options of the sentence filter in `frontend/resources/manuscripts.html` hold them too | Database, About and resources pages | A save is refused, or a name shows no colour |
 | 12 | The sentence filter of `frontend/resources/manuscripts.html` sends only the query values that `api/routes/manuscripts.js` reads. "Cited" counts each published record that cites the manuscript through a junction table or names it in its `_plain` text, by the whole-name rule of `frontend/assets/js/utils/rich-text.js`, never a draft | Public data access, Database | A search returns the whole list, or a draft raises a count |
+| 13 | The Internal Witnesses and External Witnesses lists are the published witnesses of each type, oldest first and undated last, each with its code and its picture. No `resources` row can add one | Witnesses, About and resources pages | A list is empty, or a draft witness is shown |

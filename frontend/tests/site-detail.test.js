@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { creditParts, siteFacts } from "../assets/js/site-detail.js";
+import { siteFacts } from "../assets/js/site-detail.js";
+import { creditParts } from "../assets/js/utils/picture-credit.js";
 
 const texts = (facts, label) => facts.find((fact) => fact.label === label)?.items.map((item) => item.text);
 

@@ -9,7 +9,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `type`, `id` in `req.params` | `route` | Signed-in admin |
 | Each `POST`, `PUT` and `DELETE` of a record with a page | `route` | Express, through `api/server.js` |
 | `NODE_ENV`, `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | `snapshot` | Process environment |
-| Published rows of each content table | `table` | Evidence records, Essay records, Debate and historiography records, News and blog records, Collections |
+| Published rows of each content table | `table` | Evidence records, Essay records, Debate and historiography records, News and blog records, Collections, Witnesses |
 
 ## 2. Exposes
 
@@ -39,6 +39,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `wikipediaModel` | `export` | Wikipedia list |
 | `collectionModel` | `export` | Collections |
 | `siteModel` | `export` | Archaeological sites |
+| `witnessModel` | `export` | Witnesses |
 | `identifiersModel`, `resourceModel` | `export` | Resource records |
 | `evidence` | `table` | Evidence records |
 | `context_essays` | `table` | Essay records |
@@ -46,6 +47,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `blog_posts`, `news_articles` | `table` | News and blog records |
 | `collections` | `table` | Collections |
 | `archaeological_sites` | `table` | Archaeological sites |
+| `witnesses` | `table` | Witnesses |
 | `arbor_nodes`, `arbor_edges` | `table` | Arbor |
 | `getMapByKey` | `export` | Maps |
 | `site_settings` | `table` | Site settings |

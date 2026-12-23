@@ -3,6 +3,8 @@
  * them as `<section>` groups — one per subheading, each with its own
  * restarted `<ol>` numbering — with infinite scroll. The list pages in
  * frontend/resources/ load it (setup/ARCHITECTURE/about-and-resources-pages.md).
+ * The rows come from api/models/resource.model.js; only the witness lists send
+ * `witness_code` and `thumbnail`.
  *
  * @module resources
  */
@@ -382,11 +384,21 @@ function buildResourceItem(item, ordinal) {
   // the verse text, so its HTML is safe to keep as a SafeString here.
   const verseHTML = raw(resourceVerseHTML(item, activeKey));
 
+  // The thumbnail links to the page that shows the picture's credit, and the
+  // link is hidden from assistive tools because the title repeats it.
+  const thumbnailHTML = item.thumbnail && href
+    ? html`<a class="resource-thumbnail" href="${href}" tabindex="-1" aria-hidden="true"
+        ><img class="card-thumbnail" src="${item.thumbnail}" alt="" width="80" height="80" loading="lazy"
+      /></a>`
+    : "";
+
   const li = document.createElement("li");
   li.className = "resource-item";
   li.innerHTML = html`
     <span class="resource-ordinal">${ordinal}</span>
+    ${raw(String(thumbnailHTML))}
     <div class="resource-content">
+      ${item.witness_code ? html`<span class="resource-code">${item.witness_code}</span>` : ""}
       <div class="resource-title">${titleHTML}${verseHTML}</div>
       ${item.resource_description
         ? html`<p class="resource-description">
@@ -406,7 +418,8 @@ function setPageTitle(key) {
 
   setSEO({
     title: `${label} — Resources — The Jesus Website`,
-    description: `Browse the curated, ranked list of ${label.toLowerCase()} resources.`,
+    // Witness lists are in date order, not ranked.
+    description: `Browse the curated, ${key.endsWith("-witnesses") ? "dated" : "ranked"} list of ${label.toLowerCase()} resources.`,
   });
 }
 

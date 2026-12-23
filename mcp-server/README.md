@@ -43,6 +43,7 @@ into a GET.
 | `getEssayBySlug` | Look up a published contextual essay by slug. |
 | `getBlogPostBySlug` | Look up a published blog post by slug. |
 | `getNewsArticleBySlug` | Look up a published news article by slug. |
+| `getWitnessBySlug` | Look up a published witness document by slug. |
 | `getTimelineEvents` | Fetch the narrative timeline, optionally filtered by era. |
 | `getMapData` | Fetch a map and its pins by unique map key. |
 
@@ -67,7 +68,7 @@ AI agents can discover this server through these channels:
 {
   "thejesuswebsite": {
     "name": "The Jesus Website",
-    "description": "Read-only access to published scholarly content about the historical Jesus — evidence items, essays, blog posts, news articles, timeline events, and maps.",
+    "description": "Read-only access to published scholarly content about the historical Jesus — evidence items, essays, blog posts, news articles, witness documents, timeline events, and maps.",
     "repository": "https://github.com/your-org/thejesuswebsite",
     "url": "https://thejesuswebsite.org/mcp",
     "tools": [
@@ -76,6 +77,7 @@ AI agents can discover this server through these channels:
       "getEssayBySlug",
       "getBlogPostBySlug",
       "getNewsArticleBySlug",
+      "getWitnessBySlug",
       "getTimelineEvents",
       "getMapData"
     ]
@@ -294,6 +296,7 @@ mcp-server/
 │   ├── getEssayBySlug.js
 │   ├── getBlogPostBySlug.js
 │   ├── getNewsArticleBySlug.js
+│   ├── getWitnessBySlug.js
 │   ├── getTimelineEvents.js
 │   └── getMapData.js
 ├── tests/

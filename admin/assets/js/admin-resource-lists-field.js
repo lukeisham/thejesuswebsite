@@ -9,9 +9,9 @@
  * @module admin-resource-lists-field
  */
 
-// The list_key CHECK in database/schema.sql, less manuscripts, places and sites:
-// those lists are derived, from manuscript identifiers, from each record's
-// category and from the site records, so no record is added to them by hand.
+// The list_key CHECK in database/schema.sql, less the lists that
+// api/models/resource.model.js derives (DERIVED_LIST_KEYS): manuscripts, places,
+// sites and the two witness lists. No record is added to those by hand.
 const LIST_LABELS = {
   "sermons-and-sayings": "Sermons & Sayings",
   "parables": "Parables",
@@ -19,8 +19,6 @@ const LIST_LABELS = {
   "people": "People",
   "ot-verses": "OT Verses",
   "ot-predictions": "OT Predictions",
-  "internal-witnesses": "Internal Witnesses",
-  "external-witnesses": "External Witnesses",
   "world-events": "World Events",
   "miracles": "Miracles",
   "events": "Events",

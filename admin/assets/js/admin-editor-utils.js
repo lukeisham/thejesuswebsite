@@ -1,10 +1,12 @@
-// Form helpers shared by the admin record editors: id-list parsing, the admin's
-// single HTML escaper, required/slug validation, auto-slug, and mounting of the
+// Form helpers shared by the admin record editors: id-list parsing, identifier
+// names, the admin's single HTML escaper, required/slug validation, auto-slug, and mounting of the
 // rich-text editor, image and bibliography panels. One copy here means a fix reaches every editor.
 //
 // Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
 // the popular and academic challenge edit-[id].html pages, and the new.html
 // pages of essays, blog, debate, historiography, evidence and the challenges.
+// admin-sites.js and admin-witness-form.js label their identifier checklists
+// with identifierName.
 // admin/collections/index.html, admin/news/index.html and admin/wikipedia/index.html
 // use wireAutoSlug only. The slug rule itself is Admin.slugify in admin.js, which
 // must load first (the other admin scripts load it the same way).
@@ -16,6 +18,19 @@
 window.AdminEditorUtils = {};
 
 var AdminEditorUtils = window.AdminEditorUtils;
+
+/**
+ * @param {object} identifier  a row of GET /identifiers/admin
+ * @returns {string} The text that names it in a checklist.
+ */
+AdminEditorUtils.identifierName = function (identifier) {
+  var key = [
+    "title", "manuscript_title", "manuscript_number", "iaa_number", "pleiades_name",
+    "pleiades_number", "mega_jordan_number", "eamena_number", "source_title",
+    "event_name", "individual", "isbn_book_title",
+  ].find(function (name) { return identifier[name]; });
+  return key ? String(identifier[key]) : "Identifier " + identifier.id;
+};
 
 /**
  * Parse a comma-separated string of IDs into an array of integers.

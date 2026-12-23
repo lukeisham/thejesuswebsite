@@ -41,6 +41,13 @@ const SEARCHABLE = {
     plainColumn: "essay_content_plain",
     thumbnailColumn: "essay_thumbnail",
   },
+  witnesses: {
+    fts: "witnesses_fts",
+    table: "witnesses",
+    titleColumn: "title",
+    plainColumn: "description_plain",
+    thumbnailColumn: "image",
+  },
   blog: {
     fts: "blog_posts_fts",
     table: "blog_posts",

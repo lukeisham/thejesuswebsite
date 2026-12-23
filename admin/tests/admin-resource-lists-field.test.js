@@ -43,8 +43,7 @@ describe("admin-resource-lists-field", () => {
 
     const others = [
       "sermons-and-sayings", "parables", "objects", "people",
-      "ot-verses", "ot-predictions", "internal-witnesses",
-      "external-witnesses", "world-events", "miracles", "events",
+      "ot-verses", "ot-predictions", "world-events", "miracles", "events",
       "apologetics", "sources",
     ];
     field.show(others);

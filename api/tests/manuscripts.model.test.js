@@ -295,3 +295,20 @@ describe("manuscripts model: writes", () => {
     assert.deepStrictEqual(after.links, [{ label: "Webpage", url: "https://example.com/a1" }]);
   });
 });
+
+describe("manuscripts model: witnesses cite", () => {
+  beforeEach(clearAll);
+
+  test("a published witness raises the cited count and a draft does not", () => {
+    const manuscript = seed({ common_name: "Cited", technical_name: "C1", published: true });
+    const insert = testDb.prepare(
+      "INSERT INTO witnesses (witness_type, witness_code, slug, title, published_draft) VALUES ('external', ?, ?, ?, ?)",
+    );
+    const link = testDb.prepare("INSERT INTO witness_identifiers (witness_id, identifier_id) VALUES (?, ?)");
+    const cited = () => manuscriptsModel.getPublishedManuscripts({ minCitations: 1 }).items.length;
+    link.run(insert.run("EW-001", "d", "D", 0).lastInsertRowid, manuscript.id);
+    assert.equal(cited(), 0);
+    link.run(insert.run("EW-002", "p", "P", 1).lastInsertRowid, manuscript.id);
+    assert.equal(cited(), 1);
+  });
+});

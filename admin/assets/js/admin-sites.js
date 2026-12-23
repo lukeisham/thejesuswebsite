@@ -57,18 +57,6 @@ function sitePayload(values) {
   return payload;
 }
 
-/**
- * @param {object} identifier
- * @returns {string} The text that names an identifier in the checklist.
- */
-function identifierName(identifier) {
-  const found = [
-    "title", "iaa_number", "pleiades_name", "pleiades_number", "mega_jordan_number",
-    "eamena_number", "source_title", "event_name", "individual", "isbn_book_title",
-  ].find((key) => identifier[key]);
-  return found ? String(identifier[found]) : `Identifier ${identifier.id}`;
-}
-
 function showError(message) {
   const box = byId("sites-error");
   box.textContent = message;
@@ -133,7 +121,7 @@ function buildIdentifierList(identifiers) {
   byId("site-identifiers").replaceChildren(...identifiers
     .filter((i) => !i.manuscript_number && !i.manuscript_title)
     .map((i) => el("label", {},
-      el("input", { type: "checkbox", value: String(i.id) }), ` ${identifierName(i)}`, el("br"))));
+      el("input", { type: "checkbox", value: String(i.id) }), ` ${window.AdminEditorUtils.identifierName(i)}`, el("br"))));
 }
 
 function identifierBoxes() {
@@ -269,7 +257,7 @@ async function init() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { sitePayload, identifierName };
+  module.exports = { sitePayload };
 } else {
   document.addEventListener("DOMContentLoaded", init);
 }

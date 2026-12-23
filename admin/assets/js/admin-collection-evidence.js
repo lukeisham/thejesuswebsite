@@ -1,27 +1,36 @@
-// The evidence pop-up of admin/collections/index.html, which imports openEvidenceModal.
+// The evidence and witness pop-ups of admin/collections/index.html, which imports
+// openEvidenceModal.
 // It reads the classic-script globals Admin and AdminRanking, so that page must load
 // admin.js and admin-ranking.js first. api/routes/collections.js serves its calls.
+
+// idKey is the field api/routes/collections.js reads; records is the list to pick
+// from; path is the route segment under /collections/:id.
+const KINDS = {
+  evidence: { path: 'evidence', idKey: 'evidence_id', records: '/evidence/admin', noun: 'evidence', heading: 'Evidence' },
+  witnesses: { path: 'witnesses', idKey: 'witness_id', records: '/witnesses/admin', noun: 'witness', heading: 'Witnesses' },
+};
 
 /**
  * List the calls that turn the saved links into the edited list.
  *
- * @param {number[]} savedIds - Linked evidence ids as the server holds them, in order.
- * @param {number[]} editedIds - Evidence ids as the admin left them, in order.
- * @returns {{removed: number[], added: Array<{evidence_id: number, sort_order: number}>, order: Array<{evidence_id: number, sort_order: number}>}}
+ * @param {number[]} savedIds - Linked ids as the server holds them, in order.
+ * @param {number[]} editedIds - Ids as the admin left them, in order.
+ * @param {string} [idKey] - The id field of each link: evidence_id or witness_id.
+ * @returns {{removed: number[], added: object[], order: object[]}} added and order hold {[idKey]: number, sort_order: number}.
  */
-export function planEvidenceChanges(savedIds, editedIds) {
-  const order = editedIds.map((id, index) => ({ evidence_id: id, sort_order: index }));
+export function planEvidenceChanges(savedIds, editedIds, idKey = 'evidence_id') {
+  const order = editedIds.map((id, index) => ({ [idKey]: id, sort_order: index }));
   return {
     removed: savedIds.filter((id) => !editedIds.includes(id)),
-    added: order.filter((item) => !savedIds.includes(item.evidence_id)),
+    added: order.filter((item) => !savedIds.includes(item[idKey])),
     order,
   };
 }
 
 // Removals go first and the reorder last, so the order covers exactly the linked rows.
-async function saveEvidence(collectionId, savedIds, editedIds) {
-  const base = `/collections/${collectionId}/evidence`;
-  const { removed, added, order } = planEvidenceChanges(savedIds, editedIds);
+async function saveLinks(collectionId, savedIds, editedIds, kind) {
+  const base = `/collections/${collectionId}/${kind.path}`;
+  const { removed, added, order } = planEvidenceChanges(savedIds, editedIds, kind.idKey);
   for (const id of removed) await Admin.api.del(`${base}/${id}`);
   for (const link of added) await Admin.api.post(base, link);
   if (order.length > 0) await Admin.api.post(`${base}/reorder`, { items: order });
@@ -40,8 +49,9 @@ function button(className, text) {
   return node;
 }
 
-function evidenceLabel(record) {
-  return record.published_draft ? record.title : `${record.title} (draft)`;
+function recordLabel(record) {
+  const name = record.witness_code ? `${record.witness_code} ${record.title}` : record.title;
+  return record.published_draft ? name : `${name} (draft)`;
 }
 
 // AdminRanking reads data-id and the row and handle classes; resources-list.css styles all three.
@@ -60,19 +70,21 @@ function buildRow(record, onRemove) {
     onRemove();
   });
 
-  row.append(handle, element('span', 'resource-fields', evidenceLabel(record)), remove);
+  row.append(handle, element('span', 'resource-fields', recordLabel(record)), remove);
   return row;
 }
 
 /**
- * Open the pop-up that adds, removes and reorders the evidence of one collection.
+ * Open the pop-up that adds, removes and reorders the evidence or the witnesses of one collection.
  * Nothing reaches the server until the admin presses Save.
  *
  * @param {{id: number, title: string, slug: string}} collection
  * @param {() => Promise<void>} onSaved - Called after a save, so the page can reload its list.
+ * @param {'evidence'|'witnesses'} [type]
  * @returns {Promise<void>}
  */
-export async function openEvidenceModal(collection, onSaved) {
+export async function openEvidenceModal(collection, onSaved, type = 'evidence') {
+  const kind = KINDS[type];
   document.querySelector('.admin-modal-backdrop')?.remove();
 
   const backdrop = element('div', 'admin-modal-backdrop');
@@ -83,17 +95,17 @@ export async function openEvidenceModal(collection, onSaved) {
     if (event.target === backdrop) backdrop.remove();
   });
 
-  const heading = element('h2', 'admin-modal__title', `Evidence in ${collection.title || collection.slug}`);
+  const heading = element('h2', 'admin-modal__title', `${kind.heading} in ${collection.title || collection.slug}`);
   heading.id = 'collection-evidence-heading';
 
   const body = element('div', 'admin-modal__body');
   const list = element('div');
   list.id = 'collection-evidence-list';
   list.setAttribute('role', 'list');
-  const empty = element('div', 'admin-empty', 'No evidence in this collection.');
+  const empty = element('div', 'admin-empty', `No ${kind.noun} in this collection.`);
 
   const picker = element('div', 'admin-form-group');
-  const label = element('label', 'admin-form-group__label', 'Add evidence');
+  const label = element('label', 'admin-form-group__label', `Add ${kind.noun}`);
   label.htmlFor = 'collection-evidence-add';
   const select = element('select', 'admin-input');
   select.id = 'collection-evidence-add';
@@ -110,7 +122,7 @@ export async function openEvidenceModal(collection, onSaved) {
   cancelBtn.addEventListener('click', () => backdrop.remove());
   actions.append(saveBtn, cancelBtn);
 
-  body.append(element('div', 'admin-loading', 'Loading evidence…'));
+  body.append(element('div', 'admin-loading', `Loading ${kind.noun}…`));
   modal.append(heading, body, actions);
   backdrop.append(modal);
   document.body.append(backdrop);
@@ -124,11 +136,11 @@ export async function openEvidenceModal(collection, onSaved) {
   let linked;
   try {
     [records, linked] = await Promise.all([
-      Admin.api.get('/evidence/admin'),
-      Admin.api.get(`/collections/${collection.id}/evidence`),
+      Admin.api.get(kind.records),
+      Admin.api.get(`/collections/${collection.id}/${kind.path}`),
     ]);
   } catch (err) {
-    showError(`Failed to load evidence: ${err.message}`);
+    showError(`Failed to load ${kind.noun}: ${err.message}`);
     body.replaceChildren(error);
     return;
   }
@@ -143,7 +155,7 @@ export async function openEvidenceModal(collection, onSaved) {
     select.replaceChildren(new Option('Choose a record…', ''));
     records
       .filter((record) => !listed.has(record.id))
-      .forEach((record) => select.append(new Option(evidenceLabel(record), record.id)));
+      .forEach((record) => select.append(new Option(recordLabel(record), record.id)));
   };
 
   savedIds.forEach((id) => list.append(buildRow(byId.get(id), refresh)));
@@ -164,7 +176,7 @@ export async function openEvidenceModal(collection, onSaved) {
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving…';
     try {
-      await saveEvidence(collection.id, savedIds, listedIds());
+      await saveLinks(collection.id, savedIds, listedIds(), kind);
     } catch (err) {
       // Some calls may have landed, so savedIds is stale: the admin must reopen.
       showError(`Failed to save: ${err.message}. Close this and open it again to see what was saved.`);

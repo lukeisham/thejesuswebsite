@@ -765,3 +765,15 @@ describe("search: fuzzy mode", () => {
     assert.deepEqual(slugs, ["typed", "near"]);
   });
 });
+
+describe("witness search", () => {
+  test("finds a published witness by its current title and never a draft", () => {
+    db.exec(`INSERT INTO witnesses (witness_type, witness_code, slug, title, description_plain, published_draft) VALUES
+      ('external', 'EW-001', 'zebulon', 'Zebulon letter', 'words', 1),
+      ('external', 'EW-002', 'hidden', 'Zebulon draft', 'words', 0)`);
+    assert.deepEqual(searchModel.searchOne("witnesses", "zebulon").map((r) => r.slug), ["zebulon"]);
+    db.exec("UPDATE witnesses SET title = 'Naphtali letter' WHERE slug = 'zebulon'");
+    assert.equal(searchModel.searchOne("witnesses", "naphtali").length, 1);
+    assert.equal(searchModel.searchOne("witnesses", "zebulon").length, 0);
+  });
+});

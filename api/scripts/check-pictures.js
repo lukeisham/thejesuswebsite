@@ -57,6 +57,7 @@ const BODY_SOURCES = [
   { type: "essays", table: "context_essays", fields: ["essay_content"] },
   { type: "blog-posts", table: "blog_posts", fields: ["blog_content"] },
   { type: "historiography", table: "historiography", fields: ["essay_content"] },
+  { type: "witnesses", table: "witnesses", fields: ["description"] },
 ];
 
 const THUMBNAIL_FIELDS = new Set([

@@ -34,7 +34,7 @@ const keySources = { topic, pen, indexPage, listsField };
 const keysAgree = ({ topic: t, pen: p, indexPage: i, listsField: f }) =>
   [arrayKeys(t), labelKeys(t), labelKeys(p), arrayKeys(i)].every((list) => same(list, checkKeys)) &&
   // Row 1 exception: the lists field omits the derived lists.
-  same(fieldKeys(f), checkKeys.filter((key) => !["manuscripts", "places", "sites"].includes(key)));
+  same(fieldKeys(f), checkKeys.filter((key) => !["manuscripts", "places", "sites", "internal-witnesses", "external-witnesses"].includes(key)));
 
 describe(`${GUIDE} row 1: list keys`, () => {
   test("each admin copy equals the CHECK", () => {

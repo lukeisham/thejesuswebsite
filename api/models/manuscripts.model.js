@@ -13,7 +13,7 @@ const ERRORS = require("../lib/error-codes");
 const MANUSCRIPT_PREDICATE =
   "(manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL)";
 
-// The six body columns that can cite an identifier as [id:N], each with the
+// The seven body columns that can cite an identifier as [id:N], each with the
 // junction table that links that content type to its identifiers. Table and
 // column names are constants here, never caller input (SQL-4).
 const BODY_SOURCES = [
@@ -23,11 +23,12 @@ const BODY_SOURCES = [
   { table: "historiography", column: "essay_content", junction: "historiography_identifiers", sourceColumn: "historiography_id" },
   { table: "challenges", column: "challenge_body", junction: "challenge_identifiers", sourceColumn: "challenge_id" },
   { table: "responses", column: "response_content", junction: "response_identifiers", sourceColumn: "response_id" },
+  { table: "witnesses", column: "description", junction: "witness_identifiers", sourceColumn: "witness_id" },
 ];
 
 const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);
 
-// Occurrences of the exact token [id:<identifiers.id>] across the six body
+// Occurrences of the exact token [id:<identifiers.id>] across the seven body
 // columns. Length arithmetic counts repeats inside one body, which a
 // junction row cannot: Never mentioned means never cited, not unlinked.
 const MENTION_COUNT = `(${BODY_SOURCES.map(

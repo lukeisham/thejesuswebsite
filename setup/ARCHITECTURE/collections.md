@@ -1,19 +1,19 @@
 # Collections
 
-Groups evidence records under one title, so that the admin can present related evidence together.
+Groups evidence and witness records under one title, so that the admin can present related material together.
 
 ## 1. Receives
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `slug`, `title`, `description`, `published_draft` in a `req` body | `route` | Signed-in admin |
-| `evidence_id`, `sort_order` and `items` in a `req` body | `route` | Signed-in admin |
+| `evidence_id`, `witness_id`, `sort_order` and `items` in a `req` body | `route` | Signed-in admin |
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Create, edit, publish and delete buttons | `user action` | Admin on the collections page |
-| The evidence pop-up: add, remove, drag to reorder and Save | `user action` | Admin on the collections page |
-| Rows of `collection_evidence`: the evidence of each collection and its order | `table` | The database |
+| The evidence and witness pop-ups: add, remove, drag to reorder and Save | `user action` | Admin on the collections page |
+| Rows of `collection_evidence` and `collection_witnesses`: the records of each collection and their order | `table` | The database |
 | The slug in the page address | `snapshot` | Browser address bar |
-| Collection fields `title`, `description` and `evidence` | `service` | Public data access |
+| Collection fields `title`, `description`, `evidence` and `witnesses` | `service` | Public data access |
 
 ## 2. Exposes
 
@@ -37,6 +37,9 @@ Groups evidence records under one title, so that the admin can present related e
 | `AdminRanking`, `AdminRanking.init` | `global` | Admin ranking |
 | `GET /evidence/admin` | `route` | Evidence records |
 | `evidence` | `table` | Evidence records |
+| `GET /witnesses/admin` | `route` | Witnesses |
+| `witnesses` | `table` | Database |
+| `collection_witnesses` | `table` | Database |
 | `getCollectionBySlug` | `export` | Public data access |
 | `getSegment` | `export` | Public routing |
 | `html`, `raw`, `safeJoin`, `requireNode`, `showToast` | `export` | Public DOM helpers |
@@ -47,7 +50,7 @@ Groups evidence records under one title, so that the admin can present related e
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 9 by text scan.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 10 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -60,3 +63,4 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 9 by text sca
 | 7 | `frontend/collections/[slug].html` has every element id that `frontend/assets/js/collection-detail.js` looks up | Publishing, which writes each public page from that template | A part of the page stays empty or hidden, with at most a console warning |
 | 8 | `frontend/assets/js/collection-detail.js` reads the slug from the path segment that follows the `urlPattern` of `collections` | Configuration | Every collection page reports that the collection is missing |
 | 9 | `admin/collections/index.html` changes a collection's state only through `Admin.publishItem` and `Admin.unpublishItem`. Only a create sends `published_draft` | Publishing | The API refuses the save, or a state change leaves the page behind |
+| 10 | The public read by slug returns a linked witness only when its `published_draft` is 1 | Witnesses | Visitors and AI agents read draft witnesses |

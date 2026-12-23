@@ -213,6 +213,7 @@
         "frontend/assets/js/utils/announce.js",
         "frontend/assets/js/utils/debounce.js",
         "frontend/assets/js/utils/dom.js",
+        "frontend/assets/js/utils/picture-credit.js",
         "frontend/assets/js/utils/escape-html.js",
         "frontend/assets/js/utils/lazy-load.js",
         "frontend/assets/js/utils/safe-url.js",
@@ -885,6 +886,21 @@
         "frontend/collections/[slug].html",
         "api/models/collection.model.js",
         "api/routes/collections.js"
+      ]
+    },
+    {
+      "name": "Witnesses",
+      "layer": 2,
+      "guide": "setup/ARCHITECTURE/witnesses.md",
+      "files": [
+        "admin/assets/js/admin-witness-form.js",
+        "admin/assets/js/admin-witnesses.js",
+        "admin/witnesses/",
+        "frontend/assets/js/witness-detail.js",
+        "frontend/assets/css/pages/witnesses.css",
+        "frontend/resources/witnesses/[slug].html",
+        "api/models/witness.model.js",
+        "api/routes/witnesses.js"
       ]
     },
     {

@@ -23,6 +23,7 @@ Lets AI assistants read published content through named tools, with the same pub
 | `GET /evidence/:slug` | `route` | Evidence records |
 | `GET /essays/:slug` | `route` | Essay records |
 | `GET /blog-posts/:slug`, `GET /news-articles/:slug` | `route` | News and blog records |
+| `GET /witnesses/:slug` | `route` | Witnesses |
 | `GET /timeline` | `route` | Timeline |
 | `GET /maps/:map_key` | `route` | Maps |
 | `@modelcontextprotocol/sdk` | `service` | Outside (npm package) |

@@ -72,7 +72,7 @@ const SECONDARY_VERSE =
 // those records that drifts from them, so new and newly published manual rows
 // are refused. Manual rows already stored stay readable to the admin, and the
 // keys stay valid so they parse.
-const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites'];
+const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites', 'internal-witnesses', 'external-witnesses'];
 
 // The Places list: published place records, with the maps of their pins. The
 // WHERE clause matches idx_evidence_places_published in database/schema.sql, so
@@ -98,7 +98,8 @@ const PLACE_RECORDS_SQL = `
 `;
 
 // The Sites list: published archaeological sites, each linking to its own page.
-// frontend/assets/js/resources.js draws each row with its picture, like a News row.
+// GET /resources?list_key=sites returns these rows; frontend/resources/sites.html
+// draws the same records from GET /sites instead.
 const SITE_RECORDS_SQL = `
     SELECT
         s.title AS resource_title,
@@ -113,9 +114,29 @@ const SITE_RECORDS_SQL = `
     ORDER BY s.title COLLATE NOCASE, s.id
 `;
 
+// The witness lists: published witnesses of one type, oldest first, undated
+// last. frontend/assets/js/resources.js draws witness_code and thumbnail, and the
+// thumbnail must link to the witness page, which shows the picture's credit.
+const WITNESS_LIST_TYPES = { 'internal-witnesses': 'internal', 'external-witnesses': 'external' };
+const WITNESS_RECORDS_SQL = `
+    SELECT
+        w.witness_code,
+        w.title AS resource_title,
+        '/resources/witnesses/' || w.slug AS resource_url,
+        NULLIF(concat_ws(' · ', NULLIF(w.author, ''), NULLIF(w.date_label, '')), '') AS resource_description,
+        COALESCE(p.thumb_path, w.image) AS thumbnail,
+        ? AS list_key,
+        'item' AS item_type
+    FROM witnesses w
+    LEFT JOIN pictures p ON p.image_path = w.image
+    WHERE w.witness_type = ? AND w.published_draft = 1
+    ORDER BY w.date_from IS NULL, w.date_from, w.title COLLATE NOCASE, w.id
+`;
+
 /**
  * Get all resources for a specific list. Most lists are ordered by sort_order;
- * the Places and Sites lists are published records, sorted by name.
+ * the Places and Sites lists are published records, sorted by name, and the
+ * witness lists are published witnesses, sorted by date.
  * Parked items are excluded — list_key alone is not proof of membership.
  *
  * When `page` and `limit` are provided, returns a paginated response:
@@ -127,6 +148,11 @@ function getByListKey(listKey, filters = {}) {
 
     if (listKey === 'places') return getPlaces(filters);
     if (listKey === 'sites') return paginateRecordRows(cachedStatement(db, SITE_RECORDS_SQL).all(), filters);
+
+    if (Object.hasOwn(WITNESS_LIST_TYPES, listKey)) {
+        const rows = cachedStatement(db, WITNESS_RECORDS_SQL).all(listKey, WITNESS_LIST_TYPES[listKey]);
+        return paginateRecordRows(rows, filters);
+    }
 
     const { page, limit } = filters;
     const itemsSql =
@@ -220,7 +246,7 @@ function getAllPublishedByListKey() {
             GROUP_CONCAT(id) AS resource_ids
         FROM resources
         WHERE published_draft = 1 AND in_holding_pen = 0 AND item_type = 'item'
-          AND list_key NOT IN ('manuscripts', 'places', 'sites')
+          AND list_key NOT IN ('manuscripts', 'places', 'sites', 'internal-witnesses', 'external-witnesses')
         GROUP BY list_key
         ORDER BY list_key
     `;
@@ -336,9 +362,11 @@ function setEvidenceLists(evidence, listKeys) {
 
     const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
     for (const listKey of current) {
-        // The Sites list is made from the site records, so a row linked to it
-        // is not shown. It is never dropped here, which would delete stored data.
-        if (listKey !== 'sites' && !wanted.has(listKey)) drop.run(evidence.id, listKey);
+        // The Sites and witness lists are made from their own records, so a row
+        // linked to one is not shown. It is never dropped here, which would
+        // delete stored data.
+        if (listKey !== 'sites' && !Object.hasOwn(WITNESS_LIST_TYPES, listKey) && !wanted.has(listKey))
+            drop.run(evidence.id, listKey);
     }
 
     const add = db.prepare(`

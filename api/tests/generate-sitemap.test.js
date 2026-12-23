@@ -335,3 +335,14 @@ test("writeSitemap writes published rows only, to the given path", (t) => {
   assert.match(xml, /\/evidence\/listed</);
   assert.doesNotMatch(xml, /\/evidence\/hidden</);
 });
+
+describe("sitemap witness pages", () => {
+  test("lists a published witness and not a draft", () => {
+    db.exec(`INSERT INTO witnesses (witness_type, witness_code, slug, title, published_draft) VALUES
+      ('internal', 'IW-001', 'invented-letter', 'Invented letter', 1),
+      ('internal', 'IW-002', 'invented-draft', 'Invented draft', 0)`);
+    const locs = buildSitemap().map((u) => u.loc);
+    assert.ok(locs.some((loc) => loc.endsWith("/resources/witnesses/invented-letter")));
+    assert.ok(!locs.some((loc) => loc.endsWith("/invented-draft")));
+  });
+});

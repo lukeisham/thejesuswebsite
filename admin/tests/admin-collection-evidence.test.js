@@ -24,4 +24,10 @@ describe("admin-collection-evidence", () => {
 
     assert.deepEqual(planEvidenceChanges([1], []), { removed: [1], added: [], order: [] });
   });
+
+  test("plans witness links under witness_id", async () => {
+    const { planEvidenceChanges } = await load();
+
+    assert.deepEqual(planEvidenceChanges([], [7], "witness_id").added, [{ witness_id: 7, sort_order: 0 }]);
+  });
 });

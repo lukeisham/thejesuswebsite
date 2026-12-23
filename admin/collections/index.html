@@ -265,6 +265,18 @@
         });
         tdActions.appendChild(evidenceBtn);
 
+        var witnessBtn = document.createElement('button');
+        witnessBtn.type = 'button';
+        witnessBtn.className = 'admin-btn admin-btn--sm admin-btn--secondary';
+        witnessBtn.textContent = 'Witnesses';
+        witnessBtn.addEventListener('click', function () {
+          openEvidenceModal(c, async function () {
+            await loadCollections();
+            renderAll();
+          }, 'witnesses');
+        });
+        tdActions.appendChild(witnessBtn);
+
         var pubBtn = document.createElement('button');
         pubBtn.type = 'button';
         pubBtn.className = 'admin-btn admin-btn--sm admin-btn--ghost';

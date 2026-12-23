@@ -67,6 +67,10 @@ function rowFourHolds(modelText) {
   );
 }
 
+function rowTenHolds(modelText) {
+  return /AND w\.published_draft = 1/.test(modelText) && modelText.includes("witnesses: witnessesOf(collection.id, true)");
+}
+
 /** Row 6: the public list imports the shared helper and returns through it, so the bare call is capped. */
 function rowSixHolds(modelText) {
   const publicList = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
@@ -99,6 +103,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 
   test(`row 4: the public list in ${MODEL} counts only published evidence`, () => {
     assert.ok(rowFourHolds(read(MODEL)), `${MODEL} getAllPublished must join evidence with published_draft = 1 and count e.id. Rule: ${GUIDE}, row 4.`);
+  });
+
+  test(`row 10: the public read in ${MODEL} filters draft witnesses`, () => {
+    assert.ok(rowTenHolds(read(MODEL)), `${MODEL} getBySlug must keep only witnesses with published_draft = 1. Rule: ${GUIDE}, row 10.`);
   });
 
   test(`row 5: the rows of ${POPUP} carry what ${RANKING} reads`, () => {
@@ -146,6 +154,11 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 3: a public read without the evidence filter is rejected", () => {
     const altered = read(MODEL).replace("WHERE ce.collection_id = ? AND e.published_draft = 1", "WHERE ce.collection_id = ?");
     assert.ok(!rowThreeHolds(altered));
+  });
+
+  test("row 10: a public read without the witness filter is rejected", () => {
+    const altered = read(MODEL).replace("witnessesOf(collection.id, true)", "witnessesOf(collection.id, false)");
+    assert.ok(!rowTenHolds(altered));
   });
 
   test("row 4: a list that counts draft links is rejected", () => {

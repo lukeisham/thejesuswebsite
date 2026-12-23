@@ -63,6 +63,9 @@ const DEDICATED_SOURCES = [
   { type: "sites", table: "archaeological_sites", title: "title", slug: "slug", fields: [
     { field: "image", alt: "image_alt" },
   ] },
+  { type: "witnesses", table: "witnesses", title: "title", slug: "slug", fields: [
+    { field: "image", alt: "image_alt" },
+  ] },
   { type: "site-settings", table: "site_settings", title: "title", slug: null, fields: [
     { field: "og_image" },
   ] },
@@ -86,6 +89,8 @@ const BODY_SOURCES = [
     fields: ["blog_content"] },
   { type: "historiography", table: "historiography", title: "essay_title", slug: "slug",
     fields: ["essay_content"] },
+  { type: "witnesses", table: "witnesses", title: "title", slug: "slug",
+    fields: ["description"] },
 ];
 
 const SORTS = {

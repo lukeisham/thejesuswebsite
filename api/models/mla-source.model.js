@@ -41,6 +41,7 @@ const CITATION_TABLES = [
   'context_essay_mla_sources',
   'blog_post_mla_sources',
   'historiography_mla_sources',
+  'witness_mla_sources',
 ];
 
 /**

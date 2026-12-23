@@ -284,3 +284,23 @@ describe("collection: guard paths", () => {
     assert.equal(result, false);
   });
 });
+
+describe("collection: witnesses", () => {
+  beforeEach(clearAll);
+
+  test("keep their saved order, and the public read leaves out drafts", () => {
+    const collection = collectionModel.create({ slug: "w", title: "W" });
+    collectionModel.update(collection.id, { published_draft: 1 });
+    const insert = testDb.prepare(
+      "INSERT INTO witnesses (witness_type, witness_code, slug, title, published_draft) VALUES ('internal', ?, ?, ?, ?)",
+    );
+    const ids = [["IW-001", "a", "A", 1], ["IW-002", "b", "B", 1], ["IW-003", "c", "C", 0]].map((row) =>
+      Number(insert.run(...row).lastInsertRowid),
+    );
+    ids.forEach((id, i) => collectionModel.addWitness(collection.id, id, i));
+    collectionModel.reorderWitnesses(collection.id, [{ witness_id: ids[0], sort_order: 5 }]);
+    assert.deepEqual(collectionModel.getById(collection.id).witnesses.map((w) => w.title), ["B", "C", "A"]);
+    assert.deepEqual(collectionModel.getBySlug("w").witnesses.map((w) => w.title), ["B", "A"]);
+    assert.equal(collectionModel.removeWitness(collection.id, ids[1]), true);
+  });
+});

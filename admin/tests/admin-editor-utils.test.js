@@ -514,3 +514,16 @@ describe("AdminEditorUtils.mountRichTextEditor", () => {
     assert.equal(saves, 2);
   });
 });
+
+test("identifierName names a manuscript and falls back to the id", () => {
+  const { AdminEditorUtils } = loadIdentifierName();
+  assert.equal(AdminEditorUtils.identifierName({ id: 3, iaa_number: "IAA-1" }), "IAA-1");
+  assert.equal(AdminEditorUtils.identifierName({ id: 3, manuscript_number: "P0" }), "P0");
+  assert.equal(AdminEditorUtils.identifierName({ id: 3 }), "Identifier 3");
+});
+
+function loadIdentifierName() {
+  const context = { window: {} };
+  vm.runInNewContext(utilsSource, context);
+  return context.window;
+}

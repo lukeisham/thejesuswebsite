@@ -1,6 +1,6 @@
 /**
  * Public page of one published collection: title, description with its videos,
- * and the linked evidence in the order the admin saved. The rules shared with
+ * and the linked evidence and witnesses in the order the admin saved. The rules shared with
  * other files are in setup/ARCHITECTURE/collections.md.
  *
  * @module collection-detail
@@ -30,6 +30,8 @@ const $title = requireNode("page-h1", "collection-detail");
 const $description = requireNode("collection-description", "collection-detail");
 const $evidence = requireNode("collection-evidence", "collection-detail");
 const $evidenceList = requireNode("collection-evidence-list", "collection-detail");
+const $witnesses = requireNode("collection-witnesses", "collection-detail");
+const $witnessList = requireNode("collection-witnesses-list", "collection-detail");
 
 /** Show one of the page states and hide the other three. */
 function showState($state) {
@@ -89,6 +91,20 @@ function renderEvidence(records) {
   $evidenceList.innerHTML = safeJoin(records.map(evidenceItem));
 }
 
+function witnessItem(witness) {
+  const facts = [witness.author, witness.date_label].filter(Boolean).join(" · ");
+  return html`<li class="collection-witnesses__item">
+    <a href="/resources/witnesses/${encodeURIComponent(witness.slug)}">${witness.title}</a>
+    <p>${facts ? `${witness.witness_code} · ${facts}` : witness.witness_code}</p>
+  </li>`;
+}
+
+function renderWitnesses(records) {
+  if (!$witnesses || !$witnessList) return;
+  $witnesses.hidden = records.length === 0;
+  $witnessList.innerHTML = safeJoin(records.map(witnessItem));
+}
+
 function applySEO(collection) {
   const title = `${collection.title} — Collections — The Jesus Website`;
   // Read from the page, after embedVideos took the [video] paragraphs out, so
@@ -144,6 +160,7 @@ async function init() {
     if ($title) $title.textContent = data.title;
     renderDescription(data.description);
     renderEvidence(data.evidence ?? []);
+    renderWitnesses(data.witnesses ?? []);
     renderCreatedEditedLine(data.created_at, data.updated_at);
     applySEO(data);
     showState($content);

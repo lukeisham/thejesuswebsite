@@ -19,6 +19,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
 | `getCollectionBySlug` | `export` | Collections |
 | `getSites`, `getSiteBySlug` | `export` | Archaeological sites |
+| `getWitnessBySlug` | `export` | Witnesses |
 | `getResources` | `export` | About and resources pages |
 | `getMapLabels` | `export` | Map labels |
 | `getManuscripts` | `export` | Evidence and challenge pages, Resource records |
@@ -46,6 +47,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |
 | `GET /collections/:slug` | `route` | Collections |
 | `GET /sites`, `GET /sites/:slug` | `route` | Archaeological sites |
+| `GET /witnesses/:slug` | `route` | Witnesses |
 | `GET /resources`, `GET /manuscripts` | `route` | Resource records |
 | `GET /map-labels` | `route` | Map labels |
 | `GET /timeline/nodes` | `route` | Timeline |

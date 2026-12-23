@@ -40,7 +40,7 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 | `https://pleiades.stoa.org` | `service` | Outside (a link on the site page) |
 | `getSites`, `getSiteBySlug` | `export` | Public data access |
 | `getSegment` | `export` | Public routing |
-| `safeHref`, `showToast`, `html`, `raw`, `safeJoin` | `export` | Public DOM helpers |
+| `safeHref`, `showToast`, `html`, `raw`, `safeJoin`, `renderCredit` | `export` | Public DOM helpers |
 | `getIdentifierLabel` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour

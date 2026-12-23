@@ -6,7 +6,7 @@ Keeps one shared list of bibliography sources, so that the admin enters a book, 
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `initialSourceIds`, `hintVariant` | `export` | Admin editor parts, Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `initialSourceIds`, `hintVariant` | `export` | Admin editor parts, Debate and historiography records, Essay records, Evidence records, News and blog records, Witnesses |
 | Citation fields in a `req` body | `route` | Signed-in admin |
 | Attach, Remove, Edit and Save buttons of the bibliography panel | `user action` | Admin record editors |
 
@@ -14,7 +14,7 @@ Keeps one shared list of bibliography sources, so that the admin enters a book, 
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `AdminMlaSources`, `AdminMlaSources.mount` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `AdminMlaSources`, `AdminMlaSources.mount` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Witnesses |
 | `api/routes/sources.js` | `export` | API wiring |
 | `mla_sources` | `table` | Database access |
 
@@ -35,7 +35,7 @@ Guide test: `api/tests/guide-sources.test.js` covers rows 1 to 4 and 6 by text s
 | :-- | :-- | :-- | :-- |
 | 1 | The columns of a linked source (`MLA_COLUMNS` in `api/models/relations/junctions.js`) equal the columns of a listed source (`ALL_COLUMNS` in `api/models/mla-source.model.js`) | Database access | A public bibliography lacks a field that the admin panel shows |
 | 2 | A citation in a document body is an atomic `mla` node holding the linked source id in `sourceId`, inserted at the cursor from the bibliography panel and never hand-typed. The bibliography is the attached sources, not only the cited ones. Detaching a cited source warns first naming how many citations it breaks, a node whose source is detached or deleted shows a broken-citation state in admin and renders nothing publicly, and blog citations render parenthetically while other types render as a superscript bibliography link | Public text helpers, Admin editor parts | A citation the admin inserts renders as nothing, or detaching a source silently breaks every citation to it |
-| 3 | Each page that mounts the panel sends the result of `getSelectedIds` as `mla_source_ids` | Debate and historiography records, Essay records, Evidence records, News and blog records | The admin attaches a source, the save succeeds and the link is not stored |
+| 3 | Each page that mounts the panel sends the result of `getSelectedIds` as `mla_source_ids` | Debate and historiography records, Essay records, Evidence records, News and blog records, Witnesses | The admin attaches a source, the save succeeds and the link is not stored |
 | 4 | A save with every citation field blank is refused twice. The panel shows `Enter at least one field before saving.` and sends no request. `api/routes/sources.js` answers 400 with error code E-INPUT-001 to a POST, and to a PUT whose resulting row is blank, using `hasCitationContent` in `api/models/mla-source.model.js`. The panel judges the row as it will be after the save, so the keys of its `FIELD_GROUPS` equal the model's writable columns | API wiring | A blank source row is stored and shows as an empty bibliography entry |
 | 5 | A citation field is sent as text or null. `api/routes/sources.js` answers 400 with error code E-INPUT-038 and names the field for any other value | Admin record editors, through the bibliography panel | The save fails with a server error that names no field |
 | 6 | A source has no publish state. A source that a record still cites is not deleted: `countCitations` counts every citation table of `database/schema.sql`, and `api/routes/sources.js` answers 400 with E-INPUT-046 | Database, every record that cites | A published citation loses its source |

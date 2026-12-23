@@ -631,3 +631,22 @@ describe("resources: the Sites list", () => {
     assert.throws(() => resourceModel.create({ list_key: "sites", resource_title: "Manual" }));
   });
 });
+
+describe("resources: the witness lists", () => {
+  test("are the published witnesses of one type, oldest first, and take no manual row", () => {
+    const db = require("../config");
+    db.exec(`INSERT INTO witnesses (witness_type, witness_code, slug, title, author, date_from, date_label, published_draft) VALUES
+      ('internal', 'IW-001', 'undated', 'Undated', NULL, NULL, NULL, 1),
+      ('internal', 'IW-002', 'later', 'Later', 'Nobody', 120, 'c. AD 120', 1),
+      ('internal', 'IW-003', 'early', 'Early', NULL, -5, NULL, 1),
+      ('internal', 'IW-004', 'draft', 'Draft', NULL, 1, NULL, 0),
+      ('external', 'EW-001', 'outside', 'Outside', NULL, 90, NULL, 1)`);
+    const rows = resourceModel.getByListKey("internal-witnesses");
+    assert.deepEqual(rows.map((r) => r.resource_title), ["Early", "Later", "Undated"]);
+    assert.equal(rows[1].resource_url, "/resources/witnesses/later");
+    assert.equal(rows[1].resource_description, "Nobody · c. AD 120");
+    assert.equal(rows[0].resource_description, null);
+    assert.deepEqual(resourceModel.getByListKey("external-witnesses").map((r) => r.witness_code), ["EW-001"]);
+    assert.throws(() => resourceModel.create({ list_key: "external-witnesses", resource_title: "Manual" }));
+  });
+});

@@ -71,6 +71,15 @@ const SOURCES = [
     idColumn: "challenge_id",
   },
   {
+    type: "witness",
+    table: "witnesses",
+    fields: ["description"],
+    mlaJunction: "witness_mla_sources",
+    mlaColumn: "witness_id",
+    idJunction: "witness_identifiers",
+    idColumn: "witness_id",
+  },
+  {
     type: "evidence",
     table: "evidence",
     fields: ["description"],

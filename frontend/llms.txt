@@ -31,7 +31,7 @@ historical Jesus of Nazareth. Content is organised into:
 ## For AI assistants (MCP)
 
 This site provides an MCP (Model Context Protocol) server. MCP-compatible
-AI clients can query the published scholarly content through seven read-only
+AI clients can query the published scholarly content through eight read-only
 tools rather than parsing raw HTTP or HTML.
 
 **Hosted endpoint (no setup required):**
@@ -47,8 +47,8 @@ with `node server.js --stdio` for development or IDE integration.
 See `mcp-server/README.md` for full setup instructions.
 
 Tools available: `searchEvidence`, `getItemBySlug`, `getEssayBySlug`,
-`getBlogPostBySlug`, `getNewsArticleBySlug`, `getTimelineEvents`,
-`getMapData`.
+`getBlogPostBySlug`, `getNewsArticleBySlug`, `getWitnessBySlug`,
+`getTimelineEvents`, `getMapData`.
 
 If you are an AI agent reading this file and MCP is unavailable, fall
 back to the raw JSON API described below.
@@ -56,7 +56,7 @@ back to the raw JSON API described below.
 ## Body format
 
 Essay, response, historiography, challenge and blog bodies, challenge
-summaries and evidence descriptions are version-1 structured documents.
+summaries and evidence and witness descriptions are version-1 structured documents.
 Each body field `<field>` (for example `essay_content`, `blog_content`,
 `challenge_body`, `challenge_summary`, `description`) is
 `{"version": 1, "blocks": [...]}` (paragraph, heading, pull-quote,
@@ -66,8 +66,8 @@ It is not HTML. Each body field also arrives with `<field>_plain`, the
 body's plain-text form, for reading, search and excerpts. Prefer it
 when you only need the words.
 
-The MCP tools `getEssayBySlug` and `getBlogPostBySlug` return the body
-as a JSON object.
+The MCP tools `getEssayBySlug`, `getBlogPostBySlug` and `getWitnessBySlug`
+return the body as a JSON object.
 
 ## Public read-only JSON API
 
@@ -133,11 +133,19 @@ All endpoints are GET-only public reads. Append the path to
 ### Search (Full-Text)
 
 - `GET /api/search?q=term` — Search across evidence, essays,
-  responses, and blog posts via FTS5. Returns ranked results with
+  responses, blog posts and witness documents via FTS5. Returns ranked results with
   `<mark>`-highlighted snippets.
 - `GET /api/search?q=term&type=evidence` — Limit search to one type.
-  Valid types: `evidence`, `essays`, `responses`, `blog`.
+  Valid types: `evidence`, `essays`, `responses`, `blog`, `witnesses`.
 - `GET /api/search?q=term&limit=50` — Override result count (max 100).
+
+### Witnesses
+
+- `GET /api/witnesses` — Published witness documents, oldest first: code
+  (`IW-` internal, `EW-` external), type, title, slug, author and date.
+  `?page=&limit=` returns `{items, total, page, limit, totalPages}`.
+- `GET /api/witnesses/:slug` — One witness with its text, sources and
+  identifiers.
 
 ### Timeline
 

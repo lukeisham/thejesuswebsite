@@ -22,6 +22,7 @@ const SLUG_UNIQUE_TABLES = new Set([
   "wikipedia_articles",
   "collections",
   "archaeological_sites",
+  "witnesses",
 ]);
 
 // One statement cache per database object. Keying on the db means a test (or

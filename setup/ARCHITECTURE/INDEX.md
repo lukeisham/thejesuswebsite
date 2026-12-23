@@ -203,7 +203,8 @@ git already is one.
 | [`sources.md`](sources.md) | The shared bibliography list, its admin panel and atomic citation nodes |
 | [`site-settings.md`](site-settings.md) | Site name, description and sharing image, and the admin settings page |
 | [`archaeological-sites.md`](archaeological-sites.md) | Excavation records, their admin page and public pages |
-| [`collections.md`](collections.md) | Named groups of evidence, their admin page and publish state |
+| [`collections.md`](collections.md) | Named groups of evidence and witnesses, their admin page and publish state |
+| [`witnesses.md`](witnesses.md) | Witness documents, their codes, admin pages and public page |
 | [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
 | [`public-dom-helpers.md`](public-dom-helpers.md) | Shared page helpers: the one escaper, safe links, templates, delegation, toasts |
 | [`public-data-access.md`](public-data-access.md) | The one public data client, its error result, and browser storage |

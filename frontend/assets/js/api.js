@@ -265,6 +265,17 @@ export async function getSiteBySlug(slug) {
   return request(`/sites/${encodeURIComponent(slug)}`);
 }
 
+// ─── Witnesses ───────────────────────────────────────────────────────────────
+
+/**
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getWitnessBySlug(slug) {
+  if (!slug) return { data: null, error: "Slug is required" };
+  return request(`/witnesses/${encodeURIComponent(slug)}`);
+}
+
 // ─── Blog & News ──────────────────────────────────────────────────────────────
 
 /**

@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Witness page
+   One document: code, title, picture, facts, body. Footnotes and the
+   bibliography are styled by pages/journal-footer.css.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Article and header
+   ------------------------------------------------------------------------- */
+
+.witness-article {
+    max-width: var(--measure-reading-wide);
+    margin-inline: auto;
+    padding: 0 var(--space-md);
+}
+
+.witness-header {
+    margin-bottom: var(--space-xl);
+}
+
+.witness-code {
+    font-size: var(--text-small);
+    color: var(--text-secondary);
+}
+
+.witness-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-h1);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------
+   Picture and facts
+   ------------------------------------------------------------------------- */
+
+.witness-figure {
+    margin-bottom: var(--space-lg);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.witness-picture {
+    /* auto beats the template's width attribute, so a small scan is not stretched. */
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+}
+
+.witness-credit {
+    font-size: var(--text-small);
+    color: var(--text-secondary);
+}
+
+.witness-facts {
+    margin-bottom: var(--space-xl);
+    font-size: var(--text-small);
+
+    & dt {
+        margin-top: var(--space-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    & dd {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Body
+   ------------------------------------------------------------------------- */
+
+.witness-body {
+    font-size: var(--text-body);
+    line-height: var(--leading-long);
+    color: var(--text-primary);
+
+    & p {
+        margin-bottom: var(--space-md);
+    }
+
+    & h2,
+    & h3 {
+        font-family: var(--font-heading);
+        font-weight: var(--font-weight-semibold);
+        margin-top: var(--space-xl);
+        margin-bottom: var(--space-md);
+    }
+
+    & h2 {
+        font-size: var(--text-h2);
+    }
+
+    & h3 {
+        font-size: var(--text-h3);
+    }
+
+    & .text-highlight {
+        background: color-mix(in srgb, var(--accent-gold) 30%, transparent);
+        border-radius: var(--radius-sm);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Phone — screen only, because a printed page can be narrower than 768px
+   ------------------------------------------------------------------------- */
+
+@media screen and (max-width: 767px) {
+    .witness-article {
+        padding-inline: var(--page-gutter-mobile);
+
+        /* journal-body.css would add the gutter a second time. */
+        & .journal-body {
+            padding-inline: 0;
+        }
+    }
+
+    .witness-title {
+        font-size: var(--text-h2);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Print — the article page is owned by pages/journal-print.css
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .witness-article {
+        max-width: none;
+        padding: 0;
+    }
+
+    .witness-body .text-highlight {
+        background: none;
+    }
+}

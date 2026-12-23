@@ -105,6 +105,7 @@ function renderResults(items) {
     responses: "Responses",
     blog: "Blog Posts",
     news: "News",
+    witnesses: "Witnesses",
     "bible-verses": "Bible Verses",
   };
 
@@ -178,6 +179,8 @@ function getResultUrl(item, type) {
       return `/news-and-blog/blog/${encodeURIComponent(slug)}`;
     case "news":
       return `/news-and-blog/news/${encodeURIComponent(slug)}`;
+    case "witnesses":
+      return `/resources/witnesses/${encodeURIComponent(slug)}`;
     case "bible-verses":
       // The slug of a verse result is its list key.
       if (slug === "ot-predictions") return "/resources/ot-predictions.html";
@@ -193,6 +196,7 @@ const typeLabels = {
   responses: "Responses",
   blog: "Blog",
   news: "News",
+  witnesses: "Witness",
   "bible-verses": "Bible Verses",
 };
 

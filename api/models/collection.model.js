@@ -1,4 +1,5 @@
-// Collection data access — all SQL for the `collections` and `collection_evidence` tables lives here.
+// Collection data access — all SQL for the `collections`, `collection_evidence`
+// and `collection_witnesses` tables lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
 // routes/collections.js and routes/publish.js call it. Collections stay
@@ -21,6 +22,18 @@ const WRITABLE_COLUMNS = [
     'description',
     'published_draft',
 ];
+
+// A collection's witnesses in saved order. `publishedOnly` must stay true for
+// the public read (API-5).
+function witnessesOf(collectionId, publishedOnly) {
+    return cachedStatement(db, `
+        SELECT w.id, w.witness_code, w.title, w.slug, w.author, w.date_label, w.published_draft, cw.sort_order
+        FROM collection_witnesses cw
+        JOIN witnesses w ON cw.witness_id = w.id
+        WHERE cw.collection_id = ?${publishedOnly ? ' AND w.published_draft = 1' : ''}
+        ORDER BY cw.sort_order, cw.created_at, cw.id
+    `).all(collectionId);
+}
 
 /**
  * Get all published collections with their evidence counts.
@@ -81,7 +94,7 @@ function getAllAdmin() {
 }
 
 /**
- * Single published collection by slug, with its published evidence, or undefined if not found.
+ * Single published collection by slug, with its published evidence and witnesses, or undefined if not found.
  * Serves an unauthenticated route, so both published_draft filters must stay (API-5).
  */
 function getBySlug(slug) {
@@ -110,11 +123,11 @@ function getBySlug(slug) {
         )
         .all(collection.id);
 
-    return { ...collection, evidence };
+    return { ...collection, evidence, witnesses: witnessesOf(collection.id, true) };
 }
 
 /**
- * Single collection by id with all its evidence, drafts included. `create` and `update`
+ * Single collection by id with all its evidence and witnesses, drafts included. `create` and `update`
  * return it, so it must reach signed-in routes only (API-5).
  */
 function getById(id) {
@@ -143,7 +156,7 @@ function getById(id) {
         )
         .all(id);
 
-    return { ...collection, evidence };
+    return { ...collection, evidence, witnesses: witnessesOf(id, false) };
 }
 
 /**
@@ -231,7 +244,52 @@ function reorderEvidence(collectionId, items) {
     return items.length;
 }
 
+/**
+ * @param {number} collectionId
+ * @param {number} witnessId
+ * @param {number} [sortOrder]
+ * @returns {object} The created link.
+ */
+function addWitness(collectionId, witnessId, sortOrder = 0) {
+    const result = db
+        .prepare('INSERT INTO collection_witnesses (collection_id, witness_id, sort_order) VALUES (?, ?, ?)')
+        .run(collectionId, witnessId, sortOrder);
+
+    return db
+        .prepare('SELECT id, collection_id, witness_id, sort_order, created_at FROM collection_witnesses WHERE id = ?')
+        .get(result.lastInsertRowid);
+}
+
+/**
+ * @param {number} collectionId
+ * @param {number} witnessId
+ * @returns {boolean} True when a link was removed.
+ */
+function removeWitness(collectionId, witnessId) {
+    return db
+        .prepare('DELETE FROM collection_witnesses WHERE collection_id = ? AND witness_id = ?')
+        .run(collectionId, witnessId).changes > 0;
+}
+
+/**
+ * @param {number} collectionId
+ * @param {Array<{witness_id: number, sort_order: number}>} items
+ * @returns {number} How many items were sent.
+ */
+function reorderWitnesses(collectionId, items) {
+    const stmt = db.prepare(
+        'UPDATE collection_witnesses SET sort_order = @sort_order WHERE collection_id = ? AND witness_id = @witness_id'
+    );
+    db.transaction(() => {
+        for (const item of items) stmt.run(collectionId, item);
+    })();
+    return items.length;
+}
+
 module.exports = {
+    addWitness,
+    removeWitness,
+    reorderWitnesses,
     getAllPublished,
     getAllAdmin,
     getBySlug,

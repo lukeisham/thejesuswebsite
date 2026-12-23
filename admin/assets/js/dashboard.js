@@ -12,6 +12,7 @@ var TYPE_LABELS = {
     "blog-posts": "Blog Post",
     collections: "Collection",
     sites: "Site",
+    witnesses: "Witness",
     resources: "Resource",
     "popular-challenges": "Popular Challenge",
     "academic-challenges": "Academic Challenge",
@@ -37,6 +38,8 @@ function contentItemUrl(item) {
             return (
                 "debate/academic-challenges/edit-[id].html?id=" + item.id
             );
+        case "witnesses":
+            return "witnesses/edit-[id].html?id=" + item.id;
         case "sites":
             return "sites/index.html";
         case "collections":

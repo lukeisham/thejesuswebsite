@@ -273,7 +273,7 @@ A ghost button, `--signal-btn-size` (34px) square, right of the score panel. It 
 
 ### §9.15 Resources Lists
 
-Curated lists, one page per category (parables, people, sites and others). Manuscripts and Sites have their own entry variants: see below.
+Curated lists, one page per category (parables, people, sites and others). Manuscripts, Sites and the witness lists have their own entry variants: see below.
 
 | Part | Rule |
 |---|---|
@@ -294,6 +294,10 @@ Each list item:
 | Separator | A `1px solid var(--border)` rule under each item |
 
 **Site entry variant** (`/resources/sites.html`, rendered by `frontend/assets/js/sites.js` from `GET /sites`). Entries are in title order, in the item shape above. Each has the name, linked to its site page, then the location, periods and finds, then the official numbers. A sentence filter (§8.20) sits above the list.
+
+**Witness entry variant** (`/resources/internal-witnesses.html` and `external-witnesses.html`). Entries are oldest first, undated last, in the item shape above. After the number comes the picture as an `80px` thumbnail when there is one, linked to the witness page. The code sits above the title (`.resource-code`, `--text-small`, `--text-secondary`). The title links to the witness page, and the description is the author and date joined by ` · `.
+
+**Witness page** (`/resources/witnesses/<slug>`). A column at most `--measure-reading-wide` wide: code, title, picture with its credit, the facts that are filled, body, footnotes, then "Bibliography". It prints as an article, like a blog post (§9.10).
 
 **Manuscript entry variant** (`/resources/manuscripts.html`, rendered by `frontend/assets/js/manuscripts.js` from `GET /manuscripts`, never by the generic list renderer). Entries are chronological, oldest to newest, with undated manuscripts last; there are no subheadings and no manual order. Each entry has three text lines: the name, then the technical name with the date and location, then the description. Each entry is an `li` with `id="manuscript-<id>"` in the item shape above (`.resource-item`, number column, `--measure-list`, `1px solid var(--border)` separator), and ordinal numbering continues across batches.
 
