@@ -163,7 +163,6 @@
   </main>
   <footer class="plain-text">
     <p>Plain text of each guide, for an AI:
-      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/README.md">How the AI pictures are made</a>,
       <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/parables.md">Parables</a>.
     </p>
   </footer>
@@ -173,12 +172,11 @@
     // Read from main at view time, so an edit to a guide needs no republish.
     const FOLDER = "docs/image-prompts";
     const SOURCE = (file) => `https://raw.githubusercontent.com/${REPO}/main/${FOLDER}/${file}`;
-    // Each entry is a file in docs/image-prompts/. A new guide there needs a row here
+    // Each entry is a guide in docs/image-prompts/. The README there is for GitHub only. A new guide needs a row here
     // and a plain-text link in the footer. The front page takes its form and its past prompt from
     // the guide with takesPassage, so that guide must hold instructions for an AI and a section
     // named "Sample prompt".
     const GUIDES = [
-      { key: "README", label: "How the pictures are made" },
       { key: "parables", label: "Parables", takesPassage: true },
     ];
 

@@ -415,6 +415,9 @@ describe(`${GUIDE} cross-module table: template columns and row numbers`, () => 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 const MODULE_MAP = "modules.html";
 const PROMPT_GUIDES = "prompt-guides.html";
+// README.md is left out: it introduces the folder on GitHub and is not a guide to one picture type.
+const promptGuideFiles = () =>
+  fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md") && f !== "README.md").sort();
 const APP_GUIDE = "setup/ARCHITECTURE/Website_guide.md";
 
 const layerPairs = (text, pattern) =>
@@ -440,9 +443,10 @@ describe(`${GUIDE} row 15: the module map`, () => {
     assert.deepEqual(inPage, inGuide, `${MODULE_MAP} and ${APP_GUIDE} disagree on the layers. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
-  test(`${PROMPT_GUIDES} lists every Markdown file in docs/image-prompts/`, () => {
-    const inFolder = fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
+  test(`${PROMPT_GUIDES} lists every guide in docs/image-prompts/`, () => {
+    const inFolder = promptGuideFiles().map((f) => f.slice(0, -3)).sort();
     const inPage = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.ok(inFolder.length > 0, "docs/image-prompts/: no guide found, so this scan cannot work.");
     assert.deepEqual(inPage, inFolder, `${PROMPT_GUIDES} must have a GUIDES row for each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
@@ -455,8 +459,8 @@ describe(`${GUIDE} row 15: the module map`, () => {
     }
   });
 
-  test(`${PROMPT_GUIDES} has a static plain-text link to every Markdown file in docs/image-prompts/`, () => {
-    const inFolder = fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md")).sort();
+  test(`${PROMPT_GUIDES} has a static plain-text link to every guide in docs/image-prompts/`, () => {
+    const inFolder = promptGuideFiles();
     const linked = [...read(PROMPT_GUIDES).matchAll(/href="https:\/\/raw\.githubusercontent\.com\/[^"]+\/docs\/image-prompts\/([^"/]+)"/g)].map((m) => m[1]).sort();
     assert.deepEqual(linked, inFolder, `${PROMPT_GUIDES} must link the plain text of each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
