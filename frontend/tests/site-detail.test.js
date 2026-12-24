@@ -92,3 +92,56 @@ test("a failed read keeps a pre-rendered site on screen", async () => {
     Object.assign(globalThis, saved);
   }
 });
+
+test("a picture the generator drew keeps its copy when the script draws the site", async () => {
+  const fakeNode = (id) => ({
+    hidden: false,
+    src: id === "site-picture" ? "/uploads/tel.avif" : "",
+    dataset: id === "site-content" ? { prerendered: "" } : {},
+    textContent: "",
+    classList: { add() {}, remove() {}, contains: () => false },
+    setAttribute() {},
+    appendChild: (child) => child,
+    append() {},
+    replaceChildren() {},
+    addEventListener() {},
+    querySelector: () => fakeNode("child"),
+    querySelectorAll: () => [],
+  });
+  const nodes = new Map();
+  const node = (id) => {
+    if (!nodes.has(id)) nodes.set(id, fakeNode(id));
+    return nodes.get(id);
+  };
+  const saved = {};
+  for (const name of ["document", "window", "fetch", "requestAnimationFrame", "location"]) saved[name] = globalThis[name];
+  let fetched;
+  const readDone = new Promise((resolve) => { fetched = resolve; });
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.window = { location: { pathname: "/evidence/sites/tel", href: "https://example.test/evidence/sites/tel", origin: "https://example.test" } };
+  globalThis.document = {
+    readyState: "complete",
+    body: fakeNode("body"),
+    head: fakeNode("head"),
+    title: "",
+    getElementById: node,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createElement: () => fakeNode("new"),
+    createElementNS: () => fakeNode("new"),
+    createTextNode: (text) => ({ textContent: text }),
+  };
+  globalThis.fetch = async () => {
+    fetched();
+    return { ok: true, status: 200, json: async () => ({ slug: "tel", title: "Tel", image: "/uploads/tel.jpg", description: "Walls." }) };
+  };
+  try {
+    await import("../assets/js/site-detail.js?prerendered-picture");
+    await readDone;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(node("site-picture").src, "/uploads/tel.avif");
+    assert.equal(node("site-title").textContent, "Tel");
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+});

@@ -421,14 +421,24 @@ function creditHtml(credit) {
  * picture from arriving late and pushing the description down.
  *
  * @param {Object} row - An archaeological_sites row
- * @returns {{picture: string, modern: string, credit: string}} HTML pieces, "" when absent.
+ * @returns {{picture: string, size: string, modern: string, credit: string}} HTML pieces, "" when absent.
  */
 function siteParts(row) {
   const registry = row.image
-    ? db.prepare("SELECT alt, credit FROM pictures WHERE image_path = ?").get(row.image) || {}
+    ? db.prepare("SELECT alt, credit, display_path, width, height FROM pictures WHERE image_path = ?").get(row.image) || {}
     : {};
+  // The same files as the evidence picture: the AVIF copy where it exists, and
+  // the 720px display copy for the page column, so a phone does not fetch the original.
+  const large = row.image ? existingAvifPath(row.image) || row.image : "";
+  const display = existingAvifPath(registry.display_path) || registry.display_path;
+  const hasSize = Boolean(registry.width && registry.height);
+  const srcset =
+    display && hasSize
+      ? ` srcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${registry.width}w" sizes="${PRIMARY_IMAGE_SIZES}"`
+      : "";
   return {
-    picture: row.image ? ` src="${escapeHTML(row.image)}" alt="${escapeHTML(row.image_alt ?? registry.alt ?? "")}"` : "",
+    picture: row.image ? ` src="${escapeHTML(large)}"${srcset} alt="${escapeHTML(row.image_alt ?? registry.alt ?? "")}"` : "",
+    size: hasSize ? `width="${registry.width}" height="${registry.height}"` : "",
     modern: row.modern_name ? escapeHTML(`Modern name: ${row.modern_name}`) : "",
     credit: row.image && registry.credit ? creditHtml(registry.credit) : "",
   };
@@ -451,7 +461,7 @@ function renderPrerender(page, config, row) {
   if (!page.includes(PRERENDER_MARK)) return page;
   const title = row[config.titleColumn] || "";
   const picture = primaryFigureHtml(config, row);
-  const site = page.includes("data-prerender-site-picture") ? siteParts(row) : { picture: "", modern: "", credit: "" };
+  const site = page.includes("data-prerender-site-picture") ? siteParts(row) : { picture: "", size: "", modern: "", credit: "" };
   const parts = {
     PICTURES: picture,
     MODERN: site.modern,
@@ -468,8 +478,8 @@ function renderPrerender(page, config, row) {
     .replace(/ hidden data-prerender-picture/g, () => (picture ? "" : " hidden"))
     .replace(/ hidden data-prerender-modern/g, () => (site.modern ? "" : " hidden"))
     .replace(/ hidden data-prerender-credit/g, () => (site.credit ? "" : " hidden"))
-    .replace(/ alt="" (width="\d+" height="\d+" fetchpriority="high") hidden data-prerender-site-picture/g, (mark, size) =>
-      site.picture ? `${site.picture} ${size}` : ` alt="" ${size} hidden`)
+    .replace(/ alt="" (width="\d+" height="\d+") fetchpriority="high" hidden data-prerender-site-picture/g, (mark, size) =>
+      site.picture ? `${site.picture} ${site.size || size} fetchpriority="high"` : ` alt="" ${size} fetchpriority="high" hidden`)
     .replace(/data-prerender-hide/g, () => "hidden");
 }
 

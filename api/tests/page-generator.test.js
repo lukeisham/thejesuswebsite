@@ -632,6 +632,19 @@ describe("body pre-render", () => {
     try {
       const body = bodyOf(fs.readFileSync(generatePage("sites", "pic-site").path, "utf8"));
       assert.ok(body.includes('id="site-picture" src="/uploads/tel.jpg" alt="Spring &lt;b&gt;and&lt;/b&gt; cliff" width="800" height="600" fetchpriority="high" />'), body);
+      db.prepare("UPDATE pictures SET display_path = ?, width = ?, height = ? WHERE image_path = ?").run(
+        "/uploads/tel-720.jpg",
+        1600,
+        1200,
+        "/uploads/tel.jpg",
+      );
+      const sized = bodyOf(fs.readFileSync(generatePage("sites", "pic-site").path, "utf8"));
+      assert.ok(
+        sized.includes(
+          'src="/uploads/tel.jpg" srcset="/uploads/tel-720.jpg 720w, /uploads/tel.jpg 1600w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" alt="Spring &lt;b&gt;and&lt;/b&gt; cliff" width="1600" height="1200" fetchpriority="high" />',
+        ),
+        sized,
+      );
       assert.ok(body.includes('id="site-modern-name">Modern name: Banias &amp; co</p>'), body);
       assert.ok(
         body.includes('id="site-picture-credit">Photo: A. Person \u00b7 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>'),
