@@ -615,6 +615,38 @@ describe("body pre-render", () => {
     assert.ok(body.includes('class="loading-state" hidden'), body);
   });
 
+  test("a site page shows its picture, modern name and credit, and hides them when absent", () => {
+    db.prepare(
+      "INSERT INTO archaeological_sites (slug, title, description, modern_name, image, image_alt, published_draft) VALUES (?, ?, ?, ?, ?, ?, 1)",
+    ).run("pic-site", "Tel Pic", "Walls.", "Banias & co", "/uploads/tel.jpg", null);
+    db.prepare("INSERT INTO pictures (image_path, alt, credit) VALUES (?, ?, ?)").run(
+      "/uploads/tel.jpg",
+      "Spring <b>and</b> cliff",
+      "Photo: A. Person · CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/",
+    );
+    db.prepare("INSERT INTO archaeological_sites (slug, title, description, published_draft) VALUES (?, ?, ?, 1)").run(
+      "bare-site",
+      "Tel Bare",
+      "No picture.",
+    );
+    try {
+      const body = bodyOf(fs.readFileSync(generatePage("sites", "pic-site").path, "utf8"));
+      assert.ok(body.includes('id="site-picture" src="/uploads/tel.jpg" alt="Spring &lt;b&gt;and&lt;/b&gt; cliff" width="800" height="600" fetchpriority="high" />'), body);
+      assert.ok(body.includes('id="site-modern-name">Modern name: Banias &amp; co</p>'), body);
+      assert.ok(
+        body.includes('id="site-picture-credit">Photo: A. Person \u00b7 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>'),
+        body,
+      );
+      const bare = bodyOf(fs.readFileSync(generatePage("sites", "bare-site").path, "utf8"));
+      assert.ok(bare.includes('id="site-picture" alt="" width="800" height="600" fetchpriority="high" hidden />'), bare);
+      assert.ok(bare.includes('id="site-modern-name" hidden></p>'), bare);
+      assert.ok(bare.includes('id="site-picture-credit" hidden></p>'), bare);
+      assert.ok(!bare.includes("data-prerender-"), bare);
+    } finally {
+      db.exec("DELETE FROM pictures");
+    }
+  });
+
   test("a template with no placeholder is written as before", () => {
     const template = fs.readFileSync(path.join(tempEvidenceDir, "[slug].html"), "utf8");
     const plainTemplate = template

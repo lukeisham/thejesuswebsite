@@ -545,8 +545,7 @@ const NOT_PRELOADED = {
   "frontend/evidence/maps/galilee.html": "Maps: 2708 against 2708 ms, and first paint 150 ms later.",
   "frontend/debate/index.html": "Debate: 1806 against 1957 ms. The gain is at the noise floor and the page already passes.",
   "frontend/resources/index.html": "Resources: 2032 against 2032 ms.",
-  "frontend/evidence/[slug].html": "Evidence: under re-test now that the page carries its text and picture (D-214, D-215).",
-  "frontend/evidence/sites/[slug].html": "Sites: under re-test now that the page carries its text (D-214).",
+  "frontend/evidence/[slug].html": "Evidence: with the text and picture in the HTML, applied 2110 and 2103 against 1735 and 1712 ms, so it is slower with the preload (D-224).",
 };
 
 /** Every .html file below frontend/ as a repo-relative path with forward slashes. */

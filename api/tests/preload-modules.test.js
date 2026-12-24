@@ -93,7 +93,7 @@ describe("preload-modules", () => {
     assert.ok(named("frontend/debate/popular-challenges/my-slug.html"));
     assert.ok(!named("frontend/news-and-blog/blog/index.html"));
     assert.ok(!named("frontend/evidence/[slug].html"));
-    assert.ok(!named("frontend/evidence/sites/[slug].html"));
+    assert.ok(named("frontend/evidence/sites/[slug].html"));
     assert.ok(!named("frontend/evidence/arbor.html"));
     assert.ok(!named("frontend/evidence/timeline/index.html"));
   });
