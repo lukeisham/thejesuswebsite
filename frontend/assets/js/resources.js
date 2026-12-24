@@ -19,6 +19,7 @@ import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
 import { createPeopleSearch } from "./people-search.js";
 import { createParablesSearch } from "./parables-search.js";
+import { createSermonsSearch } from "./sermons-search.js";
 
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
@@ -62,6 +63,7 @@ const LIST_KEY_LABELS = {
 // the page's HTML: every list page shares this script, and each id it looks up
 // must exist on all of them.
 const SEARCHES = {
+  "sermons-and-sayings": { create: createSermonsSearch, noMatch: "No sermons or aphorisms match this search." },
   people: { create: createPeopleSearch, noMatch: "No people match this search." },
   parables: { create: createParablesSearch, noMatch: "No parables match this search." },
 };

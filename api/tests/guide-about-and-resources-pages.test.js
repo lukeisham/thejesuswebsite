@@ -181,3 +181,18 @@ describe(`${GUIDE} row 7: the Parables search`, () => {
     assert.equal(readsBothVerses(read(PARABLES_SEARCH).replace(', "secondary_verse"]', "]")), false);
   });
 });
+
+const SERMONS_SEARCH = "frontend/assets/js/sermons-search.js";
+const categoriesAreStored = (js, sql) =>
+  ["sermons", "aphorisms"].every((value) => js.includes(`["${value}", "${value}"]`) && sql.includes(`'${value}'`));
+
+describe(`${GUIDE} row 9: the Sermons & Sayings search`, () => {
+  test("its categories are stored ones, and resources.js mounts it", () => {
+    assert.ok(categoriesAreStored(read(SERMONS_SEARCH), read("database/schema.sql")), `Rule: ${GUIDE}, row 9.`);
+    assert.match(script, /"sermons-and-sayings": \{ create: createSermonsSearch/, `Rule: ${GUIDE}, row 9.`);
+  });
+  test("a category the schema does not hold is rejected", () => {
+    const sql = read("database/schema.sql").replaceAll("'aphorisms'", "'sayings'");
+    assert.equal(categoriesAreStored(read(SERMONS_SEARCH), sql), false);
+  });
+});

@@ -9,7 +9,12 @@
 import { bookOf, booksIn, buildSelect } from "./people-search.js";
 
 // A parable's parallel passage is its secondary verse, so both name its books.
-const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
+/**
+ * sermons-search.js searches the same two passages.
+ *
+ * @type {string[]}
+ */
+export const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
 
 /**
  * Subheadings are kept, because resources.js drops any with no parable under it.

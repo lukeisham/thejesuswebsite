@@ -69,6 +69,11 @@ const PRIMARY_VERSE =
 const SECONDARY_VERSE =
     '(SELECT secondary_verse FROM evidence WHERE evidence.id = resources.evidence_id) AS secondary_verse';
 
+// frontend/assets/js/sermons-search.js tells a sermon from an aphorism by this.
+// A row with no record has none.
+const GOSPEL_CATEGORY =
+    '(SELECT gospel_category FROM evidence WHERE evidence.id = resources.evidence_id) AS gospel_category';
+
 // Lists built from other records. A manual row in one would be a second copy of
 // those records that drifts from them, so new and newly published manual rows
 // are refused. Manual rows already stored stay readable to the admin, and the
@@ -157,7 +162,7 @@ function getByListKey(listKey, filters = {}) {
 
     const { page, limit } = filters;
     const itemsSql =
-        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
+        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE}, ${GOSPEL_CATEGORY} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
     const countSql =
         'SELECT COUNT(*) AS total FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0';
 

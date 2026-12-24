@@ -24,7 +24,7 @@ const ALL_COLUMNS = "id, map_key, map_name, description, image_path";
 // The gospel categories whose records can have a pin. routes/maps.js refuses a
 // pin for any other, and the category choice of the unpinned list in
 // admin/diagrams/maps.html offers these values, or records there cannot be found.
-const PINNABLE_CATEGORIES = ["events", "miracles", "objects", "people", "places", "sayings-and-sermons"];
+const PINNABLE_CATEGORIES = ["events", "miracles", "objects", "people", "places", "sermons", "aphorisms"];
 
 // Constants only, never input (SQL-4). A record with no category does not match.
 const IS_PINNABLE = `e.gospel_category IN (${PINNABLE_CATEGORIES.map((category) => `'${category}'`).join(", ")})`;

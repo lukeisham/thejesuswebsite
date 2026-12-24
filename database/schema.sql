@@ -40,7 +40,7 @@ CREATE TABLE evidence (
     thumbnail_path      TEXT,
 
     -- Categorization
-    gospel_category     TEXT CHECK (gospel_category IN ('theme', 'events', 'parables', 'sayings-and-sermons', 'people', 'objects', 'places', 'miracles', 'ot-predictions', 'spiritual-entities')),
+    gospel_category     TEXT CHECK (gospel_category IN ('theme', 'events', 'parables', 'sermons', 'aphorisms', 'people', 'objects', 'places', 'miracles', 'ot-predictions', 'spiritual-entities')),
 
     -- api/models/evidence.model.js sets is_god whenever trinity_person is set,
     -- and the second CHECK of is_god refuses a row that breaks the pair. It sits
