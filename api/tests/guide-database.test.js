@@ -7,7 +7,7 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./helpers/page-contract");
-const { createTestDb } = require("./helpers/db");
+const { createSchemaDb, createTestDb } = require("./helpers/db");
 const { execFileSync } = require("child_process");
 const { statSync } = require("fs");
 const path = require("path");
@@ -56,6 +56,31 @@ function openTables(db) {
   };
 }
 
+/**
+ * Row 1: the tables that change when the data-only migrations run on a new
+ * database. A table count misses a stale value and a row written by
+ * WITH ... INSERT, so this runs the SQL. A migration that changes the structure
+ * is left to the table scan above, because schema.sql already has its result.
+ */
+function changedByReplay(db, migrationTexts) {
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%\\_fts%' ESCAPE '\\'").pluck().all();
+  const snapshot = () =>
+    tables.map((table) => {
+      const columns = db.prepare("SELECT name FROM pragma_table_info(?) WHERE name NOT IN ('id', 'created_at', 'updated_at')").pluck().all(table);
+      return JSON.stringify(db.prepare(`SELECT ${columns.join(", ")} FROM ${table}`).raw().all().map((row) => JSON.stringify(row)).sort());
+    });
+  const before = snapshot();
+  for (const text of migrationTexts) {
+    const sql = text.replace(/--.*$/gm, "").replace(/^\..*$/gm, "");
+    if (!/\b(ALTER TABLE|CREATE (?!TEMP)|DROP (TABLE|INDEX|TRIGGER|VIEW))/i.test(sql)) db.exec(sql);
+  }
+  const after = snapshot();
+  return tables.filter((table, i) => before[i] !== after[i]);
+}
+
+// deploy.sh never runs the skipped files (row 2), so their rows are no part of the rule.
+const replayed = () => migrations().filter((file) => !/\/00[15]_/.test(file)).map(read);
+
 describe(`${GUIDE} cross-module behaviour`, () => {
   test("row 1: deploy.sh records the migrations of a new database without running them", () => {
     assert.ok(marksFreshMigrations(read(DEPLOY)), `${DEPLOY} changed how it builds a new database. Rule: ${GUIDE}, row 1.`);
@@ -64,6 +89,11 @@ describe(`${GUIDE} cross-module behaviour`, () => {
   test("row 1: schema.sql inserts the rows that migrations insert, except the known gaps", () => {
     assert.ok(migrations().length > 0, "No migration found.");
     assert.deepEqual(unseeded(migrations().map(read), read(SCHEMA)), Object.keys(SEED_GAPS), `A new database lacks migration rows, or a known gap is fixed. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 1: the data migrations change nothing on a new database", () => {
+    assert.ok(replayed().length > 0, "No migration found.");
+    assert.deepEqual(changedByReplay(createSchemaDb(), replayed()), [], `${SCHEMA} lacks rows or holds old values in these tables. Rule: ${GUIDE}, row 1.`);
   });
 
   test("row 2: deploy.sh skips exactly 001_ and 005_", () => {
@@ -86,6 +116,13 @@ describe(`${GUIDE} each scan can fail`, () => {
     assert.deepEqual(unseeded([temporary], read(SCHEMA)), []);
     assert.deepEqual(unseeded([`${temporary}\nINSERT INTO sources (id) VALUES (1);`], read(SCHEMA)), ["sources"]);
     assert.deepEqual(unseeded([temporary, "INSERT INTO staged VALUES (1);"], read(SCHEMA)), ["staged"]);
+  });
+
+  test("row 1: an old value and a missing row are reported", () => {
+    const newer = "UPDATE maps SET image_path = 'newer.svg' WHERE map_key = 'judea';";
+    const added = "WITH row(k) AS (VALUES ('invented')) INSERT INTO maps (map_key, map_name) SELECT k, k FROM row;";
+    assert.deepEqual(changedByReplay(createSchemaDb(), [newer]), ["maps"]);
+    assert.deepEqual(changedByReplay(createSchemaDb(), [added]), ["maps"]);
   });
 
   test("row 2: a new skip is seen", () => {

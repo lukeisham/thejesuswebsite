@@ -7,6 +7,8 @@
 // Usage:
 //   const { createTestDb } = require('./helpers/db');
 //   const testDb = createTestDb();
+//
+// createSchemaDb() keeps the content, for the checks of schema.sql itself.
 
 const Database = require("better-sqlite3");
 const fs = require("fs");
@@ -22,15 +24,29 @@ const SCHEMA_PATH = path.resolve(
 );
 
 /**
- * Create an in-memory SQLite database from schema.sql.
+ * The database that deploy.sh builds on a new server, with its seeded content.
  *
  * @returns {import('better-sqlite3').Database}
  */
-function createTestDb() {
+function createSchemaDb() {
   const db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
   db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
   return db;
 }
 
-module.exports = { createTestDb };
+/**
+ * The schema with no content records, so that each suite counts only the rows
+ * it adds. The maps, labels and settings stay, because the code needs them.
+ *
+ * @returns {import('better-sqlite3').Database}
+ */
+function createTestDb() {
+  const db = createSchemaDb();
+  // The cascade removes the list rows. The sequences restart, so that the first
+  // record of a suite has id 1.
+  db.exec("DELETE FROM evidence; DELETE FROM sqlite_sequence WHERE name IN ('evidence', 'resources')");
+  return db;
+}
+
+module.exports = { createSchemaDb, createTestDb };
