@@ -715,7 +715,8 @@
         "dev-proxy.js",
         "tools/setup.sh",
         "modules.html",
-        "prompt-guides.html"
+        "prompt-guides.html",
+        "art-styles.html"
       ]
     },
     {

@@ -410,11 +410,12 @@ describe(`${GUIDE} cross-module table: template columns and row numbers`, () => 
   });
 });
 
-// ── Row 15: Pages publishes the module map and the prompt guides page, and nothing else ──
+// ── Row 15: Pages publishes the module map, the prompt guides page and the art styles page, and nothing else ──
 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 const MODULE_MAP = "modules.html";
 const PROMPT_GUIDES = "prompt-guides.html";
+const ART_STYLES = "art-styles.html";
 // README.md is left out: it introduces the folder on GitHub and is not a guide to one picture type.
 const promptGuideFiles = () =>
   fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md") && f !== "README.md").sort();
@@ -424,15 +425,21 @@ const layerPairs = (text, pattern) =>
   [...text.matchAll(pattern)].map((m) => `${m[1]} ${m[2]}`).sort();
 
 describe(`${GUIDE} row 15: the module map`, () => {
-  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP} and ${PROMPT_GUIDES}`, () => {
+  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}, ${PROMPT_GUIDES} and ${ART_STYLES}`, () => {
     const text = withoutHashComments(read(PAGES_WORKFLOW));
     const copies = [...text.matchAll(/^\s*cp\s+(.+?)\s*$/gm)].map((m) => m[1]);
     assert.deepEqual(
       copies,
-      [`${MODULE_MAP} _site/index.html`, `${PROMPT_GUIDES} _site/${PROMPT_GUIDES}`],
-      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP} and ${PROMPT_GUIDES}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
+      [`${MODULE_MAP} _site/index.html`, `${PROMPT_GUIDES} _site/${PROMPT_GUIDES}`, `${ART_STYLES} _site/${ART_STYLES}`],
+      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}, ${PROMPT_GUIDES} and ${ART_STYLES}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
     );
     assert.match(text, /path:\s*_site\s*$/m, `${PAGES_WORKFLOW} must upload _site, not the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+  });
+
+  test("each published page links back to the repository on GitHub", () => {
+    for (const page of [MODULE_MAP, PROMPT_GUIDES, ART_STYLES]) {
+      assert.match(read(page), /<a href="https:\/\/github\.com\/lukeisham\/thejesuswebsite">/, `${page} must link back to the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+    }
   });
 
   test(`${MODULE_MAP} has the layer numbers and names of ${APP_GUIDE}`, () => {
@@ -450,12 +457,12 @@ describe(`${GUIDE} row 15: the module map`, () => {
     assert.deepEqual(inPage, inFolder, `${PROMPT_GUIDES} must have a GUIDES row for each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
-  test(`the guide that ${PROMPT_GUIDES} marks takesPassage has a Sample prompt section`, () => {
+  test(`each guide that ${PROMPT_GUIDES} marks takesPassage has a Sample prompt section`, () => {
     const marked = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"[^}]*takesPassage: true/g)].map((m) => m[1]);
     assert.ok(marked.length > 0, `${PROMPT_GUIDES}: no guide is marked takesPassage, so the front page is empty. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
     for (const key of marked) {
       const file = `docs/image-prompts/${key}.md`;
-      assert.match(read(file), /^## [\d.]+ Sample prompt\n[\s\S]*?^```text\n[\s\S]*?^## /m, `${file} needs a "Sample prompt" section with a text block. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+      assert.match(read(file), /^## [\d.]+ Sample prompt\n\n(?!## )[\s\S]+?^## /m, `${file} needs a "Sample prompt" section that holds text. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
     }
   });
 

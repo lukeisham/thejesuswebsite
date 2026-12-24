@@ -1,9 +1,9 @@
-# Publishes modules.html as the public index page and prompt-guides.html beside it, and no other
-# file, to GitHub Pages (D-102, D-229).
+# Publishes modules.html as the public index page, with prompt-guides.html and art-styles.html
+# beside it, and no other file, to GitHub Pages.
 # Needs no repository secret. The built-in workflow token gets pages:write and id-token:write,
 # which can only replace the Pages site.
 # A merge by promote-claude-branch.yml does not start this workflow, because a push made with
-# the workflow token starts no other workflow. Run it by hand after such a change to either page.
+# the workflow token starts no other workflow. Run it by hand after such a change to any page.
 # The Markdown guides that prompt-guides.html shows are read from main at view time, so an edit to
 # them needs no run.
 name: Publish module map
@@ -14,6 +14,7 @@ on:
     paths:
       - modules.html
       - prompt-guides.html
+      - art-styles.html
       - .github/workflows/pages.yml
   workflow_dispatch: {}
 
@@ -41,6 +42,7 @@ jobs:
           mkdir _site
           cp modules.html _site/index.html
           cp prompt-guides.html _site/prompt-guides.html
+          cp art-styles.html _site/art-styles.html
 
       - name: Upload the pages
         uses: actions/upload-pages-artifact@v5

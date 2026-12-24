@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!--
+  Published to GitHub Pages as art-styles.html by .github/workflows/pages.yml. nginx never serves
+  it, so it shares no stylesheet or script with frontend/ or admin/. The page is plain HTML with no
+  script, so an AI that is given the link can read it. docs/image-prompts/people.md sends readers
+  here to choose a look.
+  Each thumbnail is a picture file on the live site. If a picture is removed there, its thumbnail
+  here breaks, so change the src when a picture is replaced.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Art styles — The Jesus Website</title>
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────── */
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#1f1d1a, #ece8df);
+      --muted: light-dark(#6b655b, #a49d90);
+      --paper: light-dark(#faf8f3, #171614);
+      --card: light-dark(#ffffff, #201e1b);
+      --line: light-dark(#ddd7cb, #37332d);
+      --link: light-dark(#7a3e12, #e0a06a);
+      --space-s: 0.5rem;
+      --space-m: 1rem;
+      --space-l: 2rem;
+      --radius: 6px;
+      --page-width: 70rem;
+      --thumb-min: 13rem;
+      --text-small: 0.85rem;
+      --text-base: 1rem;
+      --font: system-ui, sans-serif;
+    }
+
+    /* ── Page ───────────────────────────────────────────────── */
+    body {
+      margin: 0 auto;
+      max-inline-size: var(--page-width);
+      padding: var(--space-l) var(--space-m);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    a { color: var(--link); }
+    section { border-block-start: 2px solid var(--line); margin-block-start: var(--space-l); }
+
+    /* ── Thumbnails ─────────────────────────────────────────── */
+    .thumbnails {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--thumb-min), 1fr));
+      gap: var(--space-m);
+
+      & figure { margin: 0; }
+      & figcaption { color: var(--muted); font-size: var(--text-small); }
+
+      & img {
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+      }
+    }
+
+    /* ── Search links ───────────────────────────────────────── */
+    .search {
+      & h3 { font-size: var(--text-base); margin-block-end: var(--space-s); }
+      & ul { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-m); padding: 0; list-style: none; }
+    }
+
+    /* ── Collections ────────────────────────────────────────── */
+    table { border-collapse: collapse; inline-size: 100%; }
+    th, td { border: 1px solid var(--line); padding: var(--space-s); text-align: start; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="https://github.com/lukeisham/thejesuswebsite">← Back to GitHub</a> · <a href="./">Module map</a> · <a href="prompt-guides.html">Picture prompts</a></p>
+    <h1>Art styles</h1>
+    <p>These artists and pictures guide the search for more openly licensed art. Every picture here is in the public domain, or is CC0, and is on The Jesus Website. Select one to see it on its page.</p>
+
+    <section id="rembrandt">
+      <h2>Rembrandt</h2>
+      <p>Dark rooms, one warm light, and plain faces full of feeling. The most used artist on the site.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/when-i-take-away-their-sins"><img src="https://thejesuswebsite.org/uploads/2026/12/9bb4fb20-c90b-46af-bdf1-05a02a669ae8.avif" alt="The Return of the Prodigal Son" loading="lazy"></a>
+          <figcaption>The Return of the Prodigal Son, Rembrandt, c. 1668. Oil painting</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/i-will-put-my-trust-in-him"><img src="https://thejesuswebsite.org/uploads/2026/12/91d8e49e-e5ca-4105-853e-96ca8bd1e0ca.avif" alt="The Storm on the Sea of Galilee" loading="lazy"></a>
+          <figcaption>The Storm on the Sea of Galilee, Rembrandt, 1633. Oil painting</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/sanctify-the-lord-of-hosts"><img src="https://thejesuswebsite.org/uploads/2026/12/8348f626-e2e1-49a0-9105-02b1b8940d80.avif" alt="The Denial of Peter" loading="lazy"></a>
+          <figcaption>The Denial of Peter, Rembrandt, 1660. Oil painting</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/your-salvation-comes"><img src="https://thejesuswebsite.org/uploads/2026/12/b6794b02-d938-4def-9d03-8d6d2064e28b.avif" alt="Simeon&#x27;s Song of Praise" loading="lazy"></a>
+          <figcaption>Simeon's Song of Praise, Rembrandt, 1631. Oil painting</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Rembrandt">Rembrandt</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Rembrandt+etching">Rembrandt etching</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Rembrandt+drawing">Rembrandt drawing</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="dutch-followers-of-rembrandt-and-caravaggio">
+      <h2>Dutch followers of Rembrandt and Caravaggio</h2>
+      <p>Night scenes, candles and ordinary people close to the viewer.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/let-all-gods-angels-worship-him"><img src="https://thejesuswebsite.org/uploads/2026/12/60f1ba35-c35a-468c-8e09-392a3e871473.avif" alt="The Adoration of the Child" loading="lazy"></a>
+          <figcaption>The Adoration of the Child, Gerard van Honthorst, c. 1619–20. Oil painting</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/hated-without-a-cause-more-than-the-hairs-of-my-head"><img src="https://thejesuswebsite.org/uploads/2026/12/4829de33-e30c-4588-b865-609f5786dfa0.avif" alt="Christ before the High Priest" loading="lazy"></a>
+          <figcaption>Christ before the High Priest, Gerard van Honthorst, c. 1617. Oil painting</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-root-of-jesse-ruling-the-gentiles"><img src="https://thejesuswebsite.org/uploads/2026/12/54e6257d-875c-4fae-b6ba-1bfe0f08c29a.avif" alt="The Adoration of the Kings" loading="lazy"></a>
+          <figcaption>The Adoration of the Kings, Hendrick ter Brugghen, 1619. Oil painting</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/i-and-the-children-god-has-given-me"><img src="https://thejesuswebsite.org/uploads/2026/12/2527c439-1b8f-47d5-9c40-ed437bc9a187.avif" alt="Christ Blessing the Children" loading="lazy"></a>
+          <figcaption>Christ Blessing the Children, Nicolaes Maes, c. 1652–53. Oil painting</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Gerard+van+Honthorst">Gerard van Honthorst</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Hendrick+ter+Brugghen">Hendrick ter Brugghen</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Aert+de+Gelder">Aert de Gelder</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Nicolaes+Maes">Nicolaes Maes</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="caravaggio">
+      <h2>Caravaggio</h2>
+      <p>Hard light from one side, a black background, and the most tense moment of the story.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/strike-the-shepherd-and-the-sheep-scatter"><img src="https://thejesuswebsite.org/uploads/2026/12/190e4320-86b8-4e76-a838-9675afd8ec19.avif" alt="The Taking of Christ" loading="lazy"></a>
+          <figcaption>The Taking of Christ, Caravaggio, 1602. National Gallery of Ireland, Dublin</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/buried-in-a-rich-mans-tomb"><img src="https://thejesuswebsite.org/uploads/2026/12/a416fd1e-9940-4686-9f5c-63701652ee3c.avif" alt="The Entombment of Christ" loading="lazy"></a>
+          <figcaption>The Entombment of Christ, Caravaggio, 1603 to 1604. Vatican Pinacoteca, Vatican City</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/protoevangelium"><img src="https://thejesuswebsite.org/uploads/2026/12/65c41d3a-b8a9-4a9f-b0e0-40f9335de5d8.avif" alt="Madonna with the Serpent" loading="lazy"></a>
+          <figcaption>Madonna with the Serpent, Caravaggio, 1606. Galleria Borghese, Rome</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Caravaggio">Caravaggio</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Bartolomeo+Manfredi">Bartolomeo Manfredi</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Orazio+Gentileschi">Orazio Gentileschi</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="james-tissot">
+      <h2>James Tissot</h2>
+      <p>Small, detailed scenes of the Gospels with the land, clothes and buildings of the Holy Land.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/speaking-in-parables"><img src="https://thejesuswebsite.org/uploads/2026/12/35464486-dfc8-4d2e-816b-a3994f1c6576.avif" alt="Jesus Teaches the People by the Sea" loading="lazy"></a>
+          <figcaption>Jesus Teaches the People by the Sea, James Tissot, 1886 to 1894. Brooklyn Museum, New York</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/a-stone-of-stumbling"><img src="https://thejesuswebsite.org/uploads/2026/12/9fdcdce7-5120-4658-8356-f612ba8e2e5e.avif" alt="The Brow of the Hill near Nazareth" loading="lazy"></a>
+          <figcaption>The Brow of the Hill near Nazareth, James Tissot, 1886 to 1894. Brooklyn Museum, New York</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/good-news-to-the-poor-and-captives"><img src="https://thejesuswebsite.org/uploads/2026/12/58f0d5e2-34f5-4a33-a9a8-54d2d1b25270.avif" alt="Jesus Unrolls the Book in the Synagogue" loading="lazy"></a>
+          <figcaption>Jesus Unrolls the Book in the Synagogue, James Tissot, 1886 to 1894. Brooklyn Museum, New York</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-rejected-cornerstone"><img src="https://thejesuswebsite.org/uploads/2026/12/7680b483-1c2d-402e-a236-f54fc3bc24de.avif" alt="The Corner Stone" loading="lazy"></a>
+          <figcaption>The Corner Stone, James Tissot, 1886 to 1894. Brooklyn Museum, New York</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=James+Tissot">James Tissot</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=James+Tissot+Brooklyn+Museum">James Tissot Brooklyn Museum</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="giotto-and-early-italian-painting">
+      <h2>Giotto and early Italian painting</h2>
+      <p>Clear shapes, flat blue or gold, and simple groups that tell the story at once.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/betrayed-by-a-close-friend"><img src="https://thejesuswebsite.org/uploads/2026/12/ef41f7bb-dd3c-422f-a166-4da4815c8542.avif" alt="The Kiss of Judas" loading="lazy"></a>
+          <figcaption>The Kiss of Judas, Giotto, 1304 to 1306. Scrovegni Chapel, Padua</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-king-enters-jerusalem-on-a-donkey"><img src="https://thejesuswebsite.org/uploads/2026/12/3ca21fc4-7270-4714-8cd0-79926fc39808.avif" alt="Entry into Jerusalem" loading="lazy"></a>
+          <figcaption>Entry into Jerusalem, Giotto di Bondone, 1304 to 1306. Scrovegni Chapel, Padua</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/not-abandoned-to-the-grave"><img src="https://thejesuswebsite.org/uploads/2026/12/d447de84-c685-45ae-b903-a07f8c5e7600.avif" alt="Christ in Limbo" loading="lazy"></a>
+          <figcaption>Christ in Limbo, Fra Angelico, c. 1450. Convent of San Marco, Florence</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-logos"><img src="https://thejesuswebsite.org/uploads/2026/12/59db02bc-c5ca-4a3a-8bff-2a9a815ce3ac.avif" alt="The Creation of the World and the Expulsion from Paradise" loading="lazy"></a>
+          <figcaption>The Creation of the World and the Expulsion from Paradise, Giovanni di Paolo, 1445. Tempera and gold on wood</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Giotto">Giotto</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Fra+Angelico">Fra Angelico</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Giovanni+di+Paolo">Giovanni di Paolo</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Duccio">Duccio</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="renaissance-masters">
+      <h2>Renaissance masters</h2>
+      <p>Calm, balanced pictures with exact figures and deep landscapes.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-gentle-servant-brings-justice"><img src="https://thejesuswebsite.org/uploads/2026/12/e87e8e10-d4bd-4f4e-9998-84005354a3fa.avif" alt="The Baptism of Christ" loading="lazy"></a>
+          <figcaption>The Baptism of Christ, Piero della Francesca, 1450s. National Gallery, London</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/born-of-a-virgin"><img src="https://thejesuswebsite.org/uploads/2026/12/1cc295d5-805f-43d4-8e96-13a7df6f970b.avif" alt="The Annunciation" loading="lazy"></a>
+          <figcaption>The Annunciation, Leonardo da Vinci, c. 1472. Uffizi Gallery, Florence</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/numbered-with-the-transgressors"><img src="https://thejesuswebsite.org/uploads/2026/12/aa928e8a-c3e8-4721-a6cf-bd7199e952a8.avif" alt="The Crucifixion" loading="lazy"></a>
+          <figcaption>The Crucifixion, Andrea Mantegna, 1457 to 1459. Louvre, Paris</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/they-will-look-on-the-one-they-pierced"><img src="https://thejesuswebsite.org/uploads/2026/12/0bf5e35a-8013-4268-93d2-86f3dadb9b88.avif" alt="The Descent from the Cross" loading="lazy"></a>
+          <figcaption>The Descent from the Cross, Rogier van der Weyden, before 1443. Museo del Prado, Madrid</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Piero+della+Francesca">Piero della Francesca</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Andrea+Mantegna">Andrea Mantegna</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Rogier+van+der+Weyden">Rogier van der Weyden</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Leonardo+da+Vinci">Leonardo da Vinci</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="el-greco">
+      <h2>El Greco</h2>
+      <p>Long figures, cold bright colours and restless skies.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/lots-cast-for-his-clothing"><img src="https://thejesuswebsite.org/uploads/2026/12/2e5e2e95-e784-4467-aa85-083f133eea6d.avif" alt="The Disrobing of Christ (El Expolio)" loading="lazy"></a>
+          <figcaption>The Disrobing of Christ (El Expolio), El Greco, 1577 to 1579. Toledo Cathedral</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/zeal-for-gods-house"><img src="https://thejesuswebsite.org/uploads/2026/12/f557b34e-b394-4984-a8d7-8325c21d5142.avif" alt="The Purification of the Temple" loading="lazy"></a>
+          <figcaption>The Purification of the Temple, El Greco, c. 1600. National Gallery, London</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/who-has-believed-our-message"><img src="https://thejesuswebsite.org/uploads/2026/12/21c2415f-d1b4-4b53-a0f9-534829b8ba29.avif" alt="Christ Healing the Blind" loading="lazy"></a>
+          <figcaption>Christ Healing the Blind, El Greco, c. 1570. The Metropolitan Museum of Art, New York</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=El+Greco">El Greco</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="spanish-painting-of-the-1600s">
+      <h2>Spanish painting of the 1600s</h2>
+      <p>One quiet subject on a dark ground, with nothing to distract from it.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/silent-like-a-lamb-before-his-accusers"><img src="https://thejesuswebsite.org/uploads/2026/12/574cbaf5-8b4a-4391-bf11-aab1639fcfd4.avif" alt="Agnus Dei" loading="lazy"></a>
+          <figcaption>Agnus Dei, Francisco de Zurbarán, c. 1635 to 1640. Museo del Prado, Madrid</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/my-god-why-have-you-forsaken-me"><img src="https://thejesuswebsite.org/uploads/2026/12/2b6c3a45-98f2-408c-8289-50448c056ad7.avif" alt="Christ Crucified" loading="lazy"></a>
+          <figcaption>Christ Crucified, Diego Velázquez, c. 1632. Museo del Prado, Madrid</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-messenger-sent-ahead"><img src="https://thejesuswebsite.org/uploads/2026/12/a021385b-05ff-48b3-8e8f-3bb3f894d21f.avif" alt="Saint John the Baptist Pointing to Christ" loading="lazy"></a>
+          <figcaption>Saint John the Baptist Pointing to Christ, Bartolomé Esteban Murillo, 1655. Art Institute of Chicago</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Francisco+de+Zurbar%C3%A1n">Francisco de Zurbarán</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Diego+Vel%C3%A1zquez">Diego Velázquez</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Bartolom%C3%A9+Esteban+Murillo">Bartolomé Esteban Murillo</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="medieval-manuscripts">
+      <h2>Medieval manuscripts</h2>
+      <p>Flat colour, bold outlines and pattern. The closest old art to the parable pictures.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-son-of-man-given-an-everlasting-kingdom"><img src="https://thejesuswebsite.org/uploads/2026/12/738d8e96-233d-4216-83b7-eb69e61267e1.avif" alt="Daniel&#x27;s vision of the four beasts and the Ancient of Days" loading="lazy"></a>
+          <figcaption>Daniel's vision of the four beasts and the Ancient of Days, Silos Apocalypse, scribes Petrus and Dominicus, 1109. British Library, Add MS 11695, f.240</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-righteous-branch"><img src="https://thejesuswebsite.org/uploads/2026/12/bec0c4e8-25bd-4865-bad3-e4fa8cb76f52.avif" alt="The Tree of Jesse" loading="lazy"></a>
+          <figcaption>The Tree of Jesse, Lambeth Bible, unknown English illuminator, 1140s. Lambeth Palace Library, London</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Silos+Apocalypse">Silos Apocalypse</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Beatus+manuscript">Beatus manuscript</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Lambeth+Bible">Lambeth Bible</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="painting-of-the-1800s">
+      <h2>Painting of the 1800s</h2>
+      <p>Large, dramatic scenes with crowds, distance and strong feeling.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/offspring-of-abraham"><img src="https://thejesuswebsite.org/uploads/2026/12/f31408ab-4876-4f4b-b533-2df4a39910ca.avif" alt="Abraham&#x27;s Journey from Ur to Canaan" loading="lazy"></a>
+          <figcaption>Abraham's Journey from Ur to Canaan, József Molnár, 1850. Hungarian National Gallery, Budapest</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/the-anointed-one"><img src="https://thejesuswebsite.org/uploads/2026/12/e4a0535a-7fd6-4f0e-a04c-6fb9904866f7.avif" alt="The Destruction of the Temple of Jerusalem" loading="lazy"></a>
+          <figcaption>The Destruction of the Temple of Jerusalem, Francesco Hayez, 1867. Gallerie dell'Accademia, Venice</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/i-have-come-to-do-your-will"><img src="https://thejesuswebsite.org/uploads/2026/12/a76bc438-6a72-4c92-b65f-84f0740d32e5.avif" alt="Christ in Gethsemane" loading="lazy"></a>
+          <figcaption>Christ in Gethsemane, Heinrich Hofmann, 1886. Riverside Church, New York</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/blessed-is-he-who-comes-in-the-name-of-the-lord"><img src="https://thejesuswebsite.org/uploads/2026/12/0e85f436-6c78-45ff-83ab-030519962657.avif" alt="Christ&#x27;s Entry into Jerusalem" loading="lazy"></a>
+          <figcaption>Christ's Entry into Jerusalem, Benjamin Robert Haydon, 1814–20. Oil painting</figcaption>
+        </figure>
+      </div>
+      <div class="search">
+        <h3>Search for more</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Heinrich+Hofmann">Heinrich Hofmann</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Francesco+Hayez">Francesco Hayez</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=Benjamin+Robert+Haydon">Benjamin Robert Haydon</a></li>
+          <li><a href="https://commons.wikimedia.org/w/index.php?search=J%C3%B3zsef+Moln%C3%A1r">József Molnár</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="collections">
+      <h2>Open collections</h2>
+      <p>Check the licence of each picture before you use it. An old painting is in the public domain, but a museum can set terms for its photo of it.</p>
+      <table>
+        <thead><tr><th scope="col">Collection</th><th scope="col">Good for</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://commons.wikimedia.org/">Wikimedia Commons</a></td><td>Most artists on this page. Each file states its own licence</td></tr>
+          <tr><td><a href="https://www.metmuseum.org/art/collection">The Metropolitan Museum of Art</a></td><td>European painting. Look for the public-domain mark</td></tr>
+          <tr><td><a href="https://www.rijksmuseum.nl/en">Rijksmuseum</a></td><td>Rembrandt and Dutch art</td></tr>
+          <tr><td><a href="https://www.nga.gov/">National Gallery of Art, Washington</a></td><td>European painting and prints</td></tr>
+          <tr><td><a href="https://www.artic.edu/collection">Art Institute of Chicago</a></td><td>European painting and prints</td></tr>
+          <tr><td><a href="https://www.brooklynmuseum.org/">Brooklyn Museum</a></td><td>The Life of Christ by James Tissot</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -10,13 +10,14 @@ Read the guides as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guid
 | :-- | :-- | :-- | :-- |
 | Mosaic | Opus Vermiculatum wall mosaic | The pictures on the front page and the About page | Prompt not kept |
 | [Parables](parables.md) | Flat folk art, with one story told in three moments | Parables | The lost coin |
+| [People](people.md) | Not chosen yet | Pictures of the people in the Gospels | None yet |
 
 ## 2. How a picture is made
 
 Two AI tools do the work, and a person checks each step.
 
 1. Open the [prompt page](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html).
-2. Enter the passage of the parable, and copy the request.
+2. Choose the type of picture, enter the passage, and copy the request.
 3. Paste the request into a writing AI. It replies with a prompt, and with a list of the details that it added.
 4. Read the prompt against the passage, and correct it.
 5. Paste the prompt into an image tool. Make four or more pictures, and keep the best one.
@@ -49,13 +50,4 @@ If a result looks very close to a known film frame, do not use it. Make a new on
 
 ## 5. Recurring people
 
-Use the same words for the same person in every prompt, so they look alike across pictures.
-
-| Person | Words to use |
-| :-- | :-- |
-| Jesus | a Galilean man in his early thirties, olive-brown skin, dark wavy shoulder-length hair, short dark beard, cream tunic with a sand-coloured mantle |
-| Disciples | Galilean working men of different ages and builds, sun-darkened skin, plain tunics in earth colours, some with headcloths |
-| Women | Galilean women in long tunics and head coverings in indigo, ochre or undyed wool |
-| Roman soldiers | red-brown tunics, bronze helmets, oblong shields, no gold or ornament |
-
-Vary skin tones, ages and builds in every crowd. Avoid a pale, blue-eyed Jesus.
+The same person has the same words in every prompt. These words are in [people.md](people.md), section 8. Vary skin tones, ages and builds in every crowd. Avoid a pale, blue-eyed Jesus.

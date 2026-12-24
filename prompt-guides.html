@@ -113,6 +113,17 @@
       & h2 { margin-block-start: 0; }
       & label { display: block; font-weight: 600; }
 
+      & select {
+        min-block-size: var(--tap);
+        margin-block: var(--space-s) var(--space-m);
+        padding-inline: var(--space-s);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+      }
+
       & textarea {
         box-sizing: border-box;
         inline-size: 100%;
@@ -143,7 +154,7 @@
 </head>
 <body>
   <main>
-    <p><a href="./">Module map</a></p>
+    <p><a href="https://github.com/lukeisham/thejesuswebsite">← Back to GitHub</a> · <a href="./">Module map</a> · <a href="art-styles.html">Art styles</a></p>
     <nav aria-label="Picture prompts"><ul class="tabs" id="tabs"></ul></nav>
     <header id="front">
       <h1>Picture prompts</h1>
@@ -151,7 +162,9 @@
     </header>
     <p class="status" id="status" role="status">Loading…</p>
     <form class="request" id="request" hidden>
-      <h2>Make a new parable prompt</h2>
+      <h2>Make a new prompt</h2>
+      <label for="picture-type">Type of picture</label>
+      <select id="picture-type"></select>
       <label for="passage">Passage</label>
       <textarea id="passage" rows="4" required aria-describedby="passage-help" placeholder="Luke 15:3-7"></textarea>
       <p class="status" id="passage-help">Type a reference or paste the text. Copy the request into an AI chat. It replies with a prompt for your image tool.</p>
@@ -163,7 +176,8 @@
   </main>
   <footer class="plain-text">
     <p>Plain text of each guide, for an AI:
-      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/parables.md">Parables</a>.
+      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/parables.md">Parables</a>,
+      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/people.md">People</a>.
     </p>
   </footer>
 
@@ -173,11 +187,12 @@
     const FOLDER = "docs/image-prompts";
     const SOURCE = (file) => `https://raw.githubusercontent.com/${REPO}/main/${FOLDER}/${file}`;
     // Each entry is a guide in docs/image-prompts/. The README there is for GitHub only. A new guide needs a row here
-    // and a plain-text link in the footer. The front page takes its form and its past prompt from
-    // the guide with takesPassage, so that guide must hold instructions for an AI and a section
+    // and a plain-text link in the footer. The front page takes its form and its past prompts from
+    // each guide with takesPassage, so such a guide must hold instructions for an AI and a section
     // named "Sample prompt".
     const GUIDES = [
       { key: "parables", label: "Parables", takesPassage: true },
+      { key: "people", label: "People", takesPassage: true },
     ];
 
     const requested = new URLSearchParams(location.search).get("guide");
@@ -271,10 +286,12 @@ Prompt not kept.`;
     }));
 
     // The request carries the whole guide, so it works in an AI that cannot open links.
-    function openRequestForm(markdown) {
+    function openRequestForm(guides) {
       const form = document.getElementById("request");
       const formStatus = document.getElementById("request-status");
       const requestText = document.getElementById("request-text");
+      const type = document.getElementById("picture-type");
+      type.append(...guides.map((g) => new Option(g.label, g.key)));
       form.hidden = false;
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -283,6 +300,7 @@ Prompt not kept.`;
           formStatus.textContent = "Enter a passage first.";
           return;
         }
+        const { markdown } = guides.find((g) => g.key === type.value);
         requestText.value = `Follow the instructions for the AI in the guide below. Use this passage:\n\n${passage}\n\n---\n\n${markdown}`;
         try {
           await navigator.clipboard.writeText(requestText.value);
@@ -298,22 +316,26 @@ Prompt not kept.`;
 
     const status = document.getElementById("status");
     const guide = document.getElementById("guide");
-    const shown = current ?? GUIDES.find((g) => g.takesPassage);
+    const shown = current ? [current] : GUIDES.filter((g) => g.takesPassage);
+    const loadGuide = async (g) => {
+      const response = await fetch(SOURCE(`${g.key}.md`), { signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error(`${g.key}.md: HTTP ${response.status}`);
+      return { ...g, markdown: await response.text() };
+    };
+    const pastPrompt = (g) => `### ${g.label}\n\n${samplePrompt(g.markdown)}\n\nSee the [full guide](${g.key}.md).`;
     document.getElementById("front").hidden = Boolean(current);
     try {
-      const response = await fetch(SOURCE(`${shown.key}.md`), { signal: AbortSignal.timeout(10_000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const markdown = await response.text();
+      const guides = await Promise.all(shown.map(loadGuide));
       if (current) {
-        guide.innerHTML = render(markdown);
+        guide.innerHTML = render(guides[0].markdown);
         document.title = `${guide.querySelector("h1")?.textContent ?? current.label} — The Jesus Website`;
       } else {
-        guide.innerHTML = render(`## Past prompts\n\n${MOSAIC_RECORD}\n\n### ${shown.label}\n\n${samplePrompt(markdown)}\n\nThis sample stands for all the pictures of its type. See the [full guide](${shown.key}.md).`);
+        guide.innerHTML = render(["## Past prompts", "One sample stands for all the pictures of its type.", MOSAIC_RECORD, ...guides.map(pastPrompt)].join("\n\n"));
       }
-      if (shown.takesPassage) openRequestForm(markdown);
+      if (shown[0].takesPassage) openRequestForm(guides);
       status.textContent = "";
     } catch (error) {
-      console.error(`prompt-guides.html could not show ${shown.key}.md:`, error);
+      console.error("prompt-guides.html could not show its guides:", error);
       status.textContent = "The page did not load. Reload the page to try again.";
     }
 
