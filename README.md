@@ -59,4 +59,6 @@ Email **luke@balacalvapc.org** to ask about becoming an editor, or about the arc
 
 The [picture prompts page](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html) is a record of the past prompts behind the site's AI pictures, and a tool for new ones. Enter a passage there to make a new prompt of the same type. The [art styles page](https://lukeisham.github.io/thejesuswebsite/art-styles.html) shows the artists and pictures that guide the search for more openly licensed art. Its source is in [docs/image-prompts/](docs/image-prompts/).
 
+The [illustrated Bibles page](https://lukeisham.github.io/thejesuswebsite/illustrated-bibles.html) is a short history of pictures in printed Bibles, and how each kind was made.
+
 Pictures do not have to be made with an image tool. Public-domain or openly licensed artwork and photographs, such as those on [Wikimedia Commons](https://commons.wikimedia.org/) or in museum open-access collections, can be used too. Check the licence of each one, and give its source in the caption.

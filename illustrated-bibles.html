@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+  Published to GitHub Pages as illustrated-bibles.html by .github/workflows/pages.yml. nginx never
+  serves it, so it shares no stylesheet or script with frontend/ or admin/. The page is plain HTML
+  with no script, so an AI that is given the link can read it. README.md links here.
+  The pictures show the Flood where one was found, so that a reader can compare the periods.
+  Each thumbnail loads from Wikimedia Commons and links to its file page, which states the
+  licence. A CC BY picture needs its credit and licence link in the caption.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Illustrated Bibles — The Jesus Website</title>
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────── */
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#1f1d1a, #ece8df);
+      --muted: light-dark(#6b655b, #a49d90);
+      --paper: light-dark(#faf8f3, #171614);
+      --card: light-dark(#ffffff, #201e1b);
+      --line: light-dark(#ddd7cb, #37332d);
+      --link: light-dark(#7a3e12, #e0a06a);
+      --space-s: 0.5rem;
+      --space-m: 1rem;
+      --space-l: 2rem;
+      --radius: 6px;
+      --page-width: 70rem;
+      --thumb-width: 15rem;
+      --text-small: 0.85rem;
+      --font: system-ui, sans-serif;
+    }
+
+    /* ── Page ───────────────────────────────────────────────── */
+    body {
+      margin: 0 auto;
+      max-inline-size: var(--page-width);
+      padding: var(--space-l) var(--space-m);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    a { color: var(--link); }
+
+    /* ── Periods ────────────────────────────────────────────── */
+    section {
+      display: flow-root;
+      border-block-start: 2px solid var(--line);
+      margin-block-start: var(--space-l);
+    }
+
+    .technique { color: var(--muted); font-size: var(--text-small); }
+
+    /* ── Thumbnails ─────────────────────────────────────────── */
+    figure {
+      float: inline-end;
+      inline-size: var(--thumb-width);
+      max-inline-size: 100%;
+      margin: var(--space-m) 0 var(--space-m) var(--space-m);
+    }
+
+    figcaption { color: var(--muted); font-size: var(--text-small); }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+
+    @media (max-width: 40rem) {
+      figure { float: none; margin-inline-start: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="https://github.com/lukeisham/thejesuswebsite">← Back to GitHub</a> · <a href="./">Module map</a> · <a href="prompt-guides.html">Picture prompts</a> · <a href="art-styles.html">Art styles</a></p>
+    <h1>Illustrated Bibles</h1>
+    <p>A short history of pictures in printed Bibles, and how each kind was made. Seeing how earlier artists showed a scene helps in choosing pictures today.</p>
+
+    <section id="zainer">
+      <h2>c. 1475: the first woodcut Bibles</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Woodcut_of_Noah%27s_Ark_from_Anton_Koberger%27s_%22German_Bible%22.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Woodcut_of_Noah%27s_Ark_from_Anton_Koberger%27s_%22German_Bible%22.jpg?width=500" alt="Hand-coloured woodcut of the ark on the water" loading="lazy"></a>
+        <figcaption>Noah's ark, Koberger's Bible, 1483, from a Cologne block. Not from Zainer's Bible, whose pictures are initials. Image: University of Edinburgh, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption>
+      </figure>
+      <p>Günther Zainer's German Bible, printed in Augsburg in about 1475, is generally considered the first complete printed Bible with woodcut illustrations. Its pictures sit inside large initial letters at the start of the books. Johann Pflanzmann also printed a German Bible with woodcuts in Augsburg at about that time. Cologne Bibles of about 1478 added separate story scenes, and Anton Koberger used those blocks again in Nuremberg in 1483.</p>
+      <p class="technique"><strong>Technique:</strong> woodcut. The design stands in relief on the block, so it prints in one pass with the type. Colour was often added by hand.</p>
+    </section>
+
+    <section id="merian">
+      <h2>17th century: copper takes over</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Icones_Biblicae_Veteris_et_Novi_Testamenti._Figuren_Biblischer_Historien_Alten_und_Neuen_Testaments_(IA_gri_33125009314267).pdf?page=31"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Icones_Biblicae_Veteris_et_Novi_Testamenti._Figuren_Biblischer_Historien_Alten_und_Neuen_Testaments_(IA_gri_33125009314267).pdf/page31-500px-Icones_Biblicae_Veteris_et_Novi_Testamenti._Figuren_Biblischer_Historien_Alten_und_Neuen_Testaments_(IA_gri_33125009314267).pdf.jpg" alt="Etching of the Flood, with the ark behind drowning people" loading="lazy"></a>
+        <figcaption>The Flood (Diluvium), Merian, Icones Biblicae</figcaption>
+      </figure>
+      <p>Finer copper plates later replaced many woodcuts. Matthaeus Merian's <cite>Icones Biblicae</cite> (issued from 1625 to about 1630) was a large suite of biblical scenes with deep landscapes. It was reprinted widely and became a standard visual source for later Bibles across Europe.</p>
+      <p class="technique"><strong>Technique:</strong> engraving and etching. Lines are cut or bitten into copper, filled with ink, and pressed into damp paper. The plates need their own press, apart from the type.</p>
+    </section>
+
+    <section id="family-bibles">
+      <h2>18th and early 19th century: the family Bible</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Vernietiging_van_de_mensheid_door_de_zondvloed,_RP-P-1934-164.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vernietiging_van_de_mensheid_door_de_zondvloed,_RP-P-1934-164.jpg?width=500" alt="Engraving of people struggling in the Flood under lightning" loading="lazy"></a>
+        <figcaption>The Flood, a plate of 1728. Image: Rijksmuseum, CC0</figcaption>
+      </figure>
+      <p>Large family Bibles carried more and better plates. Many copied earlier masters, and others were new designs. Some sets were sold on their own, for a binder to insert into a plain Bible.</p>
+      <p class="technique"><strong>Technique:</strong> copper engraving, and, by the early 1820s, steel engraving. Steel is harder, so a plate gives many more prints before it wears.</p>
+    </section>
+
+    <section id="knight-and-schnorr">
+      <h2>1830s to 1860: the pictorial Bible</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Schnorr_von_Carolsfeld_Bibel_in_Bildern_1860_017.png"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Schnorr_von_Carolsfeld_Bibel_in_Bildern_1860_017.png?width=500" alt="Wood engraving of people caught by the rising water" loading="lazy"></a>
+        <figcaption>The Flood, Schnorr von Carolsfeld, Die Bibel in Bildern</figcaption>
+      </figure>
+      <p>Charles Knight's <cite>Pictorial Bible</cite> (1836–38) added landscapes, customs, natural history, archaeology to the story scenes. Julius Schnorr von Carolsfeld's <cite>Die Bibel in Bildern</cite>, issued in parts from 1852 to 1860 with 240 pictures, was a major popular and artistic success. It was the closest forerunner of Doré's work.</p>
+      <p class="technique"><strong>Technique:</strong> wood engraving. The artist's drawing is cut with a graver into the end grain of boxwood. The block is hard, takes fine detail and prints with the type.</p>
+    </section>
+
+    <section id="dore">
+      <h2>1866: Doré</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_The_Holy_Bible_-_Plate_I,_The_Deluge.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Gustave_Dor%C3%A9_-_The_Holy_Bible_-_Plate_I,_The_Deluge.jpg?width=500" alt="Wood engraving of people and a tiger on a rock in the Flood" loading="lazy"></a>
+        <figcaption>The Deluge, Gustave Doré, 1866</figcaption>
+      </figure>
+      <p>Gustave Doré's illustrations for the Bible published by Mame at Tours in 1866 are usually counted as 241. They are dramatic full pages, with vast spaces and strong light and dark. They built on the revival of wood engraving and on the example of Schnorr, and reached a popular success that no earlier Bible pictures had.</p>
+      <p class="technique"><strong>Technique:</strong> wood engraving. Doré drew on the blocks in shades of grey, and a team of engravers turned those tones into cut lines.</p>
+    </section>
+
+    <section id="dalziel">
+      <h2>Late 1860s to 1880s: Doré's long reign</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Noah_Building_the_Ark_(Dalziels%27_Bible_Gallery)_MET_DP835634.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Noah_Building_the_Ark_(Dalziels%27_Bible_Gallery)_MET_DP835634.jpg?width=500" alt="Wood engraving of Noah among the builders of the ark" loading="lazy"></a>
+        <figcaption>Noah Building the Ark, Dalziels' Bible Gallery. Image: The Met, CC0</figcaption>
+      </figure>
+      <p>Doré's plates were reprinted again and again in large family Bibles across Europe and America. <cite>Dalziels' Bible Gallery</cite> (1880–81) gathered large Old Testament scenes by leading British artists, engraved by the Dalziel Brothers. It stood at the high end of traditional wood engraving.</p>
+      <p class="technique"><strong>Technique:</strong> wood engraving, with large blocks often built from smaller pieces of boxwood joined together.</p>
+    </section>
+
+    <section id="tissot">
+      <h2>1886 to 1902: Tissot</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Tissot_The_Deluge.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tissot_The_Deluge.jpg?width=500" alt="Painting of people swept down by the Flood" loading="lazy"></a>
+        <figcaption>The Deluge, James Tissot</figcaption>
+      </figure>
+      <p>James Tissot offered the main alternative to Doré. He painted about 350 pictures of the life of Christ between 1886 and 1894, published in French in 1896–97 and in English soon after. He then began an Old Testament series, unfinished at his death in 1902. He travelled in the Holy Land and aimed at accurate dress, landscape and buildings.</p>
+      <p class="technique"><strong>Technique:</strong> opaque watercolour (gouache), reproduced in colour and black and white by photographic processes.</p>
+    </section>
+
+    <section id="copping">
+      <h2>About 1900 to 1914: photography changes printing</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Harold_Copping_-_The_Woman_of_Canaan_illustration_from_Women_of_the_Bible_published_by_The_Religi_-_(MeisterDrucke-319259).jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Harold_Copping_-_The_Woman_of_Canaan_illustration_from_Women_of_the_Bible_published_by_The_Religi_-_(MeisterDrucke-319259).jpg?width=500" alt="Harold Copping's painting of the woman of Canaan" loading="lazy"></a>
+        <figcaption>The Woman of Canaan, Harold Copping. No Flood picture by Copping was found</figcaption>
+      </figure>
+      <p>Photographic processes replaced hand engraving, and pictures became cheaper. More artists visited Palestine and Egypt for real settings. Harold Copping, who worked for the Religious Tract Society, is a leading English example: <cite>The Copping Bible</cite> appeared in 1910. Large family Bibles often mixed Doré plates with newer work, colour plates, maps and notes on archaeology.</p>
+      <p class="technique"><strong>Technique:</strong> halftone, which photographs a picture as dots of varying size, and chromolithography, which prints each colour from its own stone or plate.</p>
+    </section>
+
+    <section id="wyeth">
+      <h2>1920s: magazines, and the end of an era</h2>
+      <p>American illustrators such as N. C. Wyeth painted biblical scenes for popular magazines, including <cite>Good Housekeeping</cite> in about 1928–29. The great engraved family Bible declined as photography, cheap printing and biblical films changed how people met the stories. Doré and Tissot pictures were still widely reproduced.</p>
+      <p class="technique"><strong>Technique:</strong> oil painting, reproduced by colour halftone.</p>
+    </section>
+  </main>
+</body>
+</html>

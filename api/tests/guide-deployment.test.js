@@ -410,12 +410,13 @@ describe(`${GUIDE} cross-module table: template columns and row numbers`, () => 
   });
 });
 
-// ── Row 15: Pages publishes the module map, the prompt guides page and the art styles page, and nothing else ──
+// ── Row 15: Pages publishes the module map, the prompt guides, art styles and illustrated Bibles pages, and nothing else ──
 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 const MODULE_MAP = "modules.html";
 const PROMPT_GUIDES = "prompt-guides.html";
 const ART_STYLES = "art-styles.html";
+const BIBLES = "illustrated-bibles.html";
 // README.md is left out: it introduces the folder on GitHub and is not a guide to one picture type.
 const promptGuideFiles = () =>
   fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md") && f !== "README.md").sort();
@@ -425,19 +426,19 @@ const layerPairs = (text, pattern) =>
   [...text.matchAll(pattern)].map((m) => `${m[1]} ${m[2]}`).sort();
 
 describe(`${GUIDE} row 15: the module map`, () => {
-  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}, ${PROMPT_GUIDES} and ${ART_STYLES}`, () => {
+  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}, ${PROMPT_GUIDES}, ${ART_STYLES} and ${BIBLES}`, () => {
     const text = withoutHashComments(read(PAGES_WORKFLOW));
     const copies = [...text.matchAll(/^\s*cp\s+(.+?)\s*$/gm)].map((m) => m[1]);
     assert.deepEqual(
       copies,
-      [`${MODULE_MAP} _site/index.html`, `${PROMPT_GUIDES} _site/${PROMPT_GUIDES}`, `${ART_STYLES} _site/${ART_STYLES}`],
-      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}, ${PROMPT_GUIDES} and ${ART_STYLES}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
+      [`${MODULE_MAP} _site/index.html`, `${PROMPT_GUIDES} _site/${PROMPT_GUIDES}`, `${ART_STYLES} _site/${ART_STYLES}`, `${BIBLES} _site/${BIBLES}`],
+      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}, ${PROMPT_GUIDES}, ${ART_STYLES} and ${BIBLES}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
     );
     assert.match(text, /path:\s*_site\s*$/m, `${PAGES_WORKFLOW} must upload _site, not the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
   test("each published page links back to the repository on GitHub", () => {
-    for (const page of [MODULE_MAP, PROMPT_GUIDES, ART_STYLES]) {
+    for (const page of [MODULE_MAP, PROMPT_GUIDES, ART_STYLES, BIBLES]) {
       assert.match(read(page), /<a href="https:\/\/github\.com\/lukeisham\/thejesuswebsite">/, `${page} must link back to the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
     }
   });
