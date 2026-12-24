@@ -282,6 +282,39 @@ function moduleForCell(cell) {
   return starts.sort((a, b) => b.name.length - a.name.length)[0];
 }
 
+/** Every module that a cell lists, without the notes in brackets. */
+function cellModules(cell) {
+  const names = cell.split(",").map((part) => part.replace(/ \(.*/, "").trim());
+  return modules.filter((o) => names.includes(o.name));
+}
+
+const isTableRow = ([, kind]) => ticked(kind).includes("table");
+const tablesIn = (m, part) => rows(m.guide, part).filter(isTableRow).flatMap((row) => ticked(row[0]));
+
+/** Tables that no guide exposes, or that two do, as "table: guide, guide". */
+function badlyOwned(names, exposedBy) {
+  return names
+    .map((name) => [name, exposedBy.filter(([, exposed]) => exposed.includes(name)).map(([owner]) => owner)])
+    .filter(([, owners]) => owners.length !== 1)
+    .map(([name, owners]) => `${name}: ${owners.join(", ") || "none"}`);
+}
+
+/**
+ * Names that a Uses row takes from one owner whose Used by cell leaves the module out.
+ * A name that two of the listed owners expose is skipped, because the row does not say which one it means.
+ */
+function unlistedUses(m, usesRows, exposesOf) {
+  return usesRows.flatMap((row) =>
+    ticked(row[0]).flatMap((name) => {
+      const hits = cellModules(row[2])
+        .filter((o) => o !== m)
+        .flatMap((o) => exposesOf(o).filter((e) => ticked(e[0]).includes(name)).map((e) => ({ o, usedBy: e[2] })));
+      if (hits.length !== 1 || cellModules(hits[0].usedBy).includes(m)) return [];
+      return [`${hits[0].o.guide}: \`${name}\` is used by ${m.name}`];
+    }),
+  );
+}
+
 // ── Coverage (MOD-6) ─────────────────────────────────────────────────────────
 
 describe(`${MODULES_FILE}: coverage (MOD-6)`, () => {
@@ -477,7 +510,11 @@ describe(`converted module guides (TEST-10)`, () => {
       const exposed = exposedNames(m);
       const routes = mountedRoutes(m);
       const own = m.all.map(code).join("\n");
-      const ownTables = tables.filter((t) => new RegExp(`(INSERT INTO|UPDATE|DELETE FROM)\\s+${t}\\b`).test(own));
+      // A migration or an import writes tables of other modules. Each table has one owner, checked below.
+      const ownedElsewhere = converted.filter((o) => o !== m).flatMap((o) => tablesIn(o, "2. Exposes"));
+      const ownTables = tables
+        .filter((t) => !ownedElsewhere.includes(t))
+        .filter((t) => new RegExp(`(INSERT INTO|UPDATE|DELETE FROM)\\s+${t}\\b`).test(own));
       const ownGlobals = [...globalDefiners].filter(([, f]) => ownerOf.get(f) === m).map(([name]) => name);
       const breaks = sourceFiles.filter((f) => ownerOf.get(f) !== m).flatMap((file) => {
         const text = code(file);
@@ -533,6 +570,18 @@ describe(`converted module guides (TEST-10)`, () => {
       assert.deepEqual(breaks, [], `MOD-2: ${m.guide} Uses does not match the code.`);
     });
 
+    test(`${m.guide} uses: each owner names this module in Used by`, () => {
+      const unlisted = unlistedUses(m, rows(m.guide, "3. Uses"), (o) => rows(o.guide, "2. Exposes"));
+      assert.deepEqual(unlisted, [], "CORE-3: add the module to the Used by cell of these rows.");
+    });
+
+    test(`${m.guide} uses: each table row names the owner of the table`, () => {
+      const wrong = rows(m.guide, "3. Uses")
+        .filter(isTableRow)
+        .flatMap((row) => ticked(row[0]).filter((t) => !cellModules(row[2]).some((o) => tablesIn(o, "2. Exposes").includes(t))));
+      assert.deepEqual(wrong, [], `CORE-3: ${m.guide} names an owner that does not expose these tables.`);
+    });
+
     test(`${m.guide} uses: each page loads the definition of each global`, () => {
       const breaks = m.all.filter((f) => f.startsWith("admin/") && f.endsWith(".html")).flatMap((page) => {
         const html = code(page);
@@ -547,6 +596,23 @@ describe(`converted module guides (TEST-10)`, () => {
       assertBaseline(breaks, m.all);
     });
   }
+
+  test("exactly one guide exposes each table of the schema", () => {
+    assert.ok(tables.length > 0, "No table found in database/schema.sql.");
+    const exposedBy = converted.map((m) => [m.guide, tablesIn(m, "2. Exposes")]);
+    assert.deepEqual(badlyOwned(tables, exposedBy), [], "CORE-3: a table has one owner. Other modules list it in Uses.");
+  });
+
+  test("a table with two owners or none, and a missing user, are reported", () => {
+    const exposedBy = [["a.md", ["one", "two"]], ["b.md", ["two"]]];
+    assert.deepEqual(badlyOwned(["one", "two", "three"], exposedBy), ["two: a.md, b.md", "three: none"]);
+
+    const [timeline, evidence] = [byName.get("Timeline"), byName.get("Evidence records")];
+    const uses = [["`x`, `y`", "`export`", "Evidence records"]];
+    const exposes = (cell) => (o) => (o === evidence ? [["`x`", "`export`", cell]] : []);
+    assert.deepEqual(unlistedUses(timeline, uses, exposes("Maps")), [`${evidence.guide}: \`x\` is used by Timeline`]);
+    assert.deepEqual(unlistedUses(timeline, uses, exposes("Maps, Timeline (the model)")), []);
+  });
 
   test("every BASELINE page exists and is in a converted module", () => {
     // A page outside these modules is never scanned, so its entry could not fail.

@@ -9,6 +9,8 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
+const { ERA_ORDER, PERIOD_ORDER, isPeriodInEra } = require("../lib/timeline-periods");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/timeline.md";
@@ -496,9 +498,9 @@ describe(`${GUIDE} row 9: the period list is identical everywhere`, () => {
         sliceBetween("admin/assets/js/admin-timeline/timeline-geometry.js", /TIMELINE_PERIODS:\s*\[/, "]"),
         /"([A-Za-z]+)"/g,
       ),
-    "api/models/timeline.model.js": () =>
+    "api/lib/timeline-periods.js": () =>
       quoted(
-        sliceBetween("api/models/timeline.model.js", /const PERIOD_ORDER\s*=\s*\[/, "]"),
+        sliceBetween("api/lib/timeline-periods.js", /const PERIODS_BY_ERA\s*=\s*\{/, "};"),
         /"([A-Za-z]+)"/g,
       ),
     "admin/assets/js/admin-timeline-taxonomy.js": () =>
@@ -521,6 +523,33 @@ describe(`${GUIDE} row 9: the period list is identical everywhere`, () => {
       );
     });
   }
+});
+
+describe(`${GUIDE} row 9: the API and the admin forms put each period in the same era`, () => {
+  /** Periods that the two sides put in different eras. */
+  const misplaced = (eraOf) =>
+    PERIOD_ORDER.filter((period) => !isPeriodInEra({ timeline_era: eraOf(period), timeline_period: period }));
+
+  const adminEraOf = () => {
+    const window = {};
+    vm.runInNewContext(read("admin/assets/js/admin-timeline-taxonomy.js"), { window });
+    return window.Admin.timelineTaxonomy.getEraForPeriod;
+  };
+
+  test("no period is in another era", () => {
+    const eraOf = adminEraOf();
+    assert.ok(PERIOD_ORDER.every((period) => eraOf(period)), `${GUIDE} row 9: the admin list lacks a period.`);
+    assert.deepEqual(
+      misplaced(eraOf),
+      [],
+      `${GUIDE} row 9: admin/assets/js/admin-timeline-taxonomy.js offers these periods under an era that api/lib/timeline-periods.js refuses.`,
+    );
+  });
+
+  test("a moved period is reported", () => {
+    const eraOf = adminEraOf();
+    assert.deepEqual(misplaced((period) => (period === "Ascension" ? "Life" : eraOf(period))), ["Ascension"]);
+  });
 });
 
 // ── Row 10: the era pages share one markup ───────────────────────────────────
@@ -823,7 +852,7 @@ describe(`${GUIDE} row 20: the shared placement keeps each node inside its perio
 // ── Row 16: one era list for the API, the MCP tool and the snapshots ─────────
 
 describe(`${GUIDE} row 16: the era list is the same outside the timeline`, () => {
-  const model = "api/models/timeline.model.js";
+  const model = "api/lib/timeline-periods.js";
   const tool = "mcp-server/tools/getTimelineEvents.js";
   const embed = "api/scripts/embed-initial-data.js";
   const quoted = (text) => [...text.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
@@ -834,7 +863,7 @@ describe(`${GUIDE} row 16: the era list is the same outside the timeline`, () =>
     return quoted(m[1]).sort();
   }
 
-  const eras = () => listIn(model, /const ERA_ORDER = \[([\s\S]*?)\]/);
+  const eras = () => [...ERA_ORDER].sort();
 
   test("the MCP tool accepts each era and no other", () => {
     assert.ok(eras().length > 0, `${GUIDE} row 16: ${model} lists no era.`);

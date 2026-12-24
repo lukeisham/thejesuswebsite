@@ -25,13 +25,13 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |
-| `normalizeTechnicalName` | `export` | Resource records |
+| `normalizeTechnicalName` | `export` | Resource records, Database |
 | `identifiersModel`, `resourceModel` | `export` | Publishing |
-| `GET /identifiers/admin` | `route` | Archaeological sites |
+| `GET /identifiers/admin` | `route` | Archaeological sites, Witnesses |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Evidence records |
 | `resource-lists-field` | `element` | Evidence records |
-| `resources` | `table` | Content index, Search |
-| `identifiers` | `table` | Database access |
+| `resources` | `table` | Content index, Search, Save records |
+| `identifiers` | `table` | Database access, Save records |
 | `identifier_links` | `table` | Database access |
 
 ## 3. Uses
@@ -40,9 +40,9 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
-| `archaeological_sites` | `table` | Database |
+| `archaeological_sites` | `table` | Archaeological sites |
 | `pictures` | `table` | Pictures |
-| `witnesses` | `table` | Database |
+| `witnesses` | `table` | Witnesses |
 | `place_pins` | `table` | Maps |
 | `GET /map-labels/admin` | `route` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |

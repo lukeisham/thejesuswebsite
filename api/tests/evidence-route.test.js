@@ -174,6 +174,32 @@ describe("evidence verse fields are checked on save", () => {
   });
 });
 
+describe("evidence: a period belongs to its era", () => {
+  const storedRow = (slug) => testDb.prepare("SELECT timeline_era FROM evidence WHERE slug = ?").get(slug);
+  const send = (method, reqPath, body) =>
+    request(createApp(), { method, path: reqPath, body, headers: { cookie: authCookie() } });
+
+  test("a period of another era gets a 400 that names the field, and nothing is saved", async () => {
+    const refused = await send("POST", "/evidence", {
+      title: "Wrong era", slug: "wrong-era", timeline_era: "Life", timeline_period: "PassionFridayDeath",
+    });
+    assert.equal(refused.status, 400);
+    assert.match(JSON.stringify(refused.body), /timeline_period/);
+    assert.equal(storedRow("wrong-era"), undefined);
+  });
+
+  test("a body with the era alone is checked against the stored period", async () => {
+    const created = await send("POST", "/evidence", {
+      title: "Era alone", slug: "era-alone", timeline_era: "Life", timeline_period: "LifeBaptism",
+    });
+    const url = `/evidence/${created.body.id}`;
+    assert.equal((await send("PUT", url, { timeline_era: "PassionWeek" })).status, 400);
+    assert.equal(storedRow("era-alone").timeline_era, "Life");
+    assert.equal((await send("PUT", url, { title: "Renamed", timeline_era: "Life" })).status, 200);
+    assert.equal((await send("PUT", url, { timeline_era: "PassionWeek", timeline_period: null })).status, 200);
+  });
+});
+
 describe("evidence: resource lists", () => {
   const send = (method, reqPath, body) =>
     request(createApp(), { method, path: reqPath, body, headers: { Cookie: authCookie() } });

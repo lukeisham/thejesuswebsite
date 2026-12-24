@@ -547,6 +547,8 @@ changes and another file that depends on it silently breaks. See
 | Inputs | Receives | A listed input is not read by the module |
 | Cycle | Uses | Two modules depend on each other |
 | Coverage | `modules.json` | A file has two owners, or no owner while `complete` is `true` |
+| Table owner | Exposes, Uses | A table is in the Exposes of no guide or of two, or a Uses row names a module that does not expose it |
+| Used by | Exposes, Uses | A module lists a name in Uses, and the owner's Used by cell leaves the module out |
 
 A check applies to a guide only when the part that it reads exists.
 
@@ -722,7 +724,7 @@ Check `schema.sql` and the migration history for what actually exists before dro
 `DROP TABLE`, `DROP COLUMN`, and bulk `DELETE`/`UPDATE` reach real production content on the next push. Confirm with Luke first — the empty local database is no guide to what's there.
 
 **MIG-8 — Never special-case the runner.**
-Don't fix a broken migration by adding a skip to `deploy.sh`. The `001_`/`005_` skips are legacy, not a pattern — new exceptions make deploy behavior unreproducible locally.
+Don't fix a broken migration by adding a skip to `api/lib/migrations.js`. The `001_`/`005_` skips are legacy, not a pattern — new exceptions make deploy behavior unreproducible locally.
 
 ---
 

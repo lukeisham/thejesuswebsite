@@ -16,7 +16,7 @@ Keeps one shared list of bibliography sources, so that the admin enters a book, 
 | :-- | :-- | :-- |
 | `AdminMlaSources`, `AdminMlaSources.mount` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Witnesses |
 | `api/routes/sources.js` | `export` | API wiring |
-| `mla_sources` | `table` | Database access |
+| `mla_sources` | `table` | Database access, Save records |
 
 ## 3. Uses
 

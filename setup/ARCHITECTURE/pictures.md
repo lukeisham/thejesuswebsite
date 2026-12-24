@@ -20,11 +20,10 @@ The home of every registered site picture: it registers each upload once, holds 
 | `api/routes/uploads.js`, `api/routes/pictures.js` | `export` | API wiring |
 | `uploadPicture` | `export` | Pictures |
 | `listPictures`, `getPicture`, `findPictureByPath`, `findPictureByHash`, `createPicture`, `updatePicture`, `deletePicture`, `listPictureUsages` | `export` | Pictures |
-| `pictures` | `table` | Pictures, Save records, Database |
-| `evidence` | `table` | Evidence records |
-| `AdminPictureLibrary`, `AdminPictureLibrary.mount`, `AdminPictureLibrary.upload`, `AdminPictureLibrary.choose`, `AdminPictureLibrary.fetchPage`, `AdminPictureLibrary.normalisePicture`, `AdminPictureLibrary.pictureFileName`, `AdminPictureLibrary.uploadProblem`, `AdminPictureLibrary.ACCEPT`, `AdminPictureLibrary.MAX_BYTES` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `pictures` | `table` | Pictures, Save records, Database, Evidence records, Essay records, Debate and historiography records, News and blog records, Resource records, Search, Witnesses, Archaeological sites |
+| `AdminPictureLibrary`, `AdminPictureLibrary.mount`, `AdminPictureLibrary.upload`, `AdminPictureLibrary.choose`, `AdminPictureLibrary.fetchPage`, `AdminPictureLibrary.normalisePicture`, `AdminPictureLibrary.pictureFileName`, `AdminPictureLibrary.uploadProblem`, `AdminPictureLibrary.ACCEPT`, `AdminPictureLibrary.MAX_BYTES` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records, Witnesses |
 | `AdminImagePicker`, `AdminImagePicker.mount`, `AdminImagePicker.mountCard` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Site settings |
-| `AdminInsertImage`, `AdminInsertImage.wireButton`, `AdminInsertImage.wireRichText`, `AdminInsertImage.insertIntoEditor`, `AdminInsertImage.choosePicture`, `AdminInsertImage.figureFromPickerResult`, `AdminInsertImage.placementResult`, `AdminInsertImage.placementProblem` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records |
+| `AdminInsertImage`, `AdminInsertImage.wireButton`, `AdminInsertImage.wireRichText`, `AdminInsertImage.insertIntoEditor`, `AdminInsertImage.choosePicture`, `AdminInsertImage.figureFromPickerResult`, `AdminInsertImage.placementResult`, `AdminInsertImage.placementProblem` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records, Witnesses |
 | `AdminPicturesPage`, `AdminPicturesPage.mount`, `AdminPicturesPage.figureReference`, `AdminPicturesPage.figureShortcode`, `AdminPicturesPage.usageLabel`, `AdminPicturesPage.usageRecordHref` | `global` | Pictures |
 | `api/scripts/check-pictures.js`, `api/scripts/backfill-evidence-images.js`, `api/scripts/create-avif-copies.js` | `service` | Pictures |
 
@@ -40,7 +39,12 @@ The home of every registered site picture: it registers each upload once, holds 
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `safeWriteFile`, `registerFuzzyMatch` | `export` | Server core |
 | `db` | `export` | Configuration |
 | `pickWritable`, `paginate`, `cachedStatement` | `export` | Database access |
-| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `site_settings`, `maps` | `table` | Database |
+| `evidence` | `table` | Evidence records |
+| `challenges`, `responses`, `historiography` | `table` | Debate and historiography records |
+| `context_essays` | `table` | Essay records |
+| `blog_posts`, `news_articles` | `table` | News and blog records |
+| `site_settings` | `table` | Site settings |
+| `maps` | `table` | Maps |
 | `sharp` | `service` | Outside (npm package, optional) |
 | `better-sqlite3` | `service` | Outside (npm package) |
 

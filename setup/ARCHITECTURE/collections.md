@@ -24,7 +24,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | `api/routes/collections.js` | `export` | API wiring |
 | `GET /collections`, `GET /collections/:slug` | `route` | Public data access |
 | `collectionModel`, `update` | `export` | Publishing |
-| `collections` | `table` | Content index, Publishing |
+| `collections` | `table` | Content index, Publishing, Save records |
 
 ## 3. Uses
 
@@ -40,7 +40,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | `GET /evidence/admin` | `route` | Evidence records |
 | `evidence` | `table` | Evidence records |
 | `GET /witnesses/admin` | `route` | Witnesses |
-| `witnesses` | `table` | Database |
+| `witnesses` | `table` | Witnesses |
 | `collection_witnesses` | `table` | Database |
 | `getCollectionBySlug`, `getCollections`, `getResources` | `export` | Public data access |
 | `bookOf`, `isNamed` | `export` | About and resources pages |

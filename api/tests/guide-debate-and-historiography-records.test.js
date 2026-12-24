@@ -19,7 +19,7 @@ const listPage = read("admin/historiography/index.html");
 const newPage = read("admin/historiography/new.html");
 const editPage = read("admin/historiography/edit-[id].html");
 const challengeListHelper = read("admin/debate/challenge-list.js");
-const challengeModels = ["popular", "academic"].map((kind) => read(`api/models/${kind}-challenges.model.js`));
+const challengeModels = [read("api/models/challenge.model.js")];
 
 const found = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1]);
 const block = (text, pattern) => text.match(pattern)?.[1] ?? "";
@@ -104,7 +104,7 @@ function offersEveryChallenge(helperText, modelTexts) {
   const body = helperText.match(/Admin\.getAllChallenges = [\s\S]*?\n};/)?.[0] ?? "";
   const reads = found(body, /Admin\.api\.get\("([^"]+)"\)/g);
   const unfiltered = modelTexts.every((text) => {
-    const list = text.match(/function getAllAdmin\(\) \{[\s\S]*?\n}/)?.[0] ?? "";
+    const list = text.match(/^( *)function getAllAdmin\(\) \{[\s\S]*?\n\1}/m)?.[0] ?? "";
     return list.includes(".all(") && !list.includes("published_draft = 1");
   });
   return same(reads, ["/popular-challenges/admin", "/academic-challenges/admin"]) && unfiltered;

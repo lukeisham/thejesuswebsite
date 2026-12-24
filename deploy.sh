@@ -9,7 +9,7 @@
 # Prerequisites on the VPS:
 #   - Node.js >= 18
 #   - npm
-#   - sqlite3 CLI (for schema application)
+#   - sqlite3 CLI (step 3 reads geoip_blocks with it)
 #
 # Review the paths and process manager (pm2 / systemd / supervisor) against
 # the actual target server before first use.
@@ -21,8 +21,6 @@ PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 API_DIR="$PROJECT_DIR/api"
 DB_DIR="$PROJECT_DIR/database"
 DB_FILE="$DB_DIR/thejesuswebsite.db"
-SCHEMA_FILE="$DB_DIR/schema.sql"
-MIGRATIONS_DIR="$DB_DIR/migrations"
 
 # Process manager: "pm2" | "systemd" | "none" (direct node)
 PROCESS_MANAGER="${PROCESS_MANAGER:-pm2}"
@@ -67,64 +65,21 @@ install_dependencies api-npm "$API_DIR"
 install_dependencies mcp-npm "$MCP_DIR"
 
 # ---- 2. Apply database schema and migrations --------------------------------
-echo "[deploy] Applying database schema..."
+echo "[deploy] Applying database schema and migrations..."
 mkdir -p "$DB_DIR"
 
+# Read before the runner creates the file. Steps 3 and 4 import everything into
+# a new database.
 DB_IS_NEW=false
-if [ ! -f "$DB_FILE" ]; then
-  DB_IS_NEW=true
-  echo "[deploy] Creating new database from schema."
-  sqlite3 "$DB_FILE" < "$SCHEMA_FILE"
-else
-  echo "[deploy] Database exists."
-fi
+[ -f "$DB_FILE" ] || DB_IS_NEW=true
 
-# The app now self-loads .env at boot (api/config/load-env.js), so no shell
-# export is needed. Make sure .env has RP_ID, ORIGIN, NODE_ENV, and SETUP_TOKEN populated.
-echo "[deploy] Reminder: ensure .env has RP_ID, ORIGIN, NODE_ENV, and SETUP_TOKEN populated."
+node "$API_DIR/scripts/apply-migrations.js" --db "$DB_FILE"
 
-# If this is a first-time setup, you may need to clear stale test credentials
-# before enrolling the first real passkey:
+# The app loads .env itself at boot (api/config/load-env.js), so no shell export
+# is needed. A new server also needs its first passkey, enrolled at /admin/. If
+# stale test credentials exist, clear them first:
 #   node api/scripts/reset-credentials.js --confirm
-# After that, visit /admin/ to enrol your passkey.
-
-# Ensure the schema_migrations tracking table exists (defensive for databases
-# that pre-date this system).
-sqlite3 "$DB_FILE" "CREATE TABLE IF NOT EXISTS schema_migrations (filename TEXT PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP);"
-
-# Apply migration files in sorted order, skipping 001_* (a whole schema).
-if [ -d "$MIGRATIONS_DIR" ]; then
-  for migration in $(ls "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort); do
-    fname=$(basename "$migration")
-    # Skip 001_ — it creates whole tables that schema.sql owns; it is not a migration.
-    # Skip 005_ — hero_image columns are already in the canonical schema.sql.
-    [[ "$fname" == 001_* ]] && continue
-    [[ "$fname" == 005_* ]] && continue
-
-    # If this is a freshly created database (schema.sql just applied),
-    # mark all migrations as already-applied — schema.sql already contains
-    # their effects, and replaying them would cause duplicate-column errors.
-    if [ "$DB_IS_NEW" = true ]; then
-      echo "[deploy] Fresh DB: marking migration as already-applied: $fname"
-      sqlite3 "$DB_FILE" "INSERT OR IGNORE INTO schema_migrations(filename) VALUES ('$fname');"
-      continue
-    fi
-
-    applied=$(sqlite3 "$DB_FILE" "SELECT 1 FROM schema_migrations WHERE filename = '$fname';" 2>/dev/null || true)
-    if [ -n "$applied" ]; then
-      echo "[deploy] Migration already applied: $fname"
-      continue
-    fi
-
-    echo "[deploy] Applying migration: $fname"
-    # -bail: no statement after a failed one runs, and set -e then stops the
-    # deploy before the file is recorded.
-    sqlite3 -bail "$DB_FILE" < "$migration"
-    sqlite3 "$DB_FILE" "INSERT INTO schema_migrations(filename) VALUES ('$fname');"
-  done
-else
-  echo "[deploy] No migrations directory found — skipping."
-fi
+echo "[deploy] Reminder: ensure .env has RP_ID, ORIGIN, NODE_ENV, and SETUP_TOKEN populated."
 
 # ---- 3. Import GeoIP data (only when its inputs changed) ----------------------
 # An empty geoip_blocks table always imports, so a new or emptied table refills.
@@ -255,11 +210,11 @@ else
   echo "[deploy] nginx not found on PATH — skipping reload."
 fi
 
-# ---- 8. Compare the database structure with schema.sql -----------------------
+# ---- 8. Check the database ----------------------------------------------------
 # Last, so that its lines end the deploy log. Only a warning: by now the site is
 # built, and a failed job would skip the cache purge.
-echo "[deploy] Checking the database structure..."
+echo "[deploy] Checking the database..."
 node "$API_DIR/scripts/check-schema.js" --db "$DB_FILE" ||
-  echo "[deploy] WARNING: the database structure check did not pass. Read the lines above."
+  echo "[deploy] WARNING: the database check did not pass. Read the lines above."
 
 echo "[deploy] Done."

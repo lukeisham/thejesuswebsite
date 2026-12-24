@@ -20,7 +20,7 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 | `api/routes/sites.js` | `export` | API wiring |
 | `GET /sites`, `GET /sites/:slug` | `route` | Public data access |
 | `siteModel`, `update` | `export` | Publishing |
-| `archaeological_sites` | `table` | Content index, Publishing |
+| `archaeological_sites` | `table` | Content index, Publishing, Resource records |
 
 ## 3. Uses
 

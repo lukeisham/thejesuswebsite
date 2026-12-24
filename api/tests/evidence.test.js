@@ -684,10 +684,11 @@ describe("evidence: getAllPublished pagination", () => {
     }
   });
 
-  test("returns flat array when no page/limit (backward compatible)", () => {
-    const items = evidenceModel.getAllPublished({});
-    assert.equal(Array.isArray(items), true);
-    assert.equal(items.length, 25);
+  test("returns a flat array without page and limit, capped at 100 rows", () => {
+    assert.equal(evidenceModel.getAllPublished({}).length, 25);
+    const insert = db.prepare("INSERT INTO evidence (title, slug, published_draft) VALUES ('Many', ?, 1)");
+    for (let i = 1; i <= 80; i++) insert.run(`many-${i}`);
+    assert.equal(evidenceModel.getAllPublished({}).length, 100);
   });
 
   test("returns paginated response with default limit=20", () => {
@@ -760,6 +761,13 @@ describe("evidence: getAllPublished pagination", () => {
 describe("evidence: timeline offset fields", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
+  });
+
+  test("create clamps the offsets and drops one that is not a number", () => {
+    const clamped = evidenceModel.create({ title: "Far", slug: "far", timeline_offset_x: 999, timeline_offset_y: -9 });
+    assert.equal(clamped.timeline_offset_x, 10);
+    assert.equal(clamped.timeline_offset_y, -0.7);
+    assert.equal(evidenceModel.create({ title: "Text", slug: "text", timeline_offset_x: "far" }).timeline_offset_x, null);
   });
 
   test("updateComposite accepts null timeline offsets", () => {

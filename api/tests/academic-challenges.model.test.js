@@ -209,3 +209,13 @@ describe("academic-challenges: picture registry join", () => {
     assert.equal(detail.challenge_picture_alt, "Snapshot alt");
   });
 });
+
+describe("academic-challenges: slugs", () => {
+  beforeEach(clearAll);
+
+  test("a slug of either kind is taken, and one that leaves its folder is refused", () => {
+    seedPopularDirect({ slug: "shared" });
+    assert.equal(seedAcademic({ slug: "shared" }).slug, "shared-2");
+    assert.throws(() => seedAcademic({ slug: "../escape" }), { code: "E-INPUT-006" });
+  });
+});

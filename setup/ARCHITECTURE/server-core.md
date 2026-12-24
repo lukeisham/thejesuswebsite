@@ -13,21 +13,21 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `requireAuth` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Site settings, Sources, Timeline, Pictures, Uploads and images, Wikipedia list |
+| `requireAuth` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Site settings, Sources, Timeline, Pictures, Uploads and images, Wikipedia list, Map labels, Sign-in, Witnesses, Archaeological sites |
 | `createSession`, `getSession`, `destroySession`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS` | `export` | Sign-in |
 | `requireOwner`, `OWNER_HANDLE` | `export` | Sign-in |
 | `destroySessionsForHandle` | `export` | Sign-in |
 | `destroySessionsForCredential` | `export` | Sign-in |
 | `rateLimit` | `export` | API wiring, Analytics, Search, Sign-in, Wikipedia list |
-| `ERRORS` | `export` | API wiring, Analytics, Arbor, Collections, Content index, Database access, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Search, Sign-in, Site settings, Sources, Timeline, Pictures, Uploads and images, Wikipedia list |
-| `sendError` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Search, Sign-in, Site settings, Sources, Timeline, Pictures, Uploads and images, Wikipedia list |
-| `sendValidationError` | `export` | Analytics, Arbor, Debate and historiography records, ESV verses, Essay records, Evidence records, News and blog records, Pictures, Resource records |
-| `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Publishing, Resource records, Sign-in, Sources, Wikipedia list |
-| `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Wikipedia list |
-| `isIdArray` | `export` | News and blog records |
-| `isAllowedUrl` | `export` | News and blog records, Resource records |
-| `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list |
-| `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images |
+| `ERRORS` | `export` | API wiring, Analytics, Arbor, Collections, Content index, Database access, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Search, Sign-in, Site settings, Sources, Timeline, Pictures, Uploads and images, Wikipedia list, Map labels, Deploy and server, Witnesses, Archaeological sites |
+| `sendError` | `export` | Analytics, Arbor, Collections, Content index, Debate and historiography records, ESV verses, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Save records, Search, Sign-in, Site settings, Sources, Timeline, Pictures, Uploads and images, Wikipedia list, Map labels, Deploy and server, Witnesses, Archaeological sites |
+| `sendValidationError` | `export` | Analytics, Arbor, Debate and historiography records, ESV verses, Essay records, Evidence records, News and blog records, Pictures, Resource records, Map labels, Maps, Publishing, Sources, Collections, Witnesses, Archaeological sites |
+| `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Publishing, Resource records, Sign-in, Sources, Wikipedia list, Map labels, Witnesses, Archaeological sites |
+| `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Wikipedia list, Witnesses, Archaeological sites |
+| `isIdArray` | `export` | News and blog records, Witnesses, Archaeological sites |
+| `isAllowedUrl` | `export` | News and blog records, Resource records, Witnesses, Archaeological sites |
+| `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list, Witnesses, Archaeological sites |
+| `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images, Pictures |
 | `escapeHTML` | `export` | Maps, Publishing |
 | `words`, `typoDistance` | `export` | Search |
 | `fuzzyMatch` | `export` | Content index |

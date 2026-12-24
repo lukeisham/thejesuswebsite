@@ -19,7 +19,8 @@
         "database/seeds/",
         "api/scripts/seed-manuscripts-dev.js",
         "api/scripts/check-rich-text.js",
-        "api/lib/schema-shape.js"
+        "api/lib/schema-shape.js",
+        "api/lib/migrations.js"
       ]
     },
     {
@@ -379,6 +380,7 @@
       "files": [
         "api/routes/evidence.js",
         "api/models/evidence.model.js",
+        "api/lib/timeline-periods.js",
         "admin/evidence/",
         "admin/assets/css/admin-components/evidence-editor-relations.css",
         "admin/assets/css/evidence-bulk.css",
@@ -417,6 +419,7 @@
       "guide": "setup/ARCHITECTURE/debate-and-historiography-records.md",
       "files": [
         "api/routes/academic-challenges.js",
+        "api/models/challenge.model.js",
         "api/models/academic-challenges.model.js",
         "api/routes/popular-challenges.js",
         "api/models/popular-challenges.model.js",
@@ -683,6 +686,7 @@
       "files": [
         "api/scripts/check-github-settings.js",
         "api/scripts/check-live-headers.js",
+        "api/scripts/apply-migrations.js",
         "api/scripts/check-schema.js",
         "api/scripts/indexnow-ping.js",
         "api/scripts/deploy-step-cache.js",

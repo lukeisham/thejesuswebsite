@@ -15,7 +15,7 @@ Holds the site name, description and sharing image, so that the admin changes th
 | :-- | :-- | :-- |
 | `api/routes/site-settings.js` | `export` | API wiring |
 | `GET /site-settings` | `route` | Public data access |
-| `site_settings` | `table` | Pictures, Publishing |
+| `site_settings` | `table` | Pictures, Publishing, Save records |
 | `settings:owner` | `global` | Sign-in |
 | `settings:ready` | `global` | Save records |
 

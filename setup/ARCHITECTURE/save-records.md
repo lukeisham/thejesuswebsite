@@ -25,7 +25,19 @@ Shows the people who edit the site who made and last changed each record, so tha
 | `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
 | `record_saves` | `table` | Database |
 | `Admin`, `Admin.api` | `global` | Admin shell |
-| `evidence`, `challenges`, `responses`, `context_essays`, `blog_posts`, `historiography`, `news_articles`, `wikipedia_articles`, `collections`, `identifiers`, `mla_sources`, `resources`, `maps`, `place_pins`, `map_labels`, `arbor_edges`, `arbor_nodes`, `site_settings`, `pictures` | `table` | Database |
+| `evidence` | `table` | Evidence records |
+| `challenges`, `responses`, `historiography` | `table` | Debate and historiography records |
+| `context_essays` | `table` | Essay records |
+| `blog_posts`, `news_articles` | `table` | News and blog records |
+| `wikipedia_articles` | `table` | Wikipedia list |
+| `collections` | `table` | Collections |
+| `identifiers`, `resources` | `table` | Resource records |
+| `mla_sources` | `table` | Sources |
+| `maps`, `place_pins` | `table` | Maps |
+| `map_labels` | `table` | Map labels |
+| `arbor_edges`, `arbor_nodes` | `table` | Arbor |
+| `site_settings` | `table` | Site settings |
+| `pictures` | `table` | Pictures |
 
 ## 4. Cross-module behaviour
 

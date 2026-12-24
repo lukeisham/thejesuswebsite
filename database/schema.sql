@@ -1042,9 +1042,7 @@ CREATE INDEX idx_identifiers_manuscript_chronology
 -- Resources listing
 CREATE INDEX idx_resources_list_published_holding_sort ON resources (list_key, published_draft, in_holding_pen, sort_order, id);
 -- Arbor edges
-CREATE INDEX idx_arbor_edges_source        ON arbor_edges (source_id);
 CREATE INDEX idx_arbor_edges_target        ON arbor_edges (target_id);
-CREATE INDEX idx_arbor_nodes_evidence      ON arbor_nodes (evidence_id);
 
 -- Responses per challenge
 CREATE INDEX idx_responses_challenge_id     ON responses (challenge_id);
@@ -1057,17 +1055,14 @@ CREATE INDEX idx_historiography_admin_sort ON historiography (period_sort_order 
 -- Ranking queries
 CREATE INDEX idx_challenges_rank           ON challenges (challenge_rank_number);
 CREATE INDEX idx_wikipedia_rank            ON wikipedia_articles (wikipedia_article_rank_number);
-CREATE INDEX idx_wikipedia_article_signals ON wikipedia_article_signals (wikipedia_article_id); -- fast lookup of all signals for an article (stone-wall widget)
 
 -- Analytics dashboard queries
-CREATE INDEX idx_analytics_page            ON analytics (page);
 CREATE INDEX idx_analytics_visited_at      ON analytics (visited_at);
 CREATE INDEX idx_analytics_is_bot          ON analytics (is_bot);
 -- Composite index for getTopPagesWithTrend()'s per-page date-range JOIN.
 CREATE INDEX idx_analytics_page_visited_at ON analytics (page, visited_at);
 -- Picture grid sorts and metadata-gap filters, and the upload hash lookup
 CREATE INDEX idx_pictures_created_at    ON pictures (created_at, id);
-CREATE INDEX idx_pictures_image_path    ON pictures (image_path);
 CREATE INDEX idx_pictures_content_hash  ON pictures (content_hash, id);
 CREATE INDEX idx_pictures_file_name     ON pictures (replace(image_path, rtrim(image_path, replace(image_path, '/', '')), '') COLLATE NOCASE, id);
 CREATE INDEX idx_pictures_missing_alt   ON pictures (created_at, id)
@@ -1117,8 +1112,6 @@ CREATE INDEX idx_response_footnotes        ON response_footnotes (response_id);
 CREATE INDEX idx_historiography_footnotes  ON historiography_footnotes (historiography_id);
 
 -- Resource lists
-CREATE INDEX idx_resources_list_key             ON resources (list_key);
-CREATE INDEX idx_collection_evidence_collection ON collection_evidence (collection_id);
 CREATE INDEX idx_collection_evidence_evidence   ON collection_evidence (evidence_id);
 CREATE INDEX idx_analytics_session_id      ON analytics (session_id);
 

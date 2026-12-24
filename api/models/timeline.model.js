@@ -1,75 +1,11 @@
 // There is no `timeline` table: the timeline is a view over `evidence` rows that
-// carry a `timeline_period`. The narrative order is neither alphabetical nor
-// creation order, so it is encoded here and applied in JS, which is simpler than
-// a large SQL CASE. api/routes/timeline.js is the HTTP side.
+// carry a `timeline_period`. The narrative order in api/lib/timeline-periods.js is
+// applied in JS, which is simpler than a large SQL CASE. api/routes/timeline.js is
+// the HTTP side, and validates `:era` against the ERA_ORDER exported here.
 
 const db = require("../config");
+const { ERA_ORDER, PERIOD_ORDER } = require("../lib/timeline-periods");
 const { ALL_COLUMNS: EVIDENCE_COLUMNS } = require("./evidence.model");
-
-// Narrative order. api/routes/timeline.js validates `:era` against this list, and
-// the MCP tool and the era-page snapshots must hold the same eras.
-const ERA_ORDER = [
-  "PreIncarnation",
-  "OldTestament",
-  "EarlyLife",
-  "Life",
-  "GalileeMinistry",
-  "JudeanMinistry",
-  "PassionWeek",
-  "Post-Passion",
-];
-
-// Mirrors the timeline_period CHECK in schema.sql and the period lists of the
-// public and admin timelines. A period out of step sorts in the wrong slot.
-const PERIOD_ORDER = [
-  "PreIncarnation",
-  "OldTestamentLaw",
-  "OldTestamentHistory",
-  "OldTestamentPsalmsBook1",
-  "OldTestamentPsalmsBook2",
-  "OldTestamentPsalmsBook3",
-  "OldTestamentPsalmsBook4",
-  "OldTestamentPsalmsBook5",
-  "OldTestamentIsaiah",
-  "OldTestamentMajorProphets",
-  "OldTestamentMinorProphets",
-  "EarlyLifeUnborn",
-  "EarlyLifeBirth",
-  "EarlyLifeInfancy",
-  "EarlyLifeChildhood",
-  "LifeTradie",
-  "LifeBaptism",
-  "LifeTemptation",
-  "GalileeCallingTwelve",
-  "GalileeSermonMount",
-  "GalileeMiraclesSea",
-  "GalileeTransfiguration",
-  "JudeanOutsideJudea",
-  "JudeanMissionSeventy",
-  "JudeanTeachingTemple",
-  "JudeanRaisingLazarus",
-  "JudeanFinalJourney",
-  "PassionPalmSunday",
-  "PassionMondayCleansing",
-  "PassionTuesdayTeaching",
-  "PassionWednesdaySilent",
-  "PassionMaundyThursday",
-  "PassionMaundyLastSupper",
-  "PassionMaundyGethsemane",
-  "PassionMaundyBetrayal",
-  "PassionFridaySanhedrin",
-  "PassionFridayCivilTrials",
-  "PassionFridayCrucifixionBegins",
-  "PassionFridayDarkness",
-  "PassionFridayDeath",
-  "PassionFridayBurial",
-  "PassionSaturdayWatch",
-  "PassionSundayResurrection",
-  "PostResurrectionAppearances",
-  "Ascension",
-  "OurResponse",
-  "ReturnOfJesus",
-];
 
 // Unknown values sort last rather than throwing, so that a new schema value
 // still renders before this file learns it.

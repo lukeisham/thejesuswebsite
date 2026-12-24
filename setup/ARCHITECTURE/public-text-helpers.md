@@ -12,22 +12,22 @@ Readers see stored writing as clear pages, with its sources and Bible references
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers |
-| `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
+| `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers, Witnesses |
+| `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Witnesses |
 | `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages |
 | `collectRichTextFootnotes` | `export` | Essay and response pages, Historiography pages |
-| `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages |
+| `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages, Witnesses, Archaeological sites |
 | `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
-| `renderFootnoteSection` | `export` | News and blog pages, Evidence and challenge pages |
-| `formatMlaCitation` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
-| `renderCreatedEditedLine` | `export` | About and resources pages, Collections, Essay and response pages, News and blog pages |
+| `renderFootnoteSection` | `export` | News and blog pages, Evidence and challenge pages, Witnesses |
+| `formatMlaCitation` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Witnesses |
+| `renderCreatedEditedLine` | `export` | About and resources pages, Collections, Essay and response pages, News and blog pages, Witnesses |
 | `formatDateShort` | `export` | News and blog pages |
 | `renderExcerpt` | `export` | Collections, Evidence and challenge pages, News and blog pages |
 | `formatVerse` | `export` | Arbor, Evidence and challenge pages, Timeline |
 | `formatDate` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
 | `formatItemsLoaded` | `export` | Evidence and challenge pages |
 | `linkVerseReferences` | `export` | Collections, Essay and response pages, Historiography pages, Resource records |
-| `esvPassageUrl` | `export` | About and resources pages, Evidence and challenge pages, Timeline |
+| `esvPassageUrl` | `export` | About and resources pages, Evidence and challenge pages, Timeline, Collections |
 | `BOOK_FORMS` | `export` | About and resources pages |
 | `ESV_ORIGIN` | `export` | ESV verses |
 

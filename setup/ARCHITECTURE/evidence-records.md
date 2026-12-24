@@ -19,10 +19,10 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence` | `route` | Public data access |
 | `GET /evidence/:slug` | `route` | Public data access, MCP server |
 | `PUT /evidence/:id` | `route` | Admin editor parts |
-| `GET /evidence/admin` | `route` | Collections |
+| `GET /evidence/admin` | `route` | Collections, Archaeological sites |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
-| `ALL_COLUMNS` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline |
+| `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
+| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database |
 
 ## 3. Uses
 
@@ -30,7 +30,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | :-- | :-- | :-- |
 | `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
-| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Database access |
+| `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `validatePassageFields` | `export` | ESV verses |
@@ -48,7 +48,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 and 9 by text scan. Rows 6 and 7 are behaviour rules, covered by `api/tests/evidence-route.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 and 9 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -61,3 +61,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 and 9 
 | 7 | A record of `gospel_category` `ot-predictions` is always in the `ot-predictions` list and never in `ot-verses`. Leaving the category removes it from `ot-predictions` | Resource records | A prediction shows among the other Old Testament verses, or stays on the predictions page |
 | 8 | Evidence `description` is a version 1 JSON document with `description_plain` beside it, the plain shadow derived server-side on every save and no format marker beside the description. Figure nodes are extracted to the Pictures section in the standard figure box, aligned figures keeping their float, and the primary picture and derivative columns and verse validation are untouched | Essay records, Public text helpers, Public figures | Figures stay buried in the description, or a description save disturbs the primary picture or verse checks |
 | 9 | The dedicated evidence picture is a registered picture chosen through the Pictures picker and insert flow, keeping its derivative and dimension columns; the read joins `pictures` for the registry credit as `image_credit`. No file in this module calls the Uploads and images intake directly: the evidence backfill is owned by Pictures and registers through the upload pipeline. `evidence` is exposed to Pictures for the usage scan over the dedicated columns and `description` | Pictures, Evidence and challenge pages | A second intake path drifts from the pipeline, or the usage scan misses an evidence picture and lets it be deleted |
+| 10 | A save that would leave a `timeline_period` outside its `timeline_era`, as `api/lib/timeline-periods.js` groups them, gets a 400 that names the field. A body with one of the two is checked against the stored value of the other. A record without one of them passes | Timeline, Admin editor parts | The timeline draws a record in one era and the era filter finds it in another |

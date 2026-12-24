@@ -37,7 +37,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `AdminTimelineClusterDensity`, `AdminTimelinePlacement`, `AdminTimelineText` | `global` | Visual placement |
 | `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement`, `AdminTimelinePeriodLayout` | `global` | Visual placement |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord`, `AdminCanvasZoom` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
-| `ALL_COLUMNS` | `export` | Evidence records |
+| `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Evidence records |
 | `db`, `requireAuth`, `ERRORS`, `sendError` | `export` | Configuration, Server core |
 
 ## 4. Cross-module behaviour
@@ -54,7 +54,7 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | 6 | `queryTimelineSnapshot` returns `getTimelineNodes` with no era, and `NODE_COLUMNS` holds `timeline_offset_x` and `timeline_offset_y` | Publishing | Nodes sit at the wrong place on an era page until the live data arrives |
 | 7 | `Axis.eraStartX` returns the left edge of the first period slot of an era, as `layoutEraMarkersHorizontal` does. `admin/assets/css/admin-diagrams/timeline-canvas.css` draws no ::after spine on `.admin-timeline-canvas` | None | A divider sits half a slot inside its era bar, or a second spine stays still while the timeline zooms |
 | 8 | No timeline script or stylesheet builds a second layout by width: no MOBILE_QUERY in `frontend/assets/js/timeline/` or `frontend/assets/js/cluster-logic/`, and no --vertical class in the timeline stylesheets. The two width rules are on the phone box: it fills the screen above the footer, and a swipe up or down on it scrolls the page (diagram gestures row 2) | Diagram gestures | A phone gets a different layout from a desktop, and the two part ways |
-| 9 | The period list is identical, in order, in the `timeline_period` CHECK, `TIMELINE_PERIODS` (public and admin), `PERIOD_ORDER` and `PERIODS_BY_ERA` | Evidence records | A period is not drawn, or an event sits in a different slot in the editor |
+| 9 | The period list is identical, in order, in the `timeline_period` CHECK, `TIMELINE_PERIODS` (public and admin) and `PERIODS_BY_ERA` (`api/lib/timeline-periods.js` and `admin-timeline-taxonomy.js`). Both `PERIODS_BY_ERA` lists put each period in the same era | Evidence records | A period is not drawn, or an event sits in a different slot in the editor |
 | 10 | The pages in `frontend/evidence/timeline/` have the same markup apart from the parts that belong to one era (the end of the breadcrumb trail included) and the `timeline-data` block | Publishing | A fix to shared markup reaches some pages only |
 | 11 | `admin/assets/css/admin-diagrams/timeline-canvas.css` has no `html`, `body` or `main` selector without `.admin-diagram-page`. The `<body>` of each admin diagram page carries that class | Admin shell, Arbor, Maps | A bare rule reshapes each admin page, or an editor loses its full-height canvas |
 | 12 | Admin timeline and maps scripts get the era class only from `AdminEraUtils.eraToKebab`, and `admin/diagrams/timeline.html` and `admin/diagrams/maps.html` load `admin-era-utils.js` first | Maps | A dot or pin loses its era colour |

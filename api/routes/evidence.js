@@ -10,6 +10,7 @@ const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validatePassageFields } = require("../lib/passage-reference");
 const { isAiUses } = require("../lib/ai-uses");
+const { isPeriodInEra } = require("../lib/timeline-periods");
 
 const router = express.Router();
 
@@ -48,6 +49,17 @@ const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
 function hasValidListKeys(body) {
   const keys = body.resource_list_keys;
   return keys === undefined || (Array.isArray(keys) && keys.every((key) => key !== "manuscripts" && VALID_LIST_KEYS.includes(key)));
+}
+
+/** Send a 400 and return false when the saved record would hold a period of
+ *  another era. The timeline draws a record by its period and filters it by its
+ *  era, so such a record shows in one place and is found in another. */
+function validatePeriod(res, record) {
+  if (isPeriodInEra(record)) return true;
+  sendValidationError(res, "timeline_period", ERRORS.INVALID_BODY_FIELD, {
+    reason: "The period does not belong to the era.",
+  });
+  return false;
 }
 
 // GET /evidence — public list of published items, with optional filters.
@@ -122,6 +134,7 @@ router.post("/", requireAuth, (req, res) => {
     if (!hasValidListKeys(req.body)) {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
     }
+    if (!validatePeriod(res, req.body)) return;
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -148,6 +161,11 @@ router.put("/:id", requireAuth, (req, res) => {
     }
     if (!hasValidListKeys(req.body)) {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
+    }
+    // The timeline editor sends the era or the period alone, so the check needs
+    // the stored value of the other one.
+    if (req.body.timeline_era !== undefined || req.body.timeline_period !== undefined) {
+      if (!validatePeriod(res, { ...evidenceModel.getById(id), ...req.body })) return;
     }
     const updated = evidenceModel.updateComposite(id, req.body);
     if (!updated) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id });

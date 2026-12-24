@@ -21,7 +21,7 @@ const {
   pickWritable,
   generateUniqueSlug,
   runUpdate,
-  paginate,
+  pagedOrBoundedList,
   cachedStatement,
 } = require("./model-helpers");
 const resourceModel = require("./resource.model");
@@ -162,7 +162,8 @@ const VALID_FILTERS = [
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array.
+ * When they are absent, returns a flat array of the newest rows, capped by
+ * pagedOrBoundedList (API-8). Each row carries a whole description.
  */
 function getAllPublished(filters = {}) {
   const { page, limit, ...filterKeys } = filters;
@@ -186,7 +187,7 @@ function getAllPublished(filters = {}) {
     `;
   const countSql = `SELECT COUNT(*) AS total FROM evidence WHERE ${whereClause}`;
 
-  return paginate(db, itemsSql, countSql, params, { page, limit });
+  return pagedOrBoundedList(db, itemsSql, countSql, params, { page, limit });
 }
 
 /**
@@ -290,6 +291,7 @@ function create(data) {
       .replace(/^-|-$/g, "");
   }
   row.slug = generateUniqueSlug(db, "evidence", row.slug);
+  validateOffsets(row);
   validateImageSize(row);
 
   const columns = Object.keys(row);

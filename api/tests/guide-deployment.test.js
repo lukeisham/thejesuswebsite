@@ -821,25 +821,29 @@ describe(`${GUIDE} row 38: the MCP listing workflow`, () => {
   });
 });
 
-// ── Row 39: migrations stop at the first error, and the structure is checked ──
+// ── Row 39: a failed migration stops the deploy, and the database is checked ──
 
 /** Each way deploy.sh breaks row 39, as a message; empty when it holds. */
 const migrationSafetyBreaks = (text) => {
   const code = withoutHashComments(text);
   return [
-    !/sqlite3 -bail "\$DB_FILE" < "\$migration"/.test(code) && "a migration runs without -bail",
-    !/check-schema\.js" --db "\$DB_FILE" \|\|\s*echo/.test(code) && "the structure check is missing, or can fail the deploy",
+    !/^set -euo pipefail$/m.test(code) && "a failed step does not stop the script",
+    !/^node "\$API_DIR\/scripts\/apply-migrations\.js" --db "\$DB_FILE"$/m.test(code) && "the runner is missing, or its failure is ignored",
+    !/check-schema\.js" --db "\$DB_FILE" \|\|\s*echo/.test(code) && "the database check is missing, or can fail the deploy",
   ].filter(Boolean);
 };
 
 describe(`${GUIDE} row 39: safe migrations`, () => {
-  test(`${DEPLOY_SH} stops a failed migration and checks the structure`, () => {
+  test(`${DEPLOY_SH} stops at a failed migration and checks the database`, () => {
     const breaks = migrationSafetyBreaks(read(DEPLOY_SH));
     assert.deepEqual(breaks, [], `${DEPLOY_SH}: ${breaks.join("; ")}. Rule: ${GUIDE}, row 39.`);
   });
 
-  test("a deploy without -bail or without the check is reported", () => {
-    const text = read(DEPLOY_SH).replace("sqlite3 -bail", "sqlite3").replace('check-schema.js" --db', 'other.js" --db');
-    assert.equal(migrationSafetyBreaks(text).length, 2);
+  test("a deploy that ignores a failure or lacks the check is reported", () => {
+    const text = read(DEPLOY_SH)
+      .replace("set -euo pipefail", "set -uo pipefail")
+      .replace('apply-migrations.js" --db "$DB_FILE"', 'apply-migrations.js" --db "$DB_FILE" || true')
+      .replace('check-schema.js" --db', 'other.js" --db');
+    assert.equal(migrationSafetyBreaks(text).length, 3);
   });
 });

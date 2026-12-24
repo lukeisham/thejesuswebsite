@@ -96,6 +96,7 @@ router.post("/", requireAuth, (req, res) => {
     res.status(201).json(created);
   } catch (error) {
     if (sendRichTextError(res, error)) return;
+    if (error.code === ERRORS.INVALID_SLUG.code) return sendValidationError(res, "slug", ERRORS.INVALID_SLUG);
     console.error("POST /academic-challenges failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
@@ -113,6 +114,7 @@ router.put("/:id", requireAuth, (req, res) => {
     res.json(updated);
   } catch (error) {
     if (sendRichTextError(res, error)) return;
+    if (error.code === ERRORS.INVALID_SLUG.code) return sendValidationError(res, "slug", ERRORS.INVALID_SLUG);
     console.error("PUT /academic-challenges/:id failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }

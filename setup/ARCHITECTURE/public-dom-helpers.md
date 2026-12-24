@@ -17,8 +17,8 @@ Shared helpers for building and changing the public pages: escaping, safe links,
 | `renderAiDeclaration` | `export` | Essay and response pages, Evidence and challenge pages, News and blog pages |
 | `enableDefinitionDismiss`, `isAiDeclarationHidden`, `setAiDeclarationHidden` | `export` | About and resources pages |
 | `resetAiDeclarationOnReload` | `export` | Site chrome scripts |
-| `escapeHTML` | `export` | Public text helpers, Timeline |
-| `safeHref` | `export` | About and resources pages, Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list, Witnesses |
+| `escapeHTML` | `export` | Public text helpers, Timeline, Public figures, Essay and response pages, Historiography pages, Resource records, Collections |
+| `safeHref` | `export` | About and resources pages, Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list, Witnesses, Resource records, Collections, Archaeological sites |
 | `renderCredit` | `export` | Archaeological sites, Witnesses |
 | `createElement`, `batchWrite` | `export` | Arbor, Maps, Timeline |
 | `delegate` | `export` | About and resources pages, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Timeline, Wikipedia list |
@@ -27,12 +27,12 @@ Shared helpers for building and changing the public pages: escaping, safe links,
 | `initLazyLoad` | `export` | Site chrome scripts |
 | `noteFailedRequest` | `export` | Admin components, Public data access |
 | `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Collections |
-| `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list, Collections |
-| `safeJoin` | `export` | Public search page, Wikipedia list, Collections |
+| `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list, Collections, Resource records, Archaeological sites |
+| `safeJoin` | `export` | Public search page, Wikipedia list, Collections, Resource records, Archaeological sites |
 | `renderSnippet` | `export` | Public search page |
-| `renderCard` | `export` | Essay and response pages, Historiography pages |
+| `renderCard` | `export` | Essay and response pages, Historiography pages, Collections |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
-| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections |
+| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections, Map labels, Resource records, Witnesses, Archaeological sites |
 
 ## 3. Uses
 

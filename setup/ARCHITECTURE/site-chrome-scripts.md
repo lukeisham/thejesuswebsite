@@ -15,7 +15,7 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `setSEO` | `export` | Evidence and challenge pages, Essay and response pages, News and blog pages, Collections |
+| `setSEO` | `export` | Evidence and challenge pages, Essay and response pages, News and blog pages, Collections, Historiography pages, About and resources pages |
 | `print:prepare` | `global` | Resource records |
 
 ## 3. Uses

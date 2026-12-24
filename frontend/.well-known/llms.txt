@@ -78,8 +78,10 @@ All endpoints are GET-only public reads. Append the path to
 
 ### Evidence
 
-- `GET /api/evidence` — List all published evidence items (supports
-  `?gospel_category=event|parable|...` filter).
+- `GET /api/evidence` — List published evidence items (supports
+  `?gospel_category=event|parable|...` filter). Without `page` it returns
+  the 100 newest items. For all of them, use `?page=1&limit=100` and read
+  `totalPages`.
 - `GET /api/evidence/:slug` — Full detail for one evidence item,
   including pictures, sources, related links, and identifiers.
   Example: `GET /api/evidence/pilate-stone`

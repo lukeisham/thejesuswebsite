@@ -14,7 +14,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `getEvidence`, `getEvidenceBySlug`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug` | `export` | Evidence and challenge pages |
-| `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Essay and response pages |
+| `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Essay and response pages, Evidence and challenge pages |
 | `getHistoriography`, `getHistoriographyBySlug` | `export` | Historiography pages |
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
 | `getCollections`, `getCollectionBySlug` | `export` | Collections |

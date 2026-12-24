@@ -10,8 +10,9 @@ const assert = require("node:assert/strict");
 const { read } = require("./helpers/page-contract");
 const { createSchemaDb, createTestDb } = require("./helpers/db");
 const { execFileSync } = require("child_process");
-const { statSync, readdirSync } = require("fs");
+const { statSync } = require("fs");
 const Database = require("better-sqlite3");
+const { SKIPPED_PREFIXES, listMigrations, pendingMigrations, applyMigration, prepareDatabase } = require("../lib/migrations");
 const { KNOWN_DRIFT, schemaDrift } = require("../lib/schema-shape");
 const path = require("path");
 
@@ -45,10 +46,9 @@ const unseeded = (migrationTexts, schemaText) => {
   return wanted.filter((t) => !new RegExp(`^INSERT (?:OR IGNORE )?INTO ${t}\\b`, "m").test(schemaText));
 };
 
-const marksFreshMigrations = (deploy) =>
-  /if \[ "\$DB_IS_NEW" = true \]; then[^\n]*\n(?:[^\n]*\n)??\s*sqlite3 "\$DB_FILE" "INSERT OR IGNORE INTO schema_migrations/.test(deploy);
-
-const skippedPrefixes = (deploy) => [...deploy.matchAll(/\[\[ "\$fname" == (\d{3}_)\* \]\] && continue/g)].map((m) => m[1]);
+// Comments name the same script, so they are left out.
+const runsTheRunner = (deploy) =>
+  /^node "\$API_DIR\/scripts\/apply-migrations\.js" --db "\$DB_FILE"$/m.test(deploy.replace(/^\s*#.*$/gm, ""));
 
 /** Row 3: tables whose published_draft accepts another value or does not start at 0. */
 function openTables(db) {
@@ -81,12 +81,16 @@ function changedByReplay(db, migrationTexts) {
   return tables.filter((table, i) => before[i] !== after[i]);
 }
 
-// deploy.sh never runs the skipped files (row 2), so their rows are no part of the rule.
-const replayed = () => migrations().filter((file) => !/\/00[15]_/.test(file)).map(read);
+// No deploy runs the skipped files (row 2), so their rows are no part of the rule.
+const replayed = () => listMigrations().map((file) => read(`database/migrations/${file}`));
 
 describe(`${GUIDE} cross-module behaviour`, () => {
-  test("row 1: deploy.sh records the migrations of a new database without running them", () => {
-    assert.ok(marksFreshMigrations(read(DEPLOY)), `${DEPLOY} changed how it builds a new database. Rule: ${GUIDE}, row 1.`);
+  test("row 1: deploy.sh runs the runner, which records the migrations of a new database without running them", () => {
+    assert.ok(runsTheRunner(read(DEPLOY)), `${DEPLOY} does not run apply-migrations.js on the database. Rule: ${GUIDE}, row 1.`);
+    const db = new Database(":memory:");
+    assert.equal(prepareDatabase(db), true);
+    assert.deepEqual(pendingMigrations(db), [], `A new database has migrations left to run. Rule: ${GUIDE}, row 1.`);
+    assert.deepEqual(schemaDrift(db, createSchemaDb()), [], `A new database is not ${SCHEMA}. Rule: ${GUIDE}, row 1.`);
   });
 
   test("row 1: schema.sql inserts the rows that migrations insert, except the known gaps", () => {
@@ -99,8 +103,10 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     assert.deepEqual(changedByReplay(createSchemaDb(), replayed()), [], `${SCHEMA} lacks rows or holds old values in these tables. Rule: ${GUIDE}, row 1.`);
   });
 
-  test("row 2: deploy.sh skips exactly 001_ and 005_", () => {
-    assert.deepEqual(skippedPrefixes(read(DEPLOY)), ["001_", "005_"], `${DEPLOY} skips other migrations. Rule: ${GUIDE}, row 2 and MIG-8.`);
+  test("row 2: the runner skips exactly 001_ and 005_", () => {
+    assert.deepEqual(SKIPPED_PREFIXES, ["001_", "005_"], `api/lib/migrations.js skips other migrations. Rule: ${GUIDE}, row 2 and MIG-8.`);
+    const left = migrations().map((file) => path.basename(file)).filter((file) => !listMigrations().includes(file));
+    assert.deepEqual(left.map((file) => file.slice(0, 4)), SKIPPED_PREFIXES, `The runner leaves out other files. Rule: ${GUIDE}, row 2.`);
   });
 
   test("row 3: each published_draft column is limited and starts at 0", () => {
@@ -111,8 +117,8 @@ describe(`${GUIDE} cross-module behaviour`, () => {
 });
 
 describe(`${GUIDE} each scan can fail`, () => {
-  test("row 1: a deploy that runs migrations on a new database, and a new seed, are reported", () => {
-    assert.ok(!marksFreshMigrations(read(DEPLOY).replace("INSERT OR IGNORE INTO schema_migrations", "SELECT 1 FROM schema_migrations")));
+  test("row 1: a deploy without the runner, and a new seed, are reported", () => {
+    assert.ok(!runsTheRunner(read(DEPLOY).replace("scripts/apply-migrations.js", "scripts/other.js")));
     assert.deepEqual(unseeded(["INSERT INTO sources (id) VALUES (1);"], read(SCHEMA)), ["sources"]);
     assert.deepEqual(unseeded(["INSERT OR IGNORE INTO identifier_links (identifier_id) SELECT id FROM identifiers;"], read(SCHEMA)), []);
     const temporary = "CREATE TEMP TABLE staged (id);\nINSERT INTO staged VALUES (1);";
@@ -126,11 +132,6 @@ describe(`${GUIDE} each scan can fail`, () => {
     const added = "WITH row(k) AS (VALUES ('invented')) INSERT INTO maps (map_key, map_name) SELECT k, k FROM row;";
     assert.deepEqual(changedByReplay(createSchemaDb(), [newer]), ["maps"]);
     assert.deepEqual(changedByReplay(createSchemaDb(), [added]), ["maps"]);
-  });
-
-  test("row 2: a new skip is seen", () => {
-    const altered = `${read(DEPLOY)}\n[[ "$fname" == 009_* ]] && continue\n`;
-    assert.deepEqual(skippedPrefixes(altered), ["001_", "005_", "009_"]);
   });
 
   test("row 3: an unlimited column is reported", () => {
@@ -264,25 +265,14 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
 {
   const BASELINE_SCHEMA = "api/tests/fixtures/baseline-schema.sql";
   const MIGRATIONS = "database/migrations";
-  // Every file on disk, so that a migration is checked before its first commit.
-  const upgrades = () =>
-    readdirSync(path.join(REPO, MIGRATIONS))
-      .filter((file) => file.endsWith(".sql") && !/^00[15]_/.test(file))
-      .sort()
-      .map((file) => `${MIGRATIONS}/${file}`);
 
-  // The sqlite3 CLI in deploy.sh leaves foreign keys off, and reads dot commands.
+  // Through the runner, which reads every file on disk. A migration is then
+  // checked before its first commit, and in the way a deploy applies it.
   function upgradedDb(extra = "") {
     const db = new Database(":memory:");
-    db.pragma("foreign_keys = OFF");
     db.exec(read(BASELINE_SCHEMA));
-    for (const file of upgrades()) {
-      try {
-        db.exec(read(file).replace(/^\..*$/gm, ""));
-      } catch (error) {
-        throw new Error(`${file} does not apply: ${error.message}. Rule: ${GUIDE}, row 11.`);
-      }
-    }
+    prepareDatabase(db);
+    for (const file of pendingMigrations(db)) applyMigration(db, file);
     db.exec(extra);
     return db;
   }
@@ -292,7 +282,7 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
 
   describe(`${GUIDE} row 11: an upgraded database has the structure of a new one`, () => {
     test("the migrations and schema.sql agree, except for the known differences", () => {
-      assert.ok(upgrades().length > 0, "No migration found.");
+      assert.ok(listMigrations().length > 0, "No migration found.");
       assert.deepEqual(
         drift(upgradedDb()),
         KNOWN_DRIFT,
@@ -303,7 +293,7 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
     test("a change that only one side holds is reported", () => {
       const only = (sql) => drift(upgradedDb(sql)).filter((part) => !KNOWN_DRIFT.includes(part));
       assert.deepEqual(only("ALTER TABLE maps ADD COLUMN invented TEXT"), ["maps column invented"]);
-      assert.deepEqual(only("DROP INDEX idx_analytics_page"), ["index idx_analytics_page"]);
+      assert.deepEqual(only("DROP INDEX idx_analytics_visited_at"), ["index idx_analytics_visited_at"]);
       assert.deepEqual(only("DROP TRIGGER evidence_updated_at"), ["trigger evidence_updated_at"]);
       assert.deepEqual(only("CREATE TABLE loose (n INTEGER CHECK (n IN (1, 2)))"), [
         "loose checks", "loose column n", "loose foreign keys", "loose unique keys", "table loose",
