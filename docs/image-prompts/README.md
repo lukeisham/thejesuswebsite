@@ -4,10 +4,11 @@ Some pictures on the site are made with AI. These guides show anyone who is curi
 
 ## 1. Types of picture
 
-Read the guides as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guides.html](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html). A sample prompt stands for its whole type, so the prompt of each single picture is not kept.
+Read the guides as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guides.html](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html). A sample prompt stands for its whole type, so the prompt of each single picture is not kept. The oldest type is first.
 
-| Type | Style | Use it for | Sample prompt |
+| Type | Style | Used for | Sample prompt |
 | :-- | :-- | :-- | :-- |
+| Mosaic | Opus Vermiculatum wall mosaic | The pictures on the front page and the About page | Prompt not kept |
 | [Parables](parables.md) | Flat folk art, with one story told in three moments | Parables | The lost coin |
 
 ## 2. How a picture is made

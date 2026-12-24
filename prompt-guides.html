@@ -255,6 +255,14 @@
       return section;
     }
 
+    // A style with no kept prompt has no guide file, so its record is here and in the table of
+    // docs/image-prompts/README.md.
+    const MOSAIC_RECORD = `### Mosaic
+
+The first style: an Opus Vermiculatum wall mosaic. It was used for [Jesus walking on water](https://thejesuswebsite.org/) on the front page, and for [Mary Magdalene at the empty tomb](https://thejesuswebsite.org/about.html) on the About page.
+
+Prompt not kept.`;
+
     const frontTab = { label: "Make and view prompts" };
     document.getElementById("tabs").append(...[frontTab, ...GUIDES].map((g) => {
       const link = Object.assign(document.createElement("a"), { href: g.key ? pageFor(g.key) : location.pathname, textContent: g.label });
@@ -302,7 +310,7 @@
         guide.innerHTML = render(markdown);
         document.title = `${guide.querySelector("h1")?.textContent ?? current.label} — The Jesus Website`;
       } else {
-        guide.innerHTML = render(`## Past prompts\n\n### ${shown.label}\n\n${samplePrompt(markdown)}\n\nThis sample stands for all the pictures of its type. See the [full guide](${shown.key}.md).`);
+        guide.innerHTML = render(`## Past prompts\n\n${MOSAIC_RECORD}\n\n### ${shown.label}\n\n${samplePrompt(markdown)}\n\nThis sample stands for all the pictures of its type. See the [full guide](${shown.key}.md).`);
       }
       if (shown.takesPassage) openRequestForm(markdown);
       status.textContent = "";
