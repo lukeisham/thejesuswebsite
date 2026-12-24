@@ -19,3 +19,15 @@
     stroke: var(--accent-gold);
     stroke-width: 2;
 }
+
+/* ── Column Sub-headings ────────────────────────────────────────────────────── */
+
+/* Not clickable, so a drag that starts on one still reaches the canvas. */
+.admin-arbor-subheading {
+    font-family: var(--arbor-heading-font);
+    font-style: italic;
+    letter-spacing: var(--arbor-subheading-tracking);
+    text-anchor: middle;
+    fill: var(--arbor-subheading-ink);
+    pointer-events: none;
+}

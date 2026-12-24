@@ -394,27 +394,18 @@ describe("arbor-render: branch headings", function () {
     assert.equal(console.warn.mock.callCount(), 1, "the four absent slugs are reported");
   });
 
-  test("puts the sub-headings in two rows below the whole branch", async function () {
+  test("heads each column below the top card and widens the pan limit", async function () {
     // Runs after the first test, which installed the fake DOM and called init().
     const diagram = globalThis.document.getElementById("arbor-diagram");
     const render = await import("../arbor-render.js");
-    const node = (id, slug, x, y) => ({ id, slug, title: slug, x, y });
-    render.renderArbor(
-      [node(1, "the-sceptre-of-judah", 2000, 40), node(2, "child", 2000, 200)],
-      [
-        { source_id: 1, target_id: 1, relationship_type: "root" },
-        { source_id: 1, target_id: 2, relationship_type: "leads_to" },
-      ],
-    );
+    const node = { id: 1, slug: "the-sceptre-of-judah", title: "t", x: 2000, y: 40 };
+    render.renderArbor([node], [{ source_id: 1, target_id: 1, relationship_type: "root" }]);
 
     const subheadings = diagram.children.filter((el) => el.className === "arbor-branch-subheading");
     assert.equal(subheadings.length, 9);
-    // The child card ends at 280, and V_GAP (80) follows it.
-    assert.deepEqual(subheadings.map((el) => el.style.top), [
-      ...Array(5).fill("360px"), ...Array(4).fill("440px"),
-    ]);
-    assert.equal(subheadings[2].style.left, "2000px", "the middle of five is under the top card");
-    assert.ok(render.getContentBox().maxY >= 520, "the pan limit includes the last row");
+    assert.equal(subheadings[0].style.top, "180px");
+    assert.equal(subheadings[0].style.left, "975px");
+    assert.ok(render.getContentBox().maxX >= 3450, "the last column is inside the pan limit");
   });
 
   test("draws every unplaced node, under the root or out of its reach", async function () {

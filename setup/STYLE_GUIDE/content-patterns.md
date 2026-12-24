@@ -330,7 +330,7 @@ A warm information page with no article structure.
 | Node | `--bg-surface`, `1px solid var(--border)`, `--radius-md`, `--space-sm --space-md` padding, `--shadow-card`. At most `200px` wide, at least `80px` high, centered text. It shows the evidence **title** (`--text-h4`, weight 600, `--text-primary`) and the **primary verse** below it (`--text-small`, italic, `--text-muted`) |
 | Edges | Behind the nodes, `1.5px`, `--border-strong`, round caps |
 | Branch heading | Beside the top node of each branch, on its left. Lettered like the sea names on the Roman Empire map: italic capitals, `--text-h3`, the `--arbor-heading-*` font, ink, halo and tracking. The halo is left out in print |
-| Branch sub-heading | In centred rows of five below the whole branch. Italic, `--text-body`, `--arbor-subheading-ink` and `--arbor-subheading-tracking`, with the heading's font and halo, one card wide |
+| Branch sub-heading | Heads its column, between the top card and the cards, and hides the link behind it. Italic, `--text-body`, `--arbor-subheading-ink` and `--arbor-subheading-tracking`, with the heading's font and halo |
 | Hover | On a node: `--shadow-card-hover` and `scale(1.02)`. After 300ms a tooltip shows title, verse and description |
 | Click | Opens the evidence page |
 | Zoom | Three icon buttons (zoom out, Back to start, zoom in) in the footer middle (§5.2). Range `0.05×` to `1.0×`, step `1.25×` about the middle of the view. Drag or wheel to pan; pinch or Ctrl/Cmd wheel to zoom; Back to start centres the root node near the top, which is also the opening view. These bounds differ from the Timeline's (`0.3×`–`3.0×`) |

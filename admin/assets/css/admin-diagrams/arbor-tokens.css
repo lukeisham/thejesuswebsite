@@ -36,6 +36,11 @@
     --arbor-grid-size: 24px;
     --arbor-grid-dot-radius: 1px;
 
+    /* Column sub-headings (arbor.css). Mirror the public tokens. */
+    --arbor-heading-font: Georgia, "Times New Roman", serif;
+    --arbor-subheading-ink: #5e7e8d;
+    --arbor-subheading-tracking: 0.12em;
+
     /* Transitions */
     --duration-fast: 150ms;
     --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);

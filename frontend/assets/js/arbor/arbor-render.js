@@ -24,6 +24,7 @@ import {
   nodeClassModifier,
   rowPush,
 } from "./arbor-geometry.js";
+import { subheadingColumns } from "./arbor-subheadings.js";
 import { computeEdgePath } from "../cluster-logic/edge-path.js";
 
 // ─── Configuration ────────────────────────────────────────────────────────────
@@ -40,29 +41,6 @@ const BRANCH_HEADINGS = new Map([
   ["the-sceptre-of-judah", "People"],
   ["his-feet-on-the-mount-of-olives", "Place"],
 ]);
-
-// Lower-level groups drawn in rows below every card of a branch, keyed as
-// BRANCH_HEADINGS is. They are not evidence records, so they have no card, no
-// edge and no saved position, and the admin editor does not show them: a card
-// saved below its branch can sit on them.
-const BRANCH_SUBHEADINGS = new Map([
-  [
-    "the-sceptre-of-judah",
-    [
-      "Family of Jesus",
-      "The birth and John the Baptist",
-      "The Twelve and their families",
-      "Followers and friends",
-      "The healed and their families",
-      "People he met",
-      "Rulers and their households",
-      "Priests and teachers",
-      "The trial and the cross",
-    ],
-  ],
-]);
-
-const SUBHEADINGS_PER_ROW = 5;
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
 
@@ -189,23 +167,6 @@ function computeLayout(root, adjacency, nodesById) {
   }
 
   return positions;
-}
-
-/**
- * The lowest drawn edge of a card and every card under it.
- *
- * @param {number} topId
- * @param {Map} adjacency
- * @param {(nodeId: number) => number} bottomOf
- * @returns {number}
- */
-function branchBottom(topId, adjacency, bottomOf) {
-  const seen = new Set([topId]);
-  // A Set also visits the entries added while it is iterated.
-  for (const nodeId of seen) {
-    for (const { targetId } of getChildren(adjacency, nodeId)) seen.add(targetId);
-  }
-  return Math.max(...[...seen].map(bottomOf));
 }
 
 /**
@@ -346,17 +307,20 @@ export function renderArbor(nodes, edges) {
         headingEls.set(nodeId, headingEl);
       }
 
-      const subheadings = BRANCH_SUBHEADINGS.get(node.slug);
-      if (subheadings) {
-        const elements = subheadings.map((text) =>
+      const columns = subheadingColumns(node.slug, pos.x, pos.y);
+      if (columns.length > 0) {
+        const elements = columns.map(({ text, x, width }) =>
           createElement(
             "h4",
-            { className: "arbor-branch-subheading", style: `width:${NODE_WIDTH}px` },
+            {
+              className: "arbor-branch-subheading",
+              style: `left:${x + width / 2}px;max-width:${width}px`,
+            },
             [text],
           ),
         );
         for (const element of elements) diagramEl.appendChild(element);
-        subheadingEls.set(nodeId, elements);
+        subheadingEls.set(nodeId, { columns, elements });
       }
 
       diagramEl.appendChild(nodeEl);
@@ -398,21 +362,10 @@ export function renderArbor(nodes, edges) {
         maxX = Math.max(maxX, pos.x + NODE_WIDTH);
         maxY = Math.max(maxY, pos.y + heightOf(nodeId));
       }
-      const bottomOf = (nodeId) =>
-        nodePositions.has(nodeId) ? nodePositions.get(nodeId).y + heightOf(nodeId) : 0;
-      for (const [topId, elements] of subheadingEls) {
-        const centre = nodePositions.get(topId).x + NODE_WIDTH / 2;
-        const firstRowY = branchBottom(topId, adjacency, bottomOf) + V_GAP;
-        elements.forEach((element, index) => {
-          const row = Math.floor(index / SUBHEADINGS_PER_ROW);
-          const inRow = Math.min(SUBHEADINGS_PER_ROW, elements.length - row * SUBHEADINGS_PER_ROW);
-          const rowWidth = inRow * (NODE_WIDTH + H_GAP) - H_GAP;
-          const x = centre - rowWidth / 2 + (index % SUBHEADINGS_PER_ROW) * (NODE_WIDTH + H_GAP);
-          const y = firstRowY + row * NODE_HEIGHT;
-          element.style.left = `${x}px`;
-          element.style.top = `${y}px`;
-          maxX = Math.max(maxX, x + NODE_WIDTH);
-          maxY = Math.max(maxY, y + NODE_HEIGHT);
+      for (const { columns, elements } of subheadingEls.values()) {
+        columns.forEach(({ x, y, width }, index) => {
+          elements[index].style.top = `${push({ x, y }).y}px`;
+          maxX = Math.max(maxX, x + width);
         });
       }
       maxX += LEFT_MARGIN;

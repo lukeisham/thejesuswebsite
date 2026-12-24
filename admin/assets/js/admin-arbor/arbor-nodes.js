@@ -178,6 +178,8 @@ window.AdminArborNodes = {};
       const el = Nodes.createNodeElement(node);
       group.appendChild(el);
     }
+
+    window.AdminArborSubheadings?.render(group, nodes);
   };
 
   /* ── Text wrapping helper ──────────────────────────────────────────────────── */

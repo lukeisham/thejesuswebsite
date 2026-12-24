@@ -56,10 +56,15 @@
     translate: calc(-100% - var(--space-lg)) -50%;
 }
 
-/* arbor-render.js sets left, top and width. */
+/* arbor-render.js sets left to the middle of the column, top and max-width.
+   The background hides the link that runs down the column behind the name. */
 .arbor-branch-subheading {
     position: absolute;
     margin: 0;
+    width: max-content;
+    translate: -50% 0;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg-primary);
     font-family: var(--arbor-heading-font);
     font-size: var(--text-body);
     font-style: italic;

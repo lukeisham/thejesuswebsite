@@ -28,6 +28,7 @@
       "files": [
         "frontend/assets/js/arbor/",
         "admin/assets/js/admin-arbor/",
+        "admin/assets/js/admin-arbor-subheadings.js",
         "frontend/evidence/arbor.html",
         "admin/diagrams/arbor.html",
         "api/routes/arbor.js",
