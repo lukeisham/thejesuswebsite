@@ -40,6 +40,7 @@ const toolModules = [
   await import("./tools/getWitnessBySlug.js"),
   await import("./tools/getTimelineEvents.js"),
   await import("./tools/getMapData.js"),
+  await import("./tools/getCollections.js"),
 ];
 
 // --- Shared fetch helper (JS-5: centralise raw fetch, async/await + try/catch)

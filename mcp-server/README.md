@@ -1,10 +1,11 @@
 # MCP Server — thejesuswebsite.org
 
-AI assistants ask for published scholarly content about Jesus and receive structured, read-only results. This server turns each question into a request to the public site data and returns the answer, over the [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
+Lets AI assistants read the published scholarship about Jesus as structured, read-only results, so that their answers rest on the site's own records.
 
 ## 1. How it works
 
-The server supports two transports:
+The server speaks the [Model Context Protocol](https://modelcontextprotocol.io)
+(MCP) and supports two transports:
 
 - **Streamable HTTP** (default) — runs as a standalone process. It listens on
   `127.0.0.1` only, and nginx serves it publicly at
@@ -46,6 +47,7 @@ into a GET.
 | `getWitnessBySlug` | Look up a published witness document by slug. |
 | `getTimelineEvents` | Fetch the narrative timeline, optionally filtered by era. |
 | `getMapData` | Fetch a map and its pins by unique map key. |
+| `getCollections` | List every published collection with its page URL. |
 
 All tools are **read-only** and return only published (public) content.
 
@@ -300,7 +302,8 @@ mcp-server/
 │   ├── getNewsArticleBySlug.js
 │   ├── getWitnessBySlug.js
 │   ├── getTimelineEvents.js
-│   └── getMapData.js
+│   ├── getMapData.js
+│   └── getCollections.js
 ├── tests/
 │   ├── tools.test.js  # Offline tests for every tool + health endpoint
 │   └── getWitnessBySlug.test.js

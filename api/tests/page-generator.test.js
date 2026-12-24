@@ -660,6 +660,41 @@ describe("body pre-render", () => {
     }
   });
 
+  test("a record with no sources or identifiers has no notice", () => {
+    seedEvidence({ slug: "bare-record" });
+    const body = bodyOf(fs.readFileSync(generatePage("evidence", "bare-record").path, "utf8"));
+    assert.ok(!body.includes("<noscript"), body);
+  });
+
+  test("a record with only sources has a notice that names sources alone", () => {
+    seedEvidence({ slug: "sourced" });
+    const source = db.prepare("INSERT INTO mla_sources (mla_book_title) VALUES ('Invented Book')").run();
+    db.prepare(
+      "INSERT INTO evidence_mla_sources (evidence_id, mla_source_id) SELECT id, ? FROM evidence WHERE slug = 'sourced'",
+    ).run(source.lastInsertRowid);
+    try {
+      const body = bodyOf(fs.readFileSync(generatePage("evidence", "sourced").path, "utf8"));
+      assert.ok(body.includes("parts of the record: sources. "), body);
+      assert.ok(body.includes('<a href="/api/evidence/sourced">JSON API</a>'), body);
+    } finally {
+      db.exec("DELETE FROM evidence_mla_sources");
+      db.exec("DELETE FROM mla_sources");
+    }
+  });
+
+  test("a site notice names the facts the site has, and a bare site has none", () => {
+    const insert = db.prepare(
+      "INSERT INTO archaeological_sites (slug, title, country, excavators, published_draft) VALUES (?, ?, ?, ?, 1)",
+    );
+    insert.run("facts-site", "Tel Facts", "Israel", "A. Digger");
+    insert.run("empty-site", "Tel Empty", null, null);
+    const body = bodyOf(fs.readFileSync(generatePage("sites", "facts-site").path, "utf8"));
+    assert.ok(body.includes("parts of the record: location and excavators. "), body);
+    assert.ok(body.includes('<a href="/api/sites/facts-site">JSON API</a>'), body);
+    const empty = bodyOf(fs.readFileSync(generatePage("sites", "empty-site").path, "utf8"));
+    assert.ok(!empty.includes("<noscript"), empty);
+  });
+
   test("a template with no placeholder is written as before", () => {
     const template = fs.readFileSync(path.join(tempEvidenceDir, "[slug].html"), "utf8");
     const plainTemplate = template

@@ -277,8 +277,8 @@ describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
 // not listed holds none. Sites have no breadcrumb placeholder, because
 // site-detail.js appends the current crumb to the trail in the HTML.
 const PRERENDER_TEMPLATES = {
-  evidence: { TITLE: 2, BREADCRUMBS: 1, VERSES: 1, PICTURES: 1, BODY: 1 },
-  sites: { TITLE: 2, MODERN: 1, CREDIT: 1, BODY: 1 },
+  evidence: { NOTICE: 1, TITLE: 2, BREADCRUMBS: 1, VERSES: 1, PICTURES: 1, BODY: 1 },
+  sites: { NOTICE: 1, TITLE: 2, MODERN: 1, CREDIT: 1, BODY: 1 },
 };
 
 const countOf = (text, needle) => text.split(needle).length - 1;
@@ -325,6 +325,7 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
   test("a broken template is reported", () => {
     const evidence = readTemplate(TEMPLATES[TYPES.indexOf("evidence")]);
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace("<!-- PRERENDER:BODY -->", "")), []);
+    assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace("<!-- PRERENDER:NOTICE -->", "")), []);
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-hide", "")), []);
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-picture", "")), []);
     assert.notDeepEqual(prerenderBreaches("essays", "<!-- PRERENDER:TITLE -->"), []);
@@ -418,3 +419,29 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
     });
   });
 }
+
+describe(`${GUIDE} row 17: the footer names the publisher in visible text`, () => {
+  const { execFileSync } = require("node:child_process");
+  const path = require("node:path");
+  const root = path.join(__dirname, "../..");
+  const name = read(GENERATOR).match(/const PUBLISHER = \{[\s\S]*?\bname: "([^"]+)"/)?.[1];
+  const line = new RegExp(`class="footer__left">(?:(?!</p>)[\\s\\S])*?Published by <a href="/about\\.html">${name}</a>\\.\\s*</p>`);
+  const unnamed = (pages) => pages.filter(([, text]) => text.includes("footer__left") && !line.test(text)).map(([file]) => file);
+
+  const pages = execFileSync("git", ["ls-files", "frontend/*.html"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .map((file) => [file, fs.readFileSync(path.join(root, file), "utf8")]);
+
+  test("every public footer holds the publisher line", () => {
+    assert.ok(name, `No PUBLISHER name found in ${GENERATOR}. Rule: ${GUIDE}, row 17.`);
+    assert.ok(pages.some(([, text]) => text.includes("footer__left")), "the scan found no footer");
+    assert.deepEqual(unnamed(pages), [], `These footers do not name the publisher. Rule: ${GUIDE}, row 17.`);
+  });
+
+  test("a footer with no line, or another name, is reported", () => {
+    const good = `<div class="footer__left"><p>Published by <a href="/about.html">${name}</a>.</p></div>`;
+    assert.deepEqual(unnamed([["good", good]]), []);
+    assert.deepEqual(unnamed([["bare", '<div class="footer__left"><p></p></div>'], ["other", good.replace(name, "Someone")]]), ["bare", "other"]);
+  });
+});

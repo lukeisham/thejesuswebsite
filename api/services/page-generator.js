@@ -15,6 +15,8 @@ const { escapeHTML } = require("../lib/escape-html");
 const { existingAvifPath } = require("../lib/image-display-copy");
 const { plainText } = require("../lib/rich-text-document");
 const { normalizePassageReference } = require("../lib/passage-reference");
+const evidenceModel = require("../models/evidence.model");
+const siteModel = require("../models/site.model");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -269,7 +271,8 @@ function renderSeoBlock(config, row) {
 //
 // A template that holds a PRERENDER placeholder gets the record's title,
 // breadcrumbs, verses and plain text in its <main>, so a crawler that runs no
-// script still reads the record. The page script draws over the same elements
+// script still reads the record, and a <noscript> notice that names what is
+// still missing. The page script draws over the same elements
 // once its API read returns, and keeps this text when the read fails
 // (frontend/assets/js/evidence-detail.js, site-detail.js). Nothing here enters
 // the head (Publishing guide rows 13 and 14).
@@ -444,6 +447,70 @@ function siteParts(row) {
   };
 }
 
+// The parts of an evidence record that only
+// frontend/assets/js/evidence-detail.js draws. The public read decides what a
+// record has, so the notice cannot name a part that the API does not return.
+function evidenceScriptParts(slug) {
+  const record = evidenceModel.getDetailBySlug(slug);
+  if (!record) return [];
+  let blocks = [];
+  try {
+    blocks = JSON.parse(record.description).blocks ?? [];
+  } catch {
+    // No readable body: the script draws no figure or video from it.
+  }
+  const has = (type) => blocks.some((block) => block.type === type);
+  return [
+    ["sources", record.mla_sources.length],
+    ["identifiers", record.identifiers.length],
+    ["figures", has("figure")],
+    ["videos", has("video")],
+  ].filter(([, present]) => present).map(([name]) => name);
+}
+
+// The facts that only siteFacts() in frontend/assets/js/site-detail.js draws.
+// A fact added there needs a line here, or the notice leaves it out.
+function siteScriptParts(slug) {
+  const site = siteModel.getBySlug(slug);
+  if (!site) return [];
+  return [
+    ["location", site.location || site.country],
+    ["periods", site.periods],
+    ["find types", site.find_types],
+    ["coordinates", site.latitude != null && site.longitude != null],
+    ["excavation dates", site.excavation_dates],
+    ["excavators", site.excavators],
+    ["main finds", site.main_finds],
+    ["identifiers", site.identifiers.length || site.pleiades_number],
+    ["website link", site.website_url],
+    ["place record link", site.place],
+  ].filter(([, present]) => present).map(([name]) => name);
+}
+
+const SCRIPT_PARTS = { evidence: evidenceScriptParts, sites: siteScriptParts };
+const partList = new Intl.ListFormat("en-GB");
+
+/**
+ * The notice for a reader who runs no script, or "" when the HTML already holds
+ * the whole record.
+ *
+ * @param {import('../config/content-pages').ContentPageConfig} config
+ * @param {Object} row - The database row
+ * @returns {string}
+ */
+function noscriptNotice(config, row) {
+  const missing = SCRIPT_PARTS[config.type]?.(row.slug) ?? [];
+  if (!missing.length) return "";
+  const address = escapeHTML(`/api/${config.type}/${encodeURIComponent(row.slug)}`);
+  return (
+    `<noscript><div class="noscript-notice" role="status"><p>` +
+    `This page needs JavaScript to show these parts of the record: ${partList.format(missing)}. ` +
+    `You can read the whole record through the <a href="${address}">JSON API</a>, ` +
+    `or see <a href="/llms.txt">/llms.txt</a> for all available machine-readable endpoints.` +
+    `</p></div></noscript>`
+  );
+}
+
 /**
  * Fill the PRERENDER placeholders of a page and show the pre-rendered parts:
  * `hidden data-prerender-reveal` becomes `data-prerendered`, which the page
@@ -463,6 +530,7 @@ function renderPrerender(page, config, row) {
   const picture = primaryFigureHtml(config, row);
   const site = page.includes("data-prerender-site-picture") ? siteParts(row) : { picture: "", size: "", modern: "", credit: "" };
   const parts = {
+    NOTICE: noscriptNotice(config, row),
     PICTURES: picture,
     MODERN: site.modern,
     CREDIT: site.credit,

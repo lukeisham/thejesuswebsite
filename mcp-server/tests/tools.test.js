@@ -18,6 +18,7 @@ import * as getBlogPostBySlug from "../tools/getBlogPostBySlug.js";
 import * as getNewsArticleBySlug from "../tools/getNewsArticleBySlug.js";
 import * as getTimelineEvents from "../tools/getTimelineEvents.js";
 import * as getMapData from "../tools/getMapData.js";
+import * as getCollections from "../tools/getCollections.js";
 
 // --- Mock helper -------------------------------------------------------------
 
@@ -285,6 +286,31 @@ describe("getTimelineEvents", () => {
     await getTimelineEvents.handler({ era: "  " }, apiRequest);
 
     assert.equal(apiRequest.recordedPath(), "/timeline");
+  });
+});
+
+// --- getCollections ----------------------------------------------------------
+
+describe("getCollections", () => {
+  it("lists the hand-written collections, then those of the admin", async () => {
+    const apiRequest = mockApiRequest({
+      items: [{ slug: "invented-set", title: "Invented set", description_plain: "Invented text." }],
+    });
+    const result = await getCollections.handler({}, apiRequest);
+    const { collections } = JSON.parse(result.content[0].text);
+
+    assert.equal(apiRequest.recordedPath(), "/collections?page=1&limit=100");
+    assert.equal(collections.length, 4);
+    assert.equal(collections[0].url, "https://thejesuswebsite.org/collections/old-testament-prophecies.html");
+    assert.deepEqual(collections[3], {
+      title: "Invented set",
+      url: "https://thejesuswebsite.org/collections/invented-set",
+      description: "Invented text.",
+    });
+  });
+
+  it("passes an API failure to the caller", async () => {
+    await assert.rejects(getCollections.handler({}, failingApiRequest(500)), { status: 500 });
   });
 });
 

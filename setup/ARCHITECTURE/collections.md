@@ -22,7 +22,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/collections.js` | `export` | API wiring |
-| `GET /collections`, `GET /collections/:slug` | `route` | Public data access |
+| `GET /collections`, `GET /collections/:slug` | `route` | Public data access, MCP server |
 | `collectionModel`, `update` | `export` | Publishing |
 | `collections` | `table` | Content index, Publishing, Save records |
 

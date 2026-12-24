@@ -1,0 +1,60 @@
+// Smoke test of assets/js/sidebar.js against a fake DOM.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const element = (tag) => ({
+  tag,
+  children: [],
+  className: "",
+  textContent: "",
+  attributes: {},
+  classes: [],
+  classList: { add(name) { this.owner.classes.push(name); } },
+  setAttribute(name, value) { this.attributes[name] = value; },
+  getAttribute(name) { return this.attributes[name] ?? null; },
+  appendChild(node) { this.children.push(node); return node; },
+  querySelector(selector) {
+    return this.children.find((child) => child.className.split(" ").includes(selector.slice(1))) ?? null;
+  },
+});
+
+const create = (tag) => {
+  const node = element(tag);
+  node.classList.owner = node;
+  return node;
+};
+
+const nav = create("ul");
+let hasNav = true;
+
+globalThis.window = { location: { pathname: "/admin/", origin: "http://localhost" } };
+// The module's own page start waits for an event that never fires here.
+globalThis.document = {
+  createElement: create,
+  addEventListener() {},
+  querySelector: () => (hasNav ? nav : null),
+  querySelectorAll: () => nav.children.flatMap((item) => item.children),
+};
+const { initSidebar } = await import("../sidebar.js");
+
+test("two calls add one Admin item, last in the menu, with its link marked", () => {
+  nav.appendChild(create("li"));
+  initSidebar();
+  initSidebar();
+
+  assert.equal(nav.children.length, 2);
+  const item = nav.children.at(-1);
+  assert.equal(item.className, "nav-item nav-item--admin");
+  const [link] = item.children;
+  assert.equal(link.getAttribute("href"), "/admin/");
+  assert.equal(link.textContent, "Admin");
+  assert.ok(link.classes.includes("nav-item--active"));
+});
+
+test("a page with no sidebar gets no item and no error", () => {
+  hasNav = false;
+  nav.children.length = 0;
+  initSidebar();
+  assert.equal(nav.children.length, 0);
+});

@@ -1,8 +1,8 @@
 /**
- * Sidebar active-highlight script.
+ * Sidebar menu: adds the Admin item and marks the current page.
  *
- * On DOMContentLoaded, matches the current path to a nav item and applies
- * the active class (3px accent left-border + surface-alt background).
+ * main.js calls initSidebar() at page start and on popstate, and the
+ * DOMContentLoaded listener below calls it too, so it must be safe to repeat.
  *
  * @module sidebar
  */
@@ -11,9 +11,14 @@ const ACTIVE_CLASS = "nav-item--active";
 const NAV_ITEM_SELECTOR = ".nav-item, .sidebar a[href]";
 
 /**
- * Initialise sidebar active-state highlighting.
+ * Add the Admin menu item and highlight the current page.
+ *
+ * @returns {void}
  */
 export function initSidebar() {
+  // Before the matching below, so the Admin link can be marked too.
+  addAdminItem();
+
   const currentPath = window.location.pathname;
 
   const navItems = document.querySelectorAll(NAV_ITEM_SELECTOR);
@@ -47,6 +52,27 @@ export function initSidebar() {
 }
 
 /**
+ * Append the Admin item to the menu, once.
+ *
+ * It is not in the HTML files, because AI tools that read raw HTML list it as
+ * a section of the site. navigation.css pins it by the nav-item--admin class.
+ */
+function addAdminItem() {
+  const nav = document.querySelector(".sidebar__nav");
+  // A page with no sidebar, such as 404.html, has no menu to add to.
+  if (!nav || nav.querySelector(".nav-item--admin")) return;
+
+  const link = document.createElement("a");
+  link.setAttribute("href", "/admin/");
+  link.textContent = "Admin";
+
+  const item = document.createElement("li");
+  item.className = "nav-item nav-item--admin";
+  item.appendChild(link);
+  nav.appendChild(item);
+}
+
+/**
  * Resolve a nav item's href to an absolute path.
  *
  * @param {string} href - The raw href attribute value.
@@ -54,7 +80,6 @@ export function initSidebar() {
  */
 function resolvePath(href) {
   try {
-    // Build a full URL to resolve relative paths
     const url = new URL(href, window.location.origin);
     return url.pathname;
   } catch {
@@ -62,7 +87,7 @@ function resolvePath(href) {
   }
 }
 
-// Auto-init on DOMContentLoaded so pages that import this file get it for free.
+// For a page that imports this file without main.js.
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", initSidebar);
 }

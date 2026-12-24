@@ -24,8 +24,9 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-public-routing.test.js` covers row 1 by text scan.
+Guide test: `api/tests/guide-public-routing.test.js` covers rows 1 and 2 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The sidebar marks the current page with `nav-item--active`, and the mobile menu opens with `sidebar--open`. The stylesheets under `frontend/assets/css/` define both class names | Public components (navigation styles) | The current page is not highlighted, or the menu never opens on a phone |
+| 2 | `initSidebar` adds the Admin menu item (`nav-item--admin`), and no public HTML file holds it. Why: AI tools that read raw HTML list it as a section of the site | Public page shell (the HTML files) | AI tools list Admin as a section of the site, or visitors lose the Admin link |

@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/public-routing.md ("Cross-module behaviour", row 1).
+// Guide test for setup/ARCHITECTURE/public-routing.md ("Cross-module behaviour", rows 1 and 2).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -8,10 +8,13 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const REPO = path.resolve(__dirname, "..", "..");
 const GUIDE = "setup/ARCHITECTURE/public-routing.md";
 const CSS_DIR = "frontend/assets/css";
+const SIDEBAR_JS = "frontend/assets/js/sidebar.js";
+const ADMIN_LINK = 'href="/admin/"';
 
 function read(relPath) {
   return fs.readFileSync(path.join(REPO, relPath), "utf8");
@@ -53,7 +56,45 @@ describe(`${GUIDE} cross-module behaviour: the sidebar classes exist in the styl
   });
 });
 
+/** The tracked public HTML files, as [repo-relative path, text] pairs. */
+function publicPages() {
+  return execFileSync("git", ["ls-files", "frontend/*.html"], { cwd: REPO, encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .map((file) => [file, read(file)]);
+}
+
+/** Row 2: every place, as file:line, where a public page holds the Admin link. */
+function adminLinksIn(pages) {
+  return pages.flatMap(([file, text]) =>
+    text.split("\n").flatMap((line, index) => (line.includes(ADMIN_LINK) ? [`${file}:${index + 1}`] : [])),
+  );
+}
+
+/** Row 2: the sidebar script builds the Admin item. */
+function sidebarAddsAdmin(source) {
+  return ['"/admin/"', "nav-item--admin", "appendChild"].every((part) => source.includes(part));
+}
+
+describe(`${GUIDE} cross-module behaviour: only the sidebar script holds the Admin item`, () => {
+  test("row 2: no public HTML file holds the Admin link", () => {
+    const pages = publicPages();
+    assert.ok(pages.length > 0, "The scan found no HTML file.");
+    assert.deepEqual(adminLinksIn(pages), [], `${GUIDE} row 2: remove the Admin link. ${SIDEBAR_JS} adds it.`);
+  });
+
+  test("row 2: sidebar.js adds the Admin item", () => {
+    assert.ok(sidebarAddsAdmin(read(SIDEBAR_JS)), `${GUIDE} row 2: ${SIDEBAR_JS} does not add the Admin item.`);
+  });
+});
+
 describe(`${GUIDE} each scan can fail`, () => {
+  test("row 2: a page with the link, and a script without the item, are rejected", () => {
+    const page = ["frontend/x.html", `<li>\n<a ${ADMIN_LINK}>Admin</a>\n</li>`];
+    assert.deepEqual(adminLinksIn([page]), ["frontend/x.html:2"]);
+    assert.ok(!sidebarAddsAdmin(read(SIDEBAR_JS).replace('"/admin/"', '"/"')));
+  });
+
   test("row 1: a stylesheet without the class is rejected", () => {
     const cssTexts = cssFilesUnder(CSS_DIR).map(read);
     const withoutActive = cssTexts.map((text) => text.replace(/\.nav-item--active/g, ".nav-item-off"));
