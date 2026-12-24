@@ -47,7 +47,7 @@ const BLOCK_RE = new RegExp(`[ \\t]*${BLOCK_START}[\\s\\S]*?${BLOCK_END}\\n?`);
 // matches the templates and the pages that page-generator.js writes from them.
 const PRELOAD_PAGES = [
   {
-    test: /^frontend\/(collections|contextual-essays|debate\/(responses|historiography|popular-challenges|academic-challenges)|news-and-blog\/(blog|news)|resources\/witnesses)\/(?!index\.html$)[^/]+\.html$/,
+    test: /^frontend\/(collections|contextual-essays|debate\/(responses|historiography|popular-challenges|academic-challenges)|news-and-blog\/(blog|news)|evidence\/sites|resources\/witnesses)\/(?!index\.html$)[^/]+\.html$/,
     reason: "Detail pages render their text from an API read after the script chain has loaded.",
   },
 ];
