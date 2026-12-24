@@ -278,7 +278,7 @@ describe(`${GUIDE} rows 11 and 12: manuscripts publishing`, () => {
 // site-detail.js appends the current crumb to the trail in the HTML.
 const PRERENDER_TEMPLATES = {
   evidence: { TITLE: 2, BREADCRUMBS: 1, VERSES: 1, PICTURES: 1, BODY: 1 },
-  sites: { TITLE: 2, BODY: 1 },
+  sites: { TITLE: 2, MODERN: 1, CREDIT: 1, BODY: 1 },
 };
 
 const countOf = (text, needle) => text.split(needle).length - 1;
@@ -299,6 +299,10 @@ function prerenderBreaches(type, text) {
   const markers = Object.keys(wanted).length ? 1 : 0;
   if (countOf(text, "hidden data-prerender-reveal") !== markers) breaches.push(`${type} needs ${markers} "hidden data-prerender-reveal"`);
   if (countOf(text, "data-prerender-hide") !== markers) breaches.push(`${type} needs ${markers} "data-prerender-hide"`);
+  const siteMarkers = wanted.MODERN ? 1 : 0;
+  for (const marker of ["hidden data-prerender-modern", "hidden data-prerender-credit", "hidden data-prerender-site-picture"]) {
+    if (countOf(text, marker) !== siteMarkers) breaches.push(`${type} needs ${siteMarkers} "${marker}"`);
+  }
   const pictureMarkers = wanted.PICTURES ? 1 : 0;
   if (countOf(text, "hidden data-prerender-picture") !== pictureMarkers) {
     breaches.push(`${type} needs ${pictureMarkers} "hidden data-prerender-picture"`);
@@ -324,6 +328,8 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-hide", "")), []);
     assert.notDeepEqual(prerenderBreaches("evidence", evidence.replace(" data-prerender-picture", "")), []);
     assert.notDeepEqual(prerenderBreaches("essays", "<!-- PRERENDER:TITLE -->"), []);
+    const sites = readTemplate(TEMPLATES[TYPES.indexOf("sites")]);
+    assert.notDeepEqual(prerenderBreaches("sites", sites.replace(" data-prerender-site-picture", "")), []);
   });
 });
 

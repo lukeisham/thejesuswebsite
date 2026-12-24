@@ -397,11 +397,50 @@ function primaryFigureHtml(config, row) {
 }
 
 /**
+ * The registry credit of a picture as renderCredit() in
+ * frontend/assets/js/utils/picture-credit.js draws it: parts joined by " · ",
+ * and a part that ends in an https address as a link.
+ *
+ * @param {string} credit
+ * @returns {string}
+ */
+function creditHtml(credit) {
+  return credit
+    .split(" \u00b7 ")
+    .filter(Boolean)
+    .map((part) => {
+      const [, text, href] = part.match(/^(.+) (https:\/\/\S+)$/) ?? [];
+      return href ? `<a href="${escapeHTML(href)}">${escapeHTML(text)}</a>` : escapeHTML(part);
+    })
+    .join(" \u00b7 ");
+}
+
+/**
+ * The site page's picture attributes, modern name and credit, as render() in
+ * frontend/assets/js/site-detail.js sets them. Shown in the HTML, they keep the
+ * picture from arriving late and pushing the description down.
+ *
+ * @param {Object} row - An archaeological_sites row
+ * @returns {{picture: string, modern: string, credit: string}} HTML pieces, "" when absent.
+ */
+function siteParts(row) {
+  const registry = row.image
+    ? db.prepare("SELECT alt, credit FROM pictures WHERE image_path = ?").get(row.image) || {}
+    : {};
+  return {
+    picture: row.image ? ` src="${escapeHTML(row.image)}" alt="${escapeHTML(row.image_alt ?? registry.alt ?? "")}"` : "",
+    modern: row.modern_name ? escapeHTML(`Modern name: ${row.modern_name}`) : "",
+    credit: row.image && registry.credit ? creditHtml(registry.credit) : "",
+  };
+}
+
+/**
  * Fill the PRERENDER placeholders of a page and show the pre-rendered parts:
  * `hidden data-prerender-reveal` becomes `data-prerendered`, which the page
  * script reads, and `data-prerender-hide` becomes `hidden`. The pictures
- * section (`hidden data-prerender-picture`) is shown only when the row has a
- * picture. A page with no placeholder is returned unchanged.
+ * section (`hidden data-prerender-picture`), and on a site page the picture,
+ * modern name and credit, are shown only when the row has them. A page with
+ * no placeholder is returned unchanged.
  *
  * @param {string} page - The template with its head already filled
  * @param {import('../config/content-pages').ContentPageConfig} config
@@ -412,8 +451,11 @@ function renderPrerender(page, config, row) {
   if (!page.includes(PRERENDER_MARK)) return page;
   const title = row[config.titleColumn] || "";
   const picture = primaryFigureHtml(config, row);
+  const site = page.includes("data-prerender-site-picture") ? siteParts(row) : { picture: "", modern: "", credit: "" };
   const parts = {
     PICTURES: picture,
+    MODERN: site.modern,
+    CREDIT: site.credit,
     TITLE: escapeHTML(title),
     BREADCRUMBS: breadcrumbHtml(config, title),
     VERSES: verseLines(row).map((verse) => `<p>${escapeHTML(verse)}</p>`).join(""),
@@ -424,6 +466,10 @@ function renderPrerender(page, config, row) {
     .replace(/<!-- PRERENDER:([A-Z]+) -->/g, (mark, name) => (name in parts ? parts[name] : mark))
     .replace(/hidden data-prerender-reveal/g, () => "data-prerendered")
     .replace(/ hidden data-prerender-picture/g, () => (picture ? "" : " hidden"))
+    .replace(/ hidden data-prerender-modern/g, () => (site.modern ? "" : " hidden"))
+    .replace(/ hidden data-prerender-credit/g, () => (site.credit ? "" : " hidden"))
+    .replace(/ alt="" (width="\d+" height="\d+" fetchpriority="high") hidden data-prerender-site-picture/g, (mark, size) =>
+      site.picture ? `${site.picture} ${size}` : ` alt="" ${size} hidden`)
     .replace(/data-prerender-hide/g, () => "hidden");
 }
 
