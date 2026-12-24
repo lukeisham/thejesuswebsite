@@ -443,6 +443,18 @@ describe(`${GUIDE} row 15: the module map`, () => {
     }
   });
 
+  test(`${BIBLES} has a linked figure with alt text in every period`, () => {
+    const sections = [...read(BIBLES).matchAll(/<section id="([^"]+)">([\s\S]*?)<\/section>/g)];
+    assert.ok(sections.length > 0, `${BIBLES}: no section found, so this scan cannot work. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+    for (const [, id, body] of sections) {
+      assert.match(
+        body,
+        /<figure>\s*<a href="https?:\/\/[^"]+"><img src="https?:\/\/[^"]+" alt="[^"]+" loading="lazy"><\/a>\s*<figcaption>[\s\S]*?<\/figcaption>\s*<\/figure>/,
+        `${BIBLES}#${id}: the period needs a figure whose picture links to its source and has alt text. Rule: ${GUIDE}, Cross-module behaviour row 15.`
+      );
+    }
+  });
+
   test(`${MODULE_MAP} has the layer numbers and names of ${APP_GUIDE}`, () => {
     const table = read(APP_GUIDE).split("\n## 5. Layers\n")[1]?.split("\n## ")[0] ?? "";
     const inGuide = layerPairs(table, /^\| (\d) \| ([^|]+?) \|/gm);
