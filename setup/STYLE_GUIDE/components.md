@@ -22,6 +22,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | 8.8 | Map | 8.17 | Infinite Scroll |
 | 8.9 | Filters | 8.18 | Toasts / Notifications |
 | 8.19 | Rich-text editor and body parts | 8.20 | Sentence Filter |
+| 8.21 | Slides | | |
 
 ### §8.1 Buttons
 
@@ -343,3 +344,17 @@ A filter made of select menus reads as one sentence, for example "Show me places
 | Hover | `--bg-surface-alt` background |
 | Accessible name | Each control has a `<label>`. A short visible word can add `.sr-only` words |
 | Small screens | The sentence wraps between phrases |
+
+### §8.21 Slides
+
+A slide collection shows one work at a time (`pages/slides.css`).
+
+| Part | Rule |
+|---|---|
+| Slide | `16 / 9`, `--bg-surface`, `1px solid var(--border)`, `--radius-md`, `--shadow-card`. Two equal halves: picture left, text right |
+| Picture | Whole, never cropped, on `--bg-surface-alt` |
+| Text | Title (`--text-h2`), artist and date, medium, a `2px` `--accent-gold` rule, the linked record with its verses, then the credit (`--text-2xs`) at the bottom |
+| Controls | Previous and Next (Secondary buttons, §8.1) with "3 of 17" between them. They wrap at both ends |
+| Download | A Primary button under the page note |
+| Below `768px` | The picture sits above the text, at most `70vh` high |
+| Print | Every slide prints. The buttons do not |

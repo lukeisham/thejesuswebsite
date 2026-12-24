@@ -15,7 +15,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | The slug in the page address | `snapshot` | Browser address bar |
 | Collection fields `title`, `description`, `evidence` and `witnesses` | `service` | Public data access |
 | Rows of the `ot-predictions` and `people` lists: `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
-| The `retry-load` button | `user action` | Visitor |
+| The `retry-load`, `previous-slide` and `next-slide` buttons | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -53,7 +53,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 by text scan. `frontend/tests/named-in-gospels.test.js` covers row 14.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 and 15 by text scan. `frontend/tests/collection-items.test.js` covers row 14.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -70,4 +70,5 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 by text sc
 | 11 | Each hand-written page in `frontend/collections/` has its name in `reservedSlugs` of `collections` in `api/config/content-pages.js`, and a `!` line in `.gitignore` | Publishing | An admin collection overwrites the page, or the page never reaches the server |
 | 12 | Each hand-written page in `frontend/collections/` has a card on the contents page `frontend/collections/index.html` and an entry in `SECTION_PAGES` in `api/scripts/generate-sitemap.js` | Publishing | Visitors and search engines cannot find the collection |
 | 13 | Each hand-written page has every element id that its script and `frontend/assets/js/collection-list-page.js` look up | Public DOM helpers | A part of the page stays empty or hidden, with at most a console warning |
-| 14 | The people page keeps the named people whose `primary_verse` is in a Gospel, less the record addresses in `NOT_CONTEMPORARIES` in `frontend/assets/js/named-in-gospels.js` | Evidence records | Jesus himself, or an unnamed or earlier figure, shows as a contemporary of Jesus |
+| 14 | The people page keeps the named people whose `primary_verse` is in a Gospel, less the record addresses in `NOT_CONTEMPORARIES` in `frontend/assets/js/collection-items.js` | Evidence records | Jesus himself, or an unnamed or earlier figure, shows as a contemporary of Jesus |
+| 15 | `frontend/collections/rembrandt.html` holds the one list of the Rembrandt slides. `frontend/collections/rembrandt.pptx` holds the same titles, links and pictures in the same order, made by `setup/scripts/build-rembrandt-deck.js`, and no deploy step rebuilds it. The page and its contents card state the number of slides | Visitors, Publishing | The downloaded slides differ from the page, or the stated number is wrong |

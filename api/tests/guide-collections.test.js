@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 13).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 13 and 15).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -8,6 +8,7 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 const { idsLookedUp, missingIds, slugIndex, segmentRead } = require("./helpers/page-contract");
 const { CONTENT_PAGES } = require("../config/content-pages");
 const { SECTION_PAGES } = require("../scripts/generate-sitemap");
@@ -193,6 +194,72 @@ describe(`${GUIDE} hand-written pages`, () => {
     assert.deepEqual(unlistedPages([name], read(CONTENTS_PAGE), []), [name]);
     const altered = read(`${PAGES_DIR}/${name}`).replace('id="retry-load"', 'id="other"');
     assert.deepEqual(pageIdGaps(altered), ["retry-load"]);
+  });
+});
+
+const SLIDE_PAGE = `${PAGES_DIR}/rembrandt.html`;
+const SLIDE_DECK = `${PAGES_DIR}/rembrandt.pptx`;
+const SITE = "https://thejesuswebsite.org";
+
+/** Files of a zip archive by name, read through its central directory. */
+function unzip(buffer) {
+  const end = buffer.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
+  const files = new Map();
+  let at = buffer.readUInt32LE(end + 16);
+  for (let left = buffer.readUInt16LE(end + 10); left > 0; left -= 1) {
+    const nameLength = buffer.readUInt16LE(at + 28);
+    const local = buffer.readUInt32LE(at + 42);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+    const data = buffer.subarray(start, start + buffer.readUInt32LE(at + 20));
+    const name = buffer.toString("utf8", at + 46, at + 46 + nameLength);
+    files.set(name, buffer.readUInt16LE(at + 10) === 8 ? zlib.inflateRawSync(data) : data);
+    at += 46 + nameLength + buffer.readUInt16LE(at + 30) + buffer.readUInt16LE(at + 32);
+  }
+  return files;
+}
+
+const plain = (text) => text.replace(/&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
+const slidesOfPage = (pageText) =>
+  pageText.split('<article class="slide">').slice(1).map((slide) => ({
+    title: plain(slide.match(/class="slide__title">([^<]+)</)[1]),
+    link: SITE + slide.match(/class="slide__link" href="([^"]+)"/)[1],
+    picture: slide.match(/<img src="([^"]+)"/)[1],
+  }));
+
+/** Row 15: slides whose title, link or picture is not on the same slide of the deck. */
+function deckGaps(slides, deck) {
+  const deckSize = [...deck.keys()].filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).length;
+  const gaps = slides.filter(({ title, link, picture }, index) => {
+    const text = plain(String(deck.get(`ppt/slides/slide${index + 1}.xml`)));
+    const rels = String(deck.get(`ppt/slides/_rels/slide${index + 1}.xml.rels`));
+    const media = rels.match(/Target="\.\.\/(media\/[^"]+)"/)?.[1];
+    const image = fs.readFileSync(path.join(REPO, "frontend", picture));
+    return !text.includes(`>${title}<`) || !rels.includes(`"${link}"`) || !deck.get(`ppt/${media}`)?.equals(image);
+  });
+  return [...gaps.map(({ title }) => title), ...(deckSize === slides.length ? [] : [`${deckSize} slides in the deck`])];
+}
+
+describe(`${GUIDE} row 15: the Rembrandt slides`, () => {
+  const slides = slidesOfPage(read(SLIDE_PAGE));
+  const deck = unzip(fs.readFileSync(path.join(REPO, SLIDE_DECK)));
+
+  test("the deck holds the slides of the page", () => {
+    assert.ok(slides.length > 0, `The scan found no slide in ${SLIDE_PAGE}.`);
+    assert.deepEqual(deckGaps(slides, deck), [], `Run setup/scripts/build-rembrandt-deck.js. Rule: ${GUIDE}, row 15.`);
+  });
+
+  test("the page and its card state the number of slides", () => {
+    for (const file of [SLIDE_PAGE, CONTENTS_PAGE]) {
+      assert.ok(read(file).includes(`The ${slides.length} works by Rembrandt`), `${file} states another number. Rule: ${GUIDE}, row 15.`);
+    }
+  });
+
+  test("a changed slide is rejected", () => {
+    const [first, ...rest] = slides;
+    assert.deepEqual(deckGaps([{ ...first, title: "Other" }, ...rest], deck), ["Other"]);
+    assert.deepEqual(deckGaps([{ ...first, link: `${SITE}/other` }, ...rest], deck), [first.title]);
+    assert.deepEqual(deckGaps([{ ...first, picture: rest[0].picture }, ...rest], deck), [first.title]);
   });
 });
 

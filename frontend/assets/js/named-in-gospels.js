@@ -5,24 +5,12 @@
  * @module named-in-gospels
  */
 
+import { GOSPELS, namedContemporaries } from "./collection-items.js";
 import { startCollectionPage } from "./collection-list-page.js";
-import { bookOf, isNamed } from "./people-search.js";
+import { bookOf } from "./people-search.js";
 import { safeHref } from "./utils/safe-url.js";
 import { html, safeJoin } from "./utils/templates.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
-
-const GOSPELS = ["Matthew", "Mark", "Luke", "John"];
-
-// Named in a Gospel, but not contemporaries of Jesus. An address here must
-// change with the slug of its record, or the record shows on the page.
-const NOT_CONTEMPORARIES = [
-  "/evidence/the-logos", // The Logos is Jesus himself.
-  "/evidence/zechariah-son-of-barachiah", // From an earlier generation.
-];
-
-function isNamedContemporary(row) {
-  return row.item_type !== "subheading" && isNamed(row) && !NOT_CONTEMPORARIES.includes(row.resource_url);
-}
 
 function personItem(row) {
   return html`<li class="collection-names__item">
@@ -36,7 +24,7 @@ function personItem(row) {
  * @returns {string} Escaped HTML; "" when nobody qualifies.
  */
 export function namedPeople(rows) {
-  const people = rows.filter(isNamedContemporary);
+  const people = namedContemporaries(rows);
   const groups = GOSPELS.map((gospel) => ({
     gospel,
     members: people.filter((row) => bookOf(row.primary_verse) === gospel),
@@ -55,5 +43,5 @@ export function namedPeople(rows) {
 }
 
 if (typeof document !== "undefined") {
-  startCollectionPage({ name: "named-in-gospels", listKey: "people", render: namedPeople });
+  startCollectionPage({ name: "named-in-gospels", listKey: "people", select: namedContemporaries, render: namedPeople });
 }

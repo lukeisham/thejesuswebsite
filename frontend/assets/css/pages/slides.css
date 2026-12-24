@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Slides
+   The slides of a hand-written slide collection, and their controls.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Slide
+   ------------------------------------------------------------------------- */
+
+/* :not([hidden]), or `display` here shows the slides that slides.js hides. */
+.slide:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-lg);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.slide__picture {
+  position: relative;
+  background: var(--bg-surface-alt);
+}
+
+/* Out of flow, so that a tall picture cannot stretch the slide. */
+.slide__picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-lg);
+  object-fit: contain;
+}
+
+/* -------------------------------------------------------------------------
+   Slide Text
+   ------------------------------------------------------------------------- */
+
+.slide__text {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xl) var(--space-lg) var(--space-md);
+}
+
+.slide__title {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-h2);
+}
+
+.slide__artist,
+.slide__medium,
+.slide__verses {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.slide__record {
+  margin-block: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 2px solid var(--accent-gold);
+}
+
+.slide__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.slide__link {
+  font-size: var(--text-h4);
+}
+
+.slide__credit {
+  margin: auto 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+/* -------------------------------------------------------------------------
+   Controls
+   ------------------------------------------------------------------------- */
+
+.slide-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+/* -------------------------------------------------------------------------
+   Mobile
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .slide:not([hidden]) {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+  }
+
+  .slide__picture img {
+    position: static;
+    height: auto;
+    max-height: 70vh;
+    padding: var(--space-md);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+@media print {
+  .slide,
+  .slide[hidden] {
+    display: grid;
+    break-inside: avoid;
+  }
+
+  .slide-controls:not([hidden]),
+  .collections-header .btn {
+    display: none;
+  }
+}

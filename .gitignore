@@ -22,6 +22,7 @@ node_modules/
 /setup/scripts/*
 !/setup/scripts/check-architecture-docs.js
 !/setup/scripts/guide-drift.js
+!/setup/scripts/build-rembrandt-deck.js
 !/setup/plan_template.md
 /scratchpad.md
 # One-off agent scripts and reports. Untracked so they never reach GitHub or the VPS.
@@ -93,6 +94,7 @@ frontend/collections/*.html
 !frontend/collections/index.html
 !frontend/collections/old-testament-prophecies.html
 !frontend/collections/named-in-the-gospels.html
+!frontend/collections/rembrandt.html
 frontend/contextual-essays/*.html
 !frontend/contextual-essays/\[slug\].html
 !frontend/contextual-essays/index.html

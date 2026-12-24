@@ -1,0 +1,52 @@
+/**
+ * Shows the slides of a hand-written slide collection one at a time. Every
+ * slide is already in the page, so without this script all of them show.
+ *
+ * @module slides
+ */
+
+import { requireNode } from "./utils/template-nodes.js";
+
+/**
+ * @param {Object} parts
+ * @param {HTMLElement[]} parts.slides - At least one slide, in page order, each with an img.
+ * @param {HTMLElement} parts.previous
+ * @param {HTMLElement} parts.next
+ * @param {HTMLElement} parts.position - Receives "3 of 17".
+ * @returns {void}
+ */
+export function startSlides({ slides, previous, next, position }) {
+  let current = 0;
+
+  // Wraps at both ends, so neither button is ever disabled under the keyboard focus.
+  const show = (index) => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, number) => {
+      slide.hidden = number !== current;
+    });
+    // The pictures are lazy in the page. The next one loads now, so that it is
+    // ready when the visitor asks for it.
+    for (const slide of [slides[current], slides[(current + 1) % slides.length]]) {
+      slide.querySelector("img").loading = "eager";
+    }
+    position.textContent = `${current + 1} of ${slides.length}`;
+  };
+
+  previous.addEventListener("click", () => show(current - 1));
+  next.addEventListener("click", () => show(current + 1));
+  show(0);
+}
+
+function init() {
+  const slides = [...document.querySelectorAll(".slide")];
+  const controls = requireNode("slide-controls", "slides");
+  const previous = requireNode("previous-slide", "slides");
+  const next = requireNode("next-slide", "slides");
+  const position = requireNode("slide-position", "slides");
+  if (!slides.length || !controls || !previous || !next || !position) return;
+
+  startSlides({ slides, previous, next, position });
+  controls.hidden = false;
+}
+
+if (typeof document !== "undefined") init();

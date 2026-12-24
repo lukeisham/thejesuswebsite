@@ -6,6 +6,7 @@
  * @module ot-prophecies
  */
 
+import { prophecies } from "./collection-items.js";
 import { startCollectionPage } from "./collection-list-page.js";
 import { safeHref } from "./utils/safe-url.js";
 import { html, safeJoin } from "./utils/templates.js";
@@ -33,7 +34,7 @@ function prophecyRow(row) {
  * @returns {string} Escaped HTML; "" when the list has no record.
  */
 export function prophecyTable(rows) {
-  const items = rows.filter((row) => row.item_type !== "subheading");
+  const items = prophecies(rows);
   if (items.length === 0) return "";
   return String(html`<table class="content-table">
     <thead>
@@ -48,5 +49,5 @@ export function prophecyTable(rows) {
 }
 
 if (typeof document !== "undefined") {
-  startCollectionPage({ name: "ot-prophecies", listKey: "ot-predictions", render: prophecyTable });
+  startCollectionPage({ name: "ot-prophecies", listKey: "ot-predictions", select: prophecies, render: prophecyTable });
 }

@@ -173,7 +173,7 @@ describe("sitemap includes section index pages", () => {
 
   test("includes each hand-written collections page once", () => {
     const locs = buildSitemap().map((u) => u.loc);
-    for (const page of ["", "old-testament-prophecies.html", "named-in-the-gospels.html"]) {
+    for (const page of ["", "old-testament-prophecies.html", "named-in-the-gospels.html", "rembrandt.html"]) {
       const loc = `https://thejesuswebsite.org/collections/${page}`;
       assert.equal(locs.filter((l) => l === loc).length, 1, `sitemap entry for ${loc}`);
     }

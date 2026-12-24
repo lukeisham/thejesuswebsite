@@ -63,6 +63,11 @@
   color: var(--text-muted);
 }
 
+/* `display` above overrides the hidden attribute that page scripts set. */
+.content-spinner[hidden] {
+  display: none;
+}
+
 .content-spinner .icon {
   animation: spin var(--duration-spin) linear infinite;
 }
