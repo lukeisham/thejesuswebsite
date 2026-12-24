@@ -304,7 +304,7 @@
     --timeline-canvas-height: 280px;
     /* From its top edge, deep enough for the parable dots, placed by hand
        between 76px and 124px down the canvas (pages/timeline.css). */
-    --timeline-parables-height: 84px;
+    --timeline-parables-height: 60px;
     /* equals CONTAINER_MIN_HEIGHT (timeline-render.js) */
     --timeline-container-min-height: 600px;
     --timeline-tooltip-width: 240px;
