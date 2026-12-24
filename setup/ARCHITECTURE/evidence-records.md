@@ -48,7 +48,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5 and 9 by text scan. Rows 6, 7, 10 and 11 are behaviour rules, covered by `api/tests/evidence-route.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9 and 11 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |

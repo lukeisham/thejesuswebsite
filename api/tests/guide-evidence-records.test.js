@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5).
+// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9 and 11).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -17,6 +17,8 @@ const taxonomy = read("admin/assets/js/admin-timeline-taxonomy.js");
 const listPage = read("frontend/evidence/index.html");
 const listScript = read("frontend/assets/js/evidence-list.js");
 const updateRecord = read("admin/assets/js/update-record.js");
+const route = read("api/routes/evidence.js");
+const trinityField = read("admin/assets/js/admin-trinity-field.js");
 
 const sorted = (list) => [...list].sort();
 const same = (a, b) => a.length > 0 && sorted(a).join() === sorted(b).join();
@@ -196,3 +198,23 @@ describe(`${GUIDE} row 5: filter keys`, () => {
     });
   });
 }
+
+// ── Row 11 ───────────────────────────────────────────────────────────────────
+
+/** The persons the route accepts, the editor offers and the CHECK stores. */
+const personLists = (routeText, fieldText, schemaText) => [
+  quoted(routeText.match(/const TRINITY_PERSONS = \[([^\]]*)\]/)?.[1] ?? ""),
+  found(fieldText.match(/const PERSONS = \{([^}]*)\}/)?.[1] ?? "", /"([\w-]+)":/g),
+  quoted(schemaText.match(/CHECK \(trinity_person IN \(([^)]*)\)\)/)?.[1] ?? ""),
+];
+const personsAgree = (lists) => lists.every((list) => same(list, lists[0]));
+
+describe(`${GUIDE} row 11: persons of the Trinity`, () => {
+  test("the route, the editor element and the CHECK hold the same persons", () => {
+    assert.ok(personsAgree(personLists(route, trinityField, schema)), `The persons differ. Rule: ${GUIDE}, row 11.`);
+  });
+
+  test("a person missing from one side is rejected", () => {
+    assert.ok(!personsAgree(personLists(route.replace('"son", ', ""), trinityField, schema)));
+  });
+});
