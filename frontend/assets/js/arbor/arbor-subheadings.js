@@ -16,23 +16,20 @@ const DROP = 140;
 
 const PITCH = NODE_WIDTH + H_GAP;
 
-// Keyed by the slug of the branch's top evidence record. Each entry is a name
-// and the number of card columns that it covers, left to right. The saved card
-// positions are laid out against these columns, so a change here moves the
-// headings away from their cards.
+// Keyed by the slug of the branch's top evidence record. One name for each card
+// chain of the branch, left to right. The saved card positions are laid out
+// against these columns, so a change here moves the headings away from their
+// cards.
 const BRANCH_SUBHEADINGS = new Map([
   [
     "the-sceptre-of-judah",
     [
-      ["Family of Jesus", 2],
-      ["The birth and John the Baptist", 1],
-      ["The Twelve and their families", 1],
-      ["Followers and friends", 1],
-      ["The healed and their families", 1],
-      ["People he met", 2],
-      ["Rulers and their households", 1],
-      ["Priests and teachers", 1],
-      ["The trial and the cross", 1],
+      "Family and birth",
+      "The Twelve and followers",
+      "The healed",
+      "Gentiles and Samaritans",
+      "Children and others he met",
+      "Rulers, priests and the trial",
     ],
   ],
 ]);
@@ -47,12 +44,12 @@ const BRANCH_SUBHEADINGS = new Map([
  *   edge, top and width of each column; empty for a card with no sub-headings.
  */
 export function subheadingColumns(slug, topX, topY) {
-  const groups = BRANCH_SUBHEADINGS.get(slug) ?? [];
-  const total = groups.reduce((sum, [, columns]) => sum + columns, 0) * PITCH - H_GAP;
-  let x = topX + NODE_WIDTH / 2 - total / 2;
-  return groups.map(([text, columns]) => {
-    const column = { text, x, y: topY + DROP, width: columns * PITCH - H_GAP };
-    x += columns * PITCH;
-    return column;
-  });
+  const names = BRANCH_SUBHEADINGS.get(slug) ?? [];
+  const left = topX + NODE_WIDTH / 2 - (names.length * PITCH - H_GAP) / 2;
+  return names.map((text, index) => ({
+    text,
+    x: left + index * PITCH,
+    y: topY + DROP,
+    width: NODE_WIDTH,
+  }));
 }

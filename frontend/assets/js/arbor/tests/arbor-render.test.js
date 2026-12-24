@@ -402,10 +402,10 @@ describe("arbor-render: branch headings", function () {
     render.renderArbor([node], [{ source_id: 1, target_id: 1, relationship_type: "root" }]);
 
     const subheadings = diagram.children.filter((el) => el.className === "arbor-branch-subheading");
-    assert.equal(subheadings.length, 9);
+    assert.equal(subheadings.length, 6);
     assert.equal(subheadings[0].style.top, "180px");
-    assert.equal(subheadings[0].style.left, "975px");
-    assert.ok(render.getContentBox().maxX >= 3450, "the last column is inside the pan limit");
+    assert.equal(subheadings[0].style.left, "1475px");
+    assert.ok(render.getContentBox().maxX >= 2825, "the last column is inside the pan limit");
   });
 
   test("draws every unplaced node, under the root or out of its reach", async function () {
