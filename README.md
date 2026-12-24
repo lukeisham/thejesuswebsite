@@ -61,4 +61,6 @@ The [picture prompts page](https://lukeisham.github.io/thejesuswebsite/prompt-gu
 
 The [illustrated Bibles page](https://lukeisham.github.io/thejesuswebsite/illustrated-bibles.html) is a short history of pictures in printed Bibles, and how each kind was made.
 
+The [illustration-style planning page](https://lukeisham.github.io/thejesuswebsite/illustration-styles.html) sets the planned picture style for each kind of record, with samples.
+
 Pictures do not have to be made with an image tool. Public-domain or openly licensed artwork and photographs, such as those on [Wikimedia Commons](https://commons.wikimedia.org/) or in museum open-access collections, can be used too. Check the licence of each one, and give its source in the caption.

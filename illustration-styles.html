@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  Published to GitHub Pages as illustration-styles.html by .github/workflows/pages.yml. nginx never
+  serves it, so it shares no stylesheet or script with frontend/ or admin/. The page is plain HTML
+  with no script, so an AI that is given the link can read it. README.md links here.
+  The samples guide new pictures. They load from Wikimedia Commons, or from the live site, where a
+  removed picture breaks its thumbnail here. A CC BY picture needs its credit and licence link.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Illustration-style planning — The Jesus Website</title>
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────── */
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#1f1d1a, #ece8df);
+      --muted: light-dark(#6b655b, #a49d90);
+      --paper: light-dark(#faf8f3, #171614);
+      --card: light-dark(#ffffff, #201e1b);
+      --line: light-dark(#ddd7cb, #37332d);
+      --link: light-dark(#7a3e12, #e0a06a);
+      --space-s: 0.5rem;
+      --space-m: 1rem;
+      --space-l: 2rem;
+      --radius: 6px;
+      --page-width: 70rem;
+      --thumb-min: 13rem;
+      --text-small: 0.85rem;
+      --font: system-ui, sans-serif;
+    }
+
+    /* ── Page ───────────────────────────────────────────────── */
+    body {
+      margin: 0 auto;
+      max-inline-size: var(--page-width);
+      padding: var(--space-l) var(--space-m);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    a { color: var(--link); }
+
+    /* ── Categories ─────────────────────────────────────────── */
+    section {
+      border-block-start: 2px solid var(--line);
+      margin-block-start: var(--space-l);
+    }
+
+    .technique { color: var(--muted); font-size: var(--text-small); }
+
+    /* ── Thumbnails ─────────────────────────────────────────── */
+    .thumbnails {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--thumb-min), 1fr));
+      gap: var(--space-m);
+      align-items: start;
+    }
+
+    figure { margin: 0; }
+
+    figcaption { color: var(--muted); font-size: var(--text-small); }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="https://github.com/lukeisham/thejesuswebsite">← Back to GitHub</a> · <a href="./">Module map</a> · <a href="prompt-guides.html">Picture prompts</a> · <a href="art-styles.html">Art styles</a> · <a href="illustrated-bibles.html">Illustrated Bibles</a></p>
+    <h1>Illustration-style planning</h1>
+    <p>One planned style for each kind of record, so that new pictures tell a reader what they are looking at. The samples show the direction, and are not the finished style.</p>
+
+    <section id="ot-predictions">
+      <h2>Old Testament predictions</h2>
+      <p><strong>Classical religious art.</strong></p>
+      <p class="technique">Choose for colour, frame and movement, not for fame.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:Raphael_-_Ezekiel%27s_Vision.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Raphael_-_Ezekiel%27s_Vision.jpg?width=500" alt="God borne through the clouds by the four living creatures" loading="lazy"></a>
+          <figcaption>Ezekiel's Vision, Raphael</figcaption>
+        </figure>
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:Sir_Peter_Paul_Rubens_-_Daniel_in_the_Lions%27_Den_-_Google_Art_Project.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sir_Peter_Paul_Rubens_-_Daniel_in_the_Lions%27_Den_-_Google_Art_Project.jpg?width=500" alt="Daniel praying among lions" loading="lazy"></a>
+          <figcaption>Daniel in the Lions' Den, Rubens</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="parables">
+      <h2>Parables</h2>
+      <p><strong>Ligne claire folk story.</strong></p>
+      <p class="technique">Even, continuous outlines, almost no tonal hatching, and clarity before expression or atmosphere. One picture tells the story, sometimes in separate comic-book frames.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/parable-lost-sheep"><img src="https://thejesuswebsite.org/uploads/2026/12/d47f94d6-d155-4cee-8db9-6820274b40dc.avif" alt="A shepherd reaches down from a rocky ledge to a lost sheep" loading="lazy"></a>
+          <figcaption>The lost sheep, a picture now on the site, in the folk-story style</figcaption>
+        </figure>
+        <figure>
+          <a href="https://thejesuswebsite.org/evidence/parable-the-sower"><img src="https://thejesuswebsite.org/uploads/2026/12/3dd7088a-bdf1-421a-88a9-779b2a202429.avif" alt="A sower scatters seed along a path" loading="lazy"></a>
+          <figcaption>The sower, a picture now on the site, in the folk-story style</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="sermons-and-sayings">
+      <h2>Sermons and sayings</h2>
+      <p><strong>Black and white copperplate etching.</strong></p>
+      <p class="technique">Tone comes from line and hatching, and from the way ink sits in an intaglio plate.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:Rembrandt_van_Rijn_-_The_Hundred_Guilder_Print_-_1942.757_-_Cleveland_Museum_of_Art.tif"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_van_Rijn_-_The_Hundred_Guilder_Print_-_1942.757_-_Cleveland_Museum_of_Art.tif?width=500" alt="Christ preaching to a crowd, in deep light and shade" loading="lazy"></a>
+          <figcaption>The Hundred Guilder Print, Rembrandt. Image: Cleveland Museum of Art, CC0</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="people">
+      <h2>People</h2>
+      <p><strong>Narrative realism in gouache on illustration board.</strong></p>
+      <p class="technique">Representational drawing, strict about history and materials, with theatrical light and tight staging.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Saint_Peter_(Saint_Pierre)_-_James_Tissot.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Brooklyn_Museum_-_Saint_Peter_(Saint_Pierre)_-_James_Tissot.jpg?width=500" alt="Saint Peter standing, in a brown cloak" loading="lazy"></a>
+          <figcaption>Saint Peter, James Tissot. Gouache</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="miracles">
+      <h2>Miracles</h2>
+      <p><strong>Copperplate etching in colour.</strong></p>
+      <p class="technique">The line and hatching of an etching, with colour.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:Jesus_Christ_raises_Lazarus_from_his_tomb._Coloured_Wellcome_L0038308.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Jesus_Christ_raises_Lazarus_from_his_tomb._Coloured_Wellcome_L0038308.jpg?width=500" alt="Jesus raising Lazarus, painted in strong colours" loading="lazy"></a>
+          <figcaption>The raising of Lazarus, from an old book page. A guide for colour only, not an etching. Image: <a href="https://wellcomecollection.org/">Wellcome Collection</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="places">
+      <h2>Places</h2>
+      <p><strong>Digital cross-hatch and engraved line.</strong></p>
+      <p class="technique">Clean, controlled parallel and cross-hatching for maps, plans, sections and reconstructions. It builds tone like a copperplate, and stays crisp at any size.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:EB1911_Temple_-_Section_of_Herod%27s_Temple_and_Porch.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/EB1911_Temple_-_Section_of_Herod%27s_Temple_and_Porch.jpg?width=500" alt="Line section of Herod's Temple with hatched walls and a scale" loading="lazy"></a>
+          <figcaption>Section of Herod's Temple, Encyclopaedia Britannica, 1911</figcaption>
+        </figure>
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:Philip_Simms,_A_plan_of_Jerusalem_according_to_Josephus_and_ye_Rabbies_(FL13733971_3532284).jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Philip_Simms,_A_plan_of_Jerusalem_according_to_Josephus_and_ye_Rabbies_(FL13733971_3532284).jpg?width=500" alt="Engraved sheet with a plan of Jerusalem and views of the Temple" loading="lazy"></a>
+          <figcaption>A plan of Jerusalem, Philip Simms</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="objects">
+      <h2>Objects</h2>
+      <p><strong>Stipple and hatch, as in archaeological plates.</strong></p>
+      <p class="technique">Fine dots with directional hatching give soft tones and keep the measured precision of intaglio.</p>
+      <div class="thumbnails">
+        <figure>
+          <a href="https://commons.wikimedia.org/wiki/File:L%27antiquite_expliquee_et_representee_en_figures._T._5_1719_(130890303).jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/L%27antiquite_expliquee_et_representee_en_figures._T._5_1719_(130890303).jpg?width=500" alt="Engraved plate of ancient oil lamps" loading="lazy"></a>
+          <figcaption>Ancient lamps, Montfaucon, 1719</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

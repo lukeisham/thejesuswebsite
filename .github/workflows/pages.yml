@@ -1,5 +1,5 @@
-# Publishes modules.html as the public index page, with prompt-guides.html, art-styles.html and
-# illustrated-bibles.html beside it, and no other file, to GitHub Pages.
+# Publishes modules.html as the public index page, with prompt-guides.html, art-styles.html,
+# illustrated-bibles.html and illustration-styles.html beside it, and no other file, to GitHub Pages.
 # Needs no repository secret. The built-in workflow token gets pages:write and id-token:write,
 # which can only replace the Pages site.
 # A merge by promote-claude-branch.yml does not start this workflow, because a push made with
@@ -16,6 +16,7 @@ on:
       - prompt-guides.html
       - art-styles.html
       - illustrated-bibles.html
+      - illustration-styles.html
       - .github/workflows/pages.yml
   workflow_dispatch: {}
 
@@ -45,6 +46,7 @@ jobs:
           cp prompt-guides.html _site/prompt-guides.html
           cp art-styles.html _site/art-styles.html
           cp illustrated-bibles.html _site/illustrated-bibles.html
+          cp illustration-styles.html _site/illustration-styles.html
 
       - name: Upload the pages
         uses: actions/upload-pages-artifact@v5
