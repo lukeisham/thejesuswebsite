@@ -7,7 +7,7 @@ const {
   pickWritable,
   generateUniqueSlug,
   runUpdate,
-  paginate,
+  pagedOrBoundedList,
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
@@ -85,7 +85,9 @@ function getAllAdmin() {
 /**
  * Published responses for the public site, optionally narrowed to one challenge.
  * Only the whitelisted `challenge_id` filter is honoured (JS-2: no stray query
- * key can reach the SQL).
+ * key can reach the SQL). With no page or limit, returns the first MAX_PAGE_LIMIT
+ * rows as a flat array (API-8). The id tie-break keeps pages stable when two rows
+ * hold one time, because getResponses() in frontend/assets/js/api.js joins the pages.
  *
  * @param {{challenge_id?: number, page?: number, limit?: number}} [filters]
  * @returns {object[]|{items: object[], total: number, page: number, limit: number, totalPages: number}}
@@ -101,10 +103,10 @@ function getAllPublished(filters = {}) {
   }
 
   const whereClause = conditions.join(" AND ");
-  const itemsSql = `SELECT ${ALL_COLUMNS} FROM responses r ${PICTURE_JOIN} WHERE ${whereClause} ORDER BY r.created_at ASC`;
+  const itemsSql = `SELECT ${ALL_COLUMNS} FROM responses r ${PICTURE_JOIN} WHERE ${whereClause} ORDER BY r.created_at ASC, r.id ASC`;
   const countSql = `SELECT COUNT(*) AS total FROM responses r WHERE ${whereClause}`;
 
-  return paginate(db, itemsSql, countSql, params, { page, limit });
+  return pagedOrBoundedList(db, itemsSql, countSql, params, { page, limit });
 }
 
 /**

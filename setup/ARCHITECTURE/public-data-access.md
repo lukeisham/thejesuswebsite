@@ -61,9 +61,10 @@ The one client for public data: API reads, the page-view record, site settings, 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-public-data-access.test.js` covers rows 1 and 2 by text scan.
+Guide test: `api/tests/guide-public-data-access.test.js` covers rows 1 to 3 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `frontend/assets/js/api.js` is the only frontend file that calls fetch() for data | Every public page script (JS-5) | A request skips the shared error result, so a failed call looks like empty data |
 | 2 | The helpers in `frontend/assets/js/api.js` return a result with `data` and `error` and never throw (D-017) | Every public page script | A failed request throws in a page script that does not catch it, and the page stops drawing |
+| 3 | `getCollections`, `getPopularChallenges`, `getAcademicChallenges`, `getResponses`, `getSites` and `getResources` fetch every page of their list, because a call without `page` stops at `MAX_PAGE_LIMIT` rows | Database access, and each page script that shows or counts a whole list | The page shows the first 100 rows as the whole list, with no error |

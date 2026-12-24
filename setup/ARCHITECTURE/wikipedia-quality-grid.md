@@ -29,7 +29,7 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. AI age
 | `safeHref` | `export` | Public text helpers |
 | `Admin`, `AdminLayout`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell, Admin API client, Admin ranking, Admin components |
 | `AdminEditorUtils` | `global` | Admin editor parts |
-| `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `paginate`, `cachedStatement` | `export` | Configuration, Database access |
+| `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Configuration, Database access |
 | `requireAuth`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `queryFamily`, `VectorSidecarError` | `export` | Wikipedia algorithm |
 | `wikipedia_article_signals` | `table` | Deploy and server |

@@ -15,7 +15,7 @@ const {
   pickWritable,
   generateUniqueSlug,
   runUpdate,
-  paginate,
+  pagedOrBoundedList,
   cachedStatement,
 } = require("./model-helpers");
 
@@ -116,14 +116,14 @@ function normalizeForPublic(item) {
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible).
+ * When they are absent, returns the first MAX_PAGE_LIMIT rows as a flat array (API-8).
  */
 function getAllPublished(filters = {}) {
   const { page, limit } = filters;
   const itemsSql = `SELECT ${LIST_COLUMNS} FROM historiography ${PICTURE_JOIN} WHERE historiography.published_draft = 1 ORDER BY historiography.period_sort_order ASC, historiography.created_at DESC`;
   const countSql =
     "SELECT COUNT(*) AS total FROM historiography WHERE published_draft = 1";
-  const result = paginate(db, itemsSql, countSql, [], { page, limit });
+  const result = pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 
   if (Array.isArray(result)) return result.map(normalizeForPublic);
   return { ...result, items: result.items.map(normalizeForPublic) };

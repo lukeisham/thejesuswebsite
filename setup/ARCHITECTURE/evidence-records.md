@@ -32,7 +32,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `validatePassageFields` | `export` | ESV verses |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Resource records |
 | `resource-lists-field` | `element` | Resource records |

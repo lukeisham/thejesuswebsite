@@ -6,37 +6,13 @@ const evidenceModel = require("../models/evidence.model");
 const { VALID_LIST_KEYS } = require("../models/resource.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
-const { sendError, sendValidationError } = require("../lib/error-handler");
+const { sendError, sendRichTextError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validatePassageFields } = require("../lib/passage-reference");
 const { isAiUses } = require("../lib/ai-uses");
 const { isPeriodInEra } = require("../lib/timeline-periods");
 
 const router = express.Router();
-
-// A coded rich-text refusal from the model (invalid document, unsupported
-// version, broken citation or identifier) is a 400 naming the field and
-// the path inside it, never a generic 500. Returns true when it sent
-// that response, so the catch block can stop there.
-function sendRichTextError(res, error) {
-  const errorDef = {
-    [ERRORS.INVALID_RICH_TEXT_DOCUMENT.code]: ERRORS.INVALID_RICH_TEXT_DOCUMENT,
-    [ERRORS.UNSUPPORTED_RICH_TEXT_VERSION.code]: ERRORS.UNSUPPORTED_RICH_TEXT_VERSION,
-    [ERRORS.BROKEN_RICH_TEXT_REFERENCE.code]: ERRORS.BROKEN_RICH_TEXT_REFERENCE,
-  }[error.code];
-  if (!errorDef) return false;
-  const field = error.field || "body";
-  const where = error.path ? `${field}.${error.path}` : field;
-  const reason =
-    typeof error.message === "string" && error.message.startsWith(`${where}: `)
-      ? error.message.slice(where.length + 2)
-      : undefined;
-  sendValidationError(res, where, error.errorDef || errorDef, {
-    path: error.path || "",
-    ...(reason ? { reason } : {}),
-  });
-  return true;
-}
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

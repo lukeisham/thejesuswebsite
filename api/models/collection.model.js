@@ -63,7 +63,7 @@ function getAllPublished(filters = {}) {
         LEFT JOIN evidence e ON ce.evidence_id = e.id AND e.published_draft = 1
         WHERE c.published_draft = 1
         GROUP BY c.id
-        ORDER BY c.created_at DESC
+        ORDER BY c.created_at DESC, c.id DESC
     `;
     const countSql = `SELECT COUNT(*) AS total FROM collections WHERE published_draft = 1`;
     return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });

@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/public-data-access.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/public-data-access.md ("Cross-module behaviour", rows 1 to 3).
 // It also checks section 3 (Uses) both ways: every route that api.js calls is listed,
 // and every listed route is still called by api.js.
 //
@@ -60,7 +60,7 @@ function shape(route) {
 function routesCalled(text) {
   // search() builds its path in a `let url` variable and then passes it to request(url).
   const requested = [
-    ...text.matchAll(/\brequest\(\s*([`"])([^`"]+)\1/g),
+    ...text.matchAll(/\brequest(?:All)?\(\s*([`"])([^`"]+)\1/g),
     ...text.matchAll(/\blet\s+url\s*=\s*([`"])([^`"]+)\1/g),
   ].map((m) => `GET ${m[2]}`);
   const posted = [...text.matchAll(/\bfetch\(\s*BASE\s*\+\s*"([^"]+)"\s*,\s*\{\s*method:\s*"(\w+)"/g)].map(
@@ -81,6 +81,16 @@ function routesListed(guideText) {
     .map(shape);
 }
 
+const WHOLE_LISTS = ["getCollections", "getPopularChallenges", "getAcademicChallenges", "getResponses", "getSites", "getResources"];
+
+/** The whole-list helpers that do not return through requestAll(). */
+function stopsAtOnePage(text) {
+  return WHOLE_LISTS.filter((name) => {
+    const body = text.match(new RegExp(`export async function ${name}\\([\\s\\S]*?\\n}`))?.[0] ?? "";
+    return !body.includes("return requestAll(");
+  });
+}
+
 describe(`${GUIDE} cross-module behaviour: data calls go through api.js`, () => {
   test("row 1: only api.js, and the known exceptions, call fetch()", () => {
     const callers = frontendJs("frontend/assets/js")
@@ -91,6 +101,13 @@ describe(`${GUIDE} cross-module behaviour: data calls go through api.js`, () => 
       [...BASELINE].sort(),
       `${GUIDE} row 1: the set of files that call fetch() outside ${CLIENT} differs from the known list. A new caller must go through ${CLIENT}; a fixed one must leave the list.`,
     );
+  });
+
+  test("row 3: each whole-list helper fetches every page", () => {
+    assert.ok(WHOLE_LISTS.length > 0);
+    assert.deepEqual(stopsAtOnePage(read(CLIENT)), [], `${GUIDE} row 3: these helpers of ${CLIENT} must return through requestAll().`);
+    const rowText = read(GUIDE).split("\n").find((line) => line.startsWith("| 3 |")) ?? "";
+    assert.deepEqual(WHOLE_LISTS.filter((name) => !rowText.includes(`\`${name}\``)), [], `${GUIDE} row 3 must name each helper.`);
   });
 
   test("row 2: api.js never throws", () => {
@@ -145,6 +162,11 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 1: a new fetch caller would differ from the known list", () => {
     assert.ok(callsFetch("export async function x() { return fetch('/a'); }"));
     assert.ok(!callsFetch("// fetch('/a') is only a comment\nexport const x = 1;"));
+  });
+
+  test("row 3: a helper that asks for one page is found", () => {
+    const broken = read(CLIENT).replace('return requestAll("/resources"', 'return request("/resources"');
+    assert.deepEqual(stopsAtOnePage(broken), ["getResources"]);
   });
 
   test("row 2: a throw in api.js is found; a word in a comment is not", () => {

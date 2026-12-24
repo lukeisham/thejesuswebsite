@@ -10,6 +10,8 @@
  * @module lib/error-handler
  */
 
+const ERRORS = require("./error-codes");
+
 /**
  * @param {import('express').Response} res
  * @param {object} errorDef  - An error definition from error-codes.js.
@@ -51,4 +53,34 @@ function sendValidationError(res, fieldName, errorDef, extra = {}) {
   return sendError(res, errorDef, { field: fieldName, ...extra });
 }
 
-module.exports = { sendError, sendValidationError };
+/**
+ * Answers a refusal that api/lib/rich-text-document.js coded with a 400 that names
+ * the field and the path inside it. The write routes of every record with a
+ * rich-text body call it first in their catch block, or the refusal becomes a
+ * general 500.
+ *
+ * @param {import('express').Response} res
+ * @param {Error & {code?: string, field?: string, path?: string, errorDef?: object}} error
+ * @returns {boolean} True when it sent the response, so the catch block stops.
+ */
+function sendRichTextError(res, error) {
+  const errorDef = {
+    [ERRORS.INVALID_RICH_TEXT_DOCUMENT.code]: ERRORS.INVALID_RICH_TEXT_DOCUMENT,
+    [ERRORS.UNSUPPORTED_RICH_TEXT_VERSION.code]: ERRORS.UNSUPPORTED_RICH_TEXT_VERSION,
+    [ERRORS.BROKEN_RICH_TEXT_REFERENCE.code]: ERRORS.BROKEN_RICH_TEXT_REFERENCE,
+  }[error.code];
+  if (!errorDef) return false;
+  const field = error.field || "body";
+  const where = error.path ? `${field}.${error.path}` : field;
+  const reason =
+    typeof error.message === "string" && error.message.startsWith(`${where}: `)
+      ? error.message.slice(where.length + 2)
+      : undefined;
+  sendValidationError(res, where, error.errorDef || errorDef, {
+    path: error.path || "",
+    ...(reason ? { reason } : {}),
+  });
+  return true;
+}
+
+module.exports = { sendError, sendValidationError, sendRichTextError };

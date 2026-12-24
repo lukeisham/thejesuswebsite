@@ -60,6 +60,32 @@ async function request(url, options = {}) {
   }
 }
 
+// The most rows one list call returns: MAX_PAGE_LIMIT in api/models/model-helpers.js.
+const LIST_PAGE_LIMIT = 100;
+
+/**
+ * Every row of a list, for a page that shows or counts the whole list. A list call
+ * without `page` stops at LIST_PAGE_LIMIT rows and does not say that more exist.
+ *
+ * @param {string} path
+ * @param {Object} [params] - Filters only: this function sets `page` and `limit`.
+ * @returns {Promise<ApiResult>} `data` is a flat array.
+ */
+async function requestAll(path, params = {}) {
+  const pageUrl = (page) => `${path}?${new URLSearchParams({ ...params, page, limit: LIST_PAGE_LIMIT })}`;
+
+  const first = await request(pageUrl(1));
+  // GET /resources answers a bare [] for a list key that it does not know.
+  if (first.error || Array.isArray(first.data)) return first;
+
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(first.data.totalPages - 1, 0) }, (_, i) => request(pageUrl(i + 2))),
+  );
+  const failed = rest.find((page) => page.error);
+  if (failed) return failed;
+  return { data: [first, ...rest].flatMap((page) => page.data.items), error: null };
+}
+
 // ─── Evidence ────────────────────────────────────────────────────────────────
 
 /**
@@ -88,7 +114,7 @@ export async function getEvidenceBySlug(slug) {
  * @returns {Promise<ApiResult>}
  */
 export async function getCollections() {
-  return request("/collections");
+  return requestAll("/collections");
 }
 
 /**
@@ -183,21 +209,19 @@ export async function search(query, type, mode) {
 // ─── Debate ───────────────────────────────────────────────────────────────────
 
 /**
- * @param {Object} [params]
- * @returns {Promise<ApiResult>}
+ * @param {Object} [params] - Filters. Every page is fetched.
+ * @returns {Promise<ApiResult>} `data` is an array.
  */
 export async function getPopularChallenges(params) {
-  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-  return request(`/popular-challenges${qs}`);
+  return requestAll("/popular-challenges", params);
 }
 
 /**
- * @param {Object} [params]
- * @returns {Promise<ApiResult>}
+ * @param {Object} [params] - Filters. Every page is fetched.
+ * @returns {Promise<ApiResult>} `data` is an array.
  */
 export async function getAcademicChallenges(params) {
-  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-  return request(`/academic-challenges${qs}`);
+  return requestAll("/academic-challenges", params);
 }
 
 /**
@@ -228,12 +252,11 @@ export async function getResponseBySlug(slug) {
 }
 
 /**
- * @param {Object} [params]
- * @returns {Promise<ApiResult>}
+ * @param {Object} [params] - Filters. Every page is fetched.
+ * @returns {Promise<ApiResult>} `data` is an array.
  */
 export async function getResponses(params) {
-  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-  return request(`/responses${qs}`);
+  return requestAll("/responses", params);
 }
 
 /**
@@ -262,7 +285,7 @@ export async function getHistoriographyBySlug(slug) {
  * @returns {Promise<ApiResult>} `data` is an array.
  */
 export async function getSites() {
-  return request("/sites");
+  return requestAll("/sites");
 }
 
 /**
@@ -326,12 +349,11 @@ export async function getNewsArticleBySlug(slug) {
 // ─── Resources ────────────────────────────────────────────────────────────────
 
 /**
- * @param {Object} [params]
- * @returns {Promise<ApiResult>}
+ * @param {Object} [params] - Filters. Every page is fetched.
+ * @returns {Promise<ApiResult>} `data` is an array.
  */
 export async function getResources(params) {
-  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
-  return request(`/resources${qs}`);
+  return requestAll("/resources", params);
 }
 
 /**

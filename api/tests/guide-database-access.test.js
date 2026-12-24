@@ -108,3 +108,33 @@ describe(`${GUIDE} row 3: an emptied field is sent as null`, () => {
     });
   });
 }
+
+// ── Row 5: bounded public lists ─────────────────────────────────
+
+const MODELS_DIR = "api/models";
+
+/** The public list reads of a model that call paginate() themselves, which has no cap on a bare call. */
+function unboundedLists(text) {
+  return [...text.matchAll(/\n( *)function (getAllPublished|getByListKey)\([\s\S]*?\n\1}/g)]
+    .filter(([body]) => /\bpaginate\(/.test(body) || !/\b(pagedOrBoundedList|paginateRecordRows)\(/.test(body))
+    .map(([, , name]) => name);
+}
+
+describe(`${GUIDE} row 5: a public list without a page is capped`, () => {
+  const models = require("fs")
+    .readdirSync(require("path").resolve(__dirname, "..", "models"))
+    .filter((name) => name.endsWith(".model.js"))
+    .map((name) => `${MODELS_DIR}/${name}`);
+
+  test("every public list read returns through the shared cap", () => {
+    const withList = models.filter((file) => /function (getAllPublished|getByListKey)\(/.test(read(file)));
+    assert.ok(withList.length >= 10, "The scan found too few public lists.");
+    const broken = withList.flatMap((file) => unboundedLists(read(file)).map((name) => `${file}: ${name}`));
+    assert.deepEqual(broken, [], `${GUIDE} row 5: return through pagedOrBoundedList().`);
+  });
+
+  test("an unbounded list is reported", () => {
+    const broken = read(`${MODELS_DIR}/essay.model.js`).replace("= pagedOrBoundedList(", "= paginate(");
+    assert.deepEqual(unboundedLists(broken), ["getAllPublished"]);
+  });
+});

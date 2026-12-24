@@ -76,12 +76,13 @@ return the body as a JSON object.
 All endpoints are GET-only public reads. Append the path to
 `https://thejesuswebsite.org/api`. All responses are JSON.
 
+A list call without `page` or `limit` returns at most 100 items as a flat
+array. For all of them, use `?page=1&limit=100` and read `totalPages`.
+
 ### Evidence
 
 - `GET /api/evidence` — List published evidence items (supports
-  `?gospel_category=event|parable|...` filter). Without `page` it returns
-  the 100 newest items. For all of them, use `?page=1&limit=100` and read
-  `totalPages`.
+  `?gospel_category=event|parable|...` filter), newest first.
 - `GET /api/evidence/:slug` — Full detail for one evidence item,
   including pictures, sources, related links, and identifiers.
   Example: `GET /api/evidence/pilate-stone`

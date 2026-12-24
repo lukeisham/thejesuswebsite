@@ -7,7 +7,7 @@
 // VALID_LIST_KEYS.
 
 const db = require('../config');
-const { MAX_PAGE_LIMIT, pickWritable, runUpdate, paginate, cachedStatement } = require('./model-helpers');
+const { MAX_PAGE_LIMIT, pickWritable, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
 const ERRORS = require('../lib/error-codes');
 
 // The five live map keys, in display order. frontend/assets/js/utils/place-table.js
@@ -141,7 +141,7 @@ const WITNESS_RECORDS_SQL = `
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array.
+ * When they are absent, returns the first MAX_PAGE_LIMIT rows as a flat array (API-8).
  */
 function getByListKey(listKey, filters = {}) {
     if (!VALID_LIST_KEYS.includes(listKey)) return [];
@@ -160,7 +160,7 @@ function getByListKey(listKey, filters = {}) {
     const countSql =
         'SELECT COUNT(*) AS total FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0';
 
-    return paginate(db, itemsSql, countSql, [listKey], { page, limit });
+    return pagedOrBoundedList(db, itemsSql, countSql, [listKey], { page, limit });
 }
 
 function getPlaces(filters = {}) {
@@ -179,7 +179,7 @@ function orderMapKeys(value) {
 }
 
 function paginateRecordRows(rows, { page, limit } = {}) {
-    if (page === undefined && limit === undefined) return rows;
+    if (page === undefined && limit === undefined) return rows.slice(0, MAX_PAGE_LIMIT);
 
     let pageNum = 1;
     if (page !== undefined) {

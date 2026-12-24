@@ -8,7 +8,7 @@ const {
   pickWritable,
   generateUniqueSlug,
   runUpdate,
-  paginate,
+  pagedOrBoundedList,
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
@@ -132,7 +132,7 @@ function getAllAdmin() {
  *
  * When `page` and `limit` are provided, returns a paginated response:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * When they are absent, returns a flat array (backward compatible).
+ * When they are absent, returns the first MAX_PAGE_LIMIT rows as a flat array (API-8).
  *
  * @param {{page?: number, limit?: number}} [filters] Optional page and limit.
  * @returns {object[]|{items: object[], total: number, page: number, limit: number, totalPages: number}}
@@ -141,7 +141,7 @@ function getAllPublished(filters = {}) {
   const { page, limit } = filters;
   const itemsSql = `SELECT ${LIST_COLUMNS} FROM context_essays ${PICTURE_JOIN} WHERE context_essays.published_draft = 1 ORDER BY context_essays.created_at DESC`;
   const countSql = `SELECT COUNT(*) AS total FROM context_essays WHERE published_draft = 1`;
-  const result = paginate(db, itemsSql, countSql, [], { page, limit });
+  const result = pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 
   if (Array.isArray(result)) return result.map(normalizeForPublic);
   return { ...result, items: result.items.map(normalizeForPublic) };

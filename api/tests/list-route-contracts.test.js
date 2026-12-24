@@ -65,9 +65,9 @@ const ROUTES = [
 ];
 
 // Every route whose model now accepts optional page/limit pagination
-// (API-8, setup/PLANS/New/api-8-bounded-responses-pagination.md). Maps mount
+// (API-8). Maps mount
 // to the exact request path exercising that opt-in — /resources only accepts
-// page/limit on its ?list_key= branch (see the model task in that plan), so
+// page/limit on its ?list_key= branch, so
 // its entry supplies a list_key alongside page/limit.
 const PAGINATION_TEST_PATHS = {
   "/evidence": "/evidence?page=1&limit=1",
@@ -392,6 +392,24 @@ describe("public GET list route contracts", () => {
       assert.equal(typeof result.body.totalPages, "number");
     });
   }
+
+  test("a list with over 100 rows is capped without a page, and complete across its pages", async () => {
+    const resourceModel = require("../models/resource.model");
+    const wikipediaModel = require("../models/wikipedia.model");
+    testDb.transaction(() => {
+      for (let n = 1; n <= 120; n += 1) {
+        resourceModel.create({ list_key: "miracles", resource_title: `Invented ${n}`, published_draft: 1 });
+        wikipediaModel.create({ slug: `invented-${n}`, wikipedia_article_title: `Invented ${n}`, wikipedia_article_url: `https://example.com/${n}`, wikipedia_article_rank_number: 5, published_draft: 1 });
+      }
+    })();
+    const app = createApp();
+    for (const [path, total] of [["/resources?list_key=miracles", 120], ["/wikipedia?", 121]]) {
+      const bare = await get(app, path);
+      assert.equal(bare.body.length, 100, path);
+      const pages = await Promise.all([1, 2].map((page) => get(app, `${path}&page=${page}&limit=100`)));
+      assert.equal(new Set(pages.flatMap((page) => page.body.items.map((item) => item.id))).size, total, path);
+    }
+  });
 
   test("/evidence?page=0: invalid page returns 400 with E-INPUT-005", async () => {
     const app = createApp();

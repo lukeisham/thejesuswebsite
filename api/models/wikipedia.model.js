@@ -5,7 +5,7 @@
 // writes the signal rows that are read here.
 
 const db = require('../config');
-const { pickWritable, generateUniqueSlug, runUpdate, paginate, cachedStatement } = require('./model-helpers');
+const { pickWritable, generateUniqueSlug, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -60,8 +60,8 @@ function attachSignals(articles) {
  * With `page` or `limit`, returns a paginated response, which
  * frontend/assets/js/wikipedia.js reads:
  *   { items: [...], total: N, page: N, limit: N, totalPages: N }
- * With neither, returns a flat array. Either way, attachSignals() runs only on
- * the returned rows.
+ * With neither, returns the first MAX_PAGE_LIMIT rows as a flat array (API-8).
+ * Either way, attachSignals() runs only on the returned rows.
  *
  * The id tie-break keeps pages stable when two rows hold one rank. The order
  * must equal getAllAdmin(), or admin/wikipedia/index.html numbers articles
@@ -73,7 +73,7 @@ function getAllPublished(filters = {}) {
         'SELECT ' + ALL_COLUMNS + ' FROM wikipedia_articles WHERE published_draft = 1 ORDER BY wikipedia_article_rank_number ASC, id ASC';
     const countSql =
         'SELECT COUNT(*) AS total FROM wikipedia_articles WHERE published_draft = 1';
-    const result = paginate(db, itemsSql, countSql, [], { page, limit });
+    const result = pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
 
     if (Array.isArray(result)) return attachSignals(result);
     return { ...result, items: attachSignals(result.items) };

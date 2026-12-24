@@ -4,7 +4,8 @@
 
 const { test, describe, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { sendError, sendValidationError } = require('../lib/error-handler');
+const { sendError, sendValidationError, sendRichTextError } = require('../lib/error-handler');
+const ERRORS = require('../lib/error-codes');
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Helpers
@@ -233,5 +234,30 @@ describe('sendValidationError', () => {
     const result = sendValidationError(res, 'field', errorDef);
 
     assert.equal(result, res);
+  });
+});
+
+describe('sendRichTextError', () => {
+  test('answers a coded refusal with a 400 that names the field and path', () => {
+    const res = makeFakeRes();
+    const error = Object.assign(new Error('essay_content.blocks[0]: unknown block'), {
+      code: ERRORS.INVALID_RICH_TEXT_DOCUMENT.code,
+      field: 'essay_content',
+      path: 'blocks[0]',
+    });
+
+    assert.equal(sendRichTextError(res, error), true);
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.jsonBody.error.context, {
+      field: 'essay_content.blocks[0]',
+      path: 'blocks[0]',
+      reason: 'unknown block',
+    });
+  });
+
+  test('leaves any other error to the caller', () => {
+    const res = makeFakeRes();
+    assert.equal(sendRichTextError(res, new Error('disk full')), false);
+    assert.equal(res.statusCode, null);
   });
 });
