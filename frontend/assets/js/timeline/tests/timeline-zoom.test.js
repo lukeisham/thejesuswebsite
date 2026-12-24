@@ -236,3 +236,37 @@ describe("timeline zoom: a re-render keeps the view", () => {
     zoom.mountZoomControls(viewport);
   });
 });
+
+// ── Parables box midway ─────────────────────────────────────────────────────
+// Sizes as the stylesheet draws them: caption strip bottom at 92, world at
+// 104, box 84px tall at 8, spine centred on 140.
+
+describe("timeline zoom: the Parables box stays midway", () => {
+  test("the gaps above and below the box are equal at each zoom", () => {
+    const page = fakeViewport();
+    const band = { offsetTop: 72, offsetHeight: 20 };
+    const parts = {
+      ".timeline-inner": page.world.inner,
+      ".timeline-parables": { offsetTop: 8, offsetHeight: 84 },
+      ".timeline-spine": { offsetTop: 140, offsetHeight: 2 },
+    };
+    page.world.querySelector = (selector) => parts[selector] ?? null;
+    page.querySelector = (selector) =>
+      selector === ".timeline-world" ? page.world : selector === ".timeline-period-band" ? band : null;
+
+    zoom.mountZoomControls(page);
+    try {
+      button("Back to start").fire("click");
+      for (const label of [null, "Zoom out", "Zoom out", "Zoom out", "Zoom out", "Zoom out", "Zoom in"]) {
+        if (label) button(label).fire("click");
+        const s = zoom.getScale();
+        const top = page.world.offsetTop + zoom.getPan().y;
+        const above = top + 8 * s - 92;
+        const below = top + 139 * s - (top + 92 * s);
+        assert.ok(Math.abs(above - below) < 0.001, `at scale ${s}: ${above} above, ${below} below`);
+      }
+    } finally {
+      zoom.mountZoomControls(viewport);
+    }
+  });
+});

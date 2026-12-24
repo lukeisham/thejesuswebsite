@@ -15,7 +15,7 @@
  */
 
 import { computePanForEra, getEraWorldBounds } from "./timeline-transform.js";
-import { setTransform, setHomeView } from "./timeline-zoom.js";
+import { setTransform, setHomeView, getStartPanY } from "./timeline-zoom.js";
 import { getPeriodLayout } from "./timeline-render.js";
 
 /**
@@ -27,7 +27,7 @@ import { getPeriodLayout } from "./timeline-render.js";
  *   if the era has no data or is unrecognised.
  */
 function eraView(eraKey) {
-  if (eraKey === "all" || eraKey === "All") return { x: 0, y: 0, scale: 1 };
+  if (eraKey === "all" || eraKey === "All") return { x: 0, y: getStartPanY(), scale: 1 };
 
   const layout = getPeriodLayout();
   const bounds = getEraWorldBounds(eraKey, layout);
@@ -51,7 +51,7 @@ function eraView(eraKey) {
     return null;
   }
 
-  return { x: pan.panX, y: pan.panY, scale: 1 };
+  return { x: pan.panX, y: pan.panY + getStartPanY(), scale: 1 };
 }
 
 /**

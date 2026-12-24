@@ -56,9 +56,13 @@ const SWALLOW_CLICK_MS = 500;
  * @param {HTMLElement} options.world - the `.diagram-world` element inside it
  * @param {HTMLElement} [options.controls] - the zoom toolbar outside the box;
  *   the keys also work while the focus is on one of its buttons
- * @param {() => {minX:number, minY:number, maxX:number, maxY:number}} [options.getContentBox]
+ * @param {(scale:number) => {minX:number, minY:number, maxX:number, maxY:number}} [options.getContentBox]
  *   the diagram's extent in world pixels; read again after every change, so
- *   new data with a wider diagram clamps against the new extent
+ *   new data with a wider diagram clamps against the new extent. It is given
+ *   the scale being clamped, for an extent that depends on it
+ * @param {() => (number|null)} [options.getZoomAnchorY] - a height, in the
+ *   units of `view.y`, that every zoom keeps still in place of the pointer or
+ *   the middle; null zooms about those
  * @param {() => {x:number, y:number, scale:number}} [options.getHomeView]
  *   the view `goHome` restores; read when needed, so a page that opens
  *   zoomed returns to its opening view
@@ -75,6 +79,7 @@ export function mountPanZoom(options) {
     controls,
     getContentBox,
     getHomeView,
+    getZoomAnchorY,
     limits,
     onChange,
     onGestureStart,
@@ -123,13 +128,20 @@ export function mountPanZoom(options) {
     height: viewport.clientHeight || 0,
   });
 
-  const contentBox = () =>
-    typeof getContentBox === "function" ? getContentBox() : null;
+  const contentBox = (scale) =>
+    typeof getContentBox === "function" ? getContentBox(scale) : null;
+
+  /** The height a zoom keeps still: the caller's anchor, else `fallback`. */
+  const zoomY = (fallback) => {
+    const anchor =
+      typeof getZoomAnchorY === "function" ? getZoomAnchorY() : null;
+    return Number.isFinite(anchor) ? anchor : fallback;
+  };
 
   /** Clamp the stored view itself, so no dead zone builds up past an edge. */
   const clamped = (next) => {
     const scaled = { ...next, scale: clampScale(next.scale, limits) };
-    return clampView(scaled, viewportSize(), contentBox());
+    return clampView(scaled, viewportSize(), contentBox(scaled.scale));
   };
 
   view = clamped(view);
@@ -200,7 +212,7 @@ export function mountPanZoom(options) {
   function zoomBy(factor) {
     const size = viewportSize();
     setView(
-      zoomAt(view, { x: size.width / 2, y: size.height / 2 }, factor, limits),
+      zoomAt(view, { x: size.width / 2, y: zoomY(size.height / 2) }, factor, limits),
     );
   }
 
@@ -293,7 +305,15 @@ export function mountPanZoom(options) {
       pointer.x = point.x;
       pointer.y = point.y;
       const next = [...pointers.values()].map((p) => ({ x: p.x, y: p.y }));
-      gestureView(pinch(previous, next, view, limits));
+      const pinched = pinch(previous, next, view, limits);
+      const anchor = zoomY(null);
+      if (anchor !== null) {
+        // The fingers still drag the diagram up and down; only the zoom part
+        // of the move is taken about the anchor.
+        const drag = (next[0].y + next[1].y - previous[0].y - previous[1].y) / 2;
+        pinched.y = anchor - (anchor - view.y) * (pinched.scale / view.scale) + drag;
+      }
+      gestureView(pinched);
       return;
     }
 
@@ -359,7 +379,8 @@ export function mountPanZoom(options) {
     if (event.ctrlKey || event.metaKey) {
       // Ctrl/Cmd wheel, and the trackpad pinch a browser reports as one.
       event.preventDefault();
-      const next = zoomAt(view, pointOf(event), Math.exp(-deltaY * 0.01), limits);
+      const point = pointOf(event);
+      const next = zoomAt(view, { x: point.x, y: zoomY(point.y) }, Math.exp(-deltaY * 0.01), limits);
       setView(next);
       return;
     }

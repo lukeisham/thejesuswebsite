@@ -7,7 +7,7 @@ A reader drags, pinches and keys the timeline, arbor and map diagrams the same w
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | Pointer, wheel and keyboard actions on a diagram box | `user action` | Visitor |
-| Content box, home view and scale limits | `export` | Timeline, Arbor, Maps |
+| Content box, home view, scale limits and an optional zoom anchor height | `export` | Timeline, Arbor, Maps |
 | `controls`, the zoom toolbar of the page footer | `element` | Timeline, Arbor, Maps |
 
 ## 2. Exposes

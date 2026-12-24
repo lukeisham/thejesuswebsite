@@ -19,6 +19,11 @@
  * the middle of the view stays on the diagram while the start view (pan
  * 0, 0, scale 1, under the era heading band) is never clamped away.
  *
+ * A zoom keeps the bottom of the period caption strip still, and the start
+ * view is lowered until the Parables box is midway between that strip and the
+ * spine. The two together keep the box midway at every zoom, until the reader
+ * drags up or down (timeline.md row 25).
+ *
  * The home view is where Back to start, `0` and `Home` go: the start view,
  * unless timeline-nav.js names another with `setHomeView` for an era page.
  *
@@ -43,15 +48,17 @@ export const SCALE_MAX = 3.0;
 /** One button press zooms by this factor, about the middle of the view. */
 const ZOOM_FACTOR = 1.25;
 
-/** The start of the timeline at scale 1. */
+/** The start of the timeline at scale 1, before `getStartPanY` lowers it. */
 const START_VIEW = { x: 0, y: 0, scale: 1 };
 
 let controller = null;
 let viewportEl = null;
 let worldEl = null;
 let view = { ...START_VIEW };
+/** True once `view` was set on a box with a size, so a render keeps it. */
+let placed = false;
 /** @type {() => ({x:number, y:number, scale:number}|null)} */
-let homeView = () => ({ ...START_VIEW });
+let homeView = () => startView();
 
 /** @type {Array<(transform:{panX:number, panY:number, scale:number}) => void>} */
 const transformListeners = [];
@@ -97,10 +104,44 @@ export function onGestureStart(listener) {
 }
 
 /**
+ * The bottom of the period caption strip, in the units of the pan's y.
+ * Null before a render has drawn the strip.
+ */
+function getZoomAnchorY() {
+  const band = viewportEl?.querySelector(".timeline-period-band");
+  if (!band || !worldEl) return null;
+  return band.offsetTop + band.offsetHeight - worldEl.offsetTop;
+}
+
+/**
+ * The pan's y at the start view: it puts the Parables box midway between the
+ * caption strip and the spine. 0 before a render has drawn all three.
+ *
+ * @returns {number} screen pixels at scale 1
+ */
+export function getStartPanY() {
+  const anchor = getZoomAnchorY();
+  const box = worldEl?.querySelector(".timeline-parables");
+  const spine = worldEl?.querySelector(".timeline-spine");
+  if (anchor === null || !box || !spine) return 0;
+  // The spine is centred on its `top` by a transform, which offsetTop ignores.
+  const gapBelow = spine.offsetTop - spine.offsetHeight / 2 - box.offsetTop - box.offsetHeight;
+  const gapAbove = box.offsetTop - anchor;
+  // The box and the spine move together, so only the gap above grows.
+  return gapBelow - gapAbove;
+}
+
+function startView() {
+  return { ...START_VIEW, y: getStartPanY() };
+}
+
+/**
  * The diagram's extent in world pixels, for the controller's clamp. Read
  * from the drawn inner element, so a wider dense period widens the box.
+ *
+ * @param {number} scale - the scale being clamped
  */
-function getContentBox() {
+function getContentBox(scale) {
   const inner = worldEl && worldEl.querySelector(".timeline-inner");
   const width = inner ? inner.offsetWidth || 0 : 0;
   const top = worldEl ? worldEl.offsetTop || 0 : 0;
@@ -110,7 +151,9 @@ function getContentBox() {
     minX: -left,
     minY: -top,
     maxX: width - left,
-    maxY: height - top,
+    // Zoomed out, a view anchored under the headings has its middle far below
+    // the world; a shorter box would push the diagram back down.
+    maxY: Math.max(height - top, (height / 2 - (getZoomAnchorY() ?? 0)) / scale),
   };
 }
 
@@ -206,13 +249,14 @@ export function mountZoomControls(viewport) {
     console.warn("timeline-zoom: no #diagram-controls-slot for the zoom controls");
   }
 
-  const keptView = { ...view };
+  const keptView = placed ? { ...view } : null;
   controller = mountPanZoom({
     viewport,
     world,
     controls,
     getContentBox,
-    getHomeView: () => homeView(),
+    getHomeView: () => homeView() ?? startView(),
+    getZoomAnchorY,
     limits: { minScale: SCALE_MIN, maxScale: SCALE_MAX },
     onChange: handleChange,
     onGestureStart: () => {
@@ -220,7 +264,8 @@ export function mountZoomControls(viewport) {
     },
   });
   // Mounting applies the home view; put the reader back where they were.
-  controller.setView(keptView);
+  if (keptView) controller.setView(keptView);
+  placed = viewport.clientHeight > 0;
 }
 
 /**
