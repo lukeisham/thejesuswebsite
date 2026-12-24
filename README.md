@@ -55,15 +55,8 @@ Email **luke@balacalvapc.org** to ask about becoming an editor, or about the arc
 
 ---
 
-## 5. Similar sites
+## 5. Image prompting
 
-Other sites that gather or discuss evidence about Jesus. Listing a site does not endorse all that it says.
+The [image prompt guides](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html) show how to write prompts for an image tool in the site's two picture styles: a timeless folk-story style and a 1990s hand-drawn style. Their source is in [docs/image-prompts/](docs/image-prompts/).
 
-| Site | What it offers |
-| :-- | :-- |
-| [Early Christian Writings](https://www.earlychristianwritings.com/) | Early Christian texts in date order, in and outside the New Testament |
-| [Internet Ancient History Sourcebook](https://sourcebooks.web.fordham.edu/ancient/asbook11.asp) | Ancient sources on Christian origins, from Fordham University |
-| [Biblical Archaeology Society](https://www.biblicalarchaeology.org/) | Articles on archaeology and the Bible |
-| [OpenBible.info Bible Geocoding](https://www.openbible.info/geo/) | Where the places named in the Bible are. Data on [GitHub](https://github.com/openbibleinfo/Bible-Geocoding-Data) |
-| [Bethinking](https://www.bethinking.org/jesus) | Christian articles and talks on questions about Jesus |
-| [Centre for Public Christianity](https://publicchristianity.org/) | Australian articles and videos, including on the historical Jesus |
+Pictures do not have to be made with an image tool. Public-domain or openly licensed artwork and photographs, such as those on [Wikimedia Commons](https://commons.wikimedia.org/) or in museum open-access collections, can be used too. Check the licence of each one, and give its source in the caption.
