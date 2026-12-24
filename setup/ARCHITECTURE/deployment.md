@@ -22,6 +22,8 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | `modules.json`, which the module map reads from `main` each time someone opens it | `snapshot` | `setup/ARCHITECTURE/modules.json`, through `https://raw.githubusercontent.com` |
 | Replies from `gh`, the repository's settings on GitHub | `service` | GitHub, read by `api/scripts/check-github-settings.js` when a person runs it |
 | `run_started_at` of the last successful `deploy.yml` run | `service` | GitHub, read by the `Ping IndexNow` step with `gh api` |
+| `--db`, the database whose structure `api/scripts/check-schema.js` checks | `user action` | A person who runs the command, on the VPS or the local copy |
+| `DB_PATH`, the database that `api/scripts/check-schema.js` checks without `--db` | `snapshot` | Process environment |
 | `API_PORT` and `PROXY_PORT` | `user action` | A person who runs `dev-proxy.js` on the local copy |
 | `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY_PATH` | `user action` | A person who runs `scripts/sync-vector-sidecar.sh`, from the shell or `.env` |
 
@@ -39,6 +41,8 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
 | `api/server.js` | `service` | API wiring |
+| `KNOWN_DRIFT`, `schemaDrift` | `export` | Database |
+| `database/schema.sql` | `service` | Database |
 | `db` | `export` | Configuration |
 | `ERRORS`, `sendError` | `export` | Server core |
 | `gh` | `service` | Outside (GitHub's command line tool and API) |
@@ -95,5 +99,6 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | 36 | `api/scripts/combine-css.js` joins each unbroken run of stylesheet links into one file in `/assets/css/bundle/`, named by its content, on the VPS only. A print link or another tag ends a run. A joined file is never deleted. Why: each link delays the first paint, a run keeps the cascade order, and a cached page still needs its file. `api/tests/guide-deployment.test.js` | `deploy.sh`, every page and template in `frontend/` | A page shows with rules in the wrong order, or a cached page loses its styles |
 | 37 | After the purge, `api/scripts/indexnow-ping.js` sends IndexNow every page of the live sitemap whose `<lastmod>` is on or after the day the last successful `deploy.yml` run started. IndexNow checks the key it sends against `frontend/a24d17dfe29b9111d9332981dc0ae8da.txt` at the site root, so the two always match (D-220). Why: an admin publish rewrites the live sitemap between deploys, so a sitemap read just before the deploy would miss those edits. `api/tests/guide-deployment.test.js` | IndexNow, `frontend/a24d17dfe29b9111d9332981dc0ae8da.txt`, `api/scripts/generate-sitemap.js` | Every ping is refused with 403, or a page is never sent because its `<lastmod>` is wrong |
 | 38 | `.github/workflows/publish-mcp-listing.yml` publishes `mcp-server/server.json` to the MCP Registry only when started by hand, signs in with `login github-oidc` and no secret, and runs the `mcp-publisher` release pinned by `MCP_PUBLISHER_VERSION` and checked against `MCP_PUBLISHER_SHA256` | The MCP Registry, GitHub Actions | A push publishes a half-edited listing, or a changed download runs with the workflow's registry sign-in |
+| 39 | `deploy.sh` runs each migration with `sqlite3 -bail`, and ends by running `api/scripts/check-schema.js` on the database. A difference prints a warning and never fails the deploy | Database | A failed migration runs its later statements, or a drifted structure goes unseen |
 
 Rows 3, 4 (order inside `deploy.sh` and the step order in the workflow), 5, 8 and 12 are enforced by `api/tests/guide-deployment.test.js` (TEST-10). Rows 10 (the `claude/**` promotion, and that both test steps run before `Push main`) and 11 (the skill names both scripts and the folder) are enforced by the same file. Rows 15, 16 and 37 are enforced by the same file. Rows 18 to 22 and 35 pin the `Cache-Control` of each nginx location and the upload body-size limit, and rows 23 to 25, 28 and 29 are enforced by the same file. `api/scripts/check-live-headers.js` reads rows 18 to 22 from the live site after each deploy. `node api/scripts/check-github-settings.js`, run by hand, compares GitHub with rows 17, 30, 31 and 33. No test reads GitHub's settings. The other rows are not enforced.

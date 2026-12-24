@@ -820,3 +820,26 @@ describe(`${GUIDE} row 38: the MCP listing workflow`, () => {
     assert.deepEqual(publishWorkflowBreaks(text), ["on: holds more than workflow_dispatch"]);
   });
 });
+
+// ── Row 39: migrations stop at the first error, and the structure is checked ──
+
+/** Each way deploy.sh breaks row 39, as a message; empty when it holds. */
+const migrationSafetyBreaks = (text) => {
+  const code = withoutHashComments(text);
+  return [
+    !/sqlite3 -bail "\$DB_FILE" < "\$migration"/.test(code) && "a migration runs without -bail",
+    !/check-schema\.js" --db "\$DB_FILE" \|\|\s*echo/.test(code) && "the structure check is missing, or can fail the deploy",
+  ].filter(Boolean);
+};
+
+describe(`${GUIDE} row 39: safe migrations`, () => {
+  test(`${DEPLOY_SH} stops a failed migration and checks the structure`, () => {
+    const breaks = migrationSafetyBreaks(read(DEPLOY_SH));
+    assert.deepEqual(breaks, [], `${DEPLOY_SH}: ${breaks.join("; ")}. Rule: ${GUIDE}, row 39.`);
+  });
+
+  test("a deploy without -bail or without the check is reported", () => {
+    const text = read(DEPLOY_SH).replace("sqlite3 -bail", "sqlite3").replace('check-schema.js" --db', 'other.js" --db');
+    assert.equal(migrationSafetyBreaks(text).length, 2);
+  });
+});

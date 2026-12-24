@@ -92,11 +92,11 @@ echo "[deploy] Reminder: ensure .env has RP_ID, ORIGIN, NODE_ENV, and SETUP_TOKE
 # that pre-date this system).
 sqlite3 "$DB_FILE" "CREATE TABLE IF NOT EXISTS schema_migrations (filename TEXT PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP);"
 
-# Apply migration files in sorted order, skipping 001_* (duplicate of schema.sql).
+# Apply migration files in sorted order, skipping 001_* (a whole schema).
 if [ -d "$MIGRATIONS_DIR" ]; then
   for migration in $(ls "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort); do
     fname=$(basename "$migration")
-    # Skip 001_ — it is a byte-identical copy of schema.sql, not a migration.
+    # Skip 001_ — it creates whole tables that schema.sql owns; it is not a migration.
     # Skip 005_ — hero_image columns are already in the canonical schema.sql.
     [[ "$fname" == 001_* ]] && continue
     [[ "$fname" == 005_* ]] && continue
@@ -117,7 +117,9 @@ if [ -d "$MIGRATIONS_DIR" ]; then
     fi
 
     echo "[deploy] Applying migration: $fname"
-    sqlite3 "$DB_FILE" < "$migration"
+    # -bail: no statement after a failed one runs, and set -e then stops the
+    # deploy before the file is recorded.
+    sqlite3 -bail "$DB_FILE" < "$migration"
     sqlite3 "$DB_FILE" "INSERT INTO schema_migrations(filename) VALUES ('$fname');"
   done
 else
@@ -252,5 +254,12 @@ if command -v nginx >/dev/null 2>&1; then
 else
   echo "[deploy] nginx not found on PATH — skipping reload."
 fi
+
+# ---- 8. Compare the database structure with schema.sql -----------------------
+# Last, so that its lines end the deploy log. Only a warning: by now the site is
+# built, and a failed job would skip the cache purge.
+echo "[deploy] Checking the database structure..."
+node "$API_DIR/scripts/check-schema.js" --db "$DB_FILE" ||
+  echo "[deploy] WARNING: the database structure check did not pass. Read the lines above."
 
 echo "[deploy] Done."

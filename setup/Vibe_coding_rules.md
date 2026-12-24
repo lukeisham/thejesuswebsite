@@ -824,7 +824,7 @@ named here. Syntax of JavaScript, Python, shell, JSON and `database/schema.sql` 
 | MIG-1 | `nomenclature` | none | none |
 | MIG-2 | `hand` | none | none |
 | MIG-3 | `unit` | none | none |
-| MIG-4 | `drift` | none | none |
+| MIG-4 | `drift` | `guide-database.test.js` | fail |
 | MIG-5 | `hand` | none | none |
 | MIG-6 | `hand` | none | none |
 | MIG-7 | `hand` | none | none |

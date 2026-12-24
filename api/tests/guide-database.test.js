@@ -1,15 +1,18 @@
 // Guide test for setup/ARCHITECTURE/database.md ("Cross-module behaviour").
 //
-// This file does not test behaviour. It reads source files as text and fails
-// when code breaks a rule that the guide states. Each check is a pure function
-// of the file texts, so the "each scan can fail" block can feed it a broken copy.
+// Fails when code breaks a rule that the guide states. Most checks read source
+// files as text. Rows 1, 3 and 11 run the SQL in memory, because a text scan
+// cannot tell what a database holds after it. Each check takes its input as an
+// argument or a change, so that a test can prove that it fails.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./helpers/page-contract");
 const { createSchemaDb, createTestDb } = require("./helpers/db");
 const { execFileSync } = require("child_process");
-const { statSync } = require("fs");
+const { statSync, readdirSync } = require("fs");
+const Database = require("better-sqlite3");
+const { KNOWN_DRIFT, schemaDrift } = require("../lib/schema-shape");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
@@ -253,6 +256,58 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
     });
     test("a repeated number is rejected", () => {
       assert.deepEqual(repeated(["010_a.sql", "010_b.sql"]), ["010"]);
+    });
+  });
+}
+
+// ── Row 11: the migrations and schema.sql give the same structure ───────────
+{
+  const BASELINE_SCHEMA = "api/tests/fixtures/baseline-schema.sql";
+  const MIGRATIONS = "database/migrations";
+  // Every file on disk, so that a migration is checked before its first commit.
+  const upgrades = () =>
+    readdirSync(path.join(REPO, MIGRATIONS))
+      .filter((file) => file.endsWith(".sql") && !/^00[15]_/.test(file))
+      .sort()
+      .map((file) => `${MIGRATIONS}/${file}`);
+
+  // The sqlite3 CLI in deploy.sh leaves foreign keys off, and reads dot commands.
+  function upgradedDb(extra = "") {
+    const db = new Database(":memory:");
+    db.pragma("foreign_keys = OFF");
+    db.exec(read(BASELINE_SCHEMA));
+    for (const file of upgrades()) {
+      try {
+        db.exec(read(file).replace(/^\..*$/gm, ""));
+      } catch (error) {
+        throw new Error(`${file} does not apply: ${error.message}. Rule: ${GUIDE}, row 11.`);
+      }
+    }
+    db.exec(extra);
+    return db;
+  }
+
+  /** The parts that differ between an upgraded database and a new one. */
+  const drift = (upgraded) => schemaDrift(upgraded, createSchemaDb()).map((found) => found.part);
+
+  describe(`${GUIDE} row 11: an upgraded database has the structure of a new one`, () => {
+    test("the migrations and schema.sql agree, except for the known differences", () => {
+      assert.ok(upgrades().length > 0, "No migration found.");
+      assert.deepEqual(
+        drift(upgradedDb()),
+        KNOWN_DRIFT,
+        `${SCHEMA} and ${MIGRATIONS}/ differ. Change both in the same commit (MIG-4). Rule: ${GUIDE}, row 11.`,
+      );
+    });
+
+    test("a change that only one side holds is reported", () => {
+      const only = (sql) => drift(upgradedDb(sql)).filter((part) => !KNOWN_DRIFT.includes(part));
+      assert.deepEqual(only("ALTER TABLE maps ADD COLUMN invented TEXT"), ["maps column invented"]);
+      assert.deepEqual(only("DROP INDEX idx_analytics_page"), ["index idx_analytics_page"]);
+      assert.deepEqual(only("DROP TRIGGER evidence_updated_at"), ["trigger evidence_updated_at"]);
+      assert.deepEqual(only("CREATE TABLE loose (n INTEGER CHECK (n IN (1, 2)))"), [
+        "loose checks", "loose column n", "loose foreign keys", "loose unique keys", "table loose",
+      ]);
     });
   });
 }

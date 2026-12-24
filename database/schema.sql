@@ -3,6 +3,19 @@
 -- api/tests/helpers/db.js builds each test database from it. A migration that
 -- changes the structure changes this file in the same commit (MIG-4).
 -- api/config.js turns foreign keys on for every connection (SQL-8).
+--
+-- To change the structure:
+--   1. Add the next numbered file in database/migrations/.
+--   2. Make the same change here. A new database runs no migration, so add here
+--      each row and each changed value that the migration writes, too.
+--   3. Add a new table to the Exposes list in setup/ARCHITECTURE/database.md.
+--   4. Run `npm test` in api/. guide-database.test.js compares the two routes.
+--   5. After the deploy, run `node api/scripts/check-schema.js` on the server.
+--
+-- A new table keeps its indexes and triggers beside it, as the sites and
+-- witnesses tables do. The indexes of the older tables are under INDEXES, after
+-- COLLECTIONS JUNCTION. The full text search triggers come last among the
+-- triggers, and the seed rows that use them come after.
 
 -- =====================
 -- MAIN TABLES
@@ -673,7 +686,7 @@ CREATE TABLE schema_migrations (
 );
 
 -- =====================
--- INDEXES
+-- SOURCE, LINK AND IDENTIFIER JUNCTIONS
 -- =====================
 
 -- Bibliography junctions (all point to mla_sources)
