@@ -2,13 +2,12 @@
  * Draws the public diagram's column sub-headings in the arbor editor, so that
  * the admin can place a card in the right column. arbor-nodes.js calls
  * window.AdminArborSubheadings.render() each time it redraws the cards; this
- * module script must be on admin/diagrams/arbor.html. It stays outside
- * admin-arbor/, whose files are all classic scripts.
+ * module script must be on admin/diagrams/arbor.html, after
+ * cluster-logic-bridge/edge-path-bridge.js, which publishes the column
+ * positions. It stays outside admin-arbor/, whose files are all classic scripts.
  *
  * @module admin-arbor-subheadings
  */
-
-import { subheadingColumns } from "/assets/js/arbor/arbor-subheadings.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const LINE_HEIGHT = 22;
@@ -31,7 +30,7 @@ function lines(text) {
 function render(group, nodes) {
   for (const old of group.querySelectorAll(".admin-arbor-subheading")) old.remove();
   for (const node of nodes) {
-    for (const { text, x, y, width } of subheadingColumns(node.slug, node.arbor_x, node.arbor_y)) {
+    for (const { text, x, y, width } of window.AdminArborSubheadingColumns(node.slug, node.arbor_x, node.arbor_y)) {
       const label = document.createElementNS(SVG_NS, "text");
       label.setAttribute("class", "admin-arbor-subheading");
       lines(text).forEach((line, index) => {
