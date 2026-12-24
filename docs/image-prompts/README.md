@@ -10,7 +10,7 @@ Read the guides as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guid
 | :-- | :-- | :-- | :-- |
 | Mosaic | Opus Vermiculatum wall mosaic | The pictures on the front page and the About page | Prompt not kept |
 | [Parables](parables.md) | Flat folk art, with one story told in three moments | Parables | The lost coin |
-| [People](people.md) | Not chosen yet | Pictures of the people in the Gospels | None yet |
+| [People](people.md) | Painted history-book plate in gouache | Pictures of the people in the Gospels | Mary |
 
 ## 2. How a picture is made
 

@@ -4,23 +4,27 @@ This guide lets an AI write prompts for pictures of the people in the Gospels, a
 
 ## 1. Sample prompt
 
-No picture of this type exists yet. The look is still open.
+Mary, for Luke 1:27. The place comes from Luke 1:26.
+
+```text
+Historical illustration painted in gouache on board, in the manner of a mid-twentieth-century military and history book plate of a young Galilean woman: she is slight, with olive-brown skin, dark hair mostly covered by an undyed wool head covering, a long indigo tunic and an ochre sash, walking up a stony path into a courtyard and pausing with a calm, attentive face, with a clay water jar steadied on her hip. The courtyard of a modest stone house in a Galilean hill village, with a woven basket and a wooden spindle on a low bench beside the door, and terraced hills with olive trees beyond. Full figures, seen from slightly below eye level, main figure placed left of centre, wide 16:9 frame. The distance is painted small and hazy. Faces are individual and lifelike, with quiet dignity and honest feeling. Fine, exact brushwork on faces, hands, weave, leather and stone, with looser, softer paint in the distance, and no drawn outlines. Sun-bleached ochre, sandy stone, olive green and deep brown, with accents of indigo and rust red. Strong directional light with crisp shadows and warm reflected light, from a low morning sun on the right. Grounded and documentary, like a real moment observed. No halos, no text, no lettering, no border, no watermark, no medieval or European clothing, no glossy digital or fantasy look.
+```
 
 ## 2. Style lock
 
-These words are the look. While any row says NOT SET, the look is open. When no row says NOT SET, the look is locked, and every prompt repeats these words exactly.
+These words are the look. The look is locked while no slot says NOT SET, and every prompt repeats these words exactly. The place, the action and the time of day are not part of the lock. They change with the passage (section 5.1).
 
 | Slot | Fixed words |
 | :-- | :-- |
-| MEDIUM | NOT SET |
-| LINE | NOT SET |
-| COLOURS | NOT SET |
-| LIGHT | NOT SET |
-| FACES | NOT SET |
-| FRAMING | NOT SET |
-| BACKGROUND | NOT SET |
-| MOOD | NOT SET |
-| LEAVE OUT | NOT SET |
+| MEDIUM | Historical illustration painted in gouache on board, in the manner of a mid-twentieth-century military and history book plate |
+| LINE | Fine, exact brushwork on faces, hands, weave, leather and stone, with looser, softer paint in the distance, and no drawn outlines |
+| COLOURS | Sun-bleached ochre, sandy stone, olive green and deep brown, with accents of indigo and rust red |
+| LIGHT | Strong directional light with crisp shadows and warm reflected light |
+| FACES | Faces are individual and lifelike, with quiet dignity and honest feeling |
+| FRAMING | Full figures, seen from slightly below eye level, main figure placed left of centre, wide 16:9 frame |
+| BACKGROUND | The distance is painted small and hazy |
+| MOOD | Grounded and documentary, like a real moment observed |
+| LEAVE OUT | No halos, no text, no lettering, no border, no watermark, no medieval or European clothing, no glossy digital or fantasy look |
 
 | Reference | Value |
 | :-- | :-- |
@@ -51,23 +55,37 @@ The aim is to find words that give the same look for any person.
 
 1. Copy each slot from section 2 word for word. Do not improve, shorten or reorder the words.
 2. If the person is in section 8, copy that description word for word.
-3. Fill the PERSON, ACTION and OBJECTS slots from the passage.
+3. Fill the PERSON, ACTION, OBJECTS, PLACE and TIME slots from the passage, as section 5.1 says.
 4. Reply in this format, and add nothing else.
 
 | Part | Content |
 | :-- | :-- |
 | Prompt | The finished prompt in one code block, ready to copy |
-| Attach | The master picture and the image tool from section 2, with the line "Match the style of the attached picture, not its content." |
+| Attach | The master picture and the image tool from section 2, with the line "Match the style of the attached picture, not its content." Leave this part out while they say NOT SET |
 | From the passage | The details that the passage states |
 | Added | The details that you made up, such as age, face and clothes |
 | New person | If the person is not in section 8, a row for that table, to save if the picture is kept |
+
+### 5.1 Place and action from the passage
+
+Each picture has its own place and action. Do not reuse the setting of an earlier prompt or of the sample.
+
+1. Read the verse for clues to the place, the action, the time, the weather and the objects.
+2. If the verse gives no clue, read the verses around it, then the same event in the other Gospels.
+3. If there is still no clue, choose a place that fits the person's work and life. List it under "Added".
+
+| Slot | Look for | Example |
+| :-- | :-- | :-- |
+| PLACE | A named town, a building, a road, water, a hill, indoors or outdoors | A fishing boat on the lake |
+| ACTION | The verbs of the passage, shown at one clear moment | Hauling in a full net |
+| TIME | Time of day, season, weather, a feast | Grey light before dawn |
 
 ## 6. Prompt template
 
 Replace each part in square brackets. Keep the order and all other words.
 
 ```text
-[MEDIUM] of [PERSON: AGE, BUILD, SKIN, HAIR, CLOTHES], [ACTION], with [ONE TO THREE OBJECTS FROM THE PASSAGE]. [FRAMING]. [BACKGROUND]. [FACES]. [LINE]. [COLOURS]. [LIGHT]. [MOOD]. [LEAVE OUT].
+[MEDIUM] of [PERSON: AGE, BUILD, SKIN, HAIR, CLOTHES], [ACTION], with [ONE TO THREE OBJECTS]. [PLACE]. [FRAMING]. [BACKGROUND]. [FACES]. [LINE]. [COLOURS]. [LIGHT], [TIME, WEATHER AND LIGHT SOURCE]. [MOOD]. [LEAVE OUT].
 ```
 
 ## 7. Rules for each person
@@ -95,7 +113,7 @@ These words are the same in every prompt, so that a person looks the same in eve
 ## 9. Checks on a picture
 
 1. Beside the master picture, it looks like the same artist made both.
-2. The crop, the size of the head and the background match the master picture.
+2. The crop and the size of the head match the master picture. The place and the action match the passage.
 3. The person matches the passage and section 8.
 4. It has no text, letters or watermark.
 
