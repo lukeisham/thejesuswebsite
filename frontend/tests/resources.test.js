@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildRenderPlan, resourceVerseHTML } from "../assets/js/resources.js";
 
-test("manuscripts is no longer a generic list key and the other 15 remain", () => {
+test("manuscripts is no longer a generic list key and the other 16 remain", () => {
   const source = readFileSync(
     new URL("../assets/js/resources.js", import.meta.url),
     "utf8",
   );
   const keysBlock = source.match(/const VALID_LIST_KEYS = \[([\s\S]*?)\];/)[1];
   const keys = [...keysBlock.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(keys.length, 15);
+  assert.equal(keys.length, 16);
   assert.ok(!keys.includes("manuscripts"));
   assert.ok(keys.includes("parables"));
   assert.ok(keys.includes("sources"));

@@ -27,7 +27,7 @@
   if (!main) return;
 
   const VALID_LIST_KEYS = [
-    "sermons-and-sayings", "parables", "objects", "people", "sites",
+    "sermons-and-sayings", "parables", "objects", "people", "spiritual-entities", "sites",
     "ot-verses", "ot-predictions", "internal-witnesses", "external-witnesses", "places",
     "world-events", "miracles", "events", "apologetics", "manuscripts", "sources",
   ];
@@ -37,6 +37,7 @@
     "parables": "Parables",
     "objects": "Objects",
     "people": "People",
+    "spiritual-entities": "Spiritual Entities",
     "sites": "Sites",
     "ot-verses": "OT Verses",
     "ot-predictions": "OT Predictions",

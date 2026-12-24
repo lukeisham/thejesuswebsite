@@ -16,6 +16,7 @@ const AdminResourcesPen = window.AdminResourcesPen;
     "parables": "Parables",
     "objects": "Objects",
     "people": "People",
+    "spiritual-entities": "Spiritual Entities",
     "sites": "Sites",
     "ot-verses": "OT Verses",
     "ot-predictions": "OT Predictions",

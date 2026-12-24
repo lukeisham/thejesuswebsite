@@ -300,3 +300,40 @@ describe("coded rich-text errors surface as 400s naming the field", () => {
     assert.equal(result.status, 401);
   });
 });
+
+describe("evidence Trinity and God fields", () => {
+  const save = (method, reqPath, body) =>
+    request(createApp(), { method, path: reqPath, body, headers: { cookie: authCookie() } });
+
+  test("a person of the Trinity turns God on, and God cannot be turned off under it", async () => {
+    const created = await save("POST", "/evidence", { title: "Deity", slug: "deity", trinity_person: "son" });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.is_god, 1);
+
+    const kept = await save("PUT", `/evidence/${created.body.id}`, { is_god: 0 });
+    assert.equal(kept.body.is_god, 1);
+
+    const cleared = await save("PUT", `/evidence/${created.body.id}`, { trinity_person: null, is_god: 0 });
+    assert.equal(cleared.body.trinity_person, null);
+    assert.equal(cleared.body.is_god, 0);
+  });
+
+  test("a value outside the two fields gets a 400 that names the field", async () => {
+    for (const [field, value] of [["trinity_person", "angel"], ["is_god", "yes"]]) {
+      const res = await save("POST", "/evidence", { title: "Bad deity", slug: "bad-deity", [field]: value });
+      assert.equal(res.status, 400);
+      assert.equal(res.body.error.context.field, field);
+    }
+  });
+
+  test("a Spiritual Entities record saves and joins its list", async () => {
+    const created = await save("POST", "/evidence", {
+      title: "A being",
+      slug: "a-being",
+      gospel_category: "spiritual-entities",
+      resource_list_keys: ["spiritual-entities"],
+    });
+    assert.equal(created.status, 201);
+    assert.deepEqual(created.body.resource_list_keys, ["spiritual-entities"]);
+  });
+});

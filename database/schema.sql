@@ -40,7 +40,14 @@ CREATE TABLE evidence (
     thumbnail_path      TEXT,
 
     -- Categorization
-    gospel_category     TEXT CHECK (gospel_category IN ('theme', 'events', 'parables', 'sayings-and-sermons', 'people', 'objects', 'places', 'miracles', 'ot-predictions')),
+    gospel_category     TEXT CHECK (gospel_category IN ('theme', 'events', 'parables', 'sayings-and-sermons', 'people', 'objects', 'places', 'miracles', 'ot-predictions', 'spiritual-entities')),
+
+    -- api/models/evidence.model.js sets is_god whenever trinity_person is set,
+    -- and the second CHECK of is_god refuses a row that breaks the pair. It sits
+    -- on the column, so that DROP COLUMN is_god takes it too.
+    trinity_person      TEXT CHECK (trinity_person IN ('father', 'son', 'holy-spirit')),
+    is_god              INTEGER NOT NULL DEFAULT 0 CHECK (is_god IN (0, 1))
+                                                   CHECK (trinity_person IS NULL OR is_god = 1),
 
     timeline_era        TEXT CHECK (timeline_era IN ('PreIncarnation', 'OldTestament', 'EarlyLife', 'Life', 'GalileeMinistry', 'JudeanMinistry', 'PassionWeek', 'Post-Passion')),
 
@@ -382,7 +389,7 @@ CREATE TABLE resources (
                              'sermons-and-sayings', 'parables', 'objects', 'people', 'sites',
                              'ot-verses', 'ot-predictions', 'internal-witnesses', 'external-witnesses', 'places',
                              'world-events', 'miracles', 'events', 'apologetics',
-                             'manuscripts', 'sources'
+                             'manuscripts', 'sources', 'spiritual-entities'
                          )),
     resource_title       TEXT NOT NULL,
     resource_url         TEXT,

@@ -389,7 +389,9 @@
         "frontend/assets/css/pages/evidence/evidence-list.css",
         "frontend/evidence/[slug].html",
         "frontend/evidence/index.html",
-        "admin/assets/js/admin-timeline-taxonomy.js"
+        "admin/assets/js/admin-timeline-taxonomy.js",
+        "admin/assets/js/admin-trinity-field.js",
+        "admin/assets/css/admin-components/trinity-field.css"
       ]
     },
     {
@@ -494,6 +496,7 @@
         "admin/resources/sermons-and-sayings.html",
         "admin/resources/sites.html",
         "admin/resources/sources.html",
+        "admin/resources/spiritual-entities.html",
         "admin/resources/world-events.html",
         "admin/identifiers/",
         "admin/assets/css/admin-components/resources-list.css",
@@ -518,6 +521,7 @@
         "frontend/resources/people.html",
         "frontend/resources/places.html",
         "frontend/resources/sermons-and-sayings.html",
+        "frontend/resources/spiritual-entities.html",
         "frontend/resources/sites.html",
         "frontend/resources/sources.html",
         "frontend/resources/world-events.html",

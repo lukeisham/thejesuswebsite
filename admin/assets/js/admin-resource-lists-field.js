@@ -17,6 +17,7 @@ const LIST_LABELS = {
   "parables": "Parables",
   "objects": "Objects",
   "people": "People",
+  "spiritual-entities": "Spiritual Entities",
   "ot-verses": "OT Verses",
   "ot-predictions": "OT Predictions",
   "world-events": "World Events",

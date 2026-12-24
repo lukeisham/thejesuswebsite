@@ -32,6 +32,7 @@
         <script defer src="../assets/js/admin-shortcode-help.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
+        <script type="module" src="../assets/js/admin-trinity-field.js"></script>
     </head>
     <body>
         <h1 class="sr-only" id="static-title">Edit Evidence</h1>
@@ -237,6 +238,7 @@
                             { v: "places", l: "Places" },
                             { v: "miracles", l: "Miracles" },
                             { v: "ot-predictions", l: "Old Testament Predictions" },
+                            { v: "spiritual-entities", l: "Spiritual Entities" },
                         ];
                         AdminFormBuilder.addSelectField(classCard, {
                             id: "ev-gospel-cat",
@@ -281,6 +283,13 @@
                             "resource-lists-field",
                         );
                         listsField.show(data.resource_list_keys);
+                        var trinityField = document.createElement("trinity-field");
+                        trinityField.show(
+                            data,
+                            classCard.querySelector("#ev-gospel-cat"),
+                            listsField,
+                        );
+                        rightCol.appendChild(trinityField);
                         rightCol.appendChild(listsField);
 
                         var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
@@ -560,6 +569,7 @@
                                 mla_source_ids:
                                     mlaSourcesPanel.getSelectedIds(),
                                 resource_list_keys: listsField.selectedKeys,
+                                ...trinityField.values,
                             };
                         }
 

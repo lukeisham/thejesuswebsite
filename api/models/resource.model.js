@@ -37,6 +37,7 @@ const VALID_LIST_KEYS = [
     'apologetics',
     'manuscripts',
     'sources',
+    'spiritual-entities',
 ];
 
 // Columns the admin is allowed to write for resource creation/updates.

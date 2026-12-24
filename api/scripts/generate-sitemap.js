@@ -146,6 +146,7 @@ const SECTION_PAGES = [
   { loc: "/resources/parables.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/resources/objects.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/resources/people.html", priority: "0.5", changefreq: "monthly" },
+  { loc: "/resources/spiritual-entities.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/resources/sites.html", priority: "0.5", changefreq: "monthly", lists: ["archaeological_sites"] },
   { loc: "/resources/ot-verses.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/resources/ot-predictions.html", priority: "0.5", changefreq: "monthly" },

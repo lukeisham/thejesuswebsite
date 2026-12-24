@@ -28,6 +28,7 @@
         <script defer src="../assets/js/admin-mla-sources.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
+        <script type="module" src="../assets/js/admin-trinity-field.js"></script>
     </head>
     <body>
         <div class="admin-shell">
@@ -210,6 +211,7 @@
                                     <option value="places">Places</option>
                                     <option value="miracles">Miracles</option>
                                     <option value="ot-predictions">Old Testament Predictions</option>
+                                    <option value="spiritual-entities">Spiritual Entities</option>
                                 </select>
                                 <span class="admin-form-hint" id="gospel-hint"
                                     >Which gospel event category this evidence
@@ -282,6 +284,8 @@
                                 >
                             </div>
                         </div>
+
+                        <trinity-field id="evidence-trinity"></trinity-field>
 
                         <resource-lists-field
                             id="evidence-resource-lists"
@@ -615,6 +619,13 @@
                 );
                 listsField.show();
 
+                const trinityField = document.getElementById("evidence-trinity");
+                trinityField.show(
+                    {},
+                    document.getElementById("evidence-gospel-category"),
+                    listsField,
+                );
+
                 function clearErrors() {
                     formError.style.display = "none";
                     formError.textContent = "";
@@ -737,6 +748,7 @@
                         ),
                         mla_source_ids: mlaSourcesPanel.getSelectedIds(),
                         resource_list_keys: listsField.selectedKeys,
+                        ...trinityField.values,
                     };
                 }
 

@@ -38,6 +38,24 @@ function validatePeriod(res, record) {
   return false;
 }
 
+// The trinity_person and is_god CHECKs of database/schema.sql.
+// admin/assets/js/admin-trinity-field.js sends the same values.
+const TRINITY_PERSONS = ["father", "son", "holy-spirit"];
+
+/** Send a 400 and return false for a Trinity or God value the table refuses. */
+function validateDeity(req, res) {
+  const { trinity_person: person, is_god: isGod } = req.body;
+  if (person !== undefined && person !== null && !TRINITY_PERSONS.includes(person)) {
+    sendValidationError(res, "trinity_person", ERRORS.INVALID_BODY_FIELD);
+    return false;
+  }
+  if (isGod !== undefined && isGod !== 0 && isGod !== 1) {
+    sendValidationError(res, "is_god", ERRORS.INVALID_BODY_FIELD);
+    return false;
+  }
+  return true;
+}
+
 // GET /evidence — public list of published items, with optional filters.
 // e.g. /evidence?timeline_era=GalileeMinistry&map_location=Galilee&page=1&limit=20
 router.get("/", (req, res) => {
@@ -111,6 +129,7 @@ router.post("/", requireAuth, (req, res) => {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
     }
     if (!validatePeriod(res, req.body)) return;
+    if (!validateDeity(req, res)) return;
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -138,6 +157,7 @@ router.put("/:id", requireAuth, (req, res) => {
     if (!hasValidListKeys(req.body)) {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
     }
+    if (!validateDeity(req, res)) return;
     // The timeline editor sends the era or the period alone, so the check needs
     // the stored value of the other one.
     if (req.body.timeline_era !== undefined || req.body.timeline_period !== undefined) {

@@ -1,0 +1,14 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Trinity and God card of the evidence editors (admin-trinity-field.js)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.admin-trinity-field {
+    margin-block-start: var(--space-md);
+}
+
+.admin-trinity-field__persons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-block-end: var(--space-sm);
+}
