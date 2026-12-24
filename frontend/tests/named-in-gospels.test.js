@@ -22,7 +22,6 @@ test("unnamed people, Acts-only people and non-contemporaries are left out", () 
       person("Unnamed invented man", "Mark 1:1"),
       person("Invented Acts", "Acts 1:1"),
       person("The Logos", "John 1:1-2", "/evidence/the-logos"),
-      person("Invented elder", "Matthew 23:35", "/evidence/zechariah-son-of-barachiah"),
     ]),
     "",
   );

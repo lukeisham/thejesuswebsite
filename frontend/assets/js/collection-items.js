@@ -15,7 +15,6 @@ export const GOSPELS = ["Matthew", "Mark", "Luke", "John"];
 // change with the slug of its record, or the record shows on the page.
 const NOT_CONTEMPORARIES = [
   "/evidence/the-logos", // The Logos is Jesus himself.
-  "/evidence/zechariah-son-of-barachiah", // From an earlier generation.
 ];
 
 const isRecord = (row) => row.item_type !== "subheading";
