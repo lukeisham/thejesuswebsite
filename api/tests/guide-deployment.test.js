@@ -445,6 +445,12 @@ describe(`${GUIDE} row 15: the module map`, () => {
     const inPage = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"/g)].map((m) => m[1]).sort();
     assert.deepEqual(inPage, inFolder, `${PROMPT_GUIDES} must have a GUIDES row for each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
+
+  test(`${PROMPT_GUIDES} has a static plain-text link to every Markdown file in docs/image-prompts/`, () => {
+    const inFolder = fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md")).sort();
+    const linked = [...read(PROMPT_GUIDES).matchAll(/href="https:\/\/raw\.githubusercontent\.com\/[^"]+\/docs\/image-prompts\/([^"/]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(linked, inFolder, `${PROMPT_GUIDES} must link the plain text of each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+  });
 });
 
 // ── Row 16: a push to main checks the module map ──────────────────────────────

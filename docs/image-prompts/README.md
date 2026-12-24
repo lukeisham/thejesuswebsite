@@ -1,22 +1,32 @@
-# Image prompt guides
+# How the AI pictures are made
 
-These guides help anyone write prompts for an image tool that give pictures for the site in two set styles. The pictures must look like they belong together, and they must not copy any film or artist.
+Some pictures on the site are made with AI. These guides show anyone who is curious what type of prompt is behind each type of picture, and they keep new pictures in the same style.
 
-## 1. The guides
+## 1. Types of picture
 
-Read them as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guides.html](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html).
+Read the guides as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guides.html](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html). A sample prompt stands for its whole type, so the prompt of each single picture is not kept.
 
+| Type | Style | Use it for | Sample prompt |
+| :-- | :-- | :-- | :-- |
+| [Parables](parables.md) | Flat folk art, with one story told in three moments | Parables | The lost coin |
+| [1990s hand-drawn](1990s-hand-drawn.md) | 1990s hand-drawn feature animation | Dramatic Gospel events, landscapes, close moments | None yet, only a base prompt |
 
-| Guide | Style | Use it for |
-| :-- | :-- | :-- |
-| [folk-story.md](folk-story.md) | Timeless, flat folk-story art | Parables, teaching scenes, simple story pictures |
-| [1990s-hand-drawn.md](1990s-hand-drawn.md) | 1990s hand-drawn feature animation | Dramatic Gospel events, landscapes, close moments |
+Pick one style for each set of pictures. Do not mix styles on one page.
 
-Pick one style for each set of pictures. Do not mix the two styles on one page.
+## 2. How a picture is made
 
-## 2. How to write a prompt
+Two AI tools do the work, and a person checks each step.
 
-Build each prompt from the same six parts, in this order. Each guide gives the words for each part.
+1. Open the guide for the type of picture.
+2. On the Parables page, enter the passage and copy the request.
+3. Paste the request into a writing AI. It replies with a prompt, and with a list of the details that it added.
+4. Read the prompt against the passage, and correct it.
+5. Paste the prompt into an image tool. Make four or more pictures, and keep the best one.
+6. Compare the picture with the checks in the guide before you use it.
+
+For the 1990s hand-drawn type, write the prompt by hand from its base prompt.
+
+## 3. The parts of a prompt
 
 | # | Part | What it says | Example |
 | :-- | :-- | :-- | :-- |
@@ -26,16 +36,9 @@ Build each prompt from the same six parts, in this order. Each guide gives the w
 | 4 | Line and colour | The look of the lines and the palette | "bold even dark outlines, cobalt, saffron, olive and terracotta" |
 | 5 | Light and setting | Time of day, weather, place | "late afternoon, first-century Galilee" |
 | 6 | Frame | Shape and camera | "wide shot, 16:9" |
+| 7 | Leave-out list | What the picture must not have | "no text, no watermark" |
 
-Then add the guide's leave-out list. A tool with a negative prompt field takes it there. In a tool without one, write "no text, no watermark" at the end of the prompt.
-
-1. Copy the guide's base prompt.
-2. Replace `[SCENE]` with one clear sentence about the event.
-3. Change only the light and the frame for each picture.
-4. Make four or more pictures, and keep the best one.
-5. Compare the picture with the guide's checklist before you use it.
-
-## 3. Keep it original
+## 4. Keep it original
 
 Both styles are inspired by the animated film *The Miracle Maker* (2000): its hand-drawn scenes and its folk-story parable scenes. The pictures must be new work, not copies of that film.
 
@@ -48,7 +51,7 @@ Both styles are inspired by the animated film *The Miracle Maker* (2000): its ha
 
 If a result looks very close to a known film frame, do not use it. Make a new one with a different angle and layout.
 
-## 4. Recurring people
+## 5. Recurring people
 
 Use the same words for the same person in every prompt, so they look alike across pictures.
 
