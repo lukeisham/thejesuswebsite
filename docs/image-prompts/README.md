@@ -9,22 +9,17 @@ Read the guides as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guid
 | Type | Style | Use it for | Sample prompt |
 | :-- | :-- | :-- | :-- |
 | [Parables](parables.md) | Flat folk art, with one story told in three moments | Parables | The lost coin |
-| [1990s hand-drawn](1990s-hand-drawn.md) | 1990s hand-drawn feature animation | Dramatic Gospel events, landscapes, close moments | None yet, only a base prompt |
-
-Pick one style for each set of pictures. Do not mix styles on one page.
 
 ## 2. How a picture is made
 
 Two AI tools do the work, and a person checks each step.
 
-1. Open the guide for the type of picture.
-2. On the Parables page, enter the passage and copy the request.
+1. Open the [prompt page](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html).
+2. Enter the passage of the parable, and copy the request.
 3. Paste the request into a writing AI. It replies with a prompt, and with a list of the details that it added.
 4. Read the prompt against the passage, and correct it.
 5. Paste the prompt into an image tool. Make four or more pictures, and keep the best one.
 6. Compare the picture with the checks in the guide before you use it.
-
-For the 1990s hand-drawn type, write the prompt by hand from its base prompt.
 
 ## 3. The parts of a prompt
 
@@ -40,7 +35,7 @@ For the 1990s hand-drawn type, write the prompt by hand from its base prompt.
 
 ## 4. Keep it original
 
-Both styles are inspired by the animated film *The Miracle Maker* (2000): its hand-drawn scenes and its folk-story parable scenes. The pictures must be new work, not copies of that film.
+The parable style is inspired by the folk-story parable scenes of the animated film *The Miracle Maker* (2000). The pictures must be new work, not copies of that film.
 
 | Do | Do not |
 | :-- | :-- |

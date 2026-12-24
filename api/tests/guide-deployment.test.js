@@ -446,6 +446,15 @@ describe(`${GUIDE} row 15: the module map`, () => {
     assert.deepEqual(inPage, inFolder, `${PROMPT_GUIDES} must have a GUIDES row for each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
+  test(`the guide that ${PROMPT_GUIDES} marks takesPassage has a Sample prompt section`, () => {
+    const marked = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"[^}]*takesPassage: true/g)].map((m) => m[1]);
+    assert.ok(marked.length > 0, `${PROMPT_GUIDES}: no guide is marked takesPassage, so the front page is empty. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+    for (const key of marked) {
+      const file = `docs/image-prompts/${key}.md`;
+      assert.match(read(file), /^## [\d.]+ Sample prompt\n[\s\S]*?^```text\n[\s\S]*?^## /m, `${file} needs a "Sample prompt" section with a text block. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+    }
+  });
+
   test(`${PROMPT_GUIDES} has a static plain-text link to every Markdown file in docs/image-prompts/`, () => {
     const inFolder = fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md")).sort();
     const linked = [...read(PROMPT_GUIDES).matchAll(/href="https:\/\/raw\.githubusercontent\.com\/[^"]+\/docs\/image-prompts\/([^"/]+)"/g)].map((m) => m[1]).sort();

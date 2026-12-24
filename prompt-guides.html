@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   Published to GitHub Pages as prompt-guides.html by .github/workflows/pages.yml. nginx never
-  serves it, so it shares no stylesheet or script with frontend/ or admin/. It shows the Markdown
+  serves it, so it shares no stylesheet or script with frontend/ or admin/. The front page makes
+  new prompts and shows past ones. Both come from the Markdown
   guides in docs/image-prompts/, read from main when someone opens it, so those files stay the
   one source and an edit to them needs no republish. The plain-text links in the footer are static,
   because an AI that is given this page often runs no script and would otherwise find no guide.
@@ -11,7 +12,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Image prompt guides — The Jesus Website</title>
+  <title>Picture prompts — The Jesus Website</title>
   <style>
     /* ── Tokens ─────────────────────────────────────────────── */
     :root {
@@ -143,10 +144,14 @@
 <body>
   <main>
     <p><a href="./">Module map</a></p>
-    <nav aria-label="Prompt guides"><ul class="tabs" id="tabs"></ul></nav>
-    <p class="status" id="status" role="status">Loading the guide…</p>
+    <nav aria-label="Picture prompts"><ul class="tabs" id="tabs"></ul></nav>
+    <header id="front">
+      <h1>Picture prompts</h1>
+      <p>Some pictures on The Jesus Website are made with AI. Here you can make a new prompt from a Bible passage, and see the past prompts behind the pictures.</p>
+    </header>
+    <p class="status" id="status" role="status">Loading…</p>
     <form class="request" id="request" hidden>
-      <h2>Make a new prompt</h2>
+      <h2>Make a new parable prompt</h2>
       <label for="passage">Passage</label>
       <textarea id="passage" rows="4" required aria-describedby="passage-help" placeholder="Luke 15:3-7"></textarea>
       <p class="status" id="passage-help">Type a reference or paste the text. Copy the request into an AI chat. It replies with a prompt for your image tool.</p>
@@ -159,8 +164,7 @@
   <footer class="plain-text">
     <p>Plain text of each guide, for an AI:
       <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/README.md">How the AI pictures are made</a>,
-      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/parables.md">Parables</a>,
-      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/1990s-hand-drawn.md">1990s hand-drawn</a>.
+      <a href="https://raw.githubusercontent.com/lukeisham/thejesuswebsite/main/docs/image-prompts/parables.md">Parables</a>.
     </p>
   </footer>
 
@@ -170,16 +174,16 @@
     const FOLDER = "docs/image-prompts";
     const SOURCE = (file) => `https://raw.githubusercontent.com/${REPO}/main/${FOLDER}/${file}`;
     // Each entry is a file in docs/image-prompts/. A new guide there needs a row here
-    // and a plain-text link in the footer. takesPassage shows the request form, so the guide must hold
-    // instructions that tell an AI how to turn a passage into a prompt.
+    // and a plain-text link in the footer. The front page takes its form and its past prompt from
+    // the guide with takesPassage, so that guide must hold instructions for an AI and a section
+    // named "Sample prompt".
     const GUIDES = [
       { key: "README", label: "How the pictures are made" },
       { key: "parables", label: "Parables", takesPassage: true },
-      { key: "1990s-hand-drawn", label: "1990s hand-drawn" },
     ];
 
     const requested = new URLSearchParams(location.search).get("guide");
-    const current = GUIDES.find((g) => g.key === requested) ?? GUIDES[0];
+    const current = GUIDES.find((g) => g.key === requested) ;
     const pageFor = (key) => `?guide=${encodeURIComponent(key)}`;
 
     const escapeHTML = (text) =>
@@ -244,9 +248,17 @@
       return out.join("\n");
     }
 
-    document.getElementById("tabs").append(...GUIDES.map((g) => {
-      const link = Object.assign(document.createElement("a"), { href: pageFor(g.key), textContent: g.label });
-      if (g === current) link.setAttribute("aria-current", "page");
+    // The past prompt with its introduction: the text between the Sample prompt heading and the next one.
+    function samplePrompt(markdown) {
+      const section = markdown.match(/^## [\d.]+ Sample prompt\n([\s\S]*?)(?=^## )/m)?.[1];
+      if (!section) throw new Error("the guide has no Sample prompt section");
+      return section;
+    }
+
+    const frontTab = { label: "Make and view prompts" };
+    document.getElementById("tabs").append(...[frontTab, ...GUIDES].map((g) => {
+      const link = Object.assign(document.createElement("a"), { href: g.key ? pageFor(g.key) : location.pathname, textContent: g.label });
+      if (g === (current ?? frontTab)) link.setAttribute("aria-current", "page");
       const item = document.createElement("li");
       item.append(link);
       return item;
@@ -280,17 +292,23 @@
 
     const status = document.getElementById("status");
     const guide = document.getElementById("guide");
+    const shown = current ?? GUIDES.find((g) => g.takesPassage);
+    document.getElementById("front").hidden = Boolean(current);
     try {
-      const response = await fetch(SOURCE(`${current.key}.md`), { signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(SOURCE(`${shown.key}.md`), { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const markdown = await response.text();
-      guide.innerHTML = render(markdown);
-      if (current.takesPassage) openRequestForm(markdown);
-      document.title = `${guide.querySelector("h1")?.textContent ?? current.label} — The Jesus Website`;
+      if (current) {
+        guide.innerHTML = render(markdown);
+        document.title = `${guide.querySelector("h1")?.textContent ?? current.label} — The Jesus Website`;
+      } else {
+        guide.innerHTML = render(`## Past prompts\n\n### ${shown.label}\n\n${samplePrompt(markdown)}\n\nThis sample stands for all the pictures of its type. See the [full guide](${shown.key}.md).`);
+      }
+      if (shown.takesPassage) openRequestForm(markdown);
       status.textContent = "";
     } catch (error) {
-      console.error(`prompt-guides.html could not load ${current.key}.md:`, error);
-      status.textContent = "The guide did not load. Reload the page to try again.";
+      console.error(`prompt-guides.html could not show ${shown.key}.md:`, error);
+      status.textContent = "The page did not load. Reload the page to try again.";
     }
 
     // Each Copy button copies the code block just before it: a prompt or a leave-out list.
