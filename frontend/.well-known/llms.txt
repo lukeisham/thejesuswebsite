@@ -10,6 +10,12 @@
 > A copy of this file is also served at `/.well-known/llms.txt` for
 > crawlers that check that location first. Keep both in sync on edits.
 
+## AI use
+
+AI tools may read and cite this site in their answers, and AI companies may
+train models on its public content. `/robots.txt` states the same as
+`Content-Signal: ai-train=yes, search=yes, ai-input=yes`.
+
 ## Site purpose
 
 The Jesus Website provides scholarly, evidence-based analysis of the

@@ -26,5 +26,6 @@ Sitemap: https://thejesuswebsite.org/sitemap.xml
 # MCP server: https://thejesuswebsite.org/mcp
 
 # Content Signals. ai-input=yes lets AI search and answer tools read and cite
-# pages; ai-train=no keeps the content out of model training.
-Content-Signal: ai-train=no, search=yes, ai-input=yes
+# pages; ai-train=yes lets AI companies train models on them. llms.txt says the
+# same in words.
+Content-Signal: ai-train=yes, search=yes, ai-input=yes

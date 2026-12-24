@@ -100,13 +100,19 @@ describe("cross-app behaviour rows", () => {
     );
   });
 
-  test("row 11: robots.txt allows AI answers, refuses training and sets no crawl delay", () => {
+  test("row 11: robots.txt and llms.txt allow AI answers and training, with no crawl delay", () => {
     const robots = read("frontend/robots.txt");
     assert.match(
       robots,
-      /^Content-Signal: ai-train=no, search=yes, ai-input=yes$/m,
-      `${GUIDE} cross-app row 11: frontend/robots.txt must send Content-Signal: ai-train=no, search=yes, ai-input=yes.`,
+      /^Content-Signal: ai-train=yes, search=yes, ai-input=yes$/m,
+      `${GUIDE} cross-app row 11: frontend/robots.txt must send Content-Signal: ai-train=yes, search=yes, ai-input=yes.`,
     );
+    for (const file of ["frontend/llms.txt", "frontend/.well-known/llms.txt"]) {
+      assert.ok(
+        read(file).includes("Content-Signal: ai-train=yes, search=yes, ai-input=yes"),
+        `${GUIDE} cross-app row 11: ${file} must state the Content-Signal of frontend/robots.txt.`,
+      );
+    }
     assert.doesNotMatch(
       robots,
       /^\s*Crawl-delay\s*:/im,
