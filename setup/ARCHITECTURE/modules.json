@@ -709,7 +709,8 @@
         "setup/SKILLS/!SyncToHome/",
         "dev-proxy.js",
         "tools/setup.sh",
-        "modules.html"
+        "modules.html",
+        "prompt-guides.html"
       ]
     },
     {

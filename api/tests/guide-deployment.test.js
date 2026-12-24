@@ -410,20 +410,25 @@ describe(`${GUIDE} cross-module table: template columns and row numbers`, () => 
   });
 });
 
-// ── Row 15: the module map publishes one page with the guide's layer names ────
+// ── Row 15: Pages publishes the module map and the prompt guides page, and nothing else ──
 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 const MODULE_MAP = "modules.html";
+const PROMPT_GUIDES = "prompt-guides.html";
 const APP_GUIDE = "setup/ARCHITECTURE/Website_guide.md";
 
 const layerPairs = (text, pattern) =>
   [...text.matchAll(pattern)].map((m) => `${m[1]} ${m[2]}`).sort();
 
 describe(`${GUIDE} row 15: the module map`, () => {
-  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}`, () => {
+  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP} and ${PROMPT_GUIDES}`, () => {
     const text = withoutHashComments(read(PAGES_WORKFLOW));
     const copies = [...text.matchAll(/^\s*cp\s+(.+?)\s*$/gm)].map((m) => m[1]);
-    assert.deepEqual(copies, [`${MODULE_MAP} _site/index.html`], `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+    assert.deepEqual(
+      copies,
+      [`${MODULE_MAP} _site/index.html`, `${PROMPT_GUIDES} _site/${PROMPT_GUIDES}`],
+      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP} and ${PROMPT_GUIDES}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
+    );
     assert.match(text, /path:\s*_site\s*$/m, `${PAGES_WORKFLOW} must upload _site, not the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
@@ -433,6 +438,12 @@ describe(`${GUIDE} row 15: the module map`, () => {
     const inPage = layerPairs(read(MODULE_MAP), /layer: (\d), name: "([^"]+)"/g);
     assert.ok(inGuide.length > 0, `${APP_GUIDE}: no layer rows found, so this scan cannot work.`);
     assert.deepEqual(inPage, inGuide, `${MODULE_MAP} and ${APP_GUIDE} disagree on the layers. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
+  });
+
+  test(`${PROMPT_GUIDES} lists every Markdown file in docs/image-prompts/`, () => {
+    const inFolder = fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
+    const inPage = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(inPage, inFolder, `${PROMPT_GUIDES} must have a GUIDES row for each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 });
 

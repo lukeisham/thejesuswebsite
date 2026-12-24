@@ -4,6 +4,9 @@ These guides help anyone write prompts for an image tool that give pictures for 
 
 ## 1. The guides
 
+Read them as web pages at [lukeisham.github.io/thejesuswebsite/prompt-guides.html](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html).
+
+
 | Guide | Style | Use it for |
 | :-- | :-- | :-- |
 | [folk-story.md](folk-story.md) | Timeless, flat folk-story art | Parables, teaching scenes, simple story pictures |

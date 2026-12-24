@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+  Published to GitHub Pages as prompt-guides.html by .github/workflows/pages.yml. nginx never
+  serves it, so it shares no stylesheet or script with frontend/ or admin/. It shows the Markdown
+  guides in docs/image-prompts/, read from main when someone opens it, so those files stay the
+  one source and an edit to them needs no republish.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Image prompt guides — The Jesus Website</title>
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────── */
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#1f1d1a, #ece8df);
+      --muted: light-dark(#6b655b, #a49d90);
+      --paper: light-dark(#faf8f3, #171614);
+      --card: light-dark(#ffffff, #201e1b);
+      --line: light-dark(#ddd7cb, #37332d);
+      --link: light-dark(#7a3e12, #e0a06a);
+      --space-xs: 0.25rem;
+      --space-s: 0.5rem;
+      --space-m: 1rem;
+      --space-l: 2rem;
+      --radius: 6px;
+      --page-width: 56rem;
+      --swatch: 1.1rem;
+      --tap: 2.75rem;
+      --text-small: 0.85rem;
+      --font: system-ui, sans-serif;
+      --font-mono: ui-monospace, monospace;
+    }
+
+    /* ── Page ───────────────────────────────────────────────── */
+    body {
+      margin: 0 auto;
+      max-inline-size: var(--page-width);
+      padding: var(--space-l) var(--space-m);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    a { color: var(--link); }
+    .status { color: var(--muted); }
+
+    /* ── Guide tabs ─────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-s);
+      padding: 0;
+      list-style: none;
+
+      & a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--tap);
+        padding-inline: var(--space-m);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        text-decoration: none;
+      }
+
+      & a[aria-current="page"] { border-color: var(--link); font-weight: 600; }
+    }
+
+    /* ── Guide text ─────────────────────────────────────────── */
+    .guide {
+      & h2 { border-block-start: 2px solid var(--line); padding-block-start: var(--space-m); margin-block-start: var(--space-l); }
+
+      & table { border-collapse: collapse; inline-size: 100%; font-size: var(--text-small); }
+      & th, & td { border: 1px solid var(--line); padding: var(--space-xs) var(--space-s); text-align: start; vertical-align: top; }
+      & th { background: var(--card); }
+
+      & code { font-family: var(--font-mono); font-size: 0.92em; }
+      & pre {
+        white-space: pre-wrap;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-m);
+        margin-block-end: var(--space-s);
+      }
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    .swatch {
+      display: inline-block;
+      inline-size: var(--swatch);
+      block-size: var(--swatch);
+      margin-inline-end: var(--space-xs);
+      border: 1px solid var(--line);
+      border-radius: var(--space-xs);
+      vertical-align: middle;
+    }
+
+    .copy {
+      min-block-size: var(--tap);
+      padding-inline: var(--space-m);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="./">Module map</a></p>
+    <nav aria-label="Prompt guides"><ul class="tabs" id="tabs"></ul></nav>
+    <p class="status" id="status" role="status">Loading the guide…</p>
+    <article class="guide" id="guide"></article>
+  </main>
+
+  <script type="module">
+    const REPO = "lukeisham/thejesuswebsite";
+    // Read from main at view time, so an edit to a guide needs no republish.
+    const FOLDER = "docs/image-prompts";
+    const SOURCE = (file) => `https://raw.githubusercontent.com/${REPO}/main/${FOLDER}/${file}`;
+    // Each entry is a file in docs/image-prompts/. A new guide there needs a row here.
+    const GUIDES = [
+      { key: "README", label: "How to write a prompt" },
+      { key: "folk-story", label: "Folk-story style" },
+      { key: "1990s-hand-drawn", label: "1990s hand-drawn style" },
+    ];
+
+    const requested = new URLSearchParams(location.search).get("guide");
+    const current = GUIDES.find((g) => g.key === requested) ?? GUIDES[0];
+    const pageFor = (key) => `?guide=${encodeURIComponent(key)}`;
+
+    const escapeHTML = (text) =>
+      text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+    // A link to another guide in the folder opens it on this page; any other link opens GitHub.
+    const linkTarget = (href) => {
+      const sibling = GUIDES.find((g) => href === `${g.key}.md`);
+      if (sibling) return pageFor(sibling.key);
+      if (/^https?:\/\//.test(href)) return href;
+      return `https://github.com/${REPO}/blob/main/${FOLDER}/${href}`;
+    };
+
+    // Inline Markdown on text that is escaped first, so the guides can hold no live HTML.
+    const inline = (raw) =>
+      escapeHTML(raw)
+        .replace(/`([^`]+)`/g, (_, code) =>
+          /^#[0-9a-f]{6}$/i.test(code)
+            ? `<span class="swatch" style="background:${code}"></span><code>${code}</code>`
+            : `<code>${code}</code>`)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${escapeHTML(linkTarget(href))}">${text}</a>`);
+
+    const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+
+    // Covers only what the guides use: headings, paragraphs, tables, numbered lists and fenced code.
+    function render(markdown) {
+      const lines = markdown.replace(/\r/g, "").split("\n");
+      const out = [];
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        if (line.startsWith("```")) {
+          const code = [];
+          for (i++; i < lines.length && !lines[i].startsWith("```"); i++) code.push(lines[i]);
+          i++;
+          out.push(`<pre><code>${escapeHTML(code.join("\n"))}</code></pre><button class="copy" type="button">Copy</button>`);
+        } else if (/^#{1,3} /.test(line)) {
+          const level = line.indexOf(" ");
+          out.push(`<h${level}>${inline(line.slice(level + 1))}</h${level}>`);
+          i++;
+        } else if (line.startsWith("|")) {
+          const rows = [];
+          for (; i < lines.length && lines[i].startsWith("|"); i++) rows.push(lines[i]);
+          const [head, , ...body] = rows;
+          const headHTML = cells(head).map((c) => `<th scope="col">${inline(c)}</th>`).join("");
+          const bodyHTML = body.map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("");
+          out.push(`<div class="table-scroll"><table><thead><tr>${headHTML}</tr></thead><tbody>${bodyHTML}</tbody></table></div>`);
+        } else if (/^\d+\. /.test(line)) {
+          const items = [];
+          for (; i < lines.length && /^\d+\. /.test(lines[i]); i++) items.push(`<li>${inline(lines[i].replace(/^\d+\. /, ""))}</li>`);
+          out.push(`<ol>${items.join("")}</ol>`);
+        } else if (line.trim()) {
+          const para = [];
+          for (; i < lines.length && lines[i].trim() && !/^(```|#{1,3} |\||\d+\. )/.test(lines[i]); i++) para.push(lines[i]);
+          out.push(`<p>${inline(para.join(" "))}</p>`);
+        } else {
+          i++;
+        }
+      }
+      return out.join("\n");
+    }
+
+    document.getElementById("tabs").append(...GUIDES.map((g) => {
+      const link = Object.assign(document.createElement("a"), { href: pageFor(g.key), textContent: g.label });
+      if (g === current) link.setAttribute("aria-current", "page");
+      const item = document.createElement("li");
+      item.append(link);
+      return item;
+    }));
+
+    const status = document.getElementById("status");
+    const guide = document.getElementById("guide");
+    try {
+      const response = await fetch(SOURCE(`${current.key}.md`), { signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      guide.innerHTML = render(await response.text());
+      document.title = `${guide.querySelector("h1")?.textContent ?? current.label} — The Jesus Website`;
+      status.textContent = "";
+    } catch (error) {
+      console.error(`prompt-guides.html could not load ${current.key}.md:`, error);
+      status.textContent = "The guide did not load. Reload the page to try again.";
+    }
+
+    // Each Copy button copies the code block just before it: a prompt or a leave-out list.
+    guide.addEventListener("click", async (event) => {
+      const button = event.target.closest(".copy");
+      if (!button) return;
+      const label = button.textContent;
+      try {
+        await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select the text to copy";
+      }
+      setTimeout(() => { button.textContent = label; }, 1600);
+    });
+  </script>
+</body>
+</html>
