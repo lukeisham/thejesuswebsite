@@ -1,16 +1,11 @@
 // List-route response-shape contract tests — uses node:test + node:assert.
 //
-// Why this file exists: the debate frontend (frontend/assets/js/debate.js)
-// crashed because GET /popular-challenges and GET /academic-challenges
-// returned `{ items, response_count }` instead of a bare array, and even the
-// wrapped items used raw DB column names (challenge_title, challenge_summary)
-// instead of the names the frontend reads (title, summary). See
-// setup/PLANS/New/challenge-data-structure-frontend-sync.md for the fix plan.
+// The page scripts read each list as a bare array and use the field names below.
+// If a route returns an envelope, or a raw database column name, its page
+// crashes or shows blank cards, and no other test sees it.
 //
-// This suite asserts, for every public GET list route mounted in
-// api/server.js: (1) it returns HTTP 200 with a bare array body — except the
-// two challenge routes, which are DOCUMENTED, EXPECTED-FAILING exceptions
-// until that plan lands (see EXPECTED_ENVELOPE_ROUTES below) — and (2) when
+// For every public GET list route mounted in api/server.js this suite asserts:
+// (1) it returns HTTP 200 with a bare array body, and (2) when
 // the array is non-empty, items carry the fields their real frontend
 // consumer reads, so a DB-column-name vs frontend-field-name drift like
 // challenge_title/title fails loudly here instead of at runtime in the
@@ -89,9 +84,6 @@ const PAGINATION_TEST_PATHS = {
   "/wikipedia": "/wikipedia?page=1&limit=1",
 };
 
-// All routes now return bare arrays. The challenge routes were the last
-// holdouts, fixed by setup/PLANS/New/challenge-data-structure-frontend-sync.md.
-
 // ── Per-route field manifests ───────────────────────────────────────────────
 //
 // The fields each route's real frontend consumer reads off list items. Built
@@ -107,10 +99,8 @@ const FIELD_MANIFESTS = {
   // item.author / item.published_at / item.created_at (byline, optional)
   "/essays": ["slug", "title"],
 
-  // frontend/assets/js/debate.js renderChallengeCards(): item.slug,
-  // item.title, item.summary, item.response_count. Per the sync plan these
-  // are the MAPPED names (challenge_title -> title, challenge_summary ->
-  // summary) the model does not yet produce — see EXPECTED_ENVELOPE_ROUTES.
+  // frontend/assets/js/debate.js reads these names, which differ from the
+  // database column names.
   "/popular-challenges": ["slug", "title", "summary", "response_count"],
   "/academic-challenges": ["slug", "title", "summary", "response_count"],
 

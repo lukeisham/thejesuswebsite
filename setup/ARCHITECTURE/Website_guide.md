@@ -47,6 +47,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `https://api.cloudflare.com/client/v4/zones/` | `service` | Outside (Cloudflare), called by Deploy and server |
 | `https://api.indexnow.org/indexnow` | `service` | Outside (IndexNow, which passes changed pages to Bing, Yandex and others), called by Deploy and server |
 | `npm install` | `service` | Outside (npm registry), called by Deploy and server |
+| `https://github.com/modelcontextprotocol/registry/releases/download/` | `service` | Outside (GitHub, which hosts the MCP Registry publisher), called by Deploy and server |
 | `https://en.wikipedia.org/w/api.php` | `service` | Outside (Wikipedia), called by Wikipedia algorithm |
 | `https://api.typesafe.ai/v1/systemone` | `service` | Outside (Jev), called by Wikipedia algorithm |
 | `https://api.deepseek.com` | `service` | Outside (DeepSeek), called by Wikipedia algorithm |
