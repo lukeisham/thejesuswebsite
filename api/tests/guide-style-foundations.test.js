@@ -520,6 +520,28 @@ describe(`${GUIDE} §1.7: frontend stylesheets hold no --admin- token`, () => {
   }
 });
 
+describe(`${GUIDE} §5.2: every page with a sidebar has the footer`, () => {
+    const pages = fs
+        .readdirSync(path.join(REPO, "frontend"), { recursive: true })
+        .filter((file) => file.endsWith(".html"))
+        .map((file) => `frontend/${file}`)
+        .filter((file) => fs.readFileSync(path.join(REPO, file), "utf8").includes('id="sidebar"'));
+    const hasFooter = (html) =>
+        /<footer[\s>]/.test(html) && html.includes("/css/layout/footer.css") && html.includes("Published by");
+
+    test("the scan finds the pages", () => {
+        assert.ok(pages.includes("frontend/index.html"));
+        assert.ok(!hasFooter(fs.readFileSync(path.join(REPO, "frontend/index.html"), "utf8").replace("<footer>", "<div>")));
+    });
+
+    for (const file of pages) {
+        test(`${file} has the footer`, () => {
+            const html = fs.readFileSync(path.join(REPO, file), "utf8");
+            assert.ok(hasFooter(html), `§5.2: ${file} needs the footer, footer.css and the publisher line (${GUIDE})`);
+        });
+    }
+});
+
 describe(`${GUIDE} §5.2: the footer does not print`, () => {
     // Each file sets `display` on its own element and loads after
     // navigation.css, so it needs its own print rule.

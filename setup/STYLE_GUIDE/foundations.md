@@ -303,7 +303,7 @@ Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timel
 
 ### §5.2 Footer
 
-`<footer>`, a direct child of `<body>`. Not on `index.html`. Its styles are in `layout/footer.css`.
+`<footer>`, a direct child of `<body>`, on every page with a sidebar, the home page included. It names the publisher. Its styles are in `layout/footer.css`. Guide test: `api/tests/guide-style-foundations.test.js`.
 
 | Part | Content |
 |---|---|

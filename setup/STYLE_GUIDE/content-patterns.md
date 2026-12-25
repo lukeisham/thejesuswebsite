@@ -39,7 +39,7 @@ Tables render as `.content-table` (look: §8.12). The editor inserts a grid by r
 ### §9.2 Home (`index.html`)
 
 - One centered column. The sidebar follows the default rule in §5.1 (open from `768px`).
-- No footer. No breadcrumbs.
+- The footer of §5.2. No breadcrumbs.
 
 | Part | Rule |
 |---|---|
