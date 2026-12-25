@@ -987,3 +987,36 @@ describe("Cross-type isolation", () => {
     assert.notEqual(pop.id, acad.id);
   });
 });
+
+describe("identifiers cited in a challenge's text", () => {
+  const citing = (...ids) => ({
+    version: 1,
+    blocks: [{ type: "paragraph", content: ids.map((identifierId) => ({ type: "identifier", identifierId })) }],
+  });
+  const linked = (challengeId) =>
+    testDb
+      .prepare("SELECT identifier_id FROM challenge_identifiers WHERE challenge_id = ? ORDER BY citation_order")
+      .all(challengeId)
+      .map((row) => row.identifier_id);
+  const identifier = () => Number(testDb.prepare("INSERT INTO identifiers DEFAULT VALUES").run().lastInsertRowid);
+
+  test("a save links what the summary and body cite, and a later save relinks", () => {
+    const [first, second] = [identifier(), identifier()];
+    const created = academicModel.createComposite({
+      slug: "cites",
+      challenge_title: "Cites",
+      challenge_summary: citing(first),
+      challenge_body: doc(`see [id:${second}] and [id:${first}] and [id:999999]`),
+    });
+    assert.deepEqual(linked(created.id), [first, second]);
+
+    academicModel.updateComposite(created.id, { challenge_title: "Renamed" });
+    assert.deepEqual(linked(created.id), [first, second]);
+
+    academicModel.updateComposite(created.id, { challenge_body: citing(second) });
+    assert.deepEqual(linked(created.id), [first, second]);
+
+    academicModel.updateComposite(created.id, { challenge_summary: doc("none"), challenge_body: doc("none") });
+    assert.deepEqual(linked(created.id), []);
+  });
+});

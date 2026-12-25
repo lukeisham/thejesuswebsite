@@ -20,6 +20,7 @@
 
 const {
   BODY_SOURCES,
+  SHARED_JUNCTION_SOURCES,
   MENTION_COUNT,
   normalizeTechnicalName,
 } = require("../models/manuscripts.model");
@@ -47,7 +48,7 @@ function unlinkedIdentifierNodes(body, linkedIds) {
 function citationIssues(db, identifierIds) {
   const unresolved = [];
   const unlinked = [];
-  for (const { table, column, junction, sourceColumn } of BODY_SOURCES) {
+  for (const { table, column, junction, sourceColumn } of [...BODY_SOURCES, ...SHARED_JUNCTION_SOURCES]) {
     const linkedByItem = new Map();
     for (const row of db.prepare(`SELECT ${sourceColumn} AS source_id, identifier_id FROM ${junction}`).all()) {
       if (!linkedByItem.has(row.source_id)) linkedByItem.set(row.source_id, new Set());

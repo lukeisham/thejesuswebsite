@@ -32,7 +32,7 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
-| `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS`, `applyRichTextFields` | `export` | Essay records |
+| `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS`, `applyRichTextFields`, `validateDocument`, `findBrokenAtomics` | `export` | Essay records |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminRichTextEditor` | `global` | Admin editor parts |
@@ -40,6 +40,7 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `showToast` | `global` | Admin components |
 | `pictures` | `table` | Pictures |
 | `AdminMlaSources` | `global` | Sources |
+| `identifiers` | `table` | Resource records |
 
 ## 4. Cross-module behaviour
 
@@ -53,3 +54,4 @@ Guide test: `api/tests/guide-debate-and-historiography-records.test.js` covers r
 | 4 | `Admin.getAllChallenges` in `admin/debate/challenge-list.js` reads the two admin challenge lists, which send drafts and published rows as a plain array with `challenge_title` | Response editors in `admin/debate/` | A response editor offers no challenge or not all of them, and a save removes the link |
 | 5 | Response `response_content`, historiography `essay_content`, and challenge `challenge_body` and `challenge_summary` are each a version 1 JSON document with its own plain-text shadow, maintained server-side on every save and validated through the same schema as essays, with no format marker beside any of them. The response challenge-required publish rule and `strength` validation are untouched, challenge picture columns are untouched, and summary cards read the document or its plain shadow. Challenges and historiography stay out of full-text search | Essay records, Admin editor parts, Public text helpers | A summary card shows document JSON, or a challenge save changes its picture or publish behaviour |
 | 6 | Response and historiography thumbnails are registered pictures chosen through the Pictures picker and insert flow: `response_thumbnail` with `response_thumbnail_alt` and `historiography_thumbnail` with `historiography_thumbnail_alt` are writable columns named in the journal column specs `RESPONSE_COLUMNS` and `HISTORIOGRAPHY_COLUMNS`, and each list read joins `pictures` to name its thumbnail derivative and effective alt. The challenge dedicated picture read joins `pictures` for `challenge_picture_width`, `challenge_picture_height` and `challenge_picture_credit`. `challenges`, `responses` and `historiography` are exposed to Pictures for the usage scan | Pictures, Essay and response pages, Historiography pages, Evidence and challenge pages | A thumbnail save is refused as an unknown field, the challenge picture loses its reserved box or credit, or the usage scan misses a picture and lets it be deleted |
+| 7 | A challenge save that sends `challenge_summary` or `challenge_body` replaces its `challenge_identifiers` rows with the identifiers that the two texts cite, as identifier nodes or [id:N] tokens. No challenge editor sends `identifier_ids` | Resource records, Evidence and challenge pages | A cited manuscript gets no badge on the challenge page and is missing from its times-cited figure |

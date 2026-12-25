@@ -28,11 +28,11 @@ const BODY_SOURCES = [
 
 const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);
 
-// Body columns that can cite an identifier but have no junction table, so they
-// count mentions only. Kept out of BODY_SOURCES: a source there needs a
-// junction, and that would inflate LINKED_COUNT and PUBLISHED_CITATION_COUNT.
-const MENTION_ONLY_SOURCES = [
-  { table: "challenges", column: "challenge_summary" },
+// Body columns that share the junction of a BODY_SOURCES entry. Kept apart from
+// it: listing a junction twice would inflate LINKED_COUNT and
+// PUBLISHED_CITATION_COUNT.
+const SHARED_JUNCTION_SOURCES = [
+  { table: "challenges", column: "challenge_summary", junction: "challenge_identifiers", sourceColumn: "challenge_id" },
 ];
 
 // Citations of identifiers.id across every body column that can hold one, in
@@ -41,7 +41,7 @@ const MENTION_ONLY_SOURCES = [
 // occurrence counts, which a junction row cannot: Never mentioned means never
 // cited, not unlinked. api/scripts/check-manuscripts.js counts with this same
 // SQL. json_valid() keeps one body that is not a document from failing the query.
-const MENTION_COUNT = `(${[...BODY_SOURCES, ...MENTION_ONLY_SOURCES].map(({ table, column }) => {
+const MENTION_COUNT = `(${[...BODY_SOURCES, ...SHARED_JUNCTION_SOURCES].map(({ table, column }) => {
   const token = "'[id:' || identifiers.id || ']'";
   return `(SELECT COALESCE(SUM((LENGTH(${column}) - LENGTH(REPLACE(${column}, ${token}, ''))) / LENGTH(${token})), 0) FROM ${table} WHERE ${column} IS NOT NULL)
     + (SELECT COUNT(*) FROM ${table} t, json_tree(CASE WHEN json_valid(t.${column}) THEN t.${column} ELSE '{}' END) node
@@ -359,6 +359,7 @@ function removeManuscript(id) {
 module.exports = {
   MANUSCRIPT_PREDICATE,
   BODY_SOURCES,
+  SHARED_JUNCTION_SOURCES,
   JUNCTION_TABLES,
   MENTION_COUNT,
   ADMIN_FILTERS,

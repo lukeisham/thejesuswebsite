@@ -5,7 +5,11 @@
 // never reads or changes a record of the other one.
 
 const db = require("../config");
-const { applyRichTextFields } = require("../lib/rich-text-document");
+const {
+  applyRichTextFields,
+  validateDocument,
+  findBrokenAtomics,
+} = require("../lib/rich-text-document");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -61,6 +65,36 @@ const WRITABLE_COLUMNS = [
   "published_draft",
   "metadata_keywords",
 ];
+
+const TOKEN = /\[id:(\d+)\]/g;
+
+// The identifiers a body cites, as identifier nodes or [id:N] tokens. With
+// nothing linked, findBrokenAtomics returns every node. A stored body that is
+// not a document can still hold tokens.
+function citedIdentifierIds(body) {
+  if (!body) return [];
+  const nodes = validateDocument(body).ok
+    ? findBrokenAtomics(body, { identifierIds: new Set() }).filter((node) => node.type === "identifier")
+    : [];
+  return [...nodes.map((node) => node.id), ...[...body.matchAll(TOKEN)].map((match) => Number(match[1]))];
+}
+
+// No challenge editor sends identifier_ids, so the text is the source of the
+// links: the public page's badges and the manuscript "times cited" figure read
+// challenge_identifiers. A citation of a missing identifier is left unlinked for
+// api/scripts/check-manuscripts.js to report. Call inside a transaction.
+function linkCitedIdentifiers(challenge) {
+  const exists = cachedStatement(db, "SELECT 1 FROM identifiers WHERE id = ?");
+  const cited = [challenge.challenge_summary, challenge.challenge_body].flatMap(citedIdentifierIds);
+  replaceLinks(
+    "challenge_identifiers",
+    "challenge_id",
+    "identifier_id",
+    "citation_order",
+    challenge.id,
+    [...new Set(cited)].filter((id) => exists.get(id)).map((id) => ({ identifier_id: id })),
+  );
+}
 
 /**
  * Map a raw DB row to the public response shape.
@@ -214,11 +248,13 @@ function createChallengeModel(kind) {
    * Insert a new challenge with MLA source links in a transaction.
    * Accepts an optional mla_source_ids array; links are persisted atomically
    * with the challenge insert so a mid-write failure leaves nothing behind.
+   * The identifiers its text cites are linked in the same transaction.
    */
   function createComposite(data) {
     const { mla_source_ids, ...challengeData } = data;
     const txn = db.transaction(() => {
       const created = create(challengeData);
+      linkCitedIdentifiers(created);
       if (mla_source_ids && mla_source_ids.length > 0) {
         replaceLinks(
           "challenge_mla_sources",
@@ -258,12 +294,16 @@ function createChallengeModel(kind) {
    * Update a challenge with MLA source links in a transaction.
    * Accepts an optional mla_source_ids array; if absent, existing links are
    * left alone. If present (including an empty array), links are replaced.
+   * A save that sends either text field relinks the identifiers it cites.
    */
   function updateComposite(id, data) {
     const { mla_source_ids, ...challengeData } = data;
     const txn = db.transaction(() => {
       const updated = update(id, challengeData);
       if (!updated) return undefined;
+      if (challengeData.challenge_summary !== undefined || challengeData.challenge_body !== undefined) {
+        linkCitedIdentifiers(updated);
+      }
       if (mla_source_ids !== undefined) {
         replaceLinks(
           "challenge_mla_sources",

@@ -133,6 +133,18 @@ describe("check-manuscripts audit", () => {
     assert.equal(run(["--check"], db, () => {}), 1);
   });
 
+  test("a challenge summary citation is linted against the challenge junction", () => {
+    db.prepare("INSERT INTO challenges (slug, academic_popular, challenge_title, challenge_summary) VALUES (?, 'popular', ?, ?)")
+      .run("summary-cite", "Summary cite", documentWith([identifierNode(999997)]));
+
+    const { citations } = auditManuscripts(db);
+    db.prepare("DELETE FROM challenges WHERE slug = ?").run("summary-cite");
+    assert.deepStrictEqual(
+      citations.unresolved.map((c) => [c.source, c.identifier_id]),
+      [["challenges", 999997]],
+    );
+  });
+
   test("an unlinked identifier node is reported", () => {
     const id = manuscript({ technical: "NodeU 1" });
     addLink(id);
