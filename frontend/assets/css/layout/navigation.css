@@ -174,7 +174,8 @@ main {
     .filters,
     .related-items,
     .metadata-panel,
-    .toasts,
+    /* Built by utils/toasts.js, styled in components/toasts.css. */
+    .toast-container,
     .modal,
     .drawer,
     .skip-link,
