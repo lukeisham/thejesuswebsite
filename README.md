@@ -45,7 +45,7 @@ Editors add and change the archive's records, essays, lists, news and blog posts
 
 ## 3. Contact
 
-Email **luke@balacalvapc.org** to ask about becoming an editor, or about the archive.
+Email **luke@balaclavapc.org** to ask about becoming an editor, or about the archive.
 
 ---
 
