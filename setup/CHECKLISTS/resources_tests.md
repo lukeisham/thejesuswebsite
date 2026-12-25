@@ -213,7 +213,7 @@ each plan's own implementation tasks.
 - [x] TEST-10 — `api/tests/guide-server-core.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [x] TEST-10 — `api/tests/guide-mcp-server.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [x] TEST-10 — `api/tests/guide-style-content-patterns.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
-- [x] TEST-10 — `api/tests/guide-style-content-shortcodes.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [x] TEST-10 — `api/tests/guide-style-content_shortcodes.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [x] TEST-10 — `api/tests/guide-save-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 
 ## Validation: Places list with Pleiades numbers, maps and filters

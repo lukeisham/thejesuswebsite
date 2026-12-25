@@ -1,7 +1,7 @@
-// Guide test for setup/STYLE_GUIDE/content_shortcodes.md §14.1.1 (figure node).
+// Guide test for setup/STYLE_GUIDE/content_shortcodes.md §14.1.1 (rich text content).
 //
 // This file does not test behaviour. It reads the style guide, the API
-// validator, the editor and the public renderer as text; the "is rejected"
+// validator, the editor and the public renderers as text; the "is rejected"
 // tests feed each check a broken copy.
 
 const { test, describe } = require("node:test");
@@ -79,4 +79,29 @@ describe(`${GUIDE} §14.2.2: footnote-free body fields`, () => {
     const broken = read(VALIDATOR).replace('"challenge_summary"', "");
     assert.notDeepEqual(footnoteFreeFields(broken), [...NO_FOOTNOTE_FIELDS].sort());
   });
+});
+
+// §14.2.3: the two public pages that draw a manuscript badge. Each links to
+// the entry anchor on the manuscripts page, or the badge leads nowhere.
+const BADGE_RENDERERS = [RENDERER, "frontend/assets/js/evidence-detail.js"];
+const ANCHOR = "/resources/manuscripts.html#manuscript-";
+
+/** §14.2.3 states the rule, and one renderer carries the anchor and both names. */
+const badgeHolds = (guide, renderer) =>
+  guide.includes("manuscript_title") &&
+  guide.includes(ANCHOR) &&
+  (renderer.includes(ANCHOR) || renderer.includes("manuscriptEntryHref"));
+
+describe(`${GUIDE} §14.2.3: manuscript badge`, () => {
+  for (const file of BADGE_RENDERERS) {
+    test(`${file} links a manuscript badge to its entry anchor`, () => {
+      const guide = read(GUIDE);
+      const renderer = read(file);
+      assert.ok(badgeHolds(guide, renderer), msg(file, renderer, ANCHOR, `${GUIDE} §14.2.3`));
+    });
+
+    test(`${file} without the entry anchor is rejected`, () => {
+      assert.ok(!badgeHolds(read(GUIDE), read(file).replaceAll(ANCHOR, "/elsewhere#").replaceAll("manuscriptEntryHref", "entryHref")));
+    });
+  }
 });
