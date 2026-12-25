@@ -95,6 +95,8 @@ Fill every section of the template, in its order:
 - Dependency order: nothing depends on a later task.
 - Start each title with an imperative verb: `Add`, `Create`, `Update`, `Extend`, `Write`.
 - Name the actual file path in every task. The Core Rules pass task is the one exception.
+- **Migration numbers.** Never name one. Write `NNN_short_description.sql`; the implementer takes
+  the next free number when the file is created (MIG-1).
 - **Open decisions.** Each choice that only Luke can make gets a task in the Decisions first
   group, with the options and your recommendation. Never write a task that assumes the answer
   without saying that it waits for it. Leave the group out if no decision is open.
