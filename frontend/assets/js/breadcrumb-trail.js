@@ -1,0 +1,132 @@
+/**
+ * Breadcrumbs that follow the pages the reader clicked through.
+ *
+ * Each page script or template draws its own default trail. This module then
+ * puts the trail of the page the reader came from in its place. A direct visit,
+ * a visit from another site and a click in the sidebar or footer keep the
+ * default, which the BreadcrumbList in the page head also names.
+ *
+ * @module breadcrumb-trail
+ */
+
+const TRAILS_KEY = "breadcrumb_trails";
+const MENU_KEY = "breadcrumb_menu_target";
+// A long chain of record-to-record links would push the page down on a phone.
+const MAX_ANCESTORS = 6;
+
+/**
+ * The crumbs to show before the current one, or null to keep the default.
+ *
+ * @param {Object} visit
+ * @param {string} visit.pathname - Path of this page.
+ * @param {string} visit.origin - Origin of this page.
+ * @param {string} visit.referrer - `document.referrer`, or an empty string.
+ * @param {string} visit.navigation - Navigation type: navigate, reload or back_forward.
+ * @param {boolean} visit.fromMenu - The reader came by a sidebar or footer link.
+ * @param {Object} visit.trails - Saved trails by path.
+ * @returns {{label: string, href: string}[] | null}
+ */
+export function ancestorsFor({ pathname, origin, referrer, navigation, fromMenu, trails }) {
+  if (navigation !== "navigate") return trails[pathname]?.adopted ?? null;
+  if (fromMenu || !referrer) return null;
+
+  const from = new URL(referrer);
+  const previous = from.origin === origin ? trails[from.pathname] : undefined;
+  if (!previous) return null;
+
+  const chain = [...previous.ancestors, { label: previous.label, href: from.pathname + from.search }];
+  // Going to a page that is already in the trail steps back to it.
+  const seen = chain.findIndex((crumb) => new URL(crumb.href, origin).pathname === pathname);
+  const ancestors = seen === -1 ? chain : chain.slice(0, seen);
+  if (ancestors.length === 0) return null;
+  if (ancestors.length <= MAX_ANCESTORS) return ancestors;
+  return [ancestors[0], ...ancestors.slice(1 - MAX_ANCESTORS)];
+}
+
+function readTrails() {
+  try {
+    return JSON.parse(sessionStorage.getItem(TRAILS_KEY)) ?? {};
+  } catch (error) {
+    console.warn("breadcrumb-trail: cannot read the saved trails", error);
+    return {};
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch (error) {
+    console.warn("breadcrumb-trail: cannot save", key, error);
+  }
+}
+
+function takeMenuTarget() {
+  try {
+    const target = sessionStorage.getItem(MENU_KEY);
+    sessionStorage.removeItem(MENU_KEY);
+    return target;
+  } catch (error) {
+    console.warn("breadcrumb-trail: cannot read", MENU_KEY, error);
+    return null;
+  }
+}
+
+function crumbNode({ label, href }) {
+  const item = Object.assign(document.createElement("span"), { className: "breadcrumb-item" });
+  if (href) item.append(Object.assign(document.createElement("a"), { href, textContent: label }));
+  else Object.assign(item, { className: "breadcrumb-item current", textContent: label });
+  return item;
+}
+
+function separatorNode() {
+  return Object.assign(document.createElement("span"), { className: "breadcrumb-separator", textContent: "/" });
+}
+
+/**
+ * Watch this page's trail and rewrite it. main.js calls this once on every
+ * public page. The page scripts draw the trail at different times, and an
+ * evidence page draws it twice, so each new default is replaced as it appears.
+ *
+ * @returns {void}
+ */
+export function initBreadcrumbTrail() {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.(".sidebar a[href], footer a[href]");
+    if (link) writeStorage(MENU_KEY, link.pathname);
+  });
+
+  const fromMenu = takeMenuTarget() === window.location.pathname;
+  const nav = document.querySelector(".breadcrumbs");
+  if (!nav) return;
+
+  const adopted = ancestorsFor({
+    pathname: window.location.pathname,
+    origin: window.location.origin,
+    referrer: document.referrer,
+    navigation: performance.getEntriesByType("navigation")[0]?.type ?? "navigate",
+    fromMenu,
+    trails: readTrails(),
+  });
+  let drawn = null;
+
+  const apply = () => {
+    // Some page scripts fill an empty trail: wait for the current crumb.
+    const current = nav.querySelector(".breadcrumb-item.current");
+    if (!current || current === drawn) return;
+
+    const label = current.textContent.trim();
+    const ancestors = adopted ?? [...nav.querySelectorAll(".breadcrumb-item a")].map((link) => ({
+      label: link.textContent.trim(),
+      href: link.getAttribute("href"),
+    }));
+    writeStorage(TRAILS_KEY, JSON.stringify({ ...readTrails(), [window.location.pathname]: { label, ancestors, adopted } }));
+
+    drawn = current;
+    if (!adopted) return;
+    drawn = crumbNode({ label });
+    nav.replaceChildren(...ancestors.flatMap((crumb) => [crumbNode(crumb), separatorNode()]), drawn);
+  };
+
+  new MutationObserver(apply).observe(nav, { childList: true, subtree: true, characterData: true });
+  apply();
+}

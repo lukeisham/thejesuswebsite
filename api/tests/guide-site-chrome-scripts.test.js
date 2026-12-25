@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", rows 1 to 4).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -90,5 +90,24 @@ describe(`${GUIDE} row 2: the news list draws the banner early`, () => {
     const page = "frontend/news-and-blog/news/index.html";
     const first = read(page).match(/<script type="module" src="([^"]+)"/);
     assert.equal(first?.[1], "/assets/js/cookie-banner.js", `${GUIDE} row 2: ${page} does not load cookie-banner.js first.`);
+  });
+});
+
+describe(`${GUIDE} row 4: every page with a breadcrumb trail can follow the click path`, () => {
+  const hasTrail = (htmlText) => htmlText.includes('class="breadcrumbs"');
+  const loadsMain = (htmlText) => htmlText.includes('src="/assets/js/main.js"');
+  const pages = fs
+    .readdirSync(path.join(REPO, "frontend"), { recursive: true })
+    .filter((file) => file.endsWith(".html"))
+    .map((file) => `frontend/${file}`)
+    .filter((file) => hasTrail(read(file)));
+
+  test("each page with a trail loads main.js", () => {
+    assert.ok(pages.length > 0, `${GUIDE} row 4: the scan found no page with a trail.`);
+    assert.deepEqual(pages.filter((file) => !loadsMain(read(file))), [], `${GUIDE} row 4: a page does not load main.js.`);
+  });
+
+  test("a page without main.js is rejected", () => {
+    assert.ok(!loadsMain(read(pages[0]).replace("/assets/js/main.js", "/assets/js/other.js")));
   });
 });

@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ancestorsFor } from "../assets/js/breadcrumb-trail.js";
+
+const origin = "https://example.test";
+const home = { label: "Home", href: "/" };
+const trails = {
+  "/essays/an-essay": { label: "An essay", ancestors: [home, { label: "Context", href: "/essays/" }] },
+};
+const visit = {
+  pathname: "/evidence/a-record",
+  origin,
+  referrer: `${origin}/essays/an-essay?q=1`,
+  navigation: "navigate",
+  fromMenu: false,
+  trails,
+};
+
+test("a link from another page carries that page's trail", () => {
+  assert.deepEqual(ancestorsFor(visit), [
+    home,
+    { label: "Context", href: "/essays/" },
+    { label: "An essay", href: "/essays/an-essay?q=1" },
+  ]);
+});
+
+test("a page already in the trail cuts the trail there", () => {
+  assert.deepEqual(ancestorsFor({ ...visit, pathname: "/essays/" }), [home]);
+});
+
+test("a menu click, a direct visit and another site keep the default", () => {
+  assert.equal(ancestorsFor({ ...visit, fromMenu: true }), null);
+  assert.equal(ancestorsFor({ ...visit, referrer: "" }), null);
+  assert.equal(ancestorsFor({ ...visit, referrer: "https://other.test/essays/an-essay" }), null);
+});
+
+test("Back shows the trail that the page had before", () => {
+  const adopted = [home, { label: "Search", href: "/search" }];
+  const saved = { [visit.pathname]: { label: "A record", ancestors: adopted, adopted } };
+  assert.deepEqual(ancestorsFor({ ...visit, navigation: "back_forward", trails: saved }), adopted);
+});
+
+test("a long path keeps Home and the latest pages", () => {
+  const ancestors = [home, ..."abcdefg".split("").map((name) => ({ label: name, href: `/${name}` }))];
+  const long = { "/essays/an-essay": { label: "An essay", ancestors } };
+  const result = ancestorsFor({ ...visit, trails: long });
+  assert.equal(result.length, 6);
+  assert.deepEqual(result[0], home);
+  assert.equal(result.at(-1).label, "An essay");
+});
