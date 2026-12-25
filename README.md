@@ -63,10 +63,7 @@ For some data, such as archeological sites or artefacts I've used open-source ph
 
 | Page | What it covers |
 | :-- | :-- |
-| [Picture prompts](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html) | The prompts behind the site's AI pictures, and a tool that makes a new prompt from a passage |
 | [Religious art styles](https://lukeisham.github.io/thejesuswebsite/art-styles.html) | The artists and pictures that guide my search for open sourced licensed art |
 | [Illustrated Bibles](https://lukeisham.github.io/thejesuswebsite/illustrated-bibles.html) | A short history of pictures in printed Bibles, and how each kind was made |
-| [Illustration-style planning](https://lukeisham.github.io/thejesuswebsite/illustration-styles.html) | The planned picture style for each kind of record, with samples |
-
-The prompt guides that the picture prompts page shows are in [docs/image-prompts/](docs/image-prompts/).
+| [Illustration-style planning](https://lukeisham.github.io/thejesuswebsite/illustration-styles.html) | The planned picture style for each kind of record, with samples and a prompt checker |
 

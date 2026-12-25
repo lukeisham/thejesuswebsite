@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <!--
   Published to GitHub Pages as illustration-styles.html by .github/workflows/pages.yml. nginx never
-  serves it, so it shares no stylesheet or script with frontend/ or admin/. The page is plain HTML
-  with no script, so an AI that is given the link can read it. README.md links here.
+  serves it, so it shares no stylesheet or script with frontend/ or admin/. The rules are static
+  HTML, so an AI that is given the link and runs no script can still read them. README.md links here.
+  illustration-lint.mjs builds its checks from the rows of each table.rules, so the five columns,
+  their order and the Check names must match it.
   The samples guide new pictures. They load from Wikimedia Commons, or from the live site, where a
   removed picture breaks its thumbnail here. A CC BY picture needs its credit and licence link.
 -->
@@ -53,8 +55,35 @@
 
     .technique { color: var(--muted); font-size: var(--text-small); }
 
-    .composition,
-    .prompt-notes { padding-inline-start: var(--space-m); }
+    /* ── Rule tables and checker ────────────────────────────── */
+    .table-scroll { overflow-x: auto; margin-block-end: var(--space-m); }
+
+    table { border-collapse: collapse; inline-size: 100%; font-size: var(--text-small); }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: var(--space-s);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    thead th { background: var(--card); }
+
+    .checker {
+      & label { display: block; font-weight: 600; }
+
+      & select, & textarea, & button {
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-s);
+        margin-block: var(--space-s) var(--space-m);
+      }
+
+      & textarea { box-sizing: border-box; inline-size: 100%; }
+    }
 
     /* ── Thumbnails ─────────────────────────────────────────── */
     .thumbnails {
@@ -79,60 +108,40 @@
 </head>
 <body>
   <main>
-    <p><a href="https://github.com/lukeisham/thejesuswebsite">← Back to GitHub</a> · <a href="./">Module map</a> · <a href="prompt-guides.html">Picture prompts</a> · <a href="art-styles.html">Art styles</a> · <a href="illustrated-bibles.html">Illustrated Bibles</a></p>
+    <p><a href="https://github.com/lukeisham/thejesuswebsite">← Back to GitHub</a> · <a href="./">Module map</a> · <a href="art-styles.html">Art styles</a> · <a href="illustrated-bibles.html">Illustrated Bibles</a></p>
     <h1>Illustration-style planning</h1>
     <p>One planned style for each kind of record, so that new pictures tell a reader what they are looking at. The samples show the direction, and are not the finished style.</p>
-    <p>Under each style, the composition notes say how the people and objects are arranged in the picture. The prompt notes below them give the colour, light, frame and what to leave out. Frames are wider for larger groups and scenes, and upright for one person.</p>
-
-    <section id="ot-predictions">
-      <h2>Old Testament predictions</h2>
-      <p><strong>Classical religious art.</strong></p>
-      <p class="technique">Choose for colour, frame and movement, not for fame.</p>
-      <ul class="composition">
-        <li><strong>Main figure:</strong> One prophet, or the vision itself, large in the frame and set on a diagonal from a lower corner to the opposite upper corner.</li>
-        <li><strong>Others:</strong> One or two at most, close to the main figure. Anyone else stays at the edges.</li>
-        <li><strong>Avoid:</strong> A row of figures standing side by side and facing the viewer.</li>
-        <li><strong>Context:</strong> In the middle: enough setting to place the prophet or the vision, kept behind the main figure.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> Deep ultramarine, crimson, gold ochre and warm skin tones against dark umber shadows.</li>
-        <li><strong>Light:</strong> One strong light from above or from the vision itself, with deep shadow around it.</li>
-        <li><strong>Frame:</strong> Chosen by the content: upright 4:5 for one prophet or one vision, wide 16:9 for a larger scene.</li>
-        <li><strong>Leave out:</strong> Text, watermark, modern or European clothing, and a glossy digital or fantasy look.</li>
-      </ul>
-      <div class="thumbnails">
-        <figure>
-          <a href="https://commons.wikimedia.org/wiki/File:Raphael_-_Ezekiel%27s_Vision.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Raphael_-_Ezekiel%27s_Vision.jpg?width=500" alt="God borne through the clouds by the four living creatures" loading="lazy"></a>
-          <figcaption>Ezekiel's Vision, Raphael</figcaption>
-        </figure>
-        <figure>
-          <a href="https://commons.wikimedia.org/wiki/File:Sir_Peter_Paul_Rubens_-_Daniel_in_the_Lions%27_Den_-_Google_Art_Project.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sir_Peter_Paul_Rubens_-_Daniel_in_the_Lions%27_Den_-_Google_Art_Project.jpg?width=500" alt="Daniel praying among lions" loading="lazy"></a>
-          <figcaption>Daniel in the Lions' Den, Rubens</figcaption>
-        </figure>
-      </div>
-    </section>
+    <p>Each style has a table of rules. <strong>Must say</strong>: the prompt names every item in Words. <strong>Must leave out</strong>: the prompt rules out every item, as in “no text”. <strong>Must not say</strong>: the prompt asks for none of them. A slash separates words that count as the same item. <strong>By eye</strong>: check the picture yourself. You can <a href="#check">check a prompt</a> at the end of the page.</p>
 
     <section id="parables">
-      <h2>Parables</h2>
+      <h2>1. Parables</h2>
       <p><strong>Ligne claire folk story.</strong></p>
       <p class="technique">Even, continuous outlines, almost no tonal hatching, and clarity before expression or atmosphere. One picture tells the story, sometimes in separate comic-book frames.</p>
-      <ul class="composition">
-        <li><strong>Story:</strong> One picture tells the whole parable, like a page of a comic book.</li>
-        <li><strong>One frame:</strong> When the parts of the story can be seen at the same time, they share one scene, each in its own part of the frame. In the wicked tenants, the tenants hurt a messenger in the vineyard while the son is on the road towards them. In the sower, the path, the rocky ground, the thorns and the good soil are all in view at once.</li>
-        <li><strong>Panels:</strong> Separate panels in reading order, when the story moves between times or places that cannot share one scene, as in the rich man and Lazarus, or when repetition is the point, as in the persistent widow, where panel after panel of her returning to the judge shows her persistence.</li>
-        <li><strong>Centre:</strong> The central action, or the moment that carries the message, is the largest and clearest part of the picture, and the eye goes there first.</li>
-        <li><strong>Main figure:</strong> Looks the same wherever they appear, so the reader can follow them.</li>
-        <li><strong>Others:</strong> Only the people of the story, as many as the passage gives, grouped beside the main figure where they act.</li>
-        <li><strong>Objects:</strong> One to three in each part of the story, near the hands that use them.</li>
-        <li><strong>Avoid:</strong> Figures that overlap and hide an action, and side detail that pulls the eye away from the central action.</li>
-        <li><strong>Context:</strong> Least important: only the setting that the story needs, kept simple.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> Cobalt blue, saffron, ochre, olive green and lime-white, with one terracotta accent on the main figure.</li>
-        <li><strong>Light:</strong> Flat, even light with no cast shadows. The sky colour shows the time of day.</li>
-        <li><strong>Frame:</strong> One size for every parable: wide 16:9, with any panels inside it.</li>
-        <li><strong>Leave out:</strong> Photorealism, 3D render, gradients, glossy shading, cast shadows, anime, text, letters, watermark and signature.</li>
-      </ul>
+      <div class="table-scroll">
+        <table class="rules">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Words</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1.1</th><td>Style</td><td>Ligne claire folk story</td><td>Must say</td><td>ligne claire / folk art / folk story</td></tr>
+            <tr><th scope="row">1.2</th><td>Line</td><td>Even, continuous outlines</td><td>Must say</td><td>outline</td></tr>
+            <tr><th scope="row">1.3</th><td>Line</td><td>Almost no tonal hatching</td><td>Must not say</td><td>hatching; cross-hatching; crosshatching</td></tr>
+            <tr><th scope="row">1.4</th><td>Story</td><td>One picture tells the whole parable, like a page of a comic book</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.5</th><td>One frame</td><td>Parts of the story seen at the same time share one scene, each in its own part of the frame, as with the sower's path, rocky ground, thorns and good soil</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.6</th><td>Panels</td><td>Separate panels in reading order only when the story moves between times or places (the rich man and Lazarus), or when repetition is the point (the persistent widow)</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.7</th><td>Centre</td><td>The central action is the largest and clearest part, and the eye goes there first</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.8</th><td>Main figure</td><td>Looks the same wherever they appear</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.9</th><td>Others</td><td>Only the people of the story, as many as the passage gives, beside the main figure where they act</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.10</th><td>Objects</td><td>One to three in each part of the story, near the hands that use them</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.11</th><td>Avoid</td><td>Figures that overlap and hide an action, and side detail that pulls the eye away</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.12</th><td>Context</td><td>Least important: only the setting that the story needs, kept simple</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">1.13</th><td>Colour</td><td>Cobalt blue, saffron, ochre, olive green and lime-white, with one terracotta accent on the main figure</td><td>Must say</td><td>cobalt; saffron; ochre; olive; lime-white; terracotta</td></tr>
+            <tr><th scope="row">1.14</th><td>Light</td><td>Flat, even light. The sky colour shows the time of day</td><td>Must say</td><td>flat</td></tr>
+            <tr><th scope="row">1.15</th><td>Frame</td><td>One size for every parable: wide 16:9, with any panels inside it</td><td>Must say</td><td>16:9</td></tr>
+            <tr><th scope="row">1.16</th><td>Leave out</td><td>Photorealism, 3D render, gradients, glossy shading, cast shadows, anime, text, letters, watermark and signature</td><td>Must leave out</td><td>photorealism / photorealistic; 3D; gradient; glossy; cast shadow; anime; text; letters / lettering; watermark; signature</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="thumbnails">
         <figure>
           <a href="https://thejesuswebsite.org/evidence/parable-lost-sheep"><img src="https://thejesuswebsite.org/uploads/2026/12/d47f94d6-d155-4cee-8db9-6820274b40dc.avif" alt="A shepherd reaches down from a rocky ledge to a lost sheep" loading="lazy"></a>
@@ -146,22 +155,28 @@
     </section>
 
     <section id="sermons-and-sayings">
-      <h2>Sermons and sayings</h2>
+      <h2>2. Sermons and sayings</h2>
       <p><strong>Black and white copperplate etching.</strong></p>
       <p class="technique">Tone comes from line and hatching, and from the way ink sits in an intaglio plate.</p>
-      <ul class="composition">
-        <li><strong>Unusual:</strong> This is the most unusual composition on the page: the picture shows the idea of the saying, not a scene of it being said.</li>
-        <li><strong>Main subject:</strong> Only the theme, thing or action of the saying or sermon is pictured, and it dominates the picture, as with the lamp on its stand in Matthew 5:15.</li>
-        <li><strong>People:</strong> Jesus and his hearers are never pictured.</li>
-        <li><strong>Avoid:</strong> Any text or speech scroll.</li>
-        <li><strong>Context:</strong> In the middle: enough setting to give the theme its meaning, such as the house that the lamp lights.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> Black ink on warm off-white paper only.</li>
-        <li><strong>Light:</strong> One clear light direction, with tone built from hatching, and the main subject on the lightest ground.</li>
-        <li><strong>Frame:</strong> Chosen by the content: upright 4:5 for one thing, wide 16:9 for a wider scene or several things.</li>
-        <li><strong>Leave out:</strong> Colour, grey wash, Jesus, his hearers, text, speech scrolls and watermark.</li>
-      </ul>
+      <div class="table-scroll">
+        <table class="rules">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Words</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2.1</th><td>Style</td><td>Black and white copperplate etching</td><td>Must say</td><td>copperplate; etching</td></tr>
+            <tr><th scope="row">2.2</th><td>Line</td><td>Tone comes from line and hatching</td><td>Must say</td><td>hatching / cross-hatching</td></tr>
+            <tr><th scope="row">2.3</th><td>Unusual</td><td>The picture shows the idea of the saying, not a scene of it being said</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">2.4</th><td>Main subject</td><td>Only the theme, thing or action of the saying, and it dominates the picture, as with the lamp on its stand in Matthew 5:15</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">2.5</th><td>People</td><td>Jesus and his hearers are never pictured</td><td>Must not say</td><td>Jesus; hearer; listener; disciple; crowd</td></tr>
+            <tr><th scope="row">2.6</th><td>Context</td><td>In the middle: enough setting to give the theme its meaning, such as the house that the lamp lights</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">2.7</th><td>Colour</td><td>Black ink on warm off-white paper only</td><td>Must say</td><td>black ink; off-white / cream</td></tr>
+            <tr><th scope="row">2.8</th><td>Light</td><td>One clear light direction, with the main subject on the lightest ground</td><td>Must say</td><td>light from / light direction</td></tr>
+            <tr><th scope="row">2.9</th><td>Frame</td><td>Upright 4:5 for one thing, wide 16:9 for a wider scene or several things</td><td>Must say</td><td>4:5 / 16:9</td></tr>
+            <tr><th scope="row">2.10</th><td>Leave out</td><td>Colour, grey wash, text, speech scrolls and watermark</td><td>Must leave out</td><td>colour; grey wash; text; speech scroll; watermark</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="thumbnails">
         <figure>
           <a href="https://commons.wikimedia.org/wiki/File:Rembrandt_van_Rijn_-_The_Hundred_Guilder_Print_-_1942.757_-_Cleveland_Museum_of_Art.tif"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_van_Rijn_-_The_Hundred_Guilder_Print_-_1942.757_-_Cleveland_Museum_of_Art.tif?width=500" alt="Christ preaching to a crowd, in deep light and shade" loading="lazy"></a>
@@ -171,23 +186,29 @@
     </section>
 
     <section id="people">
-      <h2>People</h2>
+      <h2>3. People</h2>
       <p><strong>Narrative realism in gouache on illustration board.</strong></p>
       <p class="technique">Representational drawing, strict about history and materials, with theatrical light and tight staging.</p>
-      <ul class="composition">
-        <li><strong>Main figure:</strong> One full figure, shown in their own place and work. Unlike sermons and sayings, the person does not fill the frame, because the setting tells the reader who they are.</li>
-        <li><strong>Context:</strong> Most important. The place, the work and two or three objects of the person's life share the picture, as with Joseph working on a first-century building site, rather than at a carpenter's bench at home with Mary, or Elizabeth holding her baby.</li>
-        <li><strong>Moment:</strong> The picture looks like a moment in time captured, with the person in the middle of what they are doing, as if they did not know they were seen.</li>
-        <li><strong>Others:</strong> Few, smaller, and behind or beside the main figure.</li>
-        <li><strong>Avoid:</strong> A posed look at the viewer, a portrait crop that cuts the person off from their setting, or a second person as large as the first.</li>
-        <li><strong>Sources:</strong> The context always comes from the Bible verse. Stock photos or religious art may be used as references for pose and gesture, not copied.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> A full, natural range: sun-bleached ochre, sandy stone, olive and sage green and deep brown, with the dyed cloth of the time in indigo, madder red, saffron yellow, woad blue and, for the wealthy, purple, and the colours of fruit, pottery, water and sky.</li>
-        <li><strong>Light:</strong> Strong directional light with crisp shadows and warm reflected light, at the time of day the passage gives.</li>
-        <li><strong>Frame:</strong> Upright 4:5, like a portrait, for one person. Wide 16:9 for a group.</li>
-        <li><strong>Leave out:</strong> Halos, text, lettering, border, watermark, medieval or European clothing, and a glossy digital or fantasy look.</li>
-      </ul>
+      <div class="table-scroll">
+        <table class="rules">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Words</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">3.1</th><td>Style</td><td>Narrative realism in gouache on illustration board</td><td>Must say</td><td>gouache; board</td></tr>
+            <tr><th scope="row">3.2</th><td>Drawing</td><td>Representational, strict about history and materials, with tight staging</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">3.3</th><td>Main figure</td><td>One full figure, shown in their own place and work</td><td>Must say</td><td>full figure</td></tr>
+            <tr><th scope="row">3.4</th><td>Context</td><td>Most important: the place, the work and two or three objects of the person's life</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">3.5</th><td>Moment</td><td>A moment in time captured, as if the person did not know they were seen. No posed look and no portrait crop</td><td>Must not say</td><td>posed; at the viewer; portrait crop; close-up; headshot</td></tr>
+            <tr><th scope="row">3.6</th><td>Others</td><td>Few, smaller, and behind or beside the main figure</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">3.7</th><td>Sources</td><td>The context comes from the Bible verse. Stock photos or religious art may guide pose and gesture, not be copied</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">3.8</th><td>Colour</td><td>Sun-bleached ochre, stone, olive and brown, with the dyed cloth of the time</td><td>Must say</td><td>ochre; olive; brown; indigo / madder / saffron / woad / purple</td></tr>
+            <tr><th scope="row">3.9</th><td>Light</td><td>Strong directional light with crisp shadows, at the time of day the passage gives</td><td>Must say</td><td>directional light / strong light; shadow</td></tr>
+            <tr><th scope="row">3.10</th><td>Frame</td><td>Upright 4:5 for one person, wide 16:9 for a group</td><td>Must say</td><td>4:5 / 16:9</td></tr>
+            <tr><th scope="row">3.11</th><td>Leave out</td><td>Halos, text, lettering, border, watermark, medieval or European clothing, and a glossy digital or fantasy look</td><td>Must leave out</td><td>halo; text; lettering; border; watermark; medieval; European clothing; glossy; fantasy</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="thumbnails">
         <figure>
           <a href="https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Saint_Peter_(Saint_Pierre)_-_James_Tissot.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Brooklyn_Museum_-_Saint_Peter_(Saint_Pierre)_-_James_Tissot.jpg?width=500" alt="Saint Peter standing, in a brown cloak" loading="lazy"></a>
@@ -197,23 +218,31 @@
     </section>
 
     <section id="miracles">
-      <h2>Miracles</h2>
+      <h2>4. Miracles</h2>
       <p><strong>Copperplate etching in colour.</strong></p>
       <p class="technique">The line and hatching of an etching, with colour.</p>
-      <ul class="composition">
-        <li><strong>Moment:</strong> A moment in time captured, as in a people picture, at the instant the change happens. One frame, never panels.</li>
-        <li><strong>Focus:</strong> Not a standard composition. As in sermons and sayings, the change itself dominates the picture, such as the hand made whole, the calmed water or Lazarus at the tomb door. The frame may be cropped close or seen from an unusual point of view, such as through the eyes of a witness.</li>
-        <li><strong>Figures:</strong> Jesus and the witnesses may be only partly in the frame, at its edge or seen from behind, as long as the change is clear.</li>
-        <li><strong>Avoid:</strong> A posed group with Jesus in the middle, before-and-after panels, and wounds or illness shown in detail.</li>
-        <li><strong>Context:</strong> In the middle: enough of the place and the witnesses to show where and to whom it happened.</li>
-        <li><strong>Sources:</strong> The text of the passage decides what is shown, not other religious art.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> Etched black line with washes in a wide range of clear colours, such as madder red, Prussian blue, yellow ochre, viridian green, violet, rose, sky blue and warm earth tones, on cream paper. The brightest colour is on the change itself.</li>
-        <li><strong>Light:</strong> One light source, brightest on the change itself.</li>
-        <li><strong>Frame:</strong> Chosen by the content: upright 4:5 for one person helped, wide 16:9 for a crowd, a storm or a feeding.</li>
-        <li><strong>Leave out:</strong> Halos, glowing rays or magic effects, blood, text, watermark, and a 3D or photographic look.</li>
-      </ul>
+      <div class="table-scroll">
+        <table class="rules">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Words</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">4.1</th><td>Style</td><td>Copperplate etching in colour</td><td>Must say</td><td>etching / etched; colour</td></tr>
+            <tr><th scope="row">4.2</th><td>Line</td><td>The line and hatching of an etching</td><td>Must say</td><td>hatching / cross-hatching</td></tr>
+            <tr><th scope="row">4.3</th><td>Moment</td><td>The instant the change happens</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">4.4</th><td>Frames</td><td>One frame, never panels</td><td>Must not say</td><td>panel; before-and-after</td></tr>
+            <tr><th scope="row">4.5</th><td>Focus</td><td>The change itself dominates, cropped close or seen from an unusual point of view</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">4.6</th><td>Figures</td><td>Jesus and the witnesses may be partly in the frame or seen from behind, as long as the change is clear</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">4.7</th><td>Avoid</td><td>A posed group, and wounds or illness shown in detail</td><td>Must not say</td><td>posed; wound; sore</td></tr>
+            <tr><th scope="row">4.8</th><td>Context</td><td>In the middle: enough of the place and the witnesses to show where and to whom it happened</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">4.9</th><td>Sources</td><td>The text of the passage decides what is shown, not other religious art</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">4.10</th><td>Colour</td><td>Etched black line with washes of clear colour on cream paper, brightest on the change</td><td>Must say</td><td>black line; wash; cream</td></tr>
+            <tr><th scope="row">4.11</th><td>Light</td><td>One light source, brightest on the change</td><td>Must say</td><td>one light source / single light source / one light</td></tr>
+            <tr><th scope="row">4.12</th><td>Frame</td><td>Upright 4:5 for one person helped, wide 16:9 for a crowd, a storm or a feeding</td><td>Must say</td><td>4:5 / 16:9</td></tr>
+            <tr><th scope="row">4.13</th><td>Leave out</td><td>Halos, glowing rays or magic effects, blood, text, watermark, and a 3D or photographic look</td><td>Must leave out</td><td>halo; glowing / glow; magic; blood; text; watermark; 3D; photographic / photorealistic</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="thumbnails">
         <figure>
           <a href="https://commons.wikimedia.org/wiki/File:Jesus_Christ_raises_Lazarus_from_his_tomb._Coloured_Wellcome_L0038308.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Jesus_Christ_raises_Lazarus_from_his_tomb._Coloured_Wellcome_L0038308.jpg?width=500" alt="Jesus raising Lazarus, painted in strong colours" loading="lazy"></a>
@@ -223,25 +252,32 @@
     </section>
 
     <section id="places">
-      <h2>Places</h2>
+      <h2>5. Places</h2>
       <p><strong>Digital cross-hatch and engraved line.</strong></p>
       <p class="technique">Clean, controlled parallel and cross-hatching for maps, plans, sections and reconstructions. It builds tone like a copperplate, and stays crisp at any size.</p>
-      <ul class="composition">
-        <li><strong>Diagram:</strong> A place reads like a diagram, made to explain how it is laid out, not to show a scene.</li>
-        <li><strong>Information:</strong> Every mark carries information, following Edward Tufte's principle of the most information for each element. Each line, tint and hatch tells the reader something about the place, and nothing is there only to decorate.</li>
-        <li><strong>Layout:</strong> A building is shown as a cutaway, with walls and roofs cut open to show the rooms and spaces inside. A larger or more open location, such as a town, a valley or a lake shore, is shown as a landscape seen from high above. A plan, with north at the top, or a section is used when neither can show the place. The buildings, walls, roads and water that the record names are at the centre.</li>
-        <li><strong>Accuracy:</strong> Layout, size and materials follow the archaeological and written evidence. Where the evidence is unclear, the drawing stays plain rather than inventing detail.</li>
-        <li><strong>People:</strong> Only a few small figures, to show the scale, kept off the lines of the plan.</li>
-        <li><strong>Avoid:</strong> Crowds, and anything in the clear margin left for a scale bar and labels added by hand.</li>
-        <li><strong>Context:</strong> Most important: the land, roads and water around the place are shown, so the reader sees where it sits.</li>
-        <li><strong>Sources:</strong> Secondary archaeological sources must be used for the layout, size and materials.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> Black line on white, with subtle, pale washes that tell materials and features apart: soft blue for water, sand and ochre for stone and ground, pale olive for fields and trees, and light terracotta for roofs. The line stays the strongest part.</li>
-        <li><strong>Light:</strong> None in plans and sections. In a cutaway or landscape, light from the upper left, with the shadow sides hatched.</li>
-        <li><strong>Frame:</strong> The largest on the page: extra wide 2:1, made at a larger size so the detail stays clear. A plan may be square.</li>
-        <li><strong>Leave out:</strong> Text from the image tool, perspective in plans and sections, painterly colour, crowds and watermark.</li>
-      </ul>
+      <div class="table-scroll">
+        <table class="rules">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Words</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">5.1</th><td>Style</td><td>Digital cross-hatch and engraved line</td><td>Must say</td><td>cross-hatch / crosshatch / cross-hatching; engraved</td></tr>
+            <tr><th scope="row">5.2</th><td>Layout</td><td>A cutaway for a building, a high landscape for a town or valley, or else a plan or section</td><td>Must say</td><td>cutaway / landscape / plan / section</td></tr>
+            <tr><th scope="row">5.3</th><td>Diagram</td><td>Explains how the place is laid out, not a scene. North is at the top of a plan</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.4</th><td>Information</td><td>Every mark carries information, after Edward Tufte. Nothing is only decoration</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.5</th><td>Accuracy</td><td>Layout, size and materials follow the evidence, and stay plain where it is unclear</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.6</th><td>People</td><td>Only a few small figures, to show the scale</td><td>Must not say</td><td>crowd</td></tr>
+            <tr><th scope="row">5.7</th><td>Margin</td><td>A clear margin for a scale bar and labels added by hand</td><td>Must say</td><td>margin</td></tr>
+            <tr><th scope="row">5.8</th><td>Context</td><td>Most important: the land, roads and water around the place</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.9</th><td>Sources</td><td>Secondary archaeological sources must be used for layout, size and materials</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.10</th><td>Colour</td><td>Black line on white, with pale washes that tell materials apart</td><td>Must say</td><td>black line; white; wash</td></tr>
+            <tr><th scope="row">5.11</th><td>Light</td><td>None in plans and sections. From the upper left in a cutaway or landscape</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.12</th><td>Perspective</td><td>None in plans and sections</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">5.13</th><td>Frame</td><td>Extra wide 2:1 at a larger size. A plan may be square</td><td>Must say</td><td>2:1 / square / 1:1</td></tr>
+            <tr><th scope="row">5.14</th><td>Leave out</td><td>Text, painterly colour, crowds and watermark</td><td>Must leave out</td><td>text; painterly; crowd; watermark</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="thumbnails">
         <figure>
           <a href="https://commons.wikimedia.org/wiki/File:EB1911_Temple_-_Section_of_Herod%27s_Temple_and_Porch.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/EB1911_Temple_-_Section_of_Herod%27s_Temple_and_Porch.jpg?width=500" alt="Line section of Herod's Temple with hatched walls and a scale" loading="lazy"></a>
@@ -255,22 +291,29 @@
     </section>
 
     <section id="objects">
-      <h2>Objects</h2>
+      <h2>6. Objects</h2>
       <p><strong>Stipple and hatch, as in archaeological plates.</strong></p>
       <p class="technique">Fine dots with directional hatching give soft tones and keep the measured precision of intaglio.</p>
-      <ul class="composition">
-        <li><strong>Display:</strong> The object is displayed or posed, set out to be studied, unlike the captured moment of a people picture.</li>
-        <li><strong>Layout:</strong> One object drawn with the greatest precision, in the centre of a plain ground, or a set of the same kind in even rows, as on a museum plate, with a scale bar beside it.</li>
-        <li><strong>Context:</strong> Least important. A background, a setting or a hand in use only when the object cannot be understood without it.</li>
-        <li><strong>Avoid:</strong> Objects that overlap or touch, and any detail that is guessed rather than known.</li>
-        <li><strong>Sources:</strong> Secondary archaeological sources must be used for the shape, size, material and decoration.</li>
-      </ul>
-      <ul class="prompt-notes">
-        <li><strong>Colour:</strong> Black stipple and line on white.</li>
-        <li><strong>Light:</strong> From the upper left, as on archaeological plates.</li>
-        <li><strong>Frame:</strong> One standard size: 4:3.</li>
-        <li><strong>Leave out:</strong> Colour, hands, settings the object does not need, text from the image tool, a 3D render look and watermark.</li>
-      </ul>
+      <div class="table-scroll">
+        <table class="rules">
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Words</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">6.1</th><td>Style</td><td>Stipple and hatch, as in archaeological plates</td><td>Must say</td><td>stipple / stippling; hatch / hatching</td></tr>
+            <tr><th scope="row">6.2</th><td>Display</td><td>Set out to be studied, not caught in a moment</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">6.3</th><td>Layout</td><td>One object in the centre of a plain ground, or a set in even rows</td><td>Must say</td><td>plain ground / plain background; centre / center / rows</td></tr>
+            <tr><th scope="row">6.4</th><td>Scale</td><td>A scale bar beside the object</td><td>Must say</td><td>scale bar</td></tr>
+            <tr><th scope="row">6.5</th><td>Context</td><td>Least important: a setting or a hand only when the object cannot be understood without it</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">6.6</th><td>Avoid</td><td>Objects that overlap or touch, and guessed detail</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">6.7</th><td>Sources</td><td>Secondary archaeological sources must be used for shape, size, material and decoration</td><td>By eye</td><td></td></tr>
+            <tr><th scope="row">6.8</th><td>Colour</td><td>Black stipple and line on white</td><td>Must say</td><td>black; white</td></tr>
+            <tr><th scope="row">6.9</th><td>Light</td><td>From the upper left</td><td>Must say</td><td>upper left</td></tr>
+            <tr><th scope="row">6.10</th><td>Frame</td><td>One standard size: 4:3</td><td>Must say</td><td>4:3</td></tr>
+            <tr><th scope="row">6.11</th><td>Leave out</td><td>Colour, hands, text, a 3D render look and watermark</td><td>Must leave out</td><td>colour; hand; text; 3D; watermark</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="thumbnails">
         <figure>
           <a href="https://commons.wikimedia.org/wiki/File:L%27antiquite_expliquee_et_representee_en_figures._T._5_1719_(130890303).jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/L%27antiquite_expliquee_et_representee_en_figures._T._5_1719_(130890303).jpg?width=500" alt="Engraved plate of ancient oil lamps" loading="lazy"></a>
@@ -278,6 +321,21 @@
         </figure>
       </div>
     </section>
+
+    <section id="check" class="checker">
+      <h2>7. Check a prompt</h2>
+      <noscript><p>The checker needs JavaScript. Use the tables above.</p></noscript>
+      <form id="lint-form" hidden>
+        <label for="lint-style">Style</label>
+        <select id="lint-style"></select>
+        <label for="lint-prompt">Prompt</label>
+        <textarea id="lint-prompt" rows="10" required></textarea>
+        <button type="submit">Check the prompt</button>
+      </form>
+      <p id="lint-summary" role="status"></p>
+      <div class="table-scroll" id="lint-results"></div>
+    </section>
   </main>
+  <script type="module" src="illustration-lint.mjs"></script>
 </body>
 </html>

@@ -410,36 +410,33 @@ describe(`${GUIDE} cross-module table: template columns and row numbers`, () => 
   });
 });
 
-// ── Row 15: Pages publishes the module map, the prompt guides, art styles, illustrated Bibles and illustration styles pages, and nothing else ──
+// ── Row 15: Pages publishes the module map, art styles, illustrated Bibles and illustration styles pages, and nothing else ──
 
 const PAGES_WORKFLOW = ".github/workflows/pages.yml";
 const MODULE_MAP = "modules.html";
-const PROMPT_GUIDES = "prompt-guides.html";
 const ART_STYLES = "art-styles.html";
 const BIBLES = "illustrated-bibles.html";
 const STYLES = "illustration-styles.html";
-// README.md is left out: it introduces the folder on GitHub and is not a guide to one picture type.
-const promptGuideFiles = () =>
-  fs.readdirSync(path.join(REPO, "docs/image-prompts")).filter((f) => f.endsWith(".md") && f !== "README.md").sort();
+const STYLES_SCRIPT = "illustration-lint.mjs";
 const APP_GUIDE = "setup/ARCHITECTURE/Website_guide.md";
 
 const layerPairs = (text, pattern) =>
   [...text.matchAll(pattern)].map((m) => `${m[1]} ${m[2]}`).sort();
 
 describe(`${GUIDE} row 15: the module map`, () => {
-  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}, ${PROMPT_GUIDES}, ${ART_STYLES}, ${BIBLES} and ${STYLES}`, () => {
+  test(`${PAGES_WORKFLOW} publishes only ${MODULE_MAP}, ${ART_STYLES}, ${BIBLES}, ${STYLES} and ${STYLES_SCRIPT}`, () => {
     const text = withoutHashComments(read(PAGES_WORKFLOW));
     const copies = [...text.matchAll(/^\s*cp\s+(.+?)\s*$/gm)].map((m) => m[1]);
     assert.deepEqual(
       copies,
-      [`${MODULE_MAP} _site/index.html`, `${PROMPT_GUIDES} _site/${PROMPT_GUIDES}`, `${ART_STYLES} _site/${ART_STYLES}`, `${BIBLES} _site/${BIBLES}`, `${STYLES} _site/${STYLES}`],
-      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}, ${PROMPT_GUIDES}, ${ART_STYLES}, ${BIBLES} and ${STYLES}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
+      [`${MODULE_MAP} _site/index.html`, `${ART_STYLES} _site/${ART_STYLES}`, `${BIBLES} _site/${BIBLES}`, `${STYLES} _site/${STYLES}`, `${STYLES_SCRIPT} _site/${STYLES_SCRIPT}`],
+      `${PAGES_WORKFLOW} must copy only ${MODULE_MAP}, ${ART_STYLES}, ${BIBLES}, ${STYLES} and ${STYLES_SCRIPT}. Rule: ${GUIDE}, Cross-module behaviour row 15.`
     );
     assert.match(text, /path:\s*_site\s*$/m, `${PAGES_WORKFLOW} must upload _site, not the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
   test("each published page links back to the repository on GitHub", () => {
-    for (const page of [MODULE_MAP, PROMPT_GUIDES, ART_STYLES, BIBLES, STYLES]) {
+    for (const page of [MODULE_MAP, ART_STYLES, BIBLES, STYLES]) {
       assert.match(read(page), /<a href="https:\/\/github\.com\/lukeisham\/thejesuswebsite">/, `${page} must link back to the repository. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
     }
   });
@@ -464,27 +461,6 @@ describe(`${GUIDE} row 15: the module map`, () => {
     assert.deepEqual(inPage, inGuide, `${MODULE_MAP} and ${APP_GUIDE} disagree on the layers. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
   });
 
-  test(`${PROMPT_GUIDES} lists every guide in docs/image-prompts/`, () => {
-    const inFolder = promptGuideFiles().map((f) => f.slice(0, -3)).sort();
-    const inPage = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"/g)].map((m) => m[1]).sort();
-    assert.ok(inFolder.length > 0, "docs/image-prompts/: no guide found, so this scan cannot work.");
-    assert.deepEqual(inPage, inFolder, `${PROMPT_GUIDES} must have a GUIDES row for each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
-  });
-
-  test(`each guide that ${PROMPT_GUIDES} marks takesPassage has a Sample prompt section`, () => {
-    const marked = [...read(PROMPT_GUIDES).matchAll(/\{ key: "([^"]+)"[^}]*takesPassage: true/g)].map((m) => m[1]);
-    assert.ok(marked.length > 0, `${PROMPT_GUIDES}: no guide is marked takesPassage, so the front page is empty. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
-    for (const key of marked) {
-      const file = `docs/image-prompts/${key}.md`;
-      assert.match(read(file), /^## [\d.]+ Sample prompt\n\n(?!## )[\s\S]+?^## /m, `${file} needs a "Sample prompt" section that holds text. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
-    }
-  });
-
-  test(`${PROMPT_GUIDES} has a static plain-text link to every guide in docs/image-prompts/`, () => {
-    const inFolder = promptGuideFiles();
-    const linked = [...read(PROMPT_GUIDES).matchAll(/href="https:\/\/raw\.githubusercontent\.com\/[^"]+\/docs\/image-prompts\/([^"/]+)"/g)].map((m) => m[1]).sort();
-    assert.deepEqual(linked, inFolder, `${PROMPT_GUIDES} must link the plain text of each guide in docs/image-prompts/. Rule: ${GUIDE}, Cross-module behaviour row 15.`);
-  });
 });
 
 // ── Row 16: a push to main checks the module map ──────────────────────────────

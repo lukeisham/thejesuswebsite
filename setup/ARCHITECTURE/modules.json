@@ -715,10 +715,10 @@
         "dev-proxy.js",
         "tools/setup.sh",
         "modules.html",
-        "prompt-guides.html",
         "art-styles.html",
         "illustrated-bibles.html",
-        "illustration-styles.html"
+        "illustration-styles.html",
+        "illustration-lint.mjs"
       ]
     },
     {
