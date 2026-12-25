@@ -579,7 +579,9 @@ function renderPrerender(page, config, row) {
  *
  * @param {string} type - Content type key (e.g. "evidence", "blog-posts")
  * @param {string} slug - The item's URL slug
- * @returns {{ ok: boolean, path?: string, error?: string }}
+ * @returns {{ ok: boolean, path?: string, error?: string, unpublished?: boolean }}
+ *   `unpublished` is true when the slug has no published row; the caller decides
+ *   whether that is an error.
  */
 function generatePage(type, slug) {
   const config = CONTENT_PAGES[type];
@@ -627,9 +629,12 @@ function generatePage(type, slug) {
     )
     .get(slug);
 
+  // `unpublished` lets the deploy batch in regenerate-pages.js tell a record
+  // unpublished mid-run apart from a real failure.
   if (!row) {
     return {
       ok: false,
+      unpublished: true,
       error: `No published row found for slug "${slug}" in ${config.table}`,
     };
   }

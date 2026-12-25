@@ -930,4 +930,59 @@ describe("a record published during a regeneration run", () => {
 
     assert.ok(fs.existsSync(path.join(repoDir, "published-midway.html")));
   });
+
+  test("unpublished during the run is not an error and leaves no page", () => {
+    const { regenerateType } = require("../scripts/regenerate-pages");
+    const pageGenerator = require("../services/page-generator");
+    const pages = Module._cache[contentPagesPath].exports.CONTENT_PAGES;
+    const repoDir = path.join(tmpDir, "unpublished-midrun-repo");
+    fs.mkdirSync(repoDir);
+    execFileSync("git", ["init", "-q"], { cwd: repoDir });
+
+    clearAll();
+    seedEvidence({ slug: "stays-published", title: "Stays" });
+    seedEvidence({ slug: "unpublished-midway", title: "Midway" });
+    const savedEvidence = pages.evidence;
+    const original = pageGenerator.generatePage;
+    pages.evidence = { ...savedEvidence, outputDir: repoDir };
+    pageGenerator.generatePage = (type, slug) => {
+      pageGenerator.generatePage = original;
+      db.prepare("UPDATE evidence SET published_draft = 0 WHERE slug != ?").run(slug);
+      return original(type, slug);
+    };
+    try {
+      assert.deepEqual(regenerateType("evidence"), { generated: 1, removed: 0, errors: [] });
+    } finally {
+      pages.evidence = savedEvidence;
+      pageGenerator.generatePage = original;
+    }
+
+    const pageFiles = fs.readdirSync(repoDir).filter((file) => file.endsWith(".html"));
+    assert.equal(pageFiles.length, 1);
+  });
+
+  test("a real failure during the run is still reported as an error", () => {
+    const { regenerateType } = require("../scripts/regenerate-pages");
+    const pages = Module._cache[contentPagesPath].exports.CONTENT_PAGES;
+    const repoDir = path.join(tmpDir, "failing-midrun-repo");
+    fs.mkdirSync(repoDir);
+    execFileSync("git", ["init", "-q"], { cwd: repoDir });
+
+    clearAll();
+    seedEvidence({ slug: "template-broken", title: "Broken" });
+    const savedEvidence = pages.evidence;
+    pages.evidence = {
+      ...savedEvidence,
+      outputDir: repoDir,
+      templatePath: path.join(tmpDir, "no-such-template.html"),
+    };
+    try {
+      const result = regenerateType("evidence");
+      assert.equal(result.generated, 0);
+      assert.equal(result.errors.length, 1);
+      assert.match(result.errors[0], /^evidence\/template-broken: Template not found/);
+    } finally {
+      pages.evidence = savedEvidence;
+    }
+  });
 });

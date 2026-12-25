@@ -126,7 +126,9 @@ function regenerateType(type) {
     const result = pageGenerator.generatePage(type, slug);
     if (result.ok) {
       generated++;
-    } else {
+    } else if (!result.unpublished) {
+      // A record unpublished after the slug list was read is not a failure: it
+      // has no row now, and cleanOrphans removes its page.
       errors.push(`${type}/${slug}: ${result.error}`);
     }
   }
