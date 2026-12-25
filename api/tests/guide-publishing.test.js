@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12 and 14 to 17).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12, 14 to 17 and 19).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -446,5 +446,25 @@ describe(`${GUIDE} row 17: the footer names the publisher in visible text`, () =
     const good = `<div class="footer__left"><p>Published by <a href="/about.html">${name}</a>.</p></div>`;
     assert.deepEqual(unnamed([["good", good]]), []);
     assert.deepEqual(unnamed([["bare", '<div class="footer__left"><p></p></div>'], ["other", good.replace(name, "Someone")]]), ["bare", "other"]);
+  });
+});
+
+/** Row 19: the server writes missing pages in production, and finishes its requests before it exits. */
+function restartHolds(serverText) {
+  return (
+    /NODE_ENV === "production"\) pageSync\.writeMissingPages\(\)/.test(serverText) &&
+    serverText.includes('["SIGINT", "SIGTERM"]') &&
+    serverText.includes("server.close(() => process.exit(0))")
+  );
+}
+
+describe(`${GUIDE} row 19: a restart leaves no published record without a page`, () => {
+  test("the server repairs pages at start-up and closes cleanly", () => {
+    assert.ok(restartHolds(read(SERVER)), `${SERVER} breaks ${GUIDE}, row 19.`);
+  });
+
+  test("a server with no repair, or no handler, is rejected", () => {
+    assert.ok(!restartHolds(read(SERVER).replace("pageSync.writeMissingPages()", "")));
+    assert.ok(!restartHolds(read(SERVER).replace("server.close(", "server.unref(")));
   });
 });

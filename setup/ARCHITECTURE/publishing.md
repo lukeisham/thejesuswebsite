@@ -16,7 +16,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/publish.js`, `api/services/page-sync.js` | `export` | API wiring |
+| `api/routes/publish.js`, `api/services/page-sync.js`, `writeMissingPages` | `export` | API wiring |
 | `POST /publish/:type/:id`, `DELETE /publish/:type/:id` | `route` | Admin shell |
 | `api/scripts/generate-sitemap.js`, `api/scripts/regenerate-pages.js`, `api/scripts/embed-initial-data.js` | `service` | Deploy and server |
 | `evidence-list-data` | `snapshot` | Evidence and challenge pages |
@@ -57,7 +57,7 @@ Turns a saved record into public pages, so that visitors and search engines read
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12 and 14 to 17 by text scan, and `api/tests/generate-sitemap.test.js` the dates that row 15 sets. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes and the structured data of rows 16 and 17, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. `api/tests/page-generator.test.js` also covers row 18. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14 to 17 and 19 by text scan, and `api/tests/generate-sitemap.test.js` the dates that row 15 sets. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes and the structured data of rows 16 and 17, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. `api/tests/page-generator.test.js` also covers row 18. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -79,3 +79,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12 and
 | 16 | The head of each generated page holds a `BreadcrumbList`: Home, the `breadcrumbTrail` crumbs of its content-page config, then the record at its canonical address. Each crumb's name and address are the ones that the type's template or page script draws in its trail, and a type whose page shows no trail, with a null `breadcrumbTrail`, gets no list | Evidence and challenge pages, Essay and response pages, News and blog pages, Collections, Archaeological sites, Witnesses | Search engines show a trail that the page does not, or a crumb that leads to a page that does not exist |
 | 17 | Each generated record's structured data names the publisher by the `@id` of `PUBLISHER` in `api/services/page-generator.js`, and the full publisher stands in a second block marked `data-seo-keep`, beside the breadcrumb list. `setSEO()` in `frontend/assets/js/seo.js` replaces every other JSON-LD block and leaves that one. The homepage's `WebSite` block in `frontend/index.html` names the same publisher `@id` (D-219). The footer of each public page names that publisher in visible text, because a reader that drops script blocks misses the structured data | Site chrome scripts, Public page shell | After the page script runs, the publisher and breadcrumbs vanish for search engines that run scripts, or the homepage and the records name two publishers |
 | 18 | A deploy runs `api/scripts/regenerate-pages.js` while the API serves. Its cleanup reads the published slugs after it lists the page files, and the API saves a record before `api/services/page-sync.js` writes its page. A record unpublished after the run lists the slugs is not an error, and the cleanup removes its page | Deploy and server | A record published during a deploy loses its page |
+| 19 | At start-up in production, `api/server.js` calls `writeMissingPages()` in `api/services/page-sync.js`, which writes the page of each published record that has none. On `SIGINT` or `SIGTERM` the API finishes the requests in hand before it exits. Why: a deploy restarts the API, and a kill between a record's write and its page write left the record with a 404 page. `api/tests/page-sync.test.js` | API wiring, Deploy and server | A record published during a deploy has no page until someone publishes it again |

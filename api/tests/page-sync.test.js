@@ -233,3 +233,21 @@ test("a failed or unauthenticated identifier write rebuilds no page", async (t) 
   assert.equal(result.status, 400);
   assert.deepEqual(purged, []);
 });
+
+test("start-up writes the page of a published record that has none, and no other", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  t.mock.method(console, "error", () => {});
+  await create("kept", 1);
+  await create("lost", 1);
+  await create("draft", 0);
+  fs.rmSync(page("lost"));
+  fs.writeFileSync(page("kept"), "left alone");
+  purged = [];
+
+  require("../services/page-sync").writeMissingPages();
+
+  assert.ok(fs.existsSync(page("lost")));
+  assert.ok(!fs.existsSync(page("draft")));
+  assert.equal(fs.readFileSync(page("kept"), "utf8"), "left alone");
+  assert.ok(purged.includes(`${address}lost`));
+});

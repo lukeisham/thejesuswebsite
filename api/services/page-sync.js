@@ -3,9 +3,12 @@
 // remember a page step. A write route is followed only when its address matches
 // a rule below (the address rules mirror services/record-saves.js).
 
+const fs = require("fs");
+const path = require("path");
 const db = require("../config");
 const { CONTENT_PAGES } = require("../config/content-pages");
 const { generatePage, removePage } = require("./page-generator");
+const { readPublishedSlugs } = require("../scripts/regenerate-pages");
 // Held as module objects so that a test can replace the call that writes
 // frontend/sitemap.xml or reaches Cloudflare.
 const sitemap = require("../scripts/generate-sitemap");
@@ -141,6 +144,34 @@ function syncPage({ type, isRemoval }, before, after, cascaded, linked) {
   return failures.length === 0;
 }
 
+/**
+ * Write the page of each published record that has none. server.js calls it at
+ * start-up: a restart or a half-reset template can leave a saved record with no
+ * page, and nothing else would write it before the next deploy.
+ *
+ * @returns {void}
+ */
+function writeMissingPages() {
+  const written = [];
+  for (const type of Object.keys(CONTENT_PAGES)) {
+    const config = CONTENT_PAGES[type];
+    try {
+      for (const slug of readPublishedSlugs(config)) {
+        if (fs.existsSync(path.join(config.outputDir, `${slug}.html`))) continue;
+        const result = generatePage(type, slug);
+        if (result.ok) written.push(...pageAddresses(type, slug));
+        else console.error(`Page step failed for ${type}/${slug}: ${result.error}`);
+      }
+    } catch (error) {
+      // The API must still start and serve the other types.
+      console.error(`Missing pages not checked for ${type}:`, error);
+    }
+  }
+  if (!written.length) return;
+  console.warn(`Wrote ${written.length / 2} missing page(s):`, written.filter((url) => !url.endsWith(".html")).join(" "));
+  refreshPublicCopies(written);
+}
+
 // frontend/sitemap.xml is tracked, so a local publish must not rewrite it.
 function refreshPublicCopies(urls) {
   if (process.env.NODE_ENV === "production") {
@@ -207,3 +238,4 @@ function pageSync(req, res, next) {
 }
 
 module.exports = pageSync;
+module.exports.writeMissingPages = writeMissingPages;

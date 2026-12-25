@@ -1035,7 +1035,7 @@ const CATEGORY_3 = {
     httpStatus: 401,
     message: "Your session was invalidated. Please log in again.",
     detail:
-      "The in-memory session store was cleared (server restart) — all sessions were lost.",
+      "The session row is gone from the admin_sessions table.",
     severity: "error",
   },
 

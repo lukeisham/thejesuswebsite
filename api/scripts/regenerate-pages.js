@@ -97,6 +97,7 @@ function cleanOrphans(config, readPublishedSlugs) {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 
+// services/page-sync.js reads the same list to find a record with no page.
 function readPublishedSlugs(config) {
   const db = require("../config");
   return db
@@ -168,4 +169,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { cleanOrphans, gitTrackedHtml, regenerateType };
+module.exports = { cleanOrphans, gitTrackedHtml, readPublishedSlugs, regenerateType };

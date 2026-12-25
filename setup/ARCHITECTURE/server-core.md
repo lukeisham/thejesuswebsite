@@ -39,6 +39,8 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `db` | `export` | Configuration |
+| `admin_sessions` | `table` | Database |
 | `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
 | `https://www.esv.org` | `service` | Outside (ESV), probed by the ESV link guard under the page policy |
 
@@ -55,3 +57,4 @@ Guide test: `api/tests/guide-server-core.test.js` covers rows 1, 3, 5, 6 and 7 b
 | 5 | The error registry in `api/lib/error-codes.js` holds `INVALID_MANUSCRIPT_DATE`, `DUPLICATE_MANUSCRIPT`, `INVALID_MANUSCRIPT_LINK` and `MANUSCRIPT_IN_USE`, each with the registry shape (`code`, `category`, `httpStatus`, `message`, `detail`, `severity`), so every manuscripts refusal names its field | Resource records | A manuscripts refusal reaches the admin as a blank or untyped message |
 | 6 | Pictures uses the shared gate and request helpers like every other route module: `requireAuth` on the picture read and writes and the upload, `ERRORS` and `sendError` for its refusals, `sendValidationError` naming the metadata field, and `parseIdParam` and `validatePageParams` on the grid read. Uploads and images keeps only `safeMkdir` and `safeWriteFile`, for writing derivative files | Pictures, Uploads and images | A picture write skips the sign-in gate, or a refusal reaches the admin as a blank message |
 | 7 | The stored-link check `isAllowedUrl` in `api/lib/request-params.js` allows a blank value, a site path, or an `http:` or `https:` URL, refuses a bare host, and its scheme list equals the public safeHref check in `frontend/assets/js/utils/safe-url.js`. The news article and resource write routes call it | News and blog records, Resource records, Public DOM helpers | A stored javascript link runs when a reader clicks it, or a safe URL is refused |
+| 8 | A sign-in session is a row in `admin_sessions`, so a restart, and so a deploy, keeps the admin signed in. The row holds the SHA-256 of the cookie token, never the token, and a session ends 12 hours after sign-in. `api/scripts/reset-credentials.js` empties the table. Why: a deploy during a bulk publish signed the admin out part way through (D-259). `api/tests/auth.test.js` | Sign-in, Deploy and server | A deploy signs the admin out, or a copy of the database signs a stranger in |

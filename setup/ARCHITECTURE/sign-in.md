@@ -37,6 +37,7 @@ Lets only the owner and invited editors into the admin area, with a passkey inst
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
+| `admin_sessions` | `table` | Database |
 | `pickWritable` | `export` | Database access |
 | `requireAuth`, `requireOwner`, `OWNER_HANDLE`, `createSession`, `getSession`, `destroySession`, `destroySessionsForCredential`, `destroySessionsForHandle`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
 | `AdminHttp`, `AdminHttp.postJson` | `global` | Admin API client |

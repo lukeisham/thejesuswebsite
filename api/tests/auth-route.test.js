@@ -9,6 +9,12 @@ const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const express = require("express");
 const http = require("http");
+const { createTestDb } = require("./helpers/db");
+
+// The session store reaches the database through ../config. Replacing it in the
+// module cache first keeps the real database file closed (TEST-4).
+const configPath = require.resolve("../config");
+require("module")._cache[configPath] = { id: configPath, filename: configPath, loaded: true, exports: createTestDb() };
 
 const auth = require("../middleware/auth");
 const { createTestServer, closeTestServer } = require("./helpers/test-server");

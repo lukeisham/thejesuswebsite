@@ -1,8 +1,8 @@
 // Wikipedia route tests — uses node:test + node:assert/strict.
 // Checks the encoded E-* error shapes and the auth gates of the routes.
 //
-// The model, rate limiter and vector sidecar are stubs, so no test opens a
-// database. Auth is a pass-through stub, except in the auth gate tests, which
+// The model, rate limiter and vector sidecar are stubs, and the sessions are in
+// an in-memory database. Auth is a pass-through stub, except in the auth gate tests, which
 // mount the real middleware.
 
 const { test, describe, afterEach } = require("node:test");
@@ -11,6 +11,7 @@ const express = require("express");
 const http = require("http");
 const path = require("path");
 const Module = require("module");
+const { createTestDb } = require("./helpers/db");
 const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
 // ── Module stubs ─────────────────────────────────────────────────────────────
@@ -20,6 +21,9 @@ function stubModule(relativePath, exports) {
   const p = require.resolve(path.resolve(__dirname, "..", relativePath));
   Module._cache[p] = { id: p, filename: p, loaded: true, exports };
 }
+
+// The real gate reads its sessions from here.
+stubModule("config", createTestDb());
 
 // Loaded before the stub replaces it in the module cache.
 const requireAuth = require("../middleware/auth");

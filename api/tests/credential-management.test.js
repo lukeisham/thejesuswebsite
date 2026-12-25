@@ -27,6 +27,13 @@ testDb.exec(`
     updated_at     DATETIME DEFAULT CURRENT_TIMESTAMP
   );
   CREATE INDEX idx_credentials_user_handle ON credentials(user_handle);
+  CREATE TABLE admin_sessions (
+    token_hash    TEXT PRIMARY KEY,
+    user_handle   TEXT NOT NULL,
+    credential_id TEXT,
+    created_at    INTEGER NOT NULL,
+    expires_at    INTEGER NOT NULL
+  );
 `);
 
 // Replace the real database with our in-memory copy before anything else loads.

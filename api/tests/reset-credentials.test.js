@@ -33,6 +33,10 @@ before(() => {
       expires_at  TEXT NOT NULL,
       created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE admin_sessions (
+      token_hash  TEXT PRIMARY KEY,
+      user_handle TEXT NOT NULL
+    );
   `);
 
   // Replace the real database with our in-memory copy.

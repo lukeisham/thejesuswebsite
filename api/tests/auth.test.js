@@ -1,11 +1,17 @@
 // Auth middleware tests — uses node:test + node:assert.
 // Tests the session store (create, get, destroy, eviction), the requireAuth
 // guard, the readToken cookie parser, and securityHeaders middleware.
-// The sessions Map is private to middleware/auth.js, so no test here can make an
-// entry that is already expired. No database needed — all state is in-memory.
+// The database is an in-memory copy of the schema.
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+const { createTestDb } = require("./helpers/db");
+
+// The session store reaches the database through ../config. Replacing it in the
+// module cache first keeps the real database file closed (TEST-4).
+const configPath = require.resolve("../config");
+const testDb = createTestDb();
+require("module")._cache[configPath] = { id: configPath, filename: configPath, loaded: true, exports: testDb };
 
 const requireAuth = require("../middleware/auth");
 const { createSession, getSession, destroySession, readToken, _evictExpired } = requireAuth;
@@ -102,6 +108,29 @@ describe("session: getSession", () => {
   test("returns a fresh session before it expires", () => {
     const token = createSession("testuser");
     assert.ok(getSession(token));
+  });
+});
+
+describe("session: stored row", () => {
+  test("outlives a reload of the gate, as a restart does", () => {
+    const token = createSession("alice");
+    delete require.cache[require.resolve("../middleware/auth")];
+    assert.equal(require("../middleware/auth").getSession(token).userHandle, "alice");
+  });
+
+  test("holds a hash and never the token", () => {
+    const token = createSession("alice");
+    const stored = testDb.prepare("SELECT token_hash FROM admin_sessions").pluck().all();
+    assert.equal(stored.includes(token), false);
+  });
+
+  test("is refused and evicted once it has expired", () => {
+    const token = createSession("expired");
+    testDb.prepare("UPDATE admin_sessions SET expires_at = 1 WHERE user_handle = 'expired'").run();
+    assert.equal(getSession(token), null);
+    _evictExpired();
+    const left = testDb.prepare("SELECT COUNT(*) FROM admin_sessions WHERE user_handle = 'expired'").pluck().get();
+    assert.equal(left, 0);
   });
 });
 

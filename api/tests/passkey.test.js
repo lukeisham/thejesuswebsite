@@ -35,6 +35,13 @@ testDb.exec(`
     updated_at     DATETIME DEFAULT CURRENT_TIMESTAMP
   );
   CREATE INDEX idx_credentials_user_handle ON credentials(user_handle);
+  CREATE TABLE admin_sessions (
+    token_hash    TEXT PRIMARY KEY,
+    user_handle   TEXT NOT NULL,
+    credential_id TEXT,
+    created_at    INTEGER NOT NULL,
+    expires_at    INTEGER NOT NULL
+  );
 `);
 
 const configPath = require.resolve(pathMod.resolve(__dirname, "..", "config"));

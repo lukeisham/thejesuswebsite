@@ -576,7 +576,8 @@
         "api/lib/request-params.js",
         "api/lib/escape-html.js",
         "api/lib/io-guard.js",
-        "api/lib/fuzzy.js"
+        "api/lib/fuzzy.js",
+        "api/models/session.model.js"
       ]
     },
     {

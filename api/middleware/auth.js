@@ -9,6 +9,7 @@
 const crypto = require("crypto");
 const ERRORS = require("../lib/error-codes");
 const { sendError } = require("../lib/error-handler");
+const sessionModel = require("../models/session.model");
 
 // The one handle that manages passkeys and editors. First-run registration in
 // admin/assets/js/passkey.js sends this value; if the two differ, no session
@@ -17,21 +18,25 @@ const OWNER_HANDLE = "admin";
 const SESSION_COOKIE = "sid";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
-// token -> { userHandle, credentialId, createdAt, expiresAt }
-// Held in process memory only: a restart, including every deploy, ends all
-// sessions. A few trusted people do not need a session store.
-const sessions = new Map();
+// Sessions are database rows, so a restart, and so every deploy, keeps the admin
+// signed in. The row holds only a hash of the token, so a copy of the database
+// cannot be used to sign in.
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 
 /** Evict every session whose expiresAt has passed. */
 function _evictExpired() {
-  const now = Date.now();
-  for (const [token, session] of sessions) {
-    if (session.expiresAt < now) sessions.delete(token);
-  }
+  sessionModel.removeExpired(Date.now());
 }
 
-// Hourly sweep to prevent unbounded memory growth.
-setInterval(_evictExpired, 60 * 60 * 1000).unref();
+// Hourly sweep so that expired rows do not pile up. A locked or missing table
+// must not stop the API: getSession() refuses an expired row in any case.
+setInterval(() => {
+  try {
+    _evictExpired();
+  } catch (error) {
+    console.error("Session sweep failed:", error);
+  }
+}, 60 * 60 * 1000).unref();
 
 /**
  * Mint a session for a verified user and return its opaque token. A passkey
@@ -41,7 +46,8 @@ setInterval(_evictExpired, 60 * 60 * 1000).unref();
 function createSession(userHandle, credentialId = null) {
   const token = crypto.randomBytes(32).toString("hex");
   const now = Date.now();
-  sessions.set(token, {
+  sessionModel.create({
+    tokenHash: hashToken(token),
     userHandle,
     credentialId,
     createdAt: now,
@@ -50,20 +56,14 @@ function createSession(userHandle, credentialId = null) {
   return token;
 }
 
-/** Look up a live session, lazily expiring stale ones. */
+/** Look up a live session. */
 function getSession(token) {
-  const session = sessions.get(token);
-  if (!session) return null;
-  if (session.expiresAt < Date.now()) {
-    sessions.delete(token);
-    return null;
-  }
-  return session;
+  return sessionModel.getLive(hashToken(token), Date.now()) ?? null;
 }
 
 /** Destroy a session (logout). Returns true if one existed. */
 function destroySession(token) {
-  return sessions.delete(token);
+  return sessionModel.remove(hashToken(token));
 }
 
 /**
@@ -71,9 +71,7 @@ function destroySession(token) {
  * removed editor cannot keep working until the session expires.
  */
 function destroySessionsForHandle(handle) {
-  for (const [token, session] of sessions) {
-    if (session.userHandle === handle) sessions.delete(token);
-  }
+  sessionModel.removeByHandle(handle);
 }
 
 /**
@@ -82,16 +80,14 @@ function destroySessionsForHandle(handle) {
  * devices keep their sessions.
  */
 function destroySessionsForCredential(credentialId) {
-  for (const [token, session] of sessions) {
-    if (session.credentialId === credentialId) sessions.delete(token);
-  }
+  sessionModel.removeByCredential(credentialId);
 }
 
 /** Clear all sessions. Used by the test suite to isolate test files from
  * each other when they each start their own test server. Not exported to
  * production routes — only reachable via the internal exports object. */
 function clearSessions() {
-  sessions.clear();
+  sessionModel.removeAll();
 }
 
 /**

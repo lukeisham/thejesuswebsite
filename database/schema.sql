@@ -652,6 +652,21 @@ CREATE TABLE editor_invites (
     created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- One signed-in admin browser (api/middleware/auth.js). Only the SHA-256 of the
+-- cookie token is stored, so a copy of the database cannot be used to sign in.
+-- Times are epoch milliseconds.
+CREATE TABLE admin_sessions (
+    token_hash    TEXT PRIMARY KEY,
+    user_handle   TEXT NOT NULL,
+    credential_id TEXT,
+    created_at    INTEGER NOT NULL,
+    expires_at    INTEGER NOT NULL
+);
+
+CREATE INDEX idx_admin_sessions_user_handle ON admin_sessions(user_handle);
+CREATE INDEX idx_admin_sessions_credential_id ON admin_sessions(credential_id);
+CREATE INDEX idx_admin_sessions_expires_at ON admin_sessions(expires_at);
+
 -- Who last saved each content record. A separate table, so that no public read
 -- of a content table can carry a sign-in name. created_by is NULL for a record
 -- that was saved before it was made through the admin.
