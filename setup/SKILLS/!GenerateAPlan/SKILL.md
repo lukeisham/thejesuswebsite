@@ -227,21 +227,27 @@ An archived row can still be `open`.
 
 ### 5.1 Log new problems
 
-Append one row for each problem found in Step 4 that you did not fix: a pre-existing defect,
-an ambiguity you could not resolve, or anything that needs a separate decision. Never log the
-problem that the plan exists to fix. That is its goal. If you found nothing, skip this.
+Log each problem found in Step 4 that you did not fix: a pre-existing defect, an ambiguity you
+could not resolve, or anything that needs a separate decision. Never log the problem that the plan
+exists to fix. That is its goal. If you found nothing, skip this.
 
-| Column | Content |
+Run the script once for each problem. Never type a number or a row by hand.
+
+```bash
+python3 setup/scripts/add_issue.py --file "PATHS" --issue "TEXT" --rule "RULE" --plan "PLAN"
+```
+
+| Argument | Content |
 | :-- | :-- |
-| `#` | One past the highest `#` in `issues.md` |
-| `File` | Path from the project root |
-| `Issue` | One sentence |
-| `Rule` | The rule ID, or `bug` / `warning` |
-| `Plan` | The plan's filename |
-| `Date` | Today's date |
-| `Status` | `open` |
+| `--file` | Paths from the project root, comma-separated |
+| `--issue` | One sentence |
+| `--rule` | The rule ID, or `bug` / `warning` |
+| `--plan` | The plan's filename |
 
-Only add rows. Never remove or edit an existing row.
+The script sets the number, the date and the status `open`. If its warning lists an open row for
+the same issue, set your new row to `resolved` and note the duplicate.
+
+Only add rows. Never remove a row or change another row's text.
 
 ### 5.2 Resolve existing rows
 
