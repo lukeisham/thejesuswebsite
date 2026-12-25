@@ -7,8 +7,9 @@
 // VALID_LIST_KEYS.
 
 const db = require('../config');
-const { MAX_PAGE_LIMIT, pickWritable, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
+const { MAX_PAGE_LIMIT, pickWritable, runUpdate, cachedStatement } = require('./model-helpers');
 const ERRORS = require('../lib/error-codes');
+const { versePosition } = require('../lib/verse-order');
 
 // The five live map keys, in display order. frontend/assets/js/utils/place-table.js
 // holds the same list; guide-map-labels.test.js checks them
@@ -140,9 +141,10 @@ const WITNESS_RECORDS_SQL = `
 `;
 
 /**
- * Get all resources for a specific list. Most lists are ordered by sort_order;
- * the Places and Sites lists are published records, sorted by name, and the
- * witness lists are published witnesses, sorted by date.
+ * Get all resources for a specific list. Lists of stored rows are in Bible
+ * order of each record's primary verse (inBibleOrder). The Places and Sites
+ * lists are published records, sorted by name, and the witness lists are
+ * published witnesses, sorted by date.
  * Parked items are excluded — list_key alone is not proof of membership.
  *
  * When `page` and `limit` are provided, returns a paginated response:
@@ -160,13 +162,26 @@ function getByListKey(listKey, filters = {}) {
         return paginateRecordRows(rows, filters);
     }
 
-    const { page, limit } = filters;
-    const itemsSql =
+    const sql =
         `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE}, ${GOSPEL_CATEGORY} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
-    const countSql =
-        'SELECT COUNT(*) AS total FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0';
 
-    return pagedOrBoundedList(db, itemsSql, countSql, [listKey], { page, limit });
+    // The whole list is read, because SQL cannot sort by Bible order: a page
+    // can be cut only after the sort.
+    return paginateRecordRows(inBibleOrder(cachedStatement(db, sql).all(listKey)), filters);
+}
+
+// A row sorts only among the rows of its own subheading, because its stored
+// position is what puts it under that subheading. Rows with no verse keep the
+// stored order, after the rows that have one (the sort is stable).
+function inBibleOrder(rows) {
+    const sections = [[]];
+    for (const row of rows) {
+        if (row.item_type === 'subheading') sections.push([row], []);
+        else sections.at(-1).push(row);
+    }
+    // Two rows with no verse give NaN here, which `||` turns into "equal".
+    return sections.flatMap((section) =>
+        section.toSorted((a, b) => versePosition(a.primary_verse) - versePosition(b.primary_verse) || 0));
 }
 
 function getPlaces(filters = {}) {

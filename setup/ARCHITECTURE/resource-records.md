@@ -59,7 +59,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8, 10 and 11 by text scan. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8, 10, 11 and 14 by text scan. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -77,3 +77,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 12 | The sentence filter of `frontend/resources/manuscripts.html` sends only the query values that `api/routes/manuscripts.js` reads. "Cited" counts each published record that cites the manuscript through a junction table or names it in its `_plain` text, by the whole-name rule of `frontend/assets/js/utils/rich-text.js`, never a draft | Public data access, Database | A search returns the whole list, or a draft raises a count |
 | 13 | The Internal Witnesses and External Witnesses lists are the published witnesses of each type, oldest first and undated last, each with its code and its picture. No `resources` row can add one | Witnesses, About and resources pages | A list is empty, or a draft witness is shown |
 | 14 | A manuscript mention is each identifier node or `[id:N]` token in the body columns of `BODY_SOURCES`. The admin count, the Never mentioned filter, the delete refusal and `api/scripts/check-manuscripts.js` all count with `MENTION_COUNT` in `api/models/manuscripts.model.js` | Admin editor parts | A cited manuscript shows as never mentioned and can be deleted |
+| 14 | A list of stored rows is shown in Bible order of each record's `primary_verse`, under each subheading. A row with no verse or an unknown book comes last in its group, in stored order. `api/lib/verse-order.js` knows each book spelling in `BOOK_FORMS`. The admin list pages show the stored order, which decides only the subheading of a row and the order of rows with no verse | Public text helpers, About and resources pages | A record drops to the end of its list |

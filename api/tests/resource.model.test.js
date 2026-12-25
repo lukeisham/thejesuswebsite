@@ -51,6 +51,41 @@ describe("model: resource.model", () => {
   });
 });
 
+// ── Bible order ─────────────────────────────────────────────────────────────
+
+describe("resource: lists are in Bible order", () => {
+  beforeEach(() => {
+    clearAll();
+    testDb.exec("DELETE FROM evidence");
+  });
+
+  function seedLinked(title, verse, sortOrder) {
+    const { lastInsertRowid } = testDb
+      .prepare("INSERT INTO evidence (title, slug, primary_verse, published_draft) VALUES (?, ?, ?, 1)")
+      .run(title, title.toLowerCase(), verse);
+    testDb
+      .prepare("INSERT INTO resources (list_key, resource_title, published_draft, evidence_id, sort_order) VALUES ('people', ?, 1, ?, ?)")
+      .run(title, lastInsertRowid, sortOrder);
+  }
+
+  const titles = (rows) => rows.map((row) => row.resource_title);
+
+  test("sorts by book, chapter and verse under each subheading", () => {
+    seedResource({ list_key: "people", resource_title: "Group 1", item_type: "subheading", sort_order: 0 });
+    seedLinked("None", null, 1);
+    seedLinked("John", "John 1:1", 2);
+    seedLinked("Ten", "Matthew 10:1", 3);
+    seedLinked("Two", "Matthew 2:11", 4);
+    seedResource({ list_key: "people", resource_title: "Group 2", item_type: "subheading", sort_order: 5 });
+    seedLinked("Genesis", "Gen. 3:15", 6);
+
+    assert.deepStrictEqual(titles(resourceModel.getByListKey("people")),
+      ["Group 1", "Two", "Ten", "John", "None", "Group 2", "Genesis"]);
+    assert.deepStrictEqual(titles(resourceModel.getByListKey("people", { page: 1, limit: 2 }).items),
+      ["Group 1", "Two"]);
+  });
+});
+
 // ── getByListKey filtering and ordering ─────────────────────────────────────
 
 describe("resource: getByListKey filtering and ordering", () => {
@@ -70,7 +105,7 @@ describe("resource: getByListKey filtering and ordering", () => {
     assert.ok(!titles.includes("Parked Parable"));
   });
 
-  test("orders by sort_order, id", () => {
+  test("rows with no verse keep the stored order", () => {
     seedResource({ list_key: "parables", resource_title: "Second", sort_order: 2 });
     seedResource({ list_key: "parables", resource_title: "First", sort_order: 1 });
 

@@ -241,3 +241,16 @@ describe(`${GUIDE} row 11: manuscript types`, () => {
     });
   }
 });
+
+test("row 14: the list sort knows each book spelling that the site links", () => {
+    const { versePosition } = require("../lib/verse-order");
+    const source = read("frontend/assets/js/utils/verse-links.js");
+    const block = /BOOK_FORMS = \[([\s\S]*?)\];/.exec(source)?.[1] ?? "";
+    const forms = [...block.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+
+    assert.ok(forms.length > 66, "BOOK_FORMS was not found in verse-links.js");
+    assert.deepStrictEqual(
+        forms.filter((form) => versePosition(`${form} 1:1`) === Infinity), [],
+        "Row 14: api/lib/verse-order.js lacks a book spelling (setup/ARCHITECTURE/resource-records.md)",
+    );
+});

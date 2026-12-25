@@ -481,6 +481,7 @@
       "files": [
         "api/routes/resources.js",
         "api/models/resource.model.js",
+        "api/lib/verse-order.js",
         "api/routes/identifiers.js",
         "api/models/identifiers.model.js",
         "admin/resources/apologetics.html",
