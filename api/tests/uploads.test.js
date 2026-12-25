@@ -8,6 +8,7 @@
 // file the suite writes is tracked and removed in `after()`.
 
 const { test, describe, before, after, beforeEach } = require("node:test");
+const { removeStoredImage } = require("../lib/image-intake");
 const assert = require("node:assert/strict");
 const express = require("express");
 const http = require("http");
@@ -132,11 +133,8 @@ after(async () => {
   // pre-existing content).
   const dirsToTry = new Set();
   for (const filePath of writtenPaths) {
-    try {
-      fs.unlinkSync(filePath);
-    } catch {
-      // already gone / never written (e.g. a failed request) — fine
-    }
+    // Takes the AVIF copy and the kept original with the file.
+    removeStoredImage([`/uploads/${path.relative(UPLOADS_ROOT, filePath)}`]);
     dirsToTry.add(path.dirname(filePath));
   }
   for (const dir of dirsToTry) {
