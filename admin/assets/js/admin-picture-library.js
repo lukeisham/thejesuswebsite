@@ -47,6 +47,7 @@ function normalisePicture(picture) {
     alt: picture.alt === undefined ? null : picture.alt,
     caption: picture.caption === undefined ? null : picture.caption,
     credit: picture.credit === undefined ? null : picture.credit,
+    details: picture.details === undefined ? null : picture.details,
     is_decorative: Boolean(picture.is_decorative),
     tags: picture.tags === undefined ? null : picture.tags,
     content_hash:

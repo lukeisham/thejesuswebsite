@@ -832,6 +832,7 @@
         "api/routes/pictures.js",
         "api/routes/uploads.js",
         "api/lib/picture-upload-service.js",
+        "api/lib/picture-details.js",
         "api/scripts/check-pictures.js",
         "api/scripts/backfill-evidence-images.js",
         "api/scripts/create-avif-copies.js",

@@ -10,6 +10,7 @@ const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams } = require("../lib/request-params");
 const pictureModel = require("../models/picture.model");
+const { DETAIL_FIELDS, parseDetails } = require("../lib/picture-details");
 const { removeStoredImage } = require("../lib/image-intake");
 
 const router = express.Router();
@@ -37,7 +38,7 @@ const CONTENT_TYPES = [
   "site-settings",
   "maps",
 ];
-const METADATA_FIELDS = ["alt", "caption", "credit", "tags", "is_decorative"];
+const METADATA_FIELDS = ["alt", "caption", "credit", "details", "tags", "is_decorative"];
 const TEXT_MAX_LENGTH = 2000;
 const TAG_MAX_LENGTH = 50;
 const TAGS_MAX_COUNT = 50;
@@ -45,11 +46,22 @@ const TAG_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u;
 
 /** The registry row as the admin reads it: the flag is a boolean here. */
 function presentPicture(row) {
-  return { ...row, is_decorative: Boolean(row.is_decorative) };
+  return { ...row, details: parseDetails(row.details), is_decorative: Boolean(row.is_decorative) };
 }
 
 function invalidMetadata(res, field) {
   return sendValidationError(res, field, ERRORS.INVALID_PICTURE_METADATA);
+}
+
+// The source link becomes an href on public pages, so only https passes.
+function validDetails(details) {
+  if (typeof details !== "object" || Array.isArray(details)) return false;
+  return Object.entries(details).every(([field, value]) =>
+    DETAIL_FIELDS.includes(field) &&
+    (value === null ||
+      (typeof value === "string" &&
+        value.length <= TEXT_MAX_LENGTH &&
+        (field !== "source_url" || !value.trim() || /^https:\/\/\S+$/.test(value.trim())))));
 }
 
 /** First metadata problem in a PUT body, as a field name, or null. */
@@ -67,6 +79,9 @@ function metadataProblem(body) {
     ) {
       return field;
     }
+  }
+  if (body.details !== undefined && body.details !== null && !validDetails(body.details)) {
+    return "details";
   }
   if (body.tags !== undefined && body.tags !== null) {
     const tags = Array.isArray(body.tags) ? body.tags : String(body.tags).split(",");
@@ -159,7 +174,7 @@ router.get("/:id", requireAuth, (req, res) => {
   }
 });
 
-// PUT /pictures/:id — canonical alt, caption, credit, tags, decorative.
+// PUT /pictures/:id — canonical alt, caption, credit, details, tags, decorative.
 router.put("/:id", requireAuth, (req, res) => {
   try {
     const id = parseIdParam(req, res);

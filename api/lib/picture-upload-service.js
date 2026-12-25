@@ -9,6 +9,7 @@ const crypto = require("crypto");
 const db = require("../config");
 const ERRORS = require("./error-codes");
 const pictureModel = require("../models/picture.model");
+const { parseDetails } = require("./picture-details");
 const { intakeImage, removeStoredImage } = require("./image-intake");
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -33,6 +34,7 @@ function pictureReference(row, deduped) {
     alt: row.alt,
     caption: row.caption,
     credit: row.credit,
+    details: parseDetails(row.details),
     is_decorative: Boolean(row.is_decorative),
     tags: row.tags,
     content_hash: row.content_hash,
@@ -60,7 +62,7 @@ function pictureReference(row, deduped) {
  * @returns {Promise<{id: number, image_path: string, thumb_path: string|null,
  *   display_path: string|null, width: number|null, height: number|null,
  *   alt: string|null, caption: string|null, credit: string|null,
- *   is_decorative: boolean, tags: string|null, content_hash: string,
+ *   details: object|null, is_decorative: boolean, tags: string|null, content_hash: string,
  *   deduped: boolean}>} The picture reference.
  * @throws {Error} With `.code` and `.errorDef` from the error registry.
  */

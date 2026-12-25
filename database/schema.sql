@@ -618,6 +618,7 @@ CREATE TABLE pictures (
     alt           TEXT,
     caption       TEXT,
     credit        TEXT,
+    details       TEXT,
     is_decorative INTEGER NOT NULL DEFAULT 0 CHECK (is_decorative IN (0, 1)),
     tags          TEXT,
     content_hash  TEXT,

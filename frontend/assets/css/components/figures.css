@@ -49,6 +49,12 @@ figcaption {
 
 /* The caption text span, beside the number and above the credit. */
 .figure-caption {
+  font-style: normal;
+}
+
+/* The title of a work, which utils/figures.js wraps in <cite>. The caption
+   stays upright so that the title shows. */
+.figure-caption cite {
   font-style: italic;
 }
 

@@ -195,11 +195,11 @@ describe("Pictures page grid and detail", () => {
       "Registry alt",
     );
     assert.equal(
-      document.getElementById("pictures-detail-caption").value,
+      document.getElementById("pictures-detail-description").value,
       "Registry caption",
     );
     assert.equal(
-      document.getElementById("pictures-detail-credit").value,
+      document.getElementById("pictures-detail-holder").value,
       "Registry credit",
     );
     assert.equal(
@@ -261,12 +261,12 @@ describe("Pictures page grid and detail", () => {
 });
 
 describe("Pictures page detail editing", () => {
-  test("Save details PUTs alt, caption, credit, tags and the decorative flag", async () => {
+  test("Save details PUTs alt, the detail fields, tags and the decorative flag", async () => {
     const parts = makePage({ usages: [] });
     await openFirst(parts);
     document.getElementById("pictures-detail-alt").value = "Better alt";
-    document.getElementById("pictures-detail-caption").value = "";
-    document.getElementById("pictures-detail-credit").value = "Photo: A. N. Other";
+    document.getElementById("pictures-detail-description").value = "";
+    document.getElementById("pictures-detail-holder").value = "Photo: A. N. Other";
     document.getElementById("pictures-detail-tags").value = "tomb";
     await findByText(parts.detailHost, "Save details")[0].fire("click");
     await flush();
@@ -275,8 +275,17 @@ describe("Pictures page detail editing", () => {
         "/pictures/9",
         {
           alt: "Better alt",
-          caption: null,
-          credit: "Photo: A. N. Other",
+          details: {
+            description: "",
+            maker: "",
+            title: "",
+            date: "",
+            medium: "",
+            holder: "Photo: A. N. Other",
+            photographer: "",
+            licence: "",
+            source_url: "",
+          },
           tags: "tomb",
           is_decorative: false,
         },

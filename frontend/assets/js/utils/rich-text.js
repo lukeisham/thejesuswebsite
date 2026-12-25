@@ -846,9 +846,12 @@ function blockPlainText(block) {
         .filter(Boolean)
         .join("\n");
     case "figure":
+      // Plain text drops the italic marks and link addresses that figures.js draws.
       return [textOf(block.caption), textOf(block.credit)]
         .filter(Boolean)
-        .join(" — ");
+        .join(" — ")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/ https:\/\/\S+/g, "");
     case "video":
       return textOf(block.title);
     case "table":

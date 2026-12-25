@@ -291,6 +291,20 @@ AdminPicturesPage.mount = function (opts) {
     return { group: group, input: input };
   }
 
+  // Keys are DETAIL_FIELDS in api/lib/picture-details.js: key, label, hint,
+  // spellcheck.
+  var DETAIL_INPUTS = [
+    ["description", "Caption: description", "What the picture shows.", true],
+    ["maker", "Caption: artist or maker", "", false],
+    ["title", "Caption: title of work", "Shown in italics.", true],
+    ["date", "Caption: date", "For example 1633, c. 200, or undated.", false],
+    ["medium", "Caption: medium", "For example Oil on canvas.", true],
+    ["holder", "Credit: holding collection", "Museum or library, and city.", false],
+    ["photographer", "Credit: photographer", "", false],
+    ["licence", "Credit: licence", "For example CC BY-SA 4.0 or Public domain.", false],
+    ["source_url", "Credit: source link", "An https address.", false],
+  ];
+
   function copyButton(label, text, statusEl) {
     var btn = el("button", "admin-btn admin-btn--secondary admin-btn--sm", label);
     btn.type = "button";
@@ -346,6 +360,8 @@ AdminPicturesPage.mount = function (opts) {
           ? picture.width + " × " + picture.height
           : "Unknown",
       ],
+      ["Caption line", picture.caption || "None"],
+      ["Credit line", picture.credit || "None"],
       ["Tags", picture.tags || "None"],
     ].forEach(function (pair) {
       facts.appendChild(el("dt", "pictures-detail__fact-label", pair[0]));
@@ -365,8 +381,20 @@ AdminPicturesPage.mount = function (opts) {
       true,
       "Required unless the picture is decorative.",
     );
-    var captionField = detailField("Caption", "pictures-detail-caption", picture.caption, true);
-    var creditField = detailField("Credit", "pictures-detail-credit", picture.credit, false);
+    // Without details, the typed lines start the description and collection
+    // boxes, and a save builds the same two lines back.
+    var details = picture.details || { description: picture.caption, holder: picture.credit };
+    var detailInputs = DETAIL_INPUTS.map(function (spec) {
+      var key = spec[0];
+      var field = detailField(
+        spec[1],
+        "pictures-detail-" + key.replace("_", "-"),
+        details[key],
+        spec[3],
+        spec[2],
+      );
+      return { key: key, field: field };
+    });
     var tagsField = detailField(
       "Tags",
       "pictures-detail-tags",
@@ -375,8 +403,9 @@ AdminPicturesPage.mount = function (opts) {
       "Comma-separated, for finding pictures again.",
     );
     panel.appendChild(altField.group);
-    panel.appendChild(captionField.group);
-    panel.appendChild(creditField.group);
+    detailInputs.forEach(function (item) {
+      panel.appendChild(item.field.group);
+    });
     panel.appendChild(tagsField.group);
 
     var decorativeGroup = el("div", "admin-checkbox-group pictures-detail__decorative");
@@ -402,8 +431,10 @@ AdminPicturesPage.mount = function (opts) {
       var decorative = decorativeInput.checked;
       var body = {
         alt: decorative ? null : altField.input.value.trim() || null,
-        caption: captionField.input.value.trim() || null,
-        credit: creditField.input.value.trim() || null,
+        details: detailInputs.reduce(function (values, item) {
+          values[item.key] = item.field.input.value.trim();
+          return values;
+        }, {}),
         tags: tagsField.input.value.trim() || null,
         is_decorative: decorative,
       };

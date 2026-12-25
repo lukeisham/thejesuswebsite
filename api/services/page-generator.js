@@ -357,6 +357,12 @@ function breadcrumbHtml(config, title) {
   ].join("\n");
 }
 
+// *title* in italics, as captionHTML() in frontend/assets/js/utils/figures.js
+// draws it.
+function captionHtml(caption) {
+  return escapeHTML(caption).replace(/\*([^*]+)\*/g, "<cite>$1</cite>");
+}
+
 /**
  * The primary picture of a row as renderPictures() in
  * frontend/assets/js/evidence-detail.js draws it: the same files, srcset,
@@ -388,8 +394,8 @@ function primaryFigureHtml(config, row) {
       ? ` srcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" sizes="${PRIMARY_IMAGE_SIZES}"`
       : "";
   const captionHead = [`<span class="fig-number">Fig. 1</span>`];
-  if (caption) captionHead.push(`<span class="figure-caption">${escapeHTML(caption)}</span>`);
-  const creditLine = credit ? `<span class="figure-credit">${escapeHTML(credit)}</span>` : "";
+  if (caption) captionHead.push(`<span class="figure-caption">${captionHtml(caption)}</span>`);
+  const creditLine = credit ? `<span class="figure-credit">${creditHtml(credit)}</span>` : "";
   return (
     `<figure class="figure-standard">` +
     `<img src="${escapeHTML(large)}"${srcset} alt="${escapeHTML(alt)}" fetchpriority="high"` +

@@ -171,3 +171,10 @@ describe("numberFigures", () => {
     assert.equal(caption.textContent, "Fig. 1 \u2014 One");
   });
 });
+
+test("a marked title is italic and a credit address is a link, both escaped", async () => {
+  const { figureCaptionHTML } = await import("../figures.js");
+  const markup = figureCaptionHTML({ caption: "*A <Title>*", credit: "Museum · Source https://example.org/x" });
+  assert.match(markup, /<cite>A &lt;Title&gt;<\/cite>/);
+  assert.match(markup, /Museum · <a href="https:\/\/example.org\/x">Source<\/a>/);
+});

@@ -6,6 +6,7 @@
 // plain-text shadows: those are backups and derived text, not usages, and
 // counting them would keep a deleted picture alive forever.
 
+const { cleanDetails, composeCaption, composeCredit } = require("../lib/picture-details");
 const db = require("../config");
 const { registerFuzzyMatch } = require("../lib/fuzzy");
 const { pickWritable, paginate, cachedStatement } = require("./model-helpers");
@@ -21,13 +22,14 @@ const WRITABLE_COLUMNS = [
   "alt",
   "caption",
   "credit",
+  "details",
   "is_decorative",
   "tags",
   "content_hash",
 ];
 
 const PICTURE_COLUMNS =
-  "id, image_path, thumb_path, display_path, width, height, alt, caption, credit, is_decorative, tags, content_hash, created_at, updated_at";
+  "id, image_path, thumb_path, display_path, width, height, alt, caption, credit, details, is_decorative, tags, content_hash, created_at, updated_at";
 
 // Dedicated picture columns, one entry per column the scan reads. `alt` and
 // `caption` name the per-use columns beside the picture column, where the
@@ -125,6 +127,13 @@ function normalizeTags(tags) {
 
 function writableRow(data) {
   const row = pickWritable(data || {}, WRITABLE_COLUMNS);
+  // Details own the two lines: a caption or credit sent beside them is replaced.
+  if ("details" in row) {
+    const details = cleanDetails(row.details);
+    row.details = details && JSON.stringify(details);
+    row.caption = composeCaption(details);
+    row.credit = composeCredit(details);
+  }
   if ("tags" in row) row.tags = normalizeTags(row.tags);
   if ("is_decorative" in row) row.is_decorative = row.is_decorative ? 1 : 0;
   return row;

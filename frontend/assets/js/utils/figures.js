@@ -11,6 +11,21 @@
  */
 
 import { escapeHTML } from "./escape-html.js";
+import { creditParts } from "./picture-credit.js";
+
+// *title* is the mark that api/lib/picture-details.js writes; escaping comes
+// first, so the only tag in the result is this one (JS-6).
+function captionHTML(caption) {
+  return escapeHTML(caption).replace(/\*([^*]+)\*/g, "<cite>$1</cite>");
+}
+
+function creditHTML(credit) {
+  return creditParts(credit)
+    .map(({ text, href }) =>
+      href ? `<a href="${escapeHTML(href)}">${escapeHTML(text)}</a>` : escapeHTML(text),
+    )
+    .join(" \u00b7 ");
+}
 
 /**
  * The `<figcaption>` for a figure: the Fig. number and caption on one line,
@@ -29,10 +44,10 @@ export function figureCaptionHTML({ caption, credit, number } = {}) {
     head.push(`<span class="fig-number">Fig. ${number}</span>`);
   }
   if (caption) {
-    head.push(`<span class="figure-caption">${escapeHTML(caption)}</span>`);
+    head.push(`<span class="figure-caption">${captionHTML(caption)}</span>`);
   }
   const creditLine = credit
-    ? `<span class="figure-credit">${escapeHTML(credit)}</span>`
+    ? `<span class="figure-credit">${creditHTML(credit)}</span>`
     : "";
   if (!head.length && !creditLine) return "";
   return `<figcaption>${head.join(" \u2014 ")}${creditLine}</figcaption>`;

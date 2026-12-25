@@ -268,8 +268,17 @@ AdminImagePicker.mount = function (container, opts) {
     removeBtn.hidden = !hasPicture;
     var fieldsDisabled = !hasPicture || legacy;
     altField.input.disabled = fieldsDisabled || picture.is_decorative;
-    captionField.input.disabled = fieldsDisabled;
-    creditField.input.disabled = fieldsDisabled;
+    // A picture with detail fields builds both lines from them, so an edit
+    // here would be lost at the next save on the Pictures page.
+    var builtFromDetails = Boolean(picture.details);
+    captionField.input.disabled = fieldsDisabled || builtFromDetails;
+    creditField.input.disabled = fieldsDisabled || builtFromDetails;
+    captionField.hint.textContent = builtFromDetails
+      ? "Edit on the Pictures page."
+      : "Shown beneath the picture where captions are shown. Leave blank for none.";
+    creditField.hint.textContent = builtFromDetails
+      ? "Edit on the Pictures page."
+      : "Who made or owns the picture, where a credit is shown.";
     decorativeInput.disabled = fieldsDisabled;
     inheritBtn.hidden = !(
       altMode === "override" &&

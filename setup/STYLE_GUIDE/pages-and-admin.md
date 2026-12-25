@@ -127,7 +127,7 @@ Blog, challenge and evidence pages print in the same family at article leading, 
 | Sizes | Body 11pt, `h1` 14pt, `h2` / `h3` 12pt. Headings black and bold |
 | Spacing | Line height 1.5. Page margin `2cm` |
 | Verse blocks | Indented `1.5cm`, no fill, `2px solid var(--border-strong)` left border |
-| Images | Inline, at most the page width. Captions 9pt italic |
+| Images | Inline, at most the page width. Captions 9pt, upright, with the title of a work in italic |
 | Links | Plain black text with no underline and no URL |
 | Decoration | No shadows, no border-radius, no background fills |
 | Breakout blocks | Inline, no fill, `3px solid var(--border-strong)` left border |

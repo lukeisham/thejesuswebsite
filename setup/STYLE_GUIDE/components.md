@@ -53,15 +53,15 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | Part | Rule |
 |---|---|
 | Image | `1px solid var(--border)` border and `4px` radius. Same look as form fields |
-| Caption | `--space-sm` below the image, `--text-small`, italic, `--text-secondary`, in `.figure-caption` |
+| Caption | `--space-sm` below the image, `--text-small`, upright, `--text-secondary`, in `.figure-caption`. The title of a work is italic, in `<cite>` |
 | Credit | After the caption, in `.figure-credit`, `--text-small`, `--text-secondary`. Caption and credit are separate lines of meaning: neither stands in for the other, and neither stands in for the alt text |
-| Alt text | Every content image carries its stored alt text; the caption is the alt fallback for an old figure with no alt only. A decorative picture and a list thumbnail carry `alt=""` |
+| Alt text | Every content image carries its stored alt text; the caption never stands in for it. A decorative picture and a list thumbnail carry `alt=""` |
 | Figure numbering | JS (`utils/figures.js`) prefixes each caption with a bold `Fig. N` in `.fig-number`. It counts every `<figure>` in one container. The count restarts per page, not per section. Lists that load more items (infinite scroll) number again after each batch |
 | Markup | `<figure>` / `<figcaption>`. Every `<img>` needs an `alt` attribute, and a content image carries `width` and `height` so its box is reserved |
 | Placement | In flow at the standard box `.figure-standard` (§8.3.1), or floated with `.figure-align-left` / `.figure-align-right`. There is no centre or full-width placement |
 | List thumbnail | One standard row thumbnail per list kind (§9.19): the registry derivative in its fixed box with `alt=""`, and a placeholder div in the same box where no thumbnail is set, never an image with an empty `src` |
 | Side-floated figures | `.figure-align-left` / `.figure-align-right`, from a figure node's `align` (§14.1.1). From `1024px` they float, `320px` wide at most (`--figure-float-width`), and leave the reading column only as far as the page has room beside it. Below `1024px` they are full width. In the two-column journal body (§9.4.2) they do not float: each spans both columns and keeps its side |
-| Print | Caption `9pt` italic black. A figure never splits across pages. Side-floated figures become full-width blocks |
+| Print | Caption `9pt` black. A figure never splits across pages. Side-floated figures become full-width blocks |
 
 `api/tests/guide-style-components.test.js` checks the placement classes, the caption, credit and number classes, and the list-thumbnail boxes in this section.
 
