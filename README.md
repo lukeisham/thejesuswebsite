@@ -55,24 +55,18 @@ Email **luke@balacalvapc.org** to ask about becoming an editor, or about the arc
 
 ---
 
-## 5. Image prompting
+## 5. Site Images
 
-Some pictures on the site are made with AI, and others are openly licensed art. These pages explain how each kind is made or chosen.
+For some data, such as archeological sites or artefacts I've used open-source photographs. For other records I've used mixture of AI to generated images and open-source religious art. 
 
 ### 5.1 Pages
 
 | Page | What it covers |
 | :-- | :-- |
 | [Picture prompts](https://lukeisham.github.io/thejesuswebsite/prompt-guides.html) | The prompts behind the site's AI pictures, and a tool that makes a new prompt from a passage |
-| [Art styles](https://lukeisham.github.io/thejesuswebsite/art-styles.html) | The artists and pictures that guide the search for more openly licensed art |
+| [Religious art styles](https://lukeisham.github.io/thejesuswebsite/art-styles.html) | The artists and pictures that guide my search for open sourced licensed art |
 | [Illustrated Bibles](https://lukeisham.github.io/thejesuswebsite/illustrated-bibles.html) | A short history of pictures in printed Bibles, and how each kind was made |
 | [Illustration-style planning](https://lukeisham.github.io/thejesuswebsite/illustration-styles.html) | The planned picture style for each kind of record, with samples |
 
 The prompt guides that the picture prompts page shows are in [docs/image-prompts/](docs/image-prompts/).
 
-### 5.2 Openly licensed art and photographs
-
-Pictures do not have to be made with an image tool. Public-domain or openly licensed artwork and photographs, such as those on [Wikimedia Commons](https://commons.wikimedia.org/) or in museum open-access collections, can be used too.
-
-1. Check the licence of each one.
-2. Give its source in the caption.
