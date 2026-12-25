@@ -75,6 +75,7 @@ A predictable display box for a figure's rendered size. The Evidence module uses
 | The box | `720 × 480` maximum. A 3:2 landscape fills `720 × 480`. A 2:3 portrait is height-bound at `320 × 480`, so both orientations take a similar vertical space |
 | Caption | The height cap applies to the picture, not the `<figure>`. The `<figcaption>` sits below the picture and is never clipped |
 | Mobile (`≤767px`) | The width cap no longer matters, so portraits and squares get the `70vh` height cap. A tall picture never fills a whole phone screen |
+| Full size | The primary evidence picture and the site picture link to the stored main copy (`.figure-full`) |
 | Side-floats | Never combined. A figure is either a standard box or a side-floated figure, never both |
 | Print | The box is screen-only. Printed figures are unconstrained, up to the page width |
 | Upload bound | §11.2 |

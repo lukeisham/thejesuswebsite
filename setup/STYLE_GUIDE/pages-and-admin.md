@@ -66,7 +66,7 @@ The page scrolls smoothly to in-page anchors.
 - Upload WebP where possible.
 - Inline critical CSS only when necessary for above-the-fold content (HTML-4).
 - No external font requests. The site uses system font stacks only.
-- **Upload size**: the server (`POST /uploads`, the single upload route) resizes each JPEG, PNG and WebP image to fit inside a `1440 × 960` box, and stores a GIF untouched. That is 2× the `720 × 480` standard figure box (§8.3.1), so images stay sharp on retina screens. A smaller image is never enlarged.
+- **Upload size**: the server (`POST /uploads`, the single upload route) resizes each JPEG, PNG and WebP image to fit inside a `1440 × 1440` box, and stores a GIF untouched. The width is 2× the `720 × 480` standard figure box (§8.3.1), and the height lets a portrait stay sharp on a phone. An opaque PNG whose JPEG is under a quarter of its size is stored as JPEG. A smaller image is never enlarged.
 
 ### §11.3 Content structure
 

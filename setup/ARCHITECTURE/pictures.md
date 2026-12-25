@@ -6,7 +6,7 @@ The home of every registered site picture: it registers each upload once, holds 
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Raw picture bytes in the `buffer` of an upload, with optional `alt`, `caption`, `credit`, `tags` and `is_decorative` metadata | `route` | Signed-in admin, through every editor, thumbnail field and the Pictures page |
+| Raw picture bytes in the `buffer` of an upload, with optional `alt`, `caption`, `credit`, `tags` and `is_decorative` metadata, and the file's `name`, which names the stored files | `route` | Signed-in admin, through every editor, thumbnail field and the Pictures page |
 | Picture metadata edits: `alt`, `caption`, `credit`, `details`, `tags`, `is_decorative` | `route` | Signed-in admin, on the Pictures page |
 | Grid reads naming `search`, `mode`, `filter`, `sort`, `tag`, `contentType`, `page` and `limit` | `route` | Signed-in admin, on the Pictures page and in the library |
 | The dedicated picture and thumbnail columns and the body columns the usage scan reads, named in row 8 | `table` | The record, Maps and Site settings modules |
