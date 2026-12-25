@@ -31,7 +31,7 @@ const failures = (prompt, style) =>
 const OPENING = PAGE.match(/<strong>Start the prompt with:<\/strong> (.*?)<\/p>/)[1];
 const PARABLE =
   `${OPENING} A sower on a stony hillside. Cobalt blue, saffron, ochre, olive green and lime-white ` +
-  "with a terracotta sash, flat light, wide 16:9.";
+  "with a terracotta sash, flat light, wide 16:9. No watermark.";
 
 describe("illustration-lint", () => {
   test("the page numbers its styles and rules in order, and every tested rule has words", () => {
@@ -55,6 +55,13 @@ describe("illustration-lint", () => {
   test("a missing word and an unwanted word each fail", () => {
     const broken = PARABLE.replace("16:9", "4:5").replace("flat light", "flat light with hatching");
     assert.deepEqual(failures(broken, "parables"), ["Asks for: hatching", "Missing: 16:9"]);
+  });
+
+  test("every style rules out a watermark", () => {
+    for (const style of STYLES) {
+      const rules = rulesOfStyle(style).filter((r) => r.words.split("; ").includes("watermark"));
+      assert.deepEqual(rules.map((r) => r.check), ["Must leave out"], style);
+    }
   });
 
   test("asking for what must be left out fails, and a leave-out list does not", () => {
