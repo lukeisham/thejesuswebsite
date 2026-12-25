@@ -42,7 +42,7 @@ describe("illustration-lint", () => {
       assert.ok(rules.length > 0, `${style}: no rule rows`);
       assert.deepEqual(rules.map((r) => r.id), rules.map((_, i) => `${s + 1}.${i + 1}`), style);
       for (const rule of rules) {
-        assert.match(rule.check, /^(Must say|Must leave out|Must not say|By eye)$/, rule.id);
+        assert.match(rule.check, /^(Must say|Must leave out|Must not say|Must mention|By eye)$/, rule.id);
         assert.equal(rule.words === "", rule.check === "By eye", rule.id);
       }
     });
@@ -68,6 +68,13 @@ describe("illustration-lint", () => {
     const rules = [{ id: "x", part: "", rule: "", check: "Must leave out", words: "text; halo" }];
     assert.equal(lintPrompt("No halos, text or border.", rules)[0].status, "pass");
     assert.equal(lintPrompt("A scroll of text, no halo.", rules)[0].detail, "Asks for: text");
+  });
+
+  test("a word that must be mentioned passes asked for or ruled out", () => {
+    const rules = [{ id: "x", part: "", rule: "", check: "Must mention", words: "perspective" }];
+    assert.equal(lintPrompt("A cutaway in perspective.", rules)[0].status, "pass");
+    assert.equal(lintPrompt("A plan, no perspective.", rules)[0].status, "pass");
+    assert.equal(lintPrompt("A plan of a town.", rules)[0].detail, "Missing: perspective");
   });
 
   test("an unknown check name fails loudly", (t) => {

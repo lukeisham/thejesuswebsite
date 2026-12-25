@@ -44,6 +44,9 @@ const holds = (parts, item) =>
 
 const CHECKS = {
   "Must say": (items, { asked }) => [["Missing", items.filter((i) => !holds(asked, i))]],
+  "Must mention": (items, { asked, ruledOut }) => [
+    ["Missing", items.filter((i) => !holds(asked, i) && !holds(ruledOut, i))],
+  ],
   "Must leave out": (items, { asked, ruledOut }) => [
     ["Asks for", items.filter((i) => holds(asked, i))],
     ["Does not rule out", items.filter((i) => !holds(asked, i) && !holds(ruledOut, i))],
