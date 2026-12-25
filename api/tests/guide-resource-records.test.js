@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3, 5 to 8, 10 and 11).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3, 5 to 8, 10 to 12, 14 and 15).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed

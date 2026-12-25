@@ -89,8 +89,11 @@ Desktop.ini
 # Generated detail pages (rebuilt on deploy via npm run pages).
 # Brackets are escaped: unescaped [slug] is a glob character class, and the
 # un-ignore pattern then matches no template file.
-frontend/evidence/single/*.html
-!frontend/evidence/single/\[slug\].html
+frontend/evidence/*.html
+!frontend/evidence/\[slug\].html
+!frontend/evidence/arbor.html
+!frontend/evidence/index.html
+!frontend/evidence/search.html
 frontend/collections/*.html
 !frontend/collections/\[slug\].html
 !frontend/collections/index.html

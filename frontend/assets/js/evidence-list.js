@@ -13,6 +13,7 @@ import { esvPassageUrl } from "./utils/verse-links.js";
 import { numberFigures } from "./utils/figures.js";
 import { delegate } from "./utils/dom.js";
 import { initFilterPanel } from "./utils/filter-panel.js";
+import { loadWholeListOnPrint } from "./utils/print-whole-list.js";
 
 const SENTINEL_ID = "scroll-sentinel";
 const EVIDENCE_LIST_ID = "evidence-list";
@@ -36,6 +37,14 @@ const STORAGE_KEY_SCROLL = "evidence_list_scroll";
 let currentPage = 1;
 let hasMore = true;
 let isLoading = false;
+// Bumped on every restart (filter change or retry). A page request that began
+// under an older value is dropped, so its rows never reach the new view.
+let listGeneration = 0;
+// The page request in flight. A caller that asks for a page while one loads
+// waits on this promise instead of getting nothing.
+let pendingPage = null;
+// The list generation when the print began. A restart after that fails the print.
+let printGeneration = null;
 let allItems = [];
 let activeFilters = {};
 // Null until read, and after a failed read: every chip then stays on the page.
@@ -128,6 +137,9 @@ function applyFilters(filters) {
 }
 
 async function resetAndLoad() {
+  listGeneration++;
+  pendingPage = null;
+  isLoading = false;
   currentPage = 1;
   hasMore = true;
   allItems = [];
@@ -141,8 +153,26 @@ async function resetAndLoad() {
 
 // ─── Data fetching ───────────────────────────────────────────────────────────
 
+/**
+ * Loads the next page, or waits for the page already loading.
+ *
+ * @returns {Promise<boolean>} true when the page loaded or there is nothing
+ *   more to load; false when the request failed.
+ */
 async function loadPage() {
-  if (isLoading || !hasMore) return;
+  if (pendingPage) return pendingPage;
+  if (!hasMore) return true;
+  const request = fetchNextPage();
+  pendingPage = request;
+  try {
+    return await request;
+  } finally {
+    if (pendingPage === request) pendingPage = null;
+  }
+}
+
+async function fetchNextPage() {
+  const generation = listGeneration;
   isLoading = true;
   showState("loading");
 
@@ -154,12 +184,14 @@ async function loadPage() {
 
   const { data, error } = await getEvidence(params);
 
+  // A restart began while this page loaded. The rows belong to the old view.
+  if (generation !== listGeneration) return false;
   isLoading = false;
 
   if (error) {
     showState("error");
     showToast("Failed to load evidence", "error");
-    return;
+    return false;
   }
 
   // Server returns paginated shape: { items, total, page, limit, totalPages }
@@ -168,15 +200,16 @@ async function loadPage() {
   const total = data?.total ?? pageItems.length;
 
   if (!Array.isArray(pageItems) || pageItems.length === 0) {
+    // Ends paging. Without it a print that waits for every page would ask again forever.
+    hasMore = false;
     if (allItems.length === 0) {
       showState("empty");
     } else {
-      hasMore = false;
       $sentinel.hidden = true;
       showState("end");
       if ($end) $end.textContent = formatItemsLoaded(total);
     }
-    return;
+    return true;
   }
 
   allItems = [...allItems, ...pageItems];
@@ -195,6 +228,20 @@ async function loadPage() {
   }
   // After the paging state moves on, or a restore would fetch this page again.
   cacheItems();
+  return true;
+}
+
+// ─── Print ───────────────────────────────────────────────────────────────────
+
+/**
+ * Loads the next page for the print sheet. Fails when the view changed since
+ * the print began, so footer.js prints nothing rather than a mix of views.
+ *
+ * @returns {Promise<boolean>}
+ */
+async function loadNextPageForPrint() {
+  if (printGeneration !== listGeneration) return false;
+  return (await loadPage()) && printGeneration === listGeneration;
 }
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
@@ -487,6 +534,14 @@ function bindRetry() {
   });
 }
 
+function bindPrint() {
+  // Registered before the helper's listener, so the view is recorded before its loop starts.
+  document.addEventListener("print:prepare", () => {
+    printGeneration = listGeneration;
+  });
+  loadWholeListOnPrint({ hasMore: () => hasMore, loadPage: loadNextPageForPrint });
+}
+
 // ─── Initialisation ──────────────────────────────────────────────────────────
 
 function init() {
@@ -494,6 +549,7 @@ function init() {
   bindFilterChips();
   bindClearFilters();
   bindRetry();
+  bindPrint();
 
   activeFilters = parseUrlFilters();
   syncChipUI(activeFilters);

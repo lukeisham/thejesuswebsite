@@ -296,6 +296,7 @@ describe("wikipedia.js page script", () => {
     globalThis.Element = Element;
     globalThis.document = {
       readyState: "complete",
+      addEventListener() {},
       body: new Element(),
       getElementById(id) {
         if (id === "wikipedia-list") return list;

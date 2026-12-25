@@ -498,6 +498,14 @@ describe(`converted module guides (TEST-10)`, () => {
       assert.deepEqual(bad, [], `${m.guide}: not a module in ${MODULES_FILE}.`);
     });
 
+    test(`${m.guide} numbered rows: each number is used once per table`, () => {
+      const repeated = headingsOf(read(m.guide)).flatMap((heading) => {
+        const numbers = rows(m.guide, heading).map((row) => row[0]).filter((cell) => /^\d+$/.test(cell));
+        return numbers.filter((n, i) => numbers.indexOf(n) !== i).map((n) => `${heading}: row ${n}`);
+      });
+      assert.deepEqual(repeated, [], `${m.guide}: a row number repeats within one table.`);
+    });
+
     test(`${m.guide} receives: each listed input is read by the module`, () => {
       const corpus = m.all.map(code).join("\n");
       const unread = rows(m.guide, "1. Receives")

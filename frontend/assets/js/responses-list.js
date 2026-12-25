@@ -10,6 +10,7 @@ import { renderCard } from './utils/templates.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
 import { isBackForwardVisit } from './utils/router.js';
+import { loadWholeListOnPrint } from './utils/print-whole-list.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
 const CARD_GRID_ID = 'card-grid';
@@ -31,6 +32,12 @@ const STORAGE_KEY_SCROLL = 'responses_list_scroll';
 let currentPage = 1;
 let hasMore = true;
 let isLoading = false;
+// Bumped on every restart (retry). A page request begun under an older value is dropped.
+let listGeneration = 0;
+// The page request in flight; a print waits on it rather than skipping the load.
+let pendingPage = null;
+// The list generation when the print began. A restart after that fails the print.
+let printGeneration = null;
 let allItems = [];
 let observer = null;
 let retryTeardown = null;
@@ -60,32 +67,53 @@ function hideAllStates() {
 
 // ─── Data fetching ───────────────────────────────────────────────────────────
 
+/**
+ * Loads the next page, or waits for the page already loading.
+ *
+ * @returns {Promise<boolean>} true when the page loaded or there is nothing
+ *   more to load; false when the request failed.
+ */
 async function loadPage() {
-  if (isLoading || !hasMore) return;
+  if (pendingPage) return pendingPage;
+  if (!hasMore) return true;
+  const request = fetchNextPage();
+  pendingPage = request;
+  try {
+    return await request;
+  } finally {
+    if (pendingPage === request) pendingPage = null;
+  }
+}
+
+async function fetchNextPage() {
+  const generation = listGeneration;
   isLoading = true;
   showState('loading');
 
   const { data, error } = await getResponses();
 
+  // A retry began while this page loaded. The rows belong to the old view.
+  if (generation !== listGeneration) return false;
   isLoading = false;
 
   if (error) {
     showState('error');
     showToast('Failed to load responses', 'error');
-    return;
+    return false;
   }
 
   if (!data || data.length === 0) {
+    // Ends paging. Without it a print that waits for every page would ask again forever.
+    hasMore = false;
     if (allItems.length === 0) {
       showState('empty');
     } else {
-      hasMore = false;
       $sentinel && ($sentinel.hidden = true);
       showState('end');
       const total = allItems.length;
       if ($end) $end.textContent = `All ${total} response${total !== 1 ? 's' : ''} loaded`;
     }
-    return;
+    return true;
   }
 
   const start = (currentPage - 1) * PAGE_SIZE;
@@ -97,7 +125,7 @@ async function loadPage() {
     showState('end');
     const total = allItems.length;
     if ($end) $end.textContent = `All ${total} response${total !== 1 ? 's' : ''} loaded`;
-    return;
+    return true;
   }
 
   allItems = [...allItems, ...pageItems];
@@ -117,6 +145,18 @@ async function loadPage() {
   }
   // After the paging state moves on, or a restore would append this page again.
   cacheItems();
+  return true;
+}
+
+/**
+ * Loads the next page for the print sheet. Fails when the view changed since
+ * the print began, so footer.js prints nothing rather than a mix of views.
+ *
+ * @returns {Promise<boolean>}
+ */
+async function loadNextPageForPrint() {
+  if (printGeneration !== listGeneration) return false;
+  return (await loadPage()) && printGeneration === listGeneration;
 }
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
@@ -234,6 +274,9 @@ function bindRetry() {
   if (!$retry) return;
   if (retryTeardown) retryTeardown();
   retryTeardown = delegate(document.body, `#${RETRY_ID}`, 'click', () => {
+    listGeneration++;
+    pendingPage = null;
+    isLoading = false;
     currentPage = 1;
     hasMore = true;
     allItems = [];
@@ -247,8 +290,17 @@ function bindRetry() {
 
 // ─── Initialisation ──────────────────────────────────────────────────────────
 
+function bindPrint() {
+  // Registered before the helper's listener, so the view is recorded before its loop starts.
+  document.addEventListener('print:prepare', () => {
+    printGeneration = listGeneration;
+  });
+  loadWholeListOnPrint({ hasMore: () => hasMore, loadPage: loadNextPageForPrint });
+}
+
 function init() {
   bindRetry();
+  bindPrint();
   initInfiniteScroll();
 
   const restored = isBackForwardVisit() && restoreFromCache();

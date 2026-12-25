@@ -41,6 +41,7 @@ let storage;
 let observerCallback;
 let fetchedUrls;
 let createdElements;
+let documentListeners;
 let fetchItems;
 // How the page was reached. "back_forward" is the only visit that reuses the saved list.
 let navType;
@@ -57,6 +58,7 @@ function installFakeBrowser() {
   observerCallback = null;
   fetchedUrls = [];
   createdElements = [];
+  documentListeners = {};
   fetchItems = [SAMPLE_ITEM];
   navType = "back_forward";
   globalThis.performance = {
@@ -74,7 +76,9 @@ function installFakeBrowser() {
     createElementNS: makeElement,
     createTextNode: (text) => ({ textContent: text }),
     querySelector: () => null,
-    addEventListener() {},
+    addEventListener(type, listener) {
+      (documentListeners[type] ??= []).push(listener);
+    },
   };
   globalThis.Element = FakeElement;
   globalThis.window = {
@@ -488,3 +492,75 @@ describe("list thumbnails", () => {
     );
   });
 });
+
+// ── Print ────────────────────────────────────────────────────────────────────
+// footer.js sends print:prepare with waitUntil; the page must hold the print
+// until every entry of the list is rendered, and must fail the print otherwise.
+
+// Dispatches print:prepare the way footer.js does and collects the waited promises.
+function sendPrintPrepare() {
+  const pending = [];
+  const event = { detail: { waitUntil: (promise) => pending.push(promise) } };
+  (documentListeners["print:prepare"] ?? []).forEach((listener) => listener(event));
+  return pending;
+}
+
+const jsonResponse = (body, status = 200) => ({
+  ok: status < 400,
+  status,
+  json: async () => body,
+});
+
+test("evidence-list prints every page, not only the loaded one", async () => {
+  navType = "navigate";
+  const all = manyItems(25);
+  globalThis.fetch = async (url) => {
+    fetchedUrls.push(url);
+    if (url.includes("/categories")) return jsonResponse([]);
+    const page = Number(new URLSearchParams(url.split("?")[1]).get("page"));
+    const items = all.slice((page - 1) * 20, page * 20);
+    return jsonResponse({ items, total: 25, page, limit: 20, totalPages: 2 });
+  };
+  await loadPage("evidence-list.js");
+  await settle();
+  assert.equal(elements.get("evidence-list").children.length, 20);
+  await Promise.all(sendPrintPrepare());
+  assert.equal(elements.get("evidence-list").children.length, 25);
+  assert.equal(elements.get("scroll-sentinel").hidden, true);
+});
+
+test("evidence-list print fails when a later page does not load", async () => {
+  navType = "navigate";
+  globalThis.fetch = async (url) => {
+    if (url.includes("/categories")) return jsonResponse([]);
+    const page = Number(new URLSearchParams(url.split("?")[1]).get("page"));
+    if (page === 2) return jsonResponse({ error: "boom" }, 500);
+    return jsonResponse({ items: manyItems(20), total: 25, page, limit: 20, totalPages: 2 });
+  };
+  await loadPage("evidence-list.js");
+  await settle();
+  await assert.rejects(Promise.all(sendPrintPrepare()));
+});
+
+test("evidence-list print ends when the first page is empty", async () => {
+  navType = "navigate";
+  globalThis.fetch = async (url) => {
+    if (url.includes("/categories")) return jsonResponse([]);
+    return jsonResponse({ items: [], total: 0, page: 1, limit: 20, totalPages: 0 });
+  };
+  await loadPage("evidence-list.js");
+  await settle();
+  await Promise.all(sendPrintPrepare());
+  assert.equal(elements.get("empty-state").hidden, false);
+});
+
+test("responses-list prints every card, not only the first slice", async () => {
+  navType = "navigate";
+  globalThis.fetch = async () => jsonResponse(manyItems(25));
+  await loadPage("responses-list.js");
+  await settle();
+  assert.equal(elements.get("card-grid").children.length, 20);
+  await Promise.all(sendPrintPrepare());
+  assert.equal(elements.get("card-grid").children.length, 25);
+});
+

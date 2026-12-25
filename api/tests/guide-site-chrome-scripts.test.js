@@ -59,19 +59,46 @@ describe(`${GUIDE} cross-module behaviour: the banner classes exist in cookie-co
   });
 });
 
+const LIST_SCRIPTS = [
+  "frontend/assets/js/essays-list.js",
+  "frontend/assets/js/responses-list.js",
+  "frontend/assets/js/historiography-list.js",
+  "frontend/assets/js/blog-list.js",
+  "frontend/assets/js/news-list.js",
+  "frontend/assets/js/evidence-list.js",
+  "frontend/assets/js/debate.js",
+  "frontend/assets/js/wikipedia.js",
+];
+const HELPER = "frontend/assets/js/utils/print-whole-list.js";
+
 describe(`${GUIDE} row 3: a batched list prints whole`, () => {
   const sends = (jsText) => jsText.includes('new CustomEvent("print:prepare"') && jsText.includes("waitUntil");
   const answers = (jsText) => jsText.includes('addEventListener("print:prepare"') && jsText.includes("waitUntil(");
+  const registersHelper = (jsText) =>
+    /import\s*\{[^}]*\bloadWholeListOnPrint\b[^}]*\}\s*from\s*["']\.\/utils\/print-whole-list\.js["']/.test(jsText) &&
+    /\bloadWholeListOnPrint\(\s*\{/.test(jsText);
 
-  test("footer.js sends print:prepare and manuscripts.js answers it", () => {
+  test("footer.js sends print:prepare and the helper and manuscripts.js answer it", () => {
     assert.ok(sends(read("frontend/assets/js/footer.js")), `${GUIDE} row 3: footer.js does not send print:prepare.`);
+    assert.ok(answers(read(HELPER)), `${GUIDE} row 3: ${HELPER} does not answer print:prepare.`);
     assert.ok(answers(read("frontend/assets/js/manuscripts.js")), `${GUIDE} row 3: manuscripts.js does not answer print:prepare.`);
   });
 
-  test("a script with another event name is rejected", () => {
+  test("every list script registers its loader through loadWholeListOnPrint", () => {
+    assert.ok(LIST_SCRIPTS.length > 0, `${GUIDE} row 3: the list of list scripts is empty.`);
+    assert.deepEqual(
+      LIST_SCRIPTS.filter((file) => !registersHelper(read(file))),
+      [],
+      `${GUIDE} row 3: a list script does not register through loadWholeListOnPrint, so its print holds only the loaded entries.`,
+    );
+  });
+
+  test("a script with another event name, or without the helper, is rejected", () => {
     const rename = (file) => read(file).replaceAll("print:prepare", "print:other");
     assert.ok(!sends(rename("frontend/assets/js/footer.js")));
-    assert.ok(!answers(rename("frontend/assets/js/manuscripts.js")));
+    assert.ok(!answers(rename(HELPER)));
+    const unregistered = read(LIST_SCRIPTS[0]).replaceAll("loadWholeListOnPrint({", "loadWholeList({");
+    assert.ok(!registersHelper(unregistered));
   });
 });
 

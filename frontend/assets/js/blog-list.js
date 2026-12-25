@@ -11,6 +11,7 @@ import { delegate } from './utils/dom.js';
 import { isBackForwardVisit } from './utils/router.js';
 import { renderExcerpt } from './utils/excerpt.js';
 import { formatDateShort } from './utils/date-format.js';
+import { loadWholeListOnPrint } from './utils/print-whole-list.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
 const CARD_GRID_ID = 'card-grid';
@@ -31,7 +32,11 @@ const STORAGE_KEY_SCROLL = 'blog_list_scroll';
 
 let currentPage = 1;
 let hasMore = true;
-let isLoading = false;
+// The page load in progress. A print or scroll during a load awaits it
+// rather than starting a second request.
+let pendingLoad = null;
+// Bumped on restart, so a load from the old list resolves false and adds nothing.
+let listGeneration = 0;
 let allItems = [];
 let observer = null;
 let retryTeardown = null;
@@ -68,10 +73,11 @@ function handleLoadedPosts(data) {
   const posts = data?.items ?? [];
 
   if (posts.length === 0) {
+    // An empty page ends the list, or the print loop would request it forever.
+    hasMore = false;
     if (allItems.length === 0) {
       showState('empty');
     } else {
-      hasMore = false;
       $sentinel && ($sentinel.hidden = true);
       showEndOfList();
     }
@@ -110,9 +116,22 @@ function showEndOfList() {
   if ($end) $end.textContent = `All ${total} post${total !== 1 ? 's' : ''} loaded`;
 }
 
+// Resolves true when the page is loaded and false when it failed. A call during
+// a load returns that load, so a print that starts mid-scroll waits for it.
 async function loadPage() {
-  if (isLoading || !hasMore) return;
-  isLoading = true;
+  if (pendingLoad) return pendingLoad;
+  if (!hasMore) return true;
+  const load = fetchPage();
+  pendingLoad = load;
+  try {
+    return await load;
+  } finally {
+    if (pendingLoad === load) pendingLoad = null;
+  }
+}
+
+async function fetchPage() {
+  const generation = listGeneration;
   showState('loading');
 
   const { data, error } = await getBlogPosts({
@@ -120,20 +139,22 @@ async function loadPage() {
     limit: PAGE_SIZE,
   });
 
-  isLoading = false;
+  if (generation !== listGeneration) return false;
 
   if (error) {
     showState('error');
     showToast('Failed to load blog posts', 'error');
-    return;
+    return false;
   }
 
   try {
     handleLoadedPosts(data);
+    return true;
   } catch (err) {
     console.error('blog-list loadPage: failed to render fetched posts', err);
     showState('error');
     showToast('Failed to load blog posts', 'error');
+    return false;
   }
 }
 
@@ -210,7 +231,7 @@ function initInfiniteScroll() {
   observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting && hasMore && !isLoading) {
+        if (entry.isIntersecting && hasMore) {
           loadPage();
         }
       });
@@ -288,6 +309,8 @@ function bindRetry() {
   if (!$retry) return;
   if (retryTeardown) retryTeardown();
   retryTeardown = delegate(document.body, `#${RETRY_ID}`, 'click', () => {
+    listGeneration++;
+    pendingLoad = null;
     currentPage = 1;
     hasMore = true;
     allItems = [];
@@ -304,6 +327,7 @@ function bindRetry() {
 function init() {
   bindRetry();
   initInfiniteScroll();
+  loadWholeListOnPrint({ hasMore: () => hasMore, loadPage });
 
   const restored = isBackForwardVisit() && restoreFromCache();
   if (restored) {

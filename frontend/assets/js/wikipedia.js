@@ -17,6 +17,7 @@ import { html, raw, safeJoin } from './utils/templates.js';
 import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
 import { safeHref } from './utils/safe-url.js';
+import { loadWholeListOnPrint } from './utils/print-whole-list.js';
 import { SIGNAL_DICTIONARY, fulfilmentRatio, buildStatement } from './utils/wikipedia-signals.js';
 
 const SENTINEL_ID = 'scroll-sentinel';
@@ -48,6 +49,12 @@ const SOURCE_LINE = 'Source: thejesuswebsite.org/debate/wikipedia';
 let currentPage = 1;
 let hasMore = true;
 let isLoading = false;
+// Bumped on every restart (retry). A page request begun under an older value is dropped.
+let listGeneration = 0;
+// The page request in flight; a print waits on it rather than skipping the load.
+let pendingPage = null;
+// The list generation when the print began. A restart after that fails the print.
+let printGeneration = null;
 let latestScoredMs = null;
 let observer = null;
 let retryTeardown = null;
@@ -120,19 +127,39 @@ function showEnd(total) {
 // The page and limit parameters make the API answer with one page inside
 // { items, total, totalPages } instead of the flat list (paginate() in
 // api/models/model-helpers.js). Rank order across pages is the server's.
+/**
+ * Loads the next page, or waits for the page already loading.
+ *
+ * @returns {Promise<boolean>} true when the page loaded or there is nothing
+ *   more to load; false when the request failed.
+ */
 async function loadPage() {
-  if (isLoading || !hasMore) return;
+  if (pendingPage) return pendingPage;
+  if (!hasMore) return true;
+  const request = fetchNextPage();
+  pendingPage = request;
+  try {
+    return await request;
+  } finally {
+    if (pendingPage === request) pendingPage = null;
+  }
+}
+
+async function fetchNextPage() {
+  const generation = listGeneration;
   isLoading = true;
   showState('loading');
 
   const { data, error } = await getWikipediaArticles({ page: currentPage, limit: PAGE_SIZE });
 
+  // A retry began while this page loaded. The rows belong to the old view.
+  if (generation !== listGeneration) return false;
   isLoading = false;
 
   if (error) {
     showState('error');
     showToast('Failed to load Wikipedia articles', 'error');
-    return;
+    return false;
   }
 
   const { items, total, totalPages } = data;
@@ -140,8 +167,10 @@ async function loadPage() {
   updateRevisedLine(items);
 
   if (total === 0) {
+    // Ends paging. Without it a print that waits for every page would ask again forever.
+    hasMore = false;
     showState('empty');
-    return;
+    return true;
   }
 
   renderArticles(items);
@@ -154,6 +183,18 @@ async function loadPage() {
     $sentinel && ($sentinel.hidden = false);
     if (observer && $sentinel) observer.observe($sentinel);
   }
+  return true;
+}
+
+/**
+ * Loads the next page for the print sheet. Fails when the view changed since
+ * the print began, so footer.js prints nothing rather than a mix of views.
+ *
+ * @returns {Promise<boolean>}
+ */
+async function loadNextPageForPrint() {
+  if (printGeneration !== listGeneration) return false;
+  return (await loadPage()) && printGeneration === listGeneration;
 }
 
 // ─── Quality grid: signal -> cell classification ───────────────────────────
@@ -504,6 +545,9 @@ function bindRetry() {
   if (!$retry) return;
   if (retryTeardown) retryTeardown();
   retryTeardown = delegate(document.body, `#${RETRY_ID}`, 'click', () => {
+    listGeneration++;
+    pendingPage = null;
+    isLoading = false;
     currentPage = 1;
     hasMore = true;
     latestScoredMs = null;
@@ -516,8 +560,17 @@ function bindRetry() {
 
 // ─── Initialisation ──────────────────────────────────────────────────────────
 
+function bindPrint() {
+  // Registered before the helper's listener, so the view is recorded before its loop starts.
+  document.addEventListener('print:prepare', () => {
+    printGeneration = listGeneration;
+  });
+  loadWholeListOnPrint({ hasMore: () => hasMore, loadPage: loadNextPageForPrint });
+}
+
 function init() {
   bindRetry();
+  bindPrint();
   bindTooltips();
   bindGridKeyboard();
   bindCopyButton();

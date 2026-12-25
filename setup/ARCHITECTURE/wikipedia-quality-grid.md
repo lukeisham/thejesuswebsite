@@ -27,6 +27,7 @@ A reader sees ranked Wikipedia articles and why each ranks where it does. AI age
 | :-- | :-- | :-- |
 | `getWikipediaArticles`, `html`, `raw`, `safeJoin`, `showToast`, `delegate` | `export` | Public data access, Public DOM helpers |
 | `safeHref` | `export` | Public text helpers |
+| `loadWholeListOnPrint` | `export` | Site chrome scripts |
 | `Admin`, `AdminLayout`, `AdminAuth`, `AdminRanking`, `showToast` | `global` | Admin shell, Admin API client, Admin ranking, Admin components |
 | `AdminEditorUtils` | `global` | Admin editor parts |
 | `db`, `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Configuration, Database access |

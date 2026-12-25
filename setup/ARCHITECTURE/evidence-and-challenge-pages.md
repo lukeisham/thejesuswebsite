@@ -32,6 +32,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | `getParams`, `pushState`, `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
+| `loadWholeListOnPrint` | `export` | Site chrome scripts |
 | `formatDate`, `formatVerse`, `formatItemsLoaded`, `formatMlaCitation`, `renderRichText`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref`, `EXTERNAL_LINK_ICON`, `bodyFromRecord`, `hydrateRichTextVideos`, `extractRichTextFigures`, `renderRichTextFigure`, `richTextPlainText`, `renderExcerpt` | `export` | Public text helpers |
 | `numberFigures`, `applyFigureOrientation`, `figureTagSize`, `figureCaptionHTML` | `export` | Public figures |
 | `esvPassageUrl` | `export` | Public text helpers |
