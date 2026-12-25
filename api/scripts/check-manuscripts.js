@@ -11,35 +11,19 @@
 // unlinked tokens, duplicate technical names and any published manual
 // manuscripts row; missing fields are warnings only.
 //
-// Both modes only read. There is no conversion mode: the preflight count
-// found no manual rows and no manuscript identifiers to convert.
+// Both modes only read.
 //
 // Run:  node api/scripts/check-manuscripts.js --audit
 //       node api/scripts/check-manuscripts.js --check
 
 const {
   BODY_SOURCES,
+  MENTION_COUNT,
   normalizeTechnicalName,
 } = require("../models/manuscripts.model");
 
 const TOKEN = /\[id:(\d+)\]/g;
 const LOCATION_FORMAT = /^\(.+\)$/;
-
-function countMentions(db) {
-  const mentions = new Map();
-  for (const { table, column } of BODY_SOURCES) {
-    const rows = db
-      .prepare(`SELECT id, ${column} AS body FROM ${table} WHERE ${column} LIKE '%[id:%'`)
-      .all();
-    for (const row of rows) {
-      for (const match of row.body.matchAll(TOKEN)) {
-        const id = Number(match[1]);
-        mentions.set(id, (mentions.get(id) ?? 0) + 1);
-      }
-    }
-  }
-  return mentions;
-}
 
 function tokenIssues(db, identifierIds) {
   const unresolved = [];
@@ -108,7 +92,12 @@ function auditManuscripts(db) {
   const identifierIds = new Set(
     db.prepare("SELECT id FROM identifiers").all().map((row) => row.id),
   );
-  const mentions = countMentions(db);
+  const mentions = new Map(
+    db
+      .prepare(`SELECT id, ${MENTION_COUNT} AS mention_count FROM identifiers`)
+      .all()
+      .map((row) => [row.id, row.mention_count]),
+  );
   const links = db
     .prepare("SELECT identifier_id, url FROM identifier_links")
     .all();

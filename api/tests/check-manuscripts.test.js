@@ -99,6 +99,14 @@ describe("check-manuscripts audit", () => {
     assert.deepStrictEqual(report.keyMismatches, [duplicateB]);
   });
 
+  test("an identifier node counts its manuscript as mentioned", () => {
+    const id = manuscript({ technical: "N1" });
+    const body = { version: 1, blocks: [{ type: "paragraph", content: [{ type: "identifier", identifierId: id }] }] };
+    db.prepare("INSERT INTO evidence (title, slug, description) VALUES ('E', 'n', ?)").run(JSON.stringify(body));
+
+    assert.equal(auditManuscripts(db).manuscripts.mentioned, 1);
+  });
+
   test("audit and check leave every row unchanged", () => {
     const id = manuscript({ technical: "K1" });
     addLink(id);

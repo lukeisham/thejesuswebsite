@@ -171,6 +171,22 @@ describe("manuscripts model: admin list, counts and filters", () => {
     assert.deepStrictEqual(search.items.map((i) => i.common_name), ["Cited"]);
   });
 
+  test("an identifier node in a rich-text body counts as a mention", () => {
+    const cited = seed({ common_name: "Cited", technical_name: "C1" });
+    const node = { type: "identifier", identifierId: cited.id };
+    const body = JSON.stringify({
+      version: 1,
+      blocks: [
+        { type: "paragraph", content: [node, { type: "text", text: `and [id:${cited.id}]` }] },
+        { type: "bulletList", items: [[node]] },
+      ],
+    });
+    testDb.prepare("INSERT INTO evidence (title, slug, description) VALUES ('E', 'e', ?)").run(body);
+
+    assert.equal(manuscriptsModel.getCounts(cited.id).mention_count, 3);
+    assert.equal(manuscriptsModel.getAdminManuscripts({ filter: "never-mentioned" }).total, 0);
+  });
+
   test("no-webpage and missing-location filters", () => {
     seed({ technical_name: "W1", location: "(Library, City, Country)", links: [{ label: "Webpage", url: "https://example.com/w1" }] });
     seed({ technical_name: "W2" });

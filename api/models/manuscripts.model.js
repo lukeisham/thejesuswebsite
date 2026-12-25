@@ -28,13 +28,19 @@ const BODY_SOURCES = [
 
 const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);
 
-// Occurrences of the exact token [id:<identifiers.id>] across the seven body
-// columns. Length arithmetic counts repeats inside one body, which a
-// junction row cannot: Never mentioned means never cited, not unlinked.
-const MENTION_COUNT = `(${BODY_SOURCES.map(
-  ({ table, column }) =>
-    `(SELECT COALESCE(SUM((LENGTH(${column}) - LENGTH(REPLACE(${column}, '[id:' || identifiers.id || ']', ''))) / LENGTH('[id:' || identifiers.id || ']')), 0) FROM ${table} WHERE ${column} IS NOT NULL)`,
-).join(" + ")})`;
+// Citations of identifiers.id across the seven body columns, in both forms a
+// body holds: an identifier node in the rich-text document (the shape in
+// api/lib/rich-text-document.js) and an [id:N] text token. Each occurrence
+// counts, which a junction row cannot: Never mentioned means never cited, not
+// unlinked. api/scripts/check-manuscripts.js counts with this same SQL.
+// json_valid() keeps one body that is not a document from failing the query.
+const MENTION_COUNT = `(${BODY_SOURCES.map(({ table, column }) => {
+  const token = "'[id:' || identifiers.id || ']'";
+  return `(SELECT COALESCE(SUM((LENGTH(${column}) - LENGTH(REPLACE(${column}, ${token}, ''))) / LENGTH(${token})), 0) FROM ${table} WHERE ${column} IS NOT NULL)
+    + (SELECT COUNT(*) FROM ${table} t, json_tree(CASE WHEN json_valid(t.${column}) THEN t.${column} ELSE '{}' END) node
+      WHERE instr(t.${column}, '"identifierId"') > 0
+        AND node.key = 'identifierId' AND node.atom = identifiers.id)`;
+}).join(" + ")})`;
 
 const LINKED_COUNT = `(${JUNCTION_TABLES.map(
   (table) => `(SELECT COUNT(*) FROM ${table} WHERE identifier_id = identifiers.id)`,
@@ -244,8 +250,8 @@ function getCounts(id) {
 
 /**
  * The manuscript already carrying this technical name, if any. Compares
- * normalised names in code, not only the stored key, so a row written
- * before the key existed still counts; the unique index is the backstop.
+ * normalised names in code, not only the stored key, so a row with no
+ * stored key still counts; the unique index is the backstop.
  */
 function findDuplicateTechnicalName(technicalName, excludeId = null) {
   const key = normalizeTechnicalName(technicalName);
@@ -346,6 +352,7 @@ module.exports = {
   MANUSCRIPT_PREDICATE,
   BODY_SOURCES,
   JUNCTION_TABLES,
+  MENTION_COUNT,
   ADMIN_FILTERS,
   MANUSCRIPT_TYPES,
   normalizeTechnicalName,
