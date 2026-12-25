@@ -96,6 +96,8 @@ function render(site) {
   byId("site-title").textContent = site.title;
   byId("site-modern-name").textContent = site.modern_name ? `Modern name: ${site.modern_name}` : "";
   byId("site-modern-name").hidden = !site.modern_name;
+  // The link opens the stored main copy, which the reader can save.
+  if (site.image) byId("site-picture-link").href = site.image;
   // A picture the generator already drew may be the AVIF or display copy; setting
   // src to the original would fetch it a second time.
   if (site.image && byId("site-picture").hidden) {

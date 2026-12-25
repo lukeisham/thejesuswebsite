@@ -107,8 +107,9 @@ export function numberFigures(container) {
  * before the picture loads (setup/ARCHITECTURE/Website_guide.md, app law 10).
  *
  * The standard figure box takes the real size, which figure-orientation.js must
- * then keep (`stored`). Any other figure shows 720px wide, so only the height
- * follows the picture's shape. A figure with no stored size gets 720x480.
+ * then keep (`stored`). Any other figure shows up to 720px wide and never wider
+ * than its stored pixels, because a stretched picture is soft. A figure with no
+ * stored size gets 720x480.
  *
  * @param {number|null} width - Stored pixel width.
  * @param {number|null} height - Stored pixel height.
@@ -118,5 +119,6 @@ export function numberFigures(container) {
 export function figureTagSize(width, height, isStandard) {
   if (!width || !height) return { width: 720, height: 480, stored: false };
   if (isStandard) return { width, height, stored: true };
-  return { width: 720, height: Math.round((720 * height) / width), stored: false };
+  const shown = Math.min(720, width);
+  return { width: shown, height: Math.round((shown * height) / width), stored: false };
 }

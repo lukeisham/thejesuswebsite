@@ -120,7 +120,10 @@ AdminPictureLibrary.upload = async function (file) {
         "is missing. Reload the page.",
     );
   }
-  var response = await http.request("/api/uploads", {
+  // The server names the stored files after this, so a saved picture has a
+  // readable name.
+  var query = file.name ? "?name=" + encodeURIComponent(file.name) : "";
+  var response = await http.request("/api/uploads" + query, {
     method: "POST",
     headers: { "Content-Type": file.type || "application/octet-stream" },
     body: file,

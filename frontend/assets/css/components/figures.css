@@ -30,6 +30,13 @@ figure img {
   border-radius: var(--radius-sm);
 }
 
+/* The link to the full-size copy takes the picture's box, no wider. */
+.figure-full {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
 /* -------------------------------------------------------------------------
    Caption
    ------------------------------------------------------------------------- */

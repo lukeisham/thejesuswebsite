@@ -182,7 +182,8 @@ function renderDescription(item, manuscripts) {
  * @param {string} primaryImageAlt - Primary picture alt text.
  * @param {string} primaryImageCaption - Primary picture caption.
  * @param {{width?: number, height?: number, displayPath?: string,
- *   slug?: string}} [primarySize] - Stored size and display copy.
+ *   fullPath?: string, slug?: string}} [primarySize] - Stored size, display
+ *   copy and stored main copy.
  * @param {string} [primaryImageCredit] - Primary picture credit.
  * @returns {string|object|null} The description without its figures.
  */
@@ -210,26 +211,35 @@ export function renderPictures(description, primaryImage, primaryImageAlt, prima
     caption: primaryImageCaption || "",
     credit: primaryImageCredit || "",
   });
-  const { width, height, displayPath, slug } = primarySize;
+  const { width, height, displayPath, fullPath, slug } = primarySize;
   const hasSize = Boolean(width && height);
   if (primaryImage && !hasSize) {
     console.warn(`evidence-detail: no stored picture size for "${slug}", reserving 720x480.`);
   }
   // 720w repeats DISPLAY_COPY_WIDTH in api/lib/image-display-copy.js. `sizes`
-  // mirrors the figure box in figures.css: 720px on desktop, the viewport minus
-  // the page padding below 768px. api/services/page-generator.js preloads this
+  // mirrors the figure box in figures.css: on desktop the picture fits 720 by
+  // 480 and is never enlarged, so a portrait is narrower than the column; below
+  // 768px it is the viewport minus the page padding. api/services/page-generator.js preloads this
   // picture with the same srcset and sizes; if they differ, the browser can
   // download two files. A null display copy is normal (a GIF, or a picture
   // no wider than the display width): the primary file serves alone.
+  const shownWidth = hasSize
+    ? Math.min(720, width, Math.round((480 * width) / height))
+    : 720;
   const srcset =
     displayPath && hasSize
-      ? ` srcset="${html`${displayPath}`} 720w, ${html`${primaryImage}`} ${Number(width)}w" sizes="(max-width: 767px) calc(100vw - 32px), 720px"`
+      ? ` srcset="${html`${displayPath}`} 720w, ${html`${primaryImage}`} ${Number(width)}w" sizes="(max-width: 767px) calc(100vw - 32px), ${shownWidth}px"`
       : "";
   // The primary picture is the likely LCP element, so it loads eagerly; the
   // extracted figure pictures below stay lazy.
+  // The link is the way to the full-size copy: the tag shows an AVIF or 720px
+  // copy, which is also what a right click would save.
+  const primaryImg = primaryImage
+    ? `<img src="${html`${primaryImage}`}"${srcset} alt="${html`${primaryImageAlt || ""}`}" fetchpriority="high"${hasSize ? " data-stored-size" : ""} width="${hasSize ? Number(width) : 720}" height="${hasSize ? Number(height) : 480}" />`
+    : "";
   const primaryHTML = primaryImage
     ? `<figure class="figure-standard">
-        <img src="${html`${primaryImage}`}"${srcset} alt="${html`${primaryImageAlt || ""}`}" fetchpriority="high"${hasSize ? " data-stored-size" : ""} width="${hasSize ? Number(width) : 720}" height="${hasSize ? Number(height) : 480}" />
+        <a class="figure-full" href="${html`${fullPath || primaryImage}`}" title="Open the full-size picture">${primaryImg}</a>
         ${primaryCaption}
       </figure>`
     : "";
@@ -451,6 +461,7 @@ async function init() {
       width: data.image_width,
       height: data.image_height,
       displayPath: data.image_display_avif_path || data.image_display_path,
+      fullPath: data.image,
       slug: data.slug,
     },
     data.image_credit || "",

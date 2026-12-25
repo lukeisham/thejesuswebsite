@@ -20,8 +20,9 @@ describe("figureTagSize", () => {
     assert.deepEqual(figureTagSize(1440, 810, true), { width: 1440, height: 810, stored: true });
   });
 
-  test("another figure keeps the 720px width and the picture's shape", () => {
-    assert.deepEqual(figureTagSize(640, 960, false), { width: 720, height: 1080, stored: false });
+  test("another figure is at most 720px wide and never stretched", () => {
+    assert.deepEqual(figureTagSize(1440, 960, false), { width: 720, height: 480, stored: false });
+    assert.deepEqual(figureTagSize(640, 960, false), { width: 640, height: 960, stored: false });
   });
 
   test("no size gives 720x480", () => {

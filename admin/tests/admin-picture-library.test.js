@@ -138,7 +138,7 @@ describe("AdminPictureLibrary.upload", () => {
       },
     };
     const value = await AdminPictureLibrary.upload(file);
-    assert.equal(request.url, "/api/uploads");
+    assert.equal(request.url, "/api/uploads?name=x.png");
     assert.equal(request.options.method, "POST");
     assert.equal(request.options.body, file);
     assert.equal(request.options.headers["Content-Type"], "image/png");
