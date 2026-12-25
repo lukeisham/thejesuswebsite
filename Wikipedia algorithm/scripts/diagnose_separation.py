@@ -122,7 +122,8 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
     It must NOT touch any other section: `scripts/diagnose_register_gate.py`
     owns '## B'. Ownership is per top-level '## ' section, tracked via scripts/doc_sections.py's
     header-to-next-header replacement so reruns can't duplicate or wipe
-    another generator's section).
+    another generator's section. Text typed by hand inside an owned section is
+    lost on the next run, so lasting text belongs in the strings below.
     """
     existing = output_path.read_text(encoding="utf-8") if output_path.exists() else ""
 
@@ -254,7 +255,8 @@ def write_diagnosis_report(diag: dict, output_path: Path) -> None:
         "`calibrate.py`'s `choose_best()` maximises accuracy over all "
         f"{diag['total_articles']} gold-set articles with **no held-out set** — the "
         "reported tier accuracy (see `CLASSIFIER_EXPERIMENTS.md` §D.4) is an in-sample optimum, and the true "
-        "out-of-sample accuracy could be lower."
+        "out-of-sample accuracy could be lower. See `CLASSIFIER_EXPERIMENTS.md` §D.5 for "
+        "the honest out-of-sample estimate against the LLM-labelled corpus."
     )
     a4.append("")
     a4_body = "\n".join(a4) + "\n"

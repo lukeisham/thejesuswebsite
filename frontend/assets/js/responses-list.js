@@ -39,6 +39,9 @@ let pendingPage = null;
 // The list generation when the print began. A restart after that fails the print.
 let printGeneration = null;
 let allItems = [];
+// Every row of the view, which one API helper call returns whole. Each scroll or print
+// step renders a slice of it; a restart must clear it or the old rows come back.
+let fullList = null;
 let observer = null;
 let retryTeardown = null;
 
@@ -90,7 +93,7 @@ async function fetchNextPage() {
   isLoading = true;
   showState('loading');
 
-  const { data, error } = await getResponses();
+  const { data, error } = fullList ? { data: fullList, error: null } : await getResponses();
 
   // A retry began while this page loaded. The rows belong to the old view.
   if (generation !== listGeneration) return false;
@@ -116,6 +119,7 @@ async function fetchNextPage() {
     return true;
   }
 
+  fullList = data;
   const start = (currentPage - 1) * PAGE_SIZE;
   const pageItems = data.slice(start, start + PAGE_SIZE);
 
@@ -280,6 +284,7 @@ function bindRetry() {
     currentPage = 1;
     hasMore = true;
     allItems = [];
+    fullList = null;
     clearCachedItems();
     if ($grid) $grid.innerHTML = '';
     hideAllStates();

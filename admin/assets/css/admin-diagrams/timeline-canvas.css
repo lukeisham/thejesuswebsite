@@ -33,7 +33,7 @@
 /* <main> must be a flex column: the canvas's `flex: 1` only sizes a direct
    child of a flex container. As a block, the canvas shrinks to the axis
    min-height (CANVAS_HEIGHT_PX in admin-timeline/timeline-geometry.js, set
-   inline by AdminTimelineAxis) and its `overflow: hidden` clips every dot
+   inline by AdminTimelineAxis) and its `overflow: clip` clips every dot
    below the vertical midpoint. The arbor editor's canvas needs the same.
    `:where()` keeps the specificity of a bare `main`, so a page class such as
    `.admin-map-editor-canvas` still sets its own `display`. */
@@ -49,7 +49,10 @@
 .admin-timeline-canvas {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    /* clip, not hidden: a hidden box is still a scroll container, so the browser
+       can scroll it (focus, text-selection drag) and shift every band. Pan is
+       the only way the view moves. */
+    overflow: clip;
     background-color: var(--bg-primary);
     background-image: radial-gradient(
         circle,

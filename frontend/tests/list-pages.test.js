@@ -556,11 +556,16 @@ test("evidence-list print ends when the first page is empty", async () => {
 
 test("responses-list prints every card, not only the first slice", async () => {
   navType = "navigate";
-  globalThis.fetch = async () => jsonResponse(manyItems(25));
+  let requests = 0;
+  globalThis.fetch = async () => {
+    requests++;
+    return jsonResponse(manyItems(25));
+  };
   await loadPage("responses-list.js");
   await settle();
   assert.equal(elements.get("card-grid").children.length, 20);
   await Promise.all(sendPrintPrepare());
   assert.equal(elements.get("card-grid").children.length, 25);
+  assert.equal(requests, 1);
 });
 

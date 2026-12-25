@@ -40,6 +40,9 @@ let pendingPage = null;
 // The list generation when the print began. A restart after that fails the print.
 let printGeneration = null;
 let allItems = [];
+// Every row of the view, which one API helper call returns whole. Each scroll or print
+// step renders a slice of it; a restart must clear it or the old rows come back.
+let fullList = null;
 let activeFilters = {};
 let listType = null; // 'popular' or 'academic'
 let observer = null;
@@ -112,6 +115,7 @@ async function resetAndLoad() {
   currentPage = 1;
   hasMore = true;
   allItems = [];
+  fullList = null;
   if ($list) $list.innerHTML = '';
   if ($sentinel) $sentinel.hidden = false;
   hideAllStates();
@@ -144,7 +148,7 @@ async function fetchNextPage() {
   showState('loading');
 
   const fetchFn = listType === 'academic' ? getAcademicChallenges : getPopularChallenges;
-  const { data, error } = await fetchFn(activeFilters);
+  const { data, error } = fullList ? { data: fullList, error: null } : await fetchFn(activeFilters);
 
   // A filter change or retry began while this page loaded. The rows belong to the old view.
   if (generation !== listGeneration) return false;
@@ -170,6 +174,7 @@ async function fetchNextPage() {
     return true;
   }
 
+  fullList = data;
   const start = (currentPage - 1) * PAGE_SIZE;
   const pageItems = data.slice(start, start + PAGE_SIZE);
 
@@ -327,7 +332,6 @@ function bindPrint() {
 // ─── Initialisation ──────────────────────────────────────────────────────────
 
 function init() {
-  // Read the data-type attribute on <main> to determine popular vs academic
   const mainEl = document.getElementById('main-content');
   if (mainEl) {
     listType = mainEl.dataset.type || 'popular';
