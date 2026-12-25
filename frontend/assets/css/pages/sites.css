@@ -8,6 +8,9 @@
 }
 
 .site-record__picture {
+  /* The width attribute in sites/[slug].html is a placeholder, and would
+     otherwise stretch a smaller picture. */
+  width: auto;
   max-width: 100%;
   height: auto;
 }
