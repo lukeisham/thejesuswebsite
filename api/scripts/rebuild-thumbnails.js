@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// rebuild-thumbnails.js — cuts again every picture thumbnail that is narrower
-// than THUMBNAIL_WIDTH, from the picture's stored main copy.
+// rebuild-thumbnails.js — cuts again every picture thumbnail that is smaller
+// than a new upload would get, from the picture's stored main copy.
 //
-// Thumbnails made before the width rose are too small for a retina list box.
-// Uploads are cached as immutable, so the new thumbnail gets a new file name.
+// A small thumbnail is soft in a retina list box. Uploads are cached as immutable, so the new thumbnail gets a new file name.
 // The registry row and each evidence row whose thumbnail_path named the old
 // file are pointed at the new one. The old file stays on disk as an orphan;
 // api/scripts/check-pictures.js --apply removes it after its audit is approved.
-// A picture whose main copy is no wider than its thumbnail is skipped, because
+// A picture whose main copy is no larger than its thumbnail is skipped, because
 // a rebuild would add no pixels. GIFs never have thumbnails.
 //
 // Dry run by default; --apply writes. Not a deploy step: deploy.sh never runs
@@ -39,10 +38,16 @@ function extensionOf(storedPath) {
   return path.extname(storedPath).slice(1).toLowerCase().replace("jpeg", "jpg");
 }
 
-/** Width as a browser draws it: EXIF orientations 5 to 8 turn the picture a quarter. */
-async function uprightWidth(file) {
+/** Size as a browser draws it: EXIF orientations 5 to 8 turn the picture a quarter. */
+async function uprightSize(file) {
   const { width, height, orientation } = await sharp(file).metadata();
-  return orientation >= 5 ? height : width;
+  return orientation >= 5 ? { width: height, height: width } : { width, height };
+}
+
+// The width makeThumbnailBuffer() gives this main copy.
+function thumbnailWidthFor({ width, height }) {
+  const scale = Math.min(1, THUMBNAIL_WIDTH / Math.min(width, height));
+  return Math.round(width * scale);
 }
 
 /** Every registry row that has a thumbnail, read a page at a time. */
@@ -56,27 +61,26 @@ function thumbnailedPictures(database) {
 }
 
 /**
- * Whether a thumbnail should be cut again. It must be narrower than the
- * current width and narrower than its main copy. A reason is given when
- * the picture cannot be checked, so the run reports it.
+ * Whether a thumbnail should be cut again: it is narrower than a new upload's
+ * would be. A reason is given when the picture cannot be checked, so the run
+ * reports it.
  *
  * @param {string} uploadsRoot - Folder that holds the `/uploads/...` files.
  * @param {{image_path: string, thumb_path: string}} picture - Registry row.
- * @returns {Promise<{rebuild: boolean, reason: string|null, thumbWidth: number, mainWidth: number}>}
+ * @returns {Promise<{rebuild: boolean, reason: string|null, thumbWidth: number, target: number}>}
  */
 async function inspectThumbnail(uploadsRoot, picture) {
-  if (/\.gif$/i.test(picture.image_path)) {
-    return { rebuild: false, reason: null, thumbWidth: 0, mainWidth: 0 };
-  }
+  const none = { rebuild: false, reason: null, thumbWidth: 0, target: 0 };
+  if (/\.gif$/i.test(picture.image_path)) return none;
   const thumbFile = fileFor(uploadsRoot, picture.thumb_path);
   const mainFile = fileFor(uploadsRoot, picture.image_path);
   if (!fs.existsSync(thumbFile) || !fs.existsSync(mainFile)) {
-    return { rebuild: false, reason: "thumbnail or main file is missing", thumbWidth: 0, mainWidth: 0 };
+    return { ...none, reason: "thumbnail or main file is missing" };
   }
-  const thumbWidth = await uprightWidth(thumbFile);
-  const mainWidth = await uprightWidth(mainFile);
-  const rebuild = thumbWidth < THUMBNAIL_WIDTH && mainWidth > thumbWidth;
-  return { rebuild, reason: null, thumbWidth, mainWidth };
+  const thumbWidth = (await uprightSize(thumbFile)).width;
+  const target = thumbnailWidthFor(await uprightSize(mainFile));
+  // One pixel of slack, so a rounding difference cannot rebuild on every run.
+  return { rebuild: thumbWidth < target - 1, reason: null, thumbWidth, target };
 }
 
 /**
@@ -101,7 +105,7 @@ async function rebuildOne(database, uploadsRoot, picture, repointEvidence) {
 }
 
 /**
- * Rebuild every narrow thumbnail, or report what would be rebuilt when not applied.
+ * Rebuild every small thumbnail, or report what would be rebuilt when not applied.
  *
  * @param {import('better-sqlite3').Database} database - Database to read and update.
  * @param {string} uploadsRoot - Folder that holds the `/uploads/...` files.
@@ -124,8 +128,7 @@ async function rebuildThumbnails(database, uploadsRoot, apply) {
     if (!check.rebuild) continue;
 
     summary.candidates++;
-    const target = Math.min(THUMBNAIL_WIDTH, check.mainWidth);
-    const line = `picture ${picture.id} — ${check.thumbWidth} px to ${target} px: ${picture.thumb_path}`;
+    const line = `picture ${picture.id} — ${check.thumbWidth} px to ${check.target} px wide: ${picture.thumb_path}`;
     if (!apply) {
       console.log(`  [dry-run] ${line}`);
       continue;

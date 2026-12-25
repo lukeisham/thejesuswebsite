@@ -80,7 +80,7 @@ describe("rebuild-thumbnails", () => {
     assert.equal(db.prepare("SELECT thumbnail_path FROM evidence WHERE id = ?").get(evidenceId).thumbnail_path, picture.thumb_path);
   });
 
-  test("apply cuts a new file name at 160 px and repoints the registry and evidence rows", async () => {
+  test("apply cuts a new file name with a 160 px short side and repoints the registry and evidence rows", async () => {
     const picture = await registerPicture("wide", 400, 80);
     const evidenceId = evidenceWithThumb("wide-evidence", picture.thumb_path);
 
@@ -90,19 +90,19 @@ describe("rebuild-thumbnails", () => {
     const updated = pictureModel.getPicture(picture.id, db);
     assert.notEqual(updated.thumb_path, picture.thumb_path);
     assert.match(updated.thumb_path, /^\/uploads\/2026\/12\/[a-f0-9-]+_thumb\.jpg$/);
-    assert.equal((await sharp(fileOf(updated.thumb_path)).metadata()).width, 160);
+    assert.equal((await sharp(fileOf(updated.thumb_path)).metadata()).height, 160);
     assert.equal(db.prepare("SELECT thumbnail_path FROM evidence WHERE id = ?").get(evidenceId).thumbnail_path, updated.thumb_path);
     assert.ok(fs.existsSync(fileOf(picture.thumb_path)), "the old thumbnail stays on disk for the orphan check");
   });
 
-  test("a thumbnail already 160 px wide is left alone", async () => {
-    const picture = await registerPicture("full", 400, 160);
+  test("a thumbnail with a 160 px short side is left alone", async () => {
+    const picture = await registerPicture("full", 400, 320);
     const summary = await run(true);
     assert.deepEqual(summary, { candidates: 0, rebuilt: 0, skipped: 0 });
     assert.equal(pictureModel.getPicture(picture.id, db).thumb_path, picture.thumb_path);
   });
 
-  test("a main copy no wider than its thumbnail is skipped, since a rebuild adds no pixels", async () => {
+  test("a main copy no larger than its thumbnail is skipped, since a rebuild adds no pixels", async () => {
     const picture = await registerPicture("small", 60, 60);
     const summary = await run(true);
     assert.deepEqual(summary, { candidates: 0, rebuilt: 0, skipped: 0 });

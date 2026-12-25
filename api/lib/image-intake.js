@@ -9,8 +9,13 @@ const fs = require("fs");
 const path = require("path");
 const ERRORS = require("./error-codes");
 const { safeMkdir, safeWriteFile } = require("./io-guard");
-const { standardizeImage } = require("./image-standardize");
-const { createDisplayCopy, createAvifCopy, avifPathFor } = require("./image-display-copy");
+const { standardizeImage, MAIN_BOX } = require("./image-standardize");
+const {
+  createDisplayCopy,
+  createAvifCopy,
+  avifPathFor,
+  DISPLAY_COPY_WIDTH,
+} = require("./image-display-copy");
 
 // Sharp is optional at runtime: if it is missing or a resize throws, the
 // main file is still stored and the derivative paths are null, so an
@@ -23,11 +28,19 @@ try {
   sharp = null;
 }
 
-// Twice the 80 CSS px list box, so a retina screen draws the thumbnail at
-// one device pixel per pixel. Changing it needs the rebuild in
+// The thumbnail's shorter side: twice the 80 CSS px square list box, which
+// crops with object-fit cover, so both sides must fill it on a retina screen.
+// Changing it needs the rebuild in
 // api/scripts/rebuild-thumbnails.js, which regenerates older thumbnails.
 const THUMBNAIL_WIDTH = 160;
 const DEFAULT_UPLOADS_ROOT = path.join(__dirname, "..", "..", "public", "uploads");
+
+// The uploaded bytes are kept for later re-encoding, beside the uploads folder
+// and never inside it: nginx and server.js serve that folder, and an original
+// can carry camera location data. setup/scripts/backup-site.sh copies both.
+const originalsRootFor = (uploadsRoot) => `${path.resolve(uploadsRoot)}-originals`;
+const ORIGINAL_EXTENSIONS = ["jpg", "png", "webp"];
+const MAIN_COPY = /[\\/]\d{4}[\\/]\d{2}[\\/][^\\/_]+\.(jpg|png|webp)$/;
 
 // Only these bytes decide the extension, never the client's filename or
 // Content-Type: the uploads folder is served from the site origin, so a
@@ -76,7 +89,12 @@ function sniffExtension(buffer) {
 async function makeThumbnailBuffer(stored, ext, sharpImpl = sharp) {
   let pipeline = sharpImpl(stored)
     .rotate()
-    .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true });
+    .resize({
+      width: THUMBNAIL_WIDTH,
+      height: THUMBNAIL_WIDTH,
+      fit: "outside",
+      withoutEnlargement: true,
+    });
   if (ext === "jpg") pipeline = pipeline.jpeg({ quality: 82, mozjpeg: true });
   else if (ext === "png") pipeline = pipeline.png({ compressionLevel: 9 });
   else if (ext === "webp") pipeline = pipeline.webp({ quality: 82 });
@@ -93,27 +111,63 @@ function refusal(errorDef, context = {}) {
 }
 
 // A missing AVIF copy is not an error: the page draws the source file instead.
-async function writeAvifCopy(destDir, sourceName, buffer, ext) {
-  const avif = await createAvifCopy(buffer, ext);
+async function writeAvifCopy(destDir, sourceName, upload, ext, options) {
+  const avif = await createAvifCopy(upload, ext, options);
   if (avif && !safeWriteFile(path.join(destDir, avifPathFor(sourceName)), avif).ok) {
     console.warn("AVIF copy write failed for", sourceName);
+  }
+}
+
+// A saved picture keeps a readable name. The random tail keeps every address
+// new, which the year-long cache on uploads depends on. No "_" survives, so a
+// name cannot look like a `_thumb` or `_720` copy (MAIN_COPY).
+function fileStem(name) {
+  const slug = String(name || "")
+    .replace(/\.[a-z0-9]{1,5}$/i, "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, "");
+  const uuid = crypto.randomUUID();
+  return slug ? `${slug}-${uuid.slice(0, 8)}` : uuid;
+}
+
+// A failed original never fails the upload: the served copies are complete.
+function keepOriginal(uploadsRoot, folder, name, buffer) {
+  const dir = path.join(originalsRootFor(uploadsRoot), folder);
+  if (!safeMkdir(dir).ok || !safeWriteFile(path.join(dir, name), buffer).ok) {
+    console.warn("Original write failed for", name);
+  }
+}
+
+// The original has the main copy's name, but its own extension when a PNG was
+// stored as JPEG.
+function removeOriginal(uploadsRoot, target) {
+  if (!MAIN_COPY.test(target)) return;
+  const stem = path.relative(uploadsRoot, target).replace(/\.\w+$/, "");
+  for (const ext of ORIGINAL_EXTENSIONS) {
+    fs.rmSync(path.join(originalsRootFor(uploadsRoot), `${stem}.${ext}`), { force: true });
   }
 }
 
 /**
  * Validate image bytes by magic bytes and store the standard derivatives.
  *
- * The main copy is standardised, the thumbnail is THUMBNAIL_WIDTH px wide and
- * the display copy is made by image-display-copy.js, all under
+ * The main copy is standardised, the thumbnail's shorter side is
+ * THUMBNAIL_WIDTH px and the display copy is made by image-display-copy.js, all
+ * under
  * `public/uploads/<YYYY>/<MM>/` with a new file name for every store,
  * because uploads are cached as immutable and a replaced picture must
- * not keep its old address. A GIF is stored untouched with no derivative
+ * not keep its old address. The uploaded bytes are kept by the same name in
+ * the originals folder. A GIF is stored untouched with no derivative or other
  * copies: re-encoding it would drop the animation. A derivative that
  * cannot be made is null in the result, never a failed intake.
  *
  * @param {Buffer} buffer - Raw uploaded bytes, not yet trusted.
- * @param {{uploadsRoot?: string, now?: Date, sharp?: object|null}} [options]
- *   Test and script seams; production callers pass the buffer only.
+ * @param {{name?: string, uploadsRoot?: string, now?: Date, sharp?: object|null}} [options]
+ *   `name` is the uploaded file's name; the rest are test and script seams.
  * @returns {Promise<{image_path: string, thumb_path: string|null,
  *   display_path: string|null, width: number|null, height: number|null,
  *   ext: string}>}
@@ -135,17 +189,18 @@ async function intakeImage(buffer, options = {}) {
   const sharpImpl = "sharp" in options ? options.sharp : sharp;
   const standardized = await standardizeImage(buffer, ext);
   const stored = standardized.buffer;
+  const storedExt = standardized.ext;
 
   const now = options.now || new Date();
   const year = String(now.getFullYear());
   const month = String(now.getMonth() + 1).padStart(2, "0");
-  const uuid = crypto.randomUUID();
+  const stem = fileStem(options.name);
   const destDir = path.join(uploadsRoot, year, month);
 
   if (!safeMkdir(destDir).ok) {
     throw refusal(ERRORS.DIRECTORY_CREATION_FAILURE);
   }
-  const mainName = `${uuid}.${ext}`;
+  const mainName = `${stem}.${storedExt}`;
   if (!safeWriteFile(path.join(destDir, mainName), stored).ok) {
     throw refusal(ERRORS.FILE_WRITE_FAILURE);
   }
@@ -154,8 +209,8 @@ async function intakeImage(buffer, options = {}) {
   let thumbPath = null;
   if (sharpImpl && ext !== "gif") {
     try {
-      const thumbName = `${uuid}_thumb.${ext}`;
-      const thumb = await makeThumbnailBuffer(stored, ext, sharpImpl);
+      const thumbName = `${stem}_thumb.${storedExt}`;
+      const thumb = await makeThumbnailBuffer(stored, storedExt, sharpImpl);
       if (safeWriteFile(path.join(destDir, thumbName), thumb).ok) {
         thumbPath = `/uploads/${year}/${month}/${thumbName}`;
       } else {
@@ -167,9 +222,9 @@ async function intakeImage(buffer, options = {}) {
   }
 
   let displayPath = null;
-  const displayCopy = await createDisplayCopy(stored, ext);
+  const displayCopy = await createDisplayCopy(stored, storedExt);
   if (displayCopy) {
-    const displayName = `${uuid}_720.${ext}`;
+    const displayName = `${stem}_720.${storedExt}`;
     if (safeWriteFile(path.join(destDir, displayName), displayCopy.buffer).ok) {
       displayPath = `/uploads/${year}/${month}/${displayName}`;
     } else {
@@ -177,8 +232,17 @@ async function intakeImage(buffer, options = {}) {
     }
   }
 
-  await writeAvifCopy(destDir, mainName, stored, ext);
-  if (displayPath) await writeAvifCopy(destDir, `${uuid}_720.${ext}`, displayCopy.buffer, ext);
+  if (ext !== "gif") keepOriginal(uploadsRoot, path.join(year, month), `${stem}.${ext}`, buffer);
+  await writeAvifCopy(destDir, mainName, buffer, storedExt, {
+    resize: MAIN_BOX,
+    smallerThan: stored,
+  });
+  if (displayPath) {
+    await writeAvifCopy(destDir, `${stem}_720.${storedExt}`, buffer, storedExt, {
+      resize: { width: DISPLAY_COPY_WIDTH },
+      smallerThan: displayCopy.buffer,
+    });
+  }
 
   return {
     image_path: imagePath,
@@ -186,13 +250,13 @@ async function intakeImage(buffer, options = {}) {
     display_path: displayPath,
     width: standardized.width,
     height: standardized.height,
-    ext,
+    ext: storedExt,
   };
 }
 
 /**
  * Remove stored picture files: rollback after a failed registration, a
- * guarded delete, and orphan cleanup. Only paths under `public/uploads/`
+ * guarded delete, and orphan cleanup. A main copy takes its original with it. Only paths under `public/uploads/`
  * are touched; anything else is refused and reported, never followed.
  * A file that is already gone is reported as missing, not a failure, so
  * a second cleanup run changes nothing.
@@ -220,7 +284,9 @@ function removeStoredImage(paths, options = {}) {
     try {
       fs.unlinkSync(target);
       result.removed.push(storedPath);
-      // The AVIF copy has no registry row, so it leaves with its source.
+      // The AVIF copy and the original have no registry row, so they leave
+      // with their source.
+      removeOriginal(uploadsRoot, target);
       if (avifPathFor(target) !== target) fs.rmSync(avifPathFor(target), { force: true });
     } catch (err) {
       if (err.code === "ENOENT") result.missing.push(storedPath);

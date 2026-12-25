@@ -58,6 +58,8 @@ __pycache__/
 # User uploads (keep the directory, ignore contents)
 public/uploads/*
 !public/uploads/.gitkeep
+# The bytes as uploaded, never served (api/lib/image-intake.js).
+public/uploads-originals/
 
 # Logs
 *.log

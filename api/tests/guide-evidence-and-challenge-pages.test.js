@@ -197,3 +197,13 @@ describe(`${GUIDE} row 8: evidence list verse link`, () => {
     });
   });
 }
+
+describe(`${GUIDE} row 7: the full-size link`, () => {
+  const linked = (js) => js.includes('<a class="figure-full" href="${html`${fullPath || primaryImage}`}"');
+  test("the primary picture links to the stored main copy", () => {
+    assert.ok(linked(source("evidence-detail.js")), `Rule: ${GUIDE}, row 7.`);
+  });
+  test("an unlinked picture is rejected", () => {
+    assert.equal(linked(source("evidence-detail.js").replace("figure-full", "other")), false);
+  });
+});

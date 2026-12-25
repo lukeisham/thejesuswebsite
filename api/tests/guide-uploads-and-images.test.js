@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/uploads-and-images.md rows 1 to 6.
+// Guide test for setup/ARCHITECTURE/uploads-and-images.md rows 1 to 7.
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure
@@ -34,6 +34,7 @@ const magicByteTyping = (intake) =>
 const derivativeWidths = (intake, standardize, display) =>
   intake.includes("THUMBNAIL_WIDTH = 160") &&
   standardize.includes("TARGET_WIDTH = 1440") &&
+  standardize.includes("TARGET_HEIGHT = 1440") &&
   display.includes("DISPLAY_COPY_WIDTH = 720");
 
 const storedUnderUploads = (intake) =>
@@ -115,5 +116,23 @@ describe(`${GUIDE} row 6: AVIF copies`, () => {
     const copies = deploy.indexOf("\nnpm run avif-copies");
     const pages = deploy.indexOf("\nnpm run pages");
     assert.ok(copies !== -1 && copies < pages, msg("deploy.sh", deploy, "npm run pages", `${GUIDE} row 6`));
+  });
+});
+
+// ── Row 7: originals are never served ────────────────────────────────────────
+
+describe(`${GUIDE} row 7: originals`, () => {
+  const kept = (intake, nginx, backup) =>
+    intake.includes("-originals`") && !nginx.includes("uploads-originals") &&
+    backup.includes("public/uploads-originals");
+
+  test("kept outside the served folder and backed up", () => {
+    const intake = read(INTAKE);
+    assert.ok(kept(intake, read(NGINX), read("setup/scripts/backup-site.sh")),
+      msg(INTAKE, intake, "-originals`", `${GUIDE} row 7`));
+  });
+  test("a served originals folder is rejected", () => {
+    assert.ok(!kept(read(INTAKE), `${read(NGINX)}\nlocation /uploads-originals/ {}`,
+      read("setup/scripts/backup-site.sh")));
   });
 });

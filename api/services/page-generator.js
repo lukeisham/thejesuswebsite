@@ -61,6 +61,16 @@ const PUBLISHER = {
 // then fetch another (api/tests/guide-publishing.test.js).
 const PRIMARY_IMAGE_SIZES = "(max-width: 767px) calc(100vw - 32px), 720px";
 
+// The `sizes` of the evidence primary picture, as renderPictures() in
+// frontend/assets/js/evidence-detail.js computes it; if they differ, the
+// preload fetches a second file. A site picture has no height cap and keeps
+// PRIMARY_IMAGE_SIZES.
+function evidenceImageSizes(width, height) {
+  if (!width || !height) return PRIMARY_IMAGE_SIZES;
+  const shownWidth = Math.min(720, width, Math.round((480 * width) / height));
+  return PRIMARY_IMAGE_SIZES.replace(/720px$/, `${shownWidth}px`);
+}
+
 // ── Site settings ────────────────────────────────────────────────────────────
 
 /**
@@ -103,7 +113,7 @@ function renderImagePreload(image, row) {
   const display = existingAvifPath(row.image_display_path) || row.image_display_path;
   const source =
     display && width && row.image_height
-      ? `imagesrcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" imagesizes="${PRIMARY_IMAGE_SIZES}"`
+      ? `imagesrcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" imagesizes="${evidenceImageSizes(width, Number(row.image_height))}"`
       : `href="${escapeHTML(large)}"`;
   return `  <link rel="preload" as="image" fetchpriority="high" ${source}>\n`;
 }
@@ -391,15 +401,17 @@ function primaryFigureHtml(config, row) {
   const display = existingAvifPath(row.image_display_path) || row.image_display_path;
   const srcset =
     display && hasSize
-      ? ` srcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" sizes="${PRIMARY_IMAGE_SIZES}"`
+      ? ` srcset="${escapeHTML(display)} 720w, ${escapeHTML(large)} ${width}w" sizes="${evidenceImageSizes(width, height)}"`
       : "";
   const captionHead = [`<span class="fig-number">Fig. 1</span>`];
   if (caption) captionHead.push(`<span class="figure-caption">${captionHtml(caption)}</span>`);
   const creditLine = credit ? `<span class="figure-credit">${creditHtml(credit)}</span>` : "";
   return (
     `<figure class="figure-standard">` +
+    `<a class="figure-full" href="${escapeHTML(image)}" title="Open the full-size picture">` +
     `<img src="${escapeHTML(large)}"${srcset} alt="${escapeHTML(alt)}" fetchpriority="high"` +
     `${hasSize ? " data-stored-size" : ""} width="${hasSize ? width : 720}" height="${hasSize ? height : 480}" />` +
+    `</a>` +
     `<figcaption>${captionHead.join(" \u2014 ")}${creditLine}</figcaption>` +
     `</figure>`
   );
@@ -554,6 +566,7 @@ function renderPrerender(page, config, row) {
     .replace(/ hidden data-prerender-credit/g, () => (site.credit ? "" : " hidden"))
     .replace(/ alt="" (width="\d+" height="\d+") fetchpriority="high" hidden data-prerender-site-picture/g, (mark, size) =>
       site.picture ? `${site.picture} ${site.size || size} fetchpriority="high"` : ` alt="" ${size} fetchpriority="high" hidden`)
+    .replace(/ data-prerender-site-link/g, () => (row.image ? ` href="${escapeHTML(row.image)}"` : ""))
     .replace(/data-prerender-hide/g, () => "hidden");
 }
 

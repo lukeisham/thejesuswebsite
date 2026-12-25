@@ -55,7 +55,8 @@ function pictureReference(row, deduped) {
  *
  * @param {Buffer} buffer - Raw uploaded bytes.
  * @param {{metadata?: object, uploadsRoot?: string, model?: object,
- *   intake?: Function, removeStored?: Function, database?: object}} [options]
+ *   intake?: Function, name?: string, removeStored?: Function, database?: object}} [options]
+ *   `name` is the uploaded file's name, used to name the stored files.
  *   `metadata` carries alt, caption, credit, tags and is_decorative for a
  *   new registration. The rest are test and script seams; production
  *   callers pass the buffer only.
@@ -87,7 +88,10 @@ async function uploadPicture(buffer, options = {}) {
   const existing = model.findPictureByHash(contentHash, database);
   if (existing) return pictureReference(existing, true);
 
-  const stored = await intake(buffer, { uploadsRoot: options.uploadsRoot });
+  const stored = await intake(buffer, {
+    uploadsRoot: options.uploadsRoot,
+    name: options.name,
+  });
   const storedPaths = [stored.image_path, stored.thumb_path, stored.display_path];
 
   let row;

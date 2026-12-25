@@ -1,5 +1,5 @@
 // Smaller copies of an uploaded picture: the 720 px display copy, so small
-// screens download less than the 1440 px storage copy, and an AVIF copy beside
+// screens download less than the storage copy, and an AVIF copy beside
 // either one, which the evidence page draws in its place.
 //
 // Called by lib/image-intake.js for every stored picture.
@@ -23,7 +23,7 @@ try {
 }
 
 const DISPLAY_COPY_WIDTH = 720;
-const AVIF_QUALITY = 50;
+const AVIF_QUALITY = 60;
 const UPLOADS_ROOT = path.join(__dirname, "..", "..", "public", "uploads");
 
 /**
@@ -47,18 +47,24 @@ function existingAvifPath(storedPath, uploadsRoot = UPLOADS_ROOT) {
 }
 
 /**
- * Returns null for a GIF (re-encoding drops animation), when the AVIF would
- * not be smaller than the source, and when Sharp fails.
+ * Intake passes the uploaded bytes and the resize of the copy this one stands
+ * in for, so the picture is compressed once, not twice.
+ * api/scripts/create-avif-copies.js has only the stored copy and passes that.
  *
- * @param {Buffer} buffer - Bytes of a stored copy.
- * @param {"jpg"|"png"|"gif"|"webp"} ext - Extension of that copy.
- * @returns {Promise<Buffer|null>}
+ * @param {Buffer} buffer - Bytes to encode.
+ * @param {"jpg"|"png"|"gif"|"webp"} ext - Extension of the stored copy.
+ * @param {{resize?: object, smallerThan?: Buffer}} [options] - Sharp resize
+ *   options, and the stored copy the AVIF must beat (default: `buffer`).
+ * @returns {Promise<Buffer|null>} Null for a GIF (re-encoding drops animation),
+ *   when the AVIF would not be smaller, and when Sharp fails.
  */
-async function createAvifCopy(buffer, ext) {
+async function createAvifCopy(buffer, ext, { resize, smallerThan = buffer } = {}) {
   if (!sharp || ext === "gif") return null;
   try {
-    const avif = await sharp(buffer).avif({ quality: AVIF_QUALITY }).toBuffer();
-    return avif.length < buffer.length ? avif : null;
+    let pipeline = sharp(buffer).rotate();
+    if (resize) pipeline = pipeline.resize(resize);
+    const avif = await pipeline.avif({ quality: AVIF_QUALITY }).toBuffer();
+    return avif.length < smallerThan.length ? avif : null;
   } catch (err) {
     console.warn("AVIF copy generation failed:", err.message);
     return null;

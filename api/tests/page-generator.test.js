@@ -575,7 +575,7 @@ describe("body pre-render", () => {
       assert.ok(!/id="evidence-pictures-section"\s+hidden/.test(body), body);
       assert.ok(
         body.includes(
-          '<img src="/uploads/stone.jpg" srcset="/uploads/stone_720.jpg 720w, /uploads/stone.jpg 1600w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" alt="Registry alt" fetchpriority="high" data-stored-size width="1600" height="1200" />',
+          '<a class="figure-full" href="/uploads/stone.jpg" title="Open the full-size picture"><img src="/uploads/stone.jpg" srcset="/uploads/stone_720.jpg 720w, /uploads/stone.jpg 1600w" sizes="(max-width: 767px) calc(100vw - 32px), 640px" alt="Registry alt" fetchpriority="high" data-stored-size width="1600" height="1200" /></a>',
         ),
         body,
       );

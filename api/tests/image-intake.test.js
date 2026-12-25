@@ -17,6 +17,7 @@ before(() => {
 
 after(() => {
   fs.rmSync(uploadsRoot, { recursive: true, force: true });
+  fs.rmSync(`${uploadsRoot}-originals`, { recursive: true, force: true });
 });
 
 async function makePng(width, height, colour = { r: 40, g: 80, b: 120 }) {
@@ -39,7 +40,7 @@ describe("intakeImage", () => {
     const stored = await intakeImage(wide, { uploadsRoot });
     assert.match(stored.image_path, /^\/uploads\/\d{4}\/\d{2}\/[a-f0-9-]+\.jpg$/);
     assert.ok(fs.existsSync(onDisk(stored.image_path)));
-    assert.equal((await sharp(onDisk(stored.thumb_path)).metadata()).width, 160);
+    assert.equal((await sharp(onDisk(stored.thumb_path)).metadata()).height, 160);
     assert.equal((await sharp(onDisk(stored.display_path)).metadata()).width, 720);
     assert.equal(stored.width, 1000);
   });
@@ -110,11 +111,38 @@ describe("removeStoredImage", () => {
 
 describe("AVIF copies", () => {
   test("are written beside the stored copies and removed with them", async () => {
-    const noise = { create: { width: 1000, height: 600, channels: 3, noise: { type: "gaussian", mean: 128, sigma: 30 } } };
+    const noise = { create: { width: 1000, height: 600, channels: 3, noise: { type: "gaussian", mean: 128, sigma: 10 } } };
     const stored = await intakeImage(await require("sharp")(noise).jpeg().toBuffer(), { uploadsRoot });
     const copies = [stored.image_path, stored.display_path].map((p) => p.replace(/\.jpg$/, ".avif"));
     for (const copy of copies) assert.equal(fs.existsSync(onDisk(copy)), true, copy);
     removeStoredImage([stored.image_path, stored.display_path], { uploadsRoot });
     for (const copy of copies) assert.equal(fs.existsSync(onDisk(copy)), false, copy);
+  });
+});
+
+describe("originals", () => {
+  test("the uploaded bytes are kept beside the uploads folder and removed with the picture", async () => {
+    const noise = { type: "gaussian", mean: 128, sigma: 30 };
+    const png = await sharp({ create: { width: 900, height: 600, channels: 3, noise } }).png().toBuffer();
+    const stored = await intakeImage(png, { uploadsRoot });
+    assert.match(stored.image_path, /\.jpg$/);
+    const original = onDisk(stored.image_path)
+      .replace(uploadsRoot, `${uploadsRoot}-originals`)
+      .replace(/\.jpg$/, ".png");
+    assert.deepEqual(fs.readFileSync(original), png);
+
+    removeStoredImage([stored.thumb_path], { uploadsRoot });
+    assert.ok(fs.existsSync(original), "a derivative leaves the original in place");
+    removeStoredImage([stored.image_path], { uploadsRoot });
+    assert.equal(fs.existsSync(original), false);
+  });
+});
+
+describe("file names", () => {
+  test("the stored name comes from the uploaded name, with a random tail", async () => {
+    const stored = await intakeImage(await makePng(20, 20), { uploadsRoot, name: "Último Cena_720 (Léonard).PNG" });
+    assert.match(stored.image_path, /\/ultimo-cena-720-leonard-[a-f0-9]{8}\.png$/);
+    const unnamed = await intakeImage(await makePng(20, 20), { uploadsRoot, name: "../.." });
+    assert.match(unnamed.image_path, /\/[a-f0-9-]{36}\.png$/);
   });
 });

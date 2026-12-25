@@ -86,3 +86,16 @@ describe("setup/ARCHITECTURE/archaeological-sites.md row 8: list thumbnails", ()
     assert.equal(linked(source().replace('<a href="${href}" tabindex', "<span tabindex")), false);
   });
 });
+
+describe("setup/ARCHITECTURE/archaeological-sites.md row 7: the full-size link", () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, "..", "..", file), "utf8");
+  const linked = (template, script) =>
+    /<a class="figure-full" id="site-picture-link"[^>]*data-prerender-site-link>/.test(template) &&
+    script.includes('byId("site-picture-link").href = site.image');
+  test("the site picture links to the stored main copy", () => {
+    const template = read("frontend/evidence/sites/[slug].html");
+    const script = read("frontend/assets/js/site-detail.js");
+    assert.ok(linked(template, script), "archaeological-sites.md row 7: the site picture has no link.");
+    assert.equal(linked(template.replace("figure-full", "other"), script), false);
+  });
+});

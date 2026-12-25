@@ -200,19 +200,19 @@ describe("POST /uploads", () => {
     assert.match(body.image_path, /\.webp$/);
   });
 
-  test("201: oversized JPEG is standardised to at most 1440x960 on disk", async () => {
+  test("201: oversized JPEG is standardised to at most 1440x1440 on disk", async () => {
     const oversized = await makeOversizedJpeg();
     const { status, body } = await requestBinary(oversized, { "Content-Type": "image/jpeg" });
 
     assert.equal(status, 201);
-    assert.equal(body.width, 1280);
-    assert.equal(body.height, 960);
-    assert.ok(body.width <= 1440 && body.height <= 960);
+    assert.equal(body.width, 1440);
+    assert.equal(body.height, 1080);
+    assert.ok(body.width <= 1440 && body.height <= 1440);
 
     const writtenPath = path.join(UPLOADS_ROOT, body.image_path.replace(/^\/uploads\//, ""));
     const onDisk = await sharp(fs.readFileSync(writtenPath)).metadata();
     assert.ok(onDisk.width <= 1440);
-    assert.ok(onDisk.height <= 960);
+    assert.ok(onDisk.height <= 1440);
   });
 
   test("400: garbage bytes that don't match any magic bytes", async () => {

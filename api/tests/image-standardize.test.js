@@ -1,5 +1,5 @@
 // Image standardiser tests — verifies standardizeImage() resizes oversized
-// images to fit the 1440x960 storage bounding box, never enlarges small
+// images to fit the 1440x1440 storage bounding box, never enlarges small
 // originals, leaves GIFs untouched, bakes in EXIF rotation, and degrades
 // safely (never throws) on a corrupt buffer.
 // Uses node:test + node:assert.
@@ -18,17 +18,29 @@ async function makeJpeg(width, height) {
 }
 
 describe("standardizeImage", () => {
-  test("a 1600x1200 JPEG resizes to 1280x960 (inside fit)", async () => {
+  test("a 1600x1200 JPEG resizes to 1440x1080 (inside fit)", async () => {
     const original = await makeJpeg(1600, 1200);
     const result = await standardizeImage(original, "jpg");
 
     assert.equal(result.standardized, true);
-    assert.equal(result.width, 1280);
-    assert.equal(result.height, 960);
+    assert.equal(result.width, 1440);
+    assert.equal(result.height, 1080);
 
     const onDisk = await sharp(result.buffer).metadata();
-    assert.equal(onDisk.width, 1280);
-    assert.equal(onDisk.height, 960);
+    assert.equal(onDisk.width, 1440);
+    assert.equal(onDisk.height, 1080);
+  });
+
+  test("an opaque photographic PNG becomes a JPEG; a transparent or flat one stays PNG", async () => {
+    const noise = { type: "gaussian", mean: 128, sigma: 30 };
+    const photo = await sharp({ create: { width: 400, height: 300, channels: 3, noise } }).png().toBuffer();
+    assert.equal((await standardizeImage(photo, "png")).ext, "jpg");
+
+    const clear = await sharp(photo).ensureAlpha(0.5).png().toBuffer();
+    assert.equal((await standardizeImage(clear, "png")).ext, "png");
+
+    const flat = await sharp({ create: { width: 400, height: 300, channels: 3, background: "#336699" } }).png().toBuffer();
+    assert.equal((await standardizeImage(flat, "png")).ext, "png");
   });
 
   test("a 300x200 image is returned unenlarged", async () => {
@@ -54,11 +66,11 @@ describe("standardizeImage", () => {
   });
 
   test("an EXIF-rotated portrait reports post-rotation dimensions", async () => {
-    // Build a 1200x800 landscape image, then tag it with EXIF orientation 6
+    // Build a 2400x1600 landscape image, then tag it with EXIF orientation 6
     // (rotate 90deg CW) — a real camera-portrait scenario where the stored
     // pixels are landscape but the intended display orientation is portrait.
     const landscape = await sharp({
-      create: { width: 1200, height: 800, channels: 3, background: { r: 10, g: 200, b: 10 } },
+      create: { width: 2400, height: 1600, channels: 3, background: { r: 10, g: 200, b: 10 } },
     })
       .jpeg()
       .withMetadata({ orientation: 6 })
@@ -68,10 +80,9 @@ describe("standardizeImage", () => {
 
     assert.equal(result.standardized, true);
     // .rotate() bakes in the EXIF orientation before resize, so the
-    // post-rotation intrinsic size is portrait (800 wide x 1200 tall),
-    // fit inside 1440x960 -> scaled down to 640x960.
-    assert.equal(result.width, 640);
-    assert.equal(result.height, 960);
+    // post-rotation size is portrait (1600 x 2400), fitted to 960x1440.
+    assert.equal(result.width, 960);
+    assert.equal(result.height, 1440);
   });
 
   test("a corrupt buffer returns the original with standardized: false and does not throw", async () => {

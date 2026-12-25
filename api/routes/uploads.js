@@ -1,9 +1,9 @@
 // POST /uploads — the adapter every upload door posts to. It reads the
 // raw binary body and hands the bytes to the one upload pipeline in
 // lib/picture-upload-service.js, which validates, deduplicates, stores
-// the derivatives and registers the picture. The filename and the
-// declared content type are never trusted: the pipeline types the file
-// by its first bytes, so a JSON body is refused there as an unsupported
+// the derivatives and registers the picture. The `name` query parameter
+// only names the stored files; neither it nor the declared content type
+// types them: the pipeline does that by the first bytes, so a JSON body is refused there as an unsupported
 // file type. Mounted in server.js before the global JSON parser, because
 // that parser's limit would refuse a picture this route accepts.
 
@@ -51,7 +51,8 @@ router.post("/", requireAuth, async (req, res) => {
       return sendError(res, ERRORS.FILE_TOO_LARGE, { maxBytes: MAX_FILE_BYTES });
     }
 
-    const picture = await uploadPicture(buffer);
+    const name = typeof req.query.name === "string" ? req.query.name : "";
+    const picture = await uploadPicture(buffer, { name });
     res.status(201).json(picture);
   } catch (error) {
     if (error && error.errorDef) {
