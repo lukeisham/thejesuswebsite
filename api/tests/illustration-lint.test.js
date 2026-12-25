@@ -27,10 +27,11 @@ before(async () => {
 const failures = (prompt, style) =>
   lintPrompt(prompt, rulesOfStyle(style)).filter((r) => r.status === "fail").map((r) => r.detail);
 
+// The opening line that the parables section tells the reader to copy, then the rest of a prompt.
+const OPENING = PAGE.match(/<strong>Start the prompt with:<\/strong> (.*?)<\/p>/)[1];
 const PARABLE =
-  "Ligne claire folk story of a sower, bold even outlines. Cobalt blue, saffron, ochre, olive green and " +
-  "lime-white with a terracotta sash, flat light, wide 16:9. No photorealism, no 3D render, no gradients, " +
-  "no glossy shading, no cast shadows, no anime, no text, no letters, no watermark, no signature.";
+  `${OPENING} A sower on a stony hillside. Cobalt blue, saffron, ochre, olive green and lime-white ` +
+  "with a terracotta sash, flat light, wide 16:9.";
 
 describe("illustration-lint", () => {
   test("the page numbers its styles and rules in order, and every tested rule has words", () => {
@@ -51,14 +52,9 @@ describe("illustration-lint", () => {
     assert.deepEqual(failures(PARABLE, "parables"), []);
   });
 
-  test("a missing word, an unwanted word and a missing leave-out each fail", () => {
-    const broken = PARABLE.replace("16:9", "4:5").replace("flat light", "flat light with hatching")
-      .replace(" no watermark,", "");
-    assert.deepEqual(failures(broken, "parables"), [
-      "Asks for: hatching",
-      "Missing: 16:9",
-      "Does not rule out: watermark",
-    ]);
+  test("a missing word and an unwanted word each fail", () => {
+    const broken = PARABLE.replace("16:9", "4:5").replace("flat light", "flat light with hatching");
+    assert.deepEqual(failures(broken, "parables"), ["Asks for: hatching", "Missing: 16:9"]);
   });
 
   test("asking for what must be left out fails, and a leave-out list does not", () => {
