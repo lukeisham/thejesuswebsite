@@ -19,6 +19,9 @@ const FAILED_HEADER = "X-Public-Page";
 const RECORD_PATH = /^\/(?<type>[a-z-]+)(?:\/(?<id>\d+))?$/i;
 const PUBLISH_PATH = /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i;
 
+// A type with no page of its own. Its writes still change the pages that cite it.
+const PAGELESS_TYPES = ["identifiers"];
+
 function matchWrite(method, path) {
   const trimmed = path.replace(/(?<=.)\/$/, "");
   const published = PUBLISH_PATH.exec(trimmed);
@@ -26,12 +29,19 @@ function matchWrite(method, path) {
   if (!match) return null;
   const type = match.groups.type.toLowerCase();
   const { id } = match.groups;
-  if (!Object.hasOwn(CONTENT_PAGES, type)) return null;
+  const hasPage = Object.hasOwn(CONTENT_PAGES, type);
+  if (!hasPage && !(PAGELESS_TYPES.includes(type) && id)) return null;
 
   const allowed = published ? ["POST", "DELETE"] : id ? ["PUT", "DELETE"] : ["POST"];
   if (!allowed.includes(method)) return null;
   // An unpublish or a delete removes a page even when the record was a draft.
-  return { type, id: Number(id), isRemoval: method === "DELETE", isDelete: method === "DELETE" && !published };
+  return {
+    type,
+    hasPage,
+    id: Number(id),
+    isRemoval: method === "DELETE",
+    isDelete: method === "DELETE" && !published,
+  };
 }
 
 const statements = new Map();
@@ -64,13 +74,51 @@ function cascadedPages({ type, id, isDelete }) {
   return responseSlugs.all(id).map(({ slug }) => ({ type: "responses", slug }));
 }
 
+// The record pages whose no-script notice depends on their identifiers. The site
+// notice counts published identifiers only, so any write can change it. The
+// evidence notice counts drafts too, so only a delete can.
+const CITING_PAGES = [
+  { type: "sites", junction: "site_identifiers", ownerColumn: "site_id", onlyOnDelete: false },
+  { type: "evidence", junction: "evidence_identifiers", ownerColumn: "evidence_id", onlyOnDelete: true },
+];
+
+const citingStatements = new Map();
+
+function citingSlugs({ type, junction, ownerColumn }, identifierId) {
+  if (!citingStatements.has(type)) {
+    const config = CONTENT_PAGES[type];
+    // Names come from CITING_PAGES and CONTENT_PAGES, never from the request (SQL-4).
+    citingStatements.set(
+      type,
+      db.prepare(
+        `SELECT o.${config.slugColumn} AS slug FROM ${junction} j
+         JOIN ${config.table} o ON o.id = j.${ownerColumn}
+         WHERE j.identifier_id = ? AND o.published_draft = 1`,
+      ),
+    );
+  }
+  return citingStatements
+    .get(type)
+    .all(identifierId)
+    .filter(({ slug }) => slug)
+    .map(({ slug }) => ({ type, slug }));
+}
+
+// Must run before the write: a delete cascades the junction rows away.
+function linkedPages({ type, id, isDelete }) {
+  if (type !== "identifiers") return [];
+  return CITING_PAGES.filter((citer) => isDelete || !citer.onlyOnDelete).flatMap((citer) =>
+    citingSlugs(citer, id),
+  );
+}
+
 function pageAddresses(type, slug) {
   const address = `${BASE_URL}${CONTENT_PAGES[type].urlPattern}${encodeURIComponent(slug)}`;
   return [address, `${address}.html`];
 }
 
 // Returns false when a page step failed. A failure never undoes the write.
-function syncPage({ type, isRemoval }, before, after, cascaded) {
+function syncPage({ type, isRemoval }, before, after, cascaded, linked) {
   const wasPublished = before?.published_draft === 1;
   const isPublished = after?.published_draft === 1;
   const isStale = !isPublished || after.slug !== before?.slug;
@@ -86,6 +134,7 @@ function syncPage({ type, isRemoval }, before, after, cascaded) {
   if (before?.slug && isStale && (wasPublished || isRemoval)) run(removePage, before.slug);
   if (isPublished && after.slug) run(generatePage, after.slug);
   for (const page of cascaded) if (page.slug) run(removePage, page.slug, page.type);
+  for (const page of linked) run(generatePage, page.slug, page.type);
 
   if (changed.length) refreshPublicCopies(changed);
   for (const failure of failures) console.error(`Page step failed for ${type}/${failure}`);
@@ -122,9 +171,11 @@ function pageSync(req, res, next) {
 
   let before;
   let cascaded = [];
+  let linked = [];
   try {
-    before = write.id ? readRecord(write.type, write.id) : undefined;
+    before = write.hasPage && write.id ? readRecord(write.type, write.id) : undefined;
     cascaded = cascadedPages(write);
+    linked = linkedPages(write);
   } catch (error) {
     // The route reports a broken database; the page step has nothing to compare.
     console.error(`${req.method} ${req.path}: the record was not read for its page:`, error);
@@ -143,8 +194,8 @@ function pageSync(req, res, next) {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       const id = write.id || Number(responseBody?.id);
       try {
-        const after = Number.isInteger(id) ? readRecord(write.type, id) : undefined;
-        if (!syncPage(write, before, after, cascaded)) res.setHeader(FAILED_HEADER, "failed");
+        const after = write.hasPage && Number.isInteger(id) ? readRecord(write.type, id) : undefined;
+        if (!syncPage(write, before, after, cascaded, linked)) res.setHeader(FAILED_HEADER, "failed");
       } catch (error) {
         console.error(`${req.method} ${req.path}: the public page was not updated:`, error);
         res.setHeader(FAILED_HEADER, "failed");

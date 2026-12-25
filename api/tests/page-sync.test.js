@@ -17,7 +17,7 @@ require.cache[configPath] = { id: configPath, filename: configPath, loaded: true
 // Set before the generator and the middleware are required.
 const { CONTENT_PAGES } = require("../config/content-pages");
 const pagesDir = fs.mkdtempSync(path.join(os.tmpdir(), "page-sync-test-"));
-for (const type of ["essays", "responses", "popular-challenges"]) {
+for (const type of ["essays", "responses", "popular-challenges", "sites", "evidence"]) {
   CONTENT_PAGES[type] = { ...CONTENT_PAGES[type], outputDir: pagesDir };
 }
 
@@ -46,6 +46,7 @@ before(async () => {
   app.use("/popular-challenges", require("../routes/popular-challenges"));
   app.use("/responses", require("../routes/responses"));
   app.use("/publish", require("../routes/publish"));
+  app.use("/identifiers", require("../routes/identifiers"));
   const started = await createTestServer(app);
   server = started.server;
   baseUrl = `http://127.0.0.1:${started.port}`;
@@ -59,7 +60,7 @@ after(async () => {
 
 beforeEach(() => {
   purged = [];
-  testDb.exec("DELETE FROM context_essays");
+  testDb.exec("DELETE FROM context_essays; DELETE FROM archaeological_sites; DELETE FROM evidence; DELETE FROM identifiers;");
   fs.rmSync(sitemapFile, { force: true });
   process.env.NODE_ENV = "test";
 });
@@ -144,4 +145,91 @@ test("the sitemap is rebuilt in production only", async () => {
   await call("POST", `/publish/essays/${id}`);
   await call("DELETE", `/essays/${id}`);
   assert.doesNotMatch(fs.readFileSync(sitemapFile, "utf8"), /contextual-essays\/moved/);
+});
+
+const SITE_ADDRESS = "https://thejesuswebsite.org/evidence/sites/";
+const EVIDENCE_ADDRESS = "https://thejesuswebsite.org/evidence/";
+
+async function callAnonymous(method, route) {
+  const res = await fetch(baseUrl + route, { method });
+  return res.status;
+}
+
+// The no-script notice is the only part of a page that lists its identifiers.
+const noscriptOf = (html) => html.match(/<noscript>[\s\S]*?<\/noscript>/)?.[0] ?? "";
+
+// Invented rows, inserted directly so that the test does not depend on the
+// site or evidence routes.
+function seedLinkedIdentifier({ identifierPublished = 1, sitePublished = 1, evidencePublished = 0 } = {}) {
+  const identifierId = testDb
+    .prepare("INSERT INTO identifiers (iaa_number, published_draft) VALUES (?, ?)")
+    .run("IAA-818", identifierPublished).lastInsertRowid;
+  const siteId = testDb
+    .prepare("INSERT INTO archaeological_sites (slug, title, published_draft) VALUES (?, ?, ?)")
+    .run("linked-site", "Linked site", sitePublished).lastInsertRowid;
+  testDb.prepare("INSERT INTO site_identifiers (site_id, identifier_id) VALUES (?, ?)").run(siteId, identifierId);
+  const evidenceId = testDb
+    .prepare("INSERT INTO evidence (title, slug, published_draft) VALUES (?, ?, ?)")
+    .run("Linked evidence", "linked-evidence", evidencePublished).lastInsertRowid;
+  testDb
+    .prepare("INSERT INTO evidence_identifiers (evidence_id, identifier_id) VALUES (?, ?)")
+    .run(evidenceId, identifierId);
+  return { identifierId, siteId, evidenceId };
+}
+
+test("unpublishing a linked identifier rebuilds its site page and purges it", async () => {
+  const { identifierId } = seedLinkedIdentifier();
+  await call("DELETE", `/publish/identifiers/${identifierId}`);
+  assert.ok(fs.existsSync(page("linked-site")));
+  assert.ok(purged.includes(`${SITE_ADDRESS}linked-site`));
+});
+
+test("publishing a linked identifier rebuilds its site page", async () => {
+  const { identifierId } = seedLinkedIdentifier({ identifierPublished: 0 });
+  await call("POST", `/publish/identifiers/${identifierId}`);
+  assert.ok(purged.includes(`${SITE_ADDRESS}linked-site`));
+});
+
+test("unpublishing an identifier leaves the evidence page alone", async () => {
+  const { identifierId } = seedLinkedIdentifier({ evidencePublished: 1 });
+  await call("DELETE", `/publish/identifiers/${identifierId}`);
+  assert.ok(!purged.some((url) => url.startsWith(`${EVIDENCE_ADDRESS}linked-evidence`)));
+});
+
+test("deleting a linked identifier drops it from the site notice", async () => {
+  const { identifierId } = seedLinkedIdentifier();
+  await call("POST", `/publish/identifiers/${identifierId}`);
+  assert.match(noscriptOf(fs.readFileSync(page("linked-site"), "utf8")), /identifiers/);
+
+  purged = [];
+  const result = await call("DELETE", `/identifiers/${identifierId}`);
+  assert.equal(result.status, 204);
+  assert.doesNotMatch(noscriptOf(fs.readFileSync(page("linked-site"), "utf8")), /identifiers/);
+  assert.ok(purged.includes(`${SITE_ADDRESS}linked-site`));
+});
+
+test("deleting a linked identifier drops it from the evidence notice", async () => {
+  const { identifierId, evidenceId } = seedLinkedIdentifier();
+  await call("POST", `/publish/identifiers/${identifierId}`);
+  await call("POST", `/publish/evidence/${evidenceId}`);
+  assert.match(noscriptOf(fs.readFileSync(page("linked-evidence"), "utf8")), /identifiers/);
+
+  purged = [];
+  await call("DELETE", `/identifiers/${identifierId}`);
+  assert.doesNotMatch(noscriptOf(fs.readFileSync(page("linked-evidence"), "utf8")), /identifiers/);
+  assert.ok(purged.includes(`${EVIDENCE_ADDRESS}linked-evidence`));
+});
+
+test("a failed or unauthenticated identifier write rebuilds no page", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const { identifierId } = seedLinkedIdentifier({ identifierPublished: 0 });
+  assert.equal(await callAnonymous("DELETE", `/identifiers/${identifierId}`), 401);
+  assert.equal(await callAnonymous("POST", `/publish/identifiers/${identifierId}`), 401);
+  assert.deepEqual(purged, []);
+
+  // A manuscript without its technical name fails the publish route's check.
+  testDb.prepare("UPDATE identifiers SET manuscript_title = 'Unnamed' WHERE id = ?").run(identifierId);
+  const result = await call("POST", `/publish/identifiers/${identifierId}`);
+  assert.equal(result.status, 400);
+  assert.deepEqual(purged, []);
 });
