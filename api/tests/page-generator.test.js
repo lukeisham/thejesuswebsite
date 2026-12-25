@@ -785,7 +785,7 @@ describe("orphan cleanup (regenerate-pages)", () => {
     // removePage(), which cleanOrphans() calls, reads the mocked config.
     savedEvidence = pages.evidence;
     pages.evidence = { ...savedEvidence, outputDir: repoDir };
-    removed = cleanOrphans(pages.evidence, ["keep-me"]);
+    removed = cleanOrphans(pages.evidence, () => ["keep-me"]);
   });
 
   after(() => {
@@ -865,7 +865,7 @@ describe("git-tracked file guard (regenerate-pages)", () => {
       outputDir: tempEvidenceDir,
       type: "evidence",
     };
-    const removed = cleanOrphans(testConfig, []);
+    const removed = cleanOrphans(testConfig, () => []);
 
     assert.strictEqual(removed, 0);
     assert.ok(fs.existsSync(staticFilePath));
@@ -887,12 +887,47 @@ describe("git-tracked file guard (regenerate-pages)", () => {
     const savedEvidence = pages.evidence;
     pages.evidence = { ...savedEvidence, outputDir: repoDir };
     try {
-      assert.strictEqual(cleanOrphans(pages.evidence, []), 1);
+      assert.strictEqual(cleanOrphans(pages.evidence, () => []), 1);
     } finally {
       pages.evidence = savedEvidence;
     }
 
     assert.ok(fs.existsSync(trackedPath));
     assert.ok(!fs.existsSync(orphanPath));
+  });
+});
+
+// ── Publish during a run ─────────────────────────────────────────────────────
+// deploy.sh runs scripts/regenerate-pages.js while the API serves, so
+// services/page-sync.js can write a page between its first read and its cleanup.
+
+describe("a record published during a regeneration run", () => {
+  test("keeps its page", () => {
+    const { regenerateType } = require("../scripts/regenerate-pages");
+    const pageGenerator = require("../services/page-generator");
+    const pages = Module._cache[contentPagesPath].exports.CONTENT_PAGES;
+    const repoDir = path.join(tmpDir, "midrun-repo");
+    fs.mkdirSync(repoDir);
+    execFileSync("git", ["init", "-q"], { cwd: repoDir });
+
+    clearAll();
+    seedEvidence({ slug: "published-before", title: "Before" });
+    const savedEvidence = pages.evidence;
+    const original = pageGenerator.generatePage;
+    pages.evidence = { ...savedEvidence, outputDir: repoDir };
+    pageGenerator.generatePage = (type, slug) => {
+      pageGenerator.generatePage = original;
+      seedEvidence({ slug: "published-midway", title: "Midway" });
+      assert.equal(original(type, "published-midway").ok, true);
+      return original(type, slug);
+    };
+    try {
+      assert.deepEqual(regenerateType("evidence"), { generated: 1, removed: 0, errors: [] });
+    } finally {
+      pages.evidence = savedEvidence;
+      pageGenerator.generatePage = original;
+    }
+
+    assert.ok(fs.existsSync(path.join(repoDir, "published-midway.html")));
   });
 });
