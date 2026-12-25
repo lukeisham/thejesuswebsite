@@ -10,7 +10,10 @@ const element = (tag) => ({
   textContent: "",
   attributes: {},
   classes: [],
-  classList: { add(name) { this.owner.classes.push(name); } },
+  classList: {
+    add(name) { this.owner.classes.push(name); },
+    remove(name) { this.owner.classes = this.owner.classes.filter((c) => c !== name); },
+  },
   setAttribute(name, value) { this.attributes[name] = value; },
   getAttribute(name) { return this.attributes[name] ?? null; },
   appendChild(node) { this.children.push(node); return node; },
@@ -50,6 +53,19 @@ test("two calls add one Admin item, last in the menu, with its link marked", () 
   assert.equal(link.getAttribute("href"), "/admin/");
   assert.equal(link.textContent, "Admin");
   assert.ok(link.classes.includes("nav-item--active"));
+});
+
+test("a call after the address changes moves the mark", () => {
+  const essays = create("a");
+  essays.setAttribute("href", "/contextual-essays/");
+  const item = create("li");
+  item.appendChild(essays);
+  nav.appendChild(item);
+  window.location.pathname = "/contextual-essays/";
+  initSidebar();
+
+  const marked = nav.children.flatMap((li) => li.children).filter((a) => a.classes.includes("nav-item--active"));
+  assert.deepEqual(marked, [essays]);
 });
 
 test("a page with no sidebar gets no item and no error", () => {

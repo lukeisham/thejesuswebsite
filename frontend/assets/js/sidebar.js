@@ -26,6 +26,9 @@ export function initSidebar() {
   let bestMatch = null;
   let bestLength = 0;
 
+  // The mark from the address before a popstate must not stay.
+  navItems.forEach((item) => item.classList.remove(ACTIVE_CLASS));
+
   navItems.forEach((item) => {
     const href = item.getAttribute("href");
     if (!href) return;
