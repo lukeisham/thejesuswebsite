@@ -40,7 +40,7 @@ const PAGES = [
                   gospel_category, map_location, thumbnail_path
            FROM evidence
            WHERE published_draft = 1
-           ORDER BY created_at DESC`,
+           ORDER BY created_at DESC, id DESC`,
         )
         .all();
     },

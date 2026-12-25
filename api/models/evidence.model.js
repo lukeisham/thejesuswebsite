@@ -2,7 +2,8 @@
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
 //
-// Called by routes/evidence.js, routes/publish.js and routes/arbor.js.
+// Called by routes/evidence.js, publish.js, arbor.js and maps.js, and by
+// services/page-generator.js.
 // models/timeline.model.js selects ALL_COLUMNS, so a column added here also
 // reaches the timeline response.
 //
@@ -188,11 +189,13 @@ function getAllPublished(filters = {}) {
 
   const whereClause = conditions.join(" AND ");
 
+  // The id settles rows that share a created_at, or a row can show on two
+  // pages. scripts/embed-initial-data.js repeats this order for the first paint.
   const itemsSql = `
         SELECT ${PUBLIC_COLUMNS}
         FROM evidence ${PICTURE_JOIN}
         WHERE ${whereClause}
-        ORDER BY evidence.created_at DESC
+        ORDER BY evidence.created_at DESC, evidence.id DESC
     `;
   const countSql = `SELECT COUNT(*) AS total FROM evidence WHERE ${whereClause}`;
 

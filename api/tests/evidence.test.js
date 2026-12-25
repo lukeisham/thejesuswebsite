@@ -48,7 +48,6 @@ function seedContextEssay() {
     .run().lastInsertRowid;
 }
 
-// Public list + filter tests.
 describe("evidence: getAllPublished", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -133,7 +132,6 @@ describe("evidence: getAllPublished", () => {
   });
 });
 
-// Composite create + read tests.
 describe("evidence: createComposite + getDetailBySlug", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -239,7 +237,6 @@ describe("evidence: createComposite + getDetailBySlug", () => {
   });
 });
 
-// Composite update tests.
 describe("evidence: updateComposite", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -358,7 +355,6 @@ describe("evidence: updateComposite", () => {
   });
 });
 
-// Delete tests.
 describe("evidence: remove", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -391,7 +387,6 @@ describe("evidence: remove", () => {
   });
 });
 
-// Admin list tests.
 describe("evidence: getAllAdmin", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -438,7 +433,6 @@ describe("evidence: getAllAdmin", () => {
   });
 });
 
-// Edge-case tests.
 describe("evidence: edge cases", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -533,7 +527,6 @@ describe("evidence: edge cases", () => {
   });
 });
 
-// Dedicated image field tests.
 describe("evidence: image and image_alt columns", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -626,7 +619,6 @@ describe("evidence: image and image_alt columns", () => {
   });
 });
 
-// Slug fallback tests.
 describe("evidence: slug fallback on create", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -670,7 +662,6 @@ describe("evidence: slug fallback on create", () => {
   });
 });
 
-// Server-side pagination tests.
 describe("evidence: getAllPublished pagination", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");
@@ -711,6 +702,19 @@ describe("evidence: getAllPublished pagination", () => {
     assert.equal(result.limit, 5);
     assert.equal(result.items.length, 5);
     assert.equal(result.totalPages, 5);
+  });
+
+  test("pages over rows sharing a created_at neither repeat nor skip", () => {
+    db.exec("UPDATE evidence SET created_at = '2000-01-01 00:00:00'");
+    const ids = [1, 2, 3, 4].flatMap((page) =>
+      evidenceModel.getAllPublished({ page, limit: 7 }).items.map((item) => item.id),
+    );
+    const expected = db
+      .prepare("SELECT id FROM evidence WHERE published_draft = 1 ORDER BY id DESC")
+      .all()
+      .map((row) => row.id);
+    assert.ok(expected.length > 7);
+    assert.deepEqual(ids, expected);
   });
 
   test("page=999 returns empty items array", () => {
@@ -757,7 +761,6 @@ describe("evidence: getAllPublished pagination", () => {
   });
 });
 
-// Timeline offset validation tests.
 describe("evidence: timeline offset fields", () => {
   beforeEach(() => {
     db.exec("DELETE FROM evidence");

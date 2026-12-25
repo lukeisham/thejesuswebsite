@@ -49,7 +49,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9 and 11 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11 and 12 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -64,3 +64,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9 and
 | 9 | The dedicated evidence picture is a registered picture chosen through the Pictures picker and insert flow, keeping its derivative and dimension columns; the read joins `pictures` for the registry credit as `image_credit`. No file in this module calls the Uploads and images intake directly: the evidence backfill is owned by Pictures and registers through the upload pipeline. `evidence` is exposed to Pictures for the usage scan over the dedicated columns and `description` | Pictures, Evidence and challenge pages | A second intake path drifts from the pipeline, or the usage scan misses an evidence picture and lets it be deleted |
 | 10 | A save that would leave a `timeline_period` outside its `timeline_era`, as `api/lib/timeline-periods.js` groups them, gets a 400 that names the field. A body with one of the two is checked against the stored value of the other. A record without one of them passes | Timeline, Admin editor parts | The timeline draws a record in one era and the era filter finds it in another |
 | 11 | A record with a `trinity_person` has `is_god` 1. The model sets it, the table `CHECK` refuses the other pair, and `admin-trinity-field.js` locks its God box. The route, the editor element and the `CHECK` hold the same three persons | Database | A person of the Trinity is stored as not God, or a chosen person cannot be saved |
+| 12 | `getAllPublished` and the `evidence-list-data` query order by `created_at`, then `id`, both newest first | Publishing (`api/scripts/embed-initial-data.js`) | A record shows on two pages of the list, or the first paint differs from the live list |
