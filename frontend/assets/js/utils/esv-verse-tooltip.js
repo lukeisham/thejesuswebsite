@@ -2,6 +2,7 @@
  * Shows the ESV text of an esv.org verse link in one tooltip after a reader
  * hovers for 300 ms or moves keyboard focus to the link. The passage is
  * fetched only when asked for, once for each reference for the page's life.
+ * A click on the tooltip closes it. A drag, which selects text, does not.
  * Guide: setup/ARCHITECTURE/esv-api.md.
  *
  * @module utils/esv-verse-tooltip
@@ -12,7 +13,10 @@ import { ESV_ORIGIN } from "./verse-links.js";
 import { showEsvUnreachable } from "./esv-link-guard.js";
 
 const HOVER_DELAY_MS = 300;
-const HIDE_DELAY_MS = 100;
+// Long enough to cross the gap from the link to the tooltip.
+const HIDE_DELAY_MS = 300;
+// A press that moves further than this is a drag, not a click.
+const DRAG_DISTANCE_PX = 4;
 const TOOLTIP_ID = "verse-tooltip";
 
 let tooltip = null;
@@ -24,6 +28,7 @@ let focusedLink = null;
 let pointerOnTooltip = false;
 let requestToken = 0;
 let lastPointerType = "";
+let pressedAt = null;
 
 // One promise per reference for the page's life, so two quick hovers share one
 // upstream call. A failure removes the entry, so the next hover can retry.
@@ -63,6 +68,14 @@ function getTooltip() {
     pointerOnTooltip = false;
     maybeHide();
   });
+  // A drag ends in a click too. The selection cannot tell them apart: a click
+  // on selected text still reports the selection.
+  tooltip.addEventListener("click", (event) => {
+    const moved = pressedAt
+      ? Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y)
+      : 0;
+    if (moved <= DRAG_DISTANCE_PX) hideTooltip();
+  });
   document.body.appendChild(tooltip);
   return tooltip;
 }
@@ -87,6 +100,8 @@ function hideTooltip() {
   requestToken += 1;
   if (activeLink) activeLink.removeAttribute?.("aria-describedby");
   activeLink = null;
+  // A tooltip hidden under the pointer sends no pointerleave.
+  pointerOnTooltip = false;
   if (tooltip) tooltip.hidden = true;
 }
 
@@ -184,7 +199,6 @@ function onPointerOut(event) {
   const link = esvLinkFromEvent(event);
   if (!link || link !== hoverLink) return;
   if (link.contains?.(event.relatedTarget)) return;
-  if (tooltip?.contains?.(event.relatedTarget)) return;
   hoverLink = null;
   clearHoverTimer();
   maybeHide();
@@ -192,11 +206,14 @@ function onPointerOut(event) {
 
 function onPointerDown(event) {
   lastPointerType = event.pointerType || "";
+  pressedAt = { x: event.clientX, y: event.clientY };
 }
 
 function onFocusIn(event) {
   const link = esvLinkFromEvent(event);
-  if (!link || lastPointerType === "touch") return;
+  // A click focuses the link too, and that focus would hold the tooltip open
+  // after the pointer leaves. Only focus from the keyboard counts.
+  if (!link || lastPointerType) return;
   focusedLink = link;
   clearHoverTimer();
   showForLink(link);

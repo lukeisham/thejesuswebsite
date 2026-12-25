@@ -51,6 +51,7 @@ function makeElement(tag = "div") {
     textContent: "",
     style: {},
     children,
+    listeners,
     addEventListener(type, listener) {
       listeners[type] = listener;
     },
@@ -336,5 +337,50 @@ describe("esv-verse-tooltip", () => {
 
     assert.equal(tooltip.hidden, true);
     assert.equal(link.getAttribute("aria-describedby"), null);
+  });
+
+  const shownByHover = async (options) => {
+    const page = setup(options);
+    const link = makeLink(`${ESV_ORIGIN}/John+3:16/`);
+    page.listeners.pointerover({ target: link, pointerType: "mouse" });
+    page.timers.tick(300);
+    await flush();
+    return { ...page, link, tooltip: tooltipOf(page.document) };
+  };
+
+  test("a click closes the tooltip, but a drag does not", async () => {
+    const { listeners, tooltip } = await shownByHover();
+
+    listeners.pointerdown({ pointerType: "mouse", clientX: 10, clientY: 10 });
+    tooltip.listeners.click({ clientX: 90, clientY: 10 });
+    assert.equal(tooltip.hidden, false);
+
+    listeners.pointerdown({ pointerType: "mouse", clientX: 90, clientY: 10 });
+    tooltip.listeners.click({ clientX: 91, clientY: 10 });
+    assert.equal(tooltip.hidden, true);
+  });
+
+  test("the pointer goes from link to tooltip to page, and the tooltip hides", async () => {
+    const { listeners, timers, link, tooltip } = await shownByHover();
+
+    listeners.pointerout({ target: link, relatedTarget: tooltip });
+    tooltip.listeners.pointerenter();
+    timers.tick(300);
+    assert.equal(tooltip.hidden, false);
+
+    tooltip.listeners.pointerleave();
+    timers.tick(300);
+    assert.equal(tooltip.hidden, true);
+  });
+
+  test("a clicked link does not hold the tooltip open", async () => {
+    const { listeners, timers, link, tooltip } = await shownByHover();
+
+    listeners.pointerdown({ pointerType: "mouse" });
+    listeners.focusin({ target: link });
+    listeners.pointerout({ target: link, relatedTarget: null });
+    timers.tick(300);
+
+    assert.equal(tooltip.hidden, true);
   });
 });
