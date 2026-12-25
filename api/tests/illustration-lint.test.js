@@ -57,6 +57,16 @@ describe("illustration-lint", () => {
     assert.deepEqual(failures(broken, "parables"), ["Asks for: hatching", "Missing: 16:9"]);
   });
 
+  test("each style's opening line passes that style's style and line rules", () => {
+    for (const style of STYLES) {
+      const section = PAGE.match(new RegExp(`<section id="${style}">([\\s\\S]*?)</section>`))[1];
+      const opening = section.match(/<strong>Start the prompt with:<\/strong> (.*?)<\/p>/)[1];
+      const rules = rulesOfStyle(style).filter((r) => ["Style", "Line", "Drawing"].includes(r.part));
+      const broken = lintPrompt(opening, rules).filter((r) => r.status === "fail").map((r) => r.detail);
+      assert.deepEqual(broken, [], style);
+    }
+  });
+
   test("every style rules out a watermark", () => {
     for (const style of STYLES) {
       const rules = rulesOfStyle(style).filter((r) => r.words.split("; ").includes("watermark"));
