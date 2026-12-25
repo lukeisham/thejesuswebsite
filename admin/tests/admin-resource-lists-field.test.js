@@ -12,6 +12,7 @@ class FakeElement {
   replaceChildren(...nodes) {
     this.children = nodes;
   }
+  addEventListener() {}
 }
 
 const defined = new Map();
@@ -48,6 +49,14 @@ describe("admin-resource-lists-field", () => {
     ];
     field.show(others);
     assert.deepEqual(field.selectedKeys, others);
+  });
+
+  test("the People group keeps the record's value, and none is null", () => {
+    const field = new Field();
+    field.show(["people"], "healed");
+    assert.equal(field.peopleGroup, "healed");
+    field.show();
+    assert.equal(field.peopleGroup, null);
   });
 
   test("no list is ticked for a new record", () => {

@@ -242,6 +242,19 @@ describe(`${GUIDE} row 11: manuscript types`, () => {
   }
 });
 
+test("row 15: the People headings are the same in the library, the schema and the editor", () => {
+    const { PEOPLE_GROUPS } = require("../lib/people-groups");
+    const keys = PEOPLE_GROUPS.map((group) => group.key);
+    const check = /people_group\s+TEXT CHECK \(people_group IN \(([^)]*)\)/.exec(schema)?.[1] ?? "";
+    const labels = /GROUP_LABELS = \{([\s\S]*?)\};/.exec(listsField)?.[1] ?? "";
+
+    assert.deepStrictEqual([...check.matchAll(/'([^']+)'/g)].map((m) => m[1]), keys,
+        "Row 15: the people_group CHECK in database/schema.sql differs (setup/ARCHITECTURE/resource-records.md)");
+    assert.deepStrictEqual(
+        [...labels.matchAll(/"([^"]+)": "([^"]+)"/g)].map((m) => ({ key: m[1], title: m[2] })), PEOPLE_GROUPS,
+        "Row 15: GROUP_LABELS in admin-resource-lists-field.js differs (setup/ARCHITECTURE/resource-records.md)");
+});
+
 test("row 14: the list sort knows each book spelling that the site links", () => {
     const { versePosition } = require("../lib/verse-order");
     const source = read("frontend/assets/js/utils/verse-links.js");

@@ -36,6 +36,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `validatePassageFields` | `export` | ESV verses |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Resource records |
+| `PEOPLE_GROUPS` | `export` | Resource records |
 | `resource-lists-field` | `element` | Resource records |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |

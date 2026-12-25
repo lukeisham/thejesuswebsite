@@ -4,7 +4,8 @@
  *
  * A custom element, so that the pages' classic scripts can use this module with
  * no global, and so that deploy can version the file by its script tag. Both
- * evidence pages call `show()` and send `selectedKeys` as `resource_list_keys`.
+ * evidence pages call `show()` and send `selectedKeys` as `resource_list_keys`
+ * and `peopleGroup` as `people_group`.
  *
  * @module admin-resource-lists-field
  */
@@ -27,6 +28,16 @@ const LIST_LABELS = {
   "sources": "Sources",
 };
 
+// The keys of api/lib/people-groups.js, which builds the People list headings.
+const GROUP_LABELS = {
+  "family-and-birth": "Family and birth",
+  "twelve-and-followers": "The Twelve and followers",
+  "healed": "The healed",
+  "gentiles-and-samaritans": "Gentiles and Samaritans",
+  "children-and-others": "Children and others he met",
+  "rulers-priests-and-trial": "Rulers, priests and the trial",
+};
+
 function buildOption(key, label, checked) {
   const group = document.createElement("div");
   group.className = "admin-checkbox-group";
@@ -47,14 +58,17 @@ function buildOption(key, label, checked) {
 
 export class ResourceListsField extends HTMLElement {
   #inputs = [];
+  #group = null;
 
   /**
-   * Draw the card with the given lists ticked.
+   * Draw the card with the given lists ticked. The People group choice shows
+   * while the People box is ticked, and keeps its value while hidden.
    *
    * @param {string[]} [selectedKeys]
+   * @param {?string} [peopleGroup]
    * @returns {void}
    */
-  show(selectedKeys = []) {
+  show(selectedKeys = [], peopleGroup = null) {
     const card = document.createElement("div");
     card.className = "admin-form-card";
     card.style.marginTop = "var(--space-md)";
@@ -68,13 +82,43 @@ export class ResourceListsField extends HTMLElement {
     );
     this.#inputs = options.map((option) => option.children[0]);
 
-    card.append(title, ...options);
+    const groupRow = document.createElement("div");
+    groupRow.className = "admin-form-group";
+    const groupLabel = document.createElement("label");
+    groupLabel.className = "admin-form-group__label";
+    groupLabel.htmlFor = "resource-list-people-group";
+    groupLabel.textContent = "People group";
+    this.#group = document.createElement("select");
+    this.#group.className = "admin-select";
+    this.#group.id = "resource-list-people-group";
+    for (const [value, label] of [["", "None"], ...Object.entries(GROUP_LABELS)]) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      this.#group.append(option);
+    }
+    this.#group.value = peopleGroup ?? "";
+    groupRow.append(groupLabel, this.#group);
+
+    const people = this.#inputs.find((input) => input.value === "people");
+    const showForPeople = () => {
+      groupRow.hidden = !people.checked;
+    };
+    people.addEventListener("change", showForPeople);
+    showForPeople();
+
+    card.append(title, ...options, groupRow);
     this.replaceChildren(card);
   }
 
   /** @returns {string[]} The ticked list keys. */
   get selectedKeys() {
     return this.#inputs.filter((input) => input.checked).map((input) => input.value);
+  }
+
+  /** @returns {?string} The chosen People group key. */
+  get peopleGroup() {
+    return this.#group.value || null;
   }
 }
 

@@ -9,6 +9,7 @@ const ERRORS = require("../lib/error-codes");
 const { sendError, sendRichTextError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validatePassageFields } = require("../lib/passage-reference");
+const { PEOPLE_GROUPS } = require("../lib/people-groups");
 const { isAiUses } = require("../lib/ai-uses");
 const { isPeriodInEra } = require("../lib/timeline-periods");
 
@@ -51,6 +52,18 @@ function validateDeity(req, res) {
   }
   if (isGod !== undefined && isGod !== 0 && isGod !== 1) {
     sendValidationError(res, "is_god", ERRORS.INVALID_BODY_FIELD);
+    return false;
+  }
+  return true;
+}
+
+const PEOPLE_GROUP_KEYS = PEOPLE_GROUPS.map((group) => group.key);
+
+/** Send a 400 and return false for a People heading the table refuses. */
+function validatePeopleGroup(req, res) {
+  const group = req.body.people_group;
+  if (group !== undefined && group !== null && !PEOPLE_GROUP_KEYS.includes(group)) {
+    sendValidationError(res, "people_group", ERRORS.INVALID_BODY_FIELD);
     return false;
   }
   return true;
@@ -141,6 +154,7 @@ router.post("/", requireAuth, (req, res) => {
     }
     if (!validatePeriod(res, req.body)) return;
     if (!validateDeity(req, res)) return;
+    if (!validatePeopleGroup(req, res)) return;
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -169,6 +183,7 @@ router.put("/:id", requireAuth, (req, res) => {
       return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
     }
     if (!validateDeity(req, res)) return;
+    if (!validatePeopleGroup(req, res)) return;
     // The timeline editor sends the era or the period alone, so the check needs
     // the stored value of the other one.
     if (req.body.timeline_era !== undefined || req.body.timeline_period !== undefined) {

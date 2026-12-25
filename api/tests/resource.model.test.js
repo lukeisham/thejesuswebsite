@@ -59,29 +59,40 @@ describe("resource: lists are in Bible order", () => {
     testDb.exec("DELETE FROM evidence");
   });
 
-  function seedLinked(title, verse, sortOrder) {
+  function seedLinked(title, verse, sortOrder, group = null, list = "people") {
     const { lastInsertRowid } = testDb
-      .prepare("INSERT INTO evidence (title, slug, primary_verse, published_draft) VALUES (?, ?, ?, 1)")
-      .run(title, title.toLowerCase(), verse);
+      .prepare("INSERT INTO evidence (title, slug, primary_verse, published_draft, people_group) VALUES (?, ?, ?, 1, ?)")
+      .run(title, title.toLowerCase(), verse, group);
     testDb
-      .prepare("INSERT INTO resources (list_key, resource_title, published_draft, evidence_id, sort_order) VALUES ('people', ?, 1, ?, ?)")
-      .run(title, lastInsertRowid, sortOrder);
+      .prepare("INSERT INTO resources (list_key, resource_title, published_draft, evidence_id, sort_order) VALUES (?, ?, 1, ?, ?)")
+      .run(list, title, lastInsertRowid, sortOrder);
   }
 
   const titles = (rows) => rows.map((row) => row.resource_title);
 
-  test("sorts by book, chapter and verse under each subheading", () => {
-    seedResource({ list_key: "people", resource_title: "Group 1", item_type: "subheading", sort_order: 0 });
-    seedLinked("None", null, 1);
-    seedLinked("John", "John 1:1", 2);
-    seedLinked("Ten", "Matthew 10:1", 3);
-    seedLinked("Two", "Matthew 2:11", 4);
-    seedResource({ list_key: "people", resource_title: "Group 2", item_type: "subheading", sort_order: 5 });
-    seedLinked("Genesis", "Gen. 3:15", 6);
+  test("builds the People headings from each record, not the stored rows", () => {
+    seedResource({ list_key: "people", resource_title: "Stored heading", item_type: "subheading" });
+    seedLinked("Healed", "Matthew 8:3", 1, "healed");
+    seedLinked("Joseph", "Matthew 1:18", 2, "family-and-birth");
+    seedLinked("Mary", "Matthew 1:16", 3, "family-and-birth");
+    seedLinked("Ungrouped", "John 1:1", 4);
 
     assert.deepStrictEqual(titles(resourceModel.getByListKey("people")),
+      ["Ungrouped", "Family and birth", "Mary", "Joseph", "The healed", "Healed"]);
+  });
+
+  test("sorts by book, chapter and verse under each subheading", () => {
+    seedResource({ list_key: "parables", resource_title: "Group 1", item_type: "subheading", sort_order: 0 });
+    seedLinked("None", null, 1, null, "parables");
+    seedLinked("John", "John 1:1", 2, null, "parables");
+    seedLinked("Ten", "Matthew 10:1", 3, null, "parables");
+    seedLinked("Two", "Matthew 2:11", 4, null, "parables");
+    seedResource({ list_key: "parables", resource_title: "Group 2", item_type: "subheading", sort_order: 5 });
+    seedLinked("Genesis", "Gen. 3:15", 6, null, "parables");
+
+    assert.deepStrictEqual(titles(resourceModel.getByListKey("parables")),
       ["Group 1", "Two", "Ten", "John", "None", "Group 2", "Genesis"]);
-    assert.deepStrictEqual(titles(resourceModel.getByListKey("people", { page: 1, limit: 2 }).items),
+    assert.deepStrictEqual(titles(resourceModel.getByListKey("parables", { page: 1, limit: 2 }).items),
       ["Group 1", "Two"]);
   });
 });

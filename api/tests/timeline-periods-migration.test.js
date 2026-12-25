@@ -15,6 +15,7 @@ const SQL = fs
 function oldDb(rows) {
   const db = createTestDb();
   // Added after 075, whose table copy refuses a column it does not name.
+  db.exec("ALTER TABLE evidence DROP COLUMN people_group");
   db.exec("ALTER TABLE evidence DROP COLUMN ai_uses");
   db.exec("ALTER TABLE evidence DROP COLUMN is_god; ALTER TABLE evidence DROP COLUMN trinity_person");
   db.pragma("ignore_check_constraints = ON");

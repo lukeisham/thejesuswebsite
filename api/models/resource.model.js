@@ -10,6 +10,7 @@ const db = require('../config');
 const { MAX_PAGE_LIMIT, pickWritable, runUpdate, cachedStatement } = require('./model-helpers');
 const ERRORS = require('../lib/error-codes');
 const { versePosition } = require('../lib/verse-order');
+const { PEOPLE_GROUPS } = require('../lib/people-groups');
 
 // The five live map keys, in display order. frontend/assets/js/utils/place-table.js
 // holds the same list; guide-map-labels.test.js checks them
@@ -74,6 +75,9 @@ const SECONDARY_VERSE =
 // A row with no record has none.
 const GOSPEL_CATEGORY =
     '(SELECT gospel_category FROM evidence WHERE evidence.id = resources.evidence_id) AS gospel_category';
+
+const PEOPLE_GROUP =
+    '(SELECT people_group FROM evidence WHERE evidence.id = resources.evidence_id) AS people_group';
 
 // Lists built from other records. A manual row in one would be a second copy of
 // those records that drifts from them, so new and newly published manual rows
@@ -163,11 +167,29 @@ function getByListKey(listKey, filters = {}) {
     }
 
     const sql =
-        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE}, ${GOSPEL_CATEGORY} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
+        `SELECT ${ALL_COLUMNS}, ${PRIMARY_VERSE}, ${SECONDARY_VERSE}, ${GOSPEL_CATEGORY}, ${PEOPLE_GROUP} FROM resources WHERE list_key = ? AND published_draft = 1 AND in_holding_pen = 0 ORDER BY sort_order, id`;
 
     // The whole list is read, because SQL cannot sort by Bible order: a page
     // can be cut only after the sort.
-    return paginateRecordRows(inBibleOrder(cachedStatement(db, sql).all(listKey)), filters);
+    const rows = cachedStatement(db, sql).all(listKey);
+    return paginateRecordRows(listKey === 'people' ? byPeopleGroup(rows) : inBibleOrder(rows), filters);
+}
+
+// The People headings come from each record, not from the stored subheading
+// rows, which are left out. A person with no group comes first, under no
+// heading: after the last heading they would read as part of its group.
+function byPeopleGroup(rows) {
+    const people = inBibleOrder(rows.filter((row) => row.item_type === 'item'));
+    const keys = new Set(PEOPLE_GROUPS.map((group) => group.key));
+    return [
+        ...people.filter((row) => !keys.has(row.people_group)),
+        ...PEOPLE_GROUPS.flatMap(({ key, title }) => {
+            const members = people.filter((row) => row.people_group === key);
+            return members.length
+                ? [{ list_key: 'people', item_type: 'subheading', resource_title: title }, ...members]
+                : [];
+        }),
+    ];
 }
 
 // A row sorts only among the rows of its own subheading, because its stored

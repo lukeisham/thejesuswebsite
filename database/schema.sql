@@ -88,7 +88,11 @@ CREATE TABLE evidence (
     version_update      INTEGER DEFAULT 1,
 
     created_at          DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at          DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at          DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    -- The People list heading of a person (api/lib/people-groups.js). Last, as
+    -- migration 119 adds it to an upgraded database.
+    people_group        TEXT CHECK (people_group IN ('family-and-birth', 'twelve-and-followers', 'healed', 'gentiles-and-samaritans', 'children-and-others', 'rulers-priests-and-trial'))
 );
 
 CREATE TABLE identifiers (
