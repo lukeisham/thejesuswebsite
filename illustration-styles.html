@@ -4,7 +4,8 @@
   serves it, so it shares no stylesheet or script with frontend/ or admin/. The rules are static
   HTML, so an AI that is given the link and runs no script can still read them. README.md links here.
   illustration-lint.mjs builds its checks from the rows of each table.rules, so the five columns,
-  their order and the Check names must match it.
+  their order and the Check names must match it. The same script adds a Copy button after each
+  .opening paragraph.
   The samples guide new pictures. They load from Wikimedia Commons, or from the live site, where a
   removed picture breaks its thumbnail here. A CC BY picture needs its credit and licence link.
 -->
@@ -69,6 +70,20 @@
 
     thead th { background: var(--card); }
 
+    .copy, section > textarea {
+      font: inherit;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--space-s) var(--space-m);
+      margin-block-end: var(--space-m);
+    }
+
+    .copy { cursor: pointer; }
+
+    section > textarea { display: block; box-sizing: border-box; inline-size: 100%; }
+
     .checker {
       & label { display: block; font-weight: 600; }
 
@@ -117,7 +132,7 @@
       <h2>1. Parables</h2>
       <p><strong>Ligne claire.</strong></p>
       <p class="technique">Even, continuous outlines, almost no tonal hatching, and clarity before expression or atmosphere. The content alone decides between one picture and separate panels.</p>
-      <p><strong>Start the prompt with:</strong> Ligne claire illustration: clean, dark outlines of one even weight, flat solid colour, no hatching or shading inside shapes, simple faces and robes, and a background drawn as sharply and clearly as the figures. No watermark.</p>
+      <p class="opening"><strong>Start the prompt with:</strong> Ligne claire illustration: clean, dark outlines of one even weight, flat solid colour, no hatching or shading inside shapes, simple faces and robes, and a background drawn as sharply and clearly as the figures. No watermark.</p>
       <div class="table-scroll">
         <table class="rules">
           <thead>
@@ -159,7 +174,7 @@
       <h2>2. Sermons and sayings</h2>
       <p><strong>Black and white copperplate etching.</strong></p>
       <p class="technique">Tone comes from line and hatching, and from the way ink sits in an intaglio plate.</p>
-      <p><strong>Start the prompt with:</strong> Black and white copperplate etching: fine engraved lines of black ink on warm off-white paper, tone built only from hatching and cross-hatching, no grey wash or colour, one dominant subject on the lightest ground, with clear light from the upper left. No watermark.</p>
+      <p class="opening"><strong>Start the prompt with:</strong> Black and white copperplate etching: fine engraved lines of black ink on warm off-white paper, tone built only from hatching and cross-hatching, no grey wash or colour, one dominant subject on the lightest ground, with clear light from the upper left. No watermark.</p>
       <div class="table-scroll">
         <table class="rules">
           <thead>
@@ -193,7 +208,7 @@
       <h2>3. People</h2>
       <p><strong>Narrative realism in gouache on illustration board.</strong></p>
       <p class="technique">Representational drawing, strict about history and materials, with theatrical light and tight staging.</p>
-      <p><strong>Start the prompt with:</strong> Narrative realism: representational drawing painted in gouache on illustration board, like a mid-twentieth-century history book plate: matte opaque paint, fine exact brushwork on faces and hands, looser softer paint in the distance, and no drawn outlines. No watermark.</p>
+      <p class="opening"><strong>Start the prompt with:</strong> Narrative realism: representational drawing painted in gouache on illustration board, like a mid-twentieth-century history book plate: matte opaque paint, fine exact brushwork on faces and hands, looser softer paint in the distance, and no drawn outlines. No watermark.</p>
       <div class="table-scroll">
         <table class="rules">
           <thead>
@@ -233,7 +248,7 @@
       <h2>4. Miracles</h2>
       <p><strong>Copperplate etching in colour.</strong></p>
       <p class="technique">The line and hatching of an etching, with colour.</p>
-      <p><strong>Start the prompt with:</strong> Hand-coloured copperplate etching: finely etched black lines and hatching, with thin transparent washes of clear colour over them on cream paper. No watermark.</p>
+      <p class="opening"><strong>Start the prompt with:</strong> Hand-coloured copperplate etching: finely etched black lines and hatching, with thin transparent washes of clear colour over them on cream paper. No watermark.</p>
       <div class="table-scroll">
         <table class="rules">
           <thead>
@@ -270,7 +285,7 @@
       <h2>5. Places</h2>
       <p><strong>Digital cross-hatch and engraved line.</strong></p>
       <p class="technique">Clean, controlled parallel and cross-hatching for maps, plans, sections and reconstructions. It builds tone like a copperplate, and stays crisp at any size.</p>
-      <p><strong>Start the prompt with:</strong> Digitally drawn architectural illustration in an engraved style: thin, crisp black lines, shadows built from parallel and cross-hatching, pale flat washes, and no painterly texture. No watermark.</p>
+      <p class="opening"><strong>Start the prompt with:</strong> Digitally drawn architectural illustration in an engraved style: thin, crisp black lines, shadows built from parallel and cross-hatching, pale flat washes, and no painterly texture. No watermark.</p>
       <div class="table-scroll">
         <table class="rules">
           <thead>
@@ -316,7 +331,7 @@
       <h2>6. Objects</h2>
       <p><strong>Stipple and hatch, as in archaeological plates.</strong></p>
       <p class="technique">Fine dots with directional hatching give soft tones and keep the measured precision of intaglio.</p>
-      <p><strong>Start the prompt with:</strong> Archaeological plate drawing: a crisp black outline, tone built from fine stipple dots, directional hatching on edges and hollows, on plain white with no grey wash. No watermark.</p>
+      <p class="opening"><strong>Start the prompt with:</strong> Archaeological plate drawing: a crisp black outline, tone built from fine stipple dots, directional hatching on edges and hollows, on plain white with no grey wash. No watermark.</p>
       <div class="table-scroll">
         <table class="rules">
           <thead>

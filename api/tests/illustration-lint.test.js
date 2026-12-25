@@ -20,8 +20,9 @@ const rulesOfStyle = (id) => {
 const STYLES = [...PAGE.matchAll(/<section id="([^"]+)">\s*<h2>/g)].map((m) => m[1]);
 
 let lintPrompt;
+let formatStyle;
 before(async () => {
-  ({ lintPrompt } = await import("../../illustration-lint.mjs"));
+  ({ lintPrompt, formatStyle } = await import("../../illustration-lint.mjs"));
 });
 
 const failures = (prompt, style) =>
@@ -85,6 +86,15 @@ describe("illustration-lint", () => {
     assert.equal(lintPrompt("A cutaway in perspective.", rules)[0].status, "pass");
     assert.equal(lintPrompt("A plan, no perspective.", rules)[0].status, "pass");
     assert.equal(lintPrompt("A plan of a town.", rules)[0].detail, "Missing: perspective");
+  });
+
+  test("the copied text holds the title, the opening line and a row for each rule", () => {
+    const rules = [{ id: "1.1", part: "Style", rule: "Etching", check: "Must say", words: "etching" }];
+    assert.equal(
+      formatStyle("1. Test", "Start the prompt with: An etching.", rules),
+      "1. Test\n\nStart the prompt with: An etching.\n\n| # | Part | Rule | Check | Words |\n" +
+        "| -- | -- | -- | -- | -- |\n| 1.1 | Style | Etching | Must say | etching |",
+    );
   });
 
   test("an unknown check name fails loudly", (t) => {

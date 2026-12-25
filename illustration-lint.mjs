@@ -83,6 +83,26 @@ const rulesOf = (section) =>
     return { id, part, rule, check, words };
   });
 
+/**
+ * The text that a style's Copy button puts on the clipboard, as Markdown for an AI chat.
+ * @param {string} title
+ * @param {string} opening the "Start the prompt with" paragraph
+ * @param {{id: string, part: string, rule: string, check: string, words: string}[]} rules
+ * @returns {string}
+ */
+export function formatStyle(title, opening, rules) {
+  const row = (cells) => `| ${cells.join(" | ")} |`;
+  return [
+    title,
+    "",
+    opening,
+    "",
+    row(["#", "Part", "Rule", "Check", "Words"]),
+    row(["--", "--", "--", "--", "--"]),
+    ...rules.map(({ id, part, rule, check, words }) => row([id, part, rule, check, words])),
+  ].join("\n");
+}
+
 const LABELS = { fail: "Fail", eye: "By eye", pass: "Pass" };
 
 const tableRow = (tag, values) => {
@@ -91,12 +111,42 @@ const tableRow = (tag, values) => {
   return row;
 };
 
+// Where the clipboard is refused, the text is shown selected so that it can still be copied.
+async function copy(text, button) {
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = COPY_LABEL; }, 1600);
+  } catch (error) {
+    console.warn("illustration-lint: the clipboard refused the copy", error);
+    const box = Object.assign(document.createElement("textarea"), { value: text, readOnly: true, rows: 8 });
+    button.textContent = "Select and copy the text below";
+    button.after(box);
+    box.select();
+  }
+}
+
+const COPY_LABEL = "Copy the opening line and table";
+
+function addCopyButtons(sections) {
+  for (const section of sections) {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "copy", textContent: COPY_LABEL });
+    button.addEventListener("click", () => {
+      const title = section.querySelector("h2").textContent;
+      const opening = section.querySelector(".opening").textContent.trim();
+      copy(formatStyle(title, opening, rulesOf(section)), button);
+    });
+    section.querySelector(".opening").after(button);
+  }
+}
+
 function openChecker() {
   const form = document.getElementById("lint-form");
   const style = document.getElementById("lint-style");
   const summary = document.getElementById("lint-summary");
   const sections = [...document.querySelectorAll("section:has(table.rules)")];
   style.append(...sections.map((s) => new Option(s.querySelector("h2").textContent, s.id)));
+  addCopyButtons(sections);
   form.hidden = false;
   form.addEventListener("submit", (event) => {
     event.preventDefault();
