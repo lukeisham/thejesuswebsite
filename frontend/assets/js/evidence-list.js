@@ -4,7 +4,7 @@
  * @module evidence-list
  */
 
-import { getEvidence, readEmbeddedData } from "./api.js";
+import { getEvidence, getEvidenceCategories, readEmbeddedData } from "./api.js";
 import { html, raw } from "./utils/templates.js";
 import { getParams, isBackForwardVisit, pushState } from "./utils/router.js";
 import { showToast } from "./utils/toasts.js";
@@ -38,6 +38,8 @@ let hasMore = true;
 let isLoading = false;
 let allItems = [];
 let activeFilters = {};
+// Null until read, and after a failed read: every chip then stays on the page.
+let usedCategories = null;
 let observer = null;
 let clearFiltersTeardown = null;
 let retryTeardown = null;
@@ -100,7 +102,21 @@ function syncChipUI(filters) {
     } else {
       btn.classList.remove("filter-chip--active");
     }
+    // An active chip stays, so a visitor from a filtered address can turn it off.
+    if (key === "gospel_category" && usedCategories) {
+      btn.hidden = !usedCategories.includes(val) && filters[key] !== val;
+    }
   });
+}
+
+async function hideEmptyCategoryChips() {
+  const { data, error } = await getEvidenceCategories();
+  if (error || !Array.isArray(data)) {
+    console.warn("evidence-list: could not read the categories in use", error);
+    return;
+  }
+  usedCategories = data;
+  syncChipUI(activeFilters);
 }
 
 function applyFilters(filters) {
@@ -481,6 +497,7 @@ function init() {
 
   activeFilters = parseUrlFilters();
   syncChipUI(activeFilters);
+  hideEmptyCategoryChips();
 
   // A filtered URL (direct visit or back-navigation) must always render live
   // filtered data — the cached/embedded paths below only ever hold the

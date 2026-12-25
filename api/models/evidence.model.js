@@ -200,6 +200,16 @@ function getAllPublished(filters = {}) {
 }
 
 /**
+ * The categories that hold at least one published record. The public list page
+ * hides the chips of the others.
+ */
+function listPublishedCategories() {
+  return cachedStatement(db, "SELECT DISTINCT gospel_category FROM evidence WHERE published_draft = 1 AND gospel_category IS NOT NULL")
+    .all()
+    .map((row) => row.gospel_category);
+}
+
+/**
  * Public read by slug. Returns undefined for a draft as well as for a missing
  * row (API-5).
  */
@@ -525,6 +535,7 @@ function remove(id) {
 module.exports = {
   ALL_COLUMNS,
   getAllPublished,
+  listPublishedCategories,
   getBySlug,
   getById,
   getDetailBySlug,

@@ -96,6 +96,17 @@ router.get("/admin/:id", requireAuth, (req, res) => {
   }
 });
 
+// GET /evidence/categories — the categories with published records. Registered
+// before /:slug, or the parameter swallows this path (API-7).
+router.get("/categories", (req, res) => {
+  try {
+    res.json(evidenceModel.listPublishedCategories());
+  } catch (error) {
+    console.error("GET /evidence/categories failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
 // GET /evidence/:slug — public single item by slug with full relations
 router.get("/:slug", (req, res) => {
   try {

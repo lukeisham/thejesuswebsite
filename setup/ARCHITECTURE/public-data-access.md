@@ -13,7 +13,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `getEvidence`, `getEvidenceBySlug`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug` | `export` | Evidence and challenge pages |
+| `getEvidence`, `getEvidenceCategories`, `getEvidenceBySlug`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug` | `export` | Evidence and challenge pages |
 | `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Essay and response pages, Evidence and challenge pages |
 | `getHistoriography`, `getHistoriographyBySlug` | `export` | Historiography pages |
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
@@ -41,7 +41,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `noteFailedRequest` | `export` | Public DOM helpers |
-| `GET /evidence`, `GET /evidence/:slug` | `route` | Evidence records |
+| `GET /evidence`, `GET /evidence/categories`, `GET /evidence/:slug` | `route` | Evidence records |
 | `GET /essays`, `GET /essays/:slug` | `route` | Essay records |
 | `GET /popular-challenges`, `GET /popular-challenges/:slug`, `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Debate and historiography records |
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |

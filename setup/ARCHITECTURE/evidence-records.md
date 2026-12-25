@@ -17,6 +17,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | :-- | :-- | :-- |
 | `api/routes/evidence.js` | `export` | API wiring |
 | `GET /evidence` | `route` | Public data access |
+| `GET /evidence/categories` | `route` | Public data access |
 | `GET /evidence/:slug` | `route` | Public data access, MCP server |
 | `PUT /evidence/:id` | `route` | Admin editor parts |
 | `GET /evidence/admin` | `route` | Collections, Archaeological sites |

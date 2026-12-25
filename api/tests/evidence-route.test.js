@@ -337,3 +337,25 @@ describe("evidence Trinity and God fields", () => {
     assert.deepEqual(created.body.resource_list_keys, ["spiritual-entities"]);
   });
 });
+
+describe("GET /evidence/categories", () => {
+  beforeEach(() => testDb.prepare("DELETE FROM evidence").run());
+
+  function insert(slug, category, published) {
+    testDb
+      .prepare("INSERT INTO evidence (title, slug, gospel_category, published_draft) VALUES (?, ?, ?, ?)")
+      .run(slug, slug, category, published);
+  }
+
+  test("names each category of a published record once, and no draft-only one", async () => {
+    insert("one", "people", 1);
+    insert("two", "people", 1);
+    insert("draft", "miracles", 0);
+    insert("none", null, 1);
+
+    const res = await request(createApp(), { method: "GET", path: "/evidence/categories" });
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, ["people"]);
+  });
+});

@@ -28,7 +28,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `renderAiDeclaration` | `export` | Public DOM helpers |
-| `getEvidence`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
+| `getEvidence`, `getEvidenceCategories`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
 | `getParams`, `pushState`, `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
@@ -40,7 +40,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 8 by text scan. `frontend/tests/evidence-detail.test.js` covers the behaviour of row 9.
+Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 8 by text scan. `frontend/tests/evidence-detail.test.js` covers the behaviour of row 9, and `api/tests/evidence-route.test.js` the route of row 10.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -53,3 +53,4 @@ Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1
 | 7 | The evidence detail page shows its primary picture and extracted figures in the standard figure box, the primary picture eager with `fetchpriority="high"` and the rest lazy, each with alt, caption and credit in their own places. The challenge detail page shows the dedicated picture through `buildChallengePictureHTML` with the registered width and height on the tag, lazy loading, and caption then credit. Evidence list rows show the registry thumbnail derivative in the `.evidence-row__thumb-img` box with `alt=""`, and the `.evidence-row__thumb-placeholder` box where none is set | Evidence records, Debate and historiography records, Public figures, Public components | The primary picture paints late, the challenge page shifts as its picture loads, or a list row shows a broken-image glyph |
 | 8 | The verse in an evidence list row is a link built by `esvPassageUrl`, outside the stretched title link, so the whole row opens the record and the verse opens esv.org | Public text helpers, Public components | A link sits inside another link, or the verse is not linked |
 | 9 | On an evidence page marked `data-prerendered`, `frontend/assets/js/evidence-detail.js` shows no skeleton, keeps the text through a failed read (an error toast only) and replaces each element's content when it draws, so nothing shows twice. A record that is gone still shows the error state | Publishing (row 14) | The text that crawlers read flickers away, or shows twice |
+| 10 | A category chip of the evidence list page shows only when `getEvidenceCategories` returns its category, or its filter is active. The route names the categories of published records only. A failed read leaves every chip | Evidence records | A chip finds nothing, or a category with records has no chip |

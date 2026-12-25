@@ -245,11 +245,13 @@ test("evidence-list restores every saved page and fetches the next one on scroll
   storage.set("evidence_list_items", JSON.stringify({ items: manyItems(40), currentPage: 3, hasMore: true, filters: {} }));
   await loadPage("evidence-list.js");
   await settle();
-  assert.equal(fetchedUrls.length, 0);
+  // The page also reads the categories in use, which is not a fetch of rows.
+  const listUrls = () => fetchedUrls.filter((url) => url !== "/api/evidence/categories");
+  assert.equal(listUrls().length, 0);
   assert.equal(elements.get("evidence-list").children.length, 40);
   observerCallback([{ isIntersecting: true }]);
   await settle();
-  assert.equal(new URLSearchParams(fetchedUrls[0].split("?")[1]).get("page"), "3");
+  assert.equal(new URLSearchParams(listUrls()[0].split("?")[1]).get("page"), "3");
 });
 
 test("evidence-list ignores a saved list on a new visit", async () => {

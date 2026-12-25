@@ -98,6 +98,15 @@ export async function getEvidence(params) {
 }
 
 /**
+ * The categories that hold at least one published record.
+ *
+ * @returns {Promise<ApiResult>} `data` is an array of `gospel_category` values.
+ */
+export async function getEvidenceCategories() {
+  return request("/evidence/categories");
+}
+
+/**
  * @param {string} slug
  * @returns {Promise<ApiResult>}
  */
