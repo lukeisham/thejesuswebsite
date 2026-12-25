@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Calibrate family thresholds against the gold set.
+"""Create the first copy of vector-family-thresholds.yaml.
 
-Sweeps candidate thresholds (t_fire, t_strong) for each family, computes
-F1 and precision against hand labels, and selects thresholds maximizing
-F1 subject to the 0.8 precision floor.
+families/export.py and families/registry.py read that file. No threshold here
+is measured, because the gold set holds no article text, so the script never
+replaces a file that exists: the values in it can be measured ones.
 
 Usage:
     python scripts/calibrate_families.py
@@ -49,14 +49,10 @@ def calibrate_family(
     gold_set: list[dict],
     embedder: Embedder,
 ) -> dict:
-    """Calibrate one family's thresholds.
+    """Return the default thresholds for one family, with precision 0.0.
 
-    For now, returns default thresholds since the gold set format
-    (signal_fires + tier_if_applicable) requires a different calibration
-    approach than the similarity-score sweep this function is designed for.
-
-    This is a placeholder — full calibration requires the gold-set articles'
-    full text, not just the CSV metadata.
+    A precision of 0.0 keeps a family dormant, which is correct until a sweep
+    over article text measures it.
     """
     logger.info("Calibrating '%s'...", family_name)
 
@@ -70,7 +66,6 @@ def calibrate_family(
             "f1": 0.0,
         }
 
-    # Placeholder: return defaults. Full calibration requires article text.
     return {
         "t_fire": 0.55,
         "t_strong": 0.70,
@@ -80,10 +75,11 @@ def calibrate_family(
 
 
 def main() -> None:
+    if THRESHOLDS_YAML_PATH.exists():
+        sys.exit(f"not overwritten, it can hold measured values: {THRESHOLDS_YAML_PATH}")
     gold_set = load_gold_set()
     if not gold_set:
         logger.warning("No gold-set data available. Writing placeholder thresholds.")
-        # Write placeholder thresholds for all families.
         thresholds: dict[str, dict] = {}
         for name in FAMILY_STORE_NAMES:
             thresholds[name] = {

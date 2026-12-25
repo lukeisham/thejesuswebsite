@@ -3,7 +3,7 @@
 // here (TEST-9). The last block imports the real module over a fake DOM
 // (TEST-8) to check paging, the title link and the copy button.
 //
-// Run with: node --test frontend/assets/js/wikipedia.test.js
+// Run with: node --test frontend/assets/js/tests/wikipedia.test.js
 
 const { test, describe, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -296,7 +296,6 @@ describe("wikipedia.js page script", () => {
     globalThis.Element = Element;
     globalThis.document = {
       readyState: "complete",
-      addEventListener() {},
       body: new Element(),
       getElementById(id) {
         if (id === "wikipedia-list") return list;
@@ -308,6 +307,7 @@ describe("wikipedia.js page script", () => {
         return fakeElement();
       },
       createElement: () => ({ setAttribute() {}, innerHTML: "" }),
+      addEventListener() {},
     };
     globalThis.IntersectionObserver = class {
       constructor(callback) { scrollToSentinel = () => callback([{ isIntersecting: true }]); }
@@ -331,7 +331,7 @@ describe("wikipedia.js page script", () => {
       };
     };
 
-    await import(`file://${__dirname}/wikipedia.js`);
+    await import(`file://${__dirname}/../wikipedia.js`);
     await rendered;
   });
 

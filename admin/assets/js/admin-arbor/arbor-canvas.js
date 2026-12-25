@@ -1,22 +1,18 @@
 /**
  * Admin arbor canvas module.
  *
- * Renders the arbor diagram as an SVG with zoom/pan and exposes pure coordinate
- * helpers to convert between screen pixels and diagram-space coordinates.
- * All math functions are DOM-free and exported so tests can exercise them
- * without a browser (see admin/tests/admin-arbor.test.js).
+ * Draws the arbor SVG with its own zoom and pan, and the pure helpers that
+ * convert between screen and diagram coordinates. admin/diagrams/arbor.html
+ * calls init and wires zoomIn and zoomOut to its buttons; the other
+ * admin-arbor modules draw into getTransformGroup().
+ *
+ * The maths helpers are DOM-free so that admin/tests/admin-arbor.test.js can
+ * run them without a browser.
+ *
+ * admin-canvas-zoom.js is a second zoom and pan, used by the Timeline Editor.
+ * Check a zoom or pan bug fixed in one file against the other.
  *
  * @module admin-arbor/arbor-canvas
- *
- * Zoom/pan here is a separate, independent implementation from the shared
- * `admin/assets/js/admin-canvas-zoom.js` module used by admin-timeline. This
- * duplication is deliberate and accepted, not pending consolidation
- * - arbor's zoom is confirmed working, and migrating
- * it was judged too risky for no user-visible gain. Because the two
- * implementations can drift, any zoom/pan bug fixed here MUST also be
- * checked against admin-canvas-zoom.js, and vice versa. If arbor's zoom
- * BEHAVIOUR ever changes (bounds, step, wheel handling), do the migration
- * onto the shared module then, since the file is already being edited.
  */
 
 window.AdminArborCanvas = {};
@@ -41,14 +37,6 @@ window.AdminArborCanvas = {};
 
   /** @type {boolean} */
   let panning = false;
-
-  // SR-4 check (timeline-p5-admin-drag-pan-stability.md): arbor's pan values
-  // are not rounded to a 0.5px grid (unlike AdminCanvasZoom after p5).
-  // However, arbor applies its transform via SVG setAttribute on a <g>
-  // element — there is no CSS transition rule on any world wrapper, so the
-  // transition-suppression gap that affects admin-timeline does not apply
-  // here. If arbor ever gains a CSS-transitioned wrapper, add rounding
-  // and a panning-class toggle at that time.
 
   /** @type {{ startX: number, startY: number, origX: number, origY: number }|null} */
   let panState = null;
@@ -75,10 +63,8 @@ window.AdminArborCanvas = {};
     transformGroup.setAttribute("class", "admin-arbor-transform-group");
     svg.appendChild(transformGroup);
 
-    // Zoom via wheel
     svg.addEventListener("wheel", Canvas.onWheel, { passive: false });
 
-    // Pan via mouse drag on background
     svg.addEventListener("mousedown", Canvas.onSvgMouseDown);
     document.addEventListener("mousemove", Canvas.onSvgMouseMove);
     document.addEventListener("mouseup", Canvas.onSvgMouseUp);
@@ -224,50 +210,55 @@ window.AdminArborCanvas = {};
   /* ── Zoom / Pan ────────────────────────────────────────────────────────────── */
 
   /**
-   * Zoom in by a factor, centred on the current view.
+   * Set the scale and keep the diagram point under (screenX, screenY) still.
+   * A change of scale alone moves the view away from what the editor sees.
+   *
+   * @param {number} screenX
+   * @param {number} screenY
+   * @param {number} scale
+   */
+  const zoomAbout = function (screenX, screenY, scale) {
+    const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+    const diag = Canvas.screenToDiagram(screenX, screenY, transform);
+    transform.x = screenX - diag.x * newScale;
+    transform.y = screenY - diag.y * newScale;
+    transform.scale = newScale;
+    Canvas.applyTransform();
+  };
+
+  const zoomAboutCentre = function (factor) {
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    zoomAbout(rect.width / 2, rect.height / 2, transform.scale * factor);
+  };
+
+  /**
+   * Zoom in one step about the centre of the canvas.
    */
   Canvas.zoomIn = function () {
-    var newScale = Math.min(transform.scale * 1.25, MAX_SCALE);
-    if (newScale === transform.scale) return;
-    transform.scale = newScale;
-    Canvas.applyTransform();
+    zoomAboutCentre(1.25);
   };
 
   /**
-   * Zoom out by a factor, centred on the current view.
+   * Zoom out one step about the centre of the canvas.
    */
   Canvas.zoomOut = function () {
-    var newScale = Math.max(transform.scale / 1.25, MIN_SCALE);
-    if (newScale === transform.scale) return;
-    transform.scale = newScale;
-    Canvas.applyTransform();
+    zoomAboutCentre(1 / 1.25);
   };
 
   /**
-   * Handle mouse wheel for zoom.
+   * Handle mouse wheel for zoom, about the cursor.
    *
    * @param {WheelEvent} e
    */
   Canvas.onWheel = function (e) {
     e.preventDefault();
-    var rect = svg.getBoundingClientRect();
-    var mouseX = e.clientX - rect.left;
-    var mouseY = e.clientY - rect.top;
-
-    var diag = Canvas.screenToDiagram(mouseX, mouseY, transform);
-
-    var factor = e.deltaY < 0 ? 1.1 : 0.9;
-    var newScale = Math.min(
-      MAX_SCALE,
-      Math.max(MIN_SCALE, transform.scale * factor),
+    const rect = svg.getBoundingClientRect();
+    zoomAbout(
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+      transform.scale * (e.deltaY < 0 ? 1.1 : 0.9),
     );
-
-    // Adjust pan so the point under the cursor stays fixed
-    transform.x = mouseX - diag.x * newScale;
-    transform.y = mouseY - diag.y * newScale;
-    transform.scale = newScale;
-
-    Canvas.applyTransform();
   };
 
   /* ── Pan ───────────────────────────────────────────────────────────────────── */
@@ -278,7 +269,7 @@ window.AdminArborCanvas = {};
    * @param {MouseEvent} e
    */
   Canvas.onSvgMouseDown = function (e) {
-    // Only pan if we clicked on the background, not a node or edge
+    // A node or edge takes its own drag (arbor-nodes.js, arbor-pen.js).
     if (e.target !== svg && e.target !== transformGroup) return;
 
     panning = true;

@@ -3,8 +3,7 @@
 // (screenToDiagram, diagramToScreen) and the edge-validation logic from
 // admin-arbor/arbor-edges.js (validateConnection).
 //
-// The DOM-bound drag/click canvas wiring is validated manually via browser
-// testing (see setup/CHECKLISTS/admin_tests.md for the manual checklist).
+// Drag and click wiring needs a real browser, so it is not covered here.
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -62,6 +61,30 @@ vm.runInNewContext(canvasSource, canvasSandbox);
 
 const { screenToDiagram, diagramToScreen } =
   canvasSandbox.window.AdminArborCanvas;
+
+describe("zoom buttons", () => {
+  test("keep the diagram point at the canvas centre still", () => {
+    const Canvas = canvasSandbox.window.AdminArborCanvas;
+    const make = canvasSandbox.document.createElementNS;
+    canvasSandbox.document.createElementNS = () => ({
+      ...make(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    });
+    Canvas.init({ appendChild: () => {} });
+    canvasSandbox.document.createElementNS = make;
+
+    const centre = () => Canvas.screenToDiagram(400, 300, Canvas.getTransform());
+    Canvas.zoomOut();
+    const before = centre();
+    Canvas.zoomOut();
+    Canvas.zoomIn();
+    Canvas.zoomOut();
+
+    assert.ok(Canvas.getTransform().scale < 0.7);
+    assert.ok(Math.abs(centre().x - before.x) < 1e-9);
+    assert.ok(Math.abs(centre().y - before.y) < 1e-9);
+  });
+});
 
 // ── Load arbor-edges.js for validateConnection ───────────────────────────────
 
@@ -144,7 +167,7 @@ const edgesSandbox = {
   console: { error: function () {} },
 };
 
-// arbor-edges.js now reads window.AdminArborComputeEdgePath, normally set by
+// arbor-edges.js reads window.AdminArborComputeEdgePath, normally set by
 // cluster-logic-bridge/edge-path-bridge.js before arbor-edges.js runs (see
 // admin/diagrams/arbor.html). Load the real canonical module into any
 // sandbox before evaluating arbor-edges.js in it, so tests exercise the same

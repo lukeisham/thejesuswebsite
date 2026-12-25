@@ -2,7 +2,7 @@
 // SIGNAL_DICTIONARY is a pure ESM module (no DOM dependency), so it's loaded
 // via dynamic import() rather than replicated inline.
 //
-// Run with: node --test frontend/assets/js/utils/wikipedia-signals.test.js
+// Run with: node --test frontend/assets/js/utils/tests/wikipedia-signals.test.js
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -40,7 +40,7 @@ const EXPECTED_KEY_ORDER = [
 ];
 
 async function loadSignalsModule() {
-  const modulePath = path.join(__dirname, "wikipedia-signals.js");
+  const modulePath = path.join(__dirname, "..", "wikipedia-signals.js");
   return import(`file://${modulePath}`);
 }
 
@@ -48,7 +48,7 @@ function loadKnownSignalKeys() {
   // module.exports side effect opens a real sqlite connection (api/config.js)
   // — same pattern as api/tests/import-wikipedia-scoring.test.js.
   const { KNOWN_SIGNAL_KEYS } = require(
-    "../../../../api/scripts/import-wikipedia-scoring",
+    "../../../../../api/scripts/import-wikipedia-scoring",
   );
   return KNOWN_SIGNAL_KEYS;
 }
@@ -79,7 +79,7 @@ describe("SIGNAL_DICTIONARY: dictionary integrity", () => {
     assert.deepEqual(keys, EXPECTED_KEY_ORDER);
   });
 
-  test("key-parity with KNOWN_SIGNAL_KEYS (Plan 6, import-wikipedia-scoring.js)", async () => {
+  test("key-parity with KNOWN_SIGNAL_KEYS", async () => {
     const { SIGNAL_DICTIONARY } = await loadSignalsModule();
     const dictKeys = new Set(SIGNAL_DICTIONARY.map((entry) => entry.key));
     const knownKeys = loadKnownSignalKeys();
@@ -93,7 +93,7 @@ describe("SIGNAL_DICTIONARY: dictionary integrity", () => {
     );
   });
 
-  test("data_interp_split: +10 cap, positive polarity (target weight, propagated 2026-07-31)", async () => {
+  test("data_interp_split: +10 cap, positive polarity", async () => {
     const { SIGNAL_DICTIONARY } = await loadSignalsModule();
     const entry = SIGNAL_DICTIONARY.find((e) => e.key === "data_interp_split");
     assert.ok(entry, "data_interp_split must exist in SIGNAL_DICTIONARY");
