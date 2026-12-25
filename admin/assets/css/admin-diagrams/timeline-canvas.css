@@ -1,8 +1,8 @@
 /* ==========================================================================
    Timeline Canvas (Admin)
    The pan-and-zoom surface of the timeline editor: page shell, dot-grid
-   background, the world wrapper that AdminCanvasZoom transforms, the spine and
-   the era dividers. It looks like the public timeline so an editor sees what
+   background, the world wrapper that AdminCanvasZoom transforms, the spine, the
+   era dividers and the Parables box. It looks like the public timeline so an editor sees what
    visitors see.
    Colour and size tokens are in timeline-tokens.css; dots and labels in
    timeline-dots.css; the era heading band in timeline-era-headings.css; the
@@ -126,5 +126,26 @@
     width: max(1px, calc(1px / var(--timeline-zoom-scale, 1)));
     background: var(--border);
     opacity: var(--opacity-muted);
+    pointer-events: none;
+}
+
+/* ── Parables Box ──────────────────────────────────────────────────────── */
+
+/* The box of .timeline-parables (frontend pages/timeline.css), with the same top
+   edge and height, so a parable dot inside it here is inside it on the public
+   page. timeline-axis.js sets `left` and `width`. It takes no pointer, so a
+   drag that starts on it still pans the canvas. */
+.admin-timeline-parables {
+    position: absolute;
+    top: var(--space-sm);
+    height: var(--timeline-parables-height);
+    box-sizing: border-box;
+    padding: var(--space-xs) var(--space-sm);
+    border: max(1px, calc(var(--timeline-rule-width) / var(--timeline-zoom-scale, 1))) solid var(--accent-gold);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    text-align: center;
     pointer-events: none;
 }

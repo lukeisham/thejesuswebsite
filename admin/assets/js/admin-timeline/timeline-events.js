@@ -2,7 +2,7 @@
  * Admin timeline events module.
  *
  * Loads timeline events from the API (GET /timeline/admin), renders them as
- * markers along the axis, and runs an edit panel for title and era. Positions
+ * markers along the axis, and runs an edit panel for title, era and period. Positions
  * come from each event's timeline_period (AdminTimelineAxis) in world
  * coordinates. Each render lays the periods out from every loaded record, drafts
  * too, and redraws the axis when a period changes width. Zoom is a CSS
@@ -70,6 +70,14 @@ Events.init = function () {
 
   const closeBtn = document.getElementById("timeline-event-panel-close");
   if (closeBtn) closeBtn.addEventListener("click", Events.closeEditPanel);
+
+  // A period belongs to one era, so a new era needs a new period.
+  const eraSelect = document.getElementById("timeline-event-era-select");
+  if (eraSelect) {
+    eraSelect.addEventListener("change", function () {
+      fillPeriodSelect(eraSelect.value);
+    });
+  }
 };
 
 /* ── Event loading ─────────────────────────────────────────────────────────── */
@@ -549,18 +557,43 @@ Events.openEditPanel = function (eventId) {
   if (!ev) return;
 
   document.getElementById("timeline-event-title-input").value = ev.title || "";
-  document.getElementById("timeline-event-period-display").textContent = (
-    ev.timeline_period || "Unknown"
-  ).replace(/([a-z])([A-Z])/g, "$1 $2");
   document.getElementById("timeline-event-slug-display").textContent =
     ev.slug || "";
 
   // Era dropdown
   const eraSelect = document.getElementById("timeline-event-era-select");
   if (eraSelect) eraSelect.value = ev.timeline_era || "PreIncarnation";
+  fillPeriodSelect(eraSelect ? eraSelect.value : "", ev.timeline_period);
 
   panel.classList.add("admin-timeline-panel--open");
 };
+
+/**
+ * List the periods of an era in the panel's period select. The list is the one
+ * that the evidence editor uses (admin-timeline-taxonomy.js).
+ *
+ * @param {string} era
+ * @param {string} [selected] - the period to show; without it the admin must choose
+ * @returns {void}
+ */
+function fillPeriodSelect(era, selected) {
+  const select = document.getElementById("timeline-event-period-select");
+  if (!select) {
+    console.warn("timeline-events.js: #timeline-event-period-select is missing. Periods are not listed.");
+    return;
+  }
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "— Select a period —";
+  const options = Admin.timelineTaxonomy.getPeriodsForEra(era).map(function (period) {
+    const option = document.createElement("option");
+    option.value = period.value;
+    option.textContent = period.label;
+    return option;
+  });
+  select.replaceChildren(placeholder, ...options);
+  select.value = selected || "";
+}
 
 /**
  * Close the event edit panel and clear the selection.
@@ -577,7 +610,8 @@ Events.closeEditPanel = function () {
 /* ── Save / Remove event ───────────────────────────────────────────────────── */
 
 /**
- * Save the title and era from the edit panel. The save button is disabled while
+ * Save the title, era and period from the edit panel. The API refuses a period
+ * of another era, so the two are sent together. The save button is disabled while
  * the request runs, so a second click cannot send a second save.
  *
  * @returns {Promise<void>}
@@ -590,6 +624,8 @@ Events.onSaveEvent = async function () {
     .value.trim();
   const eraSelect = document.getElementById("timeline-event-era-select");
   const era = eraSelect ? eraSelect.value : null;
+  const periodSelect = document.getElementById("timeline-event-period-select");
+  const period = periodSelect ? periodSelect.value : "";
 
   const errorEl = document.getElementById("timeline-event-error");
   if (errorEl) errorEl.textContent = "";
@@ -599,11 +635,16 @@ Events.onSaveEvent = async function () {
     return;
   }
 
+  if (!period) {
+    if (errorEl) errorEl.textContent = "Select a period.";
+    return;
+  }
+
   const saveBtn = document.getElementById("timeline-event-save-btn");
   if (saveBtn) saveBtn.disabled = true;
 
   try {
-    const payload = { title: title };
+    const payload = { title: title, timeline_period: period };
     if (era) payload.timeline_era = era;
 
     const updated = await UpdateRecord.saveEvent(selectedEventId, payload);
@@ -612,6 +653,7 @@ Events.onSaveEvent = async function () {
       if (events[i].id === selectedEventId) {
         events[i].title = updated.title;
         events[i].timeline_era = updated.timeline_era;
+        events[i].timeline_period = updated.timeline_period;
         break;
       }
     }

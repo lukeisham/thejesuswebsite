@@ -39,6 +39,7 @@
         <script defer src="../assets/js/admin-era-utils.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/update-record.js"></script>
+        <script defer src="../assets/js/admin-timeline-taxonomy.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script
             defer
@@ -206,9 +207,11 @@
                 </div>
 
                 <div class="admin-timeline-panel__field">
-                    <span class="admin-timeline-panel__info">
-                        Period: <span id="timeline-event-period-display"></span>
-                    </span>
+                    <label for="timeline-event-period-select">Period</label>
+                    <select
+                        id="timeline-event-period-select"
+                        class="admin-timeline-panel__select"
+                    ></select>
                 </div>
 
                 <div class="admin-timeline-panel__field">

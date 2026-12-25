@@ -1,33 +1,19 @@
 /**
  * Admin shared canvas-zoom module.
  *
- * Reusable zoom/pan module for admin diagram editors.  Same transform model
- * as the frontend timeline zoom and admin arbor canvas: translate(panX,panY)
- * scale(scale) with transform-origin: 0 0, drag deltas added directly to pan
- * (no scale division), two button controls (zoom-in/zoom-out, no reset).
+ * Zoom and pan for an admin diagram canvas: translate(panX,panY) scale(scale)
+ * with transform-origin: 0 0, drag deltas added directly to pan (no scale
+ * division). A button zoom keeps the middle of the view still along x and the
+ * top of the world still along y, as the public timeline does, so the reader
+ * keeps their place. admin-timeline/timeline-zoom.js is the caller.
  *
- * Admin arbor keeps its own separate zoom/pan implementation
- * (admin/assets/js/admin-arbor/arbor-canvas.js) as accepted duplication, not
- * pending consolidation -
- * any zoom/pan bug fixed here MUST also be checked against arbor-canvas.js,
- * and vice versa.
+ * Admin arbor has its own zoom and pan (admin-arbor/arbor-canvas.js). Check a
+ * zoom or pan fault found here there too, and the other way round.
  *
- * Drag-pan stability (timeline-p5-admin-drag-pan-stability.md):
- * - Pan values are rounded to a 0.5px grid in applyTransform() to kill the
- *   sub-pixel shimmer that browsers produce at fractional offsets while
- *   dragging.  Scale is deliberately left unrounded — rounding scale would
- *   corrupt the zoomIn/zoomOut clamp math, and button-driven zoom produces
- *   discrete scale jumps (not continuous sub-pixel streams like drag).
- *   Investigation confirmed: button-only zoom at step=1.25 across the full
- *   0.3→3.0 range (with pan at 0) produces no visible shimmer — the era-
- *   divider lines are counter-scaled via CSS calc() and the spine is outside
- *   the scaled world wrapper.  Only drag-pan's continuously-accumulating
- *   sub-pixel pan values needed the rounding fix.
- * - An optional `opts.panningClass` lets callers suppress the CSS transform
- *   transition during an active drag (so the canvas tracks the pointer
- *   immediately), while still animating button-driven zoom smoothly.
- *   The class is opt-in: callers that don't pass it behave exactly as before
- *   (JS-2).
+ * Pan is rounded to a 0.5px grid, because fractional offsets shimmer during a
+ * drag. Scale is not rounded, which would upset the clamp maths.
+ * `opts.panningClass` lets a caller turn off its CSS transition during a drag,
+ * so the canvas follows the pointer at once.
  *
  * @module admin-canvas-zoom
  */
@@ -49,7 +35,7 @@ window.AdminCanvasZoom = {};
    * @param {Function} [opts.onChange]       — called after every transform update
    * @param {string}   [opts.panningClass]   — CSS class added to worldEl while
    *   a drag-pan gesture is active; removed on pan end.  Opt-in — callers that
-   *   don't pass it behave exactly as before (JS-2).
+   *   don't pass it keep their CSS transition during a drag.
    * @returns {{ zoomIn: Function, zoomOut: Function, getScale: Function, getPan: Function }}
    */
   CanvasZoom.create = function (opts) {
@@ -88,14 +74,7 @@ window.AdminCanvasZoom = {};
     // ── Transform ──────────────────────────────────────────────────────────────
 
     /**
-     * Round a value to the nearest multiple of gridSize.
-     * Snaps pan values to a coarse pixel grid to kill the sub-pixel shimmer
-     * that browsers produce at fractional offsets while dragging.  The 0.5px
-     * grid is coarse enough to eliminate shimmer, fine enough to be visually
-     * imperceptible (< 0.25px worst-case offset).  Matches the frontend's
-     * timeline-zoom.js roundToGrid().
-     *
-     * Scale itself is deliberately NOT rounded — see module doc comment.
+     * Round a value to the nearest multiple of gridSize (see the header).
      *
      * @param {number} value
      * @param {number} [gridSize=0.5]
@@ -116,18 +95,22 @@ window.AdminCanvasZoom = {};
 
     // ── Zoom ───────────────────────────────────────────────────────────────────
 
-    function zoomIn() {
-      var newScale = Math.min(maxScale, scale * step);
+    /** Zoom to a new scale about the middle of the view (see the header). */
+    function zoomTo(newScale) {
       if (newScale === scale) return;
+      var width = (viewportEl && viewportEl.clientWidth) || 0;
+      var middle = width / 2 - (worldEl.offsetLeft || 0);
+      panX = middle - (middle - panX) * (newScale / scale);
       scale = newScale;
       applyTransform();
     }
 
+    function zoomIn() {
+      zoomTo(Math.min(maxScale, scale * step));
+    }
+
     function zoomOut() {
-      var newScale = Math.max(minScale, scale / step);
-      if (newScale === scale) return;
-      scale = newScale;
-      applyTransform();
+      zoomTo(Math.max(minScale, scale / step));
     }
 
     // ── Pan ────────────────────────────────────────────────────────────────────

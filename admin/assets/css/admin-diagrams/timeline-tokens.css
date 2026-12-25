@@ -29,6 +29,7 @@
 
     /* Accent */
     --accent: #5c4033;
+    --accent-gold: #b8976a;
 
     /* Text */
     --text-primary: #2c2522;
@@ -43,6 +44,11 @@
     /* Radii */
     --radius-round: 50%;
     --radius-sm: 4px;
+    --radius-lg: 16px;
+    --text-small: 0.875rem;
+
+    /* Height of the Parables box. Equal on both pages (guide row 14). */
+    --timeline-parables-height: 60px;
 
     /* Era heading band above the dots (timeline-era-headings.css). The band
        holds three heading lanes and the era bar; ERA_BAND_LANES in

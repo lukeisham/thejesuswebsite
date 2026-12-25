@@ -4,9 +4,10 @@
  *
  * Publishes the timeline modules of frontend/assets/js/ — cluster-density,
  * manual-placement, period-layout, timeline-offsets,
- * timeline-era-heading-placement, timeline-period-captions and utils/format —
+ * timeline-era-heading-placement, timeline-period-captions, timeline-parables
+ * and utils/format —
  * as the `window.Admin*` globals that the classic admin scripts read:
- * timeline-events.js, timeline-axis.js (period layout), timeline-node-drag.js
+ * timeline-events.js, timeline-axis.js (period layout, Parables box), timeline-node-drag.js
  * (offsets, density), timeline-node-bounds.js (offsets) and
  * timeline-tooltip.js (verse format). The public renderer imports the same
  * modules, so a node dropped in the editor shows at the same spot on the
@@ -23,6 +24,7 @@ import { computePeriodLayout, periodCentre } from "/assets/js/cluster-logic/peri
 import { offsetXToPixels, pixelsToOffsetX, offsetYToPixels, pixelsToOffsetY, boxPixelsToCrossAxisPixels, crossAxisToTopPercent, topPercentToCrossAxis, clampToPeriod, clampDragOffsetX, clampOffsetY } from "/assets/js/cluster-logic/timeline-offsets.js";
 import { computeEraBandLayout } from "/assets/js/timeline/timeline-era-heading-placement.js";
 import { computePeriodCaptionLayout, PERIOD_LABELS } from "/assets/js/timeline/timeline-period-captions.js";
+import { computeParablesBox } from "/assets/js/timeline/timeline-parables.js";
 import { formatVerse } from "/assets/js/utils/format.js";
 
 window.AdminTimelineClusterDensity = {
@@ -53,5 +55,7 @@ window.AdminTimelineOffsets = {
 window.AdminTimelineEraHeadingPlacement = { computeEraBandLayout };
 
 window.AdminTimelinePeriodCaptions = { computePeriodCaptionLayout, PERIOD_LABELS };
+
+window.AdminTimelineParables = { computeParablesBox };
 
 window.AdminTimelineText = { formatVerse };

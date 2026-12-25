@@ -1,7 +1,7 @@
 /**
  * Admin timeline axis module.
  *
- * Renders the horizontal axis line and the era divider lines for the timeline
+ * Renders the horizontal axis line, the era divider lines and the Parables box for the timeline
  * editor, in world coordinates, and holds the period layout that every other
  * editor script reads (`getPeriodLayout`). timeline-events.js builds the layout
  * from the loaded records and passes it to `renderAxis`. The axis is `CANVAS_HEIGHT_PX` tall, the height of the public
@@ -18,8 +18,9 @@
  * timeline-events.js and timeline-node-drag.js; timeline-transform.js and
  * timeline-zoom.js read the layout for era jumps and pan limits. `eraStartX` must match the public
  * `layoutEraMarkersHorizontal` (setup/ARCHITECTURE/timeline.md, row 7).
- * Reads `AdminTimelineGeometry` and `AdminTimelinePeriodLayout`
- * (cluster-logic-bridge/timeline-bridge.js), which both load first.
+ * Reads `AdminTimelineGeometry`, and `AdminTimelinePeriodLayout` and
+ * `AdminTimelineParables` from cluster-logic-bridge/timeline-bridge.js. All
+ * load first.
  *
  * The maths functions are DOM-free so tests can check round-trip stability and
  * era-boundary mapping (admin/tests/admin-timeline.test.js).
@@ -224,4 +225,27 @@ Axis.renderAxis = function (layout) {
   axisLine.style.width = totalWidth + "px";
   axisLine.style.top = CANVAS_HEIGHT_PX / 2 + "px";
   axisContainer.appendChild(axisLine);
+
+  renderParablesBox();
 };
+
+/**
+ * Draw the public page's "Parables" box, so an admin who drags a parable dot
+ * sees its edges (guide row 24). Its place along the axis comes from
+ * timeline-parables.js; its top edge and height are in timeline-canvas.css.
+ *
+ * @returns {void}
+ */
+function renderParablesBox() {
+  if (!window.AdminTimelineParables) {
+    console.warn("AdminTimelineAxis: window.AdminTimelineParables is missing. The Parables box is not drawn.");
+    return;
+  }
+  const extent = window.AdminTimelineParables.computeParablesBox(PERIOD_ORDER, Axis.getPeriodLayout());
+  const box = document.createElement("div");
+  box.className = "admin-timeline-parables";
+  box.textContent = "Parables";
+  box.style.left = extent.left + "px";
+  box.style.width = extent.width + "px";
+  axisContainer.appendChild(box);
+}

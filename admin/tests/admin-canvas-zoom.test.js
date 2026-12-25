@@ -366,3 +366,24 @@ describe("AdminCanvasZoom — panningClass add/remove", () => {
     assert.strictEqual(classCalls, 0, "no classList calls when panningClass is omitted");
   });
 });
+
+describe("AdminCanvasZoom — button zoom keeps the middle of the view", () => {
+  test("the world point in the middle stays there through zoom in and out", () => {
+    const sandbox = createSandbox({ style: {} }, {
+      clientWidth: 1000,
+      style: {},
+      addEventListener: function () {},
+      removeEventListener: function () {},
+    });
+    sandbox.api.setPan(-3000, 0);
+    const middleInWorld = () => (500 - sandbox.api.getPan().x) / sandbox.api.getScale();
+
+    sandbox.api.zoomIn();
+    sandbox.api.zoomIn();
+    assert.strictEqual(middleInWorld(), 3500);
+
+    sandbox.api.zoomOut();
+    assert.strictEqual(middleInWorld(), 3500);
+    assert.strictEqual(sandbox.api.getPan().y, 0);
+  });
+});
