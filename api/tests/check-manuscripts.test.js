@@ -36,6 +36,20 @@ function addLink(id, url = `https://example.com/${id}`) {
   db.prepare("INSERT INTO identifier_links (identifier_id, label, url) VALUES (?, 'Webpage', ?)").run(id, url);
 }
 
+function identifierNode(identifierId) {
+  return { type: "identifier", identifierId };
+}
+
+function documentWith(content) {
+  return JSON.stringify({ version: 1, blocks: [{ type: "paragraph", content }] });
+}
+
+function insertEvidence(slug, description) {
+  return db
+    .prepare("INSERT INTO evidence (title, slug, description) VALUES ('E', ?, ?)")
+    .run(slug, description).lastInsertRowid;
+}
+
 function snapshot() {
   return JSON.stringify({
     identifiers: db.prepare("SELECT * FROM identifiers ORDER BY id").all(),
@@ -81,10 +95,10 @@ describe("check-manuscripts audit", () => {
     assert.equal(report.manualRows.published, 1);
     assert.equal(report.manualRows.subheadings, 1);
     assert.equal(report.manualRows.holdingPen, 1);
-    assert.deepStrictEqual(report.tokens.unresolved, [
+    assert.deepStrictEqual(report.citations.unresolved, [
       { source: "evidence", item_id: evidenceId, identifier_id: 999999, occurrences: 1 },
     ]);
-    assert.deepStrictEqual(report.tokens.unlinked, [
+    assert.deepStrictEqual(report.citations.unlinked, [
       { source: "evidence", item_id: evidenceId, identifier_id: draft, occurrences: 1 },
     ]);
     assert.deepStrictEqual(report.duplicates, [
@@ -105,6 +119,65 @@ describe("check-manuscripts audit", () => {
     db.prepare("INSERT INTO evidence (title, slug, description) VALUES ('E', 'n', ?)").run(JSON.stringify(body));
 
     assert.equal(auditManuscripts(db).manuscripts.mentioned, 1);
+  });
+
+  test("an unresolved identifier node is reported", () => {
+    const body = documentWith([identifierNode(999998)]);
+    const evidenceId = insertEvidence("nodeMissing", body);
+
+    const { citations } = auditManuscripts(db);
+    assert.deepStrictEqual(citations.unresolved, [
+      { source: "evidence", item_id: evidenceId, identifier_id: 999998, occurrences: 1 },
+    ]);
+    assert.deepStrictEqual(citations.unlinked, []);
+    assert.equal(run(["--check"], db, () => {}), 1);
+  });
+
+  test("an unlinked identifier node is reported", () => {
+    const id = manuscript({ technical: "NodeU 1" });
+    addLink(id);
+    const evidenceId = insertEvidence("nodeUnlinked", documentWith([identifierNode(id)]));
+
+    const { citations } = auditManuscripts(db);
+    assert.deepStrictEqual(citations.unresolved, []);
+    assert.deepStrictEqual(citations.unlinked, [
+      { source: "evidence", item_id: evidenceId, identifier_id: id, occurrences: 1 },
+    ]);
+    assert.equal(run(["--check"], db, () => {}), 1);
+  });
+
+  test("a linked identifier node passes", () => {
+    const id = manuscript({ technical: "NodeL 1" });
+    addLink(id);
+    const evidenceId = insertEvidence("nodeLinked", documentWith([identifierNode(id)]));
+    db.prepare("INSERT INTO evidence_identifiers (evidence_id, identifier_id) VALUES (?, ?)").run(evidenceId, id);
+
+    const { citations } = auditManuscripts(db);
+    assert.deepStrictEqual(citations.unresolved, []);
+    assert.deepStrictEqual(citations.unlinked, []);
+    assert.equal(run(["--check"], db, () => {}), 0);
+  });
+
+  test("a token and a node for one unlinked pair count as one entry", () => {
+    const id = manuscript({ technical: "Pair 1" });
+    addLink(id);
+    const body = documentWith([identifierNode(id), { type: "text", text: ` [id:${id}]` }]);
+    const evidenceId = insertEvidence("pair", body);
+
+    const { citations } = auditManuscripts(db);
+    assert.deepStrictEqual(citations.unlinked, [
+      { source: "evidence", item_id: evidenceId, identifier_id: id, occurrences: 2 },
+    ]);
+  });
+
+  test("an MLA node and a body that is not a document are ignored", () => {
+    const mla = documentWith([{ type: "mla", sourceId: 424243 }]);
+    insertEvidence("mlaOnly", mla);
+    insertEvidence("notDocument", `{"identifierId": 424244, "blocks": "broken"}`);
+
+    const { citations } = auditManuscripts(db);
+    assert.deepStrictEqual(citations.unresolved, []);
+    assert.deepStrictEqual(citations.unlinked, []);
   });
 
   test("audit and check leave every row unchanged", () => {

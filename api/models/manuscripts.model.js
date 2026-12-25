@@ -28,13 +28,20 @@ const BODY_SOURCES = [
 
 const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);
 
-// Citations of identifiers.id across the seven body columns, in both forms a
-// body holds: an identifier node in the rich-text document (the shape in
-// api/lib/rich-text-document.js) and an [id:N] text token. Each occurrence
-// counts, which a junction row cannot: Never mentioned means never cited, not
-// unlinked. api/scripts/check-manuscripts.js counts with this same SQL.
-// json_valid() keeps one body that is not a document from failing the query.
-const MENTION_COUNT = `(${BODY_SOURCES.map(({ table, column }) => {
+// Body columns that can cite an identifier but have no junction table, so they
+// count mentions only. Kept out of BODY_SOURCES: a source there needs a
+// junction, and that would inflate LINKED_COUNT and PUBLISHED_CITATION_COUNT.
+const MENTION_ONLY_SOURCES = [
+  { table: "challenges", column: "challenge_summary" },
+];
+
+// Citations of identifiers.id across every body column that can hold one, in
+// both forms a body holds: an identifier node in the rich-text document (the
+// shape in api/lib/rich-text-document.js) and an [id:N] text token. Each
+// occurrence counts, which a junction row cannot: Never mentioned means never
+// cited, not unlinked. api/scripts/check-manuscripts.js counts with this same
+// SQL. json_valid() keeps one body that is not a document from failing the query.
+const MENTION_COUNT = `(${[...BODY_SOURCES, ...MENTION_ONLY_SOURCES].map(({ table, column }) => {
   const token = "'[id:' || identifiers.id || ']'";
   return `(SELECT COALESCE(SUM((LENGTH(${column}) - LENGTH(REPLACE(${column}, ${token}, ''))) / LENGTH(${token})), 0) FROM ${table} WHERE ${column} IS NOT NULL)
     + (SELECT COUNT(*) FROM ${table} t, json_tree(CASE WHEN json_valid(t.${column}) THEN t.${column} ELSE '{}' END) node
@@ -84,8 +91,9 @@ db.function("names_manuscript", { deterministic: true }, (body, common, technica
 
 // The public "times cited" figure: published records that attach the
 // manuscript or name it in their text, each counted once. Attachment reads the
-// junctions, not MENTION_COUNT, because a save refuses a citation without a
-// junction row. instr() spares the regular expression on bodies without the name.
+// junctions, not MENTION_COUNT: a citation can be saved with no junction row
+// (api/lib/rich-text-document.js does not refuse it), so a citation alone does
+// not attach a record. instr() spares the regular expression on bodies without the name.
 const PUBLISHED_CITATION_COUNT = `(${BODY_SOURCES.map(
   ({ table, column, junction, sourceColumn }) =>
     `(SELECT COUNT(*) FROM ${table} t WHERE t.published_draft = 1 AND (

@@ -23,6 +23,7 @@ function clearAll() {
   testDb.exec(
     "DELETE FROM evidence_identifiers; DELETE FROM blog_post_identifiers;" +
       "DELETE FROM evidence; DELETE FROM blog_posts; DELETE FROM identifier_links;" +
+      "DELETE FROM challenge_identifiers; DELETE FROM challenges;" +
       "DELETE FROM identifiers",
   );
 }
@@ -185,6 +186,36 @@ describe("manuscripts model: admin list, counts and filters", () => {
 
     assert.equal(manuscriptsModel.getCounts(cited.id).mention_count, 3);
     assert.equal(manuscriptsModel.getAdminManuscripts({ filter: "never-mentioned" }).total, 0);
+  });
+
+  test("a challenge summary citation counts as a mention but not as a link", () => {
+    const cited = seed({ common_name: "Cited", technical_name: "C1", published: true });
+    const node = { type: "identifier", identifierId: cited.id };
+    const summary = JSON.stringify({
+      version: 1,
+      blocks: [{ type: "paragraph", content: [node, { type: "text", text: `and [id:${cited.id}]` }] }],
+    });
+    testDb
+      .prepare("INSERT INTO challenges (slug, challenge_title, challenge_summary, published_draft) VALUES ('c', 'C', ?, 1)")
+      .run(summary);
+
+    assert.equal(manuscriptsModel.getCounts(cited.id).mention_count, 2);
+    assert.equal(manuscriptsModel.getCounts(cited.id).linked_count, 0);
+    assert.equal(manuscriptsModel.getAdminManuscripts({ filter: "never-mentioned" }).total, 0);
+    assert.equal(manuscriptsModel.getPublishedManuscripts({ minCitations: 1 }).total, 0);
+  });
+
+  test("a challenge summary citation and its junction row count once as a link", () => {
+    const cited = seed({ common_name: "Cited", technical_name: "C1" });
+    const challengeId = testDb
+      .prepare("INSERT INTO challenges (slug, challenge_title, challenge_summary, published_draft) VALUES ('c', 'C', ?, 1)")
+      .run(JSON.stringify({ version: 1, blocks: [{ type: "paragraph", content: [{ type: "identifier", identifierId: cited.id }] }] }))
+      .lastInsertRowid;
+    testDb.prepare("INSERT INTO challenge_identifiers (challenge_id, identifier_id) VALUES (?, ?)").run(challengeId, cited.id);
+
+    const counts = manuscriptsModel.getCounts(cited.id);
+    assert.equal(counts.mention_count, 1);
+    assert.equal(counts.linked_count, 1);
   });
 
   test("no-webpage and missing-location filters", () => {

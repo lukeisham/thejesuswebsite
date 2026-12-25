@@ -2,14 +2,16 @@
 // check-manuscripts.js — audit and lint the manuscript registry.
 //
 // --audit reports: manuscript counts (published/draft, mentioned/never
-// mentioned), manual list_key='manuscripts' rows, [id:N] tokens that
-// resolve to nothing or to an identifier not linked to that item,
+// mentioned), manual list_key='manuscripts' rows, identifier citations
+// that resolve to nothing or to an identifier not linked to that item,
 // duplicate normalised technical names, manuscripts missing a date,
 // location or webpage, legacy external_url values the registry did not
 // import as links, and stored duplicate keys that differ from the full
-// normalisation. --check is the linter: it fails on unresolved or
-// unlinked tokens, duplicate technical names and any published manual
-// manuscripts row; missing fields are warnings only.
+// normalisation. A citation is an [id:N] token or an identifier node in a
+// rich-text body; both forms count together per item and identifier.
+// --check is the linter: it fails on unresolved or unlinked citations,
+// duplicate technical names and any published manual manuscripts row;
+// missing fields are warnings only.
 //
 // Both modes only read.
 //
@@ -21,33 +23,50 @@ const {
   MENTION_COUNT,
   normalizeTechnicalName,
 } = require("../models/manuscripts.model");
+// The save path's validator. A body that fails it is check-rich-text.js's to
+// report, so the node check skips it here.
+const { validateDocument, findBrokenAtomics } = require("../lib/rich-text-document");
 
 const TOKEN = /\[id:(\d+)\]/g;
 const LOCATION_FORMAT = /^\(.+\)$/;
 
-function tokenIssues(db, identifierIds) {
+// A cheap prefilter for both citation forms, so most bodies are never parsed.
+const CITATION_CANDIDATE = (column) =>
+  `${column} LIKE '%[id:%' OR ${column} LIKE '%"identifierId"%'`;
+
+// Identifier nodes in a document that the item does not link. findBrokenAtomics
+// returns every node of an id the item does not link, so the caller can count
+// them with the tokens of the same id.
+function unlinkedIdentifierNodes(body, linkedIds) {
+  if (!validateDocument(body).ok) return [];
+  return findBrokenAtomics(body, { identifierIds: linkedIds }).filter(
+    (node) => node.type === "identifier",
+  );
+}
+
+function citationIssues(db, identifierIds) {
   const unresolved = [];
   const unlinked = [];
   for (const { table, column, junction, sourceColumn } of BODY_SOURCES) {
-    const linked = new Set(
-      db
-        .prepare(`SELECT ${sourceColumn} AS source_id, identifier_id FROM ${junction}`)
-        .all()
-        .map((row) => `${row.source_id}:${row.identifier_id}`),
-    );
+    const linkedByItem = new Map();
+    for (const row of db.prepare(`SELECT ${sourceColumn} AS source_id, identifier_id FROM ${junction}`).all()) {
+      if (!linkedByItem.has(row.source_id)) linkedByItem.set(row.source_id, new Set());
+      linkedByItem.get(row.source_id).add(row.identifier_id);
+    }
     const rows = db
-      .prepare(`SELECT id, ${column} AS body FROM ${table} WHERE ${column} LIKE '%[id:%'`)
+      .prepare(`SELECT id, ${column} AS body FROM ${table} WHERE ${CITATION_CANDIDATE(column)}`)
       .all();
     for (const row of rows) {
-      const seen = new Map();
-      for (const match of row.body.matchAll(TOKEN)) {
-        const id = Number(match[1]);
-        seen.set(id, (seen.get(id) ?? 0) + 1);
-      }
-      for (const [identifierId, occurrences] of seen) {
-        const issue = { source: table, item_id: row.id, identifier_id: identifierId, occurrences };
-        if (!identifierIds.has(identifierId)) unresolved.push(issue);
-        else if (!linked.has(`${row.id}:${identifierId}`)) unlinked.push(issue);
+      const linkedIds = linkedByItem.get(row.id) ?? new Set();
+      const occurrences = new Map();
+      const count = (id) => occurrences.set(id, (occurrences.get(id) ?? 0) + 1);
+      for (const match of row.body.matchAll(TOKEN)) count(Number(match[1]));
+      for (const node of unlinkedIdentifierNodes(row.body, linkedIds)) count(node.id);
+      for (const [identifierId, total] of occurrences) {
+        if (linkedIds.has(identifierId)) continue;
+        const issue = { source: table, item_id: row.id, identifier_id: identifierId, occurrences: total };
+        if (identifierIds.has(identifierId)) unlinked.push(issue);
+        else unresolved.push(issue);
       }
     }
   }
@@ -134,7 +153,7 @@ function auditManuscripts(db) {
       evidenceLinked: manualRows.filter((r) => r.evidence_id !== null).length,
       publishedIds: manualRows.filter((r) => r.published_draft === 1).map((r) => r.id),
     },
-    tokens: tokenIssues(db, identifierIds),
+    citations: citationIssues(db, identifierIds),
     duplicates: duplicateTechnicalNames(manuscripts),
     missing: {
       date: missing(manuscripts, (m) => m.manuscript_date_start_year === null),
@@ -167,11 +186,11 @@ function auditManuscripts(db) {
  */
 function checkReport(report) {
   const failures = [];
-  if (report.tokens.unresolved.length > 0) {
-    failures.push(`${report.tokens.unresolved.length} unresolved [id:N] token(s)`);
+  if (report.citations.unresolved.length > 0) {
+    failures.push(`${report.citations.unresolved.length} unresolved identifier citation(s)`);
   }
-  if (report.tokens.unlinked.length > 0) {
-    failures.push(`${report.tokens.unlinked.length} unlinked [id:N] token(s)`);
+  if (report.citations.unlinked.length > 0) {
+    failures.push(`${report.citations.unlinked.length} unlinked identifier citation(s)`);
   }
   if (report.duplicates.length > 0) {
     failures.push(`${report.duplicates.length} duplicate technical name(s)`);
@@ -206,12 +225,12 @@ function formatReport(report) {
     `Manual manuscripts rows: ${manual.total} (${manual.published} published, ` +
       `${manual.draft} draft, ${manual.subheadings} subheading(s), ` +
       `${manual.holdingPen} in the holding pen, ${manual.evidenceLinked} evidence-linked)`,
-    `Unresolved [id:N] tokens: ${report.tokens.unresolved.length}`,
-    ...report.tokens.unresolved.map(
+    `Unresolved identifier citations: ${report.citations.unresolved.length}`,
+    ...report.citations.unresolved.map(
       (t) => `  ${t.source} ${t.item_id} cites missing identifier ${t.identifier_id} x${t.occurrences}`,
     ),
-    `Unlinked [id:N] tokens: ${report.tokens.unlinked.length}`,
-    ...report.tokens.unlinked.map(
+    `Unlinked identifier citations: ${report.citations.unlinked.length}`,
+    ...report.citations.unlinked.map(
       (t) => `  ${t.source} ${t.item_id} cites unlinked identifier ${t.identifier_id} x${t.occurrences}`,
     ),
     `Duplicate technical names: ${report.duplicates.length}`,
