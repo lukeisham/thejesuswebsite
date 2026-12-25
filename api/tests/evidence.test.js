@@ -27,7 +27,7 @@ const evidenceModel = require("../models/evidence.model");
 function seedMlaSource() {
   return db
     .prepare(
-      "INSERT INTO mla_sources (mla_book_title, published_draft) VALUES ('Test Book', 1)",
+      "INSERT INTO mla_sources (mla_book_title) VALUES ('Test Book')",
     )
     .run().lastInsertRowid;
 }
@@ -266,7 +266,7 @@ describe("evidence: updateComposite", () => {
     const mla1 = seedMlaSource();
     const mla2 = db
       .prepare(
-        "INSERT INTO mla_sources (mla_book_title, published_draft) VALUES ('Book 2', 1)",
+        "INSERT INTO mla_sources (mla_book_title) VALUES ('Book 2')",
       )
       .run().lastInsertRowid;
 

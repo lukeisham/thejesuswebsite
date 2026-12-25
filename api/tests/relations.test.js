@@ -74,7 +74,7 @@ function seedMlaSource() {
   mlaCounter++;
   return db
     .prepare(
-      "INSERT INTO mla_sources (mla_book_title, published_draft) VALUES (?, 1)",
+      "INSERT INTO mla_sources (mla_book_title) VALUES (?)",
     )
     .run("Book " + mlaCounter).lastInsertRowid;
 }

@@ -299,8 +299,7 @@ CREATE TABLE mla_sources (
     mla_journal_volume TEXT,
     mla_journal_issue TEXT,
     mla_journal_date TEXT,
-    mla_journal_page_reference TEXT,
-    published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1))
+    mla_journal_page_reference TEXT
 );
 
 CREATE TABLE news_articles (

@@ -33,7 +33,7 @@ const blogPostModel = require("../models/blog-post.model");
 function seedMlaSource(overrides = {}) {
   return db
     .prepare(
-      "INSERT INTO mla_sources (mla_book_title, mla_book_author, mla_book_date, published_draft) VALUES (?, ?, ?, 1)",
+      "INSERT INTO mla_sources (mla_book_title, mla_book_author, mla_book_date) VALUES (?, ?, ?)",
     )
     .run(
       overrides.mla_book_title || "Test Book",
@@ -395,7 +395,7 @@ describe("resolved arrays: multiple items and ordering", () => {
     assert.equal(source.mla_book_title, "Full Book");
     assert.equal(source.mla_book_author, "Full Author");
     assert.equal(source.mla_book_date, "2023");
-    assert.equal(source.published_draft, 1);
+    assert.equal(Object.hasOwn(source, "published_draft"), false);
   });
 
   test("resolved rows contain all identifiers columns", () => {

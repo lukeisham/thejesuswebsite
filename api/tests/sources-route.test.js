@@ -230,7 +230,7 @@ describe("POST and PUT /sources with a value that is not text", () => {
 });
 
 describe("published_draft on a source", () => {
-  test("is ignored, because a source has no publish state", async () => {
+  test("is ignored and not returned, because a source has no publish state", async () => {
     const result = await request(createApp(), {
       method: "POST",
       path: "/sources",
@@ -238,7 +238,7 @@ describe("published_draft on a source", () => {
       headers: { cookie: authCookie() },
     });
     assert.equal(result.status, 201);
-    assert.equal(result.body.published_draft, 0);
+    assert.equal(Object.hasOwn(result.body, "published_draft"), false);
   });
 });
 
