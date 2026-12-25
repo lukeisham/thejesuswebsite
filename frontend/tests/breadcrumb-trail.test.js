@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ancestorsFor } from "../assets/js/breadcrumb-trail.js";
+import { ancestorsFor, keepTrailInNewTab } from "../assets/js/breadcrumb-trail.js";
 
 const origin = "https://example.test";
 const home = { label: "Home", href: "/" };
@@ -47,4 +47,13 @@ test("a long path keeps Home and the latest pages", () => {
   assert.equal(result.length, 6);
   assert.deepEqual(result[0], home);
   assert.equal(result.at(-1).label, "An essay");
+});
+
+test("only a new-tab link of this site is let keep the trail", () => {
+  const own = { target: "_blank", origin, rel: "noopener noreferrer" };
+  const other = { target: "_blank", origin: "https://other.test", rel: "noopener noreferrer" };
+  keepTrailInNewTab(own, origin);
+  keepTrailInNewTab(other, origin);
+  assert.equal(own.rel, "opener");
+  assert.equal(other.rel, "noopener noreferrer");
 });

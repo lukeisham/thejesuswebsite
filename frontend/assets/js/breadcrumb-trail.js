@@ -43,6 +43,19 @@ export function ancestorsFor({ pathname, origin, referrer, navigation, fromMenu,
   return [ancestors[0], ...ancestors.slice(1 - MAX_ANCESTORS)];
 }
 
+/**
+ * Let a new tab of this site start with this tab's session storage, which holds
+ * the trails, and with a referrer. A browser gives neither to a `_blank` link
+ * unless it has `rel="opener"`. Links to other sites are left alone.
+ *
+ * @param {{target: string, origin: string, rel: string}} link - An anchor.
+ * @param {string} origin - Origin of this page.
+ * @returns {void}
+ */
+export function keepTrailInNewTab(link, origin) {
+  if (link.target === "_blank" && link.origin === origin) link.rel = "opener";
+}
+
 function readTrails() {
   try {
     return JSON.parse(sessionStorage.getItem(TRAILS_KEY)) ?? {};
@@ -90,10 +103,15 @@ function separatorNode() {
  * @returns {void}
  */
 export function initBreadcrumbTrail() {
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest?.(".sidebar a[href], footer a[href]");
-    if (link) writeStorage(MENU_KEY, link.pathname);
-  });
+  const onClick = (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link) return;
+    keepTrailInNewTab(link, window.location.origin);
+    if (link.closest(".sidebar, footer")) writeStorage(MENU_KEY, link.pathname);
+  };
+  // auxclick is the middle button, which also opens a tab.
+  document.addEventListener("click", onClick);
+  document.addEventListener("auxclick", onClick);
 
   const fromMenu = takeMenuTarget() === window.location.pathname;
   const nav = document.querySelector(".breadcrumbs");
