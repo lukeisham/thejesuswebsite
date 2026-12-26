@@ -21,7 +21,7 @@
 }
 
 /* -------------------------------------------------------------------------
-   Sentence Search (People, Parables and Sermons & Sayings lists)
+   Sentence Search (each list that resources.js renders)
    ------------------------------------------------------------------------- */
 
 .sentence-search {
@@ -31,13 +31,27 @@
   line-height: 2.5;
 }
 
-.sentence-search__select {
+.sentence-search__select,
+.sentence-search__input {
   font: inherit;
   color: var(--text-primary);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--border-strong);
+}
+
+.sentence-search__select {
   cursor: pointer;
+}
+
+.sentence-search__select[name="author"] {
+  max-inline-size: 12em;
+  text-overflow: ellipsis;
+}
+
+.sentence-search__input {
+  inline-size: 10em;
+  max-inline-size: 100%;
 }
 
 /* -------------------------------------------------------------------------

@@ -1,0 +1,138 @@
+/**
+ * The sentence search for the lists that have no sentence of their own.
+ * resources.js mounts it and redraws the list with the rows it returns. It
+ * filters the rows already in memory, so a search makes no request.
+ *
+ * A choice is offered only where the rows hold its data, so an empty list, or
+ * one with no verses, still has a word to search by.
+ *
+ * @module list-search
+ */
+
+import { bookOf, booksIn, buildSelect } from "./people-search.js";
+
+// author and date_from come with the two witness lists only
+// (api/models/resource.model.js).
+const WORD_FIELDS = ["resource_title", "resource_description", "witness_code", "author"];
+
+/** The lists this module serves, and the noun each sentence uses. */
+export const LIST_NOUNS = {
+  objects: "objects",
+  "spiritual-entities": "spiritual entities",
+  "ot-verses": "Old Testament verses",
+  "ot-predictions": "predictions",
+  "internal-witnesses": "internal witnesses",
+  "external-witnesses": "external witnesses",
+  "world-events": "world events",
+  miracles: "miracles",
+  events: "events",
+  apologetics: "apologetics",
+  sources: "sources",
+};
+
+/**
+ * @param {number|null|undefined} year - Signed, negative for BC.
+ * @returns {number} The signed century, so -1 is the 1st century BC; 0 when undated.
+ */
+export function centuryOf(year) {
+  if (!year) return 0;
+  return Math.sign(year) * Math.ceil(Math.abs(year) / 100);
+}
+
+/**
+ * @param {number} century - As centuryOf returns it, and not 0.
+ * @returns {string} For example "the 2nd century".
+ */
+export function centuryLabel(century) {
+  const number = Math.abs(century);
+  const suffix = [11, 12, 13].includes(number % 100) ? "th" : (["th", "st", "nd", "rd"][number % 10] ?? "th");
+  return `the ${number}${suffix} century${century < 0 ? " BC" : ""}`;
+}
+
+/**
+ * Subheadings are kept, because resources.js drops any with no row under it.
+ *
+ * @param {object[]} rows
+ * @param {{word?: string, book?: string, fulfilled?: string, century?: string, author?: string}} choice
+ *   An empty value means no limit.
+ * @returns {object[]}
+ */
+export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", author = "" }) {
+  const needle = word.trim().toLowerCase();
+  return rows.filter(
+    (row) =>
+      row.item_type === "subheading" ||
+      ((!book || bookOf(row.primary_verse) === book) &&
+        (!fulfilled || bookOf(row.secondary_verse) === fulfilled) &&
+        (!century || centuryOf(row.date_from) === Number(century)) &&
+        (!author || row.author === author) &&
+        (!needle || WORD_FIELDS.some((field) => row[field]?.toLowerCase().includes(needle)))),
+  );
+}
+
+const bookSelect = (name, label, any, books) =>
+  buildSelect(name, label, [["", any], ...books.map((book) => [book, book])]);
+
+// The sentence's clauses between its opening and the word box.
+function clausesFor(listKey, rows) {
+  const clauses = [];
+  const books = booksIn(rows);
+
+  if (listKey === "ot-predictions") {
+    const fulfilments = booksIn(rows, ["secondary_verse"]);
+    if (books.length) clauses.push(" made in ", bookSelect("book", "Book of the prediction", "any book", books));
+    if (fulfilments.length) {
+      clauses.push(" and fulfilled in ", bookSelect("fulfilled", "Book of the fulfilment", "any book", fulfilments));
+    }
+    return clauses;
+  }
+
+  if (books.length) {
+    clauses.push(" from ", bookSelect("book", "Book of the Bible", "any book of the Bible", books));
+  }
+
+  const centuries = [...new Set(rows.map((row) => centuryOf(row.date_from)).filter(Boolean))].sort((a, b) => a - b);
+  if (centuries.length) {
+    clauses.push(" from ", buildSelect("century", "Century", [
+      ["", "any century"],
+      ...centuries.map((century) => [String(century), centuryLabel(century)]),
+    ]));
+  }
+
+  const authors = [...new Set(rows.map((row) => row.author).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (authors.length) {
+    clauses.push(" by ", buildSelect("author", "Author", [["", "any author"], ...authors.map((name) => [name, name])]));
+  }
+
+  return clauses;
+}
+
+/**
+ * @param {string} listKey - A key of LIST_NOUNS.
+ * @param {object[]} rows - Every row of that list.
+ * @param {(matches: object[]) => void} onChange - Called after each choice and keystroke.
+ * @returns {HTMLFormElement} The sentence, ready to be placed on the page.
+ */
+export function createListSearch(listKey, rows, onChange) {
+  const noun = LIST_NOUNS[listKey];
+  const form = document.createElement("form");
+  form.className = "sentence-search";
+  form.setAttribute("role", "search");
+  form.setAttribute("aria-label", `Search ${noun}`);
+
+  const word = document.createElement("input");
+  word.type = "search";
+  word.name = "word";
+  word.className = "sentence-search__input";
+  word.placeholder = "any word";
+  word.setAttribute("aria-label", "Word to search for");
+
+  form.append(`Show ${noun}`, ...clausesFor(listKey, rows), " mentioning ", word, ".");
+
+  form.addEventListener("input", () => {
+    onChange(filterList(rows, Object.fromEntries(new FormData(form))));
+  });
+  // Enter in the only text box would otherwise submit the form and reload.
+  form.addEventListener("submit", (event) => event.preventDefault());
+  return form;
+}

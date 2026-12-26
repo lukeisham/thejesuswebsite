@@ -1,0 +1,29 @@
+// Smoke tests for assets/js/list-search.js.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { filterList, centuryOf, centuryLabel } from "../assets/js/list-search.js";
+
+const rows = [
+  { resource_title: "One", primary_verse: "Isaiah 7:14", secondary_verse: "Matthew 1:23", date_from: -50, author: "Ann" },
+  { resource_title: "Two", resource_description: "A lamp", primary_verse: "Micah 5:2", secondary_verse: "Luke 2:4", date_from: 120 },
+];
+const titles = (choice) => filterList(rows, choice).map((row) => row.resource_title);
+
+test("each choice narrows the list, and they apply together", () => {
+  assert.deepEqual(titles({ book: "Isaiah", fulfilled: "Matthew" }), ["One"]);
+  assert.deepEqual(titles({ word: " LAMP " }), ["Two"]);
+  assert.deepEqual(titles({ century: "-1", author: "Ann" }), ["One"]);
+});
+
+test("no choice means every row, and a clash means none", () => {
+  assert.deepEqual(titles({}), ["One", "Two"]);
+  assert.deepEqual(titles({ book: "Isaiah", word: "lamp" }), []);
+});
+
+test("centuries count BC backwards and leave undated rows out", () => {
+  assert.equal(centuryOf(-50), -1);
+  assert.equal(centuryOf(101), 2);
+  assert.equal(centuryOf(null), 0);
+  assert.equal(centuryLabel(-1), "the 1st century BC");
+  assert.equal(centuryLabel(2), "the 2nd century");
+});

@@ -20,6 +20,7 @@ import { delegate } from "./utils/dom.js";
 import { createPeopleSearch } from "./people-search.js";
 import { createParablesSearch } from "./parables-search.js";
 import { createSermonsSearch } from "./sermons-search.js";
+import { createListSearch, LIST_NOUNS } from "./list-search.js";
 
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
@@ -59,13 +60,19 @@ const LIST_KEY_LABELS = {
   sources: "Sources",
 };
 
-// The lists with a sentence search above them. It is mounted from here, not from
+// The sentence search above each list. It is mounted from here, not from
 // the page's HTML: every list page shares this script, and each id it looks up
 // must exist on all of them.
 const SEARCHES = {
   "sermons-and-sayings": { create: createSermonsSearch, noMatch: "No sermons, aphorisms or discourses match this search." },
   people: { create: createPeopleSearch, noMatch: "No people match this search." },
   parables: { create: createParablesSearch, noMatch: "No parables match this search." },
+  ...Object.fromEntries(
+    Object.entries(LIST_NOUNS).map(([key, noun]) => [
+      key,
+      { create: (rows, onChange) => createListSearch(key, rows, onChange), noMatch: `No ${noun} match this search.` },
+    ]),
+  ),
 };
 
 const SENTINEL_ID = "scroll-sentinel";
@@ -217,7 +224,7 @@ async function loadResources(key) {
 
   allRows = Array.isArray(data) ? data : [];
 
-  if (SEARCHES[key] && allRows.length > 0) {
+  if (SEARCHES[key]) {
     $list?.before(SEARCHES[key].create(allRows, showRows));
   }
 
