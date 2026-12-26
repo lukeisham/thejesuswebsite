@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   Published to GitHub Pages as illustrated-bibles.html by .github/workflows/pages.yml. nginx never
-  serves it, so it shares no stylesheet or script with frontend/ or admin/. The page is plain HTML
-  with no script, so an AI that is given the link can read it. README.md links here.
+  serves it, so it shares no stylesheet or script with frontend/ or admin/. All its text is in the HTML, so an AI
+  that is given the link can read it. The one script only copies the search list. README.md links here.
   The pictures show the Flood where one was found, so that a reader can compare the periods.
   Each thumbnail loads from its source and links to the page that gives its credit. A Creative
   Commons picture needs its credit and licence link in the caption.
@@ -46,6 +46,27 @@
 
     a { color: var(--link); }
 
+    /* ── Search list ────────────────────────────────────────── */
+    pre {
+      max-block-size: var(--thumb-width);
+      overflow: auto;
+      padding: var(--space-m);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      font-size: var(--text-small);
+    }
+
+    button {
+      padding: var(--space-s) var(--space-m);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+
     /* ── Periods ────────────────────────────────────────────── */
     section {
       display: flow-root;
@@ -84,6 +105,55 @@
     <h1>Illustrated Bibles</h1>
     <p>A short history of pictures in printed Bibles, and how each kind was made. Seeing how earlier artists showed a scene helps in choosing pictures today.</p>
 
+    <h2>Search list: illustrators with pictures that are free to reuse</h2>
+    <p><button type="button" id="copy-list">Copy the list</button> <span id="copy-status" role="status"></span></p>
+    <pre id="search-list" tabindex="0">Albrecht Dürer
+Hans Holbein the Younger
+Tobias Stimmer
+Matthäus Merian
+Jan Luyken
+Christoph Weigel
+Johann Ulrich Krauss
+Bernard Picart
+Gerard Hoet
+William Blake
+Joseph von Führich
+Julius Schnorr von Carolsfeld
+Friedrich Overbeck
+Alexander Ivanov
+Jules David
+Vivant Beaucé
+Alexandre Bida
+John Everett Millais
+Edward Burne-Jones
+Frederic Leighton
+William Holman Hunt
+Gustave Doré
+Carl Bloch
+F. B. Schell
+W. J. Webbe
+L. Huard
+Heinrich Hofmann
+James Tissot
+Vasily Polenov
+William Brassey Hole
+Providence Lithograph Company
+Philipp Schumacher
+Paul Woodroffe
+F. D. Bedford
+Ambrose Dudley
+Eugène Burnand
+Harold Copping
+Gebhard Fugel
+E. M. Lilien
+O. A. Stemler
+Bess Bruce Cleaveland
+N. C. Wyeth
+Jim Padgett (Sweet Publishing)
+CommonToAll
+Jeff Jacobs</pre>
+    <p class="technique">Some works by these artists can still be in copyright in some countries. Check the licence of each picture before you use it.</p>
+
     <section id="zainer">
       <h2>c. 1475: the first woodcut Bibles</h2>
       <figure>
@@ -92,6 +162,26 @@
       </figure>
       <p>Günther Zainer's German Bible, printed in Augsburg in about 1475, is generally considered the first complete printed Bible with woodcut illustrations. Its pictures sit inside large initial letters at the start of the books. Johann Pflanzmann also printed a German Bible with woodcuts in Augsburg at about that time. Cologne Bibles of about 1478 added separate story scenes, and Anton Koberger used those blocks again in Nuremberg in 1483.</p>
       <p class="technique"><strong>Technique:</strong> woodcut. The design stands in relief on the block, so it prints in one pass with the type. Colour was often added by hand.</p>
+    </section>
+
+    <section id="durer">
+      <h2>1511: Dürer's Small Passion</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Christ_Appearing_to_Mary_Magdalen,_from_The_Small_Passion_MET_DP816012.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Christ_Appearing_to_Mary_Magdalen,_from_The_Small_Passion_MET_DP816012.jpg?width=500" alt="Woodcut of the risen Jesus, holding a spade, with Mary Magdalene kneeling" loading="lazy"></a>
+        <figcaption>Christ appearing to Mary Magdalen, Albrecht Dürer, Small Passion. Image: The Met, CC0</figcaption>
+      </figure>
+      <p>Albrecht Dürer's <cite>Small Passion</cite>, published in 1511, tells the story of the fall and the life, death and rising of Christ in small woodcuts. The set was cheap enough to reach many readers, and other artists copied it for a long time.</p>
+      <p class="technique"><strong>Technique:</strong> woodcut, with fine lines that give shade and depth.</p>
+    </section>
+
+    <section id="stimmer">
+      <h2>1576: Tobias Stimmer</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Neue_K%C3%BCnstliche_Figuren_Biblischer_Historien_MET_DP249676.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Neue_K%C3%BCnstliche_Figuren_Biblischer_Historien_MET_DP249676.jpg?width=500" alt="Page of a 16th century picture Bible with a woodcut in an ornamental frame" loading="lazy"></a>
+        <figcaption>Neue künstliche Figuren biblischer Historien, Tobias Stimmer, 1576. Image: The Met, CC0</figcaption>
+      </figure>
+      <p>The Swiss artist Tobias Stimmer made about 170 woodcuts for a picture Bible published in Basel in 1576. Each scene sits in a decorated frame with verses. The book served artists as a source of designs.</p>
+      <p class="technique"><strong>Technique:</strong> woodcut.</p>
     </section>
 
     <section id="merian">
@@ -104,6 +194,36 @@
       <p class="technique"><strong>Technique:</strong> engraving and etching. Lines are cut or bitten into copper, filled with ink, and pressed into damp paper. The plates need their own press, apart from the type.</p>
     </section>
 
+    <section id="krauss">
+      <h2>1698 to 1700: J. U. Krauss</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Bilderbibel-Krau%C3%9F-1700-01.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bilderbibel-Krau%C3%9F-1700-01.jpg?width=500" alt="Engraved title page of the Krauss picture Bible" loading="lazy"></a>
+        <figcaption>Title page of the picture Bible of Johann Ulrich Krauss, 1700</figcaption>
+      </figure>
+      <p>Johann Ulrich Krauss, an engraver in Augsburg, published a large picture Bible from 1698 to 1700. Its plates set Bible scenes in rich baroque frames and buildings.</p>
+      <p class="technique"><strong>Technique:</strong> etching and engraving on copper.</p>
+    </section>
+
+    <section id="luyken">
+      <h2>About 1700: Jan Luyken</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:The_Phillip_Medhurst_Picture_Torah_62._Coming_out_of_the_Ark._Genesis_cap_8_vv_18-19._Jan_Luyken.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Phillip_Medhurst_Picture_Torah_62._Coming_out_of_the_Ark._Genesis_cap_8_vv_18-19._Jan_Luyken.jpg?width=500" alt="Etching of Noah, his family and the animals leaving the ark" loading="lazy"></a>
+        <figcaption>Coming out of the ark, Jan Luyken. Image: Phillip Medhurst, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption>
+      </figure>
+      <p>Jan Luyken, a Dutch poet and etcher, made many Bible prints full of small figures and lively action. They appeared in Dutch and other European Bibles and history books.</p>
+      <p class="technique"><strong>Technique:</strong> etching on copper.</p>
+    </section>
+
+    <section id="picart-and-hoet">
+      <h2>1728: Picart and Hoet</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Figures_009_And_it_rained_upon_the_Earth_forty_days_and_forty_nights_(left_plate).jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Figures_009_And_it_rained_upon_the_Earth_forty_days_and_forty_nights_(left_plate).jpg?width=500" alt="Engraving of people and animals overtaken by the Flood" loading="lazy"></a>
+        <figcaption>The rain of the Flood, Figures de la Bible, 1728</figcaption>
+      </figure>
+      <p><cite>Figures de la Bible</cite>, published by Pieter de Hondt in The Hague in 1728, is a large book of Bible plates. Gerard Hoet, Bernard Picart, Arnold Houbraken and others designed them.</p>
+      <p class="technique"><strong>Technique:</strong> engraving and etching on copper.</p>
+    </section>
+
     <section id="family-bibles">
       <h2>18th and early 19th century: the family Bible</h2>
       <figure>
@@ -114,6 +234,16 @@
       <p class="technique"><strong>Technique:</strong> copper engraving, and, by the early 1820s, steel engraving. Steel is harder, so a plate gives many more prints before it wears.</p>
     </section>
 
+    <section id="fuhrich">
+      <h2>1820s to 1870s: Joseph von Führich</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:God_Summons_Noah_and_His_Family_into_the_Ark_MET_DP820494.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/God_Summons_Noah_and_His_Family_into_the_Ark_MET_DP820494.jpg?width=500" alt="Drawing of God calling Noah and his family into the ark" loading="lazy"></a>
+        <figcaption>God summons Noah and his family into the ark, Joseph von Führich, about 1827. Image: The Met, CC0</figcaption>
+      </figure>
+      <p>The Austrian artist Joseph von Führich belonged to the Nazarenes, painters who returned to clear religious art. His picture series include the Prodigal Son, the way to Bethlehem, the Psalms and the Book of Ruth.</p>
+      <p class="technique"><strong>Technique:</strong> line drawing, reproduced as prints.</p>
+    </section>
+
     <section id="knight-and-schnorr">
       <h2>1830s to 1860: the pictorial Bible</h2>
       <figure>
@@ -122,6 +252,36 @@
       </figure>
       <p>Charles Knight's <cite>Pictorial Bible</cite> (1836–38) added landscapes, customs, natural history, archaeology to the story scenes. Julius Schnorr von Carolsfeld's <cite>Die Bibel in Bildern</cite>, issued in parts from 1852 to 1860 with 240 pictures, was a major popular and artistic success. It was the closest forerunner of Doré's work.</p>
       <p class="technique"><strong>Technique:</strong> wood engraving. The artist's drawing is cut with a graver into the end grain of boxwood. The block is hard, takes fine detail and prints with the type.</p>
+    </section>
+
+    <section id="overbeck">
+      <h2>1840s: Friedrich Overbeck</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Christ,_seated_in_a_boat,_pacifies_the_crowds_on_the_shore._Wellcome_V0034551.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Christ,_seated_in_a_boat,_pacifies_the_crowds_on_the_shore._Wellcome_V0034551.jpg?width=500" alt="Etching of Jesus teaching a crowd from a boat" loading="lazy"></a>
+        <figcaption>Christ teaching from a boat, etching by R. Stang after Friedrich Overbeck. Image: Wellcome Collection, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+      </figure>
+      <p>Friedrich Overbeck, a leader of the Nazarenes, designed about 40 scenes from the Gospels. Engravers copied them, and the calm, clear figures shaped later church pictures.</p>
+      <p class="technique"><strong>Technique:</strong> drawings, reproduced by engraving and etching.</p>
+    </section>
+
+    <section id="ivanov">
+      <h2>1840s and 1850s: Alexander Ivanov</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Alexander_Ivanov_-_Christ%27s_Appearance_to_Mary_Magdalene_after_the_Resurrection_-_Google_Art_Project.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Alexander_Ivanov_-_Christ%27s_Appearance_to_Mary_Magdalene_after_the_Resurrection_-_Google_Art_Project.jpg?width=500" alt="Painting of the risen Jesus stopping Mary Magdalene as she reaches to him" loading="lazy"></a>
+        <figcaption>Christ's appearance to Mary Magdalene, an earlier oil painting by Alexander Ivanov</figcaption>
+      </figure>
+      <p>In his last ten years the Russian painter Alexander Ivanov made many watercolour <cite>Biblical Sketches</cite>, from both Testaments. He planned them as wall paintings. They are loose, bright and unlike the finished art of his time.</p>
+      <p class="technique"><strong>Technique:</strong> watercolour and gouache.</p>
+    </section>
+
+    <section id="millais">
+      <h2>1864: Millais's parables</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:The_Prodigal_Son_(The_Parables_of_Our_Lord_and_Saviour_Jesus_Christ)_MET_DP835796.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Prodigal_Son_(The_Parables_of_Our_Lord_and_Saviour_Jesus_Christ)_MET_DP835796.jpg?width=500" alt="Wood engraving of a father embracing his returned son" loading="lazy"></a>
+        <figcaption>The Prodigal Son, John Everett Millais, engraved by the Dalziels, 1864. Image: The Met, CC0</figcaption>
+      </figure>
+      <p>John Everett Millais drew twenty scenes for <cite>The Parables of Our Lord and Saviour Jesus Christ</cite>. He set the stories in close, everyday detail.</p>
+      <p class="technique"><strong>Technique:</strong> wood engraving by the Dalziel Brothers.</p>
     </section>
 
     <section id="dore">
@@ -140,7 +300,7 @@
         <a href="https://commons.wikimedia.org/wiki/File:Noah_Building_the_Ark_(Dalziels%27_Bible_Gallery)_MET_DP835634.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Noah_Building_the_Ark_(Dalziels%27_Bible_Gallery)_MET_DP835634.jpg?width=500" alt="Wood engraving of Noah among the builders of the ark" loading="lazy"></a>
         <figcaption>Noah Building the Ark, Dalziels' Bible Gallery. Image: The Met, CC0</figcaption>
       </figure>
-      <p>Doré's plates were reprinted again and again in large family Bibles across Europe and America. <cite>Dalziels' Bible Gallery</cite> (1880–81) gathered large Old Testament scenes by leading British artists, engraved by the Dalziel Brothers. It stood at the high end of traditional wood engraving.</p>
+      <p>Doré's plates were reprinted again and again in large family Bibles across Europe and America. <cite>Dalziels' Bible Gallery</cite> (1880–81) gathered large Old Testament scenes by leading British artists, engraved by the Dalziel Brothers. Edward Burne-Jones, Frederic Leighton and William Holman Hunt were among them. It stood at the high end of traditional wood engraving.</p>
       <p class="technique"><strong>Technique:</strong> wood engraving, with large blocks often built from smaller pieces of boxwood joined together.</p>
     </section>
 
@@ -162,6 +322,56 @@
       </figure>
       <p>Photographic processes replaced hand engraving, and pictures became cheaper. More artists visited Palestine and Egypt for real settings. Harold Copping, who worked for the Religious Tract Society, is a leading English example: <cite>The Copping Bible</cite> appeared in 1910. Large family Bibles often mixed Doré plates with newer work, colour plates, maps and notes on archaeology.</p>
       <p class="technique"><strong>Technique:</strong> halftone, which photographs a picture as dots of varying size, and chromolithography, which prints each colour from its own stone or plate.</p>
+    </section>
+
+    <section id="polenov">
+      <h2>1880s to 1909: Vasily Polenov</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Vasilii_Polenov_-_He_that_is_Without_Sin_(1908).jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vasilii_Polenov_-_He_that_is_Without_Sin_(1908).jpg?width=500" alt="Painting of a crowd bringing a woman to Jesus in the temple court" loading="lazy"></a>
+        <figcaption>He that is without sin, Vasily Polenov, 1908</figcaption>
+      </figure>
+      <p>The Russian painter Vasily Polenov travelled in the Middle East and painted a long cycle, <cite>From the Life of Christ</cite>. It shows Jesus in real landscapes and light.</p>
+      <p class="technique"><strong>Technique:</strong> oil painting.</p>
+    </section>
+
+    <section id="schumacher">
+      <h2>1902 to 1930s: Philipp Schumacher</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Philipp_Schumacher_Vertreibung_aus_dem_Paradies_1.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Philipp_Schumacher_Vertreibung_aus_dem_Paradies_1.jpg?width=500" alt="Picture of angels sending Adam and Eve out of the garden" loading="lazy"></a>
+        <figcaption>The expulsion from Paradise, Philipp Schumacher, 1930</figcaption>
+      </figure>
+      <p>The German painter Philipp Schumacher made watercolour cycles of the life of Jesus and of Mary. His pictures also appeared in Catholic school Bibles.</p>
+      <p class="technique"><strong>Technique:</strong> watercolour, reproduced in colour.</p>
+    </section>
+
+    <section id="woodroffe">
+      <h2>1906: Paul Woodroffe</h2>
+      <figure>
+        <a href="https://archive.org/details/childslifeofjesu00stee"><img src="https://archive.org/download/childslifeofjesu00stee/page/n7_w500.jpg" alt="Painting of the wise men kneeling before Mary and the child Jesus" loading="lazy"></a>
+        <figcaption>The wise men from the East, from The Child's Life of Jesus by C. M. Steedman, pictures by Paul Woodroffe, 1906. Image: Internet Archive</figcaption>
+      </figure>
+      <p>Paul Woodroffe, a British illustrator and stained glass artist, made colour plates for C. M. Steedman's <cite>The Child's Life of Jesus</cite>.</p>
+      <p class="technique"><strong>Technique:</strong> drawing and watercolour, reproduced by colour printing.</p>
+    </section>
+
+    <section id="burnand">
+      <h2>1908: Eugène Burnand</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Eugene_Burnand_-_Der_verlorene_Sohn.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Eugene_Burnand_-_Der_verlorene_Sohn.jpg?width=500" alt="Painting of a father holding his returned son" loading="lazy"></a>
+        <figcaption>The Prodigal Son, Eugène Burnand, 1896</figcaption>
+      </figure>
+      <p>The Swiss artist Eugène Burnand drew a series of the parables, published as <cite>Les Paraboles</cite> in 1908. His figures are grave and lifelike.</p>
+      <p class="technique"><strong>Technique:</strong> drawing, reproduced by photographic printing.</p>
+    </section>
+
+    <section id="fugel">
+      <h2>About 1908 to 1932: Gebhard Fugel</h2>
+      <figure>
+        <a href="https://commons.wikimedia.org/wiki/File:Gebhard_Fugel_Schulwandbilder_1.jpg"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Gebhard_Fugel_Schulwandbilder_1.jpg?width=500" alt="Museum display of Bible wall pictures for schools" loading="lazy"></a>
+        <figcaption>School wall pictures by Gebhard Fugel, shown at the Diözesanmuseum Freising</figcaption>
+      </figure>
+      <p>The German painter Gebhard Fugel made more than a hundred large Bible pictures to hang in classrooms, from both Testaments. Many children learned the stories from them.</p>
+      <p class="technique"><strong>Technique:</strong> paintings, reproduced as large colour prints.</p>
     </section>
 
     <section id="wyeth">
@@ -234,5 +444,17 @@
       <p class="technique"><strong>Technique:</strong> drawing tablets and painting software, often mixed with traditional media.</p>
     </section>
   </main>
+  <script type="module">
+    const status = document.getElementById("copy-status");
+    document.getElementById("copy-list").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("search-list").textContent);
+        status.textContent = "Copied.";
+      } catch (error) {
+        console.warn("illustrated-bibles.html: the search list was not copied", error);
+        status.textContent = "Copy failed. Select the list and copy it.";
+      }
+    });
+  </script>
 </body>
 </html>
