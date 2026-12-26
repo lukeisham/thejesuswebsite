@@ -873,3 +873,25 @@ describe(`${GUIDE} row 39: safe migrations`, () => {
     assert.equal(migrationSafetyBreaks(text).length, 3);
   });
 });
+
+// ── Row 40: the pages at the retired evidence address are removed ─────────────
+
+/** Each way the two files break row 40, as a message; empty when it holds. */
+const retiredEvidenceBreaks = (deploy, nginx) =>
+  [
+    !/^rm -rf "\$PROJECT_DIR\/frontend\/evidence\/single"$/m.test(withoutHashComments(deploy)) &&
+      `${DEPLOY_SH} no longer removes frontend/evidence/single/`,
+    !/location \^~ \/evidence\/single\/ \{\s*rewrite [^;]+ permanent;/.test(withoutHashComments(nginx)) &&
+      "deploy/nginx.conf no longer redirects /evidence/single/, so the removed pages have no replacement",
+  ].filter(Boolean);
+
+describe(`${GUIDE} row 40: retired evidence pages`, () => {
+  test(`${DEPLOY_SH} removes only what deploy/nginx.conf redirects`, () => {
+    const breaks = retiredEvidenceBreaks(read(DEPLOY_SH), read("deploy/nginx.conf"));
+    assert.deepEqual(breaks, [], `${breaks.join("; ")}. Rule: ${GUIDE}, row 40.`);
+  });
+
+  test("a missing removal or redirect is reported", () => {
+    assert.equal(retiredEvidenceBreaks("", "").length, 2);
+  });
+});

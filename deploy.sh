@@ -58,8 +58,8 @@ install_dependencies() {
 # ---- 1. Install dependencies ------------------------------------------------
 # To update packages: run `npm outdated` and `npm audit` in api/ and mcp-server/,
 # and list the outdated packages of each requirements.txt inside its service's
-# own environment. Log each package that needs an update in setup/DEPENDENCIES/Dependency_log.md (local-only,
-# D-065) before the fix. The vector sidecar's packages are installed by
+# own environment. Log each package that needs an update in setup/DEPENDENCIES/Dependency_log.md (local-only)
+# before the fix. The vector sidecar's packages are installed by
 # scripts/sync-vector-sidecar.sh, which a person runs again.
 install_dependencies api-npm "$API_DIR"
 install_dependencies mcp-npm "$MCP_DIR"
@@ -121,6 +121,12 @@ fi
 # production database, which the admin changes without a push. Their outputs
 # are tracked files, so `git reset --hard` puts the committed copies back, and
 # the asset and date stamps must be applied again after each reset.
+
+# `git reset --hard` keeps untracked pages, and deploy/nginx.conf redirects this
+# retired address, so a page left in it is never served. The later steps still
+# read it, and warn about the stylesheets that it names.
+rm -rf "$PROJECT_DIR/frontend/evidence/single"
+
 echo "[deploy] Generating sitemap..."
 cd "$API_DIR"
 npm run sitemap
