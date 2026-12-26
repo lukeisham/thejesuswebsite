@@ -184,7 +184,7 @@ describe(`${GUIDE} row 7: the Parables search`, () => {
 
 const SERMONS_SEARCH = "frontend/assets/js/sermons-search.js";
 const categoriesAreStored = (js, sql) =>
-  ["sermons", "aphorisms"].every((value) => js.includes(`["${value}", "${value}"]`) && sql.includes(`'${value}'`));
+  ["sermons", "aphorisms", "discourses"].every((value) => js.includes(`["${value}", "${value}"]`) && sql.includes(`'${value}'`));
 
 describe(`${GUIDE} row 9: the Sermons & Sayings search`, () => {
   test("its categories are stored ones, and resources.js mounts it", () => {

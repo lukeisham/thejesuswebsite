@@ -277,7 +277,7 @@ describe("maps routes: place pins", () => {
   });
 
   test("a record of each pinnable category is pinned and shown", async () => {
-    for (const gospel_category of ["events", "miracles", "objects", "people", "places", "sermons", "aphorisms"]) {
+    for (const gospel_category of ["events", "miracles", "objects", "people", "places", "sermons", "aphorisms", "discourses"]) {
       const { id } = seedRecord({ gospel_category });
       assert.equal((await put(id, { map_key: "galilee", x: 50, y: 50 })).status, 200, gospel_category);
       assert.ok(mapModel.getMapByKey("galilee").pins.some((pin) => pin.id === id), gospel_category);

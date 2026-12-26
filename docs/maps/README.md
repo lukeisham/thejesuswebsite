@@ -149,5 +149,5 @@ The art's names and the site's pins are separate records, so a change to one nev
 | A pin on an evidence record | `place_pins`, one for each record | The admin Maps Editor: drag a record from the unpinned list, or type its latitude and longitude |
 
 A pin shows on each map chosen for it, and only while its record is in a category that can
-have pins: people, places, objects, events, miracles, sermons or aphorisms. The public map also
+have pins: people, places, objects, events, miracles, sermons, aphorisms or discourses. The public map also
 needs the record to be published.

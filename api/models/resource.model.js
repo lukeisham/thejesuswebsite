@@ -71,7 +71,8 @@ const PRIMARY_VERSE =
 const SECONDARY_VERSE =
     '(SELECT secondary_verse FROM evidence WHERE evidence.id = resources.evidence_id) AS secondary_verse';
 
-// frontend/assets/js/sermons-search.js tells a sermon from an aphorism by this.
+// frontend/assets/js/sermons-search.js tells sermons, aphorisms and
+// discourses apart by this.
 // A row with no record has none.
 const GOSPEL_CATEGORY =
     '(SELECT gospel_category FROM evidence WHERE evidence.id = resources.evidence_id) AS gospel_category';
