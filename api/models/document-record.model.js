@@ -7,6 +7,8 @@
 
 const db = require("../config");
 const { applyRichTextFields } = require("../lib/rich-text-document");
+const { findOrCreateNumber } = require("./record-number.model");
+const { firstIdentifier, identifierNumbers } = require("../lib/record-identifiers");
 const { getLinkedMlaSources, getLinkedIdentifiers, replaceLinks } = require("./relations/junctions");
 const {
   pickWritable,
@@ -26,7 +28,7 @@ const {
  * @property {string[]} listColumns - Extra columns of the public list.
  * @property {string} counterSql - Raises the counter of one key and returns last_number.
  * @property {(data: object) => {key: string, prefix: string}} counter
- * @property {(row: object) => void} [derive] - Fills columns computed from others.
+ * @property {(row: object, data: object) => void} [derive] - Fills columns computed from others.
  */
 
 /**
@@ -52,7 +54,9 @@ function createRecordModel(config) {
    */
   function getAllPublished(filters = {}) {
     const { page, limit } = filters;
-    const columns = ["id", ...fixedColumns, "slug", "title", ...listColumns, "date_from", "date_to", "date_label", "image"]
+    // The code is a hidden number: only the signed-in reads return it.
+    const publicColumns = fixedColumns.filter((column) => column !== codeColumn);
+    const columns = ["id", ...publicColumns, "slug", "title", ...listColumns, "date_from", "date_to", "date_label", "image"]
       .map((column) => `r.${column}`)
       .join(", ");
     return pagedOrBoundedList(
@@ -83,22 +87,31 @@ function createRecordModel(config) {
     };
   }
 
+  // `identifier` is what the admin form's kind list and box show.
   function getAdminById(id) {
     const record = getById(id);
-    return record && withLinks(record);
+    if (!record) return record;
+    const linked = withLinks(record);
+    return { ...linked, identifier: firstIdentifier(linked.identifiers, linked.isbn) };
   }
 
   // A published record with its sources and its published identifiers only.
   function getBySlug(slug) {
     const record = cachedStatement(db, `SELECT ${allColumns} ${from} WHERE r.slug = ? AND r.published_draft = 1`).get(slug);
     if (!record) return undefined;
-    const linked = withLinks(record);
-    return { ...linked, identifiers: linked.identifiers.filter((identifier) => identifier.published_draft === 1) };
+    const { [codeColumn]: _hidden, ...linked } = withLinks(record);
+    const identifiers = linked.identifiers.filter((identifier) => identifier.published_draft === 1);
+    return { ...linked, identifiers, numbers: identifierNumbers(identifiers, linked.isbn) };
   }
 
   // Each link set is rewritten only when its key is sent: omitted keeps it, [] or
   // null clears it.
   function saveLinks(id, data) {
+    // The admin's one field replaces every identifier link of the record.
+    if (data.identifier !== undefined) {
+      const value = data.identifier?.value.trim();
+      data = { ...data, identifier_ids: value ? [findOrCreateNumber(data.identifier.kind, value)] : [] };
+    }
     const sets = [
       ["mla_source_ids", `${link}_mla_sources`, "mla_source_id"],
       ["identifier_ids", `${link}_identifiers`, "identifier_id"],
@@ -112,7 +125,7 @@ function createRecordModel(config) {
   function writableRow(data) {
     const row = pickWritable(data, writableColumns);
     applyRichTextFields(row, data, ["description"]);
-    derive?.(row);
+    derive?.(row, data);
     return row;
   }
 

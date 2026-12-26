@@ -13,10 +13,7 @@ import { getSegment } from "./utils/router.js";
 import { safeHref } from "./utils/safe-url.js";
 import {
   bodyFromRecord,
-  getIdentifierLabel,
   hydrateRichTextVideos,
-  isManuscriptIdentifier,
-  manuscriptEntryHref,
   renderRichText,
 } from "./utils/rich-text.js";
 import { renderFootnoteSection } from "./utils/footnotes.js";
@@ -66,15 +63,9 @@ export function recordFacts(record) {
   add("Date", plain(record.date_label));
   add("Original language", plain(record.original_language));
   add("Reference", plain(record.reference));
-  add("ISBN", plain(record.isbn));
   const source = safeHref(record.source_url);
   if (source) add("Text online", { text: new URL(source, "https://thejesuswebsite.org").hostname.replace(/^www\./, ""), href: source });
-  add("Identifiers", ...(record.identifiers ?? []).map((identifier) => ({
-    text: getIdentifierLabel(identifier),
-    href: (isManuscriptIdentifier(identifier)
-      ? manuscriptEntryHref(identifier)
-      : safeHref(identifier.external_url)) || null,
-  })));
+  add("Unique identifier", ...(record.numbers ?? []).map(({ text, href }) => ({ text, href: safeHref(href) || null })));
   return facts;
 }
 
@@ -139,7 +130,6 @@ function renderBibliography(record) {
 
 function render(kind, record) {
   renderBreadcrumbs(kind, record);
-  byId("record-code").textContent = record.witness_code ?? record.code;
   byId("page-h1").textContent = record.title;
   if (record.image) {
     Object.assign(byId("record-picture"), { src: record.image, alt: record.image_effective_alt || "" });

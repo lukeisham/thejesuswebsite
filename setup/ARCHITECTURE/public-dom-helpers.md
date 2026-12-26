@@ -29,7 +29,7 @@ Shared helpers for building and changing the public pages: escaping, safe links,
 | `noteFailedRequest` | `export` | Admin components, Public data access |
 | `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Collections |
 | `html`, `raw` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Public text helpers, Wikipedia list, Collections, Resource records, Archaeological sites |
-| `safeJoin` | `export` | Public search page, Wikipedia list, Collections, Resource records, Archaeological sites |
+| `safeJoin` | `export` | Public search page, Wikipedia list, Collections, Resource records, Archaeological sites, About and resources pages |
 | `renderSnippet` | `export` | Public search page |
 | `renderCard` | `export` | Essay and response pages, Historiography pages, Collections |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |

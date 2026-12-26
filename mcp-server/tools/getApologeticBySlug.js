@@ -7,7 +7,7 @@
 export const name = 'getApologeticBySlug';
 
 export const description =
-  'Look up a published apologetic work (a defence of the Christian account of Jesus) by its URL slug. Returns its code, author, ISBN, dates, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
+  'Look up a published apologetic work (a defence of the Christian account of Jesus) by its URL slug. Returns its author, ISBN, dates, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
 
 export const inputSchema = {
   type: 'object',

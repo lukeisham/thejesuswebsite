@@ -947,6 +947,8 @@
       "layer": 2,
       "guide": "setup/ARCHITECTURE/document-records.md",
       "files": [
+        "api/lib/record-identifiers.js",
+        "api/models/record-number.model.js",
         "admin/assets/js/admin-record-form.js",
         "admin/assets/js/admin-records.js",
         "admin/assets/js/admin-record-kinds.js",

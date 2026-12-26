@@ -118,7 +118,6 @@
     body.print-manuscript .journal-byline,
     body.print-manuscript .journal-date,
     body.print-manuscript .journal-doi,
-    body.print-article .record-code,
     body.print-article .blog-byline {
         font-size: var(--print-text-size);
         color: var(--color-black);

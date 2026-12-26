@@ -14,7 +14,8 @@ test("an unsafe address is not linked", () => {
   assert.deepEqual(recordFacts({ source_url: "javascript:alert(1)" }), []);
 });
 
-test("a book shows its ISBN and an event its location", () => {
-  assert.deepEqual(labels(recordFacts({ author: "Nobody", isbn: "9783161484100" })), ["Author", "ISBN"]);
+test("a book shows its identifier and an event its location", () => {
+  const numbers = [{ text: "ISBN 9783161484100", href: null }];
+  assert.deepEqual(labels(recordFacts({ author: "Nobody", numbers })), ["Author", "Unique identifier"]);
   assert.deepEqual(labels(recordFacts({ location: "Rome" })), ["Location"]);
 });

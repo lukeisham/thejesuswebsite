@@ -78,7 +78,30 @@ test("the lists and the public read hold published records only", async () => {
   await send("/world-events", book("draft", { published_draft: 0 }));
   const resources = require("../models/resource.model");
   const rows = resources.getByListKey("world-events");
-  assert.deepEqual(rows.map((row) => [row.code, row.resource_url]), [["WE-001", "/resources/world-events/shown"]]);
+  assert.deepEqual(rows.map((row) => [row.code, row.resource_url]), [[undefined, "/resources/world-events/shown"]]);
+  const shown = (await send("/world-events/shown")).body;
+  assert.equal("code" in shown, false, "the code is hidden from the public read");
   assert.equal((await send("/world-events/draft")).status, 404);
   assert.throws(() => resources.create({ list_key: "apologetics", resource_title: "Hand row" }));
+});
+
+test("the one identifier field saves into the shared table and shows as text", async () => {
+  const field = (value) => ({ identifier: { kind: "pleiades_number", value } });
+  const first = await send("/world-events", book("first", field(" 123 ")));
+  assert.deepEqual(first.body.identifier, { kind: "pleiades_number", value: "123" });
+  await send("/world-events", book("second", field("123")));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM identifiers").get().n, 1, "one number, one row");
+  assert.deepEqual((await send("/world-events/first")).body.numbers, [
+    { text: "Pleiades 123", href: "https://pleiades.stoa.org/places/123" },
+  ]);
+  const [row] = require("../models/resource.model").getByListKey("world-events");
+  assert.equal(row.numbers[0].text, "Pleiades 123");
+  assert.equal((await send("/world-events", book("bad", { identifier: { kind: "title", value: "x" } }))).status, 400);
+});
+
+test("an ISBN typed in the field keeps one record to a book", async () => {
+  const field = (value) => ({ identifier: { kind: "isbn", value } });
+  assert.equal((await send("/apologetics", book("first", field("3-16-148410-X")))).status, 201);
+  assert.equal((await send("/apologetics", book("copy", field("978-3-16-148410-0")))).status, 409);
+  assert.equal((await send("/apologetics", book("bad", field("978-3-16-148410-1")))).status, 400);
 });

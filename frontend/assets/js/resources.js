@@ -11,7 +11,7 @@
 
 import { getResources } from "./api.js";
 import { getParams } from "./utils/router.js";
-import { html, raw } from "./utils/templates.js";
+import { html, raw, safeJoin } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
@@ -440,8 +440,13 @@ function buildResourceItem(item, ordinal) {
       /></a>`
     : "";
 
-  // Witness rows send witness_code; apologetics and world events send code.
-  const code = item.witness_code ?? item.code;
+  // Only the witness, apologetics and world events rows send numbers.
+  const numbers = (item.numbers ?? []).map(({ text, href }) => {
+    const address = safeHref(href);
+    return address
+      ? html`<a href="${address}" target="_blank" rel="noopener noreferrer">${text}</a>`
+      : html`<span>${text}</span>`;
+  });
 
   const li = document.createElement("li");
   li.className = "resource-item";
@@ -449,13 +454,13 @@ function buildResourceItem(item, ordinal) {
     <span class="resource-ordinal">${ordinal}</span>
     ${raw(String(thumbnailHTML))}
     <div class="resource-content">
-      ${code ? html`<span class="resource-code">${code}</span>` : ""}
       <div class="resource-title">${titleHTML}${verseHTML}</div>
       ${item.resource_description
         ? html`<p class="resource-description">
             ${item.resource_description}
           </p>`
         : ""}
+      ${numbers.length ? html`<p class="resource-description">${safeJoin(numbers, raw(" · "))}</p>` : ""}
     </div>
   `;
 

@@ -221,6 +221,10 @@ describe(`${GUIDE} row 10: a search on each list`, () => {
     const named = script.match(/const BOOK_GROUPED_KEYS = (\[[^\]]*\]);/)?.[1] ?? "[]";
     assert.deepEqual(JSON.parse(named), BOOK_GROUPED_KEYS, `Rule: ${GUIDE}, row 10.`);
   });
+  test("the lists with no word box are the ones the row names", () => {
+    const named = read(LIST_SEARCH).match(/const NO_WORD_BOX = (\[[^\]]*\]);/)?.[1] ?? "[]";
+    assert.deepEqual(JSON.parse(named), ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events"], `Rule: ${GUIDE}, row 10.`);
+  });
   test("a list with no noun is rejected", () => {
     assert.deepEqual(keysWithoutSearch(script, read(LIST_SEARCH).replace('sources: "sources",', "")), ["sources"]);
   });

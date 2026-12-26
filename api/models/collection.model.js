@@ -28,15 +28,15 @@ const WRITABLE_COLUMNS = [
 const LINK_KINDS = {
     witnesses: {
         key: 'witnesses', table: 'witnesses', junction: 'collection_witnesses', idColumn: 'witness_id',
-        columns: 'r.id, r.witness_code, r.title, r.slug, r.author, r.date_label, r.published_draft',
+        columns: 'r.id, r.title, r.slug, r.author, r.date_label, r.published_draft',
     },
     apologetics: {
         key: 'apologetics', table: 'apologetics', junction: 'collection_apologetics', idColumn: 'apologetic_id',
-        columns: 'r.id, r.code, r.title, r.slug, r.author, r.date_label, r.published_draft',
+        columns: 'r.id, r.title, r.slug, r.author, r.date_label, r.published_draft',
     },
     'world-events': {
         key: 'world_events', table: 'world_events', junction: 'collection_world_events', idColumn: 'world_event_id',
-        columns: 'r.id, r.code, r.title, r.slug, r.location, r.date_label, r.published_draft',
+        columns: 'r.id, r.title, r.slug, r.location, r.date_label, r.published_draft',
     },
 };
 

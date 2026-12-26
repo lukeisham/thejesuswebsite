@@ -39,10 +39,8 @@
     const button = (textContent, style, onclick) =>
       el("button", { type: "button", className: `admin-btn admin-btn--sm admin-btn--${style}`, textContent, onclick });
     const published = Boolean(record.published_draft);
-    const code = record[kind.codeColumn];
     const type = kind.types?.find((option) => option.value === record.witness_type);
     return el("tr", {},
-      el("td", { textContent: code }),
       ...(kind.types ? [el("td", { textContent: type?.label ?? "" })] : []),
       el("td", {}, el("a", { className: "admin-list-link", href, textContent: record.title })),
       el("td", {}, Admin.statusBadge(record.published_draft)),
@@ -52,7 +50,7 @@
           () => Admin[published ? "unpublishItem" : "publishItem"](key, record.id),
           published ? `Failed to unpublish the ${kind.noun}` : `Failed to publish the ${kind.noun}`, key, kind)),
         button("Delete", "danger", () => {
-          if (!confirm(`Delete ${code} "${record.title}"? Its code is not used again. This cannot be undone.`)) return;
+          if (!confirm(`Delete "${record.title}"? This cannot be undone.`)) return;
           change(() => Admin.api.del(`/${key}/${record.id}`), `Failed to delete the ${kind.noun}`, key, kind);
         })));
   }

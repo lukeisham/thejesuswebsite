@@ -102,11 +102,10 @@ function renderEvidence(records) {
 // One list each for witnesses, apologetics and world events: the section of
 // [slug].html, and the response key of GET /collections/:slug.
 function recordItem(folder, record) {
-  const code = record.witness_code ?? record.code;
   const facts = [record.author ?? record.location, record.date_label].filter(Boolean).join(" · ");
   return html`<li class="collection-records__item">
     <a href="/resources/${folder}/${encodeURIComponent(record.slug)}">${record.title}</a>
-    <p>${facts ? `${code} · ${facts}` : code}</p>
+    ${facts ? html`<p>${facts}</p>` : ""}
   </li>`;
 }
 

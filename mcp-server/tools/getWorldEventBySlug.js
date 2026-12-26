@@ -7,7 +7,7 @@
 export const name = 'getWorldEventBySlug';
 
 export const description =
-  'Look up a published world event (an event of wider history beside the life of Jesus and the early church) by its URL slug. Returns its code, location, dates, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
+  'Look up a published world event (an event of wider history beside the life of Jesus and the early church) by its URL slug. Returns its location, dates, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
 
 export const inputSchema = {
   type: 'object',

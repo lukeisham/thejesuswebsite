@@ -155,19 +155,19 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
 
 ### Apologetics and world events
 
-- `GET /api/apologetics` — Published apologetic works, oldest first: code
-  (AP-001), title, author, ISBN and dates. `page` and `limit` page the list.
+- `GET /api/apologetics` — Published apologetic works, oldest first: title,
+  author, ISBN and dates. `page` and `limit` page the list.
 - `GET /api/apologetics/:slug` — One work with its text, sources and
   identifiers.
-- `GET /api/world-events` — Published world events, oldest first: code
-  (WE-001), title, location and dates.
+- `GET /api/world-events` — Published world events, oldest first: title,
+  location and dates.
 - `GET /api/world-events/:slug` — One event with its text, sources and
   identifiers.
 
 ### Witnesses
 
-- `GET /api/witnesses` — Published witness documents, oldest first: code
-  (`IW-` internal, `EW-` external), type, title, slug, author and date.
+- `GET /api/witnesses` — Published witness documents, oldest first: type
+  (internal or external), title, slug, author and date.
   `?page=&limit=` returns `{items, total, page, limit, totalPages}`.
 - `GET /api/witnesses/:slug` — One witness with its text, sources and
   identifiers.

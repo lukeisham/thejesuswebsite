@@ -668,7 +668,8 @@ describe("resources: the witness lists", () => {
     assert.equal(rows[1].resource_url, "/resources/witnesses/later");
     assert.equal(rows[1].resource_description, "Nobody · c. AD 120");
     assert.equal(rows[0].resource_description, null);
-    assert.deepEqual(resourceModel.getByListKey("external-witnesses").map((r) => r.witness_code), ["EW-001"]);
+    assert.deepEqual(resourceModel.getByListKey("external-witnesses").map((r) => r.resource_title), ["Outside"]);
+    assert.equal("witness_code" in rows[0], false, "the code is hidden");
     assert.throws(() => resourceModel.create({ list_key: "external-witnesses", resource_title: "Manual" }));
   });
 });

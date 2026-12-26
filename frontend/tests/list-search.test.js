@@ -1,7 +1,7 @@
 // Smoke tests for assets/js/list-search.js.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { filterList, centuryOf, centuryLabel } from "../assets/js/list-search.js";
+import { filterList, sectionsIn, centuryOf, centuryLabel } from "../assets/js/list-search.js";
 
 const rows = [
   { resource_title: "One", primary_verse: "Isaiah 7:14", secondary_verse: "Matthew 1:23", date_from: -50, author: "Ann" },
@@ -18,6 +18,19 @@ test("each choice narrows the list, and they apply together", () => {
 test("no choice means every row, and a clash means none", () => {
   assert.deepEqual(titles({}), ["One", "Two"]);
   assert.deepEqual(titles({ book: "Isaiah", word: "lamp" }), []);
+});
+
+test("a sub-section keeps only the rows under its subheading", () => {
+  const sectioned = [
+    { item_type: "subheading", resource_title: "Early" },
+    { resource_title: "Birth" },
+    { item_type: "subheading", resource_title: "Empty" },
+    { item_type: "subheading", resource_title: "Late" },
+    { resource_title: "Trial" },
+  ];
+  assert.deepEqual(sectionsIn(sectioned), ["Early", "Late"]);
+  const kept = filterList(sectioned, { section: "Late" }).filter((row) => row.item_type !== "subheading");
+  assert.deepEqual(kept.map((row) => row.resource_title), ["Trial"]);
 });
 
 test("centuries count BC backwards and leave undated rows out", () => {

@@ -81,6 +81,13 @@ describe(`${GUIDE} cross-module behaviour`, () => {
     must("api/routes/world-events.js", /fixedFields: \["code"\]/, 7);
   });
 
+  test("row 9: the admin offers the kinds the API saves", () => {
+    const { IDENTIFIER_KINDS } = require("../lib/record-identifiers");
+    const admin = require("../../admin/assets/js/admin-record-kinds.js").IDENTIFIER_KINDS;
+    assert.deepEqual(admin.map((k) => [k.value, k.label]), IDENTIFIER_KINDS.map((k) => [k.column, k.label]),
+      `admin/assets/js/admin-record-kinds.js. Rule: ${GUIDE}, row 9.`);
+  });
+
   test("row 8: the ISBN key has a unique index", () => {
     must("database/schema.sql", /UNIQUE INDEX IF NOT EXISTS idx_apologetics_isbn ON apologetics \(isbn_key\)/, 8);
     must("api/models/apologetic.model.js", /row\.isbn_key = row\.isbn && isbnKey\(row\.isbn\)/, 8);

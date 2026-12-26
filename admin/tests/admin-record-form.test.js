@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { recordPayload } = require("../assets/js/admin-record-form.js");
+const { recordPayload, identifierChange } = require("../assets/js/admin-record-form.js");
 const { RECORD_KINDS } = require("../assets/js/admin-record-kinds.js");
 
 const values = { title: " Invented ", slug: "invented", witness_type: "external", date_from: "96", date_to: "", author: "  " };
@@ -22,10 +22,16 @@ test("an update sends no type and no code, and a bad year is left for the API to
 });
 
 test("each kind sends its own fields and no witness type", () => {
-  const book = recordPayload(RECORD_KINDS.apologetics, { ...values, isbn: " 978-3-16-148410-0 " }, { creating: true });
-  assert.equal(book.isbn, "978-3-16-148410-0");
+  const book = recordPayload(RECORD_KINDS.apologetics, { ...values, author: "Ann" }, { creating: true });
+  assert.equal(book.author, "Ann");
   assert.equal("witness_type" in book, false);
   const event = recordPayload(RECORD_KINDS["world-events"], { ...values, location: "Rome" }, { creating: true });
   assert.equal(event.location, "Rome");
   assert.equal("author" in event, false);
+});
+
+test("the identifier is sent only once the field is used", () => {
+  assert.deepEqual(identifierChange(false, "isbn", "123"), {});
+  assert.deepEqual(identifierChange(true, "isbn", " 123 "), { identifier: { kind: "isbn", value: "123" } });
+  assert.deepEqual(identifierChange(true, "isbn", ""), { identifier: { kind: "isbn", value: "" } });
 });

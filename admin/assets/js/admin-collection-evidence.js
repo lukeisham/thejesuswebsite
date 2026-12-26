@@ -56,9 +56,7 @@ function button(className, text) {
 }
 
 function recordLabel(record) {
-  const code = record.witness_code ?? record.code;
-  const name = code ? `${code} ${record.title}` : record.title;
-  return record.published_draft ? name : `${name} (draft)`;
+  return record.published_draft ? record.title : `${record.title} (draft)`;
 }
 
 // AdminRanking reads data-id and the row and handle classes; resources-list.css styles all three.

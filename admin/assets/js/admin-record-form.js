@@ -49,20 +49,35 @@ const element = (tag, props, parent) => {
   return node;
 };
 
-function identifierChecklist(parent, identifiers, linked) {
-  const box = card("Identifiers", parent);
-  const ticked = new Set(linked.map((identifier) => identifier.id));
-  const boxes = identifiers.map((identifier) => {
-    const label = element("label", {}, box);
-    const input = element("input", { type: "checkbox", value: String(identifier.id), checked: ticked.has(identifier.id) }, label);
-    label.append(` ${window.AdminEditorUtils.identifierName(identifier)}`);
-    return input;
+/**
+ * The body's `identifier` key, sent only once the admin has used the field, so a
+ * save keeps the links of a record whose field nobody touched. It is then sent
+ * on every save: a value put back to what the page loaded must still be stored.
+ *
+ * @param {boolean} touched
+ * @param {string} kind
+ * @param {string} value
+ * @returns {{identifier?: {kind: string, value: string}}}
+ */
+function identifierChange(touched, kind, value) {
+  return touched ? { identifier: { kind, value: value.trim() } } : {};
+}
+
+function identifierField(parent, stored) {
+  const Builder = window.AdminFormBuilder;
+  const box = card("Unique identifier", parent);
+  Builder.addSelectField(box, {
+    id: "record-identifier-kind", label: "Kind", options: window.IDENTIFIER_KINDS, selected: stored?.kind,
   });
-  return () => boxes.filter((input) => input.checked).map((input) => Number(input.value));
+  Builder.addField(box, { id: "record-identifier", label: "Number", value: stored?.value });
+  let touched = false;
+  for (const event of ["input", "change"]) box.addEventListener(event, () => { touched = true; });
+  const byId = (id) => document.getElementById(id);
+  return () => identifierChange(touched, byId("record-identifier-kind").value, byId("record-identifier").value);
 }
 
 // Builds the form into `main` and returns what the page actions read from it.
-function buildForm(main, kind, record, identifiers) {
+function buildForm(main, kind, record) {
   const Builder = window.AdminFormBuilder;
   const formError = element("div", { className: "admin-error", role: "alert" }, main);
   formError.style.display = "none";
@@ -72,14 +87,10 @@ function buildForm(main, kind, record, identifiers) {
   const sidebar = element("div", { className: "admin-form-grid__sidebar" }, form);
 
   const content = card("Content", column);
-  if (record) {
-    Builder.addField(content, { id: "record-code", label: "Code", value: record[kind.codeColumn] });
-    document.getElementById("record-code").readOnly = true;
-  }
   if (kind.types) {
     Builder.addSelectField(content, {
       id: "record-type", label: "Type", options: kind.types, selected: record?.witness_type,
-      hint: "Sets the code and the list. It cannot change after the first save.",
+      hint: "Sets the list. It cannot change after the first save.",
     });
     document.getElementById("record-type").disabled = Boolean(record);
   }
@@ -128,7 +139,7 @@ function buildForm(main, kind, record, identifiers) {
   const sources = window.AdminEditorUtils.mountMlaPanel(sidebar, record?.mla_sources, {
     sourcesPanel: window.AdminMlaSources, editor: () => editor,
   });
-  const identifierIds = identifierChecklist(sidebar, identifiers, record?.identifiers ?? []);
+  const identifier = identifierField(sidebar, record?.identifier ?? null);
   if (editor) window.AdminInsertImage.wireButton("record-description", { editor: () => editor });
   window.AdminEditorUtils.mountFigureCaptionsPanel(sidebar, { editor: () => editor });
   window.AdminShortcodeHelp.mountFormattingReference(sidebar);
@@ -162,7 +173,7 @@ function buildForm(main, kind, record, identifiers) {
         image: picture.image_path || null,
         image_alt: picture.image_path ? picture.alt : null,
         mla_source_ids: sources.getSelectedIds(),
-        identifier_ids: identifierIds(),
+        ...identifier(),
       };
     },
   };
@@ -179,8 +190,8 @@ function actionBar(main) {
   return { saveBtn, publishBtn, submitStatus };
 }
 
-function wireNew(main, kindKey, kind, identifiers) {
-  const form = buildForm(main, kind, null, identifiers);
+function wireNew(main, kindKey, kind) {
+  const form = buildForm(main, kind, null);
   window.AdminEditorScaffold.wireCreateHandlers({
     ...actionBar(main),
     formError: form.formError,
@@ -191,8 +202,8 @@ function wireNew(main, kindKey, kind, identifiers) {
   });
 }
 
-function wireEdit(main, kindKey, kind, record, identifiers, id) {
-  const form = buildForm(main, kind, record, identifiers);
+function wireEdit(main, kindKey, kind, record, id) {
+  const form = buildForm(main, kind, record);
   const bar = actionBar(main);
   const section = element("div", { className: "admin-delete-section" }, main);
   const deleteBtn = element("button", { type: "button", className: "admin-btn admin-btn--danger", textContent: `Delete ${kind.title}` }, section);
@@ -208,7 +219,7 @@ function wireEdit(main, kindKey, kind, record, identifiers, id) {
     delete: {
       btn: deleteBtn,
       path: `/${kindKey}/${id}`,
-      confirmMessage: `Delete ${record[kind.codeColumn]}? Its code is not used again. This cannot be undone.`,
+      confirmMessage: `Delete "${record.title}"? This cannot be undone.`,
       idleLabel: `Delete ${kind.title}`,
     },
   });
@@ -227,25 +238,17 @@ async function init() {
     main.replaceChildren();
     element("div", { className: "admin-error", role: "alert", textContent: message }, main);
   };
-  const identifierList = () => window.Admin.api.get("/identifiers/admin");
   try {
     if (!editing) {
       if (!(await window.AdminAuth.requireSession())) return fail("Unable to verify session.");
-      const identifiers = await identifierList();
       main.replaceChildren();
-      return wireNew(main, kindKey, kind, identifiers);
+      return wireNew(main, kindKey, kind);
     }
     await window.AdminEditorScaffold.initializeEditor({
       main,
       apiPath: `/${kindKey}/admin/`,
       entityLabel: kind.noun,
-      onDataLoaded: async (record, { id }) => {
-        try {
-          wireEdit(main, kindKey, kind, record, await identifierList(), id);
-        } catch (error) {
-          fail(`Failed to load the ${kind.noun}: ${error.message}`);
-        }
-      },
+      onDataLoaded: (record, { id }) => wireEdit(main, kindKey, kind, record, id),
     });
   } catch (error) {
     fail(`Failed to load the form: ${error.message}`);
@@ -253,7 +256,7 @@ async function init() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { recordPayload };
+  module.exports = { recordPayload, identifierChange };
 } else {
   document.addEventListener("DOMContentLoaded", init);
 }

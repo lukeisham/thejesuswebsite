@@ -8,6 +8,8 @@
 
 const db = require('../config');
 const mlaSourceModel = require('./mla-source.model');
+const { getPublishedByRecord } = require('./record-number.model');
+const { identifierNumbers } = require('../lib/record-identifiers');
 const { MAX_PAGE_LIMIT, pickWritable, runUpdate, cachedStatement } = require('./model-helpers');
 const ERRORS = require('../lib/error-codes');
 const { versePosition } = require('../lib/verse-order');
@@ -129,13 +131,13 @@ const SITE_RECORDS_SQL = `
 `;
 
 // The witness lists: published witnesses of one type, oldest first, undated
-// last. frontend/assets/js/list-search.js searches by author and date_from.
-// frontend/assets/js/resources.js draws witness_code and thumbnail, and the
+// last. frontend/assets/js/list-search.js searches them by author and date_from.
+// frontend/assets/js/resources.js draws numbers and thumbnail, and the
 // thumbnail must link to the witness page, which shows the picture's credit.
 const WITNESS_LIST_TYPES = { 'internal-witnesses': 'internal', 'external-witnesses': 'external' };
 const WITNESS_RECORDS_SQL = `
     SELECT
-        w.witness_code,
+        w.id,
         w.title AS resource_title,
         w.author,
         w.date_from,
@@ -152,11 +154,11 @@ const WITNESS_RECORDS_SQL = `
 
 // The Apologetics and World Events lists: published records of one table, oldest
 // first, undated last. frontend/assets/js/list-search.js searches by the byline,
-// isbn and date_from, and resources.js draws code and thumbnail, which must link
+// numbers and date_from, and resources.js draws numbers and thumbnail, which must link
 // to the record page, where the picture's credit is.
 const RECORD_LIST_SQL = Object.fromEntries(RECORD_TYPES.map(({ type, table, byline }) => [type, `
     SELECT
-        r.code,
+        r.id,
         r.title AS resource_title,
         r.${byline},${type === 'apologetics' ? '\n        r.isbn,' : ''}
         r.date_from,
@@ -170,6 +172,13 @@ const RECORD_LIST_SQL = Object.fromEntries(RECORD_TYPES.map(({ type, table, byli
     WHERE r.published_draft = 1
     ORDER BY r.date_from IS NULL, r.date_from, r.title COLLATE NOCASE, r.id
 `]));
+
+// Adds each record's identifier text to its list row, and drops the database id
+// that only finds it.
+function withNumbers(rows, link) {
+    const byRecord = getPublishedByRecord(link);
+    return rows.map(({ id, isbn, ...row }) => ({ ...row, numbers: identifierNumbers(byRecord.get(id) ?? [], isbn) }));
+}
 
 /**
  * Get all resources for a specific list. Lists of stored rows are in Bible
@@ -190,12 +199,14 @@ function getByListKey(listKey, filters = {}) {
     if (listKey === 'sources') return paginateRecordRows(citedSourceRows(), filters);
     if (listKey === 'sites') return paginateRecordRows(cachedStatement(db, SITE_RECORDS_SQL).all(), filters);
 
-    if (Object.hasOwn(RECORD_LIST_SQL, listKey))
-        return paginateRecordRows(cachedStatement(db, RECORD_LIST_SQL[listKey]).all(), filters);
+    if (Object.hasOwn(RECORD_LIST_SQL, listKey)) {
+        const { link } = RECORD_TYPES.find((record) => record.type === listKey);
+        return paginateRecordRows(withNumbers(cachedStatement(db, RECORD_LIST_SQL[listKey]).all(), link), filters);
+    }
 
     if (Object.hasOwn(WITNESS_LIST_TYPES, listKey)) {
         const rows = cachedStatement(db, WITNESS_RECORDS_SQL).all(listKey, WITNESS_LIST_TYPES[listKey]);
-        return paginateRecordRows(rows, filters);
+        return paginateRecordRows(withNumbers(rows, 'witness'), filters);
     }
 
     const sql =

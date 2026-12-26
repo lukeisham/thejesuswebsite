@@ -15,8 +15,11 @@ const WRITABLE_COLUMNS = [
 
 // A blank ISBN is stored as NULL, so records with none never collide on the
 // unique index. isbn_key is never taken from the body.
-function derive(row) {
+function derive(row, { identifier }) {
   delete row.isbn_key;
+  // The identifier field is where an admin types an ISBN. The column follows it,
+  // because its unique key keeps one record to a book.
+  if (identifier !== undefined) row.isbn = identifier?.kind === "isbn" ? identifier.value : null;
   if (row.isbn === undefined) return;
   row.isbn = row.isbn?.trim() || null;
   row.isbn_key = row.isbn && isbnKey(row.isbn);

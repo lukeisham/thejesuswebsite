@@ -18,27 +18,36 @@
   const REFERENCE = { name: "reference", label: "Reference", placeholder: "e.g. Antiquities 18.3.3" };
   const SOURCE_URL = { name: "source_url", label: "Text online", type: "url" };
 
+  // The columns of api/lib/record-identifiers.js, for the "Unique identifier"
+  // field that every kind has.
+  const IDENTIFIER_KINDS = [
+    ["isbn", "ISBN"], ["iaa_number", "IAA"], ["pleiades_number", "Pleiades"],
+    ["mega_jordan_number", "MEGA-Jordan"], ["eamena_number", "EAMENA"], ["viaf_number", "VIAF"],
+    ["chinese_historical_number", "Chinese historical"], ["trismegistos_number", "Trismegistos"],
+    ["orcid_id", "ORCID"], ["wikidata_id", "Wikidata"],
+    ["trismegistos_person_number", "Trismegistos People"], ["lgpn_id", "LGPN"], ["pir_reference", "PIR"],
+  ].map(([value, label]) => ({ value, label }));
+
   const RECORD_KINDS = {
     witnesses: {
-      noun: "witness", title: "Witness", plural: "Witnesses", codeColumn: "witness_code",
+      noun: "witness", title: "Witness", plural: "Witnesses",
       // The values of api/models/witness.model.js CODE_PREFIXES.
       types: [{ value: "internal", label: "Internal" }, { value: "external", label: "External" }],
       fields: [AUTHOR, ...DATE_FIELDS, LANGUAGE, REFERENCE, SOURCE_URL],
     },
     apologetics: {
-      noun: "apologetic record", title: "Apologetic Record", plural: "Apologetics", codeColumn: "code",
+      noun: "apologetic record", title: "Apologetic Record", plural: "Apologetics",
       fields: [
         AUTHOR,
-        { name: "isbn", label: "ISBN", hint: "Leave empty for a work with none. No two records can share one." },
         ...DATE_FIELDS, LANGUAGE, REFERENCE, SOURCE_URL,
       ],
     },
     "world-events": {
-      noun: "world event", title: "World Event", plural: "World Events", codeColumn: "code",
+      noun: "world event", title: "World Event", plural: "World Events",
       fields: [{ name: "location", label: "Location", spellcheck: true }, ...DATE_FIELDS, REFERENCE, SOURCE_URL],
     },
   };
 
-  if (typeof module !== "undefined" && module.exports) module.exports = { RECORD_KINDS };
-  else window.RECORD_KINDS = RECORD_KINDS;
+  if (typeof module !== "undefined" && module.exports) module.exports = { RECORD_KINDS, IDENTIFIER_KINDS };
+  else Object.assign(window, { RECORD_KINDS, IDENTIFIER_KINDS });
 })();

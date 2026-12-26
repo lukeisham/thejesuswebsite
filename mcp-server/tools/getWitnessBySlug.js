@@ -7,7 +7,7 @@
 export const name = 'getWitnessBySlug';
 
 export const description =
-  'Look up a published witness document (an internal or external witness to Jesus) by its URL slug. Returns its code, type, dates, author, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
+  'Look up a published witness document (an internal or external witness to Jesus) by its URL slug. Returns its type, dates, author, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
 
 export const inputSchema = {
   type: 'object',

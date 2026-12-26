@@ -4,17 +4,24 @@
  * filters the rows already in memory, so a search makes no request.
  *
  * A choice is offered only where the rows hold its data, so an empty list, or
- * one with no verses, still has a word to search by.
+ * one with no verses, still has a word to search by. NO_WORD_BOX names the
+ * exceptions.
  *
  * @module list-search
  */
 
 import { bookOf, booksIn, buildSelect } from "./people-search.js";
 
-// Only the lists drawn from witnesses, apologetics and world events send a code
-// and date_from, and only some of them author, isbn or location
+// Only the lists drawn from witnesses, apologetics and world events send
+// numbers and date_from, and only some of them author or location
 // (api/models/resource.model.js).
-const WORD_FIELDS = ["resource_title", "resource_description", "witness_code", "code", "author", "isbn", "location"];
+const WORD_FIELDS = ["resource_title", "resource_description", "author", "location"];
+
+// Their sentence ends after its choices.
+const NO_WORD_BOX = ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events"];
+
+// Their sentence also offers the stored subheadings, as sub-sections.
+const SECTIONED = ["events"];
 
 /** The lists this module serves, and the noun each sentence uses. */
 export const LIST_NOUNS = {
@@ -50,28 +57,61 @@ export function centuryLabel(century) {
 }
 
 /**
+ * @param {object[]} rows
+ * @returns {string[]} The subheadings that have a row under them, in list order.
+ */
+export function sectionsIn(rows) {
+  const sections = new Set();
+  let heading = "";
+  for (const row of rows) {
+    if (row.item_type === "subheading") heading = row.resource_title;
+    else if (heading) sections.add(heading);
+  }
+  return [...sections];
+}
+
+/**
  * Subheadings are kept, because resources.js drops any with no row under it.
  *
- * @param {object[]} rows
- * @param {{word?: string, book?: string, fulfilled?: string, century?: string, author?: string}} choice
+ * @param {object[]} rows - In list order, because a row's sub-section is the
+ *   subheading above it.
+ * @param {{word?: string, book?: string, fulfilled?: string, century?: string, author?: string, section?: string}} choice
  *   An empty value means no limit.
  * @returns {object[]}
  */
-export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", author = "" }) {
+export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", author = "", section = "" }) {
   const needle = word.trim().toLowerCase();
-  return rows.filter(
-    (row) =>
-      row.item_type === "subheading" ||
-      ((!book || bookOf(row.primary_verse) === book) &&
-        (!fulfilled || bookOf(row.secondary_verse) === fulfilled) &&
-        (!century || centuryOf(row.date_from) === Number(century)) &&
-        (!author || row.author === author) &&
-        (!needle || WORD_FIELDS.some((field) => row[field]?.toLowerCase().includes(needle)))),
-  );
+  let heading = "";
+  return rows.filter((row) => {
+    if (row.item_type === "subheading") {
+      heading = row.resource_title;
+      return true;
+    }
+    return (
+      (!section || heading === section) &&
+      (!book || bookOf(row.primary_verse) === book) &&
+      (!fulfilled || bookOf(row.secondary_verse) === fulfilled) &&
+      (!century || centuryOf(row.date_from) === Number(century)) &&
+      (!author || row.author === author) &&
+      (!needle ||
+        WORD_FIELDS.some((field) => row[field]?.toLowerCase().includes(needle)) ||
+        row.numbers?.some(({ text }) => text.toLowerCase().includes(needle)))
+    );
+  });
 }
 
 const bookSelect = (name, label, any, books) =>
   buildSelect(name, label, [["", any], ...books.map((book) => [book, book])]);
+
+function wordClause() {
+  const word = document.createElement("input");
+  word.type = "search";
+  word.name = "word";
+  word.className = "sentence-search__input";
+  word.placeholder = "any word";
+  word.setAttribute("aria-label", "Word to search for");
+  return [" mentioning ", word];
+}
 
 // The sentence's clauses between its opening and the word box.
 function clausesFor(listKey, rows) {
@@ -104,6 +144,11 @@ function clausesFor(listKey, rows) {
     clauses.push(" by ", buildSelect("author", "Author", [["", "any author"], ...authors.map((name) => [name, name])]));
   }
 
+  const sections = SECTIONED.includes(listKey) ? sectionsIn(rows) : [];
+  if (sections.length) {
+    clauses.push(" in ", buildSelect("section", "Sub-section", [["", "any sub-section"], ...sections.map((name) => [name, name])]));
+  }
+
   return clauses;
 }
 
@@ -120,19 +165,13 @@ export function createListSearch(listKey, rows, onChange) {
   form.setAttribute("role", "search");
   form.setAttribute("aria-label", `Search ${noun}`);
 
-  const word = document.createElement("input");
-  word.type = "search";
-  word.name = "word";
-  word.className = "sentence-search__input";
-  word.placeholder = "any word";
-  word.setAttribute("aria-label", "Word to search for");
-
-  form.append(`Show ${noun}`, ...clausesFor(listKey, rows), " mentioning ", word, ".");
+  const ending = NO_WORD_BOX.includes(listKey) ? [] : wordClause();
+  form.append(`Show ${noun}`, ...clausesFor(listKey, rows), ...ending, ".");
 
   form.addEventListener("input", () => {
     onChange(filterList(rows, Object.fromEntries(new FormData(form))));
   });
-  // Enter in the only text box would otherwise submit the form and reload.
+  // Enter in a text box would otherwise submit the form and reload.
   form.addEventListener("submit", (event) => event.preventDefault());
   return form;
 }

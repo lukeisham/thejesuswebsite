@@ -14,6 +14,8 @@ const { validateBodyField } = require("../lib/rich-text-document");
 const {
   parseIdParam, validatePageParams, refuseStateChange, isAllowedUrl, isIdArray,
 } = require("../lib/request-params");
+const { IDENTIFIER_KINDS } = require("../lib/record-identifiers");
+const { isbnKey } = require("../lib/isbn");
 
 const YEAR_FIELDS = ["date_from", "date_to"];
 const ID_ARRAY_FIELDS = ["mla_source_ids", "identifier_ids"];
@@ -23,6 +25,12 @@ function isBlank(value) {
 }
 
 const isSet = (value) => value !== undefined && value !== null;
+
+// {kind, value}; a null or a blank value clears the field.
+function isBadIdentifier({ kind, value }) {
+  if (typeof value !== "string" || !IDENTIFIER_KINDS.some(({ column }) => column === kind)) return true;
+  return kind === "isbn" && value.trim() !== "" && !isbnKey(value);
+}
 
 /**
  * @param {Object} config
@@ -63,6 +71,7 @@ function createRecordRouter(config) {
     if (![undefined, 0, 1].includes(body.published_draft)) return invalid("published_draft");
     const badIds = ID_ARRAY_FIELDS.find((f) => isSet(body[f]) && !isIdArray(body[f]));
     if (badIds) return invalid(badIds);
+    if (isSet(body.identifier) && isBadIdentifier(body.identifier)) return invalid("identifier");
     const extra = findExtraProblem?.(body);
     return extra ? invalid(extra) : null;
   }
