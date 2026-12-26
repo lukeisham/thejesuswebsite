@@ -250,3 +250,21 @@ each plan's own implementation tasks.
 - [ ] Touch rule + CORE-5 — `setup/Decisions_log.md`: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-resource-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [ ] TEST-10 — `api/tests/guide-about-and-resources-pages.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Manuscript library IDs
+**Plan:** manuscript-library-ids.md
+**Date:** 2026-12-26
+
+### Manual checks
+- [ ] Admin editor: save `MNTGRCGA01` and `4Q521-1`, open the entry again, and both are there
+- [ ] Admin editor: a bad ID is refused and the message names the field
+- [ ] Manuscripts page: each ID link opens the correct record
+- [ ] Manuscripts page: an entry with typed webpages keeps them, in the decided order
+- [ ] A manuscript with only an ID is not in the "No webpage" list
+
+### Code-review checks
+- [ ] MIG-4 — migration and `database/schema.sql` hold the same two columns
+- [ ] API-4 — the route refuses a wrong shape
+- [ ] JS-6 — links come from `registryHref`
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-resource-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

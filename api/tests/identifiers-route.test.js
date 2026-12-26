@@ -216,6 +216,8 @@ describe("manuscript identifiers on the generic route", () => {
       { manuscript_title: "Renamed" },
       { manuscript_number: null, manuscript_title: null },
       { manuscript_location: "(Library, City, Country)" },
+      { manuscript_csntm_id: "MNTGRCP52" },
+      { manuscript_dss_id: "4Q521-1" },
       { external_url: "https://example.com/other" },
     ]) {
       const result = await request(createApp(), {

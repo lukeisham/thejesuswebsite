@@ -7,6 +7,7 @@ import {
   parseManuscriptAnchor,
   shouldOpenPrimaryWebpage,
   manuscriptFilterParams,
+  validManuscriptLinks,
 } from "../assets/js/manuscripts.js";
 import { getManuscripts } from "../assets/js/api.js";
 
@@ -161,6 +162,22 @@ describe("manuscript row building", () => {
     assert.ok(!html.includes("<img"), html);
     assert.ok(!html.includes("<script>"), html);
     assert.ok(html.includes("&lt;b&gt;Label&lt;/b&gt;"), html);
+  });
+});
+
+describe("library ID links", () => {
+  test("typed webpages come first, then a link for each good ID", () => {
+    const urls = validManuscriptLinks({ ...entry, csntm_id: "MNTGRCGA01", dss_id: "Mas 1h-1" }).map((l) => l.url);
+    assert.deepEqual(urls, [
+      "https://codexsinaiticus.org/",
+      "https://www.bl.uk/",
+      "https://collections.csntm.org/manuscripts/MNTGRCGA01",
+      "https://www.deadseascrolls.org.il/explore-the-archive/manuscript/Mas%201h-1",
+    ]);
+  });
+
+  test("a value in another shape gives no link", () => {
+    assert.deepEqual(validManuscriptLinks({ csntm_id: "javascript:alert(1)", dss_id: "4Q521" }), []);
   });
 });
 

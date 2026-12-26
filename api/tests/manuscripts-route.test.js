@@ -120,7 +120,8 @@ describe("GET /manuscripts", () => {
     assert.deepStrictEqual(Object.keys(result.body.items[0]).sort(), [
       "common_name", "date_display", "date_end_year", "date_start_year",
       "description", "id", "links", "location", "technical_name", "type",
-    ]);
+      "csntm_id", "dss_id",
+    ].sort());
     assert.deepStrictEqual(result.body.items[0].links, [
       { label: "Webpage", url: "https://example.com/early" },
     ]);
@@ -229,6 +230,18 @@ describe("manuscripts validation", () => {
     });
     assert.equal(updated.status, 400);
     assert.equal(updated.body.error.context.field, "published_draft");
+  });
+
+  test("a library ID saves in its shape, and another shape names its field", async () => {
+    const saved = await post({ technical_name: "L1", csntm_id: "MNTGRCP5_1", dss_id: "5_6Hev 44-1" });
+    assert.equal(saved.status, 201);
+    assert.equal(saved.body.csntm_id, "MNTGRCP5_1");
+    assert.equal(saved.body.dss_id, "5_6Hev 44-1");
+    for (const [field, value] of [["csntm_id", "GA 01"], ["dss_id", "4Q521"], ["dss_id", "../x-1"]]) {
+      const result = await post({ technical_name: "L2", [field]: value });
+      assert.equal(result.status, 400, value);
+      assert.equal(result.body.error.context.field, field);
+    }
   });
 
   test("date refusals name their field", async () => {

@@ -153,6 +153,10 @@ CREATE TABLE identifiers (
     lgpn_id TEXT,
     pir_reference TEXT,
     doi TEXT,
+    -- Record IDs in the two image libraries. frontend/assets/js/utils/rich-text.js
+    -- builds each address, and api/routes/manuscripts.js checks each shape.
+    manuscript_csntm_id TEXT,
+    manuscript_dss_id TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL

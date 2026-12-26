@@ -15,6 +15,7 @@ import { html, raw, safeJoin } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { escapeHTML } from "./utils/escape-html.js";
 import { linkVerseReferences } from "./utils/verse-links.js";
+import { registryHref } from "./utils/rich-text.js";
 import { showToast } from "./utils/toasts.js";
 
 const PAGE_SIZE = 30;
@@ -47,6 +48,12 @@ const TYPE_CLASSES = new Map([
   ["commentary", " manuscript-item--commentary"],
   ["scroll", " manuscript-item--scroll"],
 ]);
+
+// The library ID fields of a list item. registryHref builds each address.
+const LIBRARY_LINKS = [
+  ["csntm_id", "CSNTM"],
+  ["dss_id", "Dead Sea Scrolls Library"],
+];
 
 // ─── Pure row building (exported for tests) ─────────────────────────────────
 
@@ -96,22 +103,25 @@ export function formatManuscriptMeta(item) {
 }
 
 /**
- * The webpage links that may render: `http:`/`https:` only, through the same
- * protocol check as every other stored URL. A relative or `javascript:` value
- * is dropped rather than rendered as a broken or unsafe link.
+ * The webpage links that may render, typed webpages first so a click on the
+ * entry keeps opening one, then the library ID links. A typed URL must be
+ * `http:`/`https:`, through the same protocol check as every other stored URL.
  *
  * @param {object} item
  * @returns {Array<{label: string, url: string}>}
  */
 export function validManuscriptLinks(item) {
   const links = Array.isArray(item.links) ? item.links : [];
-  return links
+  const typed = links
     .map((link) => {
       const url = safeHref(link?.url);
       if (!/^https?:\/\//i.test(url)) return null;
       return { label: text(link.label) || url, url };
     })
     .filter(Boolean);
+  const library = LIBRARY_LINKS.map(([field, label]) => ({ label, url: registryHref(field, item[field]) }))
+    .filter((link) => link.url && !typed.some((own) => own.url === link.url));
+  return [...typed, ...library];
 }
 
 /**

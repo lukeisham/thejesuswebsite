@@ -192,6 +192,28 @@ describe(`${GUIDE} rows 6 to 8: manuscripts registry`, () => {
   });
 });
 
+// ── Row 20 ───────────────────────────────────────────────────────────────────
+
+describe(`${GUIDE} row 20: library IDs`, () => {
+  const ROUTE = "api/routes/manuscripts.js";
+  const LINKS = "frontend/assets/js/utils/rich-text.js";
+  const EDITOR = "admin/manuscripts/index.html";
+  const shapeAfter = (text, key) => new RegExp(`\\b${key}: \\[?\\s*(/\\^.*?\\$/)`).exec(text)?.[1];
+
+  for (const key of ["csntm_id", "dss_id"]) {
+    test(`the route and the links hold one shape for ${key}`, () => {
+      const route = readMs(ROUTE);
+      const shape = shapeAfter(route, key);
+      assert.ok(shape, msgMs("row 20", ROUTE, route, `${key}:`));
+      assert.equal(shapeAfter(readMs(LINKS), key), shape, msgMs("row 20", LINKS, readMs(LINKS), `${key}:`));
+    });
+    test(`the editor has a box for ${key}`, () => {
+      const editor = readMs(EDITOR);
+      assert.ok(editor.includes(`name="${key}"`), msgMs("row 20", EDITOR, editor, `name="${key}"`));
+    });
+  }
+});
+
 // ── Row 12 ───────────────────────────────────────────────────────────────────
 
 describe(`${GUIDE} row 12: the whole-name rule`, () => {

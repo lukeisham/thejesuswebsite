@@ -12,7 +12,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | The `type`, `location`, `from_year`, `to_year` and `min_citations` query values of `GET /manuscripts` | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
-| Manuscript common and technical names, date, location, description, type and ordered webpage links in a `req` body | `route` | Signed-in admin |
+| Manuscript common and technical names, date, location, description, type, CSNTM ID, Dead Sea Scrolls ID and ordered webpage links in a `req` body | `route` | Signed-in admin |
 | The list checkboxes of the evidence pages | `user action` | Admin |
 
 ## 2. Exposes
@@ -79,12 +79,12 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `AdminRanking` | `global` | Admin ranking |
 | `getManuscripts` | `export` | Public data access |
 | `html`, `raw`, `safeJoin`, `safeHref`, `showToast`, `escapeHTML` | `export` | Public DOM helpers |
-| `linkVerseReferences` | `export` | Public text helpers |
+| `linkVerseReferences`, `registryHref` | `export` | Public text helpers |
 | `print:prepare` | `global` | Site chrome scripts |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8, 10 to 12, 14 and 15 by text scan, and row 19. `api/tests/id-index-route.test.js` covers the published-only rule of row 19. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8, 10 to 12, 14 and 15 by text scan, and rows 19 and 20. `api/tests/id-index-route.test.js` covers the published-only rule of row 19. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -107,3 +107,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 17 | The Sources list is every `mla_sources` row that a published record cites, each once, in order of author, or of title with no author. No `resources` row can add one, and a source cited only by drafts is left out | Sources, About and resources pages | A source is missing from the list, or a draft's source is public |
 | 18 | The Apologetics and World Events lists are the published records of each type, oldest first and undated last, each with its identifier and its picture. No `resources` row can add one. `api/lib/record-types.js` names both types | Document records, About and resources pages | A list is empty, or a draft record is shown |
 | 19 | `GET /id-index` is a plain HTML page for AI agents, not for readers: it carries `noindex`, no page links to it and the sitemap leaves it out, while both copies of llms.txt name it. It lists published IDs and published records only. Its registry addresses equal those of `registryHref` | Public text helpers, Public routing | A draft leaks, readers land on a bare table, agents cannot find it, or an ID links to a different page than on the site |
+| 20 | A manuscript holds one record ID for each image library: `csntm_id` and `dss_id`. The shapes in `LIBRARY_ID_SHAPES` of `api/routes/manuscripts.js` equal those of `csntm_id` and `dss_id` in `registryHref`, which builds the addresses. The Manuscripts page shows typed webpages first, then the ID links. A manuscript with an ID is not under "No webpage" | Public text helpers | A saved ID shows no link, or an entry opens the wrong page |

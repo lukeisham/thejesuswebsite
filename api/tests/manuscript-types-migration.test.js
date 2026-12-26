@@ -25,6 +25,8 @@ function createDbAsOf078() {
   db.exec("ALTER TABLE identifiers DROP COLUMN lgpn_id");
   db.exec("ALTER TABLE identifiers DROP COLUMN pir_reference");
   db.exec("ALTER TABLE identifiers DROP COLUMN doi");
+  db.exec("ALTER TABLE identifiers DROP COLUMN manuscript_csntm_id");
+  db.exec("ALTER TABLE identifiers DROP COLUMN manuscript_dss_id");
   // The schema seeds rows for the map labels, which a database of that time lacks.
   db.exec("DELETE FROM identifiers");
   db.exec("DELETE FROM sqlite_sequence WHERE name = 'identifiers'");

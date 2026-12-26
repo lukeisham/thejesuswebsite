@@ -63,7 +63,9 @@ const PUBLIC_COLUMNS = `id, manuscript_title AS common_name,
   manuscript_date_end_year AS date_end_year,
   manuscript_location AS location,
   manuscript_description AS description,
-  manuscript_type AS type`;
+  manuscript_type AS type,
+  manuscript_csntm_id AS csntm_id,
+  manuscript_dss_id AS dss_id`;
 
 const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, published_draft,
   ${LINKED_COUNT} AS linked_count, ${MENTION_COUNT} AS mention_count`;
@@ -112,7 +114,9 @@ const ADMIN_FILTERS = {
   draft: "published_draft = 0",
   "missing-date": "manuscript_date_start_year IS NULL",
   "missing-location": "(manuscript_location IS NULL OR trim(manuscript_location) = '')",
-  "no-webpage": "NOT EXISTS (SELECT 1 FROM identifier_links WHERE identifier_id = identifiers.id)",
+  // A library ID renders as a webpage link on the public page, so it counts.
+  "no-webpage": `manuscript_csntm_id IS NULL AND manuscript_dss_id IS NULL
+    AND NOT EXISTS (SELECT 1 FROM identifier_links WHERE identifier_id = identifiers.id)`,
   "never-mentioned": `${MENTION_COUNT} = 0`,
 };
 
@@ -285,6 +289,8 @@ function manuscriptRow(data) {
     manuscript_date_end_year: data.date_end_year ?? null,
     manuscript_description: data.description ?? null,
     manuscript_type: data.type ?? null,
+    manuscript_csntm_id: data.csntm_id ?? null,
+    manuscript_dss_id: data.dss_id ?? null,
     manuscript_number_key: normalizeTechnicalName(data.technical_name),
   };
 }

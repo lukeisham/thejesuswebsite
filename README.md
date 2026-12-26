@@ -83,6 +83,7 @@ Other projects that gather biblical or early Christian data.
 | Patristic Text Archive | Open digital editions of early Christian texts | [pta.bbaw.de](https://pta.bbaw.de) | [pta_data](https://github.com/PatristicTextArchive/pta_data) |
 | Pleiades | Gazetteer of ancient places | [pleiades.stoa.org](https://pleiades.stoa.org) | [pleiades.datasets](https://github.com/isawnyu/pleiades.datasets) |
 | CSNTM | Photographs of Greek New Testament manuscripts | [csntm.org](https://www.csntm.org) | — |
+| Leon Levy Dead Sea Scrolls Digital Library | Photographs of the Dead Sea Scrolls | [deadseascrolls.org.il](https://www.deadseascrolls.org.il) | — |
 
 ---
 

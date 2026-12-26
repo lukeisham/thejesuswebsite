@@ -236,6 +236,8 @@ function buildPayload(values) {
     location: trimmedOrNull(values.location),
     description: trimmedOrNull(values.description),
     type: trimmedOrNull(values.type),
+    csntm_id: trimmedOrNull(values.csntm_id),
+    dss_id: trimmedOrNull(values.dss_id),
     links: cleanLinks(values.links),
   };
 }
@@ -569,6 +571,8 @@ function collectValues() {
     location: els.location.value,
     description: els.description.value,
     type: els.type.value,
+    csntm_id: els.csntmId.value,
+    dss_id: els.dssId.value,
     links: webpageRows,
   };
 }
@@ -709,6 +713,8 @@ function openEditor(item) {
   els.location.value = (item && item.location) || "";
   els.description.value = (item && item.description) || "";
   els.type.value = (item && item.type) || "";
+  els.csntmId.value = (item && item.csntm_id) || "";
+  els.dssId.value = (item && item.dss_id) || "";
 
   webpageRows = item && item.links && item.links.length
     ? item.links.map(function (link) {
@@ -864,6 +870,8 @@ AdminManuscripts.init = async function () {
     location: document.getElementById("ms-location"),
     description: document.getElementById("ms-description"),
     type: document.getElementById("ms-type"),
+    csntmId: document.getElementById("ms-csntm-id"),
+    dssId: document.getElementById("ms-dss-id"),
     webpages: document.getElementById("ms-webpages"),
     preview: document.getElementById("ms-preview"),
     save: document.getElementById("btn-save-manuscript"),

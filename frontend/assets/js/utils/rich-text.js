@@ -468,6 +468,13 @@ const REGISTRIES = {
     /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i,
     (v) => `https://doi.org/${v.slice(v.indexOf("10.")).split("/").map(encodeURIComponent).join("/")}`,
   ],
+  // Manuscript library records, linked by the Manuscripts page. The API refuses
+  // any other shape (LIBRARY_ID_SHAPES in api/routes/manuscripts.js).
+  csntm_id: [/^MNTGRC[A-Z0-9]+(?:_\d+)?$/, (v) => `https://collections.csntm.org/manuscripts/${v}`],
+  dss_id: [
+    /^[A-Za-z0-9][A-Za-z0-9 ._]*-\d+$/,
+    (v) => `https://www.deadseascrolls.org.il/explore-the-archive/manuscript/${encodeURIComponent(v)}`,
+  ],
   iaa_number: PLACEHOLDER,
   mega_jordan_number: PLACEHOLDER,
   chinese_historical_number: PLACEHOLDER,

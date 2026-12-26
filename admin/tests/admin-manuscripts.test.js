@@ -85,6 +85,8 @@ function editorEls(values = {}) {
     location: field(values.location),
     description: field(values.description),
     type: field(values.type),
+    csntmId: field(values.csntm_id),
+    dssId: field(values.dss_id),
     preview: { textContent: "" },
     save: {},
     publish: {},
@@ -288,12 +290,16 @@ describe("save and publish", () => {
       location: "(British Library, London, England)",
       description: "",
       type: "papyrus",
+      csntm_id: " MNTGRCP52 ",
+      dss_id: "",
       links: [],
     });
     assert.ok(!("published_draft" in payload));
     assert.equal(payload.date_start_year, 125);
     assert.equal(payload.description, null);
     assert.equal(payload.type, "papyrus");
+    assert.equal(payload.csntm_id, "MNTGRCP52");
+    assert.equal(payload.dss_id, null);
   });
 
   test("a new manuscript saves as one atomic draft, then publish is separate", async () => {

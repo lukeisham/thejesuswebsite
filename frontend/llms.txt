@@ -191,8 +191,9 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
   1st-century names, latitude, longitude, Pleiades number and maps.
 - `GET /api/manuscripts` — Published manuscripts oldest to newest
   (undated last), with common name, technical name, date, location,
-  description, webpage links and `type` (`codex`, `dead-sea-scroll`,
-  `papyrus`, `commentary`, `scroll` or null). `?page=&limit=` returns
+  description, webpage links, `csntm_id`, `dss_id` (record IDs at CSNTM and
+  the Leon Levy Dead Sea Scrolls library, or null) and `type` (`codex`,
+  `dead-sea-scroll`, `papyrus`, `commentary`, `scroll` or null). `?page=&limit=` returns
   `{items, total, page, limit, totalPages}`.
   Filters: `?type=`, `?location=` (part of the holding place), `?from_year=`
   and `?to_year=` (signed years, BC negative) and `?min_citations=` (published

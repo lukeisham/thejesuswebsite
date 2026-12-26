@@ -38,6 +38,8 @@ function seed(overrides = {}) {
     date_end_year: overrides.date_end_year ?? null,
     description: overrides.description ?? null,
     links: overrides.links ?? [],
+    csntm_id: overrides.csntm_id ?? null,
+    dss_id: overrides.dss_id ?? null,
   });
   if (overrides.published) {
     testDb.prepare("UPDATE identifiers SET published_draft = 1 WHERE id = ?").run(created.id);
@@ -216,6 +218,14 @@ describe("manuscripts model: admin list, counts and filters", () => {
     const counts = manuscriptsModel.getCounts(cited.id);
     assert.equal(counts.mention_count, 1);
     assert.equal(counts.linked_count, 1);
+  });
+
+  test("library IDs read back, and either one counts as a webpage", () => {
+    const saved = seed({ technical_name: "L1", csntm_id: "MNTGRCP52" });
+    seed({ technical_name: "L2", dss_id: "4Q521-1" });
+    assert.equal(saved.csntm_id, "MNTGRCP52");
+    assert.equal(saved.dss_id, null);
+    assert.deepEqual(manuscriptsModel.getAdminManuscripts({ filter: "no-webpage" }).items, []);
   });
 
   test("no-webpage and missing-location filters", () => {
