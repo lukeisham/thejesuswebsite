@@ -11,10 +11,10 @@ import { filterParables, VERSE_FIELDS } from "./parables-search.js";
 
 // The values are the gospel_category of each row's record (database/schema.sql).
 const CATEGORY_OPTIONS = [
-  ["", "sermons, aphorisms and discourses"],
+  ["", "all"],
   ["sermons", "sermons"],
-  ["aphorisms", "aphorisms"],
   ["discourses", "discourses"],
+  ["aphorisms", "aphorisms"],
 ];
 
 /**
@@ -40,11 +40,11 @@ export function createSermonsSearch(rows, onChange) {
   const form = document.createElement("form");
   form.className = "sentence-search";
   form.setAttribute("role", "search");
-  form.setAttribute("aria-label", "Search sermons, aphorisms and discourses");
+  form.setAttribute("aria-label", "Search sermons, discourses and aphorisms");
 
-  const category = buildSelect("category", "Sermons, aphorisms or discourses", CATEGORY_OPTIONS);
-  const book = buildSelect("book", "Book of the gospels", [
-    ["", "any book of the gospels"],
+  const category = buildSelect("category", "Sermons, discourses, aphorisms or all", CATEGORY_OPTIONS);
+  const book = buildSelect("book", "Book of the Bible", [
+    ["", "any book of the Bible"],
     ...booksIn(rows, VERSE_FIELDS).map((name) => [name, name]),
   ]);
   form.append("Show ", category, " from ", book, ".");
