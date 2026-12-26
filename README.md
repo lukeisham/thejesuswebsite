@@ -59,8 +59,6 @@ Email **luke@balaclavapc.org** to ask about becoming an editor, or about the arc
 
 For some data, such as archeological sites or artefacts I've used open-source photographs. For other records I've used mixture of AI to generated images and open-source religious art. 
 
-### 5.1 Pages
-
 | Page | What it covers |
 | :-- | :-- |
 | [Religious art styles](https://lukeisham.github.io/thejesuswebsite/art-styles.html) | The artists and pictures that guide my search for open sourced licensed art |
