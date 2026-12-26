@@ -4,8 +4,8 @@
  * filters the rows already in memory, so a search makes no request.
  *
  * A choice is offered only where the rows hold its data, so an empty list, or
- * one with no verses, still has a word to search by. NO_WORD_BOX names the
- * exceptions.
+ * one with no verses, still has a word to search by. NO_WORD_BOX and BY_REGION
+ * name the exceptions.
  *
  * @module list-search
  */
@@ -18,7 +18,11 @@ import { bookOf, booksIn, buildSelect } from "./people-search.js";
 const WORD_FIELDS = ["resource_title", "resource_description", "author", "location"];
 
 // Their sentence ends after its choices.
-const NO_WORD_BOX = ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events", "spiritual-entities", "objects"];
+const NO_WORD_BOX = ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events", "spiritual-entities", "objects", "world-events"];
+
+// Their sentence offers a region and a century even while no row holds one, so
+// that it says what the list is searched by. A region is a row's `location`.
+const BY_REGION = ["world-events"];
 
 // Their sentence also offers the stored subheadings, as sub-sections.
 const SECTIONED = ["events"];
@@ -76,11 +80,11 @@ export function sectionsIn(rows) {
  *
  * @param {object[]} rows - In list order, because a row's sub-section is the
  *   subheading above it.
- * @param {{word?: string, book?: string, fulfilled?: string, century?: string, author?: string, section?: string}} choice
+ * @param {{word?: string, book?: string, fulfilled?: string, century?: string, region?: string, author?: string, section?: string}} choice
  *   An empty value means no limit.
  * @returns {object[]}
  */
-export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", author = "", section = "" }) {
+export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", region = "", author = "", section = "" }) {
   const needle = word.trim().toLowerCase();
   let heading = "";
   return rows.filter((row) => {
@@ -93,6 +97,7 @@ export function filterList(rows, { word = "", book = "", fulfilled = "", century
       (!book || bookOf(row.primary_verse) === book) &&
       (!fulfilled || bookOf(row.secondary_verse) === fulfilled) &&
       (!century || centuryOf(row.date_from) === Number(century)) &&
+      (!region || row.location === region) &&
       (!author || row.author === author) &&
       (!needle ||
         WORD_FIELDS.some((field) => row[field]?.toLowerCase().includes(needle)) ||
@@ -128,12 +133,18 @@ function clausesFor(listKey, rows) {
     return clauses;
   }
 
+  const byRegion = BY_REGION.includes(listKey);
+  if (byRegion) {
+    const regions = [...new Set(rows.map((row) => row.location).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    clauses.push(" in ", buildSelect("region", "Region", [["", "any region"], ...regions.map((name) => [name, name])]));
+  }
+
   if (books.length) {
     clauses.push(" from ", bookSelect("book", "Book of the Bible", "any book of the Bible", books));
   }
 
   const centuries = [...new Set(rows.map((row) => centuryOf(row.date_from)).filter(Boolean))].sort((a, b) => a - b);
-  if (centuries.length) {
+  if (centuries.length || byRegion) {
     clauses.push(" from ", buildSelect("century", "Century", [
       ["", "any century"],
       ...centuries.map((century) => [String(century), centuryLabel(century)]),

@@ -217,10 +217,7 @@ function getByListKey(listKey, filters = {}) {
     // can be cut only after the sort.
     const rows = cachedStatement(db, sql).all(listKey);
     if (listKey === 'people') return paginateRecordRows(byPeopleGroup(rows), filters);
-    // The Objects page draws its own book headings (rowsByBook in
-    // frontend/assets/js/resources.js), so a stored heading must not split the sort.
-    const shown = listKey === 'objects' ? rows.filter((row) => row.item_type === 'item') : rows;
-    return paginateRecordRows(inBibleOrder(shown), filters);
+    return paginateRecordRows(inBibleOrder(rows), filters);
 }
 
 // The People headings come from each record, not from the stored subheading

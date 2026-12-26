@@ -201,8 +201,6 @@ describe(`${GUIDE} row 9: the Sermons & Sayings search`, () => {
 
 const LIST_SEARCH = "frontend/assets/js/list-search.js";
 const OWN_SEARCH_KEYS = ["sermons-and-sayings", "parables", "people"];
-// Lists that the guide row arranges by book.
-const BOOK_GROUPED_KEYS = ["objects"];
 const nounKeys = (js) => {
   const body = js.match(/export const LIST_NOUNS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
   return [...body.matchAll(/^\s*"?([a-z-]+)"?:/gm)].map((m) => m[1]);
@@ -217,13 +215,9 @@ describe(`${GUIDE} row 10: a search on each list`, () => {
     assert.ok(nounKeys(read(LIST_SEARCH)).length > 0, `The scan found no noun. Rule: ${GUIDE}, row 10.`);
     assert.deepEqual(keysWithoutSearch(script, read(LIST_SEARCH)), [], `${LIST_SEARCH} lacks a list. Rule: ${GUIDE}, row 10.`);
   });
-  test("the book-grouped lists are the ones resources.js names", () => {
-    const named = script.match(/const BOOK_GROUPED_KEYS = (\[[^\]]*\]);/)?.[1] ?? "[]";
-    assert.deepEqual(JSON.parse(named), BOOK_GROUPED_KEYS, `Rule: ${GUIDE}, row 10.`);
-  });
   test("the lists with no word box are the ones the row names", () => {
     const named = read(LIST_SEARCH).match(/const NO_WORD_BOX = (\[[^\]]*\]);/)?.[1] ?? "[]";
-    assert.deepEqual(JSON.parse(named), ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events", "spiritual-entities", "objects"], `Rule: ${GUIDE}, row 10.`);
+    assert.deepEqual(JSON.parse(named), ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events", "spiritual-entities", "objects", "world-events"], `Rule: ${GUIDE}, row 10.`);
   });
   test("a list with no noun is rejected", () => {
     assert.deepEqual(keysWithoutSearch(script, read(LIST_SEARCH).replace('sources: "sources",', "")), ["sources"]);

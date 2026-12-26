@@ -70,12 +70,12 @@ describe("resource: lists are in Bible order", () => {
 
   const titles = (rows) => rows.map((row) => row.resource_title);
 
-  test("sorts Objects as one list, whatever headings are stored", () => {
+  test("sorts Objects under each stored heading", () => {
     seedLinked("Cross", "John 19:17", 1, null, "objects");
     seedResource({ list_key: "objects", resource_title: "Stored heading", item_type: "subheading", sort_order: 2 });
     seedLinked("Jar", "John 2:6", 3, null, "objects");
 
-    assert.deepStrictEqual(titles(resourceModel.getByListKey("objects")), ["Jar", "Cross"]);
+    assert.deepStrictEqual(titles(resourceModel.getByListKey("objects")), ["Cross", "Stored heading", "Jar"]);
   });
 
   test("builds the People headings from each record, not the stored rows", () => {

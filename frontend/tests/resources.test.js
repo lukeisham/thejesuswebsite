@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildRenderPlan, groupIntoSections, resourceVerseHTML, rowsByBook } from "../assets/js/resources.js";
+import { buildRenderPlan, groupIntoSections, resourceVerseHTML } from "../assets/js/resources.js";
 
 test("manuscripts is no longer a generic list key and the other 16 remain", () => {
   const source = readFileSync(
@@ -62,15 +62,3 @@ test("a primary verse alone on the OT predictions list has no arrow", () => {
   assert.ok(!verses.includes("resource-verse-arrow"));
 });
 
-test("rowsByBook puts books in Bible order and rows with no verse last", () => {
-  const rows = rowsByBook([
-    { item_type: "subheading", resource_title: "Stored" },
-    { item_type: "item", resource_title: "Cross", primary_verse: "John 19:17" },
-    { item_type: "item", resource_title: "Lamp" },
-    { item_type: "item", resource_title: "Star", primary_verse: "Matthew 2:2" },
-  ]);
-  assert.deepEqual(
-    groupIntoSections(rows).map((section) => [section.heading.resource_title, section.items.map((i) => i.resource_title)]),
-    [["Matthew", ["Star"]], ["John", ["Cross"]], ["No Bible reference", ["Lamp"]]],
-  );
-});
