@@ -9,7 +9,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
 | Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse`, `secondary_verse` and `gospel_category` | `service` | Public data access |
-| Scrolling to `scroll-sentinel`, the `retry-load` button the People, Parables and Sermons & Sayings searches and the Places filters | `user action` | Visitor |
+| Scrolling to `scroll-sentinel`, the `retry-load` button, the People, Parables and Sermons & Sayings searches and the Places filters | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -36,7 +36,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5 and 7 by text scan.
+Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5, 7 and 9 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
