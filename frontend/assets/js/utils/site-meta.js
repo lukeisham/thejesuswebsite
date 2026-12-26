@@ -18,7 +18,7 @@ import { getSiteSettings } from "../api.js";
 // text in the pages. A string that differs is never replaced.
 const DEFAULT_TITLE = "The Jesus Website";
 const DEFAULT_DESCRIPTION =
-  "A comprehensive survey of the historical evidence for Jesus the Messiah, presenting about 330 historical data points from the four gospels.";
+  "A comprehensive survey of the historical evidence for Jesus the Messiah, presenting about 741 historical data points from the four gospels.";
 const DEFAULT_OG_IMAGE =
   "https://thejesuswebsite.org/assets/images/jesus_walking_on_water.jpg";
 
