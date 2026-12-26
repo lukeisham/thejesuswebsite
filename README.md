@@ -38,7 +38,7 @@ Editors add and change the archive's records, essays, lists, news and blog posts
 | :-- | :-- |
 | Devices | Each invite registers one device. To add a second device, ask the owner to remove you and invite you again |
 | Sign-in | Passkeys only. There is no password |
-| Rights | Every editor has the same rights. There is no separate publisher role yet |
+| Rights | Every editor has the same rights. There is no separate publisher role |
 | Removal | The owner can remove an editor at any time. This ends their passkeys and sessions |
 
 ---
@@ -65,3 +65,34 @@ For some data, such as archeological sites or artefacts I've used open-source ph
 | [Illustrated Bibles](https://lukeisham.github.io/thejesuswebsite/illustrated-bibles.html) | A short history of pictures in printed Bibles, and how each kind was made |
 | [Illustration-style planning](https://lukeisham.github.io/thejesuswebsite/illustration-styles.html) | The planned picture style for each kind of record, with samples and a prompt checker |
 
+---
+
+## 6. Parallel projects
+
+Other projects that gather biblical or early Christian data.
+
+| Project | Summary | Website | GitHub |
+| :-- | :-- | :-- | :-- |
+| All Historical Evidence of Jesus Christ | Chronological research dossier with copies of the cited sources | [site](https://sybil-solutions.github.io/all-historical-evidence-of-jesus-christ/) | [all-historical-evidence-of-jesus-christ](https://github.com/sybil-solutions/all-historical-evidence-of-jesus-christ) |
+| Bible Ontology | AI-built knowledge graph of the Bible, each link tied to a verse, with an MCP server | [bibleontology.org](https://bibleontology.org/) | [bibleontology](https://github.com/bibleontology/bibleontology) |
+| The Ministry of Jesus | Darren Rowse's visual harmony of the four Gospels | [harmony.darrenrowse.com](https://harmony.darrenrowse.com/) | — |
+| STEPBible | Bible study tool from Tyndale House, with open original-language data | [stepbible.org](https://www.stepbible.org) | [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data) |
+| Theographic | Linked data on biblical people, places, periods and passages | [viz.bible](https://viz.bible) | [theographic-bible-metadata](https://github.com/robertrouse/theographic-bible-metadata) |
+| OpenBible.info Geocoding | Locations for places named in the Bible | [openbible.info/geo](https://www.openbible.info/geo/) | [Bible-Geocoding-Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) |
+| Sefaria | Open library of Jewish texts and the links between them | [sefaria.org](https://www.sefaria.org) | [Sefaria-Project](https://github.com/Sefaria/Sefaria-Project) |
+| Patristic Text Archive | Open digital editions of early Christian texts | [pta.bbaw.de](https://pta.bbaw.de) | [pta_data](https://github.com/PatristicTextArchive/pta_data) |
+| Pleiades | Gazetteer of ancient places | [pleiades.stoa.org](https://pleiades.stoa.org) | [pleiades.datasets](https://github.com/isawnyu/pleiades.datasets) |
+| CSNTM | Photographs of Greek New Testament manuscripts | [csntm.org](https://www.csntm.org) | — |
+
+---
+
+## 7. Work to do
+
+- Finish manuscript sentences in evidence records
+- Finish Census of Quirinius essay
+- Continue seeding records with Biblical illustrations
+- Fix Timeline
+- Improve maps
+- Semi-animated Journey timeline diagram
+- Full manuscript, place and object photographs
+- Finish Wikipedia algorithm
