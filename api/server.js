@@ -89,6 +89,7 @@ app.use("/analytics", require("./routes/analytics"));
 app.use("/auth", require("./routes/auth"));
 app.use("/passkey", require("./routes/passkey"));
 app.use("/editors", require("./routes/editors"));
+app.use("/agent-network", require("./routes/agent-network"));
 app.use("/record-saves", require("./routes/record-saves"));
 app.use(
   "/deploy-webhook",

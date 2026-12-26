@@ -664,6 +664,15 @@ CREATE TABLE admin_sessions (
 );
 
 CREATE INDEX idx_admin_sessions_user_handle ON admin_sessions(user_handle);
+
+-- The networks that the agent key works from, one row for each address family.
+-- `tried` is the last refused address, which the owner can allow.
+CREATE TABLE agent_network (
+    family    INTEGER PRIMARY KEY CHECK (family IN (4, 6)),
+    allowed   TEXT,
+    tried     TEXT,
+    tried_at  TEXT
+);
 CREATE INDEX idx_admin_sessions_credential_id ON admin_sessions(credential_id);
 CREATE INDEX idx_admin_sessions_expires_at ON admin_sessions(expires_at);
 

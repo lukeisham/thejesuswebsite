@@ -17,7 +17,7 @@ Loads the one environment file, the content-page list and the one SQLite connect
 | :-- | :-- | :-- |
 | `db` | `export` | Analytics, Arbor, Collections, Content index, Database access, Debate and historiography records, Deploy and server, Essay records, Evidence records, Maps, News and blog records, Publishing, Resource records, Search, Sign-in, Site settings, Sources, Timeline, Pictures, Wikipedia list, Database, Map labels, Save records, Server core, Witnesses, Archaeological sites |
 | `CONTENT_PAGES` | `export` | Publishing |
-| `loadEnv`, `validateProdEnv` | `export` | API wiring, News and blog records |
+| `loadEnv`, `validateProdEnv` | `export` | API wiring, News and blog records, Agent tool |
 
 ## 3. Uses
 

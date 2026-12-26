@@ -1,4 +1,6 @@
 // Authentication middleware and session store.
+// A request with an "Authorization: Bearer" header is the owner's agent, checked
+// by ./agent-key.js. Every other request needs a session cookie.
 // routes/passkey.js (and routes/dev-bypass.js) call createSession() after a
 // verified login and set the token as an httpOnly cookie. requireAuth checks
 // that cookie on every admin request; routes/auth.js reads it for /auth/me and
@@ -8,6 +10,9 @@
 
 const crypto = require("crypto");
 const ERRORS = require("../lib/error-codes");
+const net = require("net");
+const { matchesAgentKey, isAgentAllowed, isSameNetwork } = require("./agent-key");
+const { getNetworks, recordTried } = require("../models/agent-network.model");
 const { sendError } = require("../lib/error-handler");
 const sessionModel = require("../models/session.model");
 
@@ -15,6 +20,10 @@ const sessionModel = require("../models/session.model");
 // admin/assets/js/passkey.js sends this value; if the two differ, no session
 // can invite anyone. Every other handle is an editor.
 const OWNER_HANDLE = "admin";
+// Record saves show this name for a write made with the agent key, so
+// routes/editors.js refuses it to people.
+const AGENT_HANDLE = "agent";
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const SESSION_COOKIE = "sid";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
@@ -121,11 +130,29 @@ function readToken(req) {
  */
 function requireAuth(req, res, next) {
   res.setHeader("Cache-Control", "no-store");
+  if (req.headers.authorization?.startsWith("Bearer ")) return requireAgentKey(req, res, next);
   const token = readToken(req);
   if (!token) return sendError(res, ERRORS.MISSING_AUTH_TOKEN);
   const session = getSession(token);
   if (!session) return sendError(res, ERRORS.EXPIRED_SESSION);
   req.user = { handle: session.userHandle };
+  next();
+}
+
+function requireAgentKey(req, res, next) {
+  if (!matchesAgentKey(req.headers.authorization)) return sendError(res, ERRORS.INVALID_AGENT_KEY);
+  // req.ip comes from a header that nginx sets. A connection that does not
+  // come from this machine skipped nginx, so its header can say anything.
+  if (!LOOPBACK.has(req.socket.remoteAddress)) return sendError(res, ERRORS.AGENT_NETWORK_REFUSED);
+  const address = req.ip.replace(/^::ffff:/, "");
+  const family = net.isIP(address);
+  if (!isSameNetwork(getNetworks().find((row) => row.family === family)?.allowed, address)) {
+    recordTried(family, address);
+    return sendError(res, ERRORS.AGENT_NETWORK_REFUSED, { address });
+  }
+  // baseUrl is the mount point, which req.path leaves out.
+  if (!isAgentAllowed(req.method, req.baseUrl + req.path)) return sendError(res, ERRORS.AGENT_ROUTE_REFUSED);
+  req.user = { handle: AGENT_HANDLE };
   next();
 }
 
@@ -143,6 +170,7 @@ function requireOwner(req, res, next) {
 module.exports = requireAuth;
 module.exports.requireOwner = requireOwner;
 module.exports.OWNER_HANDLE = OWNER_HANDLE;
+module.exports.AGENT_HANDLE = AGENT_HANDLE;
 module.exports.destroySessionsForHandle = destroySessionsForHandle;
 module.exports.destroySessionsForCredential = destroySessionsForCredential;
 module.exports.createSession = createSession;

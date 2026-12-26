@@ -232,6 +232,7 @@ git already is one.
 | [`publishing.md`](publishing.md) | Publish and unpublish, static pages, the sitemap and the first-paint snapshots |
 | [`search.md`](search.md) | The search route, the search indexes it reads and the shared filter and result styles |
 | [`content-index.md`](content-index.md) | The all-content list on the admin dashboard |
+| [`agent-tool.md`](agent-tool.md) | The command tool that lets the owner's agent do admin jobs with a key |
 | [`mcp-server.md`](mcp-server.md) | The read-only tools for AI agents and the files that announce them |
 | [`api-wiring.md`](api-wiring.md) | Route mounting, the guards in front of every request and the health route |
 | [`database.md`](database.md) | The schema, the migrations and how a new database is built |

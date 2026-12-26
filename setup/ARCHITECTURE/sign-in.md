@@ -10,6 +10,7 @@ Lets only the owner and invited editors into the admin area, with a passkey inst
 | `SETUP_TOKEN`, `RP_ID`, `ORIGIN`, `ADMIN_DEV_BYPASS`, `ADMIN_DEV_BYPASS_SECRET` | `snapshot` | The environment file |
 | `token` in a `req` body | `route` | The invited editor's browser |
 | `handle` in a `req` body, and `:handle` in the address | `route` | The owner's browser |
+| `address` in a `req` body | `route` | The owner's browser |
 | `settings:owner` | `user action` | Site settings |
 | The invite form and its Remove buttons | `user action` | Owner |
 | Delete button on a passkey row | `user action` | Site settings (`admin/settings/index.html`) |
@@ -27,7 +28,8 @@ Lets only the owner and invited editors into the admin area, with a passkey inst
 | `admin/assets/js/passkey.js` | `export` | Site settings |
 | `Admin.Credentials` | `global` | Site settings |
 | `admin/assets/js/admin-editors.js` | `export` | Site settings |
-| `api/routes/auth.js`, `api/routes/passkey.js`, `api/routes/dev-bypass.js`, `api/routes/editors.js` | `export` | API wiring |
+| `admin/assets/js/admin-agent-network.js` | `export` | Site settings |
+| `api/routes/auth.js`, `api/routes/passkey.js`, `api/routes/dev-bypass.js`, `api/routes/editors.js`, `api/routes/agent-network.js` | `export` | API wiring |
 | `countAll` | `export` | API wiring |
 | `GET /auth/me`, `POST /auth/logout` | `route` | Admin API client, Site settings |
 | `admin/auth/login.html` | `element` | Admin API client, Admin shell |
@@ -39,7 +41,8 @@ Lets only the owner and invited editors into the admin area, with a passkey inst
 | `db` | `export` | Configuration |
 | `admin_sessions` | `table` | Database |
 | `pickWritable` | `export` | Database access |
-| `requireAuth`, `requireOwner`, `OWNER_HANDLE`, `createSession`, `getSession`, `destroySession`, `destroySessionsForCredential`, `destroySessionsForHandle`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
+| `getNetworks`, `allowTried`, `clearAllowed` | `export` | Server core |
+| `requireAuth`, `requireOwner`, `OWNER_HANDLE`, `AGENT_HANDLE`, `createSession`, `getSession`, `destroySession`, `destroySessionsForCredential`, `destroySessionsForHandle`, `readToken`, `SESSION_COOKIE`, `SESSION_TTL_MS`, `rateLimit`, `ERRORS`, `sendError`, `parseIdParam` | `export` | Server core |
 | `AdminHttp`, `AdminHttp.postJson` | `global` | Admin API client |
 | `Admin`, `Admin.api` | `global` | Admin shell |
 

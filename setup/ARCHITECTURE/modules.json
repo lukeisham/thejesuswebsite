@@ -577,7 +577,8 @@
         "api/lib/escape-html.js",
         "api/lib/io-guard.js",
         "api/lib/fuzzy.js",
-        "api/models/session.model.js"
+        "api/models/session.model.js",
+        "api/models/agent-network.model.js"
       ]
     },
     {
@@ -863,6 +864,15 @@
       ]
     },
     {
+      "name": "Agent tool",
+      "layer": 2,
+      "guide": "setup/ARCHITECTURE/agent-tool.md",
+      "files": [
+        "api/scripts/agent.js",
+        "api/lib/plain-text-document.js"
+      ]
+    },
+    {
       "name": "Sign-in",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/sign-in.md",
@@ -870,6 +880,7 @@
         "admin/assets/css/admin-components/credential-list.css",
         "admin/assets/js/admin-credentials.js",
         "admin/assets/js/admin-editors.js",
+        "admin/assets/js/admin-agent-network.js",
         "admin/assets/js/invite-page.js",
         "admin/assets/js/passkey.js",
         "admin/auth/invite.html",
@@ -879,6 +890,7 @@
         "admin/auth/register.html",
         "api/models/credential.model.js",
         "api/models/editor-invite.model.js",
+        "api/routes/agent-network.js",
         "api/routes/auth.js",
         "api/routes/dev-bypass.js",
         "api/routes/editors.js",

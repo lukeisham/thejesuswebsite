@@ -46,7 +46,7 @@ router.post("/invites", auth.requireOwner, (req, res) => {
   try {
     const handle = validateHandle(req.body.handle || "");
     // A handle that already has a passkey would give the new person that identity.
-    if (handle === auth.OWNER_HANDLE || credentialModel.countByUserHandle(handle) > 0) {
+    if (handle === auth.OWNER_HANDLE || handle === auth.AGENT_HANDLE || credentialModel.countByUserHandle(handle) > 0) {
       return sendError(res, ERRORS.HANDLE_TAKEN, { field: "handle" });
     }
     const token = crypto.randomBytes(32).toString("base64url");

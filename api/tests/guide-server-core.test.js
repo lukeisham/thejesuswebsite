@@ -239,3 +239,20 @@ describe(`${GUIDE} row 5: manuscript error codes`, () => {
     });
   });
 }
+
+const AGENT_KEY_FILE = "api/middleware/agent-key.js";
+const { ALLOWED_WRITES } = require("../middleware/agent-key");
+
+const agentListHolds = (writes) =>
+  writes.DELETE.every((pattern) => pattern.source.startsWith("^\\/publish\\/")) &&
+  !Object.values(writes).flat().some((pattern) => /passkey|editors|site-settings/.test(pattern.source));
+
+describe(`${GUIDE} row 9: what the agent key reaches`, () => {
+  test("no delete but unpublish, and no sign-in or settings route", () => {
+    assert.ok(agentListHolds(ALLOWED_WRITES), `${AGENT_KEY_FILE}:1 breaks the rule. Rule: ${GUIDE}, row 9.`);
+  });
+  test("a wider list is rejected", () => {
+    assert.equal(agentListHolds({ ...ALLOWED_WRITES, DELETE: [/^\/evidence\/\d+$/] }), false);
+    assert.equal(agentListHolds({ ...ALLOWED_WRITES, POST: [/^\/editors\/invites$/] }), false);
+  });
+});

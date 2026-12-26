@@ -220,12 +220,39 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  INVALID_AGENT_KEY: {
+    code: "E-INPUT-067",
+    category: 1,
+    httpStatus: 401,
+    message: "The agent key was not accepted.",
+    detail: "The key is wrong, or the server has no AGENT_KEY of 32 characters or more.",
+    severity: "error",
+  },
+
+  AGENT_ROUTE_REFUSED: {
+    code: "E-INPUT-068",
+    category: 1,
+    httpStatus: 403,
+    message: "The agent key cannot do this.",
+    detail: "The route is not on the list of api/middleware/agent-key.js.",
+    severity: "error",
+  },
+
+  AGENT_NETWORK_REFUSED: {
+    code: "E-INPUT-069",
+    category: 1,
+    httpStatus: 403,
+    message: "The agent key does not work from this network. Allow it in admin Settings.",
+    detail: "The address is not one that the owner allowed in agent_network.",
+    severity: "error",
+  },
+
   HANDLE_TAKEN: {
     code: "E-INPUT-043",
     category: 1,
     httpStatus: 409,
     message: "That name is already in use.",
-    detail: "The handle is the owner's, or it already has a passkey.",
+    detail: "The handle is the owner's or the agent's, or it already has a passkey.",
     severity: "error",
   },
 
