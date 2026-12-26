@@ -62,7 +62,10 @@ async function replaceText(type, id, field, file) {
   if (!isPlainDocument(record[field])) {
     throw new Error(`${field} holds formatting, notes or pictures that plain text would erase. Edit the JSON with "update".`);
   }
-  return send("PUT", `/${type}/${id}`, { json: { [field]: documentFromPlainText(fs.readFileSync(file, "utf8")) } });
+  const json = { [field]: documentFromPlainText(fs.readFileSync(file, "utf8")) };
+  // PUT /evidence/:id refuses the save if another came after the read above.
+  if (type === "evidence") json.version_update = record.version_update;
+  return send("PUT", `/${type}/${id}`, { json });
 }
 
 // The same seven fields that admin/evidence/edit-[id].html sends for a picture.

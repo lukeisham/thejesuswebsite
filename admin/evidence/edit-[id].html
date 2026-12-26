@@ -507,6 +507,8 @@
                         // so undefined would keep the old stored value.
                         function buildPayload() {
                             return {
+                                // The server refuses the save if another came first.
+                                version_update: data.version_update ?? 1,
                                 title: titleInput.value.trim(),
                                 slug: slugInput.value.trim(),
                                 description: bodyValue(),

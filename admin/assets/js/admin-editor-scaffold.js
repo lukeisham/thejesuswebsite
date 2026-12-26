@@ -168,6 +168,15 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
     formError.textContent = "";
   }
 
+  // PUT /evidence/:id refuses a version older than the stored one, so the next
+  // save from this page must send the version that this save made.
+  async function save() {
+    var saved = await Admin.api.put(config.putPath, config.buildPayload());
+    if (saved && saved.version_update !== undefined) {
+      config.data.version_update = saved.version_update;
+    }
+  }
+
   var badgeSlot = document.createElement("span");
   publishBtn.after(badgeSlot);
 
@@ -188,7 +197,7 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
     publishBtn.disabled = true;
     submitStatus.textContent = "Saving…";
     try {
-      await Admin.api.put(config.putPath, config.buildPayload());
+      await save();
       submitStatus.innerHTML =
         '<span style="color:var(--admin-success)">Saved successfully.</span>';
       if (typeof config.onSaveSuccess === "function") config.onSaveSuccess();
@@ -217,7 +226,7 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
         await Admin.unpublishItem(config.publishType, config.recordId);
       } else {
         step = "Failed to save before publish: ";
-        await Admin.api.put(config.putPath, config.buildPayload());
+        await save();
         step = "Publish action failed: ";
         await Admin.publishItem(config.publishType, config.recordId);
       }

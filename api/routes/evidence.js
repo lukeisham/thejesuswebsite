@@ -184,10 +184,18 @@ router.put("/:id", requireAuth, (req, res) => {
     }
     if (!validateDeity(req, res)) return;
     if (!validatePeopleGroup(req, res)) return;
+    const { version_update: version } = req.body;
+    if (version !== undefined && !Number.isInteger(version)) {
+      return sendValidationError(res, "version_update", ERRORS.INVALID_BODY_FIELD);
+    }
     // The timeline editor sends the era or the period alone, so the check needs
     // the stored value of the other one.
     if (req.body.timeline_era !== undefined || req.body.timeline_period !== undefined) {
       if (!validatePeriod(res, { ...evidenceModel.getById(id), ...req.body })) return;
+    }
+    const existing = evidenceModel.getById(id);
+    if (existing && evidenceModel.isStaleSave(existing, req.body)) {
+      return sendError(res, ERRORS.STALE_RECORD, { entity: "evidence", id });
     }
     const updated = evidenceModel.updateComposite(id, req.body);
     if (!updated) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id });

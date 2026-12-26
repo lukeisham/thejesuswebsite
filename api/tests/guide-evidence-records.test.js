@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9, 11 and 12).
+// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9 and 11 to 13).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -20,6 +20,8 @@ const updateRecord = read("admin/assets/js/update-record.js");
 const route = read("api/routes/evidence.js");
 const trinityField = read("admin/assets/js/admin-trinity-field.js");
 const embed = read("api/scripts/embed-initial-data.js");
+const scaffold = read("admin/assets/js/admin-editor-scaffold.js");
+const agent = read("api/scripts/agent.js");
 
 const sorted = (list) => [...list].sort();
 const same = (a, b) => a.length > 0 && sorted(a).join() === sorted(b).join();
@@ -236,5 +238,24 @@ describe(`${GUIDE} row 12: list order`, () => {
   test("a side without the id is rejected", () => {
     assert.ok(!ordersHold(listOrder(model.replace(", evidence.id DESC", ""), embed)));
     assert.ok(!ordersHold(listOrder(model, embed.replace(", id DESC", ""))));
+  });
+});
+
+// ── Row 13 ───────────────────────────────────────────────────────────────────
+
+const sendsVersion = (editText, scaffoldText, agentText) =>
+  editText.includes("version_update: data.version_update") &&
+  scaffoldText.includes("config.data.version_update = saved.version_update") &&
+  agentText.includes("json.version_update = record.version_update");
+
+describe(`${GUIDE} row 13: version check`, () => {
+  test("the edit page and the agent send the version that they read", () => {
+    assert.ok(sendsVersion(editPage, scaffold, agent), `A save sends no version. Rule: ${GUIDE}, row 13.`);
+  });
+
+  test("a sender without the version is rejected", () => {
+    assert.ok(!sendsVersion(editPage.replace("version_update:", "other:"), scaffold, agent));
+    assert.ok(!sendsVersion(editPage, scaffold.replace("config.data.version_update =", ""), agent));
+    assert.ok(!sendsVersion(editPage, scaffold, agent.replace("json.version_update =", "")));
   });
 });

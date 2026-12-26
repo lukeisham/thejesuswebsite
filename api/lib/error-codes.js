@@ -1166,6 +1166,15 @@ const CATEGORY_3 = {
     severity: "error",
   },
 
+  STALE_RECORD: {
+    code: "E-PERSIST-033",
+    category: 3,
+    httpStatus: 409,
+    message: "This record changed after you opened it. Reload it, then make your change again.",
+    detail: "The version_update in the request is not the stored one, so another save came first.",
+    severity: "warn",
+  },
+
   PICTURE_REGISTRY_FAILURE: {
     code: "E-PERSIST-032",
     category: 3,

@@ -1,5 +1,5 @@
-// Evidence route tests (node:test + node:assert). Asserts that a PUT carrying
-// null for an optional column clears it, so the evidence editor can empty a field.
+// Evidence route tests (node:test + node:assert). The evidence editor relies on
+// a PUT that clears a field sent as null and refuses a save from an old version.
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -101,6 +101,38 @@ describe("PUT /evidence/:id clears a field sent as null", () => {
     assert.equal(cleared.status, 200);
     assert.equal(cleared.body.primary_verse, null);
     assert.equal(cleared.body.timeline_offset_x, null);
+  });
+});
+
+describe("PUT /evidence/:id refuses a save from an old version", () => {
+  const send = (method, reqPath, body) =>
+    request(createApp(), { method, path: reqPath, body, headers: { cookie: authCookie() } });
+
+  test("the second save from one version gets 409 and changes nothing", async () => {
+    const created = await send("POST", "/evidence", { title: "Version", slug: "version" });
+    const url = `/evidence/${created.body.id}`;
+    const version = created.body.version_update;
+
+    const first = await send("PUT", url, { title: "First", version_update: version });
+    assert.equal(first.status, 200);
+    assert.equal(first.body.version_update, version + 1);
+
+    const second = await send("PUT", url, { title: "Second", version_update: version });
+    assert.equal(second.status, 409);
+    assert.equal(testDb.prepare("SELECT title FROM evidence WHERE id = ?").get(created.body.id).title, "First");
+  });
+
+  test("a save without a version passes and still counts", async () => {
+    const created = await send("POST", "/evidence", { title: "Partial", slug: "partial" });
+    const saved = await send("PUT", `/evidence/${created.body.id}`, { title: "Moved" });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.version_update, created.body.version_update + 1);
+  });
+
+  test("a version that is not a whole number gets 400", async () => {
+    const created = await send("POST", "/evidence", { title: "Bad version", slug: "bad-version" });
+    const res = await send("PUT", `/evidence/${created.body.id}`, { version_update: "1" });
+    assert.equal(res.status, 400);
   });
 });
 

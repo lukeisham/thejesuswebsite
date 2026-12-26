@@ -415,6 +415,21 @@ function createComposite(data) {
 }
 
 /**
+ * True when the caller read an older version than the stored one, so its save
+ * would overwrite a later one. routes/evidence.js calls this just before
+ * updateComposite, with no await between them, so no save can come in between.
+ * A body without `version_update` is never stale: the timeline editor saves
+ * only its own fields.
+ *
+ * @param {object} existing - The stored row.
+ * @param {object} data - The request body.
+ * @returns {boolean}
+ */
+function isStaleSave(existing, data) {
+  return data.version_update !== undefined && data.version_update !== (existing.version_update ?? 1);
+}
+
+/**
  * Update an existing evidence row. Only writable fields present in `data` are
  * changed. If the slug changes it is re-de-duplicated. Returns the updated row,
  * or undefined if no row has that id.
@@ -432,6 +447,10 @@ function update(id, data) {
   validateOffsets(row);
   validateImageSize(row);
   applyGodRule(row, existing);
+
+  // The server alone counts versions, or a caller could reset the check of
+  // isStaleSave.
+  row.version_update = (existing.version_update ?? 1) + 1;
 
   runUpdate(db, "evidence", row, id);
   return getById(id);
@@ -548,6 +567,7 @@ module.exports = {
   createComposite,
   update,
   updateComposite,
+  isStaleSave,
   remove,
   getAllAdmin,
 };
