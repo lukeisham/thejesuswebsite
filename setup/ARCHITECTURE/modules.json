@@ -19,6 +19,7 @@
         "database/seeds/",
         "api/scripts/seed-manuscripts-dev.js",
         "api/scripts/check-rich-text.js",
+        "api/scripts/rebuild-plain-text.js",
         "api/lib/schema-shape.js",
         "api/lib/migrations.js"
       ]

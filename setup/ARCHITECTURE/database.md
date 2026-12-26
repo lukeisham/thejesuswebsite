@@ -25,7 +25,7 @@ None.
 | `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics` | `export` | Essay records |
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
-| `DB_PATH`, or the file `thejesuswebsite.db` when it is not set, which `api/scripts/check-rich-text.js` opens read-only | `snapshot` | Configuration |
+| `DB_PATH`, or the file `thejesuswebsite.db` when it is not set, which `api/scripts/check-rich-text.js` opens read-only and `api/scripts/rebuild-plain-text.js` opens for writing only with `--apply` | `snapshot` | Configuration |
 
 ## 4. Cross-module behaviour
 
@@ -45,3 +45,4 @@ Guide test: `api/tests/guide-database.test.js` covers rows 1 to 3, 5, 6, 8, 10 a
 | 10 | No two files in `database/migrations/` share a number, apart from the two files numbered 008. `.githooks/pre-commit` refuses a commit that adds a pair | Deploy and server | Two migrations apply in an unclear order |
 | 11 | A new database from `schema.sql` and an upgraded one have the same tables, columns, checks, keys, indexes and triggers. `api/tests/fixtures/baseline-schema.sql` is the frozen structure that the migrations upgrade from. Column order can differ. `api/scripts/check-schema.js` makes the same comparison for any database file, such as the server's or a copy of it | Deploy and server | A query works on a new database and fails on the live one |
 | 12 | `applyMigration` runs a migration and writes its `schema_migrations` row in one transaction, so both land or neither does. It leaves out the `BEGIN` and `COMMIT` of the file, and sets the file's first `PRAGMA foreign_keys` before the transaction, because SQLite ignores that setting inside one. Without the setting, foreign keys are off | Deploy and server | A half-applied file fails on every later deploy, or a rebuild of a table deletes the rows that point to it |
+| 13 | `api/scripts/rebuild-plain-text.js` rewrites each stale plain-text shadow of the fields that `check-rich-text.js` lists, only with `--apply`, and keeps `updated_at`. Run it after a change to what `plainText` returns. Guide test: `api/tests/rebuild-plain-text.test.js` | Essay records, Search | Search, excerpts and page descriptions keep the old words until each record is saved again |
