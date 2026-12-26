@@ -32,6 +32,7 @@
         <script defer src="../assets/js/admin-shortcode-help.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
+        <script type="module" src="../assets/js/admin-event-group-field.js"></script>
         <script type="module" src="../assets/js/admin-trinity-field.js"></script>
     </head>
     <body>
@@ -280,6 +281,10 @@
                         });
 
                         rightCol.appendChild(classCard);
+
+                        var eventGroupField = document.createElement("event-group-field");
+                        eventGroupField.show(data.event_group, classCard.querySelector("#ev-gospel-cat"));
+                        rightCol.appendChild(eventGroupField);
 
                         var listsField = document.createElement(
                             "resource-lists-field",
@@ -574,6 +579,7 @@
                                     mlaSourcesPanel.getSelectedIds(),
                                 resource_list_keys: listsField.selectedKeys,
                                 people_group: listsField.peopleGroup,
+                                event_group: eventGroupField.value,
                                 ...trinityField.values,
                             };
                         }

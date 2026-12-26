@@ -31,7 +31,7 @@ const { existingAvifPath } = require("../lib/image-display-copy");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, title, slug, description, description_plain, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, trinity_person, is_god, timeline_era, timeline_period, map_location, timeline_offset_x, timeline_offset_y, metadata_keywords, ai_uses, published_draft, version_update, created_at, updated_at, people_group";
+const ALL_COLUMNS = "id, title, slug, description, description_plain, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, trinity_person, is_god, timeline_era, timeline_period, map_location, timeline_offset_x, timeline_offset_y, metadata_keywords, ai_uses, published_draft, version_update, created_at, updated_at, people_group, event_group";
 
 // The image column holds the registered picture's main path. Reads join
 // the registry on it for the canonical credit (there is no per-use credit
@@ -130,6 +130,14 @@ function applyGodRule(row, existing) {
   if (person) row.is_god = 1;
 }
 
+// Only an events record has a subcategory, so that a reader of event_group need
+// not also test the category.
+function applyEventRule(row, existing) {
+  const category = row.gospel_category === undefined ? existing?.gospel_category : row.gospel_category;
+  const touched = row.gospel_category !== undefined || row.event_group !== undefined;
+  if (touched && category !== "events") row.event_group = null;
+}
+
 // Columns the admin is allowed to write. Listed explicitly so a stray field in
 // the request body can never reach the database (JS-2: predictable, no surprises).
 const WRITABLE_COLUMNS = [
@@ -149,6 +157,7 @@ const WRITABLE_COLUMNS = [
   "trinity_person",
   "is_god",
   "people_group",
+  "event_group",
   "timeline_era",
   "timeline_period",
   "map_location",
@@ -317,6 +326,7 @@ function create(data) {
   validateOffsets(row);
   validateImageSize(row);
   applyGodRule(row);
+  applyEventRule(row);
 
   const columns = Object.keys(row);
   const placeholders = columns.map((column) => `@${column}`);
@@ -330,21 +340,19 @@ function create(data) {
   return getById(result.lastInsertRowid);
 }
 
-// The gospel_category that is also a resource list key. Its records are always
-// in that list and never in 'ot-verses', which holds the verses that are not
-// predictions.
-const PREDICTIONS = "ot-predictions";
+// Each of these gospel_category values is also a resource list key, and its
+// records are always in that list. A prediction is never in 'ot-verses', which
+// holds the verses that are not predictions.
+const CATEGORY_LISTS = ["ot-predictions", "events"];
 
 // `current` is the record's lists before this save. Leaving the category drops
 // the list it gave, although the editor still sends that box as ticked.
 function listKeysFor(evidence, previousCategory, requested, current) {
   const keys = new Set(requested ?? current);
-  if (evidence.gospel_category === PREDICTIONS) {
-    keys.add(PREDICTIONS);
-    keys.delete("ot-verses");
-  } else if (previousCategory === PREDICTIONS) {
-    keys.delete(PREDICTIONS);
-  }
+  const category = evidence.gospel_category;
+  if (category !== previousCategory && CATEGORY_LISTS.includes(previousCategory)) keys.delete(previousCategory);
+  if (CATEGORY_LISTS.includes(category)) keys.add(category);
+  if (category === "ot-predictions") keys.delete("ot-verses");
   return [...keys];
 }
 
@@ -447,6 +455,7 @@ function update(id, data) {
   validateOffsets(row);
   validateImageSize(row);
   applyGodRule(row, existing);
+  applyEventRule(row, existing);
 
   // The server alone counts versions, or a caller could reset the check of
   // isStaleSave.

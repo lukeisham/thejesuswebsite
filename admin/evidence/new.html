@@ -28,6 +28,7 @@
         <script defer src="../assets/js/admin-mla-sources.js"></script>
         <script type="module" src="../assets/js/admin-toasts.js"></script>
         <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
+        <script type="module" src="../assets/js/admin-event-group-field.js"></script>
         <script type="module" src="../assets/js/admin-trinity-field.js"></script>
     </head>
     <body>
@@ -215,7 +216,7 @@
                                 </select>
                                 <span class="admin-form-hint" id="gospel-hint"
                                     >Which gospel event category this evidence
-                                    belongs to. Old Testament Predictions records show in the OT Predictions list, never in OT Verses.</span
+                                    belongs to. Events records show in the Events list. Old Testament Predictions records show in the OT Predictions list, never in OT Verses.</span
                                 >
                             </div>
 
@@ -284,6 +285,8 @@
                                 >
                             </div>
                         </div>
+
+                        <event-group-field id="evidence-event-group"></event-group-field>
 
                         <trinity-field id="evidence-trinity"></trinity-field>
 
@@ -619,6 +622,9 @@
                 );
                 listsField.show();
 
+                const eventGroupField = document.getElementById("evidence-event-group");
+                eventGroupField.show(null, document.getElementById("evidence-gospel-category"));
+
                 const trinityField = document.getElementById("evidence-trinity");
                 trinityField.show(
                     {},
@@ -749,6 +755,7 @@
                         mla_source_ids: mlaSourcesPanel.getSelectedIds(),
                         resource_list_keys: listsField.selectedKeys,
                         people_group: listsField.peopleGroup,
+                        event_group: eventGroupField.value,
                         ...trinityField.values,
                     };
                 }

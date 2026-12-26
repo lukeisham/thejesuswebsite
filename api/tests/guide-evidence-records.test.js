@@ -222,6 +222,28 @@ describe(`${GUIDE} row 11: persons of the Trinity`, () => {
   });
 });
 
+// ── Row 14 ───────────────────────────────────────────────────────────────────
+
+const eventLists = (libText, fieldText, schemaText) => [
+  found(libText, /key: "([\w-]+)"/g),
+  found(fieldText.match(/const GROUP_LABELS = \{([^}]*)\}/)?.[1] ?? "", /"([\w-]+)":/g),
+  quoted(schemaText.match(/CHECK \(event_group IN \(([^)]*)\)\)/)?.[1] ?? ""),
+];
+const eventsAgree = (lists) => lists[0].length > 0 && lists.every((list) => same(list, lists[0]));
+
+describe(`${GUIDE} row 14: event subcategories`, () => {
+  const lib = read("api/lib/event-groups.js");
+  const field = read("admin/assets/js/admin-event-group-field.js");
+
+  test("the library, the editor element and the CHECK hold the same keys", () => {
+    assert.ok(eventsAgree(eventLists(lib, field, schema)), `The subcategories differ. Rule: ${GUIDE}, row 14.`);
+  });
+
+  test("a key missing from one side is rejected", () => {
+    assert.ok(!eventsAgree(eventLists(lib.replace('key: "in-the-shadow"', ""), field, schema)));
+  });
+});
+
 // ── Row 12 ───────────────────────────────────────────────────────────────────
 
 const listOrder = (modelText, embedText) => [

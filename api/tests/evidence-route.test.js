@@ -266,7 +266,30 @@ describe("evidence: resource lists", () => {
       gospel_category: "events",
       resource_list_keys: ["ot-predictions"],
     });
+    assert.deepStrictEqual(left.body.resource_list_keys, ["events"]);
+  });
+
+  test("an events record is listed with its subcategory, and leaving clears both", async () => {
+    const created = await send("POST", "/evidence", {
+      title: "Happening",
+      slug: "happening",
+      gospel_category: "events",
+      event_group: "in-the-shadow",
+    });
+    assert.deepStrictEqual(created.body.resource_list_keys, ["events"]);
+    assert.strictEqual(created.body.event_group, "in-the-shadow");
+
+    const left = await send("PUT", `/evidence/${created.body.id}`, {
+      gospel_category: "miracles",
+      resource_list_keys: ["events"],
+    });
     assert.deepStrictEqual(left.body.resource_list_keys, []);
+    assert.strictEqual(left.body.event_group, null);
+  });
+
+  test("an unknown event subcategory gets 400", async () => {
+    const res = await send("POST", "/evidence", { title: "Odd", slug: "odd", event_group: "other" });
+    assert.strictEqual(res.status, 400);
   });
 
   test("an unknown list key gets 400 and writes nothing", async () => {

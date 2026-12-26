@@ -8,8 +8,8 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | :-- | :-- | :-- |
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
-| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse`, `secondary_verse` and `gospel_category` | `service` | Public data access |
-| Scrolling to `scroll-sentinel`, the `retry-load` button, the People, Parables and Sermons & Sayings searches and the Places filters | `user action` | Visitor |
+| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse`, `secondary_verse` and `gospel_category`, and the witness lists' `witness_code`, `author` and `date_from` | `service` | Public data access |
+| Scrolling to `scroll-sentinel`, the `retry-load` button, the sentence search of each list and the Places filters | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -36,7 +36,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5, 7 and 9 by text scan.
+Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to 5, 7, 9 and 10 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -49,3 +49,4 @@ Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to
 | 7 | The Parables search shows a parable for the book of its `primary_verse` or of its `secondary_verse`, its parallel passage. `resources.js` mounts it on the `parables` list only | Resource records, Evidence records | A parable is missing from a Gospel that tells it |
 | 8 | A row of the two witness lists shows its code above the title, and a thumbnail that opens the witness page. These two lists are in date order | Resource records, Witnesses | A witness is shown with no code, or a picture with no route to its credit |
 | 9 | The Sermons & Sayings search splits its rows by the `gospel_category` of the linked record, `sermons`, `aphorisms` or `discourses`, and takes the book from either verse. A row with no record shows only when no kind and no book is chosen. `resources.js` mounts it on the `sermons-and-sayings` list only | Resource records, Evidence records, Database | A sermon, aphorism or discourse is missing from its own search |
+| 10 | Each list that `resources.js` renders has a sentence search above it, also while the list is empty. A list with no sentence of its own takes its noun from `LIST_NOUNS` in `list-search.js`, which offers a word box, and a book, century or author only where the rows hold one | Resource records, Witnesses | A list page has no search, or offers a choice that matches nothing |

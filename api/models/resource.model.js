@@ -127,13 +127,16 @@ const SITE_RECORDS_SQL = `
 `;
 
 // The witness lists: published witnesses of one type, oldest first, undated
-// last. frontend/assets/js/resources.js draws witness_code and thumbnail, and the
+// last. frontend/assets/js/list-search.js searches by author and date_from.
+// frontend/assets/js/resources.js draws witness_code and thumbnail, and the
 // thumbnail must link to the witness page, which shows the picture's credit.
 const WITNESS_LIST_TYPES = { 'internal-witnesses': 'internal', 'external-witnesses': 'external' };
 const WITNESS_RECORDS_SQL = `
     SELECT
         w.witness_code,
         w.title AS resource_title,
+        w.author,
+        w.date_from,
         '/resources/witnesses/' || w.slug AS resource_url,
         NULLIF(concat_ws(' · ', NULLIF(w.author, ''), NULLIF(w.date_label, '')), '') AS resource_description,
         COALESCE(p.thumb_path, w.image) AS thumbnail,

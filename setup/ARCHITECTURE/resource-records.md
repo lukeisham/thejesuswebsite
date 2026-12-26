@@ -22,6 +22,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `GET /resources` | `route` | Public data access |
 | `GET /resources` Places fields `primary_verse`, `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
 | `GET /resources` record fields `primary_verse`, `secondary_verse` and `gospel_category` | `export` | About and resources pages |
+| `GET /resources` witness fields `witness_code`, `author` and `date_from` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |

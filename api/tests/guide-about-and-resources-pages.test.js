@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/about-and-resources-pages.md ("Cross-module behaviour", rows 1 to 5 and 7).
+// Guide test for setup/ARCHITECTURE/about-and-resources-pages.md ("Cross-module behaviour", rows 1 to 5, 7, 9 and 10).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -194,5 +194,28 @@ describe(`${GUIDE} row 9: the Sermons & Sayings search`, () => {
   test("a category the schema does not hold is rejected", () => {
     const sql = read("database/schema.sql").replaceAll("'aphorisms'", "'sayings'");
     assert.equal(categoriesAreStored(read(SERMONS_SEARCH), sql), false);
+  });
+});
+
+// ── Row 10 ───────────────────────────────────────────────────────────────────
+
+const LIST_SEARCH = "frontend/assets/js/list-search.js";
+const OWN_SEARCH_KEYS = ["sermons-and-sayings", "parables", "people"];
+const nounKeys = (js) => {
+  const body = js.match(/export const LIST_NOUNS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  return [...body.matchAll(/^\s*"?([a-z-]+)"?:/gm)].map((m) => m[1]);
+};
+const keysWithoutSearch = (scriptText, searchText) => {
+  const searched = new Set([...nounKeys(searchText), ...OWN_SEARCH_KEYS, ...Object.keys(OWN_SCRIPT_PAGES)]);
+  return listKeys(scriptText).filter((key) => !searched.has(key));
+};
+
+describe(`${GUIDE} row 10: a search on each list`, () => {
+  test("each list that the script renders has a sentence search", () => {
+    assert.ok(nounKeys(read(LIST_SEARCH)).length > 0, `The scan found no noun. Rule: ${GUIDE}, row 10.`);
+    assert.deepEqual(keysWithoutSearch(script, read(LIST_SEARCH)), [], `${LIST_SEARCH} lacks a list. Rule: ${GUIDE}, row 10.`);
+  });
+  test("a list with no noun is rejected", () => {
+    assert.deepEqual(keysWithoutSearch(script, read(LIST_SEARCH).replace('sources: "sources",', "")), ["sources"]);
   });
 });

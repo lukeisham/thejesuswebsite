@@ -92,7 +92,11 @@ CREATE TABLE evidence (
 
     -- The People list heading of a person (api/lib/people-groups.js). Last, as
     -- migration 119 adds it to an upgraded database.
-    people_group        TEXT CHECK (people_group IN ('family-and-birth', 'twelve-and-followers', 'healed', 'gentiles-and-samaritans', 'children-and-others', 'rulers-priests-and-trial'))
+    people_group        TEXT CHECK (people_group IN ('family-and-birth', 'twelve-and-followers', 'healed', 'gentiles-and-samaritans', 'children-and-others', 'rulers-priests-and-trial')),
+
+    -- The subcategory of an events record (api/lib/event-groups.js). Last, as
+    -- migration 128 adds it to an upgraded database.
+    event_group         TEXT CHECK (event_group IN ('birth-and-childhood', 'beginnings-of-ministry', 'great-galilean-ministry', 'training-of-the-twelve', 'later-judean-and-perean', 'last-ministry-in-jerusalem', 'in-the-shadow', 'arrest-trial-and-crucifixion', 'resurrection-and-ascension'))
 );
 
 CREATE TABLE identifiers (

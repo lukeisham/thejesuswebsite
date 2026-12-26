@@ -342,6 +342,7 @@
         "frontend/about.html",
         "frontend/assets/js/about.js",
         "frontend/assets/js/resources.js",
+        "frontend/assets/js/list-search.js",
         "frontend/assets/js/people-search.js",
         "frontend/assets/js/parables-search.js",
         "frontend/assets/js/sermons-search.js",
@@ -396,6 +397,8 @@
         "frontend/evidence/index.html",
         "admin/assets/js/admin-timeline-taxonomy.js",
         "admin/assets/js/admin-trinity-field.js",
+        "admin/assets/js/admin-event-group-field.js",
+        "api/lib/event-groups.js",
         "admin/assets/css/admin-components/trinity-field.css"
       ]
     },

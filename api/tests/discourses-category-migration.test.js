@@ -15,6 +15,8 @@ const SCHEMA = fs.readFileSync(path.resolve(__dirname, "../../database/schema.sq
 function oldDb() {
   const db = new Database(":memory:");
   db.exec(SCHEMA.replace("'discourses', ", ""));
+  // Migration 128 adds event_group after 125, whose copy refuses extra columns.
+  db.exec("ALTER TABLE evidence DROP COLUMN event_group");
   return db;
 }
 
@@ -44,6 +46,7 @@ test("a discourse can be stored only after the migration, and nothing is lost", 
 test("the migrated table, indexes and triggers match a new database", () => {
   const migrated = oldDb();
   applyMigration(migrated, FILE);
+  applyMigration(migrated, "128_add_event_groups.sql");
   const fresh = new Database(":memory:");
   prepareDatabase(fresh);
   assert.deepEqual(shape(migrated), shape(fresh));

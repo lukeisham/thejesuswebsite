@@ -10,6 +10,7 @@ const { sendError, sendRichTextError, sendValidationError } = require("../lib/er
 const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
 const { validatePassageFields } = require("../lib/passage-reference");
 const { PEOPLE_GROUPS } = require("../lib/people-groups");
+const { EVENT_GROUPS } = require("../lib/event-groups");
 const { isAiUses } = require("../lib/ai-uses");
 const { isPeriodInEra } = require("../lib/timeline-periods");
 
@@ -64,6 +65,18 @@ function validatePeopleGroup(req, res) {
   const group = req.body.people_group;
   if (group !== undefined && group !== null && !PEOPLE_GROUP_KEYS.includes(group)) {
     sendValidationError(res, "people_group", ERRORS.INVALID_BODY_FIELD);
+    return false;
+  }
+  return true;
+}
+
+const EVENT_GROUP_KEYS = EVENT_GROUPS.map((group) => group.key);
+
+/** Send a 400 and return false for an event subcategory the table refuses. */
+function validateEventGroup(req, res) {
+  const group = req.body.event_group;
+  if (group !== undefined && group !== null && !EVENT_GROUP_KEYS.includes(group)) {
+    sendValidationError(res, "event_group", ERRORS.INVALID_BODY_FIELD);
     return false;
   }
   return true;
@@ -155,6 +168,7 @@ router.post("/", requireAuth, (req, res) => {
     if (!validatePeriod(res, req.body)) return;
     if (!validateDeity(req, res)) return;
     if (!validatePeopleGroup(req, res)) return;
+    if (!validateEventGroup(req, res)) return;
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -184,6 +198,7 @@ router.put("/:id", requireAuth, (req, res) => {
     }
     if (!validateDeity(req, res)) return;
     if (!validatePeopleGroup(req, res)) return;
+    if (!validateEventGroup(req, res)) return;
     const { version_update: version } = req.body;
     if (version !== undefined && !Number.isInteger(version)) {
       return sendValidationError(res, "version_update", ERRORS.INVALID_BODY_FIELD);
