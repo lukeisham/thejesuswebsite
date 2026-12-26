@@ -683,6 +683,8 @@ describe("response.model: named-column reads return every table column", () => {
     const created = seedMinimalResponse({ slug: "named-columns" });
     const expected = [
       ...tableColumns(),
+      // Held in `identifiers`, and read beside the table columns.
+      "doi",
       "response_thumbnail_effective_alt",
       "response_thumbnail_thumb_path",
     ].sort();

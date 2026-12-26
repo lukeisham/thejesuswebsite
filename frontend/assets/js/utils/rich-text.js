@@ -566,6 +566,7 @@ export function getIdentifierLabel(identifier) {
     identifier.trismegistos_person_number ||
     identifier.lgpn_id ||
     identifier.pir_reference ||
+    identifier.doi ||
     identifier.source_title ||
     identifier.event_name ||
     identifier.individual ||

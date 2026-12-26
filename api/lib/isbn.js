@@ -1,7 +1,7 @@
 // The one definition of a valid ISBN and of "the same ISBN".
 // routes/apologetics.js refuses a value this returns null for, and
-// models/apologetic.model.js stores the result in apologetics.isbn_key, whose
-// unique index keeps one record to a book.
+// models/apologetic.model.js compares the results on each save, which keeps one
+// record to a book.
 
 // Weighted digit sum of the ISBN-13 check: the weights alternate 1 and 3.
 const weighted13 = (digits) => [...digits].reduce((sum, d, i) => sum + Number(d) * (i % 2 ? 3 : 1), 0);

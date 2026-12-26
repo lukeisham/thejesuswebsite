@@ -3,6 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { numberSql, readNumber, saveNumber } = require("./relations/linked-number");
 const { DEFAULT_AI_USES } = require("../lib/ai-uses");
 const {
   pickWritable,
@@ -34,7 +35,6 @@ const WRITABLE_COLUMNS = [
   "metadata_keywords",
   "ai_uses",
   "two_column",
-  "doi",
   "author_bio",
   "abstract",
   "essay_thumbnail",
@@ -63,7 +63,7 @@ const ALL_COLUMNS =
     "updated_at",
   ]
     .map((column) => `context_essays.${column}`)
-    .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
+    .join(", ") + `, ${numberSql("context_essay", "doi", "context_essays.id")}, ${THUMBNAIL_COLUMNS}`;
 
 // Public list rows carry only what frontend/assets/js/essays-list.js renders
 // (title, author, slug, date). The body and the other columns are on the
@@ -271,6 +271,7 @@ function create(data) {
     )
     .run(row);
 
+  saveNumber("context_essay", Number(result.lastInsertRowid), "doi", data.doi);
   return getById(result.lastInsertRowid);
 }
 
@@ -294,6 +295,7 @@ function update(id, data) {
   }
 
   runUpdate(db, "context_essays", row, id);
+  if (data.doi !== undefined) saveNumber("context_essay", id, "doi", data.doi);
   return getById(id);
 }
 
@@ -371,6 +373,8 @@ function createComposite(data) {
       linkContextIds,
     );
 
+    saveNumber("context_essay", essayId, "doi", data.doi);
+
     return getAdminById(essayId);
   });
 
@@ -392,6 +396,8 @@ function createComposite(data) {
 function updateComposite(id, data) {
   const existing = getById(id);
   if (!existing) return undefined;
+
+  const storedDoi = readNumber("context_essay", id, "doi");
 
   const writeRelated = db.transaction((data) => {
     // Extract related arrays before pickWritable strips them.
@@ -460,6 +466,8 @@ function updateComposite(id, data) {
         linkContextIds,
       );
     }
+
+    saveNumber("context_essay", id, "doi", data.doi !== undefined ? data.doi : storedDoi);
 
     return getAdminById(id);
   });

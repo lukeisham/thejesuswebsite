@@ -21,7 +21,7 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `essayModel` | `export` | Publishing |
 | `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS` | `export` | Debate and historiography records |
 | `applyRichTextFields`, `validateBodyField`, `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics` | `export` | Debate and historiography records, Evidence records, News and blog records, Publishing, Resource records, Database |
-| `context_essays` | `table` | Content index, Pictures, Publishing, Search, Save records |
+| `context_essays` | `table` | Content index, Pictures, Publishing, Search, Save records, Resource records |
 | `isAiUses` | `export` | Evidence records, News and blog records |
 | `DEFAULT_AI_USES` | `export` | News and blog records |
 
@@ -33,6 +33,7 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `numberSql`, `readNumber`, `saveNumber` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |

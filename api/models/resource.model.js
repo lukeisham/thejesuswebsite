@@ -10,6 +10,7 @@ const db = require('../config');
 const mlaSourceModel = require('./mla-source.model');
 const { getPublishedByRecord } = require('./record-number.model');
 const { identifierNumbers } = require('../lib/record-identifiers');
+const { numberSql } = require('./relations/linked-number');
 const { MAX_PAGE_LIMIT, pickWritable, runUpdate, cachedStatement } = require('./model-helpers');
 const ERRORS = require('../lib/error-codes');
 const { versePosition } = require('../lib/verse-order');
@@ -23,7 +24,7 @@ const PLACE_MAP_KEYS = ['roman-empire', 'levant', 'judea', 'galilee', 'jerusalem
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, list_key, resource_title, resource_url, resource_description, biblical_name, pleiades_number, map_keys, sort_order, published_draft, in_holding_pen, item_type, evidence_id';
+const ALL_COLUMNS = 'id, list_key, resource_title, resource_url, resource_description, biblical_name, map_keys, sort_order, published_draft, in_holding_pen, item_type, evidence_id';
 
 // Valid resource list keys as defined in schema.
 const VALID_LIST_KEYS = [
@@ -48,8 +49,8 @@ const VALID_LIST_KEYS = [
 
 // Columns the admin is allowed to write for resource creation/updates.
 // evidence_id is absent: only setEvidenceLists links a row to a record.
-// biblical_name, pleiades_number and map_keys are absent: the Places list takes
-// them from the place record, and map_labels holds them for the names on a map.
+// biblical_name and map_keys are absent: the Places list takes them from the
+// place record, and map_labels holds them for the names on a map.
 const WRITABLE_COLUMNS = [
     'list_key',
     'resource_title',
@@ -160,7 +161,7 @@ const RECORD_LIST_SQL = Object.fromEntries(RECORD_TYPES.map(({ type, table, byli
     SELECT
         r.id,
         r.title AS resource_title,
-        r.${byline},${type === 'apologetics' ? '\n        r.isbn,' : ''}
+        r.${byline},${type === 'apologetics' ? `\n        ${numberSql('apologetic', 'isbn', 'r.id')},` : ''}
         r.date_from,
         '/resources/${type}/' || r.slug AS resource_url,
         NULLIF(concat_ws(' · ', NULLIF(r.${byline}, ''), NULLIF(r.date_label, '')), '') AS resource_description,

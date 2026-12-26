@@ -19,9 +19,9 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `GET /popular-challenges/:slug`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Public data access |
 | `GET /responses/admin/:id`, `PUT /responses/:id`, `GET /historiography/admin/:id`, `PUT /historiography/:id` | `route` | Admin editor parts |
 | `popularChallengesModel`, `academicChallengesModel`, `responseModel`, `historiographyModel` | `export` | Publishing |
-| `challenges` | `table` | Content index, Pictures, Publishing, Save records |
-| `responses` | `table` | Content index, Pictures, Publishing, Search, Save records |
-| `historiography` | `table` | Content index, Pictures, Publishing, Save records |
+| `challenges` | `table` | Content index, Pictures, Publishing, Save records, Resource records |
+| `responses` | `table` | Content index, Pictures, Publishing, Search, Save records, Resource records |
+| `historiography` | `table` | Content index, Pictures, Publishing, Save records, Resource records |
 
 ## 3. Uses
 
@@ -31,6 +31,7 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `numberSql`, `readNumber`, `saveNumber` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS`, `applyRichTextFields`, `validateDocument`, `findBrokenAtomics` | `export` | Essay records |
 | `Admin`, `AdminLayout` | `global` | Admin shell |

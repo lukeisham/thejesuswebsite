@@ -95,6 +95,11 @@ var FIELD_GROUPS = [
     fields: [{ name: "pir_reference", label: "PIR reference" }],
   },
   {
+    key: "doi",
+    label: "DOI",
+    fields: [{ name: "doi", label: "DOI" }],
+  },
+  {
     key: "event",
     label: "Event",
     fields: [

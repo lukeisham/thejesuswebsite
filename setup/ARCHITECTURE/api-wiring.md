@@ -23,7 +23,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/essays.js` | `export` | Essay records |
 | `api/routes/popular-challenges.js`, `api/routes/academic-challenges.js`, `api/routes/historiography.js`, `api/routes/responses.js` | `export` | Debate and historiography records |
 | `api/routes/blog-posts.js`, `api/routes/news-articles.js` | `export` | News and blog records |
-| `api/routes/identifiers.js`, `api/routes/resources.js`, `api/routes/manuscripts.js` | `export` | Resource records |
+| `api/routes/identifiers.js`, `api/routes/resources.js`, `api/routes/manuscripts.js`, `api/routes/id-index.js` | `export` | Resource records |
 | `api/routes/map-labels.js` | `export` | Map labels |
 | `api/routes/sites.js` | `export` | Archaeological sites |
 | `api/routes/witnesses.js`, `api/routes/apologetics.js`, `api/routes/world-events.js` | `export` | Document records |

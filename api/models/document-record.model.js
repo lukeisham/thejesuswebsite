@@ -10,6 +10,7 @@ const { applyRichTextFields } = require("../lib/rich-text-document");
 const { findOrCreateNumber } = require("./record-number.model");
 const { firstIdentifier, identifierNumbers } = require("../lib/record-identifiers");
 const { getLinkedMlaSources, getLinkedIdentifiers, replaceLinks } = require("./relations/junctions");
+const { numberSql, readNumber, saveNumber } = require("./relations/linked-number");
 const {
   pickWritable,
   generateUniqueSlug,
@@ -28,7 +29,8 @@ const {
  * @property {string[]} listColumns - Extra columns of the public list.
  * @property {string} counterSql - Raises the counter of one key and returns last_number.
  * @property {(data: object) => {key: string, prefix: string}} counter
- * @property {(row: object, data: object) => void} [derive] - Fills columns computed from others.
+ * @property {string[]} [linkedNumbers] - Fields held in `identifiers` (relations/linked-number.js).
+ * @property {(id: number) => void} [check] - Throws to undo a save.
  */
 
 /**
@@ -36,7 +38,7 @@ const {
  * @returns {object} getAllPublished, getAllAdmin, getById, getAdminById, getBySlug, create, update, remove.
  */
 function createRecordModel(config) {
-  const { table, link, codeColumn, fixedColumns, writableColumns, listColumns, counterSql, counter, derive } = config;
+  const { table, link, codeColumn, fixedColumns, writableColumns, listColumns, counterSql, counter, linkedNumbers = [], check } = config;
 
   // Named columns, not SELECT * (SQL-9). A new column in database/schema.sql
   // reaches a response only after a model names it.
@@ -44,7 +46,8 @@ function createRecordModel(config) {
     ["id", ...fixedColumns, ...writableColumns, "description_plain", "created_at", "updated_at"]
       .map((column) => `r.${column}`)
       .join(", ") +
-    ", p.thumb_path AS image_thumb_path, COALESCE(r.image_alt, p.alt) AS image_effective_alt, p.credit AS image_credit";
+    ", p.thumb_path AS image_thumb_path, COALESCE(r.image_alt, p.alt) AS image_effective_alt, p.credit AS image_credit" +
+    linkedNumbers.map((column) => `, ${numberSql(link, column, "r.id")}`).join("");
   const from = `FROM ${table} r LEFT JOIN pictures p ON p.image_path = r.image`;
   const adminColumns = ["id", ...fixedColumns, "slug", "title", "published_draft"].join(", ");
 
@@ -57,7 +60,7 @@ function createRecordModel(config) {
     // The code is a hidden number: only the signed-in reads return it.
     const publicColumns = fixedColumns.filter((column) => column !== codeColumn);
     const columns = ["id", ...publicColumns, "slug", "title", ...listColumns, "date_from", "date_to", "date_label", "image"]
-      .map((column) => `r.${column}`)
+      .map((column) => (linkedNumbers.includes(column) ? numberSql(link, column, "r.id") : `r.${column}`))
       .join(", ");
     return pagedOrBoundedList(
       db,
@@ -106,7 +109,9 @@ function createRecordModel(config) {
 
   // Each link set is rewritten only when its key is sent: omitted keeps it, [] or
   // null clears it.
-  function saveLinks(id, data) {
+  function saveLinks(id, sent) {
+    let data = sent;
+    const stored = linkedNumbers.map((column) => [column, readNumber(link, id, column)]);
     // The admin's one field replaces every identifier link of the record.
     if (data.identifier !== undefined) {
       const value = data.identifier?.value.trim();
@@ -120,12 +125,18 @@ function createRecordModel(config) {
       if (data[key] === undefined) continue;
       replaceLinks(junction, `${link}_id`, target, "citation_order", id, [...new Set(data[key] ?? [])]);
     }
+    // After the links: rewriting them drops the row that holds a number.
+    for (const [column, before] of stored) {
+      // The one identifier field, when sent, is the whole of what the admin typed.
+      const typed = sent.identifier === undefined ? before : sent.identifier?.kind === column ? sent.identifier.value : null;
+      saveNumber(link, id, column, sent[column] !== undefined ? sent[column] : typed);
+    }
+    check?.(id);
   }
 
   function writableRow(data) {
     const row = pickWritable(data, writableColumns);
     applyRichTextFields(row, data, ["description"]);
-    derive?.(row, data);
     return row;
   }
 

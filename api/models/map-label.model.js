@@ -4,11 +4,13 @@
 
 const db = require("../config");
 const { pickWritable, runUpdate, cachedStatement } = require("./model-helpers");
+const { numberSql, saveNumber } = require("./relations/linked-number");
 
 // Named columns, not SELECT * (SQL-9). admin/assets/js/admin-map-labels.js and
 // frontend/assets/js/map-labels.js read these names.
 const COLUMNS =
-  "id, popular_name, bible_name, first_century_name, modern_name, lat, lng, pleiades_number, position_certainty, map_keys";
+  "id, popular_name, bible_name, first_century_name, modern_name, lat, lng, position_certainty, map_keys, " +
+  numberSql("map_label", "pleiades_number", "map_labels.id");
 
 // Position and maps follow the art, which only a migration may change.
 const WRITABLE_COLUMNS = [
@@ -42,8 +44,12 @@ function getById(id) {
  */
 function update(id, data) {
   if (!getById(id)) return undefined;
-  const row = pickWritable(data, WRITABLE_COLUMNS);
-  runUpdate(db, "map_labels", row, id);
+  const { pleiades_number: number, ...row } = pickWritable(data, WRITABLE_COLUMNS);
+  // One transaction, so a refused name leaves the number as it was.
+  db.transaction(() => {
+    runUpdate(db, "map_labels", row, id);
+    if (number !== undefined) saveNumber("map_label", id, "pleiades_number", number);
+  })();
   return getById(id);
 }
 

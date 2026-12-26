@@ -15,7 +15,9 @@ const SQL = fs.readFileSync(
 /** A database as it is before the migration, holding the given Places rows. */
 function oldDb(rows) {
   const db = createTestDb();
-  db.exec("DROP TABLE map_labels; DROP TABLE place_pins;");
+  db.exec("DROP TABLE map_label_identifiers; DROP TABLE map_labels; DROP TABLE place_pins;");
+  // Migration 131 drops this column after 072 has run.
+  db.exec("ALTER TABLE resources ADD COLUMN pleiades_number TEXT");
   const add = db.prepare(
     `INSERT INTO resources (list_key, resource_title, biblical_name, pleiades_number, map_keys, published_draft)
      VALUES ('places', ?, ?, ?, 'judea', ?)`,

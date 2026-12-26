@@ -79,6 +79,7 @@ app.use("/apologetics", publicReadLimit, require("./routes/apologetics"));
 app.use("/world-events", publicReadLimit, require("./routes/world-events"));
 app.use("/search", publicReadLimit, require("./routes/search"));
 app.use("/sources", publicReadLimit, require("./routes/sources"));
+app.use("/id-index", publicReadLimit, require("./routes/id-index"));
 // Unauthenticated, and every request costs a real upstream ESV call — the
 // public read limiter is load-bearing here, not incidental.
 app.use("/esv", publicReadLimit, require("./routes/esv"));

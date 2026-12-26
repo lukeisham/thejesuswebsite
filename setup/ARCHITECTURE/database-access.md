@@ -19,6 +19,7 @@ Shared query helpers for the models: whitelisted writes, unique slugs, paging, a
 | `MAX_PAGE_LIMIT` | `export` | Resource records |
 | `getChildren`, `replaceChildren` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 | `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Archaeological sites, Debate and historiography records, Essay records, Evidence records, News and blog records, Document records |
+| `numberSql`, `readNumber`, `saveNumber` | `export` | Archaeological sites, Debate and historiography records, Essay records, Map labels, Resource records, Document records |
 
 ## 3. Uses
 
@@ -38,3 +39,4 @@ Guide test: `api/tests/guide-modules.test.js` covers the names in sections 2 and
 | 3 | A save of an existing record sends `null` for an optional text, number, date or choice field that the admin emptied, because `pickWritable` skips `undefined`. For an emptied linked-ID field it sends `[]`, because a model keeps a link set whose key is absent. A create may omit the field | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Sources | The save reports success and the old value stays |
 | 4 | Pictures is a user of the shared model helpers: the picture model writes through `pickWritable`, pages the grid through `paginate` and caches its statements through `cachedStatement`, like every other model | Pictures | The registry write or grid paging drifts from the shared rules |
 | 5 | The public list read of each model returns through `pagedOrBoundedList`, so a call without `page` or `limit` returns at most `MAX_PAGE_LIMIT` rows as a flat array | Every model with a public list, `frontend/llms.txt` | One request dumps a whole table, and it grows with every record |
+| 6 | A record's own DOI, ISBN and Pleiades number have no column on the record. Each is in an `identifiers` row, linked through the record's `_identifiers` table, and a model reads and writes it only through `readNumber` and `saveNumber`, after it rewrites that link set. The model keeps the field name in its responses | Models of records that show one of these numbers, `database/schema.sql` | A save drops the number, or a page shows an empty field |

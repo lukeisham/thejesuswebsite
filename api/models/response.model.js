@@ -3,6 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { numberSql, readNumber, saveNumber } = require("./relations/linked-number");
 const {
   pickWritable,
   generateUniqueSlug,
@@ -34,7 +35,6 @@ const WRITABLE_COLUMNS = [
   "metadata_keywords",
   "ai_uses",
   "two_column",
-  "doi",
   "author_bio",
   "abstract",
   "strength",
@@ -59,7 +59,8 @@ const PICTURE_JOIN = "LEFT JOIN pictures p ON p.image_path = r.response_thumbnai
 const ALL_COLUMNS =
   ALL_COLUMN_NAMES.map((name) => `r.${name}`).join(", ") +
   ", p.thumb_path AS response_thumbnail_thumb_path" +
-  ", COALESCE(r.response_thumbnail_alt, p.alt) AS response_thumbnail_effective_alt";
+  ", COALESCE(r.response_thumbnail_alt, p.alt) AS response_thumbnail_effective_alt" +
+  `, ${numberSql("response", "doi", "r.id")}`;
 
 // The detail read joins challenges on the same `r` alias.
 const ALL_COLUMNS_ALIASED = ALL_COLUMNS;
@@ -283,6 +284,7 @@ function create(data) {
     )
     .run(row);
 
+  saveNumber("response", Number(result.lastInsertRowid), "doi", data.doi);
   return getById(result.lastInsertRowid);
 }
 
@@ -363,6 +365,8 @@ function createComposite(data) {
       linkContextIds,
     );
 
+    saveNumber("response", responseId, "doi", data.doi);
+
     return getAdminById(responseId);
   });
 
@@ -388,7 +392,8 @@ function update(id, data) {
     row.slug = generateUniqueSlug(db, "responses", row.slug, id);
   }
 
-  if (!runUpdate(db, "responses", row, id)) return getById(id);
+  runUpdate(db, "responses", row, id);
+  if (data.doi !== undefined) saveNumber("response", id, "doi", data.doi);
   return getById(id);
 }
 
@@ -407,6 +412,8 @@ function update(id, data) {
 function updateComposite(id, data) {
   const existing = getById(id);
   if (!existing) return undefined;
+
+  const storedDoi = readNumber("response", id, "doi");
 
   const writeRelated = db.transaction((data) => {
     // Extract related arrays before pickWritable strips them.
@@ -475,6 +482,8 @@ function updateComposite(id, data) {
         linkContextIds,
       );
     }
+
+    saveNumber("response", id, "doi", data.doi !== undefined ? data.doi : storedDoi);
 
     return getAdminById(id);
   });

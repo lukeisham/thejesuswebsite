@@ -490,6 +490,8 @@
         "api/lib/people-groups.js",
         "api/routes/identifiers.js",
         "api/models/identifiers.model.js",
+        "api/routes/id-index.js",
+        "api/models/id-index.model.js",
         "admin/resources/apologetics.html",
         "admin/resources/events.html",
         "admin/resources/external-witnesses.html",

@@ -9,6 +9,7 @@
 // Every name is a literal, so a kind can be used as an SQL column (SQL-4).
 const IDENTIFIER_KINDS = [
   { column: "isbn", label: "ISBN" },
+  { column: "doi", label: "DOI" },
   { column: "iaa_number", label: "IAA" },
   { column: "pleiades_number", label: "Pleiades" },
   { column: "mega_jordan_number", label: "MEGA-Jordan" },

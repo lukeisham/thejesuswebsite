@@ -32,7 +32,7 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | `isAllowedUrl` | `export` | News and blog records, Resource records, Document records, Archaeological sites |
 | `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list, Document records, Archaeological sites |
 | `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images, Pictures |
-| `escapeHTML` | `export` | Maps, Publishing |
+| `escapeHTML` | `export` | Maps, Publishing, Resource records |
 | `words`, `typoDistance` | `export` | Search |
 | `fuzzyMatch` | `export` | Content index |
 | `registerFuzzyMatch` | `export` | Pictures, Resource records |

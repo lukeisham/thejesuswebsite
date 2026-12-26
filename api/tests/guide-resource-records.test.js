@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3, 5 to 8, 10 to 12, 14 and 15).
+// Guide test for setup/ARCHITECTURE/resource-records.md ("Cross-module behaviour", rows 1 to 3, 5 to 8, 10 to 12, 14, 15 and 19).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "is rejected" tests feed
@@ -266,4 +266,30 @@ test("row 14: the list sort knows each book spelling that the site links", () =>
         forms.filter((form) => versePosition(`${form} 1:1`) === Infinity), [],
         "Row 14: api/lib/verse-order.js lacks a book spelling (setup/ARCHITECTURE/resource-records.md)",
     );
+});
+
+test("row 19: the ID index is hidden from readers, named to agents and links like the site", () => {
+    const fs = require("fs");
+    const path = require("path");
+    const { registryAddress } = require("../routes/id-index");
+    const { registryHref } = require("../../frontend/assets/js/utils/rich-text.js");
+    const rule = `Row 19 of ${GUIDE}`;
+
+    assert.match(read("api/routes/id-index.js"), /<meta name="robots" content="noindex">/, rule);
+    for (const file of ["frontend/llms.txt", "frontend/.well-known/llms.txt"]) assert.match(read(file), /\/api\/id-index/, rule);
+    assert.doesNotMatch(read("frontend/sitemap.xml"), /id-index/, rule);
+    const frontend = path.resolve(__dirname, "..", "..", "frontend");
+    const linking = fs.readdirSync(frontend, { recursive: true })
+        .filter((file) => /\.(html|js)$/.test(file))
+        .filter((file) => fs.readFileSync(path.join(frontend, file), "utf8").includes("id-index"));
+    assert.deepStrictEqual(linking, [], rule);
+
+    const samples = {
+        pleiades_number: "1", viaf_number: "1", orcid_id: "0000-0000-0000-0001", wikidata_id: "Q1",
+        trismegistos_number: "1", trismegistos_person_number: "1", isbn: "978-0-00-000000-2", doi: "10.1234/a b",
+        eamena_number: "1", lgpn_id: "1", pir_reference: "1",
+    };
+    for (const [kind, value] of Object.entries(samples)) {
+        assert.strictEqual(registryAddress(kind, value), registryHref(kind, value), `${rule}: ${kind}`);
+    }
 });

@@ -8,6 +8,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | :-- | :-- | :-- |
 | Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
+| The `page` query value of `GET /id-index` | `route` | AI agents |
 | The `type`, `location`, `from_year`, `to_year` and `min_citations` query values of `GET /manuscripts` | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
 | The id, title, slug and publish state of an evidence record, with its list keys | `export` | Evidence records |
@@ -18,7 +19,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `api/routes/resources.js`, `api/routes/identifiers.js`, `api/routes/manuscripts.js` | `export` | API wiring |
+| `api/routes/resources.js`, `api/routes/identifiers.js`, `api/routes/manuscripts.js`, `api/routes/id-index.js` | `export` | API wiring |
 | `GET /resources` | `route` | Public data access |
 | `GET /resources` Places fields `primary_verse`, `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
 | `GET /resources` record fields `primary_verse`, `secondary_verse` and `gospel_category` | `export` | About and resources pages |
@@ -26,6 +27,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `GET /resources` record fields `code`, `author`, `isbn`, `location` and `date_from` | `export` | About and resources pages |
 | `GET /resources` Sources fields: the MLA columns and `author` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
+| `GET /id-index` | `route` | API wiring, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |
 | `normalizeTechnicalName` | `export` | Resource records, Database |
@@ -51,7 +53,22 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `place_pins` | `table` | Maps |
 | `GET /map-labels/admin` | `route` | Map labels |
 | `mlaSourceModel` | `export` | Sources |
-| `RECORD_TYPES` | `export` | Document records |
+| `RECORD_TYPES`, `IDENTIFIER_KINDS` | `export` | Document records |
+| `CONTENT_PAGES` | `export` | Configuration |
+| `https://pleiades.stoa.org` | `service` | Outside (an identifier registry) |
+| `https://viaf.org` | `service` | Outside (an identifier registry) |
+| `https://orcid.org` | `service` | Outside (an identifier registry) |
+| `https://www.wikidata.org` | `service` | Outside (an identifier registry) |
+| `https://www.trismegistos.org` | `service` | Outside (an identifier registry) |
+| `https://search.worldcat.org` | `service` | Outside (an identifier registry) |
+| `https://doi.org` | `service` | Outside (an identifier registry) |
+| `numberSql` | `export` | Database access |
+| `map_labels` | `table` | Map labels |
+| `context_essays` | `table` | Essay records |
+| `responses`, `challenges`, `historiography` | `table` | Debate and historiography records |
+| `blog_posts` | `table` | News and blog records |
+| `witness_identifiers`, `apologetic_identifiers`, `world_event_identifiers`, `site_identifiers` | `table` | Database |
+| `map_label_identifiers` | `table` | Map labels |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
 | `validateDocument`, `findBrokenAtomics` | `export` | Essay records |
 | `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement`, `MAX_PAGE_LIMIT` | `export` | Database access |
@@ -67,7 +84,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8, 10 to 12, 14 and 15 by text scan. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
+Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 8, 10 to 12, 14 and 15 by text scan, and row 19. `api/tests/id-index-route.test.js` covers the published-only rule of row 19. The behaviour of a linked row and the Places list is tested in `api/tests/resource.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -89,3 +106,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 16 | A manuscript mention is each identifier node or [id:N] token in the body columns of `BODY_SOURCES` and `SHARED_JUNCTION_SOURCES` (the challenge summary, which shares the junction of the challenge body). The admin count, the Never mentioned filter, the delete refusal and `api/scripts/check-manuscripts.js` all count with `MENTION_COUNT` in `api/models/manuscripts.model.js`. `api/scripts/check-manuscripts.js` reads a citation of either form as unresolved or unlinked, and `--check` fails on it | Admin editor parts | A cited manuscript shows as never mentioned and can be deleted |
 | 17 | The Sources list is every `mla_sources` row that a published record cites, each once, in order of author, or of title with no author. No `resources` row can add one, and a source cited only by drafts is left out | Sources, About and resources pages | A source is missing from the list, or a draft's source is public |
 | 18 | The Apologetics and World Events lists are the published records of each type, oldest first and undated last, each with its identifier and its picture. No `resources` row can add one. `api/lib/record-types.js` names both types | Document records, About and resources pages | A list is empty, or a draft record is shown |
+| 19 | `GET /id-index` is a plain HTML page for AI agents, not for readers: it carries `noindex`, no page links to it and the sitemap leaves it out, while both copies of llms.txt name it. It lists published IDs and published records only. Its registry addresses equal those of `registryHref` | Public text helpers, Public routing | A draft leaks, readers land on a bare table, agents cannot find it, or an ID links to a different page than on the site |

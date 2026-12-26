@@ -90,7 +90,7 @@ test("the one identifier field saves into the shared table and shows as text", a
   const first = await send("/world-events", book("first", field(" 123 ")));
   assert.deepEqual(first.body.identifier, { kind: "pleiades_number", value: "123" });
   await send("/world-events", book("second", field("123")));
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM identifiers").get().n, 1, "one number, one row");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM identifiers WHERE pleiades_number = '123'").get().n, 1, "one number, one row");
   assert.deepEqual((await send("/world-events/first")).body.numbers, [
     { text: "Pleiades 123", href: "https://pleiades.stoa.org/places/123", field: "pleiades_number", value: "123" },
   ]);

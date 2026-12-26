@@ -3,6 +3,7 @@
 // No HTTP concerns in this file: no req, no res, no status codes.
 
 const db = require("../config");
+const { numberSql, readNumber, saveNumber } = require("./relations/linked-number");
 const { applyRichTextFields } = require("../lib/rich-text-document");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
 const {
@@ -31,10 +32,11 @@ const THUMBNAIL_COLUMNS =
   "p.thumb_path AS historiography_thumbnail_thumb_path, " +
   "COALESCE(historiography.historiography_thumbnail_alt, p.alt) AS historiography_thumbnail_effective_alt";
 const ALL_COLUMNS =
-  "id, slug, essay_title, essay_content, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, doi, author_bio, abstract, historiography_period, period_sort_order, historiography_thumbnail, historiography_thumbnail_alt, created_at, updated_at"
+  "id, slug, essay_title, essay_content, essay_content_plain, essay_author, essay_date, essay_publisher, essay_headings, published_draft, metadata_keywords, two_column, author_bio, abstract, historiography_period, period_sort_order, historiography_thumbnail, historiography_thumbnail_alt, created_at, updated_at"
     .split(", ")
     .map((column) => `historiography.${column}`)
-    .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
+    .join(", ") + `, ${THUMBNAIL_COLUMNS}` +
+  ", " + numberSql("historiography", "doi", "historiography.id");
 
 // Columns the admin is allowed to write. Listed explicitly so a stray field in
 // the request body can never reach the database (JS-2: predictable, no surprises).
@@ -49,7 +51,6 @@ const WRITABLE_COLUMNS = [
   "published_draft",
   "metadata_keywords",
   "two_column",
-  "doi",
   "author_bio",
   "abstract",
   "historiography_period",
@@ -237,6 +238,7 @@ function create(data) {
     )
     .run(row);
 
+  saveNumber("historiography", Number(result.lastInsertRowid), "doi", data.doi);
   return getById(result.lastInsertRowid);
 }
 
@@ -304,6 +306,8 @@ function createComposite(data) {
       linkContextIds,
     );
 
+    saveNumber("historiography", itemId, "doi", data.doi);
+
     return getAdminById(itemId);
   });
 
@@ -326,6 +330,7 @@ function update(id, data) {
   }
 
   runUpdate(db, "historiography", row, id);
+  if (data.doi !== undefined) saveNumber("historiography", id, "doi", data.doi);
   return getById(id);
 }
 
@@ -336,6 +341,8 @@ function update(id, data) {
 function updateComposite(id, data) {
   const existing = getById(id);
   if (!existing) return undefined;
+
+  const storedDoi = readNumber("historiography", id, "doi");
 
   const writeRelated = db.transaction((data) => {
     const breakouts = data.breakouts;
@@ -406,6 +413,8 @@ function updateComposite(id, data) {
         linkContextIds,
       );
     }
+
+    saveNumber("historiography", id, "doi", data.doi !== undefined ? data.doi : storedDoi);
 
     return getAdminById(id);
   });

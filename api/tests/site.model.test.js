@@ -6,6 +6,8 @@ const db = createTestDb();
 const configPath = require.resolve("../config");
 require.cache[configPath] = { id: configPath, filename: configPath, loaded: true, exports: db };
 const siteModel = require("../models/site.model");
+// The tests give their rows fixed ids, which the map label seed also takes.
+db.exec("DELETE FROM identifiers");
 
 describe("site.model", () => {
   test("creates a site with its identifiers and publishes it", () => {

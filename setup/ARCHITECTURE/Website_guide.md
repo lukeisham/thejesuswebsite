@@ -32,7 +32,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | AI agents |
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | AI agents |
 | `GET /search`, `GET /timeline`, `GET /maps`, `GET /maps/:map_key`, `GET /arbor` | `route` | AI agents |
-| `GET /resources`, `GET /map-labels`, `GET /identifiers`, `GET /manuscripts`, `GET /wikipedia`, `GET /collections`, `GET /sources` | `route` | AI agents |
+| `GET /resources`, `GET /map-labels`, `GET /identifiers`, `GET /manuscripts`, `GET /wikipedia`, `GET /collections`, `GET /sources`, `GET /id-index` | `route` | AI agents |
 | `GET /witnesses`, `GET /witnesses/:slug` | `route` | AI agents |
 | `GET /apologetics`, `GET /apologetics/:slug`, `GET /world-events`, `GET /world-events/:slug` | `route` | AI agents |
 | `frontend/.well-known/apple-app-site-association` | `service` | Apple devices (passkey fill) |

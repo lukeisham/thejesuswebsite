@@ -29,6 +29,7 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 | `identifierHref`, `registryHref` | `export` | Public text helpers |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement`, `validateSlug`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `numberSql`, `readNumber`, `saveNumber` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl`, `isIdArray` | `export` | Server core |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
 | `AdminEditorUtils`, `AdminEditorUtils.wireAutoSlug` | `global` | Admin editor parts |

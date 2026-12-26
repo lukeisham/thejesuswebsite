@@ -21,7 +21,7 @@
   // The columns of api/lib/record-identifiers.js, for the "Unique identifier"
   // field that every kind has.
   const IDENTIFIER_KINDS = [
-    ["isbn", "ISBN"], ["iaa_number", "IAA"], ["pleiades_number", "Pleiades"],
+    ["isbn", "ISBN"], ["doi", "DOI"], ["iaa_number", "IAA"], ["pleiades_number", "Pleiades"],
     ["mega_jordan_number", "MEGA-Jordan"], ["eamena_number", "EAMENA"], ["viaf_number", "VIAF"],
     ["chinese_historical_number", "Chinese historical"], ["trismegistos_number", "Trismegistos"],
     ["orcid_id", "ORCID"], ["wikidata_id", "Wikidata"],

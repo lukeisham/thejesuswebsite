@@ -16,7 +16,8 @@ Each named place has one trusted record, so that every map and list agrees about
 | `api/routes/map-labels.js` | `export` | API wiring |
 | `GET /map-labels` | `route` | Public data access, AI agents |
 | `GET /map-labels/admin`, `PUT /map-labels/:id` | `route` | Resource records, Map labels |
-| `map_labels` | `table` | Save records |
+| `map_labels` | `table` | Save records, Resource records |
+| `map_label_identifiers` | `table` | Resource records |
 | `findPlace` | `export` | Maps |
 | `textValue`, `createLink`, `mapCell`, `pleiadesCell`, `recordMapKeys`, `startPlaceTable` | `export` | About and resources pages |
 
@@ -33,6 +34,7 @@ Each named place has one trusted record, so that every map and list agrees about
 | `showToast` | `global` | Admin components |
 | `showToast` | `export` | Public DOM helpers |
 | `getMapLabels` | `export` | Public data access |
+| `numberSql`, `saveNumber` | `export` | Database access |
 
 ## 4. Cross-module behaviour
 
@@ -44,3 +46,4 @@ Guide test: `api/tests/guide-map-labels.test.js` covers rows 1 to 4 by text scan
 | 2 | Each `map_labels` row that `database/schema.sql` seeds has the point of an entry in `api/scripts/map-places/map-places.js` or `map-areas.js` | Database, Maps | A list gives a place a different position from the map art |
 | 3 | No map label file requires `api/models/evidence.model.js`. A label and an evidence record stay separate | Evidence records | A change to a record breaks the labels |
 | 4 | The Places page and `frontend/resources/map-labels.html` hold every element id that `place-table.js` builds from that page's prefix | About and resources pages | A table stays empty, or shows no loading or error state |
+| 5 | The Pleiades number of a label is in an `identifiers` row linked through `map_label_identifiers`. `database/schema.sql` seeds both beside the labels | Database, Resource records | A label loses its Pleiades link |

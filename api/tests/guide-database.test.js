@@ -81,8 +81,17 @@ function changedByReplay(db, migrationTexts) {
   return tables.filter((table, i) => before[i] !== after[i]);
 }
 
+// Data migrations that cannot run on today's structure, each with its reason.
+const NOT_REPLAYABLE = {
+  "091_fill_site_search_fields.sql": "writes a column that 131 drops; it only changes sites that already exist",
+};
+
 // No deploy runs the skipped files (row 2), so their rows are no part of the rule.
-const replayed = () => listMigrations().map((file) => read(`database/migrations/${file}`));
+const replayed = () => {
+  const gone = Object.keys(NOT_REPLAYABLE).filter((file) => !listMigrations().includes(file));
+  assert.deepEqual(gone, [], `NOT_REPLAYABLE names a file that does not exist. Guide: ${GUIDE}, row 1.`);
+  return listMigrations().filter((file) => !(file in NOT_REPLAYABLE)).map((file) => read(`database/migrations/${file}`));
+};
 
 describe(`${GUIDE} cross-module behaviour`, () => {
   test("row 1: deploy.sh runs the runner, which records the migrations of a new database without running them", () => {

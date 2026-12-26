@@ -152,6 +152,7 @@ CREATE TABLE identifiers (
     trismegistos_person_number TEXT,
     lgpn_id TEXT,
     pir_reference TEXT,
+    doi TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL
@@ -203,7 +204,6 @@ CREATE TABLE responses (
     published_draft    INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords  TEXT,
     two_column         INTEGER DEFAULT 0 CHECK (two_column IN (0, 1)),
-    doi                TEXT,
     author_bio         TEXT,
     abstract           TEXT,
     strength           INTEGER CHECK (strength IS NULL OR strength BETWEEN 1 AND 5),
@@ -228,7 +228,6 @@ CREATE TABLE context_essays (
     published_draft  INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords TEXT,
     two_column       INTEGER DEFAULT 0 CHECK (two_column IN (0, 1)),
-    doi              TEXT,
     author_bio       TEXT,
     abstract         TEXT,
     essay_thumbnail     TEXT,
@@ -272,7 +271,6 @@ CREATE TABLE historiography (
     published_draft       INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords     TEXT,
     two_column            INTEGER DEFAULT 0 CHECK (two_column IN (0, 1)),
-    doi                   TEXT,
     author_bio            TEXT,
     abstract              TEXT,
     historiography_period TEXT CHECK (historiography_period IN (
@@ -413,7 +411,6 @@ CREATE TABLE resources (
     -- from the place record. resource.model.js selects them by name, so they
     -- must match what migrations 069 and 070 add to an upgraded database.
     biblical_name        TEXT,
-    pleiades_number      TEXT,
     map_keys             TEXT,
     sort_order           INTEGER,
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
@@ -456,13 +453,22 @@ CREATE TABLE IF NOT EXISTS map_labels (
     first_century_name TEXT,
     lat                REAL NOT NULL,
     lng                REAL NOT NULL,
-    pleiades_number    TEXT CHECK (pleiades_number NOT GLOB '*[^0-9]*'),
     position_certainty TEXT NOT NULL CHECK (position_certainty IN ('sure', 'likely', 'doubtful')),
     map_keys           TEXT NOT NULL,
     modern_name        TEXT
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_map_labels_popular_name ON map_labels (popular_name);
+
+-- The identifiers of a label: its Pleiades number.
+CREATE TABLE IF NOT EXISTS map_label_identifiers (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    map_label_id   INTEGER NOT NULL REFERENCES map_labels(id) ON DELETE CASCADE,
+    identifier_id  INTEGER NOT NULL REFERENCES identifiers(id) ON DELETE CASCADE,
+    citation_order INTEGER,
+    UNIQUE (map_label_id, identifier_id)
+);
+CREATE INDEX IF NOT EXISTS idx_map_label_identifiers_identifier ON map_label_identifiers (identifier_id);
 
 -- One pin for each evidence record, shown on every map in map_keys. The primary
 -- key is the record, and deleting the record removes its pin.
@@ -488,7 +494,6 @@ CREATE TABLE IF NOT EXISTS archaeological_sites (
     excavation_dates TEXT,
     excavators      TEXT,
     main_finds      TEXT,
-    pleiades_number TEXT CHECK (pleiades_number NOT GLOB '*[^0-9]*'),
     image           TEXT,
     image_alt       TEXT,
     -- The place record for the same location. Deleting that record keeps the site.
@@ -636,10 +641,6 @@ CREATE TABLE IF NOT EXISTS apologetics (
     description       TEXT,
     description_plain TEXT,
     author            TEXT,
-    -- isbn is what the admin typed. isbn_key is its 13-digit form
-    -- (api/lib/isbn.js), so one book cannot be recorded twice as ISBN-10 and ISBN-13.
-    isbn              TEXT,
-    isbn_key          TEXT,
     -- Signed years, negative for BC. date_label is what readers see.
     date_from         INTEGER,
     date_to           INTEGER,
@@ -656,7 +657,6 @@ CREATE TABLE IF NOT EXISTS apologetics (
 );
 
 CREATE INDEX IF NOT EXISTS idx_apologetics_list ON apologetics (published_draft, date_from, title);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_apologetics_isbn ON apologetics (isbn_key) WHERE isbn_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS apologetic_mla_sources (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1619,7 +1619,8 @@ END;
 -- map-areas.js in api/scripts/map-places/. deploy.sh skips migrations on a new
 -- database, so these rows come from here; guide-map-labels.test.js checks each
 -- point against the registries.
-INSERT OR IGNORE INTO map_labels (popular_name, lat, lng, pleiades_number, position_certainty, map_keys) VALUES
+CREATE TEMP TABLE map_label_seed (popular_name TEXT, lat REAL, lng REAL, pleiades_number TEXT, position_certainty TEXT, map_keys TEXT);
+INSERT INTO map_label_seed (popular_name, lat, lng, pleiades_number, position_certainty, map_keys) VALUES
   ('Abel-beth-maachah', 33.25805, 35.58101, NULL, 'likely', 'galilee'),
   ('Abila', 32.68241, 35.8689, '677992', 'sure', 'galilee'),
   ('Abilene', 33.6046, 36.0296, '677994', 'sure', 'levant'),
@@ -1904,6 +1905,16 @@ INSERT OR IGNORE INTO map_labels (popular_name, lat, lng, pleiades_number, posit
   ('VALLEY OF HINNOM (GEHENNA)', 31.76917, 35.22806, NULL, 'likely', 'jerusalem'),
   ('Xystus', 31.77581, 35.23334, NULL, 'doubtful', 'jerusalem'),
   ('Yarmuk', 32.71817, 35.88781, '678183', 'sure', 'levant,galilee');
+INSERT OR IGNORE INTO map_labels (popular_name, lat, lng, position_certainty, map_keys)
+    SELECT popular_name, lat, lng, position_certainty, map_keys FROM map_label_seed;
+INSERT INTO identifiers (pleiades_number, published_draft)
+    SELECT DISTINCT pleiades_number, 1 FROM map_label_seed WHERE pleiades_number IS NOT NULL
+    AND pleiades_number NOT IN (SELECT pleiades_number FROM identifiers WHERE pleiades_number IS NOT NULL);
+INSERT OR IGNORE INTO map_label_identifiers (map_label_id, identifier_id, citation_order)
+    SELECT l.id, (SELECT MIN(id) FROM identifiers WHERE pleiades_number = s.pleiades_number), -1
+    FROM map_label_seed s JOIN map_labels l ON l.popular_name = s.popular_name
+    WHERE s.pleiades_number IS NOT NULL;
+DROP TABLE map_label_seed;
 
 -- The names of each label. Migration 083 holds the same statement, so that a
 -- new database and a migrated one match; map-label.test.js compares them. A

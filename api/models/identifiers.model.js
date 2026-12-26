@@ -6,7 +6,7 @@ const { normalizeTechnicalName } = require('./manuscripts.model');
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, manuscript_date_display, manuscript_date_start_year, manuscript_date_end_year, manuscript_description, title, external_url, published_draft, mega_jordan_number, eamena_number, viaf_number, chinese_historical_number, trismegistos_number, orcid_id, wikidata_id, trismegistos_person_number, lgpn_id, pir_reference';
+const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, manuscript_date_display, manuscript_date_start_year, manuscript_date_end_year, manuscript_description, title, external_url, published_draft, mega_jordan_number, eamena_number, viaf_number, chinese_historical_number, trismegistos_number, orcid_id, wikidata_id, trismegistos_person_number, lgpn_id, pir_reference, doi';
 
 // A whitelist, so a stray field in the request body never reaches the SQL (SQL-3).
 const WRITABLE_COLUMNS = [
@@ -46,6 +46,7 @@ const WRITABLE_COLUMNS = [
     'trismegistos_person_number',
     'lgpn_id',
     'pir_reference',
+    'doi',
 ];
 
 /**

@@ -1,0 +1,100 @@
+// The ID index: one plain HTML table of every published ID, for AI agents.
+// Mounted at /id-index by api/server.js. No page links to it and it is not in
+// the sitemap. frontend/llms.txt is how agents find it. It is drawn here on
+// each request, so a save in the admin shows at once with no page rebuild.
+
+const express = require("express");
+const { getIdIndex } = require("../models/id-index.model");
+const { escapeHTML } = require("../lib/escape-html");
+const ERRORS = require("../lib/error-codes");
+const { sendError } = require("../lib/error-handler");
+const { validatePageParams } = require("../lib/request-params");
+
+const router = express.Router();
+
+// The same addresses as REGISTRIES in frontend/assets/js/utils/rich-text.js,
+// which this CommonJS server cannot load. guide-identifier-index.test.js
+// fails when the two differ.
+const REGISTRIES = {
+  pleiades_number: [/^\d+$/, (v) => `https://pleiades.stoa.org/places/${v}`],
+  viaf_number: [/^\d+$/, (v) => `https://viaf.org/viaf/${v}`],
+  orcid_id: [/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, (v) => `https://orcid.org/${v}`],
+  wikidata_id: [/^Q\d+$/, (v) => `https://www.wikidata.org/wiki/${v}`],
+  trismegistos_number: [/^\d+$/, (v) => `https://www.trismegistos.org/text/${v}`],
+  trismegistos_person_number: [/^\d+$/, (v) => `https://www.trismegistos.org/person/${v}`],
+  isbn: [/^(?:[\d -]{9,}[\dXx])$/, (v) => `https://search.worldcat.org/isbn/${v.replace(/[ -]/g, "")}`],
+  doi: [
+    /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i,
+    (v) => `https://doi.org/${v.slice(v.indexOf("10.")).split("/").map(encodeURIComponent).join("/")}`,
+  ],
+};
+
+/**
+ * @param {string} kind
+ * @param {string} value
+ * @returns {string} "" when the kind has no registry or the value is not one of its numbers.
+ */
+function registryAddress(kind, value) {
+  const [shape, address] = REGISTRIES[kind] ?? [];
+  return shape?.test(value) ? address(value) : "";
+}
+
+const link = (href, text) => `<a href="${escapeHTML(href)}">${escapeHTML(text)}</a>`;
+
+// Slugs are the last part of a record path, and may hold characters that need encoding.
+const pageHref = (path) => encodeURI(path);
+
+function tableRow({ kind, label, value, names, externalUrl, links }) {
+  // A typed address is shown only when it is a web address, never a script URL.
+  const typed = /^https?:\/\//i.test(externalUrl ?? "") ? externalUrl : "";
+  const outside = [...new Set([registryAddress(kind, value), typed].filter(Boolean))];
+  const records = links.map(
+    ({ type, title, path }) => `<li>${escapeHTML(type)}: ${link(pageHref(path), title || path)} (${escapeHTML(path)})</li>`,
+  );
+  return `<tr><td>${escapeHTML(label)}</td><td>${escapeHTML(value)}</td><td>${escapeHTML(names.join("; "))}</td>`
+    + `<td>${records.length ? `<ul>${records.join("")}</ul>` : "None"}</td>`
+    + `<td>${outside.map((href) => link(href, href)).join("<br>")}</td></tr>`;
+}
+
+function document({ items, total, page, totalPages }) {
+  const pager = [
+    page > 1 ? link(`?page=${page - 1}`, "Previous page") : "",
+    page < totalPages ? link(`?page=${page + 1}`, "Next page") : "",
+  ].filter(Boolean).join(" | ");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>ID index — The Jesus Website</title>
+</head>
+<body>
+<main>
+<h1>ID index</h1>
+<p>Every published ID on thejesuswebsite.org and what the site links it to. Record paths are relative to https://thejesuswebsite.org.</p>
+<p>${total} IDs. Page ${page} of ${totalPages}. ${pager}</p>
+<table>
+<thead><tr><th>Kind</th><th>ID</th><th>Name</th><th>Linked records</th><th>Outside address</th></tr></thead>
+<tbody>
+${items.map(tableRow).join("\n")}
+</tbody>
+</table>
+</main>
+</body>
+</html>
+`;
+}
+
+router.get("/", (req, res) => {
+  try {
+    if (!validatePageParams(req, res)) return;
+    res.set("X-Robots-Tag", "noindex");
+    res.type("html").send(document(getIdIndex(Number(req.query.page ?? 1))));
+  } catch (error) {
+    console.error("GET /id-index failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+module.exports = router;
+module.exports.registryAddress = registryAddress;

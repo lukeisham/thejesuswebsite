@@ -5,6 +5,7 @@
 
 const db = require("../config");
 const { getLinkedIdentifiers, replaceLinks } = require("./relations/junctions");
+const { numberSql, saveNumber, readNumber } = require("./relations/linked-number");
 const {
   pickWritable,
   generateUniqueSlug,
@@ -16,7 +17,7 @@ const {
 // The description is plain text, so no plain-text shadow column is needed.
 const WRITABLE_COLUMNS = [
   "slug", "title", "description", "modern_name", "latitude", "longitude",
-  "excavation_dates", "excavators", "main_finds", "pleiades_number",
+  "excavation_dates", "excavators", "main_finds",
   "image", "image_alt", "evidence_id", "published_draft",
   "location", "country", "periods", "find_types", "website_url",
 ];
@@ -32,6 +33,7 @@ const FIND_TYPES = ["manuscripts", "inscriptions", "artefacts", "buildings"];
 const ALL_COLUMNS = ["id", ...WRITABLE_COLUMNS, "created_at", "updated_at"]
   .map((column) => `s.${column}`)
   .join(", ") +
+  `, ${numberSql("site", "pleiades_number", "s.id")}` +
   ", p.thumb_path AS image_thumb_path, COALESCE(s.image_alt, p.alt) AS image_effective_alt, p.credit AS image_credit";
 const FROM = "FROM archaeological_sites s LEFT JOIN pictures p ON p.image_path = s.image";
 
@@ -64,7 +66,7 @@ function getAllPublished(filters = {}) {
   const list = pagedOrBoundedList(
     db,
     `SELECT s.id, s.slug, s.title, s.modern_name, s.image, p.thumb_path AS image_thumb_path,
-       s.location, s.country, s.periods, s.find_types, s.pleiades_number, s.website_url ${FROM}
+       s.location, s.country, s.periods, s.find_types, ${numberSql("site", "pleiades_number", "s.id")}, s.website_url ${FROM}
      WHERE s.published_draft = 1 ORDER BY s.title COLLATE NOCASE, s.id`,
     "SELECT COUNT(*) AS total FROM archaeological_sites WHERE published_draft = 1",
     [],
@@ -136,8 +138,12 @@ function identifiersExist(ids) {
 // Identifier links are rewritten only when identifier_ids is sent: omitted
 // keeps them, [] clears them.
 function saveLinks(id, data) {
-  if (data.identifier_ids === undefined) return;
-  replaceLinks("site_identifiers", "site_id", "identifier_id", "citation_order", id, [...new Set(data.identifier_ids)]);
+  const stored = readNumber("site", id, "pleiades_number");
+  if (data.identifier_ids !== undefined) {
+    replaceLinks("site_identifiers", "site_id", "identifier_id", "citation_order", id, [...new Set(data.identifier_ids)]);
+  }
+  // After the links: rewriting them drops the row that holds the number.
+  saveNumber("site", id, "pleiades_number", data.pleiades_number !== undefined ? data.pleiades_number : stored);
 }
 
 /**

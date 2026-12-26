@@ -22,6 +22,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `witnessModel`, `apologeticModel`, `worldEventModel`, `update` | `export` | Publishing |
 | `RECORD_TYPES`, `getPublishedByRecord`, `identifierNumbers` | `export` | Resource records |
 | `witnesses`, `apologetics`, `world_events` | `table` | Collections, Publishing, Resource records |
+| `IDENTIFIER_KINDS` | `export` | Resource records |
 
 ## 3. Uses
 
@@ -29,6 +30,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement`, `validateSlug`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
+| `numberSql`, `readNumber`, `saveNumber` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl`, `isIdArray`, `validateBodyField`, `applyRichTextFields` | `export` | Server core |
 | `witness_counters`, `witness_identifiers`, `witness_mla_sources`, `record_counters`, `apologetic_identifiers`, `apologetic_mla_sources`, `world_event_identifiers`, `world_event_mla_sources` | `table` | Database |
 | `pictures` | `table` | Pictures |
@@ -57,5 +59,5 @@ Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 9 by tex
 | 5 | The witness types `internal` and `external` are the same in `database/schema.sql`, `api/models/witness.model.js` and `admin/assets/js/admin-record-kinds.js`. The types `apologetics` and `world-events` are the same in `api/lib/record-types.js`, the `record_counters` CHECK, `admin-record-kinds.js` and `record-detail.js` | The database, the admin | A save is refused, or a record has no list |
 | 6 | A record page shows `image_credit`, and a list thumbnail links to that page | Pictures, Resource records | A photo is published without the credit that its licence requires |
 | 7 | Each record has a hidden code, set once from its counter table. No route changes it, no public read or page shows it, and a deleted number is not used again | The database, Visitors and AI agents | An internal number is shown to readers |
-| 8 | No two apologetic records share an ISBN. `api/lib/isbn.js` gives the 13-digit form that `isbn_key` stores under a unique index, so the ISBN-10 and ISBN-13 of one book clash | The database | One book is recorded twice |
-| 9 | The admin's one "Unique identifier" field is a kind and a number. It is saved in the matching column of an `identifiers` row, linked to the record (a Pleiades number links to `pleiades.stoa.org`), and an ISBN also goes to the `isbn` column of `apologetics`. The kinds in `admin-record-kinds.js` equal `IDENTIFIER_KINDS` in `api/lib/record-identifiers.js` | Resource records | A kind cannot be saved, or one book is recorded twice |
+| 8 | No two apologetic records share an ISBN, in its ISBN-10 or ISBN-13 form. The shared `identifiers` table may hold one ISBN many times, so the apologetic model checks inside the save, with the 13-digit form of `api/lib/isbn.js` | The database | One book is recorded twice |
+| 9 | The admin's one "Unique identifier" field is a kind and a number. It is saved in the matching column of an `identifiers` row, linked to the record (a Pleiades number links to `pleiades.stoa.org`). The kinds in `admin-record-kinds.js` equal `IDENTIFIER_KINDS` in `api/lib/record-identifiers.js` | Resource records | A kind cannot be saved, or one book is recorded twice |

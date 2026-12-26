@@ -88,8 +88,8 @@ describe(`${GUIDE} cross-module behaviour`, () => {
       `admin/assets/js/admin-record-kinds.js. Rule: ${GUIDE}, row 9.`);
   });
 
-  test("row 8: the ISBN key has a unique index", () => {
-    must("database/schema.sql", /UNIQUE INDEX IF NOT EXISTS idx_apologetics_isbn ON apologetics \(isbn_key\)/, 8);
-    must("api/models/apologetic.model.js", /row\.isbn_key = row\.isbn && isbnKey\(row\.isbn\)/, 8);
+  test("row 8: a save checks that the ISBN is on one record only", () => {
+    must("api/models/apologetic.model.js", /isbnKey\(other\) === isbnKey\(own\)/, 8);
+    must("api/models/apologetic.model.js", /check: checkOneRecordToABook/, 8);
   });
 });
