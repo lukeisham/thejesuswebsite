@@ -3,8 +3,8 @@
  * them as `<section>` groups — one per subheading, each with its own
  * restarted `<ol>` numbering — with infinite scroll. The list pages in
  * frontend/resources/ load it (setup/ARCHITECTURE/about-and-resources-pages.md).
- * The rows come from api/models/resource.model.js; only the witness lists send
- * `witness_code` and `thumbnail`.
+ * The rows come from api/models/resource.model.js; only the lists drawn from
+ * witnesses, apologetics and world events send a code and a `thumbnail`.
  *
  * @module resources
  */
@@ -41,6 +41,8 @@ const VALID_LIST_KEYS = [
   "apologetics",
   "sources",
 ];
+
+const DATED_LIST_KEYS = ["internal-witnesses", "external-witnesses", "world-events", "apologetics"];
 
 const LIST_KEY_LABELS = {
   "sermons-and-sayings": "Sermons & Sayings",
@@ -438,13 +440,16 @@ function buildResourceItem(item, ordinal) {
       /></a>`
     : "";
 
+  // Witness rows send witness_code; apologetics and world events send code.
+  const code = item.witness_code ?? item.code;
+
   const li = document.createElement("li");
   li.className = "resource-item";
   li.innerHTML = html`
     <span class="resource-ordinal">${ordinal}</span>
     ${raw(String(thumbnailHTML))}
     <div class="resource-content">
-      ${item.witness_code ? html`<span class="resource-code">${item.witness_code}</span>` : ""}
+      ${code ? html`<span class="resource-code">${code}</span>` : ""}
       <div class="resource-title">${titleHTML}${verseHTML}</div>
       ${item.resource_description
         ? html`<p class="resource-description">
@@ -464,11 +469,11 @@ function setPageTitle(key) {
 
   setSEO({
     title: `${label} — Resources — The Jesus Website`,
-    // Witness lists are in date order, and Sources is a citation list; neither is ranked.
+    // Record lists are in date order, and Sources is a citation list; neither is ranked.
     description:
       key === "sources"
         ? "An MLA list of every source cited on The Jesus Website."
-        : `Browse the curated, ${key.endsWith("-witnesses") ? "dated" : "ranked"} list of ${label.toLowerCase()} resources.`,
+        : `Browse the curated, ${DATED_LIST_KEYS.includes(key) ? "dated" : "ranked"} list of ${label.toLowerCase()} resources.`,
   });
 }
 

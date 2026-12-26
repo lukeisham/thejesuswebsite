@@ -111,6 +111,10 @@ frontend/evidence/sites/*.html
 !frontend/evidence/sites/\[slug\].html
 frontend/resources/witnesses/*.html
 !frontend/resources/witnesses/\[slug\].html
+frontend/resources/apologetics/*.html
+!frontend/resources/apologetics/\[slug\].html
+frontend/resources/world-events/*.html
+!frontend/resources/world-events/\[slug\].html
 frontend/debate/historiography/*.html
 !frontend/debate/historiography/\[slug\].html
 !frontend/debate/historiography/index.html

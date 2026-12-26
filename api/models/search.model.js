@@ -48,6 +48,20 @@ const SEARCHABLE = {
     plainColumn: "description_plain",
     thumbnailColumn: "image",
   },
+  apologetics: {
+    fts: "apologetics_fts",
+    table: "apologetics",
+    titleColumn: "title",
+    plainColumn: "description_plain",
+    thumbnailColumn: "image",
+  },
+  "world-events": {
+    fts: "world_events_fts",
+    table: "world_events",
+    titleColumn: "title",
+    plainColumn: "description_plain",
+    thumbnailColumn: "image",
+  },
   blog: {
     fts: "blog_posts_fts",
     table: "blog_posts",

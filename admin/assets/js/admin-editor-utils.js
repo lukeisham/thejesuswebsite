@@ -5,7 +5,7 @@
 // Used by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html,
 // the popular and academic challenge edit-[id].html pages, and the new.html
 // pages of essays, blog, debate, historiography, evidence and the challenges.
-// admin-sites.js and admin-witness-form.js label their identifier checklists
+// admin-sites.js and admin-record-form.js label their identifier checklists
 // with identifierName.
 // admin/collections/index.html, admin/news/index.html and admin/wikipedia/index.html
 // use wireAutoSlug only. The slug rule itself is Admin.slugify in admin.js, which

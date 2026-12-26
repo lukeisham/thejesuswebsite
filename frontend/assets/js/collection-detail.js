@@ -1,6 +1,6 @@
 /**
  * Public page of one published collection: title, description with its videos,
- * and the linked evidence and witnesses in the order the admin saved. The rules shared with
+ * and the linked evidence and records in the order the admin saved. The rules shared with
  * other files are in setup/ARCHITECTURE/collections.md.
  *
  * @module collection-detail
@@ -30,8 +30,14 @@ const $title = requireNode("page-h1", "collection-detail");
 const $description = requireNode("collection-description", "collection-detail");
 const $evidence = requireNode("collection-evidence", "collection-detail");
 const $evidenceList = requireNode("collection-evidence-list", "collection-detail");
-const $witnesses = requireNode("collection-witnesses", "collection-detail");
-const $witnessList = requireNode("collection-witnesses-list", "collection-detail");
+const $records = [
+  ["witnesses", "witnesses"], ["apologetics", "apologetics"], ["world-events", "world_events"],
+].map(([folder, key]) => ({
+  folder,
+  key,
+  section: requireNode(`collection-${folder}`, "collection-detail"),
+  list: requireNode(`collection-${folder}-list`, "collection-detail"),
+}));
 
 /** Show one of the page states and hide the other three. */
 function showState($state) {
@@ -93,18 +99,24 @@ function renderEvidence(records) {
   $evidenceList.innerHTML = safeJoin(records.map(evidenceItem));
 }
 
-function witnessItem(witness) {
-  const facts = [witness.author, witness.date_label].filter(Boolean).join(" · ");
-  return html`<li class="collection-witnesses__item">
-    <a href="/resources/witnesses/${encodeURIComponent(witness.slug)}">${witness.title}</a>
-    <p>${facts ? `${witness.witness_code} · ${facts}` : witness.witness_code}</p>
+// One list each for witnesses, apologetics and world events: the section of
+// [slug].html, and the response key of GET /collections/:slug.
+function recordItem(folder, record) {
+  const code = record.witness_code ?? record.code;
+  const facts = [record.author ?? record.location, record.date_label].filter(Boolean).join(" · ");
+  return html`<li class="collection-records__item">
+    <a href="/resources/${folder}/${encodeURIComponent(record.slug)}">${record.title}</a>
+    <p>${facts ? `${code} · ${facts}` : code}</p>
   </li>`;
 }
 
-function renderWitnesses(records) {
-  if (!$witnesses || !$witnessList) return;
-  $witnesses.hidden = records.length === 0;
-  $witnessList.innerHTML = safeJoin(records.map(witnessItem));
+function renderRecords(collection) {
+  for (const { folder, section, list, key } of $records) {
+    if (!section || !list) continue;
+    const records = collection[key] ?? [];
+    section.hidden = records.length === 0;
+    list.innerHTML = safeJoin(records.map((record) => recordItem(folder, record)));
+  }
 }
 
 function applySEO(collection) {
@@ -162,7 +174,7 @@ async function init() {
     if ($title) $title.textContent = data.title;
     renderDescription(data.description);
     renderEvidence(data.evidence ?? []);
-    renderWitnesses(data.witnesses ?? []);
+    renderRecords(data);
     renderCreatedEditedLine(data.created_at, data.updated_at);
     applySEO(data);
     showState($content);

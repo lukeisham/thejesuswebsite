@@ -11,9 +11,10 @@
 
 import { bookOf, booksIn, buildSelect } from "./people-search.js";
 
-// author and date_from come with the two witness lists only
+// Only the lists drawn from witnesses, apologetics and world events send a code
+// and date_from, and only some of them author, isbn or location
 // (api/models/resource.model.js).
-const WORD_FIELDS = ["resource_title", "resource_description", "witness_code", "author"];
+const WORD_FIELDS = ["resource_title", "resource_description", "witness_code", "code", "author", "isbn", "location"];
 
 /** The lists this module serves, and the noun each sentence uses. */
 export const LIST_NOUNS = {

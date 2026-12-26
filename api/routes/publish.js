@@ -18,6 +18,8 @@ const identifiersModel = require("../models/identifiers.model");
 const resourceModel = require("../models/resource.model");
 const siteModel = require("../models/site.model");
 const witnessModel = require("../models/witness.model");
+const apologeticModel = require("../models/apologetic.model");
+const worldEventModel = require("../models/world-event.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
@@ -43,6 +45,8 @@ const MODELS = {
   resources: resourceModel,
   sites: siteModel,
   witnesses: witnessModel,
+  apologetics: apologeticModel,
+  "world-events": worldEventModel,
 };
 
 // Shared handler for both publish (1) and unpublish (0): resolve the model,

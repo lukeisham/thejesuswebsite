@@ -13,7 +13,7 @@ const ERRORS = require("../lib/error-codes");
 const MANUSCRIPT_PREDICATE =
   "(manuscript_number IS NOT NULL OR manuscript_title IS NOT NULL)";
 
-// The seven body columns that can cite an identifier as [id:N], each with the
+// The body columns that can cite an identifier as [id:N], each with the
 // junction table that links that content type to its identifiers. Table and
 // column names are constants here, never caller input (SQL-4).
 const BODY_SOURCES = [
@@ -24,6 +24,8 @@ const BODY_SOURCES = [
   { table: "challenges", column: "challenge_body", junction: "challenge_identifiers", sourceColumn: "challenge_id" },
   { table: "responses", column: "response_content", junction: "response_identifiers", sourceColumn: "response_id" },
   { table: "witnesses", column: "description", junction: "witness_identifiers", sourceColumn: "witness_id" },
+  { table: "apologetics", column: "description", junction: "apologetic_identifiers", sourceColumn: "apologetic_id" },
+  { table: "world_events", column: "description", junction: "world_event_identifiers", sourceColumn: "world_event_id" },
 ];
 
 const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);

@@ -23,13 +23,14 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `GET /resources` Places fields `primary_verse`, `pleiades_number`, `map_keys` and `record_url` | `export` | About and resources pages |
 | `GET /resources` record fields `primary_verse`, `secondary_verse` and `gospel_category` | `export` | About and resources pages |
 | `GET /resources` witness fields `witness_code`, `author` and `date_from` | `export` | About and resources pages |
+| `GET /resources` record fields `code`, `author`, `isbn`, `location` and `date_from` | `export` | About and resources pages |
 | `GET /resources` Sources fields: the MLA columns and `author` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |
 | `normalizeTechnicalName` | `export` | Resource records, Database |
 | `identifiersModel`, `resourceModel` | `export` | Publishing |
-| `GET /identifiers/admin` | `route` | Archaeological sites, Witnesses |
+| `GET /identifiers/admin` | `route` | Archaeological sites, Document records |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Evidence records |
 | `PEOPLE_GROUPS` | `export` | Evidence records |
 | `resource-lists-field` | `element` | Evidence records |
@@ -45,10 +46,11 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `evidence` | `table` | Evidence records |
 | `archaeological_sites` | `table` | Archaeological sites |
 | `pictures` | `table` | Pictures |
-| `witnesses` | `table` | Witnesses |
+| `witnesses`, `apologetics`, `world_events` | `table` | Document records |
 | `place_pins` | `table` | Maps |
 | `GET /map-labels/admin` | `route` | Map labels |
 | `mlaSourceModel` | `export` | Sources |
+| `RECORD_TYPES` | `export` | Document records |
 | `evidence_identifiers`, `challenge_identifiers`, `response_identifiers`, `context_essay_identifiers`, `blog_post_identifiers`, `historiography_identifiers` | `table` | Database |
 | `validateDocument`, `findBrokenAtomics` | `export` | Essay records |
 | `pickWritable`, `runUpdate`, `paginate`, `pagedOrBoundedList`, `cachedStatement`, `MAX_PAGE_LIMIT` | `export` | Database access |
@@ -68,7 +70,7 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | Each admin copy of the list keys follows the `list_key` CHECK: `admin/resources/index.html`, `admin-resources-topic.js` (keys and labels) and `admin-resources-pen.js` (labels) hold every key; `admin/assets/js/admin-resource-lists-field.js` (labels) holds the same keys minus `manuscripts`, `places`, `sites`, `sources`, `internal-witnesses` and `external-witnesses`, because those lists are derived and an evidence record cannot be added to them | Database | A list cannot be chosen, shows a raw key, or a save is refused |
+| 1 | Each admin copy of the list keys follows the `list_key` CHECK: `admin/resources/index.html`, `admin-resources-topic.js` (keys and labels) and `admin-resources-pen.js` (labels) hold every key; `admin/assets/js/admin-resource-lists-field.js` (labels) holds the same keys minus `manuscripts`, `places`, `sites`, `sources`, `internal-witnesses`, `external-witnesses`, `apologetics` and `world-events`, because those lists are derived and an evidence record cannot be added to them | Database | A list cannot be chosen, shows a raw key, or a save is refused |
 | 2 | `IDENTIFIER_COLUMNS` in `api/models/relations/junctions.js` equals `ALL_COLUMNS` in `api/models/identifiers.model.js` | Database access | A public record lacks an identifier field that the admin page shows |
 | 3 | A row with an `evidence_id` takes its title, URL and publish state from that record, by the `resources_evidence_sync` trigger, and holds one place in each list. `api/routes/publish.js` refuses to publish or unpublish it. `database/schema.sql` and its migration state the same trigger and index. A later migration that rebuilds `evidence` creates the trigger again | Database, Evidence records | A list shows an old title or a dead link, or shows an unpublished record |
 | 4 | A bare `GET /identifiers` returns at most `MAX_PAGE_LIMIT` rows, newest first. A caller that needs more sends `page` and `limit` | Database access, `frontend/llms.txt` | An outside reader takes the first 100 numbers as the whole list |
@@ -80,8 +82,9 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 10 | A resource row linked to an evidence record reads `primary_verse`, `secondary_verse` and `gospel_category` from that record at request time. The `resources` table stores none of them | Evidence records | A list shows no verse, or a copied verse goes stale |
 | 11 | The manuscript types are `codex`, `dead-sea-scroll`, `papyrus`, `commentary` and `scroll`, or none. The CHECK on `identifiers.manuscript_type`, `MANUSCRIPT_TYPES` in `api/models/manuscripts.model.js`, the Type options in `admin/manuscripts/index.html` and `TYPE_CLASSES` in `frontend/assets/js/manuscripts.js` hold the same values, and `pages/resources.css` colours the class of each. The type options of the sentence filter in `frontend/resources/manuscripts.html` hold them too | Database, About and resources pages | A save is refused, or a name shows no colour |
 | 12 | The sentence filter of `frontend/resources/manuscripts.html` sends only the query values that `api/routes/manuscripts.js` reads. "Cited" counts each published record that cites the manuscript through a junction table or names it in its `_plain` text, by the whole-name rule of `frontend/assets/js/utils/rich-text.js`, never a draft | Public data access, Database | A search returns the whole list, or a draft raises a count |
-| 13 | The Internal Witnesses and External Witnesses lists are the published witnesses of each type, oldest first and undated last, each with its code and its picture. No `resources` row can add one | Witnesses, About and resources pages | A list is empty, or a draft witness is shown |
+| 13 | The Internal Witnesses and External Witnesses lists are the published witnesses of each type, oldest first and undated last, each with its code and its picture. No `resources` row can add one | Document records, About and resources pages | A list is empty, or a draft witness is shown |
 | 14 | A list of stored rows is shown in Bible order of each record's `primary_verse`, under each subheading; the `objects` list is sent without its stored subheadings, as one sorted list. A row with no verse or an unknown book comes last in its group, in stored order. `api/lib/verse-order.js` knows each book spelling in `BOOK_FORMS`. The admin list pages show the stored order, which decides only the subheading of a row outside the People list and the order of rows with no verse | Public text helpers, About and resources pages | A record drops to the end of its list |
 | 15 | The People headings come from `people_group` on each record, never from stored subheading rows. A person with no group comes first, under no heading. `api/lib/people-groups.js`, the `people_group` CHECK and `GROUP_LABELS` in `admin-resource-lists-field.js` hold the same keys in the same order | Evidence records, Database | A save is refused, or a person shows under no heading |
 | 16 | A manuscript mention is each identifier node or [id:N] token in the body columns of `BODY_SOURCES` and `SHARED_JUNCTION_SOURCES` (the challenge summary, which shares the junction of the challenge body). The admin count, the Never mentioned filter, the delete refusal and `api/scripts/check-manuscripts.js` all count with `MENTION_COUNT` in `api/models/manuscripts.model.js`. `api/scripts/check-manuscripts.js` reads a citation of either form as unresolved or unlinked, and `--check` fails on it | Admin editor parts | A cited manuscript shows as never mentioned and can be deleted |
 | 17 | The Sources list is every `mla_sources` row that a published record cites, each once, in order of author, or of title with no author. No `resources` row can add one, and a source cited only by drafts is left out | Sources, About and resources pages | A source is missing from the list, or a draft's source is public |
+| 18 | The Apologetics and World Events lists are the published records of each type, oldest first and undated last, each with its code and its picture. No `resources` row can add one. `api/lib/record-types.js` names both types | Document records, About and resources pages | A list is empty, or a draft record is shown |

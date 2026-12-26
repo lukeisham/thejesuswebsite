@@ -42,6 +42,10 @@ const JUNCTION_TABLES = new Set([
   "site_identifiers",
   "witness_mla_sources",
   "witness_identifiers",
+  "apologetic_mla_sources",
+  "apologetic_identifiers",
+  "world_event_mla_sources",
+  "world_event_identifiers",
 ]);
 
 const JUNCTION_SOURCE_COLUMNS = new Set([
@@ -58,6 +62,8 @@ const JUNCTION_SOURCE_COLUMNS = new Set([
   "source_blog_post_id",
   "site_id",
   "witness_id",
+  "apologetic_id",
+  "world_event_id",
 ]);
 
 const JUNCTION_TARGET_COLUMNS = new Set([

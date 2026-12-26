@@ -20,6 +20,8 @@ const SOURCES = {
   collections: { from: "collections t", title: "t.title" },
   sites: { from: "archaeological_sites t", title: "t.title" },
   witnesses: { from: "witnesses t", title: "t.title" },
+  apologetics: { from: "apologetics t", title: "t.title" },
+  "world-events": { from: "world_events t", title: "t.title" },
   identifiers: {
     from: "identifiers t",
     title: "COALESCE(t.title, t.source_title, t.isbn_book_title, t.event_name, t.individual, t.manuscript_title)",

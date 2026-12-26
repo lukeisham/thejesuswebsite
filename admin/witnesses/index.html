@@ -11,18 +11,19 @@
   <script defer src="../assets/js/admin.js"></script>
   <script defer src="../assets/js/admin-layout.js"></script>
   <script type="module" src="../assets/js/admin-toasts.js"></script>
-  <script defer src="../assets/js/admin-witnesses.js"></script>
+  <script defer src="../assets/js/admin-record-kinds.js"></script>
+  <script defer src="../assets/js/admin-records.js"></script>
 </head>
-<body>
+<body data-record-kind="witnesses">
 <div class="admin-shell">
 
   <main class="admin-main">
-    <div class="admin-error" id="witnesses-error" role="alert" aria-live="assertive" hidden></div>
-    <div class="admin-loading" id="witnesses-loading" role="status">Loading witnesses…</div>
+    <div class="admin-error" id="records-error" role="alert" aria-live="assertive" hidden></div>
+    <div class="admin-loading" id="records-loading" role="status">Loading witnesses…</div>
 
-    <div class="admin-empty" id="witnesses-empty" role="status" hidden>No witnesses yet.</div>
+    <div class="admin-empty" id="records-empty" role="status" hidden>No witnesses yet.</div>
 
-    <div class="admin-table-wrapper" id="witnesses-table-wrapper" hidden>
+    <div class="admin-table-wrapper" id="records-table-wrapper" hidden>
       <table class="admin-table">
         <thead>
           <tr>
@@ -33,7 +34,7 @@
             <th scope="col">Actions</th>
           </tr>
         </thead>
-        <tbody id="witnesses-tbody"></tbody>
+        <tbody id="records-tbody"></tbody>
       </table>
     </div>
   </main>

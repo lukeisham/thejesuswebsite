@@ -142,9 +142,9 @@
         "api/lib/map-geo.js",
         "api/scripts/map-furniture/",
         "api/scripts/map-places/check-map-places.js",
-      "api/scripts/map-places/map-position.js",
-      "api/scripts/map-places/place-on-map.js",
-      "api/scripts/map-places/read-map-markers.js",
+        "api/scripts/map-places/map-position.js",
+        "api/scripts/map-places/place-on-map.js",
+        "api/scripts/map-places/read-map-markers.js",
         "admin/assets/js/cluster-logic-bridge/cluster-map-pins-bridge.js"
       ]
     },
@@ -943,18 +943,31 @@
       ]
     },
     {
-      "name": "Witnesses",
+      "name": "Document records",
       "layer": 2,
-      "guide": "setup/ARCHITECTURE/witnesses.md",
+      "guide": "setup/ARCHITECTURE/document-records.md",
       "files": [
-        "admin/assets/js/admin-witness-form.js",
-        "admin/assets/js/admin-witnesses.js",
+        "admin/assets/js/admin-record-form.js",
+        "admin/assets/js/admin-records.js",
+        "admin/assets/js/admin-record-kinds.js",
         "admin/witnesses/",
-        "frontend/assets/js/witness-detail.js",
-        "frontend/assets/css/pages/witnesses.css",
+        "admin/apologetics/",
+        "admin/world-events/",
+        "frontend/assets/js/record-detail.js",
+        "frontend/assets/css/pages/records.css",
         "frontend/resources/witnesses/[slug].html",
+        "frontend/resources/apologetics/[slug].html",
+        "frontend/resources/world-events/[slug].html",
+        "api/models/document-record.model.js",
         "api/models/witness.model.js",
-        "api/routes/witnesses.js"
+        "api/models/apologetic.model.js",
+        "api/models/world-event.model.js",
+        "api/routes/record-router.js",
+        "api/lib/record-types.js",
+        "api/lib/isbn.js",
+        "api/routes/witnesses.js",
+        "api/routes/apologetics.js",
+        "api/routes/world-events.js"
       ]
     },
     {

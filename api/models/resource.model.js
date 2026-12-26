@@ -12,6 +12,7 @@ const { MAX_PAGE_LIMIT, pickWritable, runUpdate, cachedStatement } = require('./
 const ERRORS = require('../lib/error-codes');
 const { versePosition } = require('../lib/verse-order');
 const { PEOPLE_GROUPS } = require('../lib/people-groups');
+const { RECORD_TYPES } = require('../lib/record-types');
 
 // The five live map keys, in display order. frontend/assets/js/utils/place-table.js
 // holds the same list; guide-map-labels.test.js checks them
@@ -85,7 +86,7 @@ const PEOPLE_GROUP =
 // those records that drifts from them, so new and newly published manual rows
 // are refused. Manual rows already stored stay readable to the admin, and the
 // keys stay valid so they parse.
-const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites', 'sources', 'internal-witnesses', 'external-witnesses'];
+const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites', 'sources', 'internal-witnesses', 'external-witnesses', 'apologetics', 'world-events'];
 
 // The Places list: published place records, with the maps of their pins. The
 // WHERE clause matches idx_evidence_places_published in database/schema.sql, so
@@ -149,11 +150,33 @@ const WITNESS_RECORDS_SQL = `
     ORDER BY w.date_from IS NULL, w.date_from, w.title COLLATE NOCASE, w.id
 `;
 
+// The Apologetics and World Events lists: published records of one table, oldest
+// first, undated last. frontend/assets/js/list-search.js searches by the byline,
+// isbn and date_from, and resources.js draws code and thumbnail, which must link
+// to the record page, where the picture's credit is.
+const RECORD_LIST_SQL = Object.fromEntries(RECORD_TYPES.map(({ type, table, byline }) => [type, `
+    SELECT
+        r.code,
+        r.title AS resource_title,
+        r.${byline},${type === 'apologetics' ? '\n        r.isbn,' : ''}
+        r.date_from,
+        '/resources/${type}/' || r.slug AS resource_url,
+        NULLIF(concat_ws(' · ', NULLIF(r.${byline}, ''), NULLIF(r.date_label, '')), '') AS resource_description,
+        COALESCE(p.thumb_path, r.image) AS thumbnail,
+        '${type}' AS list_key,
+        'item' AS item_type
+    FROM ${table} r
+    LEFT JOIN pictures p ON p.image_path = r.image
+    WHERE r.published_draft = 1
+    ORDER BY r.date_from IS NULL, r.date_from, r.title COLLATE NOCASE, r.id
+`]));
+
 /**
  * Get all resources for a specific list. Lists of stored rows are in Bible
  * order of each record's primary verse (inBibleOrder). The Places and Sites
  * lists are published records, sorted by name, the witness lists are published
- * witnesses, sorted by date, and the Sources list is the cited sources.
+ * witnesses, apologetic records and world events, sorted by date, and the
+ * Sources list is the cited sources.
  * Parked items are excluded — list_key alone is not proof of membership.
  *
  * When `page` and `limit` are provided, returns a paginated response:
@@ -166,6 +189,9 @@ function getByListKey(listKey, filters = {}) {
     if (listKey === 'places') return getPlaces(filters);
     if (listKey === 'sources') return paginateRecordRows(citedSourceRows(), filters);
     if (listKey === 'sites') return paginateRecordRows(cachedStatement(db, SITE_RECORDS_SQL).all(), filters);
+
+    if (Object.hasOwn(RECORD_LIST_SQL, listKey))
+        return paginateRecordRows(cachedStatement(db, RECORD_LIST_SQL[listKey]).all(), filters);
 
     if (Object.hasOwn(WITNESS_LIST_TYPES, listKey)) {
         const rows = cachedStatement(db, WITNESS_RECORDS_SQL).all(listKey, WITNESS_LIST_TYPES[listKey]);
@@ -317,7 +343,8 @@ function getAllPublishedByListKey() {
             GROUP_CONCAT(id) AS resource_ids
         FROM resources
         WHERE published_draft = 1 AND in_holding_pen = 0 AND item_type = 'item'
-          AND list_key NOT IN ('manuscripts', 'places', 'sites', 'sources', 'internal-witnesses', 'external-witnesses')
+          AND list_key NOT IN ('manuscripts', 'places', 'sites', 'sources', 'internal-witnesses', 'external-witnesses',
+                               'apologetics', 'world-events')
         GROUP BY list_key
         ORDER BY list_key
     `;
@@ -433,10 +460,11 @@ function setEvidenceLists(evidence, listKeys) {
 
     const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
     for (const listKey of current) {
-        // The Sites, Sources and witness lists are made from other records, so a row
+        // The Sites, Sources and record lists are made from other records, so a row
         // linked to one is not shown. It is never dropped here, which would
         // delete stored data.
-        if (listKey !== 'sites' && listKey !== 'sources' && !Object.hasOwn(WITNESS_LIST_TYPES, listKey) && !wanted.has(listKey))
+        if (listKey !== 'sites' && listKey !== 'sources' && !Object.hasOwn(WITNESS_LIST_TYPES, listKey)
+            && !Object.hasOwn(RECORD_LIST_SQL, listKey) && !wanted.has(listKey))
             drop.run(evidence.id, listKey);
     }
 

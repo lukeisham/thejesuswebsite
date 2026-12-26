@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "thejesuswebsite-mcp-server",
     "version": "1.0.0",
-    "description": "Read-only MCP server providing historical evidence, essays, blog posts, news articles, witness documents, timeline events, map data, and collections about Jesus of Nazareth."
+    "description": "Read-only MCP server providing historical evidence, essays, blog posts, news articles, witness documents, apologetic works, world events, timeline events, map data, and collections about Jesus of Nazareth."
   },
   "transport": {
     "type": "streamable-http",
@@ -16,6 +16,8 @@
       "getBlogPostBySlug",
       "getNewsArticleBySlug",
       "getWitnessBySlug",
+      "getApologeticBySlug",
+      "getWorldEventBySlug",
       "getTimelineEvents",
       "getMapData",
       "getCollections"

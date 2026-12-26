@@ -1,6 +1,6 @@
 /**
  * The visible credit under a picture, shared by site-detail.js and
- * witness-detail.js. A licensed picture may not be shown without it.
+ * record-detail.js. A licensed picture may not be shown without it.
  *
  * @module utils/picture-credit
  */

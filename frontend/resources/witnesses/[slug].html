@@ -27,14 +27,14 @@
   <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css">
   <link rel="stylesheet" href="/assets/css/components/figures.css">
   <link rel="stylesheet" href="/assets/css/components/quotes.css" />
-  <!-- witness-detail.js builds the video boxes that this styles. -->
+  <!-- record-detail.js builds the video boxes that this styles. -->
   <link rel="stylesheet" href="/assets/css/components/video-embed.css">
     <link rel="stylesheet" href="/assets/css/components/inline-citation.css">
     <link rel="stylesheet" href="/assets/css/components/content-table.css">
     <link rel="stylesheet" href="/assets/css/components/loading.css">
   <link rel="stylesheet" href="/assets/css/components/toasts.css">
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
-  <link rel="stylesheet" href="/assets/css/pages/witnesses.css">
+  <link rel="stylesheet" href="/assets/css/pages/records.css">
   <link rel="stylesheet" href="/assets/css/pages/journal-footer.css">
   <link rel="stylesheet" href="/assets/css/components/ai-declaration.css" />
 
@@ -95,30 +95,30 @@
       <a href="/resources/" class="btn btn--secondary">Back to Resources</a>
     </div>
 
-    <!-- witness-detail.js looks up these ids; renaming one leaves that part empty. -->
-    <article class="witness-article" id="witness-content" hidden>
-      <header class="witness-header">
-        <p class="witness-code" id="witness-code"></p>
-        <h1 class="witness-title" id="page-h1"></h1>
+    <!-- record-detail.js looks up these ids; renaming one leaves that part empty. -->
+    <article class="record-article" id="record-content" hidden>
+      <header class="record-header">
+        <p class="record-code" id="record-code"></p>
+        <h1 class="record-title" id="page-h1"></h1>
       </header>
 
-      <figure class="witness-figure" id="witness-figure" hidden>
-        <img class="witness-picture" id="witness-picture" alt="" width="800" height="600" fetchpriority="high" />
-        <figcaption class="witness-credit" id="witness-credit" hidden></figcaption>
+      <figure class="record-figure" id="record-figure" hidden>
+        <img class="record-picture" id="record-picture" alt="" width="800" height="600" fetchpriority="high" />
+        <figcaption class="record-credit" id="record-credit" hidden></figcaption>
       </figure>
 
-      <dl class="witness-facts" id="witness-facts"></dl>
+      <dl class="record-facts" id="record-facts"></dl>
 
-      <div class="witness-body" id="witness-body"></div>
+      <div class="record-body" id="record-body"></div>
 
-      <section class="journal-body" id="witness-footnotes" hidden>
+      <section class="journal-body" id="record-footnotes" hidden>
         <hr class="journal-footnote-divider" />
-        <ol class="journal-footnotes" id="witness-footnotes-list"></ol>
+        <ol class="journal-footnotes" id="record-footnotes-list"></ol>
       </section>
 
-      <section class="witness-bibliography journal-references" id="witness-bibliography" hidden>
+      <section class="record-bibliography journal-references" id="record-bibliography" hidden>
         <h2 class="unnumbered">Bibliography</h2>
-        <ol id="witness-bibliography-list"></ol>
+        <ol id="record-bibliography-list"></ol>
       </section>
     </article>
   </main>
@@ -152,7 +152,7 @@
     </div>
   </footer>
 
-  <script type="module" src="/assets/js/witness-detail.js" defer></script>
+  <script type="module" src="/assets/js/record-detail.js" defer></script>
   <script type="module" src="/assets/js/main.js" defer></script>
 </body>
 </html>

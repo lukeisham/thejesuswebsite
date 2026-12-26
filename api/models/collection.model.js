@@ -1,5 +1,5 @@
-// Collection data access — all SQL for the `collections`, `collection_evidence`
-// and `collection_witnesses` tables lives here.
+// Collection data access — all SQL for the `collections` table and its
+// collection_* link tables lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
 // routes/collections.js and routes/publish.js call it. Collections stay
@@ -23,16 +23,36 @@ const WRITABLE_COLUMNS = [
     'published_draft',
 ];
 
-// A collection's witnesses in saved order. `publishedOnly` must stay true for
-// the public read (API-5).
-function witnessesOf(collectionId, publishedOnly) {
-    return cachedStatement(db, `
-        SELECT w.id, w.witness_code, w.title, w.slug, w.author, w.date_label, w.published_draft, cw.sort_order
-        FROM collection_witnesses cw
-        JOIN witnesses w ON cw.witness_id = w.id
-        WHERE cw.collection_id = ?${publishedOnly ? ' AND w.published_draft = 1' : ''}
-        ORDER BY cw.sort_order, cw.created_at, cw.id
-    `).all(collectionId);
+// The record kinds a collection holds beside evidence, by their route segment.
+// routes/collections.js makes four routes from each. Every name is a literal (SQL-4).
+const LINK_KINDS = {
+    witnesses: {
+        key: 'witnesses', table: 'witnesses', junction: 'collection_witnesses', idColumn: 'witness_id',
+        columns: 'r.id, r.witness_code, r.title, r.slug, r.author, r.date_label, r.published_draft',
+    },
+    apologetics: {
+        key: 'apologetics', table: 'apologetics', junction: 'collection_apologetics', idColumn: 'apologetic_id',
+        columns: 'r.id, r.code, r.title, r.slug, r.author, r.date_label, r.published_draft',
+    },
+    'world-events': {
+        key: 'world_events', table: 'world_events', junction: 'collection_world_events', idColumn: 'world_event_id',
+        columns: 'r.id, r.code, r.title, r.slug, r.location, r.date_label, r.published_draft',
+    },
+};
+
+// Each kind's records in saved order, under its response key. `publishedOnly`
+// must stay true for the public read (API-5).
+function linkedRecords(collectionId, publishedOnly) {
+    return Object.fromEntries(Object.values(LINK_KINDS).map(({ key, table, junction, idColumn, columns }) => [
+        key,
+        cachedStatement(db, `
+            SELECT ${columns}, l.sort_order
+            FROM ${junction} l
+            JOIN ${table} r ON l.${idColumn} = r.id
+            WHERE l.collection_id = ?${publishedOnly ? ' AND r.published_draft = 1' : ''}
+            ORDER BY l.sort_order, l.created_at, l.id
+        `).all(collectionId),
+    ]));
 }
 
 /**
@@ -94,7 +114,7 @@ function getAllAdmin() {
 }
 
 /**
- * Single published collection by slug, with its published evidence and witnesses, or undefined if not found.
+ * Single published collection by slug, with its published evidence and records, or undefined if not found.
  * Serves an unauthenticated route, so both published_draft filters must stay (API-5).
  */
 function getBySlug(slug) {
@@ -123,11 +143,11 @@ function getBySlug(slug) {
         )
         .all(collection.id);
 
-    return { ...collection, evidence, witnesses: witnessesOf(collection.id, true) };
+    return { ...collection, evidence, ...linkedRecords(collection.id, true) };
 }
 
 /**
- * Single collection by id with all its evidence and witnesses, drafts included. `create` and `update`
+ * Single collection by id with all its evidence and records, drafts included. `create` and `update`
  * return it, so it must reach signed-in routes only (API-5).
  */
 function getById(id) {
@@ -156,7 +176,7 @@ function getById(id) {
         )
         .all(id);
 
-    return { ...collection, evidence, witnesses: witnessesOf(id, false) };
+    return { ...collection, evidence, ...linkedRecords(id, false) };
 }
 
 /**
@@ -245,40 +265,46 @@ function reorderEvidence(collectionId, items) {
 }
 
 /**
+ * @param {string} kind - A key of LINK_KINDS.
  * @param {number} collectionId
- * @param {number} witnessId
+ * @param {number} recordId
  * @param {number} [sortOrder]
  * @returns {object} The created link.
  */
-function addWitness(collectionId, witnessId, sortOrder = 0) {
+function addRecord(kind, collectionId, recordId, sortOrder = 0) {
+    const { junction, idColumn } = LINK_KINDS[kind];
     const result = db
-        .prepare('INSERT INTO collection_witnesses (collection_id, witness_id, sort_order) VALUES (?, ?, ?)')
-        .run(collectionId, witnessId, sortOrder);
+        .prepare(`INSERT INTO ${junction} (collection_id, ${idColumn}, sort_order) VALUES (?, ?, ?)`)
+        .run(collectionId, recordId, sortOrder);
 
     return db
-        .prepare('SELECT id, collection_id, witness_id, sort_order, created_at FROM collection_witnesses WHERE id = ?')
+        .prepare(`SELECT id, collection_id, ${idColumn}, sort_order, created_at FROM ${junction} WHERE id = ?`)
         .get(result.lastInsertRowid);
 }
 
 /**
+ * @param {string} kind - A key of LINK_KINDS.
  * @param {number} collectionId
- * @param {number} witnessId
+ * @param {number} recordId
  * @returns {boolean} True when a link was removed.
  */
-function removeWitness(collectionId, witnessId) {
+function removeRecord(kind, collectionId, recordId) {
+    const { junction, idColumn } = LINK_KINDS[kind];
     return db
-        .prepare('DELETE FROM collection_witnesses WHERE collection_id = ? AND witness_id = ?')
-        .run(collectionId, witnessId).changes > 0;
+        .prepare(`DELETE FROM ${junction} WHERE collection_id = ? AND ${idColumn} = ?`)
+        .run(collectionId, recordId).changes > 0;
 }
 
 /**
+ * @param {string} kind - A key of LINK_KINDS.
  * @param {number} collectionId
- * @param {Array<{witness_id: number, sort_order: number}>} items
+ * @param {object[]} items - {[idColumn]: number, sort_order: number}; the statement binds those names.
  * @returns {number} How many items were sent.
  */
-function reorderWitnesses(collectionId, items) {
+function reorderRecords(kind, collectionId, items) {
+    const { junction, idColumn } = LINK_KINDS[kind];
     const stmt = db.prepare(
-        'UPDATE collection_witnesses SET sort_order = @sort_order WHERE collection_id = ? AND witness_id = @witness_id'
+        `UPDATE ${junction} SET sort_order = @sort_order WHERE collection_id = ? AND ${idColumn} = @${idColumn}`
     );
     db.transaction(() => {
         for (const item of items) stmt.run(collectionId, item);
@@ -287,9 +313,10 @@ function reorderWitnesses(collectionId, items) {
 }
 
 module.exports = {
-    addWitness,
-    removeWitness,
-    reorderWitnesses,
+    LINK_KINDS,
+    addRecord,
+    removeRecord,
+    reorderRecords,
     getAllPublished,
     getAllAdmin,
     getBySlug,

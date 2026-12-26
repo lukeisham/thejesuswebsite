@@ -44,6 +44,8 @@ const CITATIONS = [
   ['blog_post_mla_sources', 'blog_posts', 'blog_post_id'],
   ['historiography_mla_sources', 'historiography', 'historiography_id'],
   ['witness_mla_sources', 'witnesses', 'witness_id'],
+  ['apologetic_mla_sources', 'apologetics', 'apologetic_id'],
+  ['world_event_mla_sources', 'world_events', 'world_event_id'],
 ];
 
 /**

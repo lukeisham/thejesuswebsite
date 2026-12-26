@@ -12,15 +12,15 @@ Readers see stored writing as clear pages, with its sources and Bible references
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers, Witnesses |
-| `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Witnesses |
+| `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers, Document records |
+| `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Document records |
 | `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages |
 | `collectRichTextFootnotes` | `export` | Essay and response pages, Historiography pages |
-| `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages, Witnesses, Archaeological sites |
+| `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages, Document records, Archaeological sites |
 | `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
-| `renderFootnoteSection` | `export` | News and blog pages, Evidence and challenge pages, Witnesses |
-| `formatMlaCitation` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Witnesses |
-| `renderCreatedEditedLine` | `export` | About and resources pages, Collections, Essay and response pages, News and blog pages, Witnesses |
+| `renderFootnoteSection` | `export` | News and blog pages, Evidence and challenge pages, Document records |
+| `formatMlaCitation` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Document records |
+| `renderCreatedEditedLine` | `export` | About and resources pages, Collections, Essay and response pages, News and blog pages, Document records |
 | `formatDateShort` | `export` | News and blog pages |
 | `renderExcerpt` | `export` | Collections, Evidence and challenge pages, News and blog pages |
 | `formatVerse` | `export` | Arbor, Evidence and challenge pages, Timeline |

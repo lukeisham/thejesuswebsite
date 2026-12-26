@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- page-generator.js replaces the SEO placeholder below, so keep its exact text. -->
+  <!-- SEO -->
+
+  <link rel="icon" href="/assets/images/favicon-64.png" type="image/png">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/images/site.webmanifest">
+
+  <link rel="stylesheet" href="/assets/css/base/variables.css">
+  <link rel="stylesheet" href="/assets/css/base/reset.css">
+  <link rel="stylesheet" href="/assets/css/base/typography.css">
+  <link rel="stylesheet" href="/assets/css/base/invisible-header.css" />
+  <link rel="stylesheet" href="/assets/css/base/animations.css">
+  <link rel="stylesheet" href="/assets/css/layout/grid.css">
+  <link rel="stylesheet" href="/assets/css/layout/navigation.css">
+  <link rel="stylesheet" href="/assets/css/layout/footer.css">
+  <link rel="stylesheet" href="/assets/css/components/sidebar.css">
+  <link rel="stylesheet" href="/assets/css/components/icons.css">
+  <link rel="stylesheet" href="/assets/css/components/cookie-consent.css">
+  <link rel="stylesheet" href="/assets/css/components/buttons.css">
+  <link rel="stylesheet" href="/assets/css/components/badges.css">
+  <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css">
+  <link rel="stylesheet" href="/assets/css/components/figures.css">
+  <link rel="stylesheet" href="/assets/css/components/quotes.css" />
+  <!-- record-detail.js builds the video boxes that this styles. -->
+  <link rel="stylesheet" href="/assets/css/components/video-embed.css">
+    <link rel="stylesheet" href="/assets/css/components/inline-citation.css">
+    <link rel="stylesheet" href="/assets/css/components/content-table.css">
+    <link rel="stylesheet" href="/assets/css/components/loading.css">
+  <link rel="stylesheet" href="/assets/css/components/toasts.css">
+  <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/pages/records.css">
+  <link rel="stylesheet" href="/assets/css/pages/journal-footer.css">
+  <link rel="stylesheet" href="/assets/css/components/ai-declaration.css" />
+
+  <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high">
+  <link rel="stylesheet" href="/assets/css/pages/journal-print.css" media="print" />
+</head>
+<body class="print-article">
+  <header class="sr-only">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+  </header>
+
+  <noscript>
+    <div class="noscript-notice" role="status">
+      <p>This page loads its content dynamically with JavaScript. You can access the raw data through the <a href="/api/world-events">JSON API</a>, or see <a href="/llms.txt">/llms.txt</a> for all available machine-readable endpoints.</p>
+    </div>
+  </noscript>
+
+  <div class="sidebar-backdrop" hidden></div>
+  <button class="sidebar__toggle" id="sidebar-toggle" aria-expanded="true" aria-label="Toggle navigation">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-menu"/></svg>
+  </button>
+  <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+    <ul class="sidebar__nav">
+      <li class="nav-item nav-item--home"><a href="/">The Jesus Website</a></li>
+      <li class="nav-item"><a href="/evidence/">Evidence</a></li>
+      <li class="nav-item"><a href="/evidence/search.html">Search</a></li>
+      <li class="nav-item"><a href="/evidence/arbor.html">Arbor Diagram</a></li>
+      <li class="nav-item"><a href="/evidence/timeline/">Timeline</a></li>
+      <li class="nav-item"><a href="/evidence/maps/">Maps</a></li>
+      <li class="nav-item"><a href="/contextual-essays/">Context</a></li>
+      <li class="nav-item"><a href="/debate/">Debate</a></li>
+      <li class="nav-item"><a href="/resources/">Resources</a></li>
+      <li class="nav-item"><a href="/collections/">Collections</a></li>
+      <li class="nav-item"><a href="/news-and-blog/">News</a></li>
+      <li class="nav-item"><a href="/about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
+
+    <div class="skeleton" id="skeleton-state" role="status">
+      <span class="sr-only">Loading…</span>
+      <div class="skeleton-title"></div>
+      <div class="skeleton-text"></div>
+      <div class="skeleton-text"></div>
+      <div class="skeleton-text"></div>
+      <div class="skeleton-text"></div>
+    </div>
+
+    <div class="error-state" id="error-state" hidden>
+      <p class="error-state__message">Failed to load this world event.</p>
+      <a href="/resources/" class="btn btn--secondary">Back to Resources</a>
+    </div>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <p class="empty-state__message">This world event is coming soon.</p>
+      <a href="/resources/" class="btn btn--secondary">Back to Resources</a>
+    </div>
+
+    <!-- record-detail.js looks up these ids; renaming one leaves that part empty. -->
+    <article class="record-article" id="record-content" hidden>
+      <header class="record-header">
+        <p class="record-code" id="record-code"></p>
+        <h1 class="record-title" id="page-h1"></h1>
+      </header>
+
+      <figure class="record-figure" id="record-figure" hidden>
+        <img class="record-picture" id="record-picture" alt="" width="800" height="600" fetchpriority="high" />
+        <figcaption class="record-credit" id="record-credit" hidden></figcaption>
+      </figure>
+
+      <dl class="record-facts" id="record-facts"></dl>
+
+      <div class="record-body" id="record-body"></div>
+
+      <section class="journal-body" id="record-footnotes" hidden>
+        <hr class="journal-footnote-divider" />
+        <ol class="journal-footnotes" id="record-footnotes-list"></ol>
+      </section>
+
+      <section class="record-bibliography journal-references" id="record-bibliography" hidden>
+        <h2 class="unnumbered">Bibliography</h2>
+        <ol id="record-bibliography-list"></ol>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer__left">
+      <img
+          src="/assets/images/favicon-64.png"
+          alt=""
+          width="20"
+          height="20"
+      />
+      <p>
+          &copy; <span id="footer-year"></span> The Jesus Website. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC</a>.
+          <span class="sr-only">Published by <a href="/about.html" tabindex="-1">Luke Isham</a>.</span>
+      </p>
+    </div>
+    <div class="footer__right">
+      <button class="btn btn--ghost btn--ghost--footer" data-action="print" aria-label="Print page">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-printer"/></svg>
+        Print
+      </button>
+      <button class="btn btn--ghost btn--ghost--footer" data-action="copy-contents" aria-label="Copy page contents">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-copy"/></svg>
+        Copy Contents
+      </button>
+      <button class="btn btn--ghost btn--ghost--footer" data-action="copy-url" aria-label="Copy page URL">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/feather-sprite.svg#icon-link"/></svg>
+        Copy URL
+      </button>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/record-detail.js" defer></script>
+  <script type="module" src="/assets/js/main.js" defer></script>
+</body>
+</html>

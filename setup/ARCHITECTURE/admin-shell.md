@@ -14,8 +14,8 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Witnesses, Archaeological sites |
-| `AdminLayout` | `global` | Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Witnesses, Archaeological sites |
+| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Document records, Archaeological sites |
+| `AdminLayout` | `global` | Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites |
 | `AdminCanvasZoom` | `global` | Arbor, Timeline |
 
 ## 3. Uses

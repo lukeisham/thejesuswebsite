@@ -27,8 +27,13 @@ function uploadsFirst(server) {
 }
 
 /** Row 2: route files that the server does not mount, or that the guide does not list. */
+// Files in routes/ that are not mounted, each with its reason.
+const UNMOUNTED = {
+  "api/routes/record-router.js": "builds the router that the three record route files mount",
+};
+
 const unwired = (files, server, guide) =>
-  files.filter((f) => !server.includes(`require("./routes/${path.basename(f, ".js")}")`) || !guide.includes(`\`${f}\``));
+  files.filter((f) => !Object.hasOwn(UNMOUNTED, f)).filter((f) => !server.includes(`require("./routes/${path.basename(f, ".js")}")`) || !guide.includes(`\`${f}\``));
 
 function healthHolds(server, pm2, nginx, ecosystem) {
   const port = server.match(/const PORT = process\.env\.PORT \|\| (\d+);/)?.[1];
@@ -48,6 +53,10 @@ const devLoginGuarded = (server) =>
 describe(`${GUIDE} cross-module behaviour`, () => {
   test("row 1: uploads mount before the global body parser", () => {
     assert.ok(uploadsFirst(read(SERVER)), `${SERVER} must mount /uploads before express.json. Rule: ${GUIDE}, row 1.`);
+  });
+
+  test("row 2: each unmounted exception still exists", () => {
+    assert.deepEqual(Object.keys(UNMOUNTED).filter((file) => !routeFiles().includes(file)), []);
   });
 
   test("row 2: each route file is mounted and listed", () => {

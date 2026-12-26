@@ -1,4 +1,4 @@
-// The evidence and witness pop-ups of admin/collections/index.html, which imports
+// The evidence and record pop-ups of admin/collections/index.html, which imports
 // openEvidenceModal.
 // It reads the classic-script globals Admin and AdminRanking, so that page must load
 // admin.js and admin-ranking.js first. api/routes/collections.js serves its calls.
@@ -8,6 +8,12 @@
 const KINDS = {
   evidence: { path: 'evidence', idKey: 'evidence_id', records: '/evidence/admin', noun: 'evidence', heading: 'Evidence' },
   witnesses: { path: 'witnesses', idKey: 'witness_id', records: '/witnesses/admin', noun: 'witness', heading: 'Witnesses' },
+  apologetics: {
+    path: 'apologetics', idKey: 'apologetic_id', records: '/apologetics/admin', noun: 'apologetic record', heading: 'Apologetics',
+  },
+  'world-events': {
+    path: 'world-events', idKey: 'world_event_id', records: '/world-events/admin', noun: 'world event', heading: 'World Events',
+  },
 };
 
 /**
@@ -15,7 +21,7 @@ const KINDS = {
  *
  * @param {number[]} savedIds - Linked ids as the server holds them, in order.
  * @param {number[]} editedIds - Ids as the admin left them, in order.
- * @param {string} [idKey] - The id field of each link: evidence_id or witness_id.
+ * @param {string} [idKey] - The id field of each link: evidence_id, witness_id, apologetic_id or world_event_id.
  * @returns {{removed: number[], added: object[], order: object[]}} added and order hold {[idKey]: number, sort_order: number}.
  */
 export function planEvidenceChanges(savedIds, editedIds, idKey = 'evidence_id') {
@@ -50,7 +56,8 @@ function button(className, text) {
 }
 
 function recordLabel(record) {
-  const name = record.witness_code ? `${record.witness_code} ${record.title}` : record.title;
+  const code = record.witness_code ?? record.code;
+  const name = code ? `${code} ${record.title}` : record.title;
   return record.published_draft ? name : `${name} (draft)`;
 }
 
@@ -75,12 +82,12 @@ function buildRow(record, onRemove) {
 }
 
 /**
- * Open the pop-up that adds, removes and reorders the evidence or the witnesses of one collection.
+ * Open the pop-up that adds, removes and reorders the evidence or the records of one collection.
  * Nothing reaches the server until the admin presses Save.
  *
  * @param {{id: number, title: string, slug: string}} collection
  * @param {() => Promise<void>} onSaved - Called after a save, so the page can reload its list.
- * @param {'evidence'|'witnesses'} [type]
+ * @param {'evidence'|'witnesses'|'apologetics'|'world-events'} [type]
  * @returns {Promise<void>}
  */
 export async function openEvidenceModal(collection, onSaved, type = 'evidence') {

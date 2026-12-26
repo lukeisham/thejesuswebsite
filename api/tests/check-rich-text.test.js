@@ -63,7 +63,7 @@ describe("check-rich-text audit", () => {
       ["E", "ev1", description, "Desc."]);
 
     const report = auditRichText(db);
-    assert.equal(report.fields.length, 8);
+    assert.equal(report.fields.length, 10);
     const essay = report.fields.find((f) => f.type === "essay");
     assert.deepStrictEqual(
       { rows: essay.rows, nonEmpty: essay.nonEmpty, characters: essay.characters },

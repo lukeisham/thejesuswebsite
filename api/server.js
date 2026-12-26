@@ -75,6 +75,8 @@ app.use("/manuscripts", publicReadLimit, require("./routes/manuscripts"));
 app.use("/timeline", publicReadLimit, require("./routes/timeline"));
 app.use("/sites", publicReadLimit, require("./routes/sites"));
 app.use("/witnesses", publicReadLimit, require("./routes/witnesses"));
+app.use("/apologetics", publicReadLimit, require("./routes/apologetics"));
+app.use("/world-events", publicReadLimit, require("./routes/world-events"));
 app.use("/search", publicReadLimit, require("./routes/search"));
 app.use("/sources", publicReadLimit, require("./routes/sources"));
 // Unauthenticated, and every request costs a real upstream ESV call — the

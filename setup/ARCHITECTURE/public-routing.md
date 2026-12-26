@@ -13,7 +13,7 @@ Reads the page address and runs the sidebar and mobile menu on every public page
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `getParams`, `getSegment` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Collections, Witnesses, Archaeological sites |
+| `getParams`, `getSegment` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Collections, Document records, Archaeological sites |
 | `pushState` | `export` | Evidence and challenge pages |
 | `isBackForwardVisit` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages |
 | `initSidebar`, `initHamburger` | `export` | Site chrome scripts |

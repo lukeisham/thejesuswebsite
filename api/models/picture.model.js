@@ -68,6 +68,12 @@ const DEDICATED_SOURCES = [
   { type: "witnesses", table: "witnesses", title: "title", slug: "slug", fields: [
     { field: "image", alt: "image_alt" },
   ] },
+  { type: "apologetics", table: "apologetics", title: "title", slug: "slug", fields: [
+    { field: "image", alt: "image_alt" },
+  ] },
+  { type: "world-events", table: "world_events", title: "title", slug: "slug", fields: [
+    { field: "image", alt: "image_alt" },
+  ] },
   { type: "site-settings", table: "site_settings", title: "title", slug: null, fields: [
     { field: "og_image" },
   ] },
@@ -92,6 +98,10 @@ const BODY_SOURCES = [
   { type: "historiography", table: "historiography", title: "essay_title", slug: "slug",
     fields: ["essay_content"] },
   { type: "witnesses", table: "witnesses", title: "title", slug: "slug",
+    fields: ["description"] },
+  { type: "apologetics", table: "apologetics", title: "title", slug: "slug",
+    fields: ["description"] },
+  { type: "world-events", table: "world_events", title: "title", slug: "slug",
     fields: ["description"] },
 ];
 

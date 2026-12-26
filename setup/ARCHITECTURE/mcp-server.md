@@ -23,7 +23,7 @@ Lets AI assistants read published content through named tools, with the same pub
 | `GET /evidence/:slug` | `route` | Evidence records |
 | `GET /essays/:slug` | `route` | Essay records |
 | `GET /blog-posts/:slug`, `GET /news-articles/:slug` | `route` | News and blog records |
-| `GET /witnesses/:slug` | `route` | Witnesses |
+| `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug` | `route` | Document records |
 | `GET /timeline` | `route` | Timeline |
 | `GET /maps/:map_key` | `route` | Maps |
 | `GET /collections` | `route` | Collections |

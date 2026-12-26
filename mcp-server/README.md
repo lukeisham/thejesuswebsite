@@ -45,6 +45,8 @@ into a GET.
 | `getBlogPostBySlug` | Look up a published blog post by slug. |
 | `getNewsArticleBySlug` | Look up a published news article by slug. |
 | `getWitnessBySlug` | Look up a published witness document by slug. |
+| `getApologeticBySlug` | Look up a published apologetic work by slug. |
+| `getWorldEventBySlug` | Look up a published world event by slug. |
 | `getTimelineEvents` | Fetch the narrative timeline, optionally filtered by era. |
 | `getMapData` | Fetch a map and its pins by unique map key. |
 | `getCollections` | List every published collection with its page URL. |
@@ -301,6 +303,8 @@ mcp-server/
 │   ├── getBlogPostBySlug.js
 │   ├── getNewsArticleBySlug.js
 │   ├── getWitnessBySlug.js
+│   ├── getApologeticBySlug.js
+│   ├── getWorldEventBySlug.js
 │   ├── getTimelineEvents.js
 │   ├── getMapData.js
 │   └── getCollections.js

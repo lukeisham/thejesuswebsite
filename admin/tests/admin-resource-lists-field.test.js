@@ -37,15 +37,14 @@ describe("admin-resource-lists-field", () => {
     assert.deepEqual(field.selectedKeys, ["ot-verses", "miracles"]);
   });
 
-  test("manuscripts and places are not offered; the other lists still are", () => {
+  test("derived lists are not offered; the other lists still are", () => {
     const field = new Field();
-    field.show(["manuscripts", "places", "miracles"]);
+    field.show(["manuscripts", "places", "apologetics", "world-events", "miracles"]);
     assert.deepEqual(field.selectedKeys, ["miracles"]);
 
     const others = [
       "sermons-and-sayings", "parables", "objects", "people",
-      "ot-verses", "ot-predictions", "world-events", "miracles", "events",
-      "apologetics",
+      "ot-verses", "ot-predictions", "miracles", "events",
     ];
     field.show(others);
     assert.deepEqual(field.selectedKeys, others);

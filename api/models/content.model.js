@@ -21,6 +21,8 @@ const CONTENT_ENTITIES = [
     { type: 'collections',         table: 'collections',    title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'sites',               table: 'archaeological_sites', title: 'title',         hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'witnesses',           table: 'witnesses',      title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
+    { type: 'apologetics',         table: 'apologetics',    title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
+    { type: 'world-events',        table: 'world_events',   title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'resources',           table: 'resources',      title: 'resource_title',      hasSlug: false, hasUpdated: false, hasListKey: true  },
     { type: 'popular-challenges',  table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'popular'" },
     { type: 'academic-challenges', table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'academic'" },

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Witness page
-   One document: code, title, picture, facts, body. Footnotes and the
+   Record page: witnesses, apologetics and world events
+   One record: code, title, picture, facts, body. Footnotes and the
    bibliography are styled by pages/journal-footer.css.
    ========================================================================== */
 
@@ -8,22 +8,22 @@
    Article and header
    ------------------------------------------------------------------------- */
 
-.witness-article {
+.record-article {
     max-width: var(--measure-reading-wide);
     margin-inline: auto;
     padding: 0 var(--space-md);
 }
 
-.witness-header {
+.record-header {
     margin-bottom: var(--space-xl);
 }
 
-.witness-code {
+.record-code {
     font-size: var(--text-small);
     color: var(--text-secondary);
 }
 
-.witness-title {
+.record-title {
     font-family: var(--font-heading);
     font-size: var(--text-h1);
     font-weight: var(--font-weight-bold);
@@ -34,7 +34,7 @@
    Picture and facts
    ------------------------------------------------------------------------- */
 
-.witness-figure {
+.record-figure {
     margin-bottom: var(--space-lg);
 
     &[hidden] {
@@ -42,7 +42,7 @@
     }
 }
 
-.witness-picture {
+.record-picture {
     /* auto beats the template's width attribute, so a small scan is not stretched. */
     width: auto;
     max-width: 100%;
@@ -50,12 +50,12 @@
     border-radius: var(--radius-md);
 }
 
-.witness-credit {
+.record-credit {
     font-size: var(--text-small);
     color: var(--text-secondary);
 }
 
-.witness-facts {
+.record-facts {
     margin-bottom: var(--space-xl);
     font-size: var(--text-small);
 
@@ -73,7 +73,7 @@
    Body
    ------------------------------------------------------------------------- */
 
-.witness-body {
+.record-body {
     font-size: var(--text-body);
     line-height: var(--leading-long);
     color: var(--text-primary);
@@ -109,7 +109,7 @@
    ------------------------------------------------------------------------- */
 
 @media screen and (max-width: 767px) {
-    .witness-article {
+    .record-article {
         padding-inline: var(--page-gutter-mobile);
 
         /* journal-body.css would add the gutter a second time. */
@@ -118,7 +118,7 @@
         }
     }
 
-    .witness-title {
+    .record-title {
         font-size: var(--text-h2);
     }
 }
@@ -128,12 +128,12 @@
    ------------------------------------------------------------------------- */
 
 @media print {
-    .witness-article {
+    .record-article {
         max-width: none;
         padding: 0;
     }
 
-    .witness-body .text-highlight {
+    .record-body .text-highlight {
         background: none;
     }
 }

@@ -18,9 +18,9 @@ Shared helpers for building and changing the public pages: escaping, safe links,
 | `enableDefinitionDismiss`, `isAiDeclarationHidden`, `setAiDeclarationHidden` | `export` | About and resources pages |
 | `resetAiDeclarationOnReload` | `export` | Site chrome scripts |
 | `escapeHTML` | `export` | Public text helpers, Timeline, Public figures, Essay and response pages, Historiography pages, Resource records, Collections |
-| `safeHref` | `export` | About and resources pages, Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list, Witnesses, Resource records, Collections, Archaeological sites |
+| `safeHref` | `export` | About and resources pages, Evidence and challenge pages, News and blog pages, Public text helpers, Wikipedia list, Document records, Resource records, Collections, Archaeological sites |
 | `creditParts` | `export` | Public figures |
-| `renderCredit` | `export` | Archaeological sites, Witnesses |
+| `renderCredit` | `export` | Archaeological sites, Document records |
 | `createElement`, `batchWrite` | `export` | Arbor, Maps, Timeline |
 | `delegate` | `export` | About and resources pages, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Timeline, Wikipedia list |
 | `debounce`, `throttle` | `export` | Arbor, Public search page, Timeline |
@@ -33,7 +33,7 @@ Shared helpers for building and changing the public pages: escaping, safe links,
 | `renderSnippet` | `export` | Public search page |
 | `renderCard` | `export` | Essay and response pages, Historiography pages, Collections |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
-| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections, Map labels, Resource records, Witnesses, Archaeological sites |
+| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections, Map labels, Resource records, Document records, Archaeological sites |
 
 ## 3. Uses
 

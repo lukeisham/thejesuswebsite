@@ -36,21 +36,21 @@
 }
 
 /* -------------------------------------------------------------------------
-   Evidence and witness lists
+   Evidence and record lists
    ------------------------------------------------------------------------- */
 
 .collection-evidence,
-.collection-witnesses {
+.collection-records {
   margin-top: var(--space-2xl);
 }
 
 .collection-evidence__list,
-.collection-witnesses__list {
+.collection-records__list {
   padding-inline-start: var(--space-lg);
 }
 
 .collection-evidence__item,
-.collection-witnesses__item {
+.collection-records__item {
   margin-block: var(--space-md);
 }
 

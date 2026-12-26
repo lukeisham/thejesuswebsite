@@ -1,7 +1,7 @@
 // Collections HTTP routes. This file only handles the request/response layer:
 // parse input, call the model, shape the response. All SQL lives in the model.
 // The admin Collections page and admin-collection-evidence.js, which edits both
-// the evidence and the witnesses of a collection, call the signed-in routes.
+// the evidence and the records of a collection, call the signed-in routes.
 
 const express = require('express');
 const collectionModel = require('../models/collection.model');
@@ -176,70 +176,71 @@ router.delete('/:id/evidence/:evidenceId', requireAuth, (req, res) => {
     }
 });
 
-// GET /collections/:id/witnesses — linked witnesses in order, drafts included (admin only)
-router.get('/:id/witnesses', requireAuth, (req, res) => {
-    try {
-        const collection = findCollection(req, res);
-        if (!collection) return;
-        res.json(collection.witnesses);
-    } catch (error) {
-        console.error('GET /collections/:id/witnesses failed:', error);
-        sendError(res, ERRORS.SQL_QUERY_FAILURE);
-    }
-});
+// The witnesses, apologetics and world-events links of a collection (admin only):
+// list, add one, reorder with { items: [{ <idColumn>, sort_order }] }, unlink one.
+for (const [path, { key, idColumn }] of Object.entries(collectionModel.LINK_KINDS)) {
+    const logged = `/collections/:id/${path}`;
 
-// POST /collections/:id/witnesses — link one witness (admin only)
-router.post('/:id/witnesses', requireAuth, (req, res) => {
-    try {
-        const collection = findCollection(req, res);
-        if (!collection) return;
-        const { witness_id: witnessId, sort_order: sortOrder = 0 } = req.body;
-        if (!isPositiveInteger(witnessId)) {
-            return sendValidationError(res, 'witness_id', ERRORS.INVALID_NUMERIC_PARAM);
+    router.get(`/:id/${path}`, requireAuth, (req, res) => {
+        try {
+            const collection = findCollection(req, res);
+            if (!collection) return;
+            res.json(collection[key]);
+        } catch (error) {
+            console.error(`GET ${logged} failed:`, error);
+            sendError(res, ERRORS.SQL_QUERY_FAILURE);
         }
-        if (!Number.isInteger(sortOrder)) {
-            return sendValidationError(res, 'sort_order', ERRORS.INVALID_NUMERIC_PARAM);
-        }
-        res.status(201).json(collectionModel.addWitness(collection.id, witnessId, sortOrder));
-    } catch (error) {
-        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') return sendError(res, ERRORS.UNIQUE_CONSTRAINT_VIOLATION);
-        if (error.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') return sendError(res, ERRORS.FOREIGN_KEY_VIOLATION);
-        console.error('POST /collections/:id/witnesses failed:', error);
-        sendError(res, ERRORS.SQL_QUERY_FAILURE);
-    }
-});
+    });
 
-// POST /collections/:id/witnesses/reorder — { items: [{ witness_id, sort_order }] } (admin only)
-router.post('/:id/witnesses/reorder', requireAuth, (req, res) => {
-    try {
-        const collection = findCollection(req, res);
-        if (!collection) return;
-        const { items } = req.body;
-        if (!Array.isArray(items) || items.length === 0 || !items.every((item) => isOrderItem(item, 'witness_id'))) {
-            return sendValidationError(res, 'items', ERRORS.INVALID_REORDER_PAYLOAD);
+    router.post(`/:id/${path}`, requireAuth, (req, res) => {
+        try {
+            const collection = findCollection(req, res);
+            if (!collection) return;
+            const { [idColumn]: recordId, sort_order: sortOrder = 0 } = req.body;
+            if (!isPositiveInteger(recordId)) {
+                return sendValidationError(res, idColumn, ERRORS.INVALID_NUMERIC_PARAM);
+            }
+            if (!Number.isInteger(sortOrder)) {
+                return sendValidationError(res, 'sort_order', ERRORS.INVALID_NUMERIC_PARAM);
+            }
+            res.status(201).json(collectionModel.addRecord(path, collection.id, recordId, sortOrder));
+        } catch (error) {
+            if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') return sendError(res, ERRORS.UNIQUE_CONSTRAINT_VIOLATION);
+            if (error.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') return sendError(res, ERRORS.FOREIGN_KEY_VIOLATION);
+            console.error(`POST ${logged} failed:`, error);
+            sendError(res, ERRORS.SQL_QUERY_FAILURE);
         }
-        const count = collectionModel.reorderWitnesses(collection.id, items);
-        res.json({ success: true, count });
-    } catch (error) {
-        console.error('POST /collections/:id/witnesses/reorder failed:', error);
-        sendError(res, ERRORS.SQL_QUERY_FAILURE);
-    }
-});
+    });
 
-// DELETE /collections/:id/witnesses/:witnessId — unlink (admin only)
-router.delete('/:id/witnesses/:witnessId', requireAuth, (req, res) => {
-    try {
-        const id = parseIdParam(req, res);
-        if (id === null) return;
-        const witnessId = parseIdParam(req, res, 'witnessId');
-        if (witnessId === null) return;
-        const removed = collectionModel.removeWitness(id, witnessId);
-        if (!removed) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: 'collection witness', id: req.params.witnessId });
-        res.status(204).end();
-    } catch (error) {
-        console.error('DELETE /collections/:id/witnesses/:witnessId failed:', error);
-        sendError(res, ERRORS.SQL_QUERY_FAILURE);
-    }
-});
+    router.post(`/:id/${path}/reorder`, requireAuth, (req, res) => {
+        try {
+            const collection = findCollection(req, res);
+            if (!collection) return;
+            const { items } = req.body;
+            if (!Array.isArray(items) || items.length === 0 || !items.every((item) => isOrderItem(item, idColumn))) {
+                return sendValidationError(res, 'items', ERRORS.INVALID_REORDER_PAYLOAD);
+            }
+            res.json({ success: true, count: collectionModel.reorderRecords(path, collection.id, items) });
+        } catch (error) {
+            console.error(`POST ${logged}/reorder failed:`, error);
+            sendError(res, ERRORS.SQL_QUERY_FAILURE);
+        }
+    });
+
+    router.delete(`/:id/${path}/:recordId`, requireAuth, (req, res) => {
+        try {
+            const id = parseIdParam(req, res);
+            if (id === null) return;
+            const recordId = parseIdParam(req, res, 'recordId');
+            if (recordId === null) return;
+            if (!collectionModel.removeRecord(path, id, recordId))
+                return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: `collection ${path} link`, id: req.params.recordId });
+            res.status(204).end();
+        } catch (error) {
+            console.error(`DELETE ${logged}/:recordId failed:`, error);
+            sendError(res, ERRORS.SQL_QUERY_FAILURE);
+        }
+    });
+}
 
 module.exports = router;

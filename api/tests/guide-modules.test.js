@@ -205,7 +205,11 @@ function mountedRoutes(m) {
     const name = path.basename(file, ".js");
     const mount = server.match(new RegExp(`app\\.use\\(\\s*["'](/[^"']*)["'][^;]*routes/${name}["']`))?.[1];
     if (!mount) return [];
-    return [...code(file).matchAll(/router\.(get|post|put|patch|delete)\(\s*["']([^"']*)["']/g)].map((r) => ({
+    // The record types register their routes through one factory, so a route
+    // file that calls it has the factory's routes under its own mount.
+    const text = code(file);
+    const source = text.includes('require("./record-router")') ? code("api/routes/record-router.js") : text;
+    return [...source.matchAll(/router\.(get|post|put|patch|delete)\(\s*["']([^"']*)["']/g)].map((r) => ({
       method: r[1].toUpperCase(),
       route: (mount + r[2]).replace(/\/$/, ""),
       mount,

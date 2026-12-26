@@ -225,6 +225,20 @@ const CONTENT_TYPES = [
     priority: "0.7",
   },
   {
+    table: "apologetics",
+    urlPrefix: "/resources/apologetics/",
+    slugColumn: "slug",
+    dateColumn: "updated_at",
+    priority: "0.7",
+  },
+  {
+    table: "world_events",
+    urlPrefix: "/resources/world-events/",
+    slugColumn: "slug",
+    dateColumn: "updated_at",
+    priority: "0.7",
+  },
+  {
     table: "context_essays",
     urlPrefix: "/contextual-essays/",
     slugColumn: "slug",

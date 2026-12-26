@@ -2,7 +2,7 @@
    Journal Print — MLA manuscript style on A4
    Owns print for body.print-manuscript (essay, response, historiography:
    double-spaced, centred title block, abstract and keywords after it)
-   and body.print-article (blog, witness, challenge, evidence: same family,
+   and body.print-article (blog, record, challenge, evidence: same family,
    evidence keeping its template order — Pictures, Description,
    Bibliography —
    article leading, no manuscript header). The global academic print
@@ -80,7 +80,7 @@
     body.print-manuscript .journal-article,
     body.print-manuscript .journal-body,
     body.print-manuscript .journal-body--two-column,
-    body.print-article .witness-article,
+    body.print-article .record-article,
     body.print-article .blog-article,
     body.print-article .challenge-detail,
     body.print-article .evidence-detail {
@@ -94,7 +94,7 @@
 
     /* Title block: centred title, then author and date. */
     body.print-manuscript .journal-title-block,
-    body.print-article .witness-header,
+    body.print-article .record-header,
     body.print-article .blog-header {
         text-align: center;
         padding: 0;
@@ -102,7 +102,7 @@
     }
 
     body.print-manuscript .journal-title,
-    body.print-article .witness-title,
+    body.print-article .record-title,
     body.print-article .blog-title,
     body.print-article .challenge-title,
     body.print-article .evidence-hero__title {
@@ -118,7 +118,7 @@
     body.print-manuscript .journal-byline,
     body.print-manuscript .journal-date,
     body.print-manuscript .journal-doi,
-    body.print-article .witness-code,
+    body.print-article .record-code,
     body.print-article .blog-byline {
         font-size: var(--print-text-size);
         color: var(--color-black);
@@ -170,7 +170,7 @@
 
     /* Body text: first-line indent, no space between paragraphs (MLA). */
     body.print-manuscript .journal-body p,
-    body.print-article .witness-body p,
+    body.print-article .record-body p,
     body.print-article .blog-body p,
     body.print-article .challenge-detail-body p,
     body.print-article .evidence-section__body p {
@@ -183,7 +183,7 @@
     /* A bold-only paragraph is a subheading line, set flush left (the class
        comes from utils/rich-text.js paragraphHTML). */
     body.print-manuscript .journal-body p.bold-line,
-    body.print-article .witness-body p.bold-line,
+    body.print-article .record-body p.bold-line,
     body.print-article .blog-body p.bold-line,
     body.print-article .challenge-detail-body p.bold-line,
     body.print-article .evidence-section__body p.bold-line {
@@ -198,7 +198,7 @@
         color: var(--color-black);
     }
 
-    body.print-article .witness-body,
+    body.print-article .record-body,
     body.print-article .blog-body,
     body.print-article .challenge-detail-body,
     body.print-article .evidence-section__body {

@@ -34,6 +34,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `GET /search`, `GET /timeline`, `GET /maps`, `GET /maps/:map_key`, `GET /arbor` | `route` | AI agents |
 | `GET /resources`, `GET /map-labels`, `GET /identifiers`, `GET /manuscripts`, `GET /wikipedia`, `GET /collections`, `GET /sources` | `route` | AI agents |
 | `GET /witnesses`, `GET /witnesses/:slug` | `route` | AI agents |
+| `GET /apologetics`, `GET /apologetics/:slug`, `GET /world-events`, `GET /world-events/:slug` | `route` | AI agents |
 | `frontend/.well-known/apple-app-site-association` | `service` | Apple devices (passkey fill) |
 | `admin/index.html` | `service` | The admin (`/admin/`) |
 | `POST /deploy-webhook`, `GET /deploy-status` | `route` | GitHub Actions |
@@ -80,7 +81,7 @@ A module uses only modules in its own layer or a lower one (MOD-8). `modules.jso
 | :-- | :-- | :-- |
 | 4 | Wiring | Assembles the app: `API wiring`, `Database`, `Deploy and server`, `Performance and caching` |
 | 3 | Composed features | Reads from several features: `Publishing`, `Content index`, `Search`, `MCP server` |
-| 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `Analytics`, `Evidence records`, `Essay records`, `Debate and historiography records`, `News and blog records`, `Resource records`, `Public search page`, `News and blog pages`, `Essay and response pages`, `Evidence and challenge pages`, `Historiography pages`, `About and resources pages`, `Sources`, `Uploads and images`, `Pictures`, `Site settings`, `Sign-in`, `Save records`, `Collections`, `Map labels`, `Archaeological sites`, `Witnesses`, `Agent tool` |
+| 2 | Features | One thing a user can name: `Arbor`, `Timeline`, `Maps`, `Wikipedia list`, `Wikipedia algorithm`, `Analytics`, `Evidence records`, `Essay records`, `Debate and historiography records`, `News and blog records`, `Resource records`, `Public search page`, `News and blog pages`, `Essay and response pages`, `Evidence and challenge pages`, `Historiography pages`, `About and resources pages`, `Sources`, `Uploads and images`, `Pictures`, `Site settings`, `Sign-in`, `Save records`, `Collections`, `Map labels`, `Archaeological sites`, `Document records`, `Agent tool` |
 | 1 | Foundations | Used by features and knows nothing above: `Visual placement`, `Diagram gestures`, `Server core`, `Configuration`, `Database access`, `Admin shell`, `Admin API client`, `Admin components`, `Admin editor parts`, `Admin ranking`, `Public text helpers`, `Public DOM helpers`, `Public figures`, `Video embed`, `Public data access`, `Public routing`, `Site chrome scripts`, `Public design tokens`, `Public components`, `Public page shell`, `ESV verses` |
 
 ## 6. App laws

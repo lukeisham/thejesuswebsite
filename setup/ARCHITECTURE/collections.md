@@ -7,13 +7,13 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `slug`, `title`, `description`, `published_draft` in a `req` body | `route` | Signed-in admin |
-| `evidence_id`, `witness_id`, `sort_order` and `items` in a `req` body | `route` | Signed-in admin |
+| `evidence_id`, `witness_id`, `apologetic_id`, `world_event_id`, `sort_order` and `items` in a `req` body | `route` | Signed-in admin |
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Create, edit, publish and delete buttons | `user action` | Admin on the collections page |
-| The evidence and witness pop-ups: add, remove, drag to reorder and Save | `user action` | Admin on the collections page |
-| Rows of `collection_evidence` and `collection_witnesses`: the records of each collection and their order | `table` | The database |
+| The evidence and record pop-ups: add, remove, drag to reorder and Save | `user action` | Admin on the collections page |
+| Rows of `collection_evidence`, `collection_witnesses`, `collection_apologetics` and `collection_world_events`: the records of each collection and their order | `table` | The database |
 | The slug in the page address | `snapshot` | Browser address bar |
-| Collection fields `title`, `description`, `evidence` and `witnesses` | `service` | Public data access |
+| Collection fields `title`, `description`, `evidence`, `witnesses`, `apologetics` and `world_events` | `service` | Public data access |
 | Rows of the `ot-predictions` and `people` lists: `resource_title`, `resource_url`, `resource_description`, `primary_verse` and `secondary_verse` | `service` | Public data access |
 | The `retry-load`, `previous-slide` and `next-slide` buttons | `user action` | Visitor |
 
@@ -39,9 +39,9 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | `AdminRanking`, `AdminRanking.init` | `global` | Admin ranking |
 | `GET /evidence/admin` | `route` | Evidence records |
 | `evidence` | `table` | Evidence records |
-| `GET /witnesses/admin` | `route` | Witnesses |
-| `witnesses` | `table` | Witnesses |
-| `collection_witnesses` | `table` | Database |
+| `GET /witnesses/admin`, `GET /apologetics/admin`, `GET /world-events/admin` | `route` | Document records |
+| `witnesses`, `apologetics`, `world_events` | `table` | Document records |
+| `collection_witnesses`, `collection_apologetics`, `collection_world_events` | `table` | Database |
 | `getCollectionBySlug`, `getCollections`, `getResources` | `export` | Public data access |
 | `bookOf`, `isNamed` | `export` | About and resources pages |
 | `getSegment` | `export` | Public routing |
@@ -66,7 +66,7 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 and 15 by 
 | 7 | `frontend/collections/[slug].html` has every element id that `frontend/assets/js/collection-detail.js` looks up | Publishing, which writes each public page from that template | A part of the page stays empty or hidden, with at most a console warning |
 | 8 | `frontend/assets/js/collection-detail.js` reads the slug from the path segment that follows the `urlPattern` of `collections` | Configuration | Every collection page reports that the collection is missing |
 | 9 | `admin/collections/index.html` changes a collection's state only through `Admin.publishItem` and `Admin.unpublishItem`. Only a create sends `published_draft` | Publishing | The API refuses the save, or a state change leaves the page behind |
-| 10 | The public read by slug returns a linked witness only when its `published_draft` is 1 | Witnesses | Visitors and AI agents read draft witnesses |
+| 10 | The public read by slug returns a linked witness, apologetic record or world event only when its `published_draft` is 1 | Document records | Visitors and AI agents read draft witnesses |
 | 11 | Each hand-written page in `frontend/collections/` has its name in `reservedSlugs` of `collections` in `api/config/content-pages.js`, and a `!` line in `.gitignore` | Publishing | An admin collection overwrites the page, or the page never reaches the server |
 | 12 | Each hand-written page in `frontend/collections/` has a card on the contents page `frontend/collections/index.html` and an entry in `SECTION_PAGES` in `api/scripts/generate-sitemap.js` | Publishing | Visitors and search engines cannot find the collection |
 | 13 | Each hand-written page has every element id that its script and `frontend/assets/js/collection-list-page.js` look up | Public DOM helpers | A part of the page stays empty or hidden, with at most a console warning |

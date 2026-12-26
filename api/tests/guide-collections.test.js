@@ -101,7 +101,7 @@ function rowFourHolds(modelText) {
 }
 
 function rowTenHolds(modelText) {
-  return /AND w\.published_draft = 1/.test(modelText) && modelText.includes("witnesses: witnessesOf(collection.id, true)");
+  return /AND r\.published_draft = 1/.test(modelText) && modelText.includes("linkedRecords(collection.id, true)");
 }
 
 /** Row 6: the public list imports the shared helper and returns through it, so the bare call is capped. */
@@ -291,7 +291,7 @@ describe(`${GUIDE} each scan can fail`, () => {
   });
 
   test("row 10: a public read without the witness filter is rejected", () => {
-    const altered = read(MODEL).replace("witnessesOf(collection.id, true)", "witnessesOf(collection.id, false)");
+    const altered = read(MODEL).replace("linkedRecords(collection.id, true)", "linkedRecords(collection.id, false)");
     assert.ok(!rowTenHolds(altered));
   });
 

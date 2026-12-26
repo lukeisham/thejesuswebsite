@@ -26,7 +26,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/identifiers.js`, `api/routes/resources.js`, `api/routes/manuscripts.js` | `export` | Resource records |
 | `api/routes/map-labels.js` | `export` | Map labels |
 | `api/routes/sites.js` | `export` | Archaeological sites |
-| `api/routes/witnesses.js` | `export` | Witnesses |
+| `api/routes/witnesses.js`, `api/routes/apologetics.js`, `api/routes/world-events.js` | `export` | Document records |
 | `api/routes/arbor.js` | `export` | Arbor |
 | `api/routes/maps.js` | `export` | Maps |
 | `api/routes/timeline.js` | `export` | Timeline |

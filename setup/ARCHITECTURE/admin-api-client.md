@@ -11,7 +11,7 @@ None.
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `AdminHttp`, `AdminHttp.request`, `AdminHttp.postJson` | `global` | Admin shell, Pictures, Sign-in |
-| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin shell, Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list, Map labels, Witnesses, Archaeological sites |
+| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin shell, Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list, Map labels, Document records, Archaeological sites |
 
 ## 3. Uses
 

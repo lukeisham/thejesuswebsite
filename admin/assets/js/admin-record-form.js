@@ -1,47 +1,34 @@
 /**
- * The witness form, shared by admin/witnesses/new.html and edit-[id].html over
- * the /witnesses routes. The page names its mode in data-mode on #witness-form.
- * The description is a rich-text document, so footnotes, pictures and citations
- * are written in the editor. Text reaches the DOM through textContent and
- * values, never innerHTML (JS-6).
+ * The record form, shared by the new.html and edit-[id].html pages of
+ * admin/witnesses, admin/apologetics and admin/world-events. The page names its
+ * mode in data-mode and its kind in data-record-kind on #record-form, and
+ * admin-record-kinds.js, loaded first, says what that kind holds. The
+ * description is a rich-text document, so footnotes, pictures and citations are
+ * written in the editor. Text reaches the DOM through textContent and values,
+ * never innerHTML (JS-6).
  */
 
 "use strict";
 
-// The values of api/models/witness.model.js CODE_PREFIXES.
-const WITNESS_TYPES = [
-  { value: "internal", label: "Internal" },
-  { value: "external", label: "External" },
-];
-
-// name is the column the API reads; a year field is sent as a number.
-const WITNESS_FIELDS = [
-  { name: "author", label: "Author", spellcheck: true },
-  { name: "date_from", label: "Earliest year", year: true, hint: "A year before AD 1 is negative." },
-  { name: "date_to", label: "Latest year", year: true },
-  { name: "date_label", label: "Date as shown", placeholder: "e.g. c. AD 96" },
-  { name: "original_language", label: "Original language" },
-  { name: "reference", label: "Reference", placeholder: "e.g. Antiquities 18.3.3" },
-  { name: "source_url", label: "Text online", type: "url" },
-];
-
 /**
  * The request body for the form's values. A blank field is null, which clears
- * it. The type is sent on create only, because the API refuses it on an update.
+ * it. A witness type is sent on create only, because the API refuses it on an
+ * update.
  *
+ * @param {{fields: object[], types?: object[]}} kind - An entry of RECORD_KINDS.
  * @param {Object<string, string>} values - Raw input values by field name.
  * @param {{creating: boolean}} options
  * @returns {Object} A year that is not a number is sent as text, so the API refuses it by name.
  */
-function witnessPayload(values, { creating }) {
+function recordPayload(kind, values, { creating }) {
   const text = (name) => String(values[name] ?? "").trim() || null;
   const payload = { title: text("title"), slug: text("slug") };
-  for (const field of WITNESS_FIELDS) {
+  for (const field of kind.fields) {
     const value = text(field.name);
     const asNumber = field.year && value !== null && Number.isFinite(Number(value));
     payload[field.name] = asNumber ? Number(value) : value;
   }
-  if (creating) payload.witness_type = values.witness_type;
+  if (creating && kind.types) payload.witness_type = values.witness_type;
   return payload;
 }
 
@@ -75,7 +62,7 @@ function identifierChecklist(parent, identifiers, linked) {
 }
 
 // Builds the form into `main` and returns what the page actions read from it.
-function buildForm(main, witness, identifiers) {
+function buildForm(main, kind, record, identifiers) {
   const Builder = window.AdminFormBuilder;
   const formError = element("div", { className: "admin-error", role: "alert" }, main);
   formError.style.display = "none";
@@ -85,29 +72,31 @@ function buildForm(main, witness, identifiers) {
   const sidebar = element("div", { className: "admin-form-grid__sidebar" }, form);
 
   const content = card("Content", column);
-  if (witness) {
-    Builder.addField(content, { id: "witness-code", label: "Code", value: witness.witness_code });
-    document.getElementById("witness-code").readOnly = true;
+  if (record) {
+    Builder.addField(content, { id: "record-code", label: "Code", value: record[kind.codeColumn] });
+    document.getElementById("record-code").readOnly = true;
   }
-  Builder.addSelectField(content, {
-    id: "witness-type", label: "Type", options: WITNESS_TYPES, selected: witness?.witness_type,
-    hint: "Sets the code and the list. It cannot change after the first save.",
-  });
-  document.getElementById("witness-type").disabled = Boolean(witness);
-  Builder.addField(content, { id: "witness-title", label: "Title", required: true, spellcheck: true, value: witness?.title });
-  Builder.addField(content, { id: "witness-slug", label: "Slug", required: true, value: witness?.slug });
+  if (kind.types) {
+    Builder.addSelectField(content, {
+      id: "record-type", label: "Type", options: kind.types, selected: record?.witness_type,
+      hint: "Sets the code and the list. It cannot change after the first save.",
+    });
+    document.getElementById("record-type").disabled = Boolean(record);
+  }
+  Builder.addField(content, { id: "record-title", label: "Title", required: true, spellcheck: true, value: record?.title });
+  Builder.addField(content, { id: "record-slug", label: "Slug", required: true, value: record?.slug });
 
   let body = null;
   try {
-    body = witness?.description ? JSON.parse(witness.description) : { version: 1, blocks: [] };
+    body = record?.description ? JSON.parse(record.description) : { version: 1, blocks: [] };
   } catch (error) {
-    console.warn(`witness ${witness.id}: description is not a document`, error);
+    console.warn(`${kind.noun} ${record.id}: description is not a document`, error);
   }
   let editor = null;
   let dirty = false;
   if (body) {
     editor = Builder.addRichTextField(content, {
-      id: "witness-description",
+      id: "record-description",
       label: "Description",
       value: body,
       features: { identifier: false },
@@ -124,27 +113,27 @@ function buildForm(main, witness, identifiers) {
   });
 
   const facts = card("Facts", sidebar);
-  for (const field of WITNESS_FIELDS) {
+  for (const field of kind.fields) {
     Builder.addField(facts, {
-      id: `witness-${field.name}`, label: field.label, type: field.type, hint: field.hint,
-      placeholder: field.placeholder, spellcheck: field.spellcheck, value: witness?.[field.name],
+      id: `record-${field.name}`, label: field.label, type: field.type, hint: field.hint,
+      placeholder: field.placeholder, spellcheck: field.spellcheck, value: record?.[field.name],
     });
   }
 
   const picker = window.AdminImagePicker.mount(card("Picture", sidebar), {
-    initialPath: witness?.image ?? "",
-    initialAlt: witness?.image_alt ?? null,
-    initialThumb: witness?.image_thumb_path ?? "",
+    initialPath: record?.image ?? "",
+    initialAlt: record?.image_alt ?? null,
+    initialThumb: record?.image_thumb_path ?? "",
   });
-  const sources = window.AdminEditorUtils.mountMlaPanel(sidebar, witness?.mla_sources, {
+  const sources = window.AdminEditorUtils.mountMlaPanel(sidebar, record?.mla_sources, {
     sourcesPanel: window.AdminMlaSources, editor: () => editor,
   });
-  const identifierIds = identifierChecklist(sidebar, identifiers, witness?.identifiers ?? []);
-  if (editor) window.AdminInsertImage.wireButton("witness-description", { editor: () => editor });
+  const identifierIds = identifierChecklist(sidebar, identifiers, record?.identifiers ?? []);
+  if (editor) window.AdminInsertImage.wireButton("record-description", { editor: () => editor });
   window.AdminEditorUtils.mountFigureCaptionsPanel(sidebar, { editor: () => editor });
   window.AdminShortcodeHelp.mountFormattingReference(sidebar);
 
-  const byName = (name) => document.getElementById(`witness-${name}`);
+  const byName = (name) => document.getElementById(`record-${name}`);
   window.AdminEditorUtils.wireAutoSlug(byName("title"), byName("slug"));
 
   return {
@@ -163,12 +152,12 @@ function buildForm(main, witness, identifiers) {
     payload() {
       dirty = false;
       const values = Object.fromEntries(
-        ["title", "slug", ...WITNESS_FIELDS.map((f) => f.name)].map((name) => [name, byName(name).value]),
+        ["title", "slug", ...kind.fields.map((f) => f.name)].map((name) => [name, byName(name).value]),
       );
-      values.witness_type = byName("type").value;
+      if (kind.types) values.witness_type = byName("type").value;
       const picture = picker.getValue();
       return {
-        ...witnessPayload(values, { creating: !witness }),
+        ...recordPayload(kind, values, { creating: !record }),
         description: editor.isEmpty?.() ? null : JSON.stringify(editor.getValue()),
         image: picture.image_path || null,
         image_alt: picture.image_path ? picture.alt : null,
@@ -190,47 +179,49 @@ function actionBar(main) {
   return { saveBtn, publishBtn, submitStatus };
 }
 
-function wireNew(main, identifiers) {
-  const form = buildForm(main, null, identifiers);
+function wireNew(main, kindKey, kind, identifiers) {
+  const form = buildForm(main, kind, null, identifiers);
   window.AdminEditorScaffold.wireCreateHandlers({
     ...actionBar(main),
     formError: form.formError,
     validateForm: form.validate,
     buildPayload: (publish) => ({ ...form.payload(), published_draft: publish ? 1 : 0 }),
-    postPath: "/witnesses",
-    entityLabel: "witness",
+    postPath: `/${kindKey}`,
+    entityLabel: kind.noun,
   });
 }
 
-function wireEdit(main, witness, identifiers, id) {
-  const form = buildForm(main, witness, identifiers);
+function wireEdit(main, kindKey, kind, record, identifiers, id) {
+  const form = buildForm(main, kind, record, identifiers);
   const bar = actionBar(main);
   const section = element("div", { className: "admin-delete-section" }, main);
-  const deleteBtn = element("button", { type: "button", className: "admin-btn admin-btn--danger", textContent: "Delete Witness" }, section);
+  const deleteBtn = element("button", { type: "button", className: "admin-btn admin-btn--danger", textContent: `Delete ${kind.title}` }, section);
   window.AdminEditorScaffold.wireFormHandlers({
     ...bar,
     formError: form.formError,
     validateForm: form.validate,
     buildPayload: form.payload,
-    putPath: `/witnesses/${id}`,
-    publishType: "witnesses",
+    putPath: `/${kindKey}/${id}`,
+    publishType: kindKey,
     recordId: id,
-    data: witness,
+    data: record,
     delete: {
       btn: deleteBtn,
-      path: `/witnesses/${id}`,
-      confirmMessage: `Delete ${witness.witness_code}? Its code is not used again. This cannot be undone.`,
-      idleLabel: "Delete Witness",
+      path: `/${kindKey}/${id}`,
+      confirmMessage: `Delete ${record[kind.codeColumn]}? Its code is not used again. This cannot be undone.`,
+      idleLabel: `Delete ${kind.title}`,
     },
   });
 }
 
 async function init() {
-  const main = document.getElementById("witness-form");
+  const main = document.getElementById("record-form");
   const editing = main.dataset.mode === "edit";
+  const kindKey = main.dataset.recordKind;
+  const kind = window.RECORD_KINDS[kindKey];
   const shell = document.querySelector(".admin-shell");
-  window.AdminLayout.injectSidebar(shell, "witnesses");
-  window.AdminLayout.injectTopbar(shell, editing ? "Edit Witness" : "New Witness", "index.html", "Witnesses");
+  window.AdminLayout.injectSidebar(shell, kindKey);
+  window.AdminLayout.injectTopbar(shell, `${editing ? "Edit" : "New"} ${kind.title}`, "index.html", kind.plural);
 
   const fail = (message) => {
     main.replaceChildren();
@@ -242,17 +233,17 @@ async function init() {
       if (!(await window.AdminAuth.requireSession())) return fail("Unable to verify session.");
       const identifiers = await identifierList();
       main.replaceChildren();
-      return wireNew(main, identifiers);
+      return wireNew(main, kindKey, kind, identifiers);
     }
     await window.AdminEditorScaffold.initializeEditor({
       main,
-      apiPath: "/witnesses/admin/",
-      entityLabel: "witness",
-      onDataLoaded: async (witness, { id }) => {
+      apiPath: `/${kindKey}/admin/`,
+      entityLabel: kind.noun,
+      onDataLoaded: async (record, { id }) => {
         try {
-          wireEdit(main, witness, await identifierList(), id);
+          wireEdit(main, kindKey, kind, record, await identifierList(), id);
         } catch (error) {
-          fail(`Failed to load the witness: ${error.message}`);
+          fail(`Failed to load the ${kind.noun}: ${error.message}`);
         }
       },
     });
@@ -262,7 +253,7 @@ async function init() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { witnessPayload };
+  module.exports = { recordPayload };
 } else {
   document.addEventListener("DOMContentLoaded", init);
 }

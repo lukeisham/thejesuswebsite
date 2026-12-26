@@ -306,7 +306,7 @@ export async function getSiteBySlug(slug) {
   return request(`/sites/${encodeURIComponent(slug)}`);
 }
 
-// ─── Witnesses ───────────────────────────────────────────────────────────────
+// ─── Witnesses, apologetics and world events ─────────────────────────────────
 
 /**
  * @param {string} slug
@@ -315,6 +315,24 @@ export async function getSiteBySlug(slug) {
 export async function getWitnessBySlug(slug) {
   if (!slug) return { data: null, error: "Slug is required" };
   return request(`/witnesses/${encodeURIComponent(slug)}`);
+}
+
+/**
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getApologeticBySlug(slug) {
+  if (!slug) return { data: null, error: "Slug is required" };
+  return request(`/apologetics/${encodeURIComponent(slug)}`);
+}
+
+/**
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getWorldEventBySlug(slug) {
+  if (!slug) return { data: null, error: "Slug is required" };
+  return request(`/world-events/${encodeURIComponent(slug)}`);
 }
 
 // ─── Blog & News ──────────────────────────────────────────────────────────────

@@ -58,6 +58,8 @@ const BODY_SOURCES = [
   { type: "blog-posts", table: "blog_posts", fields: ["blog_content"] },
   { type: "historiography", table: "historiography", fields: ["essay_content"] },
   { type: "witnesses", table: "witnesses", fields: ["description"] },
+  { type: "apologetics", table: "apologetics", fields: ["description"] },
+  { type: "world-events", table: "world_events", fields: ["description"] },
 ];
 
 const THUMBNAIL_FIELDS = new Set([

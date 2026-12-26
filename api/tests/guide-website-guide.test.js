@@ -132,13 +132,20 @@ describe("cross-app behaviour rows", () => {
 // ── Exposes ──────────────────────────────────────────────────────────────────
 
 /** Each "METHOD /path" that api/server.js mounts from a router file with an owner. */
+// The record types register their routes through one factory, so a route file
+// that calls it has the factory's routes under its own mount.
+function routeSource(file) {
+  const text = stripComments(read(file));
+  return text.includes('require("./record-router")') ? stripComments(read("api/routes/record-router.js")) : text;
+}
+
 function mountedRoutes() {
   const server = stripComments(read("api/server.js"));
   return tracked("api/routes").filter(ownerOf).flatMap((file) => {
     const name = path.basename(file, ".js");
     const mount = server.match(new RegExp(`app\\.use\\(\\s*["'](/[^"']*)["'][^;]*routes/${name}["']`))?.[1];
     if (!mount) return [];
-    return [...stripComments(read(file)).matchAll(/router\.(get|post|put|patch|delete)\(\s*["']([^"']*)["']/g)].map(
+    return [...routeSource(file).matchAll(/router\.(get|post|put|patch|delete)\(\s*["']([^"']*)["']/g)].map(
       (r) => `${r[1].toUpperCase()} ${(mount + r[2]).replace(/\/$/, "")}`,
     );
   });

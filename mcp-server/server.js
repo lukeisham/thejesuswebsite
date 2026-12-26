@@ -38,6 +38,8 @@ const toolModules = [
   await import("./tools/getBlogPostBySlug.js"),
   await import("./tools/getNewsArticleBySlug.js"),
   await import("./tools/getWitnessBySlug.js"),
+  await import("./tools/getApologeticBySlug.js"),
+  await import("./tools/getWorldEventBySlug.js"),
   await import("./tools/getTimelineEvents.js"),
   await import("./tools/getMapData.js"),
   await import("./tools/getCollections.js"),

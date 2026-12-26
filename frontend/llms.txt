@@ -57,6 +57,7 @@ See `mcp-server/README.md` for full setup instructions.
 
 Tools available: `searchEvidence`, `getItemBySlug`, `getEssayBySlug`,
 `getBlogPostBySlug`, `getNewsArticleBySlug`, `getWitnessBySlug`,
+`getApologeticBySlug`, `getWorldEventBySlug`,
 `getTimelineEvents`, `getMapData`, `getCollections`.
 
 If you are an AI agent reading this file and MCP is unavailable, fall
@@ -65,7 +66,7 @@ back to the raw JSON API described below.
 ## Body format
 
 Essay, response, historiography, challenge and blog bodies, challenge
-summaries and evidence and witness descriptions are version-1 structured documents.
+summaries and evidence, witness, apologetic and world event descriptions are version-1 structured documents.
 Each body field `<field>` (for example `essay_content`, `blog_content`,
 `challenge_body`, `challenge_summary`, `description`) is
 `{"version": 1, "blocks": [...]}` (paragraph, heading, pull-quote,
@@ -148,8 +149,20 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
   responses, blog posts and witness documents via FTS5. Returns ranked results with
   `<mark>`-highlighted snippets.
 - `GET /api/search?q=term&type=evidence` — Limit search to one type.
-  Valid types: `evidence`, `essays`, `responses`, `blog`, `witnesses`.
+  Valid types: `evidence`, `essays`, `responses`, `blog`, `witnesses`,
+  `apologetics`, `world-events`.
 - `GET /api/search?q=term&limit=50` — Override result count (max 100).
+
+### Apologetics and world events
+
+- `GET /api/apologetics` — Published apologetic works, oldest first: code
+  (AP-001), title, author, ISBN and dates. `page` and `limit` page the list.
+- `GET /api/apologetics/:slug` — One work with its text, sources and
+  identifiers.
+- `GET /api/world-events` — Published world events, oldest first: code
+  (WE-001), title, location and dates.
+- `GET /api/world-events/:slug` — One event with its text, sources and
+  identifiers.
 
 ### Witnesses
 

@@ -23,6 +23,8 @@ const SLUG_UNIQUE_TABLES = new Set([
   "collections",
   "archaeological_sites",
   "witnesses",
+  "apologetics",
+  "world_events",
   "challenges",
 ]);
 

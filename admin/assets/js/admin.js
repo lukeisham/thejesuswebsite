@@ -268,7 +268,7 @@ Admin.slugify = function (text) {
  * @param {string} type  one of: evidence, essays, responses, historiography,
  *                       blog-posts, news-articles, wikipedia, popular-challenges,
  *                       academic-challenges, collections, identifiers,
- *                       resources, sites, witnesses
+ *                       resources, sites, witnesses, apologetics, world-events
  * @param {number|string} id
  * @returns {Promise<any>}
  */

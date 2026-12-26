@@ -297,10 +297,10 @@ describe("collection: witnesses", () => {
     const ids = [["IW-001", "a", "A", 1], ["IW-002", "b", "B", 1], ["IW-003", "c", "C", 0]].map((row) =>
       Number(insert.run(...row).lastInsertRowid),
     );
-    ids.forEach((id, i) => collectionModel.addWitness(collection.id, id, i));
-    collectionModel.reorderWitnesses(collection.id, [{ witness_id: ids[0], sort_order: 5 }]);
+    ids.forEach((id, i) => collectionModel.addRecord("witnesses", collection.id, id, i));
+    collectionModel.reorderRecords("witnesses", collection.id, [{ witness_id: ids[0], sort_order: 5 }]);
     assert.deepEqual(collectionModel.getById(collection.id).witnesses.map((w) => w.title), ["B", "C", "A"]);
     assert.deepEqual(collectionModel.getBySlug("w").witnesses.map((w) => w.title), ["B", "A"]);
-    assert.equal(collectionModel.removeWitness(collection.id, ids[1]), true);
+    assert.equal(collectionModel.removeRecord("witnesses", collection.id, ids[1]), true);
   });
 });

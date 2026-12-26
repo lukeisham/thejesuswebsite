@@ -57,7 +57,7 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
 const RESERVED_SLUGS = ["index", "[slug]"];
 
 // The list page that holds each kind of witness, as LISTS in
-// frontend/assets/js/witness-detail.js draws it in the trail.
+// frontend/assets/js/record-detail.js draws it in the trail.
 const WITNESS_LISTS = {
   internal: { name: "Internal Witnesses", path: "/resources/internal-witnesses.html" },
   external: { name: "External Witnesses", path: "/resources/external-witnesses.html" },
@@ -119,6 +119,46 @@ const CONTENT_PAGES = {
     breadcrumbTrail: (row) => [
       { name: "Resources", path: "/resources/" },
       WITNESS_LISTS[row.witness_type],
+    ],
+    dateColumn: null,
+    bodyFields: [{ field: "description", plainColumn: "description_plain" }],
+  },
+  apologetics: {
+    type: "apologetics",
+    reservedSlugs: RESERVED_SLUGS,
+    templatePath: path.join(FRONTEND_DIR, "resources", "apologetics", "[slug].html"),
+    outputDir: path.join(FRONTEND_DIR, "resources", "apologetics"),
+    urlPattern: "/resources/apologetics/",
+    table: "apologetics",
+    slugColumn: "slug",
+    titleColumn: "title",
+    descriptionColumn: "description_plain",
+    imageColumn: "image",
+    sectionLabel: "Apologetics",
+    jsonLdType: "CreativeWork",
+    breadcrumbTrail: [
+      { name: "Resources", path: "/resources/" },
+      { name: "Apologetics", path: "/resources/apologetics.html" },
+    ],
+    dateColumn: null,
+    bodyFields: [{ field: "description", plainColumn: "description_plain" }],
+  },
+  "world-events": {
+    type: "world-events",
+    reservedSlugs: RESERVED_SLUGS,
+    templatePath: path.join(FRONTEND_DIR, "resources", "world-events", "[slug].html"),
+    outputDir: path.join(FRONTEND_DIR, "resources", "world-events"),
+    urlPattern: "/resources/world-events/",
+    table: "world_events",
+    slugColumn: "slug",
+    titleColumn: "title",
+    descriptionColumn: "description_plain",
+    imageColumn: "image",
+    sectionLabel: "World Events",
+    jsonLdType: "CreativeWork",
+    breadcrumbTrail: [
+      { name: "Resources", path: "/resources/" },
+      { name: "World Events", path: "/resources/world-events.html" },
     ],
     dateColumn: null,
     bodyFields: [{ field: "description", plainColumn: "description_plain" }],

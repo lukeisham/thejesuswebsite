@@ -265,17 +265,19 @@
         });
         tdActions.appendChild(evidenceBtn);
 
-        var witnessBtn = document.createElement('button');
-        witnessBtn.type = 'button';
-        witnessBtn.className = 'admin-btn admin-btn--sm admin-btn--secondary';
-        witnessBtn.textContent = 'Witnesses';
-        witnessBtn.addEventListener('click', function () {
-          openEvidenceModal(c, async function () {
-            await loadCollections();
-            renderAll();
-          }, 'witnesses');
+        [['witnesses', 'Witnesses'], ['apologetics', 'Apologetics'], ['world-events', 'World Events']].forEach(function (kind) {
+          var recordBtn = document.createElement('button');
+          recordBtn.type = 'button';
+          recordBtn.className = 'admin-btn admin-btn--sm admin-btn--secondary';
+          recordBtn.textContent = kind[1];
+          recordBtn.addEventListener('click', function () {
+            openEvidenceModal(c, async function () {
+              await loadCollections();
+              renderAll();
+            }, kind[0]);
+          });
+          tdActions.appendChild(recordBtn);
         });
-        tdActions.appendChild(witnessBtn);
 
         var pubBtn = document.createElement('button');
         pubBtn.type = 'button';

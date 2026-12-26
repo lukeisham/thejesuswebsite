@@ -52,6 +52,16 @@
     "sources": "Sources",
   };
 
+  // Lists drawn from their own records (DERIVED_LIST_KEYS of
+  // api/models/resource.model.js), with the admin folder that edits each.
+  const WITNESS_LIST = { folder: "witnesses", noun: "witness", shown: "witnesses" };
+  const RECORD_LISTS = {
+    "internal-witnesses": WITNESS_LIST,
+    "external-witnesses": WITNESS_LIST,
+    "apologetics": { folder: "apologetics", noun: "apologetic", shown: "apologetic records" },
+    "world-events": { folder: "world-events", noun: "world event", shown: "world events" },
+  };
+
   const currentListKey = document.body.dataset.resourceCategory || null;
   let resources = [];
   let isDirty = false;
@@ -584,7 +594,7 @@
       let optionsHtml = '<option value="">Move to\u2026</option>';
       VALID_LIST_KEYS.forEach(function (k) {
         // The API refuses a move into a list that is made from records.
-        if (k === currentListKey || k === "places" || k === "sites" || k.endsWith("-witnesses")) return;
+        if (k === currentListKey || k === "places" || k === "sites" || k in RECORD_LISTS) return;
         optionsHtml += '<option value="' + k + '">' + (CATEGORY_LABELS[k] || k) + "</option>";
       });
       optionsHtml += '<option value="__pen__">Holding pen</option>';
@@ -704,11 +714,12 @@
       main.append("This list shows the published archaeological sites. ", link);
       return;
     }
-    if (currentListKey.endsWith("-witnesses")) {
+    const records = RECORD_LISTS[currentListKey];
+    if (records) {
       const link = document.createElement("a");
-      link.href = "../witnesses/index.html";
-      link.textContent = "Edit the witness records";
-      main.append("This list shows the published witnesses. ", link);
+      link.href = `../${records.folder}/index.html`;
+      link.textContent = `Edit the ${records.noun} records`;
+      main.append(`This list shows the published ${records.shown}. `, link);
       return;
     }
     if (currentListKey === "places") {

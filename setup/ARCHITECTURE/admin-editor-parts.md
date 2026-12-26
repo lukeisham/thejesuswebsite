@@ -10,8 +10,8 @@ None.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `AdminEditorUtils`, `AdminEditorUtils.parseIdList`, `AdminEditorUtils.validate`, `AdminEditorUtils.wireAutoSlug`, `AdminEditorUtils.mountFigureCaptionsPanel`, `AdminEditorUtils.mountMlaPanel` (takes the Sources panel as `opts.sourcesPanel`, required) | `global` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts, Wikipedia list, Witnesses, Archaeological sites |
-| `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminFigureShortcodes` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts, Pictures, Witnesses |
+| `AdminEditorUtils`, `AdminEditorUtils.parseIdList`, `AdminEditorUtils.validate`, `AdminEditorUtils.wireAutoSlug`, `AdminEditorUtils.mountFigureCaptionsPanel`, `AdminEditorUtils.mountMlaPanel` (takes the Sources panel as `opts.sourcesPanel`, required) | `global` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts, Wikipedia list, Document records, Archaeological sites |
+| `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFigureCaptions`, `AdminFootnotesPanel`, `AdminFigureShortcodes` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts, Pictures, Document records |
 | `UpdateRecord` | `global` | Arbor, Timeline, Admin editor parts |
 | `mountAiUses` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 | `AdminRichTextEditor`, `AdminRichTextEditor.mount`, `AdminRichTextTable`, `AdminRichTextPaste`, `AdminEditorUtils.mountRichTextEditor`, `AdminFormBuilder.addRichTextField` | `global` | Debate and historiography records, Essay records, Evidence records, News and blog records, Admin editor parts, Pictures |
