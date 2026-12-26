@@ -423,12 +423,12 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
   });
 }
 
-describe(`${GUIDE} row 17: the footer names the publisher in visible text`, () => {
+describe(`${GUIDE} row 17: the footer names the publisher in hidden text`, () => {
   const { execFileSync } = require("node:child_process");
   const path = require("node:path");
   const root = path.join(__dirname, "../..");
   const name = read(GENERATOR).match(/const PUBLISHER = \{[\s\S]*?\bname: "([^"]+)"/)?.[1];
-  const line = new RegExp(`class="footer__left">(?:(?!</p>)[\\s\\S])*?Published by <a href="/about\\.html">${name}</a>\\.\\s*</p>`);
+  const line = new RegExp(`class="footer__left">(?:(?!</p>)[\\s\\S])*?<span class="sr-only">Published by <a href="/about\\.html" tabindex="-1">${name}</a>\\.</span>\\s*</p>`);
   const unnamed = (pages) => pages.filter(([, text]) => text.includes("footer__left") && !line.test(text)).map(([file]) => file);
 
   const pages = execFileSync("git", ["ls-files", "frontend/*.html"], { cwd: root, encoding: "utf8" })
@@ -443,9 +443,9 @@ describe(`${GUIDE} row 17: the footer names the publisher in visible text`, () =
   });
 
   test("a footer with no line, or another name, is reported", () => {
-    const good = `<div class="footer__left"><p>Published by <a href="/about.html">${name}</a>.</p></div>`;
+    const good = `<div class="footer__left"><p><span class="sr-only">Published by <a href="/about.html" tabindex="-1">${name}</a>.</span></p></div>`;
     assert.deepEqual(unnamed([["good", good]]), []);
-    assert.deepEqual(unnamed([["bare", '<div class="footer__left"><p></p></div>'], ["other", good.replace(name, "Someone")]]), ["bare", "other"]);
+    assert.deepEqual(unnamed([["bare", '<div class="footer__left"><p></p></div>'], ["other", good.replace(name, "Someone")], ["shown", good.replace(' class="sr-only"', "")]]), ["bare", "other", "shown"]);
   });
 });
 
