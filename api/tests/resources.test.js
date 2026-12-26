@@ -178,17 +178,39 @@ describe("resource model: holding pen", () => {
   });
 
   test("getAllPublishedByListKey excludes parked items from the count", () => {
-    seedResource({ resource_title: "A", list_key: "sources", published_draft: 1 });
+    seedResource({ resource_title: "A", list_key: "objects", published_draft: 1 });
     seedResource({
       resource_title: "B",
-      list_key: "sources",
+      list_key: "objects",
       published_draft: 1,
       in_holding_pen: 1,
     });
 
     const grouped = resourceModel.getAllPublishedByListKey();
-    const row = grouped.find((g) => g.list_key === "sources");
+    const row = grouped.find((g) => g.list_key === "objects");
     assert.equal(row.count, 1);
+  });
+
+  test("the Sources list is the cited sources of published records, in MLA order", () => {
+    const source = (column, value, author) =>
+      db.prepare(`INSERT INTO mla_sources (${column}, mla_book_author) VALUES (?, ?)`).run(value, author).lastInsertRowid;
+    const evidence = (slug, published) =>
+      db.prepare("INSERT INTO evidence (title, slug, published_draft) VALUES (?, ?, ?)").run(slug, slug, published).lastInsertRowid;
+    const cite = db.prepare("INSERT INTO evidence_mla_sources (evidence_id, mla_source_id) VALUES (?, ?)");
+    const shown = evidence("shown", 1);
+    const draft = evidence("draft", 0);
+    const byAuthor = source("mla_book_title", "Zebra Book", "Young, Ann");
+    const byTitle = source("mla_book_title", "The Atlas", null);
+    cite.run(shown, byAuthor);
+    cite.run(shown, byTitle);
+    cite.run(evidence("also-shown", 1), byTitle);
+    cite.run(draft, source("mla_book_title", "Draft Only", null));
+    source("mla_book_title", "Never Cited", null);
+
+    const rows = resourceModel.getByListKey("sources");
+    assert.deepEqual(rows.map((row) => row.resource_title), ["The Atlas", "Zebra Book"]);
+    assert.equal(rows[1].author, "Young, Ann");
+    assert.throws(() => seedResource({ list_key: "sources" }), (err) => err.code === "E-INPUT-035");
   });
 
   test("create() rejects an invalid list_key", () => {

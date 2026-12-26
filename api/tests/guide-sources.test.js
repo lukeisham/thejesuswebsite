@@ -86,14 +86,14 @@ function panelCoversColumns(panelText, modelText) {
 /** Row 6: the model takes no state, and counts each table of the schema that links a source. */
 function rowSixHolds(modelText, schemaText) {
   const tables = [...schemaText.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+_mla_sources)\b/g)].map((m) => m[1]).sort();
-  const counted = [...(modelText.match(/const CITATION_TABLES = \[([\s\S]*?)\];/)?.[1] ?? "").matchAll(/'(\w+)'/g)].map((m) => m[1]).sort();
+  const counted = [...(modelText.match(/const CITATIONS = \[([\s\S]*?)\n\];/)?.[1] ?? "").matchAll(/\['(\w+_mla_sources)'/g)].map((m) => m[1]).sort();
   const writable = modelText.match(/const WRITABLE_COLUMNS = \[([\s\S]*?)\];/)?.[1] ?? "";
   return tables.length > 0 && tables.join() === counted.join() && !writable.includes("published_draft");
 }
 
 describe(`${GUIDE} cross-module behaviour`, () => {
   test(`row 6: ${MODEL} counts every citation table and takes no state`, () => {
-    assert.ok(rowSixHolds(read(MODEL), read(SCHEMA)), `CITATION_TABLES in ${MODEL} misses a table of ${SCHEMA}, or the model writes published_draft. Rule: ${GUIDE}, row 6.`);
+    assert.ok(rowSixHolds(read(MODEL), read(SCHEMA)), `CITATIONS in ${MODEL} misses a table of ${SCHEMA}, or the model writes published_draft. Rule: ${GUIDE}, row 6.`);
   });
 
   test(`row 4: ${PANEL} has a field for each citation column of ${MODEL}`, () => {

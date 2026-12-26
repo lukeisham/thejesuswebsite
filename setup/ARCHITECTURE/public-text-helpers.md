@@ -19,7 +19,7 @@ Readers see stored writing as clear pages, with its sources and Bible references
 | `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages, Witnesses, Archaeological sites |
 | `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
 | `renderFootnoteSection` | `export` | News and blog pages, Evidence and challenge pages, Witnesses |
-| `formatMlaCitation` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Witnesses |
+| `formatMlaCitation` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Witnesses |
 | `renderCreatedEditedLine` | `export` | About and resources pages, Collections, Essay and response pages, News and blog pages, Witnesses |
 | `formatDateShort` | `export` | News and blog pages |
 | `renderExcerpt` | `export` | Collections, Evidence and challenge pages, News and blog pages |

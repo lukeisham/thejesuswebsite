@@ -8,7 +8,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | :-- | :-- | :-- |
 | The `created` and `edited` dates in `about-dates.json` | `snapshot` | Public page shell |
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
-| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse`, `secondary_verse` and `gospel_category`, and the witness lists' `witness_code`, `author` and `date_from` | `service` | Public data access |
+| Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse`, `secondary_verse` and `gospel_category`, and the witness lists' `witness_code`, `author` and `date_from`, and the Sources list's MLA citation fields | `service` | Public data access |
 | Scrolling to `scroll-sentinel`, the `retry-load` button, the sentence search of each list and the Places filters | `user action` | Visitor |
 
 ## 2. Exposes
@@ -31,6 +31,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `setSEO` | `export` | Site chrome scripts |
 | `renderCreatedEditedLine` | `export` | Public text helpers |
 | `esvPassageUrl`, `BOOK_FORMS` | `export` | Public text helpers |
+| `formatMlaCitation` | `export` | Public text helpers |
 | `textValue`, `createLink`, `mapCell`, `pleiadesCell`, `recordMapKeys`, `startPlaceTable` | `export` | Map labels |
 | `https://pleiades.stoa.org` | `service` | Outside (the Pleiades gazetteer) |
 
@@ -50,3 +51,4 @@ Guide test: `api/tests/guide-about-and-resources-pages.test.js` covers rows 1 to
 | 8 | A row of the two witness lists shows its code above the title, and a thumbnail that opens the witness page. These two lists are in date order | Resource records, Witnesses | A witness is shown with no code, or a picture with no route to its credit |
 | 9 | The Sermons & Sayings search splits its rows by the `gospel_category` of the linked record, `sermons`, `aphorisms` or `discourses`, and takes the book from either verse. A row with no record shows only when no kind and no book is chosen. `resources.js` mounts it on the `sermons-and-sayings` list only | Resource records, Evidence records, Database | A sermon, aphorism or discourse is missing from its own search |
 | 10 | Each list that `resources.js` renders has a sentence search above it, also while the list is empty. A list with no sentence of its own takes its noun from `LIST_NOUNS` in `list-search.js`, which offers a word box, and a book, century or author only where the rows hold one | Resource records, Witnesses | A list page has no search, or offers a choice that matches nothing |
+| 11 | The `sources` page shows each row as an MLA citation from `formatMlaCitation`, with no rank number, in the order the API sends. A row that gives no citation is neither shown nor counted | Resource records, Public text helpers | The works-cited list shows blank or numbered entries |

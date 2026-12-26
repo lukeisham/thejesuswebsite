@@ -7,6 +7,7 @@
 // VALID_LIST_KEYS.
 
 const db = require('../config');
+const mlaSourceModel = require('./mla-source.model');
 const { MAX_PAGE_LIMIT, pickWritable, runUpdate, cachedStatement } = require('./model-helpers');
 const ERRORS = require('../lib/error-codes');
 const { versePosition } = require('../lib/verse-order');
@@ -84,7 +85,7 @@ const PEOPLE_GROUP =
 // those records that drifts from them, so new and newly published manual rows
 // are refused. Manual rows already stored stay readable to the admin, and the
 // keys stay valid so they parse.
-const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites', 'internal-witnesses', 'external-witnesses'];
+const DERIVED_LIST_KEYS = ['manuscripts', 'places', 'sites', 'sources', 'internal-witnesses', 'external-witnesses'];
 
 // The Places list: published place records, with the maps of their pins. The
 // WHERE clause matches idx_evidence_places_published in database/schema.sql, so
@@ -151,8 +152,8 @@ const WITNESS_RECORDS_SQL = `
 /**
  * Get all resources for a specific list. Lists of stored rows are in Bible
  * order of each record's primary verse (inBibleOrder). The Places and Sites
- * lists are published records, sorted by name, and the witness lists are
- * published witnesses, sorted by date.
+ * lists are published records, sorted by name, the witness lists are published
+ * witnesses, sorted by date, and the Sources list is the cited sources.
  * Parked items are excluded — list_key alone is not proof of membership.
  *
  * When `page` and `limit` are provided, returns a paginated response:
@@ -163,6 +164,7 @@ function getByListKey(listKey, filters = {}) {
     if (!VALID_LIST_KEYS.includes(listKey)) return [];
 
     if (listKey === 'places') return getPlaces(filters);
+    if (listKey === 'sources') return paginateRecordRows(citedSourceRows(), filters);
     if (listKey === 'sites') return paginateRecordRows(cachedStatement(db, SITE_RECORDS_SQL).all(), filters);
 
     if (Object.hasOwn(WITNESS_LIST_TYPES, listKey)) {
@@ -208,6 +210,24 @@ function inBibleOrder(rows) {
     // Two rows with no verse give NaN here, which `||` turns into "equal".
     return sections.flatMap((section) =>
         section.toSorted((a, b) => versePosition(a.primary_verse) - versePosition(b.primary_verse) || 0));
+}
+
+// The Sources list: an MLA works-cited list, so it is in order of author, or of
+// title where there is no author, and a leading article does not count.
+// frontend/assets/js/resources.js formats the mla_ fields of each row, and
+// list-search.js searches resource_title and author.
+function citedSourceRows() {
+    const sortKey = (row) => (row.author || row.resource_title).replace(/^(a|an|the) /i, '');
+    return mlaSourceModel
+        .getCited()
+        .map((source) => ({
+            ...source,
+            list_key: 'sources',
+            item_type: 'item',
+            resource_title: source.mla_journal_article_title || source.mla_book_title || source.mla_website_title || '',
+            author: source.mla_journal_article_author || source.mla_book_author || source.mla_website_author || '',
+        }))
+        .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 }
 
 function getPlaces(filters = {}) {
@@ -293,7 +313,7 @@ function getAllPublishedByListKey() {
             GROUP_CONCAT(id) AS resource_ids
         FROM resources
         WHERE published_draft = 1 AND in_holding_pen = 0 AND item_type = 'item'
-          AND list_key NOT IN ('manuscripts', 'places', 'sites', 'internal-witnesses', 'external-witnesses')
+          AND list_key NOT IN ('manuscripts', 'places', 'sites', 'sources', 'internal-witnesses', 'external-witnesses')
         GROUP BY list_key
         ORDER BY list_key
     `;
@@ -409,10 +429,10 @@ function setEvidenceLists(evidence, listKeys) {
 
     const drop = db.prepare('DELETE FROM resources WHERE evidence_id = ? AND list_key = ?');
     for (const listKey of current) {
-        // The Sites and witness lists are made from their own records, so a row
+        // The Sites, Sources and witness lists are made from other records, so a row
         // linked to one is not shown. It is never dropped here, which would
         // delete stored data.
-        if (listKey !== 'sites' && !Object.hasOwn(WITNESS_LIST_TYPES, listKey) && !wanted.has(listKey))
+        if (listKey !== 'sites' && listKey !== 'sources' && !Object.hasOwn(WITNESS_LIST_TYPES, listKey) && !wanted.has(listKey))
             drop.run(evidence.id, listKey);
     }
 

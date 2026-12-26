@@ -32,16 +32,18 @@ const WRITABLE_COLUMNS = [
   'mla_journal_page_reference',
 ];
 
-// Each table that links a record to a source. countCitations() must name every
-// *_mla_sources table of database/schema.sql (api/tests/guide-sources.test.js).
-const CITATION_TABLES = [
-  'evidence_mla_sources',
-  'challenge_mla_sources',
-  'response_mla_sources',
-  'context_essay_mla_sources',
-  'blog_post_mla_sources',
-  'historiography_mla_sources',
-  'witness_mla_sources',
+// Each table that links a record to a source, with its record table and the
+// column that names the record. countCitations() and getCited() read this list,
+// so it must name every *_mla_sources table of database/schema.sql
+// (api/tests/guide-sources.test.js).
+const CITATIONS = [
+  ['evidence_mla_sources', 'evidence', 'evidence_id'],
+  ['challenge_mla_sources', 'challenges', 'challenge_id'],
+  ['response_mla_sources', 'responses', 'response_id'],
+  ['context_essay_mla_sources', 'context_essays', 'context_essay_id'],
+  ['blog_post_mla_sources', 'blog_posts', 'blog_post_id'],
+  ['historiography_mla_sources', 'historiography', 'historiography_id'],
+  ['witness_mla_sources', 'witnesses', 'witness_id'],
 ];
 
 /**
@@ -74,6 +76,22 @@ function hasCitationContent(data) {
  */
 function getAll() {
   return db.prepare('SELECT ' + ALL_COLUMNS + ' FROM mla_sources ORDER BY id DESC').all();
+}
+
+/**
+ * The sources that at least one published record cites, each once. The public
+ * Sources list (models/resource.model.js) is made from these, so a source cited
+ * only by drafts must stay out (API-5).
+ *
+ * @returns {object[]}
+ */
+function getCited() {
+  // Table and column names come from the constant above, never from input (SQL-4).
+  const cited = CITATIONS.map(
+    ([links, records, key]) =>
+      `SELECT l.mla_source_id FROM ${links} l JOIN ${records} r ON r.id = l.${key} WHERE r.published_draft = 1`,
+  );
+  return db.prepare(`SELECT ${ALL_COLUMNS} FROM mla_sources WHERE id IN (${cited.join(' UNION ')}) ORDER BY id`).all();
 }
 
 /**
@@ -122,7 +140,7 @@ function update(id, data) {
  */
 function countCitations(id) {
   // Table names come from the constant above, never from input (SQL-4).
-  const counts = CITATION_TABLES.map((table) => `(SELECT COUNT(*) FROM ${table} WHERE mla_source_id = @id)`);
+  const counts = CITATIONS.map(([table]) => `(SELECT COUNT(*) FROM ${table} WHERE mla_source_id = @id)`);
   return db.prepare(`SELECT ${counts.join(' + ')} AS total`).get({ id }).total;
 }
 
@@ -134,4 +152,4 @@ function remove(id) {
   return result.changes > 0;
 }
 
-module.exports = { getAll, getById, create, update, remove, findWrongTypeField, hasCitationContent, countCitations };
+module.exports = { getAll, getCited, getById, create, update, remove, findWrongTypeField, hasCitationContent, countCitations };

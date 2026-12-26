@@ -96,6 +96,14 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* A works-cited entry: the hanging indent of MLA, and long addresses wrap. */
+.resource-citation {
+  display: block;
+  padding-inline-start: var(--space-xl);
+  text-indent: calc(-1 * var(--space-xl));
+  overflow-wrap: anywhere;
+}
+
 .resource-ordinal {
   font-size: 2rem;
   font-weight: var(--font-weight-light);

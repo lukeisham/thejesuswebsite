@@ -12,7 +12,7 @@
 
 // The list_key CHECK in database/schema.sql, less the lists that
 // api/models/resource.model.js derives (DERIVED_LIST_KEYS): manuscripts, places,
-// sites and the two witness lists. No record is added to those by hand.
+// sites, sources and the two witness lists. No record is added to those by hand.
 const LIST_LABELS = {
   "sermons-and-sayings": "Sermons & Sayings",
   "parables": "Parables",
@@ -25,7 +25,6 @@ const LIST_LABELS = {
   "miracles": "Miracles",
   "events": "Events",
   "apologetics": "Apologetics",
-  "sources": "Sources",
 };
 
 // The keys of api/lib/people-groups.js, which builds the People list headings.

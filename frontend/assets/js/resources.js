@@ -21,6 +21,7 @@ import { createPeopleSearch } from "./people-search.js";
 import { createParablesSearch } from "./parables-search.js";
 import { createSermonsSearch } from "./sermons-search.js";
 import { createListSearch, LIST_NOUNS } from "./list-search.js";
+import { formatMlaCitation } from "./utils/mla.js";
 
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
@@ -223,6 +224,8 @@ async function loadResources(key) {
   }
 
   allRows = Array.isArray(data) ? data : [];
+  // A source with no title gives no citation, so it must not be counted or drawn.
+  if (key === "sources") allRows = allRows.filter((row) => formatMlaCitation(row));
 
   if (SEARCHES[key]) {
     $list?.before(SEARCHES[key].create(allRows, showRows));
@@ -381,7 +384,18 @@ export function resourceVerseHTML(item, listKey) {
   return String(html`${primary}${secondary}`);
 }
 
+// A works-cited entry has no rank number. formatMlaCitation escapes each field.
+function buildCitationItem(source) {
+  const li = document.createElement("li");
+  li.className = "resource-item resource-citation";
+  li.id = `mla-${source.id}`;
+  li.innerHTML = formatMlaCitation(source);
+  return li;
+}
+
 function buildResourceItem(item, ordinal) {
+  if (activeKey === "sources") return buildCitationItem(item);
+
   // A stored javascript: address would run when clicked, so the title links
   // only through safeHref(); an empty result leaves the title as plain text.
   const href = safeHref(item.resource_url);
@@ -429,8 +443,11 @@ function setPageTitle(key) {
 
   setSEO({
     title: `${label} — Resources — The Jesus Website`,
-    // Witness lists are in date order, not ranked.
-    description: `Browse the curated, ${key.endsWith("-witnesses") ? "dated" : "ranked"} list of ${label.toLowerCase()} resources.`,
+    // Witness lists are in date order, and Sources is a citation list; neither is ranked.
+    description:
+      key === "sources"
+        ? "An MLA list of every source cited on The Jesus Website."
+        : `Browse the curated, ${key.endsWith("-witnesses") ? "dated" : "ranked"} list of ${label.toLowerCase()} resources.`,
   });
 }
 
