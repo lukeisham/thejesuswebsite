@@ -10,7 +10,7 @@ import { getSiteBySlug } from "./api.js";
 import { getSegment } from "./utils/router.js";
 import { safeHref } from "./utils/safe-url.js";
 import { renderCredit } from "./utils/picture-credit.js";
-import { getIdentifierLabel } from "./utils/rich-text.js";
+import { getIdentifierLabel, identifierHref, registryHref } from "./utils/rich-text.js";
 import { showToast } from "./utils/toasts.js";
 import { FIND_LABELS, SITE_PERIOD_LABELS, SITE_REGISTERS } from "./sites.js";
 
@@ -36,15 +36,18 @@ export function siteFacts(site) {
   add("Excavators", plain(site.excavators));
   add("Main finds", plain(site.main_finds));
   const identifiers = site.identifiers ?? [];
-  const link = (text, identifier) => ({ text, href: safeHref(identifier.external_url) || null });
+  const link = (text, identifier) => ({ text, href: identifierHref(identifier) || null });
   // A title hides the number in getIdentifierLabel, so each register has its own line.
   // The registered name shows when a number covers a wider area than the site.
   for (const [label, key] of SITE_REGISTERS) {
     add(`${label} number`, ...identifiers.filter((i) => i[key]).map((i) =>
-      link(key === "iaa_number" && i.iaa_location ? `${i[key]} (${i.iaa_location})` : i[key], i)));
+      ({
+        text: key === "iaa_number" && i.iaa_location ? `${i[key]} (${i.iaa_location})` : i[key],
+        href: safeHref(i.external_url) || registryHref(key, i[key]) || null,
+      })));
   }
   if (site.pleiades_number) {
-    add("Pleiades", { text: site.pleiades_number, href: `https://pleiades.stoa.org/places/${encodeURIComponent(site.pleiades_number)}` });
+    add("Pleiades", { text: site.pleiades_number, href: registryHref("pleiades_number", site.pleiades_number) || null });
   }
   add("Identifiers", ...identifiers
     .filter((i) => !SITE_REGISTERS.some(([, key]) => i[key] && getIdentifierLabel(i) === i[key]))
@@ -76,6 +79,8 @@ function factNodes({ label, items }) {
   return [term, ...items.map(({ text, href }) => {
     const value = document.createElement("dd");
     const node = href ? Object.assign(document.createElement("a"), { href }) : value;
+    // A placeholder address would otherwise replace this page with an empty one.
+    if (href === "about:blank") node.target = "_blank";
     node.textContent = text;
     if (node !== value) value.append(node);
     return value;

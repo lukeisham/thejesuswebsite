@@ -41,23 +41,27 @@ function firstIdentifier(rows, isbn) {
   return isbn ? { kind: "isbn", value: isbn } : null;
 }
 
-// Only Pleiades has one address per number; any other row links where it says.
-// The pages pass each href through safeHref().
+// The address typed on the row wins. A Pleiades number also gets its registry
+// page here, for readers of the API. The pages build every other registry
+// address from field and value with registryHref(), and pass href through safeHref().
 function addressOf(row, column) {
   const value = String(row[column]).trim();
-  if (column === "pleiades_number" && /^\d+$/.test(value)) return `https://pleiades.stoa.org/places/${value}`;
-  return row.external_url || null;
+  if (row.external_url) return row.external_url;
+  return column === "pleiades_number" && /^\d+$/.test(value) ? `https://pleiades.stoa.org/places/${value}` : null;
 }
 
 /**
  * @param {object[]} rows - Published linked `identifiers` rows.
  * @param {string|null} [isbn] - Shown when no row holds an ISBN.
- * @returns {Array<{text: string, href: string|null}>} For example "Pleiades 123".
+ * @returns {Array<{text: string, href: string|null, field: string, value: string}>} text is for example "Pleiades 123".
  */
 function identifierNumbers(rows, isbn) {
   const numbers = rows.flatMap((row) =>
-    kindsIn(row).map(({ column, label }) => ({ text: `${label} ${String(row[column]).trim()}`, href: addressOf(row, column) })));
-  if (isbn && !rows.some((row) => row.isbn)) numbers.unshift({ text: `ISBN ${isbn}`, href: null });
+    kindsIn(row).map(({ column, label }) => {
+      const value = String(row[column]).trim();
+      return { text: `${label} ${value}`, href: addressOf(row, column), field: column, value };
+    }));
+  if (isbn && !rows.some((row) => row.isbn)) numbers.unshift({ text: `ISBN ${isbn}`, href: null, field: "isbn", value: isbn });
   return numbers;
 }
 

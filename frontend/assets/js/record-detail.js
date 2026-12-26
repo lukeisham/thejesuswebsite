@@ -14,6 +14,7 @@ import { safeHref } from "./utils/safe-url.js";
 import {
   bodyFromRecord,
   hydrateRichTextVideos,
+  registryHref,
   renderRichText,
 } from "./utils/rich-text.js";
 import { renderFootnoteSection } from "./utils/footnotes.js";
@@ -65,7 +66,10 @@ export function recordFacts(record) {
   add("Reference", plain(record.reference));
   const source = safeHref(record.source_url);
   if (source) add("Text online", { text: new URL(source, "https://thejesuswebsite.org").hostname.replace(/^www\./, ""), href: source });
-  add("Unique identifier", ...(record.numbers ?? []).map(({ text, href }) => ({ text, href: safeHref(href) || null })));
+  add("Unique identifier", ...(record.numbers ?? []).map(({ text, href, field, value }) => ({
+    text,
+    href: safeHref(href) || registryHref(field, value) || null,
+  })));
   return facts;
 }
 
@@ -82,6 +86,8 @@ function factNodes({ label, items }) {
   return [term, ...items.map(({ text, href }) => {
     const value = document.createElement("dd");
     const node = href ? Object.assign(document.createElement("a"), { href }) : value;
+    // A placeholder address would otherwise replace this page with an empty one.
+    if (href === "about:blank") node.target = "_blank";
     node.textContent = text;
     if (node !== value) value.append(node);
     return value;

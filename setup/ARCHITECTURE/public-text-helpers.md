@@ -17,6 +17,9 @@ Readers see stored writing as clear pages, with its sources and Bible references
 | `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages |
 | `collectRichTextFootnotes` | `export` | Essay and response pages, Historiography pages |
 | `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages, Document records, Archaeological sites |
+| `identifierHref` | `export` | Evidence and challenge pages, Archaeological sites |
+| `registryHref` | `export` | Archaeological sites, Map labels, Document records, About and resources pages |
+| `showDoi` | `export` | Essay and response pages, Historiography pages |
 | `footnoteListHTML` | `export` | Essay and response pages, Historiography pages |
 | `renderFootnoteSection` | `export` | News and blog pages, Evidence and challenge pages, Document records |
 | `formatMlaCitation` | `export` | About and resources pages, Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Document records |
@@ -35,6 +38,13 @@ Readers see stored writing as clear pages, with its sources and Bible references
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `https://pleiades.stoa.org` | `service` | Outside (an identifier registry) |
+| `https://viaf.org` | `service` | Outside (an identifier registry) |
+| `https://orcid.org` | `service` | Outside (an identifier registry) |
+| `https://www.wikidata.org` | `service` | Outside (an identifier registry) |
+| `https://www.trismegistos.org` | `service` | Outside (an identifier registry) |
+| `https://search.worldcat.org` | `service` | Outside (an identifier registry) |
+| `https://doi.org` | `service` | Outside (an identifier registry) |
 | `escapeHTML`, `safeHref`, `html`, `raw` | `export` | Public DOM helpers |
 | `figureTagSize`, `figureCaptionHTML` | `export` | Public figures |
 | `https://www.esv.org` | `service` | Outside (ESV) |
@@ -51,3 +61,4 @@ Guide test: `api/tests/guide-public-text-helpers.test.js` covers rows 1 to 6 by 
 | 4 | Every body is a version 1 document: detail pages read the body and its plain-text shadow with `bodyFromRecord` and render the document direct through `renderRichText`, with no format marker and no format guessed from content. Atomic nodes resolve in every block kind. Excerpts and footnote lists read the plain-text shadow or the document, so no document JSON reaches a card or a notes list | Essay records, Evidence and challenge pages | A body is rendered through a second path that drops nodes, or JSON leaks into excerpts |
 | 5 | A body figure renders its `alt` as the alt text and its `caption` then `credit` in the caption through `figureCaptionHTML`; an absent or empty `alt` renders no alt text, and the caption never stands in for it. The field contract is the shared picture contract in the Pictures guide row 2 | Public figures, Pictures | A screen reader hears the caption instead of the description, or the credit line vanishes |
 | 6 | `renderRichText` links each common or technical name of the published manuscripts that its caller passes as `manuscripts` (the items of the public manuscripts list) where the name stands alone in a text run with no link mark. The link is same-tab to the entry anchor that `manuscriptEntryHref` also uses, and names link before verse references. `frontend/assets/js/evidence-detail.js` passes every published manuscript when it renders the evidence description | Evidence and challenge pages, Resource records | A manuscript named in a description stays plain text, or links somewhere other than its entry |
+| 7 | A number links to its registry only through `registryHref` in `frontend/assets/js/utils/rich-text.js`, which holds every registry address. An address the admin typed wins on an identifier. IAA, MEGA-Jordan and Chinese historical numbers link to `about:blank` until their record pages are known. Guide test: `api/tests/guide-public-text-helpers.test.js` | Archaeological sites, Evidence and challenge pages | A number links to a wrong record, or two pages send it to different places |

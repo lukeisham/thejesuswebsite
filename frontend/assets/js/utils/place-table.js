@@ -8,6 +8,7 @@
  */
 
 import { showToast } from "./toasts.js";
+import { registryHref } from "./rich-text.js";
 
 // The five map keys, in display order. api/models/resource.model.js holds the
 // same list; guide-map-labels.test.js checks both against api/lib/map-geo.js.
@@ -83,7 +84,7 @@ export function pleiadesCell(record) {
   const cell = document.createElement("td");
   const number = textValue(record.pleiades_number);
   if (/^\d+$/.test(number)) {
-    const link = createLink(number, `https://pleiades.stoa.org/places/${number}`);
+    const link = createLink(number, registryHref("pleiades_number", number));
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     cell.appendChild(link);

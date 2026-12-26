@@ -24,6 +24,7 @@ Each named place has one trusted record, so that every map and list agrees about
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `registryHref` | `export` | Public text helpers |
 | `db` | `export` | Configuration |
 | `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam` | `export` | Server core |
@@ -32,7 +33,6 @@ Each named place has one trusted record, so that every map and list agrees about
 | `showToast` | `global` | Admin components |
 | `showToast` | `export` | Public DOM helpers |
 | `getMapLabels` | `export` | Public data access |
-| `https://pleiades.stoa.org` | `service` | Outside (the Pleiades gazetteer) |
 
 ## 4. Cross-module behaviour
 

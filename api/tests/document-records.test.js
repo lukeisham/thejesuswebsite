@@ -92,7 +92,7 @@ test("the one identifier field saves into the shared table and shows as text", a
   await send("/world-events", book("second", field("123")));
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM identifiers").get().n, 1, "one number, one row");
   assert.deepEqual((await send("/world-events/first")).body.numbers, [
-    { text: "Pleiades 123", href: "https://pleiades.stoa.org/places/123" },
+    { text: "Pleiades 123", href: "https://pleiades.stoa.org/places/123", field: "pleiades_number", value: "123" },
   ]);
   const [row] = require("../models/resource.model").getByListKey("world-events");
   assert.equal(row.numbers[0].text, "Pleiades 123");

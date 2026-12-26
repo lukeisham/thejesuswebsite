@@ -23,6 +23,7 @@ import {
   collectRichTextFootnotes,
   hydrateRichTextVideos,
   renderRichText,
+  showDoi,
 } from "./utils/rich-text.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
@@ -156,12 +157,7 @@ function renderTitleBlock(article) {
   }
 
   if ($doi) {
-    if (article.doi) {
-      $doi.textContent = `DOI: ${article.doi}`;
-      $doi.hidden = false;
-    } else {
-      $doi.hidden = true;
-    }
+    showDoi($doi, article.doi);
   }
 }
 

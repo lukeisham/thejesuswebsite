@@ -201,14 +201,14 @@ describe(`${GUIDE} row 9: the Sermons & Sayings search`, () => {
 
 const LIST_SEARCH = "frontend/assets/js/list-search.js";
 const OWN_SEARCH_KEYS = ["sermons-and-sayings", "parables", "people"];
-// Lists that the guide row arranges by book in place of a search.
+// Lists that the guide row arranges by book.
 const BOOK_GROUPED_KEYS = ["objects"];
 const nounKeys = (js) => {
   const body = js.match(/export const LIST_NOUNS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
   return [...body.matchAll(/^\s*"?([a-z-]+)"?:/gm)].map((m) => m[1]);
 };
 const keysWithoutSearch = (scriptText, searchText) => {
-  const searched = new Set([...nounKeys(searchText), ...OWN_SEARCH_KEYS, ...BOOK_GROUPED_KEYS, ...Object.keys(OWN_SCRIPT_PAGES)]);
+  const searched = new Set([...nounKeys(searchText), ...OWN_SEARCH_KEYS, ...Object.keys(OWN_SCRIPT_PAGES)]);
   return listKeys(scriptText).filter((key) => !searched.has(key));
 };
 
@@ -223,7 +223,7 @@ describe(`${GUIDE} row 10: a search on each list`, () => {
   });
   test("the lists with no word box are the ones the row names", () => {
     const named = read(LIST_SEARCH).match(/const NO_WORD_BOX = (\[[^\]]*\]);/)?.[1] ?? "[]";
-    assert.deepEqual(JSON.parse(named), ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events"], `Rule: ${GUIDE}, row 10.`);
+    assert.deepEqual(JSON.parse(named), ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events", "spiritual-entities", "objects"], `Rule: ${GUIDE}, row 10.`);
   });
   test("a list with no noun is rejected", () => {
     assert.deepEqual(keysWithoutSearch(script, read(LIST_SEARCH).replace('sources: "sources",', "")), ["sources"]);

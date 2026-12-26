@@ -22,6 +22,7 @@ import {
   collectRichTextFootnotes,
   hydrateRichTextVideos,
   renderRichText,
+  showDoi,
 } from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 import { renderAiDeclaration } from "./utils/ai-declaration.js";
@@ -167,12 +168,7 @@ function renderTitleBlock(response) {
   }
 
   if ($doi) {
-    if (response.doi) {
-      $doi.textContent = `DOI: ${response.doi}`;
-      $doi.hidden = false;
-    } else {
-      $doi.hidden = true;
-    }
+    showDoi($doi, response.doi);
   }
 }
 

@@ -24,6 +24,7 @@ import {
   bodyFromRecord,
   extractRichTextFigures,
   getIdentifierLabel,
+  identifierHref,
   hydrateRichTextVideos,
   isManuscriptIdentifier,
   manuscriptEntryHref,
@@ -302,8 +303,8 @@ function renderSources(mlaSources) {
 /**
  * Build a single `<li>` for the identifiers panel. A manuscript links
  * same-tab to its Manuscripts page entry (a draft stays unlinked); any
- * other identifier links out with an external-link icon when it has an
- * external_url. The label and manuscript rule come from rich-text.js,
+ * other identifier links out with an external-link icon when identifierHref
+ * gives an address. The label, link and manuscript rule come from rich-text.js,
  * so the panel and inline badges cannot drift.
  *
  * @param {object} identifier
@@ -327,7 +328,7 @@ export function buildIdentifierItem(identifier) {
       >`;
     }
   } else {
-    const href = safeHref(identifier.external_url);
+    const href = identifierHref(identifier);
     if (href) {
       content = html`<a
         href="${href}"

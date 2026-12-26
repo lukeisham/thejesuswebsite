@@ -10,6 +10,7 @@
 import { getSites } from "./api.js";
 import { html, raw, safeJoin } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
+import { registryHref } from "./utils/rich-text.js";
 import { showToast } from "./utils/toasts.js";
 
 // The stored values are the ones api/models/site.model.js accepts.
@@ -64,12 +65,15 @@ export function siteNumbers(site) {
   const numbers = SITE_REGISTERS.flatMap(([label, key]) =>
     identifiers
       .filter((identifier) => identifier[key])
-      .map((identifier) => ({ text: `${label} ${identifier[key]}`, href: safeHref(identifier.external_url) })),
+      .map((identifier) => ({
+        text: `${label} ${identifier[key]}`,
+        href: safeHref(identifier.external_url) || registryHref(key, identifier[key]),
+      })),
   );
   if (site.pleiades_number) {
     numbers.push({
       text: `Pleiades ${site.pleiades_number}`,
-      href: `https://pleiades.stoa.org/places/${encodeURIComponent(site.pleiades_number)}`,
+      href: registryHref("pleiades_number", site.pleiades_number),
     });
   }
   return numbers;

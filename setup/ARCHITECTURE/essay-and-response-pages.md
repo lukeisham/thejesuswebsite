@@ -22,6 +22,7 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `showDoi` | `export` | Public text helpers |
 | `renderAiDeclaration` | `export` | Public DOM helpers |
 | `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Public data access |
 | `getSegment`, `isBackForwardVisit` | `export` | Public routing |

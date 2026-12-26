@@ -4,7 +4,7 @@
  * restarted `<ol>` numbering — with infinite scroll. The list pages in
  * frontend/resources/ load it (setup/ARCHITECTURE/about-and-resources-pages.md).
  * The rows come from api/models/resource.model.js; only the lists drawn from
- * witnesses, apologetics and world events send a code and a `thumbnail`.
+ * witnesses, apologetics and world events send `numbers` and a `thumbnail`.
  *
  * @module resources
  */
@@ -22,6 +22,7 @@ import { createParablesSearch } from "./parables-search.js";
 import { createSermonsSearch } from "./sermons-search.js";
 import { createListSearch, LIST_NOUNS } from "./list-search.js";
 import { formatMlaCitation } from "./utils/mla.js";
+import { registryHref } from "./utils/rich-text.js";
 
 const VALID_LIST_KEYS = [
   "sermons-and-sayings",
@@ -63,7 +64,8 @@ const LIST_KEY_LABELS = {
   sources: "Sources",
 };
 
-// These lists get no sentence search: rowsByBook() arranges them instead.
+// rowsByBook() puts these lists under a heading for each Bible book, before the
+// search sentence is built from the same rows.
 const BOOK_GROUPED_KEYS = ["objects"];
 
 // The sentence search above each other list. It is mounted from here, not from
@@ -275,7 +277,6 @@ function showRows(rows) {
       "#empty-state .empty-state__message",
     );
     if (emptyMsg) {
-      // A book-grouped list has no search, so it can never fail to match one.
       emptyMsg.textContent =
         (allRows.length && SEARCHES[activeKey]?.noMatch) || "No resources in this category yet.";
     }
@@ -441,8 +442,8 @@ function buildResourceItem(item, ordinal) {
     : "";
 
   // Only the witness, apologetics and world events rows send numbers.
-  const numbers = (item.numbers ?? []).map(({ text, href }) => {
-    const address = safeHref(href);
+  const numbers = (item.numbers ?? []).map(({ text, href, field, value }) => {
+    const address = safeHref(href) || registryHref(field, value);
     return address
       ? html`<a href="${address}" target="_blank" rel="noopener noreferrer">${text}</a>`
       : html`<span>${text}</span>`;

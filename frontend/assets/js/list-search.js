@@ -18,7 +18,7 @@ import { bookOf, booksIn, buildSelect } from "./people-search.js";
 const WORD_FIELDS = ["resource_title", "resource_description", "author", "location"];
 
 // Their sentence ends after its choices.
-const NO_WORD_BOX = ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events"];
+const NO_WORD_BOX = ["internal-witnesses", "external-witnesses", "ot-verses", "miracles", "events", "spiritual-entities", "objects"];
 
 // Their sentence also offers the stored subheadings, as sub-sections.
 const SECTIONED = ["events"];
@@ -26,6 +26,7 @@ const SECTIONED = ["events"];
 /** The lists this module serves, and the noun each sentence uses. */
 export const LIST_NOUNS = {
   "spiritual-entities": "spiritual entities",
+  objects: "objects",
   "ot-verses": "Old Testament verses",
   "ot-predictions": "predictions",
   "internal-witnesses": "internal witnesses",

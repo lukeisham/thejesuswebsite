@@ -448,6 +448,91 @@ function linkManuscriptNames(html, matcher) {
   );
 }
 
+// Where each kind of number is looked up: the value it must look like, and its
+// address. A value that does not match gets no link, so a typing slip never
+// sends a reader to a wrong record. about:blank holds the place of a register
+// whose record addresses are not known. The order is the preference when a row
+// is labelled by its title or name and holds several numbers.
+const PLACEHOLDER = [/\S/, () => "about:blank"];
+const REGISTRIES = {
+  pleiades_number: [/^\d+$/, (v) => `https://pleiades.stoa.org/places/${v}`],
+  viaf_number: [/^\d+$/, (v) => `https://viaf.org/viaf/${v}`],
+  orcid_id: [/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, (v) => `https://orcid.org/${v}`],
+  wikidata_id: [/^Q\d+$/, (v) => `https://www.wikidata.org/wiki/${v}`],
+  trismegistos_number: [/^\d+$/, (v) => `https://www.trismegistos.org/text/${v}`],
+  trismegistos_person_number: [/^\d+$/, (v) => `https://www.trismegistos.org/person/${v}`],
+  isbn: [/^(?:[\d -]{9,}[\dXx])$/, (v) => `https://search.worldcat.org/isbn/${v.replace(/[ -]/g, "")}`],
+  // The DOI field is free citation text, so only a bare DOI, a "doi:" form or a
+  // doi.org address is read as one.
+  doi: [
+    /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i,
+    (v) => `https://doi.org/${v.slice(v.indexOf("10.")).split("/").map(encodeURIComponent).join("/")}`,
+  ],
+  iaa_number: PLACEHOLDER,
+  mega_jordan_number: PLACEHOLDER,
+  chinese_historical_number: PLACEHOLDER,
+};
+
+/**
+ * The registry page of one number, or "" when the kind has none or the value
+ * is not a number of that kind. The result is safe as an href: it is built
+ * here, so it does not pass safeHref(), which refuses about:blank.
+ *
+ * @param {string} field - An identifiers column name, or "doi".
+ * @param {*} value
+ * @returns {string}
+ */
+export function registryHref(field, value) {
+  const text = String(value ?? "").trim();
+  const [shape, address] = REGISTRIES[field] ?? [];
+  return shape?.test(text) ? address(text) : "";
+}
+
+// Numbers that can label a badge and have no registry page yet. A badge that
+// shows one must not link to another number's registry.
+const UNLINKED_NUMBERS = ["eamena_number", "lgpn_id", "pir_reference"];
+
+/**
+ * Where an identifier links: the webpage the admin typed, else the registry of
+ * the number it shows, else (for a title or name) of the first number it holds.
+ * Manuscripts use manuscriptEntryHref instead.
+ *
+ * @param {object} identifier
+ * @returns {string} "" when there is nowhere to link.
+ */
+export function identifierHref(identifier) {
+  const typed = safeHref(identifier?.external_url);
+  if (typed) return typed;
+  const label = getIdentifierLabel(identifier);
+  const fields = Object.keys(REGISTRIES);
+  const shown = [...fields, ...UNLINKED_NUMBERS].find((f) => identifier?.[f] && String(identifier[f]) === label);
+  if (shown) return registryHref(shown, label);
+  for (const field of fields) {
+    const href = registryHref(field, identifier?.[field]);
+    if (href) return href;
+  }
+  return "";
+}
+
+/**
+ * Fill a detail page's DOI line, linked to doi.org when the text is a DOI.
+ *
+ * @param {HTMLElement} element
+ * @param {string|null} doi
+ * @returns {void}
+ */
+export function showDoi(element, doi) {
+  element.hidden = !doi;
+  if (!doi) return;
+  const href = registryHref("doi", doi);
+  if (!href) {
+    element.textContent = `DOI: ${doi}`;
+    return;
+  }
+  const link = Object.assign(document.createElement("a"), { href, target: "_blank", rel: "noopener noreferrer", textContent: doi });
+  element.replaceChildren("DOI: ", link);
+}
+
 /**
  * The label of an identifier. A manuscript reads by its common name, else
  * its technical name; the generic `title` never overrides either, so
@@ -508,7 +593,7 @@ function renderIdentifierNode(node, context) {
       content = `<a href="${escapeHTML(entryHref)}" class="identifier-link" aria-label="${escapeHTML(`${label} — manuscript entry on the Manuscripts page`)}">${badge}</a>`;
     }
   } else {
-    const href = safeHref(identifier.external_url);
+    const href = identifierHref(identifier);
     if (href) {
       content = `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" class="identifier-link">${badge}${EXTERNAL_LINK_ICON}</a>`;
     }

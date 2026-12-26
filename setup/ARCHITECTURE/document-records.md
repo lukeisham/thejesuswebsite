@@ -42,7 +42,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug` | `export` | Public data access |
 | `getSegment` | `export` | Public routing |
 | `safeHref`, `showToast`, `renderCredit` | `export` | Public DOM helpers |
-| `bodyFromRecord`, `renderRichText`, `hydrateRichTextVideos`, `renderFootnoteSection`, `formatMlaCitation`, `renderCreatedEditedLine` | `export` | Public text helpers |
+| `bodyFromRecord`, `renderRichText`, `hydrateRichTextVideos`, `renderFootnoteSection`, `formatMlaCitation`, `renderCreatedEditedLine`, `registryHref` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 

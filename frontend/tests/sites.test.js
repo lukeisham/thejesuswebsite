@@ -17,7 +17,7 @@ test("a site row shows the location and numbers, and escapes text", () => {
   const row = siteItemHTML(site, 1);
   assert.match(row, /&lt;Invented&gt;/);
   assert.match(row, /Tel Invented, Israel · Iron Age, Early Roman · Manuscripts/);
-  assert.match(row, /<span>IAA site 0\/0<\/span>/);
+  assert.match(row, /<a href="about:blank"[^>]*>IAA site 0\/0<\/a>/);
   assert.match(row, /pleiades\.stoa\.org\/places\/123/);
   assert.doesNotMatch(row, /javascript:/);
 });

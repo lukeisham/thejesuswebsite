@@ -359,3 +359,35 @@ describe("utils/rich-text site number labels", () => {
     assert.equal(getIdentifierLabel({ isbn: "9780000000002", isbn_book_title: "A Book" }), "A Book");
   });
 });
+
+describe("utils/rich-text identifier links", () => {
+  test("each kind of number builds its registry address", async () => {
+    const { registryHref } = await import("../rich-text.js");
+    assert.equal(registryHref("pleiades_number", "687917"), "https://pleiades.stoa.org/places/687917");
+    assert.equal(registryHref("orcid_id", "0000-0002-1825-0097"), "https://orcid.org/0000-0002-1825-0097");
+    assert.equal(registryHref("viaf_number", "97"), "https://viaf.org/viaf/97");
+    assert.equal(registryHref("wikidata_id", "Q302"), "https://www.wikidata.org/wiki/Q302");
+    assert.equal(registryHref("trismegistos_number", "12"), "https://www.trismegistos.org/text/12");
+    assert.equal(registryHref("trismegistos_person_number", "12"), "https://www.trismegistos.org/person/12");
+    assert.equal(registryHref("isbn", "978-0-00-000000-2"), "https://search.worldcat.org/isbn/9780000000002");
+    assert.equal(registryHref("doi", "doi: 10.1000/abc(1)"), "https://doi.org/10.1000/abc(1)");
+    assert.equal(registryHref("iaa_number", "7"), "about:blank");
+    assert.equal(registryHref("mega_jordan_number", "2743"), "about:blank");
+    assert.equal(registryHref("chinese_historical_number", "1"), "about:blank");
+  });
+
+  test("a value of the wrong shape, or a kind with no registry, gets no link", async () => {
+    const { registryHref, identifierHref } = await import("../rich-text.js");
+    assert.equal(registryHref("wikidata_id", "javascript:alert(1)"), "");
+    assert.equal(registryHref("doi", "Smith, J. 2001."), "");
+    assert.equal(registryHref("lgpn_id", "V1-1"), "");
+    assert.equal(identifierHref({ lgpn_id: "V1-1", isbn: "9780000000002" }), "");
+  });
+
+  test("a typed address wins, and a title links to the number held", async () => {
+    const { identifierHref } = await import("../rich-text.js");
+    assert.equal(identifierHref({ pleiades_number: "1", external_url: "https://example.org/a" }), "https://example.org/a");
+    assert.equal(identifierHref({ title: "Madaba", pleiades_number: "1" }), "https://pleiades.stoa.org/places/1");
+    assert.equal(identifierHref({ iaa_number: "7", pleiades_number: "1" }), "about:blank");
+  });
+});

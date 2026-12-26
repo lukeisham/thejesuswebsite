@@ -21,6 +21,7 @@ Lets visitors find an article about how Jesus has been studied, and read it with
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `showDoi` | `export` | Public text helpers |
 | `getHistoriography`, `getHistoriographyBySlug` | `export` | Public data access |
 | `getSegment`, `isBackForwardVisit` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `renderCard`, `showToast`, `delegate`, `requireNode` | `export` | Public DOM helpers |

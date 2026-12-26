@@ -26,6 +26,7 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `identifierHref`, `registryHref` | `export` | Public text helpers |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement`, `validateSlug`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl`, `isIdArray` | `export` | Server core |
@@ -37,7 +38,6 @@ Gives each excavation its own record and page, so that a visitor can see what wa
 | `GET /identifiers/admin` | `route` | Resource records |
 | `evidence` | `table` | Evidence records |
 | `pictures` | `table` | Pictures |
-| `https://pleiades.stoa.org` | `service` | Outside (a link on the site page) |
 | `getSites`, `getSiteBySlug` | `export` | Public data access |
 | `getSegment` | `export` | Public routing |
 | `safeHref`, `showToast`, `html`, `raw`, `safeJoin`, `renderCredit` | `export` | Public DOM helpers |

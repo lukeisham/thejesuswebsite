@@ -313,3 +313,17 @@ describe(`${GUIDE} row 2: manuscript badge`, () => {
     });
   });
 }
+
+describe(`${GUIDE}: registry addresses`, () => {
+    const HOSTS = /https:\/\/[a-z.]*(pleiades\.stoa\.org|viaf\.org|orcid\.org|wikidata\.org|trismegistos\.org|worldcat\.org|doi\.org)/;
+    const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((entry) => {
+        if (entry.isDirectory()) return entry.name === "tests" ? [] : scripts(`${dir}/${entry.name}`);
+        return entry.name.endsWith(".js") ? [`${dir}/${entry.name}`] : [];
+    });
+
+    test("only rich-text.js holds a registry address", () => {
+        assert.ok(HOSTS.test(read(RENDERER)), `${RENDERER}:1 holds no registry address. See ${GUIDE}.`);
+        const others = scripts("frontend/assets/js").filter((file) => file !== RENDERER && HOSTS.test(read(file)));
+        assert.deepEqual(others, [], `Use registryHref() from ${RENDERER}. See ${GUIDE}.`);
+    });
+});
