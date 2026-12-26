@@ -345,6 +345,17 @@ describe("utils/rich-text site number labels", () => {
     assert.equal(getIdentifierLabel({ chinese_historical_number: "1" }), "1");
     assert.equal(getIdentifierLabel({ trismegistos_number: "1" }), "1");
     assert.equal(getIdentifierLabel({ orcid_id: "1" }), "1");
+    assert.equal(getIdentifierLabel({ wikidata_id: "1" }), "1");
+    assert.equal(getIdentifierLabel({ trismegistos_person_number: "1" }), "1");
+    assert.equal(getIdentifierLabel({ lgpn_id: "1" }), "1");
+    assert.equal(getIdentifierLabel({ pir_reference: "1" }), "1");
     assert.equal(getIdentifierLabel({ title: "Madaba", mega_jordan_number: "2743" }), "Madaba");
+  });
+
+  test("a record that holds only a Pleiades number or an ISBN shows it", async () => {
+    const { getIdentifierLabel } = await import("../rich-text.js");
+    assert.equal(getIdentifierLabel({ pleiades_number: "687917" }), "687917");
+    assert.equal(getIdentifierLabel({ isbn: "9780000000002" }), "9780000000002");
+    assert.equal(getIdentifierLabel({ isbn: "9780000000002", isbn_book_title: "A Book" }), "A Book");
   });
 });

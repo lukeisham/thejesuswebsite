@@ -48,6 +48,8 @@ export function siteFacts(site) {
   }
   add("Identifiers", ...identifiers
     .filter((i) => !SITE_REGISTERS.some(([, key]) => i[key] && getIdentifierLabel(i) === i[key]))
+    // The Pleiades line above already shows this number.
+    .filter((i) => !site.pleiades_number || getIdentifierLabel(i) !== site.pleiades_number)
     .map((i) => link(getIdentifierLabel(i), i)));
   const website = safeHref(site.website_url);
   if (website) add("Website", { text: new URL(website, "https://thejesuswebsite.org").hostname.replace(/^www\./, ""), href: website });

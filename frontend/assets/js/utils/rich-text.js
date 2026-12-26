@@ -470,16 +470,22 @@ export function getIdentifierLabel(identifier) {
     identifier.title ||
     identifier.iaa_number ||
     identifier.pleiades_name ||
+    identifier.pleiades_number ||
     identifier.mega_jordan_number ||
     identifier.eamena_number ||
     identifier.viaf_number ||
     identifier.chinese_historical_number ||
     identifier.trismegistos_number ||
     identifier.orcid_id ||
+    identifier.wikidata_id ||
+    identifier.trismegistos_person_number ||
+    identifier.lgpn_id ||
+    identifier.pir_reference ||
     identifier.source_title ||
     identifier.event_name ||
     identifier.individual ||
     identifier.isbn_book_title ||
+    identifier.isbn ||
     identifier.label ||
     ""
   );

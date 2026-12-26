@@ -20,6 +20,10 @@ function createDbAsOf078() {
   db.exec("ALTER TABLE identifiers DROP COLUMN chinese_historical_number");
   db.exec("ALTER TABLE identifiers DROP COLUMN trismegistos_number");
   db.exec("ALTER TABLE identifiers DROP COLUMN orcid_id");
+  db.exec("ALTER TABLE identifiers DROP COLUMN wikidata_id");
+  db.exec("ALTER TABLE identifiers DROP COLUMN trismegistos_person_number");
+  db.exec("ALTER TABLE identifiers DROP COLUMN lgpn_id");
+  db.exec("ALTER TABLE identifiers DROP COLUMN pir_reference");
   return db;
 }
 

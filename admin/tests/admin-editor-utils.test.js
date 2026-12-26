@@ -519,6 +519,8 @@ test("identifierName names a manuscript and falls back to the id", () => {
   const { AdminEditorUtils } = loadIdentifierName();
   assert.equal(AdminEditorUtils.identifierName({ id: 3, iaa_number: "IAA-1" }), "IAA-1");
   assert.equal(AdminEditorUtils.identifierName({ id: 3, manuscript_number: "P0" }), "P0");
+  assert.equal(AdminEditorUtils.identifierName({ id: 3, isbn: "9780000000002" }), "9780000000002");
+  assert.equal(AdminEditorUtils.identifierName({ id: 3, wikidata_id: "Q0" }), "Q0");
   assert.equal(AdminEditorUtils.identifierName({ id: 3 }), "Identifier 3");
 });
 

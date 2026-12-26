@@ -75,6 +75,26 @@ var FIELD_GROUPS = [
     fields: [{ name: "orcid_id", label: "ORCID iD" }],
   },
   {
+    key: "wikidata",
+    label: "Wikidata",
+    fields: [{ name: "wikidata_id", label: "Wikidata ID" }],
+  },
+  {
+    key: "trismegistos-person",
+    label: "Trismegistos People",
+    fields: [{ name: "trismegistos_person_number", label: "Trismegistos People number" }],
+  },
+  {
+    key: "lgpn",
+    label: "LGPN",
+    fields: [{ name: "lgpn_id", label: "LGPN ID" }],
+  },
+  {
+    key: "pir",
+    label: "PIR",
+    fields: [{ name: "pir_reference", label: "PIR reference" }],
+  },
+  {
     key: "event",
     label: "Event",
     fields: [

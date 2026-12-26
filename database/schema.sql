@@ -148,6 +148,10 @@ CREATE TABLE identifiers (
     chinese_historical_number TEXT,
     trismegistos_number TEXT,
     orcid_id TEXT,
+    wikidata_id TEXT,
+    trismegistos_person_number TEXT,
+    lgpn_id TEXT,
+    pir_reference TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL
