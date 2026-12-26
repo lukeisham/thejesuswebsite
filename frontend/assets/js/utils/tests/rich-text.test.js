@@ -341,6 +341,10 @@ describe("utils/rich-text site number labels", () => {
     const { getIdentifierLabel } = await import("../rich-text.js");
     assert.equal(getIdentifierLabel({ mega_jordan_number: "2743" }), "2743");
     assert.equal(getIdentifierLabel({ eamena_number: "EAMENA-0000001" }), "EAMENA-0000001");
+    assert.equal(getIdentifierLabel({ viaf_number: "1" }), "1");
+    assert.equal(getIdentifierLabel({ chinese_historical_number: "1" }), "1");
+    assert.equal(getIdentifierLabel({ trismegistos_number: "1" }), "1");
+    assert.equal(getIdentifierLabel({ orcid_id: "1" }), "1");
     assert.equal(getIdentifierLabel({ title: "Madaba", mega_jordan_number: "2743" }), "Madaba");
   });
 });

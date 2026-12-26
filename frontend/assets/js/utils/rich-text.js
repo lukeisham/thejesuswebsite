@@ -472,6 +472,10 @@ export function getIdentifierLabel(identifier) {
     identifier.pleiades_name ||
     identifier.mega_jordan_number ||
     identifier.eamena_number ||
+    identifier.viaf_number ||
+    identifier.chinese_historical_number ||
+    identifier.trismegistos_number ||
+    identifier.orcid_id ||
     identifier.source_title ||
     identifier.event_name ||
     identifier.individual ||

@@ -26,8 +26,8 @@ var AdminEditorUtils = window.AdminEditorUtils;
 AdminEditorUtils.identifierName = function (identifier) {
   var key = [
     "title", "manuscript_title", "manuscript_number", "iaa_number", "pleiades_name",
-    "pleiades_number", "mega_jordan_number", "eamena_number", "source_title",
-    "event_name", "individual", "isbn_book_title",
+    "pleiades_number", "mega_jordan_number", "eamena_number", "viaf_number",
+    "chinese_historical_number", "trismegistos_number", "orcid_id", "source_title", "event_name", "individual", "isbn_book_title",
   ].find(function (name) { return identifier[name]; });
   return key ? String(identifier[key]) : "Identifier " + identifier.id;
 };

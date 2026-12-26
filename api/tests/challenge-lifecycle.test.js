@@ -81,7 +81,7 @@ testDb.exec(`
     isbn_book_title TEXT,
     isbn_book_author TEXT, iaa_number TEXT, iaa_location TEXT,
     pleiades_number TEXT, pleiades_name TEXT,
-    mega_jordan_number TEXT, eamena_number TEXT,
+    mega_jordan_number TEXT, eamena_number TEXT, viaf_number TEXT, chinese_historical_number TEXT, trismegistos_number TEXT, orcid_id TEXT,
     event_name TEXT, event_date TEXT, event_location TEXT,
     source_title TEXT, source_location TEXT, source_author TEXT, source_date TEXT,
     individual TEXT, individual_location TEXT,

@@ -147,5 +147,9 @@ describe("AdminIdentifiers type column", () => {
   test("a site number names its own type", () => {
     assert.equal(typeLabel({ id: 6, mega_jordan_number: "2743" }), "MEGA-Jordan");
     assert.equal(typeLabel({ id: 7, eamena_number: "EAMENA-0000001" }), "EAMENA");
+    assert.equal(typeLabel({ id: 8, viaf_number: "1" }), "VIAF");
+    assert.equal(typeLabel({ id: 9, chinese_historical_number: "1" }), "Chinese historical");
+    assert.equal(typeLabel({ id: 10, trismegistos_number: "1" }), "Trismegistos");
+    assert.equal(typeLabel({ id: 11, orcid_id: "1" }), "ORCID");
   });
 });

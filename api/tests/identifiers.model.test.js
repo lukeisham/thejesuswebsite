@@ -198,6 +198,12 @@ describe("identifiers: manuscript registry columns", () => {
 describe("identifiers: site numbers", () => {
   beforeEach(clearAll);
 
+  test("keeps the VIAF, Chinese historical number, Trismegistos and ORCID IDs on create", () => {
+    const ids = { viaf_number: "1", chinese_historical_number: "3", trismegistos_number: "2", orcid_id: "0000-0000-0000-0000" };
+    const created = identifiersModel.create(ids);
+    for (const [field, value] of Object.entries(ids)) assert.equal(created[field], value);
+  });
+
   test("keeps the MEGA-Jordan number and the EAMENA ID on create", () => {
     const created = identifiersModel.create({
       mega_jordan_number: "2743",

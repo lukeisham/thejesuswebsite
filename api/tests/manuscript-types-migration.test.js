@@ -16,6 +16,10 @@ function createDbAsOf078() {
   const db = createTestDb();
   db.exec("ALTER TABLE identifiers DROP COLUMN mega_jordan_number");
   db.exec("ALTER TABLE identifiers DROP COLUMN eamena_number");
+  db.exec("ALTER TABLE identifiers DROP COLUMN viaf_number");
+  db.exec("ALTER TABLE identifiers DROP COLUMN chinese_historical_number");
+  db.exec("ALTER TABLE identifiers DROP COLUMN trismegistos_number");
+  db.exec("ALTER TABLE identifiers DROP COLUMN orcid_id");
   return db;
 }
 

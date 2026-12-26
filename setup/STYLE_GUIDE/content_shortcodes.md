@@ -70,7 +70,7 @@ An inline node can sit anywhere inside a paragraph, heading, list item, table ce
 #### §14.2.3 Identifier — `identifier` node
 
 - Inserted from the identifiers panel; `identifierId` is the `id` of an identifier linked to the item.
-- Renders as an inline badge. Label, first one that exists: `title`, manuscript number, IAA number, Pleiades name, source title, event name, individual, ISBN book title. With an `external_url`, the badge is a link with a small external-link icon.
+- Renders as an inline badge. Label, first one that exists: `title`, manuscript number, IAA number, Pleiades name, MEGA-Jordan number, EAMENA ID, VIAF ID, Chinese historical number, Trismegistos number, ORCID iD, source title, event name, individual, ISBN book title. With an `external_url`, the badge is a link with a small external-link icon.
 - A manuscript identifier (manuscript number or manuscript title present) is the exception: its label is the common name (`manuscript_title`), else the technical name (`manuscript_number`) — the generic `title` never overrides it — and the badge links same-tab to its entry at `/resources/manuscripts.html#manuscript-<id>`, with no external-link icon. External webpages live on the entry, not on the badge. A draft manuscript renders its label unlinked, because it has no public entry yet. Renaming a manuscript in Admin Manuscripts corrects every badge. The identifiers panel on an evidence page follows the same rule.
 - A node for an identifier that is not linked, or that has no label, renders nothing.
 

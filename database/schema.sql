@@ -140,6 +140,10 @@ CREATE TABLE identifiers (
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     mega_jordan_number TEXT,
     eamena_number TEXT,
+    viaf_number TEXT,
+    chinese_historical_number TEXT,
+    trismegistos_number TEXT,
+    orcid_id TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL

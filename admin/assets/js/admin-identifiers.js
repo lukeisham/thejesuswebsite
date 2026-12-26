@@ -55,6 +55,26 @@ var FIELD_GROUPS = [
     fields: [{ name: "eamena_number", label: "EAMENA ID" }],
   },
   {
+    key: "viaf",
+    label: "VIAF",
+    fields: [{ name: "viaf_number", label: "VIAF ID" }],
+  },
+  {
+    key: "chinese-historical",
+    label: "Chinese historical",
+    fields: [{ name: "chinese_historical_number", label: "Chinese historical number" }],
+  },
+  {
+    key: "trismegistos",
+    label: "Trismegistos",
+    fields: [{ name: "trismegistos_number", label: "Trismegistos number" }],
+  },
+  {
+    key: "orcid",
+    label: "ORCID",
+    fields: [{ name: "orcid_id", label: "ORCID iD" }],
+  },
+  {
     key: "event",
     label: "Event",
     fields: [
