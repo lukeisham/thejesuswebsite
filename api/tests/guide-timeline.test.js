@@ -1026,7 +1026,7 @@ describe(`${GUIDE} row 24: the Parables box covers the parable dots`, () => {
     stored.filter((name) => periods.indexOf(name) < periods.indexOf(first) || periods.indexOf(name) > periods.indexOf(last));
 
   test("every period that holds a parable is under the box", () => {
-    assert.ok(box && stored.length === 30, `${GUIDE} row 24: found no box periods or no parable periods.`);
+    assert.ok(box && stored.length === 31, `${GUIDE} row 24: found no box periods or no parable periods.`);
     assert.deepEqual(outside(box[1], box[2]), [], `${GUIDE} row 24: ${BOX} leaves these periods outside the box.`);
   });
   test("a box as wide as the Judean Ministry alone is rejected", () => {

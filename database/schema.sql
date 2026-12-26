@@ -2089,7 +2089,7 @@ INSERT INTO evidence (title, slug, primary_verse, secondary_verse, gospel_catego
   ('Dishonest manager', 'parable-dishonest-manager', 'Luke 16:1-13', NULL, 'parables', 'JudeanMinistry', 'JudeanOutsideJudea', 0.06, -0.26531, 1),
   ('Rich man and Lazarus', 'parable-rich-man-and-lazarus', 'Luke 16:19-31', NULL, 'parables', 'JudeanMinistry', 'JudeanOutsideJudea', 0.06, -0.23469, 1),
   ('Unworthy servants', 'parable-unworthy-servants', 'Luke 17:7-10', NULL, 'aphorisms', 'JudeanMinistry', 'JudeanOutsideJudea', -0.42, -0.0429, 1),
-  ('Persistent widow', 'parable-persistent-widow', 'Luke 18:1-8', NULL, 'aphorisms', 'JudeanMinistry', 'JudeanFinalJourney', 0.56, -0.0429, 1),
+  ('Persistent widow', 'parable-persistent-widow', 'Luke 18:1-8', NULL, 'parables', 'JudeanMinistry', 'JudeanFinalJourney', 0, -0.20408, 1),
   ('Pharisee and tax collector', 'parable-pharisee-and-tax-collector', 'Luke 18:9-14', NULL, 'parables', 'JudeanMinistry', 'JudeanFinalJourney', 0.0, -0.23469, 1),
   ('Green wood and dry', 'parable-green-wood-and-dry', 'Luke 23:31', NULL, 'aphorisms', 'PassionWeek', 'PassionFridayCrucifixionBegins', -0.56, -0.0429, 1),
   ('The wind blows where it wishes', 'parable-the-wind-blows-where-it-wishes', 'John 3:8', NULL, 'aphorisms', 'JudeanMinistry', 'JudeanTeachingTemple', 0.28, -0.0429, 1),
