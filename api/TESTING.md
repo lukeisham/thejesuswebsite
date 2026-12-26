@@ -104,8 +104,9 @@ Module._cache[configPath] = { ... testDb ... };
 
 ## 5. Adding a new test file
 
-1. Place it at `api/tests/<name>.test.js`. `npm test` runs the `*.test.js`
-   files directly in `tests/`, not the files in its subfolders.
+1. Place it at `api/tests/<name>.test.js`. The test of a shared helper goes
+   beside it, at `api/tests/helpers/<name>.test.js`. `npm test` runs the
+   `*.test.js` files in those two folders only.
 2. If your tests need an HTTP server, use the helpers in section 2.
 3. If a test must start with no session, see section 3.
 4. If your tests need a database, see section 4.
