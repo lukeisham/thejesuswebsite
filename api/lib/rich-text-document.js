@@ -541,7 +541,10 @@ function blockPlainText(block) {
     case "orderedList":
       return block.items.map(inlinePlainText).join("\n");
     case "figure": {
-      const parts = [block.caption, block.alt, block.credit].filter(
+      // lib/picture-details.js writes *title* for figures.js to draw in italics;
+      // search and excerpts read this shadow, so only the words stay.
+      const caption = block.caption?.replace(/\*([^*]+)\*/g, "$1");
+      const parts = [caption, block.alt, block.credit].filter(
         (part, index, all) => part && all.indexOf(part) === index,
       );
       return parts.join("\n");

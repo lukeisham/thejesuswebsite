@@ -314,6 +314,16 @@ describe("plainText", () => {
     };
     assert.equal(plainText(document), "Cap");
   });
+
+  test("a figure caption title loses its italic asterisks", () => {
+    const document = {
+      version: 1,
+      blocks: [
+        { type: "figure", src: "/a.webp", caption: "Maker, *Title*, 1900", alt: "Maker, Title, 1900" },
+      ],
+    };
+    assert.equal(plainText(document), "Maker, Title, 1900");
+  });
 });
 
 describe("findBrokenAtomics", () => {
