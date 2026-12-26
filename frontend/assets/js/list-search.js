@@ -17,7 +17,6 @@ const WORD_FIELDS = ["resource_title", "resource_description", "witness_code", "
 
 /** The lists this module serves, and the noun each sentence uses. */
 export const LIST_NOUNS = {
-  objects: "objects",
   "spiritual-entities": "spiritual entities",
   "ot-verses": "Old Testament verses",
   "ot-predictions": "predictions",

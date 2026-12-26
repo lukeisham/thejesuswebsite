@@ -17,7 +17,7 @@ import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
 import { showToast } from "./utils/toasts.js";
 import { delegate } from "./utils/dom.js";
-import { createPeopleSearch } from "./people-search.js";
+import { bookOf, booksIn, createPeopleSearch } from "./people-search.js";
 import { createParablesSearch } from "./parables-search.js";
 import { createSermonsSearch } from "./sermons-search.js";
 import { createListSearch, LIST_NOUNS } from "./list-search.js";
@@ -61,7 +61,10 @@ const LIST_KEY_LABELS = {
   sources: "Sources",
 };
 
-// The sentence search above each list. It is mounted from here, not from
+// These lists get no sentence search: rowsByBook() arranges them instead.
+const BOOK_GROUPED_KEYS = ["objects"];
+
+// The sentence search above each other list. It is mounted from here, not from
 // the page's HTML: every list page shares this script, and each id it looks up
 // must exist on all of them.
 const SEARCHES = {
@@ -186,6 +189,22 @@ export function buildRenderPlan(rows) {
   return plan;
 }
 
+/**
+ * Replaces the admin's subheadings with one for each Bible book, in Bible
+ * order. Rows keep their list order within a book, and rows with no verse come
+ * last. groupIntoSections() then draws these like stored subheadings.
+ *
+ * @param {Array<object>} rows - A list's rows, with `item_type` and `primary_verse`.
+ * @returns {Array<object>}
+ */
+export function rowsByBook(rows) {
+  const items = rows.filter((row) => row.item_type !== "subheading");
+  return [...booksIn(items), ""].flatMap((book) => [
+    { item_type: "subheading", resource_title: book || "No Bible reference" },
+    ...items.filter((row) => bookOf(row.primary_verse) === book),
+  ]);
+}
+
 // ─── State management ────────────────────────────────────────────────────────
 
 function showState(name) {
@@ -227,6 +246,8 @@ async function loadResources(key) {
   // A source with no title gives no citation, so it must not be counted or drawn.
   if (key === "sources") allRows = allRows.filter((row) => formatMlaCitation(row));
 
+  if (BOOK_GROUPED_KEYS.includes(key)) allRows = rowsByBook(allRows);
+
   if (SEARCHES[key]) {
     $list?.before(SEARCHES[key].create(allRows, showRows));
   }
@@ -252,9 +273,9 @@ function showRows(rows) {
       "#empty-state .empty-state__message",
     );
     if (emptyMsg) {
-      emptyMsg.textContent = allRows.length
-        ? SEARCHES[activeKey].noMatch
-        : "No resources in this category yet.";
+      // A book-grouped list has no search, so it can never fail to match one.
+      emptyMsg.textContent =
+        (allRows.length && SEARCHES[activeKey]?.noMatch) || "No resources in this category yet.";
     }
     return;
   }
