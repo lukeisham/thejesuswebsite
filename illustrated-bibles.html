@@ -48,6 +48,7 @@
 
     /* ── Search list ────────────────────────────────────────── */
     pre {
+      white-space: pre-wrap;
       max-block-size: var(--thumb-width);
       overflow: auto;
       padding: var(--space-m);
@@ -107,7 +108,13 @@
 
     <h2>Search list: illustrators with pictures that are free to reuse</h2>
     <p><button type="button" id="copy-list">Copy the list</button> <span id="copy-status" role="status"></span></p>
-    <pre id="search-list" tabindex="0">Albrecht Dürer
+    <pre id="search-list" tabindex="0">Bible illustrations from these authors if:
+
+* It was published before 1931.
+* The artist died before 1956.
+* The image is Open Source, CC0, CC BY or CC BY-SA, or the equivalent of one of those four statuses.
+
+Albrecht Dürer
 Hans Holbein the Younger
 Tobias Stimmer
 Matthäus Merian
