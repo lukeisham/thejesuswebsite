@@ -57,7 +57,7 @@ describe("update()", () => {
     siteSettingsModel.update({
       title: "The Jesus Website",
       description:
-        "A comprehensive survey of the historical evidence for Jesus the Messiah, presenting about 741 historical data points from the four gospels.",
+        "A comprehensive survey of the historical evidence for Jesus the Messiah, presenting 741 historical data points from the four gospels and the book of Acts.",
       og_image:
         "https://thejesuswebsite.org/assets/images/jesus_walking_on_water.jpg",
     });

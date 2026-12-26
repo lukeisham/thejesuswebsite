@@ -392,7 +392,7 @@ INSERT INTO site_settings (id, title, description, og_image)
 VALUES (
     1,
     'The Jesus Website',
-    'A comprehensive survey of the historical evidence for Jesus the Messiah, presenting about 741 historical data points from the four gospels.',
+    'A comprehensive survey of the historical evidence for Jesus the Messiah, presenting 741 historical data points from the four gospels and the book of Acts.',
     'https://thejesuswebsite.org/assets/images/jesus_walking_on_water.jpg'
 );
 
