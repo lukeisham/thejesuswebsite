@@ -306,6 +306,19 @@ describe("maps routes: place pins", () => {
     assert.equal(mapModel.getPin(id), undefined);
   });
 
+  test("GET gives one record's pin, or null, and needs a session", async () => {
+    const id = seedPin();
+    const unpinned = seedRecord().id;
+    const get = (evidenceId) => makeRequest(app, "GET", `/maps/places/${evidenceId}`, { cookie: authCookie() });
+    assert.equal((await makeRequest(app, "GET", `/maps/places/${id}`)).status, 401);
+    const res = await get(id);
+    assert.equal(res.status, 200);
+    assert.deepEqual([res.body.pin.lat, res.body.pin.lng, res.body.pin.map_keys], [CAPERNAUM.lat, CAPERNAUM.lng, "galilee"]);
+    assert.deepEqual(res.body.maps, [{ map_key: "galilee", map_name: "Galilee" }]);
+    assert.ok(res.body.pinnable_categories.includes("places"));
+    assert.equal((await get(unpinned)).body.pin, null);
+  });
+
   test("DELETE removes the pin, then answers 404", async () => {
     const id = seedPin();
     const gone = () => makeRequest(app, "DELETE", `/maps/places/${id}`, { cookie: authCookie() });

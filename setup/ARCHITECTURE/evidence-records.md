@@ -48,6 +48,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `existingAvifPath` | `export` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
 | `mmdd-field` | `element` | MMDD |
+| `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId`, `DELETE /maps/places/:evidenceId` | `route` | Maps |
 
 ## 4. Cross-module behaviour
 

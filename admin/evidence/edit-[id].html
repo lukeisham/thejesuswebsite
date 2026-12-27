@@ -37,6 +37,7 @@
         <script type="module" src="../assets/js/admin-event-group-field.js"></script>
         <script type="module" src="../assets/js/admin-trinity-field.js"></script>
         <script type="module" src="../assets/js/admin-mmdd-field.js"></script>
+        <script type="module" src="../assets/js/admin-evidence-pin-field.js"></script>
     </head>
     <body>
         <h1 class="sr-only" id="static-title">Edit Evidence</h1>
@@ -373,6 +374,11 @@
                         var aiUses = mountAiUses(mapCard, data.ai_uses);
 
                         rightCol.appendChild(mapCard);
+
+                        // Saves with its own button, so buildPayload leaves it out.
+                        var pinField = document.createElement("map-pin-field");
+                        pinField.show(evidenceId, classCard.querySelector("#ev-gospel-cat"));
+                        rightCol.appendChild(pinField);
 
                         // Saves with its own button, so buildPayload leaves it out.
                         var mmddField = document.createElement("mmdd-field");

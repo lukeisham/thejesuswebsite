@@ -404,6 +404,7 @@
         "api/models/evidence.model.js",
         "api/lib/timeline-periods.js",
         "admin/evidence/",
+        "admin/assets/js/admin-evidence-pin-field.js",
         "admin/assets/css/admin-components/evidence-editor-relations.css",
         "admin/assets/css/evidence-bulk.css",
         "admin/assets/css/evidence.css",

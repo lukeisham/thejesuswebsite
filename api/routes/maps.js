@@ -25,7 +25,8 @@ router.get("/", (req, res) => {
 
 // ── Pin endpoints ────────────────────────────────────────────────────────────
 // One pin for each evidence record of a pinnable category. The editor
-// (admin/assets/js/admin-maps/) calls these.
+// (admin/assets/js/admin-maps/) calls these, on the Maps page and, through
+// admin-evidence-pin-field.js, on the evidence edit page.
 
 // A click or drag gives x and y on one map (`map_key`); a typed position gives
 // lat and lng. Returns null when neither is a usable point.
@@ -47,6 +48,23 @@ function readMapKeys({ map_keys, map_key }, pin) {
   if (wanted.size === 0 || [...wanted].some((key) => !getMapKeys().includes(key))) return null;
   return getMapKeys().filter((key) => wanted.has(key));
 }
+
+// GET /maps/places/:evidenceId — one record's pin, or null, with what the pin
+// form of admin-evidence-pin-field.js offers (admin only)
+router.get("/places/:evidenceId", requireAuth, (req, res) => {
+  try {
+    const evidenceId = parseIdParam(req, res, "evidenceId");
+    if (evidenceId === null) return;
+    res.json({
+      pin: mapModel.getPin(evidenceId) ?? null,
+      maps: mapModel.getAllMaps().map(({ map_key, map_name }) => ({ map_key, map_name })),
+      pinnable_categories: mapModel.PINNABLE_CATEGORIES,
+    });
+  } catch (error) {
+    console.error("GET /maps/places/:evidenceId failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
 
 // PUT /maps/places/:evidenceId — pin an evidence record or move its pin (admin only)
 router.put("/places/:evidenceId", requireAuth, (req, res) => {
