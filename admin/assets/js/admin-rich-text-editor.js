@@ -857,6 +857,174 @@ function aiBlockDecorations(vendor) {
   });
 }
 
+// ── Block formats ───────────────────────────────────────────────────────────
+// Shift+Enter and paste leave several lines inside one paragraph, so a block
+// format first gives each selected line its own block. Without that split the
+// format spreads to text the author did not select.
+
+var LINE_BLOCKS = ["paragraph", "heading", "pullQuote"];
+
+// An empty stretch counts when the selection covers it, so a cursor or a
+// select-all still finds blank lines.
+function selectionTouches(from, to, start, end) {
+  if (from === to || start === end) return from <= end && to >= start;
+  return from < end && to > start;
+}
+
+function selectedTextblocks(doc, from, to) {
+  var found = [];
+  doc.descendants(function (node, pos) {
+    if (!node.isTextblock) return true;
+    var start = pos + 1;
+    if (LINE_BLOCKS.indexOf(node.type.name) !== -1 &&
+        selectionTouches(from, to, start, start + node.content.size)) {
+      found.push({ node: node, start: start });
+    }
+    return false;
+  });
+  return found;
+}
+
+// The hard breaks to turn into block boundaries: the ones around and between
+// the selected lines, and the ones beside a blank line in a touched block.
+function lineSplits(doc, from, to) {
+  var splits = [];
+  selectedTextblocks(doc, from, to).forEach(function (block) {
+    var breaks = [];
+    block.node.forEach(function (child, offset) {
+      if (child.type.name === "hardBreak") breaks.push(block.start + offset);
+    });
+    var starts = [block.start].concat(breaks.map(function (pos) { return pos + 1; }));
+    var ends = breaks.concat(block.start + block.node.content.size);
+    var selected = starts.map(function (start, i) {
+      return selectionTouches(from, to, start, ends[i]);
+    });
+    var depth = doc.resolve(block.start).node(-1).type.name === "listItem" ? 2 : 1;
+    breaks.forEach(function (pos, i) {
+      var blank = starts[i] === ends[i] || starts[i + 1] === ends[i + 1];
+      if (blank || selected[i] || selected[i + 1]) splits.push({ pos: pos, depth: depth });
+    });
+  });
+  return splits;
+}
+
+// Library commands act on a state, so run one on a scratch state and copy its
+// steps into the single transaction that one undo reverses.
+function runWithin(vendor, tr, from, to, command) {
+  var state = vendor.EditorState.create({
+    doc: tr.doc, selection: vendor.TextSelection.create(tr.doc, from, to),
+  });
+  command(state, function (next) {
+    next.steps.forEach(function (step) { tr.step(step); });
+  });
+}
+
+function insideNode($pos, typeName) {
+  for (var depth = $pos.depth; depth > 0; depth--) {
+    if ($pos.node(depth).type.name === typeName) return true;
+  }
+  return false;
+}
+
+function liftFromLists(vendor, tr, starts, listItem) {
+  var mapped = starts.slice();
+  for (var i = 0; i < mapped.length; i++) {
+    if (tr.doc.resolve(mapped[i]).node(-1).type !== listItem) continue;
+    var before = tr.steps.length;
+    runWithin(vendor, tr, mapped[i], mapped[i], vendor.liftListItem(listItem));
+    var moved = tr.mapping.slice(before);
+    mapped = mapped.map(function (pos) { return moved.map(pos); });
+  }
+  return mapped;
+}
+
+// One list for each run of neighbouring paragraphs; a blank line or another
+// block between two runs keeps their lists apart. A list item holds one
+// paragraph, so the library's wrapInList refuses several paragraphs at once:
+// each is wrapped alone and then joined to the list after it. Working from the
+// last paragraph back keeps the earlier positions true.
+function wrapRunsInList(tr, starts, listType, listItem) {
+  var laterStart = null;
+  starts.slice().reverse().forEach(function (start) {
+    var $start = tr.doc.resolve(start);
+    var size = $start.parent.nodeSize;
+    var joins = laterStart === start + size;
+    var range = tr.doc.resolve(start - 1).blockRange(tr.doc.resolve(start - 1 + size));
+    tr.wrap(range, [{ type: listType }, { type: listItem }]);
+    if (joins) tr.join(start - 1 + size + 4);
+    laterStart = start;
+  });
+}
+
+/**
+ * The change one block format makes to the selection. Each selected line gets
+ * the format; when every one already has it, the format is removed. Blank
+ * lines are left plain unless the selection holds nothing else.
+ *
+ * @param {object} vendor  window.ProseMirrorVendor
+ * @param {object} state  editor state
+ * @param {{type: string, level?: number}} format  "paragraph", "heading",
+ *   "pullQuote", "bulletList", "orderedList" or "blockquote"
+ * @returns {?object} a transaction, or null when no text block is selected
+ */
+AdminRichTextEditor.formatTransaction = function (vendor, state, format) {
+  var nodes = state.schema.nodes;
+  var tr = state.tr;
+  var from = state.selection.from;
+  var to = state.selection.to;
+  lineSplits(state.doc, from, to).reverse().forEach(function (split) {
+    tr.delete(split.pos, split.pos + 1).split(split.pos, split.depth);
+  });
+  from = tr.mapping.map(from, 1);
+  to = Math.max(from, tr.mapping.map(to, -1));
+  var blocks = selectedTextblocks(tr.doc, from, to);
+  var filled = blocks.filter(function (block) { return block.node.content.size; });
+  if (filled.length) blocks = filled;
+  if (!blocks.length) return null;
+  var starts = blocks.map(function (block) { return block.start; });
+  var before = tr.steps.length;
+  var finish = function () {
+    var moved = tr.mapping.slice(before);
+    if (!(state.selection instanceof vendor.TextSelection)) return tr.scrollIntoView();
+    return tr.setSelection(vendor.TextSelection.between(
+      tr.doc.resolve(moved.map(from, 1)), tr.doc.resolve(moved.map(to, -1))))
+      .scrollIntoView();
+  };
+
+  if (format.type === "blockquote") {
+    var quoted = starts.every(function (start) {
+      return insideNode(tr.doc.resolve(start), "blockquote");
+    });
+    var last = blocks[blocks.length - 1];
+    runWithin(vendor, tr, starts[0], last.start + last.node.content.size,
+      quoted ? vendor.lift : vendor.wrapIn(nodes.blockquote));
+    return finish();
+  }
+
+  var isList = format.type === "bulletList" || format.type === "orderedList";
+  var already = blocks.every(function (block) {
+    var $start = tr.doc.resolve(block.start);
+    if (isList) return $start.depth > 1 && $start.node(-2).type === nodes[format.type];
+    return block.node.type === nodes[format.type] &&
+      (!format.level || block.node.attrs.level === format.level);
+  });
+  starts = liftFromLists(vendor, tr, starts, nodes.listItem);
+  if (already && isList) return finish();
+  var type = isList || already ? nodes.paragraph : nodes[format.type];
+  starts.forEach(function (start) {
+    tr.setNodeMarkup(start - 1, type,
+      type === nodes.heading ? { level: format.level } : null);
+  });
+  if (isList) wrapRunsInList(tr, starts, nodes[format.type], nodes.listItem);
+  return finish();
+};
+
+// Bold or italic goes on the whole selection, and comes off only when all of
+// it already has the mark.
+function toggleWholeMark(vendor, markType) {
+  return vendor.toggleMark(markType, null, { removeWhenPresent: false });
+}
+
 // ── Mount ───────────────────────────────────────────────────────────────────
 
 var editorCounter = 0;
@@ -1161,17 +1329,22 @@ AdminRichTextEditor.mount = function (container, opts) {
     return false;
   }
 
+  // Bold and italic light only when all the selected text has them, which is
+  // when toggleWholeMark removes them. A link lights if any text has one.
   function markActive(markType) {
     var state = view.state;
     var range = state.selection;
     if (range.empty) {
       return !!markType.isInSet(state.storedMarks || range.$from.marks());
     }
-    var found = false;
+    var marked = 0;
+    var plain = 0;
     state.doc.nodesBetween(range.from, range.to, function (node) {
-      if (markType.isInSet(node.marks)) found = true;
+      if (!node.isText) return;
+      if (markType.isInSet(node.marks)) marked++;
+      else plain++;
     });
-    return found;
+    return marked > 0 && (markType === schema.marks.link || plain === 0);
   }
 
   function insertInlineNode(node) {
@@ -1465,18 +1638,13 @@ AdminRichTextEditor.mount = function (container, opts) {
 
   // ── Commands ─────────────────────────────────────────────────────────────
 
-  function toggleBlockType(typeName, attrs) {
-    var block = currentBlock();
-    if (block && block.type.name === typeName &&
-        (!attrs || block.attrs.level === attrs.level)) {
-      return run(vendor.setBlockType(schema.nodes.paragraph));
-    }
-    return run(vendor.setBlockType(schema.nodes[typeName], attrs));
-  }
-
-  function toggleList(typeName) {
-    if (inList(typeName)) return run(vendor.liftListItem(schema.nodes.listItem));
-    return run(vendor.wrapInList(schema.nodes[typeName]));
+  function formatBlocks(type, level) {
+    return run(function (state, dispatch) {
+      var tr = AdminRichTextEditor.formatTransaction(vendor, state, { type: type, level: level });
+      if (!tr) return false;
+      dispatch(tr);
+      return true;
+    });
   }
 
   function alignTableColumn(align) {
@@ -1536,22 +1704,13 @@ AdminRichTextEditor.mount = function (container, opts) {
 
   function execCommand(id) {
     switch (id) {
-      case "bold": return features.bold && run(vendor.toggleMark(schema.marks.bold));
-      case "italic": return features.italic && run(vendor.toggleMark(schema.marks.italic));
-      case "heading": return features.heading && toggleBlockType("heading", { level: 1 });
-      case "subheading": return features.heading && toggleBlockType("heading", { level: 2 });
-      case "bulletList": return features.lists && toggleList("bulletList");
-      case "orderedList": return features.lists && toggleList("orderedList");
-      case "quote": {
-        if (!features.quote) return false;
-        var block = currentBlock();
-        var inQuote = false;
-        var $from = view.state.selection.$from;
-        for (var depth = $from.depth; depth > 0; depth--) {
-          if ($from.node(depth).type.name === "blockquote") inQuote = true;
-        }
-        return inQuote ? run(vendor.lift) : run(vendor.wrapIn(schema.nodes.blockquote));
-      }
+      case "bold": return features.bold && run(toggleWholeMark(vendor, schema.marks.bold));
+      case "italic": return features.italic && run(toggleWholeMark(vendor, schema.marks.italic));
+      case "heading": return features.heading && formatBlocks("heading", 1);
+      case "subheading": return features.heading && formatBlocks("heading", 2);
+      case "bulletList": return features.lists && formatBlocks("bulletList");
+      case "orderedList": return features.lists && formatBlocks("orderedList");
+      case "quote": return features.quote && formatBlocks("blockquote");
       case "link":
         if (!features.link) return false;
         openLinkPopover();
@@ -1566,7 +1725,7 @@ AdminRichTextEditor.mount = function (container, opts) {
         pickPictureFile();
         return true;
       }
-      case "pullQuote": return features.pullQuote && toggleBlockType("pullQuote");
+      case "pullQuote": return features.pullQuote && formatBlocks("pullQuote");
       case "cite": {
         if (!features.cite) return false;
         if (opts.onCite) { opts.onCite(handle); return true; }
@@ -1704,8 +1863,8 @@ AdminRichTextEditor.mount = function (container, opts) {
       return false;
     },
   };
-  if (features.bold) keyBindings["Mod-b"] = vendor.toggleMark(schema.marks.bold);
-  if (features.italic) keyBindings["Mod-i"] = vendor.toggleMark(schema.marks.italic);
+  if (features.bold) keyBindings["Mod-b"] = toggleWholeMark(vendor, schema.marks.bold);
+  if (features.italic) keyBindings["Mod-i"] = toggleWholeMark(vendor, schema.marks.italic);
   if (features.history) {
     keyBindings["Mod-z"] = vendor.undo;
     keyBindings["Mod-Shift-z"] = vendor.redo;
@@ -1715,10 +1874,10 @@ AdminRichTextEditor.mount = function (container, opts) {
     keyBindings["Mod-k"] = function () { openLinkPopover(); return true; };
   }
   if (features.heading) {
-    keyBindings["Mod-Alt-1"] = function () { return toggleBlockType("heading", { level: 1 }); };
-    keyBindings["Mod-Alt-2"] = function () { return toggleBlockType("heading", { level: 2 }); };
+    keyBindings["Mod-Alt-1"] = function () { return formatBlocks("heading", 1); };
+    keyBindings["Mod-Alt-2"] = function () { return formatBlocks("heading", 2); };
     keyBindings["Mod-Alt-0"] = function () {
-      return run(vendor.setBlockType(schema.nodes.paragraph));
+      return formatBlocks("paragraph");
     };
   }
   if (features.lists) {
@@ -1797,8 +1956,8 @@ AdminRichTextEditor.mount = function (container, opts) {
   var state = vendor.EditorState.create({ doc: docNode, plugins: plugins });
   view = new vendor.EditorView(surfaceHost, {
     state: state,
-    // Browser spellcheck on the editable surface itself (D-014), in
-    // Australian English; the library must not strip either attribute.
+    // Browser spellcheck on the editable surface itself, in Australian
+    // English; the library must not strip either attribute.
     attributes: {
       "class": "rich-text-surface",
       spellcheck: "true",
@@ -1990,9 +2149,9 @@ AdminRichTextEditor.mount = function (container, opts) {
       }
     },
 
-    /** Turn the current block into a pull quote, or back to a paragraph. */
+    /** Turn the selected lines into pull quotes, or back to paragraphs. */
     insertPullQuote: function () {
-      return features.pullQuote && toggleBlockType("pullQuote");
+      return features.pullQuote && formatBlocks("pullQuote");
     },
 
     /** @param {string} videoId @param {string|null} [title] @returns {boolean} */

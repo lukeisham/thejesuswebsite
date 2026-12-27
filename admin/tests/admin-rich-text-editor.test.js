@@ -2,7 +2,7 @@
 // Mapping round-trips run against the real vendored schema (loaded from
 // admin/assets/vendor/prosemirror/prosemirror.js, as an editor page loads
 // it) without a browser. Real typing, selection, undo and node-view
-// behaviour in the view are Tier 3 checks, not fake-DOM proof (TEST-8).
+// behaviour in the view need a real browser; a fake DOM cannot prove them.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -84,6 +84,57 @@ const FIXTURE = {
     { type: "video", videoId: "abc123", title: "Talk" },
   ],
 };
+
+const text = (value) => ({ type: "text", text: value });
+const para = (...content) => ({ type: "paragraph", content });
+const BREAK = { type: "hardBreak" };
+
+function formatted(blocks, format, select) {
+  const schema = Editor.createSchemaWithTables(vendor);
+  const doc = schema.nodeFromJSON(Editor.documentToPmJson({ version: 1, blocks }));
+  let state = vendor.EditorState.create({ doc, selection: select && select(doc) });
+  if (!select) vendor.baseKeymap["Mod-a"](state, (all) => { state = state.apply(all); });
+  const tr = Editor.formatTransaction(vendor, state, format);
+  tr.doc.check();
+  return Editor.pmJsonToDocument(tr.doc.toJSON()).blocks;
+}
+
+const atEnd = (doc) => vendor.TextSelection.create(doc, doc.content.size - 1);
+
+test("a block format on one line leaves the lines above it alone", () => {
+  const blocks = [para(text("above"), BREAK, BREAK, text("below"))];
+  assert.deepEqual(formatted(blocks, { type: "bulletList" }, atEnd), [
+    para(text("above")), para(), { type: "bulletList", items: [[text("below")]] },
+  ]);
+  assert.deepEqual(formatted([para(text("above"), BREAK, text("below"))], { type: "heading", level: 1 }, atEnd), [
+    para(text("above")), { type: "heading", level: 1, content: [text("below")] },
+  ]);
+});
+
+test("a block format on a selection of everything reaches every line", () => {
+  const blocks = [
+    para(text("one"), BREAK, BREAK, text("two")),
+    { type: "bulletList", items: [[text("three")]] },
+    { type: "heading", level: 2, content: [text("four")] },
+  ];
+  assert.deepEqual(formatted(blocks, { type: "orderedList" }), [
+    { type: "orderedList", items: [[text("one")]] },
+    para(),
+    { type: "orderedList", items: [[text("two")], [text("three")], [text("four")]] },
+  ]);
+});
+
+test("a format that every selected line has comes off", () => {
+  const list = [{ type: "bulletList", items: [[text("one")], [text("two")]] }];
+  assert.deepEqual(formatted(list, { type: "bulletList" }), [para(text("one")), para(text("two"))]);
+  const headings = [
+    { type: "heading", level: 1, content: [text("one")] },
+    { type: "heading", level: 1, content: [text("two")] },
+  ];
+  assert.deepEqual(formatted(headings, { type: "heading", level: 1 }), [para(text("one")), para(text("two"))]);
+  const quote = [{ type: "blockquote", content: [para(text("one"))] }];
+  assert.deepEqual(formatted(quote, { type: "blockquote" }), [para(text("one"))]);
+});
 
 test("vendored bundle version matches the wrapper's recorded version", () => {
   assert.equal(vendor.version, Editor.VENDOR_VERSION);
