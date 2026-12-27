@@ -1,9 +1,9 @@
 /* ==========================================================================
    Navigation — Sidebar
-   260px off-canvas sidebar. Closed by default on mobile; open elsewhere
-   (including home) via .sidebar--open (added by sidebar_hamburger.js). On
-   desktop, open sidebar shifts <main> and <footer> right; on mobile it
-   stacks above the page content in normal document flow.
+   260px off-canvas sidebar. Below 768px it is closed until
+   sidebar_hamburger.js adds .sidebar--open, and it stacks above the content.
+   From 768px it is open until the script adds .sidebar--closed, and it shifts
+   <main> and <footer> right.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -27,6 +27,15 @@
 
 .sidebar--open {
     transform: translateX(0);
+}
+
+/* From 768px the menu is open until the reader closes it, so the first paint
+   already has the final layout. Opening it from the script would move the whole
+   page after that paint (layout shift). */
+@media (min-width: 768px) {
+    .sidebar:not(.sidebar--closed) {
+        transform: translateX(0);
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -149,9 +158,9 @@ main {
 
 /* Desktop (≥ 768px): open sidebar pushes content right */
 @media (min-width: 768px) {
-    .sidebar--open ~ main,
-    .sidebar--open ~ footer,
-    .sidebar--open ~ .created-edited-line {
+    .sidebar:not(.sidebar--closed) ~ main,
+    .sidebar:not(.sidebar--closed) ~ footer,
+    .sidebar:not(.sidebar--closed) ~ .created-edited-line {
         margin-left: calc(var(--sidebar-width) + var(--space-lg));
     }
 }
@@ -195,9 +204,9 @@ main {
     /* Sidebar content shift — when the sidebar is open on desktop, the
        rule above pushes main/footer right via margin-left. Zero it out
        so the printed page uses the full width. */
-    .sidebar--open ~ main,
-    .sidebar--open ~ footer,
-    .sidebar--open ~ .created-edited-line {
+    .sidebar:not(.sidebar--closed) ~ main,
+    .sidebar:not(.sidebar--closed) ~ footer,
+    .sidebar:not(.sidebar--closed) ~ .created-edited-line {
         margin-left: 0;
     }
 }

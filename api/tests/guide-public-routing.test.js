@@ -37,7 +37,7 @@ function stylesheetDefines(cssTexts, className) {
   return cssTexts.some((text) => selector.test(text));
 }
 
-const REQUIRED_CLASSES = ["nav-item--active", "sidebar--open"];
+const REQUIRED_CLASSES = ["nav-item--active", "sidebar--open", "sidebar--closed"];
 
 /** Row 1: every class the sidebar scripts apply is defined by a stylesheet. */
 function rowOneHolds(cssTexts) {
@@ -45,7 +45,7 @@ function rowOneHolds(cssTexts) {
 }
 
 describe(`${GUIDE} cross-module behaviour: the sidebar classes exist in the stylesheets`, () => {
-  test("row 1: nav-item--active and sidebar--open are defined under frontend/assets/css", () => {
+  test("row 1: the sidebar classes are defined under frontend/assets/css", () => {
     const cssTexts = cssFilesUnder(CSS_DIR).map(read);
     for (const name of REQUIRED_CLASSES) {
       assert.ok(

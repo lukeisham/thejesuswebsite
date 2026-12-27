@@ -34,6 +34,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/wikipedia.js` | `export` | Wikipedia list |
 | `api/routes/esv.js` | `export` | ESV verses |
 | `api/routes/analytics.js` | `export` | Analytics |
+| `api/routes/performance.js` | `export` | Performance and caching |
 | `api/routes/collections.js` | `export` | Collections |
 | `api/routes/sources.js` | `export` | Sources |
 | `api/routes/site-settings.js` | `export` | Site settings |
