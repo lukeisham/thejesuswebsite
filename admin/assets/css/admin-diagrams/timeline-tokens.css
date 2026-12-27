@@ -92,6 +92,7 @@
     --timeline-rule-width: 2px;
     --tracking-caps: 0.08em;
     --opacity-muted: 0.6;
+    --opacity-faint: 0.15;
 
     /* Transitions */
     --duration-fast: 150ms;

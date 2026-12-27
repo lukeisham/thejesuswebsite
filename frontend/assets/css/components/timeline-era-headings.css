@@ -121,7 +121,8 @@
     left: 0;
     right: 0;
     height: var(--timeline-period-band-height);
-    overflow: hidden;
+    /* Not `hidden`: focus on a caption off the side would scroll the strip. */
+    overflow: clip;
     background: var(--bg-primary);
     z-index: var(--z-timeline-heading);
     pointer-events: none;
@@ -141,6 +142,31 @@
     line-height: calc(var(--timeline-period-band-height) - var(--timeline-period-date-height));
     color: var(--text-muted);
     white-space: nowrap;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.timeline-period-caption--lit {
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+
+/* The span of the lit period (timeline-period-highlight.js). */
+.timeline-period-highlight {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--timeline-period-highlight);
+    border-inline: var(--timeline-rule-width) solid var(--timeline-period-highlight-edge);
+    pointer-events: none;
+}
+
+.timeline-period-highlight[hidden] {
+    display: none;
 }
 
 /* Out of the flow, so a caption is as wide as its name alone, which is what
@@ -170,5 +196,14 @@
     .timeline-heading-band .timeline-era-heading__date,
     .timeline-period-caption {
         color: var(--color-black);
+    }
+
+    /* navigation.css hides every button in print. */
+    .timeline-period-band .timeline-period-caption:not([hidden]) {
+        display: block;
+    }
+
+    .timeline-period-highlight {
+        display: none;
     }
 }

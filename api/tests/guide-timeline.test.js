@@ -1049,3 +1049,26 @@ describe(`${GUIDE} row 26: the editor saves the era and the period together`, ()
     assert.match(code, /payload\.timeline_era = era/, `${GUIDE} row 26: the panel save sends no timeline_era.`);
   });
 });
+
+// ── Row 27: both pages size event squares with one function ──────────────────
+
+describe(`${GUIDE} row 27: both pages size event squares with sizeEventSquares`, () => {
+  for (const rel of [
+    "frontend/assets/js/timeline/timeline-render.js",
+    "admin/assets/js/admin-timeline/timeline-events.js",
+  ]) {
+    test(`${rel} calls sizeEventSquares`, () => {
+      assert.match(blankComments(read(rel)), /\bsizeEventSquares\s*\(/, `${GUIDE} row 27: ${rel} does not call sizeEventSquares().`);
+    });
+  }
+});
+
+// ── Row 28: a period caption lights its period ───────────────────────────────
+
+describe(`${GUIDE} row 28: the public captions name their period`, () => {
+  test("the renderer sets data-period and mounts the highlight", () => {
+    const code = blankComments(read("frontend/assets/js/timeline/timeline-render.js"));
+    assert.match(code, /caption\.dataset\.period = period/, `${GUIDE} row 28: a caption has no data-period.`);
+    assert.match(code, /\bmountPeriodHighlight\s*\(/, `${GUIDE} row 28: the highlight is not mounted.`);
+  });
+});

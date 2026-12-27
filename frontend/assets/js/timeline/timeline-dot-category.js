@@ -13,6 +13,7 @@
 
 // A category that is not listed is a plain circle.
 const CLASS_BY_CATEGORY = Object.freeze({
+  events: "dot-cat--event",
   miracles: "dot-cat--miracle",
   parables: "dot-cat--teaching",
   sermons: "dot-cat--teaching",

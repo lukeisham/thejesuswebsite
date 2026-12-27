@@ -278,5 +278,6 @@ window.AdminTimelineNodeDrag = {};
     state.dot.style.left = state.slotCentreX + Offsets.offsetXToPixels(offsetX) + "px";
     var topPercent = Offsets.crossAxisToTopPercent(Offsets.offsetYToPixels(offsetY));
     state.dot.style.top = topPercent + "%";
+    window.AdminTimelineEvents.sizeSquares();
   }
 })();

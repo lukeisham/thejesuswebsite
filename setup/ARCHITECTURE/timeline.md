@@ -33,9 +33,9 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `esvPassageUrl` | `export` | Public text helpers |
 | `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX` | `export` | Visual placement |
 | `computePeriodLayout`, `periodCentre`, `visiblePeriodRange` | `export` | Visual placement |
-| `getClusterDensity`, `DENSITY_SPREAD`, `placeNode` | `export` | Visual placement |
+| `getClusterDensity`, `DENSITY_SPREAD`, `placeNode`, `sizeEventSquares` | `export` | Visual placement |
 | `clampToPeriod`, `offsetXToPixels`, `pixelsToOffsetX`, `offsetYToPixels`, `pixelsToOffsetY`, `boxPixelsToCrossAxisPixels`, `crossAxisToTopPercent`, `topPercentToCrossAxis`, `clampDragOffsetX`, `clampOffsetY` | `export` | Visual placement |
-| `AdminTimelineClusterDensity`, `AdminTimelinePlacement`, `AdminTimelineText` | `global` | Visual placement |
+| `AdminTimelineClusterDensity`, `AdminTimelinePlacement`, `AdminTimelineText`, `AdminTimelineEventSquares` | `global` | Visual placement |
 | `AdminTimelineOffsets`, `AdminTimelineEraHeadingPlacement`, `AdminTimelinePeriodLayout` | `global` | Visual placement |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Evidence records |
@@ -73,3 +73,5 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | 24 | `timeline-render.js` and the admin `timeline-events.js` take the dot's shape class from `dotCategoryClass` in `timeline-dot-category.js` (the admin through `window.AdminTimelineDotCategory`), and no other script names a dot shape class | None | A record is a diamond on one page and a circle on the other |
 | 25 | A zoom keeps the bottom of the period caption strip still: `getZoomAnchorY` in the public `timeline-zoom.js`, and the same anchor in the editor's `timeline-zoom.js`. Behaviour test: `frontend/assets/js/timeline/tests/timeline-zoom.test.js` | Diagram gestures | The top row of dots slides under the captions as the visitor zooms |
 | 26 | The editor's panel sends `timeline_era` and `timeline_period` together, and lists only the periods of the chosen era | Evidence records | The API refuses each change of era |
+| 27 | `timeline-render.js` and the admin `timeline-events.js` size each event square with `sizeEventSquares` (the admin through `window.AdminTimelineEventSquares`). A record is inside a square by its drawn position alone, and a draft sizes none. A square sits under the dots and never grows on hover or selection | Visual placement | A record is inside an event in the editor and outside it on the public page, or a square covers the records it holds |
+| 28 | Each public period caption names its period in `data-period`. A mouse or keyboard on it lights that period's span, and a click keeps it lit until a second click or Escape. The editor has no highlight | None | The captions stop lighting their periods |

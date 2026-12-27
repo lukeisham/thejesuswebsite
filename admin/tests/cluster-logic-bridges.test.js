@@ -27,6 +27,12 @@ const BRIDGES = [
   },
   {
     file: "timeline-bridge.js",
+    global: "AdminTimelineEventSquares",
+    canonical: CLUSTER + "event-squares.js",
+    names: ["sizeEventSquares"],
+  },
+  {
+    file: "timeline-bridge.js",
     global: "AdminTimelinePeriodLayout",
     canonical: CLUSTER + "period-layout.js",
     names: ["computePeriodLayout", "periodCentre", "clampToPeriod"],
@@ -125,6 +131,7 @@ describe("cluster-logic bridges are pure re-exports", () => {
       "AdminTimelineDates",
       "AdminTimelineDotCategory",
       "AdminTimelineEraHeadingPlacement",
+      "AdminTimelineEventSquares",
       "AdminTimelineOffsets",
       "AdminTimelinePanZoom",
       "AdminTimelinePeriodCaptions",

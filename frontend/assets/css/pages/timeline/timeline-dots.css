@@ -129,37 +129,64 @@
     background: currentColor;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.timeline-dot.dot-cat--object.era--pre-incarnation {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--pre-incarnation {
     color: var(--era-pre-incarnation);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--old-testament {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--old-testament {
     color: var(--era-old-testament);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--early-life {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--early-life {
     color: var(--era-early-life);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--life {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--life {
     color: var(--era-life);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--galilee-ministry {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--galilee-ministry {
     color: var(--era-galilee-ministry);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--judean-ministry {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--judean-ministry {
     color: var(--era-judean-ministry);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--passion-week {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--passion-week {
     color: var(--era-passion-week);
     background: transparent;
 }
-.timeline-dot.dot-cat--object.era--post-passion {
+.timeline-dot:is(.dot-cat--object, .dot-cat--event).era--post-passion {
     color: var(--era-post-passion);
     background: transparent;
+}
+
+/* -------------------------------------------------------------------------
+   Event Squares
+   timeline-render.js sets each side inline from
+   cluster-logic/event-squares.js. A square sits under the dots, so the records
+   inside it take the pointer first. Its era colour comes through `color`, from
+   the rules above that it shares with the triangle.
+   ------------------------------------------------------------------------- */
+
+.timeline-dot.dot-cat--event {
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    border-color: currentColor;
+    z-index: calc(var(--z-timeline-dot) - 1);
+}
+.timeline-dot.dot-cat--event::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: var(--opacity-faint);
+}
+/* A square does not grow under the pointer, or rise over its records. */
+.timeline-dot.dot-cat--event:hover {
+    transform: translate(-50%, -50%);
+    z-index: calc(var(--z-timeline-dot) - 1);
 }
 
 /* -------------------------------------------------------------------------
@@ -180,12 +207,12 @@
     /* Era dots print black and keep their shapes. The :not() lifts this above
        the era colour rules without depending on rule order, and leaves the
        roundel its own print mark. The triangle keeps a clear button. */
-    .timeline-container .timeline-dot:not(.dot-cat--place, .dot-cat--person, .dot-cat--object) {
+    .timeline-container .timeline-dot:not(.dot-cat--place, .dot-cat--person, .dot-cat--object, .dot-cat--event) {
         background: var(--color-black);
         border-color: var(--color-white);
         print-color-adjust: exact;
     }
-    .timeline-container .timeline-dot.dot-cat--object {
+    .timeline-container .timeline-dot:is(.dot-cat--object, .dot-cat--event) {
         color: var(--color-black);
         print-color-adjust: exact;
     }

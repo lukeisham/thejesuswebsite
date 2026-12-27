@@ -70,6 +70,7 @@ function createEnv({ scale = 1, dots, events, counts }) {
     effectivePxPerPeriod: () => 100 * scale,
   };
   win.AdminTimelineEvents = {
+    sizeSquares: () => {},
     getEventById: (id) => events[id],
   };
   win.AdminTimelineTooltip = { hide: () => tooltipHides.push(true) };

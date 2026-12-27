@@ -106,6 +106,10 @@ class FakeElement {
     this.children.push(child);
     return child;
   }
+  prepend(child) {
+    this.appendChild(child);
+    this.children.unshift(this.children.pop());
+  }
   append(...children) {
     children.forEach((child) => this.appendChild(child));
   }

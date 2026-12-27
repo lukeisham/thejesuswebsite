@@ -6,7 +6,9 @@
  * positions from the period layout (cluster-logic/period-layout.js), puts
  * each event dot where the admin placed it, draws era markers, and handles
  * loading / empty states. A dot has no label: hovering it shows a tooltip
- * (timeline-interactions.js).
+ * (timeline-interactions.js). An `events` record is drawn as a square sized by
+ * cluster-logic/event-squares.js. The period captions drive
+ * timeline-period-highlight.js.
  *
  * The layout holds dots only for the periods in or near the view, so
  * thousands of events stay usable. It draws again when a pan or zoom changes
@@ -58,6 +60,8 @@ import { computeEraBandLayout } from "./timeline-era-heading-placement.js";
 import { computePeriodCaptionLayout, PERIOD_LABELS } from "./timeline-period-captions.js";
 import { ERA_DATES, PERIOD_DATES } from "./timeline-dates.js";
 import { dotCategoryClass } from "./timeline-dot-category.js";
+import { sizeEventSquares } from "../cluster-logic/event-squares.js";
+import { mountPeriodHighlight, syncPeriodHighlight } from "./timeline-period-highlight.js";
 
 // ─── Era Headings ───────────────────────────────────────────────────────────
 
@@ -208,10 +212,12 @@ function renderPeriodBand(containerEl) {
   periodCaptions = new Map();
 
   for (const [period, label] of Object.entries(PERIOD_LABELS)) {
-    const caption = createElement("span", {
+    const caption = createElement("button", {
+      type: "button",
       className: "timeline-period-caption",
       textContent: label,
     });
+    caption.dataset.period = period;
     const date = createElement("span", {
       className: "timeline-period-caption__date",
       textContent: PERIOD_DATES[period] || "",
@@ -231,6 +237,7 @@ function renderPeriodBand(containerEl) {
     periodDateWidths[period] = date.offsetWidth;
   }
 
+  mountPeriodHighlight(containerEl, periodBandEl, periodLayout);
   periodBandScale = null;
   syncPeriodBand({ panX: getPan().x, scale: getScale() });
 }
@@ -264,6 +271,7 @@ function syncPeriodBand({ panX, scale }) {
   }
 
   periodTrackEl.style.transform = `translateX(${panX}px)`;
+  syncPeriodHighlight({ panX, scale });
 }
 
 onTransformChange(syncPeriodBand);
@@ -498,16 +506,24 @@ function drawPeriods(inner, periods, activeEra) {
     const centre = periodCentre(periodLayout, index);
     const width = periodLayout.widths[index];
 
-    events.forEach((event, i) => {
-      const { x, topPercent } = placeNode({
+    const spots = events.map((event, i) =>
+      placeNode({
         index: i,
         count: events.length,
         offsetX: event.timeline_offset_x,
         offsetY: event.timeline_offset_y,
         centre,
         width,
-      });
-      const style = `left:${x}px;top:${topPercent}%`;
+      }),
+    );
+    const sides = sizeEventSquares(
+      spots.map((spot, i) => ({ ...spot, isEvent: events[i].gospel_category === "events" })),
+    );
+
+    events.forEach((event, i) => {
+      const { x, topPercent } = spots[i];
+      const size = sides[i] === null ? "" : `;width:${sides[i]}px;height:${sides[i]}px`;
+      const style = `left:${x}px;top:${topPercent}%${size}`;
       inner.appendChild(createDot(event, style, isOutsideEra(event, activeEra)));
     });
   }

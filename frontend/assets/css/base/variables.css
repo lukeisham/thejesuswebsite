@@ -243,6 +243,8 @@
     --bg-hover-subtle: rgba(0, 0, 0, 0.03);
     --overlay-backdrop: rgba(0, 0, 0, 0.3);
     --timeline-hover-shadow: 0 0 0 4px rgba(92, 64, 51, 0.15);
+    --timeline-period-highlight: rgba(92, 64, 51, 0.08);
+    --timeline-period-highlight-edge: rgba(92, 64, 51, 0.25);
     /* Era heading band above the timeline dots (timeline-era-headings.css).
        The band holds three heading lanes and the era bar; ERA_BAND_LANES in
        timeline-era-heading-placement.js must stay 3 while the band height is

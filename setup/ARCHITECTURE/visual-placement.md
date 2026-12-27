@@ -13,6 +13,7 @@ None.
 | `BASE_PX_PER_PERIOD`, `TIMELINE_CANVAS_HEIGHT_PX` | `export` | Timeline |
 | `computePeriodLayout`, `periodCentre`, `visiblePeriodRange` | `export` | Timeline |
 | `DENSITY_SPREAD`, `getClusterDensity`, `placeNode` | `export` | Timeline |
+| `sizeEventSquares` | `export` | Timeline |
 | `offsetXToPixels`, `pixelsToOffsetX`, `offsetYToPixels`, `pixelsToOffsetY`, `boxPixelsToCrossAxisPixels`, `crossAxisToTopPercent`, `topPercentToCrossAxis`, `clampToPeriod`, `clampDragOffsetX`, `clampOffsetY` | `export` | Timeline |
 | `computeEdgePath` | `export` | Arbor |
 | `computePinOffsets` | `export` | Maps |

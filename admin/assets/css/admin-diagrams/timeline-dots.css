@@ -103,37 +103,58 @@
     background: currentColor;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.admin-timeline-event.dot-cat--object.era--pre-incarnation {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--pre-incarnation {
     color: var(--era-pre-incarnation);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--old-testament {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--old-testament {
     color: var(--era-old-testament);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--early-life {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--early-life {
     color: var(--era-early-life);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--life {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--life {
     color: var(--era-life);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--galilee-ministry {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--galilee-ministry {
     color: var(--era-galilee-ministry);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--judean-ministry {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--judean-ministry {
     color: var(--era-judean-ministry);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--passion-week {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--passion-week {
     color: var(--era-passion-week);
     background: transparent;
 }
-.admin-timeline-event.dot-cat--object.era--post-passion {
+.admin-timeline-event:is(.dot-cat--object, .dot-cat--event).era--post-passion {
     color: var(--era-post-passion);
     background: transparent;
+}
+
+/* An event is a square under the dots it holds, sized inline by
+   timeline-events.js, as on the public page. */
+.admin-timeline-event.dot-cat--event {
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    border-color: currentColor;
+    z-index: calc(var(--admin-z-timeline-dot) - 1);
+}
+.admin-timeline-event.dot-cat--event::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: var(--opacity-faint);
+}
+/* A square never grows or rises, or it would cover its records. */
+.admin-timeline-event.dot-cat--event:is(:hover, .admin-timeline-event--selected, .admin-timeline-event--dragging) {
+    transform: translate(-50%, -50%);
+    z-index: calc(var(--admin-z-timeline-dot) - 1);
 }
 
 /* A draft is not on the public timeline. */

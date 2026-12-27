@@ -12,7 +12,9 @@
  * Each dot sits at its stored or staged offset. Both pages place dots with
  * cluster-logic/manual-placement.js (setup/ARCHITECTURE/timeline.md), so a
  * node lands on the same spot in both places. A dot has no label: hovering it
- * shows a tooltip (timeline-tooltip.js).
+ * shows a tooltip (timeline-tooltip.js). An `events` record is a square that
+ * `Events.sizeSquares` sizes with cluster-logic/event-squares.js, as the public
+ * page does; timeline-node-drag.js calls it while a dot moves.
  *
  * Dragging is in timeline-node-drag.js (left drag past 4px, or right drag in
  * SPREAD density) and stages offsets in timeline-staged-changes.js. A click
@@ -27,7 +29,7 @@
  * fade stops matching.
  *
  * Reads the globals published by the timeline bridge
- * (cluster-logic-bridge/timeline-bridge.js: density, placement, period
+ * (cluster-logic-bridge/timeline-bridge.js: density, placement, event squares, period
  * layout, offsets, era heading placement, period captions, dates, dot
  * category) and
  * AdminTimelineGeometry. All of
@@ -229,6 +231,8 @@ Events.renderEvents = function () {
     });
   }
 
+  Events.sizeSquares();
+
   // timeline-node-drag.js listens on #timeline-axis by delegation, so the new dots
   // need no listeners of their own. The call is idempotent and makes sure that
   // the two delegated listeners exist.
@@ -241,6 +245,44 @@ Events.renderEvents = function () {
   Events.renderPeriodBand();
 
   if (window.AdminTimelineEraFilter) window.AdminTimelineEraFilter.reapplyFilter();
+};
+
+/**
+ * Size each event square from where the dots of its period are drawn now. A
+ * draft sizes no square, because the public page does not draw it.
+ *
+ * @returns {void}
+ */
+Events.sizeSquares = function () {
+  const axisEl = document.getElementById("timeline-axis");
+  if (!axisEl) {
+    console.warn("timeline-events.js: #timeline-axis is missing. Event squares are not sized.");
+    return;
+  }
+
+  const dotsByPeriod = new Map();
+  axisEl.querySelectorAll(".admin-timeline-event").forEach(function (dot) {
+    if (!dotsByPeriod.has(dot.dataset.period)) dotsByPeriod.set(dot.dataset.period, []);
+    dotsByPeriod.get(dot.dataset.period).push(dot);
+  });
+
+  for (const dots of dotsByPeriod.values()) {
+    const sides = window.AdminTimelineEventSquares.sizeEventSquares(
+      dots.map(function (dot) {
+        return {
+          x: parseFloat(dot.style.left),
+          topPercent: parseFloat(dot.style.top),
+          isEvent: dot.dataset.category === "events",
+          isMember: !dot.classList.contains("admin-timeline-event--draft"),
+        };
+      }),
+    );
+    dots.forEach(function (dot, i) {
+      if (sides[i] === null) return;
+      dot.style.width = sides[i] + "px";
+      dot.style.height = sides[i] + "px";
+    });
+  }
 };
 
 /**
@@ -270,6 +312,7 @@ Events.createEventElement = function (ev, x, y) {
   el.setAttribute("aria-label", (ev.title || "Timeline event") + (isDraft(ev) ? " (draft)" : ""));
   el.dataset.eventId = String(ev.id);
   el.dataset.period = window.AdminTimelineAxis.placementPeriod(ev);
+  el.dataset.category = ev.gospel_category || "";
   el.type = "button";
 
   if (ev.id === selectedEventId) {

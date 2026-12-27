@@ -3,7 +3,7 @@
  * Admin timeline bridge.
  *
  * Publishes the timeline modules of frontend/assets/js/ — cluster-density,
- * manual-placement, period-layout, timeline-offsets,
+ * manual-placement, event-squares, period-layout, timeline-offsets,
  * timeline-era-heading-placement, timeline-period-captions, timeline-dates,
  * timeline-dot-category, utils/format and diagram-gestures/pan-zoom —
  * as the `window.Admin*` globals that the classic admin scripts read:
@@ -20,6 +20,7 @@
 
 import { DENSITY_SPREAD, getClusterDensity } from "/assets/js/cluster-logic/cluster-density.js";
 import { placeNode } from "/assets/js/cluster-logic/manual-placement.js";
+import { sizeEventSquares } from "/assets/js/cluster-logic/event-squares.js";
 import { computePeriodLayout, periodCentre } from "/assets/js/cluster-logic/period-layout.js";
 import { offsetXToPixels, pixelsToOffsetX, offsetYToPixels, pixelsToOffsetY, boxPixelsToCrossAxisPixels, crossAxisToTopPercent, topPercentToCrossAxis, clampToPeriod, clampDragOffsetX, clampOffsetY } from "/assets/js/cluster-logic/timeline-offsets.js";
 import { computeEraBandLayout } from "/assets/js/timeline/timeline-era-heading-placement.js";
@@ -35,6 +36,8 @@ window.AdminTimelineClusterDensity = {
 };
 
 window.AdminTimelinePlacement = { placeNode };
+
+window.AdminTimelineEventSquares = { sizeEventSquares };
 
 window.AdminTimelinePeriodLayout = {
   computePeriodLayout,
