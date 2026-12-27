@@ -444,7 +444,7 @@ CREATE TABLE maps (
 INSERT OR IGNORE INTO maps (map_key, map_name, description, image_path) VALUES
   ('roman-empire', 'Roman Empire', 'The Roman Empire in the first century AD, showing the broader Mediterranean context of the New Testament.', '/assets/images/maps/roman-empire.svg?v=7'),
   ('levant',       'The Levant',  'The Levant region during the first century, covering the areas of ancient Israel, Syria, and surrounding territories.', '/assets/images/maps/levant.svg?v=9'),
-  ('judea',        'Judea',       'The region of Judea during the time of Jesus, including key locations like Jerusalem, Bethlehem, and Jericho.', '/assets/images/maps/judea.svg?v=7'),
+  ('judea',        'Judea',       'The region of Judea during the time of Jesus, including key locations like Jerusalem, Bethlehem, and Jericho.', '/assets/images/maps/judea.svg?v=8'),
   ('galilee',      'Galilee',     'The region of Galilee, where Jesus spent most of his ministry, including Capernaum, Nazareth, and the Sea of Galilee.', '/assets/images/maps/galilee.svg?v=8'),
   ('jerusalem',    'Jerusalem',   'A first-century plan of Jerusalem showing the Temple Mount, First and Second Walls, Kidron and Hinnom Valleys, Mount of Olives, and the districts of the Upper City, Lower City, and City of David.', '/assets/images/maps/jerusalem.svg?v=9');
 
@@ -1708,6 +1708,9 @@ INSERT INTO map_label_seed (popular_name, lat, lng, pleiades_number, position_ce
   ('Beth-nimrah', 31.90911, 35.63872, '697642', 'likely', 'judea'),
   ('Beth-zur', 31.58938, 35.09416, '687859', 'sure', 'judea'),
   ('Bethany', 31.77166, 35.2559, '156668177', 'sure', 'judea'),
+  ('Bethany beyond the Jordan', 31.83722, 35.55028, NULL, 'likely', 'judea'),
+  ('Bethphage', 31.7772, 35.2508, NULL, 'likely', 'judea'),
+  ('Sychar', 32.21986, 35.29744, NULL, 'likely', 'judea'),
   ('Bethel', 31.92278, 35.24139, '260940008', 'likely', 'judea'),
   ('Bethlehem', 31.70431, 35.20764, '687856', 'sure', 'levant,judea'),
   ('Bethsaida', 32.91038, 35.63096, '678065', 'likely', 'levant,galilee'),
@@ -2008,6 +2011,9 @@ WITH names(popular_name, bible_name, first_century_name, modern_name) AS (
     ('Beth-nimrah', 'Beth-nimrah', 'Bethennabris', 'Tell Nimrin, Jordan Valley'),
     ('Beth-zur', 'Beth-zur', 'Bethsura', 'Khirbet Beit Zur'),
     ('Bethany', 'Bethany', 'Bethania', 'Al-Eizariya (Bethany)'),
+    ('Bethany beyond the Jordan', 'Bethany beyond the Jordan', 'Bethania', 'Al-Maghtas, Jordan'),
+    ('Bethphage', 'Bethphage', 'Bethphage', 'At-Tur, Mount of Olives'),
+    ('Sychar', 'Sychar', 'Sichar', 'Askar, Nablus'),
     ('Bethel', 'Bethel', 'Bethela', 'Beit El (Beitin)'),
     ('Bethlehem', 'Bethlehem', 'Bethleem', 'Bethlehem'),
     ('Bethsaida', 'Bethsaida', 'Julias', 'Et-Tell (Bethsaida), Golan'),
