@@ -11,6 +11,7 @@
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-shared-forms.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor-relations.css" />
+        <link rel="stylesheet" href="../assets/css/admin-components/mmdd-field.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
@@ -34,6 +35,7 @@
         <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
         <script type="module" src="../assets/js/admin-event-group-field.js"></script>
         <script type="module" src="../assets/js/admin-trinity-field.js"></script>
+        <script type="module" src="../assets/js/admin-mmdd-field.js"></script>
     </head>
     <body>
         <h1 class="sr-only" id="static-title">Edit Evidence</h1>
@@ -365,6 +367,11 @@
                         var aiUses = mountAiUses(mapCard, data.ai_uses);
 
                         rightCol.appendChild(mapCard);
+
+                        // Saves with its own button, so buildPayload leaves it out.
+                        var mmddField = document.createElement("mmdd-field");
+                        mmddField.show(evidenceId);
+                        rightCol.appendChild(mmddField);
 
                         AdminShortcodeHelp.mountFormattingReference(rightCol);
 

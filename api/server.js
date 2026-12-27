@@ -94,6 +94,8 @@ app.use("/passkey", require("./routes/passkey"));
 app.use("/editors", require("./routes/editors"));
 app.use("/agent-network", require("./routes/agent-network"));
 app.use("/record-saves", require("./routes/record-saves"));
+// Every route in it needs a session: the public site has no MMDD data.
+app.use("/mmdd", require("./routes/mmdd"));
 app.use(
   "/deploy-webhook",
   rateLimit({ maxAttempts: 5, windowMs: 60_000 }),

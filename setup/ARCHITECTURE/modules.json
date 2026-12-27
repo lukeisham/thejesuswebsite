@@ -380,6 +380,17 @@
       ]
     },
     {
+      "name": "MMDD",
+      "layer": 2,
+      "guide": "setup/ARCHITECTURE/mmdd.md",
+      "files": [
+        "api/routes/mmdd.js",
+        "api/models/mmdd.model.js",
+        "admin/assets/js/admin-mmdd-field.js",
+        "admin/assets/css/admin-components/mmdd-field.css"
+      ]
+    },
+    {
       "name": "Evidence records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/evidence-records.md",

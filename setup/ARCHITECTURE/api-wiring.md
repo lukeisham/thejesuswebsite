@@ -28,6 +28,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/sites.js` | `export` | Archaeological sites |
 | `api/routes/witnesses.js`, `api/routes/apologetics.js`, `api/routes/world-events.js` | `export` | Document records |
 | `api/routes/arbor.js` | `export` | Arbor |
+| `api/routes/mmdd.js` | `export` | MMDD |
 | `api/routes/maps.js` | `export` | Maps |
 | `api/routes/timeline.js` | `export` | Timeline |
 | `api/routes/wikipedia.js` | `export` | Wikipedia list |

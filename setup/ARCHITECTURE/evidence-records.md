@@ -23,7 +23,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence/admin` | `route` | Collections, Archaeological sites |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database |
+| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD |
 
 ## 3. Uses
 
@@ -47,6 +47,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `pictures` | `table` | Pictures |
 | `existingAvifPath` | `export` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
+| `mmdd-field` | `element` | MMDD |
 
 ## 4. Cross-module behaviour
 

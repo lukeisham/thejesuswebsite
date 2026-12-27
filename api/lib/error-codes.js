@@ -636,6 +636,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  TAKEN_MMDD_POSITION: {
+    code: "E-INPUT-070",
+    category: 1,
+    httpStatus: 409,
+    message: "Another record already holds that position in this subfield.",
+    detail: "An MMDD position is unique on subfield, x, y and z.",
+    severity: "error",
+  },
+
   FIXED_MAP_LABEL_FIELD: {
     code: "E-INPUT-066",
     category: 1,

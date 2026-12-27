@@ -1206,6 +1206,33 @@ BEGIN
 END;
 
 -- =====================
+-- MOBILE MULTI DIMENSIONAL DIAGRAM (MMDD)
+-- =====================
+
+-- Admin only: api/models/mmdd.model.js alone reads and writes these tables. A
+-- record has one position in each subfield that holds it, and a point holds one
+-- record within its subfield. A link runs from parent (source) to child (target).
+CREATE TABLE IF NOT EXISTS mmdd_nodes (
+    evidence_id INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
+    subfield    TEXT NOT NULL CHECK (subfield <> '' AND subfield NOT GLOB '*[^a-z0-9-]*'),
+    x           INTEGER NOT NULL CHECK (typeof(x) = 'integer'),
+    y           INTEGER NOT NULL CHECK (typeof(y) = 'integer'),
+    z           INTEGER NOT NULL CHECK (typeof(z) = 'integer'),
+    PRIMARY KEY (evidence_id, subfield),
+    UNIQUE (subfield, x, y, z)
+);
+
+CREATE TABLE IF NOT EXISTS mmdd_links (
+    source_id         INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
+    target_id         INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
+    relationship_type TEXT NOT NULL CHECK (relationship_type IN ('supports', 'leads_to', 'related')),
+    PRIMARY KEY (source_id, target_id),
+    CHECK (source_id <> target_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_mmdd_links_target ON mmdd_links (target_id);
+
+-- =====================
 -- COLLECTIONS JUNCTION
 -- =====================
 
