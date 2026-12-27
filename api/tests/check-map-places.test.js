@@ -13,7 +13,7 @@ function town(name, x, y) {
 test("a place drawn where its coordinates put it passes, and one drawn 5 km away does not", () => {
   const joppa = findPlace("Joppa");
   const right = toViewBox("judea", joppa.lat, joppa.lng);
-  const svg = `<svg><g>${town("Joppa", right.x, right.y)}</g><g>${town("Joppa", right.x + 30, right.y)}</g></svg>`;
+  const svg = `<svg><g>${town("Joppa", right.x, right.y)}</g><g>${town("Joppa", right.x + 53, right.y)}</g></svg>`;
   const result = checkMapPlaces("judea", svg);
   assert.equal(result.checked, 2);
   assert.equal(result.off.length, 1);

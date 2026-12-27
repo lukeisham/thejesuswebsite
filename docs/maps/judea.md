@@ -6,22 +6,31 @@ Admin editor reference grid: 20 columns (A–T) × 20 rows (1–20), each cell =
 This grid overlay is admin-only and does not appear on the public site.
 `SVG x,y` is the anchor point of the label text in the map art.
 
-SVG viewBox: 800 × 1000
+SVG viewBox: 1600 × 2000
 
 ## 1. Labeled features
 
 | Feature | Type | SVG x,y (px) | Image position (%) | Grid cell |
 |---|---|---|---|---|
-| MEDITERRANEAN SEA | sea-label | 133.3, 470 | 16.7%, 47.0% | D10 |
-| DEAD SEA | sea-label | 644.4, 612 | 80.5%, 61.2% | Q13 |
-| JUDEA | region-label | 400, 509 | 50.0%, 50.9% | K11 |
-| SAMARIA | region-label | 434.7, 141 | 54.3%, 14.1% | K3 |
-| IDUMEA | region-label | 390.2, 729 | 48.8%, 72.9% | J15 |
-| Jordan River | river-label | 656, 229 | 82.0%, 22.9% | Q5 |
+| MEDITERRANEAN SEA | sea-label | 232.4, 1012.4 | 14.5%, 50.6% | C11 |
+| DEAD SEA | sea-label | 1288.8, 1224 | 80.5%, 61.2% | Q13 |
+| JUDEA | region-label | 800, 1018 | 50.0%, 50.9% | K11 |
+| SAMARIA | region-label | 869.4, 282 | 54.3%, 14.1% | K3 |
+| IDUMEA | region-label | 780.4, 1458 | 48.8%, 72.9% | J15 |
+| Jordan River | river-label | 1312, 458 | 82.0%, 22.9% | Q5 |
 
-## 2. Landmarks (hills)
+## 2. Heights
 
-| Landmark | SVG cx,cy (px) | Image position (%) | Grid cell |
-|---|---|---|---|
-| Mt. of Olives | 530.5, 476 | 66.3%, 47.6% | N10 |
-| Judean Hills | 432, 566 | 54.0%, 56.6% | K12 |
+| Feature | Drawn as | Source |
+|---|---|---|
+| Height tint | A darker wash for each 200 m up; a blue-grey wash below sea level | SRTM 1-arcsecond surface model (NASA, USGS) |
+| Height lines | Every 100 m, every 500 m bolder; sea level dashed | SRTM 1-arcsecond surface model |
+| Coast, lakes and rivers | Lines and areas; seasonal streams dashed | AWMC geodata (ODbL); each title gives its Pleiades ID |
+
+| Spot height | Height (m) | Latitude, longitude |
+|---|---|---|
+| Mt. Gerizim | 879 | 32.20014, 35.27347 |
+| Mt. Ebal | 949 | 32.23403, 35.27347 |
+| Mt. Nebo | 696 | 31.76625, 35.72903 |
+| Hebron hills (Halhul) | 1,018 | 31.57847, 35.10514 |
+| Baal-hazor | 1,016 | 31.98014, 35.27875 |

@@ -31,6 +31,24 @@ const LAKE = { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 1 };
 const HILL = { kind: "hill", fill: "rgba(196,181,163,0.12)", stroke: "#C4B5A3", width: 0.8, dash: "3,2" };
 const LAND = "#F1EDE4";
 
+// Judea and Galilee are drawn at twice the size with `scale: 2`. Their art sets
+// lines and dots 1.5 times the shared widths, so on the page they show at 3/4
+// of the shared width, and these key samples copy that (art width / scale).
+const HALF_ROAD = { kind: "line", stroke: "#A89680", width: 1.125, dash: "4.5,3" };
+const HALF_BOUNDARY = { kind: "line", stroke: "#C4B5A3", width: 0.6, dash: "1.5,3", cap: "round" };
+const HALF_RIVER = { kind: "line", stroke: "#9FB0B6", width: 0.9, cap: "round" };
+const SEASONAL_STREAM = { kind: "line", stroke: "#9FB0B6", width: 0.55, dash: "2,1.5", cap: "round" };
+const HALF_LAKE = { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 0.75 };
+// The height layers of the Judea and Galilee art (SRTM), as drawn there.
+const HEIGHT_ROWS = [
+  { symbol: { kind: "area", base: LAND, fill: "rgba(156,132,102,0.16)" }, label: "Darker with each 200 m up" },
+  { symbol: { kind: "line", stroke: "#CBBBA4", width: 0.4 }, label: "Height line, every 100 m" },
+  { symbol: { kind: "line", stroke: "#B39C7E", width: 0.7 }, label: "Every 500 m" },
+  { symbol: { kind: "area", base: LAND, fill: "rgba(159,176,182,0.16)", stroke: "#9FB0B6", width: 0.45, dash: "2,1.5" }, label: "Below sea level" },
+  { symbol: { kind: "point", circles: [{ r: 1, fill: "#8B7A6D" }] }, label: "Spot height (m)" },
+];
+const DATA_SOURCES = ["Coast, lakes, rivers: AWMC geodata, ODbL.", "Heights: SRTM. Place IDs: Pleiades, CC BY."];
+
 /** @type {Object<string, {title: string, subtitle: string, graticule: {minutes: number}, scale?: number, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
 const MAP_FURNITURE = {
   "roman-empire": {
@@ -59,10 +77,9 @@ const MAP_FURNITURE = {
         { symbol: { kind: "lettering", sample: "Nilus", size: 10, fill: "#557687", italic: true }, label: "Latin name" },
       ],
       sources: [
-        "After W. R. Shepherd (1911); borders approx.",
-        "Parthia: Cliopatria, Seshat (CC BY 4.0).",
-        "Germanic peoples: Tacitus, Pleiades.",
-        "Coast, lakes, rivers: Natural Earth.",
+        "After W. R. Shepherd (1911). Borders approx.",
+        "Natural Earth, SRTM, Pleiades, OpenBible.info,",
+        "Cliopatria (Seshat). Credits: About page.",
       ],
     },
   },
@@ -99,26 +116,27 @@ const MAP_FURNITURE = {
     title: "Judea",
     subtitle: SUBTITLE,
     graticule: { minutes: 15 },
+    scale: 2,
     key: {
       corner: "top-left",
       width: 190,
       rows: [
-        { symbol: { kind: "point", circles: [{ r: 4.5, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1.2 }, { r: 1.8, fill: "#5C4E3D" }] }, label: "Jerusalem" },
-        { symbol: { kind: "point", circles: [{ r: 3.2, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "City" },
-        { symbol: { kind: "point", circles: [{ r: 2.6, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "Town" },
-        { symbol: { kind: "point", circles: [{ r: 2, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.8 }] }, label: "Village" },
-        { symbol: ROAD, label: "Road" },
-        { symbol: DISTRICT_BOUNDARY, label: "District boundary (approx.)" },
-        { symbol: RIVER, label: "River" },
-        { symbol: LAKE, label: "Dead Sea" },
-        { symbol: { kind: "glyph", name: "escarpment", stroke: "#C4B5A3" }, label: "Edge of the Jordan rift" },
-        { symbol: HILL, label: "Mountain or hill" },
-        { symbol: { kind: "lettering", sample: "Name?", size: 9.5, fill: "#6E5F51", italic: true }, label: "Site uncertain" },
+        { symbol: { kind: "point", circles: [{ r: 3.4, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.9 }, { r: 1.35, fill: "#5C4E3D" }] }, label: "Jerusalem" },
+        { symbol: { kind: "point", circles: [{ r: 2.4, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.75 }] }, label: "City" },
+        { symbol: { kind: "point", circles: [{ r: 1.95, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.75 }] }, label: "Town" },
+        { symbol: { kind: "point", circles: [{ r: 1.5, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.6 }] }, label: "Village" },
+        { symbol: HALF_ROAD, label: "Road" },
+        { symbol: HALF_BOUNDARY, label: "District boundary (approx.)" },
+        { symbol: HALF_RIVER, label: "River" },
+        { symbol: SEASONAL_STREAM, label: "Seasonal stream" },
+        { symbol: HALF_LAKE, label: "Dead Sea" },
+        ...HEIGHT_ROWS,
+        { symbol: { kind: "lettering", sample: "Name?", size: 7.1, fill: "#6E5F51", italic: true }, label: "Site uncertain" },
       ],
       sources: [
         "After G. A. Smith & J. G. Bartholomew (1915)",
         "and the Loeb Josephus map (1927).",
-        "Coastline: Natural Earth.",
+        ...DATA_SOURCES,
       ],
     },
   },
@@ -127,24 +145,24 @@ const MAP_FURNITURE = {
     title: "Galilee",
     subtitle: SUBTITLE,
     graticule: { minutes: 15 },
+    scale: 2,
     key: {
       corner: "bottom-right",
       width: 194,
       rows: [
-        { symbol: { kind: "point", circles: [{ r: 3.6, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }, { r: 1.3, fill: "#5C4E3D" }] }, label: "City" },
-        { symbol: { kind: "point", circles: [{ r: 2.4, fill: "#F8F5F0", stroke: "#5C4E3D", width: 1 }] }, label: "Town or village" },
-        { symbol: { kind: "lettering", sample: "Name?", size: 9.5, fill: "#5C4E3D" }, label: "Site uncertain" },
-        { symbol: { kind: "lettering", sample: "(Name)", size: 8.5, fill: "#8B7A6D", italic: true }, label: "Other name" },
-        { symbol: ROAD, label: "Roman-era road" },
-        { symbol: DISTRICT_BOUNDARY, label: "Boundary (approx.)" },
-        { symbol: RIVER, label: "River" },
-        { symbol: { ...LAKE, width: 0.8 }, label: "Lake" },
+        { symbol: { kind: "point", circles: [{ r: 2.7, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.75 }, { r: 1, fill: "#5C4E3D" }] }, label: "City" },
+        { symbol: { kind: "point", circles: [{ r: 1.8, fill: "#F8F5F0", stroke: "#5C4E3D", width: 0.75 }] }, label: "Town or village" },
+        { symbol: { kind: "lettering", sample: "Name?", size: 7.9, fill: "#5C4E3D" }, label: "Site uncertain" },
+        { symbol: { kind: "lettering", sample: "(Name)", size: 6.4, fill: "#8B7A6D", italic: true }, label: "Other name" },
+        { symbol: HALF_ROAD, label: "Roman-era road" },
+        { symbol: HALF_BOUNDARY, label: "Boundary (approx.)" },
+        { symbol: HALF_RIVER, label: "River" },
+        { symbol: SEASONAL_STREAM, label: "Seasonal stream" },
+        { symbol: HALF_LAKE, label: "Lake" },
         { symbol: { kind: "glyph", name: "marsh", stroke: "#9FB0B6" }, label: "Marsh" },
-        { symbol: { kind: "area", base: LAND, fill: "rgba(196,181,163,0.3)" }, label: "High ground" },
-        { symbol: HILL, label: "Mountain or hill" },
-        { symbol: { kind: "area", base: LAND, fill: "rgba(159,176,182,0.25)" }, label: "Jordan rift valley" },
+        ...HEIGHT_ROWS,
       ],
-      sources: ["Detail after Encyclopaedia Biblica (1903),", "“Galilee and Esdraelon”."],
+      sources: ["Detail after Encyclopaedia Biblica (1903).", ...DATA_SOURCES],
     },
   },
 

@@ -820,8 +820,8 @@
 </g>
 <rect x="12" y="12" width="1092" height="676" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="1084" height="668" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
-<g id="map-key" transform="translate(24 515)">
-<rect x="0" y="0" width="386" height="161" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<g id="map-key" transform="translate(24 524.5)">
+<rect x="0" y="0" width="386" height="151.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="193" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text>
 <text x="369" y="15" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="bold" fill="#8B7D6B">N</text><polygon points="369,17 364,23.5 374,23.5" fill="#8B7D6B"/><polygon points="369,30 364,23.5 374,23.5" fill="#B8A68E"/>
 <line x1="9" y1="31" x2="377" y2="31" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
@@ -856,7 +856,7 @@
 <text x="276.7" y="102.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#557687">Nilus</text>
 <text x="297.7" y="102.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Latin name</text>
 <line x1="9" y1="110" x2="377" y2="110" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<line x1="193" y1="115" x2="193" y2="151" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<line x1="193" y1="115" x2="193" y2="141.5" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
 <text x="9" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Scale · 500 km ≈ 311 mi</text>
 <rect x="33" y="126" width="23.3" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
 <rect x="56.3" y="126" width="23.3" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
@@ -864,10 +864,9 @@
 <rect x="102.9" y="126" width="23.3" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
 <rect x="126.2" y="126" width="23.3" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
 <text x="153.5" y="131.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">500 km</text>
-<text x="200" y="122.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After W. R. Shepherd (1911); borders approx.</text>
-<text x="200" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Parthia: Cliopatria, Seshat (CC BY 4.0).</text>
-<text x="200" y="141.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Germanic peoples: Tacitus, Pleiades.</text>
-<text x="200" y="151" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Coast, lakes, rivers: Natural Earth.</text>
+<text x="200" y="122.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After W. R. Shepherd (1911). Borders approx.</text>
+<text x="200" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Natural Earth, SRTM, Pleiades, OpenBible.info,</text>
+<text x="200" y="141.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Cliopatria (Seshat). Credits: About page.</text>
 </g>
 <rect x="471" y="630" width="174" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="558" y="652" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Roman Empire</text>
