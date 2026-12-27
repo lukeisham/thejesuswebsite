@@ -446,7 +446,7 @@ INSERT OR IGNORE INTO maps (map_key, map_name, description, image_path) VALUES
   ('levant',       'The Levant',  'The Levant region during the first century, covering the areas of ancient Israel, Syria, and surrounding territories.', '/assets/images/maps/levant.svg?v=9'),
   ('judea',        'Judea',       'The region of Judea during the time of Jesus, including key locations like Jerusalem, Bethlehem, and Jericho.', '/assets/images/maps/judea.svg?v=8'),
   ('galilee',      'Galilee',     'The region of Galilee, where Jesus spent most of his ministry, including Capernaum, Nazareth, and the Sea of Galilee.', '/assets/images/maps/galilee.svg?v=8'),
-  ('jerusalem',    'Jerusalem',   'A first-century plan of Jerusalem showing the Temple Mount, First and Second Walls, Kidron and Hinnom Valleys, Mount of Olives, and the districts of the Upper City, Lower City, and City of David.', '/assets/images/maps/jerusalem.svg?v=9');
+  ('jerusalem',    'Jerusalem',   'A first-century plan of Jerusalem showing the Temple Mount, First and Second Walls, Kidron and Hinnom Valleys, Mount of Olives, and the districts of the Upper City, Lower City, and City of David.', '/assets/images/maps/jerusalem.svg?v=10');
 
 -- The names the map art writes. They are fixed: the site edits their names and
 -- Pleiades number, and only a migration adds, removes or moves one.
@@ -1768,6 +1768,7 @@ INSERT INTO map_label_seed (popular_name, lat, lng, pleiades_number, position_ce
   ('Emesa', 34.73766, 36.71932, '668261', 'sure', 'levant'),
   ('Emmaus', 31.8393, 34.98941, '687891', 'sure', 'judea'),
   ('En-gedi', 31.46147, 35.3925, '687893', 'sure', 'judea'),
+  ('En-rogel', 31.76745, 35.23535, NULL, 'likely', 'jerusalem'),
   ('Endor', 32.64361, 35.39022, NULL, 'likely', 'galilee'),
   ('Ephesus', 37.93912, 27.3407, '599612', 'sure', 'roman-empire'),
   ('Ephraim', 31.95444, 35.30028, '687896', 'sure', 'judea'),
@@ -1810,6 +1811,7 @@ INSERT INTO map_label_seed (popular_name, lat, lng, pleiades_number, position_ce
   ('Hippicus, Phasael & Mariamne towers', 31.7761, 35.22803, '937349656', 'likely', 'jerusalem'),
   ('Hippos', 32.77856, 35.65982, '678185', 'sure', 'galilee'),
   ('Horns of Hattin', 32.8, 35.45944, NULL, 'sure', 'galilee'),
+  ('Huldah Gates', 31.775944, 35.236611, NULL, 'sure', 'jerusalem'),
   ('Iberus', 42.00563, -1.50134, '246418', 'sure', 'roman-empire'),
   ('Idumea', 31.25, 34.75, '687927', 'doubtful', 'levant,judea'),
   ('Ionian Sea', 38.84541, 17.10639, '1046', 'likely', 'roman-empire'),
@@ -1871,7 +1873,7 @@ INSERT INTO map_label_seed (popular_name, lat, lng, pleiades_number, position_ce
   ('Mt. Hermon', 33.41611, 35.8575, '678181', 'sure', 'levant,galilee'),
   ('Mt. Meron', 32.99778, 35.41361, NULL, 'sure', 'galilee'),
   ('Mt. Nebo', 31.76796, 35.72568, '563265622', 'sure', 'judea'),
-  ('Mt. of Olives', 31.77795, 35.24569, NULL, 'likely', 'judea'),
+  ('Mt. of Olives', 31.77918, 35.24767, NULL, 'likely', 'judea'),
   ('Mt. Tabor', 32.68711, 35.38962, '678419', 'sure', 'levant,galilee'),
   ('Nabataea', 30.3286, 35.4419, '29677', 'likely', 'roman-empire,levant,judea'),
   ('Nain', 32.63069, 35.35014, NULL, 'likely', 'galilee'),
@@ -1900,7 +1902,7 @@ INSERT INTO map_label_seed (popular_name, lat, lng, pleiades_number, position_ce
   ('Plain of Sharon', 32.28333, 34.91667, '465843763', 'sure', 'judea'),
   ('Pontus', 40.22136, 37.92342, '857287', 'sure', 'roman-empire'),
   ('Pool of Bethesda', 31.78139, 35.23583, NULL, 'sure', 'jerusalem'),
-  ('Pool of Siloam', 31.77056, 35.235, NULL, 'sure', 'jerusalem'),
+  ('Pool of Siloam', 31.7704, 35.2352, NULL, 'sure', 'jerusalem'),
   ('Pool of the Towers (Hezekiah''s Pool)', 31.77718, 35.22911, NULL, 'sure', 'jerusalem'),
   ('Ptolemais', 32.9214, 35.0692, '678010', 'sure', 'levant,galilee'),
   ('Pyrenaei', 42.75999, 0.42531, '246582', 'sure', 'roman-empire'),
@@ -2071,6 +2073,7 @@ WITH names(popular_name, bible_name, first_century_name, modern_name) AS (
     ('Emesa', NULL, 'Emesa', 'Homs'),
     ('Emmaus', 'Emmaus', 'Emmaus Nicopolis', 'Emmaus Nicopolis (Canada Park, near Latrun)'),
     ('En-gedi', 'En-gedi', 'Engaddi', 'Ein Gedi'),
+    ('En-rogel', 'En-rogel', NULL, 'Bir Ayyub, Silwan'),
     ('Endor', 'En-dor', NULL, 'Khirbet Safsafot, near Ein Dor'),
     ('Ephesus', 'Ephesus', 'Ephesus', 'Selçuk, Turkey (Ephesus)'),
     ('Ephraim', 'Ephraim', 'Ephraim', 'Taybeh, Samaria'),
@@ -2113,6 +2116,7 @@ WITH names(popular_name, bible_name, first_century_name, modern_name) AS (
     ('Hippicus, Phasael & Mariamne towers', NULL, 'Hippicus, Phasaelus and Mariamme', 'Tower of David (Jerusalem Citadel)'),
     ('Hippos', NULL, 'Hippos', 'Sussita'),
     ('Horns of Hattin', NULL, NULL, 'Horns of Hattin (Karnei Hittin)'),
+    ('Huldah Gates', NULL, 'Huldah Gates', 'Double and Triple Gates, south wall of the Temple Mount'),
     ('Iberus', NULL, 'Iberus', 'Ebro River'),
     ('Idumea', 'Idumea', 'Idumaea', 'Southern Judea and northern Negev'),
     ('Ionian Sea', NULL, 'Ionium Mare', 'Ionian Sea'),

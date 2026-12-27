@@ -9,7 +9,7 @@ test("every place has coordinates and a source, and no name is used twice", () =
   assert.equal(new Set(names).size, names.length, "a name is listed for two places");
   for (const place of MAP_PLACES) {
     assert.ok(Number.isFinite(place.lat) && Number.isFinite(place.lng), `${place.name} has no coordinates`);
-    assert.match(place.source, /^(OpenBible|Pleiades|Wikipedia): /, `${place.name} has no source`);
+    assert.match(place.source, /^(OpenBible|Pleiades|Wikipedia|Ordnance Survey of Jerusalem \(1864–65\)): /, `${place.name} has no source`);
   }
 });
 

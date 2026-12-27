@@ -47,9 +47,9 @@ test("every seeded label has a modern name and an ancient name", () => {
 
 test("migration 083 gives an old database the seeded names and keeps a typed one", () => {
   const db = createTestDb();
-  // Migration 138 adds these with their names, so an older database lacks them.
-  const later = ["Bethany beyond the Jordan", "Bethphage", "Sychar"];
-  db.prepare("DELETE FROM map_labels WHERE popular_name IN (?, ?, ?)").run(...later);
+  // Migrations 138 and 141 add these with their names, so an older database lacks them.
+  const later = ["Bethany beyond the Jordan", "Bethphage", "Sychar", "En-rogel", "Huldah Gates"];
+  db.prepare(`DELETE FROM map_labels WHERE popular_name IN (${later.map(() => "?").join(", ")})`).run(...later);
   // As before the migration: no column, and only one name, typed on the site.
   db.exec("ALTER TABLE map_labels DROP COLUMN modern_name;");
   db.exec("UPDATE map_labels SET bible_name = '', first_century_name = NULL;");
@@ -93,7 +93,7 @@ describe("map labels", () => {
   test("GET /map-labels lists every seeded label with its point", async () => {
     const res = await request(server, "GET", "/map-labels");
     assert.equal(res.status, 200);
-    assert.equal(res.body.length, 287);
+    assert.equal(res.body.length, 289);
     assert.ok(res.body.every((label) => Number.isFinite(label.lat) && Number.isFinite(label.lng)));
   });
 

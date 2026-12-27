@@ -52,11 +52,13 @@ function labelStyle(anchor) {
  * configured spacing, named at both ends.
  * @param {string} mapKey a key of MAP_BBOXES and MAP_VIEWBOXES
  * @param {{minutes: number}} graticule spacing in minutes of arc
+ * @param {{width: number, height: number}} [box] the box the lines are drawn in;
+ *   build-map-furniture.js passes a smaller one when the furniture is enlarged
  * @returns {string} SVG
  */
-function drawGraticule(mapKey, graticule) {
+function drawGraticule(mapKey, graticule, box = MAP_VIEWBOXES[mapKey]) {
   const { lon_min, lon_max, lat_min, lat_max } = MAP_BBOXES[mapKey];
-  const { width, height } = MAP_VIEWBOXES[mapKey];
+  const { width, height } = box;
   const right = width - INSET;
   const bottom = height - INSET;
   const parts = [];

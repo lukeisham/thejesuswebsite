@@ -132,7 +132,7 @@ const MAP_PLACES = [
   { name: "Mt. Ebal", lat: 32.234, lng: 35.2733, source: "OpenBible: Mount Ebal", pleiades: "https://pleiades.stoa.org/places/296331453", pleiadesMatch: "sure" },
   { name: "Mt. Gerizim", lat: 32.19944, lng: 35.27278, source: "OpenBible: Mount Gerizim", pleiades: "https://pleiades.stoa.org/places/678147", pleiadesMatch: "sure" },
   { name: "Mt. Nebo", lat: 31.76796, lng: 35.72568, source: "Pleiades: 697721", note: "Siyagha, the traditional summit; OpenBible's point is 2 km east of it", pleiades: "https://pleiades.stoa.org/places/563265622", pleiadesMatch: "sure" },
-  { name: "Mt. of Olives", lat: 31.77795, lng: 35.24569, source: "OpenBible: Mount of Olives", pleiades: null, pleiadesNote: "Pleiades has no entry for the hill" },
+  { name: "Mt. of Olives", lat: 31.77918, lng: 35.24767, source: "Ordnance Survey of Jerusalem (1864–65): summit, 2664.8 ft", note: "The summit; OpenBible's point is 230 m west-south-west of it, on the slope above the Kidron", pleiades: null, pleiadesNote: "Pleiades has no entry for the hill" },
   { name: "Nain", lat: 32.63069, lng: 35.35014, source: "OpenBible: Nain", pleiades: null, pleiadesNote: "Pleiades has no entry for the village" },
   { name: "Narbo", lat: 43.18362, lng: 3.0042, source: "Pleiades: 246347", pleiades: "https://pleiades.stoa.org/places/246347", pleiadesMatch: "sure" },
   { name: "Nazareth", lat: 32.70214, lng: 35.29769, source: "OpenBible: Nazareth", pleiades: "https://pleiades.stoa.org/places/678299", pleiadesMatch: "sure" },

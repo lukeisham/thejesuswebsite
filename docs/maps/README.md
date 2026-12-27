@@ -9,7 +9,7 @@ map keeps the same frame, grid, key, compass, scale and title.
 | :-- | :-- |
 | `frontend/assets/images/maps/<key>.svg` | One map: hand-drawn art, then the furniture block |
 | `api/lib/map-geo.js` | `MAP_BBOXES` (the bounds each map is drawn to) and `MAP_VIEWBOXES` (its size) |
-| `api/scripts/map-furniture/map-furniture-config.js` | What each map's furniture says: title, grid spacing, key rows, key corner, sources |
+| `api/scripts/map-furniture/map-furniture-config.js` | What each map's furniture says: title, grid spacing, key rows, key corner, sources, and `scale` for a map drawn larger than the others |
 | `api/scripts/map-furniture/furniture-symbols.js` | How the furniture looks: palette, lettering, key symbol drawers, north arrow |
 | `api/scripts/map-furniture/furniture-scale.js` | Scale-bar maths, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/furniture-graticule.js` | Latitude and longitude lines, from the bounds in `map-geo.js` |
@@ -96,6 +96,11 @@ A key row's `symbol.kind` is one of these:
 
 A key 340 units wide or more sets its sources beside the scale, so it can sit in a wide, short
 strip of the map.
+
+A map drawn larger than the others (Jerusalem, 2000 units a side) sets `scale` in its config. The
+build lays its furniture out in a box `scale` times smaller and enlarges the whole block, so its key
+and title show at the same size as on the other maps. Its key symbols copy the art's widths divided
+by `scale`.
 
 The scale comes from the map's bounds, not from the config. A map stretched to its `viewBox`
 measures differently north–south and east–west, and the east–west scale holds only at one

@@ -130,7 +130,7 @@ const crypto = require("crypto");
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
   galilee: { sha: "0871a47e591f39b6", v: 8 },
-  jerusalem: { sha: "72712434e9e58d99", v: 9 },
+  jerusalem: { sha: "7c647b463fa31071", v: 10 },
   judea: { sha: "37e01c105d473b4c", v: 8 },
   levant: { sha: "9d7bcd7737bb5f53", v: 9 },
   "roman-empire": { sha: "25e23d86b93fe41e", v: 7 },

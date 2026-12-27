@@ -12,6 +12,10 @@
 // it. A label may be an array of lines. The build fails if a line does not
 // fit. graticule.minutes is the spacing of the latitude and longitude lines
 // (furniture-graticule.js), chosen so that every map gets several of each.
+// scale, set only on a map whose viewBox is larger than the others', enlarges
+// that map's furniture by the same factor, so its key and title show at the
+// size they do on every other map; its key symbols are then drawn at the art's
+// widths divided by scale.
 // The keys of MAP_FURNITURE match MAP_VIEWBOXES in api/lib/map-geo.js.
 
 const SUBTITLE = "in the time of Jesus · c. AD 30";
@@ -24,7 +28,7 @@ const LAKE = { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 1 };
 const HILL = { kind: "hill", fill: "rgba(196,181,163,0.12)", stroke: "#C4B5A3", width: 0.8, dash: "3,2" };
 const LAND = "#F1EDE4";
 
-/** @type {Object<string, {title: string, subtitle: string, graticule: {minutes: number}, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
+/** @type {Object<string, {title: string, subtitle: string, graticule: {minutes: number}, scale?: number, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
 const MAP_FURNITURE = {
   "roman-empire": {
     title: "Roman Empire",
@@ -141,6 +145,7 @@ const MAP_FURNITURE = {
     title: "Jerusalem",
     subtitle: SUBTITLE,
     graticule: { minutes: 0.5 },
+    scale: 2,
     key: {
       corner: "top-left",
       width: 334,
@@ -154,7 +159,9 @@ const MAP_FURNITURE = {
         { symbol: { kind: "line", stroke: "#A89680", width: 1.2, dash: "6,4", cap: "round" }, label: "Road (approximate)" },
         { symbol: { kind: "glyph", name: "arrow" }, label: "Road onward" },
         { symbol: { kind: "line", stroke: "#7A8B6D", width: 1.5, dash: "6,3", band: { stroke: "rgba(122,139,109,0.18)", width: 9 } }, label: "Valley floor" },
-        { symbol: HILL, label: "Hill" },
+        { symbol: { kind: "line", stroke: "#CBBBA4", width: 0.6 }, label: "Height line, every 10 m" },
+        { symbol: { kind: "line", stroke: "#B39C7E", width: 1 }, label: "Every 50 m, with height" },
+        { symbol: { kind: "point", circles: [{ r: 1.3, fill: "#8B7A6D" }] }, label: "Spot height (m), 1865" },
         { symbol: { kind: "area", fill: "#C9D4D8", stroke: "#9FB0B6", width: 0.8 }, label: "Pool or spring" },
         { symbol: { kind: "line", stroke: "#6B8B9A", width: 1.3, dash: "2,2" }, label: "Hezekiah’s Tunnel" },
         { symbol: { kind: "point", circles: [{ r: 4, fill: "none", stroke: "#8B7D6B", width: 1.2 }] }, label: "Traditional site" },
@@ -164,6 +171,9 @@ const MAP_FURNITURE = {
         { symbol: { kind: "glyph", name: "square", size: 5, fill: "#C4B5A3" }, label: "Tomb" },
       ],
       sources: [
+        "Heights: Ordnance Survey of Jerusalem",
+        "(Wilson, 1864–65), public domain, with",
+        "Copernicus GLO-30 (ESA) between them.",
         "Walls after Shepherd, Historical Atlas",
         "(1911), Plan of Jerusalem (after H. Guthe),",
         "and Britannica 11th ed. (1911), vol. 24;",

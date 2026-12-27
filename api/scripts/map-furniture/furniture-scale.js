@@ -39,11 +39,13 @@ function roundDown125(limit) {
  * viewBox units per km of a map, north–south and east–west (at the map's
  * middle latitude).
  * @param {string} mapKey
+ * @param {{width: number, height: number}} [box] the box the bars are drawn in;
+ *   build-map-furniture.js passes the smaller box of a map whose furniture is
+ *   drawn small and enlarged (`scale` in map-furniture-config.js)
  * @returns {{northSouth: number, eastWest: number, midLat: number}}
  */
-function unitsPerKm(mapKey) {
+function unitsPerKm(mapKey, box = MAP_VIEWBOXES[mapKey]) {
   const bbox = MAP_BBOXES[mapKey];
-  const box = MAP_VIEWBOXES[mapKey];
   if (!bbox || !box) throw new Error(`No bounds for map "${mapKey}" in api/lib/map-geo.js.`);
   const midLat = (bbox.lat_min + bbox.lat_max) / 2;
   const northSouthKm = (bbox.lat_max - bbox.lat_min) * kmPerDegreeLat(midLat);
@@ -56,10 +58,11 @@ function unitsPerKm(mapKey) {
  * once per direction that needs its own bar.
  * @param {string} mapKey
  * @param {number} maxWidth widest bar, in viewBox units
+ * @param {{width: number, height: number}} [box] as for unitsPerKm
  * @returns {{distance: number, unit: string, miles: string, caption: string, segments: number, bars: Array<{direction: string, width: number}>}}
  */
-function scaleBars(mapKey, maxWidth) {
-  const { northSouth, eastWest, midLat } = unitsPerKm(mapKey);
+function scaleBars(mapKey, maxWidth, box = MAP_VIEWBOXES[mapKey]) {
+  const { northSouth, eastWest, midLat } = unitsPerKm(mapKey, box);
   const oneBar = Math.abs(eastWest / northSouth - 1) <= ONE_BAR_TOLERANCE;
   const widest = oneBar ? (northSouth + eastWest) / 2 : Math.max(northSouth, eastWest);
   const km = roundDown125(maxWidth / widest);

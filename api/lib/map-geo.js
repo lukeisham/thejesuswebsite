@@ -51,7 +51,7 @@ const MAP_VIEWBOXES = {
   levant: { width: 629, height: 1000 },
   judea: { width: 800, height: 1000 },
   galilee: { width: 711, height: 1000 },
-  jerusalem: { width: 1000, height: 1000 },
+  jerusalem: { width: 2000, height: 2000 },
 };
 
 /**

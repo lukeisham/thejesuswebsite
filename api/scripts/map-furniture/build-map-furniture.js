@@ -134,11 +134,11 @@ function keyRows(mapKey, keyConfig, left, top, innerWidth) {
  * one bar per direction (furniture-scale.js), each named on its left, so a
  * reader measures with the bar for the way they measure.
  */
-function scaleSection(mapKey, left, top, innerWidth) {
+function scaleSection(mapKey, left, top, innerWidth, box) {
   const directionRoom = 24;
   const endLabelRoom = 36;
   const barLeft = left + directionRoom;
-  const scale = scaleBars(mapKey, innerWidth - directionRoom - endLabelRoom);
+  const scale = scaleBars(mapKey, innerWidth - directionRoom - endLabelRoom, box);
   const end = `${scale.distance} ${scale.unit}`;
   assertFits(mapKey, end, KEY.noteSize, endLabelRoom - 4, "scale");
   assertFits(mapKey, scale.caption, KEY.noteSize, innerWidth, "scale");
@@ -176,7 +176,8 @@ function sourceLines(mapKey, lines, left, top, width) {
 }
 
 /** Lay the key out at the origin, then place it in its corner once its height is known. */
-function keyPanel(mapKey, keyConfig, { width, height }) {
+function keyPanel(mapKey, keyConfig, box) {
+  const { width, height } = box;
   const innerWidth = keyConfig.width - 2 * KEY.pad;
   const left = KEY.pad;
   let y = KEY.pad;
@@ -192,13 +193,13 @@ function keyPanel(mapKey, keyConfig, { width, height }) {
   parts.push(rule(left, y, innerWidth));
   if (keyConfig.width >= SIDE_BY_SIDE_WIDTH) {
     const half = (innerWidth - KEY.columnGap) / 2;
-    const scale = scaleSection(mapKey, left, y + 5, half);
+    const scale = scaleSection(mapKey, left, y + 5, half, box);
     const sources = sourceLines(mapKey, keyConfig.sources, left + half + KEY.columnGap, y + 3, half);
     parts.push(`<line x1="${n(left + half + KEY.columnGap / 2)}" y1="${n(y + 5)}" x2="${n(left + half + KEY.columnGap / 2)}" y2="${n(Math.max(scale.bottom, sources.bottom))}" stroke="${PALETTE.rule}" stroke-width="0.5" stroke-opacity="0.5"/>`);
     parts.push(scale.svg, sources.svg);
     y = Math.max(scale.bottom, sources.bottom + 3);
   } else {
-    const scale = scaleSection(mapKey, left, y + 5, innerWidth);
+    const scale = scaleSection(mapKey, left, y + 5, innerWidth, box);
     parts.push(scale.svg);
     y = scale.bottom + 5;
     parts.push(rule(left, y, innerWidth));
@@ -223,16 +224,24 @@ function keyPanel(mapKey, keyConfig, { width, height }) {
 /**
  * Lay out the furniture of one map.
  * @param {string} mapKey a key of MAP_FURNITURE and of MAP_VIEWBOXES
+ * The rects it returns are in the furniture's own units: the viewBox divided by
+ * the map's `scale`.
  * @returns {{block: string, key: {x: number, y: number, width: number, height: number}, cartouche: {x: number, y: number, width: number, height: number}}}
  */
 function layoutFurniture(mapKey) {
   const config = MAP_FURNITURE[mapKey];
-  const box = MAP_VIEWBOXES[mapKey];
-  if (!config || !box) throw new Error(`Map "${mapKey}" needs an entry in MAP_FURNITURE and in MAP_VIEWBOXES.`);
+  const viewBox = MAP_VIEWBOXES[mapKey];
+  if (!config || !viewBox) throw new Error(`Map "${mapKey}" needs an entry in MAP_FURNITURE and in MAP_VIEWBOXES.`);
+  // A map drawn larger than the others lays its furniture out in a box `scale`
+  // times smaller and enlarges the block, so its key, title and frame show at
+  // the same size on the page as on every other map.
+  const scale = config.scale ?? 1;
+  const box = { width: viewBox.width / scale, height: viewBox.height / scale };
   const key = keyPanel(mapKey, config.key, box);
   const title = cartouche(config, box, key.rect);
+  const group = scale === 1 ? `<g id="map-furniture">` : `<g id="map-furniture" transform="scale(${scale})">`;
   // The graticule comes first so the key and title panels cover it.
-  const block = [START, `<g id="map-furniture">`, drawGraticule(mapKey, config.graticule), frame(box), key.svg, title.svg, "</g>", END].join("\n");
+  const block = [START, group, drawGraticule(mapKey, config.graticule, box), frame(box), key.svg, title.svg, "</g>", END].join("\n");
   return { block, key: key.rect, cartouche: title.rect };
 }
 

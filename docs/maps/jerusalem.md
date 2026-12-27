@@ -6,22 +6,30 @@ Admin editor reference grid: 20 columns (A–T) × 20 rows (1–20), each cell =
 This grid overlay is admin-only and does not appear on the public site.
 `SVG x,y` is the anchor point of the label text in the map art.
 
-SVG viewBox: 1000 × 1000
+SVG viewBox: 2000 × 2000
 
 ## 1. Labeled features
 
-| Feature | Type | SVG x,y (px) | Image position (%) | Grid cell |
+| Feature | Type | SVG x,y | Image position (%) | Grid cell |
 |---|---|---|---|---|
-| TEMPLE MOUNT | district-label | 611, 456 | 61.1%, 45.6% | M10 |
-| UPPER CITY | district-label | 453, 572 | 45.3%, 57.2% | J12 |
-| LOWER CITY | district-label | 535, 664 | 53.5%, 66.4% | K14 |
-| CITY OF DAVID | district-label | 606, 630 | 60.6%, 63.0% | M13 |
-| KIDRON VALLEY | valley-label | 772, 236 | 77.2%, 23.6% | P5 |
-| HINNOM VALLEY | valley-label | 420, 812 | 42.0%, 81.2% | I17 |
-| MOUNT OF OLIVES | hill-label | 905, 332 | 90.5%, 33.2% | S7 |
+| TEMPLE MOUNT | district-label | 1222, 912 | 61.1%, 45.6% | M10 |
+| UPPER CITY | district-label | 906, 1144 | 45.3%, 57.2% | J12 |
+| LOWER CITY | district-label | 1070, 1328 | 53.5%, 66.4% | K14 |
+| CITY OF DAVID | district-label | 1212, 1260 | 60.6%, 63.0% | M13 |
+| SECOND QUARTER | district-label | 1020, 784 | 51.0%, 39.2% | K8 |
+| KIDRON VALLEY | valley-label | 1544, 472 | 77.2%, 23.6% | P5 |
+| VALLEY OF HINNOM (GEHENNA) | valley-label | 840, 1624 | 42.0%, 81.2% | I17 |
+| TYROPOEON VALLEY | valley-label | 916, 300 | 45.8%, 15.0% | J4 |
+| MOUNT OF OLIVES | hill-label | 1952, 640 | 97.6%, 32.0% | T7 |
+| Bezetha | hill-label | 1062, 456 | 53.1%, 22.8% | K5 |
+| Mount of Offence | hill-label | 1512, 1524 | 75.6%, 76.2% | P16 |
+| En-rogel | water-label | 1197, 1631 | 59.9%, 81.6% | L17 |
+| Huldah Gates | site-label | 1228, 1050 | 61.4%, 52.5% | M11 |
 
-## 2. Landmarks (hills)
+## 2. Heights
 
-| Landmark | SVG cx,cy (px) | Image position (%) | Grid cell |
-|---|---|---|---|
-| Mt. of Olives | 905, 332 | 90.5%, 33.2% | S7 |
+| Feature | Drawn as | Source |
+|---|---|---|
+| Height lines | Every 10 m, every 50 m bolder with its height | Ordnance Survey of Jerusalem (Wilson, 1864–65) spot heights, Copernicus GLO-30 between them |
+| Spot heights | Dot and height in metres | Ordnance Survey of Jerusalem (Wilson, 1864–65), converted from feet |
+| Mount of Olives summit | 812 m, at the east edge (x ≈ 1980) | Ordnance Survey of Jerusalem: summit, 2664.8 ft |
