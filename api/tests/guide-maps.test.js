@@ -133,7 +133,7 @@ const MAP_STAMPS = {
   jerusalem: { sha: "3e917134f5db5ddd", v: 12 },
   judea: { sha: "37e01c105d473b4c", v: 8 },
   levant: { sha: "9d7bcd7737bb5f53", v: 9 },
-  "roman-empire": { sha: "25e23d86b93fe41e", v: 7 },
+  "roman-empire": { sha: "6fc0a64a68c96c85", v: 8 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";
 const MIGRATIONS_DIR = "database/migrations";
