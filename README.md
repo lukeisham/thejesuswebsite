@@ -57,7 +57,7 @@ Email **luke@balaclavapc.org** to ask about becoming an editor, or about the arc
 
 ## 5. Site Images
 
-For some data, such as archeological sites or artefacts I've used open-source photographs. For other records I've used mixture of AI to generated images and open-source religious art. 
+For some data, such as archeological sites or artefacts I've used open-source photographs. For other records I've used a mixture of AI-generated images and open-source religious art.
 
 | Page | What it covers |
 | :-- | :-- |
