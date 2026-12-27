@@ -13,7 +13,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { loadBridge, loadCanonical } = require("./helpers/load-bridge");
+const { loadBridge, loadCanonical, runClassicScript } = require("./helpers/load-bridge");
 
 // ── Load timeline-axis.js in a sandboxed context ─────────────────────────────
 
@@ -773,5 +773,50 @@ describe("era filter logic (computeFadedIndices)", function () {
     var dots = [{ dataset: { era: "Post-Passion" } }];
     assert.deepEqual(computeFadedIndices("Post-Passion", dots), []);
     assert.deepEqual(computeFadedIndices("EarlyLife", dots), [0]);
+  });
+});
+
+// ── Drafts and period widths ─────────────────────────────────────────────────
+
+/**
+ * Render the records with the real editor scripts and return the period widths.
+ *
+ * @param {Array<Object>} records - what GET /timeline/admin returns
+ * @returns {Promise<number[]>}
+ */
+async function widthsAfterRender(records) {
+  const element = () => ({ style: { setProperty() {} }, classList: { add() {} }, dataset: {}, setAttribute() {}, appendChild() {}, addEventListener() {}, remove() {} });
+  const axisEl = Object.assign(element(), { querySelectorAll: () => [] });
+  const win = Object.assign({}, loadBridge("timeline-bridge.js"));
+  const extra = {
+    window: win,
+    console: { warn() {}, error() {} },
+    document: { getElementById: (id) => (id === "timeline-axis" ? axisEl : null), createElement: element },
+    AdminEraUtils: { eraToKebab: () => "" },
+    Admin: { api: { get: async () => records } },
+  };
+  for (const file of ["timeline-geometry.js", "timeline-axis.js"]) {
+    runClassicScript("admin-timeline/" + file, win, extra);
+  }
+  win.AdminTimelineAxis.init(Object.assign(element(), { innerHTML: "" }));
+  win.AdminTimelineZoom = { getPan: () => ({ x: 0, y: 0 }), getScale: () => 1 };
+  runClassicScript("admin-timeline/timeline-events.js", win, extra);
+  await win.AdminTimelineEvents.loadEvents();
+  return Array.from(win.AdminTimelineAxis.getPeriodLayout().widths);
+}
+
+describe("drafts and period widths", () => {
+  const crowd = (published) =>
+    Array.from({ length: 60 }, (_, i) => ({
+      id: i + 1,
+      title: "Invented " + i,
+      timeline_period: "GalileeSermonMount",
+      published_draft: published,
+    }));
+
+  test("published records widen a crowded period and drafts do not", async () => {
+    const empty = await widthsAfterRender([]);
+    assert.deepEqual(await widthsAfterRender(crowd(0)), empty);
+    assert.notDeepEqual(await widthsAfterRender(crowd(1)), empty);
   });
 });
