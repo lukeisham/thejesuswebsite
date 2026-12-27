@@ -11,7 +11,7 @@ const ERRORS = require("../lib/error-codes");
 const { sendError, sendRichTextError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, isIdArray, refuseStateChange } = require("../lib/request-params");
 const { validateBodyField } = require("../lib/rich-text-document");
-const { isAiUses } = require("../lib/ai-uses");
+const { isAiUses, isAiParts } = require("../lib/ai-uses");
 
 const router = express.Router();
 
@@ -36,6 +36,7 @@ const ID_ARRAY_FIELDS = ["link_evidence_ids", "mla_source_ids"];
 // if that constraint changes, change it here too.
 function findBodyProblem(body) {
   if (!isAiUses(body.ai_uses)) return { field: "ai_uses", errorDef: ERRORS.INVALID_BODY_FIELD };
+  if (!isAiParts(body.ai_parts)) return { field: "ai_parts", errorDef: ERRORS.INVALID_BODY_FIELD };
   const richTextProblem = validateBodyField(body, "blog_content");
   if (richTextProblem) return richTextProblem;
   if (body.slug !== undefined && (typeof body.slug !== "string" || !body.slug.trim())) {

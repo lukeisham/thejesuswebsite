@@ -424,6 +424,33 @@ AdminPicturesPage.mount = function (opts) {
       if (decorativeInput.checked) altField.input.value = "";
     });
 
+    // The AI uses of the picture, washed on every page that shows it. The list
+    // is a module export and this page is a classic script, so it is imported
+    // here; a save before it arrives leaves ai_uses as stored.
+    var aiGroup = el("fieldset", "admin-form-group");
+    aiGroup.appendChild(el("legend", "admin-form-group__label", "Made or changed with AI"));
+    panel.appendChild(aiGroup);
+    var aiBoxes = [];
+    import("./admin-ai-uses.js").then(function (module) {
+      var stored = (picture.ai_uses || "").split(",");
+      module.AI_USE_TYPES.forEach(function (type) {
+        var row = el("div", "admin-checkbox-group");
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.id = "pictures-detail-ai-" + type[0];
+        box.checked = stored.indexOf(type[0]) !== -1;
+        var label = el("label", "", type[1]);
+        label.setAttribute("for", box.id);
+        row.appendChild(box);
+        row.appendChild(label);
+        aiGroup.appendChild(row);
+        aiBoxes.push([type[0], box]);
+      });
+    }).catch(function (err) {
+      console.error("admin-pictures-page: the AI use list did not load.", err);
+      aiGroup.appendChild(el("p", "", "The AI ticks could not load. Reload the page."));
+    });
+
     var actions = el("div", "pictures-detail__actions");
     var saveBtn = el("button", "admin-btn admin-btn--primary admin-btn--sm", "Save details");
     saveBtn.type = "button";
@@ -438,6 +465,10 @@ AdminPicturesPage.mount = function (opts) {
         tags: tagsField.input.value.trim() || null,
         is_decorative: decorative,
       };
+      if (aiBoxes.length) {
+        body.ai_uses = aiBoxes.filter(function (item) { return item[1].checked; })
+          .map(function (item) { return item[0]; }).join(",") || null;
+      }
       saveBtn.disabled = true;
       saveBtn.textContent = "Saving…";
       try {

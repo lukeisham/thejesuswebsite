@@ -8,6 +8,7 @@
         <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
         <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/ai-highlight.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-shared-forms.css" />
         <script defer src="../assets/js/admin-http.js"></script>
@@ -43,6 +44,7 @@
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
                 const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
+                const { mountAiHighlight } = await import("../assets/js/admin-ai-highlight.js");
                 var shell = document.getElementById("admin-shell");
                 AdminLayout.injectSidebar(shell, "debate");
                 AdminLayout.injectTopbar(
@@ -330,6 +332,7 @@
                         AdminShortcodeHelp.mountFormattingReference(sidebar);
 
                         var aiUses = mountAiUses(metaCard, data.ai_uses);
+                        var aiHighlight = mountAiHighlight(metaCard, { parts: data.ai_parts, editor: function () { return bodyEditor; } });
 
                         var actions = document.createElement("div");
                         actions.className = "admin-form-actions";
@@ -478,6 +481,7 @@
                                     ? parseInt(challengeVal, 10)
                                     : null,
                                 ai_uses: aiUses.getValue(),
+                                ai_parts: aiHighlight.getParts(),
                                 metadata_keywords:
                                     document
                                         .getElementById("response-keywords")

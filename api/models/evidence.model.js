@@ -26,12 +26,13 @@ const {
   cachedStatement,
 } = require("./model-helpers");
 const resourceModel = require("./resource.model");
+const { listAiUses } = require("./picture.model");
 const { applyRichTextFields } = require("../lib/rich-text-document");
 const { existingAvifPath } = require("../lib/image-display-copy");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = "id, title, slug, description, description_plain, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, trinity_person, is_god, timeline_era, timeline_period, map_location, timeline_offset_x, timeline_offset_y, metadata_keywords, ai_uses, published_draft, version_update, created_at, updated_at, people_group, event_group";
+const ALL_COLUMNS = "id, title, slug, description, description_plain, primary_verse, secondary_verse, image, image_alt, image_caption, image_width, image_height, image_display_path, thumbnail_path, gospel_category, trinity_person, is_god, timeline_era, timeline_period, map_location, timeline_offset_x, timeline_offset_y, metadata_keywords, ai_uses, ai_parts, published_draft, version_update, created_at, updated_at, people_group, event_group";
 
 // The image column holds the registered picture's main path. Reads join
 // the registry on it for the canonical credit (there is no per-use credit
@@ -165,6 +166,7 @@ const WRITABLE_COLUMNS = [
   "timeline_offset_y",
   "metadata_keywords",
   "ai_uses",
+  "ai_parts",
   "published_draft",
   "version_update",
 ];
@@ -277,6 +279,7 @@ function getAdminById(id) {
 function assembleDetail(evidence) {
   return {
     ...evidence,
+    picture_ai_uses: listAiUses(evidence.description, [evidence.image]),
     mla_sources: getLinkedMlaSources(
       "evidence_mla_sources",
       "evidence_id",

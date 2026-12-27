@@ -84,7 +84,7 @@ function rendererListsEqual(rendererText, validatorText) {
   const blocks = switchCases(rendererText, "renderBlock");
   const inline = switchCases(rendererText, "renderInlineNode");
   const marks = listLiteral(rendererText, "includes") ||
-    (rendererText.match(/\[("bold", "italic", "highlight", "link")\]/) || [])[1]
+    (rendererText.match(/\[("bold", "italic", "highlight", "link", "ai")\]/) || [])[1]
       ?.split(", ").map((s) => s.replace(/"/g, ""));
   return blocks !== null && inline !== null && Array.isArray(marks) &&
     sameSet(blocks, listLiteral(validatorText, "BLOCK_TYPES")) &&

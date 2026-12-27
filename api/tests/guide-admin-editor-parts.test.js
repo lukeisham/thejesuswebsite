@@ -225,9 +225,10 @@ function contractListsEqual(editorText, validatorText) {
 /** Row 8: figure fields equal across the validator, the editor and the picker result. */
 function figureFieldsEqual(validatorText, editorText, insertText) {
   const schema = listLiteral(validatorText, "FIGURE_FIELDS");
-  const attrs = /return \{\s*pictureId:[\s\S]*?\n  \};/.exec(editorText);
+  // withAiUses() adds aiUses to the literal only when the figure has one.
+  const attrs = /return withAiUses\(\{\s*pictureId:[\s\S]*?\n  \}, block\);/.exec(editorText);
   const editorFields = attrs
-    ? [...attrs[0].matchAll(/^\s{4}(\w+):/gm)].map((x) => x[1])
+    ? [...[...attrs[0].matchAll(/^\s{4}(\w+):/gm)].map((x) => x[1]), "aiUses"]
     : null;
   const picker = /\["caption", "alt", "credit", "align", "size"\]/.test(insertText) &&
     insertText.includes("result.picture") &&

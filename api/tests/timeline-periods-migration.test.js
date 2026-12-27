@@ -18,6 +18,7 @@ function oldDb(rows) {
   db.exec("ALTER TABLE evidence DROP COLUMN people_group");
   db.exec("ALTER TABLE evidence DROP COLUMN event_group");
   db.exec("ALTER TABLE evidence DROP COLUMN ai_uses");
+  db.exec("ALTER TABLE evidence DROP COLUMN ai_parts");
   db.exec("ALTER TABLE evidence DROP COLUMN is_god; ALTER TABLE evidence DROP COLUMN trinity_person");
   db.pragma("ignore_check_constraints = ON");
   const add = db.prepare(

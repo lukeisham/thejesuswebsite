@@ -115,6 +115,19 @@ The name colour on the Manuscripts page, one for each type. Faint `--manuscript-
 | `--dust-opacity` | `0.45` | Strongest the specks show |
 | `--dust-drift-x`, `--dust-drift-y` | `14px`, `-5px` | How far the dust drifts |
 
+### §1.9 AI washes
+
+One muted colour for each kind of AI help. The public and admin `variables.css` hold the same values.
+
+| Token | Colour | Kind |
+|---|---|---|
+| `--ai-brainstorming` | saffron | Brainstorming |
+| `--ai-search` | indigo | Search |
+| `--ai-analysis` | olive | Analysis |
+| `--ai-generation` | terracotta | Generation |
+| `--ai-spelling` | plum | Spelling & grammar |
+
+
 ---
 
 ## §2 Typography

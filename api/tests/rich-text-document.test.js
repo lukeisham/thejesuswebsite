@@ -472,3 +472,19 @@ describe("footnote nodes by body field", () => {
     assert.equal(row.essay_content_plain, plainText(body));
   });
 });
+
+describe("AI marks", () => {
+  const stored = (marks, aiUses) => ({
+    version: 1,
+    blocks: [
+      { type: "paragraph", content: [{ type: "text", text: "made", marks }] },
+      { type: "video", videoId: "abcdefghijk", title: null, aiUses },
+    ],
+  });
+
+  test("an ai mark and a block's aiUses validate, and an unknown use is refused", () => {
+    assert.equal(validateDocument(stored([{ type: "ai", uses: ["generation"] }], ["analysis"])).ok, true);
+    assert.equal(validateDocument(stored([{ type: "ai", uses: ["invented"] }], ["analysis"])).ok, false);
+    assert.equal(validateDocument(stored([], ["invented"])).ok, false);
+  });
+});

@@ -362,3 +362,17 @@ A slide collection shows one work at a time (`pages/slides.css`).
 | Download | A Primary button under the page note |
 | Below `768px` | The picture sits above the text, at most `70vh` high |
 | Print | Every slide prints. The buttons do not |
+
+### §8.22 AI line and washes
+
+Five words say which kinds of AI help a record had (`components/ai-highlight.css`).
+
+| Part | Rule |
+|---|---|
+| Line | Plain italic words, above the Created and Last updated line |
+| Word | No border, box or button shape. `--text-muted` when unused |
+| Used word | Bold, `--text-primary`, pointer, visible `:focus-visible` |
+| Wash | The word and the AI parts of the page take one colour of §1.9, one at a time |
+| Picture | The wash lies over the picture as a tinted layer |
+| Print | No line and no wash |
+

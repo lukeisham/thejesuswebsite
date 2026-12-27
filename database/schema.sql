@@ -96,7 +96,11 @@ CREATE TABLE evidence (
 
     -- The subcategory of an events record (api/lib/event-groups.js). Last, as
     -- migration 128 adds it to an upgraded database.
-    event_group         TEXT CHECK (event_group IN ('birth-and-childhood', 'beginnings-of-ministry', 'great-galilean-ministry', 'training-of-the-twelve', 'later-judean-and-perean', 'last-ministry-in-jerusalem', 'in-the-shadow', 'arrest-trial-and-crucifixion', 'resurrection-and-ascension'))
+    event_group         TEXT CHECK (event_group IN ('birth-and-childhood', 'beginnings-of-ministry', 'great-galilean-ministry', 'training-of-the-twelve', 'later-judean-and-perean', 'last-ministry-in-jerusalem', 'in-the-shadow', 'arrest-trial-and-crucifixion', 'resurrection-and-ascension')),
+
+    -- Which lists of the record had AI help (api/lib/ai-uses.js). Last, as
+    -- migration 139 adds it to an upgraded database.
+    ai_parts            TEXT
 );
 
 CREATE TABLE identifiers (
@@ -214,6 +218,7 @@ CREATE TABLE responses (
     response_thumbnail     TEXT,
     response_thumbnail_alt TEXT,
     ai_uses TEXT,
+    ai_parts TEXT,
     created_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
     CHECK (published_draft = 0 OR challenge_id IS NOT NULL)
@@ -237,6 +242,7 @@ CREATE TABLE context_essays (
     essay_thumbnail     TEXT,
     essay_thumbnail_alt TEXT,
     ai_uses TEXT,
+    ai_parts TEXT,
     created_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -258,6 +264,7 @@ CREATE TABLE blog_posts (
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords    TEXT,
     ai_uses TEXT,
+    ai_parts TEXT,
     created_at           DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at           DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -805,6 +812,7 @@ CREATE TABLE pictures (
     details       TEXT,
     is_decorative INTEGER NOT NULL DEFAULT 0 CHECK (is_decorative IN (0, 1)),
     tags          TEXT,
+    ai_uses       TEXT,
     content_hash  TEXT,
     created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at    DATETIME DEFAULT CURRENT_TIMESTAMP

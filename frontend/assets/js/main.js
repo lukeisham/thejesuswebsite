@@ -18,7 +18,6 @@ import { watchWebVitals } from './utils/web-vitals.js';
 import { initLazyLoad } from './utils/lazy-load.js';
 import { initEsvLinkGuard } from './utils/esv-link-guard.js';
 import { initEsvVerseTooltip } from './utils/esv-verse-tooltip.js';
-import { resetAiDeclarationOnReload } from './utils/ai-declaration.js';
 
 // ─── Reduced-motion check ────────────────────────────────────────────────────
 //
@@ -88,9 +87,6 @@ function init() {
   // Both listen on the document, so links added after load need no re-wiring.
   initEsvLinkGuard();
   initEsvVerseTooltip();
-  // Runs before about.js reads the choice: module scripts run in page order.
-  resetAiDeclarationOnReload();
-
   recordPageViewIfAllowed();
   watchWebVitalsIfAllowed();
 

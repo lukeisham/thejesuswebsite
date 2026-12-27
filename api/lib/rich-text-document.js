@@ -9,6 +9,7 @@
 // applyRichTextFields() on every save so the plain shadow is maintained
 // here and never trusted from the client.
 
+const { isAiUseList } = require("./ai-uses");
 const ERRORS = require("./error-codes");
 
 const DOCUMENT_VERSION = 1;
@@ -42,9 +43,10 @@ const BLOCK_TYPES = [
   "table",
 ];
 const INLINE_TYPES = ["text", "mla", "footnote", "identifier", "hardBreak"];
-const MARK_TYPES = ["bold", "italic", "highlight", "link"];
+// An `ai` mark carries `uses`; figure, table and video blocks carry `aiUses`.
+const MARK_TYPES = ["bold", "italic", "highlight", "link", "ai"];
 
-const FIGURE_FIELDS = ["pictureId", "src", "caption", "alt", "credit", "align", "size"];
+const FIGURE_FIELDS = ["pictureId", "src", "caption", "alt", "credit", "align", "size", "aiUses"];
 const CELL_FIELDS = ["header", "align", "colspan", "rowspan", "colwidth", "content"];
 const CELL_ALIGNS = ["left", "center", "right"];
 const FIGURE_ALIGNS = ["left", "right"];
@@ -215,6 +217,11 @@ class Validator {
           return this.fail(`${markPath}.href`, "link href must be http, https or relative");
         }
         out.push({ type: "link", href: mark.href });
+      } else if (mark.type === "ai") {
+        const extra = unknownKeys(mark, ["type", "uses"]);
+        if (extra.length) return this.fail(`${markPath}.${extra[0]}`, "unknown attribute");
+        if (!isAiUseList(mark.uses)) return this.fail(`${markPath}.uses`, "uses must be a list of AI-use keys");
+        out.push({ type: "ai", uses: [...mark.uses] });
       } else {
         const extra = unknownKeys(mark, ["type"]);
         if (extra.length) return this.fail(`${markPath}.${extra[0]}`, "unknown attribute");
@@ -234,6 +241,14 @@ class Validator {
       out.push(block);
     }
     return out;
+  }
+
+  // The one attribute that figure, table and video share. It is stored only
+  // when set, so an unmarked document round-trips unchanged.
+  withAiUses(out, block, path) {
+    if (out.ok === false || block.aiUses === undefined || block.aiUses === null) return out;
+    if (!isAiUseList(block.aiUses)) return this.fail(`${path}.aiUses`, "aiUses must be a list of AI-use keys");
+    return { ...out, aiUses: [...block.aiUses] };
   }
 
   block(block, path, depth, insideTable) {
@@ -334,10 +349,10 @@ class Validator {
           return this.fail(`${path}.size`, 'figure size must be null or "WxH"');
         }
         out.size = size;
-        return out;
+        return this.withAiUses(out, block, path);
       }
       case "video": {
-        const extra = unknownKeys(block, ["type", "videoId", "title"]);
+        const extra = unknownKeys(block, ["type", "videoId", "title", "aiUses"]);
         if (extra.length) return this.fail(`${path}.${extra[0]}`, "unknown attribute");
         if (typeof block.videoId !== "string" || !VIDEO_ID.test(block.videoId)) {
           return this.fail(`${path}.videoId`, "videoId must be the 11-character YouTube id");
@@ -346,10 +361,10 @@ class Validator {
         if (title !== null && (typeof title !== "string" || title.length > MAX_CAPTION_CHARS)) {
           return this.fail(`${path}.title`, "video title must be null or a string");
         }
-        return { type: "video", videoId: block.videoId, title };
+        return this.withAiUses({ type: "video", videoId: block.videoId, title }, block, path);
       }
       case "table": {
-        const extra = unknownKeys(block, ["type", "rows"]);
+        const extra = unknownKeys(block, ["type", "rows", "aiUses"]);
         if (extra.length) return this.fail(`${path}.${extra[0]}`, "unknown attribute");
         if (insideTable) return this.fail(path, "a table cannot hold a table");
         if (depth >= MAX_NESTING_DEPTH) {
@@ -387,7 +402,7 @@ class Validator {
           }
           rows.push({ cells: outCells });
         }
-        return { type: "table", rows };
+        return this.withAiUses({ type: "table", rows }, block, path);
       }
       default:
         return this.fail(`${path}.type`, `unknown block "${block.type}"`);

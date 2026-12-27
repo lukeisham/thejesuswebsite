@@ -19,7 +19,7 @@ import {
 } from "./utils/rich-text.js";
 import { renderFootnoteSection } from "./utils/footnotes.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
-import { renderAiDeclaration } from "./utils/ai-declaration.js";
+import { renderAiLine } from "./utils/ai-highlight.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -141,6 +141,7 @@ function renderBody(post) {
 
   // Parenthetical citations; pull quotes are document blocks.
   $body.innerHTML = renderRichText(body.value, {
+      pictureAiUses: post.picture_ai_uses,
     mlaSources: post.mla_sources || [],
     identifiers: post.identifiers || [],
     citationStyle: "parenthetical",
@@ -242,8 +243,14 @@ async function init() {
     renderHeader(data);
     renderBody(data);
     renderBibliography(data);
-    renderAiDeclaration(document.getElementById("blog-content"), data.ai_uses);
     renderCreatedEditedLine(data.created_at, data.updated_at);
+    renderAiLine($content, {
+      uses: data.ai_uses,
+      parts: data.ai_parts,
+      partElements: { sources: $bibSection },
+      proofread: [$title, $body],
+      before: document.querySelector(".created-edited-line"),
+    });
     applySEO(data);
     showContent();
   } catch (err) {

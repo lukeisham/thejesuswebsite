@@ -30,6 +30,9 @@ description: >
 | `pin <evidence-id> <json-file>` | Set a map pin: `{"lat": 32.88, "lng": 35.57, "map_keys": ["galilee"]}` |
 | `upload <picture-file>` | Add a picture. Set alt text, caption and credit with `update pictures <id> <json-file>` |
 | `set-picture <evidence-id> <picture-id>` | Put a picture on an evidence record |
+| `ai-list <type> <id>` | Show the numbered blocks and what is marked as AI |
+| `ai-mark <type> <id> <use> <target>` | Mark a part as AI |
+| `ai-unmark <type> <id> <use> <target>` | Remove that mark |
 | `publish <type> <id>` | Make a record live |
 | `unpublish <type> <id>` | Return a record to draft |
 
@@ -41,7 +44,20 @@ description: >
 {"changes": [{"id": 12, "version_update": 3, "set": {"timeline_era": "Life"}, "add": {"mla_source_ids": [4]}}]}
 ```
 
-## 4. Rules
+## 4. AI marks
+
+The AI line on a page colours what is marked. Types: `evidence`, `essays`, `responses`, `blog-posts`, `pictures`. Uses: `brainstorming`, `search`, `analysis`, `generation`, `spelling`.
+
+| Target | Marks |
+| :-- | :-- |
+| `block:3` | The third block of the body, as `ai-list` numbers it |
+| `"words:exact words"` | Words that occur once in the body |
+| `part:sources` | The list of sources |
+| `all` | A picture, with type `pictures`. The wash shows on every page that uses it |
+
+When Luke says "mark the second paragraph as generated", run `ai-list`, find that paragraph's block number, run `ai-mark`, and report the list it prints. Mark only what Luke names.
+
+## 5. Rules
 
 1. Read the record with `get` before you change it. Run `preview` before each `batch`. An edit has no undo.
 2. An array in `update` replaces the whole set, so send every item that must stay.

@@ -17,6 +17,8 @@ function oldDb() {
   db.exec(SCHEMA.replace("'discourses', ", ""));
   // Migration 128 adds event_group after 125, whose copy refuses extra columns.
   db.exec("ALTER TABLE evidence DROP COLUMN event_group");
+  // Migration 139 adds ai_parts, likewise after 125.
+  db.exec("ALTER TABLE evidence DROP COLUMN ai_parts");
   return db;
 }
 
@@ -47,6 +49,8 @@ test("the migrated table, indexes and triggers match a new database", () => {
   const migrated = oldDb();
   applyMigration(migrated, FILE);
   applyMigration(migrated, "128_add_event_groups.sql");
+  // 139 also alters pictures, which this database already holds with the column.
+  migrated.exec("ALTER TABLE evidence ADD COLUMN ai_parts TEXT");
   const fresh = new Database(":memory:");
   prepareDatabase(fresh);
   assert.deepEqual(shape(migrated), shape(fresh));

@@ -195,4 +195,12 @@
     --gold-glow: rgba(199, 154, 75, 0.2);
     --shadow-panel: -2px 0 12px rgba(0, 0, 0, 0.1);
     --white-overlay: rgba(255, 255, 255, 0.2);
+
+    /* The AI highlight washes (admin-components/ai-highlight.css). The public
+       variables.css holds the same five values. */
+    --ai-brainstorming: rgb(201 150 46 / 30%);
+    --ai-search: rgb(62 88 130 / 26%);
+    --ai-analysis: rgb(112 122 62 / 30%);
+    --ai-generation: rgb(172 88 56 / 28%);
+    --ai-spelling: rgb(120 62 100 / 22%);
 }

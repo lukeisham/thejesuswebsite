@@ -31,6 +31,8 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `isAiParts` | `export` | AI highlight |
+| `listAiUses` | `export` | Pictures |
 | `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |

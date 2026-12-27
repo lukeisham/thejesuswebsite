@@ -15,6 +15,27 @@ require("../assets/js/admin-rich-text-paste.js");
 const Editor = require("../assets/js/admin-rich-text-editor.js");
 const vendor = globalThis.ProseMirrorVendor;
 
+test("AI marks and block uses survive a round trip and toggle on a selection", () => {
+  const stored = {
+    version: 1,
+    blocks: [
+      { type: "paragraph", content: [{ type: "text", text: "made", marks: [{ type: "ai", uses: ["generation"] }] }] },
+      { type: "video", videoId: "abcdefghijk", title: null, aiUses: ["analysis"] },
+      { type: "table", rows: [{ cells: [{ header: false, align: null, colspan: 1, rowspan: 1, colwidth: null, content: [{ type: "paragraph", content: [] }] }] }], aiUses: ["search"] },
+    ],
+  };
+  const schema = Editor.createSchemaWithTables(vendor);
+  const doc = schema.nodeFromJSON(Editor.documentToPmJson(stored));
+  assert.deepEqual(Editor.pmJsonToDocument(doc.toJSON()), stored);
+
+  const selection = vendor.TextSelection.create(doc, 1, 5);
+  const state = vendor.EditorState.create({ doc, selection });
+  const added = Editor.aiTransaction(state, "search").doc.toJSON();
+  assert.deepEqual(Editor.pmJsonToDocument(added).blocks[0].content[0].marks, [{ type: "ai", uses: ["generation", "search"] }]);
+  const cleared = Editor.aiTransaction(state, null).doc.toJSON();
+  assert.equal(Editor.pmJsonToDocument(cleared).blocks[0].content[0].marks, undefined);
+});
+
 const FIXTURE = {
   version: 1,
   blocks: [
@@ -165,7 +186,7 @@ test("schema holds only the basic set", () => {
     "text", "video",
   ]);
   assert.deepEqual(Object.keys(schema.marks).sort(),
-    ["bold", "highlight", "italic", "link"]);
+    ["ai", "bold", "highlight", "italic", "link"]);
 });
 
 test("toolbar is the approved set, with no highlight button", () => {

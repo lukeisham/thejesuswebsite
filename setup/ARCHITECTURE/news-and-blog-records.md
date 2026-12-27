@@ -28,6 +28,8 @@ Holds the news links and the author's posts, so that visitors can follow what is
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `listAiUses` | `export` | Pictures |
+| `isAiParts` | `export` | AI highlight |
 | `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |

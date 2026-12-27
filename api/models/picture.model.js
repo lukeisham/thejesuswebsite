@@ -26,10 +26,11 @@ const WRITABLE_COLUMNS = [
   "is_decorative",
   "tags",
   "content_hash",
+  "ai_uses",
 ];
 
 const PICTURE_COLUMNS =
-  "id, image_path, thumb_path, display_path, width, height, alt, caption, credit, details, is_decorative, tags, content_hash, created_at, updated_at";
+  "id, image_path, thumb_path, display_path, width, height, alt, caption, credit, details, is_decorative, tags, content_hash, ai_uses, created_at, updated_at";
 
 // Dedicated picture columns, one entry per column the scan reads. `alt` and
 // `caption` name the per-use columns beside the picture column, where the
@@ -528,7 +529,27 @@ function withoutEvidenceCopies(usages) {
   );
 }
 
+/**
+ * The AI uses of the pictures that one record shows. The evidence, essay,
+ * response and blog models put it on their detail reads as picture_ai_uses,
+ * which frontend/assets/js/utils/rich-text.js looks up by figure src.
+ *
+ * @param {string|null} documentText - The record's body document.
+ * @param {Array<string|null>} [paths] - Pictures outside the body.
+ * @returns {Object<string, string>} Stored path to comma-separated keys.
+ */
+function listAiUses(documentText, paths = []) {
+  const all = [...paths, ...bodyFigures(documentText).figures.map((figure) => figure.path)].filter(Boolean);
+  if (!all.length) return {};
+  const rows = cachedStatement(
+    db,
+    "SELECT image_path, ai_uses FROM pictures WHERE image_path IN (SELECT value FROM json_each(?)) AND ai_uses <> ''",
+  ).all(JSON.stringify(all));
+  return Object.fromEntries(rows.map((row) => [row.image_path, row.ai_uses]));
+}
+
 module.exports = {
+  listAiUses,
   listPictures,
   getPicture,
   findPictureByPath,

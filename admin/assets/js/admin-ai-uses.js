@@ -1,12 +1,14 @@
 /**
  * The "AI declaration" tick boxes of the evidence, essay, response and blog
- * editors. Each editor imports this and sends getValue() as `ai_uses`.
+ * editors, and of the picture library. Each imports this and sends getValue()
+ * as `ai_uses`.
  * The keys match api/lib/ai-uses.js, which refuses any other on save.
  *
  * @module admin-ai-uses
  */
 
-const TYPES = [
+/** Key and label of each AI use; admin-ai-highlight.js draws from it too. */
+export const AI_USE_TYPES = [
   ["brainstorming", "Brainstorming"],
   ["search", "Search"],
   ["analysis", "Analysis"],
@@ -14,7 +16,14 @@ const TYPES = [
   ["spelling", "Spelling & grammar"],
 ];
 
-function addCheckbox(parent, id, label, checked) {
+/**
+ * @param {HTMLElement} parent
+ * @param {string} id
+ * @param {string} label
+ * @param {boolean} checked
+ * @returns {HTMLInputElement}
+ */
+export function addCheckbox(parent, id, label, checked) {
   const row = document.createElement("div");
   row.className = "admin-checkbox-group";
   const box = document.createElement("input");
@@ -46,7 +55,7 @@ export function mountAiUses(container, value) {
 
   const stored = value == null ? [] : value.split(",");
   const show = addCheckbox(group, "ai-uses-show", "Show a declaration on this page", value != null);
-  const boxes = TYPES.map(([key, label]) => [key, addCheckbox(group, `ai-uses-${key}`, `Used: ${label}`, stored.includes(key))]);
+  const boxes = AI_USE_TYPES.map(([key, label]) => [key, addCheckbox(group, `ai-uses-${key}`, `Used: ${label}`, stored.includes(key))]);
   const sync = () => boxes.forEach(([, box]) => { box.disabled = !show.checked; });
   show.addEventListener("change", sync);
   sync();

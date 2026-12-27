@@ -211,12 +211,24 @@
       ]
     },
     {
+      "name": "AI highlight",
+      "layer": 1,
+      "guide": "setup/ARCHITECTURE/ai-highlight.md",
+      "files": [
+        "api/lib/ai-uses.js",
+        "api/lib/ai-marks.js",
+        "admin/assets/js/admin-ai-uses.js",
+        "admin/assets/js/admin-ai-highlight.js",
+        "admin/assets/css/admin-components/ai-highlight.css",
+        "frontend/assets/js/utils/ai-highlight.js",
+        "frontend/assets/css/components/ai-highlight.css"
+      ]
+    },
+    {
       "name": "Public DOM helpers",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/public-dom-helpers.md",
       "files": [
-        "frontend/assets/css/components/ai-declaration.css",
-        "frontend/assets/js/utils/ai-declaration.js",
         "frontend/assets/js/utils/announce.js",
         "frontend/assets/js/utils/debounce.js",
         "frontend/assets/js/utils/dom.js",
@@ -433,7 +445,6 @@
         "api/models/essay.model.js",
         "admin/essays/",
         "api/lib/journal-field-validation.js",
-        "api/lib/ai-uses.js",
         "frontend/assets/css/pages/essays-list.css",
         "frontend/assets/css/pages/journal-body.css",
         "frontend/assets/css/pages/journal-footer.css",
@@ -677,7 +688,6 @@
       "guide": "setup/ARCHITECTURE/admin-editor-parts.md",
       "files": [
         "admin/assets/js/update-record.js",
-        "admin/assets/js/admin-ai-uses.js",
         "admin/assets/js/admin-editor-utils.js",
         "admin/assets/css/admin-components/admin-editor-new-forms.css",
         "admin/assets/css/admin-components/admin-editor-shared-forms.css",

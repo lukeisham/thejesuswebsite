@@ -106,3 +106,13 @@ test("gaps lists what a record lacks, and pin fills the pin", async (t) => {
   await run(t, "pin", String(id), file("pin.json", '{"lat":32.8811,"lng":35.5751,"map_keys":["galilee"]}'));
   assert.deepEqual(await missing(), ["source"]);
 });
+
+test("ai-mark marks words and a part, and refuses words that are not there", async (t) => {
+  const { id } = await run(t, "create", "evidence", file("ai.json", '{"title":"Marked","slug":"marked"}'));
+  await run(t, "text", "evidence", String(id), "description", file("ai.txt", "Some invented words."));
+  const marked = await run(t, "ai-mark", "evidence", String(id), "generation", "words:invented");
+  assert.deepEqual(marked.blocks[0].uses, ["generation"]);
+  const part = await run(t, "ai-mark", "evidence", String(id), "search", "part:sources");
+  assert.deepEqual(part.parts, { sources: ["search"] });
+  await assert.rejects(main(["ai-mark", "evidence", String(id), "search", "words:absent"]), /occurs 0 times/);
+});
