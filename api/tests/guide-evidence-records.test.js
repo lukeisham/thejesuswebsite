@@ -282,3 +282,20 @@ describe(`${GUIDE} row 13: version check`, () => {
     assert.ok(!sendsVersion(editPage, scaffold, agent.replace("json.version_update =", "")));
   });
 });
+
+// ── Row 16 ───────────────────────────────────────────────────────────────────
+
+const categoryPages = { "admin/evidence/new.html": newPage, "admin/evidence/edit-[id].html": editPage };
+const keepsSelect = (text) => /ev(idence)?-gospel-cat(egory)?/.test(text) && /<select|addSelectField/.test(text) && text.includes("evidence-category-field");
+
+describe(`${GUIDE} row 16: the category select stays behind the buttons`, () => {
+  test("both editors hold the select and the buttons", () => {
+    for (const [page, text] of Object.entries(categoryPages)) {
+      assert.ok(keepsSelect(text), `${page}: the category select or its buttons are missing. Rule: ${GUIDE}, row 16.`);
+    }
+  });
+
+  test("a page without the buttons is rejected", () => {
+    assert.ok(!keepsSelect(editPage.replaceAll("evidence-category-field", "")));
+  });
+});

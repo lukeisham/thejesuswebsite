@@ -2,8 +2,8 @@
  * The `<mmdd-field>` element of the evidence edit page: the positions and links
  * of one record in the Mobile Multi Dimensional Diagram.
  *
- * It saves with its own button, apart from the record, through
- * api/routes/mmdd.js. It reads the classic-script global `Admin`, so the page
+ * It saves apart from the record, through api/routes/mmdd.js: the edit page
+ * calls `save()` after it saves the record, when `dirty` is true. It reads the classic-script global `Admin`, so the page
  * loads admin.js, and it relies on admin-toasts.js for `showToast`.
  *
  * @module admin-mmdd-field
@@ -41,8 +41,12 @@ export class MmddField extends HTMLElement {
   #rows = { nodes: [], parents: [], children: [] };
   #lists = {};
   #subfields = [];
-  #saveButton = null;
   #dirty = false;
+
+  /** @returns {boolean} True while a change is not yet saved. */
+  get dirty() {
+    return this.#dirty;
+  }
 
   /**
    * Draw the card and fill it from the server.
@@ -53,7 +57,6 @@ export class MmddField extends HTMLElement {
   async show(evidenceId) {
     this.#evidenceId = Number(evidenceId);
     const card = element("div", "admin-form-card");
-    card.style.marginTop = "var(--space-md)";
     card.append(element("div", "admin-form-card__title", "MMDD"));
     this.replaceChildren(card);
 
@@ -69,11 +72,6 @@ export class MmddField extends HTMLElement {
     this.#section(card, "nodes", "Positions: subfield, then x, y, z", "Add position");
     this.#section(card, "parents", "Parents", "Add parent");
     this.#section(card, "children", "Children", "Add child");
-
-    this.#saveButton = element("button", "admin-btn admin-btn--secondary admin-mmdd-save", "Save MMDD");
-    this.#saveButton.type = "button";
-    this.#saveButton.addEventListener("click", () => this.save());
-    card.append(this.#saveButton);
 
     this.addEventListener("input", () => {
       this.#dirty = true;
@@ -168,17 +166,15 @@ export class MmddField extends HTMLElement {
     };
   }
 
-  /** @returns {Promise<void>} Sends the card to the server and shows the stored result. */
+  /** @returns {Promise<boolean>} Sends the card to the server. False when it was not saved. */
   async save() {
-    this.#saveButton.disabled = true;
     try {
       this.#fill(await Admin.api.put(`/mmdd/${this.#evidenceId}`, this.value));
-      window.showToast?.("MMDD saved.", "success");
+      return true;
     } catch (error) {
       console.warn(`mmdd-field: record ${this.#evidenceId} did not save`, error);
       window.showToast?.(`MMDD was not saved: ${error.message}`, "error");
-    } finally {
-      this.#saveButton.disabled = false;
+      return false;
     }
   }
 }

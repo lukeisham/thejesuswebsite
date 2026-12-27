@@ -155,7 +155,7 @@ The admin uses its own colour tokens (§1.7) and typography (§2.5). Every page 
 | Sidebar | `220px`, fixed, full height, `--admin-sidebar-bg`. Links use `--admin-sidebar-text`. Hover: `--admin-sidebar-hover` background. Active: `--admin-sidebar-active` background and a `3px` left border in `--admin-accent`. Group titles are 11px uppercase labels. The sidebar is always visible and has no toggle. A Logout link sits at the bottom |
 | Top bar | `--admin-surface` with a `1px solid var(--admin-border)` bottom edge, at least `56px` high. Page title (`1.1rem`, weight 600) on the left; action links on the right |
 | Main area | `--space-lg` (24px) padding, scrolls |
-| Edit pages | `.admin-form-grid` has a flexible left column and a `320px` right column, with a `24px` gap. Left: the content fields. Right: classification and metadata cards, then the actions "Save Changes", "Publish" or "Unpublish", and "Cancel" |
+| Edit pages | `.admin-form-grid` has a flexible left column and a `320px` right column, with a `24px` gap. Left: the content fields. Right: classification and metadata cards, then the actions "Save Changes", "Publish" or "Unpublish", and "Cancel". The evidence pages differ (§13.2) |
 
 The guide test `api/tests/guide-style-pages-and-admin.test.js` checks the top bar page title.
 
@@ -169,7 +169,7 @@ Paths under `admin/`.
 | `auth/login.html` | Centered card on `--admin-bg`: `max-width: 400px`, `--admin-surface`, `1px solid var(--admin-border)` with a `4px` `--admin-accent` left edge, `16px` radius, `--space-2xl` padding. Title "Admin Sign In" and one "Sign in with Passkey" button. A status line sits below it. `login.html?signedout=1` shows a signed-out message |
 | `auth/register.html` | The same card. "Register Passkey" needs `?setupToken=` in the URL |
 | `evidence/index.html` | Table: Title, Category, Era, Period, Map Location, Status, Edit. Filters above it |
-| `evidence/new.html`, `evidence/edit-[id].html` | Edit-page grid (§13.1) |
+| `evidence/new.html`, `evidence/edit-[id].html` | Edit-page grid (§13.1) with the actions in the top bar, which stays while the columns scroll. The edit page starts with a strip of facts and gaps. Middle: the content, then footnotes, sources, connections and pictures. Right: status, category buttons and the other choices, then closed sections for MMDD and formatting help. "Save all" also saves a changed map pin and MMDD card |
 | `evidence/bulk.html` | Checkbox table (Title, Category, Era, Status) with "Publish Selected", "Unpublish Selected" and "Delete Selected". Each action asks for confirmation in a browser dialog first |
 | `essays/`, `debate/`, `blog/`, `historiography/` | `index.html` is a table with a "+ New …" button (for example "+ New Essay"). Columns: Essays and Blog show Title, Created, Status, Edit. Debate (responses) shows Title, Challenge, Created, Status, Edit. Historiography shows Title, Period, Created, Status, Edit. `new.html` and `edit-[id].html` use the edit-page grid. Essays, responses and historiography forms have a two-column checkbox (§9.4.2) |
 | `debate/popular-challenges/`, `debate/academic-challenges/` | The same pattern as above, one folder per challenge type |

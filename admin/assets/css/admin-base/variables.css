@@ -136,6 +136,8 @@
     --admin-z-timeline-dot-active: 3;
     --admin-z-timeline-heading: 4;
     --admin-z-timeline-controls: 10;
+    /* Sticky editor toolbars and messages. */
+    --admin-z-controls: 10;
     --admin-z-panel-backdrop: 99;
     --admin-z-panel: 100;
     --admin-z-toast: 500;

@@ -57,7 +57,11 @@ before(async () => {
 test("a save sends the stored rows back, with 0 kept as a coordinate", async () => {
   const field = new Field();
   await field.show("5");
-  await field.save();
+  assert.equal(field.dirty, false);
+  field.listeners.input();
+  assert.equal(field.dirty, true);
+  assert.equal(await field.save(), true);
+  assert.equal(field.dirty, false);
   assert.deepEqual(calls.at(-1), {
     url: "/mmdd/5",
     body: {
@@ -66,7 +70,6 @@ test("a save sends the stored rows back, with 0 kept as a coordinate", async () 
       children: [],
     },
   });
-  assert.equal(toasts.at(-1), "success");
 });
 
 test("a blank coordinate is sent as null, not 0, so that the server refuses it", async () => {
@@ -76,7 +79,7 @@ test("a blank coordinate is sent as null, not 0, so that the server refuses it",
   assert.equal(field.value.nodes[0].x, null);
 });
 
-test("a failed load shows an error and no Save button", async () => {
+test("a failed load shows an error and no rows to edit", async () => {
   const get = Admin.api.get;
   Admin.api.get = async () => {
     throw new Error("offline");
@@ -85,5 +88,17 @@ test("a failed load shows an error and no Save button", async () => {
   await field.show(5);
   Admin.api.get = get;
   assert.ok(find(field, (node) => node.textContent.includes("offline")));
-  assert.equal(find(field, (node) => node.textContent === "Save MMDD"), undefined);
+  assert.equal(find(field, (node) => node.textContent === "Add position"), undefined);
+});
+
+test("a refused save answers false and says why", async () => {
+  const put = Admin.api.put;
+  Admin.api.put = async () => {
+    throw new Error("offline");
+  };
+  const field = new Field();
+  await field.show(5);
+  assert.equal(await field.save(), false);
+  Admin.api.put = put;
+  assert.equal(toasts.at(-1), "error");
 });

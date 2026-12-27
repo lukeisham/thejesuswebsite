@@ -603,3 +603,21 @@ describe("AdminEditorScaffold new-record wiring", () => {
     assert.equal(formError.style.display, "block");
   });
 });
+
+describe("AdminEditorScaffold extra saves", () => {
+  test("a failed extra save is shown and stops the publish", async () => {
+    var { AdminEditorScaffold, calls } = makeSandbox();
+    var config = {
+      formError: makeElement(), submitStatus: makeElement(), saveBtn: makeElement(), publishBtn: makeElement(),
+      validateForm: () => true, buildPayload: () => ({}), putPath: "/evidence/5", publishType: "evidence",
+      recordId: 5, data: { published_draft: 0 }, onSaveSuccess: async () => false,
+    };
+    AdminEditorScaffold.wireFormHandlers(config);
+
+    config.publishBtn.click();
+    await new Promise((r) => setTimeout(r, 0));
+
+    assert.match(config.formError.textContent, /another part of the page is not/);
+    assert.equal(calls.publish.length, 0);
+  });
+});

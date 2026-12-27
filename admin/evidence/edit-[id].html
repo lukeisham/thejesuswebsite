@@ -12,6 +12,7 @@
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-shared-forms.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor-relations.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/mmdd-field.css" />
+        <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
         <script defer src="../assets/js/admin.js"></script>
@@ -38,10 +39,12 @@
         <script type="module" src="../assets/js/admin-trinity-field.js"></script>
         <script type="module" src="../assets/js/admin-mmdd-field.js"></script>
         <script type="module" src="../assets/js/admin-evidence-pin-field.js"></script>
+        <script type="module" src="../assets/js/admin-evidence-category-field.js"></script>
+        <script type="module" src="../assets/js/admin-evidence-glance.js"></script>
     </head>
     <body>
         <h1 class="sr-only" id="static-title">Edit Evidence</h1>
-        <div class="admin-shell" id="admin-shell">
+        <div class="admin-shell evidence-editor" id="admin-shell">
             <main class="admin-main" id="edit-content">
                 <div class="admin-loading" role="status">Loading evidence…</div>
             </main>
@@ -77,7 +80,24 @@
                         formError.setAttribute("role", "alert");
                         formError.setAttribute("aria-live", "assertive");
                         formError.id = "form-error";
-                        main.appendChild(formError);
+                        var messages = document.createElement("div");
+                        messages.className = "evidence-editor__messages";
+                        messages.appendChild(formError);
+                        main.appendChild(messages);
+
+                        var glance = document.createElement("evidence-glance");
+                        main.appendChild(glance);
+
+                        function card(column, title) {
+                            var box = document.createElement("div");
+                            box.className = "admin-form-card";
+                            var heading = document.createElement("div");
+                            heading.className = "admin-form-card__title";
+                            heading.textContent = title;
+                            box.appendChild(heading);
+                            column.appendChild(box);
+                            return box;
+                        }
 
                         var form = document.createElement("form");
                         form.className = "admin-form-grid";
@@ -107,6 +127,18 @@
                             label: "Slug",
                             required: true,
                             value: data.slug,
+                        });
+
+                        AdminFormBuilder.addField(contentCard, {
+                            id: "ev-primary-verse",
+                            label: "Primary Verse",
+                            value: data.primary_verse,
+                        });
+
+                        AdminFormBuilder.addField(contentCard, {
+                            id: "ev-secondary-verse",
+                            label: "Secondary Verse",
+                            value: data.secondary_verse,
                         });
 
                         var imageGroup = document.createElement("div");
@@ -206,31 +238,17 @@
                             return bodyIsEmpty() ? null : JSON.stringify(bodyEditor.getValue());
                         }
 
-                        AdminFormBuilder.addField(contentCard, {
-                            id: "ev-primary-verse",
-                            label: "Primary Verse",
-                            value: data.primary_verse,
-                        });
-
-                        AdminFormBuilder.addField(contentCard, {
-                            id: "ev-secondary-verse",
-                            label: "Secondary Verse",
-                            value: data.secondary_verse,
-                        });
-
                         leftCol.appendChild(contentCard);
                         form.appendChild(leftCol);
 
                         var rightCol = document.createElement("div");
                         rightCol.className = "admin-form-grid__sidebar";
 
-                        var classCard = document.createElement("div");
-                        classCard.className = "admin-form-card";
+                        var statusCard = card(rightCol, "Status");
+                        var statusSlot = document.createElement("span");
+                        statusCard.appendChild(statusSlot);
 
-                        var classTitle = document.createElement("div");
-                        classTitle.className = "admin-form-card__title";
-                        classTitle.textContent = "Classification";
-                        classCard.appendChild(classTitle);
+                        var classCard = card(rightCol, "Classification");
 
                         var gospelCats = [
                             { v: "", l: "— None —" },
@@ -256,6 +274,25 @@
                             selected: data.gospel_category || "",
                         });
 
+                        var categorySelect = classCard.querySelector("#ev-gospel-cat");
+                        var categoryField = document.createElement("evidence-category-field");
+                        classCard.appendChild(categoryField);
+                        categoryField.show(categorySelect);
+
+                        var eventGroupField = document.createElement("event-group-field");
+                        eventGroupField.show(data.event_group, categorySelect);
+                        rightCol.appendChild(eventGroupField);
+
+                        var listsField = document.createElement(
+                            "resource-lists-field",
+                        );
+                        listsField.show(data.resource_list_keys, data.people_group);
+                        var trinityField = document.createElement("trinity-field");
+                        trinityField.show(data, categorySelect, listsField);
+                        rightCol.appendChild(trinityField);
+                        rightCol.appendChild(listsField);
+
+                        var timeCard = card(rightCol, "Timeline");
                         var eras = [
                             { v: "", l: "— None —" },
                             { v: "PreIncarnation", l: "Pre-Incarnation" },
@@ -267,7 +304,7 @@
                             { v: "PassionWeek", l: "Passion Week" },
                             { v: "Post-Passion", l: "Post-Passion" },
                         ];
-                        AdminFormBuilder.addSelectField(classCard, {
+                        AdminFormBuilder.addSelectField(timeCard, {
                             id: "ev-era",
                             label: "Timeline Era",
                             options: eras.map(function (e) {
@@ -276,7 +313,7 @@
                             selected: data.timeline_era || "",
                         });
 
-                        AdminFormBuilder.addSelectField(classCard, {
+                        AdminFormBuilder.addSelectField(timeCard, {
                             id: "ev-period",
                             label: "Timeline Period",
                             options: [
@@ -284,58 +321,55 @@
                             ],
                         });
 
-                        rightCol.appendChild(classCard);
 
-                        var eventGroupField = document.createElement("event-group-field");
-                        eventGroupField.show(data.event_group, classCard.querySelector("#ev-gospel-cat"));
-                        rightCol.appendChild(eventGroupField);
-
-                        var listsField = document.createElement(
-                            "resource-lists-field",
-                        );
-                        listsField.show(data.resource_list_keys, data.people_group);
-                        var trinityField = document.createElement("trinity-field");
-                        trinityField.show(
-                            data,
-                            classCard.querySelector("#ev-gospel-cat"),
-                            listsField,
-                        );
-                        rightCol.appendChild(trinityField);
-                        rightCol.appendChild(listsField);
-
-                        var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
-                            rightCol,
-                            data.mla_sources,
-                            { sourcesPanel: AdminMlaSources, editor: function () { return bodyEditor; } },
-                        );
-
-                        // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
-                        AdminFootnotesPanel.mountCard(rightCol, {
-                            editor: function () { return bodyEditor; },
-                        });
-
-                        var mapCard = document.createElement("div");
-                        mapCard.className = "admin-form-card";
-                        mapCard.style.marginTop = "var(--space-md)";
-
-                        var mapTitle = document.createElement("div");
-                        mapTitle.className = "admin-form-card__title";
-                        mapTitle.textContent = "Map & Metadata";
-                        mapCard.appendChild(mapTitle);
-
+                        var mapCard = card(rightCol, "Map");
                         AdminFormBuilder.addField(mapCard, {
                             id: "ev-map-loc",
                             label: "Map Location",
                             value: data.map_location,
                         });
 
-                        AdminFormBuilder.addField(mapCard, {
+                        // Saved by "Save all", so buildPayload leaves it out.
+                        var pinField = document.createElement("map-pin-field");
+                        pinField.show(evidenceId, categorySelect);
+                        rightCol.appendChild(pinField);
+
+                        var metaCard = card(rightCol, "Metadata");
+                        AdminFormBuilder.addField(metaCard, {
                             id: "ev-keywords",
                             label: "Keywords",
                             value: data.metadata_keywords,
                         });
+                        var aiUses = mountAiUses(metaCard, data.ai_uses);
 
-                        AdminFormBuilder.addField(mapCard, {
+                        function closedSection(title) {
+                            var details = document.createElement("details");
+                            details.className = "evidence-editor__more";
+                            var summary = document.createElement("summary");
+                            summary.textContent = title;
+                            details.appendChild(summary);
+                            rightCol.appendChild(details);
+                            return details;
+                        }
+                        // Saved by "Save all", so buildPayload leaves it out.
+                        var mmddField = document.createElement("mmdd-field");
+                        mmddField.show(evidenceId);
+                        closedSection("MMDD").appendChild(mmddField);
+                        AdminShortcodeHelp.mountFormattingReference(closedSection("Formatting help"));
+
+                        // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
+                        AdminFootnotesPanel.mountCard(leftCol, {
+                            editor: function () { return bodyEditor; },
+                        });
+
+                        var mlaSourcesPanel = AdminEditorUtils.mountMlaPanel(
+                            leftCol,
+                            data.mla_sources,
+                            { sourcesPanel: AdminMlaSources, editor: function () { return bodyEditor; } },
+                        );
+
+                        var linkCard = card(leftCol, "Connections");
+                        AdminFormBuilder.addField(linkCard, {
                             id: "ev-link-evidence",
                             label: "Linked Evidence IDs",
                             placeholder: "e.g. 1, 3, 7",
@@ -347,7 +381,7 @@
                                 .join(", "),
                         });
 
-                        AdminFormBuilder.addField(mapCard, {
+                        AdminFormBuilder.addField(linkCard, {
                             id: "ev-link-context",
                             label: "Linked Context Essay IDs",
                             placeholder: "e.g. 1, 3, 7",
@@ -359,7 +393,7 @@
                                 .join(", "),
                         });
 
-                        AdminFormBuilder.addField(mapCard, {
+                        AdminFormBuilder.addField(linkCard, {
                             id: "ev-identifiers",
                             label: "Identifier IDs",
                             placeholder: "e.g. 1, 3, 7",
@@ -370,22 +404,6 @@
                                 })
                                 .join(", "),
                         });
-
-                        var aiUses = mountAiUses(mapCard, data.ai_uses);
-
-                        rightCol.appendChild(mapCard);
-
-                        // Saves with its own button, so buildPayload leaves it out.
-                        var pinField = document.createElement("map-pin-field");
-                        pinField.show(evidenceId, classCard.querySelector("#ev-gospel-cat"));
-                        rightCol.appendChild(pinField);
-
-                        // Saves with its own button, so buildPayload leaves it out.
-                        var mmddField = document.createElement("mmdd-field");
-                        mmddField.show(evidenceId);
-                        rightCol.appendChild(mmddField);
-
-                        AdminShortcodeHelp.mountFormattingReference(rightCol);
 
                         form.appendChild(rightCol);
                         main.appendChild(form);
@@ -442,47 +460,43 @@
                             },
                         );
 
-                        var actions = document.createElement("div");
-                        actions.className = "admin-form-actions";
+                        var actions = shell.querySelector(".admin-topbar__actions");
 
                         var saveBtn = document.createElement("button");
                         saveBtn.type = "button";
-                        saveBtn.className = "admin-btn admin-btn--primary";
+                        saveBtn.className = "admin-btn admin-btn--sm admin-btn--primary";
                         saveBtn.id = "btn-save";
-                        saveBtn.textContent = "Save Changes";
+                        saveBtn.textContent = "Save all";
 
                         var publishBtn = document.createElement("button");
                         publishBtn.type = "button";
-                        publishBtn.className = "admin-btn admin-btn--secondary";
+                        publishBtn.className = "admin-btn admin-btn--sm admin-btn--secondary";
                         publishBtn.id = "btn-toggle-publish";
                         publishBtn.textContent = data.published_draft
                             ? "Unpublish"
                             : "Publish";
 
                         var cancelLink = document.createElement("a");
-                        cancelLink.className = "admin-btn admin-btn--ghost";
+                        cancelLink.className = "admin-btn admin-btn--sm admin-btn--ghost";
                         cancelLink.href = "index.html";
                         cancelLink.textContent = "Cancel";
 
                         actions.appendChild(saveBtn);
                         actions.appendChild(publishBtn);
                         actions.appendChild(cancelLink);
-                        main.appendChild(actions);
 
                         AdminInsertImage.wireButton("ev-desc",
                             { editor: function () { return bodyEditor; } });
 
                         // Images panel — mounted after the insert flow so
                         // inserts and the panel share the body field
-                        AdminEditorUtils.mountFigureCaptionsPanel(                            rightCol, { editor: function () { return bodyEditor; } });
+                        AdminEditorUtils.mountFigureCaptionsPanel(leftCol, { editor: function () { return bodyEditor; } });
 
                         var submitStatus = document.createElement("div");
                         submitStatus.id = "submit-status";
                         submitStatus.setAttribute("role", "status");
                         submitStatus.setAttribute("aria-live", "polite");
-                        submitStatus.style.cssText =
-                            "margin-top:var(--space-md);text-align:center;";
-                        main.appendChild(submitStatus);
+                        messages.appendChild(submitStatus);
 
                         var deleteSection = document.createElement("div");
                         deleteSection.className = "admin-delete-section";
@@ -603,6 +617,26 @@
                             };
                         }
 
+                        function chosen(id) {
+                            var select = document.getElementById(id);
+                            return select.value ? select.selectedOptions[0].textContent.trim() : "";
+                        }
+                        glance.show(function () {
+                            var picture = imagePicker.getValue();
+                            return {
+                                category: categorySelect.value,
+                                categoryLabel: chosen("ev-gospel-cat"),
+                                era: eraSelect.value,
+                                eraLabel: chosen("ev-era"),
+                                periodLabel: chosen("ev-period"),
+                                verse: document.getElementById("ev-primary-verse").value.trim(),
+                                image: picture.image_path,
+                                alt: picture.alt,
+                                pinned: pinField.pinned,
+                                sources: mlaSourcesPanel.getSelectedIds().length,
+                            };
+                        }, main);
+
                         [saveBtn, publishBtn].forEach(function (btn) {
                             btn.addEventListener("click", function () { bodyDirty = false; });
                         });
@@ -617,6 +651,13 @@
                             publishType: "evidence",
                             recordId: evidenceId,
                             data: data,
+                            statusSlot: statusSlot,
+                            onSaveSuccess: async function () {
+                                var saved = true;
+                                if (pinField.dirty) saved = await pinField.save();
+                                if (mmddField.dirty) saved = (await mmddField.save()) && saved;
+                                return saved;
+                            },
                             delete: {
                                 btn: deleteBtn,
                                 path: "/evidence/" + evidenceId,

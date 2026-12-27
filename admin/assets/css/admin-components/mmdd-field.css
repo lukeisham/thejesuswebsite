@@ -28,7 +28,3 @@
     color: var(--admin-text-muted);
 }
 
-.admin-mmdd-save {
-    display: flex;
-    margin-top: var(--space-md);
-}

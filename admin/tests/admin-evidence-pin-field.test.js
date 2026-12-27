@@ -62,7 +62,11 @@ async function shown(category = "places") {
 
 test("a save sends the stored pin back, with 0 kept as a coordinate", async () => {
   const { field } = await shown();
-  await field.save();
+  field.listeners.input();
+  assert.equal(field.dirty, true);
+  assert.equal(await field.save(), true);
+  assert.equal(field.dirty, false);
+  assert.equal(field.pinned, true);
   assert.deepEqual(calls.at(-1), {
     url: "/maps/places/5",
     body: { lat: 0, lng: 35.5, map_keys: ["galilee"] },
@@ -73,7 +77,7 @@ test("a blank latitude is refused and nothing is sent", async () => {
   const { field } = await shown();
   const sent = calls.length;
   byId(field, "pin-latitude").value = " ";
-  await field.save();
+  assert.equal(await field.save(), false);
   assert.equal(calls.length, sent);
   assert.ok(find(field, (node) => node.textContent === "Latitude and longitude must both be numbers."));
 });

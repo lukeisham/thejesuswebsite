@@ -2,8 +2,9 @@
  * The `<map-pin-field>` element of the evidence edit page: the latitude,
  * longitude and maps of the record's one pin.
  *
- * It saves with its own button, apart from the record, through the
- * /maps/places routes of api/routes/maps.js. It reads the classic-script global
+ * It saves apart from the record, through the /maps/places routes of
+ * api/routes/maps.js: the edit page calls `save()` after it saves the record,
+ * when `dirty` is true. admin-evidence-glance.js shows `pinned`. It reads the classic-script global
  * `Admin`, so the page loads admin.js, and it relies on admin-toasts.js for
  * `showToast`.
  *
@@ -30,9 +31,20 @@ export class MapPinField extends HTMLElement {
   #longitude = null;
   #boxes = [];
   #error = null;
-  #saveButton = null;
   #removeButton = null;
   #dirty = false;
+  // Null until the pin loads.
+  #stored = null;
+
+  /** @returns {boolean} True while a typed change is not yet saved. */
+  get dirty() {
+    return this.#dirty && !this.hidden;
+  }
+
+  /** @returns {boolean|null} Whether a pin is stored, or null when the record takes none. */
+  get pinned() {
+    return this.hidden || this.#stored === null ? null : this.#stored;
+  }
 
   /**
    * Draw the card and fill it from the server. The card shows only while the
@@ -45,7 +57,6 @@ export class MapPinField extends HTMLElement {
   async show(evidenceId, category) {
     this.#evidenceId = Number(evidenceId);
     const card = element("div", "admin-form-card");
-    card.style.marginTop = "var(--space-md)";
     card.append(element("div", "admin-form-card__title", "Map Pin"));
     this.replaceChildren(card);
 
@@ -74,10 +85,9 @@ export class MapPinField extends HTMLElement {
 
     this.#error = element("div", "admin-error");
     this.#error.setAttribute("role", "alert");
-    this.#saveButton = button("admin-btn--secondary", "Save Pin", () => this.save());
     this.#removeButton = button("admin-btn--danger", "Remove Pin", () => this.remove());
     const actions = element("div", "admin-form-actions");
-    actions.append(this.#saveButton, this.#removeButton);
+    actions.append(this.#removeButton);
     card.append(this.#error, actions);
 
     const follow = () => {
@@ -119,14 +129,18 @@ export class MapPinField extends HTMLElement {
     this.#error.textContent = "";
     this.#error.hidden = true;
     this.#dirty = false;
+    this.#stored = Boolean(pin);
+    // Tells the page that `pinned` changed.
+    this.dispatchEvent?.(new Event("change", { bubbles: true }));
   }
 
   #refuse(message) {
     this.#error.textContent = message;
     this.#error.hidden = false;
+    return false;
   }
 
-  /** @returns {Promise<void>} Sends the pin to the server and shows the stored result. */
+  /** @returns {Promise<boolean>} Sends the pin to the server. False when it was not saved. */
   async save() {
     const lat = this.#latitude.value.trim();
     const lng = this.#longitude.value.trim();
@@ -137,19 +151,16 @@ export class MapPinField extends HTMLElement {
     const mapKeys = this.#boxes.filter((box) => box.checked).map((box) => box.value);
     if (mapKeys.length === 0) return this.#refuse("Choose at least one map.");
 
-    this.#saveButton.disabled = true;
     try {
       this.#fill(await Admin.api.put(`/maps/places/${this.#evidenceId}`, {
         lat: Number(lat),
         lng: Number(lng),
         map_keys: mapKeys,
       }));
-      window.showToast?.("Map pin saved.", "success");
+      return true;
     } catch (error) {
       console.warn(`map-pin-field: record ${this.#evidenceId} did not save`, error);
-      this.#refuse(`The map pin was not saved: ${error.message}`);
-    } finally {
-      this.#saveButton.disabled = false;
+      return this.#refuse(`The map pin was not saved: ${error.message}`);
     }
   }
 

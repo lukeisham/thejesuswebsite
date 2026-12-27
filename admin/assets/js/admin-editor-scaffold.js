@@ -118,7 +118,11 @@ AdminEditorScaffold.initializeEditor = async function (config) {
  *   publishType: string,          e.g. "evidence" | "essays" | "blog-posts"
  *   recordId: string|number,
  *   data: {published_draft: number},   mutated in place as it toggles
- *   onSaveSuccess?: function(): void,
+ *   onSaveSuccess?: function(): (void|boolean|Promise<boolean>),
+ *                                  runs after each record save; false means
+ *                                  that something else on the page did not save
+ *   statusSlot?: HTMLElement,      holds the status badge; without it the badge
+ *                                  follows the publish button
  *   delete?: {
  *     btn: HTMLElement,
  *     path: string,
@@ -175,10 +179,14 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
     if (saved && saved.version_update !== undefined) {
       config.data.version_update = saved.version_update;
     }
+    if (typeof config.onSaveSuccess !== "function") return true;
+    return (await config.onSaveSuccess()) !== false;
   }
 
-  var badgeSlot = document.createElement("span");
-  publishBtn.after(badgeSlot);
+  var PARTLY_SAVED = "The record is saved, but another part of the page is not. See the message in its card.";
+
+  var badgeSlot = config.statusSlot || document.createElement("span");
+  if (!config.statusSlot) publishBtn.after(badgeSlot);
 
   function showState(published) {
     config.data.published_draft = published;
@@ -197,10 +205,13 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
     publishBtn.disabled = true;
     submitStatus.textContent = "Saving…";
     try {
-      await save();
-      submitStatus.innerHTML =
-        '<span style="color:var(--admin-success)">Saved successfully.</span>';
-      if (typeof config.onSaveSuccess === "function") config.onSaveSuccess();
+      if (await save()) {
+        submitStatus.innerHTML =
+          '<span style="color:var(--admin-success)">Saved successfully.</span>';
+      } else {
+        submitStatus.textContent = "";
+        showError(PARTLY_SAVED);
+      }
     } catch (err) {
       showError("Failed to save: " + err.message);
     } finally {
@@ -226,7 +237,11 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
         await Admin.unpublishItem(config.publishType, config.recordId);
       } else {
         step = "Failed to save before publish: ";
-        await save();
+        // A record with a part missing does not go live.
+        if (!(await save())) {
+          showError(PARTLY_SAVED + " It is not published.");
+          return;
+        }
         step = "Publish action failed: ";
         await Admin.publishItem(config.publishType, config.recordId);
       }

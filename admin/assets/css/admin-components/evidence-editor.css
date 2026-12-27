@@ -1,0 +1,129 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Evidence Editor Layout
+   The new and edit pages of one evidence record (CSS-1). Every rule sits under
+   .evidence-editor, the shell of those two pages.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Shell: the top bar stays, the column below it scrolls ────────────────── */
+
+.evidence-editor {
+    height: 100vh;
+    grid-template-rows: auto minmax(0, 1fr);
+
+    & > * {
+        min-height: 0;
+    }
+
+    & .admin-topbar__actions {
+        flex-wrap: wrap;
+    }
+
+    & .admin-sidebar {
+        overflow-y: auto;
+    }
+}
+
+/* ── Messages: in view wherever the column is scrolled ────────────────────── */
+
+.evidence-editor__messages {
+    position: sticky;
+    /* The main area's padding is above this point, and text would show in it. */
+    top: calc(-1 * var(--space-lg));
+    z-index: var(--admin-z-controls);
+    background: var(--admin-bg);
+    text-align: center;
+}
+
+/* ── At a glance ──────────────────────────────────────────────────────────── */
+
+.evidence-glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md);
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border-light);
+    border-radius: var(--admin-radius);
+}
+
+.evidence-glance__item {
+    & dt {
+        font-size: var(--admin-text-label);
+        color: var(--admin-text-secondary);
+    }
+
+    & dd {
+        margin: 0;
+        font-weight: var(--admin-font-weight-semibold);
+    }
+}
+
+.evidence-glance__item--missing {
+    & dd {
+        color: var(--admin-danger);
+    }
+}
+
+/* ── Columns ──────────────────────────────────────────────────────────────── */
+
+.evidence-editor .admin-form-grid__main,
+.evidence-editor .admin-form-grid__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+/* ── Category buttons ─────────────────────────────────────────────────────── */
+
+.evidence-category {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.evidence-category__options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+}
+
+.evidence-category__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--admin-control-height-sm);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    font-size: var(--admin-text-button);
+    cursor: pointer;
+
+    &:has(input:checked) {
+        border-color: var(--admin-accent);
+        background: var(--admin-accent-glow);
+    }
+}
+
+/* ── Closed sections ──────────────────────────────────────────────────────── */
+
+.evidence-editor__more {
+    & summary {
+        min-height: var(--admin-control-height-sm);
+        cursor: pointer;
+        font-weight: var(--admin-font-weight-semibold);
+        color: var(--admin-text-secondary);
+    }
+}
+
+/* ── Phone: one column ────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+    .evidence-editor {
+        height: auto;
+    }
+
+    .evidence-editor .admin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
