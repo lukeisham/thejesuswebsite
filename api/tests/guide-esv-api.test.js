@@ -188,7 +188,7 @@ describe(`${GUIDE} row 6: both page policies allow the esv.org probe`, () => {
 const SERVER = "api/server.js";
 const ROUTE = "api/routes/esv.js";
 const HELPER = "api/lib/passage-reference.js";
-const EVIDENCE_ROUTE = "api/routes/evidence.js";
+const EVIDENCE_CHECKS = "api/lib/evidence-update-checks.js";
 const TOOLTIP = "frontend/assets/js/utils/esv-verse-tooltip.js";
 
 /** The first match of `pattern` in the code of `file`. A miss fails with the rule. */
@@ -257,9 +257,9 @@ describe(`${GUIDE} row 9: static references pass the route allowlist`, () => {
 // The route and the evidence save must both use the one check in the helper.
 // A copy of the pattern in either file would let the two drift apart.
 describe(`${GUIDE} row 9: one passage check for the route and the evidence save`, () => {
-  test("esv.js and evidence.js import the helper", () => {
+  test("esv.js and the evidence checks import the helper", () => {
     required(ROUTE, /const \{[^}]*\bisPassageReference\b[^}]*\} = require\(["']\.\.\/lib\/passage-reference["']\)/, 9, "import of isPassageReference from the helper");
-    required(EVIDENCE_ROUTE, /const \{[^}]*\bvalidatePassageFields\b[^}]*\} = require\(["']\.\.\/lib\/passage-reference["']\)/, 9, "import of validatePassageFields from the helper");
+    required(EVIDENCE_CHECKS, /const \{[^}]*\bfindBadPassageField\b[^}]*\} = require\(["']\.\/passage-reference["']\)/, 9, "import of findBadPassageField from the helper");
   });
 
   test("the pattern text exists only in the helper", () => {

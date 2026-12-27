@@ -21,7 +21,7 @@ Every Bible reference shows once, as a link to esv.org, and its text appears on 
 | `api/routes/esv.js` | `export` | API wiring |
 | `GET /esv/passage` | `route` | Public data access |
 | `api/lib/passage-reference.js` | `export` | Evidence records |
-| `validatePassageFields` | `export` | Evidence records |
+| `validatePassageFields`, `findBadPassageField` | `export` | Evidence records |
 | `normalizePassageReference` | `export` | Publishing |
 
 ## 3. Uses

@@ -226,3 +226,17 @@ test("a picture upload, metadata save and delete are recorded", async () => {
     "a deleted picture drops out of the list",
   );
 });
+
+test("a batch records each saved record, and a preview records none", async () => {
+  const ids = [];
+  for (const slug of ["saved-batch-a", "saved-batch-b"]) {
+    ids.push((await call("POST", "/evidence", { as: "mary", body: { title: slug, slug } })).body.id);
+  }
+  const changes = ids.map((id) => ({ id, set: { map_location: "Galilee" } }));
+  testDb.exec("DELETE FROM record_saves");
+  await call("POST", "/evidence/batch", { as: "mary", body: { dry_run: true, changes } });
+  assert.deepEqual(rows(), []);
+
+  await call("POST", "/evidence/batch", { as: "mary", body: { changes } });
+  assert.deepEqual(rows().map((row) => [row.record_type, row.record_id, row.updated_by]), ids.map((id) => ["evidence", id, "mary"]));
+});

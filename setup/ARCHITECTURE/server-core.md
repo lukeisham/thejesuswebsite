@@ -28,7 +28,7 @@ Holds the pieces that every API route shares: the sign-in gate, the rate limiter
 | `sendRichTextError` | `export` | Debate and historiography records, Essay records, Evidence records, News and blog records |
 | `parseIdParam` | `export` | Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Publishing, Resource records, Sign-in, Sources, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD |
 | `validatePageParams` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Wikipedia list, Document records, Archaeological sites |
-| `isIdArray` | `export` | News and blog records, Document records, Archaeological sites |
+| `isIdArray` | `export` | News and blog records, Document records, Archaeological sites, Evidence records |
 | `isAllowedUrl` | `export` | News and blog records, Resource records, Document records, Archaeological sites |
 | `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list, Document records, Archaeological sites |
 | `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images, Pictures |

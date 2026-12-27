@@ -1116,3 +1116,21 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 - [x] A slug, keyword and URL box shows no underline (22 Dec 2026)
 - [ ] A saved record that holds a misspelling shows the underline on load or on focus — 22 Dec 2026: it does not in Chrome; the underline shows after an edit.
 
+## Validation: Evidence editor layout and bulk editing
+**Plan:** evidence-editor-layout.md
+**Date:** 2026-12-27
+
+### Manual checks
+- [ ] Edit page: MLA sources and footnotes are under the description, filing cards are on the right
+- [ ] The strip names a missing alt text, pin and source
+- [ ] Save all saves the record, a changed pin and a changed MMDD card, and reports a failure
+- [ ] Phone width: one column, no sideways scroll
+- [ ] Bulk: a gap filter works, and Apply shows old and new values first
+- [ ] `agent.js preview` changes nothing
+
+### Code-review checks
+- [ ] API-5 — `POST /evidence/batch` gets 401 without a session
+- [ ] MOD-5 — no Evidence records file imports the Maps model
+- [ ] JS-6 — the bulk script puts record text on the page with `textContent`
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

@@ -25,7 +25,7 @@ const RECORD_TYPES = [
 const ALLOWED_WRITES = {
   POST: [
     new RegExp(`^/(${RECORD_TYPES})$`),
-    /^\/(uploads|arbor|resources\/reorder)$/,
+    /^\/(uploads|arbor|resources\/reorder|evidence\/batch)$/,
     /^\/collections\/\d+\/(evidence|witnesses|apologetics|world-events)(\/reorder)?$/,
     /^\/publish\/[a-z-]+\/\d+$/,
   ],

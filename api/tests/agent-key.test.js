@@ -90,6 +90,11 @@ describe("the agent key", () => {
   });
 });
 
+test("the key may post an evidence batch, and no other batch", () => {
+  assert.ok(isAgentAllowed("POST", "/evidence/batch"));
+  assert.ok(!isAgentAllowed("POST", "/essays/batch"));
+});
+
 test("no delete route of any file is open to the key, but unpublish", () => {
   const dir = path.join(__dirname, "..", "routes");
   const open = [];

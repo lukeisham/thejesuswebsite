@@ -43,6 +43,7 @@ before(async () => {
   app.use(express.json());
   app.use(require("../services/page-sync"));
   app.use("/essays", require("../routes/essays"));
+  app.use("/evidence", require("../routes/evidence"));
   app.use("/popular-challenges", require("../routes/popular-challenges"));
   app.use("/responses", require("../routes/responses"));
   app.use("/publish", require("../routes/publish"));
@@ -250,4 +251,23 @@ test("start-up writes the page of a published record that has none, and no other
   assert.ok(!fs.existsSync(page("draft")));
   assert.equal(fs.readFileSync(page("kept"), "utf8"), "left alone");
   assert.ok(purged.includes(`${address}lost`));
+});
+
+test("a batch rewrites the page of each published record, and a preview rewrites none", async () => {
+  const slugs = ["batch-a", "batch-b"];
+  const ids = [];
+  for (const slug of slugs) {
+    const { body } = await call("POST", "/evidence", { slug, title: slug });
+    await call("POST", `/publish/evidence/${body.id}`);
+    ids.push(body.id);
+  }
+  const changes = ids.map((id) => ({ id, set: { title: `Renamed ${id}` } }));
+  purged = [];
+  await call("POST", "/evidence/batch", { dry_run: true, changes });
+  assert.deepEqual(purged, []);
+
+  await call("POST", "/evidence/batch", { changes });
+  for (const [i, slug] of slugs.entries()) {
+    assert.match(fs.readFileSync(page(slug), "utf8"), new RegExp(`Renamed ${ids[i]}`));
+  }
 });

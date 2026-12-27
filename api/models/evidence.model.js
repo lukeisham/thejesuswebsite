@@ -549,13 +549,97 @@ function updateComposite(id, data) {
   return writeRelated(data);
 }
 
+// The linked sets a batch change can add to or remove from, each read from the
+// admin detail in the form that updateComposite takes back.
+const LINKED_SETS = {
+  resource_list_keys: (record) => record.resource_list_keys,
+  mla_source_ids: (record) => record.mla_sources.map((source) => source.id),
+  identifier_ids: (record) => record.identifiers.map((identifier) => identifier.id),
+  link_evidence_ids: (record) => record.links_evidence.map((link) => link.target_evidence_id),
+  link_context_ids: (record) => record.links_context.map((link) => link.target_context_essay_id),
+};
+
+// published_draft is left out, because only routes/publish.js changes the state.
+const BATCH_FIELDS = [...WRITABLE_COLUMNS, ...Object.keys(LINKED_SETS), "people_group", "event_group"]
+  .filter((field) => field !== "published_draft");
+
+// The server writes these itself, so a preview does not list them.
+const SERVER_COLUMNS = ["updated_at", "version_update", "description_plain"];
+
+/**
+ * The body that PUT /evidence/:id would take for one batch change.
+ *
+ * @param {object} record - The record from getAdminById.
+ * @param {{set?: object, add?: object, remove?: object}} change
+ * @returns {object}
+ */
+function mergeChange(record, { set = {}, add = {}, remove = {} }) {
+  const body = { ...set };
+  for (const key of new Set([...Object.keys(add), ...Object.keys(remove)])) {
+    const items = new Set([...(set[key] ?? LINKED_SETS[key](record)), ...(add[key] ?? [])]);
+    for (const item of remove[key] ?? []) items.delete(item);
+    body[key] = [...items];
+  }
+  return body;
+}
+
+function changedFields(before, after) {
+  const changes = {};
+  const compare = (field, from, to) => {
+    if (JSON.stringify(from) !== JSON.stringify(to)) changes[field] = { from, to };
+  };
+  for (const column of ALL_COLUMNS.split(", ")) {
+    if (!SERVER_COLUMNS.includes(column)) compare(column, before[column], after[column]);
+  }
+  for (const [key, read] of Object.entries(LINKED_SETS)) compare(key, read(before), read(after));
+  return changes;
+}
+
+/**
+ * Save many records in one transaction, so that a failure saves none. A preview
+ * makes the same writes and rolls them back, so it shows exactly what a save
+ * would do. routes/evidence.js checks every body first.
+ *
+ * @param {Array<{id: number, body: object}>} updates
+ * @param {{dryRun?: boolean}} [options]
+ * @returns {Array<{id: number, title: string, changes: Object<string, {from: *, to: *}>}>}
+ * @throws {Error} With `recordId` set to the record that could not be saved.
+ */
+function updateBatch(updates, { dryRun = false } = {}) {
+  const rollback = new Error("preview");
+  const records = [];
+  try {
+    db.transaction(() => {
+      for (const { id, body } of updates) {
+        try {
+          const before = getAdminById(id);
+          const after = updateComposite(id, body);
+          records.push({ id, title: after.title, changes: changedFields(before, after) });
+        } catch (error) {
+          error.recordId = id;
+          throw error;
+        }
+      }
+      if (dryRun) throw rollback;
+    })();
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+  return records;
+}
+
 /**
  * All evidence rows regardless of publish state, sorted by title — for the
  * admin list page. (JS-2: separate from the public getAllPublished so drafts
  * never leak accidentally.)
  */
 function getAllAdmin() {
-  return db.prepare("SELECT " + ADMIN_COLUMNS + " FROM evidence " + PICTURE_JOIN + " ORDER BY evidence.title ASC").all();
+  // place_pins belongs to the Maps module, which uses this one, so its table is
+  // read here and its model is not imported.
+  const gaps =
+    "EXISTS (SELECT 1 FROM place_pins WHERE place_pins.evidence_id = evidence.id) AS has_pin, " +
+    "(SELECT COUNT(*) FROM evidence_mla_sources WHERE evidence_mla_sources.evidence_id = evidence.id) AS source_count";
+  return db.prepare("SELECT " + ADMIN_COLUMNS + ", " + gaps + " FROM evidence " + PICTURE_JOIN + " ORDER BY evidence.title ASC").all();
 }
 
 /** Delete by id. Returns true if a row was removed. */
@@ -579,4 +663,8 @@ module.exports = {
   isStaleSave,
   remove,
   getAllAdmin,
+  BATCH_FIELDS,
+  LINKED_SETS,
+  mergeChange,
+  updateBatch,
 };

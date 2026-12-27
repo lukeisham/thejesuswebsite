@@ -414,3 +414,86 @@ describe("GET /evidence/categories", () => {
     assert.deepEqual(res.body, ["people"]);
   });
 });
+
+describe("POST /evidence/batch", () => {
+  const send = (path, body, headers = { cookie: authCookie() }) =>
+    request(createApp(), { method: "POST", path, body, headers });
+  const make = async (slug, extra = {}) => (await send("/evidence", { title: slug, slug, ...extra })).body;
+  const stored = (id) => testDb.prepare("SELECT map_location, timeline_era, version_update FROM evidence WHERE id = ?").get(id);
+
+  test("answers 401 without a session and writes nothing", async () => {
+    const { id } = await make("batch-gate");
+    const res = await send("/evidence/batch", { changes: [{ id, set: { map_location: "Galilee" } }] }, {});
+    assert.equal(res.status, 401);
+    assert.equal(stored(id).map_location, null);
+  });
+
+  test("saves every change, and add and remove keep the other items", async () => {
+    const first = await make("batch-one", { gospel_category: "places", resource_list_keys: ["objects"] });
+    const second = await make("batch-two");
+    const res = await send("/evidence/batch", {
+      changes: [
+        { id: first.id, version_update: first.version_update, add: { resource_list_keys: ["people"] } },
+        { id: second.id, set: { timeline_era: "Life" } },
+      ],
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.saved, [first.id, second.id]);
+    assert.deepEqual([...res.body.records[0].changes.resource_list_keys.to].sort(), ["objects", "people"]);
+    assert.deepEqual(res.body.records[1].changes, { timeline_era: { from: null, to: "Life" } });
+
+    const removed = await send("/evidence/batch", { changes: [{ id: first.id, remove: { resource_list_keys: ["objects"] } }] });
+    assert.deepEqual(removed.body.records[0].changes.resource_list_keys.to, ["people"]);
+  });
+
+  test("a preview lists the changes and writes nothing", async () => {
+    const { id } = await make("batch-preview");
+    const before = stored(id);
+    const res = await send("/evidence/batch", { dry_run: true, changes: [{ id, set: { map_location: "Judea" } }] });
+    assert.deepEqual(res.body.saved, []);
+    assert.deepEqual(res.body.records[0].changes, { map_location: { from: null, to: "Judea" } });
+    assert.deepEqual(stored(id), before);
+  });
+
+  test("one bad change saves none, and the answer names its record", async () => {
+    const good = await make("batch-good");
+    const other = await make("batch-bad");
+    const change = { id: good.id, set: { map_location: "Galilee" } };
+    for (const [bad, status] of [
+      [{ id: other.id, set: { timeline_era: "Nowhere", timeline_period: "LifeBaptism" } }, 400],
+      [{ id: other.id, set: { published_draft: 1 } }, 400],
+      [{ id: other.id, add: { title: ["x"] } }, 400],
+      [{ id: other.id, set: { identifier_ids: "1" } }, 400],
+      [{ id: other.id, add: { identifier_ids: [99999] } }, 500],
+      [{ id: other.id, version_update: 99 }, 409],
+      [{ id: 99999 }, 404],
+    ]) {
+      const res = await send("/evidence/batch", { changes: [change, bad] });
+      assert.equal(res.status, status, JSON.stringify(bad));
+      assert.equal(res.body.error.context.id, bad.id, JSON.stringify(bad));
+    }
+    assert.equal(stored(good.id).map_location, null);
+  });
+
+  test("more than 100 changes, or none, is refused", async () => {
+    for (const changes of [[], Array.from({ length: 101 }, (_, i) => ({ id: i + 1 }))]) {
+      assert.equal((await send("/evidence/batch", { changes })).status, 400);
+    }
+  });
+});
+
+test("GET /evidence/admin says which records have a pin and how many sources", async () => {
+  const headers = { cookie: authCookie() };
+  const post = async (slug) =>
+    (await request(createApp(), { method: "POST", path: "/evidence", body: { title: slug, slug }, headers })).body.id;
+  const pinned = await post("gaps-pinned");
+  const bare = await post("gaps-bare");
+  testDb.prepare("INSERT INTO place_pins (evidence_id, lat, lng, map_keys) VALUES (?, 32.88, 35.57, 'galilee')").run(pinned);
+  const source = testDb.prepare("INSERT INTO mla_sources (mla_book_title) VALUES ('A book')").run().lastInsertRowid;
+  testDb.prepare("INSERT INTO evidence_mla_sources (evidence_id, mla_source_id) VALUES (?, ?)").run(pinned, source);
+
+  const { body } = await request(createApp(), { method: "GET", path: "/evidence/admin", headers });
+  const gaps = (id) => body.filter((row) => row.id === id).map((row) => [row.has_pin, row.source_count]);
+  assert.deepEqual(gaps(pinned), [[1, 1]]);
+  assert.deepEqual(gaps(bare), [[0, 0]]);
+});

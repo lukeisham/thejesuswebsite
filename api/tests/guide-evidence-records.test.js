@@ -18,6 +18,7 @@ const listPage = read("frontend/evidence/index.html");
 const listScript = read("frontend/assets/js/evidence-list.js");
 const updateRecord = read("admin/assets/js/update-record.js");
 const route = read("api/routes/evidence.js");
+const checks = read("api/lib/evidence-update-checks.js");
 const trinityField = read("admin/assets/js/admin-trinity-field.js");
 const embed = read("api/scripts/embed-initial-data.js");
 const scaffold = read("admin/assets/js/admin-editor-scaffold.js");
@@ -214,11 +215,11 @@ const personsAgree = (lists) => lists.every((list) => same(list, lists[0]));
 
 describe(`${GUIDE} row 11: persons of the Trinity`, () => {
   test("the route, the editor element and the CHECK hold the same persons", () => {
-    assert.ok(personsAgree(personLists(route, trinityField, schema)), `The persons differ. Rule: ${GUIDE}, row 11.`);
+    assert.ok(personsAgree(personLists(checks, trinityField, schema)), `The persons differ. Rule: ${GUIDE}, row 11.`);
   });
 
   test("a person missing from one side is rejected", () => {
-    assert.ok(!personsAgree(personLists(route.replace('"son", ', ""), trinityField, schema)));
+    assert.ok(!personsAgree(personLists(checks.replace('"son", ', ""), trinityField, schema)));
   });
 });
 

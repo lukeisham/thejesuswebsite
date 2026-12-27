@@ -20,6 +20,7 @@ const BASE_URL = "https://thejesuswebsite.org";
 const FAILED_HEADER = "X-Public-Page";
 
 const RECORD_PATH = /^\/(?<type>[a-z-]+)(?:\/(?<id>\d+))?$/i;
+const BATCH_PATH = /^\/evidence\/batch\/?$/i;
 const PUBLISH_PATH = /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i;
 
 // A type with no page of its own. Its writes still change the pages that cite it.
@@ -120,11 +121,9 @@ function pageAddresses(type, slug) {
   return [address, `${address}.html`];
 }
 
-// Returns false when a page step failed. A failure never undoes the write.
-function syncPage({ type, isRemoval }, before, after, cascaded, linked) {
-  const wasPublished = before?.published_draft === 1;
-  const isPublished = after?.published_draft === 1;
-  const isStale = !isPublished || after.slug !== before?.slug;
+// Returns false when a page step failed. A failure never undoes the write. A
+// batch gives many records, and the public copies are refreshed once for all.
+function syncPages({ type, isRemoval }, records, cascaded, linked) {
   const changed = [];
   const failures = [];
 
@@ -134,8 +133,13 @@ function syncPage({ type, isRemoval }, before, after, cascaded, linked) {
     else failures.push(`${slug}: ${result.error}`);
   };
 
-  if (before?.slug && isStale && (wasPublished || isRemoval)) run(removePage, before.slug);
-  if (isPublished && after.slug) run(generatePage, after.slug);
+  for (const { before, after } of records) {
+    const wasPublished = before?.published_draft === 1;
+    const isPublished = after?.published_draft === 1;
+    const isStale = !isPublished || after.slug !== before?.slug;
+    if (before?.slug && isStale && (wasPublished || isRemoval)) run(removePage, before.slug);
+    if (isPublished && after.slug) run(generatePage, after.slug);
+  }
   for (const page of cascaded) if (page.slug) run(removePage, page.slug, page.type);
   for (const page of linked) run(generatePage, page.slug, page.type);
 
@@ -187,6 +191,43 @@ function refreshPublicCopies(urls) {
   edgePurge.purgePages(urls);
 }
 
+// routes/evidence.js bounds a batch and names the saved records in `saved`.
+function syncBatch(req, res, next) {
+  const type = "evidence";
+  const before = new Map();
+  try {
+    const changes = Array.isArray(req.body?.changes) ? req.body.changes.slice(0, 100) : [];
+    for (const change of changes) {
+      if (Number.isInteger(change?.id)) before.set(change.id, readRecord(type, change.id));
+    }
+  } catch (error) {
+    console.error(`${req.method} ${req.path}: the records were not read for their pages:`, error);
+    return next();
+  }
+
+  let responseBody;
+  const sendJson = res.json.bind(res);
+  res.json = (body) => {
+    responseBody = body;
+    return sendJson(body);
+  };
+
+  const end = res.end.bind(res);
+  res.end = (...args) => {
+    if (res.statusCode >= 200 && res.statusCode < 300 && responseBody?.saved?.length) {
+      try {
+        const records = responseBody.saved.map((id) => ({ before: before.get(id), after: readRecord(type, id) }));
+        if (!syncPages({ type, isRemoval: false }, records, [], [])) res.setHeader(FAILED_HEADER, "failed");
+      } catch (error) {
+        console.error(`${req.method} ${req.path}: the public pages were not updated:`, error);
+        res.setHeader(FAILED_HEADER, "failed");
+      }
+    }
+    return end(...args);
+  };
+  next();
+}
+
 /**
  * Express middleware. It reads the record before the route runs, then writes or
  * removes its page before the response leaves.
@@ -197,6 +238,7 @@ function refreshPublicCopies(urls) {
  * @returns {void}
  */
 function pageSync(req, res, next) {
+  if (req.method === "POST" && BATCH_PATH.test(req.path)) return syncBatch(req, res, next);
   const write = matchWrite(req.method, req.path);
   if (!write) return next();
 
@@ -226,7 +268,7 @@ function pageSync(req, res, next) {
       const id = write.id || Number(responseBody?.id);
       try {
         const after = write.hasPage && Number.isInteger(id) ? readRecord(write.type, id) : undefined;
-        if (!syncPage(write, before, after, cascaded, linked)) res.setHeader(FAILED_HEADER, "failed");
+        if (!syncPages(write, [{ before, after }], cascaded, linked)) res.setHeader(FAILED_HEADER, "failed");
       } catch (error) {
         console.error(`${req.method} ${req.path}: the public page was not updated:`, error);
         res.setHeader(FAILED_HEADER, "failed");

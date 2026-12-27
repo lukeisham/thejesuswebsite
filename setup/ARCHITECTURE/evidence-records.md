@@ -8,6 +8,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | :-- | :-- | :-- |
 | Record fields in a `req` body, with `mla_source_ids`, `identifier_ids`, `link_evidence_ids`, `link_context_ids` and `resource_list_keys` | `route` | Signed-in admin |
 | The `timeline_era`, `timeline_period`, `gospel_category`, `map_location`, `page` and `limit` query values | `route` | Visitor and AI agents |
+| A list of changes and `dry_run` at `POST /evidence/batch` | `route` | Signed-in admin and the owner's agent |
 | Form fields, the publish buttons and the bulk actions of the evidence pages | `user action` | Admin |
 | The dedicated picture fields `image`, `image_alt`, `image_caption`, `thumbnail_path` and `image_display_path` | `route` | Signed-in admin, through the Pictures picker |
 
@@ -33,8 +34,10 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
-| `validatePassageFields` | `export` | ESV verses |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isIdArray` | `export` | Server core |
+| `validatePassageFields`, `findBadPassageField` | `export` | ESV verses |
+| `place_pins` | `table` | Maps |
+| `evidence_mla_sources` | `table` | Database |
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Resource records |
 | `PEOPLE_GROUPS` | `export` | Resource records |
 | `resource-lists-field` | `element` | Resource records |
@@ -52,7 +55,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11, 12 and 14 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11, 12 and 14 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 15 is covered by `api/tests/evidence-route.test.js`, `page-sync.test.js` and `record-saves.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -70,3 +73,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11
 | 12 | `getAllPublished` and the `evidence-list-data` query order by `created_at`, then `id`, both newest first | Publishing (`api/scripts/embed-initial-data.js`) | A record shows on two pages of the list, or the first paint differs from the live list |
 | 13 | Each save of a record raises `version_update` by 1. A `PUT /evidence/:id` that sends another number than the stored one gets a 409 and writes nothing. The edit page and the agent's `text` command send the number that they read. A body without it is saved, as the timeline editor sends only its own fields | Admin editor parts, Timeline, Agent tool | A later save overwrites an earlier one with no warning |
 | 14 | `event_group` is the subcategory of an `events` record. A save of any other category clears it. `api/lib/event-groups.js`, the `event_group` `CHECK` and `GROUP_LABELS` in `admin-event-group-field.js` hold the same keys in the same order | Database | A save is refused, or a record of another category counts as an event |
+| 15 | `POST /evidence/batch` saves every change or none, at most 100 records. `dry_run` makes the same writes and rolls them back. It takes the field rules of `api/lib/evidence-update-checks.js`, as a single save does, and answers the saved ids in `saved` | Publishing (`api/services/page-sync.js`), Save records, Server core | A batch is half saved, a preview changes data, or a changed record keeps its old page |

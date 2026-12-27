@@ -3,83 +3,72 @@
 
 const express = require("express");
 const evidenceModel = require("../models/evidence.model");
-const { VALID_LIST_KEYS } = require("../models/resource.model");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendRichTextError, sendValidationError } = require("../lib/error-handler");
-const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/request-params");
-const { validatePassageFields } = require("../lib/passage-reference");
-const { PEOPLE_GROUPS } = require("../lib/people-groups");
-const { EVENT_GROUPS } = require("../lib/event-groups");
-const { isAiUses } = require("../lib/ai-uses");
-const { isPeriodInEra } = require("../lib/timeline-periods");
+const { parseIdParam, validatePageParams, refuseStateChange, isIdArray } = require("../lib/request-params");
+const { findBadField } = require("../lib/evidence-update-checks");
 
 const router = express.Router();
 
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// A batch is checked and saved while the request holds the process, so it is bounded.
+const MAX_BATCH = 100;
 
-// Checked by api/lib/passage-reference.js on save. The same check guards the
-// ESV lookup in routes/esv.js, so a saved verse always renders.
-const VERSE_FIELDS = ["primary_verse", "secondary_verse"];
-
-/** True when the body names no lists, or only lists an evidence record may join.
- *  Manuscripts is excluded: that list is derived from manuscript identifiers. */
-function hasValidListKeys(body) {
-  const keys = body.resource_list_keys;
-  return keys === undefined || (Array.isArray(keys) && keys.every((key) => key !== "manuscripts" && VALID_LIST_KEYS.includes(key)));
+/** Send a 400 and return false when a field of a create or an update is refused. */
+function validateFields(res, body, existing) {
+  const bad = findBadField(body, existing);
+  if (bad) sendValidationError(res, bad.field, bad.errorDef, bad.extra);
+  return !bad;
 }
 
-/** Send a 400 and return false when the saved record would hold a period of
- *  another era. The timeline draws a record by its period and filters it by its
- *  era, so such a record shows in one place and is found in another. */
-function validatePeriod(res, record) {
-  if (isPeriodInEra(record)) return true;
-  sendValidationError(res, "timeline_period", ERRORS.INVALID_BODY_FIELD, {
-    reason: "The period does not belong to the era.",
-  });
-  return false;
+const isPlainObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** The part of a batch change that has the wrong shape, or null. */
+function badShape({ set = {}, add = {}, remove = {} }) {
+  if (![set, add, remove].every(isPlainObject)) return "changes";
+  const unknown = Object.keys(set).find((key) => !evidenceModel.BATCH_FIELDS.includes(key));
+  if (unknown) return unknown;
+  for (const [key, value] of [...Object.entries(add), ...Object.entries(remove)]) {
+    if (!Object.hasOwn(evidenceModel.LINKED_SETS, key) || !Array.isArray(value)) return key;
+  }
+  const linked = [set, add, remove].flatMap((part) => Object.entries(part));
+  const badIds = linked.find(([key, value]) => key.endsWith("_ids") && !isIdArray(value));
+  return badIds ? badIds[0] : null;
 }
 
-// The trinity_person and is_god CHECKs of database/schema.sql.
-// admin/assets/js/admin-trinity-field.js sends the same values.
-const TRINITY_PERSONS = ["father", "son", "holy-spirit"];
-
-/** Send a 400 and return false for a Trinity or God value the table refuses. */
-function validateDeity(req, res) {
-  const { trinity_person: person, is_god: isGod } = req.body;
-  if (person !== undefined && person !== null && !TRINITY_PERSONS.includes(person)) {
-    sendValidationError(res, "trinity_person", ERRORS.INVALID_BODY_FIELD);
-    return false;
+/**
+ * The bodies to save for a batch, or null after a refusal was sent. The first
+ * bad change refuses the whole batch, and the answer names its record.
+ */
+function readBatch(res, changes) {
+  const refuse = (field, errorDef = ERRORS.INVALID_BODY_FIELD, extra = {}) => {
+    sendValidationError(res, field, errorDef, extra);
+    return null;
+  };
+  if (!Array.isArray(changes) || changes.length === 0 || changes.length > MAX_BATCH || !changes.every(isPlainObject)) {
+    return refuse("changes");
   }
-  if (isGod !== undefined && isGod !== 0 && isGod !== 1) {
-    sendValidationError(res, "is_god", ERRORS.INVALID_BODY_FIELD);
-    return false;
+  const updates = [];
+  for (const change of changes) {
+    const { id, version_update: version } = change;
+    if (!Number.isInteger(id) || updates.some((update) => update.id === id)) return refuse("id", undefined, { id });
+    const record = evidenceModel.getAdminById(id);
+    if (!record) {
+      sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id });
+      return null;
+    }
+    const shape = badShape(change);
+    if (shape) return refuse(shape, undefined, { id });
+    const body = evidenceModel.mergeChange(record, change);
+    const bad = findBadField(body, record);
+    if (bad) return refuse(bad.field, bad.errorDef, { ...bad.extra, id });
+    if (version !== undefined && evidenceModel.isStaleSave(record, { version_update: version })) {
+      sendError(res, ERRORS.STALE_RECORD, { entity: "evidence", id });
+      return null;
+    }
+    updates.push({ id, body });
   }
-  return true;
-}
-
-const PEOPLE_GROUP_KEYS = PEOPLE_GROUPS.map((group) => group.key);
-
-/** Send a 400 and return false for a People heading the table refuses. */
-function validatePeopleGroup(req, res) {
-  const group = req.body.people_group;
-  if (group !== undefined && group !== null && !PEOPLE_GROUP_KEYS.includes(group)) {
-    sendValidationError(res, "people_group", ERRORS.INVALID_BODY_FIELD);
-    return false;
-  }
-  return true;
-}
-
-const EVENT_GROUP_KEYS = EVENT_GROUPS.map((group) => group.key);
-
-/** Send a 400 and return false for an event subcategory the table refuses. */
-function validateEventGroup(req, res) {
-  const group = req.body.event_group;
-  if (group !== undefined && group !== null && !EVENT_GROUP_KEYS.includes(group)) {
-    sendValidationError(res, "event_group", ERRORS.INVALID_BODY_FIELD);
-    return false;
-  }
-  return true;
+  return updates;
 }
 
 // GET /evidence — public list of published items, with optional filters.
@@ -145,6 +134,24 @@ router.get("/:slug", (req, res) => {
   }
 });
 
+// POST /evidence/batch — change many records at once, or preview the changes
+// with dry_run (admin only). services/page-sync.js and services/record-saves.js
+// read `changes` from the request and `saved` from the answer.
+router.post("/batch", requireAuth, (req, res) => {
+  try {
+    const { changes, dry_run: dryRun = false } = req.body;
+    if (typeof dryRun !== "boolean") return sendValidationError(res, "dry_run", ERRORS.INVALID_BODY_FIELD);
+    const updates = readBatch(res, changes);
+    if (!updates) return;
+    const records = evidenceModel.updateBatch(updates, { dryRun });
+    res.json({ dry_run: dryRun, saved: dryRun ? [] : updates.map((update) => update.id), records });
+  } catch (error) {
+    if (sendRichTextError(res, error)) return;
+    console.error("POST /evidence/batch failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE, { id: error.recordId });
+  }
+});
+
 // POST /evidence — create (admin only), accepts related arrays
 router.post("/", requireAuth, (req, res) => {
   try {
@@ -153,22 +160,7 @@ router.post("/", requireAuth, (req, res) => {
         fields: ["title", "slug"].filter((f) => !req.body[f]),
       });
     }
-    if (!SLUG_PATTERN.test(req.body.slug)) {
-      return sendValidationError(res, "slug", ERRORS.INVALID_SLUG, {
-        received: req.body.slug,
-      });
-    }
-    if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
-    if (!isAiUses(req.body.ai_uses)) {
-      return sendValidationError(res, "ai_uses", ERRORS.INVALID_BODY_FIELD);
-    }
-    if (!hasValidListKeys(req.body)) {
-      return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
-    }
-    if (!validatePeriod(res, req.body)) return;
-    if (!validateDeity(req, res)) return;
-    if (!validatePeopleGroup(req, res)) return;
-    if (!validateEventGroup(req, res)) return;
+    if (!validateFields(res, req.body)) return;
     const created = evidenceModel.createComposite(req.body);
     res.status(201).json(created);
   } catch (error) {
@@ -184,31 +176,12 @@ router.put("/:id", requireAuth, (req, res) => {
     const id = parseIdParam(req, res);
     if (id === null) return;
     if (refuseStateChange(req, res)) return;
-    if (req.body.slug !== undefined && !SLUG_PATTERN.test(req.body.slug)) {
-      return sendValidationError(res, "slug", ERRORS.INVALID_SLUG, {
-        received: req.body.slug,
-      });
-    }
-    if (!validatePassageFields(req.body, res, VERSE_FIELDS)) return;
-    if (!isAiUses(req.body.ai_uses)) {
-      return sendValidationError(res, "ai_uses", ERRORS.INVALID_BODY_FIELD);
-    }
-    if (!hasValidListKeys(req.body)) {
-      return sendValidationError(res, "resource_list_keys", ERRORS.INVALID_LIST_KEY);
-    }
-    if (!validateDeity(req, res)) return;
-    if (!validatePeopleGroup(req, res)) return;
-    if (!validateEventGroup(req, res)) return;
     const { version_update: version } = req.body;
     if (version !== undefined && !Number.isInteger(version)) {
       return sendValidationError(res, "version_update", ERRORS.INVALID_BODY_FIELD);
     }
-    // The timeline editor sends the era or the period alone, so the check needs
-    // the stored value of the other one.
-    if (req.body.timeline_era !== undefined || req.body.timeline_period !== undefined) {
-      if (!validatePeriod(res, { ...evidenceModel.getById(id), ...req.body })) return;
-    }
     const existing = evidenceModel.getById(id);
+    if (!validateFields(res, req.body, existing)) return;
     if (existing && evidenceModel.isStaleSave(existing, req.body)) {
       return sendError(res, ERRORS.STALE_RECORD, { entity: "evidence", id });
     }

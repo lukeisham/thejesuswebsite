@@ -1,6 +1,6 @@
 // Syntax check for Bible passage references ("Luke 1:1-3", "John 3:16"). It
 // checks characters and length only, not book names. Used by routes/esv.js for
-// the ?q= query and by routes/evidence.js for primary_verse and secondary_verse,
+// the ?q= query and by evidence-update-checks.js for primary_verse and secondary_verse,
 // so a bad reference is refused before it is saved or sent upstream. The
 // length limit and the pattern are read as text by
 // api/tests/guide-esv-api.test.js (row 9); keep their declarations in this form.
@@ -42,6 +42,23 @@ function isPassageReference(text) {
 }
 
 /**
+ * @param {object|undefined} body - The parsed request body.
+ * @param {string[]} fields - The body keys to check.
+ * @returns {?string} The first field that holds a bad reference. Absent, null
+ *   and blank values are skipped, so a partial update still passes.
+ */
+function findBadPassageField(body, fields) {
+  const isBad = (value) => {
+    if (value === undefined || value === null) return false;
+    // A number or object is refused before normalization turns it into text.
+    if (typeof value !== "string") return true;
+    const reference = normalizePassageReference(value);
+    return reference !== "" && !isPassageReference(reference);
+  };
+  return fields.find((field) => isBad(body?.[field])) ?? null;
+}
+
+/**
  * Check the passage-reference fields of a request body. A field that is
  * absent, null or blank is skipped, so a partial update still passes. The
  * first field that is not a valid reference sends a 400 that names it, and
@@ -54,17 +71,10 @@ function isPassageReference(text) {
  * @returns {boolean} True when every present field is a valid reference.
  */
 function validatePassageFields(body, res, fields) {
-  for (const field of fields) {
-    const value = body?.[field];
-    if (value === undefined || value === null) continue;
-    if (typeof value === "string" && normalizePassageReference(value) === "") continue;
-    // A number or object is refused here, before normalization turns it into text.
-    if (typeof value !== "string" || !isPassageReference(normalizePassageReference(value))) {
-      sendValidationError(res, field, ERRORS.INVALID_VERSE_REFERENCE, { received: value });
-      return false;
-    }
-  }
-  return true;
+  const field = findBadPassageField(body, fields);
+  if (field === null) return true;
+  sendValidationError(res, field, ERRORS.INVALID_VERSE_REFERENCE, { received: body[field] });
+  return false;
 }
 
-module.exports = { normalizePassageReference, isPassageReference, validatePassageFields };
+module.exports = { normalizePassageReference, isPassageReference, findBadPassageField, validatePassageFields };

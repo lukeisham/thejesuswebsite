@@ -16,6 +16,8 @@ const CONTENT_TYPES = [
 // in the response body. A reorder has no rule: it moves rows and edits none.
 const RULES = [
   { method: "POST", path: new RegExp(`^/(?<type>${CONTENT_TYPES})$`, "i"), isNew: true },
+  // The ids of a batch are in the answer, and a preview answers with none.
+  { method: "POST", path: /^\/evidence\/batch$/i, type: "evidence", isBatch: true },
   { method: "PUT", path: new RegExp(`^/(?<type>${CONTENT_TYPES})/(?<id>\\d+)$`, "i") },
   // A manuscript delete is recorded too, so who removed it stays traceable
   // after the row (and its list entry) is gone.
@@ -50,6 +52,7 @@ function matchRule(method, path) {
       type: (rule.type ?? match.groups.type).toLowerCase(),
       id: rule.id ?? match.groups?.id,
       isNew: Boolean(rule.isNew),
+      isBatch: Boolean(rule.isBatch),
     };
   }
   return null;
@@ -80,12 +83,15 @@ function recordSaves(req, res, next) {
   res.end = (...args) => {
     const succeeded = res.statusCode >= 200 && res.statusCode < 300;
     if (req.user && succeeded) {
-      const id = Number(save.isNew ? responseBody?.id : save.id);
+      const single = save.isNew ? responseBody?.id : save.id;
+      const ids = save.isBatch ? (responseBody?.saved ?? []) : [single];
       // The record is already stored, so a failure here must not turn the
       // response into an error that makes the editor save it a second time.
       try {
-        if (!Number.isInteger(id)) throw new Error("the response has no record id");
-        recordSaveModel.record({ type: save.type, id, handle: req.user.handle, isNew: save.isNew });
+        for (const id of ids.map(Number)) {
+          if (!Number.isInteger(id)) throw new Error("the response has no record id");
+          recordSaveModel.record({ type: save.type, id, handle: req.user.handle, isNew: save.isNew });
+        }
       } catch (error) {
         console.error(`${req.method} ${req.path}: the save was not recorded:`, error);
       }

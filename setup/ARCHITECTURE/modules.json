@@ -403,6 +403,7 @@
         "api/routes/evidence.js",
         "api/models/evidence.model.js",
         "api/lib/timeline-periods.js",
+        "api/lib/evidence-update-checks.js",
         "admin/evidence/",
         "admin/assets/js/admin-evidence-pin-field.js",
         "admin/assets/css/admin-components/evidence-editor-relations.css",
