@@ -10,7 +10,7 @@ const path = require("node:path");
 
 const JS_DIR = path.join(__dirname, "..", "assets", "js");
 
-const PANEL_GLOBALS = ["mountEditorPanel", "HINT_TEXT"];
+const PANEL_GLOBALS = ["FOOTNOTE_HINT_TEXT", "HINT_TEXT"];
 
 /**
  * The admin script files whose top-level `function NAME(` declarations would
@@ -56,10 +56,10 @@ describe("admin panel scripts share one global name each", () => {
     const scripts = readAdminScripts(JS_DIR);
     const broken = [
       ...scripts,
-      { file: "fake-panel.js", text: "function mountEditorPanel(container, opts) {}\n" },
+      { file: "fake-panel.js", text: "var FOOTNOTE_HINT_TEXT = \"\";\n" },
     ];
-    const before = filesDeclaring(scripts, "mountEditorPanel").length;
-    assert.equal(filesDeclaring(broken, "mountEditorPanel").length, before + 1);
-    assert.ok(filesDeclaring(broken, "mountEditorPanel").length > 1);
+    const before = filesDeclaring(scripts, "FOOTNOTE_HINT_TEXT").length;
+    assert.equal(filesDeclaring(broken, "FOOTNOTE_HINT_TEXT").length, before + 1);
+    assert.ok(filesDeclaring(broken, "FOOTNOTE_HINT_TEXT").length > 1);
   });
 });

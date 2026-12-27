@@ -232,7 +232,7 @@
                         );
 
                         // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
-                        AdminFootnotesPanel.mountCard(sidebar, [], {
+                        AdminFootnotesPanel.mountCard(sidebar, {
                             editor: function () { return bodyEditor; },
                         });
 

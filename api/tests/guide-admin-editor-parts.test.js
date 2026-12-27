@@ -243,8 +243,8 @@ function helpGatedByFeature(helpText) {
       .every((f) => helpText.includes(`feature: "${f}"`));
 }
 
-// Row 14: the editor pages of the four record types that take footnotes.
-const FOOTNOTE_PAGES = ["essays", "debate", "blog", "evidence"].flatMap((dir) =>
+// Row 14: the editor pages of the five record types that take footnotes.
+const FOOTNOTE_PAGES = ["essays", "debate", "historiography", "blog", "evidence"].flatMap((dir) =>
   [`admin/${dir}/new.html`, `admin/${dir}/edit-[id].html`]);
 
 /** Row 14: the page loads the Footnotes card and mounts it on its body editor. */

@@ -341,7 +341,7 @@
                 AdminInsertImage.wireRichText("#insert-image-btn", function () { return bodyEditor; });
 
                 // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
-                AdminFootnotesPanel.mountCard(sidebarEl, [], {
+                AdminFootnotesPanel.mountCard(sidebarEl, {
                     editor: function () { return bodyEditor; },
                 });
 

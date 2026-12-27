@@ -563,7 +563,7 @@
                 }
 
                 // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
-                AdminFootnotesPanel.mountCard(document.querySelector(".admin-form-grid__sidebar"), [], {
+                AdminFootnotesPanel.mountCard(document.querySelector(".admin-form-grid__sidebar"), {
                     editor: function () { return bodyEditor; },
                 });
 
