@@ -17,7 +17,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | :-- | :-- | :-- |
 | `api/routes/maps.js` | `export` | API wiring |
 | `GET /maps`, `GET /maps/:map_key` | `route` | Public data access, MCP server |
-| `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId`, `DELETE /maps/places/:evidenceId` | `route` | Evidence records |
+| `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId`, `DELETE /maps/places/:evidenceId` | `route` | Evidence records, Agent tool |
 | `maps` | `table` | Pictures, Save records |
 | `place_pins` | `table` | Resource records, Save records, Evidence records |
 | `getMapByKey` | `export` | Publishing |

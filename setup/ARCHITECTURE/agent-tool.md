@@ -18,6 +18,8 @@ None.
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `loadEnv` | `export` | Configuration |
+| `POST /evidence/batch`, `GET /evidence/admin` | `route` | Evidence records |
+| `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId` | `route` | Maps |
 
 ## 4. Cross-module behaviour
 

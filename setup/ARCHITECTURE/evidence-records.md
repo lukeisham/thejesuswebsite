@@ -21,7 +21,8 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence/categories` | `route` | Public data access |
 | `GET /evidence/:slug` | `route` | Public data access, MCP server |
 | `PUT /evidence/:id` | `route` | Admin editor parts |
-| `GET /evidence/admin` | `route` | Collections, Archaeological sites |
+| `GET /evidence/admin` | `route` | Collections, Archaeological sites, Agent tool |
+| `POST /evidence/batch` | `route` | Agent tool |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
 | `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD |

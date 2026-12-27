@@ -29,6 +29,7 @@ before(async () => {
   app.use(express.json());
   app.use("/evidence", require("../routes/evidence"));
   app.use("/publish", require("../routes/publish"));
+  app.use("/maps", require("../routes/maps"));
   const started = await createTestServer(app);
   server = started.server;
   process.env.AGENT_KEY = "invented-test-key-0123456789abcdef";
@@ -83,4 +84,25 @@ test("the key is not sent without https", async (t) => {
   process.env.AGENT_BASE_URL = "http://example.invalid";
   await assert.rejects(main(["list", "evidence"]), /not https/);
   assert.equal(sent.mock.callCount(), 0);
+});
+
+test("preview writes nothing, even if the file says so, and batch saves", async (t) => {
+  const { id } = await run(t, "create", "evidence", file("many.json", '{"title":"Many","slug":"many"}'));
+  const changes = file("changes.json", JSON.stringify({ dry_run: false, changes: [{ id, set: { timeline_era: "Life" } }] }));
+  const era = () => db.prepare("SELECT timeline_era FROM evidence WHERE id = ?").get(id).timeline_era;
+
+  assert.deepEqual((await run(t, "preview", changes)).records[0].changes.timeline_era, { from: null, to: "Life" });
+  assert.equal(era(), null);
+  assert.deepEqual((await run(t, "batch", changes)).saved, [id]);
+  assert.equal(era(), "Life");
+});
+
+test("gaps lists what a record lacks, and pin fills the pin", async (t) => {
+  const record = { title: "Gap place", slug: "gap-place", gospel_category: "places", timeline_era: "Life" };
+  const { id } = await run(t, "create", "evidence", file("place.json", JSON.stringify(record)));
+  const missing = async () => (await run(t, "gaps")).find((gap) => gap.id === id).missing;
+
+  assert.deepEqual(await missing(), ["pin", "source"]);
+  await run(t, "pin", String(id), file("pin.json", '{"lat":32.8811,"lng":35.5751,"map_keys":["galilee"]}'));
+  assert.deepEqual(await missing(), ["source"]);
 });

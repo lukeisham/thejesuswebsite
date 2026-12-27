@@ -24,14 +24,26 @@ description: >
 | `create <type> <json-file>` | Make a record, as a draft |
 | `update <type> <id> <json-file>` | Change the fields in the file |
 | `text <type> <id> <field> <text-file>` | Replace a plain description. A blank line ends a paragraph, `## ` starts a heading |
+| `gaps` | List the evidence records with no era, pin, source or alt text |
+| `preview <json-file>` | Show what a batch changes. It saves nothing |
+| `batch <json-file>` | Change up to 100 evidence records. All save, or none |
+| `pin <evidence-id> <json-file>` | Set a map pin: `{"lat": 32.88, "lng": 35.57, "map_keys": ["galilee"]}` |
 | `upload <picture-file>` | Add a picture. Set alt text, caption and credit with `update pictures <id> <json-file>` |
 | `set-picture <evidence-id> <picture-id>` | Put a picture on an evidence record |
 | `publish <type> <id>` | Make a record live |
 | `unpublish <type> <id>` | Return a record to draft |
 
-## 3. Rules
+## 3. Batch file
 
-1. Read the record with `get` before you change it. An edit has no undo.
+`set` replaces a field. `add` and `remove` change one item of a set and keep the others. The sets are `resource_list_keys`, `mla_source_ids`, `identifier_ids`, `link_evidence_ids` and `link_context_ids`. Send `version_update` from `get` to refuse a record that changed after you read it.
+
+```json
+{"changes": [{"id": 12, "version_update": 3, "set": {"timeline_era": "Life"}, "add": {"mla_source_ids": [4]}}]}
+```
+
+## 4. Rules
+
+1. Read the record with `get` before you change it. Run `preview` before each `batch`. An edit has no undo.
 2. An array in `update` replaces the whole set, so send every item that must stay.
 3. Make new records as drafts. Ask Luke before you publish.
 4. The key cannot delete. Ask Luke to delete in the admin.

@@ -68,6 +68,27 @@ async function replaceText(type, id, field, file) {
   return send("PUT", `/${type}/${id}`, { json });
 }
 
+// The command sets dry_run, so a file cannot turn a preview into a save.
+const sendBatch = (file, dryRun) => send("POST", "/evidence/batch", { json: { ...readJson(file), dry_run: dryRun } });
+
+/** The evidence records that lack something a reader would see. */
+async function findGaps() {
+  const records = await send("GET", "/evidence/admin");
+  if (!records.length) return [];
+  // The server says which categories take a pin. This tool does not load the
+  // Maps model, which opens the database.
+  const { pinnable_categories: pinnable } = await send("GET", `/maps/places/${records[0].id}`);
+  return records.flatMap((record) => {
+    const missing = [
+      !record.timeline_era && "era",
+      pinnable.includes(record.gospel_category) && !record.has_pin && "pin",
+      !record.source_count && "source",
+      record.image && !record.image_alt && "alt text",
+    ].filter(Boolean);
+    return missing.length ? [{ id: record.id, title: record.title, missing }] : [];
+  });
+}
+
 // The same seven fields that admin/evidence/edit-[id].html sends for a picture.
 async function setPicture(evidenceId, pictureId) {
   const picture = await send("GET", `/pictures/${pictureId}`);
@@ -96,6 +117,14 @@ const COMMANDS = {
     run: (type, id, file) => send("PUT", `/${type}/${id}`, { json: readJson(file) }),
   },
   text: { params: ["type", "id", "field", "text-file"], run: replaceText },
+  // Both call POST /evidence/batch of routes/evidence.js with {changes: [...]}.
+  preview: { params: ["json-file"], run: (file) => sendBatch(file, true) },
+  batch: { params: ["json-file"], run: (file) => sendBatch(file, false) },
+  gaps: { params: [], run: findGaps },
+  pin: {
+    params: ["evidence-id", "json-file"],
+    run: (id, file) => send("PUT", `/maps/places/${id}`, { json: readJson(file) }),
+  },
   upload: {
     params: ["picture-file"],
     run: (file) => send("POST", `/uploads?name=${encodeURIComponent(path.basename(file))}`, { bytes: fs.readFileSync(file) }),
@@ -107,7 +136,7 @@ const COMMANDS = {
 
 const usage = () =>
   Object.entries(COMMANDS)
-    .map(([name, { params }]) => `  agent.js ${name} ${params.map((param) => `<${param}>`).join(" ")}`)
+    .map(([name, { params }]) => ["  agent.js", name, ...params.map((param) => `<${param}>`)].join(" "))
     .join("\n");
 
 /**
