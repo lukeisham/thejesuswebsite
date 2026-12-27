@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Timeline Unplaced List (Admin)
+   The records with no period, in a panel over the left of the canvas. Markup:
+   #timeline-unplaced-panel in admin/diagrams/timeline.html; rows come from
+   admin-timeline/timeline-unplaced.js. The inputs take the edit panel's classes
+   (timeline-panel-form.css).
+   ========================================================================== */
+
+.admin-timeline-unplaced {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--admin-panel-width);
+    max-width: 100vw;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--admin-surface);
+    color: var(--admin-text-primary);
+    border-right: 1px solid var(--admin-border);
+    box-shadow: var(--shadow-panel);
+    z-index: var(--admin-z-panel);
+}
+
+/* display: flex above would otherwise beat the hidden attribute. */
+.admin-timeline-unplaced[hidden] {
+    display: none;
+}
+
+.admin-timeline-unplaced__status {
+    margin: 0;
+    font-size: var(--admin-text-small);
+    color: var(--admin-text-secondary);
+}
+
+.admin-timeline-unplaced__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-timeline-unplaced__row {
+    width: 100%;
+    min-height: var(--admin-control-height);
+    padding: var(--space-xs) var(--space-sm);
+    text-align: left;
+    font-size: var(--admin-text-button);
+    background: none;
+    color: var(--admin-text-primary);
+    border: none;
+    border-bottom: 1px solid var(--admin-border);
+    cursor: pointer;
+}
+
+.admin-timeline-unplaced__row:hover {
+    background: var(--admin-bg);
+}

@@ -1,6 +1,6 @@
 # Admin shell
 
-Builds the admin page frame and the helpers that every admin page shares: the sidebar and topbar, the dashboard, the shared request helper and the canvas zoom for the diagram editors. Each admin page starts from this frame.
+Builds the admin page frame and the helpers that every admin page shares: the sidebar and topbar, the dashboard and the shared request helper. Each admin page starts from this frame.
 
 ## 1. Receives
 
@@ -8,7 +8,6 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 | :-- | :-- | :-- |
 | `activeSection` | `export` | Admin pages |
 | `title`, `backLinkHref`, `backLinkLabel`, `actions` | `export` | Admin pages one folder below `admin/` |
-| `opts` | `export` | Diagram editors that create a canvas zoom |
 
 ## 2. Exposes
 
@@ -16,7 +15,6 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 | :-- | :-- | :-- |
 | `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Document records, Archaeological sites, MMDD |
 | `AdminLayout` | `global` | Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD |
-| `AdminCanvasZoom` | `global` | Arbor, Timeline |
 
 ## 3. Uses
 

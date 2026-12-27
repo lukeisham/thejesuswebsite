@@ -136,7 +136,7 @@ One horizontal timeline on `/evidence/timeline/`, plus one page per era (`/evide
 | Canvas | `min-height: 600px`, `--bg-primary` with the Arbor dot grid (`24px` spacing, `--border` dots). The cursor is a grab hand |
 | Spine | `2px` line, `--border-strong`, at vertical center |
 | Era markers | `1px` vertical lines at each era boundary, `--border` at `0.6` opacity, no label (Era Headings carry the labels). Spine and markers keep their thickness at every zoom level and never go thinner than `1px` |
-| Dots | `10px` circles with a `1px solid var(--bg-surface)` ring. Fill: the era token (`era--<kebab>` class); `--accent` when no era. Hover: `scale(1.3)` and a `4px` halo. Every dot of the same period glows with it |
+| Dots | `10px` marks with a `1px solid var(--bg-surface)` ring. The shape shows the category (below). Fill: the era token (`era--<kebab>` class); `--accent` when no era. Hover: `scale(1.3)` and a `4px` halo. Every dot of the same period glows with it |
 | Labels | None. A dot has no title or leader line on the diagram; its name shows in the tooltip |
 | Tooltip | After a 200ms hover: title, location, category badge, verse |
 | Tokens | Sizes and layers come from `variables.css` (`--timeline-*`, `--z-timeline-*`). `--timeline-dot-size`, `--timeline-canvas-height` and `--timeline-container-min-height` equal numbers in the timeline scripts, and the admin editor repeats the dot, tooltip, grid and rule sizes in `timeline-tokens.css`. Both rules are in `setup/ARCHITECTURE/timeline.md` rows 13 and 14. The admin timeline files use `--admin-*` tokens for control height, panel width, focus ring, type sizes and layers |
@@ -147,23 +147,26 @@ One horizontal timeline on `/evidence/timeline/`, plus one page per era (`/evide
 | Era chips | Filter Chips (§8.10) do two things at once. They fade dots outside the era to `0.15` opacity, and they move the view to center that era at `1.0×`. "All Eras" clears the fade and resets to `1.0×`, unpanned |
 | Mobile (<768px) | The same diagram in a box that fills the screen above the footer, with Back to start in the footer. A swipe up or down on it scrolls the page, so the header moves away and back. A sideways drag pans and a pinch zooms and moves it. A chip click centres that era, as on a desktop |
 | Empty state | "No events in this period." |
-| Admin | The timeline editor (§13.2) uses the same look in admin tokens, on desktop only |
+| Admin | The timeline editor (§13.2) uses the same look in admin tokens, on desktop only. A draft dot is faded |
 
-**Colour scheme** (shared with Map pins):
+**Dot shape** (timeline only). Colour shows the era, so a label or tooltip always carries the meaning too (WCAG):
 
-| Marker | Rule |
+| `gospel_category` | Shape |
 |---|---|
-| Era | Fill from the `--era-*` tokens. A label or tooltip always carries the meaning too (WCAG) |
-| People and places | `gospel_category` of `people` or `places` gives a white roundel (`--color-white` fill, `--color-black` ring) |
-| Objects | `--text-muted` fill |
+| `miracles` | Diamond |
+| `parables`, `sermons`, `aphorisms`, `discourses` | Square |
+| `people`, `places` | White roundel (`--color-white` fill, `--color-black` ring) |
+| `objects` | Triangle in the era colour |
+| Any other | Circle |
 
-Category rules come after era rules (CSS-5). Keep `timeline/timeline-dots.css` and `maps-pins.css` identical in look.
+Map pins keep their own look (§8.8). Category rules come after era rules (CSS-5).
 
 #### §8.7.1 Era Headings
 
 | Part | Rule |
 |---|---|
-| Element | `<h3 class="timeline-era-heading">` in a **band** at the top of the timeline canvas (`--timeline-heading-band-height`), outside the zoomed world, so the dots never sit under a heading. Uppercase, `letter-spacing: 0.08em`, `--timeline-heading-font-size`, weight 600, `--text-primary`, no pointer events |
+| Element | `<h3 class="timeline-era-heading">` in a **band** at the top of the timeline canvas (`--timeline-heading-band-height`), outside the zoomed world, so the dots never sit under a heading. Uppercase, `letter-spacing: 0.08em`, `--timeline-heading-font-size`, weight 600, `--text-primary`, no pointer events. The era's date follows the name in `--text-muted`, normal weight |
+| Dates | From `timeline-dates.js`. Each period caption has its date on a second line. A date hides where it does not fit; the name stays |
 | Size | Fixed at every zoom level. The era colour is on a `--timeline-heading-bar-height` bar under the band that spans the era, not on the text (the era tints are too light to read as text) |
 | Lanes | A heading takes the first of three lanes where it fits. A heading that is wider than its era, or that sits in a lower lane, gets a 2px leader line in the era colour down to its bar |
 | Mobile (<768px) | The same band as a desktop |
@@ -175,7 +178,7 @@ Category rules come after era rules (CSS-5). Keep `timeline/timeline-dots.css` a
 |---|---|
 | Overview | A grid of map cards, `repeat(auto-fill, minmax(280px, 1fr))`, gap `--card-gap`. One column below `768px` |
 | Detail | The map image sits in a viewport with a `1px solid var(--border)` border, `--radius-md`, and a `--bg-surface-alt` fill |
-| Pins | `16px` circle, `2px solid var(--bg-surface)` ring, label chip below (`--text-2xs`, `--bg-surface`, `1px` border, `--radius-sm`). Colouring follows the Timeline scheme (§8.7): era-token fill, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
+| Pins | `16px` circle, `2px solid var(--bg-surface)` ring, label chip below (`--text-2xs`, `--bg-surface`, `1px` border, `--radius-sm`). Fill from the era token, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
 | Zoom | Buttons zoom out, Back to start and zoom in, in the footer middle (§5.2), about the middle of the view; a phone shows only Back to start. A wheel over the picture pans it; Ctrl/Cmd wheel zooms. Keys while the focus is in the diagram or on its footer buttons: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. Range `0.5×` to `3.0×`, step `1.25×`. Back to start returns to the opening view (a zoom page opens zoomed on the middle). Drag or pinch the picture and pins together; the middle of the view stays on the picture |
 | Tooltip | After a 200ms hover: pin label and the linked evidence title. It sits beside the pointer in window coordinates, flips at the right and bottom edge, and never leaves the window; the same on every map page, for mouse and touch |
 | Click a pin | Opens the evidence page in a new tab |

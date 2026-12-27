@@ -59,12 +59,16 @@ const BAND_LANE_GAP = 10;
  * @param {{starts:number[], widths:number[]}} periodLayout - world pixels
  * @param {number} scale - current zoom scale
  * @param {Object<string,number>} textWidths - measured heading width in px, by era key
- * @returns {Array<{era:string, x:number, width:number, textX:number, lane:number, leader:boolean}>}
+ * @param {Object<string,number>} [dateWidths] - extra width in px of the date
+ *   after each name, by era key
+ * @returns {Array<{era:string, x:number, width:number, textX:number, lane:number, leader:boolean, showDate:boolean}>}
  *   One entry per era, in the order of `eraBoundaries`. `x` is the left edge of
  *   the era (also the left edge of the bar), `width` is the era span, and
- *   `textX` is the left edge of the heading text.
+ *   `textX` is the left edge of the heading text. A date never pushes a name
+ *   into an overlap: where the dates do not all fit, each date shows only if
+ *   it ends before the next heading of its lane.
  */
-export function computeEraBandLayout(eraBoundaries, periodLayout, scale, textWidths) {
+export function computeEraBandLayout(eraBoundaries, periodLayout, scale, textWidths, dateWidths) {
   if (!eraBoundaries || typeof eraBoundaries !== "object") {
     console.warn("timeline-era-heading-placement: eraBoundaries is missing or invalid");
     return [];
@@ -74,41 +78,66 @@ export function computeEraBandLayout(eraBoundaries, periodLayout, scale, textWid
     return [];
   }
 
-  const laneEnds = new Array(ERA_BAND_LANES).fill(-Infinity);
-  const result = [];
-
+  const spans = [];
   for (const [era, bounds] of Object.entries(eraBoundaries)) {
     const span = eraSpan(bounds, periodLayout);
     if (!span) {
       console.warn("timeline-era-heading-placement: skipping an era with invalid bounds", { era, bounds });
       continue;
     }
+    spans.push({ era, x: span.start * scale, width: (span.end - span.start) * scale });
+  }
 
-    const x = span.start * scale;
-    const width = (span.end - span.start) * scale;
-    // An era with no measured width takes no space in its lane.
-    const textWidth = textWidths && Number.isFinite(textWidths[era]) ? textWidths[era] : 0;
-    const textLeft = x + BAND_TEXT_INSET;
+  // An era with no measured width takes no space in its lane.
+  const widthOf = (widths, era) => (Number.isFinite(widths?.[era]) ? widths[era] : 0);
+  const nameWidth = (era) => widthOf(textWidths, era);
+  const dateWidth = (era) => widthOf(dateWidths, era);
 
-    let lane = laneEnds.findIndex((end) => end <= textLeft);
-    if (lane === -1) {
-      lane = ERA_BAND_LANES - 1;
+  const dated = assignLanes(spans, (era) => nameWidth(era) + dateWidth(era));
+  const allDatesFit = dated.every((entry) => !entry.overlaps);
+  const placed = allDatesFit ? dated : assignLanes(spans, nameWidth);
+
+  return placed.map(({ era, x, width, textX, lane, overlaps }, i) => {
+    if (overlaps) {
       console.warn(
         "timeline-era-heading-placement: no free heading lane; this heading overlaps the previous one",
         { era },
       );
     }
-    laneEnds[lane] = textLeft + textWidth + BAND_LANE_GAP;
+    const next = placed.slice(i + 1).find((other) => other.lane === lane);
+    const showDate =
+      dateWidth(era) > 0 &&
+      (allDatesFit || !next || textX + nameWidth(era) + dateWidth(era) + BAND_LANE_GAP <= next.textX);
+    const shownWidth = nameWidth(era) + (showDate ? dateWidth(era) : 0);
 
-    result.push({
+    return {
       era,
       x,
       width,
-      textX: textLeft,
+      textX,
       lane,
-      leader: lane > 0 || textWidth + BAND_TEXT_INSET * 2 > width,
-    });
-  }
+      leader: lane > 0 || shownWidth + BAND_TEXT_INSET * 2 > width,
+      showDate,
+    };
+  });
+}
 
-  return result;
+/**
+ * Give each heading the first lane that is free where its era starts, or the
+ * last lane, marked as overlapping, when none is.
+ *
+ * @param {Array<{era:string, x:number, width:number}>} spans - screen px, in era order
+ * @param {(era:string) => number} widthFor - heading width in px
+ * @returns {Array<{era:string, x:number, width:number, textX:number, lane:number, overlaps:boolean}>}
+ */
+function assignLanes(spans, widthFor) {
+  const laneEnds = new Array(ERA_BAND_LANES).fill(-Infinity);
+  return spans.map((span) => {
+    const textX = span.x + BAND_TEXT_INSET;
+    let lane = laneEnds.findIndex((end) => end <= textX);
+    const overlaps = lane === -1;
+    if (overlaps) lane = ERA_BAND_LANES - 1;
+    laneEnds[lane] = textX + widthFor(span.era) + BAND_LANE_GAP;
+    return { ...span, textX, lane, overlaps };
+  });
 }

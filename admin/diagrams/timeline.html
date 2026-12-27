@@ -30,6 +30,10 @@
             rel="stylesheet"
             href="../assets/css/admin-diagrams/timeline-tooltip.css"
         />
+        <link
+            rel="stylesheet"
+            href="../assets/css/admin-diagrams/timeline-unplaced.css"
+        />
         <!-- Script order matters: classic deferred scripts run in this order, and
              the module bridge (timeline-bridge.js) must run before the readers
              of window.AdminTimeline* globals (timeline-axis.js onward). See
@@ -53,10 +57,6 @@
         <script
             defer
             src="../assets/js/admin-timeline/timeline-axis.js"
-        ></script>
-        <script
-            defer
-            src="../assets/js/admin-canvas-zoom.js"
         ></script>
         <script
             defer
@@ -94,6 +94,10 @@
             defer
             src="../assets/js/admin-timeline/timeline-era-filter.js"
         ></script>
+        <script
+            defer
+            src="../assets/js/admin-timeline/timeline-unplaced.js"
+        ></script>
     </head>
     <body class="admin-diagram-page">
         <header class="admin-timeline-topbar">
@@ -110,6 +114,15 @@
                 >
                     Save Changes
                 </button>
+                <button
+                    type="button"
+                    id="timeline-unplaced-btn"
+                    class="admin-timeline-toolbar__btn"
+                    aria-controls="timeline-unplaced-panel"
+                    aria-expanded="false"
+                >
+                    Unplaced
+                </button>
             </div>
         </nav>
 
@@ -121,33 +134,45 @@
         ></div>
 
         <main>
-            <div id="timeline-canvas" class="admin-timeline-canvas">
-                <div class="admin-timeline-world" id="admin-timeline-world">
+            <div
+                id="timeline-canvas"
+                class="admin-timeline-canvas diagram-viewport"
+                tabindex="0"
+                aria-label="Timeline"
+            >
+                <div class="admin-timeline-world diagram-world" id="admin-timeline-world">
                     <div id="timeline-axis"></div>
                 </div>
-                <div
-                    class="admin-timeline-controls"
-                    id="admin-timeline-controls"
-                    role="toolbar"
-                    aria-label="Zoom controls"
+            </div>
+            <div
+                class="admin-timeline-controls"
+                id="admin-timeline-controls"
+                role="toolbar"
+                aria-label="Zoom controls"
+            >
+                <button
+                    type="button"
+                    id="timeline-zoom-out"
+                    class="admin-timeline-controls__btn"
+                    aria-label="Zoom out"
                 >
-                    <button
-                        type="button"
-                        id="timeline-zoom-out"
-                        class="admin-timeline-controls__btn"
-                        aria-label="Zoom out"
-                    >
-                        −
-                    </button>
-                    <button
-                        type="button"
-                        id="timeline-zoom-in"
-                        class="admin-timeline-controls__btn"
-                        aria-label="Zoom in"
-                    >
-                        +
-                    </button>
-                </div>
+                    −
+                </button>
+                <button
+                    type="button"
+                    id="timeline-zoom-home"
+                    class="admin-timeline-controls__btn"
+                >
+                    Back to start
+                </button>
+                <button
+                    type="button"
+                    id="timeline-zoom-in"
+                    class="admin-timeline-controls__btn"
+                    aria-label="Zoom in"
+                >
+                    +
+                </button>
             </div>
         </main>
 
@@ -193,6 +218,7 @@
                         id="timeline-event-era-select"
                         class="admin-timeline-panel__select"
                     >
+                        <option value="">— Select an era —</option>
                         <option value="PreIncarnation">Pre-Incarnation</option>
                         <option value="OldTestament">Old Testament</option>
                         <option value="EarlyLife">Early Life</option>
@@ -246,6 +272,23 @@
             </form>
         </aside>
 
+        <aside
+            id="timeline-unplaced-panel"
+            class="admin-timeline-unplaced"
+            aria-label="Records with no period"
+            hidden
+        >
+            <button type="button" id="timeline-unplaced-close" class="admin-timeline-panel__close" aria-label="Close the list">✕</button>
+            <label for="timeline-unplaced-search">Title</label>
+            <input type="search" id="timeline-unplaced-search" class="admin-timeline-panel__input" />
+            <label for="timeline-unplaced-category">Category</label>
+            <select id="timeline-unplaced-category" class="admin-timeline-panel__select">
+                <option value="">All categories</option>
+            </select>
+            <p id="timeline-unplaced-status" class="admin-timeline-unplaced__status" role="status"></p>
+            <ul id="timeline-unplaced-list" class="admin-timeline-unplaced__list"></ul>
+        </aside>
+
         <div
             class="admin-timeline-tooltip"
             id="admin-timeline-tooltip"
@@ -268,6 +311,7 @@
                 AdminTimelineZoom.init(canvas);
 
                 AdminTimelineEvents.init();
+                AdminTimelineUnplaced.init();
 
                 var backdrop = document.getElementById(
                     "timeline-panel-backdrop",
@@ -305,6 +349,7 @@
                         return;
                     }
                     AdminTimelineEvents.loadEvents();
+                    AdminTimelineUnplaced.load();
                 });
 
                 var observer = new MutationObserver(function () {

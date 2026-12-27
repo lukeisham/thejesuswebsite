@@ -293,3 +293,20 @@ describe("AdminTimelineNodeDrag: drop", () => {
     assert.equal(env2.staged.length, 1);
   });
 });
+
+describe("AdminTimelineNodeDrag: the pan controller", () => {
+  test("a press on a dot is stopped, and a press on the axis is not", () => {
+    const dot = makeDot(1, "100px", "50%");
+    const env = createEnv({ dots: [dot], events: { 1: { id: 1, timeline_period: "LifeBaptism" } } });
+    let stopped = 0;
+    const stopPropagation = () => { stopped++; };
+
+    press(env, dot, 100, 100, { stopPropagation });
+    assert.equal(stopped, 1);
+    env.document.dispatch("pointerup", pointer("pointerup", 100, 100));
+
+    const axisLine = { closest: () => null };
+    env.axis.dispatch("pointerdown", { ...pointer("pointerdown", 100, 100, { stopPropagation }), target: axisLine });
+    assert.equal(stopped, 1);
+  });
+});

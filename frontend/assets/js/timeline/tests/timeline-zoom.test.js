@@ -237,33 +237,26 @@ describe("timeline zoom: a re-render keeps the view", () => {
   });
 });
 
-// ── Parables box midway ─────────────────────────────────────────────────────
-// Sizes as the stylesheet draws them: caption strip bottom at 92, world at
-// 104, box 84px tall at 8, spine centred on 140.
+// ── Zoom under the headings ─────────────────────────────────────────────────
+// Sizes as the stylesheet draws them: caption strip bottom at 92, world at 104.
 
-describe("timeline zoom: the Parables box stays midway", () => {
-  test("the gaps above and below the box are equal at each zoom", () => {
+describe("timeline zoom: a zoom keeps the caption strip still", () => {
+  test("starts at y 0 and zooms about the bottom of the strip", () => {
     const page = fakeViewport();
-    const band = { offsetTop: 72, offsetHeight: 20 };
-    const parts = {
-      ".timeline-inner": page.world.inner,
-      ".timeline-parables": { offsetTop: 8, offsetHeight: 84 },
-      ".timeline-spine": { offsetTop: 140, offsetHeight: 2 },
-    };
-    page.world.querySelector = (selector) => parts[selector] ?? null;
+    const band = { offsetTop: 56, offsetHeight: 36 };
     page.querySelector = (selector) =>
       selector === ".timeline-world" ? page.world : selector === ".timeline-period-band" ? band : null;
 
     zoom.mountZoomControls(page);
     try {
       button("Back to start").fire("click");
-      for (const label of [null, "Zoom out", "Zoom out", "Zoom out", "Zoom out", "Zoom out", "Zoom in"]) {
-        if (label) button(label).fire("click");
-        const s = zoom.getScale();
-        const top = page.world.offsetTop + zoom.getPan().y;
-        const above = top + 8 * s - 92;
-        const below = top + 139 * s - (top + 92 * s);
-        assert.ok(Math.abs(above - below) < 0.001, `at scale ${s}: ${above} above, ${below} below`);
+      assert.equal(zoom.getPan().y, 0);
+      const anchor = 92 - page.world.offsetTop;
+      for (const label of ["Zoom out", "Zoom out", "Zoom in"]) {
+        const before = (anchor - zoom.getPan().y) / zoom.getScale();
+        button(label).fire("click");
+        const after = (anchor - zoom.getPan().y) / zoom.getScale();
+        assert.ok(Math.abs(after - before) < 0.001, `${label}: ${before} became ${after}`);
       }
     } finally {
       zoom.mountZoomControls(viewport);

@@ -1,8 +1,8 @@
 /* ==========================================================================
    Timeline Canvas (Admin)
    The pan-and-zoom surface of the timeline editor: page shell, dot-grid
-   background, the world wrapper that AdminCanvasZoom transforms, the spine, the
-   era dividers and the Parables box. It looks like the public timeline so an editor sees what
+   background, the world wrapper that the pan controller transforms, the spine and
+   the era dividers. It looks like the public timeline so an editor sees what
    visitors see.
    Colour and size tokens are in timeline-tokens.css; dots and labels in
    timeline-dots.css; the era heading band in timeline-era-headings.css; the
@@ -62,30 +62,53 @@
     background-size: var(--timeline-grid-size) var(--timeline-grid-size);
     position: relative;
     border-top: 1px solid var(--admin-border);
-    cursor: grab;
-    /* The world starts below the era heading band (timeline-era-headings.css),
-       which covers the top of the canvas. */
-    padding-top: calc(var(--space-xl) + var(--timeline-heading-band-height));
+    /* The world starts below the era heading band and the date line of the
+       period strip (timeline-era-headings.css), which cover the top of the
+       canvas. The sum matches the public .timeline-container, so both spines
+       open at the same height. */
+    padding-top: calc(
+        var(--space-xl) + var(--timeline-heading-band-height) + var(--timeline-period-date-height)
+    );
 }
 
-/* ── World ─────────────────────────────────────────────────────────────── */
+/* ── Gesture box ───────────────────────────────────────────────────────── */
 
-/* Receives `translate() scale()` inline from AdminCanvasZoom (set up by
-   timeline-zoom.js). Every dot, label, spine and divider is inside it, so
-   they pan and zoom together. */
+/* The admin's copy of the public diagram-viewport.css (app law 1). The pan
+   controller adds --gesturing while a drag or pinch is live, and needs
+   touch-action and clip on the box (diagram gestures guide, row 2). */
+.diagram-viewport {
+    touch-action: none;
+    user-select: none;
+    overflow: clip;
+    cursor: grab;
+}
 
-.admin-timeline-world {
-    position: absolute;
+.diagram-viewport:focus-visible {
+    outline: var(--admin-focus-ring-width) solid var(--admin-accent);
+    outline-offset: calc(-1 * var(--admin-focus-ring-offset));
+}
+
+.diagram-viewport--gesturing {
+    cursor: grabbing;
+}
+
+.diagram-world {
     transform-origin: 0 0;
     transition: transform var(--duration-fast) var(--ease-out);
 }
 
-/* Added to the world by AdminCanvasZoom (admin-canvas-zoom.js) while a pan drag
-   runs; timeline-zoom.js passes this class name as `panningClass`. Without it
-   the zoom transition makes the canvas lag behind the pointer. The public
-   page does the same with .timeline-world--panning. */
-.admin-timeline-world--panning {
+.diagram-viewport--gesturing .diagram-world {
     transition: none;
+}
+
+/* ── World ─────────────────────────────────────────────────────────────── */
+
+/* Receives `translate() scale()` inline from diagram-gestures/pan-zoom.js
+   (mounted by timeline-zoom.js). Every dot, spine and divider is inside it, so
+   they pan and zoom together. Its origin and transition are .diagram-world's, above. */
+
+.admin-timeline-world {
+    position: absolute;
 }
 
 /* ── Load Status ───────────────────────────────────────────────────────── */
@@ -129,26 +152,5 @@
     width: max(1px, calc(1px / var(--timeline-zoom-scale, 1)));
     background: var(--border);
     opacity: var(--opacity-muted);
-    pointer-events: none;
-}
-
-/* ── Parables Box ──────────────────────────────────────────────────────── */
-
-/* The box of .timeline-parables (frontend pages/timeline.css), with the same top
-   edge and height, so a parable dot inside it here is inside it on the public
-   page. timeline-axis.js sets `left` and `width`. It takes no pointer, so a
-   drag that starts on it still pans the canvas. */
-.admin-timeline-parables {
-    position: absolute;
-    top: var(--space-sm);
-    height: var(--timeline-parables-height);
-    box-sizing: border-box;
-    padding: var(--space-xs) var(--space-sm);
-    border: max(1px, calc(var(--timeline-rule-width) / var(--timeline-zoom-scale, 1))) solid var(--accent-gold);
-    border-radius: var(--radius-lg);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    font-size: var(--text-small);
-    text-align: center;
     pointer-events: none;
 }

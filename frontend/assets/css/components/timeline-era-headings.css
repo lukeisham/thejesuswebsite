@@ -58,6 +58,18 @@
     transition: left var(--duration-fast) var(--ease-out);
 }
 
+.timeline-heading-band .timeline-era-heading__date {
+    margin-left: var(--space-xs);
+    font-weight: var(--font-weight-regular);
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.timeline-era-heading__date[hidden] {
+    display: none;
+}
+
 /* The bar sits under the three heading lanes (ERA_BAND_LANES in
    timeline-era-heading-placement.js), spanning its era. */
 .timeline-era-bar {
@@ -126,11 +138,22 @@
     position: absolute;
     top: 0;
     font-size: var(--timeline-heading-font-size);
-    line-height: var(--timeline-period-band-height);
+    line-height: calc(var(--timeline-period-band-height) - var(--timeline-period-date-height));
     color: var(--text-muted);
     white-space: nowrap;
 }
 
+/* Out of the flow, so a caption is as wide as its name alone, which is what
+   computePeriodCaptionLayout centres. */
+.timeline-period-caption__date {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: var(--timeline-period-date-height);
+}
+
+.timeline-period-caption__date[hidden],
 .timeline-period-caption[hidden] {
     display: none;
 }
@@ -144,6 +167,7 @@
     }
 
     .timeline-heading-band .timeline-era-heading,
+    .timeline-heading-band .timeline-era-heading__date,
     .timeline-period-caption {
         color: var(--color-black);
     }

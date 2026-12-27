@@ -715,7 +715,6 @@ describe(`${GUIDE} row 14: shared timeline tokens are equal on both pages`, () =
     "--timeline-rule-width",
     "--tracking-caps",
     "--opacity-muted",
-    "--timeline-parables-height",
   ];
 
   function tokenValue(relPath, token) {
@@ -969,15 +968,25 @@ describe(`${GUIDE} row 22: one period caption module for both pages`, () => {
     return Number(m[1]) * (m[2] === "rem" ? 16 : 1);
   }
 
-  test("the strip height is equal on both pages and fits in the gap above the dots", () => {
-    const publicHeight = tokenPx(FRONTEND_TOKENS, "--timeline-period-band-height");
-    const adminHeight = tokenPx(ADMIN_TOKENS, "--timeline-period-band-height");
-    assert.equal(adminHeight, publicHeight,
-      `${GUIDE} row 22: --timeline-period-band-height differs between ${FRONTEND_TOKENS} and ${ADMIN_TOKENS}.`);
-    assert.ok(publicHeight < tokenPx(FRONTEND_TOKENS, "--space-xl"),
-      `${GUIDE} row 22: --timeline-period-band-height is not shorter than --space-xl in ${FRONTEND_TOKENS}.`);
-    assert.ok(adminHeight < tokenPx(ADMIN_BASE_TOKENS, "--space-xl"),
-      `${GUIDE} row 22: --timeline-period-band-height is not shorter than --space-xl in ${ADMIN_BASE_TOKENS}.`);
+  test("the two-line strip is equal on both pages and its name line fits in the gap above the dots", () => {
+    for (const token of ["--timeline-period-band-height", "--timeline-period-date-height"]) {
+      assert.equal(tokenPx(ADMIN_TOKENS, token), tokenPx(FRONTEND_TOKENS, token),
+        `${GUIDE} row 22: ${token} differs between ${FRONTEND_TOKENS} and ${ADMIN_TOKENS}.`);
+    }
+    const nameLine = tokenPx(FRONTEND_TOKENS, "--timeline-period-band-height") -
+      tokenPx(FRONTEND_TOKENS, "--timeline-period-date-height");
+    for (const rel of [FRONTEND_TOKENS, ADMIN_BASE_TOKENS]) {
+      assert.ok(nameLine < tokenPx(rel, "--space-xl"),
+        `${GUIDE} row 22: the name line of the strip is not shorter than --space-xl in ${rel}.`);
+    }
+  });
+
+  test("only timeline-dates.js declares the dates", () => {
+    const files = [...jsFilesUnder("frontend/assets/js"), ...jsFilesUnder("admin/assets/js")];
+    const declaring = files.filter((rel) =>
+      /\b(?:const|let|var)\s+(?:ERA_DATES|PERIOD_DATES)\b/.test(blankComments(read(rel))));
+    assert.deepEqual(declaring, ["frontend/assets/js/timeline/timeline-dates.js"],
+      `${GUIDE} row 22: the dates are declared outside timeline-dates.js, or not there.`);
   });
 
   for (const [rel, selector] of STRIPS) {
@@ -1010,47 +1019,25 @@ describe(`${GUIDE} row 23: hover lights a period on both pages`, () => {
   }
 });
 
-// ── Row 24: the Parables box covers the periods that hold parable dots ──────
+// ── Row 24: one function gives the dot its shape ─────────────────────────────
 
-describe(`${GUIDE} row 24: the Parables box covers the parable dots`, () => {
-  const BOX = "frontend/assets/js/timeline/timeline-parables.js";
-  const DATA = "frontend/assets/js/timeline/timeline-data.js";
-  // The seed holds every record where the migrations leave it (guide-database.test.js).
-  const SEED = "database/schema.sql";
+describe(`${GUIDE} row 24: both pages take the dot shape from dotCategoryClass`, () => {
+  const SHARED = "frontend/assets/js/timeline/timeline-dot-category.js";
 
-  const periods = [...read(DATA).match(/TIMELINE_PERIODS = \[([\s\S]*?)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
-  const box = read(BOX).match(/PARABLES_PERIODS = \{ first: "(\w+)", last: "(\w+)" \}/);
-  const PARABLE_ROW = /'parable-[\w-]+', .*'parables', '\w+', '(\w+)', [-\d.]+, [-\d.]+/g;
-  const stored = [...read(SEED).matchAll(PARABLE_ROW)].map((m) => m[1]);
-  const outside = (first, last) =>
-    stored.filter((name) => periods.indexOf(name) < periods.indexOf(first) || periods.indexOf(name) > periods.indexOf(last));
-
-  test("every period that holds a parable is under the box", () => {
-    assert.ok(box && stored.length === 31, `${GUIDE} row 24: found no box periods or no parable periods.`);
-    assert.deepEqual(outside(box[1], box[2]), [], `${GUIDE} row 24: ${BOX} leaves these periods outside the box.`);
-  });
-  test("a box as wide as the Judean Ministry alone is rejected", () => {
-    assert.ok(outside("JudeanOutsideJudea", "JudeanFinalJourney").length > 0);
-  });
-});
-
-// ── Row 24: one Parables box, placed by one function ─────────────────────────
-
-describe(`${GUIDE} row 24: both pages place the Parables box with computeParablesBox`, () => {
-  const PAGES = [
-    ["frontend/assets/js/timeline/timeline-render.js", "frontend/assets/css/pages/timeline.css", ".timeline-parables"],
-    ["admin/assets/js/admin-timeline/timeline-axis.js", "admin/assets/css/admin-diagrams/timeline-canvas.css", ".admin-timeline-parables"],
-  ];
-
-  for (const [script, sheet, selector] of PAGES) {
-    test(`${script} and ${sheet}`, () => {
-      assert.match(blankComments(read(script)), /\bcomputeParablesBox\s*\(/, `${GUIDE} row 24: ${script} does not call computeParablesBox().`);
-      const rule = new RegExp(`\\${selector} \\{([^}]*)\\}`).exec(blankComments(read(sheet)));
-      assert.ok(rule, `${GUIDE} row 24: ${sheet} has no ${selector} rule.`);
-      assert.match(rule[1], /top: var\(--space-sm\);/, `${GUIDE} row 24: ${sheet} moves the top of the box.`);
-      assert.match(rule[1], /height: var\(--timeline-parables-height\);/, `${GUIDE} row 24: ${sheet} does not use the shared height.`);
+  for (const rel of [
+    "frontend/assets/js/timeline/timeline-render.js",
+    "admin/assets/js/admin-timeline/timeline-events.js",
+  ]) {
+    test(`${rel} calls dotCategoryClass`, () => {
+      assert.match(blankComments(read(rel)), /\bdotCategoryClass\s*\(/, `${GUIDE} row 24: ${rel} does not call dotCategoryClass().`);
     });
   }
+
+  test("no other script names a dot-cat-- class", () => {
+    const naming = [...jsFilesUnder("frontend/assets/js/timeline"), ...jsFilesUnder("admin/assets/js/admin-timeline")]
+      .filter((rel) => blankComments(read(rel)).includes("dot-cat--"));
+    assert.deepEqual(naming, [SHARED], `${GUIDE} row 24: a dot-cat-- class is named outside ${SHARED}.`);
+  });
 });
 
 // ── Row 26: the panel sends the era with its period ──────────────────────────

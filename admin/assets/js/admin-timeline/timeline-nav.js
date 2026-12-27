@@ -8,8 +8,8 @@
  * Connections: `AdminTimelineTransform` (timeline-transform.js) computes the
  * pan; `AdminTimelineZoom.setTransform` (timeline-zoom.js) applies it. If
  * either is missing the jump warns and does nothing, and the chip's filter
- * still works. AdminCanvasZoom applies a transform at once, so there is no
- * animation and no reduced-motion case.
+ * still works. The `.diagram-world` transition (timeline-canvas.css) animates
+ * the move.
  *
  * @module admin-timeline/timeline-nav
  */

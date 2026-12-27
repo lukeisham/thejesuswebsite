@@ -1,7 +1,6 @@
 // Timeline era heading placement tests — node:test + node:assert.
-// Imports the real module. The band layout (horizontal) and the mobile layout
-// (vertical) are covered with a module-loads check, a happy path, a wide period
-// and a guard.
+// Imports the real module. The band layout is covered with a module-loads
+// check, a happy path, a wide period, the dates and a guard.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -173,3 +172,32 @@ describe("an era that holds a wide period", () => {
   });
 });
 
+
+describe("computeEraBandLayout: dates", () => {
+  const DATE_WIDTHS = Object.fromEntries(Object.keys(ERA_BOUNDARIES).map((era) => [era, 90]));
+
+  test("shows every date where there is room", async () => {
+    const { computeEraBandLayout } = await load();
+    const layout = computeEraBandLayout(ERA_BOUNDARIES, uniform, 3, TEXT_WIDTHS, DATE_WIDTHS);
+    assert.ok(layout.every((entry) => entry.showDate));
+  });
+
+  test("where the dates cannot all fit, hides some and moves no name from its lane", async () => {
+    const { computeEraBandLayout } = await load();
+    const wide = Object.fromEntries(Object.keys(ERA_BOUNDARIES).map((era) => [era, 400]));
+    let plain;
+    let dated;
+    captureWarnings(() => {
+      plain = computeEraBandLayout(ERA_BOUNDARIES, uniform, 0.3, TEXT_WIDTHS);
+      dated = computeEraBandLayout(ERA_BOUNDARIES, uniform, 0.3, TEXT_WIDTHS, wide);
+    });
+    assert.deepEqual(dated.map((e) => e.lane), plain.map((e) => e.lane));
+    assert.ok(dated.some((entry) => !entry.showDate));
+    for (const [i, entry] of dated.entries()) {
+      const next = dated.slice(i + 1).find((other) => other.lane === entry.lane);
+      if (entry.showDate && next) {
+        assert.ok(entry.textX + TEXT_WIDTHS[entry.era] + 400 <= next.textX, entry.era);
+      }
+    }
+  });
+});

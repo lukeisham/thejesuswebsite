@@ -3,7 +3,7 @@
    Dots that look like the public ones
    (frontend/assets/css/pages/timeline/timeline-dots.css), plus the editor's
    own hover scale and selection ring. The dots are created by
-   admin-timeline/timeline-events.js, which sets the era--, dot-cat-- and
+   admin-timeline/timeline-events.js, which sets the era--, dot-cat--, --draft and
    --selected classes used here;
    timeline-node-drag.js adds --dragging (timeline-node-drag.css).
    ========================================================================== */
@@ -73,13 +73,70 @@
     background: var(--era-post-passion);
 }
 
-/* Category overrides. Same specificity as the era rules above, so they must
-   stay after them to win. */
+/* Category shapes, as on the public dots (guide row 24). Same specificity as
+   the era rules above, so they must stay after them to win. */
+.admin-timeline-event.dot-cat--miracle {
+    border-radius: 0;
+    rotate: 45deg;
+    scale: 0.9;
+}
+.admin-timeline-event.dot-cat--teaching {
+    border-radius: 1px;
+}
 .admin-timeline-event.dot-cat--place,
 .admin-timeline-event.dot-cat--person {
     background: var(--admin-white);
     border-color: var(--admin-text-primary);
 }
+
+/* The triangle is drawn in ::after, so the rings and glow of the button are
+   not clipped. */
 .admin-timeline-event.dot-cat--object {
-    background: var(--text-muted);
+    color: var(--accent);
+    background: transparent;
+    border-color: transparent;
+}
+.admin-timeline-event.dot-cat--object::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.admin-timeline-event.dot-cat--object.era--pre-incarnation {
+    color: var(--era-pre-incarnation);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--old-testament {
+    color: var(--era-old-testament);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--early-life {
+    color: var(--era-early-life);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--life {
+    color: var(--era-life);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--galilee-ministry {
+    color: var(--era-galilee-ministry);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--judean-ministry {
+    color: var(--era-judean-ministry);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--passion-week {
+    color: var(--era-passion-week);
+    background: transparent;
+}
+.admin-timeline-event.dot-cat--object.era--post-passion {
+    color: var(--era-post-passion);
+    background: transparent;
+}
+
+/* A draft is not on the public timeline. */
+.admin-timeline-event--draft {
+    opacity: var(--opacity-muted);
 }

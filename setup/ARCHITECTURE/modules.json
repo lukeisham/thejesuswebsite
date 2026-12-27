@@ -60,11 +60,12 @@
       "guide": "setup/ARCHITECTURE/timeline.md",
       "files": [
         "frontend/assets/js/timeline/timeline-data.js",
+        "frontend/assets/js/timeline/timeline-dates.js",
+        "frontend/assets/js/timeline/timeline-dot-category.js",
         "frontend/assets/js/timeline/timeline-era-heading-placement.js",
         "frontend/assets/js/timeline/timeline-input-guards.js",
         "frontend/assets/js/timeline/timeline-interactions.js",
         "frontend/assets/js/timeline/timeline-nav.js",
-        "frontend/assets/js/timeline/timeline-parables.js",
         "frontend/assets/js/timeline/timeline-period-captions.js",
         "frontend/assets/js/timeline/timeline-render.js",
         "frontend/assets/js/timeline/timeline-transform.js",
@@ -88,6 +89,7 @@
         "admin/assets/css/admin-diagrams/timeline-tokens.css",
         "admin/assets/css/admin-diagrams/timeline-toolbar.css",
         "admin/assets/css/admin-diagrams/timeline-tooltip.css",
+        "admin/assets/css/admin-diagrams/timeline-unplaced.css",
         "api/routes/timeline.js",
         "api/models/timeline.model.js"
       ]
@@ -626,7 +628,6 @@
       "files": [
         "admin/assets/js/admin.js",
         "admin/assets/js/admin-layout.js",
-        "admin/assets/js/admin-canvas-zoom.js",
         "admin/assets/css/admin-base/reset.css",
         "admin/assets/css/admin-base/typography.css",
         "admin/assets/css/admin-base/variables.css",

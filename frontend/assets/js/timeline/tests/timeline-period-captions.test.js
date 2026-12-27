@@ -94,3 +94,16 @@ describe("timeline-period-captions", () => {
     assert.deepEqual(computePeriodCaptionLayout(PERIODS, layout, 0, TEXT_WIDTHS), []);
   });
 });
+
+describe("timeline-period-captions: dates", () => {
+  test("hides a date that does not fit and keeps its name", async () => {
+    ({ computePeriodCaptionLayout } = await import(pathToFileURL(MODULE).href));
+    ({ computePeriodLayout } = await import(pathToFileURL(LAYOUT_MODULE).href));
+    const layout = computePeriodLayout([1, 4, 3, 2]);
+    const result = computePeriodCaptionLayout(PERIODS, layout, 1, TEXT_WIDTHS, {
+      OldTestamentLaw: 60,
+      OldTestamentHistory: 200,
+    });
+    assert.deepEqual(result.map((c) => [c.visible, c.dateVisible]), [[true, true], [true, false]]);
+  });
+});

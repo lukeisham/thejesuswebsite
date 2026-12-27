@@ -65,10 +65,13 @@
     background-size: var(--timeline-grid-size) var(--timeline-grid-size);
 }
 
-/* The era heading band (timeline-era-headings.css) covers the top of the
-   container, so the dots start below it. */
+/* The era heading band and the date line of the period strip
+   (timeline-era-headings.css) cover the top of the container, so the dots
+   start below them. */
 .timeline-container {
-    padding-top: calc(var(--space-xl) + var(--timeline-heading-band-height));
+    padding-top: calc(
+        var(--space-xl) + var(--timeline-heading-band-height) + var(--timeline-period-date-height)
+    );
 }
 
 /* -------------------------------------------------------------------------
@@ -119,26 +122,6 @@
     width: 1px;
     background: var(--border);
     opacity: var(--opacity-muted);
-}
-
-/* -------------------------------------------------------------------------
-   Parables Box
-   timeline-render.js (layoutParablesBox) sets `left` and `width`. `top` keeps
-   it high, to leave a wide gap above the spine at mid-height. The dots of the
-   parable records sit inside it at stored offsets, so a change of `top` or
-   height needs a migration that moves them. The border is counter-scaled like the spine.
-   ------------------------------------------------------------------------- */
-
-.timeline-parables {
-    position: absolute;
-    top: var(--space-sm);
-    height: var(--timeline-parables-height);
-    padding: var(--space-xs) var(--space-sm);
-    border: max(1px, calc(var(--timeline-rule-width) / var(--timeline-zoom-scale, 1))) solid var(--accent-gold);
-    border-radius: var(--radius-lg);
-    color: var(--text-primary);
-    font-size: var(--text-small);
-    text-align: center;
 }
 
 /* -------------------------------------------------------------------------

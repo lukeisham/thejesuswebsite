@@ -4,8 +4,8 @@
  * Loads timeline events from the API (GET /timeline/admin), renders them as
  * markers along the axis, and runs an edit panel for title, era and period. Positions
  * come from each event's timeline_period (AdminTimelineAxis) in world
- * coordinates. Each render lays the periods out from every loaded record, drafts
- * too, and redraws the axis when a period changes width. Zoom is a CSS
+ * coordinates. Each render lays the periods out from the published records, as
+ * the public page does; drafts are drawn faded and add no width. It redraws the axis when a period changes width. Zoom is a CSS
  * transform on the wrapper, so every dot shares one coordinate system. The era
  * heading band sits in the canvas, outside that wrapper.
  *
@@ -28,9 +28,12 @@
  *
  * Reads the globals published by the timeline bridge
  * (cluster-logic-bridge/timeline-bridge.js: density, placement, period
- * layout, offsets, era heading placement, period captions) and
+ * layout, offsets, era heading placement, period captions, dates, dot
+ * category) and
  * AdminTimelineGeometry. All of
  * them load before this file (admin/diagrams/timeline.html).
+ * A record with no period is not drawn. timeline-unplaced.js lists those and
+ * hands this module the one to edit; a save moves it onto the timeline.
  * `UpdateRecord.saveEvent` (update-record.js) saves edits. The `era--<kebab>`
  * suffix comes from `AdminEraUtils.eraToKebab` (admin-era-utils.js), loaded
  * before this file; the era stylesheets name the same class.
@@ -144,14 +147,18 @@ Events.getEventById = function (id) {
   for (let i = 0; i < events.length; i++) {
     if (events[i].id === id) return events[i];
   }
-  return undefined;
+  return window.AdminTimelineUnplaced ? window.AdminTimelineUnplaced.getById(id) : undefined;
 };
+
+function isDraft(ev) {
+  return ev.published_draft === 0;
+}
 
 
 /* ── Rendering ─────────────────────────────────────────────────────────────── */
 
 /**
- * Lay out the periods for the loaded records, and redraw the axis and the era
+ * Lay out the periods for the published records, and redraw the axis and the era
  * band when a period changed width.
  *
  * @param {Map<string, Array>} eventsByPeriod
@@ -159,7 +166,7 @@ Events.getEventById = function (id) {
  */
 function syncPeriodLayout(eventsByPeriod) {
   const counts = window.AdminTimelineGeometry.TIMELINE_PERIODS.map(function (period) {
-    return eventsByPeriod.has(period) ? eventsByPeriod.get(period).length : 0;
+    return (eventsByPeriod.get(period) || []).filter(function (ev) { return !isDraft(ev); }).length;
   });
   const periodLayout = window.AdminTimelinePeriodLayout.computePeriodLayout(counts);
   if (periodLayout.widths.join() === window.AdminTimelineAxis.getPeriodLayout().widths.join()) return;
@@ -201,14 +208,18 @@ Events.renderEvents = function () {
     const centre = window.AdminTimelineAxis.periodToX(period);
     const width = window.AdminTimelineAxis.periodWidth(period);
 
-    periodEvents.forEach(function (ev, index) {
+    // Published first, and counted alone, so an unplaced published dot waits
+    // where the public page draws it.
+    const published = periodEvents.filter(function (ev) { return !isDraft(ev); });
+    const ordered = published.concat(periodEvents.filter(isDraft));
+    ordered.forEach(function (ev, index) {
       const staged = window.AdminTimelineStaged && window.AdminTimelineStaged.getOffset
         ? window.AdminTimelineStaged.getOffset(ev.id)
         : null;
       const offsets = staged || ev;
       const spot = window.AdminTimelinePlacement.placeNode({
         index: index,
-        count: periodEvents.length,
+        count: isDraft(ev) ? ordered.length : published.length,
         offsetX: offsets.timeline_offset_x,
         offsetY: offsets.timeline_offset_y,
         centre: centre,
@@ -245,24 +256,18 @@ Events.createEventElement = function (ev, x, y) {
   // timeline-era-filter.js and the dot CSS select on this class.
   const eraClass = AdminEraUtils.eraToKebab(ev.timeline_era || "");
 
-  // Category class hook
-  var cat = ev.gospel_category || "";
-  var catClass = "";
-  if (cat === "places") catClass = "dot-cat--place";
-  else if (cat === "people") catClass = "dot-cat--person";
-  else if (cat === "objects") catClass = "dot-cat--object";
-
   el.className = [
     "admin-timeline-event",
     eraClass ? "era--" + eraClass : "",
-    catClass,
+    window.AdminTimelineDotCategory.dotCategoryClass(ev.gospel_category),
+    isDraft(ev) ? "admin-timeline-event--draft" : "",
   ]
     .filter(Boolean)
     .join(" ");
   el.style.position = "absolute";
   el.style.left = x + "px";
   el.style.top = y;
-  el.setAttribute("aria-label", ev.title || "Timeline event");
+  el.setAttribute("aria-label", (ev.title || "Timeline event") + (isDraft(ev) ? " (draft)" : ""));
   el.dataset.eventId = String(ev.id);
   el.dataset.period = window.AdminTimelineAxis.placementPeriod(ev);
   el.type = "button";
@@ -317,10 +322,11 @@ function setClusterGlow(period, on) {
 /** The band element, and the pieces of each era in it. */
 let bandEl = null;
 let bandTrackEl = null;
-/** @type {Array<{era: string, heading: HTMLElement, bar: HTMLElement, leader: HTMLElement}>} */
+/** @type {Array<{era: string, heading: HTMLElement, date: HTMLElement, bar: HTMLElement, leader: HTMLElement}>} */
 let bandItems = [];
-/** Heading widths in px by era key. The heading size does not change with zoom. */
+/** Heading name and date widths in px by era key. They do not change with zoom. */
 let bandTextWidths = {};
+let bandDateWidths = {};
 /** Zoom scale that the band was last laid out for. */
 let bandScale = null;
 
@@ -363,20 +369,28 @@ Events.renderEraBand = function (rebuild) {
     const heading = document.createElement("h3");
     heading.className = "admin-timeline-era-heading era--" + kebab;
     heading.textContent = eraLabels[era] || era;
+    const date = document.createElement("span");
+    date.className = "admin-timeline-era-heading__date";
+    date.textContent = window.AdminTimelineDates.ERA_DATES[era] || "";
+    heading.appendChild(date);
     const bar = document.createElement("span");
     bar.className = "admin-timeline-era-bar era--" + kebab;
     const leader = document.createElement("span");
     leader.className = "admin-timeline-era-leader era--" + kebab;
     bandTrackEl.append(bar, leader, heading);
-    bandItems.push({ era: era, heading: heading, bar: bar, leader: leader });
+    bandItems.push({ era: era, heading: heading, date: date, bar: bar, leader: leader });
   }
 
   bandEl.appendChild(bandTrackEl);
   canvasEl.appendChild(bandEl);
 
   bandTextWidths = {};
+  bandDateWidths = {};
   for (const item of bandItems) {
+    item.date.hidden = true;
     bandTextWidths[item.era] = item.heading.offsetWidth;
+    item.date.hidden = false;
+    bandDateWidths[item.era] = item.heading.offsetWidth - bandTextWidths[item.era];
   }
 
   bandScale = null;
@@ -409,6 +423,7 @@ Events.syncEraBand = function (state) {
       window.AdminTimelineAxis.getPeriodLayout(),
       state.scale,
       bandTextWidths,
+      bandDateWidths,
     );
     for (const entry of layout) {
       const item = bandItems.find(function (i) { return i.era === entry.era; });
@@ -420,6 +435,7 @@ Events.syncEraBand = function (state) {
       item.leader.style.left = entry.x + 1 + "px";
       item.leader.style.setProperty("--lane", String(entry.lane));
       item.leader.hidden = !entry.leader;
+      item.date.hidden = !entry.showDate;
     }
   }
 
@@ -431,10 +447,11 @@ Events.syncEraBand = function (state) {
 /** The strip element, its track and the caption of each named period. */
 let periodBandEl = null;
 let periodTrackEl = null;
-/** @type {Map<string, HTMLElement>} */
+/** @type {Map<string, {caption: HTMLElement, date: HTMLElement}>} */
 let periodCaptions = new Map();
-/** Caption widths in px by period key. They do not change with zoom. */
+/** Caption name and date widths in px by period key. They do not change with zoom. */
 let periodCaptionWidths = {};
+let periodDateWidths = {};
 /** Zoom scale that the strip was last laid out for. */
 let periodBandScale = null;
 
@@ -475,16 +492,22 @@ Events.renderPeriodBand = function (rebuild) {
     const caption = document.createElement("span");
     caption.className = "admin-timeline-period-caption";
     caption.textContent = labels[period];
+    const date = document.createElement("span");
+    date.className = "admin-timeline-period-caption__date";
+    date.textContent = window.AdminTimelineDates.PERIOD_DATES[period] || "";
+    caption.appendChild(date);
     periodTrackEl.appendChild(caption);
-    periodCaptions.set(period, caption);
+    periodCaptions.set(period, { caption: caption, date: date });
   }
 
   periodBandEl.appendChild(periodTrackEl);
   canvasEl.appendChild(periodBandEl);
 
   periodCaptionWidths = {};
-  for (const [period, caption] of periodCaptions) {
-    periodCaptionWidths[period] = caption.offsetWidth;
+  periodDateWidths = {};
+  for (const [period, item] of periodCaptions) {
+    periodCaptionWidths[period] = item.caption.offsetWidth;
+    periodDateWidths[period] = item.date.offsetWidth;
   }
 
   periodBandScale = null;
@@ -517,12 +540,14 @@ Events.syncPeriodBand = function (state) {
       window.AdminTimelineAxis.getPeriodLayout(),
       state.scale,
       periodCaptionWidths,
+      periodDateWidths,
     );
     for (const entry of layout) {
-      const caption = periodCaptions.get(entry.period);
-      if (!caption) continue;
-      caption.style.left = entry.left + "px";
-      caption.hidden = !entry.visible;
+      const item = periodCaptions.get(entry.period);
+      if (!item) continue;
+      item.caption.style.left = entry.left + "px";
+      item.caption.hidden = !entry.visible;
+      item.date.hidden = !entry.dateVisible;
     }
   }
 
@@ -562,7 +587,7 @@ Events.openEditPanel = function (eventId) {
 
   // Era dropdown
   const eraSelect = document.getElementById("timeline-event-era-select");
-  if (eraSelect) eraSelect.value = ev.timeline_era || "PreIncarnation";
+  if (eraSelect) eraSelect.value = ev.timeline_era || "";
   fillPeriodSelect(eraSelect ? eraSelect.value : "", ev.timeline_period);
 
   panel.classList.add("admin-timeline-panel--open");
@@ -649,13 +674,14 @@ Events.onSaveEvent = async function () {
 
     const updated = await UpdateRecord.saveEvent(selectedEventId, payload);
 
-    for (let i = 0; i < events.length; i++) {
-      if (events[i].id === selectedEventId) {
-        events[i].title = updated.title;
-        events[i].timeline_era = updated.timeline_era;
-        events[i].timeline_period = updated.timeline_period;
-        break;
-      }
+    const record = Events.getEventById(selectedEventId);
+    const isNew = events.indexOf(record) === -1;
+    record.title = updated.title;
+    record.timeline_era = updated.timeline_era;
+    record.timeline_period = updated.timeline_period;
+    if (isNew) {
+      events.push(record);
+      window.AdminTimelineUnplaced.remove(record.id);
     }
 
     Events.closeEditPanel();

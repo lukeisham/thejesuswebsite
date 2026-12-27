@@ -9,13 +9,34 @@
    setup/STYLE_GUIDE/foundations.md). Two differ: --ease-out is the plain `ease`
    curve here and a cubic-bezier on the public site, and --color-black is the
    brown-black text colour here and #000000 on the public site.
-   The four --timeline-heading-* tokens and --timeline-period-band-height must
+   The four --timeline-heading-* tokens and the two --timeline-period-* heights must
    equal the frontend ones, because the era heading band and the period caption
    strip are laid out in JS and sized in CSS on both pages. Guide rows 4 and 22
    in setup/ARCHITECTURE/timeline.md state this, and
    api/tests/guide-timeline.test.js enforces it. Rows 13 and 14 do the same for
    the dot, label, grid and rule sizes, the caps tracking and the muted opacity.
+   The headings, captions and tooltip take the public heading font, so their
+   measured widths match. The face and its files are the admin's own copy,
+   because neither front end loads the other (Website guide, app law 1).
    ========================================================================== */
+
+@font-face {
+    font-family: "Marcellus";
+    font-style: normal;
+    font-weight: 400;
+    font-display: optional;
+    src: url("../../fonts/marcellus-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Marcellus";
+    font-style: normal;
+    font-weight: 400;
+    font-display: optional;
+    src: url("../../fonts/marcellus-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root {
     /* Backgrounds */
@@ -37,8 +58,7 @@
 
     /* Typography */
     --font-sans:
-        system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        sans-serif;
+        "Marcellus", Optima, Candara, "Segoe UI", system-ui, sans-serif;
     --leading-small: 1.5;
 
     /* Radii */
@@ -46,9 +66,6 @@
     --radius-sm: 4px;
     --radius-lg: 16px;
     --text-small: 0.875rem;
-
-    /* Height of the Parables box. Equal on both pages (guide row 14). */
-    --timeline-parables-height: 60px;
 
     /* Era heading band above the dots (timeline-era-headings.css). The band
        holds three heading lanes and the era bar; ERA_BAND_LANES in
@@ -60,10 +77,10 @@
     --timeline-heading-bar-height: 0.3125rem;
     --timeline-heading-band-height: 4.5rem;
 
-    /* Period caption strip under the era band. It must equal the frontend
-       token (guide row 22) and stay shorter than --space-xl, the gap that
-       timeline-canvas.css leaves between the band and the dots. */
-    --timeline-period-band-height: 1.25rem;
+    /* Period caption strip under the era band: the name, with its date on a
+       second line. Both equal the frontend tokens (guide row 22). */
+    --timeline-period-band-height: 2.25rem;
+    --timeline-period-date-height: 1rem;
 
     /* Sizes equal the same-named tokens in frontend variables.css. The dot
        and label sizes are also laid out in JS (guide row 13), and the grid

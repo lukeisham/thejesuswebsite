@@ -69,9 +69,21 @@ const BRIDGES = [
   },
   {
     file: "timeline-bridge.js",
-    global: "AdminTimelineParables",
-    canonical: "/assets/js/timeline/timeline-parables.js",
-    names: ["computeParablesBox"],
+    global: "AdminTimelineDates",
+    canonical: "/assets/js/timeline/timeline-dates.js",
+    names: ["ERA_DATES", "PERIOD_DATES"],
+  },
+  {
+    file: "timeline-bridge.js",
+    global: "AdminTimelineDotCategory",
+    canonical: "/assets/js/timeline/timeline-dot-category.js",
+    names: ["dotCategoryClass"],
+  },
+  {
+    file: "timeline-bridge.js",
+    global: "AdminTimelinePanZoom",
+    canonical: "/assets/js/diagram-gestures/pan-zoom.js",
+    names: ["mountPanZoom"],
   },
   {
     file: "timeline-bridge.js",
@@ -106,13 +118,15 @@ describe("cluster-logic bridges are pure re-exports", () => {
     assert.strictEqual(published, canonical.computeEdgePath);
   });
 
-  test("timeline-bridge.js publishes exactly the nine timeline globals", () => {
+  test("timeline-bridge.js publishes exactly its timeline globals", () => {
     const win = loadBridge("timeline-bridge.js");
     assert.deepEqual(Object.keys(win).sort(), [
       "AdminTimelineClusterDensity",
+      "AdminTimelineDates",
+      "AdminTimelineDotCategory",
       "AdminTimelineEraHeadingPlacement",
       "AdminTimelineOffsets",
-      "AdminTimelineParables",
+      "AdminTimelinePanZoom",
       "AdminTimelinePeriodCaptions",
       "AdminTimelinePeriodLayout",
       "AdminTimelinePlacement",

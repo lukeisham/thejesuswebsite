@@ -15,6 +15,9 @@
  * back with `topPercentToCrossAxis`), not from the stored offset, so a dot
  * that has never been moved does not jump.
  *
+ * A press on a dot goes no further than the axis, so the pan controller on the
+ * canvas (timeline-zoom.js) never takes a dot drag as a pan.
+ *
  * A drag hides the hover tooltip. A drop stages the offsets with
  * `AdminTimelineStaged.stageOffset`; the toolbar button saves them.
  *
@@ -147,6 +150,7 @@ window.AdminTimelineNodeDrag = {};
   function onAxisPointerDown(e) {
     var dot = dotFromEvent(e);
     if (!dot) return;
+    e.stopPropagation();
     delete dot._timelineDragActive;
 
     var eventId = parseInt(dot.dataset.eventId, 10);
@@ -176,9 +180,8 @@ window.AdminTimelineNodeDrag = {};
     captureStart(state);
 
     if (e.button === 2) {
-      // Swallowed even outside SPREAD density, so the press neither pans the canvas nor opens a menu.
+      // Swallowed even outside SPREAD density, so the press opens no menu.
       e.preventDefault();
-      e.stopPropagation();
 
       // The density tier depends only on the px-per-period; the first argument is unused.
       var density = window.AdminTimelineClusterDensity.getClusterDensity(

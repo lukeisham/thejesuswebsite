@@ -1,29 +1,31 @@
 /**
  * Admin timeline zoom module.
  *
- * Delegates zoom and pan to the shared AdminCanvasZoom module (admin-canvas-zoom.js):
- * `translate(panX, panY) scale(scale)` with `transform-origin: 0 0` on the
- * `.admin-timeline-world` wrapper, drag-to-pan on the canvas, and two zoom
- * buttons with no reset. The public timeline works the same way
- * (frontend/assets/js/timeline/timeline-zoom.js). Positions are world
+ * Mounts the pan and zoom controller that the public diagrams use
+ * (diagram-gestures/pan-zoom.js, through `window.AdminTimelinePanZoom`) on
+ * `#timeline-canvas`, so the editor drags, pinches, wheels and keys as the
+ * public timeline does (setup/ARCHITECTURE/diagram-gestures.md row 1). The
+ * canvas carries `.diagram-viewport` and the world `.diagram-world`. The content
+ * box and the zoom anchor match frontend timeline-zoom.js. Positions are world
  * coordinates on the period layout of timeline-axis.js; zoom is only the
- * transform.
+ * transform. timeline-node-drag.js stops the press on a dot, so a dot drag does
+ * not also pan.
  *
  * Two things follow the transform:
  * - Line thickness. The spine and the era dividers sit inside the world, so
  *   `scale()` would thicken them. The `onChange` callback publishes the live
  *   scale as `--timeline-zoom-scale` on the world element, and
  *   admin/assets/css/admin-diagrams/timeline-canvas.css divides the spine's
- *   declared height and the era dividers' declared width by it. Renaming the property in one file breaks the other.
- * - The era heading band. It sits in the canvas, outside the world.
- *   `Zoom.onTransformChange` lets timeline-events.js keep it in step with the
- *   zoom and pan (`Events.syncEraBand`).
+ *   declared height and the era dividers' declared width by it. Renaming the
+ *   property in one file breaks the other.
+ * - The era heading band and the period strip. They sit in the canvas, outside
+ *   the world. `Zoom.onTransformChange` lets timeline-events.js keep them in step.
  *
  * Read by timeline-events.js, timeline-nav.js, timeline-node-drag.js and
  * timeline-era-filter.js. `Zoom.init` is called by the inline script in
  * admin/diagrams/timeline.html, after timeline-axis.js has built the world.
- * Needs `AdminCanvasZoom`, `AdminTimelineGeometry` and, in `setTransform`,
- * `AdminTimelineTransform` and `AdminTimelineAxis` (the world width).
+ * Needs `AdminTimelinePanZoom`, `AdminTimelineGeometry` and `AdminTimelineAxis`
+ * (the world width).
  *
  * @module admin-timeline/timeline-zoom
  */
@@ -33,8 +35,14 @@ window.AdminTimelineZoom = {};
 (function () {
   var Zoom = window.AdminTimelineZoom;
 
-  /** @type {Object|null} The AdminCanvasZoom instance. */
-  var canvasZoom = null;
+  var LIMITS = { minScale: 0.3, maxScale: 3.0 };
+  var STEP = 1.25;
+
+  /** @type {Object|null} The mountPanZoom controller. */
+  var controller = null;
+
+  /** @type {{x: number, y: number, scale: number}} */
+  var view = { x: 0, y: 0, scale: 1 };
 
   /** @type {Array<function({panX: number, panY: number, scale: number}): void>} */
   var transformListeners = [];
@@ -50,8 +58,7 @@ window.AdminTimelineZoom = {};
   };
 
   /**
-   * Create the AdminCanvasZoom instance bound to the `.admin-timeline-world`
-   * element inside the viewport and wire the zoom-in / zoom-out toolbar buttons.
+   * Mount the controller on the canvas and wire the three toolbar buttons.
    *
    * @param {HTMLElement} viewportEl - the canvas viewport container
    * @returns {void}
@@ -68,57 +75,69 @@ window.AdminTimelineZoom = {};
       return;
     }
 
-    canvasZoom = window.AdminCanvasZoom.create({
-      worldEl: worldEl,
-      viewportEl: viewportEl,
-      minScale: 0.3,
-      maxScale: 3.0,
-      step: 1.25,
-      panningClass: "admin-timeline-world--panning",
-      onChange: function () {
-        var scale = canvasZoom.getScale();
-        worldEl.style.setProperty("--timeline-zoom-scale", String(scale));
+    /** The bottom of the period strip, which a zoom keeps still; null before it is drawn. */
+    function zoomAnchorY() {
+      var band = viewportEl.querySelector(".admin-timeline-period-band");
+      return band ? band.offsetTop + band.offsetHeight - worldEl.offsetTop : null;
+    }
 
-        var pan = canvasZoom.getPan();
+    function contentBox(scale) {
+      var top = worldEl.offsetTop || 0;
+      var left = worldEl.offsetLeft || 0;
+      var anchor = zoomAnchorY();
+      var height = viewportEl.clientHeight || 0;
+      return {
+        minX: -left,
+        minY: -top,
+        maxX: window.AdminTimelineAxis.totalWidth() - left,
+        maxY: Math.max(height - top, (height / 2 - (anchor === null ? 0 : anchor)) / scale),
+      };
+    }
+
+    controller = window.AdminTimelinePanZoom.mountPanZoom({
+      viewport: viewportEl,
+      world: worldEl,
+      controls: document.getElementById("admin-timeline-controls"),
+      getContentBox: contentBox,
+      getZoomAnchorY: zoomAnchorY,
+      limits: LIMITS,
+      onChange: function (next) {
+        view = next;
+        worldEl.style.setProperty("--timeline-zoom-scale", String(next.scale));
         for (var i = 0; i < transformListeners.length; i++) {
-          transformListeners[i]({ panX: pan.x, panY: pan.y, scale: scale });
+          transformListeners[i]({ panX: next.x, panY: next.y, scale: next.scale });
         }
       },
     });
 
-    var zoomInBtn = document.getElementById("timeline-zoom-in");
-    if (zoomInBtn) {
-      zoomInBtn.addEventListener("click", function () {
-        if (canvasZoom) canvasZoom.zoomIn();
-      });
-    }
-
-    var zoomOutBtn = document.getElementById("timeline-zoom-out");
-    if (zoomOutBtn) {
-      zoomOutBtn.addEventListener("click", function () {
-        if (canvasZoom) canvasZoom.zoomOut();
-      });
-    }
+    var buttons = {
+      "timeline-zoom-in": function () { controller.zoomBy(STEP); },
+      "timeline-zoom-out": function () { controller.zoomBy(1 / STEP); },
+      "timeline-zoom-home": function () { controller.goHome(); },
+    };
+    Object.keys(buttons).forEach(function (id) {
+      var button = document.getElementById(id);
+      if (button) button.addEventListener("click", buttons[id]);
+    });
   };
 
   /**
-   * Return the current zoom scale (delegates to canvasZoom).
-   * Returns 1 before `init`, so a caller that runs earlier lays out at scale 1.
+   * The current zoom scale; 1 before `init`, so a caller that runs earlier lays
+   * out at scale 1.
    *
    * @returns {number}
    */
   Zoom.getScale = function () {
-    return canvasZoom ? canvasZoom.getScale() : 1;
+    return view.scale;
   };
 
   /**
-   * Return the current pan offset (delegates to canvasZoom).
-   * Returns {x:0, y:0} before `init`.
+   * The current pan offset; {x:0, y:0} before `init`.
    *
    * @returns {{ x: number, y: number }}
    */
   Zoom.getPan = function () {
-    return canvasZoom ? canvasZoom.getPan() : { x: 0, y: 0 };
+    return { x: view.x, y: view.y };
   };
 
   /**
@@ -133,46 +152,19 @@ window.AdminTimelineZoom = {};
   };
 
   /**
-   * Programmatic transform setter, used by chip-jump navigation
-   * (timeline-nav.js) to centre an era.
+   * Move the view, for chip-jump navigation (timeline-nav.js) to centre an era.
+   * The controller clamps it like every other move.
    *
-   * Clamps pan with `AdminTimelineTransform.clampPan` so part of the world
-   * stays visible, then sets scale and pan on the AdminCanvasZoom instance,
-   * which runs `onChange` and so the transform listeners.
-   *
-   * @param {number} newPanX
-   * @param {number} newPanY
-   * @param {number} newScale
+   * @param {number} panX
+   * @param {number} panY
+   * @param {number} scale
    * @returns {void}
    */
-  Zoom.setTransform = function (newPanX, newPanY, newScale) {
-    if (!canvasZoom) {
+  Zoom.setTransform = function (panX, panY, scale) {
+    if (!controller) {
       console.warn("AdminTimelineZoom.setTransform: zoom not initialised");
       return;
     }
-
-    if (
-      !Number.isFinite(newPanX) ||
-      !Number.isFinite(newPanY) ||
-      !Number.isFinite(newScale)
-    ) {
-      console.warn("AdminTimelineZoom.setTransform: non-finite input, ignoring", {
-        newPanX: newPanX,
-        newPanY: newPanY,
-        newScale: newScale,
-      });
-      return;
-    }
-
-    var worldWidth = window.AdminTimelineAxis.totalWidth();
-    var clamped = window.AdminTimelineTransform.clampPan(
-      newPanX,
-      newPanY,
-      newScale,
-      worldWidth,
-    );
-
-    canvasZoom.setScale(newScale);
-    canvasZoom.setPan(clamped.panX, clamped.panY);
+    controller.setView({ x: panX, y: panY, scale: scale });
   };
 })();

@@ -102,7 +102,11 @@ window.AdminTimelineTooltip = {};
     var lines = [];
     if (ev.title) lines.push(line("strong", ev.title));
     if (ev.map_location) lines.push(line("span", ev.map_location));
-    if (ev.gospel_category) lines.push(line("span", ev.gospel_category));
+    if (ev.gospel_category) {
+      var badgeLine = line("span", "");
+      badgeLine.appendChild(Admin.typeBadge(ev.gospel_category));
+      lines.push(badgeLine);
+    }
     if (ev.primary_verse) {
       lines.push(line("em", window.AdminTimelineText.formatVerse(ev.primary_verse)));
     }

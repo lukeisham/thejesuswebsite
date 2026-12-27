@@ -61,6 +61,18 @@
     transition: left var(--duration-fast) var(--ease-out);
 }
 
+.admin-timeline-era-heading__date {
+    margin-left: var(--space-xs);
+    font-weight: normal;
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.admin-timeline-era-heading__date[hidden] {
+    display: none;
+}
+
 /* The bar sits under the three lanes, spanning its era. The `3` here and in the
    leader below is ERA_BAND_LANES in
    frontend/assets/js/timeline/timeline-era-heading-placement.js; guide row 4
@@ -125,11 +137,21 @@
     top: 0;
     font-family: var(--font-sans);
     font-size: var(--timeline-heading-font-size);
-    line-height: var(--timeline-period-band-height);
+    line-height: calc(var(--timeline-period-band-height) - var(--timeline-period-date-height));
     color: var(--text-muted);
     white-space: nowrap;
 }
 
+/* Out of the flow, so a caption is as wide as its name alone. */
+.admin-timeline-period-caption__date {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: var(--timeline-period-date-height);
+}
+
+.admin-timeline-period-caption__date[hidden],
 .admin-timeline-period-caption[hidden] {
     display: none;
 }

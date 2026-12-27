@@ -58,7 +58,6 @@ describe("AdminTimelineTransform — module loads", () => {
     assert.ok(ctx.Transform !== undefined);
     assert.strictEqual(typeof ctx.Transform.getEraWorldBounds, "function");
     assert.strictEqual(typeof ctx.Transform.computePanForEra, "function");
-    assert.strictEqual(typeof ctx.Transform.clampPan, "function");
   });
 });
 
@@ -145,35 +144,5 @@ describe("AdminTimelineTransform — computePanForEra", () => {
   test("returns null for an unrecognised era key", () => {
     var ctx = createSandbox();
     assert.strictEqual(ctx.Transform.computePanForEra("InvalidEra", 1280, 1.0), null);
-  });
-});
-
-describe("AdminTimelineTransform — clampPan", () => {
-  test("passes through a safe pan value", () => {
-    var ctx = createSandbox();
-    var clamped = ctx.Transform.clampPan(-500, 0, 1.0, 3800);
-    assert.strictEqual(clamped.panX, -500);
-    assert.strictEqual(clamped.panY, 0);
-  });
-
-  test("clamps panX away from left edge when too far left", () => {
-    var ctx = createSandbox();
-    // minPanX = -3800 * 0.9 = -3420
-    var clamped = ctx.Transform.clampPan(-5000, 0, 1.0, 3800);
-    assert.strictEqual(clamped.panX, -3420);
-  });
-
-  test("clamps panX away from right edge when too far right", () => {
-    var ctx = createSandbox();
-    // maxPanX = 3800 * 0.1 = 380
-    var clamped = ctx.Transform.clampPan(2000, 0, 1.0, 3800);
-    assert.strictEqual(clamped.panX, 380);
-  });
-
-  test("scale affects the clamp bounds", () => {
-    var ctx = createSandbox();
-    // At scale 2.0, scaledWorld = 7600, minPanX = -6840
-    var clamped = ctx.Transform.clampPan(-7000, 0, 2.0, 3800);
-    assert.strictEqual(clamped.panX, -6840);
   });
 });

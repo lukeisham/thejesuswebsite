@@ -5,7 +5,7 @@
  * with the arbor and the maps; this module mounts that controller on the
  * timeline container, builds the zoom controls, and keeps the names the
  * rest of the timeline calls: `getScale`, `getPan`, `onTransformChange`,
- * `mountZoomControls`, `setTransform` and `setHomeView`. A press on a dot or a stack can
+ * `mountZoomControls`, `setTransform` and `setHomeView`. A press on a dot can
  * become a drag. The controls go in the footer slot
  * `#diagram-controls-slot` of the timeline pages (layout/footer.css).
  *
@@ -19,10 +19,8 @@
  * the middle of the view stays on the diagram while the start view (pan
  * 0, 0, scale 1, under the era heading band) is never clamped away.
  *
- * A zoom keeps the bottom of the period caption strip still, and the start
- * view is lowered until the Parables box is midway between that strip and the
- * spine. The two together keep the box midway at every zoom, until the reader
- * drags up or down (timeline.md row 25).
+ * A zoom keeps the bottom of the period caption strip still, so the diagram
+ * is not pushed away from the headings (timeline.md row 25).
  *
  * The home view is where Back to start, `0` and `Home` go: the start view,
  * unless timeline-nav.js names another with `setHomeView` for an era page.
@@ -32,7 +30,7 @@
  * period range follow the view through them. `onGestureStart` listeners
  * run when a press becomes a drag or pinch, so the tooltip can hide.
  * The live scale is also published as `--timeline-zoom-scale` on the world
- * for the line-stability and stack stylesheets.
+ * for timeline-line-stability.css.
  *
  * @module timeline/timeline-zoom
  */
@@ -48,7 +46,7 @@ export const SCALE_MAX = 3.0;
 /** One button press zooms by this factor, about the middle of the view. */
 const ZOOM_FACTOR = 1.25;
 
-/** The start of the timeline at scale 1, before `getStartPanY` lowers it. */
+/** The start of the timeline at scale 1. */
 const START_VIEW = { x: 0, y: 0, scale: 1 };
 
 let controller = null;
@@ -58,7 +56,7 @@ let view = { ...START_VIEW };
 /** True once `view` was set on a box with a size, so a render keeps it. */
 let placed = false;
 /** @type {() => ({x:number, y:number, scale:number}|null)} */
-let homeView = () => startView();
+let homeView = () => ({ ...START_VIEW });
 
 /** @type {Array<(transform:{panX:number, panY:number, scale:number}) => void>} */
 const transformListeners = [];
@@ -111,28 +109,6 @@ function getZoomAnchorY() {
   const band = viewportEl?.querySelector(".timeline-period-band");
   if (!band || !worldEl) return null;
   return band.offsetTop + band.offsetHeight - worldEl.offsetTop;
-}
-
-/**
- * The pan's y at the start view: it puts the Parables box midway between the
- * caption strip and the spine. 0 before a render has drawn all three.
- *
- * @returns {number} screen pixels at scale 1
- */
-export function getStartPanY() {
-  const anchor = getZoomAnchorY();
-  const box = worldEl?.querySelector(".timeline-parables");
-  const spine = worldEl?.querySelector(".timeline-spine");
-  if (anchor === null || !box || !spine) return 0;
-  // The spine is centred on its `top` by a transform, which offsetTop ignores.
-  const gapBelow = spine.offsetTop - spine.offsetHeight / 2 - box.offsetTop - box.offsetHeight;
-  const gapAbove = box.offsetTop - anchor;
-  // The box and the spine move together, so only the gap above grows.
-  return gapBelow - gapAbove;
-}
-
-function startView() {
-  return { ...START_VIEW, y: getStartPanY() };
 }
 
 /**
@@ -255,7 +231,7 @@ export function mountZoomControls(viewport) {
     world,
     controls,
     getContentBox,
-    getHomeView: () => homeView() ?? startView(),
+    getHomeView: () => homeView() ?? { ...START_VIEW },
     getZoomAnchorY,
     limits: { minScale: SCALE_MIN, maxScale: SCALE_MAX },
     onChange: handleChange,
@@ -270,8 +246,8 @@ export function mountZoomControls(viewport) {
 
 /**
  * Move the view to an exact pan and scale, clamped to the content box.
- * Era jumps (timeline-nav.js) and stack zooms (timeline-interactions.js)
- * go through here, so they clamp like every other move.
+ * Era jumps (timeline-nav.js) and the pan to a focused dot
+ * (timeline-interactions.js) go through here, so they clamp like every other move.
  *
  * @param {number} panX
  * @param {number} panY

@@ -53,10 +53,11 @@ import {
   mountZoomControls,
   onTransformChange,
 } from "./timeline-zoom.js";
-import { computeParablesBox } from "./timeline-parables.js";
 import { placeNode } from "../cluster-logic/manual-placement.js";
 import { computeEraBandLayout } from "./timeline-era-heading-placement.js";
 import { computePeriodCaptionLayout, PERIOD_LABELS } from "./timeline-period-captions.js";
+import { ERA_DATES, PERIOD_DATES } from "./timeline-dates.js";
+import { dotCategoryClass } from "./timeline-dot-category.js";
 
 // ─── Era Headings ───────────────────────────────────────────────────────────
 
@@ -79,10 +80,11 @@ function eraKebab(era) {
 /** The band element and the pieces of each era in it. */
 let bandEl = null;
 let bandTrackEl = null;
-/** @type {Array<{era:string, heading:HTMLElement, bar:HTMLElement, leader:HTMLElement}>} */
+/** @type {Array<{era:string, heading:HTMLElement, date:HTMLElement, bar:HTMLElement, leader:HTMLElement}>} */
 let bandItems = [];
-/** Heading widths in px by era key. They do not change with zoom. */
+/** Heading name and date widths in px by era key. They do not change with zoom. */
 let bandTextWidths = {};
+let bandDateWidths = {};
 /** Zoom scale that the band was last laid out for. */
 let bandScale = null;
 
@@ -107,10 +109,15 @@ function renderEraBand(containerEl) {
       className: `timeline-era-heading era--${kebab}`,
       textContent: ERA_LABELS[era] || era,
     });
+    const date = createElement("span", {
+      className: "timeline-era-heading__date",
+      textContent: ERA_DATES[era] || "",
+    });
+    heading.appendChild(date);
     const bar = createElement("span", { className: `timeline-era-bar era--${kebab}` });
     const leader = createElement("span", { className: `timeline-era-leader era--${kebab}` });
     bandTrackEl.append(bar, leader, heading);
-    bandItems.push({ era, heading, bar, leader });
+    bandItems.push({ era, heading, date, bar, leader });
   }
 
   bandEl.appendChild(bandTrackEl);
@@ -119,8 +126,12 @@ function renderEraBand(containerEl) {
   // Measure once the headings are in the document; the size is fixed, so the
   // widths stay valid across zoom changes.
   bandTextWidths = {};
-  for (const { era, heading } of bandItems) {
+  bandDateWidths = {};
+  for (const { era, heading, date } of bandItems) {
+    date.hidden = true;
     bandTextWidths[era] = heading.offsetWidth;
+    date.hidden = false;
+    bandDateWidths[era] = heading.offsetWidth - bandTextWidths[era];
   }
 
   bandScale = null;
@@ -144,6 +155,7 @@ function syncEraBand({ panX, scale }) {
       periodLayout,
       scale,
       bandTextWidths,
+      bandDateWidths,
     );
     for (const entry of layout) {
       const item = bandItems.find((i) => i.era === entry.era);
@@ -157,6 +169,7 @@ function syncEraBand({ panX, scale }) {
       item.leader.style.left = `${entry.x + 1}px`;
       item.leader.style.setProperty("--lane", String(entry.lane));
       item.leader.hidden = !entry.leader;
+      item.date.hidden = !entry.showDate;
     }
   }
 
@@ -170,10 +183,11 @@ onTransformChange(syncEraBand);
 /** The strip element, its track and the caption of each named period. */
 let periodBandEl = null;
 let periodTrackEl = null;
-/** @type {Map<string, HTMLElement>} */
+/** @type {Map<string, {caption:HTMLElement, date:HTMLElement}>} */
 let periodCaptions = new Map();
-/** Caption widths in px by period key. They do not change with zoom. */
+/** Caption name and date widths in px by period key. They do not change with zoom. */
 let periodCaptionWidths = {};
+let periodDateWidths = {};
 /** Zoom scale that the strip was last laid out for. */
 let periodBandScale = null;
 
@@ -198,16 +212,23 @@ function renderPeriodBand(containerEl) {
       className: "timeline-period-caption",
       textContent: label,
     });
+    const date = createElement("span", {
+      className: "timeline-period-caption__date",
+      textContent: PERIOD_DATES[period] || "",
+    });
+    caption.appendChild(date);
     periodTrackEl.appendChild(caption);
-    periodCaptions.set(period, caption);
+    periodCaptions.set(period, { caption, date });
   }
 
   periodBandEl.appendChild(periodTrackEl);
   containerEl.appendChild(periodBandEl);
 
   periodCaptionWidths = {};
-  for (const [period, caption] of periodCaptions) {
+  periodDateWidths = {};
+  for (const [period, { caption, date }] of periodCaptions) {
     periodCaptionWidths[period] = caption.offsetWidth;
+    periodDateWidths[period] = date.offsetWidth;
   }
 
   periodBandScale = null;
@@ -231,12 +252,14 @@ function syncPeriodBand({ panX, scale }) {
       periodLayout,
       scale,
       periodCaptionWidths,
+      periodDateWidths,
     );
-    for (const { period, left, visible } of layout) {
-      const caption = periodCaptions.get(period);
-      if (!caption) continue;
-      caption.style.left = `${left}px`;
-      caption.hidden = !visible;
+    for (const { period, left, visible, dateVisible } of layout) {
+      const item = periodCaptions.get(period);
+      if (!item) continue;
+      item.caption.style.left = `${left}px`;
+      item.caption.hidden = !visible;
+      item.date.hidden = !dateVisible;
     }
   }
 
@@ -352,16 +375,11 @@ export function showEmpty() {
 function createDot(event, style, isFiltered) {
   const eraClass = eraKebab(event.timeline_era || "");
 
-  const category = event.gospel_category || "";
-  let catClass = "";
-  if (category === "places") catClass = "dot-cat--place";
-  else if (category === "people") catClass = "dot-cat--person";
-  else if (category === "objects") catClass = "dot-cat--object";
 
   const className = [
     "timeline-dot",
     eraClass ? "era--" + eraClass : "",
-    catClass,
+    dotCategoryClass(event.gospel_category),
     isFiltered ? "filtered-out" : "",
   ].filter(Boolean).join(" ");
 
@@ -399,23 +417,6 @@ function layoutEraMarkersHorizontal(inner) {
     });
     inner.appendChild(divider);
   }
-}
-
-/**
- * The "Parables" box above the spine. It is inside the world, so it pans and
- * zooms with the periods it covers. Styled by pages/timeline.css.
- *
- * @param {HTMLElement} inner - the .timeline-inner element
- */
-function layoutParablesBox(inner) {
-  const { left, width } = computeParablesBox(TIMELINE_PERIODS, periodLayout);
-  inner.appendChild(
-    createElement("div", {
-      className: "timeline-parables",
-      textContent: "Parables",
-      style: `left:${left}px;width:${width}px`,
-    }),
-  );
 }
 
 /**
@@ -480,7 +481,6 @@ function buildHorizontalLayout(groupedEvents) {
   );
 
   layoutEraMarkersHorizontal(inner);
-  layoutParablesBox(inner);
 
   return { innerEl: inner, hasEvents: periods.length > 0, periods };
 }

@@ -99,6 +99,34 @@ describe(`${GUIDE} row 1: diagrams move only through mountPanZoom`, () => {
   }
 });
 
+describe(`${GUIDE} rows 1 to 3: the Timeline Editor`, () => {
+  const ZOOM = "admin/assets/js/admin-timeline/timeline-zoom.js";
+  const COPY = "admin/assets/css/admin-diagrams/timeline-canvas.css";
+  const PAGE = "admin/diagrams/timeline.html";
+
+  test("moves its diagram through mountPanZoom", () => {
+    assert.match(blankComments(read(ZOOM)), /AdminTimelinePanZoom\.mountPanZoom\s*\(/,
+      `${GUIDE} row 1: ${ZOOM} does not call mountPanZoom().`);
+    for (const rel of filesUnder("admin/assets/js/admin-timeline", ".js")) {
+      assert.doesNotMatch(blankComments(read(rel)), /addEventListener\(\s*["'](mousedown|mouseup|touchstart|touchmove|touchend|wheel)["']/,
+        `${GUIDE} row 1: ${rel} adds a drag or wheel listener of its own.`);
+    }
+  });
+
+  test("its copy of the box sets touch-action: none and overflow: clip", () => {
+    const block = /\.diagram-viewport\s*\{([^}]*)\}/.exec(blankComments(read(COPY)));
+    assert.ok(block, `${GUIDE} row 2: ${COPY} has no .diagram-viewport rule.`);
+    assert.match(block[1], /touch-action:\s*none\s*;/, `${GUIDE} row 2: ${COPY} lost touch-action: none.`);
+    assert.match(block[1], /overflow:\s*clip\s*;/, `${GUIDE} row 2: ${COPY} lost overflow: clip.`);
+  });
+
+  test("its page carries both classes", () => {
+    for (const name of ["diagram-viewport", "diagram-world"]) {
+      assert.match(read(PAGE), new RegExp(`class="[^"]*\\b${name}\\b`), `${GUIDE} row 3: ${PAGE} has no ${name} class.`);
+    }
+  });
+});
+
 // ── Row 2: the viewport box takes the gesture ────────────────────────────────
 
 describe(`${GUIDE} row 2: .diagram-viewport keeps touch-action and overflow`, () => {

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Timeline Dots
-   Event dots, era colours, and category overrides.
+   Event dots, era colours, and category shapes.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -92,15 +92,74 @@
     background: var(--era-post-passion);
 }
 
-/* Category overrides — must come after era rules (CSS-5).
-   People and places share the "roundel" style: white fill, black ring. */
+/* -------------------------------------------------------------------------
+   Category Shapes
+   The colour is the era's; the shape is the category group's, from
+   dotCategoryClass() in timeline-dot-category.js. These come after the era
+   rules (CSS-5). The editor's copy is in admin-diagrams/timeline-dots.css.
+   People and places share the "roundel": white fill, black ring.
+   ------------------------------------------------------------------------- */
+
+.timeline-dot.dot-cat--miracle {
+    border-radius: 0;
+    rotate: 45deg;
+    scale: 0.9;
+}
+.timeline-dot.dot-cat--teaching {
+    border-radius: 1px;
+}
 .timeline-dot.dot-cat--place,
 .timeline-dot.dot-cat--person {
     background: var(--color-white);
     border-color: var(--color-black);
 }
+
+/* The triangle is drawn in ::after, because clip-path on the button itself
+   would cut off its hover ring, glow and focus outline. It takes the era
+   colour through `color`, so the button stays clear around it. */
 .timeline-dot.dot-cat--object {
-    background: var(--text-muted);
+    color: var(--accent);
+    background: transparent;
+    border-color: transparent;
+}
+.timeline-dot.dot-cat--object::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.timeline-dot.dot-cat--object.era--pre-incarnation {
+    color: var(--era-pre-incarnation);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--old-testament {
+    color: var(--era-old-testament);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--early-life {
+    color: var(--era-early-life);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--life {
+    color: var(--era-life);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--galilee-ministry {
+    color: var(--era-galilee-ministry);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--judean-ministry {
+    color: var(--era-judean-ministry);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--passion-week {
+    color: var(--era-passion-week);
+    background: transparent;
+}
+.timeline-dot.dot-cat--object.era--post-passion {
+    color: var(--era-post-passion);
+    background: transparent;
 }
 
 /* -------------------------------------------------------------------------
@@ -118,13 +177,17 @@
    ------------------------------------------------------------------------- */
 
 @media print {
-    /* Era dots print black. The :not() lifts this above the era colour rules
-       without depending on rule order, and leaves the person, place and object
-       dots their own print marks (roundel ring, grey), so a reader can still
-       tell them apart. */
+    /* Era dots print black and keep their shapes. The :not() lifts this above
+       the era colour rules without depending on rule order, and leaves the
+       roundel its own print mark. The triangle keeps a clear button. */
     .timeline-container .timeline-dot:not(.dot-cat--place, .dot-cat--person, .dot-cat--object) {
         background: var(--color-black);
         border-color: var(--color-white);
+        print-color-adjust: exact;
+    }
+    .timeline-container .timeline-dot.dot-cat--object {
+        color: var(--color-black);
+        print-color-adjust: exact;
     }
 
     /* navigation.css hides every button in print; dots are buttons, so show them again. */

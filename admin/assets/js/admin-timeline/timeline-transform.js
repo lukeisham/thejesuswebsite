@@ -10,10 +10,9 @@
  * `window.AdminTimelineAxis` (timeline-axis.js), where the public functions
  * take it as an argument.
  *
- * Called by timeline-nav.js (`getEraWorldBounds`, `computePanForEra`) and
- * timeline-zoom.js (`clampPan`, inside `setTransform`).
+ * Called by timeline-nav.js. timeline-zoom.js clamps the move it makes.
  *
- * Coordinate model (matching AdminCanvasZoom):
+ * Coordinate model (matching diagram-gestures/pan-zoom.js):
  *   - transform-origin: 0 0 on .admin-timeline-world
  *   - A world point (wx, wy) maps to viewport coordinates as:
  *       vx = panX + wx * scale
@@ -90,28 +89,6 @@ window.AdminTimelineTransform = {};
       // 0 because the world has no vertical era bounds: the dots sit around a
       // fixed spine. The public timeline-transform.js returns the same 0.
       panY: 0,
-    };
-  };
-
-  /**
-   * Clamp a pan offset so the world remains at least partially visible: the
-   * world may slide left until a tenth of it shows (`0.9`), and right until a
-   * tenth of its unscaled width shows (`0.1`). The right limit ignores the
-   * scale, as the public clampPan does.
-   *
-   * @param {number} panX
-   * @param {number} panY
-   * @param {number} scale
-   * @param {number} worldWidth  - total world width in base pixels (scale 1)
-   * @returns {{ panX: number, panY: number }}
-   */
-  Transform.clampPan = function (panX, panY, scale, worldWidth) {
-    var scaledWorld = worldWidth * scale;
-    var minPanX = -scaledWorld * 0.9;
-    var maxPanX = worldWidth * 0.1;
-    return {
-      panX: Math.max(minPanX, Math.min(maxPanX, panX)),
-      panY: panY,
     };
   };
 })();

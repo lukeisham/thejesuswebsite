@@ -1,22 +1,15 @@
 /* ==========================================================================
    Timeline Controls (Admin)
-   The zoom-in and zoom-out bar at the bottom of the timeline canvas. Markup:
+   The zoom-out, Back to start and zoom-in bar under the timeline canvas. Markup:
    #admin-timeline-controls in admin/diagrams/timeline.html; the buttons are
    wired by admin-timeline/timeline-zoom.js.
    ========================================================================== */
 
 /* ── Zoom Bar ──────────────────────────────────────────────────────────── */
 
-/* --admin-z-timeline-controls keeps the bar above the era heading band
-   (--admin-z-timeline-heading in timeline-era-headings.css). admin-canvas-zoom.js ignores a pointerdown that
-   starts inside .admin-timeline-controls, so renaming this class makes a button
-   click start a pan. */
+/* The bar sits after the canvas, not over it, so a press or a key on a button
+   never reaches the pan controller as a gesture on the diagram. */
 .admin-timeline-controls {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: var(--admin-z-timeline-controls);
     display: flex;
     justify-content: center;
     gap: var(--space-sm);

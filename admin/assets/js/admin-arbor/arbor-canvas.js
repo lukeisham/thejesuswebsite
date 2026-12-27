@@ -9,7 +9,7 @@
  * The maths helpers are DOM-free so that admin/tests/admin-arbor.test.js can
  * run them without a browser.
  *
- * admin-canvas-zoom.js is a second zoom and pan, used by the Timeline Editor.
+ * The Timeline Editor uses diagram-gestures/pan-zoom.js instead.
  * Check a zoom or pan bug fixed in one file against the other.
  *
  * @module admin-arbor/arbor-canvas

@@ -22,9 +22,9 @@ import { periodCentre } from "../cluster-logic/period-layout.js";
 
 /**
  * Caption text by period key: the Old Testament periods, which say which books
- * a column holds, and every period from the calling of the Twelve onward. Those
- * under the Parables box (`PARABLES_PERIODS` in timeline-render.js) also say
- * when its parables are told. A period missing here gets no caption. A name must stay short enough
+ * a column holds, and every period from the calling of the Twelve onward. A
+ * period missing here gets no caption; one listed here also needs a date in
+ * `PERIOD_DATES` (timeline-dates.js). A name must stay short enough
  * for a period of `BASE_PX_PER_PERIOD`, or it is hidden at zoom 1. The admin's
  * longer names for the same periods are in
  * admin/assets/js/admin-timeline-taxonomy.js; a period that changes its
@@ -88,10 +88,13 @@ const CAPTION_GAP = 8;
  * @param {number} scale - current zoom scale, above 0
  * @param {Object<string,number>} textWidths - measured caption width in px, by period key;
  *   only periods with a width here get a caption
- * @returns {Array<{period:string, left:number, visible:boolean}>} one entry per
- *   captioned period in period order; `left` centres the caption on its period
+ * @param {Object<string,number>} [dateWidths] - measured width of the date line
+ *   under each caption; the stylesheets centre it under the name
+ * @returns {Array<{period:string, left:number, visible:boolean, dateVisible:boolean}>}
+ *   one entry per captioned period in period order; `left` centres the name on
+ *   its period. A date shows only under a shown name, where it fits.
  */
-export function computePeriodCaptionLayout(periodOrder, periodLayout, scale, textWidths) {
+export function computePeriodCaptionLayout(periodOrder, periodLayout, scale, textWidths, dateWidths) {
   if (!Array.isArray(periodOrder) || !Array.isArray(periodLayout?.widths) || !(scale > 0)) {
     console.warn("timeline-period-captions: invalid period list, layout or scale", { scale });
     return [];
@@ -99,19 +102,29 @@ export function computePeriodCaptionLayout(periodOrder, periodLayout, scale, tex
 
   const result = [];
   let lastRight = -Infinity;
+  let lastDateRight = -Infinity;
 
   periodOrder.forEach((period, index) => {
     const textWidth = textWidths?.[period];
     const width = periodLayout.widths[index];
     if (!Number.isFinite(textWidth) || !Number.isFinite(width)) return;
 
-    const left = periodCentre(periodLayout, index) * scale - textWidth / 2;
+    const centre = periodCentre(periodLayout, index) * scale;
+    const left = centre - textWidth / 2;
     const fitsPeriod = textWidth + CAPTION_GAP <= width * scale;
     const clearOfPrevious = left >= lastRight + CAPTION_GAP;
     const visible = fitsPeriod && clearOfPrevious;
     if (visible) lastRight = left + textWidth;
 
-    result.push({ period, left, visible });
+    const dateWidth = dateWidths?.[period];
+    const dateVisible =
+      visible &&
+      Number.isFinite(dateWidth) &&
+      dateWidth + CAPTION_GAP <= width * scale &&
+      centre - dateWidth / 2 >= lastDateRight + CAPTION_GAP;
+    if (dateVisible) lastDateRight = centre + dateWidth / 2;
+
+    result.push({ period, left, visible, dateVisible });
   });
 
   return result;
