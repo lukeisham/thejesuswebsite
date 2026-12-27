@@ -24,8 +24,9 @@ var Admin = globalScope.Admin;
  * Extract a human-readable message from an error response body.
  * Accepts a string body ({ error: "..." }) and the sendError body of
  * api/lib/error-handler.js ({ error: { code, message, detail?, context? } }).
- * A field name from context is appended when the message does not name it,
- * because the toast shows only the message and the field would be lost.
+ * The toast shows only this string, so a field name that the message does not
+ * hold and the route's reason are appended, or they would be lost. A reason
+ * with no space is a code for programs (routes/passkey.js) and is left out.
  *
  * @param {*} body — parsed JSON body (may be {})
  * @param {number} status — HTTP status, used in the fallback message
@@ -35,7 +36,9 @@ function extractErrorMessage(body, status) {
   const err = body && body.error;
   if (typeof err === "string" && err) return err;
   if (err && typeof err === "object" && typeof err.message === "string" && err.message) {
-    return withFieldName(err.message, err.context);
+    const reason = err.context?.reason;
+    const message = withFieldName(err.message, err.context);
+    return typeof reason === "string" && reason.includes(" ") ? message + " " + reason : message;
   }
   return "Request failed (" + status + ")";
 }

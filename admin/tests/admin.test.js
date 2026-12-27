@@ -255,6 +255,26 @@ test("an error message that names the field is left alone", async function () {
   assert.strictEqual(message, "Display name is required.");
 });
 
+test("an error message gains the route's reason, but not a code", async function (t) {
+  let reason = "Record 1 is at 0, 0, 0 in miracles.";
+  global.AdminHttp = {
+    request: async () => ({
+      ok: false,
+      status: 409,
+      json: async () => ({ error: { message: "That position is taken.", context: { reason } } }),
+    }),
+  };
+  t.after(() => {
+    delete global.AdminHttp;
+  });
+
+  await assert.rejects(Admin.api.put("/mmdd/2", {}), {
+    message: "That position is taken. Record 1 is at 0, 0, 0 in miracles.",
+  });
+  reason = "challenge_mismatch";
+  await assert.rejects(Admin.api.put("/passkey", {}), { message: "That position is taken." });
+});
+
 /* ─────────────────────────────────────────────────────────────────────────────
    A failed page step
    ───────────────────────────────────────────────────────────────────────────── */
