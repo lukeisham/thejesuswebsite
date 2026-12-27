@@ -886,6 +886,17 @@ CREATE TABLE analytics (
     search_terms TEXT
 );
 
+CREATE TABLE web_vitals (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    page        TEXT NOT NULL,
+    lcp_ms      REAL,
+    cls         REAL,
+    inp_ms      REAL,
+    recorded_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_web_vitals_recorded_at ON web_vitals (recorded_at);
+
 CREATE TABLE geoip_blocks (
     network_start_ip INTEGER NOT NULL,
     network_end_ip   INTEGER NOT NULL,

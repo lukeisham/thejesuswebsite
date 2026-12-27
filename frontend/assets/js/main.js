@@ -2,7 +2,8 @@
  * Main JS entry point.
  *
  * Imports and initialises all shared modules. Each concern stays in its own
- * file (SR-1). This file holds only wiring and the page-view consent check.
+ * file (SR-1). This file holds only wiring and the consent checks for what the
+ * site records.
  *
  * @module main
  */
@@ -12,7 +13,8 @@ import { initHamburger } from './sidebar_hamburger.js';
 import { initFooter } from './footer.js';
 import { initBreadcrumbTrail } from './breadcrumb-trail.js';
 import { showConsentBanner, getConsent } from './cookies.js';
-import { recordPageView } from './api.js';
+import { recordPageView, recordWebVitals } from './api.js';
+import { watchWebVitals } from './utils/web-vitals.js';
 import { initLazyLoad } from './utils/lazy-load.js';
 import { initEsvLinkGuard } from './utils/esv-link-guard.js';
 import { initEsvVerseTooltip } from './utils/esv-verse-tooltip.js';
@@ -59,6 +61,19 @@ function recordPageViewIfAllowed() {
   recordPageView(window.location.pathname);
 }
 
+// ─── Speed measurement ────────────────────────────────────────────────────────
+//
+// The same choice covers it. It is read again at send time, because a visitor
+// can decline after the page has loaded.
+
+function watchWebVitalsIfAllowed() {
+  if (getConsent() === false) return;
+  const page = window.location.pathname;
+  watchWebVitals((vitals) => {
+    if (getConsent() !== false) recordWebVitals(page, vitals);
+  });
+}
+
 // ─── Bootstrap ────────────────────────────────────────────────────────────────
 
 function init() {
@@ -77,6 +92,7 @@ function init() {
   resetAiDeclarationOnReload();
 
   recordPageViewIfAllowed();
+  watchWebVitalsIfAllowed();
 
   window.addEventListener('popstate', () => {
     recordPageViewIfAllowed();

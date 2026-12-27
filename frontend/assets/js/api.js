@@ -567,3 +567,25 @@ export async function recordPageView(page) {
     // Page views must never break the user experience.
   }
 }
+
+/**
+ * Record the speed values of one page load. Fire and forget: never throws.
+ * `keepalive` lets the request finish while the page is closing.
+ *
+ * @param {string} page - The URL path.
+ * @param {{lcp_ms: number|null, cls: number|null, inp_ms: number|null}} vitals - From watchWebVitals().
+ * @returns {Promise<void>} Resolves once the request settles; the result is not read.
+ */
+export async function recordWebVitals(page, vitals) {
+  try {
+    await fetch(BASE + "/analytics/web-vitals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      // 500 equals MAX_FIELD_LENGTHS.page in api/routes/analytics.js.
+      body: JSON.stringify({ page: page.slice(0, 500), ...vitals }),
+      keepalive: true,
+    });
+  } catch {
+    // Speed values must never break the user experience.
+  }
+}

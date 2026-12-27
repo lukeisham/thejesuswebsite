@@ -280,7 +280,8 @@
         "frontend/assets/js/donation.js",
         "frontend/assets/js/seo.js",
         "frontend/assets/js/utils/site-meta.js",
-        "frontend/assets/js/utils/print-whole-list.js"
+        "frontend/assets/js/utils/print-whole-list.js",
+        "frontend/assets/js/utils/web-vitals.js"
       ]
     },
     {
@@ -760,7 +761,11 @@
       "guide": "setup/ARCHITECTURE/performance-and-caching.md",
       "files": [
         "api/scripts/run-lighthouse.js",
-        "api/scripts/performance-budget.json"
+        "api/scripts/performance-budget.json",
+        "api/scripts/field-budget.json",
+        "api/routes/performance.js",
+        "admin/performance.html",
+        "admin/assets/js/performance.js"
       ]
     },
     {

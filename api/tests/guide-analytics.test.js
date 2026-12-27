@@ -182,6 +182,8 @@ describe(`${GUIDE} row 8: pruning starts with the server`, () => {
 
 // Model functions that read analytics rows but are not human statistics.
 const HUMAN_EXEMPT = {
+  percentiles: "Reads web_vitals, which holds no bot row: the route does not store one.",
+  getWebVitals: "Reads web_vitals, which holds no bot row: the route does not store one.",
   getRecent: "a raw list of recent rows for the admin, bots included on purpose",
   getBotStats: "reports bot and human counts side by side, so it must read bot rows",
 };
@@ -425,16 +427,12 @@ describe(`${GUIDE} row 4: analytics route gates`, () => {
     assert.ok(routes.some((r) => r.method === "get"), `${ROUTE}:1 has no GET route. Rule: ${GUIDE}.`);
   });
 
-  test("the only POST route is rate limited and public", () => {
+  test("the two POST routes are public, each with its own rate limit", () => {
     const writes = routes.filter((r) => r.method !== "get");
-    assert.equal(
-      writes.length,
-      1,
-      `${ROUTE}:${writes[1]?.line ?? 1} has ${writes.length} write routes. Rule: ${GUIDE}, Cross-module behaviour row 4.`
-    );
-    assert.ok(
-      writes[0].method === "post" && writes[0].middleware.includes("analyticsPostLimit"),
-      `${ROUTE}:${writes[0].line} write route has no analyticsPostLimit. Rule: ${GUIDE}, Cross-module behaviour row 4.`
+    assert.deepEqual(
+      writes.map((r) => [r.method, r.pathName, r.middleware.match(/\w+PostLimit/)?.[0], r.middleware.includes("requireAuth")]),
+      [["post", "/", "analyticsPostLimit", false], ["post", "/web-vitals", "vitalsPostLimit", false]],
+      `${ROUTE}:${writes[0]?.line ?? 1} has other write routes or limits. Rule: ${GUIDE}, Cross-module behaviour row 4.`
     );
   });
 
@@ -636,5 +634,21 @@ describe(`${GUIDE} row 14: the privacy notice states the retention period`, () =
       `frontend/about.html:1 does not say that records are deleted after ${days[1]} days. ` +
         `Rule: ${GUIDE}, Cross-module behaviour row 14.`
     );
+  });
+});
+
+// ── Rows 1 and 7: speed values are sent only behind the consent check ─────────
+
+describe(`${GUIDE} rows 1 and 7: main.js checks consent before and at the send`, () => {
+  test("watchWebVitalsIfAllowed() holds both checks and is the only caller", () => {
+    const text = code(MAIN);
+    const body = functionBody(text, "watchWebVitalsIfAllowed");
+    assert.ok(body, `${MAIN} has no watchWebVitalsIfAllowed(). Rule: ${GUIDE}, row 7.`);
+    assert.equal(body.match(/getConsent\(\)/g)?.length, 2, `${MAIN}: consent must be read before watching and before sending. Rule: ${GUIDE}, row 7.`);
+    for (const name of ["watchWebVitals", "recordWebVitals"]) {
+      const calls = text.match(new RegExp(`\\b${name}\\(`, "g")) ?? [];
+      assert.equal(calls.length, 1, `${MAIN} must call ${name}() once, inside watchWebVitalsIfAllowed(). Rule: ${GUIDE}, row 1.`);
+      assert.ok(body.includes(`${name}(`), `${MAIN} calls ${name}() outside the consent check. Rule: ${GUIDE}, row 7.`);
+    }
   });
 });

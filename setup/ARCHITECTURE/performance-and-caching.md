@@ -15,17 +15,21 @@ Pages load fast enough that a visitor sees the content without waiting, and a me
 | `api/scripts/run-lighthouse.js` | `service` | Deploy and server |
 | `api/scripts/performance-budget.json` | `snapshot` | Deploy and server |
 | `PAGES`, `medianIndex` | `export` | Deploy and server |
+| `api/routes/performance.js` | `export` | API wiring |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `https://thejesuswebsite.org` | `service` | Outside (the live site) |
+| `getWebVitals`, `windowStart`, `web_vitals` | `export` | Analytics |
+| `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
+| `Admin`, `AdminLayout`, `AdminAuth` | `global` | Admin shell, Admin API client |
 | `lighthouse`, fetched by `npx` at run time | `service` | Outside (the npm registry) |
 
 ## 4. Cross-module behaviour
 
-Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 3, 5, 7 and 8. Row 4 is owned by `setup/ARCHITECTURE/deployment.md` and is checked there.
+Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 3, 5 and 7 to 9. Row 4 is owned by `setup/ARCHITECTURE/deployment.md` and is checked there.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -37,3 +41,4 @@ Guide tests: `api/tests/guide-performance-and-caching.test.js` covers rows 1 to 
 | 6 | A second Cache Rule in the Cloudflare dashboard, named API public reads - 60s, makes the public read paths under `/api/` eligible for the edge cache and follows the `Cache-Control` header of the reply. So every private or error reply under those paths sends `no-store`, and a public `GET` never varies by cookie. The HTML rule still excludes the whole API | Server core, Deploy and server | An admin reply is stored at the edge and served to a visitor |
 | 7 | The check loads each page over HTTP/2: `CHROME_FLAGS` holds `--disable-quic`. Lighthouse's simulated throttling does not treat HTTP/3 as one shared connection, so over HTTP/3 it overstates LCP | Outside (Lighthouse and Cloudflare) | Pages fail the budget for a delay that the simulation invents, and work goes into the wrong fix |
 | 8 | Each run of `.github/workflows/performance-check.yml` saves its Lighthouse reports as a run artifact, also when the budget fails. Why: the score alone does not say what a page waited for, and a local run does not predict GitHub well | `.github/workflows/performance-check.yml` | A failed run leaves nothing to examine |
+| 9 | The real-visitor report judges LCP and CLS by `api/scripts/performance-budget.json`, the same limits as the Lighthouse check, and INP by `api/scripts/field-budget.json`. `api/routes/performance.js` writes no limit of its own | Analytics | A lab result and a visitor result disagree about what passes |

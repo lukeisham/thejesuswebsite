@@ -595,3 +595,29 @@ describe("route: POST /analytics rate limiting", () => {
     assert.equal(blocked.status, 429);
   });
 });
+
+describe("model: web vitals", () => {
+  beforeEach(() => testDb.exec("DELETE FROM web_vitals; DELETE FROM analytics"));
+  const since = () => analyticsModel.windowStart(30);
+  const vitals = (page, lcp_ms, cls = null) => ({ page, lcp_ms, cls, inp_ms: null });
+
+  test("returns the 75th percentile overall and per page", () => {
+    for (const lcp of [100, 200, 300, 400]) analyticsModel.recordWebVitals(vitals("/a", lcp));
+    analyticsModel.recordWebVitals(vitals("/b", 900, 0.2));
+
+    const { overall, pages } = analyticsModel.getWebVitals(since());
+
+    assert.deepEqual(overall.lcp_ms, { p75: 400, samples: 5 });
+    assert.deepEqual(overall.inp_ms, { p75: null, samples: 0 });
+    assert.deepEqual(pages.map((p) => [p.page, p.loads, p.lcp_ms.p75]), [["/a", 4, 300], ["/b", 1, 900]]);
+    assert.deepEqual(pages[1].cls, { p75: 0.2, samples: 1 });
+  });
+
+  test("pruning removes old speed rows and keeps new ones", () => {
+    analyticsModel.recordWebVitals(vitals("/new", 100));
+    testDb.exec("INSERT INTO web_vitals (page, lcp_ms, recorded_at) VALUES ('/old', 1, datetime('now', '-400 days'))");
+
+    assert.equal(analyticsModel.pruneOlderThan(365), 1);
+    assert.deepEqual(testDb.prepare("SELECT page FROM web_vitals").all(), [{ page: "/new" }]);
+  });
+});

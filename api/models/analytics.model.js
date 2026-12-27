@@ -1,5 +1,6 @@
-// Analytics data access — all SQL for the `analytics` table lives here.
-// Records one row per page view and answers the dashboard's aggregate questions.
+// Analytics data access — all SQL for the `analytics` and `web_vitals` tables
+// lives here. Records page views and speed measurements, and answers the
+// aggregate questions of routes/analytics.js and routes/performance.js.
 // No HTTP concerns in this file: no req, no res, no status codes.
 // Bots are recorded (is_bot = 1) but only getBotStats counts them; every other
 // statistic is human traffic, so the dashboard's visitor numbers exclude crawlers.
@@ -298,6 +299,63 @@ function getBotStats(since) {
   };
 }
 
+// Column names go into SQL text, so they come only from this list (SQL-4).
+const VITALS = ["lcp_ms", "cls", "inp_ms"];
+const VITALS_SINCE = "recorded_at >= datetime(?)";
+
+/**
+ * Store the speed values of one page load. A value the browser could not measure
+ * is null.
+ * @param {{page: string, lcp_ms: number|null, cls: number|null, inp_ms: number|null}} row
+ * @returns {void}
+ */
+function recordWebVitals(row) {
+  db.prepare("INSERT INTO web_vitals (page, lcp_ms, cls, inp_ms) VALUES (@page, @lcp_ms, @cls, @inp_ms)").run(row);
+}
+
+// The 75th percentile is the smallest value that at least 75% of the samples do
+// not exceed. One query covers every group, so no page costs a query (SQL-9).
+function percentiles(column, groupColumn, where, params) {
+  const partition = groupColumn ? `PARTITION BY ${groupColumn}` : "";
+  const key = groupColumn ?? "NULL";
+  return db
+    .prepare(
+      `SELECT page_key, MIN(value) AS p75, MAX(samples) AS samples
+       FROM (
+         SELECT ${key} AS page_key, ${column} AS value,
+                cume_dist() OVER (${partition} ORDER BY ${column}) AS rank,
+                COUNT(*) OVER (${partition}) AS samples
+         FROM web_vitals
+         WHERE ${column} IS NOT NULL AND ${where}
+       )
+       WHERE rank >= 0.75
+       GROUP BY page_key`,
+    )
+    .all(...params);
+}
+
+/**
+ * The 75th percentile of each speed value since a date, over all pages and for
+ * the pages with the most page loads.
+ * @param {string} since - ISO 8601 window start, from windowStart(days).
+ * @param {number} [limit] - Most pages to return.
+ * @returns {{overall: Object, pages: Object[]}} `overall[column]` and `pages[i][column]` are `{p75, samples}`; p75 is null with no sample.
+ */
+function getWebVitals(since, limit = 20) {
+  const pages = db
+    .prepare(`SELECT page, COUNT(*) AS loads FROM web_vitals WHERE ${VITALS_SINCE} GROUP BY page ORDER BY loads DESC, page LIMIT ?`)
+    .all(since, limit);
+  const overall = {};
+  const none = { p75: null, samples: 0 };
+  const pick = (row) => (row ? { p75: row.p75, samples: row.samples } : none);
+  for (const column of VITALS) {
+    overall[column] = pick(percentiles(column, null, VITALS_SINCE, [since])[0]);
+    const byPage = new Map(percentiles(column, "page", VITALS_SINCE, [since]).map((row) => [row.page_key, row]));
+    for (const page of pages) page[column] = pick(byPage.get(page.page));
+  }
+  return { overall, pages };
+}
+
 /**
  * Delete rows visited more than `days` days ago.
  * Called daily by lib/analytics-retention.js; uses idx_analytics_visited_at.
@@ -305,15 +363,18 @@ function getBotStats(since) {
  * @returns {number} rows deleted
  */
 function pruneOlderThan(days) {
-  return db
-    .prepare("DELETE FROM analytics WHERE visited_at < datetime('now', ?)")
-    .run(`-${Number(days)} days`).changes;
+  const age = `-${Number(days)} days`;
+  const views = db.prepare("DELETE FROM analytics WHERE visited_at < datetime('now', ?)").run(age);
+  const vitals = db.prepare("DELETE FROM web_vitals WHERE recorded_at < datetime('now', ?)").run(age);
+  return views.changes + vitals.changes;
 }
 
 module.exports = {
   record,
   windowStart,
   pruneOlderThan,
+  recordWebVitals,
+  getWebVitals,
   getTopPages,
   getSummary,
   getTopReferrers,

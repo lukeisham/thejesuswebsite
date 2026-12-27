@@ -61,6 +61,7 @@ const WRITE_ROUTE = /router\.(post|put|patch|delete)\(\s*(["'`])([^"'`]*)\2([\s\
 // Public writes, keyed `<file> <METHOD> <path>`, each with the reason.
 const PUBLIC_WRITES = {
   "analytics.js POST /": "Public page-view beacon, rate-limited (analytics.md row 4).",
+  "analytics.js POST /web-vitals": "Public speed measurement, rate-limited and bounded (D-293).",
   "auth.js POST /logout": "Ends the caller's own session.",
   "deploy-webhook.js POST /": "Called by GitHub; refuses every request without DEPLOY_WEBHOOK_SECRET.",
   "passkey.js POST /register/options": "Gated by requireSetupToken before any credential exists.",

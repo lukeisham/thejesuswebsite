@@ -90,6 +90,7 @@ app.use("/site-settings", publicReadLimit, require("./routes/site-settings"));
 app.use("/content", require("./routes/content"));
 app.use("/publish", require("./routes/publish"));
 app.use("/analytics", require("./routes/analytics"));
+app.use("/performance", require("./routes/performance"));
 app.use("/auth", require("./routes/auth"));
 app.use("/passkey", require("./routes/passkey"));
 app.use("/editors", require("./routes/editors"));

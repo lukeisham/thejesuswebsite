@@ -95,7 +95,7 @@ describe("AdminLayout.injectSidebar", () => {
   const SECTIONS = [
     "evidence", "collections", "resources", "pictures", "wikipedia", "essays", "debate",
     "historiography", "blog", "identifiers", "news", "settings",
-    "dashboard", "analytics", "popular-challenges", "academic-challenges",
+    "dashboard", "analytics", "performance", "popular-challenges", "academic-challenges",
   ];
 
   SECTIONS.forEach(function (section) {

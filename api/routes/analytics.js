@@ -1,6 +1,7 @@
-// Analytics HTTP routes. The POST endpoint is public (the site records its own
-// page views); the dashboard reads are admin-only. All SQL lives in the model.
-// The one writer is recordPageView() in frontend/assets/js/api.js. The reader is
+// Analytics HTTP routes. The two POST endpoints are public (the site records its
+// own page views and speed values); the dashboard reads are admin-only. All SQL lives in the model.
+// The writers are recordPageView() and recordWebVitals() in
+// frontend/assets/js/api.js. routes/performance.js reads the speed values. The reader is
 // admin/assets/js/analytics.js, which renders the response keys by name.
 // Guide: setup/ARCHITECTURE/analytics.md.
 
@@ -16,6 +17,12 @@ const { sendError, sendValidationError } = require("../lib/error-handler");
 const router = express.Router();
 
 const analyticsPostLimit = rateLimit({ maxAttempts: 30, windowMs: 60_000 });
+
+const vitalsPostLimit = rateLimit({ maxAttempts: 30, windowMs: 60_000 });
+
+// The most a real page can report. Without a ceiling one forged row could be any
+// size. CLS has no unit; the times are milliseconds.
+const VITAL_MAXIMUMS = { lcp_ms: 600_000, cls: 100, inp_ms: 600_000 };
 
 // recordPageView() in frontend/assets/js/api.js cuts page and referrer to the
 // same numbers. It never reads the reply, so a longer value loses the view.
@@ -126,6 +133,39 @@ router.post("/", analyticsPostLimit, (req, res) => {
     res.status(204).end();
   } catch (error) {
     console.error("POST /analytics failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// Public without requireAuth: a visitor has no sign-in. It has its own limit, so
+// it cannot use up the page-view limit.
+router.post("/web-vitals", vitalsPostLimit, (req, res) => {
+  try {
+    const { page } = req.body ?? {};
+    if (!page || typeof page !== "string") {
+      return sendError(res, ERRORS.MISSING_BODY_FIELD, { field: "page" });
+    }
+    if (page.length > MAX_FIELD_LENGTHS.page) {
+      return sendError(res, ERRORS.INPUT_EXCEEDS_MAX_LENGTH, { field: "page" });
+    }
+
+    const row = { page };
+    for (const [field, maximum] of Object.entries(VITAL_MAXIMUMS)) {
+      const value = req.body[field] ?? null;
+      if (value !== null && !(Number.isFinite(value) && value >= 0 && value <= maximum)) {
+        return sendValidationError(res, field, ERRORS.INVALID_BODY_FIELD);
+      }
+      row[field] = value;
+    }
+    if (Object.keys(VITAL_MAXIMUMS).every((field) => row[field] === null)) {
+      return sendValidationError(res, "lcp_ms", ERRORS.INVALID_BODY_FIELD);
+    }
+
+    // A crawler's timings are not a visitor's experience.
+    if (!uaParser.isBot(req.get("user-agent") || null)) analyticsModel.recordWebVitals(row);
+    res.status(204).end();
+  } catch (error) {
+    console.error("POST /analytics/web-vitals failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });

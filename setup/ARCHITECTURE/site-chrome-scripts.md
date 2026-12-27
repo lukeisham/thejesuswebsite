@@ -7,6 +7,7 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `DOMContentLoaded` event | `snapshot` | Browser |
+| Paint, layout-shift and input timings from `PerformanceObserver` | `snapshot` | Browser |
 | `popstate` event (back and forward buttons) | `user action` | Browser |
 | Clicks on links | `user action` | Visitor |
 | The address of the page before, in `document.referrer` | `snapshot` | Browser |
@@ -28,7 +29,7 @@ Scripts that every public page loads once: sidebar and menu wiring, the footer, 
 | :-- | :-- | :-- |
 | `initSidebar`, `initHamburger` | `export` | Public routing |
 | `initLazyLoad`, `showToast`, `resetAiDeclarationOnReload` | `export` | Public DOM helpers |
-| `recordPageView`, `getSiteSettings`, `get`, `set` | `export` | Public data access |
+| `recordPageView`, `recordWebVitals`, `getSiteSettings`, `get`, `set` | `export` | Public data access |
 | `initEsvLinkGuard`, `initEsvVerseTooltip` | `export` | ESV verses |
 
 ## 4. Cross-module behaviour

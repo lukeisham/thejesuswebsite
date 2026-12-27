@@ -30,7 +30,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `getArbor` | `export` | Arbor |
 | `getEsvPassage` | `export` | ESV verses |
 | `probeEsvOrigin` | `export` | ESV verses |
-| `getSiteSettings`, `recordPageView` | `export` | Site chrome scripts |
+| `getSiteSettings`, `recordPageView`, `recordWebVitals` | `export` | Site chrome scripts |
 | `getAboutDates` | `export` | About and resources pages |
 | `readEmbeddedData` | `export` | Arbor, Evidence and challenge pages, Maps, Timeline |
 | `revalidateInBackground` | `export` | Arbor, Maps, Timeline |
@@ -55,7 +55,7 @@ The one client for public data: API reads, the page-view record, site settings, 
 | `GET /arbor` | `route` | Arbor |
 | `GET /search` | `route` | Search |
 | `GET /esv/passage` | `route` | ESV verses |
-| `POST /analytics` | `route` | Analytics |
+| `POST /analytics`, `POST /analytics/web-vitals` | `route` | Analytics |
 | `GET /site-settings` | `route` | Site settings |
 | `GET /wikipedia` | `route` | Wikipedia list |
 

@@ -615,3 +615,30 @@ describe("analytics ?since= input guard", () => {
     });
   }
 });
+
+describe("POST /analytics/web-vitals", () => {
+  const post = (body, headers) => request(createApp(), { method: "POST", path: "/analytics/web-vitals", body, headers });
+  const rows = () => testDb.prepare("SELECT page, lcp_ms, cls, inp_ms FROM web_vitals").all();
+
+  test("stores a valid measurement with no session cookie", async () => {
+    testDb.exec("DELETE FROM web_vitals");
+    const result = await post({ page: "/a", lcp_ms: 1200, cls: 0.05, inp_ms: null });
+    assert.equal(result.status, 204);
+    assert.deepEqual(rows(), [{ page: "/a", lcp_ms: 1200, cls: 0.05, inp_ms: null }]);
+  });
+
+  test("refuses a value out of range, of the wrong type, or all missing", async () => {
+    testDb.exec("DELETE FROM web_vitals");
+    for (const body of [{ page: "/a", lcp_ms: -1 }, { page: "/a", cls: "0.1" }, { page: "/a", inp_ms: 600001 }, { page: "/a" }, { lcp_ms: 1 }]) {
+      assert.equal((await post(body)).status, 400, JSON.stringify(body));
+    }
+    assert.deepEqual(rows(), []);
+  });
+
+  test("does not store a bot's measurement", async () => {
+    testDb.exec("DELETE FROM web_vitals");
+    const result = await post({ page: "/a", lcp_ms: 1 }, { "User-Agent": "Googlebot/2.1" });
+    assert.equal(result.status, 204);
+    assert.deepEqual(rows(), []);
+  });
+});

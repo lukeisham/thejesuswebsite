@@ -35,6 +35,7 @@ var NAV_ITEMS = [
   { key: "timeline", icon: "⏳", label: "Timeline Editor", path: "diagrams/timeline.html" },
   { key: "mmdd", icon: "🧭", label: "MMDD Editor", path: "diagrams/mmdd.html" },
   { key: "analytics", icon: "📈", label: "Analytics", path: "analytics.html" },
+  { key: "performance", icon: "⚡", label: "Performance", path: "performance.html" },
   { key: "settings", icon: "⚙️", label: "Settings", path: "settings/index.html" },
 ];
 

@@ -1,6 +1,6 @@
-// Daily retention for the analytics table: the admin dashboard (routes/analytics.js
-// -> models/analytics.model.js) only reads recent history, so older rows are deleted
-// to keep the table, and its indexes, bounded.
+// Daily retention for the analytics and web_vitals tables: the admin reads
+// (routes/analytics.js, routes/performance.js -> models/analytics.model.js) use
+// only recent history, so older rows are deleted to keep the tables bounded.
 // Started once from server.js after the server listens. Pattern follows the
 // in-process session sweep in middleware/auth.js (no cron, no extra process).
 

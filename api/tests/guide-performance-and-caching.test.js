@@ -160,3 +160,16 @@ describe(`${GUIDE} row 8: the check keeps its reports`, () => {
     );
   });
 });
+
+// ── Row 9: the field report takes its limits from the budget files ────────────
+
+describe(`${GUIDE} row 9: routes/performance.js holds no limit of its own`, () => {
+  const ROUTE = "api/routes/performance.js";
+
+  test(`reads ${BUDGET} and writes no limit number`, () => {
+    const text = read(ROUTE);
+    assert.ok(text.includes("performance-budget.json"), `${ROUTE}:1 does not read ${BUDGET}. Rule: ${GUIDE}, row 9.`);
+    const hit = /limit:\s*[\d.]/.exec(text);
+    assert.equal(hit, null, `${ROUTE} writes a limit number. Take it from a budget file. Rule: ${GUIDE}, row 9.`);
+  });
+});
