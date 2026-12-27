@@ -14,7 +14,8 @@
 // api/models/resource.model.js derives (DERIVED_LIST_KEYS): manuscripts, places,
 // sites, sources, the two witness lists, apologetics and world events. No record
 // is added to those by hand.
-const LIST_LABELS = {
+// admin-evidence-bulk.js offers the same lists.
+export const LIST_LABELS = {
   "sermons-and-sayings": "Sermons & Sayings",
   "parables": "Parables",
   "objects": "Objects",

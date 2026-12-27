@@ -424,6 +424,7 @@
         "admin/assets/css/admin-components/evidence-editor.css",
         "admin/assets/css/admin-components/evidence-editor-relations.css",
         "admin/assets/css/evidence-bulk.css",
+        "admin/assets/js/admin-evidence-bulk.js",
         "admin/assets/css/evidence.css",
         "frontend/assets/css/pages/evidence.css",
         "frontend/assets/css/pages/evidence/evidence-list.css",

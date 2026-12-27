@@ -44,6 +44,8 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Resource records |
 | `PEOPLE_GROUPS` | `export` | Resource records |
 | `resource-lists-field` | `element` | Resource records |
+| `LIST_LABELS` | `export` | Resource records |
+| `AdminHttp` | `global` | Admin API client |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
@@ -58,7 +60,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11, 12 and 14 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 16 is covered by `api/tests/guide-evidence-records.test.js`, row 17 by the admin tests of the two fields and the scaffold. Row 15 is covered by `api/tests/evidence-route.test.js`, `page-sync.test.js` and `record-saves.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11, 12 and 14 by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 18 is covered by `admin/tests/admin-evidence-bulk.test.js`. Row 16 is covered by `api/tests/guide-evidence-records.test.js`, row 17 by the admin tests of the two fields and the scaffold. Row 15 is covered by `api/tests/evidence-route.test.js`, `page-sync.test.js` and `record-saves.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -79,3 +81,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11
 | 15 | `POST /evidence/batch` saves every change or none, at most 100 records. `dry_run` makes the same writes and rolls them back. It takes the field rules of `api/lib/evidence-update-checks.js`, as a single save does, and answers the saved ids in `saved` | Publishing (`api/services/page-sync.js`), Save records, Server core | A batch is half saved, a preview changes data, or a changed record keeps its old page |
 | 16 | Each evidence editor keeps its gospel category select control, hidden. `evidence-category-field` sets it and fires its `change` event, which the event group, Trinity and map pin fields follow | Admin editor parts, Resource records | A category choice saves, but the fields for it do not show |
 | 17 | "Save all" saves the record, then the map pin and the MMDD card if `dirty` is true. Each `save()` answers false when it fails, and a record with a failed part is not published | Maps, MMDD, Admin editor parts | A typed pin or position is lost with a "Saved" message |
+| 18 | The bulk screen saves record fields only after a preview, through `POST /evidence/batch`. Pin changes are outside that transaction and are saved one by one. "Export selected (JSON)" downloads `evidence-changes.json` | Maps | A change reaches the live site unchecked, or a half-saved import looks complete |

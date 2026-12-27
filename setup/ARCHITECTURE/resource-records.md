@@ -36,6 +36,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Evidence records |
 | `PEOPLE_GROUPS` | `export` | Evidence records |
 | `resource-lists-field` | `element` | Evidence records |
+| `LIST_LABELS` | `export` | Evidence records |
 | `resources` | `table` | Content index, Search, Save records |
 | `identifiers` | `table` | Database access, Debate and historiography records, Document records, Save records |
 | `identifier_links` | `table` | Database access |

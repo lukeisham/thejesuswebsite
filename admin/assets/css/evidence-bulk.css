@@ -17,13 +17,41 @@
 }
 
 .admin-check-cell {
-    width: 40px;
+    width: var(--admin-control-height);
     text-align: center;
 }
 
 .admin-check-cell input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
+    width: var(--admin-checkbox-size);
+    height: var(--admin-checkbox-size);
     accent-color: var(--admin-accent);
     cursor: pointer;
+}
+
+.evidence-bulk__select {
+    width: auto;
+}
+
+.evidence-bulk__status {
+    margin-bottom: var(--space-md);
+    color: var(--admin-text-secondary);
+    font-size: var(--admin-text-caption);
+}
+
+.evidence-bulk__review {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md);
+    overflow-x: auto;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-accent);
+    border-radius: var(--admin-radius);
+}
+
+.evidence-bulk__review-title {
+    margin-bottom: var(--space-sm);
+    font-size: var(--admin-text-caption);
+}
+
+.evidence-bulk__review .admin-bulk-actions {
+    margin: var(--space-md) 0 0;
 }
