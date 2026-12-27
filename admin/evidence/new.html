@@ -23,6 +23,7 @@
         <script defer src="../assets/js/admin-timeline-taxonomy.js"></script>
         <script defer src="../assets/js/admin-picture-library.js"></script>
         <script defer src="../assets/js/admin-image-picker.js"></script>
+        <script defer src="../assets/js/admin-footnotes-panel.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
@@ -560,6 +561,11 @@
                 function bodyValue() {
                     return bodyIsEmpty() ? undefined : JSON.stringify(bodyDocument());
                 }
+
+                // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
+                AdminFootnotesPanel.mountCard(document.querySelector(".admin-form-grid__sidebar"), [], {
+                    editor: function () { return bodyEditor; },
+                });
 
                 const submitStatus = document.getElementById("submit-status");
                 const titleError = document.getElementById("title-error");

@@ -1,4 +1,5 @@
-// Footnotes panel for the essay, response and historiography editors.
+// Footnotes panel for the body editors: essay, response, historiography, blog
+// and evidence pages.
 // Shaped like admin-mla-sources.js (SR-8): a window.Admin* namespace, DOM built
 // with element factories (JS-6), one delegated click listener on the list.
 //
@@ -6,9 +7,11 @@
 // the panel lists them in document order (that order is the public
 // numbering, so it updates itself when notes move), inserts at the cursor,
 // and edits or removes through the editor handle. Without an editor handle
-// it keeps the older list behaviour for pages not yet on the editor, where
-// a body marker [fn:N] points to the footnote at list position N and the
-// editors send getFootnotes() as the `footnotes` key of the save payload.
+// it shows a plain list, where
+// a body marker [fn:N] points to the footnote at list position N.
+// The essay, response and historiography edit pages also send getFootnotes()
+// as the `footnotes` key of the save payload, which the API stores in its
+// footnote tables. Blog and evidence records have no such table.
 // MAX_COUNT and MAX_LENGTH must equal FOOTNOTE_MAX_COUNT and
 // FOOTNOTE_MAX_LENGTH in api/lib/journal-field-validation.js;
 // api/tests/guide-essay-records.test.js checks this.
@@ -338,7 +341,7 @@ function mountEditorPanel(container, editorHandle) {
 
 /**
  * Mount the panel inside a titled sidebar card, like AdminEditorUtils.mountMlaPanel
- * does for the bibliography. Used by the three journal editors.
+ * does for the bibliography.
  *
  * @param {Element} sidebarEl - The editor sidebar to append the card to.
  * @param {Array<{content: string}>} [footnotes] - Saved footnotes, in list order.

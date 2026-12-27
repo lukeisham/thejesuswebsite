@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 13).
+// Guide test for setup/ARCHITECTURE/admin-editor-parts.md ("Cross-module behaviour", rows 1 to 14).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when a copy in the admin drifts from the file it mirrors. Each check is a pure
@@ -241,6 +241,16 @@ function helpGatedByFeature(helpText) {
   return helpText.includes("featureEnabled(features, entry.feature)") &&
     ["bold", "heading", "table", "picture", "pullQuote", "cite", "footnote"]
       .every((f) => helpText.includes(`feature: "${f}"`));
+}
+
+// Row 14: the editor pages of the four record types that take footnotes.
+const FOOTNOTE_PAGES = ["essays", "debate", "blog", "evidence"].flatMap((dir) =>
+  [`admin/${dir}/new.html`, `admin/${dir}/edit-[id].html`]);
+
+/** Row 14: the page loads the Footnotes card and mounts it on its body editor. */
+function mountsFootnoteCard(pageText) {
+  return pageText.includes("assets/js/admin-footnotes-panel.js") &&
+    /AdminFootnotesPanel\.mountCard\([\s\S]{0,160}?editor: function \(\) \{ return bodyEditor; \}/.test(pageText);
 }
 
 /** Row 7: spellcheck and lang reach the editable surface in the wrapper. */
@@ -569,5 +579,18 @@ describe(`${GUIDE} row 13: browser spelling check`, () => {
     assert.equal(why("admin/a.js", 'require("nspell")'), 1);
     assert.equal(why("admin/a.html", '<html lang="en-AU"><input id="x-title" spellcheck="true">'), 0);
     assert.ok(!headingsChecked('id: "historiography-headings",\nlabel: "Headings",'));
+  });
+});
+
+describe(`${GUIDE} row 14: every footnote editor page has the Footnotes card`, () => {
+  for (const page of FOOTNOTE_PAGES) {
+    test(`${page} mounts the card`, () => {
+      assert.ok(mountsFootnoteCard(read(page)), `Row 14 of ${GUIDE}: ${page} must load admin-footnotes-panel.js and mount AdminFootnotesPanel.mountCard on bodyEditor.`);
+    });
+  }
+
+  test("the scan can fail", () => {
+    const broken = read(FOOTNOTE_PAGES[0]).replace("AdminFootnotesPanel.mountCard", "removed");
+    assert.equal(mountsFootnoteCard(broken), false);
   });
 });

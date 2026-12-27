@@ -22,6 +22,7 @@
         <script defer src="../assets/js/admin-editor-utils.js"></script>
         <script defer src="../assets/js/admin-picture-library.js"></script>
         <script defer src="../assets/js/admin-image-picker.js"></script>
+        <script defer src="../assets/js/admin-footnotes-panel.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
@@ -338,6 +339,11 @@
                 );
 
                 AdminInsertImage.wireRichText("#insert-image-btn", function () { return bodyEditor; });
+
+                // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
+                AdminFootnotesPanel.mountCard(sidebarEl, [], {
+                    editor: function () { return bodyEditor; },
+                });
 
                 // Images panel — mounted after the insert flow so inserts
                 // and the panel share the body field

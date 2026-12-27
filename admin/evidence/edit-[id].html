@@ -27,6 +27,7 @@
         <script defer src="../assets/js/admin-timeline-taxonomy.js"></script>
         <script defer src="../assets/js/admin-picture-library.js"></script>
         <script defer src="../assets/js/admin-image-picker.js"></script>
+        <script defer src="../assets/js/admin-footnotes-panel.js"></script>
         <script defer src="../assets/js/admin-figure-captions.js"></script>
         <script defer src="../assets/js/admin-insert-image.js"></script>
         <script defer src="../assets/js/admin-mla-sources.js"></script>
@@ -306,6 +307,11 @@
                             data.mla_sources,
                             { sourcesPanel: AdminMlaSources, editor: function () { return bodyEditor; } },
                         );
+
+                        // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
+                        AdminFootnotesPanel.mountCard(rightCol, [], {
+                            editor: function () { return bodyEditor; },
+                        });
 
                         var mapCard = document.createElement("div");
                         mapCard.className = "admin-form-card";

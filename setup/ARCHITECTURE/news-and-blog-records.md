@@ -35,7 +35,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `isIdArray`, `refuseStateChange`, `isAllowedUrl` | `export` | Server core |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminAuth` | `global` | Admin API client |
-| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminRichTextEditor` | `global` | Admin editor parts |
+| `AdminEditorUtils`, `AdminEditorScaffold`, `AdminFormBuilder`, `AdminShortcodeHelp`, `AdminFootnotesPanel`, `AdminRichTextEditor` | `global` | Admin editor parts |
 | `applyRichTextFields`, `validateBodyField`, `isAiUses`, `DEFAULT_AI_USES` | `export` | Essay records |
 | `AdminImagePicker`, `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
 | `showToast` | `global` | Admin components |
