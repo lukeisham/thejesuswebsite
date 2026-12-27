@@ -40,7 +40,7 @@ export class MmddField extends HTMLElement {
   #evidenceId = null;
   #rows = { nodes: [], parents: [], children: [] };
   #lists = {};
-  #suggestions = null;
+  #subfields = [];
   #saveButton = null;
   #dirty = false;
 
@@ -66,9 +66,6 @@ export class MmddField extends HTMLElement {
       return;
     }
 
-    this.#suggestions = element("datalist");
-    this.#suggestions.id = "mmdd-subfields";
-    card.append(this.#suggestions);
     this.#section(card, "nodes", "Positions: subfield, then x, y, z", "Add position");
     this.#section(card, "parents", "Parents", "Add parent");
     this.#section(card, "children", "Children", "Add child");
@@ -119,8 +116,14 @@ export class MmddField extends HTMLElement {
   }
 
   #nodeInputs(node) {
-    const subfield = input("Subfield", node.subfield, "text");
-    subfield.setAttribute("list", "mmdd-subfields");
+    const subfield = element("select", "admin-select admin-mmdd-row__subfield");
+    subfield.setAttribute("aria-label", "Subfield");
+    for (const key of ["", ...this.#subfields]) {
+      const option = element("option", "", key || "Choose a subfield (add one on the MMDD page)");
+      option.value = key;
+      subfield.append(option);
+    }
+    subfield.value = node.subfield ?? "";
     const coordinates = COORDINATES.map((axis) => [axis, input(axis, node[axis], "number")]);
     return { subfield, ...Object.fromEntries(coordinates) };
   }
@@ -139,18 +142,12 @@ export class MmddField extends HTMLElement {
   }
 
   #fill(data) {
+    this.#subfields = data.subfields;
     for (const key of Object.keys(this.#rows)) {
       this.#rows[key] = [];
       this.#lists[key].replaceChildren();
       for (const value of data[key]) this.#addRow(key, value);
     }
-    this.#suggestions.replaceChildren(
-      ...data.subfields.map((subfield) => {
-        const option = element("option");
-        option.value = subfield;
-        return option;
-      }),
-    );
     this.#dirty = false;
   }
 
@@ -163,7 +160,7 @@ export class MmddField extends HTMLElement {
       }));
     return {
       nodes: this.#rows.nodes.map(({ fields }) => ({
-        subfield: fields.subfield.value.trim(),
+        subfield: fields.subfield.value,
         ...Object.fromEntries(COORDINATES.map((axis) => [axis, wholeNumber(fields[axis])])),
       })),
       parents: links("parents"),

@@ -387,6 +387,9 @@
         "api/routes/mmdd.js",
         "api/models/mmdd.model.js",
         "admin/assets/js/admin-mmdd-field.js",
+        "admin/assets/js/admin-mmdd-data.js",
+        "admin/assets/js/admin-mmdd-page.js",
+        "admin/diagrams/mmdd.html",
         "admin/assets/css/admin-components/mmdd-field.css"
       ]
     },

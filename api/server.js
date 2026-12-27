@@ -66,6 +66,7 @@ app.use("/historiography", publicReadLimit, require("./routes/historiography"));
 app.use("/responses", publicReadLimit, require("./routes/responses"));
 app.use("/wikipedia", publicReadLimit, require("./routes/wikipedia"));
 app.use("/maps", publicReadLimit, require("./routes/maps"));
+app.use("/mmdd", publicReadLimit, require("./routes/mmdd"));
 app.use("/map-labels", publicReadLimit, require("./routes/map-labels"));
 app.use("/blog-posts", publicReadLimit, require("./routes/blog-posts"));
 app.use("/news-articles", publicReadLimit, require("./routes/news-articles"));
@@ -94,8 +95,6 @@ app.use("/passkey", require("./routes/passkey"));
 app.use("/editors", require("./routes/editors"));
 app.use("/agent-network", require("./routes/agent-network"));
 app.use("/record-saves", require("./routes/record-saves"));
-// Every route in it needs a session: the public site has no MMDD data.
-app.use("/mmdd", require("./routes/mmdd"));
 app.use(
   "/deploy-webhook",
   rateLimit({ maxAttempts: 5, windowMs: 60_000 }),

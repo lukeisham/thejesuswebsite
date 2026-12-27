@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    MMDD field (CSS-1)
-   The rows that admin-mmdd-field.js draws on the evidence edit page.
+   The rows of admin-mmdd-field.js and admin-mmdd-page.js.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .admin-mmdd-row {
@@ -16,8 +16,8 @@
         padding-inline: var(--space-sm);
     }
 
-    /* The subfield key takes its own line, so that x, y and z stay readable. */
-    & [list] {
+    /* The subfield takes its own line, so that x, y and z stay readable. */
+    & .admin-mmdd-row__subfield {
         flex-basis: 100%;
     }
 }

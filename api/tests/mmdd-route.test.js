@@ -1,5 +1,5 @@
-// MMDD route tests: the sign-in gate, the save rules, and that no public
-// response carries an MMDD value.
+// MMDD route tests: the sign-in gate, the save rules, the public feed, and that
+// no other public response carries an MMDD value.
 
 const { test, describe, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -46,14 +46,26 @@ describe("/mmdd", () => {
   beforeEach(() => {
     clearAuthSessions();
     cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
-    testDb.exec("DELETE FROM evidence");
+    testDb.exec("DELETE FROM evidence; DELETE FROM mmdd_subfields");
+    const addSubfield = testDb.prepare("INSERT INTO mmdd_subfields (key, title) VALUES (?, ?)");
+    for (const key of ["miracles", "people", "zz-secret-subfield"]) addSubfield.run(key, key);
     const add = testDb.prepare("INSERT INTO evidence (id, title, slug, published_draft) VALUES (?, ?, ?, 1)");
     for (const id of [1, 2, 3]) add.run(id, `Record ${id}`, `record-${id}`);
   });
 
-  test("both routes refuse a request with no session", async () => {
-    assert.equal((await request("GET", "/mmdd/admin/1")).status, 401);
-    assert.equal((await request("PUT", "/mmdd/1", { body: body() })).status, 401);
+  test("every admin and write route refuses a request with no session", async () => {
+    for (const [method, url] of [
+      ["GET", "/mmdd/admin/1"],
+      ["GET", "/mmdd/admin/subfields"],
+      ["GET", "/mmdd/admin/diagram/miracles"],
+      ["PUT", "/mmdd/1"],
+      ["PUT", "/mmdd/nodes/1"],
+      ["PUT", "/mmdd/subfields/new"],
+      ["DELETE", "/mmdd/subfields/people"],
+    ]) {
+      const response = await request(method, url, method === "PUT" ? { body: body() } : {});
+      assert.equal(response.status, 401, `${method} ${url}`);
+    }
   });
 
   test("a signed-in admin saves positions in two subfields, a parent and a child", async () => {
@@ -66,7 +78,7 @@ describe("/mmdd", () => {
     assert.equal(data.nodes.length, 2);
     assert.deepEqual(data.parents, [{ evidence_id: 1, relationship_type: "supports", title: "Record 1" }]);
     assert.deepEqual(data.children, [{ evidence_id: 3, relationship_type: "leads_to", title: "Record 3" }]);
-    assert.deepEqual(data.subfields, ["miracles", "people"]);
+    assert.deepEqual(data.subfields, ["miracles", "people", "zz-secret-subfield"]);
     const parent = JSON.parse((await request("GET", "/mmdd/admin/1", { cookie })).text);
     assert.equal(parent.children[0].evidence_id, 2);
   });
@@ -91,6 +103,7 @@ describe("/mmdd", () => {
       { children: [link(1, "root")] },
       { children: [link(1), link(1)] },
       { nodes: undefined },
+      { nodes: [node("not-registered", 0, 0, 0)] },
     ]) {
       const response = await request("PUT", "/mmdd/2", { cookie, body: body(changes) });
       assert.equal(response.status, 400, JSON.stringify(changes));
@@ -105,7 +118,40 @@ describe("/mmdd", () => {
     assert.equal(testDb.prepare("SELECT COUNT(*) FROM mmdd_links").pluck().get(), 0);
   });
 
-  test("no public response carries an MMDD value", async () => {
+  test("an admin adds, places, moves and removes, and a used subfield stays", async () => {
+    const added = await request("PUT", "/mmdd/subfields/parables", { cookie, body: { title: "Parables", x: 100, y: 0, z: -5 } });
+    assert.equal(added.status, 200);
+    assert.equal((await request("PUT", "/mmdd/subfields/bad", { cookie, body: { title: " ", x: 0, y: 0, z: 0 } })).status, 400);
+    assert.equal((await request("PUT", "/mmdd/nodes/1", { cookie, body: node("parables", 1, 1, 1) })).status, 200);
+    assert.equal((await request("PUT", "/mmdd/nodes/1", { cookie, body: node("parables", 2, 1, 1) })).status, 200);
+    assert.equal((await request("PUT", "/mmdd/nodes/2", { cookie, body: node("parables", 2, 1, 1) })).status, 409);
+    const diagram = JSON.parse((await request("GET", "/mmdd/admin/diagram/parables", { cookie })).text);
+    assert.deepEqual(diagram.nodes.map((n) => [n.evidence_id, n.x]), [[1, 2]]);
+    assert.deepEqual(diagram.unplaced.map((n) => n.evidence_id), [2, 3]);
+    assert.equal((await request("DELETE", "/mmdd/subfields/parables", { cookie })).status, 409);
+    assert.equal((await request("DELETE", "/mmdd/subfields/people", { cookie })).status, 204);
+  });
+
+  test("the public feed holds published, placed records and follows links across subfields", async () => {
+    testDb.exec("UPDATE evidence SET published_draft = 0 WHERE id = 3");
+    await request("PUT", "/mmdd/nodes/2", { cookie, body: node("people", 0, 0, 0) });
+    await request("PUT", "/mmdd/1", {
+      cookie,
+      body: body({ nodes: [node("miracles", 0, 0, 0)], children: [link(2), link(3)] }),
+    });
+    await request("PUT", "/mmdd/nodes/3", { cookie, body: node("miracles", 9, 9, 9) });
+    const list = JSON.parse((await request("GET", "/mmdd")).text);
+    assert.deepEqual(list.subfields.map((s) => s.key), ["miracles", "people"]);
+    const response = await request("GET", "/mmdd/miracles");
+    assert.doesNotMatch(response.text, /Record 3/);
+    const diagram = JSON.parse(response.text);
+    assert.deepEqual(diagram.nodes.map((n) => n.evidence_id), [1]);
+    assert.deepEqual(diagram.links.map((l) => [l.source_id, l.target_id]), [[1, 2]]);
+    assert.deepEqual(diagram.elsewhere.map((n) => [n.evidence_id, n.subfield]), [[2, "people"]]);
+    assert.equal((await request("GET", "/mmdd/zz-secret-subfield")).status, 404);
+  });
+
+  test("no other public response carries an MMDD value", async () => {
     await request("PUT", "/mmdd/1", {
       cookie,
       body: body({ nodes: [node("zz-secret-subfield", 0, 0, 0)], children: [link(2, "leads_to")] }),

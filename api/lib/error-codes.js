@@ -645,6 +645,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  MMDD_SUBFIELD_IN_USE: {
+    code: "E-INPUT-071",
+    category: 1,
+    httpStatus: 409,
+    message: "This subfield still holds records. Remove them from it first.",
+    detail: "An MMDD position names the subfield.",
+    severity: "error",
+  },
+
   FIXED_MAP_LABEL_FIELD: {
     code: "E-INPUT-066",
     category: 1,

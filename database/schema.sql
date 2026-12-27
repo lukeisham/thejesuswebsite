@@ -1209,9 +1209,18 @@ END;
 -- MOBILE MULTI DIMENSIONAL DIAGRAM (MMDD)
 -- =====================
 
--- Admin only: api/models/mmdd.model.js alone reads and writes these tables. A
--- record has one position in each subfield that holds it, and a point holds one
--- record within its subfield. A link runs from parent (source) to child (target).
+-- api/models/mmdd.model.js alone reads and writes these tables. A record has one
+-- position in each subfield that holds it, and a point holds one record within
+-- its subfield. A position is local: the subfield's x, y, z places it in the
+-- whole diagram. A link runs from parent (source) to child (target).
+CREATE TABLE IF NOT EXISTS mmdd_subfields (
+    key   TEXT PRIMARY KEY CHECK (key <> '' AND key NOT GLOB '*[^a-z0-9-]*'),
+    title TEXT NOT NULL CHECK (trim(title) <> ''),
+    x     INTEGER NOT NULL DEFAULT 0 CHECK (typeof(x) = 'integer'),
+    y     INTEGER NOT NULL DEFAULT 0 CHECK (typeof(y) = 'integer'),
+    z     INTEGER NOT NULL DEFAULT 0 CHECK (typeof(z) = 'integer')
+);
+
 CREATE TABLE IF NOT EXISTS mmdd_nodes (
     evidence_id INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
     subfield    TEXT NOT NULL CHECK (subfield <> '' AND subfield NOT GLOB '*[^a-z0-9-]*'),

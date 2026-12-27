@@ -1,6 +1,8 @@
 // MMDD HTTP routes, mounted at /mmdd by server.js. All SQL lives in
-// models/mmdd.model.js. admin/assets/js/admin-mmdd-field.js is the caller. Every
-// route needs a session, because MMDD data is never public.
+// models/mmdd.model.js. admin/assets/js/admin-mmdd-field.js and
+// admin-mmdd-data.js call the admin routes. GET / and GET /:subfield are the
+// public feed, which holds published records only; every other route needs a
+// session.
 
 const express = require("express");
 const mmddModel = require("../models/mmdd.model");
@@ -11,7 +13,7 @@ const { parseIdParam } = require("../lib/request-params");
 
 const router = express.Router();
 
-// The subfield CHECK and the relationship_type CHECK of database/schema.sql.
+// The subfield and key CHECKs and the relationship_type CHECK of database/schema.sql.
 // admin-mmdd-field.js offers the same types.
 const SUBFIELD_PATTERN = /^[a-z0-9-]+$/;
 const LINK_TYPES = ["supports", "leads_to", "related"];
@@ -24,6 +26,18 @@ function isNode(node) {
   );
 }
 
+const isPoint = (body) => [body?.x, body?.y, body?.z].every(Number.isSafeInteger);
+
+/** Send the 409 and return true when another record holds the point. */
+function refuseTakenPoint(res, id, node) {
+  const holder = mmddModel.findPointHolder(id, node);
+  if (holder === undefined) return false;
+  sendValidationError(res, "nodes", ERRORS.TAKEN_MMDD_POSITION, {
+    reason: `Record ${holder} is at ${node.x}, ${node.y}, ${node.z} in ${node.subfield}.`,
+  });
+  return true;
+}
+
 /** The reason a body cannot be saved, as [field, reason], or null. */
 function findFault(evidenceId, body) {
   const { nodes, parents, children } = body;
@@ -33,6 +47,8 @@ function findFault(evidenceId, body) {
   if (!nodes.every(isNode)) {
     return ["nodes", "Each position needs a subfield (a-z, 0-9, hyphens) and whole numbers x, y and z."];
   }
+  const unknown = nodes.find((node) => !mmddModel.hasSubfield(node.subfield));
+  if (unknown) return ["nodes", `No subfield has the key ${unknown.subfield}.`];
   if (new Set(nodes.map((node) => node.subfield)).size !== nodes.length) {
     return ["nodes", "A record has one position in each subfield."];
   }
@@ -55,6 +71,41 @@ function findFault(evidenceId, body) {
   return null;
 }
 
+// GET /mmdd — the public list of subfields and their place in the whole.
+router.get("/", (req, res) => {
+  try {
+    res.json({ subfields: mmddModel.listPublishedSubfields() });
+  } catch (error) {
+    console.error("GET /mmdd failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// GET /mmdd/admin/subfields — every subfield. Registered before /admin/:id, or
+// the parameter swallows this path (API-7).
+router.get("/admin/subfields", requireAuth, (req, res) => {
+  try {
+    res.json({ subfields: mmddModel.listSubfields() });
+  } catch (error) {
+    console.error("GET /mmdd/admin/subfields failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// GET /mmdd/admin/diagram/:subfield — one diagram with drafts, and the records
+// that can still be placed in it.
+router.get("/admin/diagram/:subfield", requireAuth, (req, res) => {
+  try {
+    const key = req.params.subfield;
+    const diagram = mmddModel.getDiagram(key, false);
+    if (!diagram) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd subfield", id: key });
+    res.json({ ...diagram, unplaced: mmddModel.listUnplaced(key) });
+  } catch (error) {
+    console.error("GET /mmdd/admin/diagram/:subfield failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
 // GET /mmdd/admin/:id — the positions and links of one evidence record.
 router.get("/admin/:id", requireAuth, (req, res) => {
   try {
@@ -65,6 +116,77 @@ router.get("/admin/:id", requireAuth, (req, res) => {
     res.json(data);
   } catch (error) {
     console.error("GET /mmdd/admin/:id failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// GET /mmdd/:subfield — the public feed of one diagram.
+router.get("/:subfield", (req, res) => {
+  try {
+    const diagram = mmddModel.getDiagram(req.params.subfield, true);
+    if (!diagram) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd subfield", id: req.params.subfield });
+    }
+    res.json(diagram);
+  } catch (error) {
+    console.error("GET /mmdd/:subfield failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// PUT /mmdd/subfields/:key — add a subfield, or change its title and place.
+router.put("/subfields/:key", requireAuth, (req, res) => {
+  try {
+    const { key } = req.params;
+    if (!SUBFIELD_PATTERN.test(key)) {
+      return sendValidationError(res, "key", ERRORS.INVALID_BODY_FIELD, { reason: "Use a-z, 0-9 and hyphens." });
+    }
+    const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+    if (!title) return sendValidationError(res, "title", ERRORS.INVALID_BODY_FIELD, { reason: "A title is required." });
+    if (!isPoint(req.body)) {
+      return sendValidationError(res, "x", ERRORS.INVALID_BODY_FIELD, { reason: "x, y and z are whole numbers." });
+    }
+    const { x, y, z } = req.body;
+    mmddModel.saveSubfield({ key, title, x, y, z });
+    res.json({ subfields: mmddModel.listSubfields() });
+  } catch (error) {
+    console.error("PUT /mmdd/subfields/:key failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// DELETE /mmdd/subfields/:key — only an empty subfield can go.
+router.delete("/subfields/:key", requireAuth, (req, res) => {
+  try {
+    const { key } = req.params;
+    if (mmddModel.subfieldInUse(key)) return sendError(res, ERRORS.MMDD_SUBFIELD_IN_USE, { id: key });
+    if (!mmddModel.removeSubfield(key)) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd subfield", id: key });
+    }
+    res.status(204).end();
+  } catch (error) {
+    console.error("DELETE /mmdd/subfields/:key failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// PUT /mmdd/nodes/:id — place or move one record in one subfield.
+router.put("/nodes/:id", requireAuth, (req, res) => {
+  try {
+    const id = parseIdParam(req, res);
+    if (id === null) return;
+    if (!mmddModel.hasEvidence(id)) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "evidence", id });
+    const node = req.body ?? {};
+    if (!isNode(node) || !mmddModel.hasSubfield(node.subfield)) {
+      return sendValidationError(res, "nodes", ERRORS.INVALID_BODY_FIELD, {
+        reason: "A position needs a known subfield and whole numbers x, y and z.",
+      });
+    }
+    if (refuseTakenPoint(res, id, node)) return;
+    mmddModel.placeNode(id, node);
+    res.json({ evidence_id: id, subfield: node.subfield, x: node.x, y: node.y, z: node.z });
+  } catch (error) {
+    console.error("PUT /mmdd/nodes/:id failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });
@@ -80,14 +202,7 @@ router.put("/:id", requireAuth, (req, res) => {
       const [field, reason] = fault;
       return sendValidationError(res, field, ERRORS.INVALID_BODY_FIELD, { reason });
     }
-    for (const node of req.body.nodes) {
-      const holder = mmddModel.findPointHolder(id, node);
-      if (holder !== undefined) {
-        return sendValidationError(res, "nodes", ERRORS.TAKEN_MMDD_POSITION, {
-          reason: `Record ${holder} is at ${node.x}, ${node.y}, ${node.z} in ${node.subfield}.`,
-        });
-      }
-    }
+    if (req.body.nodes.some((node) => refuseTakenPoint(res, id, node))) return;
     res.json(mmddModel.replace(id, req.body));
   } catch (error) {
     console.error("PUT /mmdd/:id failed:", error);

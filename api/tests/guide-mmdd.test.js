@@ -41,17 +41,15 @@ test("row 1: only the MMDD model names the MMDD tables", () => {
     .flatMap((file) =>
       read(file)
         .split("\n")
-        .flatMap((line, i) => (/\bmmdd_(nodes|links)\b/.test(line) ? [`${file}:${i + 1}`] : [])),
+        .flatMap((line, i) => (/\bmmdd_(nodes|links|subfields)\b/.test(line) ? [`${file}:${i + 1}`] : [])),
     );
   assert.deepEqual(breaks, [], `Row 1: these lines name an MMDD table. See ${GUIDE}.`);
 });
 
-test("row 1: every /mmdd route has requireAuth", () => {
+test("row 1: every /mmdd route but the public feed has requireAuth", () => {
   const routes = read(ROUTE).match(/^router\.\w+\(.*$/gm) ?? [];
-  assert.ok(routes.length > 0, `the scan found no route in ${ROUTE}`);
-  for (const line of routes) {
-    assert.match(line, /requireAuth/, `Row 1: ${ROUTE} has an open route: ${line}. See ${GUIDE}.`);
-  }
+  const open = routes.filter((line) => !line.includes("requireAuth")).map((line) => line.match(/^router\.(\w+\("[^"]*")/)[1]);
+  assert.deepEqual(open, ['get("/"', 'get("/:subfield"'], `Row 1: ${ROUTE} opened or closed a route. See ${GUIDE}.`);
 });
 
 test("row 2: the link types and the subfield characters agree", () => {
@@ -64,4 +62,17 @@ test("row 2: the link types and the subfield characters agree", () => {
     match(SCHEMA, /subfield NOT GLOB '\*\[\^([^\]]*)\]\*'/),
     `Row 2: ${ROUTE} and ${SCHEMA} accept different subfield keys. See ${GUIDE}.`,
   );
+});
+
+test("row 2: a subfield key and a position accept the same characters", () => {
+  assert.equal(
+    match(SCHEMA, /key NOT GLOB '\*\[\^([^\]]*)\]\*'/),
+    match(SCHEMA, /subfield NOT GLOB '\*\[\^([^\]]*)\]\*'/),
+    `Row 2: ${SCHEMA}. See ${GUIDE}.`,
+  );
+});
+
+test("row 5: the editor page reaches the routes through its data module only", () => {
+  const page = "admin/assets/js/admin-mmdd-page.js";
+  assert.doesNotMatch(read(page), /Admin\.api|AdminHttp|fetch\(/, `Row 5: ${page} calls the API itself. See ${GUIDE}.`);
 });
