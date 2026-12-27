@@ -453,7 +453,7 @@ INSERT OR IGNORE INTO maps (map_key, map_name, description, image_path) VALUES
   ('levant',       'The Levant',  'The Levant region during the first century, covering the areas of ancient Israel, Syria, and surrounding territories.', '/assets/images/maps/levant.svg?v=9'),
   ('judea',        'Judea',       'The region of Judea during the time of Jesus, including key locations like Jerusalem, Bethlehem, and Jericho.', '/assets/images/maps/judea.svg?v=8'),
   ('galilee',      'Galilee',     'The region of Galilee, where Jesus spent most of his ministry, including Capernaum, Nazareth, and the Sea of Galilee.', '/assets/images/maps/galilee.svg?v=8'),
-  ('jerusalem',    'Jerusalem',   'A first-century plan of Jerusalem showing the Temple Mount, First and Second Walls, Kidron and Hinnom Valleys, Mount of Olives, and the districts of the Upper City, Lower City, and City of David.', '/assets/images/maps/jerusalem.svg?v=11');
+  ('jerusalem',    'Jerusalem',   'A first-century plan of Jerusalem showing the Temple Mount, First and Second Walls, Kidron and Hinnom Valleys, Mount of Olives, and the districts of the Upper City, Lower City, and City of David.', '/assets/images/maps/jerusalem.svg?v=12');
 
 -- The names the map art writes. They are fixed: the site edits their names and
 -- Pleiades number, and only a migration adds, removes or moves one.
