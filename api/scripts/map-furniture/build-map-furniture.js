@@ -5,8 +5,9 @@
 //
 // The map art in frontend/assets/images/maps/<key>.svg is drawn by hand and
 // never generated (D-128). This script rewrites only the block between the
-// START and END markers at the end of each SVG, so it can run any number of
-// times without touching the art. What the block holds comes from
+// START and END markers at the end of each SVG, and, for a map with `print`
+// in its config, the width and height on its <svg> tag, so it can run any
+// number of times without touching the art. What the block holds comes from
 // map-furniture-config.js; the look comes from furniture-symbols.js; the
 // scale bars come from the bounds in api/lib/map-geo.js through
 // furniture-scale.js. api/tests/guide-maps.test.js (row 8) fails when an SVG
@@ -19,7 +20,7 @@ const fs = require("fs");
 const path = require("path");
 const { MAP_VIEWBOXES } = require("../../lib/map-geo");
 const { MAP_FURNITURE } = require("./map-furniture-config");
-const { scaleBars } = require("./furniture-scale");
+const { scaleBars, printSize, formatRatio } = require("./furniture-scale");
 const { PALETTE, KEY, n, text, textWidth, drawSymbol, drawNorthArrow } = require("./furniture-symbols");
 const { drawGraticule } = require("./furniture-graticule");
 
@@ -132,9 +133,11 @@ function keyRows(mapKey, keyConfig, left, top, innerWidth) {
 /**
  * Scale bars. One bar when the map's scale is the same both ways; otherwise
  * one bar per direction (furniture-scale.js), each named on its left, so a
- * reader measures with the bar for the way they measure.
+ * reader measures with the bar for the way they measure. A map with `print`
+ * in its config states under the bars the ratio it prints at and how long
+ * the bar is on paper, so a reader can check their printer kept the size.
  */
-function scaleSection(mapKey, left, top, innerWidth, box) {
+function scaleSection(mapKey, left, top, innerWidth, box, print) {
   const directionRoom = 24;
   const endLabelRoom = 36;
   const barLeft = left + directionRoom;
@@ -153,6 +156,18 @@ function scaleSection(mapKey, left, top, innerWidth, box) {
     }
     parts.push(text(barLeft + bar.width + 4, y + 5.5, end, { size: KEY.noteSize, fill: PALETTE.rule }));
     y += 12;
+  }
+  if (print) {
+    const metres = scale.unit === "m" ? scale.distance : scale.distance * 1000;
+    const lines = [
+      `On ${print.paper} at actual size: 1:${formatRatio(print.ratio)} · 1 mm = ${print.metresPerMm} m`,
+      `The ${end} bar prints ${Math.round(metres / print.metresPerMm)} mm long.`,
+    ];
+    for (const line of lines) {
+      assertFits(mapKey, line, KEY.noteSize, innerWidth, "scale");
+      y += KEY.noteLineHeight;
+      parts.push(text(left, y - 2, line, { size: KEY.noteSize, italic: true, fill: PALETTE.muted }));
+    }
   }
   return { svg: parts.join("\n"), bottom: y };
 }
@@ -176,7 +191,7 @@ function sourceLines(mapKey, lines, left, top, width) {
 }
 
 /** Lay the key out at the origin, then place it in its corner once its height is known. */
-function keyPanel(mapKey, keyConfig, box) {
+function keyPanel(mapKey, keyConfig, box, print) {
   const { width, height } = box;
   const innerWidth = keyConfig.width - 2 * KEY.pad;
   const left = KEY.pad;
@@ -193,13 +208,13 @@ function keyPanel(mapKey, keyConfig, box) {
   parts.push(rule(left, y, innerWidth));
   if (keyConfig.width >= SIDE_BY_SIDE_WIDTH) {
     const half = (innerWidth - KEY.columnGap) / 2;
-    const scale = scaleSection(mapKey, left, y + 5, half, box);
+    const scale = scaleSection(mapKey, left, y + 5, half, box, print);
     const sources = sourceLines(mapKey, keyConfig.sources, left + half + KEY.columnGap, y + 3, half);
     parts.push(`<line x1="${n(left + half + KEY.columnGap / 2)}" y1="${n(y + 5)}" x2="${n(left + half + KEY.columnGap / 2)}" y2="${n(Math.max(scale.bottom, sources.bottom))}" stroke="${PALETTE.rule}" stroke-width="0.5" stroke-opacity="0.5"/>`);
     parts.push(scale.svg, sources.svg);
     y = Math.max(scale.bottom, sources.bottom + 3);
   } else {
-    const scale = scaleSection(mapKey, left, y + 5, innerWidth, box);
+    const scale = scaleSection(mapKey, left, y + 5, innerWidth, box, print);
     parts.push(scale.svg);
     y = scale.bottom + 5;
     parts.push(rule(left, y, innerWidth));
@@ -237,12 +252,34 @@ function layoutFurniture(mapKey) {
   // the same size on the page as on every other map.
   const scale = config.scale ?? 1;
   const box = { width: viewBox.width / scale, height: viewBox.height / scale };
-  const key = keyPanel(mapKey, config.key, box);
+  const print = config.print ? printSize(mapKey, config.print) : null;
+  const key = keyPanel(mapKey, config.key, box, print);
   const title = cartouche(config, box, key.rect);
   const group = scale === 1 ? `<g id="map-furniture">` : `<g id="map-furniture" transform="scale(${scale})">`;
   // The graticule comes first so the key and title panels cover it.
   const block = [START, group, drawGraticule(mapKey, config.graticule, box), frame(box), key.svg, title.svg, "</g>", END].join("\n");
-  return { block, key: key.rect, cartouche: title.rect };
+  return { block, key: key.rect, cartouche: title.rect, print };
+}
+
+/**
+ * Size the SVG in millimetres, so that opened on its own and printed at
+ * actual size it keeps the ratio its key states. The viewBox stays as it is:
+ * pins are stored as a share of it, and the site's <img> sets its own width
+ * (setup/ARCHITECTURE/maps.md row 5), so only printing sees this size.
+ * @param {string} svgText
+ * @param {{width: number, height: number}} print in mm, from printSize()
+ * @param {string} mapKey for the error message
+ * @returns {string}
+ */
+function setPrintSize(svgText, print, mapKey) {
+  const open = svgText.match(/<svg\b[^>]*>/);
+  if (!open || !/\swidth="[^"]*"/.test(open[0]) || !/\sheight="[^"]*"/.test(open[0])) {
+    throw new Error(`${mapKey}.svg needs width and height on its <svg> tag for the build to set its printed size.`);
+  }
+  const sized = open[0]
+    .replace(/\swidth="[^"]*"/, ` width="${print.width.toFixed(1)}mm"`)
+    .replace(/\sheight="[^"]*"/, ` height="${print.height.toFixed(1)}mm"`);
+  return svgText.replace(open[0], sized);
 }
 
 /**
@@ -276,7 +313,9 @@ function main() {
   for (const mapKey of Object.keys(MAP_FURNITURE)) {
     const file = path.join(MAPS_DIR, `${mapKey}.svg`);
     const before = fs.readFileSync(file, "utf8");
-    const after = replaceFurniture(before, layoutFurniture(mapKey).block, mapKey);
+    const { block, print } = layoutFurniture(mapKey);
+    const furnished = replaceFurniture(before, block, mapKey);
+    const after = print ? setPrintSize(furnished, print, mapKey) : furnished;
     if (after === before) {
       console.log(`${mapKey}.svg: furniture already current`);
       continue;
@@ -286,6 +325,6 @@ function main() {
   }
 }
 
-module.exports = { START, END, MAPS_DIR, layoutFurniture, replaceFurniture, currentFurniture };
+module.exports = { START, END, MAPS_DIR, layoutFurniture, replaceFurniture, currentFurniture, setPrintSize };
 
 if (require.main === module) main();

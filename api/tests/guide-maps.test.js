@@ -130,7 +130,7 @@ const crypto = require("crypto");
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
   galilee: { sha: "0871a47e591f39b6", v: 8 },
-  jerusalem: { sha: "7c647b463fa31071", v: 10 },
+  jerusalem: { sha: "9d17547eb13c5feb", v: 11 },
   judea: { sha: "37e01c105d473b4c", v: 8 },
   levant: { sha: "9d7bcd7737bb5f53", v: 9 },
   "roman-empire": { sha: "25e23d86b93fe41e", v: 7 },
@@ -176,7 +176,7 @@ describe(`${GUIDE} row 4: a changed map SVG has a new ?v= in a migration`, () =>
 describe(`${GUIDE} row 8: each map SVG ends with the furniture block that build-map-furniture.js writes`, () => {
   const { START, END, layoutFurniture, currentFurniture } = require("../scripts/map-furniture/build-map-furniture");
   const { MAP_FURNITURE } = require("../scripts/map-furniture/map-furniture-config");
-  const { scaleBars } = require("../scripts/map-furniture/furniture-scale");
+  const { scaleBars, printSize } = require("../scripts/map-furniture/furniture-scale");
   const { MAP_BBOXES, MAP_VIEWBOXES } = require("../lib/map-geo");
 
   test("MAP_FURNITURE and MAP_VIEWBOXES list the same maps", () => {
@@ -198,6 +198,16 @@ describe(`${GUIDE} row 8: each map SVG ends with the furniture block that build-
         layoutFurniture(key).block,
         `${GUIDE} row 8: the furniture block in ${rel} is not what build-map-furniture.js writes now. Run \`npm run maps:furniture\` in api/ instead of editing the block, then bump ?v= (row 4).`,
       );
+    });
+  }
+
+  for (const [key, config] of Object.entries(MAP_FURNITURE).filter(([, c]) => c.print)) {
+    test(`${key}.svg is sized in mm to print at 1:${config.print.ratio}`, () => {
+      const rel = `frontend/assets/images/maps/${key}.svg`;
+      const open = read(rel).match(/<svg\b[^>]*>/)[0];
+      const { width, height } = printSize(key, config.print);
+      assert.match(open, new RegExp(`\\swidth="${width.toFixed(1)}mm"`), `${GUIDE} row 8: ${rel} must be ${width.toFixed(1)}mm wide to print at its key's ratio. Run \`npm run maps:furniture\` in api/.`);
+      assert.match(open, new RegExp(`\\sheight="${height.toFixed(1)}mm"`), `${GUIDE} row 8: ${rel} must be ${height.toFixed(1)}mm high to print at its key's ratio. Run \`npm run maps:furniture\` in api/.`);
     });
   }
 

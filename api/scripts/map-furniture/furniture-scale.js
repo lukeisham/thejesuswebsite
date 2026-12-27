@@ -14,6 +14,11 @@ const { MAP_BBOXES, MAP_VIEWBOXES } = require("../../lib/map-geo");
 const ONE_BAR_TOLERANCE = 0.03;
 const KM_PER_MILE = 1.609344;
 
+const PAPER_MM = { A4: { width: 210, height: 297 }, A3: { width: 297, height: 420 } };
+// Most printers leave the outer 4 to 6 mm of a sheet blank, so a map must fit
+// inside this margin on every side or the printer shrinks it off its ratio.
+const PRINT_MARGIN_MM = 10;
+
 /** Length in km of one degree of latitude at latitude phi (WGS84). */
 function kmPerDegreeLat(phiDeg) {
   const phi = (phiDeg * Math.PI) / 180;
@@ -83,10 +88,44 @@ function scaleBars(mapKey, maxWidth, box = MAP_VIEWBOXES[mapKey]) {
   return { distance, unit, miles, caption, segments: leading === 2 ? 4 : 5, bars };
 }
 
+/**
+ * The size a map prints at so that 1 mm on paper is `print.ratio` mm on the
+ * ground. build-map-furniture.js writes it as the SVG's width and height in
+ * mm, and the key states the ratio. It uses the same average of the two
+ * directions as the single scale bar, so the ratio and the bar agree.
+ * @param {string} mapKey
+ * @param {{paper: string, ratio: number}} print from map-furniture-config.js
+ * @returns {{width: number, height: number, ratio: number, paper: string, metresPerMm: number}} width and height in mm
+ */
+function printSize(mapKey, print) {
+  const { northSouth, eastWest } = unitsPerKm(mapKey);
+  if (Math.abs(eastWest / northSouth - 1) > ONE_BAR_TOLERANCE) {
+    throw new Error(`Map "${mapKey}" measures differently north–south and east–west, so no one printed ratio holds on it.`);
+  }
+  const paper = PAPER_MM[print.paper];
+  if (!paper) throw new Error(`Map "${mapKey}": no paper size "${print.paper}". Use one of ${Object.keys(PAPER_MM).join(", ")}.`);
+  const mmPerUnit = 1e6 / (((northSouth + eastWest) / 2) * print.ratio);
+  const { width: units, height: unitsHigh } = MAP_VIEWBOXES[mapKey];
+  const width = units * mmPerUnit;
+  const height = unitsHigh * mmPerUnit;
+  const roomShort = paper.width - 2 * PRINT_MARGIN_MM;
+  const roomLong = paper.height - 2 * PRINT_MARGIN_MM;
+  const fits = Math.max(width, height) <= roomLong && Math.min(width, height) <= roomShort;
+  if (!fits) {
+    throw new Error(`Map "${mapKey}" prints ${width.toFixed(0)} × ${height.toFixed(0)} mm at 1:${print.ratio}, larger than ${print.paper} inside ${PRINT_MARGIN_MM} mm margins. Choose a larger ratio or paper.`);
+  }
+  return { width, height, ratio: print.ratio, paper: print.paper, metresPerMm: print.ratio / 1000 };
+}
+
+/** 12500 as "12,500", the way a map writes a ratio. */
+function formatRatio(ratio) {
+  return String(ratio).replace(/\B(?=(\d{3})+$)/g, ",");
+}
+
 function formatMiles(miles) {
   if (miles >= 10) return `${Math.round(miles)} mi`;
   if (miles >= 1) return `${Number(miles.toFixed(1))} mi`;
   return `${Number(miles.toFixed(2))} mi`;
 }
 
-module.exports = { scaleBars, unitsPerKm, kmPerDegreeLat, kmPerDegreeLon, ONE_BAR_TOLERANCE };
+module.exports = { scaleBars, unitsPerKm, printSize, formatRatio, kmPerDegreeLat, kmPerDegreeLon, ONE_BAR_TOLERANCE };

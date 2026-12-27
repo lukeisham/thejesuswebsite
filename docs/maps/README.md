@@ -9,9 +9,9 @@ map keeps the same frame, grid, key, compass, scale and title.
 | :-- | :-- |
 | `frontend/assets/images/maps/<key>.svg` | One map: hand-drawn art, then the furniture block |
 | `api/lib/map-geo.js` | `MAP_BBOXES` (the bounds each map is drawn to) and `MAP_VIEWBOXES` (its size) |
-| `api/scripts/map-furniture/map-furniture-config.js` | What each map's furniture says: title, grid spacing, key rows, key corner, sources, and `scale` for a map drawn larger than the others |
+| `api/scripts/map-furniture/map-furniture-config.js` | What each map's furniture says: title, grid spacing, key rows, key corner, sources, `scale` for a map drawn larger than the others, and `print` for a map printed to scale |
 | `api/scripts/map-furniture/furniture-symbols.js` | How the furniture looks: palette, lettering, key symbol drawers, north arrow |
-| `api/scripts/map-furniture/furniture-scale.js` | Scale-bar maths, from the bounds in `map-geo.js` |
+| `api/scripts/map-furniture/furniture-scale.js` | Scale-bar maths, from the bounds in `map-geo.js`, and the printed size of a map with `print` |
 | `api/scripts/map-furniture/furniture-graticule.js` | Latitude and longitude lines, from the bounds in `map-geo.js` |
 | `api/scripts/map-furniture/build-map-furniture.js` | Writes the furniture block into every map SVG |
 | `api/scripts/map-places/map-places.js` | The latitude, longitude, source and Pleiades page of every place the art marks and names |
@@ -30,7 +30,7 @@ Every map SVG has these parts, in this order.
 
 | # | Part | Written by |
 | :-- | :-- | :-- |
-| 1 | `<svg>` with `viewBox="0 0 W H"` from `MAP_VIEWBOXES` | Hand; never changes without `MAP_VIEWBOXES` |
+| 1 | `<svg>` with `viewBox="0 0 W H"` from `MAP_VIEWBOXES`, and `width` and `height` | Hand; never changes without `MAP_VIEWBOXES`. For a map with `print`, the build writes `width` and `height` in mm (section 9) |
 | 2 | `<title>` and a header comment: bounds, projection, sources of the art | Hand |
 | 3 | `<defs>`: the `parchment-texture` filter, clip paths and patterns the art uses | Hand |
 | 4 | The art: land, water, relief, boundaries, roads, places and labels, in named `<g>` layers | Hand |
@@ -156,3 +156,23 @@ The art's names and the site's pins are separate records, so a change to one nev
 A pin shows on each map chosen for it, and only while its record is in a category that can
 have pins: people, places, objects, events, miracles, sermons, aphorisms or discourses. The public map also
 needs the record to be published.
+
+## 9. Printing to scale
+
+A map with `print: { paper, ratio }` in its config prints so that 1 mm on paper is `ratio` mm on the
+ground. Only Jerusalem has one.
+
+| Part | What the build does |
+| :-- | :-- |
+| Size | Writes `width` and `height` in mm on the `<svg>` tag: the viewBox times the mm per unit at that ratio, from the average of the north–south and east–west scale, as the single scale bar uses |
+| Fit | Stops with a message if that size is larger than the paper inside 10 mm margins, or if the map needs two scale bars, since one ratio cannot hold both ways |
+| Key | Adds two lines under the bar: the paper and ratio with metres per mm, and how many mm the bar prints |
+| Site | Changes nothing on the page: `.map-image` sets its own width (`setup/ARCHITECTURE/maps.md` row 5) |
+
+| Map | Paper | Ratio | Prints at |
+| :-- | :-- | :-- | :-- |
+| `jerusalem` | A3 | 1:12,500, 1 mm = 12.5 m | 241 × 241 mm |
+
+To print to scale, open the SVG file itself (`/assets/images/maps/<key>.svg`) and print it at
+actual size (100%, not fit to page). A printed map page shrinks the map to the page width.
+

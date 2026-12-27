@@ -16,6 +16,9 @@
 // that map's furniture by the same factor, so its key and title show at the
 // size they do on every other map; its key symbols are then drawn at the art's
 // widths divided by scale.
+// print, set only on a map meant to be printed to scale, gives the paper and
+// the ratio it prints at (furniture-scale.js printSize): the build sizes the
+// SVG in millimetres to match and the key states the ratio under its bar.
 // The keys of MAP_FURNITURE match MAP_VIEWBOXES in api/lib/map-geo.js.
 
 const SUBTITLE = "in the time of Jesus · c. AD 30";
@@ -146,6 +149,7 @@ const MAP_FURNITURE = {
     subtitle: SUBTITLE,
     graticule: { minutes: 0.5 },
     scale: 2,
+    print: { paper: "A3", ratio: 12500 },
     key: {
       corner: "top-left",
       width: 334,
