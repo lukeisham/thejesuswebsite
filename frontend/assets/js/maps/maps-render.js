@@ -237,8 +237,6 @@ function eraToKebab(era) {
  * @returns {HTMLElement}
  */
 function createPinElement(pin, offset) {
-  const hasEvidence = pin.evidence_slug && pin.evidence_title;
-
   let className = "map-pin";
   if (pin.timeline_era) {
     className += " era--" + eraToKebab(pin.timeline_era);
@@ -259,11 +257,9 @@ function createPinElement(pin, offset) {
     className: className,
     style: `left:${left}%;top:${top}%`,
     "aria-label": pin.label || "Map pin",
-    title: pin.label || "",
     dataset: {
       pinId: String(pin.id),
       evidenceSlug: pin.evidence_slug || "",
-      evidenceTitle: pin.evidence_title || "",
       label: pin.label || "",
     },
   });

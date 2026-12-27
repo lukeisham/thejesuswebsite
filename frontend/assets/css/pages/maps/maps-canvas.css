@@ -72,16 +72,19 @@
     transform var(--duration-fast) var(--ease-out);
 }
 
-/* WCAG 44×44px minimum touch target — transparent, doesn't affect the
-   visible 16×16px dot. */
-.map-pin::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 44px;
-  height: 44px;
-  transform: translate(-50%, -50%);
+/* A transparent 44px touch target (WCAG) around the dot. A finger only: a
+   mouse hovers the dot itself, or a neighbour's larger target takes the pointer
+   and the tooltip names the wrong pin. */
+@media (pointer: coarse) {
+  .map-pin::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
 }
 
 .map-pin:hover {
@@ -93,7 +96,10 @@
    Pin Label
    ------------------------------------------------------------------------- */
 
+/* Paper cannot hover, so only maps-responsive.css shows the label, in print.
+   On screen the name is in .map-tooltip (maps-interactions.js). */
 .map-pin-label {
+  display: none;
   position: absolute;
   transform: translate(-50%, 8px);
   font-size: var(--text-2xs);

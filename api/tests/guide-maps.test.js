@@ -469,6 +469,7 @@ describe(`${GUIDE} row 13: a map prints whole, on one sheet, with its pins`, () 
     [sheet, /max-height:\s*var\(--print-map-max-height\)/],
     [sheet, /\.map-viewport,\s*\.map-world\s*\{[^}]*width:\s*fit-content/],
     [pinSheet, /@media print\s*\{\s*\.map-pin,\s*\.map-pin\[class\]\s*\{[^}]*display:\s*block;\s*background:\s*var\(--color-black\)/],
+    [sheet, /\.map-pin-label\s*\{[^}]*display:\s*block/],
     [script, /addEventListener\("beforeprint"/],
     [script, /addEventListener\("afterprint"/],
   ];
@@ -482,5 +483,25 @@ describe(`${GUIDE} row 13: a map prints whole, on one sheet, with its pins`, () 
   test("a missing height limit is found", () => {
     const [rel, pattern] = needed[0];
     assert.doesNotMatch(read(rel).replace("var(--print-map-max-height)", "none"), pattern);
+  });
+});
+
+describe(`${GUIDE} row 15: a pin name shows on hover, not on the map`, () => {
+  const rules = [
+    ["frontend/assets/css/pages/maps/maps-canvas.css", /\.map-pin-label\s*\{\s*display:\s*none/, true],
+    ["frontend/assets/js/maps/maps-interactions.js", /"\.map-pin",\s*"pointerover"/, true],
+    ["frontend/assets/js/maps/maps-interactions.js", /"\.map-pin",\s*"pointerout"/, true],
+    ["frontend/assets/js/maps/maps-interactions.js", /"mouse(enter|leave)"/, false],
+    ["frontend/assets/js/maps/maps-render.js", /\btitle:\s*pin\./, false],
+  ];
+
+  test("the label is hidden and the tooltip is wired to events that bubble", () => {
+    for (const [rel, pattern, wanted] of rules) {
+      assert.equal(pattern.test(blankComments(read(rel))), wanted, `${GUIDE} row 15: ${rel}:1 ${wanted ? "lacks" : "has"} ${pattern}.`);
+    }
+  });
+
+  test("a mouseenter listener is found", () => {
+    assert.match('delegate(pinsLayer, ".map-pin", "mouseenter", show)', rules[3][1]);
   });
 });

@@ -13,6 +13,7 @@
  */
 
 import { delegate } from "../utils/dom.js";
+import { isMousePointer } from "../timeline/timeline-input-guards.js";
 import { eventPoint, placeTooltip } from "./maps-tooltip-position.js";
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
 
@@ -113,7 +114,7 @@ let tooltipTimer = null;
 /**
  * Show the tooltip for a pin, beside the pointer.
  *
- * @param {MouseEvent|TouchEvent} e
+ * @param {PointerEvent} e
  * @param {HTMLElement} pinEl
  */
 function showTooltip(e, pinEl) {
@@ -122,30 +123,17 @@ function showTooltip(e, pinEl) {
   const point = eventPoint(e);
   if (!point) return;
 
+  // A pin's label is its record's title (map.model.js), so one line names both.
   const label = pinEl.dataset.label || "";
-  const evidenceTitle = pinEl.dataset.evidenceTitle || "";
-  const evidenceSlug = pinEl.dataset.evidenceSlug || "";
-
-  if (!label && !evidenceTitle) {
+  if (!label) {
     hideTooltip();
     return;
   }
 
-  tooltipEl.innerHTML = "";
-
-  if (label) {
-    const strong = document.createElement("strong");
-    strong.className = "map-tooltip-title";
-    strong.textContent = label;
-    tooltipEl.appendChild(strong);
-  }
-
-  if (evidenceTitle && evidenceSlug) {
-    const span = document.createElement("span");
-    span.className = "map-tooltip-evidence";
-    span.textContent = evidenceTitle;
-    tooltipEl.appendChild(span);
-  }
+  const strong = document.createElement("strong");
+  strong.className = "map-tooltip-title";
+  strong.textContent = label;
+  tooltipEl.replaceChildren(strong);
   tooltipEl.hidden = false;
 
   // `.map-tooltip` is `position: fixed` (maps-canvas.css) and sits
@@ -200,15 +188,23 @@ export function setupInteractions(container) {
   teardowns = [];
 
   // ── Pin hover → tooltip ──────────────────────────────────────────────────
+  // `pointerover`/`pointerout`, because `mouseenter`/`mouseleave` do not bubble
+  // to a delegating root. A mouse only, so a tap opens the record and leaves no
+  // tooltip behind.
   if (pinsLayer) {
+    // Both events fire again when the pointer moves between a pin's children.
+    const crossesPinBoundary = (e, pinEl) => !pinEl.contains(e.relatedTarget);
+
     teardowns.push(
-      delegate(pinsLayer, ".map-pin", "mouseenter", (e, pinEl) => {
+      delegate(pinsLayer, ".map-pin", "pointerover", (e, pinEl) => {
+        if (!isMousePointer(e) || !crossesPinBoundary(e, pinEl)) return;
         tooltipTimer = setTimeout(() => showTooltip(e, pinEl), 200);
       }),
     );
 
     teardowns.push(
-      delegate(pinsLayer, ".map-pin", "mouseleave", () => {
+      delegate(pinsLayer, ".map-pin", "pointerout", (e, pinEl) => {
+        if (!isMousePointer(e) || !crossesPinBoundary(e, pinEl)) return;
         hideTooltip();
       }),
     );

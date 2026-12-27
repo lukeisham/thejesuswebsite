@@ -59,6 +59,7 @@
   }
 
   .map-pin-label {
+    display: block;
     border-color: var(--color-black);
     color: var(--color-black);
     background: none;

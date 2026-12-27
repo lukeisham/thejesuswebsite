@@ -178,9 +178,9 @@ Map pins keep their own look (§8.8). Category rules come after era rules (CSS-5
 |---|---|
 | Overview | A grid of map cards, `repeat(auto-fill, minmax(280px, 1fr))`, gap `--card-gap`. One column below `768px` |
 | Detail | The map image sits in a viewport with a `1px solid var(--border)` border, `--radius-md`, and a `--bg-surface-alt` fill |
-| Pins | `16px` circle, `2px solid var(--bg-surface)` ring, label chip below (`--text-2xs`, `--bg-surface`, `1px` border, `--radius-sm`). Fill from the era token, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
+| Pins | `16px` circle, `2px solid var(--bg-surface)` ring, no name on the screen (a printed map shows a name chip below each pin: `--text-2xs`, `1px` border, `--radius-sm`). The 44px touch target is for a finger only. Fill from the era token, people and places as white roundels with a black ring, objects muted (`maps-pins.css`). Hover: `scale(1.3)` and a `4px` halo |
 | Zoom | Buttons zoom out, Back to start and zoom in, in the footer middle (§5.2), about the middle of the view; a phone shows only Back to start. A wheel over the picture pans it; Ctrl/Cmd wheel zooms. Keys while the focus is in the diagram or on its footer buttons: arrows pan, `+`/`-` zoom, `0`/`Home` go back to the start. Range `0.5×` to `3.0×`, step `1.25×`. Back to start returns to the opening view (a zoom page opens zoomed on the middle). Drag or pinch the picture and pins together; the middle of the view stays on the picture |
-| Tooltip | After a 200ms hover: pin label and the linked evidence title. It sits beside the pointer in window coordinates, flips at the right and bottom edge, and never leaves the window; the same on every map page, for mouse and touch |
+| Tooltip | After a 200ms mouse hover, as on the timeline: the record's title. It sits beside the pointer in window coordinates, flips at the right and bottom edge, and never leaves the window; the same on every map page. A tap shows none |
 | Click a pin | Opens the evidence page in a new tab |
 
 ### §8.9 Filters

@@ -1,6 +1,7 @@
 /**
  * Pure input tests for `timeline-interactions.js`, split out so a test can
- * import them: that module wires the page as soon as it loads.
+ * import them: that module wires the page as soon as it loads. The map pages
+ * share `isMousePointer`.
  *
  * @module timeline/timeline-input-guards
  */
@@ -20,7 +21,7 @@ export function isActivationKey(key) {
  * fire compatibility mouse events after the touch; the pointer events keep
  * their `touch` type, so only they can tell the two apart. The tooltip and the
  * cluster glow use this guard so a tap opens the detail panel and leaves
- * neither behind.
+ * neither behind. maps/maps-interactions.js uses it for the pin tooltip.
  *
  * @param {{pointerType?: string}} e - a `pointerover`, `pointerout` or `pointermove` event
  * @returns {boolean}

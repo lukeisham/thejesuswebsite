@@ -20,6 +20,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `GET /timeline/nodes` | `route` | Public data access |
 | `getTimelineNodes` | `export` | Publishing (era snapshots) |
 | `AdminEraUtils` | `global` | Maps |
+| `isMousePointer` | `export` | Maps |
 
 ## 3. Uses
 
