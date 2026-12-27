@@ -497,3 +497,11 @@ test("GET /evidence/admin says which records have a pin and how many sources", a
   assert.deepEqual(gaps(pinned), [[1, 1]]);
   assert.deepEqual(gaps(bare), [[0, 0]]);
 });
+
+test("PUT /evidence/:id stores ai_parts and refuses an unknown use", async () => {
+  const headers = { cookie: authCookie() };
+  const made = await request(createApp(), { method: "POST", path: "/evidence", body: { title: "Parts", slug: "ai-parts" }, headers });
+  const put = (ai_parts) => request(createApp(), { method: "PUT", path: `/evidence/${made.body.id}`, body: { ai_parts }, headers });
+  assert.equal((await put('{"sources":["search"]}')).body.ai_parts, '{"sources":["search"]}');
+  assert.equal((await put('{"sources":["invented"]}')).status, 400);
+});

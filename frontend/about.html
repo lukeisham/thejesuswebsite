@@ -42,7 +42,7 @@
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
         <link rel="stylesheet" href="/assets/css/pages/about.css" />
-        <link rel="stylesheet" href="/assets/css/components/ai-declaration.css" />
+        <link rel="stylesheet" href="/assets/css/components/ai-highlight.css" />
         <link rel="stylesheet" href="/assets/css/pages/donation.css" />
 
         <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
@@ -144,63 +144,18 @@
                     </p>
                     <!-- Each state is a public claim about how the site is made. It must agree with
                          the AI assistance paragraph above, so change both together. -->
-                    <div class="ai-declaration" id="ai-declaration">
-                        <div class="ai-declaration__header">
-                            <h3 class="ai-declaration__title" id="ai-declaration-title">AI declaration</h3>
-                            <label class="ai-declaration__toggle">
-                                Show on other pages
-                                <input type="checkbox" role="switch" id="ai-declaration-show" checked />
-                            </label>
-                        </div>
-                        <ul class="ai-declaration__list" aria-labelledby="ai-declaration-title">
-                            <li class="ai-declaration__item">
-                                <span class="ai-declaration__chip ai-declaration__chip--unused" tabindex="0" aria-describedby="ai-def-brainstorming">
-                                    Brainstorming
-                                </span>
-                                <span class="ai-declaration__definition" id="ai-def-brainstorming" role="tooltip">
-                                    <strong>Not used.</strong>
-                                    AI proposing and exploring possible topics, arguments or outlines before writing begins.
-                                </span>
-                            </li>
-                            <li class="ai-declaration__item">
-                                <span class="ai-declaration__chip" tabindex="0" aria-describedby="ai-def-search">
-                                    Search
-                                </span>
-                                <span class="ai-declaration__definition" id="ai-def-search" role="tooltip">
-                                    <strong>Used.</strong>
-                                    AI searching for, locating and gathering relevant primary and secondary historical sources.
-                                </span>
-                            </li>
-                            <li class="ai-declaration__item">
-                                <span class="ai-declaration__chip" tabindex="0" aria-describedby="ai-def-analysis">
-                                    Analysis
-                                </span>
-                                <span class="ai-declaration__definition" id="ai-def-analysis" role="tooltip">
-                                    <strong>Used.</strong>
-                                    AI sorting and organising gathered information.
-                                </span>
-                            </li>
-                            <li class="ai-declaration__item">
-                                <span class="ai-declaration__chip ai-declaration__chip--unused" tabindex="0" aria-describedby="ai-def-generation">
-                                    Generation
-                                </span>
-                                <span class="ai-declaration__definition" id="ai-def-generation" role="tooltip">
-                                    <strong>Not used.</strong>
-                                    AI drafting and composing original prose for publication.
-                                </span>
-                            </li>
-                            <li class="ai-declaration__item">
-                                <span class="ai-declaration__chip" tabindex="0" aria-describedby="ai-def-spelling">
-                                    Spelling &amp; grammar
-                                </span>
-                                <span class="ai-declaration__definition" id="ai-def-spelling" role="tooltip">
-                                    <strong>Used.</strong>
-                                    AI proofreading written text to identify spelling mistakes and grammatical errors.
-                                </span>
-                            </li>
-                        </ul>
-                        <p class="ai-declaration__key">Solid outline: used. Dashed outline: not used. Hover, tap or focus a type for its definition.</p>
-                    </div>
+                    <dl class="ai-key" id="ai-declaration" aria-label="AI declaration">
+                        <dt><span class="ai-line__word ai-wash ai-wash--brainstorming">Brainstorming</span></dt>
+                        <dd><strong>Not used.</strong> AI proposing and exploring possible topics, arguments or outlines before writing begins.</dd>
+                        <dt><span class="ai-line__word ai-line__word--used ai-wash ai-wash--search">Search</span></dt>
+                        <dd><strong>Used.</strong> AI searching for, locating and gathering relevant primary and secondary historical sources.</dd>
+                        <dt><span class="ai-line__word ai-line__word--used ai-wash ai-wash--analysis">Analysis</span></dt>
+                        <dd><strong>Used.</strong> AI sorting and organising gathered information.</dd>
+                        <dt><span class="ai-line__word ai-wash ai-wash--generation">Generation</span></dt>
+                        <dd><strong>Not used.</strong> AI drafting and composing original prose for publication.</dd>
+                        <dt><span class="ai-line__word ai-line__word--used ai-wash ai-wash--spelling">Spelling &amp; grammar</span></dt>
+                        <dd><strong>Used.</strong> AI proofreading written text to identify spelling mistakes and grammatical errors.</dd>
+                    </dl>
                     <p>
                         <strong>Theology:</strong> I’m a Protestant
                         pastor, so my theological view of Jesus is shaped by the

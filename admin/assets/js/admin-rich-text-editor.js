@@ -36,7 +36,9 @@ AdminRichTextEditor.BLOCK_TYPES = [
 AdminRichTextEditor.INLINE_TYPES = [
   "text", "mla", "footnote", "identifier", "hardBreak",
 ];
-AdminRichTextEditor.MARK_TYPES = ["bold", "italic", "highlight", "link"];
+// `ai` marks text that had AI help; figure, table and video blocks hold the
+// same keys in `aiUses`. api/lib/rich-text-document.js validates both.
+AdminRichTextEditor.MARK_TYPES = ["bold", "italic", "highlight", "link", "ai"];
 
 // Toolbar in display order. `feature` names the switch in mount's features
 // option that removes the button; labels are the author's words (SR-7).
@@ -171,6 +173,10 @@ function inlineToPm(items, path) {
             if (!isSafeHref(mark.href)) fail(here + ".marks[" + markIndex + "]", "unsafe link address");
             return { type: "link", attrs: { href: mark.href.trim() } };
           }
+          if (mark.type === "ai") {
+            if (!Array.isArray(mark.uses) || !mark.uses.length) fail(here + ".marks[" + markIndex + "]", "uses must be a list");
+            return { type: "ai", attrs: { uses: mark.uses } };
+          }
           return { type: mark.type };
         });
         // Canonical mark order, duplicates removed.
@@ -220,7 +226,7 @@ function figureAttrs(block, path) {
       block.align !== "left" && block.align !== "right") {
     fail(path + ".align", "must be left, right or null");
   }
-  return {
+  return withAiUses({
     pictureId: block.pictureId === undefined ? null : block.pictureId,
     src: block.src,
     caption: block.caption === undefined ? null : block.caption,
@@ -228,7 +234,13 @@ function figureAttrs(block, path) {
     credit: block.credit === undefined ? null : block.credit,
     align: block.align === undefined ? null : block.align,
     size: block.size === undefined ? null : block.size,
-  };
+  }, block);
+}
+
+// Stored only when set, so an unmarked document round-trips unchanged.
+function withAiUses(target, source) {
+  if (source.aiUses && source.aiUses.length) target.aiUses = source.aiUses;
+  return target;
 }
 
 function blockToPm(block, path) {
@@ -283,15 +295,16 @@ function blockToPm(block, path) {
       }
       return {
         type: "video",
-        attrs: {
+        attrs: withAiUses({
           videoId: block.videoId,
           title: block.title === undefined ? null : block.title,
-        },
+        }, block),
       };
     case "table": {
       if (!Array.isArray(block.rows) || !block.rows.length) fail(path, "table rows are required");
       return {
         type: "table",
+        attrs: { aiUses: block.aiUses || null },
         content: block.rows.map(function (row, r) {
           if (!row || !Array.isArray(row.cells) || !row.cells.length) {
             fail(path + ".rows[" + r + "]", "cells are required");
@@ -336,6 +349,7 @@ function inlineFromPm(items, path) {
           if (AdminRichTextEditor.MARK_TYPES.indexOf(mark.type) === -1) {
             fail(here, "unknown mark " + mark.type);
           }
+          if (mark.type === "ai") return { type: "ai", uses: mark.attrs.uses };
           return mark.type === "link"
             ? { type: "link", href: mark.attrs.href }
             : { type: mark.type };
@@ -395,12 +409,12 @@ function blockFromPm(block, path) {
     case "figure":
       return Object.assign({ type: "figure" }, figureAttrs(block.attrs, path));
     case "video":
-      return {
+      return withAiUses({
         type: "video", videoId: block.attrs.videoId,
         title: block.attrs.title === undefined ? null : block.attrs.title,
-      };
+      }, block.attrs);
     case "table":
-      return {
+      return withAiUses({
         type: "table",
         rows: (block.content || []).map(function (row, r) {
           return {
@@ -418,7 +432,7 @@ function blockFromPm(block, path) {
             }),
           };
         }),
-      };
+      }, block.attrs || {});
     default:
       fail(path, "unknown block type " + block.type);
   }
@@ -615,7 +629,7 @@ AdminRichTextEditor.createSchema = function (vendor) {
         attrs: {
           pictureId: { default: null }, src: {}, caption: { default: null },
           alt: { default: null }, credit: { default: null },
-          align: { default: null }, size: { default: null },
+          align: { default: null }, size: { default: null }, aiUses: { default: null },
         },
         parseDOM: [{
           tag: "figure[data-rich-figure], div[data-rich-figure]",
@@ -642,7 +656,7 @@ AdminRichTextEditor.createSchema = function (vendor) {
       },
       video: {
         group: "block", atom: true, selectable: true,
-        attrs: { videoId: {}, title: { default: null } },
+        attrs: { videoId: {}, title: { default: null }, aiUses: { default: null } },
         parseDOM: [{
           tag: "div[data-rich-video]",
           getAttrs: function (dom) {
@@ -717,6 +731,18 @@ AdminRichTextEditor.createSchema = function (vendor) {
         parseDOM: [{ tag: "mark" }],
         toDOM: function () { return ["mark", 0]; },
       },
+      ai: {
+        attrs: { uses: {} }, inclusive: false,
+        parseDOM: [{
+          tag: "span[data-ai]",
+          getAttrs: function (dom) {
+            return { uses: dom.getAttribute("data-ai").split(" ") };
+          },
+        }],
+        toDOM: function (node) {
+          return ["span", { "data-ai": node.attrs.uses.join(" ") }, 0];
+        },
+      },
       link: {
         attrs: { href: {} }, inclusive: false,
         parseDOM: [{
@@ -752,10 +778,84 @@ function schemaWithTables(vendor) {
       },
     },
   }));
+  nodes = nodes.update("table", Object.assign({}, nodes.get("table"), { attrs: { aiUses: { default: null } } }));
   return new vendor.Schema({ nodes: nodes, marks: base.spec.marks });
 }
 
 AdminRichTextEditor.createSchemaWithTables = schemaWithTables;
+
+// The figure or video that is selected, or the table that holds the cursor.
+function aiBlockAt(selection) {
+  if (selection.node && selection.node.type.spec.attrs && "aiUses" in selection.node.type.spec.attrs) {
+    return { node: selection.node, pos: selection.from };
+  }
+  if (!selection.empty) return null;
+  var $from = selection.$from;
+  for (var depth = $from.depth; depth > 0; depth--) {
+    if ($from.node(depth).type.name === "table") return { node: $from.node(depth), pos: $from.before(depth) };
+  }
+  return null;
+}
+
+/**
+ * The change that the highlighter makes to the selection: the selected figure,
+ * video or table, or else the selected text. A use that the whole selection
+ * already has is removed, otherwise it is added.
+ *
+ * @param {object} state  editor state
+ * @param {?string} use  an AI-use key, or null to remove every mark
+ * @returns {?object} a transaction, or null when nothing is selected
+ */
+AdminRichTextEditor.aiTransaction = function (state, use) {
+  var toggle = function (uses, add) {
+    var rest = uses.filter(function (key) { return key !== use; });
+    return add ? rest.concat(use) : rest;
+  };
+  var block = aiBlockAt(state.selection);
+  if (block) {
+    var held = block.node.attrs.aiUses || [];
+    var next = use === null ? [] : toggle(held, held.indexOf(use) === -1);
+    return state.tr.setNodeMarkup(block.pos, null,
+      Object.assign({}, block.node.attrs, { aiUses: next.length ? next : null }));
+  }
+  var from = state.selection.from;
+  var to = state.selection.to;
+  var type = state.schema.marks.ai;
+  var runs = [];
+  state.doc.nodesBetween(from, to, function (node, pos) {
+    if (!node.isText) return true;
+    var mark = node.marks.filter(function (entry) { return entry.type === type; })[0];
+    var start = Math.max(from, pos);
+    var end = Math.min(to, pos + node.nodeSize);
+    if (end > start) runs.push({ from: start, to: end, uses: mark ? mark.attrs.uses : [] });
+    return false;
+  });
+  if (!runs.length) return null;
+  var add = use !== null && !runs.every(function (run) { return run.uses.indexOf(use) !== -1; });
+  return runs.reduce(function (tr, run) {
+    var uses = use === null ? [] : toggle(run.uses, add);
+    tr.removeMark(run.from, run.to, type);
+    return uses.length ? tr.addMark(run.from, run.to, type.create({ uses: uses })) : tr;
+  }, state.tr);
+};
+
+// Marked blocks take no mark in the DOM, so a decoration gives them data-ai
+// for admin-components/ai-highlight.css to colour.
+function aiBlockDecorations(vendor) {
+  return new vendor.Plugin({
+    props: {
+      decorations: function (state) {
+        var found = [];
+        state.doc.descendants(function (node, pos) {
+          if (node.attrs.aiUses) {
+            found.push(vendor.Decoration.node(pos, pos + node.nodeSize, { "data-ai": node.attrs.aiUses.join(" ") }));
+          }
+        });
+        return vendor.DecorationSet.create(state.doc, found);
+      },
+    },
+  });
+}
 
 // ── Mount ───────────────────────────────────────────────────────────────────
 
@@ -1650,6 +1750,7 @@ AdminRichTextEditor.mount = function (container, opts) {
     vendor.gapCursor(),
     vendor.dropCursor(),
   ];
+  plugins.push(aiBlockDecorations(vendor));
   if (features.history) plugins.push(vendor.history());
   if (features.table) plugins.push(vendor.tableEditing());
 
@@ -1817,6 +1918,21 @@ AdminRichTextEditor.mount = function (container, opts) {
         });
       };
     },
+
+    /**
+     * Add or remove an AI use on the selection; null removes every mark.
+     * admin-ai-highlight.js calls both this and showAi.
+     * @param {?string} use @returns {boolean} false when nothing is selected
+     */
+    markAi: function (use) {
+      var tr = AdminRichTextEditor.aiTransaction(view.state, use);
+      if (!tr) return false;
+      view.dispatch(tr);
+      return true;
+    },
+
+    /** @param {boolean} on  show or hide the washes in the editor */
+    showAi: function (on) { root.classList.toggle("rich-text-editor--ai", Boolean(on)); },
 
     focus: function () { view.focus(); },
     saveSelection: saveSelection,

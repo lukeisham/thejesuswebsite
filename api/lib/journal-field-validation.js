@@ -14,7 +14,7 @@
 // schema CHECK that changes needs the same change here, or a bad value reaches
 // SQLite and comes back as a generic E-PERSIST-002.
 
-const { isAiUses } = require("./ai-uses");
+const { isAiUses, isAiParts } = require("./ai-uses");
 const ERRORS = require("./error-codes");
 const { validateBodyField } = require("./rich-text-document");
 
@@ -48,6 +48,7 @@ const FLAG = { kind: "flag" };
 const TEXT = { kind: "text" };
 const INT = { kind: "int" };
 const AI_USES = { kind: "aiUses" };
+const AI_PARTS = { kind: "aiParts" };
 const RICHTEXT = { kind: "richtext" };
 
 const ESSAY_COLUMNS = {
@@ -65,6 +66,7 @@ const ESSAY_COLUMNS = {
   doi: TEXT,
   author_bio: TEXT,
   ai_uses: AI_USES,
+  ai_parts: AI_PARTS,
 };
 
 const RESPONSE_COLUMNS = {
@@ -83,11 +85,13 @@ const RESPONSE_COLUMNS = {
   doi: TEXT,
   author_bio: TEXT,
   ai_uses: AI_USES,
+  ai_parts: AI_PARTS,
 };
 
 // Historiography shares the essay fields but names its thumbnail for
 // itself, so the essay thumbnail pair is left out of its spec.
 const {
+  ai_parts: _essayAiParts,
   essay_thumbnail: _essayThumbnail,
   essay_thumbnail_alt: _essayThumbnailAlt,
   ...ESSAY_COLUMNS_WITHOUT_THUMBNAIL
@@ -126,6 +130,8 @@ function checkColumn(field, value, spec, data = {}) {
       return value === null || typeof value === "string" ? null : invalid;
     case "aiUses":
       return isAiUses(value) ? null : invalid;
+    case "aiParts":
+      return isAiParts(value) ? null : invalid;
     case "flag":
       return value === 0 || value === 1 ? null : invalid;
     case "int":

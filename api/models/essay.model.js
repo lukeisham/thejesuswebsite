@@ -14,6 +14,7 @@ const {
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
 const { applyRichTextFields } = require("../lib/rich-text-document");
+const { listAiUses } = require("./picture.model");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -34,6 +35,7 @@ const WRITABLE_COLUMNS = [
   "published_draft",
   "metadata_keywords",
   "ai_uses",
+  "ai_parts",
   "two_column",
   "author_bio",
   "abstract",
@@ -219,6 +221,7 @@ function getAdminById(id) {
 function assembleDetail(essay) {
   return {
     ...essay,
+    picture_ai_uses: listAiUses(essay.essay_content),
     footnotes: getChildren("essay_footnotes", "context_essay_id", essay.id),
     breakouts: getChildren("essay_breakouts", "context_essay_id", essay.id),
     mla_sources: getLinkedMlaSources(

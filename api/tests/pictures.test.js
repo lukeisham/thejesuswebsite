@@ -241,6 +241,13 @@ describe("PUT /pictures/:id", () => {
     assert.equal(res.body.tags, "sea,dawn");
   });
 
+  test("stores ai_uses and refuses an unknown use", async () => {
+    const picture = seedPicture();
+    const put = (ai_uses) => request("PUT", `/pictures/${picture.id}`, { ai_uses });
+    assert.equal((await put("generation")).body.ai_uses, "generation");
+    assert.equal((await put("invented")).status, 400);
+  });
+
   test("a decorative picture may not carry alt text", async () => {
     const picture = seedPicture({ alt: "Existing alt" });
     const res = await request("PUT", `/pictures/${picture.id}`, { is_decorative: true });

@@ -27,6 +27,7 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `listAiUses` | `export` | Pictures |
 | `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |

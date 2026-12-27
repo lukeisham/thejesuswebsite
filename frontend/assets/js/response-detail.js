@@ -25,7 +25,7 @@ import {
   showDoi,
 } from "./utils/rich-text.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
-import { renderAiDeclaration } from "./utils/ai-declaration.js";
+import { renderAiLine } from "./utils/ai-highlight.js";
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -260,6 +260,7 @@ function renderBody(response) {
   }
 
   $body.innerHTML = renderRichText(body.value, {
+      pictureAiUses: response.picture_ai_uses,
     mlaSources: response.mla_sources || [],
     identifiers: response.identifiers || [],
     footnotes: response.footnotes || [],
@@ -396,8 +397,14 @@ async function init() {
   renderBody(data);
   renderFootnotes(data);
   renderBibliography(data);
-  renderAiDeclaration(document.getElementById("response-content"), data.ai_uses);
   renderCreatedEditedLine(data.created_at, data.updated_at);
+  renderAiLine($content, {
+    uses: data.ai_uses,
+    parts: data.ai_parts,
+    partElements: { sources: $references },
+    proofread: [$title, $body],
+    before: document.querySelector(".created-edited-line"),
+  });
 
   applySEO(data);
 

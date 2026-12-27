@@ -1,0 +1,53 @@
+/* ==========================================================================
+   AI Highlighter
+   The words of admin-ai-highlight.js, and the washes on marked content inside
+   the rich-text editor while its "Show highlights" tick is on.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Highlighter words
+   ------------------------------------------------------------------------- */
+
+.ai-highlighter__words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.ai-highlighter__word {
+    min-height: var(--space-lg);
+    padding: 0 var(--space-sm);
+    font-style: italic;
+    color: var(--admin-text-primary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--admin-radius-sm);
+    cursor: pointer;
+}
+
+.ai-highlighter__word--brainstorming { background: var(--ai-brainstorming); }
+.ai-highlighter__word--search { background: var(--ai-search); }
+.ai-highlighter__word--analysis { background: var(--ai-analysis); }
+.ai-highlighter__word--generation { background: var(--ai-generation); }
+.ai-highlighter__word--spelling { background: var(--ai-spelling); }
+
+/* -------------------------------------------------------------------------
+   Washes in the editor — with two uses, the later rule shows
+   ------------------------------------------------------------------------- */
+
+.rich-text-editor--ai {
+    & [data-ai~="brainstorming"] { --ai-wash: var(--ai-brainstorming); }
+    & [data-ai~="search"] { --ai-wash: var(--ai-search); }
+    & [data-ai~="analysis"] { --ai-wash: var(--ai-analysis); }
+    & [data-ai~="generation"] { --ai-wash: var(--ai-generation); }
+    & [data-ai~="spelling"] { --ai-wash: var(--ai-spelling); }
+
+    & [data-ai] {
+        background-color: var(--ai-wash);
+        outline: var(--space-xs) solid var(--ai-wash);
+    }
+
+    & span[data-ai] {
+        outline: none;
+    }
+}

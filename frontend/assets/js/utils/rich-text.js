@@ -21,6 +21,7 @@ import { escapeHTML } from "./escape-html.js";
 import { safeHref } from "./safe-url.js";
 import { figureCaptionHTML, figureTagSize } from "./figures.js";
 import { linkVerseReferences } from "./verse-links.js";
+import { aiAttribute } from "./ai-highlight.js";
 
 // Also used by the identifiers panel in evidence-detail.js.
 export const EXTERNAL_LINK_ICON =
@@ -107,6 +108,8 @@ function textOf(value) {
  *   hero picture and body figures can share one sequence.
  * @param {boolean} [options.numberFigures] - Set false where the caller
  *   numbers figures itself (the evidence Pictures section).
+ * @param {Object<string, string>} [options.pictureAiUses] - The record's
+ *   picture_ai_uses: figure src to the keys marked on that picture.
  * @param {Array<object>} [options.manuscripts] - Published manuscripts as
  *   `GET /api/manuscripts` serves them; each common or technical name that
  *   text runs contain links to its Manuscripts page entry.
@@ -128,6 +131,7 @@ export function renderRichText(document, options = {}) {
       : 1,
     numberFigures: options.numberFigures !== false,
     footnoteNumber: 0,
+    pictureAiUses: options.pictureAiUses || {},
     manuscriptNames: manuscriptNameMatcher(options.manuscripts),
   };
   return doc.blocks.map((block) => renderBlock(block, context)).join("");
@@ -322,7 +326,7 @@ function renderTextNode(node, context) {
     html = linkVerseReferences(linkManuscriptNames(html, context.manuscriptNames));
   }
   for (const mark of marks) {
-    if (!["bold", "italic", "highlight", "link"].includes(mark.type)) {
+    if (!["bold", "italic", "highlight", "link", "ai"].includes(mark.type)) {
       warn("unknown mark, dropped", mark.type);
     }
   }
@@ -341,6 +345,9 @@ function renderTextNode(node, context) {
       warn("link href not allowed, rendered unlinked", link.href);
     }
   }
+  // Outermost, so that the colour also covers a link inside the run.
+  const ai = aiAttribute(has("ai")?.uses);
+  if (ai) html = `<span${ai}>${html}</span>`;
   return html;
 }
 
@@ -678,7 +685,8 @@ export function renderRichTextFigure(node, options = {}) {
     number: options.number,
   });
 
-  return `<figure${figureClass}><img src="${escapeHTML(node.src)}" alt="${escapeHTML(alt)}" loading="lazy"${storedAttr} width="${size.width}" height="${size.height}">${figcaption}</figure>`;
+  const ai = aiAttribute(node.aiUses, options.pictureAiUses?.[node.src]);
+  return `<figure${figureClass}${ai}><img src="${escapeHTML(node.src)}" alt="${escapeHTML(alt)}" loading="lazy"${storedAttr} width="${size.width}" height="${size.height}">${figcaption}</figure>`;
 }
 
 function renderFigure(block, context) {
@@ -686,6 +694,7 @@ function renderFigure(block, context) {
   const html = renderRichTextFigure(block, {
     number,
     standardFigures: context.standardFigures,
+    pictureAiUses: context.pictureAiUses,
   });
   if (html && context.numberFigures) context.figureNumber += 1;
   return html;
@@ -702,7 +711,7 @@ function renderVideo(block) {
     return "";
   }
   return (
-    `<div class="video-embed"><button type="button" class="video-embed__play" ` +
+    `<div class="video-embed"${aiAttribute(block.aiUses)}><button type="button" class="video-embed__play" ` +
     `data-video-id="${escapeHTML(id)}" data-video-title="${escapeHTML(title)}">` +
     `<span class="video-embed__title">Play video: ${escapeHTML(title)}</span>` +
     `<span class="video-embed__note">Loads the player from YouTube</span>` +
@@ -822,7 +831,7 @@ function renderTable(block, context) {
   const body = `<tbody>${bodyRows
     .map((row) => `<tr>${row.map(renderCell).join("")}</tr>`)
     .join("")}</tbody>`;
-  return `<table class="${tableClass}">${head}${body}</table>`;
+  return `<table class="${tableClass}"${aiAttribute(block.aiUses)}>${head}${body}</table>`;
 }
 
 /**

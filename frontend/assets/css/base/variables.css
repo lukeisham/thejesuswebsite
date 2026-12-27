@@ -351,8 +351,14 @@
 
     --verse-tooltip-width: 420px;
 
-    /* The AI declaration (components/ai-declaration.css). */
-    --ai-declaration-width: 27rem;
+    /* The AI highlight washes (components/ai-highlight.css): saffron, indigo,
+       olive, terracotta and Tyrian plum. The admin variables.css holds the
+       same five values. */
+    --ai-brainstorming: rgb(201 150 46 / 30%);
+    --ai-search: rgb(62 88 130 / 26%);
+    --ai-analysis: rgb(112 122 62 / 30%);
+    --ai-generation: rgb(172 88 56 / 28%);
+    --ai-spelling: rgb(120 62 100 / 22%);
     --verse-tooltip-max-height: 60vh;
     --z-verse-tooltip: 70;
 

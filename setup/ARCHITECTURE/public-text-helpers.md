@@ -38,6 +38,7 @@ Readers see stored writing as clear pages, with its sources and Bible references
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `aiAttribute` | `export` | AI highlight |
 | `https://pleiades.stoa.org` | `service` | Outside (an identifier registry) |
 | `https://viaf.org` | `service` | Outside (an identifier registry) |
 | `https://orcid.org` | `service` | Outside (an identifier registry) |

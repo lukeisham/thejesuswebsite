@@ -268,6 +268,8 @@ describe("Pictures page detail editing", () => {
     document.getElementById("pictures-detail-description").value = "";
     document.getElementById("pictures-detail-holder").value = "Photo: A. N. Other";
     document.getElementById("pictures-detail-tags").value = "tomb";
+    await flush();
+    document.getElementById("pictures-detail-ai-generation").checked = true;
     await findByText(parts.detailHost, "Save details")[0].fire("click");
     await flush();
     assert.deepEqual(parts.calls.put, [
@@ -288,6 +290,7 @@ describe("Pictures page detail editing", () => {
           },
           tags: "tomb",
           is_decorative: false,
+          ai_uses: "generation",
         },
       ],
     ]);

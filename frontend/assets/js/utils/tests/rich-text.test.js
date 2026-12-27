@@ -391,3 +391,13 @@ describe("utils/rich-text identifier links", () => {
     assert.equal(identifierHref({ iaa_number: "7", pleiades_number: "1" }), "about:blank");
   });
 });
+
+test("a marked run and a marked picture carry data-ai", async () => {
+  const { renderRichText } = await import(MODULE);
+  const html = renderRichText(
+    doc(para(text("Made.", [{ type: "ai", uses: ["generation"] }])), { type: "figure", src: "/uploads/a.jpg", alt: "A" }),
+    { pictureAiUses: { "/uploads/a.jpg": "analysis" } },
+  );
+  assert.ok(html.includes('<span data-ai="generation">Made.</span>'), html);
+  assert.ok(/<figure[^>]* data-ai="analysis"/.test(html), html);
+});

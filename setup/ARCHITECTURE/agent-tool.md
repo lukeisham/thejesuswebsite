@@ -17,6 +17,7 @@ None.
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `AI_USE_KEYS`, `AI_PART_KEYS`, `listBlocks`, `markBlock`, `markWords` | `export` | AI highlight |
 | `loadEnv` | `export` | Configuration |
 | `POST /evidence/batch`, `GET /evidence/admin` | `route` | Evidence records |
 | `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId` | `route` | Maps |

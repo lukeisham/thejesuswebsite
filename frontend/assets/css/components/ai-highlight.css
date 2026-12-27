@@ -1,0 +1,92 @@
+/* ==========================================================================
+   AI Highlight
+   The line of AI-use words above a record's date line, and the colour wash on
+   the parts of the page. utils/ai-highlight.js builds the line and adds the
+   ai-wash classes; about.html writes the words by hand.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   The words — plain italic text with no box; bold when AI did that work
+   ------------------------------------------------------------------------- */
+
+.ai-line {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-md);
+    margin-block: var(--space-lg) 0;
+    font-size: var(--text-small);
+}
+
+.ai-line__word {
+    font-style: italic;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+}
+
+.ai-line__word--used {
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+
+    &[role="button"] {
+        /* 24px is the smallest target WCAG 2.5.8 allows. */
+        min-height: var(--space-lg);
+        cursor: pointer;
+    }
+}
+
+/* The date line's own top margin would part the two. */
+.ai-line + .created-edited-line {
+    margin-top: var(--space-xs);
+}
+
+/* The About page lists each word beside its definition. */
+.ai-key dd {
+    margin: 0 0 var(--space-sm);
+}
+
+/* -------------------------------------------------------------------------
+   Washes — one colour for each use
+   ------------------------------------------------------------------------- */
+
+.ai-wash--brainstorming { --ai-wash: var(--ai-brainstorming); }
+.ai-wash--search { --ai-wash: var(--ai-search); }
+.ai-wash--analysis { --ai-wash: var(--ai-analysis); }
+.ai-wash--generation { --ai-wash: var(--ai-generation); }
+.ai-wash--spelling { --ai-wash: var(--ai-spelling); }
+
+span.ai-wash {
+    background: var(--ai-wash);
+}
+
+/* A layer over the top, so that a picture or a video takes the colour too. */
+:is(div, figure, section, h1, h2).ai-wash {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--ai-wash);
+        border-radius: var(--radius-sm);
+        pointer-events: none;
+    }
+}
+
+/* A table takes no layer, and its cells have backgrounds of their own. */
+table.ai-wash :is(th, td) {
+    background-image: linear-gradient(var(--ai-wash), var(--ai-wash));
+}
+
+/* -------------------------------------------------------------------------
+   Print — the declaration is for the screen only
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .ai-line {
+        display: none;
+    }
+
+    .ai-wash {
+        --ai-wash: transparent;
+    }
+}

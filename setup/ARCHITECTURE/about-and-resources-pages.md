@@ -23,7 +23,6 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
-| `enableDefinitionDismiss`, `isAiDeclarationHidden`, `setAiDeclarationHidden` | `export` | Public DOM helpers |
 | `getResources` | `export` | Public data access |
 | `getAboutDates` | `export` | Public data access |
 | `getParams` | `export` | Public routing |

@@ -429,3 +429,23 @@
 - [ ] App law 4 — each record page still has exactly one `<h1>`, in the hidden header.
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-publishing.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: AI highlight
+**Plan:** ai-highlight.md
+**Date:** 2026-12-28
+
+### Manual checks
+- [ ] Record page: five italic words above the date line, no box or border; used ones bold
+- [ ] Click a bold word: the word and its parts take one colour; click again clears; refresh clears
+- [ ] A marked picture, table and sentence each show the wash; other text stays plain
+- [ ] Tab and Enter work on the words; nothing prints
+- [ ] About page: definitions and colours, no box or switch
+- [ ] Admin: mark and erase a sentence, a picture and a table; marks stay after reload
+- [ ] Terminal: `ai-list`, `ai-mark`, `ai-unmark` work; a repeated phrase is refused
+
+### Code-review checks
+- [ ] CSS-2 — `ai-highlight.css` files use tokens only
+- [ ] JS-6 — `rich-text.js` writes only known use keys into `data-ai`
+- [ ] MIG-4 — `schema.sql` matches the migration
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-ai-highlight.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

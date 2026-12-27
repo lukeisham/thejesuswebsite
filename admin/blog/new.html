@@ -8,6 +8,7 @@
         <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
         <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/ai-highlight.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-new-forms.css" />
         <script defer src="../assets/js/admin-http.js"></script>
@@ -227,6 +228,7 @@
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
                 const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
+                const { mountAiHighlight } = await import("../assets/js/admin-ai-highlight.js");
                 const adminShell = document.querySelector(".admin-shell");
                 AdminLayout.injectSidebar(adminShell, "blog");
                 AdminLayout.injectTopbar(
@@ -371,6 +373,7 @@
                 }
 
                 const aiUses = mountAiUses(document.getElementById("blog-keywords").closest(".admin-form-card"), "search,spelling,analysis,generation");
+                const aiHighlight = mountAiHighlight(document.getElementById("blog-keywords").closest(".admin-form-card"), { parts: null, editor: function () { return bodyEditor; } });
 
                 function buildPayload(publish) {
                     return {
@@ -380,6 +383,7 @@
                         blog_thumbnail: thumbnailPicker.getValue().image_path || undefined,
                         blog_thumbnail_alt: thumbnailPicker.getValue().image_path ? thumbnailPicker.getValue().alt : undefined,
                         ai_uses: aiUses.getValue(),
+                        ai_parts: aiHighlight.getParts(),
                         metadata_keywords:
                             document
                                 .getElementById("blog-keywords")

@@ -8,6 +8,7 @@
         <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
         <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/ai-highlight.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-new-forms.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor.css" />
@@ -466,6 +467,7 @@
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
                 const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
+                const { mountAiHighlight } = await import("../assets/js/admin-ai-highlight.js");
                 const adminShell = document.querySelector(".admin-shell");
                 AdminLayout.injectSidebar(adminShell, "evidence");
                 AdminLayout.injectTopbar(
@@ -717,6 +719,7 @@
                 }
 
                 const aiUses = mountAiUses(document.getElementById("evidence-keywords").closest(".admin-form-card"), "search,spelling,analysis,generation");
+                const aiHighlight = mountAiHighlight(document.getElementById("evidence-keywords").closest(".admin-form-card"), { parts: null, editor: function () { return bodyEditor; } });
 
                 function buildPayload(publish) {
                     return {
@@ -756,6 +759,7 @@
                                 .getElementById("evidence-map-location")
                                 .value.trim() || undefined,
                         ai_uses: aiUses.getValue(),
+                        ai_parts: aiHighlight.getParts(),
                         metadata_keywords:
                             document
                                 .getElementById("evidence-keywords")

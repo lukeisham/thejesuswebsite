@@ -20,6 +20,7 @@ The home of every registered site picture: it registers each upload once, holds 
 | `api/routes/uploads.js`, `api/routes/pictures.js` | `export` | API wiring |
 | `uploadPicture` | `export` | Pictures |
 | `listPictures`, `getPicture`, `findPictureByPath`, `findPictureByHash`, `createPicture`, `updatePicture`, `deletePicture`, `listPictureUsages` | `export` | Pictures |
+| `listAiUses` | `export` | Evidence records, Essay records, Debate and historiography records, News and blog records |
 | `pictures` | `table` | Pictures, Save records, Database, Evidence records, Essay records, Debate and historiography records, News and blog records, Resource records, Search, Document records, Archaeological sites |
 | `AdminPictureLibrary`, `AdminPictureLibrary.mount`, `AdminPictureLibrary.upload`, `AdminPictureLibrary.choose`, `AdminPictureLibrary.fetchPage`, `AdminPictureLibrary.normalisePicture`, `AdminPictureLibrary.pictureFileName`, `AdminPictureLibrary.uploadProblem`, `AdminPictureLibrary.ACCEPT`, `AdminPictureLibrary.MAX_BYTES` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, News and blog records, Document records |
 | `AdminImagePicker`, `AdminImagePicker.mount`, `AdminImagePicker.mountCard` | `global` | Pictures, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Site settings |
@@ -31,6 +32,7 @@ The home of every registered site picture: it registers each upload once, holds 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `isAiUses` | `export` | AI highlight |
 | `intakeImage`, `removeStoredImage`, `standardizeImage`, `createDisplayCopy`, `DISPLAY_COPY_WIDTH`, `makeThumbnailBuffer`, `THUMBNAIL_WIDTH`, `createAvifCopy`, `avifPathFor`, `existingAvifPath` | `export` | Uploads and images |
 | `AdminFigureShortcodes`, `AdminRichTextEditor` | `global` | Admin editor parts |
 | `Admin`, `AdminLayout` | `global` | Admin shell |

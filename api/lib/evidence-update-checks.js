@@ -6,7 +6,7 @@ const ERRORS = require("./error-codes");
 const { findBadPassageField } = require("./passage-reference");
 const { PEOPLE_GROUPS } = require("./people-groups");
 const { EVENT_GROUPS } = require("./event-groups");
-const { isAiUses } = require("./ai-uses");
+const { isAiUses, isAiParts } = require("./ai-uses");
 const { isPeriodInEra } = require("./timeline-periods");
 const { VALID_LIST_KEYS } = require("../models/resource.model");
 
@@ -45,6 +45,7 @@ function findBadField(body, existing) {
   const verse = findBadPassageField(body, VERSE_FIELDS);
   if (verse) return bad(verse, ERRORS.INVALID_VERSE_REFERENCE, { received: body[verse] });
   if (!isAiUses(body.ai_uses)) return bad("ai_uses");
+  if (!isAiParts(body.ai_parts)) return bad("ai_parts");
   if (!hasValidListKeys(body.resource_list_keys)) return bad("resource_list_keys", ERRORS.INVALID_LIST_KEY);
   if (!isOneOf(body.trinity_person, TRINITY_PERSONS)) return bad("trinity_person");
   if (body.is_god !== undefined && body.is_god !== 0 && body.is_god !== 1) return bad("is_god");

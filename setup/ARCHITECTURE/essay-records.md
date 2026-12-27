@@ -29,6 +29,8 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `listAiUses` | `export` | Pictures |
+| `DEFAULT_AI_USES`, `isAiUses`, `isAiParts`, `isAiUseList` | `export` | AI highlight |
 | `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |

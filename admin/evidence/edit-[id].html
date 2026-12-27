@@ -8,6 +8,7 @@
         <!-- Rich-text editor styles, editor pages only: vendored library first, house overrides after. -->
         <link rel="stylesheet" href="../assets/vendor/prosemirror/prosemirror.css?v=1" />
         <link rel="stylesheet" href="../assets/css/admin-components/rich-text-editor.css?v=1" />
+        <link rel="stylesheet" href="../assets/css/admin-components/ai-highlight.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-shared-forms.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor-relations.css" />
@@ -53,6 +54,7 @@
         <script>
             document.addEventListener("DOMContentLoaded", async function () {
                 const { mountAiUses } = await import("../assets/js/admin-ai-uses.js");
+                const { mountAiHighlight } = await import("../assets/js/admin-ai-highlight.js");
                 var shell = document.getElementById("admin-shell");
                 AdminLayout.injectSidebar(shell, "evidence");
                 AdminLayout.injectTopbar(
@@ -341,6 +343,7 @@
                             value: data.metadata_keywords,
                         });
                         var aiUses = mountAiUses(metaCard, data.ai_uses);
+                        var aiHighlight = mountAiHighlight(metaCard, { parts: data.ai_parts, editor: function () { return bodyEditor; } });
 
                         function closedSection(title) {
                             var details = document.createElement("details");
@@ -590,6 +593,7 @@
                                         .getElementById("ev-map-loc")
                                         .value.trim() || null,
                                 ai_uses: aiUses.getValue(),
+                                ai_parts: aiHighlight.getParts(),
                                 metadata_keywords:
                                     document
                                         .getElementById("ev-keywords")

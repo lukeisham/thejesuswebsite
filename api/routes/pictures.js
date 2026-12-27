@@ -10,6 +10,7 @@ const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams } = require("../lib/request-params");
 const pictureModel = require("../models/picture.model");
+const { isAiUses } = require("../lib/ai-uses");
 const { DETAIL_FIELDS, parseDetails } = require("../lib/picture-details");
 const { removeStoredImage } = require("../lib/image-intake");
 
@@ -38,7 +39,7 @@ const CONTENT_TYPES = [
   "site-settings",
   "maps",
 ];
-const METADATA_FIELDS = ["alt", "caption", "credit", "details", "tags", "is_decorative"];
+const METADATA_FIELDS = ["alt", "caption", "credit", "details", "tags", "is_decorative", "ai_uses"];
 const TEXT_MAX_LENGTH = 2000;
 const TAG_MAX_LENGTH = 50;
 const TAGS_MAX_COUNT = 50;
@@ -80,6 +81,7 @@ function metadataProblem(body) {
       return field;
     }
   }
+  if (!isAiUses(body.ai_uses)) return "ai_uses";
   if (body.details !== undefined && body.details !== null && !validDetails(body.details)) {
     return "details";
   }

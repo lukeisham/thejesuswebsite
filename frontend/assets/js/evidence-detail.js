@@ -34,7 +34,7 @@ import {
   EXTERNAL_LINK_ICON,
 } from "./utils/rich-text.js";
 import { renderFootnoteSection } from "./utils/footnotes.js";
-import { renderAiDeclaration } from "./utils/ai-declaration.js";
+import { aiAttribute, renderAiLine } from "./utils/ai-highlight.js";
 
 // ─── DOM refs ───────────────────────────────────────────────────────────────
 // requireNode warns for an id the template dropped; the `if ($node)` guards below
@@ -163,6 +163,7 @@ function renderDescription(item, manuscripts) {
       identifiers: item.identifiers || [],
       citationStyle: "superscript",
       standardFigures: true,
+      pictureAiUses: item.picture_ai_uses,
       manuscripts,
     });
     // The renderer numbers the description's remaining figures; extracted
@@ -188,7 +189,7 @@ function renderDescription(item, manuscripts) {
  * @param {string} [primaryImageCredit] - Primary picture credit.
  * @returns {string|object|null} The description without its figures.
  */
-export function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, primaryImageCredit = "") {
+export function renderPictures(description, primaryImage, primaryImageAlt, primaryImageCaption, primarySize = {}, primaryImageCredit = "", pictureAiUses = {}) {
   // The pictures section shows the record's primary picture, then the
   // description's figure nodes. The figures are removed from the
   // returned body, so renderDescription does not draw them a second time.
@@ -239,7 +240,7 @@ export function renderPictures(description, primaryImage, primaryImageAlt, prima
     ? `<img src="${html`${primaryImage}`}"${srcset} alt="${html`${primaryImageAlt || ""}`}" fetchpriority="high"${hasSize ? " data-stored-size" : ""} width="${hasSize ? Number(width) : 720}" height="${hasSize ? Number(height) : 480}" />`
     : "";
   const primaryHTML = primaryImage
-    ? `<figure class="figure-standard">
+    ? `<figure class="figure-standard"${aiAttribute(pictureAiUses[fullPath || primaryImage])}>
         <a class="figure-full" href="${html`${fullPath || primaryImage}`}" title="Open the full-size picture">${primaryImg}</a>
         ${primaryCaption}
       </figure>`
@@ -248,7 +249,7 @@ export function renderPictures(description, primaryImage, primaryImageAlt, prima
   // Each figure node carries its own alt, caption and credit; the
   // Pictures section numbers it with the primary picture.
   const itemsHTML = figures
-    .map((fig) => renderRichTextFigure(fig, { standardFigures: true }))
+    .map((fig) => renderRichTextFigure(fig, { standardFigures: true, pictureAiUses }))
     .join("");
 
   $pictures.innerHTML = primaryHTML + itemsHTML;
@@ -466,11 +467,18 @@ async function init() {
       slug: data.slug,
     },
     data.image_credit || "",
+    data.picture_ai_uses || {},
   );
   renderDescription({ ...data, description: cleanDescription }, manuscripts);
   renderSources(data.mla_sources);
-  renderAiDeclaration(document.getElementById("evidence-content"), data.ai_uses, $dates);
   renderDates(data);
+  renderAiLine($content, {
+    uses: data.ai_uses,
+    parts: data.ai_parts,
+    partElements: { sources: $sourcesSection },
+    proofread: [$title, $desc],
+    before: $dates,
+  });
   renderIdentifiersPanel(data.identifiers);
 
   applySEO(data);

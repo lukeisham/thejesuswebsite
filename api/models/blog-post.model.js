@@ -16,6 +16,7 @@ const {
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
 const { applyRichTextFields } = require("../lib/rich-text-document");
+const { listAiUses } = require("./picture.model");
 const {
   getLinked,
   getLinkedMlaSources,
@@ -35,6 +36,7 @@ const WRITABLE_COLUMNS = [
   "published_draft",
   "metadata_keywords",
   "ai_uses",
+  "ai_parts",
 ];
 
 // SQL-9: named columns instead of SELECT *. Lists every column of the table
@@ -253,6 +255,7 @@ function getAdminById(id) {
 function assembleDetail(post) {
   return {
     ...post,
+    picture_ai_uses: listAiUses(post.blog_content),
     breakouts: getChildren("blog_breakouts", "blog_post_id", post.id),
     mla_sources: getLinkedMlaSources(
       "blog_post_mla_sources",

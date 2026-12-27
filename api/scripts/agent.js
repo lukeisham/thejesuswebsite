@@ -11,6 +11,8 @@ const dns = require("dns");
 const fs = require("fs");
 const path = require("path");
 const { documentFromPlainText, isPlainDocument } = require("../lib/plain-text-document");
+const { AI_USE_KEYS, AI_PART_KEYS } = require("../lib/ai-uses");
+const { listBlocks, markBlock, markWords } = require("../lib/ai-marks");
 
 const LIVE_URL = "https://thejesuswebsite.org/api";
 const TIMEOUT_MS = 60000;
@@ -55,6 +57,11 @@ async function send(method, route, { json, bytes } = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+// PUT /evidence/:id refuses the save if another came after the record was read.
+function withVersion(type, record, json) {
+  if (type === "evidence") json.version_update = record.version_update;
+}
+
 async function replaceText(type, id, field, file) {
   if (!BODY_FIELDS.includes(field)) throw new Error(`${field} is not a text body. One of: ${BODY_FIELDS.join(", ")}`);
   const record = await send("GET", recordPath(type, id));
@@ -63,8 +70,7 @@ async function replaceText(type, id, field, file) {
     throw new Error(`${field} holds formatting, notes or pictures that plain text would erase. Edit the JSON with "update".`);
   }
   const json = { [field]: documentFromPlainText(fs.readFileSync(file, "utf8")) };
-  // PUT /evidence/:id refuses the save if another came after the read above.
-  if (type === "evidence") json.version_update = record.version_update;
+  withVersion(type, record, json);
   return send("PUT", `/${type}/${id}`, { json });
 }
 
@@ -87,6 +93,63 @@ async function findGaps() {
     ].filter(Boolean);
     return missing.length ? [{ id: record.id, title: record.title, missing }] : [];
   });
+}
+
+// The body that the ai-* commands mark, for each type whose page has an AI line.
+const AI_BODIES = {
+  evidence: "description",
+  essays: "essay_content",
+  responses: "response_content",
+  "blog-posts": "blog_content",
+};
+
+async function readForMarks(type, id) {
+  if (!Object.hasOwn(AI_BODIES, type)) {
+    throw new Error(`${type} takes no AI mark. One of: ${Object.keys(AI_BODIES).join(", ")}, pictures`);
+  }
+  const record = await send("GET", recordPath(type, id));
+  const stored = record[AI_BODIES[type]];
+  return {
+    record,
+    body: typeof stored === "string" && stored ? JSON.parse(stored) : (stored || { version: 1, blocks: [] }),
+    parts: record.ai_parts ? JSON.parse(record.ai_parts) : {},
+  };
+}
+
+/** What a mark can point at, and what is marked now. */
+async function listMarks(type, id) {
+  if (type === "pictures") return { ai_uses: (await send("GET", recordPath(type, id))).ai_uses };
+  const { record, body, parts } = await readForMarks(type, id);
+  return { ai_uses: record.ai_uses, parts, blocks: listBlocks(body) };
+}
+
+const changeList = (uses, use, on) => (on ? [...new Set([...uses, use])] : uses.filter((key) => key !== use));
+
+async function setMark(type, id, use, target, on) {
+  if (!AI_USE_KEYS.includes(use)) throw new Error(`${use} is not an AI use. One of: ${AI_USE_KEYS.join(", ")}`);
+  if (type === "pictures") {
+    if (target !== "all") throw new Error('a picture is marked whole: give "all"');
+    const picture = await send("GET", recordPath(type, id));
+    const uses = changeList(picture.ai_uses ? picture.ai_uses.split(",") : [], use, on);
+    return send("PUT", `/pictures/${id}`, { json: { ai_uses: uses.join(",") || null } });
+  }
+  const { record, body, parts } = await readForMarks(type, id);
+  const [kind, ...rest] = target.split(":");
+  const value = rest.join(":");
+  const json = {};
+  if (kind === "block") json[AI_BODIES[type]] = markBlock(body, Number(value), use, on);
+  else if (kind === "words") json[AI_BODIES[type]] = markWords(body, value, use, on);
+  else if (kind === "part" && AI_PART_KEYS.includes(value)) {
+    const uses = changeList(parts[value] ?? [], use, on);
+    if (uses.length) parts[value] = uses;
+    else delete parts[value];
+    json.ai_parts = Object.keys(parts).length ? JSON.stringify(parts) : null;
+  } else {
+    throw new Error(`${target} is not a target. Use block:<number>, words:<exact words> or part:${AI_PART_KEYS.join("|")}`);
+  }
+  withVersion(type, record, json);
+  await send("PUT", `/${type}/${id}`, { json });
+  return listMarks(type, id);
 }
 
 // The same seven fields that admin/evidence/edit-[id].html sends for a picture.
@@ -130,6 +193,9 @@ const COMMANDS = {
     run: (file) => send("POST", `/uploads?name=${encodeURIComponent(path.basename(file))}`, { bytes: fs.readFileSync(file) }),
   },
   "set-picture": { params: ["evidence-id", "picture-id"], run: setPicture },
+  "ai-list": { params: ["type", "id"], run: listMarks },
+  "ai-mark": { params: ["type", "id", "use", "target"], run: (type, id, use, target) => setMark(type, id, use, target, true) },
+  "ai-unmark": { params: ["type", "id", "use", "target"], run: (type, id, use, target) => setMark(type, id, use, target, false) },
   publish: { params: ["type", "id"], run: (type, id) => send("POST", `/publish/${type}/${id}`) },
   unpublish: { params: ["type", "id"], run: (type, id) => send("DELETE", `/publish/${type}/${id}`) },
 };
