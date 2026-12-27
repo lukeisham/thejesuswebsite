@@ -129,11 +129,11 @@ const crypto = require("crypto");
 // matches only after a migration bumps ?v=. It cannot see an update of the hash
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
-  galilee: { sha: "8cd1ea4d20afda07", v: 9 },
-  jerusalem: { sha: "3e917134f5db5ddd", v: 12 },
-  judea: { sha: "ddf4508e2f352d2c", v: 9 },
-  levant: { sha: "9d7bcd7737bb5f53", v: 9 },
-  "roman-empire": { sha: "25e23d86b93fe41e", v: 7 },
+  galilee: { sha: "6e14332ae5aa6b8f", v: 10 },
+  jerusalem: { sha: "fa35221535e88a36", v: 13 },
+  judea: { sha: "519d5c5e3da6941f", v: 10 },
+  levant: { sha: "b9aad2d8d8d05d56", v: 10 },
+  "roman-empire": { sha: "5f3f8c501144080c", v: 8 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";
 const MIGRATIONS_DIR = "database/migrations";
@@ -563,4 +563,45 @@ describe(`${GUIDE} row 16: each map page offers the full-screen view`, () => {
   test("a page without them is found", () => {
     assert.deepEqual(lacking("<footer></footer>"), needed);
   });
+});
+
+// ── Row 17: each key credits briefly, and the About page gives the full credit ─
+describe(`${GUIDE} row 17: each key's sources point to full credits on the About page`, () => {
+  const { MAP_FURNITURE } = require("../scripts/map-furniture/map-furniture-config");
+  const CREDIT_LINE = "Credits: About page.";
+  // A source named in a key, and the words that name it in the About page section.
+  const SOURCES = [
+    ["Shepherd", "Shepherd"],
+    ["Kent", "Kent"],
+    ["Bartholomew", "Bartholomew"],
+    ["Loeb", "Loeb"],
+    ["Encyclopaedia Biblica", "Encyclopaedia Biblica"],
+    ["Ordnance Survey", "Ordnance\\s+Survey"],
+    ["Britannica", "Britannica"],
+    ["OpenBible.info", "OpenBible\\.info"],
+    ["Pleiades", "Pleiades"],
+    ["OpenStreetMap", "OpenStreetMap"],
+    ["Natural Earth", "Natural Earth"],
+    ["AWMC", "Ancient World Mapping Center"],
+    ["SRTM", "SRTM"],
+    ["Copernicus WorldDEM-30", "Copernicus\\s+WorldDEM-30"],
+  ];
+  const about = read("frontend/about.html");
+  const section = (about.match(/<section[^>]*id="map-sources"[^>]*>([\s\S]*?)<\/section>/) || [])[1] || "";
+
+  test("frontend/about.html has a map-sources section", () => {
+    assert.ok(section, `${GUIDE} row 17: frontend/about.html has no <section id="map-sources">.`);
+  });
+
+  for (const [key, config] of Object.entries(MAP_FURNITURE)) {
+    const lines = config.key.sources;
+    test(`${key}: the key's sources end with "${CREDIT_LINE}"`, () => {
+      assert.ok(lines.join(" ").endsWith(CREDIT_LINE), `${GUIDE} row 17: the sources of ${key} in map-furniture-config.js must end with "${CREDIT_LINE}".`);
+    });
+    for (const [name, pattern] of SOURCES.filter(([n]) => lines.join(" ").includes(n))) {
+      test(`${key}: ${name} has its full credit on the About page`, () => {
+        assert.match(section, new RegExp(pattern), `${GUIDE} row 17: the ${key} key names ${name}, but the map-sources section of frontend/about.html does not.`);
+      });
+    }
+  }
 });

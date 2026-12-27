@@ -241,9 +241,9 @@
 <rect x="88.4" y="266" width="13.8" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
 <text x="106.2" y="271.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">10 km</text>
 <line x1="9" y1="283" x2="185" y2="283" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<text x="9" y="296.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Detail after Encyclopaedia Biblica (1903).</text>
-<text x="9" y="306" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Coast, lakes, rivers: AWMC geodata, ODbL.</text>
-<text x="9" y="315.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Heights: SRTM. Place IDs: Pleiades, CC BY.</text>
+<text x="9" y="296.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After Encyclopaedia Biblica (1903).</text>
+<text x="9" y="306" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">AWMC, SRTM, Pleiades, OpenBible.info.</text>
+<text x="9" y="315.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Credits: About page.</text>
 </g>
 <rect x="268.5" y="930" width="174" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="355.5" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Galilee</text>

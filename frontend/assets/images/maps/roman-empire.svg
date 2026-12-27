@@ -806,8 +806,8 @@
 </g>
 <rect x="12" y="12" width="1092" height="676" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="1084" height="668" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
-<g id="map-key" transform="translate(24 538.5)">
-<rect x="0" y="0" width="374" height="137.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<g id="map-key" transform="translate(24 529)">
+<rect x="0" y="0" width="374" height="147" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="187" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text>
 <text x="357" y="15" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="bold" fill="#8B7D6B">N</text><polygon points="357,17 352,23.5 362,23.5" fill="#8B7D6B"/><polygon points="357,30 352,23.5 362,23.5" fill="#B8A68E"/>
 <line x1="9" y1="31" x2="365" y2="31" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
@@ -836,16 +836,17 @@
 <text x="268.7" y="88.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#557687">Nilus</text>
 <text x="289.7" y="88.3" font-family="Georgia, 'Times New Roman', serif" font-size="9.5" fill="#6E5F51">Latin name</text>
 <line x1="9" y1="96" x2="365" y2="96" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<line x1="187" y1="101" x2="187" y2="127.5" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
+<line x1="187" y1="101" x2="187" y2="137" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
 <text x="9" y="108" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Scale · 200 km ≈ 124 mi</text>
 <rect x="33" y="112" width="11.7" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
 <rect x="44.7" y="112" width="11.7" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
 <rect x="56.3" y="112" width="11.7" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
 <rect x="68" y="112" width="11.7" height="4" fill="#F8F5F0" stroke="#8B7D6B" stroke-width="0.6"/>
 <text x="83.6" y="117.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">200 km</text>
-<text x="194" y="108.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After W. R. Shepherd, Historical Atlas</text>
-<text x="194" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">(1911). Provinces and frontiers approx.</text>
-<text x="194" y="127.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Coast, lakes, rivers: Natural Earth.</text>
+<text x="194" y="108.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After W. R. Shepherd (1911). Provinces</text>
+<text x="194" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">and frontiers approx. Natural Earth,</text>
+<text x="194" y="127.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">SRTM, Pleiades, OpenBible.info.</text>
+<text x="194" y="137" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Credits: About page.</text>
 </g>
 <rect x="471" y="630" width="174" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="558" y="652" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Roman Empire</text>

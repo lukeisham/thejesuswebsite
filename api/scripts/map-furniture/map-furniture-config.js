@@ -47,7 +47,7 @@ const HEIGHT_ROWS = [
   { symbol: { kind: "area", base: LAND, fill: "rgba(159,176,182,0.16)", stroke: "#9FB0B6", width: 0.45, dash: "2,1.5" }, label: "Below sea level" },
   { symbol: { kind: "point", circles: [{ r: 1, fill: "#8B7A6D" }] }, label: "Spot height (m)" },
 ];
-const DATA_SOURCES = ["Coast, lakes, rivers: AWMC geodata, ODbL.", "Heights: SRTM. Place IDs: Pleiades, CC BY."];
+const DATA_SOURCES = ["AWMC, SRTM, Pleiades, OpenBible.info.", "Credits: About page."];
 
 /** @type {Object<string, {title: string, subtitle: string, graticule: {minutes: number}, scale?: number, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
 const MAP_FURNITURE = {
@@ -74,9 +74,10 @@ const MAP_FURNITURE = {
         { symbol: { kind: "lettering", sample: "Nilus", size: 10, fill: "#557687", italic: true }, label: "Latin name" },
       ],
       sources: [
-        "After W. R. Shepherd, Historical Atlas",
-        "(1911). Provinces and frontiers approx.",
-        "Coast, lakes, rivers: Natural Earth.",
+        "After W. R. Shepherd (1911). Provinces",
+        "and frontiers approx. Natural Earth,",
+        "SRTM, Pleiades, OpenBible.info.",
+        "Credits: About page.",
       ],
     },
   },
@@ -105,7 +106,7 @@ const MAP_FURNITURE = {
         { symbol: { kind: "point", circles: [{ r: 2.2, fill: "#7A6B5D" }] }, label: "Town" },
         { symbol: { kind: "point", circles: [{ r: 1.7, fill: "#7A6B5D" }] }, label: "Smaller town or site" },
       ],
-      sources: ["After C. F. Kent, Palestine in the", "Time of Jesus (1912). Coast: Natural Earth.", "Boundaries approximate."],
+      sources: ["After C. F. Kent (1912). Boundaries approx.", "Natural Earth, SRTM, Pleiades,", "OpenBible.info. Credits: About page."],
     },
   },
 
@@ -159,7 +160,7 @@ const MAP_FURNITURE = {
         { symbol: { kind: "glyph", name: "marsh", stroke: "#9FB0B6" }, label: "Marsh" },
         ...HEIGHT_ROWS,
       ],
-      sources: ["Detail after Encyclopaedia Biblica (1903).", ...DATA_SOURCES],
+      sources: ["After Encyclopaedia Biblica (1903).", ...DATA_SOURCES],
     },
   },
 
@@ -194,11 +195,9 @@ const MAP_FURNITURE = {
         { symbol: { kind: "glyph", name: "square", size: 5, fill: "#C4B5A3" }, label: "Tomb" },
       ],
       sources: [
-        "Heights: Ordnance Survey of Jerusalem (Wilson, 1864–65), public domain, with",
-        "Copernicus GLO-30 (ESA) between them. Walls after Shepherd, Historical Atlas",
-        "(1911), Plan of Jerusalem (after H. Guthe), and Britannica 11th ed. (1911), vol. 24;",
-        "public domain. Places: OpenBible.info Bible-Geocoding-Data (CC BY 4.0). Buildings",
-        "drawn to true scale.",
+        "Heights: Ordnance Survey (Wilson, 1864–65), Copernicus WorldDEM-30.",
+        "Walls after Shepherd and Britannica (both 1911). Buildings to true scale.",
+        "Places: OpenBible.info, Pleiades, OpenStreetMap. Credits: About page.",
       ],
     },
   },
