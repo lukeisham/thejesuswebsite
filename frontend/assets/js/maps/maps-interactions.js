@@ -13,6 +13,7 @@
  */
 
 import { delegate } from "../utils/dom.js";
+import { showToast } from "../utils/toasts.js";
 import { isMousePointer } from "../timeline/timeline-input-guards.js";
 import { eventPoint, placeTooltip } from "./maps-tooltip-position.js";
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
@@ -264,8 +265,11 @@ export function setupInteractions(container) {
     screenTransform = worldEl.style.transform;
     worldEl.style.transform = "";
   };
+  // The classes last for one print only, so the other Print button and the
+  // browser's own print command still give one A4 page.
   const onAfterPrint = () => {
     if (worldEl) worldEl.style.transform = screenTransform;
+    document.body.classList.remove("print-giant", "print-giant-landscape");
   };
   window.addEventListener("beforeprint", onBeforePrint);
   window.addEventListener("afterprint", onAfterPrint);
@@ -273,6 +277,27 @@ export function setupInteractions(container) {
     window.removeEventListener("beforeprint", onBeforePrint);
     window.removeEventListener("afterprint", onAfterPrint);
   });
+
+  // footer.js binds `print` and ignores `print-giant`, which only map pages
+  // have. maps-responsive.css reads the classes and --map-aspect.
+  const giantBtn = document.querySelector('[data-action="print-giant"]');
+  const onPrintGiant = () => {
+    const { naturalWidth, naturalHeight } = imageEl ?? {};
+    if (!naturalWidth || !naturalHeight) {
+      console.warn("maps-interactions: #map-image not loaded, no giant print");
+      showToast("The map is still loading. Please try again.", "error");
+      return;
+    }
+    const aspect = naturalWidth / naturalHeight;
+    document.body.style.setProperty("--map-aspect", String(aspect));
+    document.body.classList.add("print-giant");
+    document.body.classList.toggle("print-giant-landscape", aspect > 1);
+    window.print();
+  };
+  if (giantBtn) {
+    giantBtn.addEventListener("click", onPrintGiant);
+    teardowns.push(() => giantBtn.removeEventListener("click", onPrintGiant));
+  }
 
   // ── Zoom controls ────────────────────────────────────────────────────────
   // Buttons zoom about the middle of the view; Back to start returns to

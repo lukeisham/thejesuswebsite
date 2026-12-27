@@ -515,3 +515,25 @@ describe(`${GUIDE} row 15: a pin name shows on hover, not on the map`, () => {
     assert.match('delegate(pinsLayer, ".map-pin", "mouseenter", show)', rules[3][1]);
   });
 });
+
+// ── Row 13: both print buttons, and the pin print style, on every map page ───
+describe(`${GUIDE} row 13: each map page offers both print sizes`, () => {
+  const root = path.join(__dirname, "..", "..", "frontend", "evidence", "maps");
+  const pages = fs
+    .readdirSync(root, { recursive: true })
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => ({ name, html: fs.readFileSync(path.join(root, name), "utf8") }))
+    .filter(({ html }) => html.includes('id="map-viewport"'));
+
+  test("the scan finds the map pages", () => {
+    assert.ok(pages.length > 0, `${GUIDE} row 13: found no map page under frontend/evidence/maps/.`);
+  });
+
+  for (const { name, html } of pages) {
+    test(`${name} has both buttons and the pin styles`, () => {
+      for (const needle of ['data-action="print"', 'data-action="print-giant"', "pages/maps-pins.css"]) {
+        assert.ok(html.includes(needle), `${GUIDE} row 13: frontend/evidence/maps/${name} lacks ${needle}.`);
+      }
+    });
+  }
+});

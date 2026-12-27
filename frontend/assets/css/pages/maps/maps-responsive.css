@@ -67,6 +67,69 @@
 }
 
 /* -------------------------------------------------------------------------
+   Giant Print — one A1 sheet. maps/maps-interactions.js sets the classes and
+   --map-aspect for that print only. CSS has no `A1` keyword, so the
+   sheet is in millimetres. A browser that ignores @page size leaves the reader to
+   choose A1 in the print dialog.
+   ------------------------------------------------------------------------- */
+
+@page map-giant-portrait {
+  size: 594mm 841mm;
+  margin: 10mm;
+}
+
+@page map-giant-landscape {
+  size: 841mm 594mm;
+  margin: 10mm;
+}
+
+@media print {
+  body.print-giant {
+    page: map-giant-portrait;
+    --giant-map-width: var(--print-giant-portrait-width);
+    --giant-map-height: var(--print-giant-portrait-height);
+  }
+
+  body.print-giant-landscape {
+    page: map-giant-landscape;
+    --giant-map-width: var(--print-giant-landscape-width);
+    --giant-map-height: var(--print-giant-landscape-height);
+  }
+
+  /* A1 is wider than the desktop breakpoint, so layout/navigation.css would
+     indent the page for a sidebar that is not printed. */
+  body.print-giant .sidebar ~ main {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* As specific as the print h2 rule of base/typography.css, or it loses. */
+  body.print-giant main .maps-region-title {
+    font-size: calc(var(--text-h2) * var(--print-giant-scale));
+  }
+
+  .print-giant .map-image {
+    width: min(
+      var(--giant-map-width),
+      var(--giant-map-height) * var(--map-aspect)
+    );
+    max-width: none;
+    max-height: none;
+  }
+
+  .print-giant .map-pin {
+    width: calc(16px * var(--print-giant-scale));
+    height: calc(16px * var(--print-giant-scale));
+    border-width: calc(2px * var(--print-giant-scale));
+  }
+
+  .print-giant .map-pin-label {
+    font-size: calc(var(--text-2xs) * var(--print-giant-scale));
+    transform: translate(-50%, calc(8px * var(--print-giant-scale)));
+  }
+}
+
+/* -------------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------------- */
 

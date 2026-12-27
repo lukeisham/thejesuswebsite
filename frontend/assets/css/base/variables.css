@@ -411,4 +411,12 @@
     --print-map-max-height: 70vh;
     /* Picture height on an overview card: three rows of cards fit a sheet. */
     --print-map-card-height: 18vh;
+    /* Giant map on A1: the sheet inside the 10mm @page margin of
+       maps-responsive.css, less the room for the title. The scale enlarges
+       pins and names by about as much as the picture grows from A4. */
+    --print-giant-portrait-width: 574mm;
+    --print-giant-portrait-height: 760mm;
+    --print-giant-landscape-width: 821mm;
+    --print-giant-landscape-height: 500mm;
+    --print-giant-scale: 3;
 }
