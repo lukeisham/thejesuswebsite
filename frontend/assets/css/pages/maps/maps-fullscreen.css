@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Maps Full Screen
+   The map fills the window and only the map controls stay over it.
+   maps/maps-fullscreen.js sets `map-fullscreen` on <body>. Screen only, so a
+   print from full screen still follows maps-responsive.css.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Toggle Button
+   ------------------------------------------------------------------------- */
+
+.map-fullscreen-toggle[aria-pressed="false"] .map-fullscreen__exit,
+.map-fullscreen-toggle[aria-pressed="true"] .map-fullscreen__enter {
+  display: none;
+}
+
+@media screen {
+  /* -----------------------------------------------------------------------
+     Page Parts Put Away
+     ----------------------------------------------------------------------- */
+
+  body.map-fullscreen {
+    overflow: hidden;
+
+    & .sidebar,
+    & .sidebar__toggle,
+    & .sidebar-backdrop,
+    & .breadcrumbs,
+    & .maps-region-header,
+    & .maps-region-nav,
+    & .footer__left,
+    & .footer__right {
+      display: none;
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     Map
+     ----------------------------------------------------------------------- */
+
+  .map-fullscreen .map-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-map-fullscreen);
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* As wide as lets the whole picture fit. maps-interactions.js centres it
+     through the view, because a CSS margin would move the pan limits. */
+  .map-fullscreen .map-world {
+    width: min(100vw, 100dvh * var(--map-aspect, 1));
+  }
+
+  /* --map-pin-shrink is below 1 only past the page's own zoom limit, so pins
+     do not grow to cover the places they mark. */
+  .map-fullscreen .map-pin {
+    transform: translate(-50%, -50%) scale(var(--map-pin-shrink, 1));
+  }
+
+  .map-fullscreen .map-pin:hover {
+    transform: translate(-50%, -50%)
+      scale(calc(1.3 * var(--map-pin-shrink, 1)));
+  }
+
+  /* -----------------------------------------------------------------------
+     Floating Controls
+     ----------------------------------------------------------------------- */
+
+  /* In the corner, because most maps are taller than wide and draw their title
+     at the bottom middle. Outranks the diagram footer grid of layout/footer.css. */
+  body.map-fullscreen > footer:has(.footer__center) {
+    display: flex;
+    position: fixed;
+    bottom: var(--space-md);
+    right: var(--space-md);
+    left: auto;
+    z-index: var(--z-map-fullscreen-controls);
+    width: max-content;
+    min-height: 0;
+    margin: 0;
+    padding: var(--space-xs);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+}

@@ -537,3 +537,30 @@ describe(`${GUIDE} row 13: each map page offers both print sizes`, () => {
     });
   }
 });
+
+// ── Row 16: the full-screen button and stylesheet, on every map page ─────────
+
+describe(`${GUIDE} row 16: each map page offers the full-screen view`, () => {
+  const root = "frontend/evidence/maps";
+  const pages = fs
+    .readdirSync(path.join(REPO, root), { recursive: true })
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => ({ name, html: read(`${root}/${name}`) }))
+    .filter(({ html }) => html.includes('id="map-viewport"'));
+  const needed = ['id="map-fullscreen-toggle"', "pages/maps/maps-fullscreen.css"];
+  const lacking = (html) => needed.filter((needle) => !html.includes(needle));
+
+  test("the scan finds the map pages", () => {
+    assert.ok(pages.length > 0, `${GUIDE} row 16: found no map page under ${root}/.`);
+  });
+
+  test("each page has the button and the stylesheet", () => {
+    for (const { name, html } of pages) {
+      assert.deepEqual(lacking(html), [], `${GUIDE} row 16: ${root}/${name}:1 lacks a full-screen part.`);
+    }
+  });
+
+  test("a page without them is found", () => {
+    assert.deepEqual(lacking("<footer></footer>"), needed);
+  });
+});
