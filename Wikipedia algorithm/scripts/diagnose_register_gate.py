@@ -7,11 +7,8 @@ mean-cosine setting (t_register=0.40).
 Background: `_label_paragraph()` (classifier/labeler.py) applies the
 register score as a single class-independent gate — any paragraph below
 `t_register` is labelled 'neither' regardless of its data/close/interp
-scores. `sweep_t_data_interp_from_cache()` (calibrate.py) once passed the
-t_data grid value into the t_register slot, so any t_register value from
-those runs is a copy of t_data, not a calibrated result. This script
-measures the cost of the gate directly against the 1,219 gold-set paragraph labels
-in gold-set-section-classifier.csv (per_paragraph_labels column), using
+scores. This script measures the cost of the gate directly against the
+1,219 gold-set paragraph labels in gold-set-section-classifier.csv (per_paragraph_labels column), using
 the .calibrate-fetch-cache.json fetch cache so no network access is
 required.
 
@@ -181,7 +178,7 @@ def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> N
     lines.append("### B.1 — Root cause: threshold coverage, not mislabelled exemplars\n")
     lines.append(
         f"At the pre-fix config (`t_register=0.40`), of {gate_failure['total']} body "
-        f"paragraphs across all 39 gold articles, the register gate failed on "
+        f"paragraphs across all gold articles, the register gate failed on "
         f"{gate_failure['zeroed_by_nn'] + gate_failure['below_threshold']} "
         f"({(gate_failure['zeroed_by_nn'] + gate_failure['below_threshold']) / gate_failure['total']:.1%}):\n"
     )
@@ -216,7 +213,7 @@ def write_report_section(gate_failure: dict, pre_fix: dict, post_fix: dict) -> N
     lines.append("| Metric | Pre-fix (mean-cosine, t_register=0.40) | Post-fix (centroid, t_register=0.15) |")
     lines.append("|---|---|---|")
     lines.append(
-        f"| Corpus-wide `neither` rate (39 articles) | "
+        f"| Corpus-wide `neither` rate (gold articles) | "
         f"{pre_fix['neither_rate']:.1%} | {post_fix['neither_rate']:.1%} |"
     )
     lines.append("| Gold `neither` rate (human labellers) | 2.3% (28/1,219) | 2.3% (28/1,219) |")

@@ -41,7 +41,7 @@ constraint.** Per `ALGORITHM_GUIDE_the_how.md` §2.1, the VPS runs no Python
 and no ML runtime at all — it only imports a pre-computed JSON export
 produced by this dev-machine pipeline (`database/scoring-export.json` via
 `rank_engine.py`). `classifier/model/model.onnx` is gitignored
-(`.gitignore:29`) and is never committed to the repo or shipped to the VPS;
+(`.gitignore:44`) and is never committed to the repo or shipped to the VPS;
 only `vocab.txt` is tracked. Nothing in this table is installed, deployed,
 or run in production.
 
@@ -110,6 +110,8 @@ Best t_sep = 0.60 with tier accuracy 0.303.
 
 ### Final calibrated values
 
+These values are from the earlier 2026-07-28 sweep. They are not the live values: `classifier/config.py` holds the current ones (t_data 0.60, t_close 0.60, t_interp 0.45, t_register 0.15, t_sep 0.50, scoring rule centroid, adjacency separation).
+
 | Parameter | Initial | Calibrated | Tier accuracy | Precision (+10) |
 |---|---|---|---|---|
 | `t_sep` | 0.70 | **0.60** | 0.303 | — |
@@ -127,7 +129,7 @@ Best t_sep = 0.60 with tier accuracy 0.303.
 Article-tier calibration (below) is the primary acceptance measure — see
 CLASSIFIER_DIAGNOSIS.md §C for the standing, automatic paragraph-level
 evaluation harness (Phase 2), which reports confusion matrices, per-class
-precision/recall/F1, and `neither`-rate against 39 gold-set articles plus
+precision/recall/F1, and `neither`-rate against the gold-set articles plus
 `gold-set-three-tier.csv`, with its coverage limits stated explicitly.
 Full corpus-wide (1,219-label) per-paragraph agreement remains unmeasurable
 directly — see CLASSIFIER_DIAGNOSIS.md §C.4 for why — so §C's aligned-6 and

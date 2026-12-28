@@ -10,7 +10,7 @@ copies that can drift apart.
 Two independent gold-comparison slices exist, because of the segmentation
 mismatch documented in CLASSIFIER_DIAGNOSIS.md (§A / §C):
 
-1. **Aligned-6** — the 6 gold-set articles (of 39 in
+1. **Aligned-6** — the 6 gold-set articles (of 36 in
    `gold-set-section-classifier.csv`) whose classifier-side paragraph count
    happens to exactly match the gold paragraph count, so index-aligned
    comparison is valid. `gold-set-section-classifier.csv` carries NO
@@ -28,7 +28,7 @@ mismatch documented in CLASSIFIER_DIAGNOSIS.md (§A / §C):
    paragraph-level gold comparison available.
 
    Coverage caveat: gold-set-three-tier.csv covers 45 article titles, only
-   9 of which overlap with the 39-article gold-set-section-classifier.csv,
+   9 of which overlap with the 36-article gold-set-section-classifier.csv,
    and 130/136 of its rows are paragraph_index 0-2 (ledes/openings) — so it
    is a different, opening-skewed sample, not a text-bearing subset of the
    1,219-label set. Report coverage explicitly; do not imply it measures
@@ -192,21 +192,34 @@ def load_gold_paragraph_labels() -> dict[str, list[str]]:
     return out
 
 
-def load_three_tier_gold() -> list[dict]:
-    """Load gold-set-three-tier.csv, mapping tier 1/3 -> data/interpretation.
+def load_three_tier_gold(path: Path | None = None, *, allow_blank_tier: bool = False) -> list[dict]:
+    """Load a three-tier gold CSV, mapping tier 1/3 -> data/interpretation.
 
+    Defaults to gold-set-three-tier.csv. A blank tier raises unless
+    allow_blank_tier is set; the labelling script sets it so it can label a
+    blind file, and its rows then carry gold_label None. Scoring never sets it.
     Returns a list of dicts with keys: article_title, paragraph_index, text,
     gold_label. A row with any other 'tier' value raises, because a skipped
     row would change every score without a warning.
     """
+    gold_path = THREE_TIER_PATH if path is None else path
     rows: list[dict] = []
-    with open(THREE_TIER_PATH, encoding="utf-8") as fh:
+    with open(gold_path, encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             tier = (row.get("tier") or "").strip()
-            gold_label = THREE_TIER_LABEL_MAP.get(tier)
-            if gold_label is None:
+            if not tier and allow_blank_tier:
+                gold_label = None
+            else:
+                gold_label = THREE_TIER_LABEL_MAP.get(tier)
+            if tier == "" and not allow_blank_tier:
                 raise ValueError(
-                    f"{THREE_TIER_PATH.name}: tier {tier!r} on {row['article_title']!r} "
+                    f"{gold_path.name}: tier is blank on {row['article_title']!r} "
+                    f"paragraph {row.get('paragraph_index')}; scoring needs a human tier "
+                    f"(1 or 3) on every row"
+                )
+            if tier and gold_label is None:
+                raise ValueError(
+                    f"{gold_path.name}: tier {tier!r} on {row['article_title']!r} "
                     f"paragraph {row.get('paragraph_index')} is not 1 or 3"
                 )
             text = (row.get("paragraph_text") or "").strip()

@@ -22,12 +22,14 @@
  * |contribution| ≤ |derived cap| with matching sign, Σcontributions = net_score.
  * Aborts loudly (non-zero exit) before any write if validation fails.
  *
- * Matches existing DB articles by wikipedia_article_url (never by title —
- * titles diverge between the DB and the export for articles whose titles
- * contain characters that the bulk-paste pipeline normalised, and the admin
- * can edit them). A matched row takes the new rank and keeps its title, so an
- * admin title edit survives; unmatched rows are created (slug and title from
- * the export). Signals are delete-and-reinserted wholesale (prepared
+ * Matches existing DB articles by wikipedia_import_url, the URL the import
+ * last matched on (never by title — titles diverge between the DB and the
+ * export, and the admin can edit them). A row whose import key is NULL (legacy,
+ * from before migration 152) matches on wikipedia_article_url and gets its key
+ * filled. The admin can change wikipedia_article_url, but never the key, so an
+ * edited URL neither duplicates the row nor gets it purged. A matched row takes
+ * the new rank and keeps its title, so an admin title edit survives; unmatched
+ * rows are created (slug and title from the export). Signals are delete-and-reinserted wholesale (prepared
  * named-parameter INSERT inside the transaction), so no retired key remains.
  *
  * Matches the shape of api/scripts/import-geoip.js (plain Node script, npm run
@@ -455,10 +457,13 @@ function checkNonPendingSignalsNonZero(validatedArticles, pendingKeys) {
 
 // ── Database write ──────────────────────────────────────────────────────────
 
-// Rows whose URL is not in the export. A NULL URL counts as absent: NOT IN
-// alone is never true for NULL. The parameter is a JSON array of export URLs.
+// Rows whose import key is not in the export. The key is wikipedia_import_url,
+// or wikipedia_article_url for a legacy row whose key is NULL. A NULL key counts
+// as absent: NOT IN alone is never true for NULL. The parameter is a JSON array
+// of export URLs.
+const IMPORT_KEY = "COALESCE(wikipedia_import_url, wikipedia_article_url)";
 const ABSENT_FROM_EXPORT =
-  "(wikipedia_article_url IS NULL OR wikipedia_article_url NOT IN (SELECT value FROM json_each(?)))";
+  `(${IMPORT_KEY} IS NULL OR ${IMPORT_KEY} NOT IN (SELECT value FROM json_each(?)))`;
 
 /**
  * Upsert the validated articles, replace their signals and handle rows that the
@@ -471,23 +476,38 @@ const ABSENT_FROM_EXPORT =
  * @returns {{ updatedCount: number, createdCount: number, signalCount: number, purgedCount: number }}
  */
 function writeArticles(database, validated, { publish, purgeMissing }) {
-  const matchByUrl = database.prepare(`
+  // Two rows can end with one key. The lowest id wins, so the choice is stable.
+  const matchByImportUrl = database.prepare(`
     SELECT id
     FROM wikipedia_articles
-    WHERE wikipedia_article_url = ?
+    WHERE wikipedia_import_url = ?
+    ORDER BY id
+    LIMIT 1
   `);
 
-  // The title is left alone, so an admin edit survives the import.
+  // Legacy rows only. Checked after matchByImportUrl, so a legacy row never
+  // takes an export URL that an edited row already holds as its key.
+  const matchLegacyByUrl = database.prepare(`
+    SELECT id
+    FROM wikipedia_articles
+    WHERE wikipedia_import_url IS NULL AND wikipedia_article_url = ?
+    ORDER BY id
+    LIMIT 1
+  `);
+
+  // The title is left alone, so an admin edit survives the import. COALESCE
+  // fills the key of a legacy row and never overwrites an existing key.
   const updateArticle = database.prepare(`
     UPDATE wikipedia_articles
     SET wikipedia_article_rank_number = ?,
+        wikipedia_import_url = COALESCE(wikipedia_import_url, ?),
         scored_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `);
 
   const insertArticle = database.prepare(`
-    INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number, published_draft, scored_at)
-    VALUES (@slug, @title, @url, @rank, @published, CURRENT_TIMESTAMP)
+    INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_import_url, wikipedia_article_rank_number, published_draft, scored_at)
+    VALUES (@slug, @title, @url, @url, @rank, @published, CURRENT_TIMESTAMP)
   `);
 
   const slugExists = database.prepare(`
@@ -522,11 +542,11 @@ function writeArticles(database, validated, { publish, purgeMissing }) {
 
   database.transaction(() => {
     for (const { article, caps } of validated) {
-      const existing = matchByUrl.get(article.url);
+      const existing = matchByImportUrl.get(article.url) || matchLegacyByUrl.get(article.url);
 
       let articleId;
       if (existing) {
-        updateArticle.run(article.ranking, existing.id);
+        updateArticle.run(article.ranking, article.url, existing.id);
         articleId = existing.id;
         counts.updatedCount++;
       } else {

@@ -74,6 +74,25 @@ def calibrate_family(
     }
 
 
+def write_thresholds(thresholds: dict[str, dict | int]) -> None:
+    """Write the thresholds file.
+
+    families/export.py reads it as YAML. The writer covers only this shape,
+    numbers and quote-free strings one level deep, so it needs no library.
+    """
+    lines: list[str] = []
+    for key, value in sorted(thresholds.items()):
+        if not isinstance(value, dict):
+            lines.append(f"{key}: {value}")
+            continue
+        lines.append(f"{key}:")
+        for name, item in sorted(value.items()):
+            text = f"'{item}'" if isinstance(item, str) else item
+            lines.append(f"  {name}: {text}")
+    THRESHOLDS_YAML_PATH.parent.mkdir(parents=True, exist_ok=True)
+    THRESHOLDS_YAML_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     if THRESHOLDS_YAML_PATH.exists():
         sys.exit(f"not overwritten, it can hold measured values: {THRESHOLDS_YAML_PATH}")
@@ -92,10 +111,7 @@ def main() -> None:
             }
         thresholds["passion_margin"] = 0
 
-        import yaml
-        THRESHOLDS_YAML_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(THRESHOLDS_YAML_PATH, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(thresholds, fh, default_flow_style=False)
+        write_thresholds(thresholds)
         logger.info("Placeholder thresholds written to %s", THRESHOLDS_YAML_PATH)
         return
 
@@ -116,10 +132,7 @@ def main() -> None:
 
     thresholds["passion_margin"] = 0
 
-    import yaml
-    THRESHOLDS_YAML_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(THRESHOLDS_YAML_PATH, "w", encoding="utf-8") as fh:
-        yaml.safe_dump(thresholds, fh, default_flow_style=False)
+    write_thresholds(thresholds)
 
     logger.info("Thresholds written to %s", THRESHOLDS_YAML_PATH)
 

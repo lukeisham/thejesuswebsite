@@ -95,7 +95,7 @@ def ensure_full_corpus_cached() -> dict:
     """Fetch and cache paragraphs for every article in Wikipedia Articles.csv.
 
     The fetch cache (.calibrate-fetch-cache.json) is populated by calibrate.py
-    for only the 39 gold-set articles it calibrates against — it is NOT the
+    for only the gold-set articles it calibrates against — it is NOT the
     full ~255-article corpus. This fetches whatever titles are missing (via
     the same Wikipedia parse API calibrate.py uses) and extends the same
     cache file, so calibrate.py's own gold-set entries are unaffected.

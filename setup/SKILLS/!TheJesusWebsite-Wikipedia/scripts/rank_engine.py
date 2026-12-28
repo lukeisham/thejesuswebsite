@@ -17,6 +17,11 @@ Modes:
   remove <title> ...       One-off removal WITHOUT permanent denylisting (the title could be
                            re-added by a later top-up). Use `exclude` instead when it should never
                            come back.
+  rescore-text [--dry-run] Recompute only the paragraph-derived columns (keyword hits, placement
+                           multipliers, label-guard) from the stored paragraph text and section
+                           labels. No harvest, no network; DOM/network columns are kept. Articles
+                           with no stored text keep their row. --dry-run prints the changes and
+                           writes nothing.
   rescore                  Full re-harvest of every CURRENTLY-PRESENT article under the current
                            weight table (does not reuse stored signals) — run this after a weight-
                            table change so the whole list is scored on the same rubric. Resumable
@@ -912,6 +917,13 @@ def _detect_keyword_hits_per_paragraph(paragraphs: list[str]) -> dict:
     return result
 
 
+def _paragraph_count_diverges(paragraph_count: int, label_count: int) -> bool:
+    """True when the parse-API paragraph count and the section-label count differ too much to
+    trust a per-index match. Shared by harvest_one_with_paragraphs and rescore-text so both
+    drop to neutral placement under the same rule."""
+    return label_count > 0 and abs(paragraph_count - label_count) > max(3, label_count * 0.15)
+
+
 def harvest_one(url: str) -> dict:
     subprocess.run(["python3", BROWSER, "open", "--url", url], capture_output=True, text=True, timeout=30)
     with open(EXTRACT_JS, encoding="utf-8") as f:
@@ -968,7 +980,7 @@ def harvest_one_with_paragraphs(
         if bl_entry is not None:
             bl_paragraphs = bl_entry.get("paragraphs", [])
             bl_count = len(bl_paragraphs)
-            if bl_count > 0 and abs(len(paragraphs) - bl_count) > max(3, bl_count * 0.15):
+            if _paragraph_count_diverges(len(paragraphs), bl_count):
                 # More than 3 paragraphs or 15% difference — the two pipelines use
                 # different segmentation (parse-API <p> tags vs. newline-split).
                 # Rather than aborting, fall back to neutral placement multipliers
@@ -1479,6 +1491,153 @@ def cmd_rescore() -> None:
     print(f"Rescore complete — {total} article(s) written.")
 
 
+# Columns that rescore-text may change. Each one is computed from the article's paragraph text,
+# its section labels or the vector-family file. Every other stored column is a DOM or network
+# signal or the classifier's row-3 tier, and is carried over unchanged.
+TEXT_DERIVED_COLUMNS = frozenset({
+    "jesus_seminar_hits", "jesus_seminar_mult", "jesus_seminar_contribution",
+    "mythicist_hits", "mythicist_mult", "mythicist_contribution",
+    "critical_scholar_hits", "critical_outside_interp", "evangelical_contrast",
+    "ot_nt_criticism_contribution", "supernatural_criticism_contribution",
+    "secular_materialist_contribution", "confessional_balance_contribution",
+})
+
+# Vector signals with no paragraph-text input. Their stored contribution is passed through
+# vec() so the recomputed row keeps it.
+KEPT_VECTOR_SIGNALS = ("balanced_debate", "literary_analysis", "gnostic_over_emphasis")
+
+# Every column rescore-text compares and writes. The ranking and the derived no_bible_verse
+# flag are left out: write_files sets them.
+COMPARED_COLUMNS = tuple(f for f in DETAIL_FIELDS if f not in ("ranking", "title", "no_bible_verse"))
+
+
+def _sig_from_stored_row(row: dict) -> dict:
+    """Rebuild the harvest-shaped signal dict from a stored internal row, for the DOM, network
+    and tier fields. Paragraph-derived counts start at zero so the paragraph detectors decide
+    them; extract.js page-text counts are dormant, so zero is the value a fresh harvest gives."""
+    return {
+        "verseCount": row["verse_count"], "refCount": row["ref_count"],
+        "journalCount": row["journal_hits"], "bookCount": row["book_hits"],
+        "commentaryCount": row["commentary_hits"], "archSiteHit": row["arch_site"],
+        "manuscriptCount": row["manuscript_hits"],
+        "primarySourceQuoteCount": row["primary_source_quotes"],
+        "hasCitationNeeded": row["poor_referencing"], "wikiQualityHit": row["wiki_quality"],
+        "ancientHistorianCount": row["ancient_historian_hits"],
+        "anteNiceneCount": row["ante_nicene_hits"],
+        "dataInterpTier": row["data_interp_tier"], "dataInterpPending": row["data_interp_pending"],
+        "jewishContextHits": row["jewish_context_hits"],
+        "otherReligionHit": row["other_religion_hit"],
+        "balancedDebateHits": row["balanced_debate_hits"],
+        "balancedDebateNamedAuthors": row["balanced_debate_named"],
+        "mapsAndDiagramsCount": row["maps_diagrams_count"],
+        "hasPictureWide": row["has_picture_wide"], "hasPictureNarrow": row["has_picture_narrow"],
+        "hasDiagramOrMap": row["has_diagram_or_map"],
+        "isPassion": row["is_passion"], "isMiracle": row["is_miracle"],
+        "isParable": row["is_parable"], "isLocation": row["is_location"],
+        "isTeaching": row["is_teaching"], "isBibleBook": row["is_bible_book"],
+        "jesusSeminarCount": 0, "mythicistCount": 0, "criticalScholarCount": 0,
+        "evangelicalHit": False,
+    }
+
+
+def _keep_stored_vectors(sig: dict, row: dict) -> None:
+    """Pin the stored contribution of each KEPT_VECTOR_SIGNALS entry onto sig, overriding any
+    family-file value, so these signals keep their stored result."""
+    for signal in KEPT_VECTOR_SIGNALS:
+        sig[f"__vector_{signal}"] = row[f"{signal}_contribution"]
+
+
+def _paragraph_hits_for_labels(title: str, paragraphs: list[str], labels: list[str]) -> dict:
+    """Keyword hits per paragraph, or {} when the paragraph and label counts diverge (the guard
+    in harvest_one_with_paragraphs). {} leaves placement neutral, as a fresh harvest does."""
+    if _paragraph_count_diverges(len(paragraphs), len(labels)):
+        print(f"    WARNING: paragraph mismatch for '{title}' — {len(paragraphs)} paragraphs, "
+              f"{len(labels)} labels. Using neutral x1 placement multipliers.")
+        return {}
+    return _detect_keyword_hits_per_paragraph(paragraphs)
+
+
+def rescore_text_row(
+    row: dict, paragraphs: list[str], bucket_labels: dict, family_scores: dict | None
+) -> dict:
+    """Return `row` with its paragraph-derived columns recomputed from `paragraphs` and the
+    section labels in `bucket_labels`. The DOM, network and tier values are carried over.
+    The article must have a bucket_labels entry."""
+    title = row["title"]
+    sig = _sig_from_stored_row(row)
+    # The stored tier is kept, so the bucket lookup gets the stored value, not the current file.
+    merge_upstream_signals(title, sig, {title: {"tier_state": row["data_interp_tier"]}}, family_scores)
+    _keep_stored_vectors(sig, row)
+    labels = bucket_labels[title].get("paragraphs", [])
+    sig["paragraph_hits"] = _paragraph_hits_for_labels(title, paragraphs, labels)
+    _resolve_placement_into_sig(sig, title, bucket_labels)
+    return row_from_signals(title, row["url"], sig)
+
+
+def paragraphs_for_article(title: str, fetch_cache: dict, bucket_labels: dict) -> list[str]:
+    """Paragraph text for one article: the calibrator's fetch cache first, then the
+    paragraph_texts stored in bucket-labels.json. Returns [] when neither holds text."""
+    cached = fetch_cache.get(title)
+    if cached:
+        return cached
+    return bucket_labels.get(title, {}).get("paragraph_texts") or []
+
+
+def cmd_rescore_text(dry_run: bool) -> None:
+    """Recompute the paragraph-derived columns of every stored row from its paragraph text and
+    section labels (no harvest, no network). An article with no stored text, or no section
+    labels, keeps its stored row and is logged. With dry_run set, prints what would change and
+    writes nothing."""
+    bucket_labels = load_bucket_labels()
+    try:
+        family_scores = load_vector_family_scores()
+    except FileNotFoundError:
+        print("vector-family-scores.json not found — vector-covered signals keep their dormant fallbacks.")
+        family_scores = None
+    fetch_cache = _load_fetch_cache() or {}
+
+    main_rows = load_main()
+    url_lookup = {r["title"]: r["url"] for r in main_rows}
+    detail = load_detail()
+    stored_rank = {d["title"]: int(d["ranking"]) for d in detail}
+    stored = [detail_row_to_internal(d, url_lookup) for d in detail]
+
+    rescored = []
+    kept = 0
+    changed_rows = 0
+    changed_by_column: dict[str, int] = {}
+    for row in stored:
+        title = row["title"]
+        paragraphs = paragraphs_for_article(title, fetch_cache, bucket_labels)
+        if not paragraphs or title not in bucket_labels:
+            kept += 1
+            print(f"  KEPT {title}: no stored paragraph text or section labels; stored values kept")
+            rescored.append(row)
+            continue
+        new_row = rescore_text_row(row, paragraphs, bucket_labels, family_scores)
+        changed = [c for c in COMPARED_COLUMNS if row[c] != new_row[c]]
+        if changed:
+            changed_rows += 1
+            print(f"  CHANGED {title}: {', '.join(changed)}")
+        for column in changed:
+            changed_by_column[column] = changed_by_column.get(column, 0) + 1
+        rescored.append(new_row)
+
+    new_order = sorted(rescored, key=lambda r: (-r["net_score"], r["title"].lower()))
+    rank_moves = sum(1 for i, r in enumerate(new_order, start=1) if stored_rank.get(r["title"]) != i)
+
+    print(f"rescore-text: {len(stored)} article(s), {len(stored) - kept} recomputed, {kept} kept.")
+    print(f"  rows with a changed column: {changed_rows}")
+    for column, count in sorted(changed_by_column.items(), key=lambda kv: -kv[1]):
+        print(f"  column {column}: {count} row(s)")
+    print(f"  rows whose rank would change: {rank_moves}")
+    if dry_run:
+        print("Dry run: nothing written.")
+        return
+    write_files(rescored)
+    print(f"rescore-text complete — {len(rescored)} article(s) written.")
+
+
 def cmd_add(input_path: str) -> None:
     """Reads bucket-labels.json and vector-family-scores.json when present —
     see cmd_rescore()'s docstring for the pending-state handling when either is absent."""
@@ -1549,6 +1708,8 @@ if __name__ == "__main__":
     sp_ex = sp.add_parser("exclude")
     sp_ex.add_argument("titles", nargs="+")
     sp.add_parser("rescore")
+    sp_rt = sp.add_parser("rescore-text")
+    sp_rt.add_argument("--dry-run", action="store_true")
     sp.add_parser("export")
 
     args = p.parse_args()
@@ -1562,6 +1723,8 @@ if __name__ == "__main__":
         cmd_exclude(args.titles)
     elif args.cmd == "rescore":
         cmd_rescore()
+    elif args.cmd == "rescore-text":
+        cmd_rescore_text(args.dry_run)
     elif args.cmd == "export":
         cmd_export()
     else:

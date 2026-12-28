@@ -112,6 +112,12 @@ STEP 0b — WEIGHT-TABLE CHANGE (run instead of the flow below when Luke changes
      on one consistent scale rather than mixing old-rubric and new-rubric scores. It's resumable
      via `.rescore-progress.jsonl` if interrupted — just re-run the same command.
   3. Continue to STEP 1 afterward to confirm the rescore left everything consistent.
+  2a. When only the paragraph-text side changed (keyword detectors, placement rules or the section
+     labels), RUN `python3 "setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py" rescore-text --dry-run`
+     first. It recomputes only the paragraph-derived columns from the stored text and labels, with no
+     harvest and no network, and keeps every DOM and network column. It prints the changed columns and
+     writes nothing. Then run it without `--dry-run` to write. An article with no stored text keeps its
+     row and is logged (14 of 280 at the last check).
 
 STEP 1 — CHECK (default action; run this whenever Luke just asks to check/verify/audit the list).
   RUN `python3 "setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py" check`

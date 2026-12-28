@@ -895,3 +895,34 @@ describe(`${GUIDE} row 40: retired evidence pages`, () => {
     assert.equal(retiredEvidenceBreaks("", "").length, 2);
   });
 });
+
+// ── Row 41: the old blog address redirects to the corrected slug ──────────────
+
+const BLOG_OLD = "/news-and-blog/blog/messanic-prophecies";
+const BLOG_NEW = "/news-and-blog/blog/messianic-prophecies";
+const BLOG_RENAME_MIGRATION = "database/migrations";
+
+/** Each way the nginx file and the rename migration break row 41, as a message. */
+const blogSlugRedirectBreaks = (nginx, migrationSql) => {
+  const text = withoutHashComments(nginx);
+  const bare = `location = ${BLOG_OLD} \\{\\s*return 301 ${BLOG_NEW};\\s*\\}`;
+  const withHtml = `location = ${BLOG_OLD}\\.html \\{\\s*return 301 ${BLOG_NEW};\\s*\\}`;
+  return [
+    !new RegExp(bare).test(text) && `deploy/nginx.conf does not 301 ${BLOG_OLD}`,
+    !new RegExp(withHtml).test(text) && `deploy/nginx.conf does not 301 ${BLOG_OLD}.html`,
+    !migrationSql.includes("SET slug = 'messianic-prophecies'") && "the rename migration does not change the slug the redirect names",
+  ].filter(Boolean);
+};
+
+describe(`${GUIDE} row 41: the old blog address redirects`, () => {
+  test("deploy/nginx.conf and the rename migration name the same slug", () => {
+    const migrationFile = fs.readdirSync(path.join(REPO, BLOG_RENAME_MIGRATION)).find((name) => name.endsWith("_rename_messianic_prophecies_slug.sql"));
+    assert.ok(migrationFile, `no rename migration in ${BLOG_RENAME_MIGRATION}. Rule: ${GUIDE}, row 41.`);
+    const breaks = blogSlugRedirectBreaks(read("deploy/nginx.conf"), read(`${BLOG_RENAME_MIGRATION}/${migrationFile}`));
+    assert.deepEqual(breaks, [], `${breaks.join("; ")}. Rule: ${GUIDE}, row 41.`);
+  });
+
+  test("a missing redirect or rename is reported", () => {
+    assert.equal(blogSlugRedirectBreaks("", "").length, 3);
+  });
+});

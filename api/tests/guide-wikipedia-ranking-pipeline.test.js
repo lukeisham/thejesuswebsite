@@ -167,6 +167,47 @@ describe(`${GUIDE}: label files`, () => {
   });
 });
 
+// ── The import URL and the text-only rescore (rows 4, 22 and 23) ───────────────
+
+const IMPORT_URL_COLUMN = "wikipedia_import_url";
+const SCHEMA_FILE = "database/schema.sql";
+const IMPORT_SCRIPT = "api/scripts/import-wikipedia-scoring.js";
+const WIKI_MODEL = "api/models/wikipedia.model.js";
+const RANK_ENGINE = "setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py";
+
+describe(`${GUIDE}: the import URL column (row 22)`, () => {
+  test("wikipedia_articles has the import URL column in schema.sql", () => {
+    const table = read(SCHEMA_FILE).match(/CREATE TABLE wikipedia_articles \([\s\S]*?\n\);/);
+    assert.ok(table, `${SCHEMA_FILE}: CREATE TABLE wikipedia_articles was not found, so this test cannot read it. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+    assert.ok(new RegExp(`\\b${IMPORT_URL_COLUMN}\\b`).test(table[0]), `${SCHEMA_FILE}: wikipedia_articles has no ${IMPORT_URL_COLUMN} column. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+  });
+
+  test("the import sets the import URL on insert", () => {
+    const insert = read(IMPORT_SCRIPT).match(/INSERT INTO wikipedia_articles \([^)]*\)/);
+    assert.ok(insert, `${IMPORT_SCRIPT}: the INSERT into wikipedia_articles was not found. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+    assert.ok(insert[0].includes(IMPORT_URL_COLUMN), `${IMPORT_SCRIPT}: the insert does not set ${IMPORT_URL_COLUMN}. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+  });
+
+  test("the admin write whitelist does not name the import URL", () => {
+    const writable = read(WIKI_MODEL).match(/const WRITABLE_COLUMNS = \[([\s\S]*?)\];/);
+    assert.ok(writable, `${WIKI_MODEL}: WRITABLE_COLUMNS was not found, so this test cannot read it. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+    assert.ok(writable[1].trim().length > 0, `${WIKI_MODEL}: WRITABLE_COLUMNS is empty, so the check cannot pass. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+    assert.ok(!writable[1].includes(IMPORT_URL_COLUMN), `${WIKI_MODEL} lets the admin write ${IMPORT_URL_COLUMN}. Only the import sets it. Rule: ${GUIDE}, Cross-module behaviour row 22.`);
+  });
+});
+
+describe(`${GUIDE}: the text-only rescore (row 23)`, () => {
+  test("rank_engine.py defines the rescore-text subcommand beside rescore", () => {
+    const text = read(RANK_ENGINE);
+    assert.ok(/add_parser\("rescore-text"\)/.test(text), `${RANK_ENGINE}: the rescore-text subcommand is not defined. Rule: ${GUIDE}, Cross-module behaviour row 23.`);
+    assert.ok(/add_parser\("rescore"\)/.test(text), `${RANK_ENGINE}: the full rescore subcommand is not defined. Rule: ${GUIDE}, Cross-module behaviour row 23.`);
+  });
+
+  test("rank_engine.py dispatches the rescore-text subcommand", () => {
+    assert.ok(/args\.cmd == "rescore-text"/.test(read(RANK_ENGINE)), `${RANK_ENGINE}: args.cmd is never compared with "rescore-text", so the subcommand does nothing. Rule: ${GUIDE}, Cross-module behaviour row 23.`);
+  });
+});
+
 // ── Shape: the cross-module table has the template columns (CORE-3) ───────────
 
 describe(`${GUIDE} cross-module table: template columns and row numbers`, () => {

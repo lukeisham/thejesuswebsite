@@ -344,6 +344,10 @@ CREATE TABLE wikipedia_articles (
     slug                                   TEXT UNIQUE NOT NULL,
     wikipedia_article_title                TEXT,
     wikipedia_article_url                  TEXT,
+    -- The URL the scoring import last matched this row on. Set on insert and filled for
+    -- legacy rows. Never written by the admin, so an edited wikipedia_article_url
+    -- does not make the next import insert a duplicate or purge the row.
+    wikipedia_import_url                   TEXT,
     wikipedia_article_latest_revision_date TEXT,
     wikipedia_article_rank_number          INTEGER,
     wikipedia_rank_pluses                  INTEGER,
@@ -1365,6 +1369,7 @@ CREATE INDEX idx_historiography_admin_sort ON historiography (period_sort_order 
 -- Ranking queries
 CREATE INDEX idx_challenges_rank           ON challenges (challenge_rank_number);
 CREATE INDEX idx_wikipedia_rank            ON wikipedia_articles (wikipedia_article_rank_number);
+CREATE INDEX idx_wikipedia_articles_import_url ON wikipedia_articles (wikipedia_import_url);
 
 -- Analytics dashboard queries
 CREATE INDEX idx_analytics_visited_at      ON analytics (visited_at);

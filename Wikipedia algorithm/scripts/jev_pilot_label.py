@@ -7,10 +7,16 @@ with the human tiers. "corpus" is every paragraph of the fetch cache, in cache
 order; only Jev labels it, because labels-corpus.json already holds the DeepSeek
 labels. train_agreement_head.py reads that Jev output (--jev-labels).
 
+--gold PATH labels another three-tier CSV instead, and its tier column may be
+blank (a blind file). The engines never see a tier, so a blank one leaks nothing.
+A --gold run refuses an --output that already exists, so it cannot overwrite a
+default result file.
+
 Usage:
     python3 scripts/jev_pilot_label.py --engine jev --output jev.json
     python3 scripts/jev_pilot_label.py --engine deepseek --output deepseek.json
     python3 scripts/jev_pilot_label.py --engine jev --source corpus --output jev-corpus.json
+    python3 scripts/jev_pilot_label.py --engine jev --gold blind.csv --output jev-blind.json
 
 Keys come from the environment: JEV_API_KEY (Jev) and DEEPSEEK_API_KEY.
 """
@@ -32,7 +38,7 @@ if str(ALGO_DIR) not in sys.path:
 
 from scripts.llm_label_corpus import load_fetch_cache
 from scripts.llm_prompts import RUBRIC, SYSTEM_PROMPT
-from scripts.paragraph_eval import load_three_tier_gold
+from scripts.paragraph_eval import THREE_TIER_PATH, load_three_tier_gold
 
 JEV_URL = "https://api.typesafe.ai/v1/systemone"
 JEV_MODEL = "jev-1.13.0"
@@ -119,22 +125,26 @@ def parse_jev_answer(response: dict) -> dict:
     }
 
 
+def build_jev_body(row: dict) -> dict:
+    """The Jev request for one paragraph. It carries the text and title only, never a gold label."""
+    return {
+        "model": JEV_MODEL,
+        "state": {"article": row["article_title"], "paragraph": row["text"]},
+        "questions": {
+            "tier": {
+                "type": "choice",
+                "instructions": JEV_QUESTION,
+                "criteria": JEV_CRITERIA,
+            }
+        },
+    }
+
+
 def label_with_jev(rows: list[dict], key: str) -> list[dict]:
     """One Jev call per paragraph. The article title rides along as context."""
 
     def one(row: dict) -> dict:
-        body = {
-            "model": JEV_MODEL,
-            "state": {"article": row["article_title"], "paragraph": row["text"]},
-            "questions": {
-                "tier": {
-                    "type": "choice",
-                    "instructions": JEV_QUESTION,
-                    "criteria": JEV_CRITERIA,
-                }
-            },
-        }
-        return parse_jev_answer(post_json(JEV_URL, key, body))
+        return parse_jev_answer(post_json(JEV_URL, key, build_jev_body(row)))
 
     with ThreadPoolExecutor(max_workers=JEV_CONCURRENCY) as pool:
         return list(pool.map(one, rows))
@@ -195,6 +205,8 @@ def load_corpus_rows() -> list[dict]:
     ]
 
 
+DEFAULT_GOLD_NAME = THREE_TIER_PATH.name
+
 ENV_FILE = ALGO_DIR.parent / ".env"
 
 
@@ -217,18 +229,35 @@ def require_key(name: str) -> str:
     return key
 
 
+def build_records(rows: list[dict], results: list[dict]) -> list[dict]:
+    """Join each row's title and index to its engine result. Gold tiers are never copied in."""
+    return [
+        {"article_title": r["article_title"], "paragraph_index": r["paragraph_index"], **result}
+        for r, result in zip(rows, results)
+    ]
+
+
 def main() -> None:
     load_env_file(ENV_FILE)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--engine", choices=("jev", "deepseek"), required=True)
     parser.add_argument("--source", choices=("gold", "corpus"), default="gold")
+    parser.add_argument("--gold", type=Path, help="three-tier CSV to label; tiers may be blank")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="label only the first N paragraphs (smoke run)")
     args = parser.parse_args()
 
     if args.source == "corpus" and args.engine != "jev":
         sys.exit("--source corpus is for --engine jev; labels-corpus.json holds the DeepSeek labels")
-    rows = (load_corpus_rows() if args.source == "corpus" else load_three_tier_gold())[: args.limit]
+    if args.gold and args.source == "corpus":
+        sys.exit("--gold and --source corpus cannot be combined")
+    if args.gold and args.output.exists():
+        sys.exit(f"{args.output} already exists; a --gold run will not overwrite it, choose another --output")
+    gold_file = args.gold.name if args.gold else DEFAULT_GOLD_NAME
+    if args.source == "corpus":
+        rows = load_corpus_rows()[: args.limit]
+    else:
+        rows = load_three_tier_gold(args.gold, allow_blank_tier=True)[: args.limit]
     if args.engine == "jev":
         results = label_with_jev(rows, require_key("JEV_API_KEY"))
         model = JEV_MODEL
@@ -236,12 +265,12 @@ def main() -> None:
         results = label_with_deepseek(rows, require_key("DEEPSEEK_API_KEY"))
         model = DEEPSEEK_MODEL
 
-    records = [
-        {"article_title": r["article_title"], "paragraph_index": r["paragraph_index"], **result}
-        for r, result in zip(rows, results)
-    ]
+    records = build_records(rows, results)
     args.output.write_text(
-        json.dumps({"engine": args.engine, "model": model, "records": records}, indent=2),
+        json.dumps(
+            {"engine": args.engine, "model": model, "gold_file": gold_file, "records": records},
+            indent=2,
+        ),
         encoding="utf-8",
     )
     print(f"{args.engine}: labelled {len(records)} paragraphs -> {args.output}")

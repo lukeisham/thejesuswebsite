@@ -33,6 +33,7 @@ const {
   parseArgs,
   writeArticles,
 } = require("../scripts/import-wikipedia-scoring");
+const { applyMigration } = require("../lib/migrations");
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -1411,5 +1412,134 @@ describe("writeArticles", () => {
 
     assert.equal(counts.purgedCount, 0);
     assert.deepEqual(rows(database).map((r) => r.slug), ["export-new", "gone"]);
+  });
+});
+
+// ── Import key (issue 772) ──────────────────────────────────────────────────
+
+describe("writeArticles import key (wikipedia_import_url)", () => {
+  const url = (name) => `https://en.wikipedia.org/wiki/${name}`;
+  const caps = Object.fromEntries([...KNOWN_SIGNAL_KEYS].map((k) => [k, 0]));
+  const entry = (name, ranking) => ({
+    article: makeArticle({ title: `Export ${name}`, url: url(name), ranking }),
+    caps,
+  });
+
+  // A row the import created, so its key is set. The admin may later change
+  // wikipedia_article_url, but not the key.
+  function seedImported(database, slug, importUrl, articleUrl) {
+    database
+      .prepare(
+        "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_import_url, wikipedia_article_rank_number, published_draft) VALUES (?, ?, ?, ?, 99, 1)",
+      )
+      .run(slug, `Admin ${slug}`, articleUrl, importUrl);
+  }
+
+  // A legacy row from before migration 152: its key is NULL.
+  function seedLegacy(database, slug, articleUrl) {
+    database
+      .prepare(
+        "INSERT INTO wikipedia_articles (slug, wikipedia_article_title, wikipedia_article_url, wikipedia_article_rank_number, published_draft) VALUES (?, ?, ?, 99, 1)",
+      )
+      .run(slug, `Admin ${slug}`, articleUrl);
+  }
+
+  const row = (database, slug) =>
+    database
+      .prepare(
+        "SELECT slug, wikipedia_article_url AS articleUrl, wikipedia_import_url AS importUrl, wikipedia_article_rank_number AS rank, wikipedia_article_title AS title FROM wikipedia_articles WHERE slug = ?",
+      )
+      .get(slug);
+
+  test("an edited URL survives import with no duplicate and is not purged", () => {
+    const database = createTestDb();
+    seedImported(database, "edited", url("Kept"), url("Edited By Admin"));
+
+    const counts = writeArticles(database, [entry("Kept", 3)], { publish: true, purgeMissing: true });
+
+    assert.equal(counts.createdCount, 0);
+    assert.equal(counts.updatedCount, 1);
+    assert.equal(counts.purgedCount, 0);
+    assert.equal(database.prepare("SELECT COUNT(*) AS n FROM wikipedia_articles").pluck().get(), 1);
+    assert.deepEqual(row(database, "edited"), {
+      slug: "edited",
+      articleUrl: url("Edited By Admin"),
+      importUrl: url("Kept"),
+      rank: 3,
+      title: "Admin edited",
+    });
+  });
+
+  test("a legacy NULL-key row matches on its URL and gets its key backfilled", () => {
+    const database = createTestDb();
+    seedLegacy(database, "legacy", url("Legacy"));
+
+    const counts = writeArticles(database, [entry("Legacy", 2)], { publish: true, purgeMissing: true });
+
+    assert.equal(counts.updatedCount, 1);
+    assert.equal(counts.createdCount, 0);
+    assert.equal(counts.purgedCount, 0);
+    assert.equal(row(database, "legacy").importUrl, url("Legacy"));
+  });
+
+  test("a row created by the import stores its key on insert", () => {
+    const database = createTestDb();
+
+    writeArticles(database, [entry("Fresh", 1)], { publish: true, purgeMissing: false });
+
+    assert.equal(row(database, "export-fresh").importUrl, url("Fresh"));
+  });
+
+  test("two rows with one key: the lowest id is matched and no row is created", () => {
+    const database = createTestDb();
+    seedImported(database, "first", url("Twin"), url("Twin"));
+    seedImported(database, "second", url("Twin"), url("Twin"));
+
+    const counts = writeArticles(database, [entry("Twin", 1)], { publish: true, purgeMissing: false });
+
+    assert.equal(counts.updatedCount, 1);
+    assert.equal(counts.createdCount, 0);
+    assert.equal(row(database, "first").rank, 1);
+    assert.equal(row(database, "second").rank, 99);
+  });
+
+  test("an edited row's key is not taken by a legacy row with the same URL", () => {
+    const database = createTestDb();
+    seedImported(database, "edited", url("Shared"), url("Moved Away"));
+    seedLegacy(database, "legacy", url("Shared"));
+
+    writeArticles(database, [entry("Shared", 1)], { publish: true, purgeMissing: false });
+
+    assert.equal(row(database, "edited").rank, 1);
+    assert.equal(row(database, "legacy").rank, 99);
+    assert.equal(row(database, "legacy").importUrl, null);
+  });
+
+  test("a manual NULL-key row not in the export is still purged when published", () => {
+    const database = createTestDb();
+    seedLegacy(database, "manual", null);
+
+    const counts = writeArticles(database, [entry("New", 1)], { publish: true, purgeMissing: true });
+
+    assert.equal(counts.purgedCount, 1);
+    assert.equal(row(database, "manual"), undefined);
+  });
+});
+
+describe("migration 152 (wikipedia_import_url)", () => {
+  test("backfills the key from wikipedia_article_url and runs once", () => {
+    const database = createTestDb();
+    database.exec("DROP INDEX idx_wikipedia_articles_import_url; ALTER TABLE wikipedia_articles DROP COLUMN wikipedia_import_url");
+    database
+      .prepare("INSERT INTO wikipedia_articles (slug, wikipedia_article_url) VALUES ('old', 'https://en.wikipedia.org/wiki/Old')")
+      .run();
+
+    applyMigration(database, "152_add_wikipedia_import_url.sql");
+
+    assert.equal(
+      database.prepare("SELECT wikipedia_import_url FROM wikipedia_articles WHERE slug = 'old'").pluck().get(),
+      "https://en.wikipedia.org/wiki/Old",
+    );
+    assert.throws(() => applyMigration(database, "152_add_wikipedia_import_url.sql"));
   });
 });

@@ -17,7 +17,7 @@ negative-control article joins the ranked list, move its row to the vector-famil
 ## 2. Statistical power
 
 Tier accuracy has no pass mark (D-175), and the gold set is too small to measure it precisely.
-With 33 to 39 scorable articles, the confidence radius is ±0.12 at 95% confidence. A radius below
+With about 33 scorable articles, the confidence radius is ±0.12 at 95% confidence. A radius below
 ±0.08 needs more than about 60 articles. The section-classifier file has 36 rows, about 33 of them
 scorable. Each labelled row that you remove widens the radius.
 

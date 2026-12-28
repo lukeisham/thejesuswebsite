@@ -23,7 +23,7 @@
     padding: var(--space-lg) var(--space-md);
     font-size: 1.1rem;
     font-weight: var(--admin-font-weight-semibold);
-    color: var(--admin-accent);
+    color: var(--admin-sidebar-text);
     border-bottom: 1px solid var(--admin-sidebar-divider);
     flex-shrink: 0;
 }
@@ -58,7 +58,7 @@
 .admin-sidebar__link--active {
     background: var(--admin-sidebar-active);
     color: var(--admin-accent-text);
-    border-left-color: var(--admin-accent);
+    border-left-color: var(--admin-sidebar-text);
 }
 
 /* ── Icon area ────────────────────────────────────────────────────────────── */

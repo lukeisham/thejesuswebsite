@@ -7,8 +7,12 @@ human labels, Cohen's kappa for each pair (kappa corrects for the larger share o
 labels, and Jev's accuracy by confidence band. Against the human labels it also
 prints macro-F1 and the recall of each class.
 
+--gold PATH scores against another three-tier CSV. Every row needs a human tier
+(1 or 3), and both label files must have been made from that same gold file.
+
 Usage:
     python3 scripts/jev_pilot_report.py --jev jev.json --deepseek deepseek.json
+    python3 scripts/jev_pilot_report.py --jev jev-blind.json --deepseek ds-blind.json --gold blind.csv
 """
 
 import argparse
@@ -22,7 +26,7 @@ if str(ALGO_DIR) not in sys.path:
     sys.path.insert(0, str(ALGO_DIR))
 
 from scripts.label_metrics import accuracy, cohen_kappa, macro_f1, per_label_recall
-from scripts.paragraph_eval import load_three_tier_gold
+from scripts.paragraph_eval import THREE_TIER_PATH, load_three_tier_gold
 
 LABELS = ("data", "interpretation")
 # Upper edges of the Jev confidence bands; the last band runs to 1.0.
@@ -48,8 +52,13 @@ def accuracy_by_confidence(human: list[str], records: list[dict]) -> list[tuple[
     return rows
 
 
-def load_labels(path: Path, expected: int) -> list[dict]:
-    records = json.loads(path.read_text(encoding="utf-8"))["records"]
+def load_labels(path: Path, expected: int, gold_file: str) -> list[dict]:
+    """Read one label file. Files written before gold_file existed came from the default gold set."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    made_from = data.get("gold_file", THREE_TIER_PATH.name)
+    if made_from != gold_file:
+        sys.exit(f"{path} was labelled from {made_from}, but this report scores {gold_file}")
+    records = data["records"]
     if len(records) != expected:
         sys.exit(f"{path} has {len(records)} records, the gold set has {expected}")
     return records
@@ -67,12 +76,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--jev", type=Path, required=True)
     parser.add_argument("--deepseek", type=Path, required=True)
+    parser.add_argument("--gold", type=Path, help="three-tier CSV to score against; every tier must be filled")
     args = parser.parse_args()
 
-    gold_rows = load_three_tier_gold()
+    gold_file = args.gold.name if args.gold else THREE_TIER_PATH.name
+    try:
+        gold_rows = load_three_tier_gold(args.gold)
+    except ValueError as exc:
+        sys.exit(str(exc))
     human = [row["gold_label"] for row in gold_rows]
-    jev_records = load_labels(args.jev, len(human))
-    deepseek_records = load_labels(args.deepseek, len(human))
+    jev_records = load_labels(args.jev, len(human), gold_file)
+    deepseek_records = load_labels(args.deepseek, len(human), gold_file)
     jev = [r["label"] for r in jev_records]
     deepseek = [r["label"] for r in deepseek_records]
 
