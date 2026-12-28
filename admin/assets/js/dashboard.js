@@ -364,9 +364,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         typeSelect.addEventListener("change", applyFilters);
         statusSelect.addEventListener("change", applyFilters);
     } catch (err) {
-        main.innerHTML =
-            '<div class="admin-error" role="alert">' +
-            err.message +
-            "</div>";
+        // textContent, not innerHTML: err.message can carry markup from the server (JS-6).
+        var errorEl = document.createElement("div");
+        errorEl.className = "admin-error";
+        errorEl.setAttribute("role", "alert");
+        errorEl.textContent = err.message;
+        main.innerHTML = "";
+        main.appendChild(errorEl);
     }
 });

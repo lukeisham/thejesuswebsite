@@ -123,6 +123,8 @@
     --admin-control-height-sm: 32px;
     --admin-touch-target: 44px;
     --admin-panel-width: 360px;
+    /* Caps the phone sidebar so the page content stays below it on screen. */
+    --admin-sidebar-phone-max-height: 40vh;
     --admin-focus-ring-width: 2px;
     --admin-focus-ring-offset: 2px;
     --admin-ring-focus: 2px;

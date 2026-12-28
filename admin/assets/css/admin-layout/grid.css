@@ -72,9 +72,24 @@
     text-align: center;
 }
 
+/* Phones: the sidebar drops into the flow above the topbar, so the shell is one
+   column. These rules come after the desktop rules they override (equal specificity). */
 @media (max-width: 767px) {
+    .admin-shell,
+    .admin-shell--pinned {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        /* Otherwise the shell's min-height stretches the rows apart. */
+        align-content: start;
+    }
+
     .admin-shell--pinned {
         height: auto;
+    }
+
+    .admin-topbar,
+    .admin-main {
+        grid-column: 1;
     }
 }
 

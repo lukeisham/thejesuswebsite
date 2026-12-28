@@ -149,11 +149,12 @@ The admin uses its own colour tokens (§1.7) and typography (§2.5). Every page 
 
 ### §13.1 Global admin shell
 
-`.admin-shell`, a grid of `220px` and `1fr`.
+`.admin-shell`, a grid of `220px` and `1fr` on desktop. Below 768px it is one column (§13.1 Phones).
 
 | Part | Rule |
 |---|---|
-| Sidebar | `220px`, fixed, full height, `--admin-sidebar-bg`. Links use `--admin-sidebar-text`. Hover: `--admin-sidebar-hover` background. Active: `--admin-sidebar-active` background and a `3px` left border in `--admin-accent`. The links follow the public menu's order. Related links sit in folding groups with 11px uppercase titles, and only the group of the current page starts open. The sidebar is always visible and has no toggle of its own. A Logout link stays at the bottom |
+| Sidebar | `220px`, fixed, full height, `--admin-sidebar-bg`. Links use `--admin-sidebar-text`. Hover: `--admin-sidebar-hover` background. Active: `--admin-sidebar-active` background and a `3px` left border in `--admin-accent`. The links follow the public menu's order. Related links sit in folding groups with 11px uppercase titles, and only the group of the current page starts open. The sidebar is always visible and has no toggle of its own. A Logout link stays at the bottom. Phones differ (next row) |
+| Phones (below 768px) | One column: sidebar, top bar, then main area. The sidebar is in the page flow at full width, capped at `--admin-sidebar-phone-max-height` (`40vh`), and scrolls inside that cap. The page scrolls as a whole, edit pages included |
 | Top bar | `--admin-surface` with a `1px solid var(--admin-border)` bottom edge, at least `56px` high. Page title (`1.1rem`, weight 600) on the left; action links on the right |
 | Main area | `--space-lg` (24px) padding, scrolls |
 | Edit pages | `.admin-form-grid` has a flexible left column and a `320px` right column, with a `24px` gap. Left: the content fields. Right: classification and metadata cards, The actions "Save", "Publish" or "Unpublish", and "Cancel" sit in the top bar, which stays while the form scrolls, with the save messages under it. Delete stays at the foot of the form. The evidence columns differ (§13.2) |

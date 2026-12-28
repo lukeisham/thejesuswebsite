@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Admin Sidebar — Fixed 220px
+   Admin Sidebar — fixed 220px on desktop, in flow on phones
    Class names are BEM (CSS-4) and selectors stay single (CSS-5).
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -100,4 +100,16 @@
     padding: var(--space-sm) 0;
     border-top: 1px solid var(--admin-sidebar-divider);
     flex-shrink: 0;
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────────── */
+
+/* A fixed 220px strip would squeeze the page on a phone, so the sidebar sits
+   in flow at full width. Its nav scrolls inside the capped height. */
+@media (max-width: 767px) {
+    .admin-sidebar {
+        position: static;
+        width: auto;
+        max-height: var(--admin-sidebar-phone-max-height);
+    }
 }

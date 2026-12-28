@@ -1,8 +1,7 @@
 // Admin dashboard unit tests — uses node:test + node:assert.
-// Exercises the pure TYPE_LABELS map and contentItemUrl() helper extracted
-// of admin/assets/js/dashboard.js, which admin/index.html loads.
-// Of the DOM-bound wiring only the search box's spelling setting is run here;
-// the fetch and filter behaviour is on setup/CHECKLISTS/admin_tests.md.
+// Runs admin/assets/js/dashboard.js, which admin/index.html loads, in a vm
+// with a hand-built fake DOM. The filter behaviour is not run here, so a change
+// to it needs a check in the browser.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -183,6 +182,41 @@ describe("dashboard: search box", function () {
     });
     await onReady();
     assert.equal(created.find((el) => el.id === "filter-search").spellcheck, false);
+  });
+});
+
+describe("dashboard: load error", function () {
+  test("an error message with markup shows as text, not as HTML", async function () {
+    let onReady;
+    const main = { tag: "main", innerHTML: "", children: [], appendChild(child) { this.children.push(child); } };
+    const element = (tag) => ({
+      tag,
+      children: [],
+      style: {},
+      setAttribute() {},
+      appendChild(child) { this.children.push(child); },
+      addEventListener() {},
+    });
+    const message = '<img src=x onerror="alert(1)">';
+    vm.runInNewContext(dashboardSource, {
+      window: {},
+      document: {
+        addEventListener: (_type, handler) => { onReady = handler; },
+        getElementById: (id) => (id === "dashboard-content" ? main : element()),
+        querySelector: element,
+        createElement: (tag) => element(tag),
+      },
+      AdminLayout: { injectSidebar() {} },
+      AdminAuth: { requireSession: async () => true },
+      Admin: { api: { get: async () => { throw new Error(message); } } },
+      console: { error() {}, warn() {} },
+    });
+    await onReady();
+    assert.equal(main.innerHTML, "");
+    assert.equal(main.children.length, 1);
+    const [errorEl] = main.children;
+    assert.equal(errorEl.className, "admin-error");
+    assert.equal(errorEl.textContent, message);
   });
 });
 
