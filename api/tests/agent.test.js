@@ -5,6 +5,8 @@ const express = require("express");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const sharp = require("sharp");
+const { removeStoredImage } = require("../lib/image-intake");
 const { createTestDb } = require("./helpers/db");
 
 const db = createTestDb();
@@ -23,10 +25,16 @@ const file = (name, content) => {
   return path.join(folder, name);
 };
 let server;
+// The upload route writes under public/uploads and takes no other folder, so
+// each stored path is kept here and removed at the end.
+const uploaded = [];
 
 before(async () => {
   const app = express();
   app.use(express.json());
+  app.use("/content", require("../routes/content"));
+  app.use("/uploads", require("../routes/uploads"));
+  app.use("/pictures", require("../routes/pictures"));
   app.use("/evidence", require("../routes/evidence"));
   app.use("/publish", require("../routes/publish"));
   app.use("/maps", require("../routes/maps"));
@@ -40,6 +48,7 @@ after(async () => {
   delete process.env.AGENT_KEY;
   delete process.env.AGENT_BASE_URL;
   fs.rmSync(folder, { recursive: true, force: true });
+  removeStoredImage(uploaded);
   await closeTestServer(server);
 });
 
@@ -115,4 +124,25 @@ test("ai-mark marks words and a part, and refuses words that are not there", asy
   const part = await run(t, "ai-mark", "evidence", String(id), "search", "part:sources");
   assert.deepEqual(part.parts, { sources: ["search"] });
   await assert.rejects(main(["ai-mark", "evidence", String(id), "search", "words:absent"]), /occurs 0 times/);
+});
+
+test("find, list, get and update reach a draft", async (t) => {
+  const { id } = await run(t, "create", "evidence", file("read.json", '{"title":"Findable","slug":"findable"}'));
+  const holds = (result) => JSON.stringify(result).includes("Findable");
+
+  assert.ok(holds(await run(t, "find", "Findable")));
+  assert.ok(holds(await run(t, "list", "evidence")));
+  assert.equal((await run(t, "get", "evidence", String(id))).title, "Findable");
+  await run(t, "update", "evidence", String(id), file("update.json", '{"title":"Renamed"}'));
+  assert.equal((await run(t, "get", "evidence", String(id))).title, "Renamed");
+});
+
+test("upload stores a picture and set-picture puts it on a record", async (t) => {
+  const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#123456" } }).png().toBuffer();
+  const picture = await run(t, "upload", file("invented.png", png));
+  uploaded.push(picture.image_path, picture.thumb_path, picture.display_path);
+  const { id } = await run(t, "create", "evidence", file("shown.json", '{"title":"Shown","slug":"shown"}'));
+
+  await run(t, "set-picture", String(id), String(picture.id));
+  assert.equal((await run(t, "get", "evidence", String(id))).image, picture.image_path);
 });

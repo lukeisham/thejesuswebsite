@@ -112,9 +112,10 @@ describe("invites", () => {
     assert.equal((await call("POST", "/passkey/invite/options", { body: { token: first } })).status, 404);
   });
 
-  test("refuses the owner's handle and a handle that has a passkey", async () => {
+  test("refuses the owner's handle, the agent's and a handle that has a passkey", async () => {
     addPasskey("sam", "sam-key");
     assert.equal((await invite("admin")).status, 409);
+    assert.equal((await invite(auth.AGENT_HANDLE)).status, 409);
     assert.equal((await invite("sam")).status, 409);
   });
 });
