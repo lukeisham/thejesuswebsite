@@ -516,13 +516,21 @@ function drawPeriods(inner, periods, activeEra) {
         width,
       }),
     );
-    const sides = sizeEventSquares(
-      spots.map((spot, i) => ({ ...spot, category: events[i].gospel_category })),
+    const squares = sizeEventSquares(
+      spots.map((spot, i) => ({
+        ...spot,
+        category: events[i].gospel_category,
+        verses: [events[i].primary_verse, events[i].secondary_verse],
+      })),
     );
 
     events.forEach((event, i) => {
       const { x, topPercent } = spots[i];
-      const size = sides[i] === null ? "" : `;width:${sides[i]}px;height:${sides[i]}px`;
+      const square = squares[i];
+      // timeline-dots.css puts a square that holds sub-events under them.
+      const size = square
+        ? `;width:${square.side}px;height:${square.side}px;--event-height:${square.height}`
+        : "";
       const style = `left:${x}px;top:${topPercent}%${size}`;
       inner.appendChild(createDot(event, style, isOutsideEra(event, activeEra)));
     });

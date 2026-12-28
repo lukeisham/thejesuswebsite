@@ -267,20 +267,22 @@ Events.sizeSquares = function () {
   });
 
   for (const dots of dotsByPeriod.values()) {
-    const sides = window.AdminTimelineEventSquares.sizeEventSquares(
+    const squares = window.AdminTimelineEventSquares.sizeEventSquares(
       dots.map(function (dot) {
         return {
           x: parseFloat(dot.style.left),
           topPercent: parseFloat(dot.style.top),
           category: dot.dataset.category,
+          verses: [dot.dataset.primaryVerse, dot.dataset.secondaryVerse],
           isMember: !dot.classList.contains("admin-timeline-event--draft"),
         };
       }),
     );
     dots.forEach(function (dot, i) {
-      if (sides[i] === null) return;
-      dot.style.width = sides[i] + "px";
-      dot.style.height = sides[i] + "px";
+      if (!squares[i]) return;
+      dot.style.width = squares[i].side + "px";
+      dot.style.height = squares[i].side + "px";
+      dot.style.setProperty("--event-height", String(squares[i].height));
     });
   }
 };
@@ -313,6 +315,8 @@ Events.createEventElement = function (ev, x, y) {
   el.dataset.eventId = String(ev.id);
   el.dataset.period = window.AdminTimelineAxis.placementPeriod(ev);
   el.dataset.category = ev.gospel_category || "";
+  el.dataset.primaryVerse = ev.primary_verse || "";
+  el.dataset.secondaryVerse = ev.secondary_verse || "";
   el.type = "button";
 
   if (ev.id === selectedEventId) {

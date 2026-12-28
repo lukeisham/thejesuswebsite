@@ -18,7 +18,7 @@ const ordinalOf = (order, value) => {
 // api/scripts/embed-initial-data.js must select the same columns in the same
 // order: the page compares its snapshot with the live list as JSON text.
 const NODE_COLUMNS =
-  "id, slug, title, timeline_period, timeline_era, primary_verse, gospel_category, map_location, timeline_offset_x, timeline_offset_y";
+  "id, slug, title, timeline_period, timeline_era, primary_verse, secondary_verse, gospel_category, map_location, timeline_offset_x, timeline_offset_y";
 
 // `columns` goes into the SQL text, so it takes only the constants of this file
 // and of evidence.model.js, never caller input (SQL-4).
