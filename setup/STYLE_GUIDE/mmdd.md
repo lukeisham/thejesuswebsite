@@ -65,6 +65,9 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.43 | Night, twilight and storm variations |
 | §15.44 | Figure test at Witness |
 | §15.45 | Content by level |
+| §15.46 | Architecture by region |
+| §15.47 | Jerusalem |
+| §15.48 | Rome |
 
 ### §15.1 Layers and depth cues
 
@@ -628,3 +631,63 @@ Every figure drawn for Witness, the Jesus template (§15.39) included, passes th
 | Copying | Draw each figure new. Never trace or copy a work that is still in copyright |
 | Sources | The note of §15.34 names the maps, historical sources, passage and artworks used |
 | Doubt | Where history does not show a detail, draw it plainly and grade it under §15.34 |
+
+### §15.46 Architecture by region
+
+These notes add to §15.16 and §15.17. They describe the first century unless a row says otherwise.
+
+| Region | Material | Forms |
+| :-- | :-- | :-- |
+| Galilee, lake shore (Capernaum, Chorazin) | Dark basalt, rough laid, with some plaster | Single-storey houses round shared courtyards, flat earth roofs, outside stairs, jetties and fish pools |
+| Galilee, hills (Nazareth, Cana) | Pale limestone and chalk, plaster | Small houses stepped up slopes, some built against caves, cisterns, terraces and presses |
+| Jerusalem | Cream limestone, with large margin-dressed blocks on royal and Temple work | The Temple platform, towers, crowded lanes and stairs, larger houses in the upper city, ritual baths and cisterns |
+| Judean villages and Bethlehem | Limestone and field stone | Houses with a lower space or cave for animals, walled yards, watchtowers in vineyards |
+| Jericho and the Jordan valley | Mud brick on stone footings | Low flat houses, palm groves, channels, and Herodian palaces with pools |
+| Desert fortresses (Masada, Machaerus) | Local stone, plaster, painted rooms | Walls on cliff edges, storerooms, great cisterns |
+| Coast (Caesarea) | Sandy coastal stone, plastered, with imported marble | A Roman grid, harbour moles, theatre, aqueduct and temple |
+| Samaria and the Decapolis | Limestone or basalt | Colonnaded streets, gates, theatres and temples in Greek and Roman manner |
+| Egypt | Mud brick for houses, sandstone and limestone for temples | Flat roofs, roof rooms, pylons, canals |
+| Asia Minor and Greece | Local stone and marble | Colonnades, market squares, gymnasia, tiled pitched roofs |
+| Rome | Tufa, travertine, brick, concrete and marble, red tile | Crowded blocks of several storeys, forums, basilicas, arches and aqueducts |
+| Babylon and Persia (Old Testament) | Mud brick, glazed brick, and stone columns in Persia | Thick walls, processional gates, stepped towers, columned halls |
+
+| Item | Rule |
+| :-- | :-- |
+| Date | Draw only what stood at the date of the record. Rome has no Colosseum in the Gospels, and Jerusalem has no later shrines or walls |
+| Mixing | One region's stone, roof and plan do not move to another without evidence |
+| Evidence | The excavation reports for a site override this table |
+
+### §15.47 Jerusalem
+
+Jerusalem as it stood about AD 30.
+
+| Feature | Draw |
+| :-- | :-- |
+| Lie of the land | A city on two ridges. The Kidron valley and the Mount of Olives to the east, the Hinnom valley to the west and south, and a central valley between the Temple and the upper city |
+| Temple platform | A vast level platform on high retaining walls, with the Royal Stoa along the south and Solomon's Portico along the east |
+| Temple courts | The outer court, a low barrier that Gentiles may not pass, then the Court of Women, the court of Israel and the priests' court with its altar of unhewn stone |
+| Sanctuary | A tall pale stone front with gold, facing east |
+| Antonia fortress | At the north-west corner of the platform, with towers above the courts |
+| Ways up | Southern gates with broad steps, and arched stairs and bridges on the west |
+| Herod's palace | On the west side of the upper city, with three great towers beside it |
+| Upper city | Larger houses with courtyards and painted rooms |
+| Lower city | Dense small houses and stepped streets running south |
+| Pools | Bethesda north of the Temple, two basins with five porches. Siloam in the south, with steps into the water |
+| Outside the walls | Quarries, gardens and rock-cut tombs. Golgotha lies outside the wall. Monumental tombs stand in the Kidron valley |
+| Never | The Dome of the Rock, today's city walls, the present Western Wall plaza, later churches, or the northern third wall, which was begun after AD 41 |
+
+### §15.48 Rome
+
+Rome as it stood from about AD 30 to AD 64, before the great fire. A later record takes its own date.
+
+| Feature | Draw |
+| :-- | :-- |
+| Lie of the land | Seven hills, the river Tiber with its island and bridges, and the flat Field of Mars |
+| Forums | The old Forum with temples, basilicas and the senate house, and the Forum of Augustus with the temple of Mars |
+| Hills | The temple of Jupiter on the Capitol, and great houses and imperial palaces on the Palatine |
+| Field of Mars | Theatre of Pompey, Theatre of Marcellus, the first Pantheon of Agrippa, the Altar of Peace and the tomb of Augustus |
+| Games | The long Circus Maximus below the Palatine |
+| Water | Arched aqueducts, fountains and baths. The Aqua Claudia only when the date allows: begun AD 38, finished AD 52 |
+| Streets | Narrow and crowded, with shops at street level and blocks of several storeys in brick, timber and concrete |
+| Walls and camps | The old city wall, much built over, and the camp of the Praetorian Guard on the north-east |
+| Never | The Colosseum, the Arch of Titus, Trajan's column, the domed Pantheon of today, Nero's Golden House before AD 64, the Aurelian walls or any church |
