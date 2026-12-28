@@ -254,14 +254,17 @@
         tr.appendChild(tdStatus);
 
         var tdActions = document.createElement('td');
-        tdActions.style.cssText = 'display:flex;gap:var(--space-xs);';
+        // A div takes the flex layout, so the cell keeps the height of its row.
+        var actions = document.createElement('div');
+        actions.className = 'admin-row-actions';
+        tdActions.appendChild(actions);
 
         var editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'admin-btn admin-btn--sm admin-btn--secondary';
         editBtn.textContent = 'Edit';
         editBtn.addEventListener('click', function () { openEditModal(c); });
-        tdActions.appendChild(editBtn);
+        actions.appendChild(editBtn);
 
         var evidenceBtn = document.createElement('button');
         evidenceBtn.type = 'button';
@@ -273,7 +276,7 @@
             renderAll();
           });
         });
-        tdActions.appendChild(evidenceBtn);
+        actions.appendChild(evidenceBtn);
 
         [['witnesses', 'Witnesses'], ['apologetics', 'Apologetics'], ['world-events', 'World Events']].forEach(function (kind) {
           var recordBtn = document.createElement('button');
@@ -286,7 +289,7 @@
               renderAll();
             }, kind[0]);
           });
-          tdActions.appendChild(recordBtn);
+          actions.appendChild(recordBtn);
         });
 
         var pubBtn = document.createElement('button');
@@ -310,7 +313,7 @@
             showError('Publish action failed: ' + err.message);
           }
         });
-        tdActions.appendChild(pubBtn);
+        actions.appendChild(pubBtn);
 
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -325,7 +328,7 @@
             showError('Failed to delete: ' + err.message);
           }
         });
-        tdActions.appendChild(delBtn);
+        actions.appendChild(delBtn);
 
         tr.appendChild(tdActions);
         tbody.appendChild(tr);
