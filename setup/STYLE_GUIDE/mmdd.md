@@ -37,6 +37,9 @@ The lamplight is a separate overlay, not built into the diagrams. The journey li
 | §15.21 | Soldiers |
 | §15.22 | Priests and religious figures |
 | §15.23 | Civilians |
+| §15.24 | Animation of weather and darkness |
+| §15.25 | Time of day |
+| §15.26 | Loading and performance of animation |
 
 ### §15.1 Layers and depth cues
 
@@ -231,7 +234,7 @@ Subjects in §15.15 to §15.20 follow the period and the region of their diagram
 | Roads and paths | Paving for Roman and city streets, worn earth elsewhere |
 | Water | Horizontal strokes over a soft blue wash, with open paper for light |
 | Boats | Timber lines, mast, sail and oars of the period, sized against the figures |
-| Sky | Plain paper or the faintest wash. No dramatic cloud |
+| Sky | Plain paper or the faintest wash. Clouds and storms follow §15.24 |
 
 ### §15.19 Animals
 
@@ -290,3 +293,59 @@ The dress rules in §15.21 to §15.23 describe first-century Judea and Galilee. 
 | Sick, poor and mourners | Drawn with dignity. Posture shows the state, never caricature |
 
 No group has a stock face or body that marks it as good or bad.
+
+
+### §15.24 Animation of weather and darkness
+
+Weather and darkness are overlays, as the lamplight is. No drawing includes them. Motion is slow and slight, and never competes with the journey line.
+
+| Effect | Rule |
+| :-- | :-- |
+| Wind | Mild sway in leaves, grass, awnings, sails and loose cloth. Trunks and buildings stay still |
+| Clouds | Soft watercolour shapes that drift slowly in one direction |
+| Water | A gentle shift of the surface strokes, stronger in a storm |
+| Smoke and flame | A thin rising line, and a small flicker in lamps and fires |
+| Storm | Darker sky wash, slanted rain strokes, stronger wind and higher waves. No rapid flashing |
+| Darkness | The drawing dims slowly and evenly. The journey line and record cards stay clear |
+| When | Storms and darkness appear only where the record or its source calls for them |
+
+Under reduced motion (§15.6) every effect holds still: a storm or darkness shows as a still image. A visitor's device must stay smooth while dragging, so an effect that slows it is dropped. Print shows a still view.
+
+### §15.25 Time of day
+
+One drawing serves every time of day. The time is an overlay of colour and shadow. Day is the standard.
+
+| Time | Sky and colour | Light |
+| :-- | :-- | :-- |
+| Morning | Pale rose and gold near the horizon, cool clear colour | Low light from the east, long soft shadows |
+| Day | The colours of §15.10 | Short shadows |
+| Twilight | Muted violet and amber, colour fading | Low light from the west, first lamps lit |
+| Night | Deep blue wash, hatching still readable | Small warm lamps and fires, faint stars, moon only where apt |
+
+| Item | Rule |
+| :-- | :-- |
+| Choice | The record sets the time, from its source. With no source, it is day |
+| Views | East and west keep their true direction in all four views of §15.13 |
+| Contrast | The journey line stays the strongest light at every time |
+
+### §15.26 Loading and performance of animation
+
+A visitor reads the diagram first. Animation is extra, and is the first thing to go when a device struggles.
+
+| Stage | Rule |
+| :-- | :-- |
+| Order | The drawing, the record cards and the journey line show first. Weather and time of day follow |
+| Loading state | The spinner of §10.3 covers the first diagram only. An effect that loads later shows no spinner |
+| On demand | A diagram loads only the effects that it uses. A diagram with none loads no animation code |
+| Failed effect | The still diagram stays, with a console warning and no message to the visitor |
+| Page budget | The LCP budget of `setup/ARCHITECTURE/performance-and-caching.md` applies, and animation never delays it |
+
+| Cost | Rule |
+| :-- | :-- |
+| Method | CSS and SVG only, with no library. Move only `transform` and `opacity` where possible |
+| Filters | No live blur or turbulence filter on a moving part |
+| Scope | Only what is in the box animates. Far diagrams hold still |
+| Pause | Effects stop while the visitor drags or zooms, while the tab is hidden and while printing |
+| Frame rate | At least 30 frames a second while dragging on a mid-range phone |
+| Too slow | Drop effects in this order: clouds, smoke and flame, water, wind, then rain. Darkness and time of day stay as still colour |
+| Reduced motion | No animation runs (§15.6) |
