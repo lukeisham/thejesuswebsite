@@ -10,7 +10,20 @@ _Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
 
 A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is quiet, so that the line stands in stark contrast to it. The page around the box keeps the site's light look.
 
-The lamplight is a separate overlay, not built into the diagrams. The journey line, its glow, the ink edge and the lamp pool are drawn over the drawing, so no drawing includes them.
+The drawing, the animation and the pathway are separate but related, so that each is easier to create, to load and to stitch together.
+
+| Part | Holds | Never holds |
+| :-- | :-- | :-- |
+| Diagram | The drawing of terrain, places, people and details | Movement, or the pathway |
+| Animation | Weather, darkness, time of day and other effects (§15.24, §15.25) | Parts of the drawing |
+| Pathway | The lamplight: journey line, glow, ink edge and lamp pool (§15.4) | Parts of the drawing |
+
+| How they relate | Rule |
+| :-- | :-- |
+| Position | All three use the same ground plan and coordinates, so they line up at every zoom and view |
+| Creation | Each can be made or changed without redrawing the others |
+| Loading | The diagram loads first and can show alone. The others follow |
+| Stitching | Neighbouring diagrams join edge to edge into one place. Animation and pathway run across the joins without a seam |
 
 | Subsection | Covers |
 | :-- | :-- |
@@ -41,6 +54,7 @@ The lamplight is a separate overlay, not built into the diagrams. The journey li
 | §15.25 | Time of day |
 | §15.26 | Loading and performance of animation |
 | §15.27 | Small details |
+| §15.28 | Map and era labels between diagrams |
 
 ### §15.1 Layers and depth cues
 
@@ -182,7 +196,15 @@ Zoom runs through four named levels, from farthest to closest. No zoom goes clos
 | Key features | At Survey and Flick, the places and objects that matter to the records have a clearer outline than their surroundings, whether they stand in the foreground or the background. Depth fading (§15.1) and distance washes (§15.10) do not soften that outline |
 | Change of level | New detail fades in as the visitor zooms. Nothing already shown jumps or moves |
 | Dress and characters | §15.20 to §15.23 show in full at Witness. At Flick a main character is told apart by the garment tone only |
-| Animation | Atlas and Survey move clouds and water only. Wind, smoke and flame start at Flick |
+
+The effects of §15.24 grow with each level.
+
+| Level | Animation |
+| :-- | :-- |
+| Atlas | None |
+| Survey | Faint wind and the day and night cycle |
+| Flick | Water, wind, dust and the day and night cycle |
+| Witness | All effects |
 
 ### §15.13 Four views
 
@@ -317,6 +339,7 @@ Weather and darkness are overlays, as the lamplight is. No drawing includes them
 | Wind | Mild sway in leaves, grass, awnings, sails and loose cloth. Trunks and buildings stay still |
 | Clouds | Soft watercolour shapes that drift slowly in one direction |
 | Water | A gentle shift of the surface strokes, stronger in a storm |
+| Dust | Small, thin drifts over dry roads and open ground, raised by wind, feet or animals |
 | Smoke and flame | A thin rising line, and a small flicker in lamps and fires |
 | Storm | Darker sky wash, slanted rain strokes, stronger wind and higher waves. No rapid flashing |
 | Darkness | The drawing dims slowly and evenly. The journey line and record cards stay clear |
@@ -338,6 +361,7 @@ One drawing serves every time of day. The time is an overlay of colour and shado
 | Item | Rule |
 | :-- | :-- |
 | Choice | The record sets the time, from its source. With no source, it is day |
+| Cycle | Where a record states no time, Survey and closer levels can pass slowly from morning to night. A stated time holds still |
 | Views | East and west keep their true direction in all four views of §15.13 |
 | Contrast | The journey line stays the strongest light at every time |
 
@@ -360,7 +384,7 @@ A visitor reads the diagram first. Animation is extra, and is the first thing to
 | Scope | Only what is in the box animates. Far diagrams hold still |
 | Pause | Effects stop while the visitor drags or zooms, while the tab is hidden and while printing |
 | Frame rate | At least 30 frames a second while dragging on a mid-range phone |
-| Too slow | Drop effects in this order: clouds, smoke and flame, water, wind, then rain. Darkness and time of day stay as still colour |
+| Too slow | Drop effects in this order: clouds, dust, smoke and flame, water, wind, then rain. Darkness and time of day stay as still colour |
 | Reduced motion | No animation runs (§15.6) |
 
 ### §15.27 Small details
@@ -386,3 +410,18 @@ Small details (greebling) make a place look lived in. They follow the period and
 | Levels | Cracks, cats and household items show at Witness only. Stand-alone trees and large rocks show from Survey (§15.12) |
 | Cats | Rare, at most one in a diagram |
 | Budget | Details give way first when a drawing reaches the limits of §15.9 |
+
+### §15.28 Map and era labels between diagrams
+
+A map or era label can show briefly while the next diagrams load, so that the wait reads as part of the journey.
+
+| Item | Rule |
+| :-- | :-- |
+| Text | The name of the place, the map or the era that the visitor is moving into |
+| When | On a move to another area or era. Not for every step |
+| Length | About one second. It clears when the next diagrams are ready |
+| Slow load | After about three seconds, the spinner of §10.3 joins the label |
+| Look | Large, quiet lettering over the current view, fading in and out. No blank screen |
+| Honesty | The label never holds back a diagram that is ready for longer than it takes to read |
+| Early loading | Loading of neighbouring diagrams starts before the visitor reaches them, so that most moves need no label |
+| Access | Screen readers announce the label. Under reduced motion it appears and clears without a fade |
