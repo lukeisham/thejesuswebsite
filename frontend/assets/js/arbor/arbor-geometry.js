@@ -66,27 +66,48 @@ export function nodeClassModifier(parentEdge, isRoot) {
 
 /**
  * How far to move a point down so that cards taller than NODE_HEIGHT keep the
- * designed gap to whatever sits under them. arbor-render.js applies it to node
- * and waypoint positions at draw time only; the admin editor draws fixed-height
- * cards and saves unpushed positions.
+ * designed gap to whatever sits under them, for many points over one set of
+ * cards. arbor-render.js applies it to node positions at draw time only; the
+ * admin editor draws fixed-height cards and saves unpushed positions.
+ *
+ * The cards are sorted once and each push is found by a binary search, so a
+ * full arbor of n cards costs n log n, not the n cubed of calling rowPush()
+ * once per card (D-351).
+ *
+ * @param {Array<{y: number, height: number}>} cards - Saved y and drawn height of each card.
+ * @returns {(y: number) => number} Pixels to add to a saved y.
+ */
+export function rowPusher(cards) {
+  const sorted = [...cards].sort((a, b) => a.y - b.y);
+  // clearsAt rises with y, so clears[] is sorted; most[i] is the largest push
+  // among the first i + 1 entries.
+  const clears = [];
+  const most = [];
+  const pushAt = (pointY) => {
+    let lo = 0;
+    let hi = clears.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (clears[mid] <= pointY) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo === 0 ? 0 : most[lo - 1];
+  };
+  for (const card of sorted) {
+    const push = pushAt(card.y) + Math.max(0, card.height - NODE_HEIGHT);
+    clears.push(card.y + NODE_HEIGHT);
+    most.push(Math.max(most.length ? most[most.length - 1] : 0, push));
+  }
+  return pushAt;
+}
+
+/**
+ * How far to move one point down; see rowPusher().
  *
  * @param {number} y - Saved y of the point.
  * @param {Array<{y: number, height: number}>} cards - Saved y and drawn height of each card.
  * @returns {number} Pixels to add to y.
  */
 export function rowPush(y, cards) {
-  const sorted = [...cards].sort((a, b) => a.y - b.y);
-  const pushes = [];
-  const pushAt = (pointY) =>
-    pushes.reduce(
-      (most, p) => (p.clearsAt <= pointY ? Math.max(most, p.push) : most),
-      0,
-    );
-  for (const card of sorted) {
-    pushes.push({
-      clearsAt: card.y + NODE_HEIGHT,
-      push: pushAt(card.y) + Math.max(0, card.height - NODE_HEIGHT),
-    });
-  }
-  return pushAt(y);
+  return rowPusher(cards)(y);
 }

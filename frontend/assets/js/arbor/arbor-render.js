@@ -21,7 +21,7 @@ import {
   LEFT_MARGIN,
   EDGE_STYLES,
   nodeClassModifier,
-  rowPush,
+  rowPusher,
 } from "./arbor-geometry.js";
 import { laneLayout, laneLinkPath, LANE_NAME_X } from "./arbor-lanes.js";
 import { laneNames } from "./arbor-subheadings.js";
@@ -64,7 +64,7 @@ let loadingEl = null;
 /** @type {HTMLElement|null} */
 let emptyEl = null;
 
-/** Drawn positions: the lane layout's, moved down by rowPush(). */
+/** Drawn positions: the lane layout's, moved down by rowPusher(). */
 /** @type {Map<number, { x: number, y: number }>} */
 let nodePositions = new Map();
 
@@ -156,7 +156,7 @@ export function renderArbor(nodes, edges) {
     return;
   }
 
-  // Positions before rowPush(), so a second placement never pushes twice.
+  // Positions before rowPusher(), so a second placement never pushes twice.
   const { positions: layout, branches, wraps } = laneLayout(
     root,
     adjacency,
@@ -243,12 +243,17 @@ export function renderArbor(nodes, edges) {
     // Card heights depend on the wrapped title, so they are only known once
     // the cards are in a visible document.
     const place = () => {
-      const heightOf = (nodeId) => nodeEls.get(nodeId)?.offsetHeight || NODE_HEIGHT;
+      // Every height is read before any card moves, so the browser lays the
+      // page out once here, not once per card (D-351).
+      const heights = new Map();
+      for (const [nodeId, nodeEl] of nodeEls) heights.set(nodeId, nodeEl.offsetHeight || NODE_HEIGHT);
+      const heightOf = (nodeId) => heights.get(nodeId) || NODE_HEIGHT;
       const cards = [...nodeEls.keys()].map((nodeId) => ({
         y: layout.get(nodeId).y,
         height: heightOf(nodeId),
       }));
-      const push = ({ x, y }) => ({ x, y: y + rowPush(y, cards) });
+      const pushOf = rowPusher(cards);
+      const push = ({ x, y }) => ({ x, y: y + pushOf(y) });
       nodePositions = new Map(
         [...layout].map(([nodeId, pos]) => [nodeId, push(pos)]),
       );

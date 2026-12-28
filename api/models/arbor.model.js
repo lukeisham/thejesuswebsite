@@ -244,10 +244,33 @@ function reorderEdges(edges) {
   return edges.length;
 }
 
+const PUBLIC_SUMMARY_LENGTH = 160;
+
+/**
+ * The start of a plain-text description, cut at the last whole word within
+ * PUBLIC_SUMMARY_LENGTH characters and ended with an ellipsis when cut.
+ *
+ * @param {string|null} plain - A description_plain value.
+ * @returns {string}
+ */
+function shortSummary(plain) {
+  const text = String(plain || "").replace(/\s+/g, " ").trim();
+  if (text.length <= PUBLIC_SUMMARY_LENGTH) return text;
+  const cut = text.slice(0, PUBLIC_SUMMARY_LENGTH);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.]+$/, "")}…`;
+}
+
 /**
  * Get full arbor graph: all edges plus the unique evidence nodes involved.
  * Returns { nodes: Array, edges: Array }.
  * Nodes include id, title, slug, primary_verse, and description.
+ *
+ * The public diagram gets a short plain-text description: the first
+ * PUBLIC_SUMMARY_LENGTH characters of description_plain, cut at a word. The
+ * full rich-text JSON made up about four fifths of the public feed, and the
+ * public page only ever shows a line or two of it (D-351). The admin editor
+ * (includeDrafts) still gets the full description.
  *
  * @param {Object} [opts]
  * @param {boolean} [opts.includeDrafts=false] - When true, draft evidence is included
@@ -283,7 +306,7 @@ function getNodesAndEdges({ includeDrafts } = {}) {
   // The ids go in as one JSON value, so the statement text is fixed and cacheable.
   const rows = cachedStatement(
     db,
-    `SELECT e.id, e.title, e.slug, e.primary_verse, e.description, e.published_draft, an.x, an.y
+    `SELECT e.id, e.title, e.slug, e.primary_verse, e.description, e.description_plain, e.published_draft, an.x, an.y
        FROM evidence e
        LEFT JOIN arbor_nodes an ON an.evidence_id = e.id
       WHERE e.id IN (SELECT value FROM json_each(?))`,
@@ -293,7 +316,10 @@ function getNodesAndEdges({ includeDrafts } = {}) {
   // Node order follows idSet (edge ends first), not the order of the query.
   const nodes = [...idSet]
     .map((id) => rowsById.get(id))
-    .filter((row) => row && (includeDrafts || row.published_draft === 1));
+    .filter((row) => row && (includeDrafts || row.published_draft === 1))
+    .map(({ description_plain: plain, ...row }) =>
+      includeDrafts ? row : { ...row, description: shortSummary(plain) },
+    );
 
   const nodeIds = new Set(nodes.map((n) => n.id));
   const filteredEdges = edges.filter(
