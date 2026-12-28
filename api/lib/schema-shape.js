@@ -2,16 +2,6 @@
 // and row 11 of api/tests/guide-database.test.js share it, so that the check on
 // a server and the check on the repository mean the same thing.
 
-// Differences that stand between a database built by the migrations and one
-// built from schema.sql. The test fails when a listed one no longer exists.
-const KNOWN_DRIFT = [
-  // Only 005_ adds these, and deploy.sh skips it.
-  "blog_posts column hero_image",
-  "blog_posts column hero_image_alt",
-  // SQLite cannot add a column with a CURRENT_TIMESTAMP default.
-  "wikipedia_articles column created_at",
-];
-
 const bare = (sql) =>
   (sql || "").replace(/--[^\n]*/g, "").replace(/\bIF NOT EXISTS\b/gi, "").replace(/["\s;]/g, "");
 
@@ -71,4 +61,4 @@ function schemaDrift(actual, expected) {
     .map((part) => ({ part, state: !a.has(part) ? "missing" : !e.has(part) ? "extra" : "different" }));
 }
 
-module.exports = { KNOWN_DRIFT, schemaDrift };
+module.exports = { schemaDrift };

@@ -2,6 +2,9 @@
 -- api/tests/guide-database.test.js applies each of them to it and compares the
 -- result with database/schema.sql. It is frozen: a structure change goes in a
 -- migration and in schema.sql, never here.
+--
+-- It holds the blog_posts columns of 005_, which no deploy runs
+-- (SKIPPED_PREFIXES in api/lib/migrations.js).
 
 -- =====================
 -- MAIN TABLES
@@ -136,6 +139,8 @@ CREATE TABLE blog_posts (
     blog_title           TEXT,
     blog_date            TEXT,
     blog_content         TEXT,
+    hero_image           TEXT,
+    hero_image_alt       TEXT,
     landing_page_display INTEGER DEFAULT 0,
     published_draft      INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     metadata_keywords    TEXT,

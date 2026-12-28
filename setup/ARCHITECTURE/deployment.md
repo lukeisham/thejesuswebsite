@@ -41,7 +41,7 @@ Committed work reaches visitors and every working copy safely, so the live site 
 | :-- | :-- | :-- |
 | `api/scripts/import-geoip.js` | `service` | Analytics |
 | `api/server.js` | `service` | API wiring |
-| `KNOWN_DRIFT`, `schemaDrift`, `pendingMigrations`, `applyMigration`, `prepareDatabase` | `export` | Database |
+| `schemaDrift`, `pendingMigrations`, `applyMigration`, `prepareDatabase` | `export` | Database |
 | `database/schema.sql` | `service` | Database |
 | `wikipedia_articles` | `table` | Wikipedia list |
 | `db` | `export` | Configuration |

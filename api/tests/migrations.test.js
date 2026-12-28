@@ -57,3 +57,27 @@ test("a file's own foreign key setting holds, and it is off without one", () => 
   applyMigration(db, "201_on.sql", dir);
   assert.equal(count(db, "child"), 0);
 });
+
+test("156 gives created_at its default and keeps rows, signal links and the id counter", () => {
+  const FILE = "156_restore_wikipedia_created_at_default.sql";
+  const db = new Database(":memory:");
+  db.exec(fs.readFileSync(path.join(__dirname, "fixtures", "baseline-schema.sql"), "utf8"));
+  prepareDatabase(db);
+  for (const file of pendingMigrations(db).filter((name) => name < FILE)) applyMigration(db, file);
+  db.exec(`
+    DELETE FROM wikipedia_articles;
+    INSERT INTO wikipedia_articles (id, slug) VALUES (7, 'invented-kept'), (9, 'invented-deleted');
+    INSERT INTO wikipedia_article_signals (wikipedia_article_id, signal_key, contribution, cap) VALUES (7, 'invented', 1, 2);
+    DELETE FROM wikipedia_articles WHERE id = 9;
+  `);
+
+  applyMigration(db, FILE);
+  const added = db.prepare("INSERT INTO wikipedia_articles (slug) VALUES ('invented-new')").run().lastInsertRowid;
+
+  assert.equal(added, 10);
+  assert.equal(count(db, "wikipedia_article_signals"), 1);
+  assert.deepEqual(
+    db.prepare("SELECT id, created_at IS NULL AS undated FROM wikipedia_articles ORDER BY id").all(),
+    [{ id: 7, undated: 1 }, { id: 10, undated: 0 }],
+  );
+});

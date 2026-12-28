@@ -13,7 +13,7 @@
 const fs = require("fs");
 const path = require("path");
 const { pendingMigrations } = require("../lib/migrations");
-const { KNOWN_DRIFT, schemaDrift } = require("../lib/schema-shape");
+const { schemaDrift } = require("../lib/schema-shape");
 
 const DATABASE_DIR = path.join(__dirname, "..", "..", "database");
 const USAGE = "Usage: node api/scripts/check-schema.js [--db <path>]";
@@ -22,7 +22,7 @@ function structureProblems(db) {
   const Database = require("better-sqlite3");
   const expected = new Database(":memory:");
   expected.exec(fs.readFileSync(path.join(DATABASE_DIR, "schema.sql"), "utf8"));
-  const found = schemaDrift(db, expected).filter(({ part }) => !KNOWN_DRIFT.includes(part));
+  const found = schemaDrift(db, expected);
   expected.close();
   return found.map(({ part, state }) => `${state}: ${part}`);
 }

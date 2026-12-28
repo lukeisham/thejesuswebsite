@@ -13,7 +13,7 @@ const { execFileSync } = require("child_process");
 const { statSync } = require("fs");
 const Database = require("better-sqlite3");
 const { SKIPPED_PREFIXES, listMigrations, pendingMigrations, applyMigration, prepareDatabase } = require("../lib/migrations");
-const { KNOWN_DRIFT, schemaDrift } = require("../lib/schema-shape");
+const { schemaDrift } = require("../lib/schema-shape");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
@@ -290,17 +290,17 @@ describe(`${GUIDE} row 6: manuscript registry schema`, () => {
   const drift = (upgraded) => schemaDrift(upgraded, createSchemaDb()).map((found) => found.part);
 
   describe(`${GUIDE} row 11: an upgraded database has the structure of a new one`, () => {
-    test("the migrations and schema.sql agree, except for the known differences", () => {
+    test("the migrations and schema.sql agree", () => {
       assert.ok(listMigrations().length > 0, "No migration found.");
       assert.deepEqual(
         drift(upgradedDb()),
-        KNOWN_DRIFT,
+        [],
         `${SCHEMA} and ${MIGRATIONS}/ differ. Change both in the same commit (MIG-4). Rule: ${GUIDE}, row 11.`,
       );
     });
 
     test("a change that only one side holds is reported", () => {
-      const only = (sql) => drift(upgradedDb(sql)).filter((part) => !KNOWN_DRIFT.includes(part));
+      const only = (sql) => drift(upgradedDb(sql));
       assert.deepEqual(only("ALTER TABLE maps ADD COLUMN invented TEXT"), ["maps column invented"]);
       assert.deepEqual(only("DROP INDEX idx_analytics_visited_at"), ["index idx_analytics_visited_at"]);
       assert.deepEqual(only("DROP TRIGGER evidence_updated_at"), ["trigger evidence_updated_at"]);
