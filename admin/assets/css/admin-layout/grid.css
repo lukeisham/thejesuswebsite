@@ -48,6 +48,36 @@
     overflow-y: auto;
 }
 
+/* ── Editor shell: the top bar stays, the column below it scrolls ─────────── */
+
+.admin-shell--pinned {
+    height: 100vh;
+    grid-template-rows: auto minmax(0, 1fr);
+
+    & > * {
+        min-height: 0;
+    }
+
+    & .admin-topbar__actions {
+        flex-wrap: wrap;
+    }
+}
+
+.admin-form-messages {
+    position: sticky;
+    /* The main area's padding is above this point, and text would show in it. */
+    top: calc(-1 * var(--space-lg));
+    z-index: var(--admin-z-controls);
+    background: var(--admin-bg);
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    .admin-shell--pinned {
+        height: auto;
+    }
+}
+
 /* ── Two-Column Form Grid (edit pages) ────────────────────────────────────── */
 
 .admin-form-grid {

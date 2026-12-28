@@ -437,6 +437,10 @@
                     }
                 }
 
+                AdminLayout.pinEditorActions(document.getElementById("btn-save-draft"), [
+                    formError,
+                    document.getElementById("submit-status"),
+                ]);
                 document
                     .getElementById("btn-save-draft")
                     .addEventListener("click", function () {

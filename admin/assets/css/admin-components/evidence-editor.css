@@ -1,38 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Evidence Editor Layout
-   The new and edit pages of one evidence record (CSS-1). Every rule sits under
-   .evidence-editor, the shell of those two pages.
+   The new and edit pages of one evidence record (CSS-1). The pinned top bar is
+   shared with every editor, in admin-layout/grid.css.
    ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Shell: the top bar stays, the column below it scrolls ────────────────── */
-
-.evidence-editor {
-    height: 100vh;
-    grid-template-rows: auto minmax(0, 1fr);
-
-    & > * {
-        min-height: 0;
-    }
-
-    & .admin-topbar__actions {
-        flex-wrap: wrap;
-    }
-
-    & .admin-sidebar {
-        overflow-y: auto;
-    }
-}
-
-/* ── Messages: in view wherever the column is scrolled ────────────────────── */
-
-.evidence-editor__messages {
-    position: sticky;
-    /* The main area's padding is above this point, and text would show in it. */
-    top: calc(-1 * var(--space-lg));
-    z-index: var(--admin-z-controls);
-    background: var(--admin-bg);
-    text-align: center;
-}
 
 /* ── At a glance ──────────────────────────────────────────────────────────── */
 
@@ -119,10 +89,6 @@
 /* ── Phone: one column ────────────────────────────────────────────────────── */
 
 @media (max-width: 767px) {
-    .evidence-editor {
-        height: auto;
-    }
-
     .evidence-editor .admin-form-grid {
         grid-template-columns: minmax(0, 1fr);
     }

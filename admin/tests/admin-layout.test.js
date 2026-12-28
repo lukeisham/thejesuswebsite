@@ -34,6 +34,14 @@ function makeElement(tag) {
       this.children.push(child);
       return child;
     },
+    append: function (...added) {
+      for (const child of added) {
+        const from = child.parentElement;
+        if (from) from.children.splice(from.children.indexOf(child), 1);
+        child.parentElement = this;
+        this.children.push(child);
+      }
+    },
   };
 }
 
@@ -89,6 +97,13 @@ function linkText(a) {
     .join("");
 }
 
+// The menu links in reading order, out of their folding groups.
+function menuLinks(navList) {
+  return navList.children.flatMap((c) =>
+    c.tag === "details" ? c.children.filter((a) => a.tag === "a") : [c],
+  );
+}
+
 // ── injectSidebar ─────────────────────────────────────────────────────────
 
 describe("AdminLayout.injectSidebar", () => {
@@ -96,6 +111,8 @@ describe("AdminLayout.injectSidebar", () => {
     "evidence", "collections", "resources", "pictures", "wikipedia", "essays", "debate",
     "historiography", "blog", "identifiers", "news", "settings",
     "dashboard", "analytics", "performance", "popular-challenges", "academic-challenges",
+    "sites", "witnesses", "apologetics", "world-events", "manuscripts", "arbor", "timeline",
+    "maps", "mmdd", "pages",
   ];
 
   SECTIONS.forEach(function (section) {
@@ -108,7 +125,7 @@ describe("AdminLayout.injectSidebar", () => {
         return c.className === "admin-sidebar__nav";
       });
 
-      var activeLinks = navList.children.filter(function (a) {
+      var activeLinks = menuLinks(navList).filter(function (a) {
         return a.className.indexOf("admin-sidebar__link--active") !== -1;
       });
 
@@ -122,30 +139,32 @@ describe("AdminLayout.injectSidebar", () => {
       const { AdminLayout } = makeSandbox(root);
       const nav = AdminLayout.injectSidebar(makeParent(), "evidence");
       const [, list, bottom] = nav.children;
-      const hrefs = list.children.map((a) => a.href);
+      const hrefs = menuLinks(list).map((a) => a.href);
       assert.equal(hrefs[0], root + "index.html");
       assert.ok(hrefs.includes(root + "debate/popular-challenges/index.html"));
       assert.equal(bottom.children[0].href, root + "auth/login.html");
     });
   }
 
-  test("Pictures sits after Resources and links to the Pictures page", () => {
-    var { AdminLayout } = makeSandbox();
-    var nav = AdminLayout.injectSidebar(makeParent(), "pictures");
-    var navList = nav.children.find(function (c) {
-      return c.className === "admin-sidebar__nav";
-    });
-    var labels = navList.children.map(function (a) {
-      return linkText(a).trim().replace(/^\S+\s+/, "");
-    });
-    var picturesIndex = labels.indexOf("Pictures");
-    assert.notEqual(picturesIndex, -1);
-    assert.equal(labels[picturesIndex - 1], "Resources");
-    assert.equal(navList.children[picturesIndex].href, "/admin/pictures/index.html");
-    assert.match(
-      navList.children[picturesIndex].className,
-      /admin-sidebar__link--active/,
+  test("only the group of the current page is open", () => {
+    const { AdminLayout } = makeSandbox();
+    const nav = AdminLayout.injectSidebar(makeParent(), "wikipedia");
+    const groups = nav.children[1].children.filter((c) => c.tag === "details");
+    assert.deepEqual(
+      groups.map((g) => [g.children[0].textContent, Boolean(g.open)]),
+      [["Evidence", false], ["Debate", true], ["Resources", false], ["News", false], ["Site", false], ["Admin", false]],
     );
+  });
+
+  test("the menu follows the public site's order", () => {
+    const { AdminLayout } = makeSandbox();
+    const nav = AdminLayout.injectSidebar(makeParent(), "dashboard");
+    const tops = nav.children[1].children.map((c) =>
+      c.tag === "details" ? c.children[0].textContent : linkText(c).trim().replace(/^\S+\s+/, ""),
+    );
+    assert.deepEqual(tops, [
+      "Dashboard", "Evidence", "Essays", "Debate", "Resources", "Collections", "News", "Site", "Admin",
+    ]);
   });
 
   test("warns and returns null when parentEl is missing", () => {
@@ -216,6 +235,75 @@ describe("AdminLayout.injectTopbar", () => {
     var { AdminLayout, warnings } = makeSandbox();
     var result = AdminLayout.injectTopbar(null, "Edit Blog Post", "index.html", "Blog");
     assert.equal(result, null);
+    assert.equal(warnings.length, 1);
+  });
+});
+
+// ── pinEditorActions ──────────────────────────────────────────────────────
+
+// Only what pinEditorActions reads: a shell, its top bar and <main>, and an
+// action row whose buttons move.
+function makeNode(children = []) {
+  const node = {
+    children: [],
+    classes: [],
+    classList: { add: (name) => node.classes.push(name) },
+    append(...added) {
+      for (const child of added) {
+        const from = child.parentElement;
+        if (from) from.children.splice(from.children.indexOf(child), 1);
+        child.parentElement = node;
+        node.children.push(child);
+      }
+    },
+    prepend(child) {
+      child.parentElement = node;
+      node.children.unshift(child);
+    },
+    remove() {
+      node.parentElement.children.splice(node.parentElement.children.indexOf(node), 1);
+    },
+    querySelectorAll: () => node.children,
+  };
+  node.append(...children);
+  return node;
+}
+
+function makeEditor() {
+  const [save, publish, error, status] = [makeNode(), makeNode(), makeNode(), makeNode()];
+  const row = makeNode([save, publish]);
+  const bar = makeNode();
+  const main = makeNode([error, row, status]);
+  main.querySelector = () => main.children.find((c) => c.className === "admin-form-messages");
+  const shell = makeNode([bar, main]);
+  shell.querySelector = (selector) => (selector === "main" ? main : bar);
+  save.closest = () => shell;
+  return { save, publish, error, status, bar, main, shell };
+}
+
+describe("AdminLayout.pinEditorActions", () => {
+  test("moves the buttons to the top bar and the messages above the form", () => {
+    const { AdminLayout } = makeSandbox();
+    const e = makeEditor();
+    AdminLayout.pinEditorActions(e.save, [e.error, e.status]);
+    assert.deepEqual(e.shell.classes, ["admin-shell--pinned"]);
+    assert.deepEqual(e.bar.children, [e.save, e.publish]);
+    assert.deepEqual(e.save.classes, ["admin-btn--sm"]);
+    assert.equal(e.main.children.length, 1);
+    assert.deepEqual(e.main.children[0].children, [e.error, e.status]);
+  });
+
+  test("leaves buttons that are already in the top bar", () => {
+    const { AdminLayout } = makeSandbox();
+    const e = makeEditor();
+    AdminLayout.pinEditorActions(e.save);
+    AdminLayout.pinEditorActions(e.save, [e.error]);
+    assert.deepEqual(e.bar.children, [e.save, e.publish]);
+  });
+
+  test("warns when there is no button", () => {
+    const { AdminLayout, warnings } = makeSandbox();
+    AdminLayout.pinEditorActions(null);
     assert.equal(warnings.length, 1);
   });
 });

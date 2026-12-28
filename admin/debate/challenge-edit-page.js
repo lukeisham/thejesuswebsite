@@ -349,6 +349,7 @@ async function showPage() {
   submitStatus.setAttribute('aria-live', 'polite');
   submitStatus.style.cssText = 'margin-top:var(--space-md);text-align:center;';
   main.appendChild(submitStatus);
+  AdminLayout.pinEditorActions(saveBtn, [formError, submitStatus]);
 
   const deleteSection = document.createElement('div');
   deleteSection.className = 'admin-delete-section';

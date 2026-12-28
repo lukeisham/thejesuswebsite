@@ -84,7 +84,7 @@ async function runPage(moduleName, { kind = "popular", api = {}, search = "?id=7
       unpublishItem: async (type, id) => { calls.push({ method: "unpublish", url: `${type}/${id}` }); },
     },
     AdminAuth: { requireSession: async () => true },
-    AdminLayout: { injectSidebar() {} },
+    AdminLayout: { injectSidebar() {}, pinEditorActions() {} },
     AdminImagePicker: panel,
     AdminMlaSources: panel,
     AdminFigureCaptions: panel,

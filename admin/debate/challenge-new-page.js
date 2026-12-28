@@ -224,6 +224,7 @@ async function showPage() {
     }
   }
 
+  AdminLayout.pinEditorActions(document.getElementById('btn-save-draft'), [formError, submitStatus]);
   document.getElementById('btn-save-draft').addEventListener('click', function () { submit(false); });
   document.getElementById('btn-publish').addEventListener('click', function () { submit(true); });
 

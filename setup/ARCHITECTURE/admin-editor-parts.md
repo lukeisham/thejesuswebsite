@@ -23,6 +23,7 @@ None.
 | :-- | :-- | :-- |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
 | `Admin`, `Admin.slugify`, `Admin.statusBadge` | `global` | Admin shell |
+| `AdminLayout`, `AdminLayout.pinEditorActions` | `global` | Admin shell |
 | `showToast` | `global` | Admin components |
 | `.admin-form-card--stacked` | `class` | Admin components |
 

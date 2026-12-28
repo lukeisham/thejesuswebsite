@@ -8,13 +8,16 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 | :-- | :-- | :-- |
 | `activeSection` | `export` | Admin pages |
 | `title`, `backLinkHref`, `backLinkLabel`, `actions` | `export` | Admin pages one folder below `admin/` |
+| `saveBtn`, `messages` | `export` | Record editors |
 
 ## 2. Exposes
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Document records, Archaeological sites, MMDD, Performance and caching, Publishing |
-| `AdminLayout` | `global` | Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD, Performance and caching, Publishing |
+| `AdminLayout.pinEditorActions` | `global` | Admin editor parts, Essay records, Evidence records, News and blog records, Debate and historiography records |
+| `.admin-form-messages` | `class` | Evidence records |
+| `AdminLayout` | `global` | Admin editor parts, Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD, Performance and caching, Publishing |
 
 ## 3. Uses
 
@@ -34,3 +37,4 @@ Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3, 5 and 6 by
 | 4 | A page that gives `AdminLayout.injectTopbar` an action with an `id` calls it before it looks up that id | Admin pages and editors | The lookup returns null, and the button does nothing |
 | 5 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Manuscripts entry (`key: "manuscripts"`, `path: "manuscripts/index.html"`) beside Identifiers and Resources, and `admin/manuscripts/index.html` takes its sidebar from `AdminLayout` and holds no sidebar markup | Resource records | The Manuscripts backend is reachable only by typing its address, or its menu drifts from the other pages |
 | 6 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Pictures entry (`key: "pictures"`, `path: "pictures/index.html"`), and `admin/pictures/index.html` takes its sidebar from `AdminLayout` with that key and holds no sidebar markup. There is no upload helper on `Admin`: picture upload is `AdminPictureLibrary.upload` in Pictures | Pictures | The Pictures page is reachable only by typing its address, or an editor uploads through a shell helper that bypasses the registry |
+| 7 | Every record editor shows its Save, Publish and Cancel buttons in the top bar through `AdminLayout.pinEditorActions`: the editor scaffold calls it for its pages, and a page that wires its own buttons calls it itself | Admin editor parts, the record modules | One editor keeps Save at the foot of a long form, or its save error shows off screen |

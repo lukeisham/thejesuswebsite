@@ -32,6 +32,8 @@
 
 .admin-sidebar__nav {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     padding: var(--space-sm) 0;
 }
 
@@ -79,12 +81,17 @@
 /* ── Muted text ───────────────────────────────────────────────────────────── */
 
 .admin-sidebar__section-title {
+    cursor: pointer;
     padding: var(--space-md) var(--space-md) var(--space-xs);
     font-size: var(--admin-text-xs);
     font-weight: var(--admin-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--admin-sidebar-text-muted);
+}
+
+.admin-sidebar__section-title:hover {
+    color: var(--admin-accent-text);
 }
 
 /* ── Bottom (logout) ──────────────────────────────────────────────────────── */

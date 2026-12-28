@@ -4,10 +4,10 @@
 // assembly and payload building stay in each editor file via callbacks (JS-5:
 // only goes through Admin.api.*, never fetch() directly).
 //
-// Called by: admin/{evidence,essays,blog,debate,historiography}/edit-[id].html
-// and admin/{essays,debate,historiography}/new.html, which must load admin.js
-// (Admin.api, Admin.publishItem, Admin.statusBadge) and the auth script (AdminAuth.requireSession)
-// before this file.
+// Called by the record editor pages and admin-record-form.js, which must load
+// admin.js (Admin.api, Admin.publishItem, Admin.statusBadge), the auth script
+// (AdminAuth.requireSession) and admin-layout.js before this file. Both wire
+// functions move the buttons to the top bar (AdminLayout.pinEditorActions).
 
 window.AdminEditorScaffold = {};
 
@@ -194,6 +194,7 @@ AdminEditorScaffold.wireFormHandlers = function (config) {
     badgeSlot.replaceChildren(Admin.statusBadge(published));
   }
   showState(config.data.published_draft ? 1 : 0);
+  window.AdminLayout?.pinEditorActions(saveBtn, [formError, submitStatus]);
 
   saveBtn.addEventListener("click", async function () {
     clearFormError();
@@ -346,6 +347,7 @@ AdminEditorScaffold.wireCreateHandlers = function (config) {
   var submitStatus = config.submitStatus;
   var saveBtn = config.saveBtn;
   var publishBtn = config.publishBtn;
+  window.AdminLayout?.pinEditorActions(saveBtn, [formError, submitStatus]);
 
   async function submit(publish) {
     // Ctrl+Enter ignores the disabled state of a button, and a second POST

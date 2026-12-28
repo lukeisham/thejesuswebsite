@@ -477,10 +477,10 @@
                     "Evidence",
                 );
 
-                adminShell.querySelector(".admin-topbar__actions").append(
-                    ...document.getElementById("evidence-actions").children,
-                );
-                document.getElementById("evidence-actions").remove();
+                AdminLayout.pinEditorActions(document.getElementById("btn-save-draft"), [
+                    document.getElementById("form-error"),
+                    document.getElementById("submit-status"),
+                ]);
 
                 const ok = await AdminAuth.requireSession();
                 if (!ok) return;
