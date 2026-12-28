@@ -418,6 +418,7 @@ floor (0.50) are set provisionally by D-046. No head is activated.
 - The gold has two classes: 82 data and 54 interpretation (`gold-set-three-tier.csv`). The human labeller judged
   every row that moved. Jev matches the gold on 131 of 136 paragraphs (kappa 0.924). Ten gold
   paragraphs shaped the rules, so this number is too high to count as a fair test.
+- The results in D.8 use that split. The file now holds 80 data and 56 interpretation (D-327).
 - The target of every article is the tier state of its Jev labels, over all 270 articles. DeepSeek
   states are no longer the target. On the 266 articles that both engines labelled, the two sets of
   states agree on 79% of articles (kappa 0.283): DeepSeek's old-rubric labels give 42 `one_sided`
