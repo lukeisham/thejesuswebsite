@@ -517,7 +517,7 @@ function drawPeriods(inner, periods, activeEra) {
       }),
     );
     const sides = sizeEventSquares(
-      spots.map((spot, i) => ({ ...spot, isEvent: events[i].gospel_category === "events" })),
+      spots.map((spot, i) => ({ ...spot, category: events[i].gospel_category })),
     );
 
     events.forEach((event, i) => {

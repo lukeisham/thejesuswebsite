@@ -272,7 +272,7 @@ Events.sizeSquares = function () {
         return {
           x: parseFloat(dot.style.left),
           topPercent: parseFloat(dot.style.top),
-          isEvent: dot.dataset.category === "events",
+          category: dot.dataset.category,
           isMember: !dot.classList.contains("admin-timeline-event--draft"),
         };
       }),
