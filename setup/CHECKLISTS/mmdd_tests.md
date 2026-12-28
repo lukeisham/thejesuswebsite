@@ -45,3 +45,17 @@
 - [ ] TEST-10 — `api/tests/guide-style-foundations.test.js` names the token file with its reason
 - [ ] API-5, TEST-7 — the artwork and visibility writes answer 401 with no session
 - [ ] MIG-3, MIG-4 — the migration runs twice; `schema.sql` matches
+
+---
+
+## Validation: MMDD style guide update
+**Plan:** mmdd-engraved-views.md
+**Date:** 2026-12-28
+
+### Manual checks
+- [ ] §15 states each rule in the plan's table, and no longer says that the view never turns.
+- [ ] The §15 row in `INDEX.md` names the views and figures.
+
+### Code-review checks
+- [ ] CORE-4 — the decisions log has the new entries.
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan meets the Core Rules.

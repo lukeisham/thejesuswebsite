@@ -1,14 +1,14 @@
 # Depth Diagrams and the Flow Line
 
-_Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
-
 Keeps every depth diagram and journey line looking like one work, so that a diagram added months later still belongs with the first.
+
+_Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
 
 ---
 
 ## §15 Depth Diagrams
 
-The look is lamplight: a dark ground, soft gold lines, and one glowing journey line. The page around the box keeps the site's light look. Every `--mmdd-*` colour is chosen for the dark ground.
+A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is quiet, so that the line stands in stark contrast to it. The page around the box keeps the site's light look.
 
 | Subsection | Covers |
 | :-- | :-- |
@@ -21,10 +21,14 @@ The look is lamplight: a dark ground, soft gold lines, and one glowing journey l
 | §15.7 | Phone |
 | §15.8 | Print |
 | §15.9 | Adding a diagram |
+| §15.10 | Line, tone and colour |
+| §15.11 | People |
+| §15.12 | Zoom range |
+| §15.13 | Four views |
 
 ### §15.1 Layers and depth cues
 
-A diagram is flat drawings at different depths. The planes stay parallel to the screen, and the view never turns.
+A diagram is flat drawings at different depths. The planes stay parallel to the screen. A visitor turns a place by changing between the drawings of §15.13.
 
 | Item | Rule |
 | :-- | :-- |
@@ -70,6 +74,13 @@ A diagram file names a style for each shape. It never holds a colour or CSS.
 | `related` link | Long gaps (`4 16`), so it differs without colour |
 | Speed | One dash period in `--duration-mmdd-flow` |
 
+The setting of the diagram decides how the line stands out.
+
+| Setting | Treatment |
+| :-- | :-- |
+| Outside | Ink edge: a dark ink line runs under the gold, and the whole drawing stays clear |
+| Inside | Lamp pool: the drawing is dimmed, and stays clear only around the line, as by a lamp at night |
+
 ### §15.5 Camera motion
 
 A journey step flies the camera to the record in `--duration-mmdd-flight` with an ease in and out. A new step replaces a flight that is still running.
@@ -80,7 +91,7 @@ The camera jumps, the line does not move, and cards take their places at once.
 
 ### §15.7 Phone
 
-The same diagram as a desktop (D-132), in a `70svh` box. Drag to move and pinch to zoom.
+The same diagram as a desktop, in a `70svh` box. Drag to move and pinch to zoom.
 
 ### §15.8 Print
 
@@ -116,3 +127,39 @@ A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then ch
   ]
 }
 ```
+
+### §15.10 Line, tone and colour
+
+| Item | Rule |
+| :-- | :-- |
+| Subjects | Maps, plans, sections and reconstructions share one manner |
+| Line and tone | Clean, controlled parallel hatching and cross-hatching that builds tone as a copperplate does |
+| Sharpness | Crisp at any size, for a single building and for a whole city |
+| Distance | Soft watercolour for distant features |
+| Colour | Used throughout, never loud or bright |
+
+### §15.11 People
+
+People are drawn in the manner of Rembrandt's drawings of the road to Emmaus. Each drawing is original, not a copy of one of his.
+
+| Item | Rule |
+| :-- | :-- |
+| Line | A loose, quick pen line in brown ink, freer than the hatching around it |
+| Tone | A light brown wash |
+| Character | Posture and gait carry the figure, with cloaks and staffs where they fit |
+| Faces | Hard to discern at every zoom |
+
+### §15.12 Zoom range
+
+| End | What shows |
+| :-- | :-- |
+| Farthest | Map level |
+| Nearest | People as small figures whose faces are hard to discern. No closer |
+
+### §15.13 Four views
+
+| Item | Rule |
+| :-- | :-- |
+| Views | Each diagram has a north, an east, a south and a west drawing |
+| Effect | Changing from one drawing to the next gives the illusion of turning in three dimensions. There is no free rotation |
+| Agreement | All four show one ground plan, so that each object stays in its true place |
