@@ -14,7 +14,7 @@ all of them — name the files if you want to be explicit:
 1. 📖 **Weights table in `ALGORITHM_GUIDE_the_what.md`** (Stage 3 — Ranking criteria) — the weight value. Single source of truth.
 2. 🔍 **`setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/extract.js`** — only if the change alters what counts as a hit.
 3. 🧮 **`setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py`** — the scoring formula. For row 3, also `classifier/config.py`, `classifier/llm_labels.py` (LLM-to-bucket-labels conversion), and `labels-corpus.json` (the LLM-labelled corpus). Regenerate bucket labels from `Wikipedia algorithm/` with `python3 scripts/export_bucket_labels.py`.
-4. 📐 **`vector-family-thresholds.yaml`** — for any vector-scored signal.
+4. 📐 **`vector-family-thresholds.json`** — for any vector-scored signal.
 5. 🏅 **Gold-set CSVs** — re-verify acceptance gates against frozen labels.
 6. 🗂️ **`vector-stores/`** — only if the store's firing criteria change, not just its weight.
 
@@ -88,6 +88,6 @@ Logged as a row in `setup/ISSUES/issues.md`.
 ### 3.5 🩺 Check first
 
 - `PENDING_SIGNAL_KEYS` in `api/scripts/import-wikipedia-scoring.js` — grey on a pending signal is expected.
-- `vector-family-thresholds.yaml` — `precision: 0.0` = dormant fallback, not broken.
+- `vector-family-thresholds.json` — `precision: 0.0` = dormant fallback, not broken.
 - `setup/ISSUES/issues.md` — may already be logged.
 - `classifier/config.py` — muddled scores -5 (the worst outcome), one_sided/unclassifiable score 0. This is the settled target weight, not a bug. The paragraph head's gate is provisional: tier kappa 0.40 and recall 0.50 on non-clear_split articles (D-046 in `Classifier_decisions.md`). No head is activated.

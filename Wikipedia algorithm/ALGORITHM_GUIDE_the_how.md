@@ -29,7 +29,7 @@ STAGE 4 — CLASSIFY (OFFLINE, DEV MACHINE ONLY)
     families/ pipeline (9 vector-embedding stores)
     → vector-family-scores.json (per-family contributions)
       A family whose precision is under the 0.80 floor uses its keyword
-      fallback (vector-family-thresholds.yaml).
+      fallback (vector-family-thresholds.json).
 
     While a family has no vector score, the system uses its dormant keyword
     fallback. One signal, balanced_debate, is pending because it has no
@@ -343,7 +343,7 @@ score-cluster is arbitrary by design, not a claim about relative quality.
 |---|---|
 | `exemplars/` | 24 JSONL files, 693 hand-authored exemplar passages |
 | `vector-stores/` | FAISS indexes + JSONL sidecars (8 family stores + 4 utility stores). ~700 KB. |
-| `vector-family-thresholds.yaml` | Per family: t_fire, t_asym, t_strong, precision and F1 |
+| `vector-family-thresholds.json` | Per family: t_fire, t_asym, t_strong, precision and F1 |
 | `calibration-sweep.json` | Grid-search results from calibrate.py |
 
 **Classifier stores.** `StoreManager.EXEMPLAR_FILES` in `classifier/stores.py` loads one positive and one negative file per store. Each file holds `id`, `text` and `type`.

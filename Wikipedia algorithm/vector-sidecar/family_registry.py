@@ -8,8 +8,8 @@ classifier/config.py, so the sidecar imports nothing outside its own folder.
 Change both sides together. api/routes/wikipedia.js lists the same family names
 and refuses any other.
 
-The thresholds are constants here, not read from vector-family-thresholds.yaml,
-because three numbers do not justify a YAML parser on the server.
+The thresholds are constants here, not read from vector-family-thresholds.json,
+because that file is outside this folder.
 """
 
 # Public family name -> underlying store name. A public name may reuse

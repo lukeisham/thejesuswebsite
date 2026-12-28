@@ -13,10 +13,9 @@ from pathlib import Path
 from .config import (
     BUCKET_LABELS_PATH,
     SCORES_JSON_PATH,
-    THRESHOLDS_YAML_PATH,
+    THRESHOLDS_PATH,
     PRECISION_FLOOR,
     t_fire_default,
-    t_strong_default,
     PASSION_MARGIN_DEFAULT,
 )
 from .stores import load_family_store, Embedder
@@ -44,7 +43,7 @@ def run_family(
         category_flags: Category flags dict.
         balanced_debate_score: The balanced-debate family's contribution.
         embedder: Shared Embedder instance.
-        thresholds: Loaded vector-family-thresholds.yaml.
+        thresholds: Loaded vector-family-thresholds.json.
 
     Returns:
         Dict with contribution and metadata, or fallback signal key.
@@ -75,7 +74,6 @@ def run_family(
     store = load_family_store(family_name, embedder)
 
     try:
-        # Dispatch to the family's score function based on its signature.
         result = _dispatch_family(
             family_name, module, article_text, paragraph_labels,
             category_flags, balanced_debate_score, embedder, store,
@@ -167,7 +165,7 @@ def export_batch(
             text: str, labels: list[str], flags: dict[str, bool]
         }
         output_path: Output JSON path. Defaults to config.
-        thresholds_path: Path to vector-family-thresholds.yaml.
+        thresholds_path: Path to vector-family-thresholds.json.
 
     Returns:
         Path to the written file.
@@ -175,7 +173,7 @@ def export_batch(
     if output_path is None:
         output_path = SCORES_JSON_PATH
     if thresholds_path is None:
-        thresholds_path = THRESHOLDS_YAML_PATH
+        thresholds_path = THRESHOLDS_PATH
 
     thresholds = _load_thresholds(thresholds_path)
 
@@ -194,7 +192,6 @@ def export_batch(
             len(dormant), len(FAMILIES), PRECISION_FLOOR, ", ".join(sorted(dormant)),
         )
 
-    # Initialise embedder (shared across all families).
     logger.info("Loading MiniLM ONNX model...")
     embedder = Embedder()
 
@@ -211,7 +208,6 @@ def export_batch(
         article_scores: dict[str, int] = {}
         balanced_debate_score = 0
 
-        # Score families.
         for family_name in FAMILIES:
             try:
                 result = run_family(
@@ -242,7 +238,6 @@ def export_batch(
 
         output[article_id] = article_scores
 
-    # Write output.
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as fh:
         json.dump(output, fh, ensure_ascii=False, indent=2)
@@ -259,18 +254,13 @@ def export_batch(
 
 
 def _load_thresholds(path: Path) -> dict:
-    """Load vector-family-thresholds.yaml, with a default fallback."""
-    if not path.exists():
-        logger.warning("Thresholds file not found: %s. Using defaults.", path)
-        return {}
+    """Load vector-family-thresholds.json.
 
+    A missing file leaves every family dormant. A file that cannot be read or
+    parsed raises, so that measured values are never swapped for defaults.
+    """
     try:
-        import yaml
-        with open(path, "r", encoding="utf-8") as fh:
-            return yaml.safe_load(fh) or {}
-    except ImportError:
-        logger.warning("PyYAML not installed. Using default thresholds.")
-        return {}
-    except (OSError, yaml.YAMLError):
-        logger.exception("Failed to load thresholds from %s.", path)
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        logger.warning("Thresholds file not found: %s. Using defaults.", path)
         return {}

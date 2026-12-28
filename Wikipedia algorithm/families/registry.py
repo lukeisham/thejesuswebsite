@@ -87,7 +87,7 @@ def is_family_active(
 
     Args:
         family_name: The family name.
-        thresholds: Loaded vector-family-thresholds.yaml content.
+        thresholds: Loaded vector-family-thresholds.json content.
 
     Returns:
         True if the family's precision >= PRECISION_FLOOR (0.8), False otherwise.

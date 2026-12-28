@@ -20,6 +20,7 @@ The pipeline ranks a fixed list of Wikipedia articles on Jesus by how well each 
 | `excluded-titles.txt`, the titles that stay off the list | `snapshot` | The `exclude` command of `rank_engine.py` |
 | Label files: `jev-corpus.json`, `labels-corpus.json`, `labels-corpus-deepseek.json`, `labels-requests.jsonl` with its `.stats.json` file, and `bucket-labels.json` | `snapshot` | An earlier labelling or classifier run |
 | Results: `held-out-calibration-result.json`, `paragraph-head-result.json` and `vector-family-scores.json` | `snapshot` | An earlier calibration, training or scoring run |
+| `vector-family-thresholds.json`, the measured threshold and precision of each vector family | `snapshot` | A calibration run |
 | Audit files: `audit-sample.json`, `audit-articles.json` and `claude-labels-first4.json` | `snapshot` | `Wikipedia algorithm/audit/` |
 | `.calibrate-fetch-cache.json` and `.extract-gold-cache.json`, saved article fetches | `snapshot` | An earlier run |
 | `wiki-bulk-paste.txt`, which `verify` compares with the article list | `snapshot` | An earlier `rank_engine.py` run |

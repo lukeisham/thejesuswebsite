@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the first copy of vector-family-thresholds.yaml.
+"""Create the first copy of vector-family-thresholds.json.
 
 families/export.py and families/registry.py read that file. No threshold here
 is measured, because the gold set holds no article text, so the script never
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from families.config import (
     GOLD_SET_PATH,
-    THRESHOLDS_YAML_PATH,
+    THRESHOLDS_PATH,
     PRECISION_FLOOR,
     FAMILY_STORE_NAMES,
 )
@@ -75,27 +75,15 @@ def calibrate_family(
 
 
 def write_thresholds(thresholds: dict[str, dict | int]) -> None:
-    """Write the thresholds file.
-
-    families/export.py reads it as YAML. The writer covers only this shape,
-    numbers and quote-free strings one level deep, so it needs no library.
-    """
-    lines: list[str] = []
-    for key, value in sorted(thresholds.items()):
-        if not isinstance(value, dict):
-            lines.append(f"{key}: {value}")
-            continue
-        lines.append(f"{key}:")
-        for name, item in sorted(value.items()):
-            text = f"'{item}'" if isinstance(item, str) else item
-            lines.append(f"  {name}: {text}")
-    THRESHOLDS_YAML_PATH.parent.mkdir(parents=True, exist_ok=True)
-    THRESHOLDS_YAML_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    """Write the thresholds file that families/export.py reads."""
+    THRESHOLDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(thresholds, indent=2, sort_keys=True)
+    THRESHOLDS_PATH.write_text(text + "\n", encoding="utf-8")
 
 
 def main() -> None:
-    if THRESHOLDS_YAML_PATH.exists():
-        sys.exit(f"not overwritten, it can hold measured values: {THRESHOLDS_YAML_PATH}")
+    if THRESHOLDS_PATH.exists():
+        sys.exit(f"not overwritten, it can hold measured values: {THRESHOLDS_PATH}")
     gold_set = load_gold_set()
     if not gold_set:
         logger.warning("No gold-set data available. Writing placeholder thresholds.")
@@ -112,7 +100,7 @@ def main() -> None:
         thresholds["passion_margin"] = 0
 
         write_thresholds(thresholds)
-        logger.info("Placeholder thresholds written to %s", THRESHOLDS_YAML_PATH)
+        logger.info("Placeholder thresholds written to %s", THRESHOLDS_PATH)
         return
 
     logger.info("Calibrating %d families...", len(FAMILY_STORE_NAMES))
@@ -134,7 +122,7 @@ def main() -> None:
 
     write_thresholds(thresholds)
 
-    logger.info("Thresholds written to %s", THRESHOLDS_YAML_PATH)
+    logger.info("Thresholds written to %s", THRESHOLDS_PATH)
 
 
 if __name__ == "__main__":

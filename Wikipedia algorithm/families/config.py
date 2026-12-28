@@ -26,7 +26,7 @@ MODEL_ONNX_PATH = MODEL_DIR / "model.onnx"
 VOCAB_PATH = MODEL_DIR / "vocab.txt"
 
 # Output artifacts.
-THRESHOLDS_YAML_PATH = V2_DIR / "vector-family-thresholds.yaml"
+THRESHOLDS_PATH = V2_DIR / "vector-family-thresholds.json"
 SCORES_JSON_PATH = V2_DIR / "vector-family-scores.json"
 
 # ---------------------------------------------------------------------------
@@ -64,7 +64,7 @@ TOP_K: int = 5
 NN_NEGATIVE_THRESHOLD: float = 0.75
 
 # ---------------------------------------------------------------------------
-# Default thresholds (overridden by calibration — vector-family-thresholds.yaml).
+# Default thresholds (overridden by calibration — vector-family-thresholds.json).
 # ---------------------------------------------------------------------------
 
 # A query span must clear this similarity threshold for a "fire" to register.

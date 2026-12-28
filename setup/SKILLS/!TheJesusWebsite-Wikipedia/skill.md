@@ -19,7 +19,7 @@ status: Active
 domain: Church
 intent: "Keep The Jesus Website's fixed 255-article Wikipedia list internally consistent without re-doing finished work — verify by default, add/remove/rescore only on Luke's explicit request; handle named exclusions and weight-table changes cleanly."
 version: 3.0.0
-dependencies: [scripts/rank_engine.py, scripts/extract.js, "../../../Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md", "../../../Wikipedia algorithm/ALGORITHM_GUIDE_the_how.md", vector-family-thresholds.yaml, gold-set-section-classifier.csv, gold-set-three-tier.csv, gold-set-vector-families.csv, gold-set-negative-controls.csv, excluded-titles.txt, candidate-pool.tsv, wiki-bulk-paste.txt, scoring-export.json, bucket-labels.json]
+dependencies: [scripts/rank_engine.py, scripts/extract.js, "../../../Wikipedia algorithm/ALGORITHM_GUIDE_the_what.md", "../../../Wikipedia algorithm/ALGORITHM_GUIDE_the_how.md", vector-family-thresholds.json, gold-set-section-classifier.csv, gold-set-three-tier.csv, gold-set-vector-families.csv, gold-set-negative-controls.csv, excluded-titles.txt, candidate-pool.tsv, wiki-bulk-paste.txt, scoring-export.json, bucket-labels.json]
 calibration:
   context: Church
   level: Extended
@@ -29,22 +29,18 @@ memory_footprint:
   write: [Memory/Long-Term/The-Jesus-Website/Wikipedia]
 ---
 
-## Lifecycle note (2026-07-31)
+## Lifecycle note
 
-This skill remains the primary entry point for Wikipedia-list work, but was
-rewritten from its v2.0.0 form to match the post-31-July-2026 process:
+This skill is the primary entry point for Wikipedia-list work.
 
-- The article list is a **fixed canonical set**, not a pool re-gathered toward
-  a ceiling on every run. There is no automatic "top up if below 255" trigger
-  any more — additions and removals happen only when Luke explicitly names
-  article(s). `check` (STEP 1) never chains into collection on its own.
-- `Wikipedia Articles - Reference.md` no longer exists. Its content now lives
-  in `ALGORITHM_GUIDE_the_what.md` (Stage 1–3: pool/selection criteria and the
-  authoritative §9 weights table) and `ALGORITHM_GUIDE_the_how.md` (Stage 4–6:
-  the technical pipeline, per-signal detection methods, and code locations) —
-  both in `Wikipedia algorithm/`, same folder as the CSVs.
+- The article list is a **fixed canonical set**. Additions and removals happen only when Luke
+  explicitly names article(s), and `check` (STEP 1) never chains into collection on its own.
+- The pool and selection criteria (Stage 1–3) and the authoritative §9 weights table are in
+  `ALGORITHM_GUIDE_the_what.md`. The technical pipeline (Stage 4–6), per-signal detection
+  methods and code locations are in `ALGORITHM_GUIDE_the_how.md`. Both are in
+  `Wikipedia algorithm/`, the same folder as the CSVs.
 - The engine script is `setup/SKILLS/!TheJesusWebsite-Wikipedia/scripts/rank_engine.py`
-  in this repo — not a `System/Skillbank/...` path from another vault.
+  in this repo.
 - Signal 3 (data/interpretation split) is now scored via the offline
   MiniLM/FAISS classifier's output (`bucket-labels.json`), not a live
   per-run vector call — see `ALGORITHM_GUIDE_the_how.md` Stage 4.
@@ -92,7 +88,7 @@ STEP 0b — WEIGHT-TABLE CHANGE (run instead of the flow below when Luke changes
      (c) the scoring formula in `scripts/rank_engine.py`
         (`net_score_from_signals`, `DETAIL_FIELDS`, `row_from_signals`,
         `detail_row_to_internal`);
-     (d) the vector-store threshold config file (`vector-family-thresholds.yaml`:
+     (d) the vector-store threshold config file (`vector-family-thresholds.json`:
         `t_fire`, `t_strong`, `t_asym`, `t_sep`, and the Passion margin)
         for any vector-scored signal being changed;
      (e) the gold-set label files (the acceptance criteria in `ALGORITHM_GUIDE_the_how.md` §2.2
@@ -206,7 +202,7 @@ STEP 5 — LOG THE OUTCOME.
 NOTE — every data write (add / remove / exclude / rescore, or a standalone `rank_engine.py export`)
 also regenerates `scoring-export.json` and copies it to the thejesuswebsite repo's `database/`
 folder for the visualization widget. Luke has explicitly exempted this one outbound copy from
-`!Checkpoint` (standing instruction, 2026-07-16) — do not gate it, and do not generalize the
+`!Checkpoint` (D-176) — do not gate it, and do not generalize the
 exemption to anything else.
 
 ## ⚠️ wiki-bulk-paste.txt is NOT a deploy step
@@ -216,18 +212,15 @@ no signal scores). The actual deploy path is: `scoring-export.json` → committe
 --purge-missing` on the VPS, which carries real signal contributions into the DB.
 Do NOT paste `wiki-bulk-paste.txt` into the admin "Bulk Upload Articles" form — that
 form creates title/url/rank-only rows with no scores and defaults them to draft,
-and it never updates or removes existing rows. (Incident, 2026-07-30: someone deleted
-all existing wikipedia_articles rows via "Delete All" and then bulk-pasted
-wiki-bulk-paste.txt believing it was the final publish step, wiping every article's
-signal scores and leaving the public page blank until a manual DB migration fixed it.)
+and it never updates or removes existing rows. So "Delete All" followed by a bulk paste of this
+file wipes every article's signal scores and leaves the public page blank.
 
 ## ✅ OUTPUT
 State: `Wikipedia Articles.csv`, `Wikipedia Articles - Scoring Detail.csv`, and `wiki-bulk-paste.txt`
   all agree with each other and with `excluded-titles.txt`; row count reflects the current canonical
-  list (255 as of 2026-07-31, but not auto-enforced — it only changes via explicit add/remove
-  requests); `candidate-pool.tsv` reflects any fresh crawl from an ADD REQUEST. Note:
+  list (not auto-enforced — it only changes via explicit add/remove requests); `candidate-pool.tsv` reflects any fresh crawl from an ADD REQUEST. Note:
   `ALGORITHM_GUIDE_the_what.md`'s §9 weights table, the threshold config file
-  (`vector-family-thresholds.yaml`), and the gold-set label files are additional artefacts a `check`
+  (`vector-family-thresholds.json`), and the gold-set label files are additional artefacts a `check`
   implicitly depends on being internally consistent (weight table matches rank_engine.py's formula,
   thresholds match what's calibrated against the frozen labels) even though `rank_engine.py check`
   does not verify those cross-file agreements automatically.
