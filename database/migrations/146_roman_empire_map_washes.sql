@@ -26,4 +26,4 @@ INSERT OR IGNORE INTO map_label_identifiers (map_label_id, identifier_id, citati
                  ('Marcomanni', '118831'), ('Osrhoene', '658561'), ('Quadi', '128501')) AS n
     JOIN map_labels l ON l.popular_name = n.column1;
 
-UPDATE maps SET image_path = '/assets/images/maps/roman-empire.svg?v=8' WHERE map_key = 'roman-empire';
+UPDATE maps SET image_path = '/assets/images/maps/roman-empire.svg?v=9' WHERE map_key = 'roman-empire';

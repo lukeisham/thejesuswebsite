@@ -341,8 +341,8 @@
 <line x1="9" y1="283" x2="181" y2="283" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
 <text x="9" y="296.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After G. A. Smith &amp; J. G. Bartholomew (1915)</text>
 <text x="9" y="306" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">and the Loeb Josephus map (1927).</text>
-<text x="9" y="315.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Coast, lakes, rivers: AWMC geodata, ODbL.</text>
-<text x="9" y="325" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Heights: SRTM. Place IDs: Pleiades, CC BY.</text>
+<text x="9" y="315.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">AWMC, SRTM, Pleiades, OpenBible.info.</text>
+<text x="9" y="325" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Credits: About page.</text>
 </g>
 <rect x="210" y="930" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="400" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Judea</text>

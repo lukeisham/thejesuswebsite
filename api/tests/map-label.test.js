@@ -47,7 +47,7 @@ test("every seeded label has a modern name and an ancient name", () => {
 
 test("migration 083 gives an old database the seeded names and keeps a typed one", () => {
   const db = createTestDb();
-  // Migrations 138, 141 and 145 add these with their names, so an older database lacks them.
+  // Migrations 138, 141 and 146 add these with their names, so an older database lacks them.
   const later = [
     "Bethany beyond the Jordan", "Bethphage", "Sychar", "En-rogel", "Huldah Gates",
     "Bastarnae", "Chatti", "Lugii", "Marcomanni", "Osrhoene", "Quadi",

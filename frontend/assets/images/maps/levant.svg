@@ -313,9 +313,9 @@
 <rect x="78" y="277" width="11.2" height="4" fill="#8B7D6B" stroke="#8B7D6B" stroke-width="0.6"/>
 <text x="93.2" y="282.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" fill="#8B7D6B">50 km</text>
 <line x1="9" y1="294" x2="167" y2="294" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<text x="9" y="307.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After C. F. Kent, Palestine in the</text>
-<text x="9" y="317" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Time of Jesus (1912). Coast: Natural Earth.</text>
-<text x="9" y="326.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Boundaries approximate.</text>
+<text x="9" y="307.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">After C. F. Kent (1912). Boundaries approx.</text>
+<text x="9" y="317" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Natural Earth, SRTM, Pleiades,</text>
+<text x="9" y="326.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">OpenBible.info. Credits: About page.</text>
 </g>
 <rect x="227.5" y="930" width="174" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="314.5" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">The Levant</text>
