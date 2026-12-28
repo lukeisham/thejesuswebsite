@@ -172,12 +172,14 @@ Zoom runs through four named levels, from farthest to closest. No zoom goes clos
 | Level | Name | People | Places | Line and tone |
 | :-- | :-- | :-- | :-- | :-- |
 | 1 | Atlas | None | Coasts, rivers, hills, roads, towns as small clusters, place names | Relief hatching and flat washes |
-| 2 | Survey | None | Single buildings, walls, gates, fields, groves and streets | Masses hatched by side, little surface detail |
-| 3 | Flick | Little flicks of the pen, about 4 to 12 pixels tall, that show movement and crowds | Doors, windows, roof forms, trees, boats and large animals | Courses and textures suggested |
-| 4 | Witness | Small figures, up to about 48 pixels tall, with posture and dress. Faces hard to discern | Small details of §15.27 | Full hatching, wash and pen line |
+| 2 | Survey | None | Cities as a whole: walls, gates, main buildings, fields and groves | Masses hatched by side, little surface detail |
+| 3 | Flick | Little flicks of the pen, about 4 to 12 pixels tall, that show movement and crowds | Streets: doors, windows, roof forms, trees, boats and large animals | Courses and textures suggested |
+| 4 | Witness | Small figures, up to about 48 pixels tall, with posture and dress. Faces hard to discern | Houses and rooms, with the small details of §15.27 | Full hatching, wash and pen line |
 
 | Item | Rule |
 | :-- | :-- |
+| Terrain | Every level shows terrain where relevant, with mountains and valleys in true proportion to each other |
+| Key features | At Survey and Flick, the places and objects that matter to the records have a clearer outline than their surroundings, whether they stand in the foreground or the background. Depth fading (§15.1) and distance washes (§15.10) do not soften that outline |
 | Change of level | New detail fades in as the visitor zooms. Nothing already shown jumps or moves |
 | Dress and characters | §15.20 to §15.23 show in full at Witness. At Flick a main character is told apart by the garment tone only |
 | Animation | Atlas and Survey move clouds and water only. Wind, smoke and flame start at Flick |
