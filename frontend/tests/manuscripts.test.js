@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildManuscriptItemHtml,
-  createManuscriptPager,
+  findManuscriptPage,
   formatManuscriptMeta,
   parseManuscriptAnchor,
   shouldOpenPrimaryWebpage,
@@ -250,111 +250,18 @@ function fakeFetchPage(total, calls) {
   };
 }
 
-describe("manuscript pager", () => {
-  test("ordinals continue across batches of 30", async () => {
-    const calls = [];
-    const seen = [];
-    const pager = createManuscriptPager({
-      fetchPage: fakeFetchPage(65, calls),
-      onBatch: (entries) => seen.push(...entries),
-    });
+describe("findManuscriptPage", () => {
+  const pages = [[{ id: 1 }], [{ id: 2 }]];
+  const fetchRows = async ({ page }) => ({ data: { items: pages[page - 1], totalPages: 2 }, error: null });
 
-    await pager.loadNext();
-    await pager.loadNext();
-    const last = await pager.loadNext();
-
-    assert.deepEqual(calls, [1, 2, 3]);
-    assert.equal(seen.length, 65);
-    assert.equal(seen[30].ordinal, 31);
-    assert.equal(seen[64].ordinal, 65);
-    assert.equal(last.status, "done");
-    assert.equal(pager.hasMore, false);
+  test("names the page that holds the entry, and null when none does", async () => {
+    assert.deepEqual(await findManuscriptPage(fetchRows, 2), { page: 2, error: null });
+    assert.deepEqual(await findManuscriptPage(fetchRows, 9), { page: null, error: null });
   });
 
-  test("an anchor beyond the first batch loads until found, including the bottom", async () => {
-    const calls = [];
-    const pager = createManuscriptPager({
-      fetchPage: fakeFetchPage(65, calls),
-    });
-
-    const result = await pager.loadUntil(65);
-
-    assert.equal(result.status, "found");
-    assert.deepEqual(calls, [1, 2, 3]);
-    assert.equal(pager.hasLoaded(65), true);
-  });
-
-  test("an unknown anchor stops after the last batch", async () => {
-    const calls = [];
-    const pager = createManuscriptPager({
-      fetchPage: fakeFetchPage(65, calls),
-    });
-
-    const result = await pager.loadUntil(999);
-
-    assert.equal(result.status, "not-found");
-    assert.deepEqual(calls, [1, 2, 3]);
-  });
-
-  test("loadAll fetches every remaining batch once, for printing", async () => {
-    const calls = [];
-    const pager = createManuscriptPager({
-      fetchPage: fakeFetchPage(65, calls),
-    });
-
-    await pager.loadNext();
-    const result = await pager.loadAll();
-
-    assert.equal(result.status, "done");
-    assert.deepEqual(calls, [1, 2, 3]);
-    assert.equal(pager.loadedCount, 65);
-  });
-
-  test("loadAll stops at a failed batch", async () => {
-    const pager = createManuscriptPager({
-      fetchPage: async () => ({ data: null, error: "offline" }),
-    });
-
-    const result = await pager.loadAll();
-
-    assert.equal(result.status, "error");
-    assert.equal(pager.loadedCount, 0);
-  });
-
-  test("a failed batch is retried as the same page", async () => {
-    const calls = [];
-    let failuresLeft = 1;
-    const pager = createManuscriptPager({
-      fetchPage: async (page, limit) => {
-        if (failuresLeft > 0) {
-          failuresLeft -= 1;
-          calls.push(page);
-          return { data: null, error: "Network error" };
-        }
-        return fakeFetchPage(5, calls)(page, limit);
-      },
-    });
-
-    const failed = await pager.loadNext();
-    const retried = await pager.loadNext();
-
-    assert.equal(failed.status, "error");
-    assert.equal(retried.status, "done");
-    assert.deepEqual(calls, [1, 1]);
-    assert.equal(pager.loadedCount, 5);
-  });
-
-  test("an empty list finishes without loading for ever", async () => {
-    const calls = [];
-    const pager = createManuscriptPager({
-      fetchPage: fakeFetchPage(0, calls),
-    });
-
-    const result = await pager.loadUntil(1);
-
-    assert.equal(result.status, "not-found");
-    assert.deepEqual(calls, [1]);
-    assert.equal(pager.total, 0);
+  test("passes a failed request back", async () => {
+    const failed = async () => ({ data: null, error: "boom" });
+    assert.deepEqual(await findManuscriptPage(failed, 2), { page: null, error: "boom" });
   });
 });
 

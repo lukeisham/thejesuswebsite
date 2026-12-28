@@ -16,7 +16,8 @@ Look up how pages behave, what they must provide for accessibility and speed, ho
 |---|---|
 | Input | Full width, `--text-h3` text, `56px` high, takes focus on load |
 | Updates | Results update as the reader types, `300ms` after the last key. A hint below the input explains quotation marks for exact phrases |
-| Type chips | One chip per result type: All, Evidence, Essays, Responses, Blog, News, Bible Verses. `?type=<type>` in the URL preselects a chip |
+| Record Type chips | One chip per result type: All, Evidence, Essays, Responses, Blog, News, Sites, Witnesses, Apologetics, World Events, Bible Verses. `?type=<type>` in the URL preselects a chip |
+| Evidence filters | The Maps, Gospel Category and Era groups (§8.9). A chosen chip selects Evidence; another record type clears them |
 | Results | Group by type under a heading "Type (count)". Each row has a `64px` thumbnail, the title, a snippet and a type badge |
 | Match highlight | `<mark>`: `--accent-gold` background, inherited text colour, `2px` radius |
 | States | Separate states for loading, empty input, no results and a failed request |

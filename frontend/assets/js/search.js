@@ -1,6 +1,6 @@
 /**
  * Search page: results that update while the visitor types, a fuzzy or exact
- * toggle, and type filters.
+ * toggle, record type chips and evidence filters.
  *
  * @module search
  */
@@ -10,11 +10,13 @@ import { debounce } from "./utils/debounce.js";
 import { html, renderBadge, renderSnippet, raw, safeJoin } from "./utils/templates.js";
 import { getParams } from "./utils/router.js";
 import { showToast } from "./utils/toasts.js";
+import { initFilterPanel } from "./utils/filter-panel.js";
 
 // ─── DOM refs ────────────────────────────────────────────────────────────────
 
-// evidence/search.html writes these ids. The data-type and data-mode values of
-// its chips go to the search API unchanged (api/routes/search.js).
+// evidence/search.html writes these ids. The data-type, data-mode, data-filter
+// and data-value values of its chips go to the search API unchanged
+// (api/routes/search.js).
 
 const $input = document.getElementById("search-input");
 const $results = document.getElementById("search-results");
@@ -23,6 +25,7 @@ const $empty = document.getElementById("empty-state");
 const $noResults = document.getElementById("no-results-state");
 const $error = document.getElementById("error-state");
 const $typeChips = document.getElementById("type-chips");
+const $panel = document.getElementById("filter-chips");
 const $modeChips = document.getElementById("mode-chips");
 
 // Each pause this long sends one request, counted against the search rate
@@ -31,6 +34,8 @@ const DEBOUNCE_MS = 200;
 
 let activeType = "all";
 let activeMode = "fuzzy";
+// One value for each data-filter name. Only evidence has these fields.
+const evidenceFilters = {};
 // Replies can arrive out of order. Only the latest request may draw.
 let latestRequest = 0;
 
@@ -72,7 +77,7 @@ async function performSearch(query) {
   if ($results?.hidden !== false) showState("loading");
 
   const typeParam = activeType === "all" ? null : activeType;
-  const { data, error } = await apiSearch(query, typeParam, activeMode);
+  const { data, error } = await apiSearch(query, typeParam, activeMode, evidenceFilters);
   if (request !== latestRequest) return;
 
   if (error) {
@@ -105,6 +110,7 @@ function renderResults(items) {
     responses: "Responses",
     blog: "Blog Posts",
     news: "News",
+    sites: "Sites",
     witnesses: "Witnesses",
     apologetics: "Apologetics",
     "world-events": "World Events",
@@ -181,6 +187,8 @@ function getResultUrl(item, type) {
       return `/news-and-blog/blog/${encodeURIComponent(slug)}`;
     case "news":
       return `/news-and-blog/news/${encodeURIComponent(slug)}`;
+    case "sites":
+      return `/evidence/sites/${encodeURIComponent(slug)}`;
     case "witnesses":
     case "apologetics":
     case "world-events":
@@ -200,6 +208,7 @@ const typeLabels = {
   responses: "Responses",
   blog: "Blog",
   news: "News",
+  sites: "Site",
   witnesses: "Witness",
   apologetics: "Apologetics",
   "world-events": "World Event",
@@ -226,6 +235,48 @@ function selectChip($group, chip) {
   });
 }
 
+function searchAgain() {
+  if (!$input?.value.trim()) return;
+  debouncedSearch.cancel();
+  performSearch($input.value.trim());
+}
+
+function selectType(type) {
+  const chip = $typeChips?.querySelector(`[data-type="${type}"]`);
+  if (!chip) return;
+  selectChip($typeChips, chip);
+  activeType = type;
+}
+
+function syncEvidenceChips() {
+  $panel?.querySelectorAll(".filter-chip[data-filter]").forEach((chip) => {
+    const on = evidenceFilters[chip.dataset.filter] === chip.dataset.value;
+    chip.classList.toggle("filter-chip--active", on);
+    chip.setAttribute("aria-pressed", String(on));
+  });
+}
+
+function clearEvidenceFilters() {
+  for (const key of Object.keys(evidenceFilters)) delete evidenceFilters[key];
+  syncEvidenceChips();
+}
+
+function bindEvidenceFilters() {
+  $panel?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".filter-chip[data-filter]");
+    if (!chip) return;
+    const { filter, value } = chip.dataset;
+    if (evidenceFilters[filter] === value) {
+      delete evidenceFilters[filter];
+    } else {
+      evidenceFilters[filter] = value;
+      selectType("evidence");
+    }
+    syncEvidenceChips();
+    searchAgain();
+  });
+}
+
 function bindChips($group, apply) {
   if (!$group) return;
 
@@ -235,11 +286,7 @@ function bindChips($group, apply) {
 
     selectChip($group, chip);
     apply(chip);
-
-    if ($input && $input.value.trim()) {
-      debouncedSearch.cancel();
-      performSearch($input.value.trim());
-    }
+    searchAgain();
   });
 }
 
@@ -248,13 +295,9 @@ function bindChips($group, apply) {
 function initFromUrl() {
   const params = getParams();
   const initialType = params.get("type");
-  if (initialType && $typeChips) {
-    const chip = $typeChips.querySelector(`[data-type="${initialType}"]`);
-    if (chip) {
-      selectChip($typeChips, chip);
-      activeType = initialType;
-    }
-  }
+  if (initialType) selectType(initialType);
+  // After the type chip is set, so that its group opens.
+  initFilterPanel();
 
   // Last, because the request carries the type that is active when it starts.
   const q = params.get("q");
@@ -271,7 +314,10 @@ function init() {
 
   bindChips($typeChips, (chip) => {
     activeType = chip.dataset.type || "all";
+    // Any other type has none of the filtered fields, so nothing would match.
+    if (activeType !== "evidence") clearEvidenceFilters();
   });
+  bindEvidenceFilters();
   bindChips($modeChips, (chip) => {
     activeMode = chip.dataset.mode;
   });

@@ -17,6 +17,7 @@ const router = express.Router();
 const searchLimit = rateLimit({ maxAttempts: 120, windowMs: 60_000 });
 
 // GET /search?q=term&type=evidence&limit=25&mode=fuzzy
+// `gospel_category`, `map_location` and `timeline_era` keep evidence results only.
 // `type` is optional; when omitted (or unknown) every searchable entity is queried.
 // Any `mode` but `fuzzy` is exact, so a caller that sends none (the MCP server)
 // gets exact matching.
@@ -30,7 +31,12 @@ router.get("/", searchLimit, (req, res) => {
       ? req.query.type
       : null;
     const limit = Math.min(Number(req.query.limit) || 25, 100);
-    res.json(searchModel.search(query, type, limit, req.query.mode === "fuzzy"));
+    // A repeated query key arrives as an array, which SQLite cannot bind.
+    const filters = Object.fromEntries(
+      searchModel.EVIDENCE_FILTERS.filter((key) => typeof req.query[key] === "string")
+        .map((key) => [key, req.query[key]]),
+    );
+    res.json(searchModel.search(query, type, limit, req.query.mode === "fuzzy", filters));
   } catch (error) {
     console.error("GET /search failed:", error);
     const msg = String(error.message || "").toLowerCase();

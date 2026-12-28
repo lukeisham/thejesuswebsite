@@ -1,88 +1,80 @@
 /**
- * Collapsible filter-panel toggle module.
+ * Grouped filter chips: a lead chip opens one group, and the Filters button
+ * opens or closes them all.
  *
- * Shows/hides the filter chips container, persists open/closed state in
- * sessionStorage, and keeps aria-expanded in sync. Defaults open on desktop,
- * closed on mobile (checked once at init).
+ * Used by evidence-list.js and search.js, whose pages share the markup: a
+ * `data-action="filter-toggle"` button, and `.filter-group__lead` buttons that
+ * each name their chips in `aria-controls`. Open groups are kept in
+ * sessionStorage, so a Back visit finds them as they were.
  *
  * @module utils/filter-panel
  */
 
-const STORAGE_KEY = "filter_panel_open";
-const MOBILE_BREAKPOINT = 768;
+const STORAGE_KEY = "filter_groups_open";
+// "All" record types filters nothing, so it does not open its group.
+const CHOSEN = '.filter-chip--active:not([data-type="all"])';
 
-/**
- * Initialise the filter-panel toggle behaviour.
- *
- * Looks for a toggle button with `data-action="filter-toggle"` and a chip
- * container referenced by its `aria-controls` attribute.
- *
- * @param {Object} [options]
- * @param {string} [options.toggleSelector='[data-action="filter-toggle"]']
- * @param {string} [options.panelSelector] - Optional override; defaults to the value of the toggle's `aria-controls`.
- */
-export function initFilterPanel({
-  toggleSelector = '[data-action="filter-toggle"]',
-  panelSelector,
-} = {}) {
-  const toggle = document.querySelector(toggleSelector);
-  if (!toggle) return;
-
-  const panelId = toggle.getAttribute("aria-controls");
-  if (!panelId && !panelSelector) return;
-
-  const panel = document.getElementById(panelId);
-  if (!panel) return;
-
-  // ── Determine initial state ───────────────────────────────────────────
-  let stored = null;
+function readOpen() {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    stored = raw !== null ? JSON.parse(raw) : null;
+    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+    return Array.isArray(stored) ? stored : [];
   } catch {
-    /* ignore */
+    return [];
   }
-
-  const isMobile = window.matchMedia(
-    `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
-  ).matches;
-
-  let isOpen;
-  if (typeof stored === "boolean") {
-    isOpen = stored;
-  } else {
-    // Default: open on desktop, closed on mobile
-    isOpen = !isMobile;
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(isOpen));
-    } catch {
-      /* ignore */
-    }
-  }
-
-  applyState(toggle, panel, isOpen);
-
-  // ── Toggle on click ───────────────────────────────────────────────────
-  toggle.addEventListener("click", () => {
-    const current = toggle.getAttribute("aria-expanded") === "true";
-    const next = !current;
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-    applyState(toggle, panel, next);
-  });
 }
 
+function saveOpen(leads) {
+  const open = leads.filter(isOpen).map((lead) => lead.getAttribute("aria-controls"));
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(open));
+  } catch {
+    /* storage blocked: the groups still work */
+  }
+}
+
+const isOpen = (lead) => lead.getAttribute("aria-expanded") === "true";
+
 /**
- * Sync DOM attributes and visibility to `isOpen`.
+ * Initialise the grouped filters. Call after the page marks its active chips,
+ * so that a group with a chosen chip starts open.
  *
- * @param {HTMLElement} toggle
- * @param {HTMLElement} panel
- * @param {boolean} isOpen
+ * @returns {void}
  */
-function applyState(toggle, panel, isOpen) {
-  toggle.setAttribute("aria-expanded", String(isOpen));
-  panel.hidden = !isOpen;
+export function initFilterPanel() {
+  const toggle = document.querySelector('[data-action="filter-toggle"]');
+  const panel = toggle && document.getElementById(toggle.getAttribute("aria-controls"));
+  if (!panel) {
+    console.warn("filter-panel: no filter toggle with a panel on this page");
+    return;
+  }
+
+  const leads = [...panel.querySelectorAll(".filter-group__lead")];
+  const itemsOf = (lead) => document.getElementById(lead.getAttribute("aria-controls"));
+  const setOpen = (lead, open) => {
+    lead.setAttribute("aria-expanded", String(open));
+    itemsOf(lead).hidden = !open;
+  };
+  const syncToggle = () => toggle.setAttribute("aria-expanded", String(leads.every(isOpen)));
+
+  const stored = readOpen();
+  for (const lead of leads) {
+    setOpen(lead, stored.includes(lead.getAttribute("aria-controls")) || Boolean(itemsOf(lead).querySelector(CHOSEN)));
+  }
+  syncToggle();
+
+  const changed = () => {
+    syncToggle();
+    saveOpen(leads);
+  };
+  for (const lead of leads) {
+    lead.addEventListener("click", () => {
+      setOpen(lead, !isOpen(lead));
+      changed();
+    });
+  }
+  toggle.addEventListener("click", () => {
+    const open = !leads.every(isOpen);
+    for (const lead of leads) setOpen(lead, open);
+    changed();
+  });
 }

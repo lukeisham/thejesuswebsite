@@ -49,9 +49,8 @@ export function getSegment(n) {
 /**
  * True when the reader reached this page with Back or Forward.
  *
- * The news, blog, essays, responses, historiography and evidence list scripts reuse their saved
- * list only then. A new visit in the same tab must fetch again, so that an item
- * unpublished since the first visit leaves the list.
+ * utils/paged-list.js restores the scroll position only then, so a new visit
+ * starts at the top.
  *
  * @returns {boolean}
  */

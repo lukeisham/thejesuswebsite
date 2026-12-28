@@ -82,6 +82,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `html`, `raw`, `safeJoin`, `safeHref`, `showToast`, `escapeHTML` | `export` | Public DOM helpers |
 | `linkVerseReferences`, `registryHref` | `export` | Public text helpers |
 | `print:prepare` | `global` | Site chrome scripts |
+| `createPagedList`, `PAGE_SIZE` | `export` | Site chrome scripts |
 
 ## 4. Cross-module behaviour
 

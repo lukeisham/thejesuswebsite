@@ -159,13 +159,10 @@ const PAGED_LISTS = [
 
 describe(`${GUIDE} row 5: public lists return list columns and are read page by page`, () => {
   for (const { script, helper, model } of PAGED_LISTS) {
-    test(`${script} sends page and limit`, () => {
-      const call = new RegExp(`${helper}\\(\\{[^}]*\\bpage\\b[^}]*\\blimit\\b[^}]*\\}\\)`);
-      assert.match(
-        read(script),
-        call,
-        `CORE-3, TEST-10: row 5: ${script} no longer calls ${helper}({ page, limit }). See ${GUIDE}.`,
-      );
+    test(`${script} reads through the pager, which sends page and limit`, () => {
+      const message = `CORE-3, TEST-10: row 5: ${script} no longer reads ${helper} page by page. See ${GUIDE}.`;
+      assert.match(read(script), new RegExp(`fetchRows: ${helper}\\b`), message);
+      assert.match(read("frontend/assets/js/utils/paged-list.js"), /fetchRows\(\{ page, limit: PAGE_SIZE \}\)/, message);
     });
 
     test(`${model} builds the public list from LIST_COLUMNS`, () => {

@@ -294,7 +294,7 @@
         "frontend/assets/js/donation.js",
         "frontend/assets/js/seo.js",
         "frontend/assets/js/utils/site-meta.js",
-        "frontend/assets/js/utils/print-whole-list.js",
+        "frontend/assets/js/utils/paged-list.js",
         "frontend/assets/js/utils/web-vitals.js"
       ]
     },

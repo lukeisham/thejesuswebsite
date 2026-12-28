@@ -147,40 +147,77 @@
                         </button>
                     </div>
 
-                    <div class="filter-bar__chips" id="type-chips">
-                        <button
-                            class="filter-chip filter-chip--active"
-                            data-type="all"
-                        >
-                            All
-                        </button>
-                        <button class="filter-chip" data-type="evidence">
-                            Evidence
-                        </button>
-                        <button class="filter-chip" data-type="essays">
-                            Essays
-                        </button>
-                        <button class="filter-chip" data-type="responses">
-                            Responses
-                        </button>
-                        <button class="filter-chip" data-type="blog">
-                            Blog
-                        </button>
-                        <button class="filter-chip" data-type="news">
-                            News
-                        </button>
-                        <button class="filter-chip" data-type="witnesses">
-                            Witnesses
-                        </button>
-                        <button class="filter-chip" data-type="apologetics">
-                            Apologetics
-                        </button>
-                        <button class="filter-chip" data-type="world-events">
-                            World Events
-                        </button>
-                        <button class="filter-chip" data-type="bible-verses">
-                            Bible Verses
-                        </button>
+                    <div class="filter-bar">
+                    <button
+                        class="filter-bar__toggle"
+                        id="filter-toggle"
+                        type="button"
+                        data-action="filter-toggle"
+                        aria-expanded="false"
+                        aria-controls="filter-chips"
+                        aria-label="Show or hide all filters"
+                    >
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                            <use href="/assets/images/feather-sprite.svg#icon-filter" />
+                        </svg>
+                        <span class="filter-bar__toggle-label">Filters</span>
+                    </button>
+                    <div class="filter-bar__chips" id="filter-chips">
+                        <div class="filter-group">
+                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="type-chips">Record Type</button>
+                            <div class="filter-group__items" id="type-chips" hidden>
+                                <button class="filter-chip filter-chip--active" type="button" data-type="all">All</button>
+                                <button class="filter-chip" type="button" data-type="evidence">Evidence</button>
+                                <button class="filter-chip" type="button" data-type="essays">Essays</button>
+                                <button class="filter-chip" type="button" data-type="responses">Responses</button>
+                                <button class="filter-chip" type="button" data-type="blog">Blog</button>
+                                <button class="filter-chip" type="button" data-type="news">News</button>
+                                <button class="filter-chip" type="button" data-type="sites">Sites</button>
+                                <button class="filter-chip" type="button" data-type="witnesses">Witnesses</button>
+                                <button class="filter-chip" type="button" data-type="apologetics">Apologetics</button>
+                                <button class="filter-chip" type="button" data-type="world-events">World Events</button>
+                                <button class="filter-chip" type="button" data-type="bible-verses">Bible Verses</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="filter-group-maps">Maps</button>
+                            <div class="filter-group__items" id="filter-group-maps" hidden>
+                                <button class="filter-chip" type="button" data-filter="map_location" data-value="Galilee">Galilee</button>
+                                <button class="filter-chip" type="button" data-filter="map_location" data-value="Judea">Judea</button>
+                                <button class="filter-chip" type="button" data-filter="map_location" data-value="Jerusalem">Jerusalem</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="filter-group-category">Gospel Category</button>
+                            <div class="filter-group__items" id="filter-group-category" hidden>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="theme">Theme</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="events">Events</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="parables">Parables</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="sermons">Sermons</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="aphorisms">Aphorisms</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="discourses">Discourses</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="people">People</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="objects">Objects</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="places">Places</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="miracles">Miracles</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="ot-predictions">OT Predictions</button>
+                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="spiritual-entities">Spiritual Entities</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="filter-group-era">Era</button>
+                            <div class="filter-group__items" id="filter-group-era" hidden>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="PreIncarnation">Pre-Incarnation</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="OldTestament">Old Testament</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="EarlyLife">Early Life</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="Life">Life</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="GalileeMinistry">Galilee Ministry</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="JudeanMinistry">Judean Ministry</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="PassionWeek">Passion Week</button>
+                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="Post-Passion">Post-Passion</button>
+                            </div>
+                        </div>
+                    </div>
                     </div>
                 </section>
 

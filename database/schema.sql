@@ -541,6 +541,30 @@ BEGIN
     UPDATE archaeological_sites SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
 END;
 
+CREATE VIRTUAL TABLE archaeological_sites_fts USING fts5(
+    title, description, modern_name, location,
+    content='archaeological_sites', content_rowid='id'
+);
+CREATE TRIGGER archaeological_sites_fts_ai AFTER INSERT ON archaeological_sites BEGIN
+    INSERT INTO archaeological_sites_fts(rowid, title, description, modern_name, location)
+    VALUES (new.id, new.title, new.description, new.modern_name, new.location);
+END;
+CREATE TRIGGER archaeological_sites_fts_ad AFTER DELETE ON archaeological_sites BEGIN
+    INSERT INTO archaeological_sites_fts(archaeological_sites_fts, rowid, title, description, modern_name, location)
+    VALUES ('delete', old.id, old.title, old.description, old.modern_name, old.location);
+END;
+CREATE TRIGGER archaeological_sites_fts_au AFTER UPDATE ON archaeological_sites
+WHEN NEW.title IS NOT OLD.title
+   OR NEW.description IS NOT OLD.description
+   OR NEW.modern_name IS NOT OLD.modern_name
+   OR NEW.location IS NOT OLD.location
+BEGIN
+    INSERT INTO archaeological_sites_fts(archaeological_sites_fts, rowid, title, description, modern_name, location)
+    VALUES ('delete', old.id, old.title, old.description, old.modern_name, old.location);
+    INSERT INTO archaeological_sites_fts(rowid, title, description, modern_name, location)
+    VALUES (new.id, new.title, new.description, new.modern_name, new.location);
+END;
+
 -- =====================
 -- WITNESSES
 -- =====================

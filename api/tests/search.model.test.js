@@ -777,3 +777,23 @@ describe("witness search", () => {
     assert.equal(searchModel.searchOne("witnesses", "zebulon").length, 0);
   });
 });
+
+describe("sites and evidence filters", () => {
+  test("a published site is found, and a draft is not", () => {
+    const add = db.prepare(
+      "INSERT INTO archaeological_sites (slug, title, published_draft) VALUES (?, ?, ?)",
+    );
+    add.run("capernaum-dig", "Capernaum excavation", 1);
+    add.run("capernaum-draft", "Capernaum draft", 0);
+    assert.deepEqual(searchModel.search("capernaum", "sites").map((r) => r.slug), ["capernaum-dig"]);
+  });
+
+  test("a filter keeps only the evidence that has its value", () => {
+    const id = seedEvidence({ title: "Bethsaida one", slug: "bethsaida-one" });
+    seedEvidence({ title: "Bethsaida two", slug: "bethsaida-two" });
+    db.prepare("UPDATE evidence SET map_location = 'Galilee' WHERE id = ?").run(id);
+    const found = searchModel.search("bethsaida", null, 25, false, { map_location: "Galilee" });
+    assert.deepEqual(found.map((r) => r.slug), ["bethsaida-one"]);
+    assert.deepEqual(searchModel.search("bethsaida", "essays", 25, false, { map_location: "Galilee" }), []);
+  });
+});

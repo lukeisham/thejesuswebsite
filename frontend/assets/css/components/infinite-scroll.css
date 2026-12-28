@@ -1,17 +1,7 @@
 /* ==========================================================================
-   Infinite Scroll
-   Loading spinner and end-of-list message for long list pages.
+   Paged Lists
+   Loading spinner and next-page link for list pages.
    ========================================================================== */
-
-/* -------------------------------------------------------------------------
-   Scroll Sentinel
-   A hidden element 300px before the list end that triggers loading.
-   ------------------------------------------------------------------------- */
-
-.scroll-sentinel {
-  height: 1px;
-  width: 100%;
-}
 
 /* -------------------------------------------------------------------------
    Loading Spinner
@@ -30,12 +20,15 @@
 }
 
 /* -------------------------------------------------------------------------
-   End-of-List Message
+   Next Page Link
    ------------------------------------------------------------------------- */
 
-.infinite-scroll-end {
+.next-page {
+  display: block;
   text-align: center;
   padding: var(--space-xl);
-  font-size: var(--text-small);
-  color: var(--text-muted);
+
+  &[hidden] {
+    display: none;
+  }
 }

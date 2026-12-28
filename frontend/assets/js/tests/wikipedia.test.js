@@ -261,20 +261,20 @@ describe("wikipedia.js page script", () => {
   const listeners = {};
   const cards = [];
   const requested = [];
-  const endOfList = fakeElement();
+  const nextLink = fakeElement();
   const revisedLine = fakeElement();
-  let scrollToSentinel;
-  let cardTarget = 20;
+  let clickNext;
+  let cardTarget = 25;
   let finishRender;
   let rendered = new Promise((resolve) => { finishRender = resolve; });
   const saved = {};
 
-  // 21 articles: one full page, then a page of one.
-  const articles = Array.from({ length: 21 }, (_, i) => ({
+  // 26 articles: one full page, then a page of one.
+  const articles = Array.from({ length: 26 }, (_, i) => ({
     id: i + 1,
     wikipedia_article_title: `Article ${i + 1}`,
     wikipedia_article_url: i === 0 ? "javascript:alert(1)" : "https://example.org/a",
-    scored_at: i === 20 ? "2030-01-01 12:00:00" : "2030-03-05 12:00:00",
+    scored_at: i === 25 ? "2030-01-01 12:00:00" : "2030-03-05 12:00:00",
   }));
 
   function fakeElement() {
@@ -282,7 +282,7 @@ describe("wikipedia.js page script", () => {
   }
 
   before(async () => {
-    for (const name of ["document", "Element", "fetch", "IntersectionObserver"]) saved[name] = globalThis[name];
+    for (const name of ["document", "window", "history", "performance", "Element", "fetch"]) saved[name] = globalThis[name];
 
     class Element {
       addEventListener(type, listener) { (listeners[type] ??= []).push(listener); }
@@ -290,7 +290,7 @@ describe("wikipedia.js page script", () => {
       contains() { return true; }
     }
     const list = {
-      querySelectorAll: () => cards,
+      replaceChildren() { cards.length = 0; },
       appendChild(li) { cards.push(li); if (cards.length === cardTarget) finishRender(); },
     };
     globalThis.Element = Element;
@@ -302,17 +302,23 @@ describe("wikipedia.js page script", () => {
         if (id === "agent-data") {
           return { textContent: JSON.stringify({ article: "A", net_score: 0, max_possible: 0, signals: [] }) };
         }
-        if (id === "end-of-list") return endOfList;
+        if (id === "next-page") return nextLink;
         if (id === "wikipedia-revised-line") return revisedLine;
         return fakeElement();
       },
       createElement: () => ({ setAttribute() {}, innerHTML: "" }),
       addEventListener() {},
     };
-    globalThis.IntersectionObserver = class {
-      constructor(callback) { scrollToSentinel = () => callback([{ isIntersecting: true }]); }
-      observe() {}
+    nextLink.addEventListener = (type, listener) => {
+      clickNext = () => listener({ button: 0, preventDefault() {} });
     };
+    globalThis.window = {
+      location: { search: "", pathname: "/debate/wikipedia.html", href: "https://example.test/debate/wikipedia.html" },
+      addEventListener() {},
+      scrollTo() {},
+    };
+    globalThis.history = { pushState() {}, replaceState() {} };
+    globalThis.performance = { getEntriesByType: () => [] };
     globalThis.fetch = async (url) => {
       requested.push(url);
       const query = new URL(url, "http://localhost").searchParams;
@@ -336,22 +342,6 @@ describe("wikipedia.js page script", () => {
   });
 
   after(() => Object.assign(globalThis, saved));
-
-  test("each scroll asks for one page, and `total` ends the list", async () => {
-    assert.equal(requested.length, 1);
-    assert.equal(endOfList.textContent, "");
-
-    cardTarget = 21;
-    rendered = new Promise((resolve) => { finishRender = resolve; });
-    scrollToSentinel();
-    await rendered;
-    scrollToSentinel();
-
-    assert.deepEqual(requested, ["/api/wikipedia?page=1&limit=20", "/api/wikipedia?page=2&limit=20"]);
-    assert.match(String(cards[20].innerHTML), /rank-number">21</);
-    assert.equal(endOfList.textContent, "All 21 articles loaded");
-    assert.equal(revisedLine.textContent, "Scores last updated: 5 March 2030");
-  });
 
   test("a javascript: article URL does not reach the href", () => {
     const markup = String(cards[0].innerHTML);
@@ -388,5 +378,19 @@ describe("wikipedia.js page script", () => {
     t.mock.timers.runAll();
 
     assert.equal(button.innerHTML, "copy-icon");
+  });
+
+  test("the next link asks for the next 25 and continues the ranking", async () => {
+    assert.equal(requested.length, 1);
+    assert.equal(nextLink.hidden, false);
+
+    cardTarget = 1;
+    rendered = new Promise((resolve) => { finishRender = resolve; });
+    clickNext();
+    await rendered;
+
+    assert.deepEqual(requested, ["/api/wikipedia?page=1&limit=25", "/api/wikipedia?page=2&limit=25"]);
+    assert.match(String(cards[0].innerHTML), /rank-number">26</);
+    assert.equal(revisedLine.textContent, "Scores last updated: 5 March 2030");
   });
 });

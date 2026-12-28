@@ -16,7 +16,7 @@ Shared styles for the parts of the public site: cards, buttons, tables, badges, 
 | `cookie-consent`, `cookie-consent__text`, `cookie-consent__actions`, `cookie-consent__accept`, `cookie-consent__decline` | class | Site chrome scripts (cookie script) |
 | `sidebar--open`, `sidebar--closed`, `nav-item--active` | class | Public routing (sidebar script) |
 | `.filter-bar`, `.filter-bar__chips`, `.filter-bar__toggle`, `.filter-bar__toggle-label` | `class` | Evidence records, Debate and historiography records |
-| `.scroll-sentinel` | `class` | Evidence and challenge pages, Essay and response pages, News and blog pages, Historiography pages, About and resources pages, Wikipedia list |
+| `.next-page` | `class` | Evidence and challenge pages, Essay and response pages, News and blog pages, Historiography pages, About and resources pages, Wikipedia list |
 | `.figure-align-left`, `.figure-align-right`, `.figure-standard`, `.fig-number`, `.figure-caption`, `.figure-credit` | `class` | Evidence and challenge pages, Essay and response pages, Historiography pages, News and blog pages, Public figures, Public text helpers |
 | `.card-thumbnail`, `.card-thumbnail--empty` | `class` | Essay and response pages, Historiography pages, Public DOM helpers |
 | `.verse-tooltip` | `class` | ESV verses |

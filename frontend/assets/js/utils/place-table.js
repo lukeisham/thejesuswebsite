@@ -1,13 +1,13 @@
 /**
  * What the Places and Map Labels pages share: the map and Pleiades cells of a
- * row, and the table's loading, empty, error and retry states. places.js and map-labels.js
+ * row, and a table that shows one page of the filtered rows. places.js and map-labels.js
  * call it. Each page's element ids start with that page's `prefix`, and its
  * styles are assets/css/pages/places.css.
  *
  * @module utils/place-table
  */
 
-import { showToast } from "./toasts.js";
+import { createPagedList, sliceRows } from "./paged-list.js";
 import { registryHref } from "./rich-text.js";
 
 // The five map keys, in display order. api/models/resource.model.js holds the
@@ -95,7 +95,7 @@ export function pleiadesCell(record) {
 }
 
 /**
- * Fetch a table's rows once, draw them, and show the state that applies.
+ * Fetch a table's rows once, then draw one page of those the filters keep.
  *
  * @param {object} options
  * @param {string} options.prefix       start of the page's element ids
@@ -109,74 +109,51 @@ export function startPlaceTable({ prefix, noun, fetchRows, buildRow, visibleRows
   const $resultCount = document.getElementById(`${prefix}-result-count`);
   const $tableWrap = document.getElementById(`${prefix}-table-wrap`);
   const $tableBody = document.getElementById(`${prefix}-table-body`);
-  const $loading = document.getElementById("loading-state");
   const $empty = document.getElementById("empty-state");
   const $emptyMessage = $empty?.querySelector(".empty-state__message");
-  const $error = document.getElementById("error-state");
-  const $retry = document.getElementById("retry-load");
 
-  if (!$resultCount || !$tableWrap || !$tableBody || !$loading || !$emptyMessage || !$error || !$retry) {
+  if (!$resultCount || !$tableWrap || !$tableBody || !$emptyMessage) {
     console.warn(`place-table.js: required elements of the ${prefix} page are missing`);
     return null;
   }
 
-  let records = [];
-  let isLoading = false;
-  let hasLoaded = false;
+  let records = null;
 
-  function showState(name) {
-    $loading.hidden = name !== "loading";
-    $empty.hidden = name !== "empty";
-    $error.hidden = name !== "error";
-  }
-
-  function render() {
-    if (!hasLoaded) return;
-    const visible = visibleRows(records);
-
-    $resultCount.textContent = `${visible.length} ${noun}${visible.length === 1 ? "" : "s"}`;
-    $resultCount.hidden = false;
-    $tableBody.replaceChildren(...visible.map(buildRow));
-    $tableWrap.hidden = visible.length === 0;
-
-    if (visible.length === 0) {
-      $emptyMessage.textContent =
-        records.length === 0 ? `No ${noun}s listed yet.` : `No ${noun}s match these filters.`;
-      showState("empty");
-      return;
+  async function fetchPageOfRows(request) {
+    if (!records) {
+      try {
+        const { data, error } = await fetchRows();
+        if (error) return { data: null, error };
+        records = Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error(`place-table.js: the ${prefix} rows did not load:`, error);
+        return { data: null, error };
+      }
     }
-    showState("none");
+    return sliceRows(visibleRows(records), request);
   }
 
-  async function load() {
-    if (isLoading) return;
-    isLoading = true;
-    hasLoaded = false;
-    records = [];
-    $tableBody.replaceChildren();
-    $tableWrap.hidden = true;
-    $resultCount.hidden = true;
-    showState("loading");
+  const pagedList = createPagedList({
+    fetchRows: fetchPageOfRows,
+    draw(items, offset, total) {
+      $tableBody.replaceChildren(...items.map(buildRow));
+      $tableWrap.hidden = items.length === 0;
+      $resultCount.textContent = `${total} ${noun}${total === 1 ? "" : "s"}`;
+      $resultCount.hidden = records === null;
+      if (records && total === 0) {
+        $emptyMessage.textContent =
+          records.length === 0 ? `No ${noun}s listed yet.` : `No ${noun}s match these filters.`;
+      }
+    },
+    failMessage: `Failed to load ${noun}s`,
+  });
+  pagedList.show();
 
-    const fail = () => {
-      showState("error");
-      showToast(`Failed to load ${noun}s`, "error");
-    };
-    try {
-      const { data, error } = await fetchRows();
-      if (error) return fail();
-      records = Array.isArray(data) ? data : [];
-      hasLoaded = true;
-      render();
-    } catch (error) {
-      console.error(`place-table.js: the ${prefix} rows did not load:`, error);
-      fail();
-    } finally {
-      isLoading = false;
-    }
-  }
-
-  $retry.addEventListener("click", load);
-  load();
-  return { render };
+  return {
+    // A page script sets its controls before the rows arrive; that call must not
+    // drop the page named in the address.
+    render() {
+      if (records) pagedList.restart();
+    },
+  };
 }

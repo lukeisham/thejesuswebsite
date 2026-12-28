@@ -1,7 +1,7 @@
 /**
  * Resources list page: reads `key` URL param, fetches resources, and renders
  * them as `<section>` groups — one per subheading, each with its own
- * restarted `<ol>` numbering — with infinite scroll. The list pages in
+ * restarted `<ol>` numbering — one page of items at a time. The list pages in
  * frontend/resources/ load it (setup/ARCHITECTURE/about-and-resources-pages.md).
  * The rows come from api/models/resource.model.js; only the lists drawn from
  * witnesses, apologetics and world events send `numbers` and a `thumbnail`.
@@ -15,8 +15,7 @@ import { html, raw, safeJoin } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { esvPassageUrl } from "./utils/verse-links.js";
 import { setSEO } from "./seo.js";
-import { showToast } from "./utils/toasts.js";
-import { delegate } from "./utils/dom.js";
+import { createPagedList, sliceRows } from "./utils/paged-list.js";
 import { createPeopleSearch } from "./people-search.js";
 import { createParablesSearch } from "./parables-search.js";
 import { createSermonsSearch } from "./sermons-search.js";
@@ -79,36 +78,20 @@ const SEARCHES = {
   ),
 };
 
-const SENTINEL_ID = "scroll-sentinel";
 const LIST_ID = "resources-list";
-const LOADING_ID = "loading-state";
-const EMPTY_ID = "empty-state";
-const ERROR_ID = "error-state";
-const END_ID = "end-of-list";
 const TITLE_ID = "resources-title";
 const DESC_ID = "resources-description";
-const RETRY_ID = "retry-load";
 
-const PAGE_SIZE = 30;
-const SCROLL_THRESHOLD = 300;
-
-let isLoading = false;
-let hasMore = true;
 let activeKey = null;
-let observer = null;
-let retryTeardown = null;
+let pagedList = null;
 
-// Rows fetched from the API (items + subheadings), the flattened render plan
-// built from them once per load, and how much of that plan has been rendered
-// so far (JS-6: pagination tracks this module state, not DOM element counts).
-let allRows = [];
+// The rows from the API (null until they arrive), and the render plan of the
+// rows that the sentence search keeps.
+let allRows = null;
 let renderPlan = [];
-let planIndex = 0;
-let itemCount = 0;
 
 // The currently open section's <ol> — new item entries append here until a
-// new heading entry replaces it. Tracked in module state, not recomputed
-// from the DOM, so infinite-scroll batches continue the right section.
+// new heading entry replaces it.
 let $currentSectionOl = null;
 
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
@@ -116,25 +99,13 @@ let $currentSectionOl = null;
 // a Node test importing the pure grouping functions below) without throwing.
 
 let $list = null;
-let $sentinel = null;
-let $loading = null;
-let $empty = null;
-let $error = null;
-let $end = null;
 let $title = null;
 let $desc = null;
-let $retry = null;
 
 if (typeof document !== "undefined") {
   $list = document.getElementById(LIST_ID);
-  $sentinel = document.getElementById(SENTINEL_ID);
-  $loading = document.getElementById(LOADING_ID);
-  $empty = document.getElementById(EMPTY_ID);
-  $error = document.getElementById(ERROR_ID);
-  $end = document.getElementById(END_ID);
   $title = document.getElementById(TITLE_ID);
   $desc = document.getElementById(DESC_ID);
-  $retry = document.getElementById(RETRY_ID);
 }
 
 // ─── Pure grouping logic (exported for tests) ───────────────────────────────
@@ -189,125 +160,67 @@ export function buildRenderPlan(rows) {
   return plan;
 }
 
-// ─── State management ────────────────────────────────────────────────────────
-
-function showState(name) {
-  [$loading, $empty, $error, $end].forEach((el) => el && (el.hidden = true));
-  const target = { loading: $loading, empty: $empty, error: $error, end: $end }[
-    name
-  ];
-  if (target) target.hidden = false;
-  if ($sentinel) $sentinel.hidden = name !== "none";
-}
-
-function hideAllStates() {
-  [$loading, $empty, $error, $end].forEach((el) => el && (el.hidden = true));
+/**
+ * The plan entries for one page: its items, each under its section's heading
+ * with its ordinal from the whole list.
+ *
+ * @param {Array<object>} plan - From buildRenderPlan.
+ * @param {Array<object>} items - The item entries of `plan` to keep.
+ * @returns {Array<object>}
+ */
+export function planForItems(plan, items) {
+  const kept = new Set(items);
+  const sections = new Set(items.map((entry) => entry.sectionIndex));
+  return plan.filter((entry) =>
+    entry.type === "heading" ? sections.has(entry.sectionIndex) : kept.has(entry),
+  );
 }
 
 // ─── Data fetching ───────────────────────────────────────────────────────────
 
-async function loadResources(key) {
-  if (!key || !VALID_LIST_KEYS.includes(key)) {
-    showState("empty");
-    return;
+async function fetchRows(request) {
+  if (!allRows) {
+    const { data, error } = await getResources({ list_key: activeKey });
+    if (error) return { data: null, error };
+    let rows = Array.isArray(data) ? data : [];
+    // A source with no title gives no citation, so it must not be counted or drawn.
+    if (activeKey === "sources") rows = rows.filter((row) => formatMlaCitation(row));
+    allRows = rows;
+    renderPlan = buildRenderPlan(rows);
+
+    if (SEARCHES[activeKey]) {
+      $list?.before(SEARCHES[activeKey].create(rows, showRows));
+    }
   }
-
-  if (isLoading) return;
-  isLoading = true;
-  showState("loading");
-
-  const { data, error } = await getResources({ list_key: key });
-
-  isLoading = false;
-
-  if (error) {
-    showState("error");
-    showToast("Failed to load resources", "error");
-    return;
-  }
-
-  allRows = Array.isArray(data) ? data : [];
-  // A source with no title gives no citation, so it must not be counted or drawn.
-  if (key === "sources") allRows = allRows.filter((row) => formatMlaCitation(row));
-
-  if (SEARCHES[key]) {
-    $list?.before(SEARCHES[key].create(allRows, showRows));
-  }
-
-  showRows(allRows);
+  return sliceRows(renderPlan.filter((entry) => entry.type === "item"), request);
 }
 
-// Draws the list afresh: on load, and after each choice in a sentence search.
+// Called by a sentence search with the rows it keeps.
 function showRows(rows) {
   renderPlan = buildRenderPlan(rows);
-  itemCount = renderPlan.filter((entry) => entry.type === "item").length;
-  planIndex = 0;
-  $currentSectionOl = null;
-  hasMore = true;
-  if ($list) $list.innerHTML = "";
-  // An observer reports only a change, so a sentinel still on screen after a
-  // redraw has to be observed again to load the next batch.
-  if ($sentinel) observer?.unobserve($sentinel);
+  pagedList.restart();
+}
 
-  if (itemCount === 0) {
-    showState("empty");
-    const emptyMsg = document.querySelector(
-      "#empty-state .empty-state__message",
-    );
+function drawPage(items, offset, total) {
+  if (!$list) return;
+  $list.innerHTML = "";
+  $currentSectionOl = null;
+  renderPlanEntries(planForItems(renderPlan, items));
+
+  if (allRows && total === 0) {
+    const emptyMsg = document.querySelector("#empty-state .empty-state__message");
     if (emptyMsg) {
       emptyMsg.textContent =
         (allRows.length && SEARCHES[activeKey]?.noMatch) || "No resources in this category yet.";
     }
-    return;
   }
-
-  renderNextBatch();
-}
-
-function renderNextBatch() {
-  if (isLoading) return;
-
-  if (planIndex >= renderPlan.length) {
-    finishLoading();
-    return;
-  }
-
-  isLoading = true;
-  showState("loading");
-
-  const batch = renderPlan.slice(planIndex, planIndex + PAGE_SIZE);
-  planIndex += batch.length;
-  renderPlanEntries(batch);
-
-  isLoading = false;
-
-  if (planIndex >= renderPlan.length) {
-    finishLoading();
-  } else {
-    hasMore = true;
-    hideAllStates();
-    $sentinel && ($sentinel.hidden = false);
-    if (observer && $sentinel) observer.observe($sentinel);
-  }
-}
-
-function finishLoading() {
-  hasMore = false;
-  $sentinel && ($sentinel.hidden = true);
-  showState("end");
-  if ($end)
-    $end.textContent = `All ${itemCount} item${itemCount !== 1 ? "s" : ""} loaded`;
 }
 
 // The whole list is already in memory, so it can be drawn inside `beforeprint`,
-// which covers both the footer Print button and the browser's print command.
+// which covers the browser's own print command. The footer Print button takes
+// the same list through utils/paged-list.js.
 function renderAllForPrint() {
-  while (hasMore && planIndex < renderPlan.length) renderNextBatch();
-}
-
-function loadNextPage() {
-  if (isLoading || !hasMore) return;
-  renderNextBatch();
+  if (allRows) drawPage(renderPlan.filter((entry) => entry.type === "item"), 0, allRows.length);
 }
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
@@ -461,51 +374,9 @@ function setPageTitle(key) {
   });
 }
 
-// ─── Infinite scroll ─────────────────────────────────────────────────────────
-
-function initInfiniteScroll() {
-  if (!$sentinel) return;
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && hasMore && !isLoading) {
-          loadNextPage();
-        }
-      });
-    },
-    { rootMargin: `${SCROLL_THRESHOLD}px` },
-  );
-
-  observer.observe($sentinel);
-}
-
-// ─── Event wiring ────────────────────────────────────────────────────────────
-
-function bindRetry() {
-  if (!$retry) return;
-  if (retryTeardown) retryTeardown();
-  retryTeardown = delegate(document.body, `#${RETRY_ID}`, "click", () => {
-    if ($list) $list.innerHTML = "";
-    allRows = [];
-    renderPlan = [];
-    planIndex = 0;
-    itemCount = 0;
-    $currentSectionOl = null;
-    hasMore = true;
-    hideAllStates();
-    $sentinel && ($sentinel.hidden = false);
-    loadResources(activeKey);
-  });
-}
-
 // ─── Initialisation ──────────────────────────────────────────────────────────
 
 function init() {
-  bindRetry();
-  initInfiniteScroll();
-  window.addEventListener("beforeprint", renderAllForPrint);
-
   // Read `list_key` from URL param (supports both `key` and `list_key`),
   // falling back to the `data-category` attribute on `<body>` of each list page.
   const params = getParams();
@@ -516,13 +387,18 @@ function init() {
     null;
 
   if (!activeKey || !VALID_LIST_KEYS.includes(activeKey)) {
-    showState("empty");
+    const $empty = document.getElementById("empty-state");
+    if ($empty) $empty.hidden = false;
     return;
   }
 
   setPageTitle(activeKey);
-
-  loadResources(activeKey);
+  pagedList = createPagedList({ fetchRows, draw: drawPage, failMessage: "Failed to load resources" });
+  window.addEventListener("beforeprint", renderAllForPrint);
+  window.addEventListener("afterprint", () => {
+    if (allRows) pagedList.show({ quiet: true });
+  });
+  pagedList.show();
 }
 
 if (typeof document !== "undefined") {

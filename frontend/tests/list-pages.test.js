@@ -1,8 +1,5 @@
-// Smoke tests for the infinite-scroll list pages (blog-list, essays-list,
-// historiography-list): each reads page and limit from the paginated API and
-// restores its sessionStorage cache together with the paging state, so a
-// reader who goes back keeps scrolling past the cached pages. The list
-// thumbnail standard is covered for every list that shows one.
+// Smoke tests for the paged list pages: each shows 25 rows with a link to the
+// next 25, prints the whole list, and uses the list thumbnail standard.
 // The modules run at import time against document globals, so a small
 // hand-built fake DOM stands in for the page (TEST-8). Each case imports a
 // fresh copy of the module through a query string.
@@ -11,7 +8,7 @@ const { test, describe, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 
 const realFetch = globalThis.fetch;
-const GLOBAL_NAMES = ["document", "window", "sessionStorage", "IntersectionObserver", "requestAnimationFrame", "Element", "performance"];
+const GLOBAL_NAMES = ["document", "window", "history", "sessionStorage", "requestAnimationFrame", "Element", "performance"];
 const realGlobals = Object.fromEntries(GLOBAL_NAMES.map((name) => [name, globalThis[name]]));
 
 class FakeElement {
@@ -27,8 +24,10 @@ class FakeElement {
   constructor(tag = "div") { this.tag = tag; }
   appendChild(child) { this.children.push(child); return child; }
   setAttribute(name, value) { this.attrs[name] = value; }
-  addEventListener() {}
+  listeners = {};
+  addEventListener(type, listener) { this.listeners[type] = listener; }
   removeEventListener() {}
+  replaceChildren(...children) { this.children = children; this._html = ""; }
   querySelector() { return null; }
   querySelectorAll() { return []; }
   set innerHTML(value) { this._html = value; if (value === "") this.children = []; }
@@ -38,7 +37,6 @@ class FakeElement {
 
 let elements;
 let storage;
-let observerCallback;
 let fetchedUrls;
 let createdElements;
 let documentListeners;
@@ -55,7 +53,6 @@ const makeElement = (tag) => {
 function installFakeBrowser() {
   elements = new Map();
   storage = new Map();
-  observerCallback = null;
   fetchedUrls = [];
   createdElements = [];
   documentListeners = {};
@@ -85,15 +82,18 @@ function installFakeBrowser() {
     scrollY: 0,
     scrollTo() {},
     location: { search: "?q=stone", pathname: "/evidence/search.html" },
+    addEventListener() {},
+  };
+  window.location.href = `https://example.test${window.location.pathname}${window.location.search}`;
+  globalThis.history = {
+    state: null,
+    pushState: (state, title, path) => visit(path),
+    replaceState: (state, title, path) => visit(path),
   };
   globalThis.sessionStorage = {
     getItem: (key) => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, String(value)),
     removeItem: (key) => storage.delete(key),
-  };
-  globalThis.IntersectionObserver = class {
-    constructor(callback) { observerCallback = callback; }
-    observe() {}
   };
   globalThis.requestAnimationFrame = (callback) => callback();
   globalThis.fetch = async (url) => {
@@ -109,6 +109,11 @@ function installFakeBrowser() {
   };
 }
 
+function visit(path) {
+  const url = new URL(path, "https://example.test");
+  Object.assign(window.location, { href: url.href, pathname: url.pathname, search: url.search });
+}
+
 const SAMPLE_ITEM = {
   slug: "a-post",
   title: "A",
@@ -117,12 +122,6 @@ const SAMPLE_ITEM = {
   _title: "A",
   created_at: "2024-03-15T12:00:00Z",
 };
-
-const PAGES = [
-  { name: "blog-list", file: "blog-list.js", key: "blog_list_items_v2", path: "/api/blog-posts" },
-  { name: "essays-list", file: "essays-list.js", key: "essays_list_items", path: "/api/essays" },
-  { name: "historiography-list", file: "historiography-list.js", key: "historiography_list_items", path: "/api/historiography" },
-];
 
 let importCount = 0;
 const loadPage = (file) => import(`../assets/js/${file}?case=${importCount++}`);
@@ -138,143 +137,81 @@ afterEach(() => {
   }
 });
 
-for (const page of PAGES) {
-  describe(page.name, () => {
-    test("first load asks the API for page 1 with a limit and stores the paging state", async () => {
-      await loadPage(page.file);
-      await settle();
-      assert.equal(fetchedUrls.length, 1);
-      assert.ok(fetchedUrls[0].startsWith(`${page.path}?`), fetchedUrls[0]);
-      const params = new URLSearchParams(fetchedUrls[0].split("?")[1]);
-      assert.equal(params.get("page"), "1");
-      assert.equal(params.get("limit"), "20");
-      const saved = JSON.parse(storage.get(page.key));
-      assert.equal(saved.items.length, 1);
-      assert.equal(saved.hasMore, false);
-    });
-
-    test("a cache that has more pages restores the items and keeps the sentinel active", async () => {
-      storage.set(page.key, JSON.stringify({ items: [SAMPLE_ITEM], currentPage: 2, hasMore: true }));
-      await loadPage(page.file);
-      assert.equal(fetchedUrls.length, 0);
-      assert.equal(elements.get("card-grid").children.length, 1);
-      assert.equal(elements.get("scroll-sentinel").hidden, false);
-      assert.equal(elements.get("end-of-list").hidden, true);
-    });
-
-    test("scrolling after a restore fetches the page after the cached ones", async () => {
-      storage.set(page.key, JSON.stringify({ items: [SAMPLE_ITEM], currentPage: 2, hasMore: true }));
-      await loadPage(page.file);
-      observerCallback([{ isIntersecting: true }]);
-      await settle();
-      assert.equal(fetchedUrls.length, 1);
-      assert.equal(new URLSearchParams(fetchedUrls[0].split("?")[1]).get("page"), "2");
-    });
-
-    test("a cache that reached the last page restores the end state", async () => {
-      storage.set(page.key, JSON.stringify({ items: [SAMPLE_ITEM], currentPage: 1, hasMore: false }));
-      await loadPage(page.file);
-      assert.equal(fetchedUrls.length, 0);
-      assert.equal(elements.get("scroll-sentinel").hidden, true);
-      assert.equal(elements.get("end-of-list").hidden, false);
-    });
-
-    test("an older cache without paging state is discarded and the list reloads", async () => {
-      storage.set(page.key, JSON.stringify([SAMPLE_ITEM]));
-      await loadPage(page.file);
-      await settle();
-      assert.equal(fetchedUrls.length, 1);
-      assert.equal(JSON.parse(storage.get(page.key)).currentPage, 1);
-    });
-  });
-}
-
-// ── Visit type ───────────────────────────────────────────────────────────────
-// A new visit must fetch the list again; only Back or Forward reuses the saved copy.
-
-const VISIT_CASES = [
-  { name: "blog-list", file: "blog-list.js", key: "blog_list_items_v2" },
-  { name: "news-list", file: "news-list.js", key: "news_list_items_v2" },
-  { name: "essays-list", file: "essays-list.js", key: "essays_list_items" },
-  { name: "historiography-list", file: "historiography-list.js", key: "historiography_list_items" },
-];
-
-for (const page of VISIT_CASES) {
-  test(`${page.name} ignores a saved list on a new visit and fetches it`, async () => {
-    navType = "navigate";
-    storage.set(page.key, JSON.stringify({ items: [{ ...SAMPLE_ITEM, slug: "gone" }], currentPage: 2, hasMore: true }));
-    await loadPage(page.file);
-    await settle();
-    assert.equal(fetchedUrls.length, 1);
-    assert.equal(elements.get("card-grid").children.length, 1);
-    assert.equal(JSON.parse(storage.get(page.key)).items[0].slug, "a-post");
-  });
-}
-
-// The responses API answers a bare array, so this list needs its own fetch and cache shape.
-for (const [visit, fetches, shownSlug] of [["navigate", 1, "a-post"], ["back_forward", 0, "gone"]]) {
-  test(`responses-list on a ${visit} visit shows the ${shownSlug === "gone" ? "saved" : "fetched"} list`, async () => {
-    navType = visit;
-    let requests = 0;
-    globalThis.fetch = async () => {
-      requests++;
-      return { ok: true, status: 200, json: async () => [SAMPLE_ITEM] };
-    };
-    storage.set("responses_list_items", JSON.stringify({ items: [{ ...SAMPLE_ITEM, slug: "gone" }], currentPage: 1, hasMore: false }));
-    await loadPage("responses-list.js");
-    await settle();
-    assert.equal(requests, fetches);
-    assert.equal(elements.get("card-grid").children.length, 1);
-    assert.equal(JSON.parse(storage.get("responses_list_items")).items[0].slug, shownSlug);
-  });
-}
-
-// ── Paging after Back ────────────────────────────────────────────────────────
+// ── Paging ───────────────────────────────────────────────────────────────────
 
 const manyItems = (count) =>
   Array.from({ length: count }, (_, i) => ({ ...SAMPLE_ITEM, slug: `item-${i}` }));
 
-test("responses-list keeps loading past the saved page after Back", async () => {
-  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => manyItems(25) });
-  storage.set("responses_list_items", JSON.stringify({ items: manyItems(20), currentPage: 2, hasMore: true }));
+const jsonResponse = (body, status = 200) => ({
+  ok: status < 400,
+  status,
+  json: async () => body,
+});
+
+// Answers as paginate() in api/models/model-helpers.js does.
+function servePages(all) {
+  globalThis.fetch = async (url) => {
+    fetchedUrls.push(url);
+    if (url.includes("/categories")) return jsonResponse([]);
+    const params = new URLSearchParams(url.split("?")[1]);
+    const page = Number(params.get("page"));
+    const limit = Number(params.get("limit"));
+    const items = all.slice((page - 1) * limit, page * limit);
+    return jsonResponse({ items, total: all.length, page, limit, totalPages: Math.ceil(all.length / limit) });
+  };
+}
+
+const rowsUrls = () => fetchedUrls.filter((url) => !url.includes("/categories"));
+const clickNext = async () => {
+  elements.get("next-page").listeners.click({ button: 0, preventDefault() {} });
+  await settle();
+};
+
+const SERVER_PAGED = [
+  ["blog-list.js", "card-grid"],
+  ["news-list.js", "card-grid"],
+  ["essays-list.js", "card-grid"],
+  ["historiography-list.js", "card-grid"],
+  ["evidence-list.js", "evidence-list"],
+];
+
+for (const [file, listId] of SERVER_PAGED) {
+  test(`${file} shows 25 rows and a link that opens the next 25`, async () => {
+    servePages(manyItems(30));
+    await loadPage(file);
+    await settle();
+    assert.equal(elements.get(listId).children.length, 25);
+    assert.equal(elements.get("next-page").hidden, false);
+    assert.ok(elements.get("next-page").href.includes("page=2"));
+    await clickNext();
+    assert.equal(elements.get(listId).children.length, 5);
+    assert.equal(elements.get("next-page").hidden, true);
+    assert.equal(new URLSearchParams(rowsUrls().at(-1).split("?")[1]).get("page"), "2");
+  });
+}
+
+test("responses-list slices the whole list its one request returns", async () => {
+  let requests = 0;
+  globalThis.fetch = async () => {
+    requests++;
+    return jsonResponse(manyItems(30));
+  };
   await loadPage("responses-list.js");
-  assert.equal(elements.get("scroll-sentinel").hidden, false);
-  observerCallback([{ isIntersecting: true }]);
   await settle();
   assert.equal(elements.get("card-grid").children.length, 25);
-  assert.equal(JSON.parse(storage.get("responses_list_items")).hasMore, false);
+  await clickNext();
+  assert.equal(elements.get("card-grid").children.length, 5);
+  assert.equal(requests, 1);
 });
 
-test("evidence-list restores every saved page and fetches the next one on scroll", async () => {
-  storage.set("evidence_list_items", JSON.stringify({ items: manyItems(40), currentPage: 3, hasMore: true, filters: {} }));
-  await loadPage("evidence-list.js");
-  await settle();
-  // The page also reads the categories in use, which is not a fetch of rows.
-  const listUrls = () => fetchedUrls.filter((url) => url !== "/api/evidence/categories");
-  assert.equal(listUrls().length, 0);
-  assert.equal(elements.get("evidence-list").children.length, 40);
-  observerCallback([{ isIntersecting: true }]);
-  await settle();
-  assert.equal(new URLSearchParams(listUrls()[0].split("?")[1]).get("page"), "3");
-});
-
-test("evidence-list ignores a saved list on a new visit", async () => {
-  navType = "navigate";
-  storage.set("evidence_list_items", JSON.stringify({ items: manyItems(40), currentPage: 3, hasMore: true, filters: {} }));
-  await loadPage("evidence-list.js");
-  await settle();
-  assert.equal(elements.get("evidence-list").children.length, 1);
-});
-
-test("evidence-list clears an embedded snapshot when nothing is published any more", async () => {
-  navType = "navigate";
+test("evidence-list replaces an embedded snapshot when nothing is published any more", async () => {
+  window.location.search = "";
   fetchItems = [];
   document.getElementById("evidence-list-data").textContent = JSON.stringify(manyItems(2));
   await loadPage("evidence-list.js");
   await settle();
   assert.equal(elements.get("empty-state").hidden, false);
   assert.equal(elements.get("evidence-list").children.length, 0);
-  assert.equal(storage.has("evidence_list_items"), false);
 });
 
 // ── List thumbnails ──────────────────────────────────────────────────────────
@@ -495,7 +432,7 @@ describe("list thumbnails", () => {
 
 // ── Print ────────────────────────────────────────────────────────────────────
 // footer.js sends print:prepare with waitUntil; the page must hold the print
-// until every entry of the list is rendered, and must fail the print otherwise.
+// until the whole list is rendered, and must fail the print otherwise.
 
 // Dispatches print:prepare the way footer.js does and collects the waited promises.
 function sendPrintPrepare() {
@@ -505,67 +442,17 @@ function sendPrintPrepare() {
   return pending;
 }
 
-const jsonResponse = (body, status = 200) => ({
-  ok: status < 400,
-  status,
-  json: async () => body,
-});
-
-test("evidence-list prints every page, not only the loaded one", async () => {
-  navType = "navigate";
-  const all = manyItems(25);
-  globalThis.fetch = async (url) => {
-    fetchedUrls.push(url);
-    if (url.includes("/categories")) return jsonResponse([]);
-    const page = Number(new URLSearchParams(url.split("?")[1]).get("page"));
-    const items = all.slice((page - 1) * 20, page * 20);
-    return jsonResponse({ items, total: 25, page, limit: 20, totalPages: 2 });
-  };
+test("evidence-list prints the whole list, not only the page on screen", async () => {
+  servePages(manyItems(130));
   await loadPage("evidence-list.js");
   await settle();
-  assert.equal(elements.get("evidence-list").children.length, 20);
   await Promise.all(sendPrintPrepare());
-  assert.equal(elements.get("evidence-list").children.length, 25);
-  assert.equal(elements.get("scroll-sentinel").hidden, true);
+  assert.equal(elements.get("evidence-list").children.length, 130);
 });
 
-test("evidence-list print fails when a later page does not load", async () => {
-  navType = "navigate";
-  globalThis.fetch = async (url) => {
-    if (url.includes("/categories")) return jsonResponse([]);
-    const page = Number(new URLSearchParams(url.split("?")[1]).get("page"));
-    if (page === 2) return jsonResponse({ error: "boom" }, 500);
-    return jsonResponse({ items: manyItems(20), total: 25, page, limit: 20, totalPages: 2 });
-  };
+test("evidence-list print fails when the list does not load", async () => {
   await loadPage("evidence-list.js");
   await settle();
+  globalThis.fetch = async () => jsonResponse({ error: "boom" }, 500);
   await assert.rejects(Promise.all(sendPrintPrepare()));
 });
-
-test("evidence-list print ends when the first page is empty", async () => {
-  navType = "navigate";
-  globalThis.fetch = async (url) => {
-    if (url.includes("/categories")) return jsonResponse([]);
-    return jsonResponse({ items: [], total: 0, page: 1, limit: 20, totalPages: 0 });
-  };
-  await loadPage("evidence-list.js");
-  await settle();
-  await Promise.all(sendPrintPrepare());
-  assert.equal(elements.get("empty-state").hidden, false);
-});
-
-test("responses-list prints every card, not only the first slice", async () => {
-  navType = "navigate";
-  let requests = 0;
-  globalThis.fetch = async () => {
-    requests++;
-    return jsonResponse(manyItems(25));
-  };
-  await loadPage("responses-list.js");
-  await settle();
-  assert.equal(elements.get("card-grid").children.length, 20);
-  await Promise.all(sendPrintPrepare());
-  assert.equal(elements.get("card-grid").children.length, 25);
-  assert.equal(requests, 1);
-});
-

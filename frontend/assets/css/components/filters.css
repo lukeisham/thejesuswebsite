@@ -84,6 +84,53 @@
 }
 
 /* -------------------------------------------------------------------------
+   Filter Groups
+   A lead chip opens the chips of its group. An open group takes its own row.
+   ------------------------------------------------------------------------- */
+
+.filter-group,
+.filter-group__items {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-group:has(> [aria-expanded="true"]) {
+    flex-basis: 100%;
+    align-items: flex-start;
+}
+
+/* Chips wrap beside their lead, and the groups stay beside the Filters button. */
+.filter-group__items,
+.filter-bar__chips:has(.filter-group) {
+    flex: 1;
+    min-width: 0;
+}
+
+.filter-group__items[hidden] {
+    display: none;
+}
+
+.filter-group__lead {
+    font-weight: var(--font-weight-semibold);
+
+    &::after {
+        content: "▸";
+    }
+
+    &[aria-expanded="true"]::after {
+        content: "▾";
+    }
+}
+
+/* A closed group still shows that one of its chips is on. "All" filters nothing. */
+.filter-group:has(.filter-chip--active:not([data-type="all"])) > .filter-group__lead {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* -------------------------------------------------------------------------
    Clear Filters Button
    Ghost style — only visible when a filter is active.
    ------------------------------------------------------------------------- */

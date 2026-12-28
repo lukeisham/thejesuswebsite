@@ -1,11 +1,9 @@
 /**
- * Manuscripts page: the derived chronological list of published manuscript
- * identifiers, oldest to newest with undated entries last. Batches load from
- * `GET /api/manuscripts` as the reader scrolls; a `#manuscript-<id>` arrival
- * loads further batches until that entry exists, so a mention link lands on
- * its entry however deep in the list it sits. The sentence filter of
- * `resources/manuscripts.html` restarts the list with the server's filters.
- * The footer Print button (footer.js) asks for the whole list first.
+ * Manuscripts page: one page of the derived chronological list of published
+ * manuscript identifiers, oldest to newest with undated entries last, from
+ * `GET /api/manuscripts`. A `#manuscript-<id>` arrival opens the page that
+ * holds that entry, so a mention link lands on it however deep it sits. The
+ * sentence filter of `resources/manuscripts.html` sends the server's filters.
  *
  * @module manuscripts
  */
@@ -16,18 +14,9 @@ import { safeHref } from "./utils/safe-url.js";
 import { escapeHTML } from "./utils/escape-html.js";
 import { linkVerseReferences } from "./utils/verse-links.js";
 import { registryHref } from "./utils/rich-text.js";
-import { showToast } from "./utils/toasts.js";
-
-const PAGE_SIZE = 30;
-const SCROLL_THRESHOLD = 300;
+import { createPagedList, PAGE_SIZE } from "./utils/paged-list.js";
 
 const LIST_ID = "manuscripts-list";
-const LOADING_ID = "loading-state";
-const EMPTY_ID = "empty-state";
-const ERROR_ID = "error-state";
-const END_ID = "end-of-list";
-const SENTINEL_ID = "scroll-sentinel";
-const RETRY_ID = "retry-load";
 const NOT_FOUND_ID = "manuscript-not-found";
 const COUNT_ID = "manuscripts-result-count";
 const FILTER_ID = "manuscripts-filter";
@@ -251,111 +240,23 @@ export function manuscriptFilterParams({ mode, type, years, location, minCitatio
   return {};
 }
 
-// ─── Pager (exported for tests) ─────────────────────────────────────────────
+// ─── Anchor search (exported for tests) ─────────────────────────────────────
 
 /**
- * Batch loader over the paginated manuscripts endpoint. Ordinals continue
- * across batches, a failed batch does not advance the page so retry asks for
- * the same batch again, and `loadUntil` keeps loading until an anchored
- * entry exists or the list ends.
+ * The page of the list that holds one manuscript.
  *
- * @param {object} options
- * @param {(page: number, limit: number) => Promise<{data: object|null, error: *}>} options.fetchPage
- * @param {number} [options.limit]
- * @param {(entries: Array<{item: object, ordinal: number}>) => void} [options.onBatch]
- * @returns {object}
+ * @param {(request: {page: number, limit: number}) => Promise<{data: ?object, error: *}>} fetchRows
+ * @param {number} id
+ * @returns {Promise<{page: number|null, error: *}>} `page` is null when no page holds it.
  */
-export function createManuscriptPager({
-  fetchPage,
-  limit = PAGE_SIZE,
-  onBatch = () => {},
-}) {
-  let page = 0;
-  let total = null;
-  let loaded = 0;
-  let hasMore = true;
-  let inFlight = null;
-  const loadedIds = new Set();
-
-  async function loadNext() {
-    if (!hasMore) return { status: "done", entries: [] };
-    if (inFlight) return inFlight;
-
-    inFlight = (async () => {
-      const { data, error } = await fetchPage(page + 1, limit);
-      if (error || !data || !Array.isArray(data.items)) {
-        return {
-          status: "error",
-          entries: [],
-          error: error || "Unexpected response from the manuscripts list.",
-        };
-      }
-
-      page = Number.isInteger(data.page) ? data.page : page + 1;
-      total = Number.isInteger(data.total) ? data.total : total;
-      const entries = data.items.map((item, index) => ({
-        item,
-        ordinal: loaded + index + 1,
-      }));
-      loaded += entries.length;
-      entries.forEach(({ item }) => loadedIds.add(item.id));
-
-      // An empty batch ends the list even if the counts disagree, so an
-      // anchored arrival can never load for ever.
-      if (entries.length === 0) {
-        hasMore = false;
-      } else if (Number.isInteger(data.totalPages)) {
-        hasMore = page < data.totalPages;
-      } else if (total !== null) {
-        hasMore = loaded < total;
-      } else {
-        hasMore = entries.length >= limit;
-      }
-
-      onBatch(entries);
-      return { status: hasMore ? "loaded" : "done", entries };
-    })();
-
-    try {
-      return await inFlight;
-    } finally {
-      inFlight = null;
-    }
+export async function findManuscriptPage(fetchRows, id) {
+  for (let page = 1, last = 1; page <= last; page++) {
+    const { data, error } = await fetchRows({ page, limit: PAGE_SIZE });
+    if (error) return { page: null, error };
+    if (data.items.some((item) => item.id === id)) return { page, error: null };
+    last = data.totalPages;
   }
-
-  async function loadUntil(id) {
-    while (!loadedIds.has(id) && hasMore) {
-      const result = await loadNext();
-      if (result.status === "error") return result;
-    }
-    return loadedIds.has(id)
-      ? { status: "found", entries: [] }
-      : { status: "not-found", entries: [] };
-  }
-
-  async function loadAll() {
-    while (hasMore) {
-      const result = await loadNext();
-      if (result.status === "error") return result;
-    }
-    return { status: "done", entries: [] };
-  }
-
-  return {
-    loadNext,
-    loadUntil,
-    loadAll,
-    hasLoaded: (id) => loadedIds.has(id),
-    get loadedCount() {
-      return loaded;
-    },
-    get total() {
-      return total;
-    },
-    get hasMore() {
-      return hasMore;
-    },
-  };
+  return { page: null, error: null };
 }
 
 // ─── Page wiring ────────────────────────────────────────────────────────────
@@ -364,14 +265,8 @@ if (typeof document !== "undefined") {
   const $list = document.getElementById(LIST_ID);
 
   if ($list) {
-    const $loading = document.getElementById(LOADING_ID);
-    const $empty = document.getElementById(EMPTY_ID);
-    const $error = document.getElementById(ERROR_ID);
-    const $end = document.getElementById(END_ID);
-    const $sentinel = document.getElementById(SENTINEL_ID);
-    const $retry = document.getElementById(RETRY_ID);
+    const $empty = document.getElementById("empty-state");
     const $notFound = document.getElementById(NOT_FOUND_ID);
-
     const $count = document.getElementById(COUNT_ID);
     const $filter = document.getElementById(FILTER_ID);
     const $mode = document.getElementById(MODE_ID);
@@ -384,30 +279,26 @@ if (typeof document !== "undefined") {
     const hasFilter = Boolean($filter && $mode && Object.values(controls).every(Boolean));
     if (!hasFilter) console.warn("manuscripts.js: required filter elements are missing");
 
-    let busy = false;
-    let pendingAnchorId = null;
-    let observer = null;
     let filters = {};
     let typingTimer = null;
-    let pager = createPager();
+    let pagedList = null;
 
-    // Each filter change makes a new pager. A batch that an old pager still
-    // had on the way is dropped, so it cannot join the new list.
-    function createPager() {
-      const query = filters;
-      const own = createManuscriptPager({
-        fetchPage: (page, limit) => getManuscripts({ ...query, page, limit }),
-        onBatch(entries) {
-          if (own !== pager) return;
-          $list.insertAdjacentHTML(
-            "beforeend",
-            entries
-              .map(({ item, ordinal }) => buildManuscriptItemHtml(item, ordinal))
-              .join(""),
-          );
-        },
-      });
-      return own;
+    const fetchRows = (request) => getManuscripts({ ...filters, ...request });
+
+    function draw(items, offset, total) {
+      $list.innerHTML = items
+        .map((item, index) => buildManuscriptItemHtml(item, offset + index + 1))
+        .join("");
+      if ($count) {
+        $count.textContent = `${total} manuscript${total !== 1 ? "s" : ""}`;
+        $count.hidden = total === 0;
+      }
+      const $message = $empty?.querySelector(".empty-state__message");
+      if ($message) {
+        $message.textContent = Object.keys(filters).length
+          ? "No manuscripts match this search."
+          : "No manuscripts yet.";
+      }
     }
 
     function readFilters() {
@@ -432,134 +323,40 @@ if (typeof document !== "undefined") {
       const next = readFilters();
       if (JSON.stringify(next) === JSON.stringify(filters)) return;
       filters = next;
-      pager = createPager();
-      busy = false;
-      pendingAnchorId = null;
-      $list.replaceChildren();
-      if ($count) $count.hidden = true;
       if ($notFound) $notFound.hidden = true;
-      loadNextBatch();
-    }
-
-    function showState(name) {
-      [$loading, $empty, $error, $end].forEach(
-        (el) => el && (el.hidden = true),
-      );
-      const target = {
-        loading: $loading,
-        empty: $empty,
-        error: $error,
-        end: $end,
-      }[name];
-      if (target) target.hidden = false;
-      if ($sentinel) $sentinel.hidden = name !== "none";
-    }
-
-    function settle() {
-      if ($count && pager.total !== null) {
-        $count.textContent = `${pager.total} manuscript${pager.total !== 1 ? "s" : ""}`;
-        $count.hidden = false;
-      }
-      if (pager.total === 0) {
-        const $message = $empty?.querySelector(".empty-state__message");
-        if ($message) {
-          $message.textContent = Object.keys(filters).length
-            ? "No manuscripts match this search."
-            : "No manuscripts yet.";
-        }
-        showState("empty");
-      } else if (!pager.hasMore) {
-        showState("end");
-        if ($end) {
-          const count = pager.total ?? pager.loadedCount;
-          $end.textContent = `All ${count} manuscript${count !== 1 ? "s" : ""} loaded`;
-        }
-      } else {
-        showState("none");
-        if (observer && $sentinel) observer.observe($sentinel);
-      }
-    }
-
-    function fail() {
-      showState("error");
-      showToast("Failed to load manuscripts", "error");
-    }
-
-    async function loadNextBatch() {
-      if (busy || !pager.hasMore) return;
-      busy = true;
-      showState("loading");
-      const current = pager;
-      const result = await current.loadNext();
-      if (current !== pager) return;
-      busy = false;
-      if (result.status === "error") {
-        fail();
-      } else if (pendingAnchorId !== null) {
-        // An anchor arrived while this batch was loading.
-        seekAnchor(pendingAnchorId);
-      } else {
-        settle();
-      }
+      pagedList.restart();
     }
 
     async function seekAnchor(id) {
-      if (busy) {
-        pendingAnchorId = id;
+      const { page, error } = await findManuscriptPage(fetchRows, id);
+      if (page === null) {
+        // A failed search still shows the list, with its own error and Retry.
+        if (!error && $notFound) $notFound.hidden = false;
+        await pagedList.show();
         return;
       }
-      busy = true;
-      pendingAnchorId = id;
-      showState("loading");
-      const current = pager;
-      const result = await current.loadUntil(id);
-      if (current !== pager) return;
-      busy = false;
-
-      if (result.status === "error") {
-        fail();
-        return;
-      }
-      pendingAnchorId = null;
-      settle();
-      if (result.status === "found") {
-        if ($notFound) $notFound.hidden = true;
-        // `:target` is not applied to an entry added after the page loaded.
-        // Navigating to the same fragment again applies it and scrolls.
-        window.location.replace(`#manuscript-${id}`);
-      } else if ($notFound) {
-        $notFound.hidden = false;
-      }
-    }
-
-    async function loadWholeList() {
-      const current = pager;
-      if (current.hasMore) showState("loading");
-      const result = await current.loadAll();
-      if (current !== pager) throw new Error("The search changed while loading.");
-      if (result.status === "error") {
-        fail();
-        throw new Error(String(result.error));
-      }
-      settle();
+      if ($notFound) $notFound.hidden = true;
+      await pagedList.goTo(page);
+      // `:target` is not applied to an entry added after the page loaded.
+      // Navigating to the same fragment again applies it and scrolls.
+      window.location.replace(`#manuscript-${id}`);
     }
 
     function handleAnchor() {
       const id = parseManuscriptAnchor(window.location.hash);
       if (id === null) {
         // A malformed manuscript fragment names no entry that could load.
-        if (
-          window.location.hash.startsWith("#manuscript-") &&
-          $notFound
-        ) {
+        if (window.location.hash.startsWith("#manuscript-") && $notFound) {
           $notFound.hidden = false;
         }
         return false;
       }
+      if (document.getElementById(`manuscript-${id}`)) return true;
       // A filtered list may not hold the entry, so an anchor clears the search.
       if (hasFilter && Object.keys(filters).length) {
         $filter.reset();
-        restart();
+        showChosenControl();
+        filters = {};
       }
       seekAnchor(id);
       return true;
@@ -578,35 +375,6 @@ if (typeof document !== "undefined") {
       });
       if (open) window.open(primaryUrl, "_blank", "noopener,noreferrer");
     });
-
-    if ($retry) {
-      $retry.addEventListener("click", () => {
-        if (pendingAnchorId !== null) seekAnchor(pendingAnchorId);
-        else loadNextBatch();
-      });
-    }
-
-    if ($sentinel && typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (
-            entries.some((entry) => entry.isIntersecting) &&
-            pendingAnchorId === null
-          ) {
-            loadNextBatch();
-          }
-        },
-        { rootMargin: `${SCROLL_THRESHOLD}px` },
-      );
-      observer.observe($sentinel);
-    }
-
-    window.addEventListener("hashchange", handleAnchor);
-    // Sent by footer.js. The browser's own print command cannot wait for a
-    // fetch, so only the Print button reaches this.
-    document.addEventListener("print:prepare", (event) =>
-      event.detail.waitUntil(loadWholeList()),
-    );
 
     if (hasFilter) {
       $filter.addEventListener("submit", (event) => {
@@ -628,9 +396,10 @@ if (typeof document !== "undefined") {
         if (parseManuscriptAnchor(window.location.hash) !== null) $filter.reset();
         showChosenControl();
         filters = readFilters();
-        pager = createPager();
       }
-      if (!handleAnchor()) loadNextBatch();
+      pagedList = createPagedList({ fetchRows, draw, failMessage: "Failed to load manuscripts" });
+      window.addEventListener("hashchange", handleAnchor);
+      if (!handleAnchor()) pagedList.show();
     };
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", init);

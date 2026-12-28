@@ -9,8 +9,6 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 | The slug in the page address | `snapshot` | Browser address bar |
 | Article fields such as `title`, `body`, `abstract`, `footnotes` and `bibliography` | `service` | Public data access |
 | The `strength`, `challenge_title`, `challenge_slug` and `challenge_type` of a response | `service` | Public data access |
-| Lists saved under `essays_list_items` and `responses_list_items`, and scroll positions under `essays_list_scroll` and `responses_list_scroll`. Each saved list is read only on a Back or Forward visit; a new visit fetches the list again | `snapshot` | Browser session storage |
-| Scrolling to `scroll-sentinel` and the `retry-load` button | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -25,10 +23,10 @@ Lets visitors read the contextual essays and the responses to challenges, with t
 | `renderAiLine` | `export` | AI highlight |
 | `showDoi` | `export` | Public text helpers |
 | `getEssays`, `getEssayBySlug`, `getResponses`, `getResponseBySlug` | `export` | Public data access |
-| `getSegment`, `isBackForwardVisit` | `export` | Public routing |
+| `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `renderCard`, `showToast`, `delegate`, `requireNode` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
-| `loadWholeListOnPrint` | `export` | Site chrome scripts |
+| `createPagedList`, `sliceRows` | `export` | Site chrome scripts |
 | `formatDate`, `renderRichText`, `footnoteListHTML`, `formatMlaCitation`, `renderCreatedEditedLine`, `bodyFromRecord`, `collectRichTextFootnotes`, `hydrateRichTextVideos` | `export` | Public text helpers |
 | `numberFigures` | `export` | Public figures |
 | `linkVerseReferences` | `export` | Public text helpers |

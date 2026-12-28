@@ -19,7 +19,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | 8.5 | Evidence List Row | 8.14 | Status Badges |
 | 8.6 | Content Badges | 8.15 | Breadcrumbs |
 | 8.7 | Timeline | 8.16 | Breakout / Side Content |
-| 8.8 | Map | 8.17 | Infinite Scroll |
+| 8.8 | Map | 8.17 | Paged Lists |
 | 8.9 | Filters | 8.18 | Toasts / Notifications |
 | 8.19 | Rich-text editor and body parts | 8.20 | Sentence Filter |
 | 8.21 | Slides | | |
@@ -56,7 +56,7 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | Caption | `--space-sm` below the image, `--text-small`, upright, `--text-secondary`, in `.figure-caption`. The title of a work is italic, in `<cite>` |
 | Credit | After the caption, in `.figure-credit`, `--text-small`, `--text-secondary`. Caption and credit are separate lines of meaning: neither stands in for the other, and neither stands in for the alt text |
 | Alt text | Every content image carries its stored alt text; the caption never stands in for it. A decorative picture and a list thumbnail carry `alt=""` |
-| Figure numbering | JS (`utils/figures.js`) prefixes each caption with a bold `Fig. N` in `.fig-number`. It counts every `<figure>` in one container. The count restarts per page, not per section. Lists that load more items (infinite scroll) number again after each batch |
+| Figure numbering | JS (`utils/figures.js`) prefixes each caption with a bold `Fig. N` in `.fig-number`. It counts every `<figure>` in one container. The count restarts per page, not per section. Paged lists number again on each batch |
 | Markup | `<figure>` / `<figcaption>`. Every `<img>` needs an `alt` attribute, and a content image carries `width` and `height` so its box is reserved |
 | Placement | In flow at the standard box `.figure-standard` (§8.3.1), or floated with `.figure-align-left` / `.figure-align-right`. There is no centre or full-width placement |
 | List thumbnail | One standard row thumbnail per list kind (§9.19): the registry derivative in its fixed box with `alt=""`, and a placeholder div in the same box where no thumbnail is set, never an image with an empty `src` |
@@ -185,10 +185,10 @@ Map pins keep their own look (§8.8). Category rules come after era rules (CSS-5
 
 ### §8.9 Filters
 
-- The filter bar (`.filter-bar`) sits below the page heading. A "Filters" toggle button, `36px` high, collapses and expands the chip row over `--duration-base`.
-- The Evidence list has chips for "All", the eight eras (`timeline_era`) and the gospel categories (`gospel_category`). "All" clears the filter.
+- The filter bar (`.filter-bar`) sits below the page heading. Chips are grouped: a lead chip (`.filter-group__lead`, `▸` closed, `▾` open) shows its group, and a closed group with a chosen chip keeps the accent colour. The "Filters" button, `36px` high, opens or closes every group.
+- The Evidence list has an "All" chip, which clears the filter, and the groups Maps (`map_location`), Gospel Category (`gospel_category`) and Era (`timeline_era`).
 - The URL query holds the active filter, so a filtered view can be shared.
-- The Search page uses one chip per result type (§10.1).
+- The Search page adds a Record Type group before those three (§10.1).
 
 ### §8.10 Filter Chips
 
@@ -291,15 +291,16 @@ Supplementary information inside long-form content.
 | Collapsible variant | Right-aligned chevron that turns 180° when open. The body expands over `--duration-base` |
 | Print | No background; left border `3px solid var(--border-strong)` |
 
-### §8.17 Infinite Scroll
+### §8.17 Paged Lists
 
-Used on the Evidence, Essays, Responses, Historiography, Challenges, Blog, News, Resources and Wikipedia lists.
+Used on every public list: Evidence, Essays, Responses, Historiography, Challenges, Blog, News, Resources, Sites, Places, Map Labels, Manuscripts and Wikipedia.
 
-- The next batch loads when the reader is within `300px` of the list end.
+- A page shows 25 rows. A centered "Next 25" link below them opens the next page. The last page has no link.
+- The page number is in the address as `?page=`. Back returns to the earlier page.
+- Ordinal numbers continue from page to page.
 - A single centered spinner shows while loading.
-- When the list ends: "All N items loaded" (the noun fits the list) in `--text-small`, `--text-muted`, centered.
-- No numbered pagination on the public site.
-- The Evidence, News and Blog lists keep loaded items and scroll position in `sessionStorage`. Back navigation restores them.
+- A sentence search or filter covers the whole list and returns to the first page.
+- Print gives the whole list.
 
 ### §8.18 Toasts / Notifications
 

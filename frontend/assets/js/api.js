@@ -230,12 +230,14 @@ export async function getMmddRecord(slug) {
  * @param {string} query
  * @param {string|null} type - One result type, or null for all.
  * @param {"fuzzy"|"exact"} mode - Only "fuzzy" forgives typos.
+ * @param {Object<string, string>} [filters] - Evidence filters; any one keeps evidence only.
  * @returns {Promise<ApiResult>}
  */
-export async function search(query, type, mode) {
+export async function search(query, type, mode, filters = {}) {
   if (!query) return { data: [], error: null };
   let url = `/search?q=${encodeURIComponent(query)}&mode=${encodeURIComponent(mode)}`;
   if (type) url += `&type=${encodeURIComponent(type)}`;
+  for (const [key, value] of Object.entries(filters)) url += `&${key}=${encodeURIComponent(value)}`;
   return request(url);
 }
 

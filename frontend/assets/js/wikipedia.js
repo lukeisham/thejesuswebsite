@@ -1,6 +1,6 @@
 /**
  * Wikipedia ranked list page: fetch ranked Wikipedia articles, render each
- * with rank number and external link + Feather icon, with infinite scroll.
+ * with rank number and external link + Feather icon, one page at a time.
  * One page-level "Last updated" line shows the newest scoring import.
  *
  * Also renders the Wikipedia quality grid per article: a signal grid
@@ -14,22 +14,12 @@
 
 import { getWikipediaArticles } from './api.js';
 import { html, raw, safeJoin } from './utils/templates.js';
-import { showToast } from './utils/toasts.js';
 import { delegate } from './utils/dom.js';
 import { safeHref } from './utils/safe-url.js';
-import { loadWholeListOnPrint } from './utils/print-whole-list.js';
+import { createPagedList } from './utils/paged-list.js';
 import { SIGNAL_DICTIONARY, fulfilmentRatio, buildStatement } from './utils/wikipedia-signals.js';
 
-const SENTINEL_ID = 'scroll-sentinel';
 const LIST_ID = 'wikipedia-list';
-const LOADING_ID = 'loading-state';
-const EMPTY_ID = 'empty-state';
-const ERROR_ID = 'error-state';
-const END_ID = 'end-of-list';
-const RETRY_ID = 'retry-load';
-
-const PAGE_SIZE = 20;
-const SCROLL_THRESHOLD = 300;
 
 const COPY_SUCCESS_MS = 1500;
 
@@ -46,18 +36,7 @@ const SCORE_YELLOW_MIN = 25;
 
 const SOURCE_LINE = 'Source: thejesuswebsite.org/debate/wikipedia';
 
-let currentPage = 1;
-let hasMore = true;
-let isLoading = false;
-// Bumped on every restart (retry). A page request begun under an older value is dropped.
-let listGeneration = 0;
-// The page request in flight; a print waits on it rather than skipping the load.
-let pendingPage = null;
-// The list generation when the print began. A restart after that fails the print.
-let printGeneration = null;
 let latestScoredMs = null;
-let observer = null;
-let retryTeardown = null;
 let copyTeardown = null;
 let tooltipTeardowns = null;
 let gridKeyboardTeardown = null;
@@ -66,26 +45,9 @@ let $tooltip = null;
 // ─── DOM refs (cached — JS-6) ───────────────────────────────────────────────
 
 const $list     = document.getElementById(LIST_ID);
-const $sentinel = document.getElementById(SENTINEL_ID);
-const $loading  = document.getElementById(LOADING_ID);
-const $empty    = document.getElementById(EMPTY_ID);
-const $error    = document.getElementById(ERROR_ID);
-const $end      = document.getElementById(END_ID);
-const $retry    = document.getElementById(RETRY_ID);
 const $revisedLine = document.getElementById('wikipedia-revised-line');
 
-// ─── State management ────────────────────────────────────────────────────────
-
-function showState(name) {
-  [$loading, $empty, $error, $end].forEach((el) => el && (el.hidden = true));
-  const target = { loading: $loading, empty: $empty, error: $error, end: $end }[name];
-  if (target) target.hidden = false;
-  if ($sentinel) $sentinel.hidden = name !== 'none';
-}
-
-function hideAllStates() {
-  [$loading, $empty, $error, $end].forEach((el) => el && (el.hidden = true));
-}
+// ─── Last-updated line ───────────────────────────────────────────────────────
 
 /**
  * Shows when scores were most recently (re-)imported, as one page-level line.
@@ -113,88 +75,6 @@ function updateRevisedLine(items) {
   const dateStr = new Date(latestScoredMs).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
   $revisedLine.textContent = `Scores last updated: ${dateStr}`;
   $revisedLine.hidden = false;
-}
-
-// ─── Data fetching ───────────────────────────────────────────────────────────
-
-function showEnd(total) {
-  hasMore = false;
-  $sentinel && ($sentinel.hidden = true);
-  showState('end');
-  if ($end) $end.textContent = `All ${total} article${total !== 1 ? 's' : ''} loaded`;
-}
-
-// The page and limit parameters make the API answer with one page inside
-// { items, total, totalPages } instead of the flat list (paginate() in
-// api/models/model-helpers.js). Rank order across pages is the server's.
-/**
- * Loads the next page, or waits for the page already loading.
- *
- * @returns {Promise<boolean>} true when the page loaded or there is nothing
- *   more to load; false when the request failed.
- */
-async function loadPage() {
-  if (pendingPage) return pendingPage;
-  if (!hasMore) return true;
-  const request = fetchNextPage();
-  pendingPage = request;
-  try {
-    return await request;
-  } finally {
-    if (pendingPage === request) pendingPage = null;
-  }
-}
-
-async function fetchNextPage() {
-  const generation = listGeneration;
-  isLoading = true;
-  showState('loading');
-
-  const { data, error } = await getWikipediaArticles({ page: currentPage, limit: PAGE_SIZE });
-
-  // A retry began while this page loaded. The rows belong to the old view.
-  if (generation !== listGeneration) return false;
-  isLoading = false;
-
-  if (error) {
-    showState('error');
-    showToast('Failed to load Wikipedia articles', 'error');
-    return false;
-  }
-
-  const { items, total, totalPages } = data;
-
-  updateRevisedLine(items);
-
-  if (total === 0) {
-    // Ends paging. Without it a print that waits for every page would ask again forever.
-    hasMore = false;
-    showState('empty');
-    return true;
-  }
-
-  renderArticles(items);
-
-  if (currentPage >= totalPages) {
-    showEnd(total);
-  } else {
-    currentPage++;
-    hideAllStates();
-    $sentinel && ($sentinel.hidden = false);
-    if (observer && $sentinel) observer.observe($sentinel);
-  }
-  return true;
-}
-
-/**
- * Loads the next page for the print sheet. Fails when the view changed since
- * the print began, so footer.js prints nothing rather than a mix of views.
- *
- * @returns {Promise<boolean>}
- */
-async function loadNextPageForPrint() {
-  if (printGeneration !== listGeneration) return false;
-  return (await loadPage()) && printGeneration === listGeneration;
 }
 
 // ─── Quality grid: signal -> cell classification ───────────────────────────
@@ -320,13 +200,12 @@ function buildGridWidget(item, articleId) {
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
 
-function renderArticles(items) {
+function renderArticles(items, offset) {
   if (!$list) return;
-
-  const existingCount = $list.querySelectorAll('.wikipedia-rank-card').length;
+  $list.replaceChildren();
 
   items.forEach((item, index) => {
-    const rank = existingCount + index + 1;
+    const rank = offset + index + 1;
 
     const title = item.wikipedia_article_title || 'Untitled';
     const url = safeHref(item.wikipedia_article_url) || '#';
@@ -520,62 +399,20 @@ function bindCopyButton() {
   });
 }
 
-// ─── Infinite scroll ─────────────────────────────────────────────────────────
-
-function initInfiniteScroll() {
-  if (!$sentinel) return;
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && hasMore && !isLoading) {
-          loadPage();
-        }
-      });
-    },
-    { rootMargin: `${SCROLL_THRESHOLD}px` }
-  );
-
-  observer.observe($sentinel);
-}
-
-// ─── Event wiring ────────────────────────────────────────────────────────────
-
-function bindRetry() {
-  if (!$retry) return;
-  if (retryTeardown) retryTeardown();
-  retryTeardown = delegate(document.body, `#${RETRY_ID}`, 'click', () => {
-    listGeneration++;
-    pendingPage = null;
-    isLoading = false;
-    currentPage = 1;
-    hasMore = true;
-    latestScoredMs = null;
-    if ($list) $list.innerHTML = '';
-    hideAllStates();
-    $sentinel && ($sentinel.hidden = false);
-    loadPage();
-  });
-}
-
 // ─── Initialisation ──────────────────────────────────────────────────────────
 
-function bindPrint() {
-  // Registered before the helper's listener, so the view is recorded before its loop starts.
-  document.addEventListener('print:prepare', () => {
-    printGeneration = listGeneration;
-  });
-  loadWholeListOnPrint({ hasMore: () => hasMore, loadPage: loadNextPageForPrint });
-}
-
 function init() {
-  bindRetry();
-  bindPrint();
   bindTooltips();
   bindGridKeyboard();
   bindCopyButton();
-  initInfiniteScroll();
-  loadPage();
+  createPagedList({
+    fetchRows: getWikipediaArticles,
+    draw(items, offset) {
+      updateRevisedLine(items);
+      renderArticles(items, offset);
+    },
+    failMessage: 'Failed to load Wikipedia articles',
+  }).show();
 }
 
 if (document.readyState === 'loading') {

@@ -1,8 +1,8 @@
 /**
  * The Sites page: every published site record with its location and official
  * numbers, narrowed in the browser by the sentence filter.
- * `resources/sites.html` loads this module instead of `resources.js`. The
- * whole list renders at once, so printing needs no further requests.
+ * `resources/sites.html` loads this module instead of `resources.js`. getSites
+ * returns every site, and the page shows one slice of the filtered rows.
  *
  * @module sites
  */
@@ -11,7 +11,7 @@ import { getSites } from "./api.js";
 import { html, raw, safeJoin } from "./utils/templates.js";
 import { safeHref } from "./utils/safe-url.js";
 import { registryHref } from "./utils/rich-text.js";
-import { showToast } from "./utils/toasts.js";
+import { createPagedList, sliceRows } from "./utils/paged-list.js";
 
 // The stored values are the ones api/models/site.model.js accepts.
 export const SITE_PERIOD_LABELS = {
@@ -129,41 +129,41 @@ function init() {
     console.warn("sites.js: required page elements are missing");
     return;
   }
-  let sites = [];
+  let sites = null;
 
-  const show = (id) => {
-    for (const state of ["loading-state", "empty-state", "error-state"]) byId(state).hidden = state !== id;
-  };
-
-  function render() {
-    const choice = Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value]));
-    const visible = filterSites(sites, choice);
-    $list.innerHTML = visible.map((site, index) => siteItemHTML(site, index + 1)).join("");
-    byId("sites-result-count").textContent = `${visible.length} site${visible.length === 1 ? "" : "s"}`;
-    byId("sites-result-count").hidden = false;
-    byId("empty-state").querySelector(".empty-state__message").textContent = sites.length
-      ? "No sites match this search."
-      : "No sites yet.";
-    show(visible.length ? "" : "empty-state");
-  }
-
-  async function load() {
-    show("loading-state");
-    const { data, error } = await getSites();
-    if (error || !Array.isArray(data)) {
-      console.warn("sites.js: GET /sites failed", error);
-      show("error-state");
-      showToast("Failed to load sites", "error");
-      return;
+  async function fetchRows(request) {
+    if (!sites) {
+      const { data, error } = await getSites();
+      if (error || !Array.isArray(data)) {
+        console.warn("sites.js: GET /sites failed", error);
+        return { data: null, error: error || "Unexpected response" };
+      }
+      sites = data;
     }
-    sites = data;
-    render();
+    const choice = Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value]));
+    return sliceRows(filterSites(sites, choice), request);
   }
+
+  const pagedList = createPagedList({
+    fetchRows,
+    draw(items, offset, total) {
+      $list.innerHTML = items.map((site, index) => siteItemHTML(site, offset + index + 1)).join("");
+      byId("sites-result-count").textContent = `${total} site${total === 1 ? "" : "s"}`;
+      byId("sites-result-count").hidden = sites === null;
+      if (sites) {
+        byId("empty-state").querySelector(".empty-state__message").textContent = sites.length
+          ? "No sites match this search."
+          : "No sites yet.";
+      }
+    },
+    failMessage: "Failed to load sites",
+  });
 
   $form.addEventListener("submit", (event) => event.preventDefault());
-  $form.addEventListener("change", render);
-  byId("retry-load").addEventListener("click", load);
-  load();
+  $form.addEventListener("change", () => {
+    if (sites) pagedList.restart();
+  });
+  pagedList.show();
 }
 
 // site-detail.js imports the labels, so only the list page may start.

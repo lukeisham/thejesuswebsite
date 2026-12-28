@@ -35,6 +35,7 @@ Each named place has one trusted record, so that every map and list agrees about
 | `showToast` | `export` | Public DOM helpers |
 | `getMapLabels` | `export` | Public data access |
 | `numberSql`, `saveNumber` | `export` | Database access |
+| `createPagedList`, `sliceRows` | `export` | Site chrome scripts |
 
 ## 4. Cross-module behaviour
 

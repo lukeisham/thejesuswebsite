@@ -105,10 +105,11 @@ function filterToggleHolds(html) {
 }
 
 describe(`${GUIDE} row 4: filter panel`, () => {
-  const pages = () => loadersOf("evidence-list.js");
+  const CALLERS = ["evidence-list.js", "search.js"];
+  const pages = () => CALLERS.flatMap((script) => loadersOf(script));
 
   test("the page of each caller has a toggle and its panel", () => {
-    assert.ok(pages().length > 0 && source("evidence-list.js").includes("initFilterPanel()"), `Rule: ${GUIDE}, row 4.`);
+    assert.ok(pages().length > 0 && CALLERS.every((script) => source(script).includes("initFilterPanel()")), `Rule: ${GUIDE}, row 4.`);
     for (const page of pages()) {
       assert.ok(filterToggleHolds(read(page)), `${page} has no filter toggle with a panel. Rule: ${GUIDE}, row 4.`);
     }

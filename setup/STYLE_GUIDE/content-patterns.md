@@ -127,7 +127,7 @@ Two ranked list pages (`popular-challenges.html`, `academic-challenges.html`) sh
 |---|---|
 | Header | Page title, then a description in `--text-secondary` |
 | Filter bar | Category filter chips (§8.9) |
-| List | One column, at most `--measure-list` (800px), centered, infinite scroll (§8.17) |
+| List | One column, at most `--measure-list` (800px), centered, paged (§8.17) |
 
 Each row has:
 
@@ -205,7 +205,7 @@ A single ranked list page (`debate/wikipedia.html`) of Wikipedia articles about 
 | Page header | `h2` "Wikipedia Rankings", then one line "Scores last updated: <date>" (`.wikipedia-revised-line`, `--text-xs`, italic, `--text-muted`). The date is the newest `scored_at` across the articles, which is when the scoring data last changed on this site. It is not a Wikipedia revision date. The line is hidden when no article has a date. A paragraph follows |
 | Column header row | `RANK \| ARTICLE \| SIGNALS \| SCORE`, uppercase, `--text-2xs`, weight 500, `--text-muted`, `1px solid var(--border-strong)` underline. It shows from `768px` and is `aria-hidden`. It sits outside the `<ol>` and shares the row's columns |
 | Ranked list | `<ol>` at most `--measure-list-wide` (1100px), centered. Each row is a five-column grid with `--space-lg` gaps and a `1px solid var(--border)` rule below |
-| Infinite scroll | Standard (§8.17) |
+| Paging | Standard (§8.17) |
 | Filter bar | None: all articles are alike |
 
 Each row holds:
@@ -281,7 +281,7 @@ Curated lists, one page per category (parables, people, sites and others). Manus
 | Category pages | Category title and a short description. There is no chip row. The landing page navigates between categories |
 | Sections | A list can hold subheadings that group items. Each subheading is an `h3` (`--text-h3`, weight 600) above its own numbered list. Numbering restarts at 1 under each subheading. Items before the first subheading form an unlabelled section. Sections are `--space-2xl` apart |
 | List | Ordered list, at most `--measure-list` (800px), centered |
-| Infinite scroll | Standard (§8.17). Later batches continue the numbering |
+| Paging | Standard (§8.17) |
 
 Each list item:
 
@@ -308,7 +308,7 @@ Each list item:
 | Description | The third line, when present |
 | Webpage links | Labelled external links in a row, `target="_blank"` with `rel="noopener noreferrer"`, `http:`/`https:` only |
 | Whole entry | Clicking anywhere on the entry opens its primary (first) webpage in a new tab, except when selecting text or clicking a different labelled webpage link, which opens that link. An entry with no webpage is not clickable. The primary webpage is also a real keyboard-focusable link |
-| Anchor | Arriving at `#manuscript-<id>` loads further batches until that entry exists, even at the very bottom of the list, then scrolls it into view with a `:target` highlight and `scroll-margin-top` so the header does not hide it. An unknown, draft or deleted anchor stops after the last batch and shows a plain not-found notice above the list |
+| Anchor | Arriving at `#manuscript-<id>` opens the page that holds that entry, then scrolls it into view with a `:target` highlight and `scroll-margin-top` so the header does not hide it. An unknown, draft or deleted anchor stops after the last batch and shows a plain not-found notice above the list |
 
 ### §9.16 About Page
 

@@ -41,6 +41,12 @@ const SEARCHABLE = {
     plainColumn: "essay_content_plain",
     thumbnailColumn: "essay_thumbnail",
   },
+  sites: {
+    fts: "archaeological_sites_fts",
+    table: "archaeological_sites",
+    titleColumn: "title",
+    thumbnailColumn: "image",
+  },
   witnesses: {
     fts: "witnesses_fts",
     table: "witnesses",
@@ -83,6 +89,10 @@ const SEARCHABLE = {
     extraWhere: "source.list_key IN ('ot-verses', 'ot-predictions') AND source.in_holding_pen = 0 AND source.item_type = 'item'",
   },
 };
+
+// Columns that only evidence has, so a search with one of them returns evidence.
+// Each is a column name in SQL (SQL-4). frontend/assets/js/search.js sends them.
+const EVIDENCE_FILTERS = ["gospel_category", "map_location", "timeline_era"];
 
 /**
  * Build a safe FTS5 MATCH expression from raw user input.
@@ -178,7 +188,7 @@ function fuzzyGroups(tokens, terms) {
  * Search one entity type. Returns published rows with a highlighted snippet.
  * With `fuzzy`, rows that match as typed stay first and near misses follow.
  */
-function searchOne(type, rawQuery, limit = 25, fuzzy = false) {
+function searchOne(type, rawQuery, limit = 25, fuzzy = false, filters = {}) {
   if (!Object.hasOwn(SEARCHABLE, type)) return [];
   const config = SEARCHABLE[type];
 
@@ -187,6 +197,9 @@ function searchOne(type, rawQuery, limit = 25, fuzzy = false) {
 
   const slugColumn = config.slugColumn || "slug";
   const extraWhere = config.extraWhere ? `AND ${config.extraWhere}` : "";
+  const filterKeys = type === "evidence" ? EVIDENCE_FILTERS.filter((key) => filters[key]) : [];
+  const filterWhere = filterKeys.map((key) => `AND source.${key} = ?`).join(" ");
+  const filterValues = filterKeys.map((key) => filters[key]);
   const thumbnailSelect = config.thumbnailColumn
     ? `COALESCE(p.thumb_path, ${
         config.thumbnailFallbackColumn
@@ -208,18 +221,20 @@ function searchOne(type, rawQuery, limit = 25, fuzzy = false) {
         WHERE ${config.fts} MATCH ?
           AND source.published_draft = 1
           ${extraWhere}
+          ${filterWhere}
         ORDER BY rank
         LIMIT ?
     `;
 
   const stmt = db.prepare(sql);
-  let results = stmt.all(match, limit);
+  const run = (expression) => stmt.all(expression, ...filterValues, limit);
+  let results = run(match);
   let alternatives = ftsTokens;
 
   if (fuzzy) {
     alternatives = fuzzyGroups(tokens, indexTerms(config.fts));
     const found = new Set(results.map((row) => row.id));
-    const near = stmt.all(alternatives.join(" AND "), limit).filter((row) => !found.has(row.id));
+    const near = run(alternatives.join(" AND ")).filter((row) => !found.has(row.id));
     results = results.concat(near).slice(0, limit);
   }
 
@@ -227,7 +242,7 @@ function searchOne(type, rawQuery, limit = 25, fuzzy = false) {
   // re-run with OR so near-miss queries surface partial matches instead of
   // "no results". Quoted phrase tokens stay intact — exact phrases stay exact.
   if (results.length === 0 && alternatives.length >= 2) {
-    results = stmt.all(alternatives.join(" OR "), limit);
+    results = run(alternatives.join(" OR "));
   }
 
   return results;
@@ -235,13 +250,17 @@ function searchOne(type, rawQuery, limit = 25, fuzzy = false) {
 
 /**
  * Search every entity type and merge the results. When `type` is supplied and
- * valid, only that entity is searched.
+ * valid, only that entity is searched. An evidence filter leaves evidence only.
  */
-function search(rawQuery, type = null, limit = 25, fuzzy = false) {
+function search(rawQuery, type = null, limit = 25, fuzzy = false, filters = {}) {
+  if (EVIDENCE_FILTERS.some((key) => filters[key])) {
+    if (type && type !== "evidence") return [];
+    return searchOne("evidence", rawQuery, limit, fuzzy, filters);
+  }
   if (type) return searchOne(type, rawQuery, limit, fuzzy);
   return Object.keys(SEARCHABLE).flatMap((entity) =>
     searchOne(entity, rawQuery, limit, fuzzy),
   );
 }
 
-module.exports = { search, searchOne, SEARCHABLE };
+module.exports = { search, searchOne, SEARCHABLE, EVIDENCE_FILTERS };
