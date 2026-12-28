@@ -229,11 +229,10 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
 
 - `GET /api/collections` — List published content collections. With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`.
 
-Three more collections are hand-written pages, which this endpoint does not
+Two more collections are hand-written pages, which this endpoint does not
 list:
 
 - https://thejesuswebsite.org/collections/old-testament-prophecies.html
-- https://thejesuswebsite.org/collections/named-in-the-gospels.html
 - https://thejesuswebsite.org/collections/rembrandt.html
 
 ### Arbor Diagram

@@ -8,7 +8,7 @@ const { serialiseDocument } = require("../lib/rich-text-document");
 const COLUMNS = "page_key, heading, above, below, slides, updated_at";
 
 /** Each key is a file name in frontend/collections/ and is in the CHECK on collection_pages.page_key. */
-const PAGE_KEYS = ["old-testament-prophecies", "named-in-the-gospels", "rembrandt"];
+const PAGE_KEYS = ["old-testament-prophecies", "rembrandt"];
 
 function get(key) {
   return db.prepare(`SELECT ${COLUMNS} FROM collection_pages WHERE page_key = ?`).get(key);

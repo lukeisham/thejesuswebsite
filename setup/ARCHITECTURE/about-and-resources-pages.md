@@ -18,7 +18,6 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | :-- | :-- | :-- |
 | `frontend/assets/js/resources.js` | `export` | Resource records |
 | `frontend/assets/js/places.js` | `export` | Resource records |
-| `bookOf`, `isNamed` | `export` | Collections |
 
 ## 3. Uses
 

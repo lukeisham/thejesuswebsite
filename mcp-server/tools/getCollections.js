@@ -21,7 +21,7 @@ const SITE = 'https://thejesuswebsite.org';
 // name the same pages as the /collections/*.html entries of
 // api/scripts/generate-sitemap.js, and the descriptions follow the cards of
 // frontend/collections/index.html. The list_key of each records_api is the one
-// that frontend/assets/js/ot-prophecies.js and named-in-gospels.js request.
+// that frontend/assets/js/ot-prophecies.js requests.
 const HAND_WRITTEN = [
   {
     title: 'Old Testament prophecies fulfilled by Jesus',
@@ -29,13 +29,6 @@ const HAND_WRITTEN = [
     description: 'Old Testament verses that the New Testament quotes and applies to Jesus.',
     records_api: 'https://thejesuswebsite.org/api/resources?list_key=ot-predictions&page=1&limit=100',
     records_note: 'The page shows each item that is not a subheading. Read totalPages for more.',
-  },
-  {
-    title: 'Everyone named in the Gospels',
-    url: 'https://thejesuswebsite.org/collections/named-in-the-gospels.html',
-    description: 'The contemporaries of Jesus whom the four Gospels mention by name.',
-    records_api: 'https://thejesuswebsite.org/api/resources?list_key=people&page=1&limit=100',
-    records_note: 'This is the whole People list. The page shows only the contemporaries named in a Gospel. Read totalPages for more.',
   },
   {
     title: 'Rembrandt: paintings, etchings and drawings',

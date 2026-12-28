@@ -223,7 +223,7 @@ describe(`${GUIDE} row 16: the admin list of hand-written pages`, () => {
     const [first, ...rest] = collectionPages();
     assert.deepEqual(adminListGaps([...rest, first, "new.html"], read(ADMIN_LIST)), ["new.html"]);
     assert.deepEqual(adminListGaps(rest, read(ADMIN_LIST)), [first]);
-    const altered = read(ADMIN_LIST).replace("resources/people.html", "resources/nobody.html");
+    const altered = read(ADMIN_LIST).replace("resources/ot-predictions.html", "resources/nobody.html");
     assert.deepEqual(adminListGaps(collectionPages(), altered), ["admin/resources/nobody.html"]);
   });
 });

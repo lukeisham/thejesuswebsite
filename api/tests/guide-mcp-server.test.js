@@ -241,7 +241,7 @@ describe(`${GUIDE} row 9: the registry listing`, () => {
 const { SECTION_PAGES } = require("../scripts/generate-sitemap");
 
 const COLLECTIONS_TOOL = "mcp-server/tools/getCollections.js";
-const LIST_SCRIPTS = ["frontend/assets/js/ot-prophecies.js", "frontend/assets/js/named-in-gospels.js"];
+const LIST_SCRIPTS = ["frontend/assets/js/ot-prophecies.js"];
 
 // The sitemap script is the list to match, not the folder: generated pages of
 // admin collections land in frontend/collections/ too.
@@ -266,6 +266,6 @@ describe(`${GUIDE} row 10: the hand-written collections`, () => {
   test("a tool that omits a page, or renames a list key, is reported", () => {
     const source = read(COLLECTIONS_TOOL);
     assert.notDeepEqual(toolCollections(source.replace("/collections/rembrandt.html", "/collections/dürer.html")), sitemapCollections());
-    assert.notDeepEqual(toolListKeys(source.replace("list_key=people", "list_key=persons")), scriptListKeys());
+    assert.notDeepEqual(toolListKeys(source.replace("list_key=ot-predictions", "list_key=prophets")), scriptListKeys());
   });
 });

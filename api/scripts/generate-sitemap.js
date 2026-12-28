@@ -190,12 +190,6 @@ const SECTION_PAGES = [
     changefreq: "monthly",
     lists: ["evidence"],
   },
-  {
-    loc: "/collections/named-in-the-gospels.html",
-    priority: "0.7",
-    changefreq: "monthly",
-    lists: ["evidence"],
-  },
   { loc: "/collections/rembrandt.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/about.html", priority: "0.6", changefreq: "monthly" },
 ];

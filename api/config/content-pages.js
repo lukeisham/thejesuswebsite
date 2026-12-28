@@ -268,7 +268,7 @@ const CONTENT_PAGES = {
   },
   collections: {
     type: "collections",
-    reservedSlugs: [...RESERVED_SLUGS, "old-testament-prophecies", "named-in-the-gospels", "rembrandt"],
+    reservedSlugs: [...RESERVED_SLUGS, "old-testament-prophecies", "rembrandt"],
     templatePath: path.join(FRONTEND_DIR, "collections", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "collections"),
     urlPattern: "/collections/",

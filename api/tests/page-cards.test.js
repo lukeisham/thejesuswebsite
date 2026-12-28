@@ -29,7 +29,7 @@ const requireAuth = require("../middleware/auth");
 const pageCards = require("../routes/page-cards");
 const { createTestServer, closeTestServer } = require("./helpers/test-server");
 
-const PEOPLE = "/collections/named-in-the-gospels.html";
+const PROPHECIES = "/collections/old-testament-prophecies.html";
 const written = (name) => Object.entries(files).find(([file]) => file.endsWith(name))?.[1];
 
 describe("page cards", () => {
@@ -67,21 +67,21 @@ describe("page cards", () => {
     assert.deepEqual(pages.map((page) => page.key), ["resources", "debate", "collections"]);
     assert.ok(pages.every((page) => page.cards.length > 0));
     assert.equal((await cardAt("/resources/sermons-and-sayings.html")).title, "Sermons & Sayings");
-    assert.match((await cardAt(PEOPLE)).description, /^The \{count\} contemporaries/);
+    assert.match((await cardAt(PROPHECIES)).description, /^\{count\} Old Testament/);
   });
 
   test("a save rewords one card, escapes it and keeps the live number", async () => {
-    const response = await put({ url: PEOPLE, title: "Names <here>", description: "All {count} people named." });
+    const response = await put({ url: PROPHECIES, title: "Verses <here>", description: "All {count} verses quoted." });
     assert.equal(response.status, 200);
     const page = written("index.html");
-    assert.match(page, /<h3 class="card-title">Names &lt;here&gt;<\/h3>/);
-    assert.match(page, /All <span id="people-count"><\/span>people named\./);
+    assert.match(page, /<h3 class="card-title">Verses &lt;here&gt;<\/h3>/);
+    assert.match(page, /All <span id="prophecies-count"><\/span>verses quoted\./);
     assert.match(page, /Rembrandt: paintings, etchings and drawings/);
-    assert.deepEqual(await cardAt(PEOPLE), { url: PEOPLE, title: "Names <here>", description: "All {count} people named." });
+    assert.deepEqual(await cardAt(PROPHECIES), { url: PROPHECIES, title: "Verses <here>", description: "All {count} verses quoted." });
   });
 
   test("a blank title and an unknown card are refused", async () => {
-    assert.equal((await put({ url: PEOPLE, title: "  ", description: "x" })).status, 400);
+    assert.equal((await put({ url: PROPHECIES, title: "  ", description: "x" })).status, 400);
     assert.equal((await put({ url: "/nowhere", title: "x", description: "x" })).status, 404);
   });
 });

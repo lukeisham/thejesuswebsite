@@ -7,7 +7,7 @@
  */
 
 import { getCollections, getResources } from "./api.js";
-import { namedContemporaries, prophecies } from "./collection-items.js";
+import { prophecies } from "./collection-items.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { renderCard, safeJoin } from "./utils/templates.js";
 import { showToast } from "./utils/toasts.js";
@@ -55,5 +55,4 @@ async function showPublished() {
 }
 
 fillCount(requireNode("prophecies-count", "collections-index"), "ot-predictions", prophecies);
-fillCount(requireNode("people-count", "collections-index"), "people", namedContemporaries);
 showPublished();

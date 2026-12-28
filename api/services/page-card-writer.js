@@ -23,7 +23,6 @@ const CARD_PAGES = {
 const COUNT_TOKEN = "{count}";
 const COUNT_IDS = {
   "/collections/old-testament-prophecies.html": "prophecies-count",
-  "/collections/named-in-the-gospels.html": "people-count",
 };
 
 const CARD = /<a\b[^>]*\bclass="(?:[^"]*\s)?card(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/a>/g;

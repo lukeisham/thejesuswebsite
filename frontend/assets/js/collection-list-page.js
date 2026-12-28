@@ -1,7 +1,7 @@
 /**
  * Loads one resource list into a hand-written collection page and shows its
- * count, loading, empty and error states. ot-prophecies.js and named-in-gospels.js
- * call it; their pages in frontend/collections/ hold the ids below.
+ * count, loading, empty and error states. ot-prophecies.js calls it; its page in
+ * frontend/collections/ holds the ids below.
  *
  * @module collection-list-page
  */

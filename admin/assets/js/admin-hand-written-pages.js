@@ -16,11 +16,6 @@ export const HAND_WRITTEN_PAGES = [
     editor: '../resources/ot-predictions.html',
   },
   {
-    file: 'named-in-the-gospels.html',
-    title: 'Everyone named in the Gospels',
-    editor: '../resources/people.html',
-  },
-  {
     file: 'rembrandt.html',
     title: 'Rembrandt: paintings, etchings and drawings',
     editor: null,
