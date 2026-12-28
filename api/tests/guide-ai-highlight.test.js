@@ -46,11 +46,10 @@ test("row 3: the words have no border or box", () => {
   }
 });
 
-test("row 4: the About page lists each label", () => {
-  const about = read("frontend/about.html");
-  const labels = typeRows(PUBLIC, "AI_TYPES").map((row) => row[1].replace("&", "&amp;"));
-  assert.equal(labels.length, AI_USE_KEYS.length);
-  for (const label of labels) {
-    assert.ok(about.includes(`>${label}</span></dt>`), `${GUIDE} row 4: frontend/about.html has no term "${label}".`);
-  }
+test("row 4: the About page draws the line with known keys", () => {
+  const script = read("frontend/assets/js/about.js");
+  const declared = /SITE_AI_USES = "([^"]+)"/.exec(script)?.[1].split(",") ?? [];
+  assert.ok(declared.length > 0 && declared.every((key) => AI_USE_KEYS.includes(key)), `${GUIDE} row 4: about.js declares an unknown key or none.`);
+  assert.match(script, /renderAiLine\(declaration, \{ uses: SITE_AI_USES \}\)/, `${GUIDE} row 4: about.js does not draw the line.`);
+  assert.match(read("frontend/about.html"), /id="ai-declaration"/, `${GUIDE} row 4: about.html has no place for the line.`);
 });

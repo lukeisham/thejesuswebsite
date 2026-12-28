@@ -2,7 +2,7 @@
    AI Highlight
    The line of AI-use words above a record's date line, and the colour wash on
    the parts of the page. utils/ai-highlight.js builds the line and adds the
-   ai-wash classes; about.html writes the words by hand.
+   ai-wash classes.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -39,9 +39,11 @@
     margin-top: var(--space-xs);
 }
 
-/* The About page lists each word beside its definition. */
-.ai-key dd {
-    margin: 0 0 var(--space-sm);
+/* The About page indents its line, which sits between two paragraphs there
+   and has no date line under it. */
+.ai-key {
+    margin-bottom: var(--space-lg);
+    padding-inline-start: var(--space-xl);
 }
 
 /* -------------------------------------------------------------------------
