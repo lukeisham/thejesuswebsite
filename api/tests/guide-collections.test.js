@@ -101,7 +101,11 @@ function rowFourHolds(modelText) {
 }
 
 function rowTenHolds(modelText) {
-  return /AND r\.published_draft = 1/.test(modelText) && modelText.includes("linkedRecords(collection.id, true)");
+  return (
+    ["witnesses", "apologetics", "world_events"].every((table) => modelText.includes(`table: '${table}'`)) &&
+    /AND r\.published_draft = 1/.test(modelText) &&
+    modelText.includes("linkedRecords(collection.id, true)")
+  );
 }
 
 /** Row 6: the public list imports the shared helper and returns through it, so the bare call is capped. */

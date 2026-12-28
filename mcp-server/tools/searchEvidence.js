@@ -23,7 +23,7 @@ export const inputSchema = {
     },
     type: {
       type: 'string',
-      description: 'Optional entity type to narrow results (e.g. "evidence" or "witnesses").',
+      description: 'Optional entity type to narrow results (e.g. "evidence", "witnesses" or "world-events").',
       maxLength: 50,
     },
     limit: {

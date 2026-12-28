@@ -797,3 +797,21 @@ describe("sites and evidence filters", () => {
     assert.deepEqual(searchModel.search("bethsaida", "essays", 25, false, { map_location: "Galilee" }), []);
   });
 });
+
+describe("search: world events", () => {
+  beforeEach(() => db.exec("DELETE FROM world_events"));
+
+  const titles = (word) => searchModel.search(word, "world-events").map((hit) => hit.title);
+  const add = (slug, title, published) =>
+    db.prepare("INSERT INTO world_events (code, slug, title, published_draft) VALUES (?, ?, ?, ?)")
+      .run(slug, slug, title, published).lastInsertRowid;
+
+  test("finds a published event, not a draft, and follows an edited title", () => {
+    const id = add("shown", "Vesuvius erupts", 1);
+    add("draft", "Vesuvius draft", 0);
+    assert.deepEqual(titles("Vesuvius"), ["Vesuvius erupts"]);
+    db.prepare("UPDATE world_events SET title = ? WHERE id = ?").run("Pompeii buried", id);
+    assert.deepEqual(titles("Pompeii"), ["Pompeii buried"]);
+    assert.deepEqual(titles("Vesuvius"), []);
+  });
+});

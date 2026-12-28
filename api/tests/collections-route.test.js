@@ -308,3 +308,34 @@ describe("collection witness routes", () => {
     assert.equal((await call("DELETE", `${base}/${witnessId}`)).status, 204);
   });
 });
+
+describe("collection world event routes", () => {
+  const routes = [
+    ["GET", "/collections/1/world-events"],
+    ["POST", "/collections/1/world-events"],
+    ["POST", "/collections/1/world-events/reorder"],
+    ["DELETE", "/collections/1/world-events/1"],
+  ];
+
+  test("are closed without a session", async () => {
+    for (const [method, path] of routes) {
+      const result = await request(createApp(), { method, path });
+      assert.equal(result.status, 401, `${method} ${path}`);
+    }
+  });
+
+  test("add, list, reorder and remove with a session", async () => {
+    const collection = collectionModel.create({ slug: "collection-event-routes", title: "Event routes" });
+    const eventId = Number(testDb.prepare(
+      "INSERT INTO world_events (code, slug, title) VALUES ('WE-950', 'event-route-row', 'Routes')",
+    ).run().lastInsertRowid);
+    const base = `/collections/${collection.id}/world-events`;
+    const call = (method, path, body) =>
+      request(createApp(), { method, path, body, headers: { Cookie: authCookie() } });
+
+    assert.equal((await call("POST", base, { world_event_id: eventId })).status, 201);
+    assert.equal((await call("GET", base)).status, 200);
+    assert.equal((await call("POST", `${base}/reorder`, { items: [{ world_event_id: eventId, sort_order: 2 }] })).status, 200);
+    assert.equal((await call("DELETE", `${base}/${eventId}`)).status, 204);
+  });
+});

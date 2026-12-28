@@ -369,3 +369,26 @@ describe("manuscripts model: witnesses cite", () => {
     assert.equal(cited(), 1);
   });
 });
+
+describe("manuscripts model: world events as citing records", () => {
+  beforeEach(clearAll);
+
+  test("a published event raises the public count and a draft does not", () => {
+    const cited = seed({ common_name: "Cited", technical_name: "C1", published: true });
+    testDb.exec("DELETE FROM world_events");
+    const insert = testDb.prepare(
+      "INSERT INTO world_events (code, slug, title, published_draft) VALUES (?, ?, ?, ?)",
+    );
+    const link = testDb.prepare(
+      "INSERT INTO world_event_identifiers (world_event_id, identifier_id) VALUES (?, ?)",
+    );
+    const cite = (code, slug, published) => link.run(insert.run(code, slug, slug, published).lastInsertRowid, cited.id);
+    const count = (minCitations) => manuscriptsModel.getPublishedManuscripts({ minCitations }).total;
+
+    cite("WE-901", "draft", 0);
+    assert.equal(count(1), 0);
+    cite("WE-902", "shown", 1);
+    assert.equal(count(1), 1);
+    assert.equal(count(2), 0);
+  });
+});

@@ -304,3 +304,23 @@ describe("collection: witnesses", () => {
     assert.equal(collectionModel.removeRecord("witnesses", collection.id, ids[1]), true);
   });
 });
+
+describe("collection: world events", () => {
+  beforeEach(clearAll);
+
+  test("keep their saved order, and the public read leaves out drafts", () => {
+    const collection = collectionModel.create({ slug: "e", title: "E" });
+    collectionModel.update(collection.id, { published_draft: 1 });
+    const insert = testDb.prepare(
+      "INSERT INTO world_events (code, slug, title, published_draft) VALUES (?, ?, ?, ?)",
+    );
+    const ids = [["WE-001", "a", "A", 1], ["WE-002", "b", "B", 1], ["WE-003", "c", "C", 0]].map((row) =>
+      Number(insert.run(...row).lastInsertRowid),
+    );
+    ids.forEach((id, i) => collectionModel.addRecord("world-events", collection.id, id, i));
+    collectionModel.reorderRecords("world-events", collection.id, [{ world_event_id: ids[0], sort_order: 5 }]);
+    assert.deepEqual(collectionModel.getById(collection.id).world_events.map((e) => e.title), ["B", "C", "A"]);
+    assert.deepEqual(collectionModel.getBySlug("e").world_events.map((e) => e.title), ["B", "A"]);
+    assert.equal(collectionModel.removeRecord("world-events", collection.id, ids[1]), true);
+  });
+});

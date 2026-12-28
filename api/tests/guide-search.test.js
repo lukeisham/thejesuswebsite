@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/search.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/search.md ("Cross-module behaviour", rows 1 to 5).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -79,6 +79,22 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 3: a class that no stylesheet defines is reported", () => {
     assert.deepEqual(undefinedClasses(["filter-chip", "filter-chi"], styles()), ["filter-chi"]);
+  });
+});
+
+// Row 4: each record type has its index and its filter chip.
+const RECORD_TYPES = ["witnesses", "apologetics", "world-events"];
+const unsearchable = (model, html) =>
+  RECORD_TYPES.filter((type) => !new RegExp(`^\\s+"?${type}"?: \\{`, "m").test(model) || !html.includes(`data-type="${type}"`));
+
+describe(`${GUIDE} row 4: the record types`, () => {
+  const sources = () => [read(MODEL), read("frontend/evidence/search.html")];
+  test("each is indexed and has a filter chip", () => {
+    assert.deepEqual(unsearchable(...sources()), [], `Rule: ${GUIDE}, row 4.`);
+  });
+  test("a missing chip is reported", () => {
+    const [model, html] = sources();
+    assert.deepEqual(unsearchable(model, html.replace('data-type="world-events"', "")), ["world-events"]);
   });
 });
 

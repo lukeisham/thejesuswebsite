@@ -35,7 +35,7 @@ Finds published content of every type from one query, so that visitors and AI ag
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-search.test.js` covers rows 1 to 3 and 5 by text scan. Row 4 is covered by `api/tests/guide-public-text-helpers.test.js`, and row 6 by `api/tests/search.model.test.js`.
+Guide test: `api/tests/guide-search.test.js` covers rows 1 to 3 and 5 by text scan, and in row 4 the index and filter chip of each record type. The snippets of row 4 are covered by `api/tests/guide-public-text-helpers.test.js`, and row 6 by `api/tests/search.model.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |

@@ -105,3 +105,54 @@ test("an ISBN typed in the field keeps one record to a book", async () => {
   assert.equal((await send("/apologetics", book("copy", field("978-3-16-148410-0")))).status, 409);
   assert.equal((await send("/apologetics", book("bad", field("978-3-16-148410-1")))).status, 400);
 });
+
+describe("world events", () => {
+  test("each signed-in route is closed without a session and open with one", async () => {
+    const { body: made } = await send("/world-events", book("gated", { published_draft: 0 }));
+    // A PUT that sends published_draft is refused, so it sends a title alone.
+    const bodies = { POST: book("other"), PUT: { title: "Renamed" } };
+    const call = async (method, path, headers) =>
+      (await fetch(base + path, {
+        method,
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify(bodies[method]),
+      })).status;
+    const routes = [
+      ["GET", "/world-events/admin", 200],
+      ["GET", `/world-events/admin/${made.id}`, 200],
+      ["POST", "/world-events", 201],
+      ["PUT", `/world-events/${made.id}`, 200],
+      ["DELETE", `/world-events/${made.id}`, 204],
+    ];
+    for (const [method, path, open] of routes) {
+      assert.equal(await call(method, path, {}), 401, `${method} ${path}`);
+      assert.equal(await call(method, path, { cookie }), open, `${method} ${path}`);
+    }
+  });
+
+  test("a bad year is refused by name", async () => {
+    const reply = await send("/world-events", book("crossed", { date_from: 70, date_to: -4 }));
+    assert.equal(reply.status, 400);
+    assert.equal(reply.body.error.context.field, "date_to");
+  });
+
+  test("a code is not used again after a delete", async () => {
+    const model = require("../models/world-event.model");
+    const first = model.create(book("first"));
+    model.remove(first.id);
+    assert.equal(model.create(book("second")).code, "WE-002");
+  });
+
+  test("the list is oldest first, with undated events last", async () => {
+    await send("/world-events", book("undated"));
+    await send("/world-events", book("late", { date_from: 70 }));
+    await send("/world-events", book("early", { date_from: -4 }));
+    const rows = require("../models/resource.model").getByListKey("world-events");
+    assert.deepEqual(rows.map((row) => row.resource_url.split("/").pop()), ["early", "late", "undated"]);
+  });
+});
+
+test("a hand row is refused on the World Events list", () => {
+  const resources = require("../models/resource.model");
+  assert.throws(() => resources.create({ list_key: "world-events", resource_title: "Hand row" }));
+});

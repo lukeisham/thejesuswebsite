@@ -299,6 +299,10 @@ Each list item:
 
 **Witness page** (`/resources/witnesses/<slug>`). A column at most `--measure-reading-wide` wide: code, title, picture with its credit, the facts that are filled, body, footnotes, then "Bibliography". It prints as an article, like a blog post (§9.10).
 
+**World event entry variant** (`/resources/world-events.html`). The item shape and order of the witness variant above. The title links to the world event page, and the description is the date and location joined by ` · `.
+
+**World event page** (`/resources/world-events/<slug>`). The witness page above, with the location among its facts.
+
 **Manuscript entry variant** (`/resources/manuscripts.html`, rendered by `frontend/assets/js/manuscripts.js` from `GET /manuscripts`, never by the generic list renderer). Entries are chronological, oldest to newest, with undated manuscripts last; there are no subheadings and no manual order. Each entry has three text lines: the name, then the technical name with the date and location, then the description. Each entry is an `li` with `id="manuscript-<id>"` in the item shape above (`.resource-item`, number column, `--measure-list`, `1px solid var(--border)` separator), and ordinal numbering continues across batches.
 
 | Part | Rule |
