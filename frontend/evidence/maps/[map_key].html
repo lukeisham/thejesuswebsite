@@ -34,6 +34,7 @@
         <link rel="stylesheet" href="/assets/css/pages/maps/maps-canvas.css" />
         <link rel="stylesheet" href="/assets/css/pages/maps/maps-responsive.css" />
         <link rel="stylesheet" href="/assets/css/pages/maps-pins.css" />
+        <link rel="stylesheet" href="/assets/css/pages/maps/maps-fullscreen.css" />
 
         <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high" />
     </head>
@@ -129,6 +130,14 @@
                     <button class="btn btn--secondary" id="zoom-in" data-zoom-step aria-label="Zoom in">
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <use href="/assets/images/feather-sprite.svg#icon-zoom-in"></use>
+                        </svg>
+                    </button>
+                    <button class="btn btn--secondary map-fullscreen-toggle" id="map-fullscreen-toggle" aria-label="Full screen" aria-pressed="false" title="Full screen">
+                        <svg class="map-fullscreen__enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        <svg class="map-fullscreen__exit" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
                         </svg>
                     </button>
                 </div>

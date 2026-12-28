@@ -8,6 +8,8 @@
  * moves with the pins. A press on a pin can become a drag; a press under
  * the threshold stays a click, and a keyboard-focused pin is panned into
  * view by the controller. Uses event delegation on the pins layer (JS-6).
+ * maps-fullscreen.js owns the full-screen button; this module gives it the
+ * closer zoom limit and the whole-map view.
  *
  * @module maps/maps-interactions
  */
@@ -17,6 +19,7 @@ import { showToast } from "../utils/toasts.js";
 import { isMousePointer } from "../timeline/timeline-input-guards.js";
 import { eventPoint, placeTooltip } from "./maps-tooltip-position.js";
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
+import { setupFullscreen } from "./maps-fullscreen.js";
 
 // ─── DOM references ────────────────────────────────────────────────────────────
 
@@ -44,6 +47,8 @@ let zoomResetBtn = null;
 
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3.0;
+// A whole map fitted to a window draws its small place names smaller.
+const FULLSCREEN_ZOOM_MAX = 6.0;
 const ZOOM_FACTOR = 1.25;
 
 /** The mounted gesture controller, or null before setup. */
@@ -51,6 +56,9 @@ let controller = null;
 
 /** The scale the page opens at; Back to start returns to it. */
 let openingZoom = 1.0;
+
+/** While true the home view is the whole map, whatever the opening zoom. */
+let isFullscreen = false;
 
 /**
  * Read the current zoom level. Used by maps-render.js to scale cluster
@@ -78,14 +86,18 @@ function getContentBox() {
 /**
  * The home view: the middle of the picture in the middle of the viewport,
  * at the opening zoom. A page with no `data-map-zoom` opens at scale 1,
- * the whole picture.
+ * the whole picture. In full screen the picture is narrower or shorter than
+ * the viewport (maps-fullscreen.css), so its own size is measured.
  */
 function getHomeView() {
-  if (!viewportEl) return { x: 0, y: 0, scale: openingZoom };
+  const scale = isFullscreen ? 1 : openingZoom;
+  if (!viewportEl) return { x: 0, y: 0, scale };
+  const width = worldEl?.offsetWidth || viewportEl.clientWidth;
+  const height = worldEl?.offsetHeight || viewportEl.clientHeight;
   return {
-    x: (viewportEl.clientWidth * (1 - openingZoom)) / 2,
-    y: (viewportEl.clientHeight * (1 - openingZoom)) / 2,
-    scale: openingZoom,
+    x: (viewportEl.clientWidth - width * scale) / 2,
+    y: (viewportEl.clientHeight - height * scale) / 2,
+    scale,
   };
 }
 
@@ -240,20 +252,46 @@ export function setupInteractions(container) {
     if (!controlsEl) {
       console.warn("maps-interactions: no #diagram-controls in the footer");
     }
+    // The controller reads this object at every zoom, so full screen raises
+    // the limit by changing it.
+    const limits = { minScale: ZOOM_MIN, maxScale: ZOOM_MAX };
     controller = mountPanZoom({
       viewport: viewportEl,
       world: worldEl,
       controls: controlsEl,
       getContentBox,
       getHomeView,
-      limits: { minScale: ZOOM_MIN, maxScale: ZOOM_MAX },
+      limits,
       onGestureStart: hideTooltip,
+      onChange: ({ scale }) => {
+        // maps-fullscreen.css cancels the zoom on each pin with this.
+        worldEl.style.setProperty("--map-pin-unzoom", String(1 / scale));
+      },
     });
     if (controlsEl) controlsEl.hidden = false;
     teardowns.push(() => {
       controller.destroy();
       controller = null;
     });
+
+    const fullscreenBtn = document.getElementById("map-fullscreen-toggle");
+    if (fullscreenBtn) {
+      // First in the list: leaving full screen needs the live controller.
+      teardowns.unshift(
+        setupFullscreen({
+          button: fullscreenBtn,
+          image: imageEl,
+          onChange: (active) => {
+            hideTooltip();
+            isFullscreen = active;
+            limits.maxScale = active ? FULLSCREEN_ZOOM_MAX : ZOOM_MAX;
+            controller?.goHome();
+          },
+        }),
+      );
+    } else {
+      console.warn("maps-interactions: no #map-fullscreen-toggle in the footer");
+    }
   }
 
   // ── Print ────────────────────────────────────────────────────────────────

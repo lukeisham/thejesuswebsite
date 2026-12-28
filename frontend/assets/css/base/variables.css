@@ -363,6 +363,12 @@
     --ai-spelling: rgb(120 62 100 / 22%);
     --verse-tooltip-max-height: 60vh;
     --z-verse-tooltip: 70;
+    /* The full-screen map (maps-fullscreen.css). Both stay below
+       --z-timeline-tooltip's value, which .map-tooltip matches. */
+    --z-map-fullscreen: 40;
+    --z-map-fullscreen-controls: 50;
+    /* A full-screen pin's size, as a share of the normal 16px pin. */
+    --map-pin-fullscreen-scale: 0.625;
 
     /* -------------------------------------------------------------------------
         Era Colour Tokens (Timeline)
