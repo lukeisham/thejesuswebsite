@@ -81,7 +81,7 @@ Each key is one panel in one corner of the map, in this order:
 | 1 | Heading | `KEY`, with the north arrow at the right |
 | 2 | Rows | One row per symbol the art uses: a sample and what it means |
 | 3 | Scale | Bars in km (m for Jerusalem), with the length in miles |
-| 4 | Sources | The maps and data the art is drawn after |
+| 4 | Sources | The maps and data the art is drawn after, named briefly, ending with `Credits: About page.`; their full credits are in the `map-sources` section of `frontend/about.html` |
 
 A key row's `symbol.kind` is one of these:
 

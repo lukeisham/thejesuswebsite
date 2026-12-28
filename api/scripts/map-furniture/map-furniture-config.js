@@ -47,7 +47,7 @@ const HEIGHT_ROWS = [
   { symbol: { kind: "area", base: LAND, fill: "rgba(159,176,182,0.16)", stroke: "#9FB0B6", width: 0.45, dash: "2,1.5" }, label: "Below sea level" },
   { symbol: { kind: "point", circles: [{ r: 1, fill: "#8B7A6D" }] }, label: "Spot height (m)" },
 ];
-const DATA_SOURCES = ["Coast, lakes, rivers: AWMC geodata, ODbL.", "Heights: SRTM. Place IDs: Pleiades, CC BY."];
+const DATA_SOURCES = ["AWMC, SRTM, Pleiades, OpenBible.info.", "Credits: About page."];
 
 /** @type {Object<string, {title: string, subtitle: string, graticule: {minutes: number}, scale?: number, key: {corner: string, width: number, columns?: number, rows: Array<{symbol: object, label: string|string[]}>, sources: string[]}}>} */
 const MAP_FURNITURE = {
@@ -57,12 +57,15 @@ const MAP_FURNITURE = {
     graticule: { minutes: 300 },
     key: {
       corner: "bottom-left",
-      width: 374,
+      width: 386,
       columns: 3,
       rows: [
-        { symbol: { kind: "area", base: LAND, fill: "#D8C9B1", fillOpacity: 0.42, stroke: "#C4B5A3", width: 0.6 }, label: "Roman province" },
-        { symbol: { kind: "area", fill: "url(#client-hatch)", stroke: "#A89680", width: 0.8, dash: "3,2" }, label: "Client kingdom" },
-        { symbol: { kind: "area", fill: LAND, stroke: "#C4B5A3", width: 0.6 }, label: "Beyond Rome" },
+        { symbol: { kind: "area", base: LAND, fill: "#8C6BA8", fillOpacity: 0.3, stroke: "#7A5A96", width: 0.6 }, label: "Roman province" },
+        { symbol: { kind: "area", fill: "url(#client-hatch)", stroke: "#7A5A96", width: 0.8, dash: "3,2" }, label: "Client kingdom" },
+        { symbol: { kind: "glyph", name: "square", size: 6.4, fill: "#62407D", stroke: "#F3EFE6", width: 0.8 }, label: "Roman colony" },
+        { symbol: { kind: "area", base: LAND, fill: "#6E8B4E", fillOpacity: 0.26 }, label: "Germanic peoples" },
+        { symbol: { kind: "area", base: LAND, fill: "#B5603A", fillOpacity: 0.26 }, label: "Parthian Empire" },
+        { symbol: { kind: "area", fill: "url(#parthian-vassal-hatch)", stroke: "#B5603A", width: 0.8, dash: "3,2" }, label: "Parthian vassal" },
         { symbol: { kind: "line", stroke: "#8B7D6B", width: 1.6, dash: "8,3,1.5,3" }, label: "Frontier" },
         { symbol: { kind: "line", stroke: "#B8A68E", width: 1, dash: "2,3", cap: "round" }, label: "Province line" },
         { symbol: ROAD, label: "Roman road" },
@@ -74,9 +77,9 @@ const MAP_FURNITURE = {
         { symbol: { kind: "lettering", sample: "Nilus", size: 10, fill: "#557687", italic: true }, label: "Latin name" },
       ],
       sources: [
-        "After W. R. Shepherd, Historical Atlas",
-        "(1911). Provinces and frontiers approx.",
-        "Coast, lakes, rivers: Natural Earth.",
+        "After W. R. Shepherd (1911). Borders approx.",
+        "Natural Earth, SRTM, Pleiades, OpenBible.info,",
+        "Cliopatria (Seshat). Credits: About page.",
       ],
     },
   },
@@ -105,7 +108,7 @@ const MAP_FURNITURE = {
         { symbol: { kind: "point", circles: [{ r: 2.2, fill: "#7A6B5D" }] }, label: "Town" },
         { symbol: { kind: "point", circles: [{ r: 1.7, fill: "#7A6B5D" }] }, label: "Smaller town or site" },
       ],
-      sources: ["After C. F. Kent, Palestine in the", "Time of Jesus (1912). Coast: Natural Earth.", "Boundaries approximate."],
+      sources: ["After C. F. Kent (1912). Boundaries approx.", "Natural Earth, SRTM, Pleiades,", "OpenBible.info. Credits: About page."],
     },
   },
 
@@ -159,7 +162,7 @@ const MAP_FURNITURE = {
         { symbol: { kind: "glyph", name: "marsh", stroke: "#9FB0B6" }, label: "Marsh" },
         ...HEIGHT_ROWS,
       ],
-      sources: ["Detail after Encyclopaedia Biblica (1903).", ...DATA_SOURCES],
+      sources: ["After Encyclopaedia Biblica (1903).", ...DATA_SOURCES],
     },
   },
 
@@ -194,11 +197,9 @@ const MAP_FURNITURE = {
         { symbol: { kind: "glyph", name: "square", size: 5, fill: "#C4B5A3" }, label: "Tomb" },
       ],
       sources: [
-        "Heights: Ordnance Survey of Jerusalem (Wilson, 1864–65), public domain, with",
-        "Copernicus GLO-30 (ESA) between them. Walls after Shepherd, Historical Atlas",
-        "(1911), Plan of Jerusalem (after H. Guthe), and Britannica 11th ed. (1911), vol. 24;",
-        "public domain. Places: OpenBible.info Bible-Geocoding-Data (CC BY 4.0). Buildings",
-        "drawn to true scale.",
+        "Heights: Ordnance Survey (Wilson, 1864–65), Copernicus WorldDEM-30.",
+        "Walls after Shepherd and Britannica (both 1911). Buildings to true scale.",
+        "Places: OpenBible.info, Pleiades, OpenStreetMap. Credits: About page.",
       ],
     },
   },

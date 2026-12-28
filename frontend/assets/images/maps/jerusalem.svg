@@ -295,7 +295,7 @@
 <rect x="12" y="12" width="976" height="976" fill="none" stroke="#5C4E3D" stroke-width="2"/>
 <rect x="16" y="16" width="968" height="968" fill="none" stroke="#5C4E3D" stroke-width="0.8"/>
 <g id="map-key" transform="translate(24 24)">
-<rect x="0" y="0" width="334" height="287.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
+<rect x="0" y="0" width="334" height="268.5" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="167" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-weight="bold" letter-spacing="0.15em" fill="#5C4E3D">KEY</text>
 <text x="317" y="15" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="bold" fill="#8B7D6B">N</text><polygon points="317,17 312,23.5 322,23.5" fill="#8B7D6B"/><polygon points="317,30 312,23.5 322,23.5" fill="#B8A68E"/>
 <line x1="9" y1="31" x2="325" y2="31" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
@@ -347,11 +347,9 @@
 <text x="9" y="212.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">On A3 at actual size: 1:12,500 · 1 mm = 12.5 m</text>
 <text x="9" y="222" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">The 500 m bar prints 40 mm long.</text>
 <line x1="9" y1="229" x2="325" y2="229" stroke="#8B7D6B" stroke-width="0.5" stroke-opacity="0.5"/>
-<text x="9" y="242.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Heights: Ordnance Survey of Jerusalem (Wilson, 1864–65), public domain, with</text>
-<text x="9" y="252" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Copernicus GLO-30 (ESA) between them. Walls after Shepherd, Historical Atlas</text>
-<text x="9" y="261.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">(1911), Plan of Jerusalem (after H. Guthe), and Britannica 11th ed. (1911), vol. 24;</text>
-<text x="9" y="271" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">public domain. Places: OpenBible.info Bible-Geocoding-Data (CC BY 4.0). Buildings</text>
-<text x="9" y="280.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">drawn to true scale.</text>
+<text x="9" y="242.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Heights: Ordnance Survey (Wilson, 1864–65), Copernicus WorldDEM-30.</text>
+<text x="9" y="252" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Walls after Shepherd and Britannica (both 1911). Buildings to true scale.</text>
+<text x="9" y="261.5" font-family="Georgia, 'Times New Roman', serif" font-size="7.5" font-style="italic" fill="#9A8A75">Places: OpenBible.info, Pleiades, OpenStreetMap. Credits: About page.</text>
 </g>
 <rect x="310" y="930" width="380" height="50" rx="4" fill="rgba(248,245,240,0.92)" stroke="#8B7D6B" stroke-width="1"/>
 <text x="500" y="952" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#5C4E3D">Jerusalem</text>
