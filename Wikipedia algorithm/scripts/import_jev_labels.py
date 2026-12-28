@@ -27,7 +27,7 @@ from scripts.train_agreement_head import group_jev_labels  # noqa: E402
 RAW_LABELS_PATH = ALGO_DIR / "jev-corpus.json"
 # Names the labelling rubric of the raw file; llm_label_corpus.py writes its own
 # prompt_version, so the two label sets stay distinguishable.
-PROMPT_VERSION = "jev-ad451"
+PROMPT_VERSION = "jev-d327"
 
 
 def build_corpus(raw: dict, fetch_cache: dict[str, list[str]]) -> dict:

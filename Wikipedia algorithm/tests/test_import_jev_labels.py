@@ -22,7 +22,7 @@ class TestImportJevLabels(unittest.TestCase):
 
     def test_builds_corpus_and_replaces_bucket_entry(self) -> None:
         corpus = import_jev_labels.build_corpus(raw([3, 0, 1, 2]), CACHE)
-        self.assertEqual(corpus["prompt_version"], "jev-ad451")
+        self.assertEqual(corpus["prompt_version"], "jev-d327")
         self.assertEqual(corpus["articles"]["Article A"]["labels"],
                          ["data", "data", "interpretation", "interpretation"])
         old = {"label_source": "embedding_fallback", "tier_state": "muddled",

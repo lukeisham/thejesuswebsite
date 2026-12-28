@@ -14,7 +14,7 @@ This record measures how well the paragraph classifier agrees with human and LLM
 
 | Item | Value |
 |---|---|
-| Label source for row 3 | Jev (`jev-1.13.0`, prompt `jev-ad451`): 270 articles, 7,870 paragraphs, in `labels-corpus.json` |
+| Label source for row 3 | Jev (`jev-1.13.0`, prompt `jev-d327`): 270 articles, 7,870 paragraphs, in `labels-corpus.json` |
 | Embedding fallback, used for an article with no current label | `centroid` scoring rule, `adjacency` separation |
 | Live thresholds (`classifier/config.py`) | `t_data` 0.60, `t_close` 0.60, `t_interp` 0.45, `t_register` 0.15, `t_sep` 0.50, `N_min` 3 |
 | Trained paragraph head | Parked and not in use |
@@ -27,7 +27,7 @@ The head matters again only if Jev stops and new articles need labels. Its last 
 | Pooled recall on non-`clear_split` articles | 0.444 | 0.50 |
 | Human gold, out of fold: accuracy / kappa | 0.868 / 0.730 | not set |
 
-Past experiments (§D.4 to §D.8.2) are in `CLASSIFIER_EXPERIMENTS.md`.
+Past experiments (§D.4 to §D.8.4) are in `CLASSIFIER_EXPERIMENTS.md`.
 
 ## A.1 — Separation-metric diagnostic (human labels only)
 

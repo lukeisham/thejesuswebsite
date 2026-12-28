@@ -676,7 +676,7 @@ or there aren't enough class-bearing paragraphs.
 
 **Source.** `scripts/jev_pilot_label.py` labels every paragraph as data or
 interpretation into `jev-corpus.json`, and `scripts/import_jev_labels.py` turns that
-file into `labels-corpus.json`. Jev matches 131 of the 136 human gold paragraphs (96%),
+file into `labels-corpus.json`. Jev matches 129 of the 136 human gold paragraphs (95%),
 but that gold also shaped the rules, so the figure is not an independent test. `classifier/llm_labels.py` and `export.py` convert those labels
 into `bucket-labels.json` with `label_source` set to `llm`, so Signal 3 scores
 from them. The embedding classifier is kept as a cross-check only. Its tier
