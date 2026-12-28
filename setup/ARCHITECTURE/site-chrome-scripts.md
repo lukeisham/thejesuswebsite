@@ -25,6 +25,7 @@ Every public page behaves the same way, so that a reader always knows where they
 | `createPagedList` | `export` | Essay and response pages, News and blog pages, Historiography pages, Evidence and challenge pages, Wikipedia list, About and resources pages, Resource records, Archaeological sites, Map labels |
 | `sliceRows` | `export` | Essay and response pages, Evidence and challenge pages, About and resources pages, Archaeological sites, Map labels |
 | `PAGE_SIZE` | `export` | Resource records |
+| `copyToClipboard` | `export` | About and resources pages |
 
 ## 3. Uses
 

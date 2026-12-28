@@ -10,6 +10,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | The `key` or `list_key` value in the page address, or the `category` data value of the page body | `snapshot` | Browser address bar and the page |
 | Resource rows with `item_type`, `resource_title`, `resource_url`, `resource_description`, `primary_verse`, `secondary_verse` and `gospel_category`, the record lists' `numbers`, `date_from`, `author` and `location`, and the Sources list's MLA citation fields | `service` | Public data access |
 | The sentence search of each list and the Places filters | `user action` | Visitor |
+| A press on the button that copies the bitcoin address shown on the About page | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -34,7 +35,7 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `registryHref` | `export` | Public text helpers |
 | `textValue`, `createLink`, `mapCell`, `pleiadesCell`, `recordMapKeys`, `startPlaceTable` | `export` | Map labels |
 | `https://pleiades.stoa.org` | `service` | Outside (the Pleiades gazetteer) |
-| `createPagedList`, `sliceRows` | `export` | Site chrome scripts |
+| `createPagedList`, `sliceRows`, `copyToClipboard` | `export` | Site chrome scripts |
 
 ## 4. Cross-module behaviour
 

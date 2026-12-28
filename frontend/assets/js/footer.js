@@ -66,8 +66,9 @@ function getStrippedBodyText() {
  *
  * @param {string} text
  * @param {string} successLabel - Label for the success toast.
+ * @returns {Promise<void>}
  */
-async function copyToClipboard(text, successLabel) {
+export async function copyToClipboard(text, successLabel) {
   try {
     await navigator.clipboard.writeText(text);
     showToast(successLabel, "success");
