@@ -28,8 +28,8 @@ For each paragraph, assign exactly one of these two labels:
   sources: theology and doctrine, what believers, scholars, commentators, later
   writers, legends or tradition hold or say, identifications, theories,
   authorship, dating, sources or genre, hedged guesses (most likely, perhaps,
-  might, may have, "AD 30 or 33"), any mention of the Gospel of Thomas, church
-  practice, and claims of significance that quote no source. A date with "c.",
+  might, may have, "AD 30 or 33"), any mention of a non-canonical gospel
+  (Thomas, Peter, Judas and the like), church practice, and claims of significance that quote no source. A date with "c.",
   "circa", "around" or "approximately" right beside it is not a hedge.
 
 If a paragraph contains any interpretation, even beside data, label it
@@ -83,7 +83,8 @@ INTERPRETATION — someone's claim about meaning or about the sources:
   crucifixion occurred most likely in AD 30 or AD 33." A date with "c.", "circa",
   "around" or "approximately" right beside it is NOT a hedge: "Herod died c. 4 BC."
   does not make a paragraph interpretation.
-- Any mention of the Gospel of Thomas.
+- Any mention of a non-canonical gospel (any gospel other than Matthew, Mark, Luke
+  and John): Thomas, Peter, Judas, Mary, Philip, an infancy or Gnostic gospel.
 - Identifying one person or place with another; theories, hypotheses and criteria.
 - A claim about who wrote a text, when, from which sources, or to which genre it
   belongs, including a hypothetical source such as Q: "The author of Matthew drew

@@ -79,7 +79,7 @@ JEV_CRITERIA = {
         "debate or agree on; a modern author's opinion or inference (argued, "
         "suggests, observes, notes, believes, may have); hedged guesses about a date, meaning or "
         "motive (most likely, perhaps, might) or a choice of dates (\"AD 30 or "
-        "33\"); any mention of the Gospel of Thomas; identifications, theories, "
+        "33\"); any mention of a non-canonical gospel (Thomas, Peter, Judas and the like); identifications, theories, "
         "hypotheses, criteria; claims about who wrote a text, when, from which "
         "sources or to which genre it belongs; what later writers (after AD 451), "
         "legends, tradition, art or fiction say; a quotation of a later commentator "

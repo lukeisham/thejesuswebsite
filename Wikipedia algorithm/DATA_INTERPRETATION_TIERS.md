@@ -38,7 +38,7 @@ interpretation in it, even beside data, is interpretation. Only a paragraph with
 | What Christians believe or teach | "The resurrection of Jesus is the Christian belief that…" |
 | What scholars or commentators hold, date, assume, agree on or dispute; a modern author's opinion or inference (argued, suggests, observes, notes, believes, may have) | "Most scholars date Mark to around AD 66–74." "Annas and Caiaphas may have sympathized with the Sadducees." |
 | A hedged guess about a date, a meaning or a motive (most likely, perhaps, probably, might, could, may have), or a choice of dates ("AD 30 or 33") | "The crucifixion of Jesus occurred in 1st-century Judaea, most likely in AD 30 or AD 33." |
-| Any mention of the Gospel of Thomas | "The parable is also in the Gospel of Thomas." |
+| Any mention of a non-canonical gospel: any gospel other than Matthew, Mark, Luke and John (D-327) | "The parable is also in the Gospel of Thomas." |
 | Identifying one person or place with another; theories, hypotheses, criteria | "James the Less is the same as James, the son of Mary of Cleophas." |
 | A claim about who wrote a text, when, from which sources, or to which genre it belongs, including a hypothetical source | "The author of Matthew drew on a hypothetical sayings collection known as Q." |
 | What later writers (after AD 451), legends, tradition, art or fiction say; a quotation of a later commentator (Bede) who explains a passage, or of a modern scholar cited by author and year; church practice, rites, devotions, sainthood; what people locally believe | "Another legend… is that Joseph is the Wandering Jew." |
