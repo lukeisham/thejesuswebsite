@@ -19,3 +19,11 @@ test("the People lanes take the same names, top lane first", async () => {
   assert.equal(names[0], "Family and birth");
   assert.deepEqual(laneNames("protoevangelium"), []);
 });
+
+test("the Events lanes are the nine event groups, in Robertson's order", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  const names = laneNames("the-pre-incarnation");
+  assert.equal(names.length, 9);
+  assert.equal(names[0], "Birth and childhood");
+  assert.equal(names[8], "Resurrection and ascension");
+});

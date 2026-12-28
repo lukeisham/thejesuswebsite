@@ -32,6 +32,21 @@ const BRANCH_SUBHEADINGS = new Map([
       "Rulers, priests and the trial",
     ],
   ],
+  [
+    // The nine event groups of D-268, from A.T. Robertson's harmony.
+    "the-pre-incarnation",
+    [
+      "Birth and childhood",
+      "Beginnings of the ministries",
+      "Great Galilean ministry",
+      "Training of the Twelve",
+      "Later Judean and Perean",
+      "Last ministry in Jerusalem",
+      "In the shadow with Jesus",
+      "Arrest, trial, crucifixion, burial",
+      "Resurrection and ascension",
+    ],
+  ],
 ]);
 
 /**

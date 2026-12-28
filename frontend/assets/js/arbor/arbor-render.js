@@ -39,6 +39,7 @@ const BRANCH_HEADINGS = new Map([
   ["the-righteous-branch", "Identity"],
   ["the-sceptre-of-judah", "People"],
   ["his-feet-on-the-mount-of-olives", "Place"],
+  ["the-pre-incarnation", "Events"],
 ]);
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
