@@ -232,14 +232,14 @@ describe("eraStartX", function () {
   });
 
   test("maps GalileeMinistry era to the left edge of GalileeCallingTwelve", function () {
-    // GalileeCallingTwelve is period index 19, after a 170 px first period
-    // and a 600 px Isaiah period.
-    assert.equal(eraStartX("GalileeMinistry"), 2370);
+    // GalileeCallingTwelve is period index 18, after the wider periods of
+    // the eras before it.
+    assert.equal(eraStartX("GalileeMinistry"), 2820);
   });
 
   test("maps PassionWeek era to the left edge of PassionPalmSunday", function () {
-    // PassionPalmSunday is period index 28.
-    assert.equal(eraStartX("PassionWeek"), 3270);
+    // PassionPalmSunday is period index 27.
+    assert.equal(eraStartX("PassionWeek"), 4520);
   });
 
   test("returns 0 for an unknown era", function () {
@@ -250,10 +250,11 @@ describe("eraStartX", function () {
 // ── totalWidth ───────────────────────────────────────────────────────────────
 
 describe("totalWidth", function () {
-  test("is 100 px a period when no period is dense, 170 px for the first and 600 px for Isaiah", function () {
+  test("adds up the minimum width of every period when none is dense", function () {
     var w = totalWidth();
-    // 45 periods * 100px + the 170px first period + the 600px Isaiah period
-    assert.equal(w, 5270);
+    // The first period and Isaiah, then Early Life, Life and Judean, then the
+    // other 33 periods at 100 px.
+    assert.equal(w, 170 + 600 + 4 * 160 + 3 * 170 + 5 * 260 + 33 * 100);
   });
 });
 
@@ -302,7 +303,7 @@ describe("a 30-node period", function () {
       assert.equal(periodToX("OldTestamentHistory"), 340);
       assert.equal(xToPeriod(289), "OldTestamentLaw");
       assert.equal(eraStartX("EarlyLife"), 1690);
-      assert.equal(totalWidth(), 5290);
+      assert.equal(totalWidth(), 6540);
     } finally {
       Axis.renderAxis(periodLayout.computePeriodLayout(new Array(47).fill(0)));
     }
@@ -381,7 +382,8 @@ describe("era-for-period mapping matches schema CHECK groupings", function () {
       var era = eras[e];
       var firstPeriod = expectedBoundaries[era];
       var x = eraStartX(era);
-      var halfSlot = era === "PreIncarnation" ? 85 : 50;
+      var halfSlots = { PreIncarnation: 85, EarlyLife: 80, Life: 85, JudeanMinistry: 130 };
+      var halfSlot = halfSlots[era] || 50;
       var expectedX = periodToX(firstPeriod) - halfSlot;
       assert.equal(
         x,

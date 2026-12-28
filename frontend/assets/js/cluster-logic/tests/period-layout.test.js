@@ -33,7 +33,13 @@ describe("computePeriodLayout", () => {
     const order = source.match(/TIMELINE_PERIODS = \[([^\]]*)\]/)[1].match(/\w+/g);
     assert.deepEqual(
       [...periods.MIN_PERIOD_PX.keys()].map((i) => order[i]),
-      ["PreIncarnation", "OldTestamentIsaiah"],
+      [
+        "PreIncarnation", "OldTestamentIsaiah",
+        "EarlyLifeUnborn", "EarlyLifeBirth", "EarlyLifeInfancy", "EarlyLifeChildhood",
+        "LifeTradie", "LifeBaptism", "LifeTemptation",
+        "JudeanTeachingTemple", "JudeanMissionSeventy", "JudeanOutsideJudea",
+        "JudeanRaisingLazarus", "JudeanFinalJourney",
+      ],
     );
   });
 
@@ -61,6 +67,6 @@ describe("visiblePeriodRange", () => {
     const layout = periods.computePeriodLayout(new Array(47).fill(0));
     // View 0..500 px, so periods from -500 to 1000 px are drawn.
     assert.deepEqual(periods.visiblePeriodRange(layout, 0, 1, 500), { first: 0, last: 8 });
-    assert.deepEqual(periods.visiblePeriodRange(layout, -2000, 1, 500), { first: 9, last: 24 });
+    assert.deepEqual(periods.visiblePeriodRange(layout, -2000, 1, 500), { first: 9, last: 19 });
   });
 });

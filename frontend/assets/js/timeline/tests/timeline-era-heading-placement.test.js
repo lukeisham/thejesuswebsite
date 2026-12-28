@@ -76,7 +76,7 @@ describe("computeEraBandLayout", () => {
     const layout = computeEraBandLayout(ERA_BOUNDARIES, uniform, 0.5, TEXT_WIDTHS);
     const early = layout.find((e) => e.era === "EarlyLife");
     assert.equal(early.x, 835);
-    assert.equal(early.width, 200);
+    assert.equal(early.width, 320);
   });
 
   test("heading text starts a little inside the left edge of its era", async () => {
@@ -167,8 +167,8 @@ describe("an era that holds a wide period", () => {
     const layout = computePeriodLayout(counts);
     const band = computeEraBandLayout(ERA_BOUNDARIES, layout, 0.5, TEXT_WIDTHS);
     const life = band.find((e) => e.era === "Life");
-    assert.deepEqual([life.x, life.width], [1035, 500]);
-    assert.equal(band.find((e) => e.era === "GalileeMinistry").x, 1535);
+    assert.deepEqual([life.x, life.width], [1155, 570]);
+    assert.equal(band.find((e) => e.era === "GalileeMinistry").x, 1725);
   });
 });
 

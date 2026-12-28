@@ -24,8 +24,16 @@ import { BASE_PX_PER_PERIOD } from "../timeline/timeline-geometry.js";
  * fit over its own bar, or that heading and the next one stack in two lanes
  * (timeline-era-heading-placement.js).
  * 8, OldTestamentIsaiah: its dots are stacked by hand, one column per chapter,
- * and clampToPeriod would squeeze the outer columns of a narrower period. */
-export const MIN_PERIOD_PX = new Map([[0, 170], [8, 600]]);
+ * and clampToPeriod would squeeze the outer columns of a narrower period.
+ * 11-14, Early Life; 15-17, Life; 22-26, Judean Ministry: these eras get extra
+ * room along the axis. */
+export const MIN_PERIOD_PX = new Map([
+  [0, 170],
+  [8, 600],
+  [11, 160], [12, 160], [13, 160], [14, 160],
+  [15, 170], [16, 170], [17, 170],
+  [22, 260], [23, 260], [24, 260], [25, 260], [26, 260],
+]);
 
 /** A period with more nodes than this is dense: it widens to fit them. */
 const DENSE_ABOVE = 10;
