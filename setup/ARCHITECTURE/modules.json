@@ -291,7 +291,6 @@
         "frontend/assets/js/footer.js",
         "frontend/assets/js/cookies.js",
         "frontend/assets/js/cookie-banner.js",
-        "frontend/assets/js/donation.js",
         "frontend/assets/js/seo.js",
         "frontend/assets/js/utils/site-meta.js",
         "frontend/assets/js/utils/paged-list.js",
@@ -863,7 +862,6 @@
         "api/scripts/strip-void-closing-tags.js",
         "frontend/404.html",
         "frontend/assets/css/pages/about.css",
-        "frontend/assets/css/pages/donation.css",
         "frontend/assets/css/pages/home.css",
         "frontend/index.html",
         "frontend/robots.txt"

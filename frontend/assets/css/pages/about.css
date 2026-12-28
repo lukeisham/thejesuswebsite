@@ -107,16 +107,6 @@
 }
 
 /* -------------------------------------------------------------------------
-   Donation Portal Slot
-   Placeholder div for separately-provided donation widget.
-   ------------------------------------------------------------------------- */
-
-.donation-portal-slot {
-    margin-top: var(--space-3xl);
-    min-height: 200px;
-}
-
-/* -------------------------------------------------------------------------
    Boxed Notice (a quote block in the editor, such as the donation notice)
    ------------------------------------------------------------------------- */
 
