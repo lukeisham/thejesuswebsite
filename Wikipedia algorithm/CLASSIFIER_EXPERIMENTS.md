@@ -549,3 +549,27 @@ than the old head (kappa 0.73 against 0.40), and better than under the earlier a
 (0.65). Paragraph labels are good, but tier states are a function of the whole sequence of
 labels, so a few wrong paragraphs move many articles. The tier kappa is also measured against Jev's own
 labels, not a human's.
+
+### D.8.3 — Fresh 20 paragraphs under the AD 451 rule
+
+The human labeller judged the 20 paragraphs of `gold-set-fresh-blind.csv` (data 9, interpretation 11) without
+seeing either model's labels. `scripts/sample_fresh_gold.py` drew them from articles outside the gold set.
+
+| Pair | Accuracy | Kappa |
+|---|---|---|
+| Jev against the human | 0.600 | 0.175 |
+| DeepSeek against the human | 0.600 | 0.175 |
+| Jev against DeepSeek | 0.900 | 0.780 |
+
+| Jev group | Paragraphs | Right |
+|---|---|---|
+| Human data | 9 | 4 |
+| Human interpretation | 11 | 8 |
+| Confidence 0.95 or more | 9 | 7 |
+| Confidence 0.8 or more | 14 | 10 (71%) |
+
+- Both models differ from the human on the same 7 paragraphs: 2 that the human called interpretation and
+  5 that the human called data.
+- The sample is small. The 95% interval for 12 of 20 is roughly 39% to 78%.
+- The result is well below the 84% of D.8.1. The two models agree with each other much more than with the human,
+  so the gap is in how the rules read a paragraph, not in one model.
