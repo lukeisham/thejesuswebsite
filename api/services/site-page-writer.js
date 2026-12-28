@@ -81,9 +81,9 @@ function heroHtml(figure) {
 }
 
 // The line itself is drawn in the browser by assets/js/site-page.js.
-function aiLine(row) {
+function aiLine(row, hidden = false) {
   const attribute = (name, value) => (value == null ? "" : ` ${name}="${escapeHTML(value)}"`);
-  return `<div class="ai-key" id="ai-declaration"${attribute("data-ai-uses", row.ai_uses)}${attribute("data-ai-parts", row.ai_parts)}></div>`;
+  return `<div class="ai-key" id="ai-declaration"${hidden ? " hidden" : ""}${attribute("data-ai-uses", row.ai_uses)}${attribute("data-ai-parts", row.ai_parts)}></div>`;
 }
 
 // Home layout: the first picture is the hero, the first heading is the title and
@@ -126,14 +126,21 @@ function aboutParts(blocks, row) {
         .map(({ heading }) => `<li><a href="#${sectionId(heading)}">${escapeHTML(textOf(heading))}</a></li>`)
         .join("")}</ul></nav>`
     : "";
-  parts.push(`<section class="about-section">${html(opening.blocks)}${contents}</section>`);
+  // The AI line goes under the paragraph that explains the AI help.
+  const aiParagraph = rest.find((block) => block.type === "paragraph" && /^AI assistance\b/i.test(textOf(block)));
+  const withLine = (list) => {
+    const at = list.indexOf(aiParagraph) + 1;
+    return at ? `${html(list.slice(0, at))}${aiLine(row)}${html(list.slice(at))}` : html(list);
+  };
+  parts.push(`<section class="about-section">${withLine(opening.blocks)}${contents}</section>`);
   for (const section of named) {
     parts.push(
       `<section class="about-section" id="${sectionId(section.heading)}">\n` +
-        `<h2>${escapeHTML(textOf(section.heading))}</h2>\n${html(section.blocks)}\n</section>`,
+        `<h2>${escapeHTML(textOf(section.heading))}</h2>\n${withLine(section.blocks)}\n</section>`,
     );
   }
-  parts.push(aiLine(row));
+  // Without that paragraph the holder still carries the data for the foot line.
+  if (!aiParagraph) parts.push(aiLine(row, true));
   return { body: parts.join("\n"), preload: "" };
 }
 

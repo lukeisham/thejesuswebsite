@@ -85,6 +85,13 @@ describe("site pages", () => {
     assert.doesNotMatch(page, /\nold\n<!-- PAGE:END/);
   });
 
+  test("the About AI line sits under the AI paragraph, else its holder is hidden", async () => {
+    await put("about", { page_content: documentOf(heading("About"), heading("Method"), paragraph("AI assistance: some"), paragraph("After")) });
+    assert.match(written("about.html"), /AI assistance: some<\/p><div class="ai-key" id="ai-declaration"[^>]*><\/div><p>After/);
+    await put("about", { page_content: documentOf(heading("About"), heading("Method"), paragraph("After")) });
+    assert.match(written("about.html"), /id="ai-declaration" hidden/);
+  });
+
   test("a save writes the Home title, tagline and hero preload", async () => {
     const hero = { type: "figure", src: "/assets/images/jesus_walking_on_water.jpg", alt: "Sea", size: "1024x572" };
     assert.equal((await put("home", { page_content: documentOf(hero, heading("Title"), paragraph("Tagline"), paragraph("Body")) })).status, 200);

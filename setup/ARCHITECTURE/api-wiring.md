@@ -46,6 +46,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/search.js` | `export` | Search |
 | `api/routes/content.js` | `export` | Content index |
 | `api/routes/publish.js` | `export` | Publishing |
+| `api/routes/site-pages.js` | `export` | Publishing |
 | `loadEnv`, `validateProdEnv` | `export` | Configuration |
 | `rateLimit`, `ERRORS`, `api/middleware/security-headers.js` | `export` | Server core |
 | `startAnalyticsPruning` | `export` | Analytics |
