@@ -56,7 +56,7 @@
 }
 
 .blog-body p {
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--paragraph-gap);
 }
 
 .blog-body h2 {

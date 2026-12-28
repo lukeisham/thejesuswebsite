@@ -74,7 +74,7 @@
     color: var(--text-primary);
 
     & p {
-        margin-bottom: var(--space-md);
+        margin-bottom: var(--paragraph-gap);
     }
 
     & h2,

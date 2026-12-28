@@ -20,7 +20,7 @@
 }
 
 .journal-body p {
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--paragraph-gap);
 }
 
 /* -------------------------------------------------------------------------

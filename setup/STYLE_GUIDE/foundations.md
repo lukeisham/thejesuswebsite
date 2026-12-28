@@ -237,6 +237,7 @@ Weights use these tokens, never a literal weight (`bold` or 100-900), in `font-w
 | `--space-xl` | 2rem |
 | `--space-2xl` | 3rem |
 | `--space-3xl` | 4rem |
+| `--paragraph-gap` | 0.75rem (between body paragraphs) |
 | `--page-gutter-mobile` | 1.125rem (page-level side padding below `768px`, screen only) |
 
 ### §3.3 Radii

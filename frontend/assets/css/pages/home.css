@@ -81,7 +81,7 @@
 }
 
 .home-section-body p + p {
-    margin-top: var(--space-lg);
+    margin-top: var(--paragraph-gap);
 }
 
 /* -------------------------------------------------------------------------

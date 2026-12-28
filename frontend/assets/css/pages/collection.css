@@ -31,7 +31,7 @@
   /* A single line break in the stored text stays a line break. */
   & p {
     white-space: pre-line;
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--paragraph-gap);
   }
 }
 

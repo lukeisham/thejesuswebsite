@@ -819,6 +819,26 @@ function aiBlockAt(selection) {
  * @param {?string} use  an AI-use key, or null to remove every mark
  * @returns {?object} a transaction, or null when nothing is selected
  */
+/**
+ * Enter beside a line break (Shift+Enter or a plain-text paste) turns that
+ * break into the paragraph break. A plain split would keep it and the page
+ * would show a blank line as well. Only for paragraphs of the body itself.
+ *
+ * @param {object} state - ProseMirror EditorState.
+ * @returns {object|null} The transaction, or null when no break is beside the cursor.
+ */
+AdminRichTextEditor.breakToParagraphTransaction = function (state) {
+  var $from = state.selection.$from;
+  if (!state.selection.empty || $from.depth !== 1 || $from.parent.type.name !== "paragraph") return null;
+  var isBreak = function (node) { return Boolean(node) && node.type.name === "hardBreak"; };
+  var from = $from.pos;
+  var to = $from.pos;
+  while (isBreak(state.doc.resolve(from).nodeBefore)) from -= 1;
+  while (isBreak(state.doc.resolve(to).nodeAfter)) to += 1;
+  if (from === to) return null;
+  return state.tr.delete(from, to).split(from).scrollIntoView();
+};
+
 AdminRichTextEditor.aiTransaction = function (state, use) {
   var toggle = function (uses, add) {
     var rest = uses.filter(function (key) { return key !== use; });
@@ -1857,6 +1877,11 @@ AdminRichTextEditor.mount = function (container, opts) {
       return vendor.splitBlockAs(function () {
         return [{ type: schema.nodes.paragraph }];
       })(state, dispatch);
+    }
+    var tr = AdminRichTextEditor.breakToParagraphTransaction(state);
+    if (tr) {
+      if (dispatch) dispatch(tr);
+      return true;
     }
     return false;
   }

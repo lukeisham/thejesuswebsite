@@ -421,3 +421,22 @@ test("applyShortcutText rewrites marked hint elements under a root", () => {
   assert.deepEqual(hints.map((hint) => hint.textContent),
     ["Cmd+Enter saves.", "Cmd+Shift+Enter publishes."]);
 });
+
+test("Enter beside a line break makes one paragraph break, with no blank line", () => {
+  const text = (value) => ({ type: "text", text: value });
+  const br = { type: "hardBreak" };
+  const schema = Editor.createSchemaWithTables(vendor);
+  const doc = schema.nodeFromJSON(Editor.documentToPmJson({
+    version: 1,
+    blocks: [{ type: "paragraph", content: [text("one"), br, br, text("two")] }],
+  }));
+  const at = (position) => vendor.EditorState.create({ doc, selection: vendor.TextSelection.create(doc, position) });
+  for (const position of [4, 5, 6]) {
+    const tr = Editor.breakToParagraphTransaction(at(position));
+    assert.deepEqual(Editor.pmJsonToDocument(tr.doc.toJSON()).blocks, [
+      { type: "paragraph", content: [text("one")] },
+      { type: "paragraph", content: [text("two")] },
+    ]);
+  }
+  assert.equal(Editor.breakToParagraphTransaction(at(2)), null);
+});

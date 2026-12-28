@@ -187,20 +187,29 @@ function renderBlock(block, context) {
 // A paragraph whose only words are bold is a subheading line. The print
 // sheet drops its first-line indent. CSS cannot select it: :has() with
 // :only-child ignores text nodes, so "text <strong>x</strong> text" would match.
+const isBreak = (node) => node?.type === "hardBreak" || node?.type === "hard-break";
+
+// A break at either end of a paragraph draws a blank line on top of the
+// paragraph gap, so only the breaks between text are drawn.
+function trimBreaks(nodes) {
+  const start = nodes.findIndex((node) => !isBreak(node));
+  if (start === -1) return [];
+  return nodes.slice(start, nodes.findLastIndex((node) => !isBreak(node)) + 1);
+}
+
 function paragraphHTML(block, context) {
-  const content = asArray(block.content);
+  const content = trimBreaks(asArray(block.content));
   const html = renderInline(content, context);
   return isAllBold(content) ? `<p class="bold-line">${html}</p>` : `<p>${html}</p>`;
 }
 
-// A trailing Shift+Enter or a space between bold runs must not count as a
+// A Shift+Enter or a space between bold runs must not count as a
 // plain run, or the subheading keeps the print indent.
 function isAllBold(nodes) {
   const runs = nodes.filter(
     (node) =>
       !(node?.type === "text" && textOf(node.text).trim() === "") &&
-      node?.type !== "hardBreak" &&
-      node?.type !== "hard-break",
+      !isBreak(node),
   );
   return (
     runs.length > 0 &&

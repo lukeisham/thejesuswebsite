@@ -38,9 +38,9 @@ describe("utils/rich-text rendering", () => {
     const spaced = renderRichText(doc(para(text("One", bold), text(" "), text("Two", bold))));
     assert.ok(spaced.startsWith('<p class="bold-line">'), spaced);
     const broken = renderRichText(doc(para(text("Break", bold), { type: "hardBreak" })));
-    assert.equal(broken, '<p class="bold-line"><strong>Break</strong><br></p>');
+    assert.equal(broken, '<p class="bold-line"><strong>Break</strong></p>');
     const onlyBreak = renderRichText(doc(para({ type: "hard-break" })));
-    assert.equal(onlyBreak, "<p><br></p>");
+    assert.equal(onlyBreak, "<p></p>");
     const middle = renderRichText(doc(para(text("Plain "), text("bold", bold), text(" plain"))));
     assert.equal(middle, "<p>Plain <strong>bold</strong> plain</p>");
     assert.ok(!middle.includes("bold-line"), middle);

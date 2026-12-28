@@ -115,6 +115,9 @@
     --space-2xl: 3rem;
     --space-3xl: 4rem;
 
+    /* Between body paragraphs: less than a blank line. */
+    --paragraph-gap: 0.75rem;
+
     /* Side padding of the page container below 768px. Two pixels wider than
        --space-md so text clears the phone's left screen edge. */
     --page-gutter-mobile: 1.125rem;
