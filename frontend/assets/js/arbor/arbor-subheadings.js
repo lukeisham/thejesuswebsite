@@ -77,6 +77,7 @@ const BRANCH_SUBHEADINGS = new Map([
       "Outdoors and at sea",
     ],
   ],
+  ["angel-of-the-lord", ["Angels", "Moses and Elijah", "Satan and unclean spirits"]],
 ]);
 
 /**

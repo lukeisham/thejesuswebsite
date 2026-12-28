@@ -56,3 +56,8 @@ test("the Objects lanes run from clothing and cloth to outdoors and at sea", asy
   assert.equal(names[0], "Clothing and cloth");
   assert.equal(names[6], "Outdoors and at sea");
 });
+
+test("the Spiritual beings lanes are angels, Moses and Elijah, then Satan and unclean spirits", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  assert.deepEqual(laneNames("angel-of-the-lord"), ["Angels", "Moses and Elijah", "Satan and unclean spirits"]);
+});

@@ -44,6 +44,7 @@ const BRANCH_HEADINGS = new Map([
   ["jesuss-own-resurrection", "Miracles"],
   ["jerusalem", "Places"],
   ["cross", "Objects"],
+  ["angel-of-the-lord", "Spiritual beings"],
 ]);
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────
