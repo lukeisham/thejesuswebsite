@@ -11,7 +11,9 @@ const { fuzzyMatch } = require('../lib/fuzzy');
 //
 // Wikipedia articles and news articles are left out on purpose. The challenges
 // table gives two types, split on academic_popular, because /publish takes the
-// two names. Resources have no slug, so their rows carry `list_key`.
+// two names. Resources have no slug, so their rows carry `list_key`. A resource
+// made from an evidence record is left out: the resources_evidence_sync trigger
+// keeps its title and state equal to the record's, so it only repeats it.
 const CONTENT_ENTITIES = [
     { type: 'evidence',            table: 'evidence',       title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'essays',              table: 'context_essays', title: 'essay_title',         hasSlug: true,  hasUpdated: true,  hasListKey: false },
@@ -23,7 +25,7 @@ const CONTENT_ENTITIES = [
     { type: 'witnesses',           table: 'witnesses',      title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'apologetics',         table: 'apologetics',    title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
     { type: 'world-events',        table: 'world_events',   title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false },
-    { type: 'resources',           table: 'resources',      title: 'resource_title',      hasSlug: false, hasUpdated: false, hasListKey: true  },
+    { type: 'resources',           table: 'resources',      title: 'resource_title',      hasSlug: false, hasUpdated: false, hasListKey: true,  filter: 'evidence_id IS NULL' },
     { type: 'popular-challenges',  table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'popular'" },
     { type: 'academic-challenges', table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'academic'" },
 ];

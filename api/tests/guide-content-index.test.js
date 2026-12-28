@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/content-index.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/content-index.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -28,6 +28,16 @@ function entities(modelText) {
       ...(line.includes("hasListKey: true") ? ["list_key"] : []),
     ],
   }));
+}
+
+/** Row 3: true when the list leaves out copies and the trigger keeps them equal. */
+function hidesOnlySyncedCopies(modelText, schemaText) {
+  const resources = modelText.split("\n").find((line) => line.includes("type: 'resources'")) ?? "";
+  const trigger = schemaText.match(/CREATE TRIGGER resources_evidence_sync[\s\S]*?\nEND;/)?.[0] ?? "";
+  return (
+    resources.includes("filter: 'evidence_id IS NULL'") &&
+    ["resource_title = NEW.title", "published_draft = NEW.published_draft"].every((set) => trigger.includes(set))
+  );
 }
 
 /** Row 1: the types that the dashboard cannot name or open. */
@@ -67,5 +77,13 @@ describe(`${GUIDE} each scan can fail`, () => {
 
   test("row 2: a renamed column is reported", () => {
     assert.deepEqual(missingColumns([{ table: "evidence", columns: ["title", "headline"] }], createTestDb()), ["evidence.headline"]);
+  });
+
+  test("row 3: the list leaves out only the copies that the schema keeps equal", () => {
+    const model = read(MODEL);
+    const schema = read("database/schema.sql");
+    assert.ok(hidesOnlySyncedCopies(model, schema), `The copy filter and the trigger differ. Rule: ${GUIDE}, row 3.`);
+    assert.ok(!hidesOnlySyncedCopies(model.replace("evidence_id IS NULL", "1"), schema));
+    assert.ok(!hidesOnlySyncedCopies(model, schema.replace("published_draft = NEW.published_draft", "")));
   });
 });

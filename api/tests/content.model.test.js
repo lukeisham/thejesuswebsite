@@ -172,3 +172,22 @@ describe("normalised shape", () => {
     ]);
   });
 });
+
+describe("copies of evidence records", () => {
+  beforeEach(clearAll);
+
+  test("leaves out a resource made from an evidence record, and keeps the others", () => {
+    const { lastInsertRowid } = db.prepare(
+      "INSERT INTO evidence (title, slug) VALUES ('Mustard seed', 'mustard-seed')",
+    ).run();
+    db.prepare(
+      "INSERT INTO resources (list_key, resource_title, evidence_id) VALUES ('parables', 'Mustard seed', ?)",
+    ).run(lastInsertRowid);
+    db.prepare(
+      "INSERT INTO resources (list_key, resource_title) VALUES ('people', 'A Person')",
+    ).run();
+
+    const rows = contentModel.getAllContent().map((r) => `${r.type}:${r.title}`);
+    assert.deepEqual(rows.sort(), ["evidence:Mustard seed", "resources:A Person"]);
+  });
+});

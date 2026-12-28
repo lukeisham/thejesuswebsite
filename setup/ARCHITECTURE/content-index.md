@@ -1,6 +1,6 @@
 # Content index
 
-Lists every content record, published or not, so that the admin can find and open any record from one table.
+Lists every content record, published or not, so that the admin can find and open any record from one place.
 
 ## 1. Receives
 
@@ -30,9 +30,10 @@ Lists every content record, published or not, so that the admin can find and ope
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-content-index.test.js` covers rows 1 and 2 by text scan.
+Guide test: `api/tests/guide-content-index.test.js` covers rows 1 to 3 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each `type` in `CONTENT_ENTITIES` has a label in `TYPE_LABELS` and a case in `contentItemUrl` in `admin/assets/js/dashboard.js` | Admin shell | A dashboard row shows a raw type name, or its title links nowhere |
 | 2 | Each table, title column, `slug`, `updated_at` and `list_key` that `CONTENT_ENTITIES` names or claims is in `database/schema.sql` | Database, every record module | The whole dashboard list fails to load after a column is renamed |
+| 3 | `CONTENT_ENTITIES` leaves out each `resources` row with an `evidence_id`, because `resources_evidence_sync` keeps its title and publish state equal to the evidence record | Resource records, Database | Each such record shows twice, or a row that differs from its record is hidden |
