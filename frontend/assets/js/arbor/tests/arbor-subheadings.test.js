@@ -48,3 +48,11 @@ test("the Places lanes run from lands and regions to houses and other spots", as
   assert.equal(names[0], "Lands and regions");
   assert.equal(names[7], "Houses and other spots");
 });
+
+test("the Objects lanes run from clothing and cloth to outdoors and at sea", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  const names = laneNames("cross");
+  assert.equal(names.length, 7);
+  assert.equal(names[0], "Clothing and cloth");
+  assert.equal(names[6], "Outdoors and at sea");
+});

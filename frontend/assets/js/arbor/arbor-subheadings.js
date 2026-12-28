@@ -65,6 +65,18 @@ const BRANCH_SUBHEADINGS = new Map([
       "Houses and other spots",
     ],
   ],
+  [
+    "cross",
+    [
+      "Clothing and cloth",
+      "Food and drink",
+      "Money and treasure",
+      "Worship, anointing and burial",
+      "Home and daily life",
+      "Weapons, bonds and the Passion",
+      "Outdoors and at sea",
+    ],
+  ],
 ]);
 
 /**
