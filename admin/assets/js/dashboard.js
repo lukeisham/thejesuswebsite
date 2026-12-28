@@ -5,6 +5,8 @@
 
 window.AdminDashboard = {};
 
+// The keys are the `type` values of CONTENT_ENTITIES in
+// api/models/content.model.js. A missing one shows raw and links nowhere.
 var TYPE_LABELS = {
     evidence: "Evidence",
     essays: "Essay",
@@ -208,7 +210,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             var thead = document.createElement("thead");
             var hRow = document.createElement("tr");
-            ["Type", "Title", "Status", "Updated"].forEach(function (
+            ["ID", "Type", "Title", "Status", "Updated"].forEach(function (
                 label,
             ) {
                 var th = document.createElement("th");
@@ -222,6 +224,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             items.forEach(function (item) {
                 var tr = document.createElement("tr");
+
+                // Each record type numbers from 1, so an ID names a record only
+                // with the Type beside it.
+                var tdId = document.createElement("td");
+                tdId.textContent = item.id;
+                tr.appendChild(tdId);
 
                 var tdType = document.createElement("td");
                 var label = TYPE_LABELS[item.type] || item.type;

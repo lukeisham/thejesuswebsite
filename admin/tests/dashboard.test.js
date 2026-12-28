@@ -185,3 +185,44 @@ describe("dashboard: search box", function () {
     assert.equal(created.find((el) => el.id === "filter-search").spellcheck, false);
   });
 });
+
+describe("dashboard: table", function () {
+  test("starts each row with the record's ID", async function () {
+    let onReady;
+    const element = (tag) => ({
+      tag,
+      children: [],
+      style: {},
+      setAttribute() {},
+      appendChild(child) { this.children.push(child); },
+      addEventListener() {},
+    });
+    const created = [];
+    vm.runInNewContext(dashboardSource, {
+      window: {},
+      document: {
+        addEventListener: (_type, handler) => { onReady = handler; },
+        getElementById: element,
+        querySelector: element,
+        createElement: (tag) => {
+          const el = element(tag);
+          created.push(el);
+          return el;
+        },
+      },
+      AdminLayout: { injectSidebar() {} },
+      AdminAuth: { requireSession: async () => true },
+      Admin: {
+        api: { get: async () => [{ id: 861, type: "evidence", title: "A", published_draft: 0 }] },
+        typeBadge: element,
+        statusBadge: element,
+        formatDate: () => "",
+      },
+      console: { error() {}, warn() {} },
+    });
+    await onReady();
+    const [head, row] = created.filter((el) => el.tag === "tr");
+    assert.equal(head.children[0].textContent, "ID");
+    assert.equal(row.children[0].textContent, 861);
+  });
+});
