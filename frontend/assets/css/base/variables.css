@@ -200,6 +200,30 @@
     --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
 
     /* -------------------------------------------------------------------------
+     Depth Diagrams (style guide §15). admin-diagrams/mmdd-tokens.css repeats
+     these for the MMDD Editor, and api/tests/guide-style-mmdd.test.js fails
+     when the two differ.
+     ------------------------------------------------------------------------- */
+
+    --mmdd-ink: var(--border-strong);
+    --mmdd-ink-strong: var(--accent);
+    --mmdd-fill: var(--bg-surface-alt);
+    --mmdd-fill-alt: var(--border);
+    --mmdd-water: color-mix(in srgb, var(--accent-gold) 30%, var(--bg-primary));
+    --mmdd-accent: var(--accent-gold);
+    --mmdd-flow: var(--accent);
+    --mmdd-flow-ahead: var(--accent-gold);
+    --mmdd-line-width: 1.5px;
+    --mmdd-line-width-strong: 3px;
+    --mmdd-flow-width: 3px;
+    --mmdd-label-size: 28px;
+    --mmdd-label-size-small: 20px;
+    --mmdd-card-width: 180px;
+    --duration-mmdd-flight: 900ms;
+    --duration-mmdd-flow: 1200ms;
+    --mmdd-dash-period: 20px;
+
+    /* -------------------------------------------------------------------------
      Icon System
      ------------------------------------------------------------------------- */
 

@@ -1,0 +1,207 @@
+/* ==========================================================================
+   MMDD Editor canvas
+   The admin's copy of the public scene, flow and gesture box rules (app law 1),
+   so the editor shows what a visitor sees. Tokens come from mmdd-tokens.css.
+   api/tests/guide-style-mmdd.test.js fails when a public selector is missing.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Box. diagram gestures guide row 2 needs touch-action and clip.
+   ------------------------------------------------------------------------- */
+
+.mmdd-box {
+    position: relative;
+    width: 100%;
+    height: var(--diagram-viewport-height);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.diagram-viewport {
+    touch-action: none;
+    user-select: none;
+    overflow: clip;
+    cursor: grab;
+}
+
+.diagram-viewport:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-ring-offset));
+}
+
+.diagram-viewport--gesturing {
+    cursor: grabbing;
+}
+
+.diagram-world {
+    transform-origin: 0 0;
+}
+
+/* -------------------------------------------------------------------------
+   Layers
+   ------------------------------------------------------------------------- */
+
+.mmdd-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* A drag that starts on a drawing or a line still reaches the box. */
+    pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+   Artwork (style guide §15.2). mmdd-render-artwork.js names each class.
+   ------------------------------------------------------------------------- */
+
+.mmdd-shape {
+    fill: none;
+    stroke: var(--mmdd-ink);
+    stroke-width: var(--mmdd-line-width);
+    stroke-linejoin: round;
+    /* A line keeps its width however near its layer comes. */
+    vector-effect: non-scaling-stroke;
+}
+
+.mmdd-shape--line-strong {
+    stroke: var(--mmdd-ink-strong);
+    stroke-width: var(--mmdd-line-width-strong);
+}
+
+.mmdd-shape--fill {
+    fill: var(--mmdd-fill);
+}
+
+.mmdd-shape--fill-alt {
+    fill: var(--mmdd-fill-alt);
+}
+
+.mmdd-shape--water {
+    fill: var(--mmdd-water);
+}
+
+.mmdd-shape--accent {
+    stroke: var(--mmdd-accent);
+    stroke-width: var(--mmdd-line-width-strong);
+}
+
+.mmdd-shape--label,
+.mmdd-shape--label-small {
+    fill: var(--mmdd-ink-strong);
+    stroke: none;
+    font-family: var(--font-heading);
+    font-size: var(--mmdd-label-size);
+    font-style: italic;
+    text-anchor: middle;
+}
+
+.mmdd-shape--label-small {
+    font-size: var(--mmdd-label-size-small);
+}
+
+/* -------------------------------------------------------------------------
+   Record cards (style guide §15.3)
+   ------------------------------------------------------------------------- */
+
+.mmdd-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--mmdd-card-width);
+    /* CARD in mmdd-render-records.js: the physics keeps this box clear. */
+    min-height: 56px;
+    padding: var(--space-xs) var(--space-sm);
+    overflow: hidden;
+    font-family: var(--font-heading);
+    font-size: var(--text-small);
+    text-align: center;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    pointer-events: auto;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--accent);
+        outline-offset: var(--focus-ring-offset);
+    }
+}
+
+.mmdd-card--current {
+    border: 2px solid var(--accent);
+}
+
+.mmdd-card--visited {
+    background: var(--bg-surface-alt);
+}
+
+.mmdd-leader {
+    stroke: var(--mmdd-ink-strong);
+    stroke-width: var(--mmdd-line-width);
+}
+
+/* -------------------------------------------------------------------------
+   The flow line (style guide §15.4). Each path runs from parent to child, so
+   one moving offset shows the direction. Every dash pattern adds up to
+   --mmdd-dash-period, or the movement jumps.
+   ------------------------------------------------------------------------- */
+
+.mmdd-flow {
+    fill: none;
+    stroke: var(--mmdd-flow);
+    stroke-width: var(--mmdd-flow-width);
+    stroke-linecap: round;
+    stroke-dasharray: 14 6;
+    animation: mmdd-flow var(--duration-mmdd-flow) linear infinite;
+}
+
+.mmdd-flow--ahead {
+    stroke: var(--mmdd-flow-ahead);
+    stroke-dasharray: 8 12;
+}
+
+.mmdd-flow--related {
+    stroke-dasharray: 4 16;
+}
+
+@keyframes mmdd-flow {
+    to {
+        stroke-dashoffset: calc(-1 * var(--mmdd-dash-period));
+    }
+}
+
+/* The global reduced-motion rule only shortens a looping animation, which
+   would flicker. */
+@media (prefers-reduced-motion: reduce) {
+    .mmdd-flow {
+        animation: none;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Editing: the choices, the unplaced list and the true point of a record.
+   ------------------------------------------------------------------------- */
+
+.mmdd-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+}
+
+.mmdd-choice {
+    cursor: pointer;
+}
+
+.mmdd-card--editable {
+    cursor: move;
+}
+
+/* The key and title boxes keep a readable width; the buttons wrap below. */
+.admin-mmdd-row .admin-input:nth-of-type(-n + 2) {
+    min-width: var(--mmdd-card-width);
+}

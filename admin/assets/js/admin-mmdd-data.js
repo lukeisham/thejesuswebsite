@@ -1,7 +1,6 @@
 /**
- * The data layer of the MMDD editor: every call that admin-mmdd-page.js, and
- * later the drawing and dragging modules, make to api/routes/mmdd.js. It draws
- * nothing. It reads the classic-script global `Admin`, so the page loads
+ * The data layer of the MMDD editor: every call that admin-mmdd-page.js and
+ * admin-mmdd-canvas.js make to api/routes/mmdd.js. It draws nothing. It reads the classic-script global `Admin`, so the page loads
  * admin.js first.
  *
  * @module admin-mmdd-data
@@ -45,4 +44,34 @@ export function deleteSubfield(key) {
  */
 export function placeNode(evidenceId, position) {
   return Admin.api.put(`/mmdd/nodes/${evidenceId}`, position);
+}
+
+/** @returns {Promise<boolean>} Whether the public diagram is switched on. */
+export async function readVisibility() {
+  return (await Admin.api.get("/mmdd/admin/subfields")).public;
+}
+
+/**
+ * @param {boolean} visible
+ * @returns {Promise<boolean>} The stored value.
+ */
+export async function setVisibility(visible) {
+  return (await Admin.api.put("/mmdd/visibility", { public: visible })).public;
+}
+
+/**
+ * @param {string} key
+ * @param {object} artwork - The parsed diagram file; the server checks it.
+ * @returns {Promise<object[]>} The subfields after the upload.
+ */
+export async function uploadArtwork(key, artwork) {
+  return (await Admin.api.put(`/mmdd/subfields/${encodeURIComponent(key)}/artwork`, artwork)).subfields;
+}
+
+/**
+ * @param {string} key
+ * @returns {Promise<object[]>} The subfields after the removal.
+ */
+export async function removeArtwork(key) {
+  return (await Admin.api.del(`/mmdd/subfields/${encodeURIComponent(key)}/artwork`)).subfields;
 }

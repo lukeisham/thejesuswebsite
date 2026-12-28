@@ -1,11 +1,13 @@
 // MMDD HTTP routes, mounted at /mmdd by server.js. All SQL lives in
 // models/mmdd.model.js. admin/assets/js/admin-mmdd-field.js and
-// admin-mmdd-data.js call the admin routes. GET / and GET /:subfield are the
-// public feed, which holds published records only; every other route needs a
-// session.
+// admin-mmdd-data.js call the admin routes. GET /, GET /record/:slug and
+// GET /:subfield are the public feed, which frontend/assets/js/api.js calls. It
+// holds published records only, and answers 404 while the switch is off. Every
+// other route needs a session.
 
 const express = require("express");
 const mmddModel = require("../models/mmdd.model");
+const { checkArtwork } = require("../lib/mmdd-artwork");
 const requireAuth = require("../middleware/auth");
 const ERRORS = require("../lib/error-codes");
 const { sendError, sendValidationError } = require("../lib/error-handler");
@@ -35,6 +37,13 @@ function refuseTakenPoint(res, id, node) {
   sendValidationError(res, "nodes", ERRORS.TAKEN_MMDD_POSITION, {
     reason: `Record ${holder} is at ${node.x}, ${node.y}, ${node.z} in ${node.subfield}.`,
   });
+  return true;
+}
+
+/** Send the 404 and return true while the public diagram is switched off. */
+function refuseHidden(res) {
+  if (mmddModel.isPublic()) return false;
+  sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd", id: "public" });
   return true;
 }
 
@@ -74,6 +83,7 @@ function findFault(evidenceId, body) {
 // GET /mmdd — the public list of subfields and their place in the whole.
 router.get("/", (req, res) => {
   try {
+    if (refuseHidden(res)) return;
     res.json({ subfields: mmddModel.listPublishedSubfields() });
   } catch (error) {
     console.error("GET /mmdd failed:", error);
@@ -85,7 +95,7 @@ router.get("/", (req, res) => {
 // the parameter swallows this path (API-7).
 router.get("/admin/subfields", requireAuth, (req, res) => {
   try {
-    res.json({ subfields: mmddModel.listSubfields() });
+    res.json({ subfields: mmddModel.listSubfields(), public: mmddModel.isPublic() });
   } catch (error) {
     console.error("GET /mmdd/admin/subfields failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
@@ -120,9 +130,25 @@ router.get("/admin/:id", requireAuth, (req, res) => {
   }
 });
 
+// GET /mmdd/record/:slug — where one published record sits.
+router.get("/record/:slug", (req, res) => {
+  try {
+    if (refuseHidden(res)) return;
+    const positions = mmddModel.findRecordPositions(req.params.slug);
+    if (positions.length === 0) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd record", id: req.params.slug });
+    }
+    res.json({ positions });
+  } catch (error) {
+    console.error("GET /mmdd/record/:slug failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
 // GET /mmdd/:subfield — the public feed of one diagram.
 router.get("/:subfield", (req, res) => {
   try {
+    if (refuseHidden(res)) return;
     const diagram = mmddModel.getDiagram(req.params.subfield, true);
     if (!diagram) {
       return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd subfield", id: req.params.subfield });
@@ -166,6 +192,53 @@ router.delete("/subfields/:key", requireAuth, (req, res) => {
     res.status(204).end();
   } catch (error) {
     console.error("DELETE /mmdd/subfields/:key failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// PUT /mmdd/subfields/:key/artwork — upload or replace one diagram's drawing.
+router.put("/subfields/:key/artwork", requireAuth, (req, res) => {
+  try {
+    const { key } = req.params;
+    if (!mmddModel.hasSubfield(key)) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd subfield", id: key });
+    }
+    const { artwork, fault } = checkArtwork(req.body);
+    if (fault) return sendValidationError(res, "artwork", ERRORS.INVALID_BODY_FIELD, { reason: fault });
+    mmddModel.saveArtwork(key, artwork);
+    res.json({ subfields: mmddModel.listSubfields() });
+  } catch (error) {
+    console.error("PUT /mmdd/subfields/:key/artwork failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// DELETE /mmdd/subfields/:key/artwork — the records stay, on a plain ground.
+router.delete("/subfields/:key/artwork", requireAuth, (req, res) => {
+  try {
+    const { key } = req.params;
+    if (!mmddModel.removeArtwork(key)) {
+      return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "mmdd artwork", id: key });
+    }
+    res.json({ subfields: mmddModel.listSubfields() });
+  } catch (error) {
+    console.error("DELETE /mmdd/subfields/:key/artwork failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// PUT /mmdd/visibility — show or hide the public diagram. Registered before
+// PUT /:id, or the parameter swallows this path (API-7).
+router.put("/visibility", requireAuth, (req, res) => {
+  try {
+    const visible = req.body?.public;
+    if (typeof visible !== "boolean") {
+      return sendValidationError(res, "public", ERRORS.INVALID_BODY_FIELD, { reason: "Send true or false." });
+    }
+    mmddModel.setPublic(visible);
+    res.json({ public: mmddModel.isPublic() });
+  } catch (error) {
+    console.error("PUT /mmdd/visibility failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });

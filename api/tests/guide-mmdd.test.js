@@ -41,7 +41,7 @@ test("row 1: only the MMDD model names the MMDD tables", () => {
     .flatMap((file) =>
       read(file)
         .split("\n")
-        .flatMap((line, i) => (/\bmmdd_(nodes|links|subfields)\b/.test(line) ? [`${file}:${i + 1}`] : [])),
+        .flatMap((line, i) => (/\bmmdd_(nodes|links|subfields|artwork|settings)\b/.test(line) ? [`${file}:${i + 1}`] : [])),
     );
   assert.deepEqual(breaks, [], `Row 1: these lines name an MMDD table. See ${GUIDE}.`);
 });
@@ -49,7 +49,7 @@ test("row 1: only the MMDD model names the MMDD tables", () => {
 test("row 1: every /mmdd route but the public feed has requireAuth", () => {
   const routes = read(ROUTE).match(/^router\.\w+\(.*$/gm) ?? [];
   const open = routes.filter((line) => !line.includes("requireAuth")).map((line) => line.match(/^router\.(\w+\("[^"]*")/)[1]);
-  assert.deepEqual(open, ['get("/"', 'get("/:subfield"'], `Row 1: ${ROUTE} opened or closed a route. See ${GUIDE}.`);
+  assert.deepEqual(open, ['get("/"', 'get("/record/:slug"', 'get("/:subfield"'], `Row 1: ${ROUTE} opened or closed a route. See ${GUIDE}.`);
 });
 
 test("row 2: the link types and the subfield characters agree", () => {
@@ -75,4 +75,12 @@ test("row 2: a subfield key and a position accept the same characters", () => {
 test("row 5: the editor page reaches the routes through its data module only", () => {
   const page = "admin/assets/js/admin-mmdd-page.js";
   assert.doesNotMatch(read(page), /Admin\.api|AdminHttp|fetch\(/, `Row 5: ${page} calls the API itself. See ${GUIDE}.`);
+});
+
+test("row 8: the upload check and the renderer draw the same things", () => {
+  const renderer = read("frontend/assets/js/mmdd/scene/mmdd-render-artwork.js");
+  const { STYLES, SHAPE_FIELDS } = require("../lib/mmdd-artwork");
+  for (const name of [...STYLES, ...Object.keys(SHAPE_FIELDS)]) {
+    assert.match(renderer, new RegExp(`(["\\s]${name}["\\s:])`), `Row 8: the renderer lacks ${name}. See ${GUIDE}.`);
+  }
 });

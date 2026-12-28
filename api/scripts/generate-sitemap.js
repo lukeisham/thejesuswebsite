@@ -20,6 +20,7 @@
 const path = require("path");
 const { execFileSync } = require("child_process");
 const db = require("../config");
+const mmddModel = require("../models/mmdd.model");
 const { safeWriteFile } = require("../lib/io-guard");
 
 const BASE_URL = "https://thejesuswebsite.org";
@@ -65,6 +66,8 @@ const SECTION_PAGES = [
   { loc: "/evidence/", priority: "0.9", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/search.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/arbor.html", priority: "0.7", changefreq: "monthly" },
+  // Pathways stays out until the admin switches it on in the MMDD Editor.
+  { loc: "/evidence/mmdd.html", priority: "0.7", changefreq: "monthly", listedWhen: () => mmddModel.isPublic(db) },
   { loc: "/evidence/timeline/", priority: "0.7", changefreq: "monthly", lists: ["evidence"] },
   { loc: "/evidence/maps/", priority: "0.7", changefreq: "monthly" },
   {
@@ -363,6 +366,7 @@ function buildSitemap() {
   //    newest record the page lists.
   const fileDates = lastCommitDates(SECTION_PAGES.map((page) => sectionFile(page.loc)));
   for (const page of SECTION_PAGES) {
+    if (page.listedWhen && !page.listedWhen()) continue;
     const listed = (page.lists || []).map(newestRecordDate).reduce(laterDate, null);
     urls.push({
       loc: `${BASE_URL}${page.loc}`,

@@ -53,6 +53,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `siteModel` | `export` | Archaeological sites |
 | `witnessModel`, `apologeticModel`, `worldEventModel` | `export` | Document records |
 | `identifiersModel`, `resourceModel` | `export` | Resource records |
+| `mmddModel` | `export` | MMDD |
 | `evidence` | `table` | Evidence records |
 | `context_essays` | `table` | Essay records |
 | `responses`, `historiography`, `challenges` | `table` | Debate and historiography records |

@@ -1,5 +1,7 @@
-// The only reader and writer of mmdd_nodes, mmdd_links and mmdd_subfields, the
-// data of the Mobile Multi Dimensional Diagram. routes/mmdd.js is its one caller.
+// The only reader and writer of the mmdd_ tables: positions, links, subfields,
+// drawings and the public switch of the Mobile Multi Dimensional Diagram.
+// routes/mmdd.js calls it, and scripts/generate-sitemap.js reads the switch from
+// the database it passes in.
 // api/tests/guide-mmdd.test.js fails when another file names these tables, so
 // that no other response can pick them up.
 
@@ -85,12 +87,13 @@ const DIAGRAM_LIMIT = 5000;
 /**
  * Every subfield with its place in the whole, for the admin editor.
  *
- * @returns {{key: string, title: string, x: number, y: number, z: number, nodes: number}[]}
+ * @returns {{key: string, title: string, x: number, y: number, z: number, nodes: number, has_artwork: number}[]}
  */
 function listSubfields() {
   return cachedStatement(
     db,
-    "SELECT s.key, s.title, s.x, s.y, s.z, COUNT(n.evidence_id) AS nodes FROM mmdd_subfields s " +
+    "SELECT s.key, s.title, s.x, s.y, s.z, COUNT(n.evidence_id) AS nodes, " +
+      "EXISTS (SELECT 1 FROM mmdd_artwork a WHERE a.subfield = s.key) AS has_artwork FROM mmdd_subfields s " +
       "LEFT JOIN mmdd_nodes n ON n.subfield = s.key GROUP BY s.key ORDER BY s.key",
   ).all();
 }
@@ -176,7 +179,7 @@ const LINKS_SQL =
   "ORDER BY l.source_id, l.target_id LIMIT @limit";
 
 const NODES_SQL =
-  "SELECT n.evidence_id, e.title, e.slug, n.subfield, n.x, n.y, n.z FROM mmdd_nodes n " +
+  "SELECT n.evidence_id, e.title, e.slug, e.primary_verse, n.subfield, n.x, n.y, n.z FROM mmdd_nodes n " +
   "JOIN evidence e ON e.id = n.evidence_id ";
 
 /**
@@ -184,7 +187,7 @@ const NODES_SQL =
  *
  * @param {string} key
  * @param {boolean} publishedOnly - True for the public feed (API-5).
- * @returns {{subfield: object, nodes: object[], links: object[], elsewhere: object[]}|null}
+ * @returns {{subfield: object, artwork: ?object, nodes: object[], links: object[], elsewhere: object[]}|null}
  *   `elsewhere` holds the positions, in other subfields, of linked records that
  *   are not in this one. null when the subfield is unknown, or, in the public
  *   read, holds no published record.
@@ -206,7 +209,7 @@ function getDiagram(key, publishedOnly) {
     NODES_SQL + "WHERE n.evidence_id IN (SELECT value FROM json_each(@ids)) AND n.subfield <> @key " +
       "ORDER BY n.evidence_id, n.subfield LIMIT @limit",
   ).all({ ids: JSON.stringify([...new Set(away)]), key, limit: DIAGRAM_LIMIT });
-  return { subfield, nodes, links, elsewhere };
+  return { subfield, artwork: getArtwork(key), nodes, links, elsewhere };
 }
 
 /**
@@ -223,7 +226,77 @@ function listUnplaced(key) {
   ).all(key, DIAGRAM_LIMIT);
 }
 
+/**
+ * @param {string} key
+ * @returns {?object} The subfield's drawing, or null when none is uploaded.
+ */
+function getArtwork(key) {
+  const row = cachedStatement(db, "SELECT artwork FROM mmdd_artwork WHERE subfield = ?").get(key);
+  return row ? JSON.parse(row.artwork) : null;
+}
+
+/**
+ * @param {string} key - A registered subfield (routes/mmdd.js checks).
+ * @param {object} artwork - Accepted by lib/mmdd-artwork.js.
+ * @returns {void}
+ */
+function saveArtwork(key, artwork) {
+  cachedStatement(
+    db,
+    "INSERT INTO mmdd_artwork (subfield, artwork) VALUES (?, ?) ON CONFLICT (subfield) DO UPDATE SET artwork = excluded.artwork",
+  ).run(key, JSON.stringify(artwork));
+}
+
+/**
+ * @param {string} key
+ * @returns {boolean} False when the subfield has no drawing.
+ */
+function removeArtwork(key) {
+  return cachedStatement(db, "DELETE FROM mmdd_artwork WHERE subfield = ?").run(key).changes > 0;
+}
+
+/**
+ * Whether the public diagram is switched on.
+ *
+ * @param {import("better-sqlite3").Database} [database] - scripts/generate-sitemap.js passes its own.
+ * @returns {boolean}
+ */
+function isPublic(database = db) {
+  return cachedStatement(database, "SELECT public FROM mmdd_settings WHERE id = 1").get()?.public === 1;
+}
+
+/**
+ * @param {boolean} visible
+ * @returns {void}
+ */
+function setPublic(visible) {
+  cachedStatement(
+    db,
+    "INSERT INTO mmdd_settings (id, public) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET public = excluded.public",
+  ).run(visible ? 1 : 0);
+}
+
+/**
+ * Where a published record sits, so that a visitor's address can open on it.
+ *
+ * @param {string} slug
+ * @returns {{evidence_id: number, subfield: string, x: number, y: number, z: number}[]}
+ */
+function findRecordPositions(slug) {
+  return cachedStatement(
+    db,
+    "SELECT n.evidence_id, n.subfield, n.x, n.y, n.z FROM mmdd_nodes n JOIN evidence e ON e.id = n.evidence_id " +
+      "WHERE e.slug = ? AND e.published_draft = 1 ORDER BY n.subfield LIMIT ?",
+  ).all(slug, DIAGRAM_LIMIT);
+}
+
 module.exports = {
+  getArtwork,
+  saveArtwork,
+  removeArtwork,
+  isPublic,
+  setPublic,
+  findRecordPositions,
   get,
   hasEvidence,
   findPointHolder,

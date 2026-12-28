@@ -23,7 +23,7 @@ Each principle has a rule you can check.
 
 ## How this guide is organized
 
-The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-level section numbers (**§1–§14**) are stable across files. A citation like "§9" always means the same section, and "§9.14" is the fourteenth subsection of §9. Numbers do not run in file order: `foundations.md` holds §1–5 and §7, `animation.md` holds §6, and the shortcodes file holds §14. Use the table below to find the right file. Open only the file whose sections your task touches.
+The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-level section numbers (**§1–§15**) are stable across files. A citation like "§9" always means the same section, and "§9.14" is the fourteenth subsection of §9. Numbers do not run in file order: `foundations.md` holds §1–5 and §7, `animation.md` holds §6, the shortcodes file holds §14, and `mmdd.md` holds §15. Use the table below to find the right file. Open only the file whose sections your task touches.
 
 | File | Sections | Covers | Read when... |
 |---|---|---|---|
@@ -33,6 +33,7 @@ The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-le
 | [content-patterns.md](content-patterns.md) | §9 | Body formatting and tables, and the layout of each page type: home, evidence detail, essays, responses, historiography, challenges, blog, news, Wikipedia list and grid (§9.14), resources, about, arbor diagram, verse blocks, images (§9.19) | Building or editing a specific page template |
 | [pages-and-admin.md](pages-and-admin.md) | §10–13 | Search and loading/error patterns, accessibility and technical notes, print styles, admin shell and page layouts | Working on UX flows, a11y, print CSS, or any admin page |
 | [content_shortcodes.md](content_shortcodes.md) | §14 | Document nodes for body text: `figure`, `mla`, `footnote`, `identifier`, `pullQuote` — node contract, junction tables, rendering per content type | Authoring body content, or changing the editor, validator or renderer |
+| [mmdd.md](mmdd.md) | §15 | Depth diagrams and the flow line: layers, artwork styles, record cards, motion, print, adding a diagram | Touching the Pathways page or the MMDD Editor, or making a diagram |
 
 ## Section map
 
@@ -52,6 +53,7 @@ The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-le
 | 12 | Print Styles | pages-and-admin.md |
 | 13 | Admin Page Layouts | pages-and-admin.md |
 | 14 | Document Nodes | content_shortcodes.md |
+| 15 | Depth Diagrams | mmdd.md |
 
 ## Numbering and heading rules
 

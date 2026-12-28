@@ -1,8 +1,8 @@
 /**
- * The MMDD editor page, admin/diagrams/mmdd.html: the subfields, and the choice
- * of the diagram to open. It draws no diagram. It leaves the loaded diagram in
- * the `mmdd-diagram` element and announces it with a `mmdd:loaded` event there,
- * which is where the drawing module attaches.
+ * The MMDD editor page, admin/diagrams/mmdd.html: the public switch, the
+ * subfields with their diagram files, and the choice of the diagram to open. It
+ * draws no diagram. It announces a loaded diagram with a `mmdd:loaded` event on
+ * the `mmdd-diagram` element, where admin-mmdd-canvas.js draws it.
  *
  * It reads the classic-script globals `AdminLayout` and `AdminAuth`, and relies
  * on admin-toasts.js for `showToast`.
@@ -10,7 +10,10 @@
  * @module admin-mmdd-page
  */
 
-import { listSubfields, loadDiagram, saveSubfield, deleteSubfield } from "./admin-mmdd-data.js";
+import * as data from "./admin-mmdd-data.js";
+import { mountCanvas } from "./admin-mmdd-canvas.js";
+
+const { listSubfields, loadDiagram, saveSubfield, deleteSubfield } = data;
 
 const FIELDS = [
   ["key", "Key", "text"],
@@ -58,12 +61,57 @@ export async function startPage(main) {
   const status = element("p", "", "Open a subfield to load its diagram.");
   diagram.id = "mmdd-diagram";
   diagram.append(status);
-  main.replaceChildren(list, diagram);
+  const visibility = element("div", "admin-form-card");
+  main.replaceChildren(visibility, list, diagram);
+
+  let canvas = null;
+  diagram.addEventListener("mmdd:loaded", (event) => {
+    canvas?.destroy();
+    canvas = mountCanvas(diagram, event.detail, { scene: window.AdminMmddScene, api: data, toast: window.showToast });
+  });
 
   const open = async (key) => {
     const data = await loadDiagram(key);
     status.textContent = `${data.subfield.title}: ${data.nodes.length} placed, ${data.unplaced.length} not placed, ${data.links.length} links.`;
     diagram.dispatchEvent(new CustomEvent("mmdd:loaded", { detail: data }));
+  };
+
+  // The browser's own picker; the server checks what the file holds.
+  const pickFile = (key) => {
+    const picker = element("input");
+    picker.type = "file";
+    picker.accept = "application/json,.json";
+    picker.addEventListener("change", () =>
+      attempt(async () => {
+        const artwork = JSON.parse(await picker.files[0].text());
+        draw(await data.uploadArtwork(key, artwork));
+        await open(key);
+        window.showToast?.("Diagram uploaded.", "success");
+      }, "The diagram was not uploaded"),
+    );
+    picker.click();
+  };
+
+  const download = async (key) => {
+    const link = element("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify((await loadDiagram(key)).artwork, null, 2)], { type: "application/json" }));
+    link.download = `${key}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const drawVisibility = (visible) => {
+    const label = element("label", "admin-mmdd-row");
+    const box = element("input");
+    box.type = "checkbox";
+    box.checked = visible;
+    box.addEventListener("change", () =>
+      attempt(async () => {
+        drawVisibility(await data.setVisibility(box.checked));
+      }, "The setting was not saved"),
+    );
+    label.append(box, element("span", "", "Show Pathways to the public"));
+    visibility.replaceChildren(label);
   };
 
   // A row with no subfield is the blank one that adds a subfield.
@@ -104,6 +152,18 @@ export async function startPage(main) {
           }, "The subfield was not deleted"),
         ),
       );
+      form.append(button("admin-btn--secondary", "Upload diagram", () => pickFile(subfield.key)));
+      if (subfield.has_artwork) {
+        form.append(
+          button("admin-btn--ghost", "Download", () => attempt(() => download(subfield.key), "The diagram did not download")),
+          button("admin-btn--danger", "Remove diagram", () =>
+            attempt(async () => {
+              draw(await data.removeArtwork(subfield.key));
+              await open(subfield.key);
+            }, "The diagram was not removed"),
+          ),
+        );
+      }
     }
     return form;
   };
@@ -116,7 +176,10 @@ export async function startPage(main) {
     );
   }
 
-  await attempt(async () => draw(await listSubfields()), "The subfields did not load");
+  await attempt(async () => {
+    draw(await listSubfields());
+    drawVisibility(await data.readVisibility());
+  }, "The subfields did not load");
 }
 
 const main = document.getElementById("mmdd-main");

@@ -47,6 +47,8 @@ describe("/mmdd", () => {
     clearAuthSessions();
     cookie = `sid=${encodeURIComponent(requireAuth.createSession("test"))}`;
     testDb.exec("DELETE FROM evidence; DELETE FROM mmdd_subfields");
+    // The public feed is off at first; most tests read it switched on.
+    testDb.exec("INSERT OR REPLACE INTO mmdd_settings (id, public) VALUES (1, 1)");
     const addSubfield = testDb.prepare("INSERT INTO mmdd_subfields (key, title) VALUES (?, ?)");
     for (const key of ["miracles", "people", "zz-secret-subfield"]) addSubfield.run(key, key);
     const add = testDb.prepare("INSERT INTO evidence (id, title, slug, published_draft) VALUES (?, ?, ?, 1)");
@@ -62,6 +64,9 @@ describe("/mmdd", () => {
       ["PUT", "/mmdd/nodes/1"],
       ["PUT", "/mmdd/subfields/new"],
       ["DELETE", "/mmdd/subfields/people"],
+      ["PUT", "/mmdd/subfields/people/artwork"],
+      ["DELETE", "/mmdd/subfields/people/artwork"],
+      ["PUT", "/mmdd/visibility"],
     ]) {
       const response = await request(method, url, method === "PUT" ? { body: body() } : {});
       assert.equal(response.status, 401, `${method} ${url}`);
@@ -161,5 +166,35 @@ describe("/mmdd", () => {
       assert.equal(response.status, 200, url);
       assert.doesNotMatch(response.text, /zz-secret-subfield|leads_to|mmdd|subfield/i, url);
     }
+  });
+
+  test("while switched off, every public route answers 404", async () => {
+    await request("PUT", "/mmdd/nodes/1", { cookie, body: node("miracles", 1, 1, 0) });
+    const off = await request("PUT", "/mmdd/visibility", { cookie, body: { public: false } });
+    assert.equal(off.status, 200);
+    for (const url of ["/mmdd", "/mmdd/miracles", "/mmdd/record/record-1"]) {
+      assert.equal((await request("GET", url)).status, 404, url);
+    }
+    assert.equal((await request("GET", "/mmdd/admin/diagram/miracles", { cookie })).status, 200);
+  });
+
+  test("a record lookup finds a published record and hides a draft", async () => {
+    await request("PUT", "/mmdd/nodes/1", { cookie, body: node("miracles", 1, 1, 0) });
+    const found = await request("GET", "/mmdd/record/record-1");
+    assert.deepEqual(JSON.parse(found.text).positions, [{ evidence_id: 1, ...node("miracles", 1, 1, 0) }]);
+    testDb.exec("UPDATE evidence SET published_draft = 0 WHERE id = 1");
+    assert.equal((await request("GET", "/mmdd/record/record-1")).status, 404);
+  });
+
+  test("an upload is checked, sent with the diagram, and can be removed", async () => {
+    const url = "/mmdd/subfields/miracles/artwork";
+    const artwork = { layers: [{ depth: 0, shapes: [{ type: "circle", style: "line", cx: 1, cy: 2, r: 3 }] }] };
+    const read = async () => JSON.parse((await request("GET", "/mmdd/admin/diagram/miracles", { cookie })).text).artwork;
+
+    assert.equal((await request("PUT", url, { cookie, body: artwork })).status, 200);
+    assert.equal((await request("PUT", url, { cookie, body: { layers: "no" } })).status, 400);
+    assert.deepEqual(await read(), artwork);
+    assert.equal((await request("DELETE", url, { cookie })).status, 200);
+    assert.equal(await read(), null);
   });
 });

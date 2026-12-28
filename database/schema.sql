@@ -1260,6 +1260,21 @@ CREATE TABLE IF NOT EXISTS mmdd_links (
 
 CREATE INDEX IF NOT EXISTS idx_mmdd_links_target ON mmdd_links (target_id);
 
+-- A subfield's drawing, as the JSON that api/lib/mmdd-artwork.js accepts. It is
+-- kept here so that an upload needs no deploy.
+CREATE TABLE IF NOT EXISTS mmdd_artwork (
+    subfield TEXT PRIMARY KEY REFERENCES mmdd_subfields(key) ON DELETE CASCADE,
+    artwork  TEXT NOT NULL
+);
+
+-- One row. While public is 0, the public /mmdd routes answer 404.
+CREATE TABLE IF NOT EXISTS mmdd_settings (
+    id     INTEGER PRIMARY KEY CHECK (id = 1),
+    public INTEGER NOT NULL DEFAULT 0 CHECK (public IN (0, 1))
+);
+
+INSERT OR IGNORE INTO mmdd_settings (id, public) VALUES (1, 0);
+
 -- =====================
 -- COLLECTIONS JUNCTION
 -- =====================

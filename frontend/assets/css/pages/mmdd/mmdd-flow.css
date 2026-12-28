@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Depth diagram flow line
+   The paths that mmdd/scene/mmdd-flow.js draws. Repeated for the MMDD Editor in
+   admin/assets/css/admin-diagrams/mmdd-canvas.css.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   The flow line (style guide §15.4). Each path runs from parent to child, so
+   one moving offset shows the direction. Every dash pattern adds up to
+   --mmdd-dash-period, or the movement jumps.
+   ------------------------------------------------------------------------- */
+
+.mmdd-flow {
+    fill: none;
+    stroke: var(--mmdd-flow);
+    stroke-width: var(--mmdd-flow-width);
+    stroke-linecap: round;
+    stroke-dasharray: 14 6;
+    animation: mmdd-flow var(--duration-mmdd-flow) linear infinite;
+}
+
+.mmdd-flow--ahead {
+    stroke: var(--mmdd-flow-ahead);
+    stroke-dasharray: 8 12;
+}
+
+.mmdd-flow--related {
+    stroke-dasharray: 4 16;
+}
+
+@keyframes mmdd-flow {
+    to {
+        stroke-dashoffset: calc(-1 * var(--mmdd-dash-period));
+    }
+}
+
+/* The global reduced-motion rule only shortens a looping animation, which
+   would flicker. */
+@media (prefers-reduced-motion: reduce) {
+    .mmdd-flow {
+        animation: none;
+    }
+}
+
+@media print {
+    .mmdd-flow {
+        animation: none;
+    }
+}

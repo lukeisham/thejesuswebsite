@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Depth diagram scene
+   The layers, artwork styles and record cards that mmdd/scene/ draws.
+   admin/assets/css/admin-diagrams/mmdd-canvas.css repeats these rules for the
+   MMDD Editor (app law 1), and api/tests/guide-style-mmdd.test.js fails when a
+   selector is in one and not the other.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Layers
+   ------------------------------------------------------------------------- */
+
+.mmdd-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* A drag that starts on a drawing or a line still reaches the box. */
+    pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+   Artwork (style guide §15.2). mmdd-render-artwork.js names each class.
+   ------------------------------------------------------------------------- */
+
+.mmdd-shape {
+    fill: none;
+    stroke: var(--mmdd-ink);
+    stroke-width: var(--mmdd-line-width);
+    stroke-linejoin: round;
+    /* A line keeps its width however near its layer comes. */
+    vector-effect: non-scaling-stroke;
+}
+
+.mmdd-shape--line-strong {
+    stroke: var(--mmdd-ink-strong);
+    stroke-width: var(--mmdd-line-width-strong);
+}
+
+.mmdd-shape--fill {
+    fill: var(--mmdd-fill);
+}
+
+.mmdd-shape--fill-alt {
+    fill: var(--mmdd-fill-alt);
+}
+
+.mmdd-shape--water {
+    fill: var(--mmdd-water);
+}
+
+.mmdd-shape--accent {
+    stroke: var(--mmdd-accent);
+    stroke-width: var(--mmdd-line-width-strong);
+}
+
+.mmdd-shape--label,
+.mmdd-shape--label-small {
+    fill: var(--mmdd-ink-strong);
+    stroke: none;
+    font-family: var(--font-heading);
+    font-size: var(--mmdd-label-size);
+    font-style: italic;
+    text-anchor: middle;
+}
+
+.mmdd-shape--label-small {
+    font-size: var(--mmdd-label-size-small);
+}
+
+/* -------------------------------------------------------------------------
+   Record cards (style guide §15.3)
+   ------------------------------------------------------------------------- */
+
+.mmdd-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--mmdd-card-width);
+    /* CARD in mmdd-render-records.js: the physics keeps this box clear. */
+    min-height: 56px;
+    padding: var(--space-xs) var(--space-sm);
+    overflow: hidden;
+    font-family: var(--font-heading);
+    font-size: var(--text-small);
+    text-align: center;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    pointer-events: auto;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--accent);
+        outline-offset: var(--focus-ring-offset);
+    }
+}
+
+.mmdd-card--current {
+    border: 2px solid var(--accent);
+}
+
+.mmdd-card--visited {
+    background: var(--bg-surface-alt);
+}
+
+.mmdd-leader {
+    stroke: var(--mmdd-ink-strong);
+    stroke-width: var(--mmdd-line-width);
+}

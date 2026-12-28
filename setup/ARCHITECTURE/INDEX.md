@@ -188,7 +188,7 @@ git already is one.
 | [`maps.md`](maps.md) | Maps: pins shared by the editor and the public page, and the first-paint snapshot |
 | [`map-labels.md`](map-labels.md) | Map labels: the names on the map art, their editor and their public list |
 | [`visual-placement.md`](visual-placement.md) | Placement rules shared by the public pages and the admin editors: dot spacing, labels, offsets, edge routes, zoom stacks, and the editor bridges |
-| [`diagram-gestures.md`](diagram-gestures.md) | Diagram gestures: the shared drag, pinch, wheel and keys of the timeline, arbor and map diagrams |
+| [`diagram-gestures.md`](diagram-gestures.md) | Diagram gestures: the shared drag, pinch, wheel and keys of the timeline, arbor, map and MMDD diagrams |
 | [`configuration.md`](configuration.md) | The environment file, the production start checks, the content-page list and the one database connection |
 | [`database-access.md`](database-access.md) | Shared query helpers for models: whitelisted writes, unique slugs, paging, child and link rows |
 | [`public-routing.md`](public-routing.md) | Page address reading, and the sidebar and mobile menu class contract with the stylesheets |
@@ -223,7 +223,9 @@ git already is one.
 | [`historiography-pages.md`](historiography-pages.md) | The historiography list and article pages |
 | [`about-and-resources-pages.md`](about-and-resources-pages.md) | The about page dates, the resource list pages and the list keys they share with the admin |
 | [`evidence-records.md`](evidence-records.md) | Evidence storage, routes and admin editors, and the eras, categories and filters the pages share |
-| [`mmdd.md`](mmdd.md) | Each record’s hidden positions and links for the Mobile Multi Dimensional Diagram |
+| [`mmdd.md`](mmdd.md) | MMDD data, its editor, the diagram files and the public switch |
+| [`mmdd-scene.md`](mmdd-scene.md) | The 2.5D drawing that the Pathways page and the MMDD Editor share |
+| [`mmdd-viewer.md`](mmdd-viewer.md) | The public Pathways page |
 | [`essay-records.md`](essay-records.md) | Essay storage, routes and admin editors, and the limits shared by long articles |
 | [`debate-and-historiography-records.md`](debate-and-historiography-records.md) | Challenge, response and historiography storage, routes and admin editors |
 | [`news-and-blog-records.md`](news-and-blog-records.md) | News and blog storage, routes and admin editors, and the columns the public lists read |

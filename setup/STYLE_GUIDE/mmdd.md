@@ -1,0 +1,115 @@
+# Depth Diagrams and the Flow Line
+
+_Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
+
+Keeps every depth diagram and journey line looking like one work, so that a diagram added months later still belongs with the first.
+
+---
+
+## §15 Depth Diagrams
+
+| Subsection | Covers |
+| :-- | :-- |
+| §15.1 | Layers and depth cues |
+| §15.2 | Artwork style names |
+| §15.3 | Record cards |
+| §15.4 | Flow line |
+| §15.5 | Camera motion |
+| §15.6 | Reduced motion |
+| §15.7 | Phone |
+| §15.8 | Print |
+| §15.9 | Adding a diagram |
+
+### §15.1 Layers and depth cues
+
+A diagram is flat drawings at different depths. The planes stay parallel to the screen, and the view never turns.
+
+| Item | Rule |
+| :-- | :-- |
+| Depth | `-300` to `2000`. A larger value is farther away |
+| Size | `k = 1000 / (1000 + depth - focus depth)` |
+| Far items | Fade with `k`, never below `0.35` |
+| Near items | Fade out after `k = 1.5`, so they do not cover the view |
+| Cut-off | Nothing is drawn when it is nearer than 200 units to the camera |
+| Blur and shadow | No blur filter. Only record cards take a shadow |
+
+### §15.2 Artwork style names
+
+A diagram file names a style for each shape. It never holds a colour or CSS.
+
+| Style | Use | Look |
+| :-- | :-- | :-- |
+| `line` | Outlines and detail | `--mmdd-ink`, `--mmdd-line-width` |
+| `line-strong` | Main outlines | `--mmdd-ink-strong`, `--mmdd-line-width-strong` |
+| `fill` | Solid ground and walls | `--mmdd-fill`, thin outline |
+| `fill-alt` | A second solid tone | `--mmdd-fill-alt`, thin outline |
+| `water` | Sea, lake and river | `--mmdd-water`, thin outline |
+| `accent` | The one thing to notice | `--mmdd-accent`, strong line, no fill |
+| `label` | Names of parts | `--mmdd-label-size`, italic |
+| `label-small` | Lesser names | `--mmdd-label-size-small`, italic |
+
+### §15.3 Record cards
+
+| State | Look |
+| :-- | :-- |
+| Standard | `--bg-surface`, `1px` `--border`, `--shadow-card`, `--mmdd-card-width`, title only |
+| Far | The same card, smaller and fainter by §15.1. Not a tab stop when `k` is under `0.6` |
+| Current | `2px` `--accent` border |
+| Visited | `--bg-surface-alt` fill |
+| Moved by physics | A thin leader line and a dot mark the true point |
+
+### §15.4 Flow line
+
+| Part | Look |
+| :-- | :-- |
+| Walked | Solid `--mmdd-flow`, `--mmdd-flow-width`, with dashes that move from parent to child |
+| Ahead | `--mmdd-flow-ahead`, the same width, moving dashes |
+| `related` link | Long gaps (`4 16`), so it differs without colour |
+| Speed | One dash period in `--duration-mmdd-flow` |
+
+### §15.5 Camera motion
+
+A journey step flies the camera to the record in `--duration-mmdd-flight` with an ease in and out. A new step replaces a flight that is still running.
+
+### §15.6 Reduced motion
+
+The camera jumps, the line does not move, and cards take their places at once.
+
+### §15.7 Phone
+
+The same diagram as a desktop (D-132), in a `70svh` box. Drag to move and pinch to zoom.
+
+### §15.8 Print
+
+Print is a snapshot of the view on screen: the same layers, cards and line, without motion. The page chrome is hidden. The diagram has no copy control.
+
+### §15.9 Adding a diagram
+
+A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then choose **Upload diagram** on the subfield's row. No deploy is needed.
+
+| Item | Rule |
+| :-- | :-- |
+| Tile | 1000 × 1000 units. The top left corner is the subfield's `x`, `y`, `z` |
+| Spacing | Set neighbouring subfields at least 1000 apart |
+| Limits | At most 6 layers, 300 shapes and 40 KB |
+| Numbers | From `-2000` to `3000` |
+| Text | At most 80 characters in one label |
+
+| Shape `type` | Fields |
+| :-- | :-- |
+| `path` | `d` |
+| `line` | `x1`, `y1`, `x2`, `y2` |
+| `rect` | `x`, `y`, `width`, `height` |
+| `circle` | `cx`, `cy`, `r` |
+| `ellipse` | `cx`, `cy`, `rx`, `ry` |
+| `polygon` | `points` |
+| `text` | `x`, `y`, `text` |
+
+```json
+{
+  "layers": [
+    { "depth": 300, "shapes": [{ "type": "rect", "style": "fill", "x": 100, "y": 500, "width": 800, "height": 300 }] },
+    { "depth": 0, "shapes": [{ "type": "text", "style": "label", "x": 500, "y": 120, "text": "A courtyard" }] }
+  ]
+}
+```
