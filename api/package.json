@@ -10,7 +10,6 @@
     "test:relations": "node --test tests/relations.test.js",
     "test:evidence": "node --test tests/evidence.test.js",
     "test:journal": "node --test tests/journal-content.test.js",
-    "test:sources-about": "node --test tests/sources-about.test.js",
     "sitemap": "node scripts/generate-sitemap.js",
     "pages": "node scripts/regenerate-pages.js",
     "embed-data": "node scripts/embed-initial-data.js",

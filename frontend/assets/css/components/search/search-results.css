@@ -106,7 +106,7 @@
 .search-result-row__snippet {
     font-size: var(--text-small);
     color: var(--text-secondary);
-    line-height: var(--leading-relaxed);
+    line-height: var(--leading-body);
     margin: 0;
 }
 
