@@ -25,7 +25,7 @@ The lamplight is a separate overlay, not built into the diagrams. The journey li
 | §15.9 | Adding a diagram |
 | §15.10 | Line, tone and colour |
 | §15.11 | People |
-| §15.12 | Zoom range |
+| §15.12 | Zoom range and detail levels |
 | §15.13 | Four views |
 | §15.14 | Free exploring |
 | §15.15 | Vegetation |
@@ -165,12 +165,22 @@ People are drawn in the manner of Rembrandt's drawings of the road to Emmaus. Ea
 | Character | Posture and gait carry the figure, with cloaks and staffs where they fit |
 | Faces | Hard to discern at every zoom |
 
-### §15.12 Zoom range
+### §15.12 Zoom range and detail levels
 
-| End | What shows |
+Zoom runs through four named levels, from farthest to closest. No zoom goes closer than Witness.
+
+| Level | Name | People | Places | Line and tone |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | Atlas | None | Coasts, rivers, hills, roads, towns as small clusters, place names | Relief hatching and flat washes |
+| 2 | Survey | None | Single buildings, walls, gates, fields, groves and streets | Masses hatched by side, little surface detail |
+| 3 | Flick | Little flicks of the pen, about 4 to 12 pixels tall, that show movement and crowds | Doors, windows, roof forms, trees, boats and large animals | Courses and textures suggested |
+| 4 | Witness | Small figures, up to about 48 pixels tall, with posture and dress. Faces hard to discern | Small details of §15.27 | Full hatching, wash and pen line |
+
+| Item | Rule |
 | :-- | :-- |
-| Farthest | Map level |
-| Nearest | People as small figures whose faces are hard to discern. No closer |
+| Change of level | New detail fades in as the visitor zooms. Nothing already shown jumps or moves |
+| Dress and characters | §15.20 to §15.23 show in full at Witness. At Flick a main character is told apart by the garment tone only |
+| Animation | Atlas and Survey move clouds and water only. Wind, smoke and flame start at Flick |
 
 ### §15.13 Four views
 
@@ -371,6 +381,6 @@ Small details (greebling) make a place look lived in. They follow the period and
 | Attention | Lighter line than figures, and no detail competes with a main character or the journey line |
 | Records | No detail hides a record card, or looks like evidence that no source supports |
 | Views | A lone tree, a large rock or a cistern stays in its true place in all four views |
-| Zoom | Fine details such as cracks show only near the closest zoom. At map level only trees and large rocks remain |
+| Levels | Cracks, cats and household items show at Witness only. Stand-alone trees and large rocks show from Survey (§15.12) |
 | Cats | Rare, at most one in a diagram |
 | Budget | Details give way first when a drawing reaches the limits of §15.9 |
