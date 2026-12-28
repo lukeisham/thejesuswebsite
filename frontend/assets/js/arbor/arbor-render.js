@@ -1,31 +1,30 @@
 /**
  * Arbor render module.
  *
- * Places nodes at their saved positions, or by tree depth and order when
- * unplaced, at every width: one layout,
- * dragged and pinched on a phone as on a desktop. Renders `.arbor-node`
- * elements, branch headings and sub-headings, and SVG edges into the `.arbor-edges` layer, and exports the
- * node content box and root centre that arbor-interactions.js gives the
- * shared gesture controller (diagram-gestures/pan-zoom.js).
+ * Draws the arbor from left to right in the lanes that arbor-lanes.js works
+ * out from the links, at every width: one layout, dragged and pinched on a
+ * phone as on a desktop. Renders `.arbor-node` elements, branch headings, lane
+ * names, and SVG links into the `.arbor-edges` layer, and exports the node
+ * content box and root centre that arbor-interactions.js gives the shared
+ * gesture controller (diagram-gestures/pan-zoom.js). Saved card positions are
+ * the arbor editor's and are not read here.
  *
  * @module arbor/arbor-render
  */
 
 import { createElement, batchWrite } from "../utils/dom.js";
-import { buildGraph, getChildren } from "./arbor-data.js";
+import { buildGraph } from "./arbor-data.js";
 import {
   NODE_WIDTH,
   NODE_HEIGHT,
-  H_GAP,
-  V_GAP,
   TOP_MARGIN,
   LEFT_MARGIN,
   EDGE_STYLES,
   nodeClassModifier,
   rowPush,
 } from "./arbor-geometry.js";
-import { subheadingColumns } from "./arbor-subheadings.js";
-import { computeEdgePath } from "../cluster-logic/edge-path.js";
+import { laneLayout, laneLinkPath, LANE_NAME_X } from "./arbor-lanes.js";
+import { laneNames } from "./arbor-subheadings.js";
 
 // ─── Configuration ────────────────────────────────────────────────────────────
 // Must equal --arbor-canvas-min-height in variables.css, or the clipping
@@ -59,7 +58,7 @@ let loadingEl = null;
 /** @type {HTMLElement|null} */
 let emptyEl = null;
 
-/** Drawn positions: the saved or computed ones, moved down by rowPush(). */
+/** Drawn positions: the lane layout's, moved down by rowPush(). */
 /** @type {Map<number, { x: number, y: number }>} */
 let nodePositions = new Map();
 
@@ -100,80 +99,43 @@ export function showEmpty() {
 }
 
 /**
- * Group node IDs into rows by BFS depth from the root. Nodes that no directed
- * path reaches share a last row, so the fallback layout still draws them.
+ * The card of one node, with its title and verse, as a link for the
+ * delegated click and key handlers in arbor-interactions.js.
  *
- * @param {Object} root - The root node.
- * @param {Map} adjacency - Source ID → children array.
- * @param {Map<number, Object>} nodesById - Every node to place.
- * @returns {Array<Array<number>>} Each element is an array of node IDs at that level.
+ * @param {Object} node - An arbor node.
+ * @param {number} x - Left edge in world pixels.
+ * @param {string} modifier - From nodeClassModifier().
+ * @returns {HTMLElement}
  */
-function bfsLevels(root, adjacency, nodesById) {
-  const levels = [];
-  const visited = new Set();
-  let current = [root.id];
-  visited.add(root.id);
-
-  while (current.length > 0) {
-    levels.push([...current]);
-    const next = [];
-    for (const nodeId of current) {
-      for (const child of getChildren(adjacency, nodeId)) {
-        if (!visited.has(child.targetId)) {
-          visited.add(child.targetId);
-          next.push(child.targetId);
-        }
-      }
-    }
-    current = next;
-  }
-
-  const unreached = [...nodesById.keys()].filter((id) => !visited.has(id));
-  if (unreached.length > 0) levels.push(unreached);
-
-  return levels;
-}
-
-/**
- * Compute positions for all nodes using BFS-level-based layout.
- *
- * @param {Object} root
- * @param {Map} adjacency
- * @param {Map<number, Object>} nodesById
- * @returns {Map<number, { x: number, y: number }>}
- */
-function computeLayout(root, adjacency, nodesById) {
-  const positions = new Map();
-
-  if (!root) return positions;
-
-  const levels = bfsLevels(root, adjacency, nodesById);
-
-  const maxWidth = Math.max(...levels.map((l) => l.length), 1);
-  const levelWidth = maxWidth * (NODE_WIDTH + H_GAP) - H_GAP;
-
-  for (let depth = 0; depth < levels.length; depth++) {
-    const levelNodes = levels[depth];
-    const rowWidth = levelNodes.length * (NODE_WIDTH + H_GAP) - H_GAP;
-    const startX = (levelWidth - rowWidth) / 2;
-
-    for (let i = 0; i < levelNodes.length; i++) {
-      const nodeId = levelNodes[i];
-      positions.set(nodeId, {
-        x: LEFT_MARGIN + startX + i * (NODE_WIDTH + H_GAP),
-        y: TOP_MARGIN + depth * (NODE_HEIGHT + V_GAP),
-      });
-    }
-  }
-
-  return positions;
+function nodeCard(node, x, modifier) {
+  const titleEl = createElement("span", { className: "arbor-node-title" }, [node.title || ""]);
+  const verseEl = createElement("span", { className: "arbor-node-verse" }, [node.primary_verse || ""]);
+  return createElement(
+    "div",
+    {
+      className: ["arbor-node", modifier].filter(Boolean).join(" "),
+      style: `left:${x}px;width:${NODE_WIDTH}px`,
+      tabIndex: "0",
+      role: "link",
+      "aria-label": node.title
+        ? node.primary_verse
+          ? `${node.title}, ${node.primary_verse}`
+          : node.title
+        : "",
+      dataset: {
+        nodeId: String(node.id),
+        slug: node.slug || "",
+        title: node.title || "",
+        description: node.description || "",
+        verse: node.primary_verse || "",
+      },
+    },
+    [titleEl, verseEl],
+  );
 }
 
 /**
  * Render the full arbor diagram. Called by arbor-interactions.js.
- *
- * A saved position (non-null x/y from the API) is used as it is, so the layout
- * mirrors the admin editor. The same layout serves every width.
  *
  * @param {Array} nodes - Evidence nodes.
  * @param {Array} edges - Arbor edges.
@@ -189,42 +151,12 @@ export function renderArbor(nodes, edges) {
   }
 
   // Positions before rowPush(), so a second placement never pushes twice.
-  let layout;
-
-  {
-    // Fallback is per node: one unplaced node must not discard the saved
-    // positions of the others. GET /arbor returns a linked node even with no
-    // arbor_nodes row (arbor.model.js), so x and y can be null.
-    const savedPositions = new Map();
-    const unplacedNodeIds = [];
-    for (const [nodeId, node] of nodesById) {
-      if (
-        node.x != null &&
-        node.y != null &&
-        Number.isFinite(node.x) &&
-        Number.isFinite(node.y)
-      ) {
-        savedPositions.set(nodeId, { x: node.x, y: node.y });
-      } else {
-        unplacedNodeIds.push(nodeId);
-      }
-    }
-
-    if (unplacedNodeIds.length === 0) {
-      layout = savedPositions;
-    } else if (savedPositions.size === 0) {
-      layout = computeLayout(root, adjacency, nodesById);
-    } else {
-      layout = new Map(savedPositions);
-      const fallbackPositions = computeLayout(root, adjacency, nodesById);
-      for (const nodeId of unplacedNodeIds) {
-        const fallback = fallbackPositions.get(nodeId);
-        if (fallback) {
-          layout.set(nodeId, fallback);
-        }
-      }
-    }
-  }
+  const { positions: layout, branches, wraps } = laneLayout(
+    root,
+    adjacency,
+    nodesById,
+    (headId) => laneNames(nodesById.get(headId).slug).length > 0,
+  );
 
   const parentEdgeMap = new Map();
   for (const [, targets] of adjacency) {
@@ -247,89 +179,54 @@ export function renderArbor(nodes, edges) {
 
     const nodeEls = new Map();
     const headingEls = new Map();
-    const subheadingEls = new Map();
-    for (const [nodeId, pos] of layout) {
+    const laneNameEls = [];
+
+    // Added in reading order, root first, then each branch lane by lane, so a
+    // keyboard or a screen reader meets each heading or lane name before its cards.
+    const addCard = (nodeId) => {
       const node = nodesById.get(nodeId);
-      if (!node) continue;
+      const modifier = nodeClassModifier(parentEdgeMap.get(nodeId) || null, nodeId === root.id);
+      const nodeEl = nodeCard(node, layout.get(nodeId).x, modifier);
+      diagramEl.appendChild(nodeEl);
+      nodeEls.set(nodeId, nodeEl);
+    };
 
-      const isRoot = nodeId === root.id;
-      const parentEdge = parentEdgeMap.get(nodeId) || null;
-      const modifier = nodeClassModifier(parentEdge, isRoot);
-
-      const titleEl = createElement(
-        "span",
-        {
-          className: "arbor-node-title",
-        },
-        [node.title || ""],
-      );
-
-      const verseEl = createElement(
-        "span",
-        {
-          className: "arbor-node-verse",
-        },
-        [node.primary_verse || ""],
-      );
-
-      const nodeEl = createElement(
-        "div",
-        {
-          className: ["arbor-node", modifier].filter(Boolean).join(" "),
-          style: `left:${pos.x}px;width:${NODE_WIDTH}px`,
-          tabIndex: "0",
-          role: "link",
-          "aria-label": node.title
-            ? node.primary_verse
-              ? `${node.title}, ${node.primary_verse}`
-              : node.title
-            : "",
-          dataset: {
-            nodeId: String(nodeId),
-            slug: node.slug || "",
-            title: node.title || "",
-            description: node.description || "",
-            verse: node.primary_verse || "",
-          },
-        },
-        [titleEl, verseEl],
-      );
-
-      // Appended before its card, so a screen reader meets the heading first.
-      const heading = BRANCH_HEADINGS.get(node.slug);
+    addCard(root.id);
+    for (const { headId, lanes } of branches) {
+      const head = headId == null ? null : nodesById.get(headId);
+      const heading = head && BRANCH_HEADINGS.get(head.slug);
       if (heading) {
         const headingEl = createElement(
           "h3",
-          { className: "arbor-branch-heading", style: `left:${pos.x}px` },
+          { className: "arbor-branch-heading", style: `left:${layout.get(headId).x}px` },
           [heading],
         );
         diagramEl.appendChild(headingEl);
-        headingEls.set(nodeId, headingEl);
+        headingEls.set(headId, headingEl);
       }
+      if (head) addCard(headId);
 
-      const columns = subheadingColumns(node.slug, pos.x, pos.y);
-      if (columns.length > 0) {
-        const elements = columns.map(({ text, x, width }) =>
-          createElement(
+      const names = head ? laneNames(head.slug) : [];
+      lanes.forEach(({ cardIds }, index) => {
+        if (names[index]) {
+          const nameEl = createElement(
             "h4",
             {
               className: "arbor-branch-subheading",
-              style: `left:${x + width / 2}px;max-width:${width}px`,
+              style: `left:${LANE_NAME_X}px;max-width:${NODE_WIDTH}px`,
             },
-            [text],
-          ),
-        );
-        for (const element of elements) diagramEl.appendChild(element);
-        subheadingEls.set(nodeId, { columns, elements });
-      }
-
-      diagramEl.appendChild(nodeEl);
-      nodeEls.set(nodeId, nodeEl);
+            [names[index]],
+          );
+          diagramEl.appendChild(nameEl);
+          laneNameEls.push({ element: nameEl, firstCardId: cardIds[0] });
+        }
+        for (const nodeId of cardIds) addCard(nodeId);
+      });
     }
 
     if (headingEls.size < BRANCH_HEADINGS.size) {
       console.warn(
-        `arbor-render: ${BRANCH_HEADINGS.size - headingEls.size} branch heading slug(s) in BRANCH_HEADINGS match no node.`,
+        `arbor-render: ${BRANCH_HEADINGS.size - headingEls.size} branch heading slug(s) in BRANCH_HEADINGS match no branch head.`,
       );
     }
 
@@ -352,8 +249,13 @@ export function renderArbor(nodes, edges) {
       for (const [nodeId, nodeEl] of nodeEls) {
         nodeEl.style.top = `${nodePositions.get(nodeId).y}px`;
       }
+      // arbor.css puts a heading above its head card and a lane name beside
+      // the link into its lane's first card.
       for (const [nodeId, headingEl] of headingEls) {
-        headingEl.style.top = `${nodePositions.get(nodeId).y + heightOf(nodeId) / 2}px`;
+        headingEl.style.top = `${nodePositions.get(nodeId).y}px`;
+      }
+      for (const { element, firstCardId } of laneNameEls) {
+        element.style.top = `${nodePositions.get(firstCardId).y + NODE_HEIGHT / 2}px`;
       }
 
       let maxX = 0;
@@ -362,19 +264,11 @@ export function renderArbor(nodes, edges) {
         maxX = Math.max(maxX, pos.x + NODE_WIDTH);
         maxY = Math.max(maxY, pos.y + heightOf(nodeId));
       }
-      for (const { columns, elements } of subheadingEls.values()) {
-        columns.forEach(({ x, y, width }, index) => {
-          elements[index].style.top = `${push({ x, y }).y}px`;
-          maxX = Math.max(maxX, x + width);
-        });
-      }
       maxX += LEFT_MARGIN;
       maxY += TOP_MARGIN;
       contentBox = { minX: 0, minY: 0, maxX, maxY };
       const rootPos = nodePositions.get(root.id);
-      rootCentre = rootPos
-        ? { x: rootPos.x + NODE_WIDTH / 2, y: rootPos.y + NODE_HEIGHT / 2 }
-        : null;
+      rootCentre = { x: rootPos.x + NODE_WIDTH / 2, y: rootPos.y + NODE_HEIGHT / 2 };
 
       diagramEl.style.position = "absolute";
       diagramEl.style.width = `${maxX}px`;
@@ -385,40 +279,19 @@ export function renderArbor(nodes, edges) {
 
       svgEl.replaceChildren();
 
-      const pairCounts = new Map();
-      for (const [sourceId, targets] of adjacency) {
-        for (const { targetId } of targets) {
-          const key = sourceId + "-" + targetId;
-          pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
-        }
-      }
-      const pairIndex = new Map();
-
       for (const [sourceId, targets] of adjacency) {
         const sourcePos = nodePositions.get(sourceId);
         if (!sourcePos) continue;
 
-        for (const { targetId, relationshipType, edge } of targets) {
+        for (const { targetId, relationshipType } of targets) {
           const targetPos = nodePositions.get(targetId);
           if (!targetPos) continue;
-
-          const sx = sourcePos.x + NODE_WIDTH / 2;
-          const sy = sourcePos.y + heightOf(sourceId);
-          const tx = targetPos.x + NODE_WIDTH / 2;
-          const ty = targetPos.y;
-
-          const pairKey = sourceId + "-" + targetId;
-          if (!pairIndex.has(pairKey)) pairIndex.set(pairKey, 0);
-          const offsetIdx = pairIndex.get(pairKey);
-          pairIndex.set(pairKey, offsetIdx + 1);
-
-          const d = computeEdgePath(sx, sy, tx, ty, offsetIdx, edge && edge.waypoints && edge.waypoints.map(push));
 
           const path = document.createElementNS(
             "http://www.w3.org/2000/svg",
             "path",
           );
-          path.setAttribute("d", d);
+          path.setAttribute("d", laneLinkPath(sourcePos, targetPos, wraps.has(`${sourceId}-${targetId}`)));
 
           const style = EDGE_STYLES[relationshipType] || EDGE_STYLES.default;
           for (const [attr, value] of Object.entries(style)) {
@@ -446,6 +319,7 @@ export function renderArbor(nodes, edges) {
     }
   });
 }
+
 
 /**
  * Get the computed positions map (used by interactions for tooltip positioning).

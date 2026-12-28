@@ -1,10 +1,9 @@
 /**
- * The sub-headings that head the columns of a branch, and where each one is.
- * They are not evidence records, so they have no card, edge or saved position
- * of their own: each is placed from the saved position of the branch's top
- * card. arbor-render.js draws them on the public page and
- * admin/assets/js/admin-arbor-subheadings.js in the editor, so both show
- * the same columns.
+ * The names of a branch's card chains. They are not evidence records, so they
+ * have no card, edge or saved position of their own. arbor-render.js names the
+ * public page's lanes with laneNames(), and the arbor editor
+ * (admin/assets/js/admin-arbor-subheadings.js) heads its columns with
+ * subheadingColumns(), placed from the saved position of the branch's top card.
  *
  * @module arbor/arbor-subheadings
  */
@@ -17,9 +16,10 @@ const DROP = 140;
 const PITCH = NODE_WIDTH + H_GAP;
 
 // Keyed by the slug of the branch's top evidence record. One name for each card
-// chain of the branch, left to right. The saved card positions are laid out
-// against these columns, so a change here moves the headings away from their
-// cards.
+// chain of the branch, in the order of the links from the top card, which is
+// the order of the public lanes (arbor-lanes.js) and the editor's columns, left
+// to right. The editor's saved card positions are laid out against the columns,
+// so a change here moves its headings away from their cards.
 const BRANCH_SUBHEADINGS = new Map([
   [
     "the-sceptre-of-judah",
@@ -35,6 +35,16 @@ const BRANCH_SUBHEADINGS = new Map([
 ]);
 
 /**
+ * The lane names of the branch under one card, top lane first.
+ *
+ * @param {string} slug - Slug of the branch's top card.
+ * @returns {Array<string>} Empty for a card with no names.
+ */
+export function laneNames(slug) {
+  return BRANCH_SUBHEADINGS.get(slug) ?? [];
+}
+
+/**
  * The sub-headings of the branch under one card, centred on that card.
  *
  * @param {string} slug - Slug of the branch's top card.
@@ -44,7 +54,7 @@ const BRANCH_SUBHEADINGS = new Map([
  *   edge, top and width of each column; empty for a card with no sub-headings.
  */
 export function subheadingColumns(slug, topX, topY) {
-  const names = BRANCH_SUBHEADINGS.get(slug) ?? [];
+  const names = laneNames(slug);
   const left = topX + NODE_WIDTH / 2 - (names.length * PITCH - H_GAP) / 2;
   return names.map((text, index) => ({
     text,

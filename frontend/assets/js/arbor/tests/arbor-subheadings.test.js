@@ -11,3 +11,11 @@ test("the six People columns sit side by side, centred on the top card", async (
   assert.equal((columns[0].x + last.x + last.width) / 2, 6615);
   assert.deepEqual(subheadingColumns("protoevangelium", 790, 230), []);
 });
+
+test("the People lanes take the same names, top lane first", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  const names = laneNames("the-sceptre-of-judah");
+  assert.equal(names.length, 6);
+  assert.equal(names[0], "Family and birth");
+  assert.deepEqual(laneNames("protoevangelium"), []);
+});

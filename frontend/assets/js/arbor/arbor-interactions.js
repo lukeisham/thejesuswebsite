@@ -20,6 +20,7 @@ import {
   getContentBox,
   getRootCentre,
 } from "./arbor-render.js";
+import { NODE_WIDTH, LEFT_MARGIN } from "./arbor-geometry.js";
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
 import { fetchArborGraph } from "./arbor-data.js";
 import { readEmbeddedData } from "../api.js";
@@ -58,16 +59,17 @@ const ZOOM_FACTOR = 1.25;
 let controller = null;
 
 /**
- * The home view: the root node centred horizontally and near the top, at
- * scale 1. Read from the canvas size each time, so Back to start after a
- * rotation centres the root in the new box. Before the first render there
- * is no root, and the home view is the origin.
+ * The home view: the root node at the left edge and near the top, at scale 1,
+ * because the arbor flows to the right of it (arbor-lanes.js). Read from the
+ * canvas size each time, so Back to start after a rotation places the root in
+ * the new box. Before the first render there is no root, and the home view is
+ * the origin.
  */
 function getHomeView() {
   const root = getRootCentre();
   if (!root || !canvasEl) return { x: 0, y: 0, scale: 1 };
   return {
-    x: canvasEl.clientWidth / 2 - root.x,
+    x: LEFT_MARGIN + NODE_WIDTH / 2 - root.x,
     y: canvasEl.clientHeight / 4 - root.y,
     scale: 1,
   };

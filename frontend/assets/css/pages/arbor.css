@@ -37,8 +37,8 @@
    Branch Headings
    ------------------------------------------------------------------------- */
 
-/* arbor-render.js sets left and top to the left middle of the branch's top
-   card; the translate puts the heading beside that point. */
+/* arbor-render.js sets left and top to the top left of the branch's top card;
+   the translate puts the heading just above that point. */
 .arbor-branch-heading {
     position: absolute;
     margin: 0;
@@ -53,16 +53,17 @@
     /* Without this the halo is drawn over the letters and thins them. */
     paint-order: stroke fill;
     white-space: nowrap;
-    translate: calc(-100% - var(--space-lg)) -50%;
+    translate: 0 calc(-100% - var(--space-sm));
 }
 
-/* arbor-render.js sets left to the middle of the column, top and max-width.
-   The background hides the link that runs down the column behind the name. */
+/* A lane name. arbor-render.js sets left to the start of the name column, top
+   to the height of the link into the lane, and max-width. The background
+   hides that link behind the name. */
 .arbor-branch-subheading {
     position: absolute;
     margin: 0;
     width: max-content;
-    translate: -50% 0;
+    translate: 0 -50%;
     padding: var(--space-xs) var(--space-sm);
     background: var(--bg-primary);
     font-family: var(--arbor-heading-font);
@@ -71,7 +72,7 @@
     font-weight: var(--font-weight-regular);
     line-height: var(--leading-tight);
     letter-spacing: var(--arbor-subheading-tracking);
-    text-align: center;
+    text-align: left;
     text-wrap: balance;
     color: var(--arbor-subheading-ink);
     -webkit-text-stroke: var(--arbor-heading-halo-width) var(--arbor-heading-halo);

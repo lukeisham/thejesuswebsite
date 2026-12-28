@@ -23,24 +23,29 @@ function blankComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/\/\/[^\n]*/g, blank);
 }
 
-// ── Row 1: both callers pass edge.waypoints to computeEdgePath ───────────────
+// ── Row 1: the editor alone routes links through edge.waypoints ─────────────
 
-describe(`${GUIDE} row 1: both arbor callers pass edge.waypoints`, () => {
-  const CALLERS = [
-    "frontend/assets/js/arbor/arbor-render.js",
-    "admin/assets/js/admin-arbor/arbor-edges.js",
-  ];
+describe(`${GUIDE} row 1: the editor passes edge.waypoints, the public page draws lanes`, () => {
+  const EDITOR = "admin/assets/js/admin-arbor/arbor-edges.js";
+  const PUBLIC = "frontend/assets/js/arbor/arbor-render.js";
 
-  for (const rel of CALLERS) {
-    test(`${rel} passes edge.waypoints to computeEdgePath`, () => {
-      const code = blankComments(read(rel));
-      assert.match(
-        code,
-        /computeEdgePath\([^)]*\bedge\.waypoints\b/,
-        `${GUIDE} row 1: ${rel} does not pass edge.waypoints to computeEdgePath(). A present waypoints array replaces the computed parallel-edge offset, so the edge would take another route here than on the other side.`,
-      );
-    });
-  }
+  test(`${EDITOR} passes edge.waypoints to computeEdgePath`, () => {
+    const code = blankComments(read(EDITOR));
+    assert.match(
+      code,
+      /computeEdgePath\([^)]*\bedge\.waypoints\b/,
+      `${GUIDE} row 1: ${EDITOR} does not pass edge.waypoints to computeEdgePath(). A re-routed link would lose its route in the editor.`,
+    );
+  });
+
+  test(`${PUBLIC} does not call computeEdgePath`, () => {
+    const code = blankComments(read(PUBLIC));
+    assert.doesNotMatch(
+      code,
+      /computeEdgePath/,
+      `${GUIDE} row 1: ${PUBLIC} calls computeEdgePath(). The public page draws its links from the lane layout, and saved waypoints belong to the editor's picture.`,
+    );
+  });
 });
 
 // ── Row 2: one list of relationship types ────────────────────────────────────
@@ -132,4 +137,24 @@ describe(`${GUIDE} row 6: NODE_HEIGHT equals the card min-height`, () => {
     assert.ok(js && css, `${GUIDE} row 6: a card height was not found.`);
     assert.equal(css[1], js[1], `${GUIDE} row 6: ${CSS} and ${GEOMETRY} differ.`);
   });
+});
+
+// ── Row 9: the public page places cards from the links alone ─────────────────
+
+describe(`${GUIDE} row 9: the public layout never reads saved positions`, () => {
+  const FILES = [
+    "frontend/assets/js/arbor/arbor-render.js",
+    "frontend/assets/js/arbor/arbor-lanes.js",
+  ];
+
+  for (const rel of FILES) {
+    test(`${rel} reads no saved x or y of a node`, () => {
+      const code = blankComments(read(rel));
+      assert.doesNotMatch(
+        code,
+        /\bnode\.(x|y)\b/,
+        `${GUIDE} row 9: ${rel} reads a node's saved x or y. The public page places cards from the links alone.`,
+      );
+    });
+  }
 });
