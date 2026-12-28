@@ -53,7 +53,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 and 15 by text scan. `frontend/tests/collection-items.test.js` covers row 14.
+Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13, 15 and 16 by text scan. `frontend/tests/collection-items.test.js` covers row 14.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -72,3 +72,4 @@ Guide test: `api/tests/guide-collections.test.js` covers rows 1 to 13 and 15 by 
 | 13 | Each hand-written page has every element id that its script and `frontend/assets/js/collection-list-page.js` look up | Public DOM helpers | A part of the page stays empty or hidden, with at most a console warning |
 | 14 | The people page keeps the named people whose `primary_verse` is in a Gospel, less the record addresses in `NOT_CONTEMPORARIES` in `frontend/assets/js/collection-items.js` | Evidence records | Jesus himself, or an unnamed or earlier figure, shows as a contemporary of Jesus |
 | 15 | `frontend/collections/rembrandt.html` holds the one list of the Rembrandt slides. `frontend/collections/rembrandt.pptx` holds the same titles, links and pictures in the same order, made by `setup/scripts/build-rembrandt-deck.js`, and no deploy step rebuilds it. The page and its contents card state the number of slides | Visitors, Publishing | The downloaded slides differ from the page, or the stated number is wrong |
+| 16 | Each hand-written page in `frontend/collections/` has a row in `admin/assets/js/admin-hand-written-pages.js`, with the admin page that edits its content, or `null` when the content is in the page | Resource records | The admin cannot see the collection, or its link to the editor leads nowhere |

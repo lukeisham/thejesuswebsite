@@ -992,6 +992,7 @@
       "guide": "setup/ARCHITECTURE/collections.md",
       "files": [
         "admin/assets/js/admin-collection-evidence.js",
+        "admin/assets/js/admin-hand-written-pages.js",
         "admin/collections/index.html",
         "frontend/assets/js/collection-detail.js",
         "frontend/assets/js/collection-items.js",

@@ -25,6 +25,7 @@
 
 <script type="module">
   import { openEvidenceModal } from '../assets/js/admin-collection-evidence.js';
+  import { handWrittenSection } from '../assets/js/admin-hand-written-pages.js';
 
   document.addEventListener('DOMContentLoaded', async function () {
     const adminShell = document.querySelector('.admin-shell');
@@ -145,6 +146,15 @@
       createSection.appendChild(createActions);
       main.appendChild(createSection);
 
+      // The hand-written table follows the database list, which is filled below
+      // and can return early when it is empty.
+      var listHeading = document.createElement('h2');
+      listHeading.className = 'admin-section-title';
+      listHeading.textContent = 'Made in the admin';
+      var databaseList = document.createElement('div');
+      databaseList.style.marginBottom = 'var(--space-lg)';
+      main.append(listHeading, databaseList, handWrittenSection());
+
       // Wired before the empty-list return, or the first collection cannot be created.
       var titleInput = document.getElementById('col-title');
       var slugInput = document.getElementById('col-slug');
@@ -200,7 +210,7 @@
         emptyEl.className = 'admin-empty';
         emptyEl.setAttribute('role', 'status');
         emptyEl.textContent = 'No collections yet.';
-        main.appendChild(emptyEl);
+        databaseList.appendChild(emptyEl);
         return;
       }
 
@@ -323,7 +333,7 @@
 
       table.appendChild(tbody);
       wrapper.appendChild(table);
-      main.appendChild(wrapper);
+      databaseList.appendChild(wrapper);
     }
 
     function openEditModal(c) {

@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 13 and 15).
+// Guide test for setup/ARCHITECTURE/collections.md ("Cross-module behaviour", rows 1 to 13, 15 and 16).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -194,6 +194,33 @@ describe(`${GUIDE} hand-written pages`, () => {
     assert.deepEqual(unlistedPages([name], read(CONTENTS_PAGE), []), [name]);
     const altered = read(`${PAGES_DIR}/${name}`).replace('id="retry-load"', 'id="other"');
     assert.deepEqual(pageIdGaps(altered), ["retry-load"]);
+  });
+});
+
+const ADMIN_LIST = "admin/assets/js/admin-hand-written-pages.js";
+
+/** Row 16: pages the admin list lacks, rows with no page, and editors that do not exist. */
+function adminListGaps(names, listText) {
+  const listed = [...listText.matchAll(/file: '([^']+)'/g)].map((match) => match[1]);
+  const editors = [...listText.matchAll(/editor: '([^']+)'/g)].map((match) => path.join("admin/collections", match[1]));
+  return [
+    ...names.filter((name) => !listed.includes(name)),
+    ...listed.filter((name) => !names.includes(name)),
+    ...editors.filter((file) => !fs.existsSync(path.join(REPO, file))),
+  ];
+}
+
+describe(`${GUIDE} row 16: the admin list of hand-written pages`, () => {
+  test("the list matches the folder, and each editor exists", () => {
+    assert.deepEqual(adminListGaps(collectionPages(), read(ADMIN_LIST)), [], `Correct ${ADMIN_LIST}. Rule: ${GUIDE}, row 16.`);
+  });
+
+  test("a missing row, an extra row and a dead editor are rejected", () => {
+    const [first, ...rest] = collectionPages();
+    assert.deepEqual(adminListGaps([...rest, first, "new.html"], read(ADMIN_LIST)), ["new.html"]);
+    assert.deepEqual(adminListGaps(rest, read(ADMIN_LIST)), [first]);
+    const altered = read(ADMIN_LIST).replace("resources/people.html", "resources/nobody.html");
+    assert.deepEqual(adminListGaps(collectionPages(), altered), ["admin/resources/nobody.html"]);
   });
 });
 
