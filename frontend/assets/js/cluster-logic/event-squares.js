@@ -12,6 +12,9 @@
 
 import { TIMELINE_CANVAS_HEIGHT_PX } from "../timeline/timeline-geometry.js";
 
+/** Categories that no square holds: they are not happenings within an event. */
+const NEVER_INSIDE = new Set(["theme", "ot-predictions"]);
+
 /** A record this far from an event's centre, on both axes, is inside it. */
 const REACH_PX = 48;
 
@@ -27,9 +30,9 @@ const PADDING_PX = 12;
  * grows to its furthest record. Pass one period at a time: a square holds no
  * record of another period.
  *
- * @param {Array<{x:number, topPercent:number, isEvent:boolean, isMember?:boolean}>} nodes -
- *   drawn positions, as `placeNode` returns them. `isMember: false` keeps a
- *   record from sizing a square.
+ * @param {Array<{x:number, topPercent:number, category:?string, isMember?:boolean}>} nodes -
+ *   drawn positions, as `placeNode` returns them, with each record's
+ *   `gospel_category`. `isMember: false` keeps a record from sizing a square.
  * @returns {Array<number|null>} one entry per node, in order: the side in world
  *   pixels for an event, null for any other node
  */
@@ -39,11 +42,12 @@ export function sizeEventSquares(nodes) {
     return [];
   }
 
-  const furthest = nodes.map((node) => (node.isEvent ? 0 : null));
-  const events = [...nodes.keys()].filter((i) => nodes[i].isEvent);
+  const isEvent = (node) => node.category === "events";
+  const furthest = nodes.map((node) => (isEvent(node) ? 0 : null));
+  const events = [...nodes.keys()].filter((i) => isEvent(nodes[i]));
 
   for (const node of nodes) {
-    if (node.isEvent || node.isMember === false) continue;
+    if (isEvent(node) || node.isMember === false || NEVER_INSIDE.has(node.category)) continue;
     let nearest = null;
     let nearestDistance = Infinity;
     for (const i of events) {
