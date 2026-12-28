@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Smoke tests for the Jev pilot scripts: parsing of both engines and the confidence bands."""
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -141,6 +143,20 @@ class TestGoldFiles(unittest.TestCase):
                 "--gold", str(self.write("blind.csv", BLIND_CSV))]
         with mock.patch.object(sys, "argv", argv), self.assertRaisesRegex(SystemExit, "tier is blank"):
             jev_pilot_report.main()
+
+    def test_report_prints_macro_f1_and_recall_for_each_engine(self):
+        gold = self.write("scored.csv", BLIND_CSV.replace(',,""', ',1,""', 1).replace(',,""', ',3,""', 1))
+        paths = {}
+        for engine, labels in (("jev", ["data", "data"]), ("deepseek", ["data", "interpretation"])):
+            payload = {"gold_file": gold.name, "records": [{"label": label} for label in labels]}
+            paths[engine] = str(self.write(f"{engine}.json", json.dumps(payload)))
+        argv = ["jev_pilot_report.py", "--jev", paths["jev"], "--deepseek", paths["deepseek"], "--gold", str(gold)]
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
+            jev_pilot_report.main()
+        table = out.getvalue().split("Against human")[1].splitlines()
+        self.assertEqual(table[1].split(), ["Jev", "0.333", "1.000", "0.000"])
+        self.assertEqual(table[2].split(), ["DeepSeek", "1.000", "1.000", "1.000"])
 
 
 if __name__ == "__main__":
