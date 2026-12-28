@@ -1,6 +1,7 @@
 /* ==========================================================================
    About Page
    Warm informational page — no academic formatting.
+   Styles the markup of frontend/about.html: renaming a class breaks that page.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -73,6 +74,22 @@
     color: var(--text-primary);
     margin-top: var(--space-xl);
     margin-bottom: var(--space-sm);
+}
+
+/* -------------------------------------------------------------------------
+   Contents List
+   ------------------------------------------------------------------------- */
+
+.about-contents ul {
+    list-style: disc;
+    margin: var(--space-md) 0 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+/* Keeps a jumped-to heading off the top edge, where the sidebar toggle sits. */
+.about-section[id] {
+    scroll-margin-top: var(--space-3xl);
 }
 
 /* -------------------------------------------------------------------------

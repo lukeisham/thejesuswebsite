@@ -1,4 +1,4 @@
-// Guide test for setup/STYLE_GUIDE/content-patterns.md §9.15 (manuscript entry variant).
+// Guide test for setup/STYLE_GUIDE/content-patterns.md §9.15 and §9.16.
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the style guide states. The "is rejected"
@@ -154,3 +154,31 @@ describe(`${GUIDE} §9.15: the resource verse arrow`, () => {
     });
   });
 }
+
+const ABOUT = "frontend/about.html";
+
+/** Every prose section with an h2 has an id, and the contents list links those ids in page order. */
+const contentsHold = (html) => {
+  const headed = [...html.matchAll(/<section class="about-section"([^>]*)>\s*<h2>/g)].map(
+    (m) => m[1].match(/id="([^"]+)"/)?.[1],
+  );
+  const list = html.match(/<nav class="about-contents"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const linked = [...list.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  return headed.length > 0 && headed.join() === linked.join();
+};
+
+describe(`${GUIDE} §9.16: the About page contents list`, () => {
+  test("each headed section has one link, in page order", () => {
+    const html = readMs(ABOUT);
+    assert.ok(
+      contentsHold(html),
+      `${ABOUT}:${lineMs(html, "about-contents")} the list and the sections differ. Rule: ${GUIDE} §9.16.`,
+    );
+  });
+
+  test("a missing link or a section without an id is rejected", () => {
+    const html = readMs(ABOUT);
+    assert.ok(!contentsHold(html.replace(/<li><a href="#tech-stack">.*<\/li>/, "")));
+    assert.ok(!contentsHold(html.replace(' id="privacy"', "")));
+  });
+});
