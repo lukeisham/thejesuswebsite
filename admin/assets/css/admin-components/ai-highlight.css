@@ -32,22 +32,18 @@
 .ai-highlighter__word--spelling { background: var(--ai-spelling); }
 
 /* -------------------------------------------------------------------------
-   Washes in the editor — with two uses, the later rule shows
+   Washes in the editor — one band for each use of a part
    ------------------------------------------------------------------------- */
 
+/* admin-rich-text-editor.js sets --ai-bands on each marked part. A table's
+   cells have backgrounds of their own, so they take the bands. */
 .rich-text-editor--ai {
-    & [data-ai~="brainstorming"] { --ai-wash: var(--ai-brainstorming); }
-    & [data-ai~="search"] { --ai-wash: var(--ai-search); }
-    & [data-ai~="analysis"] { --ai-wash: var(--ai-analysis); }
-    & [data-ai~="generation"] { --ai-wash: var(--ai-generation); }
-    & [data-ai~="spelling"] { --ai-wash: var(--ai-spelling); }
-
-    & [data-ai] {
-        background-color: var(--ai-wash);
-        outline: var(--space-xs) solid var(--ai-wash);
+    & :is([data-ai]:not(table), table[data-ai] :is(th, td)) {
+        background-image: var(--ai-bands);
     }
 
-    & span[data-ai] {
-        outline: none;
+    /* A figure or video chip needs room for the bands to show round it. */
+    & div[data-ai] {
+        padding: var(--space-sm);
     }
 }

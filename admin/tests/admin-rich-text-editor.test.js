@@ -36,6 +36,12 @@ test("AI marks and block uses survive a round trip and toggle on a selection", (
   assert.equal(Editor.pmJsonToDocument(cleared).blocks[0].content[0].marks, undefined);
 });
 
+test("a part with two AI uses gets one colour band for each", () => {
+  const mark = Editor.createSchema(vendor).marks.ai.create({ uses: ["search", "analysis"] });
+  const attrs = mark.type.spec.toDOM(mark)[1];
+  assert.equal(attrs.style, "--ai-bands: linear-gradient(to bottom, var(--ai-analysis) 0% 50%, var(--ai-search) 50% 100%)");
+});
+
 const FIXTURE = {
   version: 1,
   blocks: [

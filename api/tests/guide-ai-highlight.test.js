@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/ai-highlight.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/ai-highlight.md ("Cross-module behaviour", rows 1 to 4 and 6).
 // Reads source files as text; no behaviour is run.
 
 const { test } = require("node:test");
@@ -56,4 +56,9 @@ test("row 4: the Home and About pages draw their own line", () => {
     const uses = /data-ai-uses="([^"]*)"/.exec(html)?.[1].split(",").filter(Boolean) ?? [];
     assert.ok(uses.every((key) => AI_USE_KEYS.includes(key)), `${GUIDE} row 4: ${page} declares an unknown key.`);
   }
+});
+
+test("row 6: the editor sets the bands that its stylesheet draws", () => {
+  assert.match(read("admin/assets/js/admin-rich-text-editor.js"), /--ai-bands: linear-gradient/, `${GUIDE} row 6: the editor sets no bands.`);
+  assert.match(read("admin/assets/css/admin-components/ai-highlight.css"), /var\(--ai-bands\)/, `${GUIDE} row 6: the stylesheet draws no bands.`);
 });

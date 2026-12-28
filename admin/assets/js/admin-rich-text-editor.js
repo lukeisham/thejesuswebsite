@@ -741,7 +741,7 @@ AdminRichTextEditor.createSchema = function (vendor) {
           },
         }],
         toDOM: function (node) {
-          return ["span", { "data-ai": node.attrs.uses.join(" ") }, 0];
+          return ["span", aiDomAttrs(node.attrs.uses), 0];
         },
       },
       link: {
@@ -784,6 +784,18 @@ function schemaWithTables(vendor) {
 }
 
 AdminRichTextEditor.createSchemaWithTables = schemaWithTables;
+
+// One equal band for each use, so that overlapping uses all show. Sorted, so
+// that the same uses look the same whatever order they were added in.
+// admin-components/ai-highlight.css draws --ai-bands.
+function aiDomAttrs(uses) {
+  var sorted = uses.slice().sort();
+  var bands = sorted.map(function (key, index) {
+    return "var(--ai-" + key + ") " + (index * 100 / sorted.length) + "% " +
+      ((index + 1) * 100 / sorted.length) + "%";
+  });
+  return { "data-ai": uses.join(" "), style: "--ai-bands: linear-gradient(to bottom, " + bands.join(", ") + ")" };
+}
 
 // The figure or video that is selected, or the table that holds the cursor.
 function aiBlockAt(selection) {
@@ -840,8 +852,8 @@ AdminRichTextEditor.aiTransaction = function (state, use) {
   }, state.tr);
 };
 
-// Marked blocks take no mark in the DOM, so a decoration gives them data-ai
-// for admin-components/ai-highlight.css to colour.
+// Marked blocks take no mark in the DOM, so a decoration gives them the
+// attributes of aiDomAttrs() for admin-components/ai-highlight.css to colour.
 function aiBlockDecorations(vendor) {
   return new vendor.Plugin({
     props: {
@@ -849,7 +861,7 @@ function aiBlockDecorations(vendor) {
         var found = [];
         state.doc.descendants(function (node, pos) {
           if (node.attrs.aiUses) {
-            found.push(vendor.Decoration.node(pos, pos + node.nodeSize, { "data-ai": node.attrs.aiUses.join(" ") }));
+            found.push(vendor.Decoration.node(pos, pos + node.nodeSize, aiDomAttrs(node.attrs.aiUses)));
           }
         });
         return vendor.DecorationSet.create(state.doc, found);
