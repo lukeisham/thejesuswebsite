@@ -55,6 +55,15 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.26 | Loading and performance of animation |
 | §15.27 | Small details |
 | §15.28 | Map and era labels between diagrams |
+| §15.29 | Palette |
+| §15.30 | Styles, views and limits for the engraved look |
+| §15.31 | Level changes, record cards and line by level |
+| §15.32 | Interiors, plans and sections |
+| §15.33 | Stitching neighbouring diagrams |
+| §15.34 | Evidence and imagination |
+| §15.35 | Access |
+| §15.36 | Slot numbers |
+| §15.37 | Scale and compass |
 
 ### §15.1 Layers and depth cues
 
@@ -222,11 +231,15 @@ A visitor can leave the journey line and explore, in a semi-open way.
 | :-- | :-- |
 | Controls | Click, zoom and move, within the zoom range of §15.12 |
 | Lamplight | The overlay is off, so the drawing is clear |
+| Start | An **Explore** button, beside the Back and Next buttons |
+| Leave | A **Return to path** button, or choosing a record card |
+| Record cards | Stay visible by level (§15.31) |
+| Way on | A place with a neighbouring diagram shows its name at that edge |
 | Limits | A visitor can move only towards places that have a diagram. There is no way into blank space |
 
-Subjects in §15.15 to §15.20 follow the period and the region of their diagram. Where the evidence does not show a detail, draw it plainly and do not invent ornament.
-
 ### §15.15 Vegetation
+
+Subjects in §15.15 to §15.20 follow the period and the region of their diagram. Where the evidence does not show a detail, draw it plainly and do not invent ornament.
 
 | Subject | Rule |
 | :-- | :-- |
@@ -256,7 +269,7 @@ Subjects in §15.15 to §15.20 follow the period and the region of their diagram
 | Subject | Rule |
 | :-- | :-- |
 | Temples | Symmetry, steps, platforms and columns carry the size. Pale stone with fine hatching, gold only where a source reports it |
-| Courts and precincts | Show each boundary between courts clearly, with people for scale |
+| Courts and precincts | Show each boundary between courts clearly, with people for scale from Flick (§15.12) |
 | Sacred interiors | Draw only what a source or an excavation supports |
 | Fortresses | Set on the true lie of the land, with slope, ditch, gate and towers. Shadow side cross-hatched to show mass |
 | Camps and siege works | Ordered rows, earth banks and ditches in looser line than stone |
@@ -291,9 +304,9 @@ A main character is a person the record is about. Every other person is a suppor
 | Crowd | A few drawn figures at the front, then heads and shoulders, then loose strokes and wash. Never one figure repeated in a visible pattern |
 | Faces | Hard to discern for every kind, as §15.11 says |
 
-The dress rules in §15.21 to §15.23 describe first-century Judea and Galilee. A diagram of another period takes its dress and gear from the evidence of that period.
-
 ### §15.21 Soldiers
+
+The dress rules in §15.21 to §15.23 describe first-century Judea and Galilee. A diagram of another period takes its dress and gear from the evidence of that period.
 
 | Kind | Rule |
 | :-- | :-- |
@@ -329,7 +342,6 @@ The dress rules in §15.21 to §15.23 describe first-century Judea and Galilee. 
 
 No group has a stock face or body that marks it as good or bad.
 
-
 ### §15.24 Animation of weather and darkness
 
 Weather and darkness are overlays, as the lamplight is. No drawing includes them. Motion is slow and slight, and never competes with the journey line.
@@ -349,13 +361,13 @@ Under reduced motion (§15.6) every effect holds still: a storm or darkness show
 
 ### §15.25 Time of day
 
-One drawing serves every time of day. The time is an overlay of colour and shadow. Day is the standard.
+One drawing serves every time of day. The time is an overlay of colour. It casts no new shadows, because the hatching of the drawing carries the shading. Day is the standard.
 
-| Time | Sky and colour | Light |
+| Time | Sky and colour | Lamps and sky lights |
 | :-- | :-- | :-- |
-| Morning | Pale rose and gold near the horizon, cool clear colour | Low light from the east, long soft shadows |
-| Day | The colours of §15.10 | Short shadows |
-| Twilight | Muted violet and amber, colour fading | Low light from the west, first lamps lit |
+| Morning | Pale rose and gold near the horizon, cool clear colour | Brightest sky in the east |
+| Day | The colours of §15.10 | None |
+| Twilight | Muted violet and amber, colour fading | Brightest sky in the west, first lamps lit |
 | Night | Deep blue wash, hatching still readable | Small warm lamps and fires, faint stars, moon only where apt |
 
 | Item | Rule |
@@ -425,3 +437,161 @@ A map or era label can show briefly while the next diagrams load, so that the wa
 | Honesty | The label never holds back a diagram that is ready for longer than it takes to read |
 | Early loading | Loading of neighbouring diagrams starts before the visitor reaches them, so that most moves need no label |
 | Access | Screen readers announce the label. Under reduced motion it appears and clears without a fade |
+
+### §15.29 Palette
+
+These colours take the place of the dark-ground values in §15.2 to §15.4.
+
+| Role | Colour |
+| :-- | :-- |
+| Paper ground | `#f1e9d6` |
+| Ink, line and hatching | `#3d3024` |
+| Light ink, distance and fine detail | `#7a6650` |
+| Figure pen line | `#4a3424` |
+| Figure wash | `#a88468` |
+| Sky wash | `#a9c0c6` |
+| Hill wash | `#7f93a6` |
+| Green wash | `#8ea083` |
+| Earth wash | `#cdb58a` |
+| Water wash | `#5f8fa3` |
+| Stone wash | `#dcc79c` |
+| Tile wash | `#b97b5c` |
+| Main character garment tones | `#8c5a48`, `#66788a`, `#a58a58`, `#6f7d5c` |
+| Pathway gold | `#ffd36b` |
+| Ink edge | `#2a1d12` |
+| Lamp pool veil | `#1b1612` at 70% |
+| Record card | Dark ground `#211a14`, text `#f6ead0`, border `#ffd36b` |
+
+| Item | Rule |
+| :-- | :-- |
+| Washes | See-through, so that hatching and paper show |
+| Gold | Belongs to the pathway and record cards. A drawing uses no bright gold |
+| Labels | Ink with a paper edge around each letter, so that they read over hatching |
+
+### §15.30 Styles, views and limits for the engraved look
+
+The upload check decides what a file can hold today (§15.2, §15.9). These rules are the target for the engraved look, and each applies once the check accepts it.
+
+| Style | Use |
+| :-- | :-- |
+| `hatch` | Parallel lines for one step of tone |
+| `hatch-cross` | Cross-hatching for shadow and cut walls |
+| `hatch-fine` | Fine horizontal lines for water and soft shade |
+| `wash-sky`, `wash-hill`, `wash-green`, `wash-earth` | Landscape washes |
+| `wash-water`, `wash-stone`, `wash-tile` | Water, masonry and tiles |
+
+| Item | Rule |
+| :-- | :-- |
+| Figures | Placed by position, height and pose name from one shared set, so that all people match |
+| Files | One file for each view of §15.13 |
+| Limits for one view | 6 layers, 600 shapes and 80 KB |
+| Order of work | One ground plan first, then south, east, north and west |
+
+### §15.31 Level changes, record cards and line by level
+
+The level follows the height of a standing person on screen.
+
+| Level | Person height | Record cards | Pathway |
+| :-- | :-- | :-- | :-- |
+| Atlas | Under 1 pixel | Current and next records | Thinnest |
+| Survey | 1 to 4 pixels | Current, next and visited | Standard |
+| Flick | 4 to 12 pixels | All in the box | Standard |
+| Witness | 12 to 48 pixels | All in the box | Standard |
+
+| Item | Rule |
+| :-- | :-- |
+| Constant size | Cards, labels and the pathway keep their screen size while the drawing zooms, except the thinner line at Atlas |
+| Change | A level change cross-fades. A zoom that rests on a border does not flicker between levels |
+| Crowded cards | Cards that would overlap at a far level join into one card with a count |
+
+### §15.32 Interiors, plans and sections
+
+| Kind | Use | Treatment |
+| :-- | :-- | :-- |
+| Reconstruction | The standard view of a place | Ink edge |
+| Interior | A separate inside diagram, entered through its door or a record. No roof lifts off | Lamp pool |
+| Plan | Where the layout of a building or city explains the record | Ink edge |
+| Section | Where height, floors or what lies below ground explain the record | Ink edge |
+
+An interior shares the walls, doors and windows of its outside diagram. A visitor leaves it by the same door.
+
+### §15.33 Stitching neighbouring diagrams
+
+| Must match at the joined edge | Rule |
+| :-- | :-- |
+| Terrain | Same height and slope, so that hills, valleys and water run on |
+| Lines | Roads, walls and coasts meet end to end |
+| Scale | One scale for both |
+| Tone | Same hatching weight and washes. No frame or border |
+| Views | All four views of both diagrams join |
+| Time and weather | One time of day and one weather across the box, taken from the current record |
+
+### §15.34 Evidence and imagination
+
+A visitor can tell what is known from what the artist supplied.
+
+| Grade | Meaning |
+| :-- | :-- |
+| Attested | A source or an excavation shows it |
+| Reasoned | Inferred from comparable places of the period |
+| Imagined | Supplied to make the scene whole |
+
+| Item | Rule |
+| :-- | :-- |
+| Grade | Each building, main character and key feature has one |
+| Default view | All grades are drawn alike |
+| Evidence view | A button turns on an overlay: attested parts stay full, reasoned parts fade partly, imagined parts fade most. Labels name the grades, so tone is not the only signal |
+| Sources | Each diagram has a short note that names its sources |
+| Faces and likeness | No drawing claims to show how a person looked |
+
+### §15.35 Access
+
+| Item | Rule |
+| :-- | :-- |
+| Description | Each diagram has a short text that says what the place is and where the main things are. Each view adds its direction |
+| Keyboard | Every action has a key or a button: move, zoom, turn, explore, return and the evidence view |
+| Turning | North, East, South and West are buttons with a pressed state |
+| Contrast | Text at least 4.5 to 1, and lines that carry meaning at least 3 to 1 (§11.1) |
+| Colour | Never the only signal |
+| Motion | §15.6 applies to every effect |
+| Sound | None |
+
+### §15.36 Slot numbers
+
+A slot is the permanent place that a diagram fills. What fills a slot can change. The slot number never does.
+
+| Part | Number for slot 42 |
+| :-- | :-- |
+| Slot | `0042` |
+| Diagram, one for each view of §15.13 | `0042-D-N`, `0042-D-E`, `0042-D-S`, `0042-D-W` |
+| Animation | `0042-A` |
+| Pathway | `0042-P` |
+
+| Item | Rule |
+| :-- | :-- |
+| Sequence | Four digits, given in the order that slots are made |
+| Meaning | The number says nothing about place, era or importance |
+| Never | A number is not changed, moved to another place or used again, also after its slot is retired |
+| Change of content | A new drawing, animation or pathway keeps the number of its slot |
+| Sharing | The diagram, animation and pathway of one place carry the same slot number |
+| Empty part | A slot can have no animation or no pathway. The number stays reserved for it |
+| Interiors | An interior, a plan or a section (§15.32) has its own slot |
+| Links | Neighbouring diagrams, entrances and addresses refer to the slot number, never to a file name |
+| Register | One list holds each number, its place name and its state: planned, live or retired |
+
+### §15.37 Scale and compass
+
+Every diagram always shows a scale and a compass.
+
+| Item | Rule |
+| :-- | :-- |
+| Where | In the corners of the diagram box, clear of the record cards |
+| Drawn by | The page, over the drawing. No drawing file includes them |
+| Scale | A bar with a round figure in metres or kilometres, which changes as the visitor zooms |
+| Source of the scale | Each slot (§15.36) records how far one drawing unit is in real distance |
+| Depth | The bar is true at the depth of the current record |
+| Unknown size | Where the size rests on inference, the bar is marked "approx." |
+| Compass | Points to true north, and turns with the four views of §15.13 |
+| Look | Ink with a paper edge. Quieter than the pathway |
+| Always on | At every level of §15.12, inside and outside, while exploring and in print |
+| Access | The text description (§15.35) states the scale and the direction of view |
