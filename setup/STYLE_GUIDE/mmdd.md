@@ -28,6 +28,12 @@ The lamplight is a separate overlay, not built into the diagrams. The journey li
 | §15.12 | Zoom range |
 | §15.13 | Four views |
 | §15.14 | Free exploring |
+| §15.15 | Vegetation |
+| §15.16 | Walls and roofs |
+| §15.17 | Temples and fortresses |
+| §15.18 | Ground, water and boats |
+| §15.19 | Animals |
+| §15.20 | Main characters, other figures and crowds |
 
 ### §15.1 Layers and depth cues
 
@@ -176,3 +182,70 @@ A visitor can leave the journey line and explore, in a semi-open way.
 | Controls | Click, zoom and move, within the zoom range of §15.12 |
 | Lamplight | The overlay is off, so the drawing is clear |
 | Limits | A visitor can move only towards places that have a diagram. There is no way into blank space |
+
+Subjects in §15.15 to §15.20 follow the period and the region of their diagram. Where the evidence does not show a detail, draw it plainly and do not invent ornament.
+
+### §15.15 Vegetation
+
+| Subject | Rule |
+| :-- | :-- |
+| Species | Only plants of that place and time, such as olive, fig, vine, date palm, cypress, wheat, barley and reeds. No later arrivals such as prickly pear or eucalyptus |
+| Trees | Shape of trunk and crown names the species. Leaves in short curved strokes over a muted green wash |
+| Fields and vineyards | Rows that follow the slope of the ground |
+| Scrub and grass | Small broken strokes, sparse on dry ground |
+| Distance | Wash only, without single leaves |
+
+### §15.16 Walls and roofs
+
+| Subject | Rule |
+| :-- | :-- |
+| House walls | Rough stone or mud brick under plaster, with irregular courses showing where plaster is lost |
+| Fine masonry | Dressed blocks with drawn margins, for royal and temple work |
+| Field and terrace walls | Low dry stone, each stone loosely outlined, following the ground |
+| Courtyard walls | Plain plaster, about head height, with one clear gate |
+| Military walls | Thick and tall, with large blocks at the base, towers at intervals, a walkway and crenels. Heavier line and deeper cross-hatching than any other wall |
+| Cut walls | In a plan or section, a cut wall is cross-hatched densely, so that it reads apart from a wall in view |
+| Ruins | Broken top edge and fallen blocks. Never mix ruin and intact work without a reason in the evidence |
+| Flat roofs | The usual house roof: beams, packed earth and plaster, a low parapet and an outside stair or ladder |
+| Tiled roofs | Muted terracotta, only for Roman, Greek or royal buildings that had them |
+| Thatch and awnings | Loose strokes for reed or brush shelters, and sagging cloth for awnings |
+
+### §15.17 Temples and fortresses
+
+| Subject | Rule |
+| :-- | :-- |
+| Temples | Symmetry, steps, platforms and columns carry the size. Pale stone with fine hatching, gold only where a source reports it |
+| Courts and precincts | Show each boundary between courts clearly, with people for scale |
+| Sacred interiors | Draw only what a source or an excavation supports |
+| Fortresses | Set on the true lie of the land, with slope, ditch, gate and towers. Shadow side cross-hatched to show mass |
+| Camps and siege works | Ordered rows, earth banks and ditches in looser line than stone |
+
+### §15.18 Ground, water and boats
+
+| Subject | Rule |
+| :-- | :-- |
+| Hills and rock | Hatching that follows the form of the slope |
+| Roads and paths | Paving for Roman and city streets, worn earth elsewhere |
+| Water | Horizontal strokes over a soft blue wash, with open paper for light |
+| Boats | Timber lines, mast, sail and oars of the period, sized against the figures |
+| Sky | Plain paper or the faintest wash. No dramatic cloud |
+
+### §15.19 Animals
+
+| Item | Rule |
+| :-- | :-- |
+| Kinds | Only those of that place and time: donkey, sheep, goat, ox, camel, horse, dog and birds |
+| Manner | The pen and wash of §15.11, with posture carrying the animal |
+| Scale | True to the figures beside them |
+| Use | Where daily life or a source calls for them, not as decoration. Horses mostly with soldiers and officials |
+
+### §15.20 Main characters, other figures and crowds
+
+A main character is a person the record is about. Every other person is a supporting figure or part of a crowd.
+
+| Kind | Rule |
+| :-- | :-- |
+| Main character | The firmest line and the clearest pose, with open space around the figure. One garment tone that stays the same in all views and diagrams. No halo, glow or larger size |
+| Supporting figure | A role shown by posture, dress or tool, such as soldier, fisher, merchant or priest. Lighter line than a main character |
+| Crowd | A few drawn figures at the front, then heads and shoulders, then loose strokes and wash. Never one figure repeated in a visible pattern |
+| Faces | Hard to discern for every kind, as §15.11 says |
