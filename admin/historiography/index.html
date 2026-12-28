@@ -1,160 +1,22 @@
 <!doctype html>
 <html lang="en-AU" class="admin-app">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Historiography — Admin</title>
-        <link rel="stylesheet" href="../assets/css/admin.css" />
-        <script defer src="../assets/js/admin-http.js"></script>
-        <script defer src="../assets/js/auth.js"></script>
-        <script defer src="../assets/js/admin.js"></script>
-        <script defer src="../assets/js/admin-layout.js"></script>
-    </head>
-    <body>
-        <div class="admin-shell">
-            <main class="admin-main" id="historiography-content">
-                <div
-                    class="admin-loading"
-                    id="historiography-loading"
-                    role="status"
-                >
-                    Loading historiography articles…
-                </div>
-            </main>
-        </div>
-
-        <script>
-            var PERIOD_LABELS = {
-                "early-church": "Early Church (1st–5th c.)",
-                medieval: "Medieval (5th–15th c.)",
-                "reformation-early-modern":
-                    "Reformation & Early Modern (16th–18th c.)",
-                "enlightenment-old-quest":
-                    "Enlightenment & Old Quest (1778–1906)",
-                "no-quest-period-of-silence":
-                    "No Quest / Period of Silence (1906–1953)",
-                "second-quest-new-quest": "Second Quest / New Quest (1953–1970s)",
-                "third-quest": "Third Quest (1980s–1990s)",
-                contemporary: "Contemporary (21st c.)",
-            };
-
-            document.addEventListener("DOMContentLoaded", async function () {
-                const adminShell = document.querySelector(".admin-shell");
-                AdminLayout.injectSidebar(adminShell, "historiography");
-                AdminLayout.injectTopbar(
-                    adminShell,
-                    "Historiography",
-                    null,
-                    null,
-                    [
-                        { label: "+Historiography", href: "new.html", variant: "primary" },
-                    ],
-                );
-
-                const main = document.getElementById("historiography-content");
-                const loadingEl = document.getElementById(
-                    "historiography-loading",
-                );
-
-                const ok = await AdminAuth.requireSession();
-                if (!ok) {
-                    main.innerHTML =
-                        '<div class="admin-error" role="alert">Unable to verify session. Please check your connection and try again.</div>';
-                    return;
-                }
-
-                try {
-                    var allItems = await Admin.api.get("/historiography/admin");
-
-                    main.removeChild(loadingEl);
-
-                    if (!allItems || allItems.length === 0) {
-                        var emptyEl = document.createElement("div");
-                        emptyEl.className = "admin-empty";
-                        emptyEl.setAttribute("role", "status");
-                        emptyEl.textContent = "No historiography articles yet.";
-                        main.appendChild(emptyEl);
-                        return;
-                    }
-
-                    // Already sorted by period_sort_order, created_at DESC
-                    // server-side (historiographyModel.getAllAdmin).
-
-                    var wrapper = document.createElement("div");
-                    wrapper.className = "admin-table-wrapper";
-
-                    var table = document.createElement("table");
-                    table.className = "admin-table";
-
-                    var thead = document.createElement("thead");
-                    var hRow = document.createElement("tr");
-                    ["Title", "Period", "Created", "Status", "Edit"].forEach(
-                        function (label) {
-                            var th = document.createElement("th");
-                            th.textContent = label;
-                            hRow.appendChild(th);
-                        },
-                    );
-                    thead.appendChild(hRow);
-                    table.appendChild(thead);
-
-                    var tbody = document.createElement("tbody");
-
-                    allItems.forEach(function (e) {
-                        var tr = document.createElement("tr");
-
-                        var tdTitle = document.createElement("td");
-                        var link = document.createElement("a");
-                        link.href = "edit-[id].html?id=" + e.id;
-                        link.textContent =
-                            e.essay_title || e.slug || "(untitled)";
-                        link.style.cssText =
-                            "color:var(--admin-accent);text-decoration:none;font-weight:var(--admin-font-weight-medium);";
-                        tdTitle.appendChild(link);
-                        tr.appendChild(tdTitle);
-
-                        var tdPeriod = document.createElement("td");
-                        tdPeriod.textContent =
-                            PERIOD_LABELS[e.historiography_period] ||
-                            e.historiography_period ||
-                            "—";
-                        tr.appendChild(tdPeriod);
-
-                        var tdDate = document.createElement("td");
-                        tdDate.textContent = Admin.formatDate(e.created_at);
-                        tr.appendChild(tdDate);
-
-                        var tdStatus = document.createElement("td");
-                        tdStatus.appendChild(
-                            Admin.statusBadge(e.published_draft),
-                        );
-                        tr.appendChild(tdStatus);
-
-                        var tdEdit = document.createElement("td");
-                        var editBtn = document.createElement("a");
-                        editBtn.className =
-                            "admin-btn admin-btn--sm admin-btn--secondary";
-                        editBtn.href = "edit-[id].html?id=" + e.id;
-                        editBtn.textContent = "Edit";
-                        tdEdit.appendChild(editBtn);
-                        tr.appendChild(tdEdit);
-
-                        tbody.appendChild(tr);
-                    });
-
-                    table.appendChild(tbody);
-                    wrapper.appendChild(table);
-                    main.appendChild(wrapper);
-                } catch (err) {
-                    if (loadingEl) loadingEl.remove();
-                    var errorEl = document.createElement("div");
-                    errorEl.className = "admin-error";
-                    errorEl.setAttribute("role", "alert");
-                    errorEl.textContent =
-                        "Failed to load historiography: " + err.message;
-                    main.appendChild(errorEl);
-                }
-            });
-        </script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historiography — Admin</title>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/admin-components/toasts.css">
+    <script defer src="../assets/js/admin-http.js"></script>
+    <script defer src="../assets/js/auth.js"></script>
+    <script defer src="../assets/js/admin.js"></script>
+    <script defer src="../assets/js/admin-layout.js"></script>
+    <script type="module" src="../assets/js/admin-toasts.js"></script>
+    <script defer src="../assets/js/admin-list-kinds.js"></script>
+    <script defer src="../assets/js/admin-record-list.js"></script>
+</head>
+<body data-list="historiography">
+    <div class="admin-shell">
+        <main class="admin-main"></main>
+    </div>
+</body>
 </html>

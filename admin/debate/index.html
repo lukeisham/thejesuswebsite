@@ -1,178 +1,22 @@
 <!doctype html>
 <html lang="en-AU" class="admin-app">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Debate Responses — Admin</title>
-        <link rel="stylesheet" href="../assets/css/admin.css" />
-        <script defer src="../assets/js/admin-http.js"></script>
-        <script defer src="../assets/js/auth.js"></script>
-        <script defer src="../assets/js/admin.js"></script>
-        <script defer src="challenge-list.js"></script>
-        <script defer src="../assets/js/admin-layout.js"></script>
-    </head>
-    <body>
-        <div class="admin-shell">
-            <main class="admin-main" id="debate-content">
-                <div class="admin-loading" id="debate-loading" role="status">
-                    Loading responses…
-                </div>
-            </main>
-        </div>
-
-        <script>
-            document.addEventListener('DOMContentLoaded', async function () {
-                const adminShell = document.querySelector('.admin-shell');
-                AdminLayout.injectSidebar(adminShell, 'debate');
-                AdminLayout.injectTopbar(
-                    adminShell,
-                    'Debate Responses',
-                    null,
-                    null,
-                    [
-                        { label: '+ New Response', href: 'new.html', variant: 'primary' },
-                    ],
-                );
-
-                var main = document.getElementById("debate-content");
-                var loadingEl = document.getElementById("debate-loading");
-
-                var ok = await AdminAuth.requireSession();
-                if (!ok) {
-                    main.innerHTML =
-                        '<div class="admin-error" role="alert">Unable to verify session. Please check your connection and try again.</div>';
-                    return;
-                }
-
-                try {
-                    var responses = await Admin.api.get("/responses/admin");
-
-                    var challengeMap = {};
-                    try {
-                        var allChallenges = await Admin.getAllChallenges();
-                        allChallenges.forEach(function (c) {
-                            challengeMap[c.id] = {
-                                title:
-                                    c.challenge_title || c.slug || "(untitled)",
-                                type: c.type,
-                            };
-                        });
-                    } catch (e) {
-                        // Non-fatal: list still renders, just without challenge titles
-                    }
-
-                    main.removeChild(loadingEl);
-
-                    if (!Array.isArray(responses) || responses.length === 0) {
-                        var emptyEl = document.createElement("div");
-                        emptyEl.className = "admin-empty";
-                        emptyEl.setAttribute("role", "status");
-                        emptyEl.textContent = "No debate responses yet.";
-                        main.appendChild(emptyEl);
-                        return;
-                    }
-
-                    responses.sort(function (a, b) {
-                        return (b.created_at || "").localeCompare(
-                            a.created_at || "",
-                        );
-                    });
-
-                    var wrapper = document.createElement("div");
-                    wrapper.className = "admin-table-wrapper";
-
-                    var table = document.createElement("table");
-                    table.className = "admin-table";
-
-                    var thead = document.createElement("thead");
-                    var hRow = document.createElement("tr");
-                    ["Title", "Challenge", "Created", "Status", "Edit"].forEach(
-                        function (label) {
-                            var th = document.createElement("th");
-                            th.textContent = label;
-                            hRow.appendChild(th);
-                        },
-                    );
-                    thead.appendChild(hRow);
-                    table.appendChild(thead);
-
-                    var tbody = document.createElement("tbody");
-
-                    function challengeEditUrl(id, type) {
-                        return (
-                            (type === "academic"
-                                ? "academic-challenges/"
-                                : "popular-challenges/") +
-                            "edit-[id].html?id=" +
-                            id
-                        );
-                    }
-
-                    responses.forEach(function (r) {
-                        var tr = document.createElement("tr");
-
-                        var tdTitle = document.createElement("td");
-                        var link = document.createElement("a");
-                        link.href = "edit-[id].html?id=" + r.id;
-                        link.textContent =
-                            r.response_title || r.slug || "(untitled)";
-                        link.style.cssText =
-                            "color:var(--admin-accent);text-decoration:none;font-weight:var(--admin-font-weight-medium);";
-                        tdTitle.appendChild(link);
-                        tr.appendChild(tdTitle);
-
-                        var tdChallenge = document.createElement("td");
-                        if (r.challenge_id && challengeMap[r.challenge_id]) {
-                            var ch = challengeMap[r.challenge_id];
-                            var chLink = document.createElement("a");
-                            chLink.href = challengeEditUrl(
-                                r.challenge_id,
-                                ch.type,
-                            );
-                            chLink.textContent = ch.title;
-                            chLink.style.cssText =
-                                "color:var(--admin-accent);text-decoration:none;";
-                            tdChallenge.appendChild(chLink);
-                        } else {
-                            tdChallenge.textContent = "\u2014";
-                        }
-                        tr.appendChild(tdChallenge);
-
-                        var tdDate = document.createElement("td");
-                        tdDate.textContent = Admin.formatDate(r.created_at);
-                        tr.appendChild(tdDate);
-
-                        var tdStatus = document.createElement("td");
-                        tdStatus.appendChild(
-                            Admin.statusBadge(r.published_draft),
-                        );
-                        tr.appendChild(tdStatus);
-
-                        var tdEdit = document.createElement("td");
-                        var editBtn = document.createElement("a");
-                        editBtn.className =
-                            "admin-btn admin-btn--sm admin-btn--secondary";
-                        editBtn.href = "edit-[id].html?id=" + r.id;
-                        editBtn.textContent = "Edit";
-                        tdEdit.appendChild(editBtn);
-                        tr.appendChild(tdEdit);
-
-                        tbody.appendChild(tr);
-                    });
-
-                    table.appendChild(tbody);
-                    wrapper.appendChild(table);
-                    main.appendChild(wrapper);
-                } catch (err) {
-                    if (loadingEl) loadingEl.remove();
-                    var errorEl = document.createElement("div");
-                    errorEl.className = "admin-error";
-                    errorEl.setAttribute("role", "alert");
-                    errorEl.textContent =
-                        "Failed to load responses: " + err.message;
-                    main.appendChild(errorEl);
-                }
-            });
-</script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debate Responses — Admin</title>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/admin-components/toasts.css">
+    <script defer src="../assets/js/admin-http.js"></script>
+    <script defer src="../assets/js/auth.js"></script>
+    <script defer src="../assets/js/admin.js"></script>
+    <script defer src="../assets/js/admin-layout.js"></script>
+    <script type="module" src="../assets/js/admin-toasts.js"></script>
+    <script defer src="../assets/js/admin-list-kinds.js"></script>
+    <script defer src="../assets/js/admin-record-list.js"></script>
+</head>
+<body data-list="responses">
+    <div class="admin-shell">
+        <main class="admin-main"></main>
+    </div>
+</body>
 </html>

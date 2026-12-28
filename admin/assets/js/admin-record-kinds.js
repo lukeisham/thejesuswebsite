@@ -1,6 +1,5 @@
 /**
- * What differs between the three record types that admin-records.js lists and
- * admin-record-form.js edits. A page names its kind in data-record-kind. The
+ * What differs between the three record types that admin-record-form.js edits. A page names its kind in data-record-kind. The
  * keys are the API paths and publish types; each field name is a column the
  * API reads.
  */

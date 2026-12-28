@@ -15,7 +15,7 @@ const pageScript = read("frontend/assets/js/response-detail.js");
 const schema = read("database/schema.sql");
 const validator = read("api/lib/journal-field-validation.js");
 const route = read("api/routes/responses.js");
-const listPage = read("admin/historiography/index.html");
+const listPage = read("admin/assets/js/admin-list-kinds.js");
 const newPage = read("admin/historiography/new.html");
 const editPage = read("admin/historiography/edit-[id].html");
 const challengeListHelper = read("admin/debate/challenge-list.js");
@@ -57,7 +57,7 @@ const checkPeriods = (text) =>
 
 const periodLists = ({ rules, list, create, edit }) => [
   found(block(rules, /const HISTORIOGRAPHY_PERIODS = \[([\s\S]*?)\];/), /"([\w-]+)"/g),
-  found(block(list, /var PERIOD_LABELS = \{([\s\S]*?)\};/), /^\s*"?([\w-]+)"?:/gm),
+  found(block(list, /var HISTORIOGRAPHY_LABELS = \{([\s\S]*?)\};/), /^\s*"?([\w-]+)"?:/gm),
   found(block(create, /name="historiography_period"([\s\S]*?)<\/select>/), /<option value="([\w-]+)"/g),
   found(block(edit, /var PERIOD_OPTIONS = \[([\s\S]*?)\n\s*\];/), /\[\s*"([\w-]+)",/g),
 ];

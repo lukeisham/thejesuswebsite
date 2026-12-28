@@ -1,137 +1,22 @@
 <!doctype html>
 <html lang="en-AU" class="admin-app">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Blog Posts — Admin</title>
-        <link rel="stylesheet" href="../assets/css/admin.css" />
-        <script defer src="../assets/js/admin-http.js"></script>
-        <script defer src="../assets/js/auth.js"></script>
-        <script defer src="../assets/js/admin.js"></script>
-        <script defer src="../assets/js/admin-layout.js"></script>
-    </head>
-    <body>
-        <div class="admin-shell">
-            <main class="admin-main" id="blog-content">
-                <div class="admin-loading" id="blog-loading" role="status">
-                    Loading blog posts…
-                </div>
-            </main>
-        </div>
-
-        <script>
-            document.addEventListener("DOMContentLoaded", async function () {
-                const adminShell = document.querySelector(".admin-shell");
-                AdminLayout.injectSidebar(adminShell, "blog");
-                AdminLayout.injectTopbar(
-                    adminShell,
-                    "Blog Posts",
-                    null,
-                    null,
-                    [
-                        { label: "+ New Post", href: "new.html", variant: "primary" },
-                    ],
-                );
-
-                var main = document.getElementById("blog-content");
-                var loadingEl = document.getElementById("blog-loading");
-
-                var ok = await AdminAuth.requireSession();
-                if (!ok) {
-                    main.innerHTML =
-                        '<div class="admin-error" role="alert">Unable to verify session. Please check your connection and try again.</div>';
-                    return;
-                }
-
-                try {
-                    var posts = await Admin.api.get("/blog-posts/admin");
-                    main.removeChild(loadingEl);
-
-                    if (!Array.isArray(posts) || posts.length === 0) {
-                        var emptyEl = document.createElement("div");
-                        emptyEl.className = "admin-empty";
-                        emptyEl.setAttribute("role", "status");
-                        emptyEl.textContent = "No blog posts yet.";
-                        main.appendChild(emptyEl);
-                        return;
-                    }
-
-                    posts.sort(function (a, b) {
-                        return (b.created_at || "").localeCompare(
-                            a.created_at || "",
-                        );
-                    });
-
-                    var wrapper = document.createElement("div");
-                    wrapper.className = "admin-table-wrapper";
-
-                    var table = document.createElement("table");
-                    table.className = "admin-table";
-
-                    var thead = document.createElement("thead");
-                    var hRow = document.createElement("tr");
-                    [
-                        "Title",
-                        "Created",
-                        "Status",
-                        "Edit",
-                    ].forEach(function (label) {
-                        var th = document.createElement("th");
-                        th.textContent = label;
-                        hRow.appendChild(th);
-                    });
-                    thead.appendChild(hRow);
-                    table.appendChild(thead);
-
-                    var tbody = document.createElement("tbody");
-
-                    posts.forEach(function (p) {
-                        var tr = document.createElement("tr");
-
-                        var tdTitle = document.createElement("td");
-                        var link = document.createElement("a");
-                        link.href = "edit-[id].html?id=" + p.id;
-                        link.textContent =
-                            p.blog_title || p.slug || "(untitled)";
-                        link.className = "admin-list-link";
-                        tdTitle.appendChild(link);
-                        tr.appendChild(tdTitle);
-
-                        var tdDate = document.createElement("td");
-                        tdDate.textContent = Admin.formatDate(p.created_at);
-                        tr.appendChild(tdDate);
-
-                        var tdStatus = document.createElement("td");
-                        tdStatus.appendChild(
-                            Admin.statusBadge(p.published_draft),
-                        );
-                        tr.appendChild(tdStatus);
-
-                        var tdEdit = document.createElement("td");
-                        var editBtn = document.createElement("a");
-                        editBtn.className =
-                            "admin-btn admin-btn--sm admin-btn--secondary";
-                        editBtn.href = "edit-[id].html?id=" + p.id;
-                        editBtn.textContent = "Edit";
-                        tdEdit.appendChild(editBtn);
-                        tr.appendChild(tdEdit);
-
-                        tbody.appendChild(tr);
-                    });
-
-                    table.appendChild(tbody);
-                    wrapper.appendChild(table);
-                    main.appendChild(wrapper);
-                } catch (err) {
-                    if (loadingEl) loadingEl.remove();
-                    var errorEl = document.createElement("div");
-                    errorEl.className = "admin-error";
-                    errorEl.setAttribute("role", "alert");
-                    errorEl.textContent =
-                        "Failed to load blog posts: " + err.message;
-                    main.appendChild(errorEl);
-                }
-            });
-        </script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Posts — Admin</title>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/admin-components/toasts.css">
+    <script defer src="../assets/js/admin-http.js"></script>
+    <script defer src="../assets/js/auth.js"></script>
+    <script defer src="../assets/js/admin.js"></script>
+    <script defer src="../assets/js/admin-layout.js"></script>
+    <script type="module" src="../assets/js/admin-toasts.js"></script>
+    <script defer src="../assets/js/admin-list-kinds.js"></script>
+    <script defer src="../assets/js/admin-record-list.js"></script>
+</head>
+<body data-list="blog-posts">
+    <div class="admin-shell">
+        <main class="admin-main"></main>
+    </div>
+</body>
 </html>

@@ -1,6 +1,6 @@
 # Admin shell
 
-Builds the admin page frame and the helpers that every admin page shares: the sidebar and topbar, the dashboard and the shared request helper. Each admin page starts from this frame.
+Builds the admin page frame and the helpers that admin pages share: the menu and topbar, the dashboard, the record lists and the request helper. Each admin page starts from this frame.
 
 ## 1. Receives
 
@@ -17,6 +17,7 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 | `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Document records, Archaeological sites, MMDD, Performance and caching, Publishing |
 | `AdminLayout.pinEditorActions` | `global` | Admin editor parts, Essay records, Evidence records, News and blog records, Debate and historiography records |
 | `.admin-form-messages` | `class` | Evidence records |
+| `AdminRecordList` | `global` | Evidence records |
 | `AdminLayout` | `global` | Admin editor parts, Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD, Performance and caching, Publishing |
 
 ## 3. Uses
@@ -24,6 +25,7 @@ Builds the admin page frame and the helpers that every admin page shares: the si
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `AdminHttp`, `AdminAuth` | `global` | Admin API client |
+| `showToast` | `global` | Admin components |
 
 ## 4. Cross-module behaviour
 
@@ -38,3 +40,4 @@ Guide test: `api/tests/guide-admin-shell.test.js` covers rows 1 to 3, 5 and 6 by
 | 5 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Manuscripts entry (`key: "manuscripts"`, `path: "manuscripts/index.html"`) beside Identifiers and Resources, and `admin/manuscripts/index.html` takes its sidebar from `AdminLayout` and holds no sidebar markup | Resource records | The Manuscripts backend is reachable only by typing its address, or its menu drifts from the other pages |
 | 6 | `NAV_ITEMS` in `admin/assets/js/admin-layout.js` holds a Pictures entry (`key: "pictures"`, `path: "pictures/index.html"`), and `admin/pictures/index.html` takes its sidebar from `AdminLayout` with that key and holds no sidebar markup. There is no upload helper on `Admin`: picture upload is `AdminPictureLibrary.upload` in Pictures | Pictures | The Pictures page is reachable only by typing its address, or an editor uploads through a shell helper that bypasses the registry |
 | 7 | Every record editor shows its Save, Publish and Cancel buttons in the top bar through `AdminLayout.pinEditorActions`: the editor scaffold calls it for its pages, and a page that wires its own buttons calls it itself | Admin editor parts, the record modules | One editor keeps Save at the foot of a long form, or its save error shows off screen |
+| 8 | A record list page holds no code: it names its row of `admin/assets/js/admin-list-kinds.js` in `data-list`, and the shared record list draws it. Each key is an API path with admin list and delete routes, and a publish type. Guide test: `admin/tests/admin-record-list.test.js` | Every record module, Publishing | A new list copies the old code, or a button calls a route that does not exist |

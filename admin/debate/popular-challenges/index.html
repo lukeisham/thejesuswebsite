@@ -1,31 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-AU" class="admin-app">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Popular Challenges — Admin</title>
-  <link rel="stylesheet" href="../../assets/css/admin.css">
-  <script defer src="../../assets/js/admin-http.js"></script>
-  <script defer src="../../assets/js/auth.js"></script>
-  <script defer src="../../assets/js/admin.js"></script>
-  <script defer src="../../assets/js/admin-layout.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popular Challenges — Admin</title>
+    <link rel="stylesheet" href="../../assets/css/admin.css">
+    <link rel="stylesheet" href="../../assets/css/admin-components/toasts.css">
+    <script defer src="../../assets/js/admin-http.js"></script>
+    <script defer src="../../assets/js/auth.js"></script>
+    <script defer src="../../assets/js/admin.js"></script>
+    <script defer src="../../assets/js/admin-layout.js"></script>
+    <script type="module" src="../../assets/js/admin-toasts.js"></script>
+    <script defer src="../../assets/js/admin-list-kinds.js"></script>
+    <script defer src="../../assets/js/admin-record-list.js"></script>
 </head>
-<body data-challenge-type="popular">
-<div class="admin-shell">
-
-  <header class="admin-topbar">
-    <h1 class="admin-topbar__title">Popular Challenges</h1>
-    <div class="admin-topbar__actions">
-      <a class="admin-btn admin-btn--primary admin-btn--sm" href="new.html">+ New Popular Challenge</a>
+<body data-list="popular-challenges">
+    <div class="admin-shell">
+        <main class="admin-main"></main>
     </div>
-  </header>
-
-  <main class="admin-main" id="challenge-content">
-    <div class="admin-loading" id="challenge-loading" role="status">Loading popular challenges…</div>
-  </main>
-
-</div>
-
-<script type="module" src="../challenge-index-page.js"></script>
 </body>
 </html>

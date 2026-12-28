@@ -1,8 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin List-Page Furniture (CSS-1)
-   Loading, empty and error states, section titles and row links shared by the
-   admin list pages (dashboard, blog, debate, essays, historiography,
-   collections, identifiers, news, wikipedia, evidence bulk).
+   Loading, empty and error states, section titles, row links, row buttons and
+   the bulk upload box of the admin list pages.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .admin-loading,
@@ -30,4 +29,27 @@
     color: var(--admin-accent);
     text-decoration: none;
     font-weight: var(--admin-font-weight-medium);
+}
+
+.admin-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.admin-bulk-upload {
+    margin-top: var(--space-lg);
+
+    & summary {
+        cursor: pointer;
+        font-weight: var(--admin-font-weight-semibold);
+    }
+}
+
+.admin-bulk-upload__text {
+    width: 100%;
+    margin-bottom: var(--space-sm);
+    font-family: var(--admin-font-mono);
+    resize: vertical;
 }

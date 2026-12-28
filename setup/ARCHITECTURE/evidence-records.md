@@ -31,6 +31,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
+| `AdminRecordList` | `global` | Admin shell |
 | `isAiParts` | `export` | AI highlight |
 | `listAiUses` | `export` | Pictures |
 | `mountAiUses` | `export` | Admin editor parts |
