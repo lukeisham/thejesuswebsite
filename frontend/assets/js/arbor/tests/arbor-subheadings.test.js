@@ -27,3 +27,8 @@ test("the Events lanes are the nine event groups, in Robertson's order", async (
   assert.equal(names[0], "Birth and childhood");
   assert.equal(names[8], "Resurrection and ascension");
 });
+
+test("the Teaching lanes are parables, sermons, discourses and aphorisms", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  assert.deepEqual(laneNames("sermon-nazareth-synagogue"), ["Parables", "Sermons", "Discourses", "Aphorisms"]);
+});
