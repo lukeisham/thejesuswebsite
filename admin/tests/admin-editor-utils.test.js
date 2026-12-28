@@ -302,16 +302,15 @@ describe("AdminEditorUtils.wireInsertImageButton (removed)", () => {
   });
 });
 
-// ── mountMlaPanel (regression guard for the mla_source_id -> id bug) ────────
+// ── mountMlaPanel ────────────────────────────────────────────────────────────
 
 describe("AdminEditorUtils.mountMlaPanel", () => {
   test("reads link.id, not link.mla_source_id, from the mla_sources fixture", () => {
     var { AdminEditorUtils, AdminMlaSources, calls } = makeSandbox();
     var container = makeElement();
 
-    // Fixture shaped like the API response: each link carries both an `id`
-    // (the correct field) and a legacy-looking `mla_source_id` decoy, so a
-    // regression back to reading the wrong field would be caught here.
+    // Shaped like the API response. `id` is the field to read, and the
+    // `mla_source_id` decoy makes a read of the wrong field fail.
     var mlaSourcesFixture = [
       { id: 11, mla_source_id: 999 },
       { id: 12, mla_source_id: 998 },

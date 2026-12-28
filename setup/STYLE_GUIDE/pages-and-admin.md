@@ -1,8 +1,8 @@
 # Pages & Admin
 
-_Part of the [Style Guide](INDEX.md) — §10–13: UX patterns, accessibility & technical notes, print styles, admin page layouts._
-
 Look up how pages behave, what they must provide for accessibility and speed, how they print, and how admin pages are laid out. You leave knowing the pattern to follow for a new page.
+
+_Part of the [Style Guide](INDEX.md) — §10–13: UX patterns, accessibility & technical notes, print styles, admin page layouts._
 
 ---
 
@@ -157,7 +157,7 @@ The admin uses its own colour tokens (§1.7) and typography (§2.5). Every page 
 | Phones (below 768px) | One column: sidebar, top bar, then main area. The sidebar is in the page flow at full width, capped at `--admin-sidebar-phone-max-height` (`40vh`), and scrolls inside that cap. The page scrolls as a whole, edit pages included |
 | Top bar | `--admin-surface` with a `1px solid var(--admin-border)` bottom edge, at least `56px` high. Page title (`1.1rem`, weight 600) on the left; action links on the right |
 | Main area | `--space-lg` (24px) padding, scrolls |
-| Edit pages | `.admin-form-grid` has a flexible left column and a `320px` right column, with a `24px` gap. Left: the content fields. Right: classification and metadata cards, The actions "Save", "Publish" or "Unpublish", and "Cancel" sit in the top bar, which stays while the form scrolls, with the save messages under it. Delete stays at the foot of the form. The evidence columns differ (§13.2) |
+| Edit pages | `.admin-form-grid` has a flexible left column and a `320px` right column, with a `24px` gap. Left: the content fields. Right: classification and metadata cards. The actions "Save", "Publish" or "Unpublish", and "Cancel" sit in the top bar, which stays while the form scrolls, with the save messages under it. Delete stays at the foot of the form. The evidence columns differ (§13.2) |
 
 The guide test `api/tests/guide-style-pages-and-admin.test.js` checks the top bar page title.
 
