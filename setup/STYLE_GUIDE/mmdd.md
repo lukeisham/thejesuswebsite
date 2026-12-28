@@ -10,7 +10,7 @@ _Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
 
 This section holds only what is needed to make the images and the animations. How the page behaves belongs to the MMDD module. Missing numbers are retired and are not used again.
 
-A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is quiet, so that the line stands in stark contrast to it. The page around the box keeps the site's light look.
+A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is full of natural colour and has nothing neon or modern, so that the lamplit line stands in stark contrast to it. The page around the box keeps the site's light look.
 
 The drawing, the animation and the pathway are separate but related, so that each is easier to create and to stitch together.
 
@@ -57,6 +57,13 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.35 | Readable images |
 | §15.36 | Slot numbers |
 | §15.37 | Scale and compass |
+| §15.38 | Viewpoint |
+| §15.39 | Template for Jesus |
+| §15.40 | Miracles |
+| §15.41 | Suffering |
+| §15.42 | Sun and shadows |
+| §15.43 | Night, twilight and storm variations |
+| §15.44 | Figure test at Witness |
 
 ### §15.1 Layers and depth cues
 
@@ -152,7 +159,7 @@ A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then ch
 | Line and tone | Clean, controlled parallel hatching and cross-hatching that builds tone as a copperplate does |
 | Sharpness | Crisp at any size, for a single building and for a whole city |
 | Distance | Soft watercolour for distant features |
-| Colour | Used throughout, never loud or bright |
+| Colour | Plentiful, across the whole drawing, in the earth, plant, stone, sea and dye colours of the period. No neon or modern colours |
 
 ### §15.11 People
 
@@ -323,7 +330,7 @@ Each effect also has a still form that reads on its own. Make effects with CSS a
 
 ### §15.25 Time of day
 
-One drawing serves every time of day. The time is an overlay of colour. It casts no new shadows, because the hatching of the drawing carries the shading. Day is the standard.
+One drawing serves every time of day. The time is an overlay of colour, with shadows that follow §15.42. The hatching of the drawing gives form and texture, and does not fix the direction of the sun. Day is the standard.
 
 | Time | Sky and colour | Lamps and sky lights |
 | :-- | :-- | :-- |
@@ -389,7 +396,7 @@ These colours take the place of the dark-ground values in §15.2 to §15.4.
 
 | Item | Rule |
 | :-- | :-- |
-| Washes | See-through, so that hatching and paper show |
+| Washes | Cover most of the drawing. See-through, so that hatching and paper show |
 | Gold | Belongs to the pathway and record cards. A drawing uses no bright gold |
 | Labels | Ink with a paper edge around each letter, so that they read over hatching |
 
@@ -417,7 +424,7 @@ The upload check decides what a file can hold today (§15.2, §15.9). These rule
 | Kind | Use | Treatment |
 | :-- | :-- | :-- |
 | Reconstruction | The standard view of a place | Ink edge |
-| Interior | A separate inside diagram. No roof lifts off | Lamp pool |
+| Interior | A separate inside diagram, drawn as a cutaway: the roof and the near walls are cut away | Lamp pool |
 | Plan | Where the layout of a building or city explains the record | Ink edge |
 | Section | Where height, floors or what lies below ground explain the record | Ink edge |
 
@@ -495,3 +502,112 @@ Every diagram always shows a scale and a compass.
 | Compass | Points to true north, and turns with the four views of §15.13 |
 | Look | Ink with a paper edge. Quieter than the pathway |
 | Always on | At every level of §15.12, inside and outside, while exploring and in print |
+
+### §15.38 Viewpoint
+
+| Level | Viewpoint |
+| :-- | :-- |
+| Atlas, Survey and Flick | High slanted view, so that the texture of the terrain shows |
+| Witness | Lower slanted view, from above people's heads and below the height of the roofs, so that a view into a cutaway never meets a roof |
+
+All four views of §15.13 use the same angle and height at each level.
+
+### §15.39 Template for Jesus
+
+Every drawing of the adult Jesus starts from this template, so that a visitor knows him in any diagram. He never has a halo, a glow or a larger size.
+
+| Feature | Template |
+| :-- | :-- |
+| Person | A Jewish man of first-century Galilee, about thirty, with olive-brown skin |
+| Build | Average height, lean, a walker's and craftsman's frame |
+| Head | Dark hair to near the shoulders, full short beard. Face hard to discern |
+| Tunic | Plain undyed off-white, in one piece without a seam |
+| Mantle | Undyed off-white wool, slightly darker than the tunic, with fringes at the corners |
+| Colour | Tunic `#e8dfc8`, mantle `#d6c7a4`. No other figure wears this pair |
+| Belt and feet | A simple cloth or leather belt, plain sandals |
+| Line | The firmest figure line in the scene, with open space around him |
+| Carries | Nothing, unless the record says so |
+
+| Pose | Use |
+| :-- | :-- |
+| Walking | On the road, a step ahead of or among companions |
+| Seated | Teaching, with listeners below or around |
+| Reaching | Healing, with a hand on or towards the person |
+| Kneeling | Prayer |
+| At table | Breaking bread |
+| Bearing the beam | The way to the cross |
+
+| Occasion | Change to the template |
+| :-- | :-- |
+| Each pose | Drawn from front, back, left and right for the four views |
+| Passion | Clothing as the Gospel account says, under §15.41 |
+| After the resurrection | The same figure and colours. Wounds show only where the account shows them |
+| Infant and child | Drawn to age, without the adult clothing colours |
+
+### §15.40 Miracles
+
+| Item | Rule |
+| :-- | :-- |
+| Form | Each miracle is chosen to be a still image or an animation |
+| Manner | What a witness would see, in the same line and colour as the rest. No halo or glow |
+| Animated | Follows §15.24: an overlay, never part of the drawing, with a still form that reads on its own |
+
+### §15.41 Suffering
+
+Flogging, crucifixion and other suffering are drawn with restraint. Posture, distance and the people who watch carry the weight, with little or no blood. Nothing lingers on a wound.
+
+### §15.42 Sun and shadows
+
+At Survey, Flick and Witness the sun has a true place for the time of day, as seen in the Holy Land. It stays there in all four views of §15.13, so it moves across the screen as the view turns.
+
+| Time | Sun | Shadows |
+| :-- | :-- | :-- |
+| Morning | Low in the east | Long, falling west |
+| Day | High in the south | Short, falling north |
+| Twilight | Very low in the west, or just set | Very long, falling east, and soft |
+| Night | None. Moon where apt | Faint under the moon. Small pools of light and shadow round lamps and fires |
+| Storm | Hidden | Very faint or none |
+
+| Item | Rule |
+| :-- | :-- |
+| Drawn as | A see-through layer over the drawing, apart from it, for each time and view that a diagram needs |
+| Agreement | Every building, tree, wall and figure casts its shadow the same way |
+| Length | In proportion to the height of the object and to the slope of the ground |
+| Interiors | Light comes through doors and windows from the sun's side |
+| Atlas | No sun position. Terrain shading stays the same at all times |
+
+### §15.43 Night, twilight and storm variations
+
+Some diagrams need a night, twilight or storm variation. An Atlas diagram never does.
+
+| Item | Rule |
+| :-- | :-- |
+| Which | Only diagrams whose records call for that time or weather |
+| Holds | Sky, colour, shadows and lamps for that variation. The drawing itself is not redrawn |
+| Views | Each variation covers all four views |
+| Numbers | The slot number with a suffix, such as `0042-V-night`, `0042-V-twilight` and `0042-V-storm` (§15.36) |
+
+### §15.44 Figure test at Witness
+
+Every figure drawn for Witness, the Jesus template (§15.39) included, passes this test before it is used. A figure that fails any line is drawn again, not patched.
+
+| Check | Passes when |
+| :-- | :-- |
+| Silhouette | Filled solid black, it still reads as a person doing that action |
+| Proportion | An adult is about seven heads tall. A child has a larger head for its height |
+| Limbs | One head, two arms and two legs, each joined to the body. None missing, extra or merged with an object |
+| Joints | Knees, elbows and neck bend the way a body can |
+| Hands and feet | Simple shapes of a believable size. A held object sits in the hand |
+| Balance | The weight is over the feet, or over what the figure sits or leans on |
+| Ground | Feet touch the ground, and the shadow starts at them (§15.42) |
+| Scale | Fits through the doors, and matches the other figures at the same depth |
+| Dress | Cloth follows the body and matches the period (§15.21 to §15.23) |
+| Face | No staring eyes, grin or mask. Hard to discern |
+| Views | The same person, pose and dress from all four sides |
+| Company | No two neighbours look like copies, and no figure passes through another or through a wall |
+
+| How to test | Rule |
+| :-- | :-- |
+| Sizes | Look at the largest size a visitor sees (§15.12) and at twice that size |
+| Sheet | Put new figures side by side with approved ones |
+| Sign-off | A person approves each figure. A drawing tool never approves its own |
