@@ -64,6 +64,7 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.42 | Sun and shadows |
 | §15.43 | Night, twilight and storm variations |
 | §15.44 | Figure test at Witness |
+| §15.45 | Content by level |
 
 ### §15.1 Layers and depth cues
 
@@ -611,3 +612,19 @@ Every figure drawn for Witness, the Jesus template (§15.39) included, passes th
 | Sizes | Look at the largest size a visitor sees (§15.12) and at twice that size |
 | Sheet | Put new figures side by side with approved ones |
 | Sign-off | A person approves each figure. A drawing tool never approves its own |
+
+### §15.45 Content by level
+
+| Level | Content must match |
+| :-- | :-- |
+| Atlas | Maps: coasts, rivers, heights, roads and the places of towns |
+| Survey | Historical information about the city shown, such as Jerusalem, Cana or Rome: its walls, main buildings, streets and setting at that date |
+| Flick and Witness | Poses match the scene as the Bible describes it, or as religious art or Bible illustrations show it |
+
+| Item | Rule |
+| :-- | :-- |
+| Order for poses | The Bible text first. Art and illustrations fill what the text leaves open, and never contradict it |
+| From art, take | Pose, grouping and gesture only. Dress, faces, colour and the lack of haloes follow this section |
+| Copying | Draw each figure new. Never trace or copy a work that is still in copyright |
+| Sources | The note of §15.34 names the maps, historical sources, passage and artworks used |
+| Doubt | Where history does not show a detail, draw it plainly and grade it under §15.34 |
