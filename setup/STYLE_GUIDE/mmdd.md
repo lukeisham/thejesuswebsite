@@ -12,6 +12,15 @@ This section holds only what is needed to make the images and the animations. Ho
 
 A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is full of natural colour and has nothing neon or modern, so that the lamplit line stands in stark contrast to it. The page around the box keeps the site's light look.
 
+The overall style is semi-realistic, with a beautiful precision. It is a delight to look at and to move through. Every other rule in this section serves this aim.
+
+| Quality | Means |
+| :-- | :-- |
+| Semi-realistic | True proportion, structure, light and material, in a manner that is plainly drawn and never like a photograph |
+| Precise | Each line and shape is deliberate and sits true, at every zoom |
+| Beautiful | Calm, balanced compositions that reward a long look |
+| Easy to move through | The eye finds the next place at once, and levels and views agree, so that no move confuses |
+
 The drawing, the animation and the pathway are separate but related, so that each is easier to create and to stitch together.
 
 | Part | Holds | Never holds |
@@ -68,6 +77,7 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.46 | Architecture by region |
 | §15.47 | Jerusalem |
 | §15.48 | Rome |
+| §15.49 | Close-ups |
 
 ### §15.1 Layers and depth cues
 
@@ -167,18 +177,18 @@ A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then ch
 
 ### §15.11 People
 
-People are drawn in the manner of Rembrandt's drawings of the road to Emmaus. Each drawing is original, not a copy of one of his.
+People are drawn with a fine, exact line. Posture and warmth follow Rembrandt's drawings of the road to Emmaus. Each drawing is original, not a copy of one of his.
 
 | Item | Rule |
 | :-- | :-- |
-| Line | A loose, quick pen line in brown ink, freer than the hatching around it |
+| Line | A fine, exact pen line in brown ink, as precise as the drawing around it |
 | Tone | A light brown wash |
 | Character | Posture and gait carry the figure, with cloaks and staffs where they fit |
-| Faces | Hard to discern at every zoom |
+| Faces | Hard to discern at every zoom, close-ups included |
 
 ### §15.12 Zoom range and detail levels
 
-A drawing serves four named levels, from farthest to closest. Nothing is drawn for a closer view than Witness.
+A diagram drawing serves four named levels, from farthest to closest, and is drawn for no closer view than Witness. A fifth level, Close-ups, uses its own flat drawings (§15.49).
 
 | Level | Name | People | Places | Line and tone |
 | :-- | :-- | :-- | :-- | :-- |
@@ -262,7 +272,7 @@ Subjects in §15.15 to §15.20 follow the period and the region of their diagram
 | Item | Rule |
 | :-- | :-- |
 | Kinds | Only those of that place and time: donkey, sheep, goat, ox, camel, horse, dog, cat and birds |
-| Manner | The pen and wash of §15.11, with posture carrying the animal |
+| Manner | The fine line and wash of §15.11, with posture carrying the animal |
 | Scale | True to the figures beside them |
 | Use | Where daily life or a source calls for them, not as decoration. Horses mostly with soldiers and officials |
 
@@ -274,7 +284,7 @@ A main character is a person the record is about. Every other person is a suppor
 | :-- | :-- |
 | Main character | The firmest line and the clearest pose, with open space around the figure. One garment tone that stays the same in all views and diagrams. No halo, glow or larger size |
 | Supporting figure | A role shown by posture, dress or tool, such as soldier, fisher, merchant or priest. Lighter line than a main character |
-| Crowd | A few drawn figures at the front, then heads and shoulders, then loose strokes and wash. Never one figure repeated in a visible pattern |
+| Crowd | A few drawn figures at the front, then heads and shoulders, then light strokes and wash. Never one figure repeated in a visible pattern |
 | Faces | Hard to discern for every kind, as §15.11 says |
 
 ### §15.21 Soldiers
@@ -691,3 +701,43 @@ Rome as it stood from about AD 30 to AD 64, before the great fire. A later recor
 | Streets | Narrow and crowded, with shops at street level and blocks of several storeys in brick, timber and concrete |
 | Walls and camps | The old city wall, much built over, and the camp of the Praetorian Guard on the north-east |
 | Never | The Colosseum, the Arch of Titus, Trajan's column, the domed Pantheon of today, Nero's Golden House before AD 64, the Aurelian walls or any church |
+
+### §15.49 Close-ups
+
+The fifth level. A close-up is a flat two-dimensional vignette of one key object, event, person or miracle, drawn as an etching.
+
+| Subject | Shows |
+| :-- | :-- |
+| Object | The thing itself, large, with just enough around it to give its size and use |
+| Event | The one moment that tells it |
+| Person | Head to foot or half length, known by posture, dress and what they hold |
+| Miracle | What a witness would see at that moment (§15.40) |
+
+| Item | Rule |
+| :-- | :-- |
+| Line | Etched line: fine hatching, cross-hatching and stipple in the ink of §15.29, finer than the diagrams |
+| Colour | Very subtle: faint, see-through tints from §15.29. The etched line carries the drawing, not the colour |
+| Shape | A vignette: the drawing fades into plain paper at its edges, with no frame or hard background |
+| Space | One flat view. No four views (§15.13), viewpoint levels (§15.38), scale, compass (§15.37) or sun position (§15.42) |
+| Pathway | No lamplight is drawn over a close-up |
+| Coverage | Only key subjects have one. There is no close-up of everything |
+
+| Kept from the diagrams | Rule |
+| :-- | :-- |
+| People | §15.11 and §15.20 to §15.23. Faces stay hard to discern, by turn of head or shadow |
+| Jesus | The template of §15.39, with no halo |
+| Suffering | §15.41 |
+| Evidence | A grade and a source note for each close-up (§15.34), and a description (§15.35) |
+| Figure test | §15.44, apart from its view and shadow lines |
+
+| Animation | Rule |
+| :-- | :-- |
+| Which | Optional, and only where movement adds to the subject |
+| Still first | The still etching is complete on its own and is always drawn first |
+| Parts | Moving parts are cut as their own layers of the etching. They move by `transform` and `opacity` only |
+| Manner | Slow and slight, as §15.24 says. No camera swoop, flashing or sound |
+
+| Number | Rule |
+| :-- | :-- |
+| Slot | Each close-up has its own slot (§15.36), so that several diagrams can open it |
+| Parts | `NNNN-C` is the still etching and `NNNN-A` its animation |

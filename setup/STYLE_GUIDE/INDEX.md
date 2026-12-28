@@ -33,7 +33,7 @@ The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-le
 | [content-patterns.md](content-patterns.md) | §9 | Body formatting and tables, and the layout of each page type: home, evidence detail, essays, responses, historiography, challenges, blog, news, Wikipedia list and grid (§9.14), resources, about, arbor diagram, verse blocks, images (§9.19) | Building or editing a specific page template |
 | [pages-and-admin.md](pages-and-admin.md) | §10–13 | Search and loading/error patterns, accessibility and technical notes, print styles, admin shell and page layouts | Working on UX flows, a11y, print CSS, or any admin page |
 | [content_shortcodes.md](content_shortcodes.md) | §14 | Document nodes for body text: `figure`, `mla`, `footnote`, `identifier`, `pullQuote` — node contract, junction tables, rendering per content type | Authoring body content, or changing the editor, validator or renderer |
-| [mmdd.md](mmdd.md) | §15 | Making the Pathways images and animations: look, people, subjects, detail levels, views, palette, stitching, slot numbers, scale and compass, viewpoint, Jesus template, miracles, suffering, sun and shadows, variations, figure test, content by level, architecture by region, Jerusalem, Rome | Making or checking a diagram or its animation |
+| [mmdd.md](mmdd.md) | §15 | Making the Pathways images and animations: look, people, subjects, detail levels, views, palette, stitching, slot numbers, scale and compass, viewpoint, Jesus template, miracles, suffering, sun and shadows, variations, figure test, content by level, architecture by region, Jerusalem, Rome, close-ups | Making or checking a diagram or its animation |
 
 ## Section map
 
