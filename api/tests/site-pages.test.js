@@ -88,6 +88,8 @@ describe("site pages", () => {
   test("the About AI line sits under the AI paragraph, else its holder is hidden", async () => {
     await put("about", { page_content: documentOf(heading("About"), heading("Method"), paragraph("AI assistance: some"), paragraph("After")) });
     assert.match(written("about.html"), /AI assistance: some<\/p><div class="ai-key" id="ai-declaration"[^>]*><\/div><p>After/);
+    await put("about", { page_content: documentOf(heading("About"), heading("Method"), paragraph("A.I. declaration: some"), paragraph("After")) });
+    assert.match(written("about.html"), /A\.I\. declaration: some<\/p><div class="ai-key" id="ai-declaration"[^>]*><\/div><p>After/);
     await put("about", { page_content: documentOf(heading("About"), heading("Method"), paragraph("After")) });
     assert.match(written("about.html"), /id="ai-declaration" hidden/);
   });

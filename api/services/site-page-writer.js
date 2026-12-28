@@ -126,8 +126,9 @@ function aboutParts(blocks, row) {
         .map(({ heading }) => `<li><a href="#${sectionId(heading)}">${escapeHTML(textOf(heading))}</a></li>`)
         .join("")}</ul></nav>`
     : "";
-  // The AI line goes under the paragraph that explains the AI help.
-  const aiParagraph = rest.find((block) => block.type === "paragraph" && /^AI assistance\b/i.test(textOf(block)));
+  // The AI line goes under the paragraph that explains the AI help. Its opening
+  // words are the only sign of it, so a new wording in admin/pages/ hides the line.
+  const aiParagraph = rest.find((block) => block.type === "paragraph" && /^(AI assistance|A\.I\. declaration)\b/i.test(textOf(block)));
   const withLine = (list) => {
     const at = list.indexOf(aiParagraph) + 1;
     return at ? `${html(list.slice(0, at))}${aiLine(row)}${html(list.slice(at))}` : html(list);
