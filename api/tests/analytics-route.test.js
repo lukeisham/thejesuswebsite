@@ -24,9 +24,6 @@ Module._cache[configPath] = {
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-/**
- * Create a minimal Express app with JSON parsing and the analytics router mounted.
- */
 function createApp() {
   const app = express();
   app.use(express.json());
@@ -41,9 +38,6 @@ function createApp() {
   return app;
 }
 
-/**
- * Make an HTTP request and return { status, body }.
- */
 async function request(app, { method, path, body, headers }) {
   const { server, port } = await createTestServer(app);
   return new Promise((resolve, reject) => {
@@ -481,7 +475,6 @@ describe("GET /analytics — aggregate stats", () => {
   const requireAuth = require("../middleware/auth");
 
   test("Top Referrer stat uses external-only referrers", async () => {
-    // Clear analytics and seed one internal and one external referrer
     testDb.exec("DELETE FROM analytics");
 
     const analyticsModel = require("../models/analytics.model");
@@ -504,7 +497,6 @@ describe("GET /analytics — aggregate stats", () => {
       session_id: "s3",
     });
 
-    // Clear route cache so the module picks up the DB state
     const routePath = require.resolve("../routes/analytics");
     delete require.cache[routePath];
 

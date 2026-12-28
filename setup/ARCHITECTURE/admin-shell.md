@@ -1,6 +1,6 @@
 # Admin shell
 
-Builds the admin page frame and the helpers that admin pages share: the menu and topbar, the dashboard, the record lists and the request helper. Each admin page starts from this frame.
+Every admin page looks and works the same way, so that the owner can manage the site without relearning each page.
 
 ## 1. Receives
 

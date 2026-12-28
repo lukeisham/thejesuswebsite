@@ -22,7 +22,7 @@ function pruneOnce() {
 }
 
 /**
- * Prune analytics rows older than the retention window now, then every 24 hours.
+ * Prune both tables of rows older than the retention window now, then every 24 hours.
  * The timer is unref'd so it never keeps the process alive.
  * @returns {NodeJS.Timeout} the interval handle, so a caller can clear it
  */

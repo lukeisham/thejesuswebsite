@@ -1,6 +1,6 @@
 # Page-view analytics
 
-Page loads of visitors (human or agent) who have not declined tracking become statistics about readers, which the admin reads.
+The admin learns who reads the site and how fast it is for them, from visitors who have not declined tracking.
 
 ## 1. Receives
 

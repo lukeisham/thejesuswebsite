@@ -1,9 +1,8 @@
 // Guide test for setup/ARCHITECTURE/performance-and-caching.md.
 //
 // This file does not test behaviour. It reads source files as text and fails
-// when code breaks a rule that the guide states, so the budget, the run count
-// and the preload page list cannot drift from the guide in silence. Each
-// failure message names the rule, the file and line, and the guide.
+// when code breaks a rule that the guide states, so the code cannot drift from
+// the guide in silence. Each failure message names the rule, the file and line, and the guide.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");

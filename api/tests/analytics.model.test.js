@@ -1,6 +1,5 @@
-// Analytics model tests — uses node:test + node:assert with an in-memory
-// SQLite database. Tests getTopReferrers returning `count` and
-// getTopPagesWithTrend returning views/unique/trend for a seeded date range.
+// The in-memory database takes the place of api/config.js in the require cache,
+// so it must be there before analytics.model.js is first required.
 
 const { test, describe, beforeEach, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -88,7 +87,6 @@ describe("model: getTopPagesWithTrend()", () => {
   beforeEach(clearTable);
 
   test("returns views and unique counts per page", () => {
-    // Two views of /about by different sessions, one of /home
     seedPageView({ page: "/about", session_id: "s1" });
     seedPageView({ page: "/about", session_id: "s2" });
     seedPageView({ page: "/home", session_id: "s3" });
@@ -110,7 +108,6 @@ describe("model: getTopPagesWithTrend()", () => {
     const trend = result[0].trend;
     assert.ok(Array.isArray(trend));
     assert.ok(trend.length > 0, "trend should have at least one entry");
-    // The last entry (today) should have 1 view; earlier days are zero
     assert.equal(trend[trend.length - 1], 1);
   });
 
@@ -132,7 +129,6 @@ describe("model: getTopPagesWithTrend()", () => {
   });
 
   test("excludes views outside the days window", () => {
-    // Insert a view with an old visited_at timestamp
     testDb
       .prepare(
         `
@@ -575,7 +571,6 @@ describe("route: POST /analytics rate limiting", () => {
   after(() => server.close());
 
   test("returns 429 after exceeding 30 requests", async () => {
-    // First 30 requests should succeed.
     for (let i = 0; i < 30; i++) {
       const res = await analyticsReq("POST", "/analytics", {
         port,
@@ -587,7 +582,6 @@ describe("route: POST /analytics rate limiting", () => {
         `request ${i + 1} should be 204 but got ${res.status}`,
       );
     }
-    // 31st request should be rate-limited.
     const blocked = await analyticsReq("POST", "/analytics", {
       port,
       body: { page: "/rate-limit-exceeded" },

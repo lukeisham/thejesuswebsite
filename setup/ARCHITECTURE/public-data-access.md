@@ -1,6 +1,6 @@
 # Public data access
 
-The one client for public data: API reads, the page-view record, site settings, background refresh and browser storage. A failed request never stops a page from drawing.
+Public pages reach the server in one way, so that a failed request never stops a page from drawing.
 
 ## 1. Receives
 

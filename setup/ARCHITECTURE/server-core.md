@@ -1,6 +1,6 @@
 # Server core
 
-Holds the pieces that every API route shares: the sign-in gate, the rate limiter, the error registry and responses, request checks, safe file access and the security headers. A change here reaches every route.
+Every API route is guarded and fails in the same way, so that a weakness is fixed once for all of them.
 
 ## 1. Receives
 

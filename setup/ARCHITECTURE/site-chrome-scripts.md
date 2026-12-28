@@ -1,6 +1,6 @@
 # Site chrome scripts
 
-Scripts that every public page loads once: sidebar and menu wiring, the footer, the breadcrumb trail, the cookie banner and its page-view consent, the SEO tags of the detail pages, and the site-name patch.
+Every public page behaves the same way, so that a reader always knows where they are and keeps control of what the site records about them.
 
 ## 1. Receives
 

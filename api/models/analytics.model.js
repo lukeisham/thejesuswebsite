@@ -1,6 +1,7 @@
 // Analytics data access — all SQL for the `analytics` and `web_vitals` tables
 // lives here. Records page views and speed measurements, and answers the
 // aggregate questions of routes/analytics.js and routes/performance.js.
+// lib/analytics-retention.js calls the pruning.
 // No HTTP concerns in this file: no req, no res, no status codes.
 // Bots are recorded (is_bot = 1) but only getBotStats counts them; every other
 // statistic is human traffic, so the dashboard's visitor numbers exclude crawlers.
@@ -31,8 +32,8 @@ const WRITABLE_COLUMNS = [
 ];
 
 // Constant SQL, never user input. A row with is_bot NULL counts as human. Used
-// by every stat except getBotStats' bot queries and getRecent; a statistic that
-// omits it silently counts crawlers.
+// by every analytics statistic except getBotStats' bot and unknown counts and
+// getRecent; a statistic that omits it silently counts crawlers.
 const HUMAN = "(is_bot = 0 OR is_bot IS NULL)";
 
 // visited_at is stored as "YYYY-MM-DD HH:MM:SS" and callers send ISO 8601, which
@@ -54,7 +55,11 @@ function windowStart(days) {
   return new Date(startOfToday - (days - 1) * 24 * 60 * 60 * 1000).toISOString();
 }
 
-/** Record a single page view. `page` is required; the rest are best-effort. */
+/**
+ * Record a single page view. `page` is required; the rest are best-effort.
+ * @param {Object} data - Keys of WRITABLE_COLUMNS; others are dropped.
+ * @returns {number} id of the new row
+ */
 function record(data) {
   const row = pickWritable(data, WRITABLE_COLUMNS);
 
@@ -70,7 +75,11 @@ function record(data) {
   return result.lastInsertRowid;
 }
 
-/** Most-viewed pages by humans over the whole history, highest first. */
+/**
+ * Most-viewed pages by humans over the whole history, highest first.
+ * @param {number} [limit]
+ * @returns {{page: string, views: number}[]}
+ */
 function getTopPages(limit = 20) {
   return db
     .prepare(
@@ -79,7 +88,11 @@ function getTopPages(limit = 20) {
     .all(limit);
 }
 
-/** Human views and unique sessions, optionally since an ISO date string. */
+/**
+ * Human views and unique sessions, optionally since an ISO date string.
+ * @param {string|null} [since]
+ * @returns {{total_views: number, unique_sessions: number}}
+ */
 function getSummary(since = null) {
   const where = since ? `WHERE ${HUMAN} AND ${SINCE}` : `WHERE ${HUMAN}`;
   const params = since ? [since] : [];
@@ -90,10 +103,14 @@ function getSummary(since = null) {
     .get(...params);
 }
 
-/** Top human referrers, ignoring direct (null/empty) traffic.
- *  When `external` is truthy, also excludes same-site referrers
- *  (thejesuswebsite.org) so only outside traffic sources are shown.
- *  When `since` is set, only rows visited at or after it are counted. */
+/**
+ * Top human referrers, ignoring direct (null/empty) traffic.
+ * @param {number} [limit]
+ * @param {boolean} [external] - Also leaves out thejesuswebsite.org, so only
+ *   outside traffic sources show.
+ * @param {string|null} [since] - ISO 8601.
+ * @returns {{referrer: string, count: number}[]}
+ */
 function getTopReferrers(limit = 20, external = false, since = null) {
   let sql =
     `SELECT referrer, COUNT(*) AS count FROM analytics WHERE ${HUMAN} AND referrer IS NOT NULL AND referrer <> ''`;
@@ -123,9 +140,8 @@ function getTopReferrers(limit = 20, external = false, since = null) {
  * @returns {{ page: string, views: number, unique: number, trend: number[] }[]}
  */
 function getTopPagesWithTrend(days, limit = 5, since = windowStart(days)) {
-  // JS-2 / SQL-safety: `days` cannot be bound as a parameter inside SQLite's
-  // datetime modifier syntax, so it is validated against a strict allow-list
-  // here rather than trusting route-level validation.
+  // `days` goes into the SQL text below, so it is checked against a fixed list
+  // here and the route's own check is not relied on (SQL-4).
   if (![7, 30, 90].includes(days)) {
     throw new Error("Invalid days parameter");
   }
@@ -165,14 +181,23 @@ function getTopPagesWithTrend(days, limit = 5, since = windowStart(days)) {
   }));
 }
 
-/** Most recent visits, bots included (is_bot is on each row), newest first. */
+/**
+ * Most recent visits, bots included (is_bot is on each row), newest first.
+ * @param {number} [limit]
+ * @returns {Object[]} rows with the ALL_COLUMNS keys
+ */
 function getRecent(limit = 50) {
   return db
     .prepare("SELECT " + ALL_COLUMNS + " FROM analytics ORDER BY visited_at DESC LIMIT ?")
     .all(limit);
 }
 
-/** Top countries by human page views, optionally since an ISO date. */
+/**
+ * Top countries by human page views, optionally since an ISO date.
+ * @param {string|null} since
+ * @param {number} [limit]
+ * @returns {{country: string|null, count: number}[]}
+ */
 function getTopCountries(since, limit = 10) {
   const where = since ? `WHERE ${HUMAN} AND ${SINCE}` : `WHERE ${HUMAN}`;
   const params = since ? [since] : [];
@@ -189,7 +214,11 @@ function getTopCountries(since, limit = 10) {
     .all(...params);
 }
 
-/** Human device-type, browser, and OS breakdowns, optionally since an ISO date. */
+/**
+ * Human device-type, browser, and OS breakdowns, optionally since an ISO date.
+ * @param {string|null} since
+ * @returns {{device_types: Object[], browsers: Object[], os: Object[]}}
+ */
 function getDeviceBreakdown(since) {
   const where = since ? `WHERE ${HUMAN} AND ${SINCE}` : `WHERE ${HUMAN}`;
   const params = since ? [since] : [];
@@ -230,7 +259,12 @@ function getDeviceBreakdown(since) {
   return { device_types: deviceTypes, browsers, os };
 }
 
-/** Top human search terms from search-engine referrers, optionally since an ISO date. */
+/**
+ * Top human search terms from search-engine referrers, optionally since an ISO date.
+ * @param {string|null} since
+ * @param {number} [limit]
+ * @returns {{term: string, count: number}[]}
+ */
 function getSearchTerms(since, limit = 20) {
   const where = since
     ? `WHERE ${HUMAN} AND ${SINCE} AND search_terms IS NOT NULL AND search_terms <> ''`
@@ -249,8 +283,12 @@ function getSearchTerms(since, limit = 20) {
     .all(...params);
 }
 
-/** Bot vs human stats, optionally since an ISO date.
- *  bot_breakdown groups by user_agent for rows flagged as bot. */
+/**
+ * Bot vs human stats, optionally since an ISO date. bot_breakdown groups the
+ * bot rows by user_agent.
+ * @param {string|null} since
+ * @returns {{human: number, bot: number, unknown: number, bot_breakdown: Object[]}}
+ */
 function getBotStats(since) {
   const whereClause = since ? `WHERE ${SINCE}` : "";
   const params = since ? [since] : [];
@@ -300,12 +338,13 @@ function getBotStats(since) {
 }
 
 // Column names go into SQL text, so they come only from this list (SQL-4).
+// routes/performance.js reads the results by these names.
 const VITALS = ["lcp_ms", "cls", "inp_ms"];
 const VITALS_SINCE = "recorded_at >= datetime(?)";
 
 /**
  * Store the speed values of one page load. A value the browser could not measure
- * is null.
+ * is null. routes/analytics.js validates the row first.
  * @param {{page: string, lcp_ms: number|null, cls: number|null, inp_ms: number|null}} row
  * @returns {void}
  */
@@ -357,8 +396,8 @@ function getWebVitals(since, limit = 20) {
 }
 
 /**
- * Delete rows visited more than `days` days ago.
- * Called daily by lib/analytics-retention.js; uses idx_analytics_visited_at.
+ * Delete page views and speed measurements older than `days` days. Called by
+ * lib/analytics-retention.js; each delete uses the index on its date column.
  * @param {number} days
  * @returns {number} rows deleted
  */

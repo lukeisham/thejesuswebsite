@@ -1,6 +1,5 @@
-// AdminLayout tests — uses node:test + node:assert.
-// Loads the real admin-layout.js source into a sandboxed VM context with a
-// minimal fake DOM.
+// admin-layout.js is a classic script that puts AdminLayout on window, not a
+// module, so the real source runs in a VM context against a fake DOM.
 
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");

@@ -22,7 +22,8 @@ Pages load fast enough that a visitor sees the content without waiting, and a me
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `https://thejesuswebsite.org` | `service` | Outside (the live site) |
-| `getWebVitals`, `windowStart`, `web_vitals` | `export` | Analytics |
+| `getWebVitals`, `windowStart` | `export` | Analytics |
+| `web_vitals` | `table` | Analytics |
 | `requireAuth`, `ERRORS`, `sendError` | `export` | Server core |
 | `Admin`, `AdminLayout`, `AdminAuth` | `global` | Admin shell, Admin API client |
 | `lighthouse`, fetched by `npx` at run time | `service` | Outside (the npm registry) |

@@ -596,6 +596,7 @@ export async function recordPageView(page) {
 
 /**
  * Record the speed values of one page load. Fire and forget: never throws.
+ * main.js calls it, behind the consent check.
  * `keepalive` lets the request finish while the page is closing.
  *
  * @param {string} page - The URL path.

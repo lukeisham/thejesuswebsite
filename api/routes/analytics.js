@@ -21,7 +21,8 @@ const analyticsPostLimit = rateLimit({ maxAttempts: 30, windowMs: 60_000 });
 const vitalsPostLimit = rateLimit({ maxAttempts: 30, windowMs: 60_000 });
 
 // The most a real page can report. Without a ceiling one forged row could be any
-// size. CLS has no unit; the times are milliseconds.
+// size. CLS has no unit; the times are milliseconds. The keys are columns of
+// web_vitals and the values that utils/web-vitals.js sends from the browser.
 const VITAL_MAXIMUMS = { lcp_ms: 600_000, cls: 100, inp_ms: 600_000 };
 
 // recordPageView() in frontend/assets/js/api.js cuts page and referrer to the
@@ -137,8 +138,8 @@ router.post("/", analyticsPostLimit, (req, res) => {
   }
 });
 
-// Public without requireAuth: a visitor has no sign-in. It has its own limit, so
-// it cannot use up the page-view limit.
+// A visitor has no sign-in, so none is asked for. Its own limit stops speed
+// reports from using up the page-view limit.
 router.post("/web-vitals", vitalsPostLimit, (req, res) => {
   try {
     const { page } = req.body ?? {};

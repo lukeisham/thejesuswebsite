@@ -8,7 +8,8 @@
 --   1. Add the next numbered file in database/migrations/.
 --   2. Make the same change here. A new database runs no migration, so add here
 --      each row and each changed value that the migration writes, too.
---   3. Add a new table to the Exposes list in setup/ARCHITECTURE/database.md.
+--   3. Add a new table to the Exposes list in setup/ARCHITECTURE/database.md,
+--      or in the guide of the module that lets another module use it.
 --   4. Run `npm test` in api/. guide-database.test.js compares the two routes.
 --   5. After the deploy, run `node api/scripts/check-schema.js` on the server.
 --
@@ -907,6 +908,8 @@ CREATE TABLE record_saves (
 
 CREATE INDEX idx_record_saves_updated_at ON record_saves (updated_at);
 
+-- analytics and web_vitals are written and read only by
+-- api/models/analytics.model.js, which also deletes their old rows.
 CREATE TABLE analytics (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     page       TEXT NOT NULL,
@@ -922,6 +925,8 @@ CREATE TABLE analytics (
     search_terms TEXT
 );
 
+-- One row for each measured page load. It holds no session, device or visitor
+-- value, so a row cannot be tied to a person.
 CREATE TABLE web_vitals (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     page        TEXT NOT NULL,

@@ -21,8 +21,8 @@ import { initEsvVerseTooltip } from './utils/esv-verse-tooltip.js';
 
 // ─── Reduced-motion check ────────────────────────────────────────────────────
 //
-// Mirrors prefers-reduced-motion onto <html> as a class, so CSS rules can
-// reference it. The class follows live changes made while the page is open.
+// Mirrors prefers-reduced-motion onto <html> as a class, which follows live
+// changes made while the page is open.
 
 function checkReducedMotion() {
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');

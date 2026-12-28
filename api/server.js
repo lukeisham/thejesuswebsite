@@ -176,7 +176,8 @@ app.use((req, res) => res.status(404).json({ error: "Not found." }));
  * lib/error-codes.js so logging and monitoring can rely on machine-readable
  * identifiers instead of parsing message strings.
  */
-// eslint-disable-next-line no-unused-vars
+// Express treats this as an error handler only because it declares four
+// arguments, so `_next` stays although nothing calls it.
 app.use((error, req, res, _next) => {
   // If headers are already flushed we can't send a structured error response.
   // Log and let the connection close naturally (JS-2: never crash on double-error).
@@ -189,10 +190,8 @@ app.use((error, req, res, _next) => {
     return;
   }
 
-  // Ensure every error response carries the correct Content-Type (JS-2).
   res.setHeader("Content-Type", "application/json");
 
-  // Map known Express body-parser errors to their canonical codes.
   if (error.type === "entity.too.large") {
     return res.status(ERRORS.PAYLOAD_TOO_LARGE.httpStatus).json({
       code: ERRORS.PAYLOAD_TOO_LARGE.code,
@@ -207,7 +206,6 @@ app.use((error, req, res, _next) => {
     });
   }
 
-  // Map known system / Node errors to their canonical codes.
   if (error.code === "EADDRINUSE") {
     console.error(
       `[${ERRORS.PORT_MISMATCH.code}]`,
