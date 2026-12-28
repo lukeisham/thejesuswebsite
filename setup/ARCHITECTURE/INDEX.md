@@ -208,7 +208,7 @@ git already is one.
 | [`admin-editor-parts.md`](admin-editor-parts.md) | Shared admin editor helpers, and the admin copies of the escape rule and the slug pattern |
 | [`public-dom-helpers.md`](public-dom-helpers.md) | Shared page helpers: the one escaper, safe links, templates, delegation, toasts |
 | [`public-data-access.md`](public-data-access.md) | The one public data client, its error result, and browser storage |
-| [`public-design-tokens.md`](public-design-tokens.md) | The public design values in `variables.css`, the skip link and the reduced-motion class |
+| [`public-design-tokens.md`](public-design-tokens.md) | The public design values in `variables.css`, the skip link and the reduced-motion rule |
 | [`public-components.md`](public-components.md) | Public component styles, and the class names the toast, cookie banner and sidebar scripts apply |
 | [`public-page-shell.md`](public-page-shell.md) | Hand-written public pages (home, 404, about, donation) and the about-dates stamp script |
 | [`site-chrome-scripts.md`](site-chrome-scripts.md) | Scripts every public page loads: sidebar wiring, footer, cookie banner, SEO tags, site-name patch |

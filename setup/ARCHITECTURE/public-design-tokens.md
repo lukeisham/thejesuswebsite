@@ -4,9 +4,7 @@ The one set of public design values, so that every public page shares its colour
 
 ## 1. Receives
 
-| Input | Kind | From |
-| :-- | :-- | :-- |
-| `reduced-motion` class on the html element | element | Site chrome scripts |
+None.
 
 ## 2. Exposes
 

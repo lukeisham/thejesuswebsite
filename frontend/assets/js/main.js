@@ -19,20 +19,6 @@ import { initLazyLoad } from './utils/lazy-load.js';
 import { initEsvLinkGuard } from './utils/esv-link-guard.js';
 import { initEsvVerseTooltip } from './utils/esv-verse-tooltip.js';
 
-// ─── Reduced-motion check ────────────────────────────────────────────────────
-//
-// Mirrors prefers-reduced-motion onto <html> as a class, which follows live
-// changes made while the page is open.
-
-function checkReducedMotion() {
-  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const update = () => {
-    document.documentElement.classList.toggle('reduced-motion', mq.matches);
-  };
-  update();
-  mq.addEventListener('change', update);
-}
-
 // ─── Skip-link focus behaviour ───────────────────────────────────────────────
 
 function initSkipLink() {
@@ -76,7 +62,6 @@ function watchWebVitalsIfAllowed() {
 // ─── Bootstrap ────────────────────────────────────────────────────────────────
 
 function init() {
-  checkReducedMotion();
   initSkipLink();
   initSidebar();
   initHamburger();
