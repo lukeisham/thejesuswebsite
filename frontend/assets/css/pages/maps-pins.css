@@ -53,6 +53,19 @@
     background: var(--text-muted);
 }
 
+/* ── Evidence Toggle ────────────────────────────────────────────────────────
+   maps/maps-evidence-toggle.js sets `map-pins-off` on <body>. Not limited to
+   screen, so a print leaves out the pins the reader hid. */
+
+.map-pins-off .map-pins-layer {
+    display: none;
+}
+
+.map-evidence-toggle[aria-pressed="false"] .map-evidence__on,
+.map-evidence-toggle[aria-pressed="true"] .map-evidence__off {
+    display: none;
+}
+
 /* ── Print ──────────────────────────────────────────────────────────────────
    Here, after the era and category rules, so black wins over each of them.
    A pin is a button, and layout/navigation.css hides buttons in print. */

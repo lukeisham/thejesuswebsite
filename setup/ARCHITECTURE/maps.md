@@ -9,7 +9,7 @@ Places in the story of Jesus are pinned on maps, so a reader sees where events h
 | `evidence` rows: `id`, `title`, `slug`, `timeline_era`, `gospel_category`, `published_draft` | `table` | Evidence records |
 | `map-data` page block | `snapshot` | Publishing (`api/scripts/embed-initial-data.js`) |
 | Pin placement and map detail edits | `user action` | Admin |
-| Region choice, pointer, keyboard and zoom | `user action` | Visitor |
+| Region choice, pointer, keyboard, zoom and evidence pin display | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -63,3 +63,4 @@ Guide tests: `api/tests/guide-maps.test.js` covers these rows, by number. `api/t
 | 15 | On screen a public pin shows its name only in the `map-tooltip` element, on mouse hover. `maps-interactions.js` listens for `pointerover` and `pointerout`, which bubble to the pins layer, and `maps-render.js` sets no `title` on a pin (checked by `api/tests/guide-maps.test.js`) | Timeline | Names cover pins in a crowd, no tooltip shows, or a second browser tooltip covers the first |
 | 16 | Each map page has the `map-fullscreen-toggle` button in the footer toolbar and links `maps-fullscreen.css`. `maps-fullscreen.js` sets the class `map-fullscreen` on the body, and that stylesheet hides the sidebar, headings and footer text by their class names. `maps-interactions.js` sets `--map-pin-unzoom` on `.map-world`, and the stylesheet uses it to keep each pin one small size at every zoom. `Escape` leaves full screen and does not reach the sidebar's own `Escape` listener (checked by `api/tests/guide-maps.test.js`) | Public page shell, Public components | A page has no full-screen view, or the sidebar or footer stays over the map |
 | 17 | Each map key's `sources` in `api/scripts/map-furniture/map-furniture-config.js` names its sources briefly and ends with `Credits: About page.`, and the `map-sources` section of `frontend/about.html` gives the full credit for every source a key names (checked by `api/tests/guide-maps.test.js`) | About and resources pages | A key names a source whose licence asks for a full notice, and no page gives it |
+| 18 | Each map page has the `map-evidence-toggle` button in the footer toolbar. `maps-evidence-toggle.js` sets the class `map-pins-off` on the body, and `maps-pins.css` hides `.map-pins-layer` from it on screen and in print. The map labels are part of the picture and stay (checked by `api/tests/guide-maps.test.js`) | Public page shell, Server core | A page cannot hide its evidence pins, or hidden pins still print |

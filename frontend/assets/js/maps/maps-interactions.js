@@ -9,7 +9,8 @@
  * the threshold stays a click, and a keyboard-focused pin is panned into
  * view by the controller. Uses event delegation on the pins layer (JS-6).
  * maps-fullscreen.js owns the full-screen button; this module gives it the
- * closer zoom limit and the whole-map view.
+ * closer zoom limit and the whole-map view. maps-evidence-toggle.js owns the
+ * button that hides the pins; this module closes the tooltip with them.
  *
  * @module maps/maps-interactions
  */
@@ -20,6 +21,7 @@ import { isMousePointer } from "../timeline/timeline-input-guards.js";
 import { eventPoint, placeTooltip } from "./maps-tooltip-position.js";
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
 import { setupFullscreen } from "./maps-fullscreen.js";
+import { setupEvidenceToggle } from "./maps-evidence-toggle.js";
 
 // ─── DOM references ────────────────────────────────────────────────────────────
 
@@ -231,6 +233,15 @@ export function setupInteractions(container) {
         }
       }),
     );
+  }
+
+  const evidenceBtn = document.getElementById("map-evidence-toggle");
+  if (evidenceBtn) {
+    teardowns.push(
+      setupEvidenceToggle({ button: evidenceBtn, onChange: hideTooltip }),
+    );
+  } else {
+    console.warn("maps-interactions: no #map-evidence-toggle in the footer");
   }
 
   // ── Gesture controller ───────────────────────────────────────────────────

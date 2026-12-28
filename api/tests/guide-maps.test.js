@@ -606,3 +606,31 @@ describe(`${GUIDE} row 17: each key's sources point to full credits on the About
     }
   }
 });
+
+// ── Row 18: the evidence pin toggle, on every map page ───────────────────────
+
+describe(`${GUIDE} row 18: each map page can hide its evidence pins`, () => {
+  const root = "frontend/evidence/maps";
+  const pages = fs
+    .readdirSync(path.join(REPO, root), { recursive: true })
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => ({ name, html: read(`${root}/${name}`) }))
+    .filter(({ html }) => html.includes('id="map-viewport"'));
+
+  test("the scan finds the map pages", () => {
+    assert.ok(pages.length > 0, `${GUIDE} row 18: found no map page under ${root}/.`);
+  });
+
+  test("each page has the button", () => {
+    for (const { name, html } of pages) {
+      assert.ok(html.includes('id="map-evidence-toggle"'), `${GUIDE} row 18: ${root}/${name}:1 lacks the button.`);
+    }
+  });
+
+  test("the script and the stylesheet share the class", () => {
+    const script = read("frontend/assets/js/maps/maps-evidence-toggle.js");
+    const styles = read("frontend/assets/css/pages/maps-pins.css");
+    assert.ok(script.includes('"map-pins-off"'), `${GUIDE} row 18: the script does not set map-pins-off.`);
+    assert.match(styles, /\.map-pins-off \.map-pins-layer\s*\{\s*display:\s*none/, `${GUIDE} row 18: maps-pins.css does not hide the pins.`);
+  });
+});
