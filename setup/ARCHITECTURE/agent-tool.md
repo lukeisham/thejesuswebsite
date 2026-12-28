@@ -24,10 +24,11 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-agent-tool.test.js` covers row 1.
+Guide test: `api/tests/guide-agent-tool.test.js` covers rows 1 and 4.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | Each call of `api/scripts/agent.js` is one that the key is allowed to make | Server core | A command answers 403 |
 | 2 | `text` replaces a body only if it holds paragraphs and level 2 headings of unmarked text | Essay records, Evidence records | Footnotes, pictures or formatting are erased |
 | 3 | `set-picture` writes the same picture fields as `admin/evidence/edit-[id].html` | Evidence records, Pictures | A record shows a picture with no size, thumbnail or alt text |
+| 4 | `preview` writes nothing: it sends `dry_run` as true over any value in the file, and the route keeps no write of a dry run | Evidence records | A preview changes the live site |

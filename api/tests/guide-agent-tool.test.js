@@ -1,5 +1,5 @@
-// setup/ARCHITECTURE/agent-tool.md, row 1: each command of the tool calls a
-// route that the agent key opens.
+// setup/ARCHITECTURE/agent-tool.md, rows 1 and 4: each command of the tool
+// calls a route that the agent key opens, and `preview` writes nothing.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -8,7 +8,9 @@ const { isAgentAllowed } = require("../middleware/agent-key");
 
 const GUIDE = "setup/ARCHITECTURE/agent-tool.md";
 const TOOL = "api/scripts/agent.js";
-const text = fs.readFileSync(path.resolve(__dirname, "..", "..", TOOL), "utf8");
+const read = (file) => fs.readFileSync(path.resolve(__dirname, "..", "..", file), "utf8");
+const text = read(TOOL);
+const model = read("api/models/evidence.model.js");
 
 /** Each send() call as [method, path], with an example for each variable. */
 const calls = (source) =>
@@ -26,4 +28,20 @@ test(`${GUIDE} row 1: the key allows every call of the tool`, () => {
 
 test(`${GUIDE} row 1: a closed route is found`, () => {
   assert.equal(refused('send("DELETE", `/evidence/${id}`)').length, 1);
+});
+
+// The flag passes through three places, and a preview saves if any one drops it.
+const previewHolds = (tool, modelText) =>
+  /\{ \.\.\.readJson\(file\), dry_run: dryRun \}/.test(tool) &&
+  /preview: \{[^}]*sendBatch\(file, true\)/.test(tool) &&
+  /if \(dryRun\) throw rollback;/.test(modelText);
+
+test(`${GUIDE} row 4: a preview writes nothing`, () => {
+  assert.ok(previewHolds(text, model), `A preview can save. Rule: ${GUIDE}, row 4.`);
+});
+
+test(`${GUIDE} row 4: a preview that can save is found`, () => {
+  assert.ok(!previewHolds(text.replace("sendBatch(file, true)", "sendBatch(file, false)"), model));
+  assert.ok(!previewHolds(text.replace("...readJson(file), dry_run: dryRun", "dry_run: dryRun, ...readJson(file)"), model));
+  assert.ok(!previewHolds(text, model.replace("if (dryRun) throw rollback;", "")));
 });

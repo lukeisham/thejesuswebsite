@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9 and 11 to 13).
+// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9 and 11 to 16).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -7,6 +7,7 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./helpers/page-contract");
+const { isAgentAllowed } = require("../middleware/agent-key");
 
 const GUIDE = "setup/ARCHITECTURE/evidence-records.md";
 const model = read("api/models/evidence.model.js");
@@ -283,10 +284,29 @@ describe(`${GUIDE} row 13: version check`, () => {
   });
 });
 
+// ── Row 15 ───────────────────────────────────────────────────────────────────
+
+const agentReachesBatch = (routeText, allows) =>
+  routeText.includes('router.post("/batch", requireAuth') && allows("POST", "/evidence/batch");
+
+describe(`${GUIDE} row 15: the agent key and the batch route`, () => {
+  test("the key may send a batch to the route", () => {
+    assert.ok(agentReachesBatch(route, isAgentAllowed), `The agent key cannot send a batch. Rule: ${GUIDE}, row 15.`);
+  });
+
+  test("a closed or moved route is rejected", () => {
+    assert.ok(!agentReachesBatch(route, () => false));
+    assert.ok(!agentReachesBatch(route.replace('"/batch"', '"/bulk"'), isAgentAllowed));
+  });
+});
+
 // ── Row 16 ───────────────────────────────────────────────────────────────────
 
 const categoryPages = { "admin/evidence/new.html": newPage, "admin/evidence/edit-[id].html": editPage };
-const keepsSelect = (text) => /ev(idence)?-gospel-cat(egory)?/.test(text) && /<select|addSelectField/.test(text) && text.includes("evidence-category-field");
+// Each pattern names the category select itself, because both pages hold other selects.
+const keepsSelect = (text) =>
+  /<select\b[^>]*?\bid="evidence-gospel-category"|addSelectField\(\w+, \{\s*id: "ev-gospel-cat",/.test(text) &&
+  text.includes("evidence-category-field");
 
 describe(`${GUIDE} row 16: the category select stays behind the buttons`, () => {
   test("both editors hold the select and the buttons", () => {
@@ -295,7 +315,9 @@ describe(`${GUIDE} row 16: the category select stays behind the buttons`, () => 
     }
   });
 
-  test("a page without the buttons is rejected", () => {
+  test("a page without the buttons or the select is rejected", () => {
     assert.ok(!keepsSelect(editPage.replaceAll("evidence-category-field", "")));
+    assert.ok(!keepsSelect(editPage.replace('id: "ev-gospel-cat",', 'id: "ev-other",')));
+    assert.ok(!keepsSelect(newPage.replace('id="evidence-gospel-category"', 'id="evidence-other"')));
   });
 });
