@@ -1,6 +1,6 @@
 # Public page shell
 
-The hand-written public pages that are not generated from a template, and the two build scripts that keep the about page dates and the page markup valid.
+Gives visitors the site's front door and fixed pages, kept honest and valid, so that nobody arrives at a broken or misleading page.
 
 ## 1. Receives
 

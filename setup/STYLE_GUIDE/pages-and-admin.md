@@ -41,7 +41,7 @@ The Evidence list writes its active filter to the URL query, so a filtered view 
 | Case | Behaviour |
 |---|---|
 | A failed list load | An error message with a "Try again" button, plus an error toast (§8.18) |
-| The 404 page | "404 — Page Not Found" with a "Home" button (primary) and a "Browse Evidence" button (secondary) |
+| The 404 page | "404 — Page Not Found", then Ecclesiastes 3:6 (NIV) as a pull quote, with a "Home" button (primary) and a "Browse Evidence" button (secondary) |
 
 ### §10.6 Anchors
 

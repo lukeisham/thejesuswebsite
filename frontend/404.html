@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- deploy/nginx.conf serves this page as error_page for any unknown URL, at any
+     depth, so every link and asset path here must stay root-absolute. -->
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
@@ -27,7 +29,6 @@
         />
         <link rel="manifest" href="/assets/images/site.webmanifest" />
 
-        <!-- CSS (HTML-4: CSS in <head>) -->
         <link rel="stylesheet" href="/assets/css/base/variables.css" />
         <link rel="stylesheet" href="/assets/css/base/reset.css" />
         <link rel="stylesheet" href="/assets/css/base/typography.css" />
@@ -36,14 +37,22 @@
         <link rel="stylesheet" href="/assets/css/layout/grid.css" />
         <link rel="stylesheet" href="/assets/css/components/buttons.css" />
         <link rel="stylesheet" href="/assets/css/components/empty-states.css" />
+        <link rel="stylesheet" href="/assets/css/components/quotes.css" />
 
         <style>
-            /* 404-specific: centred heading using design tokens (CSS-2) */
             .not-found__heading {
                 font-family: var(--font-heading);
                 font-size: var(--text-h2);
                 color: var(--text-primary);
                 margin-bottom: var(--space-md);
+            }
+
+            .not-found__reference {
+                display: block;
+                margin-top: var(--space-sm);
+                font-size: var(--text-xs);
+                font-style: normal;
+                color: var(--text-muted);
             }
         </style>
     </head>
@@ -60,6 +69,13 @@
                     The page you were looking for doesn&rsquo;t exist or has
                     moved.
                 </p>
+                <blockquote class="pull-quote">
+                    &ldquo;A time to search and a time to give up, a time to keep
+                    and a time to throw away.&rdquo;
+                    <cite class="not-found__reference"
+                        >Ecclesiastes 3:6 (NIV)</cite
+                    >
+                </blockquote>
                 <div class="empty-state__actions">
                     <a href="/" class="btn btn--primary">Home</a>
                     <a href="/evidence/" class="btn btn--secondary"
