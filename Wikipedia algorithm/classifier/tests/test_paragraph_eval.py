@@ -1,6 +1,5 @@
 """Unit tests for scripts/paragraph_eval.py — the shared paragraph-level
-confusion-matrix / precision-recall-F1 / restricted-accuracy harness added
-in Phase 2 of the evaluation-harness work.
+confusion-matrix / precision-recall-F1 / restricted-accuracy harness.
 
 These tests are model-free (no StoreManager/ONNX/FAISS): they exercise the
 pure-Python metric functions and the gold-set-three-tier.csv loader only,
@@ -134,10 +133,10 @@ class TestNeitherRate(unittest.TestCase):
 
 class TestLoadThreeTierGold(unittest.TestCase):
     """Sanity-check the gold-set-three-tier.csv loader against the file:
-    136 rows, tier distribution 1=82, 3=54.
+    136 rows, tier distribution 1=80, 3=56.
 
     The counts pin the file on purpose. A relabel of the gold changes them, so
-    whoever relabels updates the counts here and in CLASSIFIER_DIAGNOSIS.md."""
+    whoever relabels updates the counts here."""
 
     def test_loads_136_rows(self) -> None:
         rows = load_three_tier_gold()
@@ -148,8 +147,8 @@ class TestLoadThreeTierGold(unittest.TestCase):
         counts = {"data": 0, "interpretation": 0}
         for r in rows:
             counts[r["gold_label"]] += 1
-        self.assertEqual(counts["data"], 82)
-        self.assertEqual(counts["interpretation"], 54)
+        self.assertEqual(counts["data"], 80)
+        self.assertEqual(counts["interpretation"], 56)
 
     def test_every_row_has_nonempty_text(self) -> None:
         rows = load_three_tier_gold()
