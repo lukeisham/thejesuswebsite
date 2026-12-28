@@ -40,6 +40,7 @@ The lamplight is a separate overlay, not built into the diagrams. The journey li
 | §15.24 | Animation of weather and darkness |
 | §15.25 | Time of day |
 | §15.26 | Loading and performance of animation |
+| §15.27 | Small details |
 
 ### §15.1 Layers and depth cues
 
@@ -240,7 +241,7 @@ Subjects in §15.15 to §15.20 follow the period and the region of their diagram
 
 | Item | Rule |
 | :-- | :-- |
-| Kinds | Only those of that place and time: donkey, sheep, goat, ox, camel, horse, dog and birds |
+| Kinds | Only those of that place and time: donkey, sheep, goat, ox, camel, horse, dog, cat and birds |
 | Manner | The pen and wash of §15.11, with posture carrying the animal |
 | Scale | True to the figures beside them |
 | Use | Where daily life or a source calls for them, not as decoration. Horses mostly with soldiers and officials |
@@ -349,3 +350,27 @@ A visitor reads the diagram first. Animation is extra, and is the first thing to
 | Frame rate | At least 30 frames a second while dragging on a mid-range phone |
 | Too slow | Drop effects in this order: clouds, smoke and flame, water, wind, then rain. Darkness and time of day stay as still colour |
 | Reduced motion | No animation runs (§15.6) |
+
+### §15.27 Small details
+
+Small details (greebling) make a place look lived in. They follow the period and region of the diagram.
+
+| Group | Examples |
+| :-- | :-- |
+| Household | Baskets, jars, pots, grinding stones, mats, lamps, a water cistern |
+| Work | Nets, ropes, tools, sacks, a cart, a threshing floor |
+| Ground | Loose rocks, pebbles, tufts of grass, ruts, fallen leaves |
+| Planting | Stand-alone trees, a lone shrub, a vine over a doorway |
+| Animals | A cat on a wall or in a doorway, a sleeping dog, hens, birds on a roof |
+| Wear | Cracks in walls, patched plaster, chipped steps, stains below a roof edge |
+
+| Item | Rule |
+| :-- | :-- |
+| Placement | In uneven small groups, where use or weather would leave them. Never in a repeated pattern |
+| Density | Most near doors, markets and work places. Open ground stays calm |
+| Attention | Lighter line than figures, and no detail competes with a main character or the journey line |
+| Records | No detail hides a record card, or looks like evidence that no source supports |
+| Views | A lone tree, a large rock or a cistern stays in its true place in all four views |
+| Zoom | Fine details such as cracks show only near the closest zoom. At map level only trees and large rocks remain |
+| Cats | Rare, at most one in a diagram |
+| Budget | Details give way first when a drawing reaches the limits of §15.9 |

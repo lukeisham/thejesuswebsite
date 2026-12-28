@@ -33,7 +33,7 @@ The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-le
 | [content-patterns.md](content-patterns.md) | §9 | Body formatting and tables, and the layout of each page type: home, evidence detail, essays, responses, historiography, challenges, blog, news, Wikipedia list and grid (§9.14), resources, about, arbor diagram, verse blocks, images (§9.19) | Building or editing a specific page template |
 | [pages-and-admin.md](pages-and-admin.md) | §10–13 | Search and loading/error patterns, accessibility and technical notes, print styles, admin shell and page layouts | Working on UX flows, a11y, print CSS, or any admin page |
 | [content_shortcodes.md](content_shortcodes.md) | §14 | Document nodes for body text: `figure`, `mla`, `footnote`, `identifier`, `pullQuote` — node contract, junction tables, rendering per content type | Authoring body content, or changing the editor, validator or renderer |
-| [mmdd.md](mmdd.md) | §15 | Depth diagrams and the flow line: engraved look, subjects (plants, buildings, animals), people and their dress, weather animation and its performance, time of day, four views, zoom range, free exploring, layers, artwork styles, record cards, motion, print, adding a diagram | Touching the Pathways page or the MMDD Editor, or making a diagram |
+| [mmdd.md](mmdd.md) | §15 | Depth diagrams and the flow line: engraved look, subjects (plants, buildings, animals), people and their dress, weather animation and its performance, time of day, small details, four views, zoom range, free exploring, layers, artwork styles, record cards, motion, print, adding a diagram | Touching the Pathways page or the MMDD Editor, or making a diagram |
 
 ## Section map
 
