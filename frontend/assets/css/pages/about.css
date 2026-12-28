@@ -187,6 +187,18 @@
     }
 }
 
+/* The box also sits under the Ko-fi pill inside the boxed notice, whose
+   paragraphs have no margin of their own. */
+.about-section blockquote .donate-address {
+    margin-top: var(--space-md);
+}
+
+/* One line where there is room. A phone is too narrow for it at a readable size. */
+.donate-address__minimum {
+    display: block;
+    white-space: nowrap;
+}
+
 /* The address is one long word, which would push the box off a phone screen. */
 .donate-address__text {
     flex: 1;
@@ -209,6 +221,10 @@
         border-radius: var(--radius-lg);
         padding: var(--space-md);
         text-align: center;
+    }
+
+    .donate-address__minimum {
+        white-space: normal;
     }
 
     .about-title {

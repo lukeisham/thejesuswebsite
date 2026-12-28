@@ -12,6 +12,9 @@ import { copyToClipboard } from "./footer.js";
 
 const ADDRESS = /\bbc1[02-9ac-hj-np-z]{39,59}\b/;
 const SVG_NS = "http://www.w3.org/2000/svg";
+const TEXT_NODE = 3;
+// The opening words of the sentence as the admin editor holds it.
+const MINIMUM_START = "Send at least";
 
 function copyIcon() {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -23,6 +26,20 @@ function copyIcon() {
   use.setAttribute("href", "/assets/images/feather-sprite.svg#icon-copy");
   svg.append(use);
   return svg;
+}
+
+// The minimum is a warning about lost money, so it gets its own line.
+function setMinimumApart(text) {
+  for (const node of [...text.childNodes]) {
+    const start = node.nodeType === TEXT_NODE ? node.textContent.indexOf(MINIMUM_START) : -1;
+    if (start < 0) continue;
+    const minimum = document.createElement("span");
+    minimum.className = "donate-address__minimum";
+    const sentence = node.splitText(start);
+    sentence.replaceWith(minimum);
+    minimum.append(sentence);
+    return;
+  }
 }
 
 /**
@@ -40,6 +57,7 @@ export function addCopyButtons(paragraphs) {
     const text = document.createElement("span");
     text.className = "donate-address__text";
     text.append(...paragraph.childNodes);
+    setMinimumApart(text);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn--ghost donate-address__copy";

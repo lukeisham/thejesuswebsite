@@ -54,3 +54,31 @@ test("a paragraph with no address is left alone", () => {
   assert.deepEqual(paragraph.children, []);
   assert.deepEqual(paragraph.classes, []);
 });
+
+test("the minimum sentence is put in a line of its own", () => {
+  const made = [];
+  globalThis.document = {
+    createElement: () => { const element = fakeElement(); made.push(element); return element; },
+    createElementNS: () => fakeElement(),
+  };
+  const sentence = { replaceWith(node) { this.replacedBy = node; } };
+  const node = {
+    nodeType: 3,
+    textContent: ` to ${ADDRESS}. Send at least 1 BTC.`,
+    splitText(start) { this.splitAt = start; return sentence; },
+  };
+  const paragraph = fakeParagraph(node.textContent);
+  paragraph.childNodes = [node];
+  made.length = 0;
+  globalThis.document.createElement = () => {
+    const element = fakeElement();
+    element.append = function (...nodes) { this.children.push(...nodes); this.childNodes.push(...nodes); };
+    made.push(element);
+    return element;
+  };
+  addCopyButtons([paragraph]);
+
+  assert.equal(node.splitAt, node.textContent.indexOf("Send at least"));
+  assert.equal(sentence.replacedBy.className, "donate-address__minimum");
+  assert.deepEqual(sentence.replacedBy.children, [sentence]);
+});
