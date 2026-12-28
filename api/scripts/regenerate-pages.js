@@ -15,6 +15,7 @@ const { execSync } = require("child_process");
 const { CONTENT_PAGES } = require("../config/content-pages");
 // Held as a module object so that a test can publish part way through a run.
 const pageGenerator = require("../services/page-generator");
+const { writeSitePage } = require("../services/site-page-writer");
 
 /**
  * List git-tracked .html files in a directory (non-recursive basenames).
@@ -148,6 +149,14 @@ function main() {
     generated += result.generated;
     removed += result.removed;
     errors.push(...result.errors);
+  }
+
+  // The Home and About text: deploy.sh has just reset both files. A failure
+  // leaves the committed wording in place, so it must not stop the deploy.
+  for (const key of ["home", "about"]) {
+    const result = writeSitePage(key);
+    if (result.ok) generated++;
+    else console.warn(`[pages] WARN ${key} page keeps its committed text: ${result.error}`);
   }
 
   console.log(`[pages] Generated: ${generated}`);

@@ -4,8 +4,8 @@
  * colours the word and each part of the page that carries it in `data-ai`.
  * rich-text.js writes that attribute through aiAttribute(); the detail pages
  * set it on fixed parts through renderAiLine(). Colours are in
- * components/ai-highlight.css. about.js draws the same line for the site as a
- * whole.
+ * components/ai-highlight.css. site-page.js draws the same line on the Home
+ * and About pages.
  *
  * The choice lives only in the page, so a reload clears it.
  *

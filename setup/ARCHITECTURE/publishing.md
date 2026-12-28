@@ -1,14 +1,16 @@
 # Publishing
 
-Turns a saved record into public pages, so that visitors and search engines read an approved record at its own address.
+Turns saved records and page text into public pages, so that visitors and search engines read approved writing at its own address.
 
 ## 1. Receives
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | `type`, `id` in `req.params` | `route` | Signed-in admin |
+| `page_content`, `ai_uses`, `ai_parts` of the Home or About page | `route` | Signed-in admin |
 | Each `POST`, `PUT` and `DELETE` of a record with a page | `route` | Express, through `api/server.js` |
 | `NODE_ENV`, `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | `snapshot` | Process environment |
+| The dates in `about-dates.json`, which a save of the About page moves forward | `snapshot` | Public page shell |
 | Published rows of each content table | `table` | Evidence records, Essay records, Debate and historiography records, News and blog records, Collections, Document records |
 | Last commit date of each section page's file, from `git` | `snapshot` | The history of the deployed checkout |
 
@@ -24,18 +26,26 @@ Turns a saved record into public pages, so that visitors and search engines read
 | `timeline-data` | `snapshot` | Timeline |
 | `map-data` | `snapshot` | Maps |
 | `frontend/sitemap.xml` | `snapshot` | Deploy and server |
+| `api/routes/site-pages.js` | `export` | API wiring |
+| `site_pages` | `table` | Database |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db`, `CONTENT_PAGES` | `export` | Configuration |
-| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `safeReadFile`, `safeWriteFile`, `safeMkdir`, `escapeHTML` | `export` | Server core |
+| `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `safeReadFile`, `safeWriteFile`, `safeMkdir`, `escapeHTML` | `export` | Server core |
 | `existingAvifPath` | `export` | Uploads and images |
 | `normalizePassageReference` | `export` | ESV verses |
 | `evidenceModel` | `export` | Evidence records |
 | `getTimelineNodes` | `export` | Timeline |
-| `essayModel`, `plainText` | `export` | Essay records |
+| `essayModel`, `plainText`, `serialiseDocument`, `validateBodyField` | `export` | Essay records |
+| `isAiUses`, `isAiParts`, `mountAiUses`, `mountAiHighlight` | `export` | AI highlight |
+| `renderRichText`, `renderRichTextFigure` | `export` | Public text helpers |
+| `AdminEditorUtils`, `AdminFormBuilder`, `AdminShortcodeHelp` | `global` | Admin editor parts |
+| `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
+| `Admin`, `AdminLayout` | `global` | Admin shell |
+| `AdminAuth` | `global` | Admin API client |
 | `responseModel`, `historiographyModel`, `popularChallengesModel`, `academicChallengesModel` | `export` | Debate and historiography records |
 | `blogPostModel`, `newsArticleModel` | `export` | News and blog records |
 | `wikipediaModel` | `export` | Wikipedia list |
@@ -80,3 +90,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14
 | 17 | Each generated record's structured data names the publisher by the `@id` of `PUBLISHER` in `api/services/page-generator.js`, and the full publisher stands in a second block marked `data-seo-keep`, beside the breadcrumb list. `setSEO()` in `frontend/assets/js/seo.js` replaces every other JSON-LD block and leaves that one. The homepage's `WebSite` block in `frontend/index.html` names the same publisher `@id` (D-219). The footer of each public page names that publisher in `sr-only` text, out of sight and out of the tab order, because a reader that drops script blocks misses the structured data (D-271) | Site chrome scripts, Public page shell | After the page script runs, the publisher and breadcrumbs vanish for search engines that run scripts, or the homepage and the records name two publishers |
 | 18 | A deploy runs `api/scripts/regenerate-pages.js` while the API serves. Its cleanup reads the published slugs after it lists the page files, and the API saves a record before `api/services/page-sync.js` writes its page. A record unpublished after the run lists the slugs is not an error, and the cleanup removes its page | Deploy and server | A record published during a deploy loses its page |
 | 19 | At start-up in production, `api/server.js` calls `writeMissingPages()` in `api/services/page-sync.js`, which writes the page of each published record that has none. On `SIGINT` or `SIGTERM` the API finishes the requests in hand before it exits. Why: a deploy restarts the API, and a kill between a record's write and its page write left the record with a 404 page. `api/tests/page-sync.test.js` | API wiring, Deploy and server | A record published during a deploy has no page until someone publishes it again |
+| 20 | A save in `admin/pages/` and each deploy write the `site_pages` text into `frontend/index.html` and `frontend/about.html`, only between their `PAGE` and `HERO-PRELOAD` markers. A save goes live at once. The committed text of both files shows until the first write | Public page shell, Deploy and server | An edit is lost at the next deploy, or a save overwrites the menu and head |

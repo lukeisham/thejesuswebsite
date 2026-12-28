@@ -46,10 +46,14 @@ test("row 3: the words have no border or box", () => {
   }
 });
 
-test("row 4: the About page draws the line with known keys", () => {
-  const script = read("frontend/assets/js/about.js");
-  const declared = /SITE_AI_USES = "([^"]+)"/.exec(script)?.[1].split(",") ?? [];
-  assert.ok(declared.length > 0 && declared.every((key) => AI_USE_KEYS.includes(key)), `${GUIDE} row 4: about.js declares an unknown key or none.`);
-  assert.match(script, /renderAiLine\(declaration, \{ uses: SITE_AI_USES \}\)/, `${GUIDE} row 4: about.js does not draw the line.`);
-  assert.match(read("frontend/about.html"), /id="ai-declaration"/, `${GUIDE} row 4: about.html has no place for the line.`);
+test("row 4: the Home and About pages draw their own line", () => {
+  const script = read("frontend/assets/js/site-page.js");
+  assert.match(script, /renderAiLine\(/, `${GUIDE} row 4: site-page.js does not draw the line.`);
+  for (const page of ["frontend/index.html", "frontend/about.html"]) {
+    const html = read(page);
+    assert.match(html, /id="ai-declaration"/, `${GUIDE} row 4: ${page} has no place for the line.`);
+    assert.match(html, /src="\/assets\/js\/site-page\.js"/, `${GUIDE} row 4: ${page} does not load site-page.js.`);
+    const uses = /data-ai-uses="([^"]*)"/.exec(html)?.[1].split(",").filter(Boolean) ?? [];
+    assert.ok(uses.every((key) => AI_USE_KEYS.includes(key)), `${GUIDE} row 4: ${page} declares an unknown key.`);
+  }
 });

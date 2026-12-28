@@ -15,7 +15,8 @@ const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
 const RELATIVE_BASE = "https://relative.invalid";
 
 /**
- * Return the URL when it is a relative path or an `http` or `https` URL.
+ * Return the URL when it is a relative path, an `http` or `https` URL, or a
+ * plain `mailto:` address with no headers.
  * Return an empty string for any other scheme (`javascript:`, `data:`,
  * `vbscript:`), for a bare host with no scheme (`example.com/x`), and for a
  * value that is not a string or does not parse.
@@ -27,6 +28,8 @@ export function safeHref(value) {
   if (typeof value !== "string") return "";
   const trimmed = value.trim();
   if (!trimmed) return "";
+  // The same shape as isSafeLinkHref() in api/lib/rich-text-document.js.
+  if (/^mailto:[^/?#]+@[^/?#]+$/i.test(trimmed)) return trimmed;
   // With no scheme, a dot in the first segment (before the first `/`, `?` or `#`)
   // marks a bare host. Without this check the value parses as a relative path and
   // the link breaks. This regex must equal the one in api/routes/news-articles.js,

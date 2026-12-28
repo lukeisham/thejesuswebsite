@@ -85,6 +85,7 @@ app.use("/id-index", publicReadLimit, require("./routes/id-index"));
 // public read limiter is load-bearing here, not incidental.
 app.use("/esv", publicReadLimit, require("./routes/esv"));
 app.use("/site-settings", publicReadLimit, require("./routes/site-settings"));
+app.use("/site-pages", require("./routes/site-pages"));
 
 // --- Admin operations (already carry their own limiters or auth gates) ---
 app.use("/content", require("./routes/content"));
