@@ -573,3 +573,7 @@ seeing either model's labels. `scripts/sample_fresh_gold.py` drew them from arti
 - The sample is small. The 95% interval for 12 of 20 is roughly 39% to 78%.
 - The result is well below the 84% of D.8.1. The two models agree with each other much more than with the human,
   so the gap is in how the rules read a paragraph, not in one model.
+
+After a review of the disagreements, the human labeller changed the foot-washing and Gennesaret paragraphs to
+interpretation. Jev and DeepSeek then each agree on 14 of 20 (accuracy 0.700, kappa 0.341). The same
+review gave the two rules of D-326. Both label files predate those rules.

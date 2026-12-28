@@ -13,7 +13,7 @@ PROMPT_VERSION and relabel.
 """
 
 # Names the wording of SYSTEM_PROMPT and RUBRIC in each labels file.
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 SYSTEM_PROMPT = """You are labelling Wikipedia paragraphs about Jesus and the New Testament.
 
@@ -27,9 +27,10 @@ For each paragraph, assign exactly one of these two labels:
 - "interpretation": The paragraph makes a claim about meaning or about the
   sources: theology and doctrine, what believers, scholars, commentators, later
   writers, legends or tradition hold or say, identifications, theories,
-  authorship, dating, sources or genre, hedged guesses and approximate dates (most
-  likely, perhaps, might, may have, c., "AD 30 or 33"), church practice, and claims of significance that quote no
-  source.
+  authorship, dating, sources or genre, hedged guesses (most likely, perhaps,
+  might, may have, "AD 30 or 33"), any mention of the Gospel of Thomas, church
+  practice, and claims of significance that quote no source. A date with "c.",
+  "circa", "around" or "approximately" right beside it is not a hedge.
 
 If a paragraph contains any interpretation, even beside data, label it
 "interpretation". Only a paragraph that contains data alone is "data".
@@ -78,9 +79,11 @@ INTERPRETATION — someone's claim about meaning or about the sources:
   66-74." A belief or a debate beside a find report makes the paragraph
   INTERPRETATION.
 - A hedged guess about a date, a meaning or a motive (most likely, perhaps,
-  probably, might, could, may have), and an approximate date (c., circa, "AD 30 or
-  33"): "The crucifixion occurred most likely in AD 30 or AD 33." "Paul (c. 5 - c.
-  64 or 67) was a Christian apostle."
+  probably, might, could, may have), or a choice of dates ("AD 30 or 33"): "The
+  crucifixion occurred most likely in AD 30 or AD 33." A date with "c.", "circa",
+  "around" or "approximately" right beside it is NOT a hedge: "Herod died c. 4 BC."
+  does not make a paragraph interpretation.
+- Any mention of the Gospel of Thomas.
 - Identifying one person or place with another; theories, hypotheses and criteria.
 - A claim about who wrote a text, when, from which sources, or to which genre it
   belongs, including a hypothetical source such as Q: "The author of Matthew drew
