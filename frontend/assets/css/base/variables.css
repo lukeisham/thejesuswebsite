@@ -367,6 +367,8 @@
        --z-timeline-tooltip's value, which .map-tooltip matches. */
     --z-map-fullscreen: 40;
     --z-map-fullscreen-controls: 50;
+    /* A full-screen pin's size, as a share of the normal 16px pin. */
+    --map-pin-fullscreen-scale: 0.625;
 
     /* -------------------------------------------------------------------------
         Era Colour Tokens (Timeline)

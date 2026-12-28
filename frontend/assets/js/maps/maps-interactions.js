@@ -264,10 +264,8 @@ export function setupInteractions(container) {
       limits,
       onGestureStart: hideTooltip,
       onChange: ({ scale }) => {
-        worldEl.style.setProperty(
-          "--map-pin-shrink",
-          String(Math.min(1, ZOOM_MAX / scale)),
-        );
+        // maps-fullscreen.css cancels the zoom on each pin with this.
+        worldEl.style.setProperty("--map-pin-unzoom", String(1 / scale));
       },
     });
     if (controlsEl) controlsEl.hidden = false;
