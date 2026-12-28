@@ -1,6 +1,7 @@
 /**
- * Shows the slides of a hand-written slide collection one at a time. Every
- * slide is already in the page, so without this script all of them show.
+ * Shows slides one at a time. On a hand-written slide collection every slide
+ * is already in the page, so without this script all of them show.
+ * collection-detail.js calls startSlides() for a slide show made in the admin.
  *
  * @module slides
  */
@@ -9,7 +10,7 @@ import { requireNode } from "./utils/template-nodes.js";
 
 /**
  * @param {Object} parts
- * @param {HTMLElement[]} parts.slides - At least one slide, in page order, each with an img.
+ * @param {HTMLElement[]} parts.slides - At least one slide, in page order.
  * @param {HTMLElement} parts.previous
  * @param {HTMLElement} parts.next
  * @param {HTMLElement} parts.position - Receives "3 of 17".
@@ -27,7 +28,8 @@ export function startSlides({ slides, previous, next, position }) {
     // The pictures are lazy in the page. The next one loads now, so that it is
     // ready when the visitor asks for it.
     for (const slide of [slides[current], slides[(current + 1) % slides.length]]) {
-      slide.querySelector("img").loading = "eager";
+      const picture = slide.querySelector("img");
+      if (picture) picture.loading = "eager";
     }
     position.textContent = `${current + 1} of ${slides.length}`;
   };

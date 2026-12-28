@@ -12,7 +12,7 @@ Readers see stored writing as clear pages, with its sources and Bible references
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers, Document records, Publishing |
+| `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers, Document records, Publishing, Collections |
 | `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Document records |
 | `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages, Publishing |
 | `collectRichTextFootnotes` | `export` | Essay and response pages, Historiography pages |

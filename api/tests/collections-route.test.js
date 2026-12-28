@@ -194,16 +194,18 @@ describe("POST /collections", () => {
   });
 });
 
+const WORDS = { version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words" }] }] };
+
 describe("PUT /collections/:id clears a field sent as null", () => {
   test("PUT with description null clears the stored description", async () => {
     const created = await request(createApp(), {
       method: "POST",
       path: "/collections",
-      body: { slug: "null-clear", title: "Coll", description: "Words" },
+      body: { slug: "null-clear", title: "Coll", description: WORDS },
       headers: { cookie: authCookie() },
     });
     assert.equal(created.status, 201);
-    assert.equal(created.body.description, "Words");
+    assert.equal(created.body.description_plain, "Words");
 
     const cleared = await request(createApp(), {
       method: "PUT",
@@ -212,7 +214,15 @@ describe("PUT /collections/:id clears a field sent as null", () => {
       headers: { cookie: authCookie() },
     });
     assert.equal(cleared.status, 200);
-    assert.equal(cleared.body.description, null);
+    assert.equal(cleared.body.description_plain, "");
+  });
+
+  test("a slide show is stored, and an unknown kind or plain text is refused", async () => {
+    const post = (body) => request(createApp(), { method: "POST", path: "/collections", body, headers: { cookie: authCookie() } });
+    const show = await post({ slug: "a-show", title: "Show", kind: "slideshow", description: WORDS });
+    assert.equal(show.body.kind, "slideshow");
+    assert.equal((await post({ slug: "bad-kind", title: "Bad", kind: "poster" })).status, 400);
+    assert.equal((await post({ slug: "plain", title: "Plain", description: "Words" })).status, 400);
   });
 });
 

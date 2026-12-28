@@ -1,6 +1,7 @@
 /**
  * Public page of one published collection: title, description with its videos,
- * and the linked evidence and records in the order the admin saved. The rules shared with
+ * and the linked evidence and records in the order the admin saved. A slide show
+ * gives each Heading of the description, and each record, a slide of its own. The rules shared with
  * other files are in setup/ARCHITECTURE/collections.md.
  *
  * @module collection-detail
@@ -12,10 +13,11 @@ import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
 import { html, raw, safeJoin } from "./utils/templates.js";
 import { renderExcerpt } from "./utils/excerpt.js";
+import { renderRichText } from "./utils/rich-text.js";
+import { startSlides } from "./slides.js";
 import { showToast } from "./utils/toasts.js";
 import { embedVideos } from "./utils/video-embed.js";
 import { linkVerseReferences } from "./utils/verse-links.js";
-import { escapeHTML } from "./utils/escape-html.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 
 const EXCERPT_LENGTH = 200;
@@ -30,6 +32,11 @@ const $title = requireNode("page-h1", "collection-detail");
 const $description = requireNode("collection-description", "collection-detail");
 const $evidence = requireNode("collection-evidence", "collection-detail");
 const $evidenceList = requireNode("collection-evidence-list", "collection-detail");
+const $slides = requireNode("collection-slides", "collection-detail");
+const $controls = requireNode("slide-controls", "collection-detail");
+const $previous = requireNode("previous-slide", "collection-detail");
+const $next = requireNode("next-slide", "collection-detail");
+const $position = requireNode("slide-position", "collection-detail");
 const $records = [
   ["witnesses", "witnesses"], ["apologetics", "apologetics"], ["world-events", "world_events"],
 ].map(([folder, key]) => ({
@@ -63,19 +70,24 @@ function renderBreadcrumbs(collection) {
   `;
 }
 
-// Collections stay plain-with-video (outside the document scope): the
-// description is plain text, a blank line starts a paragraph. Each block is
-// escaped before it is written, so nothing in it is parsed as HTML (JS-6),
-// and its verse references are then linked (ESV guide row 10).
-function renderDescription(description) {
+// The renderer escapes the document (JS-6), and its verse references are then
+// linked (ESV guide row 10).
+function documentHtml(blocks) {
+  return linkVerseReferences(renderRichText({ version: 1, blocks }));
+}
+
+function descriptionBlocks(description) {
+  try {
+    return description ? JSON.parse(description).blocks : [];
+  } catch (error) {
+    console.warn("collection-detail: the description is not a document", error);
+    return [];
+  }
+}
+
+function renderDescription(blocks) {
   if (!$description) return;
-  const blocks = (description ?? "").split(/\n\s*\n/).map((block) => block.trim());
-  const paragraphs = blocks.filter(Boolean).map((block) => {
-    const paragraph = document.createElement("p");
-    paragraph.innerHTML = linkVerseReferences(escapeHTML(block));
-    return paragraph;
-  });
-  $description.replaceChildren(...paragraphs);
+  $description.innerHTML = documentHtml(blocks);
   // Works on the finished paragraphs, so it has to follow the write above.
   embedVideos($description);
 }
@@ -99,6 +111,42 @@ function renderEvidence(records) {
   $evidenceList.innerHTML = safeJoin(records.map(evidenceItem));
 }
 
+/** The blocks before the first Heading, then one group for each Heading. */
+function slideGroups(blocks) {
+  const groups = [[]];
+  for (const block of blocks) {
+    // Level 2 is the editor's Subheading, which stays on its slide.
+    if (block.type === "heading" && block.level !== 2 && groups.at(-1).length) groups.push([]);
+    groups.at(-1).push(block);
+  }
+  return groups.filter((group) => group.length);
+}
+
+function slide(rendered) {
+  const article = document.createElement("article");
+  article.className = "slide slide--text";
+  article.innerHTML = rendered;
+  return article;
+}
+
+/** The records become slides in place of their lists. */
+function renderSlideShow(collection, blocks) {
+  const slides = [
+    ...slideGroups(blocks).map((group) => slide(documentHtml(group))),
+    ...(collection.evidence ?? []).map((record) => slide(html`<ul class="slide__records">${raw(evidenceItem(record))}</ul>`)),
+    ...$records.flatMap(({ folder, key }) =>
+      (collection[key] ?? []).map((record) => slide(html`<ul class="slide__records">${raw(recordItem(folder, record))}</ul>`)),
+    ),
+  ];
+  if (!$slides || !slides.length) return;
+  $slides.replaceChildren(...slides);
+  embedVideos($slides);
+  $description.hidden = true;
+  startSlides({ slides, previous: $previous, next: $next, position: $position });
+  $slides.hidden = false;
+  $controls.hidden = false;
+}
+
 // One list each for witnesses, apologetics and world events: the section of
 // [slug].html, and the response key of GET /collections/:slug.
 function recordItem(folder, record) {
@@ -120,9 +168,9 @@ function renderRecords(collection) {
 
 function applySEO(collection) {
   const title = `${collection.title} — Collections — The Jesus Website`;
-  // Read from the page, after embedVideos took the [video] paragraphs out, so
-  // no shortcode reaches the description.
-  const firstParagraph = $description?.querySelector(":scope > p")?.textContent ?? "";
+  // The first paragraph of the plain words that is not a [video] line.
+  const firstParagraph =
+    (collection.description_plain ?? "").split("\n").find((line) => line.trim() && !line.trim().startsWith("[video")) ?? "";
   const description =
     firstParagraph.replace(/\s+/g, " ").slice(0, SEO_DESCRIPTION_LENGTH) ||
     "A collection of evidence from The Jesus Website.";
@@ -171,9 +219,14 @@ async function init() {
   try {
     renderBreadcrumbs(data);
     if ($title) $title.textContent = data.title;
-    renderDescription(data.description);
-    renderEvidence(data.evidence ?? []);
-    renderRecords(data);
+    const blocks = descriptionBlocks(data.description);
+    if (data.kind === "slideshow") {
+      renderSlideShow(data, blocks);
+    } else {
+      renderDescription(blocks);
+      renderEvidence(data.evidence ?? []);
+      renderRecords(data);
+    }
     renderCreatedEditedLine(data.created_at, data.updated_at);
     applySEO(data);
     showState($content);

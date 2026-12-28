@@ -12,19 +12,19 @@ import { requireNode } from "./utils/template-nodes.js";
 import { renderCard, safeJoin } from "./utils/templates.js";
 import { showToast } from "./utils/toasts.js";
 
-// A description made in the admin can hold a [video] paragraph, which only
-// collection-detail.js turns into a player, so a card must not print it.
-function firstTextParagraph(description) {
-  const paragraphs = (description ?? "").split(/\n\s*\n/).map((text) => text.trim());
+// A description can hold a [video] line, which only collection-detail.js turns
+// into a player, so a card must not print it.
+function firstTextParagraph(plain) {
+  const paragraphs = (plain ?? "").split("\n").map((text) => text.trim());
   return paragraphs.find((text) => text && !text.startsWith("[video")) ?? "";
 }
 
 function collectionCard(collection) {
   return renderCard({
     title: collection.title,
-    description: firstTextParagraph(collection.description),
+    description: firstTextParagraph(collection.description_plain),
     url: `/collections/${encodeURIComponent(collection.slug)}`,
-    badges: ["Web page"],
+    badges: [collection.kind === "slideshow" ? "Slide show" : "Web page"],
   });
 }
 

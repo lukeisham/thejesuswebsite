@@ -2,17 +2,18 @@
 // collection_* link tables lives here.
 // Functions are synchronous (better-sqlite3) and return plain objects/arrays.
 // No HTTP concerns in this file: no req, no res, no status codes.
-// routes/collections.js and routes/publish.js call it. Collections stay
-// plain-with-video: description_plain repeats the description, maintained
-// here on save and never trusted from the client. publish.js needs `update`
+// routes/collections.js and routes/publish.js call it. The description is a
+// rich-text document: description_plain holds its words, maintained here on
+// save and never trusted from the client. publish.js needs `update`
 // to accept published_draft, or publishing a collection has no effect.
 
 const db = require('../config');
+const { applyRichTextFields } = require('../lib/rich-text-document');
 const { pickWritable, generateUniqueSlug, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, slug, title, description, description_plain, published_draft, created_at, updated_at';
+const ALL_COLUMNS = 'id, slug, title, description, description_plain, published_draft, created_at, updated_at, kind';
 const LINK_COLUMNS = 'id, collection_id, evidence_id, sort_order, created_at';
 
 // Columns the admin is allowed to write for collection creation/updates.
@@ -20,6 +21,7 @@ const WRITABLE_COLUMNS = [
     'slug',
     'title',
     'description',
+    'kind',
     'published_draft',
 ];
 
@@ -74,6 +76,8 @@ function getAllPublished(filters = {}) {
             c.title,
             c.description,
             c.description_plain,
+            c.kind,
+            c.description_plain,
             c.published_draft,
             c.created_at,
             c.updated_at,
@@ -101,6 +105,8 @@ function getAllAdmin() {
             c.slug,
             c.title,
             c.description,
+            c.description_plain,
+            c.kind,
             c.description_plain,
             c.published_draft,
             c.created_at,
@@ -184,7 +190,7 @@ function getById(id) {
  */
 function create(data) {
     const row = pickWritable(data, WRITABLE_COLUMNS);
-    if (row.description !== undefined) row.description_plain = row.description;
+    applyRichTextFields(row, data, ['description']);
     row.slug = generateUniqueSlug(db, 'collections', row.slug);
 
     const columns = Object.keys(row);
@@ -206,7 +212,7 @@ function update(id, data) {
     if (!getById(id)) return undefined;
 
     const row = pickWritable(data, WRITABLE_COLUMNS);
-    if (row.description !== undefined) row.description_plain = row.description;
+    applyRichTextFields(row, data, ['description']);
     if (row.slug !== undefined) {
         row.slug = generateUniqueSlug(db, 'collections', row.slug, id);
     }

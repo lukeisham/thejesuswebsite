@@ -7,10 +7,19 @@ const express = require('express');
 const collectionModel = require('../models/collection.model');
 const requireAuth = require('../middleware/auth');
 const ERRORS = require('../lib/error-codes');
-const { sendError, sendValidationError } = require('../lib/error-handler');
+const { sendError, sendRichTextError, sendValidationError } = require('../lib/error-handler');
+const { validateBodyField } = require('../lib/rich-text-document');
 const { parseIdParam, validatePageParams, refuseStateChange } = require('../lib/request-params');
 
 const router = express.Router();
+
+// The values of the CHECK on collections.kind in database/schema.sql.
+const KINDS = ['page', 'slideshow'];
+
+function findBodyProblem(body) {
+    if (body.kind !== undefined && !KINDS.includes(body.kind)) return { field: 'kind', errorDef: ERRORS.INVALID_BODY_FIELD };
+    return validateBodyField(body, 'description');
+}
 
 function isPositiveInteger(value) {
     return Number.isInteger(value) && value >= 1;
@@ -73,9 +82,12 @@ router.post('/', requireAuth, (req, res) => {
         if (!req.body.slug || !req.body.title) {
             return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: ['slug', 'title'] });
         }
+        const problem = findBodyProblem(req.body);
+        if (problem) return sendValidationError(res, problem.field, problem.errorDef, problem.extra || {});
         const created = collectionModel.create(req.body);
         res.status(201).json(created);
     } catch (error) {
+        if (sendRichTextError(res, error)) return;
         console.error('POST /collections failed:', error);
         sendError(res, ERRORS.SQL_QUERY_FAILURE);
     }
@@ -87,10 +99,13 @@ router.put('/:id', requireAuth, (req, res) => {
         const id = parseIdParam(req, res);
         if (id === null) return;
         if (refuseStateChange(req, res)) return;
+        const problem = findBodyProblem(req.body);
+        if (problem) return sendValidationError(res, problem.field, problem.errorDef, problem.extra || {});
         const updated = collectionModel.update(id, req.body);
         if (!updated) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: 'collection', id: req.params.id });
         res.json(updated);
     } catch (error) {
+        if (sendRichTextError(res, error)) return;
         console.error('PUT /collections/:id failed:', error);
         sendError(res, ERRORS.SQL_QUERY_FAILURE);
     }

@@ -31,6 +31,10 @@
     <link rel="stylesheet" href="/assets/css/components/loading.css">
   <link rel="stylesheet" href="/assets/css/components/toasts.css">
   <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
+  <link rel="stylesheet" href="/assets/css/components/quotes.css">
+  <link rel="stylesheet" href="/assets/css/components/figures.css">
+  <link rel="stylesheet" href="/assets/css/components/content-table.css">
+  <link rel="stylesheet" href="/assets/css/pages/slides.css">
   <link rel="stylesheet" href="/assets/css/pages/collection.css">
 
   <link rel="preload" as="image" href="/assets/images/feather-sprite.svg" fetchpriority="high">
@@ -93,6 +97,14 @@
     <article class="collection" id="collection-content" hidden>
       <h1 class="collection__title" id="page-h1"></h1>
       <div class="collection__description" id="collection-description"></div>
+
+      <!-- collection-detail.js fills these for a slide show. -->
+      <section class="slides" id="collection-slides" aria-label="Slides" hidden></section>
+      <div class="slide-controls" id="slide-controls" hidden>
+        <button class="btn btn--secondary" id="previous-slide">Previous</button>
+        <span id="slide-position" role="status"></span>
+        <button class="btn btn--secondary" id="next-slide">Next</button>
+      </div>
 
       <section class="collection-evidence" id="collection-evidence" hidden>
         <h2 class="unnumbered">Evidence</h2>

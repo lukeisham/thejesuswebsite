@@ -1,6 +1,6 @@
 /* ==========================================================================
    Slides
-   The slides of a hand-written slide collection, and their controls.
+   The slides of a slide collection, and their controls.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -18,6 +18,20 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
+}
+
+/* A slide of a show made in the admin: words and tables, no picture column. */
+.slide--text:not([hidden]) {
+  display: block;
+  aspect-ratio: auto;
+  min-height: 60vh;
+  padding: var(--space-xl);
+  overflow: auto;
+}
+
+.slide__records {
+  list-style: none;
+  padding: 0;
 }
 
 .slide__picture {

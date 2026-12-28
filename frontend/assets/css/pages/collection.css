@@ -28,6 +28,10 @@
   line-height: var(--leading-long);
   color: var(--text-primary);
 
+  & :is(ol, ul) {
+    padding-inline-start: var(--space-lg);
+  }
+
   /* A single line break in the stored text stays a line break. */
   & p {
     white-space: pre-line;

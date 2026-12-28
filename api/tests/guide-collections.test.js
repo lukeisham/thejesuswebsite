@@ -302,7 +302,7 @@ describe(`${GUIDE} row 9: state changes through the publish route`, () => {
 
 describe(`${GUIDE} each scan can fail`, () => {
   test("row 9: an edit save that sends the state is rejected", () => {
-    const altered = read(ADMIN_PAGE).replace("description: document.getElementById('edit-col-desc')", "published_draft: 1, description: document.getElementById('edit-col-desc')");
+    const altered = read(ADMIN_PAGE).replace("description: descriptionValue(editEditor)", "published_draft: 1, description: descriptionValue(editEditor)");
     assert.ok(!rowNineHolds(altered));
   });
 

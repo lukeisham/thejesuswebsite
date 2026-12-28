@@ -383,12 +383,12 @@ CREATE TABLE collections (
     slug            TEXT UNIQUE NOT NULL,
     title           TEXT NOT NULL,
     description     TEXT,
-    -- Collections stay plain: the shadow repeats the description for
-    -- plain-text consumers.
+    -- description is a rich-text document; the shadow holds its words.
     description_plain  TEXT,
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    kind            TEXT NOT NULL DEFAULT 'page' CHECK (kind IN ('page', 'slideshow'))
 );
 
 -- Singleton table (CHECK (id = 1)) holding global site-branding metadata:

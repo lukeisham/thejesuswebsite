@@ -6,7 +6,7 @@ Gathers records under one title or question, in the admin or on a hand-written p
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| `slug`, `title`, `description`, `published_draft` in a `req` body | `route` | Signed-in admin |
+| `slug`, `title`, `description`, `kind`, `published_draft` in a `req` body | `route` | Signed-in admin |
 | `evidence_id`, `witness_id`, `apologetic_id`, `world_event_id`, `sort_order` and `items` in a `req` body | `route` | Signed-in admin |
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Create, edit, publish and delete buttons | `user action` | Admin on the collections page |
@@ -47,6 +47,11 @@ Gathers records under one title or question, in the admin or on a hand-written p
 | `getCollectionBySlug`, `getCollections`, `getResources` | `export` | Public data access |
 | `bookOf`, `isNamed` | `export` | About and resources pages |
 | `getSegment` | `export` | Public routing |
+| `renderRichText` | `export` | Public text helpers |
+| `applyRichTextFields`, `validateBodyField` | `export` | Essay records |
+| `sendRichTextError` | `export` | Server core |
+| `AdminFormBuilder` | `global` | Admin editor parts |
+| `AdminInsertImage`, `AdminPictureLibrary` | `global` | Pictures |
 | `html`, `raw`, `safeJoin`, `renderCard`, `requireNode`, `safeHref`, `showToast` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `renderExcerpt`, `renderCreatedEditedLine`, `linkVerseReferences`, `esvPassageUrl` | `export` | Public text helpers |

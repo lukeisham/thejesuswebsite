@@ -29,6 +29,11 @@
     overflow-y: auto;
 }
 
+/* A form with the rich-text editor in it. */
+.admin-modal--wide {
+    max-width: 800px;
+}
+
 /* ── Title ────────────────────────────────────────────────────────────────── */
 
 .admin-modal__title {

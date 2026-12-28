@@ -6,7 +6,7 @@ Lets the author show a YouTube video inside a collection, so that visitors can w
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| A paragraph that holds only a video line (`VIDEO_SHORTCODE`) | `element` | A plain-text collection description |
+| A paragraph that holds only a video line (`VIDEO_SHORTCODE`) | `element` | A collection description |
 | A press of the `video-embed__play` button | `user action` | Visitor |
 
 ## 2. Exposes
