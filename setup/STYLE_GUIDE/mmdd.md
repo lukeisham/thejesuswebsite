@@ -397,6 +397,7 @@ A visitor reads the diagram first. Animation is extra, and is the first thing to
 | Pause | Effects stop while the visitor drags or zooms, while the tab is hidden and while printing |
 | Frame rate | At least 30 frames a second while dragging on a mid-range phone |
 | Too slow | Drop effects in this order: clouds, dust, smoke and flame, water, wind, then rain. Darkness and time of day stay as still colour |
+| Very slow device or connection | No animation at all. The drawing, record cards and pathway work fully without it |
 | Reduced motion | No animation runs (§15.6) |
 
 ### §15.27 Small details
@@ -425,17 +426,17 @@ Small details (greebling) make a place look lived in. They follow the period and
 
 ### §15.28 Map and era labels between diagrams
 
-A map or era label can show briefly while the next diagrams load, so that the wait reads as part of the journey.
+A map or era label covers a wait for the next diagrams, so that the wait reads as part of the journey. With no wait there is no label: a very fast computer and connection never show one, and very slow ones can show many.
 
 | Item | Rule |
 | :-- | :-- |
 | Text | The name of the place, the map or the era that the visitor is moving into |
-| When | On a move to another area or era. Not for every step |
-| Length | About one second. It clears when the next diagrams are ready |
+| When | Only when the next diagrams are still not ready about a quarter of a second after the move |
+| Length | As long as the wait, and at least long enough to read, about one second |
 | Slow load | After about three seconds, the spinner of §10.3 joins the label |
 | Look | Large, quiet lettering over the current view, fading in and out. No blank screen |
 | Honesty | The label never holds back a diagram that is ready for longer than it takes to read |
-| Early loading | Loading of neighbouring diagrams starts before the visitor reaches them, so that most moves need no label |
+| Early loading | Loading of neighbouring diagrams starts before the visitor reaches them, so that a fast device has them ready |
 | Access | Screen readers announce the label. Under reduced motion it appears and clears without a fade |
 
 ### §15.29 Palette
