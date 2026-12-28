@@ -100,25 +100,16 @@
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
         <link rel="stylesheet" href="/assets/css/pages/home.css" />
+        <link rel="stylesheet" href="/assets/css/components/ai-highlight.css" />
 
         <!-- The hero is the Largest Contentful Paint element, so it is fetched
-             before layout. The srcset and sizes must match the hero <source>
-             below, or the browser fetches a second file
-             (public-page-shell.md, row 3).
-             Replace the hero under a new filename, because images are cached
-             for a year. Make each AVIF with
-             sharp(jpeg).resize(width).avif({ quality: 50, effort: 9 }) for 480,
-             768 and 1024, compare a crop of each against the JPEG, then change
-             the preload, the <source>, the <img> size and the og:image and
-             twitter:image tags together. -->
-        <link
-            rel="preload"
-            as="image"
-            type="image/avif"
-            fetchpriority="high"
-            imagesrcset="/assets/images/jesus_walking_on_water-480.avif 480w, /assets/images/jesus_walking_on_water-768.avif 768w, /assets/images/jesus_walking_on_water-1024.avif 1024w"
-            imagesizes="(min-width: 1000px) 680px, (min-width: 768px) calc(100vw - 20rem), calc(100vw - 2rem)"
-        />
+             before layout. api/services/site-page-writer.js writes this preload
+             and the hero with one srcset and sizes (public-page-shell.md, row 3).
+             Replace a hero file under a new filename, because images are cached
+             for a year. -->
+        <!-- HERO-PRELOAD:START -->
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/assets/images/jesus_walking_on_water-480.avif 480w, /assets/images/jesus_walking_on_water-768.avif 768w, /assets/images/jesus_walking_on_water-1024.avif 1024w" imagesizes="(min-width: 1000px) 680px, (min-width: 768px) calc(100vw - 20rem), calc(100vw - 2rem)">
+<!-- HERO-PRELOAD:END -->
     </head>
     <body>
         <!-- Visually-hidden header for SEO & a11y (HTML-3: exactly one <h1>) -->
@@ -166,67 +157,11 @@
         </nav>
 
         <main id="main-content">
-            <section class="home-hero">
-                <figure>
-                    <picture>
-                        <source
-                            type="image/avif"
-                            srcset="/assets/images/jesus_walking_on_water-480.avif 480w, /assets/images/jesus_walking_on_water-768.avif 768w, /assets/images/jesus_walking_on_water-1024.avif 1024w"
-                            sizes="(min-width: 1000px) 680px, (min-width: 768px) calc(100vw - 20rem), calc(100vw - 2rem)"
-                        />
-                        <img
-                            src="/assets/images/jesus_walking_on_water.jpg"
-                            alt="Jesus walking on water toward his disciples&rsquo; boat"
-                            width="1024"
-                            height="572"
-                            fetchpriority="high"
-                        />
-                    </picture>
-                    <figcaption>
-                        <span class="fig-number">Fig. 1</span> &mdash; Jesus
-                        walks on water toward his disciples&rsquo; boat during a
-                        storm on the Sea of Galilee (Matthew 14:22&ndash;33) in
-                        the style of an Opus Vermiculatum wall mosaic.
-                    </figcaption>
-                </figure>
-            </section>
-
-            <section class="home-title-block">
-                <h2 class="home-title">The Jesus Website</h2>
-                <p class="home-tagline">
-                    Historical evidence for Jesus of Nazareth
-                </p>
-            </section>
-
-            <section class="home-section">
-                <div class="home-section-body">
-                    <p>
-                        This website aims to be a comprehensive survey of the
-                        historical evidence for Jesus the Messiah. It presents
-                        749 historical <a href="evidence/search.html">data points</a> related to Jesus from
-                        the four gospels (Matthew, Mark, Luke &amp; John) and the book of Acts.
-                        These are organised by visual diagrams, a <a href="evidence/timeline/">timeline</a>,
-                        and then plotted onto <a href="evidence/maps/">maps</a> of first century Galilee,
-                        Judea, Jerusalem and the wider Roman world.
-                    </p>
-                    <p>
-                        The plan is to slowly build out the context section with
-                        <a href="contextual-essays/">essays</a> about various historical aspects to provide
-                        background and context for the core record of historical
-                        information.
-                    </p>
-                    <p>
-                        History is about reconstructing a narrative of the past
-                        from available evidence. The <a href="debate/">debate and discussion</a> section includes a historiography of how the historical
-                        Jesus has been studied, this section also provides
-                        responses to popular and academic challenges to the
-                        historical Jesus. Additionally, lists of all of
-                        Jesus&rsquo; parables, key Old Testament prophecies,
-                        Jesus&rsquo; sermons and sayings, etc. are in the <a href="resources/">resources</a> section. And you can find out more about the
-                        project in the <a href="about.html">about section</a>.
-                    </p>
-                </div>
-            </section>
+        <!-- PAGE:START written by api/services/site-page-writer.js; edit in admin/pages/ -->
+<section class="home-hero"><figure><picture><source type="image/avif" srcset="/assets/images/jesus_walking_on_water-480.avif 480w, /assets/images/jesus_walking_on_water-768.avif 768w, /assets/images/jesus_walking_on_water-1024.avif 1024w" sizes="(min-width: 1000px) 680px, (min-width: 768px) calc(100vw - 20rem), calc(100vw - 2rem)"><img fetchpriority="high" src="/assets/images/jesus_walking_on_water.jpg" alt="Jesus walking on water toward his disciples’ boat" width="1024" height="572"></picture><figcaption><span class="fig-number">Fig. 1</span> — <span class="figure-caption">Jesus walks on water toward his disciples’ boat during a storm on the Sea of Galilee (Matthew 14:22–33) in the style of an Opus Vermiculatum wall mosaic.</span></figcaption></figure></section>
+<section class="home-title-block"><h2 class="home-title">The Jesus Website</h2><p class="home-tagline">Historical evidence for Jesus of Nazareth</p></section>
+<section class="home-section"><div class="home-section-body"><p>This website aims to be a comprehensive survey of the historical evidence for Jesus the Messiah. It presents 749 historical <a href="/evidence/search.html">data points</a> related to Jesus from the four gospels (Matthew, Mark, Luke &amp; John) and the book of Acts. These are organised by visual diagrams, a <a href="/evidence/timeline/">timeline</a>, and then plotted onto <a href="/evidence/maps/">maps</a> of first century Galilee, Judea, Jerusalem and the wider Roman world.</p><p>The plan is to slowly build out the context section with <a href="/contextual-essays/">essays</a> about various historical aspects to provide background and context for the core record of historical information.</p><p>History is about reconstructing a narrative of the past from available evidence. The <a href="/debate/">debate and discussion</a> section includes a historiography of how the historical Jesus has been studied, this section also provides responses to popular and academic challenges to the historical Jesus. Additionally, lists of all of Jesus’ parables, key Old Testament prophecies, Jesus’ sermons and sayings, etc. are in the <a href="/resources/">resources</a> section. And you can find out more about the project in the <a href="/about.html">about section</a>.</p><div class="ai-key" id="ai-declaration"></div></div></section>
+<!-- PAGE:END -->
         </main>
 
         <footer>
@@ -288,5 +223,6 @@
 
         <script type="module" src="/assets/js/main.js" defer></script>
         <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
+        <script type="module" src="/assets/js/site-page.js" defer></script>
     </body>
 </html>

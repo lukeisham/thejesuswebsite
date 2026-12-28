@@ -117,10 +117,10 @@
 }
 
 /* -------------------------------------------------------------------------
-   Donation Portal Notice
+   Boxed Notice (a quote block in the editor, such as the donation notice)
    ------------------------------------------------------------------------- */
 
-.donation-notice {
+.about-section blockquote {
     background: var(--bg-surface-alt);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -128,7 +128,7 @@
     text-align: center;
 }
 
-.donation-notice p {
+.about-section blockquote p {
     margin: 0;
 }
 

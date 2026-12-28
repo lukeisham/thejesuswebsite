@@ -71,7 +71,7 @@ function problem(field, path, reason, errorDef = ERRORS.INVALID_RICH_TEXT_DOCUME
 }
 
 /**
- * The link rule: http, https or a relative reference, matching the public
+ * The link rule: http, https, mailto or a relative reference, matching the public
  * safeHref() check, with whitespace and control characters refused outright
  * because a browser strips some of them inside a scheme. A bare host
  * (`example.com/x`) is refused, as safeHref() refuses it.
@@ -84,6 +84,7 @@ function isSafeLinkHref(value) {
   const trimmed = value.trim();
   if (!trimmed || trimmed !== value || trimmed.length > MAX_URL_CHARS) return false;
   if (/[\s\u0000-\u001f\u007f]/.test(trimmed)) return false;
+  if (/^mailto:[^/?#]+@[^/?#]+$/i.test(trimmed)) return true;
   if (/^(?![/#?]|\.{1,2}\/)[^/?#]*\./.test(trimmed)) return false;
   try {
     const { protocol } = new URL(trimmed, "https://relative.invalid");
@@ -214,7 +215,7 @@ class Validator {
         const extra = unknownKeys(mark, ["type", "href"]);
         if (extra.length) return this.fail(`${markPath}.${extra[0]}`, "unknown attribute");
         if (!isSafeLinkHref(mark.href)) {
-          return this.fail(`${markPath}.href`, "link href must be http, https or relative");
+          return this.fail(`${markPath}.href`, "link href must be http, https, mailto or relative");
         }
         out.push({ type: "link", href: mark.href });
       } else if (mark.type === "ai") {

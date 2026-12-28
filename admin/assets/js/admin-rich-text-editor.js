@@ -124,6 +124,7 @@ function isSafeHref(value) {
   if (typeof value !== "string") return false;
   var trimmed = value.trim();
   if (!trimmed) return false;
+  if (/^mailto:[^/?#]+@[^/?#]+$/i.test(trimmed)) return true;
   if (/^(?![/#?]|\.{1,2}\/)[^/?#]*\./.test(trimmed)) return false;
   try {
     var protocol = new URL(trimmed, "https://relative.invalid").protocol;

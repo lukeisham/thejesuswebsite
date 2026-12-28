@@ -29,7 +29,6 @@ Tells visitors who is behind the site and how it was made, and lets them browse 
 | `html`, `raw`, `showToast`, `delegate`, `safeHref`, `safeJoin` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |
 | `renderCreatedEditedLine` | `export` | Public text helpers |
-| `renderAiLine` | `export` | AI highlight |
 | `esvPassageUrl`, `BOOK_FORMS` | `export` | Public text helpers |
 | `formatMlaCitation` | `export` | Public text helpers |
 | `registryHref` | `export` | Public text helpers |

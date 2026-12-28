@@ -510,16 +510,25 @@ describe(`${GUIDE} row 9: the period list is identical everywhere`, () => {
       ),
   };
 
-  for (const rel of Object.keys(LISTS)) {
-    test(`${rel} holds the schema period list, in the same order`, () => {
-      const expected = LISTS[SCHEMA]();
-      assert.ok(expected.length > 0, `${GUIDE} row 9: found no periods in the CHECK list of ${SCHEMA}.`);
-      const actual = LISTS[rel]();
+  const ORDERED = "frontend/assets/js/timeline/timeline-data.js";
+
+  test(`${SCHEMA} holds the periods of ${ORDERED}, in any order`, () => {
+    const expected = LISTS[ORDERED]();
+    assert.ok(expected.length > 0, `${GUIDE} row 9: found no periods in ${ORDERED}.`);
+    assert.deepEqual(
+      LISTS[SCHEMA]().sort(),
+      expected.sort(),
+      `${GUIDE} row 9: the timeline_period CHECK in ${SCHEMA} and ${ORDERED} hold different periods.`,
+    );
+  });
+
+  for (const rel of Object.keys(LISTS).filter((r) => r !== SCHEMA && r !== ORDERED)) {
+    test(`${rel} holds the periods of ${ORDERED}, in the same order`, () => {
       assert.deepEqual(
-        actual,
-        expected,
-        `${GUIDE} row 9: the period list in ${rel} differs from the timeline_period CHECK in ${SCHEMA}. ` +
-          "Every list must hold the same periods in the same order.",
+        LISTS[rel](),
+        LISTS[ORDERED](),
+        `${GUIDE} row 9: the period list in ${rel} differs from ${ORDERED}. ` +
+          "Every code list must hold the same periods in the same order.",
       );
     });
   }

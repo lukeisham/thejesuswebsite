@@ -135,11 +135,12 @@ npm run sitemap
 echo "[deploy] Writing missing AVIF picture copies..."
 npm run avif-copies
 
-echo "[deploy] Generating static pages..."
-npm run pages
-
+# Before the pages, which move the About date forward to its last admin save.
 echo "[deploy] Stamping about.html dates from git history..."
 cd "$API_DIR" && npm run stamp-about-dates
+
+echo "[deploy] Generating static pages..."
+npm run pages
 
 echo "[deploy] Embedding initial data for list/visual pages..."
 npm run embed-data
