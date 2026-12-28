@@ -32,3 +32,11 @@ test("the Teaching lanes are parables, sermons, discourses and aphorisms", async
   const { laneNames } = await import("../arbor-subheadings.js");
   assert.deepEqual(laneNames("sermon-nazareth-synagogue"), ["Parables", "Sermons", "Discourses", "Aphorisms"]);
 });
+
+test("the Miracles lanes run from healings to the ascension and Pentecost", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  const names = laneNames("jesuss-own-resurrection");
+  assert.equal(names.length, 5);
+  assert.equal(names[0], "Healings");
+  assert.equal(names[4], "Ascension and Pentecost");
+});

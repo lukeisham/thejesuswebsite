@@ -48,6 +48,10 @@ const BRANCH_SUBHEADINGS = new Map([
     ],
   ],
   ["sermon-nazareth-synagogue", ["Parables", "Sermons", "Discourses", "Aphorisms"]],
+  [
+    "jesuss-own-resurrection",
+    ["Healings", "Exorcisms", "Raising the dead", "Power over nature", "Ascension and Pentecost"],
+  ],
 ]);
 
 /**
