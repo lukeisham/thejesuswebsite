@@ -55,12 +55,12 @@
       { value: "GalileeTransfiguration", label: "Galilee — Transfiguration" },
     ],
     JudeanMinistry: [
-      { value: "JudeanOutsideJudea", label: "Judea — Outside Judea" },
-      { value: "JudeanMissionSeventy", label: "Judea — Mission of Seventy" },
       {
         value: "JudeanTeachingTemple",
         label: "Judea — Teaching at the Temple",
       },
+      { value: "JudeanMissionSeventy", label: "Judea — Mission of Seventy" },
+      { value: "JudeanOutsideJudea", label: "Judea — Outside Judea" },
       { value: "JudeanRaisingLazarus", label: "Judea — Raising Lazarus" },
       { value: "JudeanFinalJourney", label: "Judea — Final Journey" },
     ],

@@ -23,9 +23,9 @@ const PERIODS_BY_ERA = {
   Life: ["LifeTradie", "LifeBaptism", "LifeTemptation"],
   GalileeMinistry: ["GalileeCallingTwelve", "GalileeSermonMount", "GalileeMiraclesSea", "GalileeTransfiguration"],
   JudeanMinistry: [
-    "JudeanOutsideJudea",
-    "JudeanMissionSeventy",
     "JudeanTeachingTemple",
+    "JudeanMissionSeventy",
+    "JudeanOutsideJudea",
     "JudeanRaisingLazarus",
     "JudeanFinalJourney",
   ],
