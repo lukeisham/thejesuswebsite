@@ -86,6 +86,7 @@ app.use("/id-index", publicReadLimit, require("./routes/id-index"));
 app.use("/esv", publicReadLimit, require("./routes/esv"));
 app.use("/site-settings", publicReadLimit, require("./routes/site-settings"));
 app.use("/site-pages", require("./routes/site-pages"));
+app.use("/collection-pages", require("./routes/collection-pages"));
 app.use("/page-cards", require("./routes/page-cards"));
 
 // --- Admin operations (already carry their own limiters or auth gates) ---

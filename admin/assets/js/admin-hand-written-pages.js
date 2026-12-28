@@ -8,8 +8,8 @@
  */
 
 // `editor` is the admin page, seen from admin/collections/, that changes what the
-// collection shows. null: the content is in the page itself.
-const HAND_WRITTEN_PAGES = [
+// collection shows. null: its words are all on page.html, so there is no second editor.
+export const HAND_WRITTEN_PAGES = [
   {
     file: 'old-testament-prophecies.html',
     title: 'Old Testament prophecies fulfilled by Jesus',
@@ -42,7 +42,13 @@ function pageRow({ file, title, editor }) {
   name.textContent = title;
   row.insertCell().append(name);
 
-  row.insertCell().append(editor ? link('Edit content', editor) : 'In the page code');
+  const actions = document.createElement('div');
+  actions.className = 'admin-row-actions';
+  // page.html keys its text on the file name without the extension.
+  actions.append(link('Edit page text', `page.html?page=${file.replace('.html', '')}`));
+  // The records in the list are edited where they live, so there is one copy.
+  if (editor) actions.append(link('Edit records', editor));
+  row.insertCell().append(actions);
   row.insertCell().append(link('View page', `/collections/${file}`));
   return row;
 }
@@ -62,7 +68,7 @@ export function handWrittenSection() {
   const table = document.createElement('table');
   table.className = 'admin-table';
   const headRow = table.createTHead().insertRow();
-  for (const label of ['Title', 'Content', 'Page']) {
+  for (const label of ['Title', 'Edit', 'Page']) {
     const cell = document.createElement('th');
     cell.textContent = label;
     headRow.append(cell);

@@ -9,6 +9,7 @@ const path = require("path");
 const sitePageModel = require("../models/site-page.model");
 const { safeReadFile, safeWriteFile } = require("../lib/io-guard");
 const { escapeHTML } = require("../lib/escape-html");
+const { replaceBetween } = require("../lib/page-markers");
 const { existingAvifPath } = require("../lib/image-display-copy");
 const edgePurge = require("./edge-purge");
 
@@ -145,13 +146,6 @@ function aboutParts(blocks, row) {
   return { body: parts.join("\n"), preload: "" };
 }
 
-function between(page, name, content) {
-  const marked = new RegExp(`(<!-- ${name}:START[^>]*-->)[\\s\\S]*?(<!-- ${name}:END -->)`);
-  if (!marked.test(page)) throw new Error(`no ${name} markers`);
-  // A function, because a string replacement reads `$&` in the text as a pattern.
-  return page.replace(marked, (all, start, end) => `${start}\n${content}\n${end}`);
-}
-
 // scripts/stamp-about-dates.js writes this file from git, earlier in the deploy.
 // A checkout that has not run it has no date line to correct.
 function stampEdited(updatedAt) {
@@ -176,8 +170,8 @@ function writeSitePage(key) {
     if (!read.ok) return { ok: false, error: `${file}: ${read.code}` };
     const { blocks } = JSON.parse(row.page_content);
     const { body, preload } = (key === "home" ? homeParts : aboutParts)(blocks, row);
-    let page = between(read.data, "PAGE", body);
-    if (key === "home") page = between(page, "HERO-PRELOAD", preload);
+    let page = replaceBetween(read.data, "PAGE", body);
+    if (key === "home") page = replaceBetween(page, "HERO-PRELOAD", preload);
     if (key === "about" && row.updated_at) stampEdited(row.updated_at);
     if (page === read.data) return { ok: true };
     const written = safeWriteFile(file, page);

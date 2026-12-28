@@ -33,6 +33,7 @@
   "dependencies": {
     "better-sqlite3": "^12.11.1",
     "express": "^4.22.3",
+    "pptxgenjs": "4.0.0",
     "sharp": "^0.35.5"
   }
 }

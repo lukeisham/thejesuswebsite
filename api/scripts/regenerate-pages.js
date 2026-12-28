@@ -16,6 +16,8 @@ const { CONTENT_PAGES } = require("../config/content-pages");
 // Held as a module object so that a test can publish part way through a run.
 const pageGenerator = require("../services/page-generator");
 const { writeSitePage } = require("../services/site-page-writer");
+const { writeCollectionPage } = require("../services/collection-page-writer");
+const { PAGE_KEYS: COLLECTION_PAGE_KEYS } = require("../models/collection-page.model");
 const { CARD_PAGES, writeCardPage } = require("../services/page-card-writer");
 
 /**
@@ -140,7 +142,7 @@ function regenerateType(type) {
   return { generated, removed, errors };
 }
 
-function main() {
+async function main() {
   let generated = 0;
   let removed = 0;
   const errors = [];
@@ -164,6 +166,12 @@ function main() {
     const result = writeCardPage(key);
     if (result.ok) generated++;
     else console.warn(`[pages] WARN ${key} cards keep their committed text: ${result.error}`);
+  }
+
+  for (const key of COLLECTION_PAGE_KEYS) {
+    const result = await writeCollectionPage(key);
+    if (result.ok) generated++;
+    else console.warn(`[pages] WARN ${key} collection page keeps its committed text: ${result.error}`);
   }
 
   console.log(`[pages] Generated: ${generated}`);

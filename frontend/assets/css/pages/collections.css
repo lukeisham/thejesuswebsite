@@ -18,13 +18,24 @@
   margin-bottom: var(--space-sm);
 }
 
-.collections-header__tests {
+/* The text above the list comes from the admin editor, which sets no classes. */
+.collections-header :is(ol, ul) {
   margin-block: var(--space-md);
   padding-inline-start: var(--space-lg);
 }
 
-.collections-header__tests li {
+.collections-header li {
   margin-bottom: var(--space-xs);
+}
+
+.collections-after {
+  max-width: var(--measure-reading-wide);
+  margin-block: var(--space-xl);
+  color: var(--text-secondary);
+
+  & :is(ol, ul) {
+    padding-inline-start: var(--space-lg);
+  }
 }
 
 /* -------------------------------------------------------------------------
