@@ -6,18 +6,18 @@ Admin editor reference grid: 20 columns (A–T) × 20 rows (1–20), each cell =
 This grid overlay is admin-only and does not appear on the public site.
 `SVG x,y` is the anchor point of the label text in the map art.
 
-SVG viewBox: 1600 × 2000
+SVG viewBox: 2000 × 2000
 
 ## 1. Labeled features
 
 | Feature | Type | SVG x,y (px) | Image position (%) | Grid cell |
 |---|---|---|---|---|
-| MEDITERRANEAN SEA | sea-label | 232.4, 1012.4 | 14.5%, 50.6% | C11 |
-| DEAD SEA | sea-label | 1288.8, 1224 | 80.5%, 61.2% | Q13 |
-| JUDEA | region-label | 800, 1018 | 50.0%, 50.9% | K11 |
-| SAMARIA | region-label | 869.4, 282 | 54.3%, 14.1% | K3 |
-| IDUMEA | region-label | 780.4, 1458 | 48.8%, 72.9% | J15 |
-| Jordan River | river-label | 1312, 458 | 82.0%, 22.9% | Q5 |
+| MEDITERRANEAN SEA | sea-label | 232.4, 1012.4 | 11.6%, 50.6% | C11 |
+| DEAD SEA | sea-label | 1288.8, 1224 | 64.4%, 61.2% | M13 |
+| JUDEA | region-label | 800, 1018 | 40.0%, 50.9% | I11 |
+| SAMARIA | region-label | 869.4, 282 | 43.5%, 14.1% | I3 |
+| IDUMEA | region-label | 780.4, 1458 | 39.0%, 72.9% | H15 |
+| Jordan River | river-label | 1312, 458 | 65.6%, 22.9% | N5 |
 
 ## 2. Heights
 
@@ -34,3 +34,14 @@ SVG viewBox: 1600 × 2000
 | Mt. Nebo | 696 | 31.76625, 35.72903 |
 | Hebron hills (Halhul) | 1,018 | 31.57847, 35.10514 |
 | Baal-hazor | 1,016 | 31.98014, 35.27875 |
+
+## 3. East of the Jordan
+
+| Feature | Drawn as | Source |
+|---|---|---|
+| Gerasa, Philadelphia | City | Pleiades 678158, 697728 (OpenBible.info for Gerasa) |
+| Heshbon, Medeba, Gadora | Town | OpenBible.info (Heshbon, Medeba); Pleiades 697665 (Gadora, the Gadara of Perea) |
+| Dibon | Village | OpenBible.info; Pleiades 697654 |
+| Roads from Heshbon, Philadelphia, Gerasa and Pella; the King's Highway south from Heshbon | Road | AWMC roads layer, after the Barrington Atlas |
+| Perea's eastern border, with the Decapolis and Nabataea | District boundary (approx.) | Josephus, War 3.46-47 |
+| PEREA, DECAPOLIS (twice), NABATAEA | Region label | Placed inside each region |

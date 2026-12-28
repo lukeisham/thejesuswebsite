@@ -24,7 +24,7 @@
 const MAP_BBOXES = {
   "roman-empire": { lon_min: -10, lat_min: 25, lon_max: 45, lat_max: 52 },
   levant: { lon_min: 32, lat_min: 29, lon_max: 38, lat_max: 37 },
-  judea: { lon_min: 34.2, lat_min: 30.9, lon_max: 35.8, lat_max: 32.6 },
+  judea: { lon_min: 34.2, lat_min: 30.9, lon_max: 36.2, lat_max: 32.6 },
   galilee: { lon_min: 34.9, lat_min: 32.2, lon_max: 36.0, lat_max: 33.5 },
   jerusalem: {
     lon_min: 35.216,
@@ -49,7 +49,7 @@ const MAP_BBOXES = {
 const MAP_VIEWBOXES = {
   "roman-empire": { width: 1116, height: 700 },
   levant: { width: 629, height: 1000 },
-  judea: { width: 1600, height: 2000 },
+  judea: { width: 2000, height: 2000 },
   galilee: { width: 1422, height: 2000 },
   jerusalem: { width: 2000, height: 2000 },
 };
