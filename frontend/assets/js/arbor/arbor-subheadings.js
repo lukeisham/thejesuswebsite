@@ -52,6 +52,19 @@ const BRANCH_SUBHEADINGS = new Map([
     "jesuss-own-resurrection",
     ["Healings", "Exorcisms", "Raising the dead", "Power over nature", "Ascension and Pentecost"],
   ],
+  [
+    "jerusalem",
+    [
+      "Lands and regions",
+      "Towns of Judea",
+      "Towns of Galilee",
+      "Towns beyond Judea and Galilee",
+      "Faraway places",
+      "Waters, hills and wilderness",
+      "Sites in Jerusalem",
+      "Houses and other spots",
+    ],
+  ],
 ]);
 
 /**

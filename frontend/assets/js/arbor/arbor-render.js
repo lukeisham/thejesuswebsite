@@ -42,6 +42,7 @@ const BRANCH_HEADINGS = new Map([
   ["the-pre-incarnation", "Events"],
   ["sermon-nazareth-synagogue", "Teaching"],
   ["jesuss-own-resurrection", "Miracles"],
+  ["jerusalem", "Places"],
 ]);
 
 // ─── Cached references (SR-3) ─────────────────────────────────────────────────

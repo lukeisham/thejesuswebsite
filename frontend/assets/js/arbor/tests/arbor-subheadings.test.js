@@ -40,3 +40,11 @@ test("the Miracles lanes run from healings to the ascension and Pentecost", asyn
   assert.equal(names[0], "Healings");
   assert.equal(names[4], "Ascension and Pentecost");
 });
+
+test("the Places lanes run from lands and regions to houses and other spots", async () => {
+  const { laneNames } = await import("../arbor-subheadings.js");
+  const names = laneNames("jerusalem");
+  assert.equal(names.length, 8);
+  assert.equal(names[0], "Lands and regions");
+  assert.equal(names[7], "Houses and other spots");
+});
