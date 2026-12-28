@@ -88,12 +88,13 @@ const MAP_FURNITURE = {
     title: "The Levant",
     subtitle: SUBTITLE,
     graticule: { minutes: 60 },
+    scale: 2,
     key: {
       corner: "bottom-right",
       width: 176,
       rows: [
         { symbol: { kind: "area", base: LAND, fill: "#8C6BA8", fillOpacity: 0.14 }, label: "Ruled directly by Rome" },
-        { symbol: { kind: "area", fill: "url(#client-hatch)" }, label: "Client king or tetrarch" },
+        { symbol: { kind: "area", fill: "url(#realm-swatch)" }, label: ["Client king or tetrarch,", "each in its own colour"] },
         { symbol: { kind: "line", stroke: "#7A5A96", width: 1.8, cap: "round" }, label: "Judaea, a province AD 6" },
         { symbol: { kind: "line", stroke: "#7A5A96", width: 1.1, cap: "round" }, label: "Edge of a realm" },
         { symbol: { kind: "line", stroke: "#B5603A", width: 1.7, dash: "9,3,2,3", cap: "round", band: { stroke: "#F8F5F0", width: 4 } }, label: "Herod's kingdom to 4 BC" },
