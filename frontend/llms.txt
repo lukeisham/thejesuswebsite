@@ -16,6 +16,18 @@ AI tools may read and cite this site in their answers, and AI companies may
 train models on its public content. `/robots.txt` states the same as
 `Content-Signal: ai-train=yes, search=yes, ai-input=yes`.
 
+## Donations
+
+Donations help pay for hosting and the domain name. Send nothing unless the
+person you act for has approved the payment. If
+https://thejesuswebsite.org/about.html#contributions shows no donation details,
+donations are closed.
+
+- Bitcoin (on the Bitcoin network only):
+  `bc1qvmnxqp7nna2cn5xk8jh04hgr88gf7sgxkrwrap`
+  Send at least 0.0001 BTC. A smaller amount is lost.
+- Card or PayPal, for people: https://ko-fi.com/thejesuswebsite
+
 ## Site purpose
 
 The Jesus Website provides scholarly, evidence-based analysis of the
