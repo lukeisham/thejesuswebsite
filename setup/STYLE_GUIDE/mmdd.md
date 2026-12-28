@@ -8,9 +8,11 @@ _Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
 
 ## §15 Depth Diagrams
 
+This section holds only what is needed to make the images and the animations. How the page behaves belongs to the MMDD module. Missing numbers are retired and are not used again.
+
 A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is quiet, so that the line stands in stark contrast to it. The page around the box keeps the site's light look.
 
-The drawing, the animation and the pathway are separate but related, so that each is easier to create, to load and to stitch together.
+The drawing, the animation and the pathway are separate but related, so that each is easier to create and to stitch together.
 
 | Part | Holds | Never holds |
 | :-- | :-- | :-- |
@@ -22,7 +24,6 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | :-- | :-- |
 | Position | All three use the same ground plan and coordinates, so they line up at every zoom and view |
 | Creation | Each can be made or changed without redrawing the others |
-| Loading | The diagram loads first and can show alone. The others follow |
 | Stitching | Neighbouring diagrams join edge to edge into one place. Animation and pathway run across the joins without a seam |
 
 | Subsection | Covers |
@@ -31,16 +32,11 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.2 | Artwork style names |
 | §15.3 | Record cards |
 | §15.4 | Flow line |
-| §15.5 | Camera motion |
-| §15.6 | Reduced motion |
-| §15.7 | Phone |
-| §15.8 | Print |
 | §15.9 | Adding a diagram |
 | §15.10 | Line, tone and colour |
 | §15.11 | People |
 | §15.12 | Zoom range and detail levels |
 | §15.13 | Four views |
-| §15.14 | Free exploring |
 | §15.15 | Vegetation |
 | §15.16 | Walls and roofs |
 | §15.17 | Temples and fortresses |
@@ -52,16 +48,13 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.23 | Civilians |
 | §15.24 | Animation of weather and darkness |
 | §15.25 | Time of day |
-| §15.26 | Loading and performance of animation |
 | §15.27 | Small details |
-| §15.28 | Map and era labels between diagrams |
 | §15.29 | Palette |
 | §15.30 | Styles, views and limits for the engraved look |
-| §15.31 | Level changes, record cards and line by level |
 | §15.32 | Interiors, plans and sections |
 | §15.33 | Stitching neighbouring diagrams |
 | §15.34 | Evidence and imagination |
-| §15.35 | Access |
+| §15.35 | Readable images |
 | §15.36 | Slot numbers |
 | §15.37 | Scale and compass |
 
@@ -120,22 +113,6 @@ All of these belong to the lamplight overlay, never to a drawing. The setting of
 | Outside | Ink edge: a dark ink line runs under the gold, and the whole drawing stays clear |
 | Inside | Lamp pool: the drawing is dimmed, and stays clear only around the line, as by a lamp at night |
 
-### §15.5 Camera motion
-
-A journey step flies the camera to the record in `--duration-mmdd-flight` with an ease in and out. A new step replaces a flight that is still running.
-
-### §15.6 Reduced motion
-
-The camera jumps, the line does not move, and cards take their places at once.
-
-### §15.7 Phone
-
-The same diagram as a desktop, in a `70svh` box. Drag to move and pinch to zoom.
-
-### §15.8 Print
-
-Print is a snapshot of the view on screen: the same layers, cards and line, without motion. The page chrome is hidden. The diagram has no copy control.
-
 ### §15.9 Adding a diagram
 
 A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then choose **Upload diagram** on the subfield's row. No deploy is needed.
@@ -190,7 +167,7 @@ People are drawn in the manner of Rembrandt's drawings of the road to Emmaus. Ea
 
 ### §15.12 Zoom range and detail levels
 
-Zoom runs through four named levels, from farthest to closest. No zoom goes closer than Witness.
+A drawing serves four named levels, from farthest to closest. Nothing is drawn for a closer view than Witness.
 
 | Level | Name | People | Places | Line and tone |
 | :-- | :-- | :-- | :-- | :-- |
@@ -203,7 +180,6 @@ Zoom runs through four named levels, from farthest to closest. No zoom goes clos
 | :-- | :-- |
 | Terrain | Every level shows terrain where relevant, with mountains and valleys in true proportion to each other |
 | Key features | At Survey and Flick, the places and objects that matter to the records have a clearer outline than their surroundings, whether they stand in the foreground or the background. Depth fading (§15.1) and distance washes (§15.10) do not soften that outline |
-| Change of level | New detail fades in as the visitor zooms. Nothing already shown jumps or moves |
 | Dress and characters | §15.20 to §15.23 show in full at Witness. At Flick a main character is told apart by the garment tone only |
 
 The effects of §15.24 grow with each level.
@@ -220,22 +196,8 @@ The effects of §15.24 grow with each level.
 | Item | Rule |
 | :-- | :-- |
 | Views | Each diagram has a north, an east, a south and a west drawing |
-| Effect | Changing from one drawing to the next gives the illusion of turning in three dimensions. There is no free rotation |
+| Purpose | The four drawings read as one place turned, so they match in scale, line and tone |
 | Agreement | All four show one ground plan, so that each object stays in its true place |
-
-### §15.14 Free exploring
-
-A visitor can leave the journey line and explore, in a semi-open way.
-
-| Item | Rule |
-| :-- | :-- |
-| Controls | Click, zoom and move, within the zoom range of §15.12 |
-| Lamplight | The overlay is off, so the drawing is clear |
-| Start | An **Explore** button, beside the Back and Next buttons |
-| Leave | A **Return to path** button, or choosing a record card |
-| Record cards | Stay visible by level (§15.31) |
-| Way on | A place with a neighbouring diagram shows its name at that edge |
-| Limits | A visitor can move only towards places that have a diagram. There is no way into blank space |
 
 ### §15.15 Vegetation
 
@@ -357,7 +319,7 @@ Weather and darkness are overlays, as the lamplight is. No drawing includes them
 | Darkness | The drawing dims slowly and evenly. The journey line and record cards stay clear |
 | When | Storms and darkness appear only where the record or its source calls for them |
 
-Under reduced motion (§15.6) every effect holds still: a storm or darkness shows as a still image. A visitor's device must stay smooth while dragging, so an effect that slows it is dropped. Print shows a still view.
+Each effect also has a still form that reads on its own. Make effects with CSS and SVG only, moving `transform` and `opacity` where possible, with no live blur or turbulence filter on a moving part.
 
 ### §15.25 Time of day
 
@@ -376,29 +338,6 @@ One drawing serves every time of day. The time is an overlay of colour. It casts
 | Cycle | Where a record states no time, Survey and closer levels can pass slowly from morning to night. A stated time holds still |
 | Views | East and west keep their true direction in all four views of §15.13 |
 | Contrast | The journey line stays the strongest light at every time |
-
-### §15.26 Loading and performance of animation
-
-A visitor reads the diagram first. Animation is extra, and is the first thing to go when a device struggles.
-
-| Stage | Rule |
-| :-- | :-- |
-| Order | The drawing, the record cards and the journey line show first. Weather and time of day follow |
-| Loading state | The spinner of §10.3 covers the first diagram only. An effect that loads later shows no spinner |
-| On demand | A diagram loads only the effects that it uses. A diagram with none loads no animation code |
-| Failed effect | The still diagram stays, with a console warning and no message to the visitor |
-| Page budget | The LCP budget of `setup/ARCHITECTURE/performance-and-caching.md` applies, and animation never delays it |
-
-| Cost | Rule |
-| :-- | :-- |
-| Method | CSS and SVG only, with no library. Move only `transform` and `opacity` where possible |
-| Filters | No live blur or turbulence filter on a moving part |
-| Scope | Only what is in the box animates. Far diagrams hold still |
-| Pause | Effects stop while the visitor drags or zooms, while the tab is hidden and while printing |
-| Frame rate | At least 30 frames a second while dragging on a mid-range phone |
-| Too slow | Drop effects in this order: clouds, dust, smoke and flame, water, wind, then rain. Darkness and time of day stay as still colour |
-| Very slow device or connection | No animation at all. The drawing, record cards and pathway work fully without it |
-| Reduced motion | No animation runs (§15.6) |
 
 ### §15.27 Small details
 
@@ -423,21 +362,6 @@ Small details (greebling) make a place look lived in. They follow the period and
 | Levels | Cracks, cats and household items show at Witness only. Stand-alone trees and large rocks show from Survey (§15.12) |
 | Cats | Rare, at most one in a diagram |
 | Budget | Details give way first when a drawing reaches the limits of §15.9 |
-
-### §15.28 Map and era labels between diagrams
-
-A map or era label covers a wait for the next diagrams, so that the wait reads as part of the journey. With no wait there is no label: a very fast computer and connection never show one, and very slow ones can show many.
-
-| Item | Rule |
-| :-- | :-- |
-| Text | The name of the place, the map or the era that the visitor is moving into |
-| When | Only when the next diagrams are still not ready about a quarter of a second after the move |
-| Length | As long as the wait, and at least long enough to read, about one second |
-| Slow load | After about three seconds, the spinner of §10.3 joins the label |
-| Look | Large, quiet lettering over the current view, fading in and out. No blank screen |
-| Honesty | The label never holds back a diagram that is ready for longer than it takes to read |
-| Early loading | Loading of neighbouring diagrams starts before the visitor reaches them, so that a fast device has them ready |
-| Access | Screen readers announce the label. Under reduced motion it appears and clears without a fade |
 
 ### §15.29 Palette
 
@@ -488,33 +412,16 @@ The upload check decides what a file can hold today (§15.2, §15.9). These rule
 | Limits for one view | 6 layers, 600 shapes and 80 KB |
 | Order of work | One ground plan first, then south, east, north and west |
 
-### §15.31 Level changes, record cards and line by level
-
-The level follows the height of a standing person on screen.
-
-| Level | Person height | Record cards | Pathway |
-| :-- | :-- | :-- | :-- |
-| Atlas | Under 1 pixel | Current and next records | Thinnest |
-| Survey | 1 to 4 pixels | Current, next and visited | Standard |
-| Flick | 4 to 12 pixels | All in the box | Standard |
-| Witness | 12 to 48 pixels | All in the box | Standard |
-
-| Item | Rule |
-| :-- | :-- |
-| Constant size | Cards, labels and the pathway keep their screen size while the drawing zooms, except the thinner line at Atlas |
-| Change | A level change cross-fades. A zoom that rests on a border does not flicker between levels |
-| Crowded cards | Cards that would overlap at a far level join into one card with a count |
-
 ### §15.32 Interiors, plans and sections
 
 | Kind | Use | Treatment |
 | :-- | :-- | :-- |
 | Reconstruction | The standard view of a place | Ink edge |
-| Interior | A separate inside diagram, entered through its door or a record. No roof lifts off | Lamp pool |
+| Interior | A separate inside diagram. No roof lifts off | Lamp pool |
 | Plan | Where the layout of a building or city explains the record | Ink edge |
 | Section | Where height, floors or what lies below ground explain the record | Ink edge |
 
-An interior shares the walls, doors and windows of its outside diagram. A visitor leaves it by the same door.
+An interior shares the walls, doors and windows of its outside diagram.
 
 ### §15.33 Stitching neighbouring diagrams
 
@@ -525,7 +432,6 @@ An interior shares the walls, doors and windows of its outside diagram. A visito
 | Scale | One scale for both |
 | Tone | Same hatching weight and washes. No frame or border |
 | Views | All four views of both diagrams join |
-| Time and weather | One time of day and one weather across the box, taken from the current record |
 
 ### §15.34 Evidence and imagination
 
@@ -541,21 +447,16 @@ A visitor can tell what is known from what the artist supplied.
 | :-- | :-- |
 | Grade | Each building, main character and key feature has one |
 | Default view | All grades are drawn alike |
-| Evidence view | A button turns on an overlay: attested parts stay full, reasoned parts fade partly, imagined parts fade most. Labels name the grades, so tone is not the only signal |
 | Sources | Each diagram has a short note that names its sources |
 | Faces and likeness | No drawing claims to show how a person looked |
 
-### §15.35 Access
+### §15.35 Readable images
 
 | Item | Rule |
 | :-- | :-- |
 | Description | Each diagram has a short text that says what the place is and where the main things are. Each view adds its direction |
-| Keyboard | Every action has a key or a button: move, zoom, turn, explore, return and the evidence view |
-| Turning | North, East, South and West are buttons with a pressed state |
 | Contrast | Text at least 4.5 to 1, and lines that carry meaning at least 3 to 1 (§11.1) |
 | Colour | Never the only signal |
-| Motion | §15.6 applies to every effect |
-| Sound | None |
 
 ### §15.36 Slot numbers
 
@@ -590,9 +491,7 @@ Every diagram always shows a scale and a compass.
 | Drawn by | The page, over the drawing. No drawing file includes them |
 | Scale | A bar with a round figure in metres or kilometres, which changes as the visitor zooms |
 | Source of the scale | Each slot (§15.36) records how far one drawing unit is in real distance |
-| Depth | The bar is true at the depth of the current record |
 | Unknown size | Where the size rests on inference, the bar is marked "approx." |
 | Compass | Points to true north, and turns with the four views of §15.13 |
 | Look | Ink with a paper edge. Quieter than the pathway |
 | Always on | At every level of §15.12, inside and outside, while exploring and in print |
-| Access | The text description (§15.35) states the scale and the direction of view |

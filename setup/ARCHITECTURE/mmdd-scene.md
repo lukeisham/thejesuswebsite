@@ -32,3 +32,5 @@ Guide test: `api/tests/guide-mmdd-scene.test.js` covers rows 1 to 4 by text scan
 | 3 | The physics moves only an offset on screen. No scene module saves a point | MMDD | A record drifts from where the admin put it |
 | 4 | At most `MAX_DIAGRAMS` (5) diagrams are on the page | MMDD viewer | The page slows as diagrams are added |
 | 5 | Each pointer action has a key: a record and a choice are buttons, and `[` and `]` step back and forward | MMDD viewer, MMDD | A reader with a keyboard cannot travel |
+| 6 | A journey step flies the camera to the record with an ease in and out, and a new step replaces a running flight | MMDD viewer, MMDD | Two flights fight, and the view lands away from the record |
+| 7 | Under reduced motion the camera jumps, the line does not move, and cards take their places at once | MMDD viewer, MMDD | A reader who asked for less motion still gets it |

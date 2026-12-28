@@ -1,5 +1,5 @@
 /**
- * Print as a snapshot (style guide §15.8). Paper is narrower than most screens,
+ * Print as a snapshot (setup/ARCHITECTURE/mmdd-viewer.md row 3). Paper is narrower than most screens,
  * and a narrower box would draw a different view. So the box keeps its screen
  * size and is scaled whole, by --mmdd-print-scale in css/pages/mmdd.css.
  *

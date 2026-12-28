@@ -83,7 +83,7 @@
 }
 
 /* -------------------------------------------------------------------------
-   Print: a snapshot of the view (style guide §15.8). mmdd-print.js holds the
+   Print: a snapshot of the view (setup/ARCHITECTURE/mmdd-viewer.md row 3). mmdd-print.js holds the
    box at its screen size and sets --mmdd-print-scale, so the paper shows the
    same view, smaller.
    ------------------------------------------------------------------------- */
