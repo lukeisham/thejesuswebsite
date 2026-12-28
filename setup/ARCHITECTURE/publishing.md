@@ -61,7 +61,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `collections` | `table` | Collections |
 | `archaeological_sites` | `table` | Archaeological sites |
 | `witnesses`, `apologetics`, `world_events` | `table` | Document records |
-| `arbor_nodes`, `arbor_edges` | `table` | Arbor |
+| `getNodesAndEdges` | `export` | Arbor |
 | `getMapByKey` | `export` | Maps |
 | `site_settings` | `table` | Site settings |
 | `https://api.cloudflare.com` | `service` | Outside (the cache purge) |

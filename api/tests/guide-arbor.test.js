@@ -66,22 +66,24 @@ describe(`${GUIDE} row 2: relationship types match the schema`, () => {
   });
 });
 
-// ── Row 3: the first-paint snapshot has the live fields ──────────────────────
+// ── Row 3: the first-paint snapshot is the live data ────────────────────────
 
-describe(`${GUIDE} row 3: the arbor-data block has the live fields`, () => {
+describe(`${GUIDE} row 3: the arbor-data block comes from getNodesAndEdges`, () => {
   const SCRIPT = "api/scripts/embed-initial-data.js";
-  // Known break. The list only shrinks: a field that the script now selects fails here.
-  const KNOWN_MISSING = [];
+  const ROUTE = "api/routes/arbor.js";
 
-  test(`${SCRIPT} selects each field, apart from the known gaps`, () => {
+  test(`${SCRIPT} and ${ROUTE} both call getNodesAndEdges`, () => {
     const block = blankComments(read(SCRIPT)).match(/scriptId: "arbor-data"[\s\S]*?return \{ nodes, edges \}/);
     assert.ok(block, `${GUIDE} row 3: the arbor-data block was not found in ${SCRIPT}.`);
-    const selected = [...block[0].matchAll(/SELECT([\s\S]*?)FROM/g)].map((m) => m[1]).join(" ");
-    const missing = KNOWN_MISSING.filter((field) => !new RegExp(`\\b${field}\\b`).test(selected));
-    assert.deepEqual(
-      missing,
-      KNOWN_MISSING,
-      `${GUIDE} row 3: ${SCRIPT} now selects a listed field. Remove it from KNOWN_MISSING.`,
+    assert.match(
+      block[0],
+      /getNodesAndEdges\(\)/,
+      `${GUIDE} row 3: the arbor-data block in ${SCRIPT} does not call getNodesAndEdges(). The first paint would draw other cards than the live view.`,
+    );
+    assert.match(
+      blankComments(read(ROUTE)),
+      /router\.get\("\/",[\s\S]*?getNodesAndEdges\(\)/,
+      `${GUIDE} row 3: GET /arbor in ${ROUTE} does not call getNodesAndEdges().`,
     );
   });
 });
