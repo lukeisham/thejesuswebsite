@@ -13,11 +13,16 @@ function init() {
     console.warn("site-page: #ai-declaration is missing from the page");
     return;
   }
-  // Marks are read from the whole of <main>; the line goes where the holder is.
+  // About has a second place, above the date line. Its first place is hidden
+  // when the writer found no AI paragraph to put it under.
+  const foot = document.getElementById("ai-declaration-foot");
+  const places = [declaration.hidden ? null : declaration, foot].filter(Boolean);
+  // Marks are read from the whole of <main>; each line goes where its holder is.
   renderAiLine(document.getElementById("main-content"), {
     uses: declaration.dataset.aiUses ?? null,
     parts: declaration.dataset.aiParts ?? null,
-    before: declaration,
+    before: places[0] ?? declaration,
+    alsoBefore: places[1] ?? null,
   });
 }
 

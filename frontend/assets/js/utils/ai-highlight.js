@@ -94,9 +94,11 @@ function wash(element, key, on) {
  *   part of the page is marked with it.
  * @param {Node|null} [options.before] - The line goes above this node; at the
  *   end of root when absent.
+ * @param {Node|null} [options.alsoBefore] - A second place for the same line.
+ *   Both lines show one choice.
  * @returns {void}
  */
-export function renderAiLine(root, { uses, parts, partElements = {}, proofread = [], before = null }) {
+export function renderAiLine(root, { uses, parts, partElements = {}, proofread = [], before = null, alsoBefore = null }) {
   const host = before?.parentNode ?? root;
   host.querySelector(".ai-line")?.remove();
 
@@ -116,12 +118,8 @@ export function renderAiLine(root, { uses, parts, partElements = {}, proofread =
     return found.length || key !== "spelling" ? found : proofread.filter(Boolean);
   };
 
-  const line = document.createElement("div");
-  line.className = "ai-line";
-  const status = document.createElement("span");
-  status.className = "sr-only";
-  status.setAttribute("aria-live", "polite");
   const words = [];
+  const statuses = [];
   let active = null;
 
   const choose = (key) => {
@@ -133,29 +131,41 @@ export function renderAiLine(root, { uses, parts, partElements = {}, proofread =
       word.setAttribute("aria-pressed", String(type.key === active));
       wash(word, type.key, type.key === active);
     });
-    status.textContent = active ? `${shown.length} parts highlighted` : "";
+    statuses.forEach((status) => { status.textContent = active ? `${shown.length} parts highlighted` : ""; });
   };
 
-  for (const type of AI_TYPES) {
-    const word = document.createElement("span");
-    word.textContent = type.label;
-    const isUsed = used.includes(type.key);
-    word.className = isUsed ? "ai-line__word ai-line__word--used" : "ai-line__word";
-    word.title = `${isUsed ? "Used" : "Not used"}. ${type.definition}`;
-    if (isUsed) {
-      word.setAttribute("role", "button");
-      word.setAttribute("tabindex", "0");
-      word.setAttribute("aria-pressed", "false");
-      word.addEventListener("click", () => choose(type.key));
-      word.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        choose(type.key);
-      });
-      words.push({ type, word });
+  const drawLine = () => {
+    const line = document.createElement("div");
+    line.className = "ai-line";
+    const status = document.createElement("span");
+    status.className = "sr-only";
+    status.setAttribute("aria-live", "polite");
+    // One live region speaks, or a screen reader reads each change twice.
+    if (!statuses.length) statuses.push(status);
+    for (const type of AI_TYPES) {
+      const word = document.createElement("span");
+      word.textContent = type.label;
+      const isUsed = used.includes(type.key);
+      word.className = isUsed ? "ai-line__word ai-line__word--used" : "ai-line__word";
+      word.title = `${isUsed ? "Used" : "Not used"}. ${type.definition}`;
+      if (isUsed) {
+        word.setAttribute("role", "button");
+        word.setAttribute("tabindex", "0");
+        word.setAttribute("aria-pressed", "false");
+        word.addEventListener("click", () => choose(type.key));
+        word.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          choose(type.key);
+        });
+        words.push({ type, word });
+      }
+      line.append(word, " ");
     }
-    line.append(word, " ");
-  }
-  line.append(status);
-  host.insertBefore(line, before);
+    line.append(status);
+    return line;
+  };
+
+  host.insertBefore(drawLine(), before);
+  if (alsoBefore) alsoBefore.parentNode.insertBefore(drawLine(), alsoBefore);
 }
