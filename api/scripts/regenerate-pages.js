@@ -16,6 +16,7 @@ const { CONTENT_PAGES } = require("../config/content-pages");
 // Held as a module object so that a test can publish part way through a run.
 const pageGenerator = require("../services/page-generator");
 const { writeSitePage } = require("../services/site-page-writer");
+const { CARD_PAGES, writeCardPage } = require("../services/page-card-writer");
 
 /**
  * List git-tracked .html files in a directory (non-recursive basenames).
@@ -157,6 +158,12 @@ function main() {
     const result = writeSitePage(key);
     if (result.ok) generated++;
     else console.warn(`[pages] WARN ${key} page keeps its committed text: ${result.error}`);
+  }
+
+  for (const key of Object.keys(CARD_PAGES)) {
+    const result = writeCardPage(key);
+    if (result.ok) generated++;
+    else console.warn(`[pages] WARN ${key} cards keep their committed text: ${result.error}`);
   }
 
   console.log(`[pages] Generated: ${generated}`);

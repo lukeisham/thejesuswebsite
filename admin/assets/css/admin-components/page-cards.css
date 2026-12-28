@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Page Cards
+   The grid of public cards on admin/cards/index.html and its editing dialog.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Groups ───────────────────────────────────────────────────────────────── */
+
+.page-cards__group {
+    margin-bottom: var(--space-xl);
+}
+
+.page-cards__heading {
+    font-size: var(--admin-text-heading);
+    margin-bottom: var(--space-md);
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+
+.page-cards__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    font: inherit;
+    color: var(--admin-text-primary);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--admin-accent);
+    }
+}
+
+.page-cards__title {
+    font-weight: var(--admin-font-weight-semibold);
+}
+
+.page-cards__text {
+    color: var(--admin-text-secondary);
+}
+
+/* ── Dialog ───────────────────────────────────────────────────────────────── */
+
+.page-cards__dialog {
+    margin: auto;
+    border: 0;
+
+    &::backdrop {
+        background: var(--overlay-backdrop-modal);
+    }
+}

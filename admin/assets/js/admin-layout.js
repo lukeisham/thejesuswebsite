@@ -59,6 +59,7 @@ var NAV_ITEMS = [
     title: "Site",
     items: [
       { key: "pages", icon: "🏠", label: "Home & About", path: "pages/index.html" },
+      { key: "cards", icon: "🗂️", label: "Cards", path: "cards/index.html" },
       { key: "pictures", icon: "🖼️", label: "Pictures", path: "pictures/index.html" },
     ],
   },

@@ -17,7 +17,7 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `api/routes/essays.js` | `export` | API wiring |
 | `GET /essays` | `route` | Public data access |
 | `GET /essays/:slug` | `route` | Public data access, MCP server |
-| `GET /essays/admin/:id`, `PUT /essays/:id` | `route` | Admin editor parts |
+| `GET /essays/admin/:id`, `PUT /essays/:id` | `route` | Admin editor parts, Publishing |
 | `essayModel` | `export` | Publishing |
 | `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS` | `export` | Debate and historiography records |
 | `applyRichTextFields`, `validateBodyField`, `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics`, `serialiseDocument` | `export` | Debate and historiography records, Evidence records, News and blog records, Publishing, Resource records, Database |

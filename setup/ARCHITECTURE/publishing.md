@@ -8,6 +8,8 @@ Turns saved records and page text into public pages, so that visitors and search
 | :-- | :-- | :-- |
 | `type`, `id` in `req.params` | `route` | Signed-in admin |
 | `page_content`, `ai_uses`, `ai_parts` of the Home or About page | `route` | Signed-in admin |
+| `url`, `title`, `description` of a contents-page card | `route` | Signed-in admin |
+| A press on a card and its new wording | `user action` | Admin on the Cards page |
 | Each `POST`, `PUT` and `DELETE` of a record with a page | `route` | Express, through `api/server.js` |
 | `NODE_ENV`, `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | `snapshot` | Process environment |
 | The dates in `about-dates.json`, which a save of the About page moves forward | `snapshot` | Public page shell |
@@ -28,6 +30,8 @@ Turns saved records and page text into public pages, so that visitors and search
 | `frontend/sitemap.xml` | `snapshot` | Deploy and server |
 | `api/routes/site-pages.js` | `export` | API wiring |
 | `site_pages` | `table` | Database |
+| `api/routes/page-cards.js` | `export` | API wiring |
+| `page_cards` | `table` | Database |
 
 ## 3. Uses
 
@@ -59,6 +63,9 @@ Turns saved records and page text into public pages, so that visitors and search
 | `responses`, `historiography`, `challenges` | `table` | Debate and historiography records |
 | `blog_posts`, `news_articles` | `table` | News and blog records |
 | `collections` | `table` | Collections |
+| `GET /collections/admin`, `PUT /collections/:id` | `route` | Collections |
+| `GET /essays/admin`, `PUT /essays/:id` | `route` | Essay records |
+| `GET /responses/admin`, `PUT /responses/:id`, `GET /historiography/admin`, `PUT /historiography/:id` | `route` | Debate and historiography records |
 | `archaeological_sites` | `table` | Archaeological sites |
 | `witnesses`, `apologetics`, `world_events` | `table` | Document records |
 | `getNodesAndEdges` | `export` | Arbor |
@@ -92,3 +99,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14
 | 18 | A deploy runs `api/scripts/regenerate-pages.js` while the API serves. Its cleanup reads the published slugs after it lists the page files, and the API saves a record before `api/services/page-sync.js` writes its page. A record unpublished after the run lists the slugs is not an error, and the cleanup removes its page | Deploy and server | A record published during a deploy loses its page |
 | 19 | At start-up in production, `api/server.js` calls `writeMissingPages()` in `api/services/page-sync.js`, which writes the page of each published record that has none. On `SIGINT` or `SIGTERM` the API finishes the requests in hand before it exits. Why: a deploy restarts the API, and a kill between a record's write and its page write left the record with a 404 page. `api/tests/page-sync.test.js` | API wiring, Deploy and server | A record published during a deploy has no page until someone publishes it again |
 | 20 | A save in `admin/pages/` and each deploy write the `site_pages` text into `frontend/index.html` and `frontend/about.html`, only between their `PAGE` and `HERO-PRELOAD` markers. A save goes live at once. The committed text of both files shows until the first write | Public page shell, Deploy and server | An edit is lost at the next deploy, or a save overwrites the menu and head |
+| 21 | A save in `admin/cards/` and each deploy write the `page_cards` rows into `frontend/resources/index.html`, `frontend/debate/index.html` and `frontend/collections/index.html`, only inside the `card-title` and `card-description` of each card link whose `href` is the row's `card_url`. A row wins over the committed wording. `{count}` in a description stands for the live number that `frontend/assets/js/collections-index.js` writes. A card that shows a record is saved on the record instead. `api/tests/page-cards.test.js` | Collections, Deploy and server | A reworded card goes back at the next deploy, a changed `href` loses its wording, or a sentence loses its number |

@@ -17,7 +17,7 @@ Holds the challenges, the responses to them and the history of scholarship, so t
 | `api/routes/popular-challenges.js`, `api/routes/academic-challenges.js`, `api/routes/responses.js`, `api/routes/historiography.js` | `export` | API wiring |
 | `GET /popular-challenges`, `GET /academic-challenges` | `route` | Public data access |
 | `GET /popular-challenges/:slug`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Public data access |
-| `GET /responses/admin/:id`, `PUT /responses/:id`, `GET /historiography/admin/:id`, `PUT /historiography/:id` | `route` | Admin editor parts |
+| `GET /responses/admin/:id`, `PUT /responses/:id`, `GET /historiography/admin/:id`, `PUT /historiography/:id` | `route` | Admin editor parts, Publishing |
 | `popularChallengesModel`, `academicChallengesModel`, `responseModel`, `historiographyModel` | `export` | Publishing |
 | `challenges` | `table` | Content index, Pictures, Publishing, Save records, Resource records |
 | `responses` | `table` | Content index, Pictures, Publishing, Search, Save records, Resource records |
