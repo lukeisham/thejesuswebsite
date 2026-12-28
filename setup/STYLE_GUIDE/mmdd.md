@@ -8,6 +8,8 @@ Keeps every depth diagram and journey line looking like one work, so that a diag
 
 ## §15 Depth Diagrams
 
+The look is lamplight: a dark ground, soft gold lines, and one glowing journey line. The page around the box keeps the site's light look. Every `--mmdd-*` colour is chosen for the dark ground.
+
 | Subsection | Covers |
 | :-- | :-- |
 | §15.1 | Layers and depth cues |
@@ -31,7 +33,7 @@ A diagram is flat drawings at different depths. The planes stay parallel to the 
 | Far items | Fade with `k`, never below `0.35` |
 | Near items | Fade out after `k = 1.5`, so they do not cover the view |
 | Cut-off | Nothing is drawn when it is nearer than 200 units to the camera |
-| Blur and shadow | No blur filter. Only record cards take a shadow |
+| Blur and shadow | No depth blur. Record cards take a shadow, and the flow layer takes the glow |
 
 ### §15.2 Artwork style names
 
@@ -52,17 +54,18 @@ A diagram file names a style for each shape. It never holds a colour or CSS.
 
 | State | Look |
 | :-- | :-- |
-| Standard | `--bg-surface`, `1px` `--border`, `--shadow-card`, `--mmdd-card-width`, title only |
+| Standard | `--mmdd-card-bg`, `--mmdd-text`, `1px` `--mmdd-card-border`, `--shadow-card`, `--mmdd-card-width`, title only |
 | Far | The same card, smaller and fainter by §15.1. Not a tab stop when `k` is under `0.6` |
-| Current | `2px` `--accent` border |
-| Visited | `--bg-surface-alt` fill |
+| Current | `2px` `--mmdd-flow` border |
+| Visited | `--mmdd-card-bg-visited` fill |
 | Moved by physics | A thin leader line and a dot mark the true point |
 
 ### §15.4 Flow line
 
 | Part | Look |
 | :-- | :-- |
-| Walked | Solid `--mmdd-flow`, `--mmdd-flow-width`, with dashes that move from parent to child |
+| Walked | `--mmdd-flow`, `--mmdd-flow-width`, long dashes with short gaps that move from parent to child |
+| Glow | `--mmdd-glow` around the flow layer, in `--mmdd-flow` |
 | Ahead | `--mmdd-flow-ahead`, the same width, moving dashes |
 | `related` link | Long gaps (`4 16`), so it differs without colour |
 | Speed | One dash period in `--duration-mmdd-flow` |

@@ -1,6 +1,6 @@
 /**
  * The record cards. Each is a button placed by the projection plus the physics
- * offset, with a leader line back to its true point when it has moved.
+ * offset, with a leader line and a dot at its true point when it has moved.
  * mmdd-stage.js calls `update` on every camera change and `tick` on each frame
  * until the cards rest.
  *
@@ -41,14 +41,15 @@ export function createRecordRenderer({ layer, leaders, onActivate, decorate, doc
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "mmdd-card";
-    const card = { button, record, line: doc.createElementNS(SVG_NS, "line"), at: null };
+    const card = { button, record, line: doc.createElementNS(SVG_NS, "line"), at: null, dot: doc.createElementNS(SVG_NS, "circle") };
     card.line.setAttribute("class", "mmdd-leader");
+    card.dot.setAttribute("class", "mmdd-leader-dot");
     // Before the click listener, so that the editor can stop the click that ends
     // one of its drags.
     decorate?.(button, () => card.record);
     button.addEventListener("click", () => onActivate(card.record));
     layer.append(button);
-    leaders.append(card.line);
+    leaders.append(card.line, card.dot);
     return card;
   }
 
@@ -59,7 +60,10 @@ export function createRecordRenderer({ layer, leaders, onActivate, decorate, doc
     card.button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${card.size})`;
     const moved = Math.hypot(dx, dy) > LEADER_FROM && card.at.visible;
     card.line.style.display = moved ? "" : "none";
+    card.dot.style.display = moved ? "" : "none";
     if (!moved) return;
+    card.dot.setAttribute("cx", String(card.at.x));
+    card.dot.setAttribute("cy", String(card.at.y));
     for (const [name, value] of [["x1", card.at.x], ["y1", card.at.y], ["x2", x], ["y2", y]]) {
       card.line.setAttribute(name, String(value));
     }
@@ -82,6 +86,7 @@ export function createRecordRenderer({ layer, leaders, onActivate, decorate, doc
       if (keep.has(key)) continue;
       card.button.remove();
       card.line.remove();
+      card.dot.remove();
       cards.delete(key);
     }
     const targets = [];

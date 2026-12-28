@@ -13,8 +13,8 @@
     position: relative;
     width: 100%;
     height: var(--diagram-viewport-height);
-    background: var(--bg-primary);
-    border: 1px solid var(--border);
+    background: var(--mmdd-ground);
+    border: 1px solid var(--mmdd-ground);
     border-radius: var(--radius-md);
 }
 
@@ -26,7 +26,7 @@
 }
 
 .diagram-viewport:focus-visible {
-    outline: var(--focus-ring-width) solid var(--accent);
+    outline: var(--focus-ring-width) solid var(--mmdd-flow);
     outline-offset: calc(-1 * var(--focus-ring-offset));
 }
 
@@ -116,26 +116,26 @@
     font-family: var(--font-heading);
     font-size: var(--text-small);
     text-align: center;
-    color: var(--text-primary);
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
+    color: var(--mmdd-text);
+    background: var(--mmdd-card-bg);
+    border: 1px solid var(--mmdd-card-border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
     pointer-events: auto;
     cursor: pointer;
 
     &:focus-visible {
-        outline: var(--focus-ring-width) solid var(--accent);
+        outline: var(--focus-ring-width) solid var(--mmdd-flow);
         outline-offset: var(--focus-ring-offset);
     }
 }
 
 .mmdd-card--current {
-    border: 2px solid var(--accent);
+    border: 2px solid var(--mmdd-flow);
 }
 
 .mmdd-card--visited {
-    background: var(--bg-surface-alt);
+    background: var(--mmdd-card-bg-visited);
 }
 
 .mmdd-leader {
@@ -143,11 +143,22 @@
     stroke-width: var(--mmdd-line-width);
 }
 
+.mmdd-leader-dot {
+    r: var(--mmdd-dot-radius);
+    fill: var(--mmdd-ink-strong);
+}
+
 /* -------------------------------------------------------------------------
    The flow line (style guide §15.4). Each path runs from parent to child, so
    one moving offset shows the direction. Every dash pattern adds up to
    --mmdd-dash-period, or the movement jumps.
    ------------------------------------------------------------------------- */
+
+/* The lamplight glow. On the whole layer, because Safari ignores a CSS filter
+   on one path inside an SVG. */
+.mmdd-layer--flow {
+    filter: drop-shadow(0 0 var(--mmdd-glow) var(--mmdd-flow));
+}
 
 .mmdd-flow {
     fill: none;

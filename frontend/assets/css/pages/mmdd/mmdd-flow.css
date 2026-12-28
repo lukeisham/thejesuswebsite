@@ -10,6 +10,12 @@
    --mmdd-dash-period, or the movement jumps.
    ------------------------------------------------------------------------- */
 
+/* The lamplight glow. On the whole layer, because Safari ignores a CSS filter
+   on one path inside an SVG. */
+.mmdd-layer--flow {
+    filter: drop-shadow(0 0 var(--mmdd-glow) var(--mmdd-flow));
+}
+
 .mmdd-flow {
     fill: none;
     stroke: var(--mmdd-flow);

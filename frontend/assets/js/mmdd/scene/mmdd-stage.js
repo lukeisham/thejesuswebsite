@@ -65,6 +65,9 @@ export function createStage({ viewport, controls, loader, mountPanZoom, onArrive
   });
   const motion = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)");
   const isStill = () => Boolean(motion?.matches);
+  /** --duration-mmdd-flight in milliseconds; undefined leaves the camera's own. */
+  const flightTime = () =>
+    parseFloat(doc.defaultView?.getComputedStyle(viewport).getPropertyValue("--duration-mmdd-flight")) || undefined;
 
   let focus = 0;
   /** The diagram that the current record is shown in. */
@@ -223,6 +226,7 @@ export function createStage({ viewport, controls, loader, mountPanZoom, onArrive
     getFocus: () => focus,
     setFocus: (value) => (focus = value),
     isStill,
+    duration: flightTime(),
   });
 
   // A drag or wheel ends a flight, and may bring other diagrams near.

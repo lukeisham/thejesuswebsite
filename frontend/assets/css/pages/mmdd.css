@@ -12,9 +12,14 @@
     position: relative;
     width: 100%;
     height: var(--diagram-viewport-height);
-    background: var(--bg-primary);
-    border: 1px solid var(--border);
+    background: var(--mmdd-ground);
+    border: 1px solid var(--mmdd-ground);
     border-radius: var(--radius-md);
+}
+
+/* The shared focus ring is brown, which the dark ground hides. */
+.mmdd-box.diagram-viewport:focus-visible {
+    outline-color: var(--mmdd-flow);
 }
 
 /* -------------------------------------------------------------------------

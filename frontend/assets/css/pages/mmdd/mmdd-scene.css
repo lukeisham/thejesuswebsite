@@ -84,29 +84,34 @@
     font-family: var(--font-heading);
     font-size: var(--text-small);
     text-align: center;
-    color: var(--text-primary);
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
+    color: var(--mmdd-text);
+    background: var(--mmdd-card-bg);
+    border: 1px solid var(--mmdd-card-border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
     pointer-events: auto;
     cursor: pointer;
 
     &:focus-visible {
-        outline: var(--focus-ring-width) solid var(--accent);
+        outline: var(--focus-ring-width) solid var(--mmdd-flow);
         outline-offset: var(--focus-ring-offset);
     }
 }
 
 .mmdd-card--current {
-    border: 2px solid var(--accent);
+    border: 2px solid var(--mmdd-flow);
 }
 
 .mmdd-card--visited {
-    background: var(--bg-surface-alt);
+    background: var(--mmdd-card-bg-visited);
 }
 
 .mmdd-leader {
     stroke: var(--mmdd-ink-strong);
     stroke-width: var(--mmdd-line-width);
+}
+
+.mmdd-leader-dot {
+    r: var(--mmdd-dot-radius);
+    fill: var(--mmdd-ink-strong);
 }

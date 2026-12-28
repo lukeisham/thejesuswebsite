@@ -205,17 +205,24 @@
      when the two differ.
      ------------------------------------------------------------------------- */
 
-    --mmdd-ink: var(--border-strong);
-    --mmdd-ink-strong: var(--accent);
-    --mmdd-fill: var(--bg-surface-alt);
-    --mmdd-fill-alt: var(--border);
-    --mmdd-water: color-mix(in srgb, var(--accent-gold) 30%, var(--bg-primary));
-    --mmdd-accent: var(--accent-gold);
-    --mmdd-flow: var(--accent);
-    --mmdd-flow-ahead: var(--accent-gold);
+    --mmdd-ground: #1f1a18;
+    --mmdd-ink: #a08e74;
+    --mmdd-ink-strong: #cbb894;
+    --mmdd-fill: #2c2522;
+    --mmdd-fill-alt: #3d322b;
+    --mmdd-water: #24303a;
+    --mmdd-accent: #f0c96e;
+    --mmdd-flow: #f0c96e;
+    --mmdd-flow-ahead: #a08e74;
+    --mmdd-text: #f4ecdd;
+    --mmdd-card-bg: #332b27;
+    --mmdd-card-bg-visited: #28211e;
+    --mmdd-card-border: #a08e74;
     --mmdd-line-width: 1.5px;
     --mmdd-line-width-strong: 3px;
     --mmdd-flow-width: 3px;
+    --mmdd-glow: 6px;
+    --mmdd-dot-radius: 3px;
     --mmdd-label-size: 28px;
     --mmdd-label-size-small: 20px;
     --mmdd-card-width: 180px;
