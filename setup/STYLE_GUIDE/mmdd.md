@@ -34,6 +34,9 @@ The lamplight is a separate overlay, not built into the diagrams. The journey li
 | §15.18 | Ground, water and boats |
 | §15.19 | Animals |
 | §15.20 | Main characters, other figures and crowds |
+| §15.21 | Soldiers |
+| §15.22 | Priests and religious figures |
+| §15.23 | Civilians |
 
 ### §15.1 Layers and depth cues
 
@@ -249,3 +252,41 @@ A main character is a person the record is about. Every other person is a suppor
 | Supporting figure | A role shown by posture, dress or tool, such as soldier, fisher, merchant or priest. Lighter line than a main character |
 | Crowd | A few drawn figures at the front, then heads and shoulders, then loose strokes and wash. Never one figure repeated in a visible pattern |
 | Faces | Hard to discern for every kind, as §15.11 says |
+
+The dress rules in §15.21 to §15.23 describe first-century Judea and Galilee. A diagram of another period takes its dress and gear from the evidence of that period.
+
+### §15.21 Soldiers
+
+| Kind | Rule |
+| :-- | :-- |
+| Roman soldier | Mostly auxiliaries: mail shirt over a short tunic, plain helmet, shield, spear, short sword and nailed sandals. Not the banded plate armour of film |
+| Centurion | A crest across the helmet and a vine stick |
+| Commander or governor's escort | A cloak, and a horse where the scene calls for one |
+| Temple guard | Local dress with staff or spear, not Roman armour |
+| Herodian and other royal troops | Told apart from Romans by shield shape and dress |
+| Stance | Upright and grouped. Off duty, they lean, sit or play |
+
+### §15.22 Priests and religious figures
+
+| Kind | Rule |
+| :-- | :-- |
+| Priest serving in the Temple | White linen tunic, sash and wound cap, bare feet |
+| High priest | Only in that office: blue robe with bells and pomegranates at the hem, ephod, breastpiece of twelve stones, and a turban with a gold plate. Gold and blue stay muted |
+| Levite | Linen dress, often with an instrument or at a gate |
+| Priest away from the Temple | Ordinary dress |
+| Teacher, scribe or Pharisee | Ordinary dress with fringes on the mantle. A scroll or a seated pose shows a teacher. No mocking pose |
+
+### §15.23 Civilians
+
+| Kind | Rule |
+| :-- | :-- |
+| Men | Knee-length or longer tunic, mantle, belt and sandals |
+| Women | Longer tunic, mantle and usually a head covering, with jars, baskets or children |
+| Children | Shorter, with larger heads for their height, often moving |
+| Fisher | Tunic tucked up, with nets and baskets |
+| Farmer and shepherd | Short tunic or heavy cloak, with staff or tool |
+| Merchant, official and the wealthy | Fuller cloth and a few richer garment tones |
+| Labourer and slave | Short plain tunic, with a load or a task |
+| Sick, poor and mourners | Drawn with dignity. Posture shows the state, never caricature |
+
+No group has a stock face or body that marks it as good or bad.
