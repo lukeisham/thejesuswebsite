@@ -1,0 +1,107 @@
+{
+  "engine": "deepseek",
+  "model": "deepseek-v4-flash",
+  "gold_file": "gold-set-fresh-blind.csv",
+  "records": [
+    {
+      "article_title": "Shechem (Sychar)",
+      "paragraph_index": "8",
+      "label": "data"
+    },
+    {
+      "article_title": "Anointing of Jesus",
+      "paragraph_index": "7",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Parable of the Mustard Seed",
+      "paragraph_index": "11",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Saint Joseph",
+      "paragraph_index": "47",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Matthew the Apostle",
+      "paragraph_index": "13",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Synoptic Gospels",
+      "paragraph_index": "39",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Parable of the Strong Man",
+      "paragraph_index": "0",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Bethsaida",
+      "paragraph_index": "11",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Lazarus of Bethany",
+      "paragraph_index": "65",
+      "label": "data"
+    },
+    {
+      "article_title": "Pre-existence of Christ",
+      "paragraph_index": "5",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Jordan River",
+      "paragraph_index": "27",
+      "label": "data"
+    },
+    {
+      "article_title": "Maundy (foot washing)",
+      "paragraph_index": "5",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Ministry of Jesus",
+      "paragraph_index": "0",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Gennesaret (Kinneret archaeological site)",
+      "paragraph_index": "11",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Parable of the Talents",
+      "paragraph_index": "9",
+      "label": "data"
+    },
+    {
+      "article_title": "Farewell Discourse",
+      "paragraph_index": "12",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Arrest of Jesus",
+      "paragraph_index": "6",
+      "label": "data"
+    },
+    {
+      "article_title": "Jerusalem during the Second Temple period",
+      "paragraph_index": "34",
+      "label": "interpretation"
+    },
+    {
+      "article_title": "Jesus cleansing a leper",
+      "paragraph_index": "5",
+      "label": "data"
+    },
+    {
+      "article_title": "John the Apostle",
+      "paragraph_index": "2",
+      "label": "interpretation"
+    }
+  ]
+}

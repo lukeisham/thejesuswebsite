@@ -16,6 +16,8 @@ This record keeps past classifier experiments, so that a later change can be com
 | D.8 | Jev labels, two classes (D-042), ancient line AD 325 (D-043), kappa gate (D-036, D-046) |
 | D.8.1 | Human blind test of Jev under the rules of D.8 |
 | D.8.2 | Jev labels, two classes, ancient line AD 451 (D-048), kappa gate |
+| D.8.3 | Human blind test of Jev and DeepSeek under the AD 451 rule (D-048) |
+| D.8.4 | The same paragraphs, both engines rerun under D-326 and D-327 |
 
 ## D.4 — Four-way bake-off results
 
@@ -578,3 +580,28 @@ seeing either model's labels. `scripts/sample_fresh_gold.py` drew them from arti
 After a review of the disagreements, the human labeller changed the foot-washing and Gennesaret paragraphs to
 interpretation. Jev and DeepSeek then each agree on 14 of 20 (accuracy 0.700, kappa 0.341). The same
 review gave the two rules of D-326. Both label files predate those rules.
+
+### D.8.4 — The same 20 paragraphs under D-326 and D-327
+
+Both engines relabelled the paragraphs of D.8.3 (`jev-fresh-blind-d327.json`,
+`deepseek-fresh-blind-d327.json`). The human labeller then reviewed the disagreements and changed two more
+labels: the John 14:11 paragraph (Farewell Discourse 12) to interpretation, and the Shechem paragraph to
+data, as D-326 gives. The gold is now data 9, interpretation 11.
+
+| Pair | Agree | Kappa |
+|---|---|---|
+| Jev against the human | 18 of 20 | 0.794 |
+| DeepSeek against the human | 17 of 20 | 0.659 |
+| Jev against DeepSeek | 17 of 20 | 0.687 |
+
+| Paragraph | Human | Jev (confidence) | DeepSeek | Reading |
+|---|---|---|---|---|
+| Parable of the Strong Man 0 | interpretation | data (0.48) | interpretation | Jev misses the non-canonical gospel rule (D-327) |
+| Lazarus of Bethany 65 | interpretation | data (0.84) | data | Both miss a quoted modern author |
+| Ministry of Jesus 0 | data | data (0.32) | interpretation | DeepSeek only, Jev unsure |
+| Jerusalem during the Second Temple period 34 | data | data (0.04) | interpretation | DeepSeek only, Jev unsure |
+
+The rules and their wording stay as they are. The criteria already cover both Jev misses, and a wording
+change made to fit these paragraphs would leave no fair test of it. These agreement figures are not blind:
+the human labeller saw the model labels before changing four of the 20 labels across D.8.3 and D.8.4.
+The next fair test needs fresh paragraphs.
