@@ -57,6 +57,12 @@
 /* Dates line */
 /* evidence-detail.js fills this; this page has no .created-edited-line, so
    the italic must be set here as well as in layout/footer.css. */
+/* The AI line above it (utils/ai-highlight.js) takes the same inline padding,
+   or the two lines do not share a left edge. */
+.evidence-detail > .ai-line {
+    padding-inline: var(--space-md);
+}
+
 .evidence-dates {
     font-style: italic;
     font-size: var(--text-small);
@@ -107,6 +113,7 @@
 @media screen and (max-width: 767px) {
     .evidence-hero,
     .evidence-section,
+    .evidence-detail > .ai-line,
     .evidence-dates {
         padding-inline: var(--page-gutter-mobile);
     }

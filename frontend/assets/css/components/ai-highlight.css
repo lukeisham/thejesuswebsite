@@ -39,11 +39,9 @@
     margin-top: var(--space-xs);
 }
 
-/* The About page indents its line, which sits between two paragraphs there
-   and has no date line under it. */
+/* The holder on Home and About: parts its line from the text that follows. */
 .ai-key {
     margin-bottom: var(--space-lg);
-    padding-inline-start: var(--space-xl);
 }
 
 /* -------------------------------------------------------------------------

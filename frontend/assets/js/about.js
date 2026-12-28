@@ -18,6 +18,12 @@ async function init() {
   }
 
   renderCreatedEditedLine(data.created, data.edited);
+  // The shared helper puts the line above the footer, at the edge of the page.
+  // Here it moves to the AI line of about.html, so both share the text column.
+  const foot = document.getElementById("ai-declaration-foot");
+  const dateLine = document.querySelector(".created-edited-line");
+  if (foot && dateLine) foot.before(dateLine);
+  else console.warn("about: cannot move the date line to #ai-declaration-foot");
 }
 
 if (document.readyState === "loading") {

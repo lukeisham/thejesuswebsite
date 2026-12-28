@@ -376,5 +376,5 @@ Five words say which kinds of AI help a record had (`components/ai-highlight.css
 | Wash | The word and the AI parts of the page take one colour of §1.9, one at a time |
 | Picture | The wash lies over the picture as a tinted layer |
 | Print | No line and no wash |
-| About page | The same line for the site as a whole, indented, between the AI assistance and Theology paragraphs |
+| About page | The same line for the site as a whole, left aligned with the text, between the AI assistance and Theology paragraphs |
 

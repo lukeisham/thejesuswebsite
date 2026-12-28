@@ -133,8 +133,12 @@
    Content Area (next to sidebar)
    ------------------------------------------------------------------------- */
 
+/* .ai-line and .created-edited-line can be siblings of <main>, not children of
+   it (utils/ai-highlight.js, utils/date-format.js), so each needs the sidebar
+   margin of its own or it slides under the open sidebar. */
 main,
 footer,
+.ai-line,
 .created-edited-line {
     transition: margin-left var(--duration-base) var(--ease-in-out);
 }
@@ -160,6 +164,7 @@ main {
 @media (min-width: 768px) {
     .sidebar:not(.sidebar--closed) ~ main,
     .sidebar:not(.sidebar--closed) ~ footer,
+    .sidebar:not(.sidebar--closed) ~ .ai-line,
     .sidebar:not(.sidebar--closed) ~ .created-edited-line {
         margin-left: calc(var(--sidebar-width) + var(--space-lg));
     }
