@@ -92,6 +92,8 @@
 
 .timeline-inner {
     position: relative;
+    /* Keeps the event squares' low layers (timeline-dots.css) above this box. */
+    isolation: isolate;
     min-height: var(--timeline-canvas-height);
 }
 

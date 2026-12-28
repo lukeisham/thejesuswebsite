@@ -136,13 +136,14 @@
     background: transparent;
 }
 
-/* An event is a square under the dots it holds, sized inline by
-   timeline-events.js, as on the public page. */
+/* An event is a square under the dots and sub-events it holds, sized inline by
+   timeline-events.js, as on the public page. --event-height is its levels of
+   sub-events; the lower layers need the isolation on the axis. */
 .admin-timeline-event.dot-cat--event {
     color: var(--accent);
     border-radius: var(--radius-sm);
     border-color: currentColor;
-    z-index: calc(var(--admin-z-timeline-dot) - 1);
+    z-index: calc(var(--admin-z-timeline-dot) - 1 - var(--event-height, 0));
 }
 .admin-timeline-event.dot-cat--event::after {
     content: "";
@@ -154,7 +155,11 @@
 /* A square never grows or rises, or it would cover its records. */
 .admin-timeline-event.dot-cat--event:is(:hover, .admin-timeline-event--selected, .admin-timeline-event--dragging) {
     transform: translate(-50%, -50%);
-    z-index: calc(var(--admin-z-timeline-dot) - 1);
+    z-index: calc(var(--admin-z-timeline-dot) - 1 - var(--event-height, 0));
+}
+
+.admin-timeline-axis {
+    isolation: isolate;
 }
 
 /* A draft is not on the public timeline. */

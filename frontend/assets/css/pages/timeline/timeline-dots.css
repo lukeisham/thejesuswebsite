@@ -165,8 +165,10 @@
 /* -------------------------------------------------------------------------
    Event Squares
    timeline-render.js sets each side inline from
-   cluster-logic/event-squares.js. A square sits under the dots, so the records
-   inside it take the pointer first. Its era colour comes through `color`, from
+   cluster-logic/event-squares.js, with --event-height, its levels of
+   sub-events. A square sits under the dots and under its sub-events, so what is
+   inside it takes the pointer first. The lower layers need the isolation on
+   .timeline-inner (timeline.css), or a square could not be clicked. Its era colour comes through `color`, from
    the rules above that it shares with the triangle.
    ------------------------------------------------------------------------- */
 
@@ -174,7 +176,7 @@
     color: var(--accent);
     border-radius: var(--radius-sm);
     border-color: currentColor;
-    z-index: calc(var(--z-timeline-dot) - 1);
+    z-index: calc(var(--z-timeline-dot) - 1 - var(--event-height, 0));
 }
 .timeline-dot.dot-cat--event::after {
     content: "";
@@ -186,7 +188,7 @@
 /* A square does not grow under the pointer, or rise over its records. */
 .timeline-dot.dot-cat--event:hover {
     transform: translate(-50%, -50%);
-    z-index: calc(var(--z-timeline-dot) - 1);
+    z-index: calc(var(--z-timeline-dot) - 1 - var(--event-height, 0));
 }
 
 /* -------------------------------------------------------------------------
