@@ -1,5 +1,6 @@
-// The content overview table of admin/index.html, with search, type and status
-// filters. TYPE_LABELS and contentItemUrl are on window.AdminDashboard for
+// The content overview of admin/index.html: recent changes, then all content with
+// drafts first, under search, type and status filters. TYPE_LABELS,
+// contentItemUrl and dashboardSections are on window.AdminDashboard for
 // admin/tests/dashboard.test.js.
 
 window.AdminDashboard = {};
@@ -55,6 +56,33 @@ function contentItemUrl(item) {
     }
 }
 
+var RECENT_COUNT = 10;
+
+/**
+ * The titled tables of the unfiltered Dashboard, and the one table of a
+ * filtered one. `items` arrive newest change first from GET /content, and both
+ * keep that order within drafts and within published rows.
+ *
+ * @param {Array<{published_draft: number, updated_at: ?string}>} items
+ * @param {boolean} filtered
+ * @returns {Array<{title: ?string, items: Array<object>}>}
+ */
+function dashboardSections(items, filtered) {
+    // The sort is stable, so it moves drafts up and leaves the dates in order.
+    var draftsFirst = items.slice().sort(function (a, b) {
+        return Number(a.published_draft) - Number(b.published_draft);
+    });
+    if (filtered) return [{ title: null, items: draftsFirst }];
+    // Some record types store no change date, so they are never "recent".
+    var recent = items.filter(function (item) {
+        return item.updated_at;
+    }).slice(0, RECENT_COUNT);
+    var sections = [{ title: "All content, drafts first", items: draftsFirst }];
+    if (recent.length) sections.unshift({ title: "Recent changes", items: recent });
+    return sections;
+}
+
+window.AdminDashboard.dashboardSections = dashboardSections;
 window.AdminDashboard.TYPE_LABELS = TYPE_LABELS;
 window.AdminDashboard.contentItemUrl = contentItemUrl;
 
@@ -173,21 +201,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
         var wrapper = document.createElement("div");
-        wrapper.className = "admin-table-wrapper";
 
-        function renderTable(filteredData) {
-            wrapper.innerHTML = "";
-
-            if (filteredData.length === 0) {
-                var emptyMsg = document.createElement("div");
-                emptyMsg.className = "admin-empty";
-                emptyMsg.setAttribute("role", "status");
-                emptyMsg.textContent =
-                    "No records match the current filters.";
-                wrapper.appendChild(emptyMsg);
-                return;
-            }
-
+        function buildTable(items) {
             var table = document.createElement("table");
             table.className = "admin-table";
 
@@ -205,7 +220,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             var tbody = document.createElement("tbody");
 
-            filteredData.forEach(function (item) {
+            items.forEach(function (item) {
                 var tr = document.createElement("tr");
 
                 var tdType = document.createElement("td");
@@ -218,8 +233,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 link.href = contentItemUrl(item);
                 link.textContent =
                     item.title || item.slug || "(untitled)";
-                link.style.cssText =
-                    "color:var(--admin-accent);text-decoration:none;font-weight:var(--admin-font-weight-medium);";
+                link.className = "admin-list-link";
                 tdTitle.appendChild(link);
                 tr.appendChild(tdTitle);
 
@@ -239,10 +253,40 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
 
             table.appendChild(tbody);
-            wrapper.appendChild(table);
+            var scroller = document.createElement("div");
+            scroller.className = "admin-table-wrapper";
+            scroller.appendChild(table);
+            return scroller;
         }
 
-        renderTable(data);
+        function render(items, filtered) {
+            wrapper.innerHTML = "";
+
+            if (items.length === 0) {
+                var emptyMsg = document.createElement("div");
+                emptyMsg.className = "admin-empty";
+                emptyMsg.setAttribute("role", "status");
+                emptyMsg.textContent =
+                    "No records match the current filters.";
+                wrapper.appendChild(emptyMsg);
+                return;
+            }
+
+            dashboardSections(items, filtered).forEach(function (section) {
+                var block = document.createElement("section");
+                block.className = "admin-dashboard-section";
+                if (section.title) {
+                    var heading = document.createElement("h2");
+                    heading.className = "admin-section-title";
+                    heading.textContent = section.title;
+                    block.appendChild(heading);
+                }
+                block.appendChild(buildTable(section.items));
+                wrapper.appendChild(block);
+            });
+        }
+
+        render(data, false);
         main.appendChild(wrapper);
 
 
@@ -283,7 +327,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             var typeVal = typeSelect.value;
             var statusVal = statusSelect.value;
 
-            var filtered = data.filter(function (item) {
+            var shown = data.filter(function (item) {
                 if (matches && !matches.has(item.type + ":" + item.id)) {
                     return false;
                 }
@@ -301,7 +345,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return true;
             });
 
-            renderTable(filtered);
+            render(shown, Boolean(matches || typeVal || statusVal !== ""));
         }
 
         searchInput.addEventListener("input", function () {

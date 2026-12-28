@@ -132,6 +132,26 @@ describe("dashboard: contentItemUrl", function () {
   });
 });
 
+describe("dashboard: sections", function () {
+  const items = [
+    { id: 1, published_draft: 1, updated_at: "2026-03-02" },
+    { id: 2, published_draft: 0, updated_at: "2026-03-01" },
+    { id: 3, published_draft: 0, updated_at: null },
+  ];
+  const shape = (sections) => Array.from(sections, (s) => [s.title, Array.from(s.items, (i) => i.id)]);
+
+  test("shows recent changes, then everything with drafts first", function () {
+    assert.deepEqual(shape(Dashboard.dashboardSections(items, false)), [
+      ["Recent changes", [1, 2]],
+      ["All content, drafts first", [2, 3, 1]],
+    ]);
+  });
+
+  test("a filtered list is one table with drafts first", function () {
+    assert.deepEqual(shape(Dashboard.dashboardSections(items, true)), [[null, [2, 3, 1]]]);
+  });
+});
+
 describe("dashboard: search box", function () {
   test("the browser does not check the spelling of a search", async function () {
     const created = [];

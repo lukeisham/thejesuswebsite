@@ -166,7 +166,7 @@ Paths under `admin/`.
 
 | Path | Layout |
 |---|---|
-| `index.html` | Dashboard. A filter bar (Search, Type, Status) over a table of all content: Type badge, Title (links to its edit page), Status badge, Updated. The top bar has an "Open Site" link |
+| `index.html` | Dashboard. A filter bar (Search, Type, Status) over two tables: "Recent changes" (the ten last changed records), then "All content, drafts first". A filter gives one table, drafts first. Columns: Type badge, Title (links to its edit page), Status badge, Updated. The top bar has an "Open Site" link |
 | `auth/login.html` | Centered card on `--admin-bg`: `max-width: 400px`, `--admin-surface`, `1px solid var(--admin-border)` with a `4px` `--admin-accent` left edge, `16px` radius, `--space-2xl` padding. Title "Admin Sign In" and one "Sign in with Passkey" button. A status line sits below it. `login.html?signedout=1` shows a signed-out message |
 | `auth/register.html` | The same card. "Register Passkey" needs `?setupToken=` in the URL |
 | `evidence/index.html` and every other record list | One shared list: Search by title, a Status filter and Clear, then a table of Title, the type's own columns, Status and Actions (Edit, Publish or Unpublish, Delete). Delete asks first. Evidence adds Category, Era and Location filters, a "Bulk Ops" link and a bulk upload box |

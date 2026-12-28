@@ -53,3 +53,7 @@
     font-family: var(--admin-font-mono);
     resize: vertical;
 }
+
+.admin-dashboard-section {
+    margin-bottom: var(--space-xl);
+}
