@@ -123,6 +123,48 @@
 }
 
 /* -------------------------------------------------------------------------
+   Donation Pill
+   ------------------------------------------------------------------------- */
+
+/* The About text comes from the admin editor, which cannot add a class or an
+   icon, so the pill is found by its link. Removing the Ko-fi link in the editor
+   then removes the pill and both icons, which is how donations are switched off. */
+.about-section blockquote p:has(a[href*="ko-fi.com"]) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--space-2xl);
+
+    &::before,
+    &::after {
+        content: "";
+        width: var(--icon-xl);
+        height: var(--icon-xl);
+        background: center / contain no-repeat;
+    }
+
+    &::before {
+        background-image: url("/assets/images/favicon.svg");
+        border-radius: var(--radius-round);
+    }
+
+    &::after {
+        background-image: url("/assets/images/kofi-symbol.png");
+    }
+}
+
+/* Stretches the link over the whole pill, so that a press on either icon works. */
+.about-section blockquote a[href*="ko-fi.com"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+/* -------------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------------- */
 
