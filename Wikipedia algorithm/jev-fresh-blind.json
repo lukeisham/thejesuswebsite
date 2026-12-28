@@ -1,0 +1,207 @@
+{
+  "engine": "jev",
+  "model": "jev-1.13.0",
+  "gold_file": "gold-set-fresh-blind.csv",
+  "records": [
+    {
+      "article_title": "Shechem (Sychar)",
+      "paragraph_index": "8",
+      "label": "data",
+      "confidence": 0.62,
+      "probabilities": {
+        "data": 0.81,
+        "interpretation": 0.19
+      }
+    },
+    {
+      "article_title": "Anointing of Jesus",
+      "paragraph_index": "7",
+      "label": "interpretation",
+      "confidence": 0.44,
+      "probabilities": {
+        "data": 0.28,
+        "interpretation": 0.72
+      }
+    },
+    {
+      "article_title": "Parable of the Mustard Seed",
+      "paragraph_index": "11",
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "Saint Joseph",
+      "paragraph_index": "47",
+      "label": "interpretation",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.04,
+        "interpretation": 0.96
+      }
+    },
+    {
+      "article_title": "Matthew the Apostle",
+      "paragraph_index": "13",
+      "label": "interpretation",
+      "confidence": 0.48,
+      "probabilities": {
+        "data": 0.26,
+        "interpretation": 0.74
+      }
+    },
+    {
+      "article_title": "Synoptic Gospels",
+      "paragraph_index": "39",
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Parable of the Strong Man",
+      "paragraph_index": "0",
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Bethsaida",
+      "paragraph_index": "11",
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Lazarus of Bethany",
+      "paragraph_index": "65",
+      "label": "data",
+      "confidence": 0.86,
+      "probabilities": {
+        "data": 0.93,
+        "interpretation": 0.07
+      }
+    },
+    {
+      "article_title": "Pre-existence of Christ",
+      "paragraph_index": "5",
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "Jordan River",
+      "paragraph_index": "27",
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Maundy (foot washing)",
+      "paragraph_index": "5",
+      "label": "interpretation",
+      "confidence": 0.5,
+      "probabilities": {
+        "data": 0.25,
+        "interpretation": 0.75
+      }
+    },
+    {
+      "article_title": "Ministry of Jesus",
+      "paragraph_index": "0",
+      "label": "interpretation",
+      "confidence": 0.72,
+      "probabilities": {
+        "data": 0.14,
+        "interpretation": 0.86
+      }
+    },
+    {
+      "article_title": "Gennesaret (Kinneret archaeological site)",
+      "paragraph_index": "11",
+      "label": "interpretation",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.04,
+        "interpretation": 0.96
+      }
+    },
+    {
+      "article_title": "Parable of the Talents",
+      "paragraph_index": "9",
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Farewell Discourse",
+      "paragraph_index": "12",
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Arrest of Jesus",
+      "paragraph_index": "6",
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Jerusalem during the Second Temple period",
+      "paragraph_index": "34",
+      "label": "interpretation",
+      "confidence": 0.52,
+      "probabilities": {
+        "data": 0.24,
+        "interpretation": 0.76
+      }
+    },
+    {
+      "article_title": "Jesus cleansing a leper",
+      "paragraph_index": "5",
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "John the Apostle",
+      "paragraph_index": "2",
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    }
+  ]
+}
