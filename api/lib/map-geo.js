@@ -48,7 +48,7 @@ const MAP_BBOXES = {
  */
 const MAP_VIEWBOXES = {
   "roman-empire": { width: 1116, height: 700 },
-  levant: { width: 629, height: 1000 },
+  levant: { width: 1258, height: 2000 },
   judea: { width: 2000, height: 2000 },
   galilee: { width: 1422, height: 2000 },
   jerusalem: { width: 2000, height: 2000 },

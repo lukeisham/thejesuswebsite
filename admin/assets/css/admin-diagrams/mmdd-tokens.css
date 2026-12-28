@@ -1,7 +1,7 @@
 /* ==========================================================================
    MMDD Tokens (Admin)
    The public token names that mmdd-canvas.css uses, so that the MMDD Editor
-   looks the same as the public Pathways page (D-305). Loaded by
+   looks the same as the public Pathways page (D-306). Loaded by
    admin/diagrams/mmdd.html after admin.css. Each value equals the same name in
    frontend/assets/css/base/variables.css; api/tests/guide-style-mmdd.test.js
    fails when one differs.

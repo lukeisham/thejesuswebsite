@@ -97,8 +97,8 @@ A key row's `symbol.kind` is one of these:
 A key 340 units wide or more sets its sources beside the scale, so it can sit in a wide, short
 strip of the map.
 
-A map drawn larger than the others (Jerusalem at 2000 units a side, Judea at 2000 × 2000 and Galilee at
-1422 × 2000) sets `scale` in its config. The
+A map drawn larger than the others (Jerusalem at 2000 units a side, Judea at 2000 × 2000, Galilee at
+1422 × 2000 and the Levant at 1258 × 2000) sets `scale` in its config. The
 build lays its furniture out in a box `scale` times smaller and enlarges the whole block, so its key
 and title show at the same size as on the other maps. Its key symbols copy the art's widths divided
 by `scale`.
