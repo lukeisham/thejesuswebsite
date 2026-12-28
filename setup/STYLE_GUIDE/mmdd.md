@@ -10,6 +10,8 @@ _Part of the [Style Guide](INDEX.md) — §15: the Pathways diagrams._
 
 A diagram is an engraved and coloured drawing with one lamplit journey line over it. The drawing is quiet, so that the line stands in stark contrast to it. The page around the box keeps the site's light look.
 
+The lamplight is a separate overlay, not built into the diagrams. The journey line, its glow, the ink edge and the lamp pool are drawn over the drawing, so no drawing includes them.
+
 | Subsection | Covers |
 | :-- | :-- |
 | §15.1 | Layers and depth cues |
@@ -25,6 +27,7 @@ A diagram is an engraved and coloured drawing with one lamplit journey line over
 | §15.11 | People |
 | §15.12 | Zoom range |
 | §15.13 | Four views |
+| §15.14 | Free exploring |
 
 ### §15.1 Layers and depth cues
 
@@ -74,7 +77,7 @@ A diagram file names a style for each shape. It never holds a colour or CSS.
 | `related` link | Long gaps (`4 16`), so it differs without colour |
 | Speed | One dash period in `--duration-mmdd-flow` |
 
-The setting of the diagram decides how the line stands out.
+All of these belong to the lamplight overlay, never to a drawing. The setting of the diagram decides how the line stands out.
 
 | Setting | Treatment |
 | :-- | :-- |
@@ -163,3 +166,13 @@ People are drawn in the manner of Rembrandt's drawings of the road to Emmaus. Ea
 | Views | Each diagram has a north, an east, a south and a west drawing |
 | Effect | Changing from one drawing to the next gives the illusion of turning in three dimensions. There is no free rotation |
 | Agreement | All four show one ground plan, so that each object stays in its true place |
+
+### §15.14 Free exploring
+
+A visitor can leave the journey line and explore, in a semi-open way.
+
+| Item | Rule |
+| :-- | :-- |
+| Controls | Click, zoom and move, within the zoom range of §15.12 |
+| Lamplight | The overlay is off, so the drawing is clear |
+| Limits | A visitor can move only towards places that have a diagram. There is no way into blank space |
