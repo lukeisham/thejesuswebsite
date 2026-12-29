@@ -31,7 +31,7 @@ Lets AI assistants read published content through named tools, with the same pub
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7, 9 and 10 by text scan. Setup steps are in `mcp-server/README.md`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7 and 9 to 11 by text scan. Setup steps are in `mcp-server/README.md`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -45,3 +45,4 @@ Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7, 9 and
 | 8 | Essay and blog reads serve the body as the parsed version 1 JSON document with its plain-text shadow beside it and no format marker. `frontend/llms.txt` and its well-known copy state the same body shape for agents who read the raw API. The tools stay read-only | Essay records, News and blog records | An agent reads document JSON as plain text, or a removed format field is presented as current |
 | 9 | `mcp-server/server.json` names the bare-domain endpoint `https://thejesuswebsite.org/mcp` as its one `streamable-http` remote, carries the `version` of `mcp-server/package.json`, and keeps `name` as `io.github.lukeisham/thejesuswebsite` (D-217) with a `description` of 100 characters or fewer | The MCP Registry, and the directories that copy it | The registry refuses the publish, or a listing sends agents to a dead URL, or a new name starts a second listing beside the old one |
 | 10 | The hand-written list in `mcp-server/tools/getCollections.js` names the same pages as the .html entries under /collections/ in `api/scripts/generate-sitemap.js`, and its record addresses name the list keys that the page scripts request | Collections, Publishing | Agents miss a collection, or read an empty list for its records |
+| 11 | Each tool is listed with annotations (read-only unless it exports its own) and exports an `outputSchema`, and a successful result sends `structuredContent` that fits it. A tool that takes a slug or key says in its description what a missing one returns | AI agents | A client rejects the result, asks before a safe read, or reads a missing record as a fault |

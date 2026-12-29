@@ -1,6 +1,6 @@
 {
   "name": "thejesuswebsite-mcp-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP server exposing thejesuswebsite's published scholarly content to AI assistants via read-only tools.",
   "type": "module",
   "main": "server.js",

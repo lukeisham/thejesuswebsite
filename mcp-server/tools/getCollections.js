@@ -8,11 +8,33 @@
 export const name = 'getCollections';
 
 export const description =
-  'List the collections of the site: sets of evidence about Jesus gathered around one question. Returns the title, page URL and short description of each. Where one public API request returns the records behind a page, records_api holds its address.';
+  'List the collections of the site: sets of evidence about Jesus gathered around one question. Use it when a user asks for a themed set; to find one record, call searchEvidence. Returns the title, page URL and short description of each. Where one public API request returns the records behind a page, records_api holds its address.';
 
 export const inputSchema = {
   type: 'object',
   properties: {},
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    collections: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: ['string', 'null'] },
+          url: { type: 'string' },
+          description: { type: ['string', 'null'] },
+          records_api: { type: 'string' },
+        },
+        required: ['url'],
+      },
+    },
+  },
+  required: ['collections'],
 };
 
 const SITE = 'https://thejesuswebsite.org';
@@ -54,7 +76,9 @@ export async function handler(args, apiRequest) {
     description: collection.description_plain,
   }));
 
+  const listing = { collections: [...HAND_WRITTEN, ...published] };
   return {
-    content: [{ type: 'text', text: JSON.stringify({ collections: [...HAND_WRITTEN, ...published] }, null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify(listing, null, 2) }],
+    structuredContent: listing,
   };
 }

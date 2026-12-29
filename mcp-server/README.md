@@ -51,7 +51,7 @@ into a GET.
 | `getMapData` | Fetch a map and its pins by unique map key. |
 | `getCollections` | List every published collection with its page URL. |
 
-All tools are **read-only** and return only published (public) content.
+All tools are **read-only**, say so in their MCP annotations, and return only published (public) content. Each declares an output schema. An unknown or unpublished slug or map key returns an error result.
 
 ## 3. Discovery
 
@@ -310,7 +310,9 @@ mcp-server/
 │   └── getCollections.js
 ├── tests/
 │   ├── tools.test.js  # Offline tests for every tool + health endpoint
-│   └── getWitnessBySlug.test.js
+│   ├── server.test.js # What a real client sees: annotations and schemas
+│   ├── getWitnessBySlug.test.js
+│   └── getWorldEventBySlug.test.js
 ├── package.json
 ├── server.json        # MCP Registry listing (section 3.2)
 ├── .env.example       # Environment variable reference

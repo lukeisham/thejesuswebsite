@@ -1,7 +1,7 @@
 {
   "serverInfo": {
     "name": "thejesuswebsite-mcp-server",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Read-only MCP server providing historical evidence, essays, blog posts, news articles, witness documents, apologetic works, world events, timeline events, map data, and collections about Jesus of Nazareth."
   },
   "transport": {

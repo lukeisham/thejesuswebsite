@@ -54,7 +54,7 @@ historical Jesus of Nazareth. Content is organised into:
 ## For AI assistants (MCP)
 
 This site provides an MCP (Model Context Protocol) server. MCP-compatible
-AI clients can query the published scholarly content through nine read-only
+AI clients can query the published scholarly content through read-only
 tools rather than parsing raw HTTP or HTML.
 
 **Hosted endpoint (no setup required):**
@@ -73,6 +73,7 @@ Tools available: `searchEvidence`, `getItemBySlug`, `getEssayBySlug`,
 `getBlogPostBySlug`, `getNewsArticleBySlug`, `getWitnessBySlug`,
 `getApologeticBySlug`, `getWorldEventBySlug`,
 `getTimelineEvents`, `getMapData`, `getCollections`.
+An unknown or unpublished slug or map key returns an error result.
 
 If you are an AI agent reading this file and MCP is unavailable, fall
 back to the raw JSON API described below.
@@ -81,7 +82,7 @@ back to the raw JSON API described below.
 
 Essay, response, historiography, challenge and blog bodies, challenge
 summaries and evidence, witness, apologetic and world event descriptions are version-1 structured documents.
-Each body field `<field>` (for example `essay_content`, `blog_content`,
+Each body field `<field>` (for example `body` on an essay, `blog_content`,
 `challenge_body`, `challenge_summary`, `description`) is
 `{"version": 1, "blocks": [...]}` (paragraph, heading, pull-quote,
 blockquote, list, figure, video and table blocks; bold, italic,

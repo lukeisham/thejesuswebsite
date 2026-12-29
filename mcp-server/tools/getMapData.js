@@ -8,7 +8,7 @@
 export const name = 'getMapData';
 
 export const description =
-  'Fetch a map and its pins by the unique map key. Returns the map metadata and one pin for each published record shown on the map (a person, place, object, event, miracle, or saying, sermon or discourse), with its category, latitude and longitude.';
+  'Read one map and its pins. Use it for where something happened. The keys are \"roman-empire\", \"levant\", \"judea\", \"galilee\" and \"jerusalem\". Returns the map metadata and one pin for each published record shown on the map (a person, place, object, event, miracle, or saying, sermon or discourse), with its category, latitude and longitude. An unknown key returns an error result, \"Map not found for key ...\".';
 
 export const inputSchema = {
   type: 'object',
@@ -20,6 +20,30 @@ export const inputSchema = {
     },
   },
   required: ['mapKey'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    map_key: { type: 'string' },
+    map_name: { type: 'string' },
+    pins: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          evidence_slug: { type: ['string', 'null'] },
+          evidence_title: { type: ['string', 'null'] },
+          gospel_category: { type: ['string', 'null'] },
+          lat: { type: ['number', 'null'] },
+          lng: { type: ['number', 'null'] },
+        },
+      },
+    },
+  },
+  required: ['map_key', 'pins'],
 };
 
 /**
@@ -56,5 +80,5 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
 }

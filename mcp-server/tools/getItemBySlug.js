@@ -9,7 +9,7 @@
 export const name = 'getItemBySlug';
 
 export const description =
-  'Look up a published evidence item by its URL slug. Returns the full record with related pictures, sources, and links.';
+  'Read one published evidence record: an event, person, saying or other item about Jesus, with its description, pictures, sources, identifiers and links. Use it when you have the slug of an evidence record (result_type evidence); to find a slug, call searchEvidence first. An unknown or unpublished slug returns an error result, \"Evidence not found for slug ...\".';
 
 export const inputSchema = {
   type: 'object',
@@ -19,6 +19,23 @@ export const inputSchema = {
       description: 'The URL slug of the evidence item (e.g. "baptism-of-jesus").',
       maxLength: 200,
     },
+  },
+  required: ['slug'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    slug: { type: 'string' },
+    title: { type: 'string' },
+    primary_verse: { type: ['string', 'null'] },
+    timeline_era: { type: ['string', 'null'] },
+    description_plain: { type: ['string', 'null'] },
+    mla_sources: { type: 'array' },
+    identifiers: { type: 'array' },
   },
   required: ['slug'],
 };
@@ -57,5 +74,5 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
 }

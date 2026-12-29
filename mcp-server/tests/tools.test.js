@@ -151,17 +151,17 @@ describe("getEssayBySlug", () => {
     };
     const apiRequest = mockApiRequest({
       slug: "messianic-expectations",
-      essay_content: JSON.stringify(document),
-      essay_content_plain: "Words.",
+      body: JSON.stringify(document),
+      body_plain: "Words.",
     });
     const result = await getEssayBySlug.handler(
       { slug: "messianic-expectations" },
       apiRequest,
     );
     const body = JSON.parse(result.content[0].text);
-    assert.deepEqual(body.essay_content, document);
-    assert.equal(body.essay_content_plain, "Words.");
-    assert.equal("essay_content_format" in body, false);
+    assert.deepEqual(body.body, document);
+    assert.equal(body.body_plain, "Words.");
+    assert.equal("body_format" in body, false);
   });
 
   it("returns error for empty slug", async () => {
@@ -300,9 +300,9 @@ describe("getCollections", () => {
     const { collections } = JSON.parse(result.content[0].text);
 
     assert.equal(apiRequest.recordedPath(), "/collections?page=1&limit=100");
-    assert.equal(collections.length, 4);
+    assert.equal(collections.length, 3);
     assert.equal(collections[0].url, "https://thejesuswebsite.org/collections/old-testament-prophecies.html");
-    assert.deepEqual(collections[3], {
+    assert.deepEqual(collections[2], {
       title: "Invented set",
       url: "https://thejesuswebsite.org/collections/invented-set",
       description: "Invented text.",

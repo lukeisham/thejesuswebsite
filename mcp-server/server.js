@@ -1,6 +1,6 @@
 // MCP Server entry point — instantiates the MCP server and registers every
 // read-only tool declaratively: each tool module exports
-// { name, description, inputSchema, handler }, and the registration loop below
+// { name, description, inputSchema, outputSchema, handler }, and the registration loop below
 // derives the tool list from that shape, so adding a tool never touches the
 // loop itself. Serves via Streamable HTTP transport, with a stdio mode for
 // local development — see the --stdio flag below. The API base URL is read from the API_BASE_URL environment variable.
@@ -44,6 +44,15 @@ const toolModules = [
   await import("./tools/getMapData.js"),
   await import("./tools/getCollections.js"),
 ];
+
+// Every tool here only reads. A tool that writes must export its own
+// `annotations`, or clients are told that it is safe to call without asking.
+const READ_ONLY = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
 
 // --- Shared fetch helper (JS-5: centralise raw fetch, async/await + try/catch)
 // Every tool calls this instead of reaching for fetch directly, so we can
@@ -102,19 +111,20 @@ function createMcpServer() {
   const server = new Server(
     {
       name: "thejesuswebsite-mcp-server",
-      version: "1.0.0",
+      version: "1.0.1",
     },
     {
       capabilities: { tools: {} },
     },
   );
 
-  // ListTools: respond with the name, description, and inputSchema of every tool.
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: toolModules.map(({ name, description, inputSchema }) => ({
+    tools: toolModules.map(({ name, description, inputSchema, outputSchema, annotations = READ_ONLY }) => ({
       name,
       description,
       inputSchema,
+      outputSchema,
+      annotations,
     })),
   }));
 

@@ -9,7 +9,7 @@
 export const name = 'getNewsArticleBySlug';
 
 export const description =
-  'Look up a published news article by its URL slug. Returns article metadata and the source URL.';
+  'Read the metadata and source URL of one published news article. The article text is on the publisher\'s site. Use it when you have the slug of a news article (result_type news); to find a slug, call searchEvidence first. An unknown or unpublished slug returns an error result, \"News article not found for slug ...\".';
 
 export const inputSchema = {
   type: 'object',
@@ -19,6 +19,21 @@ export const inputSchema = {
       description: 'The URL slug of the news article (e.g. "new-discovery-qumran").',
       maxLength: 200,
     },
+  },
+  required: ['slug'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    slug: { type: 'string' },
+    news_article_title: { type: ['string', 'null'] },
+    news_article_url: { type: ['string', 'null'] },
+    news_article_date: { type: ['string', 'null'] },
+    news_article_publisher: { type: ['string', 'null'] },
   },
   required: ['slug'],
 };
@@ -57,5 +72,5 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data };
 }

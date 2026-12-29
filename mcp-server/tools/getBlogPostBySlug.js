@@ -6,7 +6,7 @@
 export const name = 'getBlogPostBySlug';
 
 export const description =
-  'Look up a published blog post by its URL slug. Returns the full post with its metadata. The body is a version-1 structured document (blog_content as a JSON object); blog_content_plain is its plain-text form.';
+  'Read one published blog post in full, with its metadata. blog_content is a version-1 structured document (a JSON object); blog_content_plain is its plain-text form. Use it when you have the slug of a blog post (result_type blog); to find a slug, call searchEvidence first. An unknown or unpublished slug returns an error result, \"Blog post not found for slug ...\".';
 
 export const inputSchema = {
   type: 'object',
@@ -16,6 +16,20 @@ export const inputSchema = {
       description: 'The URL slug of the blog post (e.g. "historical-jesus-debate-update").',
       maxLength: 200,
     },
+  },
+  required: ['slug'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    slug: { type: 'string' },
+    blog_title: { type: ['string', 'null'] },
+    blog_content: { type: ['object', 'string', 'null'] },
+    blog_content_plain: { type: ['string', 'null'] },
   },
   required: ['slug'],
 };
@@ -53,8 +67,10 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
+  const record = statedBody(data);
   return {
-    content: [{ type: 'text', text: JSON.stringify(statedBody(data), null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify(record, null, 2) }],
+    structuredContent: record,
   };
 }
 

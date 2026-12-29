@@ -9,7 +9,7 @@
 export const name = "getTimelineEvents";
 
 export const description =
-  'Fetch the full narrative timeline of published evidence events. Optionally filter by era: "PreIncarnation", "OldTestament", "EarlyLife", "Life", "GalileeMinistry", "JudeanMinistry", "PassionWeek", or "Post-Passion".';
+  'List the published evidence events in narrative order. Use it for sequence or for one era of the life of Jesus; to find a topic, call searchEvidence. Optionally filter by era: \"PreIncarnation\", \"OldTestament\", \"EarlyLife\", \"Life\", \"GalileeMinistry\", \"JudeanMinistry\", \"PassionWeek\", or \"Post-Passion\". An era with no events gives an empty list; any other value returns an error result. Without an era the result is large.';
 
 export const inputSchema = {
   type: "object",
@@ -21,6 +21,28 @@ export const inputSchema = {
       maxLength: 50,
     },
   },
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: "object",
+  properties: {
+    events: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          slug: { type: "string" },
+          title: { type: "string" },
+          timeline_era: { type: ["string", "null"] },
+          primary_verse: { type: ["string", "null"] },
+        },
+        required: ["slug", "title"],
+      },
+    },
+  },
+  required: ["events"],
 };
 
 /**
@@ -60,5 +82,6 @@ export async function handler(args, apiRequest) {
     : "/timeline";
 
   const data = await apiRequest(path);
-  return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+  // structuredContent must be an object, so the array is wrapped there only.
+  return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }], structuredContent: { events: data } };
 }

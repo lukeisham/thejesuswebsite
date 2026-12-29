@@ -6,7 +6,7 @@
 export const name = 'getEssayBySlug';
 
 export const description =
-  'Look up a published contextual essay by its URL slug. Returns the full essay. The body is a version-1 structured document (essay_content as a JSON object); essay_content_plain is its plain-text form.';
+  'Read one published contextual essay in full. body is a version-1 structured document (a JSON object); body_plain is its plain-text form. Use it when you have the slug of an essay (result_type essays); to find a slug, call searchEvidence first. An unknown or unpublished slug returns an error result, \"Essay not found for slug ...\".';
 
 export const inputSchema = {
   type: 'object',
@@ -16,6 +16,23 @@ export const inputSchema = {
       description: 'The URL slug of the essay (e.g. "messianic-expectations").',
       maxLength: 200,
     },
+  },
+  required: ['slug'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    slug: { type: 'string' },
+    title: { type: ['string', 'null'] },
+    author: { type: ['string', 'null'] },
+    body: { type: ['object', 'string', 'null'] },
+    body_plain: { type: ['string', 'null'] },
+    mla_sources: { type: 'array' },
+    identifiers: { type: 'array' },
   },
   required: ['slug'],
 };
@@ -54,22 +71,25 @@ export async function handler(args, apiRequest) {
   }
   if (!data || data.error) return notFound;
 
+  const record = statedBody(data);
   return {
-    content: [{ type: 'text', text: JSON.stringify(statedBody(data), null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify(record, null, 2) }],
+    structuredContent: record,
   };
 }
 
 /**
  * Return the body as the document object it is, with its plain-text
- * shadow beside it. An unparseable body stays as stored rather than
- * being presented as something else. Fields the API did not send
- * stay absent.
+ * shadow beside it. The public essay route names it `body`
+ * (api/models/essay.model.js normalizeForPublic). An unparseable body stays
+ * as stored rather than being presented as something else. Fields the API did
+ * not send stay absent.
  */
 function statedBody(data) {
   const out = { ...data };
-  if (typeof out.essay_content === 'string') {
+  if (typeof out.body === 'string') {
     try {
-      out.essay_content = JSON.parse(out.essay_content);
+      out.body = JSON.parse(out.body);
     } catch {
       // An unparseable body stays as stored.
     }

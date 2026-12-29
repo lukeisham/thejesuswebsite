@@ -11,7 +11,7 @@
 export const name = 'searchEvidence';
 
 export const description =
-  'Search the published scholarly evidence corpus. Returns ranked matches across evidence items, essays, blog posts, and more.';
+  'Full-text search of the published site. Use it first, to find records and their slugs. Returns ranked matches; no match gives an empty list. Read a match with the tool for its result_type: evidence getItemBySlug, essays getEssayBySlug, blog getBlogPostBySlug, news getNewsArticleBySlug, witnesses getWitnessBySlug, apologetics getApologeticBySlug, world-events getWorldEventBySlug. Other types have no get tool.';
 
 export const inputSchema = {
   type: 'object',
@@ -32,6 +32,28 @@ export const inputSchema = {
     },
   },
   required: ['query'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    results: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          slug: { type: ['string', 'null'] },
+          title: { type: ['string', 'null'] },
+          result_type: { type: 'string' },
+          snippet: { type: ['string', 'null'] },
+        },
+        required: ['result_type'],
+      },
+    },
+  },
+  required: ['results'],
 };
 
 /**
@@ -63,5 +85,6 @@ export async function handler(args, apiRequest) {
   }
 
   const data = await apiRequest(`/search?${params.toString()}`);
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  // structuredContent must be an object, so the array is wrapped there only.
+  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: { results: data } };
 }

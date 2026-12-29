@@ -30,3 +30,19 @@
 ### Code-review checks
 - [ ] JS-2 — The tool rejects an unknown era parameter gracefully (if it validates; or passes through to the API which rejects via CHECK).
 - [ ] SR-1 — No tool logic changed beyond the era parameter validation/documentation.
+
+## Validation: Make the site easier for AI agents to use
+**Plan:** agent-access.md
+**Date:** 2026-12-29
+
+### Manual checks
+- [ ] Live `tools/list` shows annotations and an output schema on every tool
+- [ ] A real client calls every tool with no schema error, and an unknown slug returns the not-found error
+- [ ] Search Console shows the sitemap as read, and a count of indexed pages
+
+### Code-review checks
+- [ ] SR-2 — no new dependency
+- [ ] SR-4 — the read-only annotation value is written once
+- [ ] AG-5 — each declared field type matches a real API response
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-mcp-server.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

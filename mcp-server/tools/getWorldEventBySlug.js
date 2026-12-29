@@ -7,7 +7,7 @@
 export const name = 'getWorldEventBySlug';
 
 export const description =
-  'Look up a published world event (an event of wider history beside the life of Jesus and the early church) by its URL slug. Returns its location, dates, reference, sources and identifiers. The text is a version-1 structured document (description as a JSON object); description_plain is its plain-text form.';
+  'Read one published world event (wider history beside the life of Jesus and the early church): its location, dates, reference, sources and identifiers. description is a version-1 structured document (a JSON object); description_plain is its plain-text form. Use it when you have the slug of a world event (result_type world-events); to find a slug, call searchEvidence first. An unknown or unpublished slug returns an error result, \"World event not found for slug ...\".';
 
 export const inputSchema = {
   type: 'object',
@@ -17,6 +17,22 @@ export const inputSchema = {
       description: 'The URL slug of the world event, as searchEvidence returns it.',
       maxLength: 200,
     },
+  },
+  required: ['slug'],
+};
+
+// Stable fields only, extra fields allowed: an MCP client rejects a result that
+// breaks this schema, so declare a field only if the route always sends this type.
+export const outputSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    slug: { type: 'string' },
+    title: { type: 'string' },
+    location: { type: ['string', 'null'] },
+    date_label: { type: ['string', 'null'] },
+    description: { type: ['object', 'string', 'null'] },
+    description_plain: { type: ['string', 'null'] },
   },
   required: ['slug'],
 };
@@ -52,8 +68,10 @@ export async function handler(args, apiRequest) {
     };
   }
 
+  const record = statedBody(data);
   return {
-    content: [{ type: 'text', text: JSON.stringify(statedBody(data), null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify(record, null, 2) }],
+    structuredContent: record,
   };
 }
 

@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2, 4 to 7, 9 and 10).
+// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2, 4 to 7 and 9 to 11).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -267,5 +267,38 @@ describe(`${GUIDE} row 10: the hand-written collections`, () => {
     const source = read(COLLECTIONS_TOOL);
     assert.notDeepEqual(toolCollections(source.replace("/collections/rembrandt.html", "/collections/dürer.html")), sitemapCollections());
     assert.notDeepEqual(toolListKeys(source.replace("list_key=ot-predictions", "list_key=prophets")), scriptListKeys());
+  });
+});
+
+// ── Row 11: what each tool declares ──────────────────────────────────────────
+
+/** Each way one tool file breaks row 11, as a message; empty when it holds. */
+const toolBreaks = (source) =>
+  [
+    !/export const outputSchema =/.test(source) && "exports no outputSchema",
+    !/structuredContent/.test(source) && "sends no structuredContent",
+    /required: \[['"](slug|mapKey)['"]\],\n\};/.test(source) &&
+      !/export const description =\s*\n.*not found for/.test(source) &&
+      "does not say what a missing slug or key returns",
+  ].filter(Boolean);
+
+const listsAnnotations = (serverText) =>
+  /readOnlyHint: true/.test(serverText) && /annotations = READ_ONLY/.test(serverText) && /^\s+outputSchema,$/m.test(serverText);
+
+describe(`${GUIDE} row 11: what each tool declares`, () => {
+  test("each tool file declares its result and its missing-record text", () => {
+    const breaks = toolFiles().flatMap((f) => toolBreaks(read(f)).map((b) => `${f}:1 ${b}`));
+    assert.deepEqual(breaks, [], `Rule: ${GUIDE}, row 11.`);
+  });
+
+  test(`${SERVER} lists annotations and output schemas`, () => {
+    assert.ok(listsAnnotations(read(SERVER)), `${SERVER} does not list annotations or outputSchema. Rule: ${GUIDE}, row 11.`);
+  });
+
+  test("a tool or a server without them is reported", () => {
+    const source = read("mcp-server/tools/getItemBySlug.js");
+    assert.equal(toolBreaks(source.replace("const outputSchema", "const resultSchema")).length, 1);
+    assert.equal(toolBreaks(source.replace("not found for", "absent for")).length, 1);
+    assert.ok(!listsAnnotations(read(SERVER).replace("readOnlyHint: true", "readOnlyHint: false")));
   });
 });
