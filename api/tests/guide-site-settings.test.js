@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/site-settings.md ("Cross-module behaviour", rows 1 to 3).
+// Guide test for setup/ARCHITECTURE/site-settings.md ("Cross-module behaviour", rows 1 to 6).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -136,3 +136,32 @@ describe(`${GUIDE} each scan can fail`, () => {
     });
   });
 }
+
+// ── Row 6: one evidence record total ────────────────────────────
+
+const HOME = "frontend/index.html";
+const COUNT = /present(?:s|ing) (\d+) historical/g;
+
+/** Each total stated in the current text of a file. A column DEFAULT says "about" and is not matched. */
+function statedCounts(text) {
+  return [...text.matchAll(COUNT)].map((match) => match[1]);
+}
+
+function rowSixHolds(texts) {
+  const perFile = texts.map(statedCounts);
+  return perFile.every((counts) => counts.length > 0) && new Set(perFile.flat()).size === 1;
+}
+
+describe(`${GUIDE} row 6: one evidence record total`, () => {
+  const texts = () => [HOME, PATCH, SCHEMA].map(read);
+
+  test(`${HOME}, ${PATCH} and ${SCHEMA} state the same total`, () => {
+    const found = [HOME, PATCH, SCHEMA].map((file) => `${file}: ${statedCounts(read(file)).join(", ")}`);
+    assert.ok(rowSixHolds(texts()), `The totals differ (${found.join("; ")}). Rule: ${GUIDE}, row 6.`);
+  });
+
+  test("a different total on one page is rejected", () => {
+    const [home, ...rest] = texts();
+    assert.ok(!rowSixHolds([home.replace(COUNT, "presents 1 historical"), ...rest]));
+  });
+});

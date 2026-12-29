@@ -37,7 +37,7 @@ Holds the site name, description and sharing image, so that the admin changes th
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-site-settings.test.js` covers rows 1 to 5 by text scan.
+Guide test: `api/tests/guide-site-settings.test.js` covers rows 1 to 6 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -46,3 +46,4 @@ Guide test: `api/tests/guide-site-settings.test.js` covers rows 1 to 5 by text s
 | 3 | The settings page loads `passkey.js` before `admin-credentials.js` | Sign-in | The page loads, and adding a passkey fails only when the admin presses the button |
 | 4 | The settings page loads `admin-editors.js` and fires `settings:owner` only for the owner (`me.owner`) | Sign-in | The owner sees no editors section, or an editor sees controls that answer 403 |
 | 5 | The sharing image `og_image` is chosen or uploaded through the Pictures picker (`AdminImagePicker.mount`) on the settings page and saved with the settings form; a legacy external URL or `/assets/` path already stored is shown as the current value until it is replaced or cleared, never registered by being shown. `site_settings` is exposed to Pictures for the usage scan over `og_image` | Pictures, Publishing | The sharing image bypasses the registry, a legacy value vanishes on open, or the usage scan misses the site picture |
+| 6 | The number of evidence records is one number in the head and text of `frontend/index.html`, the default description in `frontend/assets/js/utils/site-meta.js`, and the description and home page seeds in `database/schema.sql`. A change to the number also needs a migration for the stored rows | Site chrome scripts, Database, Public page shell | Pages, search results and shared links give different totals |
