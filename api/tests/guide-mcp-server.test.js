@@ -8,6 +8,7 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./helpers/page-contract");
 const { execFileSync } = require("child_process");
+const { existsSync } = require("fs");
 const path = require("path");
 
 const REPO = path.resolve(__dirname, "..", "..");
@@ -215,6 +216,9 @@ const LISTING = "mcp-server/server.json";
 const MCP_PACKAGE = "mcp-server/package.json";
 const REGISTRY_NAME = "io.github.lukeisham/thejesuswebsite";
 
+const SITE = "https://thejesuswebsite.org/";
+const isSiteFile = (url) => url.startsWith(SITE) && existsSync(path.join(REPO, "frontend", url.slice(SITE.length)));
+
 /** Each way the listing breaks row 9, as a message; empty when it holds. */
 const listingBreaks = (listing, pkg) => [
   listing.name !== REGISTRY_NAME && `name is "${listing.name}", not "${REGISTRY_NAME}"`,
@@ -222,6 +226,7 @@ const listingBreaks = (listing, pkg) => [
   !(listing.description?.length <= 100) && "description is missing or over 100 characters",
   !(listing.remotes?.length === 1 && listing.remotes[0].type === "streamable-http" && listing.remotes[0].url === "https://thejesuswebsite.org/mcp") &&
     "remotes is not the one streamable-http remote https://thejesuswebsite.org/mcp",
+  !listing.icons?.every((icon) => isSiteFile(icon.src)) && "icons is missing or names a URL that is not a file in frontend/",
 ].filter(Boolean);
 
 describe(`${GUIDE} row 9: the registry listing`, () => {
@@ -232,6 +237,11 @@ describe(`${GUIDE} row 9: the registry listing`, () => {
 
   test("a listing with the www endpoint is reported", () => {
     const listing = { ...JSON.parse(read(LISTING)), remotes: [{ type: "streamable-http", url: "https://www.thejesuswebsite.org/mcp" }] };
+    assert.equal(listingBreaks(listing, JSON.parse(read(MCP_PACKAGE))).length, 1);
+  });
+
+  test("a listing whose icon file does not exist is reported", () => {
+    const listing = { ...JSON.parse(read(LISTING)), icons: [{ src: `${SITE}assets/images/no-such-icon.png` }] };
     assert.equal(listingBreaks(listing, JSON.parse(read(MCP_PACKAGE))).length, 1);
   });
 });

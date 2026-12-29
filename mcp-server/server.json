@@ -3,8 +3,15 @@
   "name": "io.github.lukeisham/thejesuswebsite",
   "title": "The Jesus Website",
   "description": "Read-only evidence, essays, witnesses, timeline and maps about the historical Jesus of Nazareth.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://thejesuswebsite.org",
+  "icons": [
+    {
+      "src": "https://thejesuswebsite.org/assets/images/favicon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/lukeisham/thejesuswebsite",
     "source": "github",

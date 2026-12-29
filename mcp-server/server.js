@@ -111,7 +111,7 @@ function createMcpServer() {
   const server = new Server(
     {
       name: "thejesuswebsite-mcp-server",
-      version: "1.0.1",
+      version: "1.0.2",
     },
     {
       capabilities: { tools: {} },
