@@ -24,6 +24,7 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `context_essays` | `table` | Content index, Pictures, Publishing, Search, Save records, Resource records |
 | `isAiUses` | `export` | Evidence records, News and blog records |
 | `DEFAULT_AI_USES` | `export` | News and blog records |
+| `parseDocument` | `export` | Collections |
 
 ## 3. Uses
 

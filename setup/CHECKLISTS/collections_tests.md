@@ -28,3 +28,25 @@ Lists the manual checks that show the collections pages work for a visitor befor
 - [ ] AG-1 — the sidebar change adds one list item to each page and nothing else
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-collections.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: One kind of collection, run from the dashboard
+**Plan:** collections-one-kind.md
+**Date:** 2026-12-29
+
+### Manual checks
+- [ ] Admin: a new page and a new slide show can be created, filled, published, unpublished and deleted
+- [ ] Admin: a slide can be added, moved and removed, and the public show follows
+- [ ] Admin: the two moved collections can be edited and deleted like any other
+- [ ] Public: both old `.html` addresses load, with the same words as before the deploy
+- [ ] Public: the prophecy count and table match the OT Predictions list
+- [ ] Public: the Rembrandt show has 17 slides in order, and the PowerPoint matches
+- [ ] Public: a deleted collection is gone from the page address, contents page, sitemap and MCP list, and stays gone after a deploy
+
+### Code-review checks
+- [ ] API-5, TEST-7 — every write route has auth and both tests; the public read shows no draft record
+- [ ] MIG-3, MIG-4, MIG-7 — a second run changes nothing, schema matches, no table dropped without Luke
+- [ ] JS-6 — item words are escaped
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-collections.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] TEST-10 — `api/tests/guide-publishing.test.js`: the same
+- [ ] TEST-10 — `api/tests/guide-mcp-server.test.js`: the same

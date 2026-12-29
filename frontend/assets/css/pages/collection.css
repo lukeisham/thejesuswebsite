@@ -24,7 +24,8 @@
    Description
    ------------------------------------------------------------------------- */
 
-.collection__description {
+.collection__description,
+.collection__item {
   line-height: var(--leading-long);
   color: var(--text-primary);
 
@@ -40,20 +41,23 @@
 }
 
 /* -------------------------------------------------------------------------
-   Evidence and record lists
+   Items
    ------------------------------------------------------------------------- */
 
-.collection-evidence,
-.collection-records {
-  margin-top: var(--space-2xl);
+.collection__item,
+.collection__download {
+  margin-top: var(--space-lg);
 }
 
-.collection-evidence__list,
+/* .btn sets `display`, which would otherwise show the hidden button. */
+.collection__download[hidden] {
+  display: none;
+}
+
 .collection-records__list {
   padding-inline-start: var(--space-lg);
 }
 
-.collection-evidence__item,
 .collection-records__item {
   margin-block: var(--space-md);
 }
@@ -77,4 +81,14 @@
     .collection {
         padding-inline: var(--page-gutter-mobile);
     }
+}
+
+/* -------------------------------------------------------------------------
+   Print
+   ------------------------------------------------------------------------- */
+
+@media print {
+  .collection__download {
+    display: none;
+  }
 }

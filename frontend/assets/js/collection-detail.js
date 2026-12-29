@@ -1,27 +1,26 @@
 /**
- * Public page of one published collection: title, description with its videos,
- * and the linked evidence and records in the order the admin saved. A slide show
- * gives each Heading of the description, and each record, a slide of its own. The rules shared with
- * other files are in setup/ARCHITECTURE/collections.md.
+ * Public page of one published collection: title, introduction with its videos,
+ * then the items in the order the admin saved. A slide show keeps the
+ * introduction above and gives each item a slide of its own. The rules shared
+ * with other files are in setup/ARCHITECTURE/collections.md.
  *
  * @module collection-detail
  */
 
-import { getCollectionBySlug } from "./api.js";
+import { getCollectionBySlug, getResources } from "./api.js";
 import { getSegment } from "./utils/router.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { setSEO } from "./seo.js";
-import { html, raw, safeJoin } from "./utils/templates.js";
-import { renderExcerpt } from "./utils/excerpt.js";
-import { renderRichText } from "./utils/rich-text.js";
+import { html } from "./utils/templates.js";
 import { startSlides } from "./slides.js";
 import { showToast } from "./utils/toasts.js";
 import { embedVideos } from "./utils/video-embed.js";
-import { linkVerseReferences } from "./utils/verse-links.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
+import { documentHtml, listRecords, liveListHtml, pictureSlideHtml, recordListHtml } from "./collection-item-render.js";
 
-const EXCERPT_LENGTH = 200;
 const SEO_DESCRIPTION_LENGTH = 160;
+// Typed in the introduction where the number of rows of the first live list goes.
+const COUNT_TOKEN = "{count}";
 
 const $skeleton = requireNode("skeleton-state", "collection-detail");
 const $error = requireNode("error-state", "collection-detail");
@@ -30,22 +29,13 @@ const $content = requireNode("collection-content", "collection-detail");
 const $breadcrumbs = requireNode("breadcrumbs", "collection-detail");
 const $title = requireNode("page-h1", "collection-detail");
 const $description = requireNode("collection-description", "collection-detail");
-const $evidence = requireNode("collection-evidence", "collection-detail");
-const $evidenceList = requireNode("collection-evidence-list", "collection-detail");
+const $items = requireNode("collection-items", "collection-detail");
+const $download = requireNode("collection-download", "collection-detail");
 const $slides = requireNode("collection-slides", "collection-detail");
 const $controls = requireNode("slide-controls", "collection-detail");
 const $previous = requireNode("previous-slide", "collection-detail");
 const $next = requireNode("next-slide", "collection-detail");
 const $position = requireNode("slide-position", "collection-detail");
-const $records = [
-  ["witnesses", "witnesses"], ["apologetics", "apologetics"], ["world-events", "world_events"],
-].map(([folder, key]) => ({
-  folder,
-  key,
-  section: requireNode(`collection-${folder}`, "collection-detail"),
-  list: requireNode(`collection-${folder}-list`, "collection-detail"),
-}));
-
 /** Show one of the page states and hide the other three. */
 function showState($state) {
   for (const $node of [$skeleton, $error, $empty, $content]) {
@@ -70,12 +60,6 @@ function renderBreadcrumbs(collection) {
   `;
 }
 
-// The renderer escapes the document (JS-6), and its verse references are then
-// linked (ESV guide row 10).
-function documentHtml(blocks) {
-  return linkVerseReferences(renderRichText({ version: 1, blocks }));
-}
-
 function descriptionBlocks(description) {
   try {
     return description ? JSON.parse(description).blocks : [];
@@ -85,85 +69,81 @@ function descriptionBlocks(description) {
   }
 }
 
-function renderDescription(blocks) {
+/** The rows of each live list in the items, by list key. */
+async function loadLists(items) {
+  const keys = [...new Set(items.filter((item) => item.kind === "list").map((item) => item.list_key))];
+  const loaded = await Promise.all(
+    keys.map(async (key) => {
+      const { data, error } = await getResources({ list_key: key });
+      if (error) {
+        console.warn(`collection-detail: the ${key} list did not load`, error);
+        showToast("Failed to load part of this collection", "error");
+      }
+      return [key, error ? [] : data];
+    }),
+  );
+  return new Map(loaded);
+}
+
+function renderDescription(blocks, items, lists) {
   if (!$description) return;
-  $description.innerHTML = documentHtml(blocks);
+  const first = items.find((item) => item.kind === "list");
+  const count = first ? String(listRecords(lists.get(first.list_key)).length || "") : "";
+  $description.innerHTML = documentHtml(blocks).replaceAll(COUNT_TOKEN, count && `${count} `);
   // Works on the finished paragraphs, so it has to follow the write above.
   embedVideos($description);
 }
 
-function evidenceItem(record) {
-  // An evidence description is a document; its plain-text shadow is the
-  // excerpt source where the record carries one. renderExcerpt escapes
-  // the text itself, so raw() keeps it from a second escape.
-  const excerpt = record.description_plain
-    ? renderExcerpt(record.description_plain, EXCERPT_LENGTH, { plain: true })
-    : renderExcerpt(record.description, EXCERPT_LENGTH);
-  return html`<li class="collection-evidence__item">
-    <a href="/evidence/${encodeURIComponent(record.slug)}">${record.title}</a>
-    ${excerpt ? html`<p>${raw(excerpt)}</p>` : ""}
-  </li>`;
+// One record item, a run of them, or one item of another kind, as HTML.
+function itemHtml(group, lists) {
+  const [item] = group;
+  if (item.kind === "record") return recordListHtml(group);
+  if (item.kind === "text") return documentHtml(item.body?.blocks ?? []);
+  if (item.kind === "list") return liveListHtml(item.list_key, lists.get(item.list_key));
+  return pictureSlideHtml(item);
 }
 
-function renderEvidence(records) {
-  if (!$evidence || !$evidenceList) return;
-  $evidence.hidden = records.length === 0;
-  $evidenceList.innerHTML = safeJoin(records.map(evidenceItem));
+function element(tag, className, rendered) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.innerHTML = rendered;
+  return node;
 }
 
-/** The blocks before the first Heading, then one group for each Heading. */
-function slideGroups(blocks) {
-  const groups = [[]];
-  for (const block of blocks) {
-    // Level 2 is the editor's Subheading, which stays on its slide.
-    if (block.type === "heading" && block.level !== 2 && groups.at(-1).length) groups.push([]);
-    groups.at(-1).push(block);
+function renderPage(items, lists) {
+  if (!$items) return;
+  const groups = [];
+  for (const item of items) {
+    if (item.kind === "record" && groups.at(-1)?.[0].kind === "record") groups.at(-1).push(item);
+    else groups.push([item]);
   }
-  return groups.filter((group) => group.length);
+  $items.replaceChildren(
+    ...groups.map((group) => {
+      const picture = group[0].kind === "slide";
+      return element(picture ? "article" : "div", picture ? "slide" : "collection__item", itemHtml(group, lists));
+    }),
+  );
+  embedVideos($items);
 }
 
-function slide(rendered) {
-  const article = document.createElement("article");
-  article.className = "slide slide--text";
-  article.innerHTML = rendered;
-  return article;
-}
-
-/** The records become slides in place of their lists. */
-function renderSlideShow(collection, blocks) {
-  const slides = [
-    ...slideGroups(blocks).map((group) => slide(documentHtml(group))),
-    ...(collection.evidence ?? []).map((record) => slide(html`<ul class="slide__records">${raw(evidenceItem(record))}</ul>`)),
-    ...$records.flatMap(({ folder, key }) =>
-      (collection[key] ?? []).map((record) => slide(html`<ul class="slide__records">${raw(recordItem(folder, record))}</ul>`)),
-    ),
-  ];
+function renderSlideShow(items, lists) {
+  const slides = items.map((item) =>
+    element("article", item.kind === "slide" ? "slide" : "slide slide--text", itemHtml([item], lists)),
+  );
   if (!$slides || !slides.length) return;
   $slides.replaceChildren(...slides);
   embedVideos($slides);
-  $description.hidden = true;
   startSlides({ slides, previous: $previous, next: $next, position: $position });
   $slides.hidden = false;
   $controls.hidden = false;
 }
 
-// One list each for witnesses, apologetics and world events: the section of
-// [slug].html, and the response key of GET /collections/:slug.
-function recordItem(folder, record) {
-  const facts = [record.author ?? record.location, record.date_label].filter(Boolean).join(" · ");
-  return html`<li class="collection-records__item">
-    <a href="/resources/${folder}/${encodeURIComponent(record.slug)}">${record.title}</a>
-    ${facts ? html`<p>${facts}</p>` : ""}
-  </li>`;
-}
-
-function renderRecords(collection) {
-  for (const { folder, section, list, key } of $records) {
-    if (!section || !list) continue;
-    const records = collection[key] ?? [];
-    section.hidden = records.length === 0;
-    list.innerHTML = safeJoin(records.map((record) => recordItem(folder, record)));
-  }
+// services/collection-deck-writer.js writes the file under the same rule.
+function offerDownload(collection, items) {
+  if (!$download) return;
+  const hasDeck = collection.kind === "slideshow" && items.length > 0 && items.every((item) => item.kind === "slide");
+  $download.hidden = !hasDeck;
+  if (hasDeck) $download.href = `/collections/${encodeURIComponent(collection.slug)}.pptx`;
 }
 
 function applySEO(collection) {
@@ -190,7 +170,7 @@ function applySEO(collection) {
 }
 
 async function init() {
-  // URL pattern: /collections/{slug}
+  // URL pattern: /collections/{slug}.
   const segment = getSegment(1);
   if (!segment) {
     showError("No collection specified.");
@@ -199,7 +179,8 @@ async function init() {
 
   showState($skeleton);
 
-  const { data, error } = await getCollectionBySlug(segment);
+  // An older link ends in .html.
+  const { data, error } = await getCollectionBySlug(segment.replace(/\.html$/, ""));
 
   if (error) {
     if (error.code === "E-PERSIST-004") {
@@ -219,14 +200,12 @@ async function init() {
   try {
     renderBreadcrumbs(data);
     if ($title) $title.textContent = data.title;
-    const blocks = descriptionBlocks(data.description);
-    if (data.kind === "slideshow") {
-      renderSlideShow(data, blocks);
-    } else {
-      renderDescription(blocks);
-      renderEvidence(data.evidence ?? []);
-      renderRecords(data);
-    }
+    const items = data.items ?? [];
+    const lists = await loadLists(items);
+    renderDescription(descriptionBlocks(data.description), items, lists);
+    if (data.kind === "slideshow") renderSlideShow(items, lists);
+    else renderPage(items, lists);
+    offerDownload(data, items);
     renderCreatedEditedLine(data.created_at, data.updated_at);
     applySEO(data);
     showState($content);

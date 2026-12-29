@@ -8,6 +8,8 @@ const path = require("path");
 const db = require("../config");
 const { CONTENT_PAGES } = require("../config/content-pages");
 const { generatePage, removePage } = require("./page-generator");
+// Held as a module object so that a test can replace the file write.
+const deckWriter = require("./collection-deck-writer");
 const { readPublishedSlugs } = require("../scripts/regenerate-pages");
 // Held as module objects so that a test can replace the call that writes
 // frontend/sitemap.xml or reaches Cloudflare.
@@ -121,6 +123,16 @@ function pageAddresses(type, slug) {
   return [address, `${address}.html`];
 }
 
+// Not awaited: the file takes longer than the response, so a failure is logged
+// and the next save or deploy writes it again.
+function writeDecks(...slugs) {
+  for (const slug of new Set(slugs.filter(Boolean))) {
+    deckWriter.writeCollectionDeck(slug).then((result) => {
+      if (!result.ok) console.error(`PowerPoint step failed for collections/${slug}: ${result.error}`);
+    });
+  }
+}
+
 // Returns false when a page step failed. A failure never undoes the write. A
 // batch gives many records, and the public copies are refreshed once for all.
 function syncPages({ type, isRemoval }, records, cascaded, linked) {
@@ -139,6 +151,7 @@ function syncPages({ type, isRemoval }, records, cascaded, linked) {
     const isStale = !isPublished || after.slug !== before?.slug;
     if (before?.slug && isStale && (wasPublished || isRemoval)) run(removePage, before.slug);
     if (isPublished && after.slug) run(generatePage, after.slug);
+    if (type === "collections") writeDecks(before?.slug, after?.slug);
   }
   for (const page of cascaded) if (page.slug) run(removePage, page.slug, page.type);
   for (const page of linked) run(generatePage, page.slug, page.type);

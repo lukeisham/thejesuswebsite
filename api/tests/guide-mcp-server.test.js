@@ -236,37 +236,19 @@ describe(`${GUIDE} row 9: the registry listing`, () => {
   });
 });
 
-// ── Row 10: the hand-written collections ─────────────────────────────────────
-
-const { SECTION_PAGES } = require("../scripts/generate-sitemap");
+// ── Row 10: the collections tool holds no list of its own ───────────────────
 
 const COLLECTIONS_TOOL = "mcp-server/tools/getCollections.js";
-const LIST_SCRIPTS = ["frontend/assets/js/ot-prophecies.js"];
+const namesAPage = (source) => /thejesuswebsite\.org\/collections\/[\w-]/.test(source);
 
-// The sitemap script is the list to match, not the folder: generated pages of
-// admin collections land in frontend/collections/ too.
-const sitemapCollections = () =>
-  SECTION_PAGES.map((page) => page.loc).filter((loc) => /^\/collections\/.+\.html$/.test(loc)).sort();
-const toolCollections = (source) =>
-  [...source.matchAll(/url: 'https:\/\/thejesuswebsite\.org(\/collections\/[\w-]+\.html)'/g)].map((m) => m[1]).sort();
-
-const toolListKeys = (source) => [...source.matchAll(/\/api\/resources\?list_key=([\w-]+)/g)].map((m) => m[1]).sort();
-const scriptListKeys = () => LIST_SCRIPTS.map((f) => read(f).match(/listKey: "([\w-]+)"/)?.[1]).sort();
-
-describe(`${GUIDE} row 10: the hand-written collections`, () => {
-  test(`${COLLECTIONS_TOOL} names the collection pages of the sitemap`, () => {
-    assert.ok(sitemapCollections().length > 0, "The scan found no collection page in the sitemap script.");
-    assert.deepEqual(toolCollections(read(COLLECTIONS_TOOL)), sitemapCollections(), `${COLLECTIONS_TOOL} and api/scripts/generate-sitemap.js disagree. Rule: ${GUIDE}, row 10.`);
+describe(`${GUIDE} row 10: the collections tool`, () => {
+  test(`${COLLECTIONS_TOOL} names no collection page`, () => {
+    assert.ok(read(COLLECTIONS_TOOL).includes("/collections?"), "The scan found no collection read.");
+    assert.ok(!namesAPage(read(COLLECTIONS_TOOL)), `${COLLECTIONS_TOOL} holds a list of its own. Rule: ${GUIDE}, row 10.`);
   });
 
-  test("the record addresses name the list keys of the page scripts", () => {
-    assert.deepEqual(toolListKeys(read(COLLECTIONS_TOOL)), scriptListKeys(), `${COLLECTIONS_TOOL} and the page scripts disagree. Rule: ${GUIDE}, row 10.`);
-  });
-
-  test("a tool that omits a page, or renames a list key, is reported", () => {
-    const source = read(COLLECTIONS_TOOL);
-    assert.notDeepEqual(toolCollections(source.replace("/collections/rembrandt.html", "/collections/dürer.html")), sitemapCollections());
-    assert.notDeepEqual(toolListKeys(source.replace("list_key=ot-predictions", "list_key=prophets")), scriptListKeys());
+  test("a tool with a page of its own is reported", () => {
+    assert.ok(namesAPage("url: 'https://thejesuswebsite.org/collections/rembrandt'"));
   });
 });
 

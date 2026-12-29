@@ -45,7 +45,8 @@ function createTestDb() {
   const db = createSchemaDb();
   // The cascade removes the list rows. The sequences restart, so that the first
   // record of a suite has id 1.
-  db.exec("DELETE FROM evidence; DELETE FROM sqlite_sequence WHERE name IN ('evidence', 'resources')");
+  db.exec("DELETE FROM evidence; DELETE FROM collections");
+  db.exec("DELETE FROM sqlite_sequence WHERE name IN ('evidence', 'resources', 'collections', 'collection_items')");
   return db;
 }
 

@@ -27,7 +27,7 @@ const editPages = fs
 // sends null for one emptied field instead.
 const NULL_SENDERS = {
   "admin/news/index.html": /getElementById\('modal-url'\)\.value\.trim\(\) \|\| null/,
-  "admin/collections/index.html": /editor\.isEmpty\(\) \? null : editor\.getValue\(\)/,
+  "admin/assets/js/admin-collection-editor.js": /description\.isEmpty\(\) \? null : description\.getValue\(\)/,
   "admin/assets/js/admin-resources-topic.js": /r\.resource_url \|\| null/,
   "admin/assets/js/admin-mla-sources.js": /existingSource \? null : undefined/,
 };

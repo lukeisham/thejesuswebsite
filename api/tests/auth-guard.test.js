@@ -597,10 +597,7 @@ describe('auth guard: collections routes', () => {
 
   const collectionGates = [
     ['GET', '/collections/admin'],
-    ['GET', '/collections/1/evidence'],
-    ['POST', '/collections/1/evidence'],
-    ['POST', '/collections/1/evidence/reorder'],
-    ['DELETE', '/collections/1/evidence/1'],
+    ['GET', '/collections/admin/1'],
   ];
 
   for (const [method, path] of collectionGates) {

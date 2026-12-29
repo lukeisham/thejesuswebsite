@@ -184,13 +184,6 @@ const SECTION_PAGES = [
   },
   { loc: "/resources/sources.html", priority: "0.5", changefreq: "monthly" },
   { loc: "/collections/", priority: "0.7", changefreq: "monthly", lists: ["collections"] },
-  {
-    loc: "/collections/old-testament-prophecies.html",
-    priority: "0.7",
-    changefreq: "monthly",
-    lists: ["evidence"],
-  },
-  { loc: "/collections/rembrandt.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/about.html", priority: "0.6", changefreq: "monthly" },
 ];
 

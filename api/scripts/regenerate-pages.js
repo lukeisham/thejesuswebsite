@@ -16,8 +16,7 @@ const { CONTENT_PAGES } = require("../config/content-pages");
 // Held as a module object so that a test can publish part way through a run.
 const pageGenerator = require("../services/page-generator");
 const { writeSitePage } = require("../services/site-page-writer");
-const { writeCollectionPage } = require("../services/collection-page-writer");
-const { PAGE_KEYS: COLLECTION_PAGE_KEYS } = require("../models/collection-page.model");
+const { writeCollectionDeck } = require("../services/collection-deck-writer");
 const { CARD_PAGES, writeCardPage } = require("../services/page-card-writer");
 
 /**
@@ -168,10 +167,10 @@ async function main() {
     else console.warn(`[pages] WARN ${key} cards keep their committed text: ${result.error}`);
   }
 
-  for (const key of COLLECTION_PAGE_KEYS) {
-    const result = await writeCollectionPage(key);
-    if (result.ok) generated++;
-    else console.warn(`[pages] WARN ${key} collection page keeps its committed text: ${result.error}`);
+  // The PowerPoint files are not tracked, so a new server has none.
+  for (const slug of readPublishedSlugs(CONTENT_PAGES.collections)) {
+    const result = await writeCollectionDeck(slug);
+    if (!result.ok) console.warn(`[pages] WARN no PowerPoint file for ${slug}: ${result.error}`);
   }
 
   console.log(`[pages] Generated: ${generated}`);

@@ -104,6 +104,8 @@ const BODY_SOURCES = [
     fields: ["description"] },
   { type: "world-events", table: "world_events", title: "title", slug: "slug",
     fields: ["description"] },
+  { type: "collections", table: "collections", title: "title", slug: "slug",
+    fields: ["description"] },
 ];
 
 const SORTS = {
@@ -369,9 +371,28 @@ function recordType(source, row) {
   return source.type;
 }
 
+// A collection item holds its picture or its figures in `data`, so it has no
+// column that the two source lists could name.
+function itemUsages(database) {
+  const rows = database
+    .prepare(
+      `SELECT c.id, c.title, c.slug, i.kind, i.data FROM collection_items i
+       JOIN collections c ON c.id = i.collection_id WHERE i.kind IN ('text', 'slide')`,
+    )
+    .all();
+  return rows.flatMap((row) => {
+    const data = JSON.parse(row.data);
+    const record = { record_type: "collections", record_id: row.id, title: row.title, slug: row.slug, field: "items" };
+    if (row.kind === "slide") {
+      return [{ ...record, path: data.image, picture_id: null, alt: data.alt || null, caption: null, credit: data.credit || null }];
+    }
+    return bodyFigures(JSON.stringify(data.body)).figures.map((figure) => ({ ...record, ...figure }));
+  });
+}
+
 /** Every picture reference in every record, in one query per source table. */
 function scanUsages(database = db) {
-  const usages = [];
+  const usages = itemUsages(database);
 
   for (const source of DEDICATED_SOURCES) {
     const columns = ["id", `${source.title} AS title`];

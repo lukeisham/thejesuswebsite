@@ -102,7 +102,7 @@ test("each kind of record is listed after it is made", async () => {
   await post("/blog-posts", { slug: "bp", blog_title: "BP" });
   await post("/news-articles", { slug: "n", news_article_title: "N" });
   await post("/wikipedia", { slug: "w", wikipedia_article_title: "W" });
-  const collection = await post("/collections", { slug: "c", title: "C" });
+  await post("/collections", { slug: "c", title: "C" });
   await post("/identifiers", { title: "I" });
   await post("/sources", { mla_book_title: "S" });
   await post("/resources", { list_key: "people", resource_title: "Res" });
@@ -122,11 +122,9 @@ test("each kind of record is listed after it is made", async () => {
   ].filter((type) => type !== "essays").sort());
 
   testDb.exec("DELETE FROM record_saves");
-  await post(`/collections/${collection.id}/evidence`, { evidence_id: a.id });
   await post(`/publish/evidence/${a.id}`);
   assert.ok(fs.existsSync(path.join(pagesDir, "evidence", "a.html")));
   assert.deepEqual(rows(), [
-    { record_type: "collections", record_id: collection.id, created_by: null, updated_by: "mary" },
     { record_type: "evidence", record_id: a.id, created_by: null, updated_by: "mary" },
   ]);
 });

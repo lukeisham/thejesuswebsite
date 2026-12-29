@@ -233,8 +233,8 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
 Two more collections are hand-written pages, which this endpoint does not
 list:
 
-- https://thejesuswebsite.org/collections/old-testament-prophecies.html
-- https://thejesuswebsite.org/collections/rembrandt.html
+- https://thejesuswebsite.org/collections/old-testament-prophecies
+- https://thejesuswebsite.org/collections/rembrandt
 
 ### Arbor Diagram
 

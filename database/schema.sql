@@ -388,7 +388,9 @@ CREATE TABLE collections (
     published_draft INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-    kind            TEXT NOT NULL DEFAULT 'page' CHECK (kind IN ('page', 'slideshow'))
+    kind            TEXT NOT NULL DEFAULT 'page' CHECK (kind IN ('page', 'slideshow')),
+    -- The words on the contents card and in the MCP list.
+    summary         TEXT
 );
 
 -- Singleton table (CHECK (id = 1)) holding global site-branding metadata:
@@ -2501,3 +2503,92 @@ INSERT OR IGNORE INTO collection_pages (page_key, heading, above, slides)
 VALUES
   ('old-testament-prophecies', 'Old Testament prophecies fulfilled by Jesus', '{"version":1,"blocks":[{"type":"paragraph","content":[{"type":"text","text":"{count}Old Testament verses that the New Testament quotes and applies to Jesus. Each one meets four tests:"}]},{"type":"orderedList","items":[[{"type":"text","text":"Quoted:","marks":[{"type":"bold"}]},{"type":"text","text":" the New Testament reproduces the words, or introduces them with a phrase such as “as it is written”."}],[{"type":"text","text":"About Jesus:","marks":[{"type":"bold"}]},{"type":"text","text":" the quotation refers to him."}],[{"type":"text","text":"Informative:","marks":[{"type":"bold"}]},{"type":"text","text":" it carries a piece of information from the Old Testament and applies it to Jesus."}],[{"type":"text","text":"Specific:","marks":[{"type":"bold"}]},{"type":"text","text":" it concerns a particular aspect of his life or identity, not a general expression."}]]},{"type":"paragraph","content":[{"type":"text","text":"Read how the list was made: "},{"type":"text","text":"Messianic Prophecies?","marks":[{"type":"link","href":"/news-and-blog/blog/messianic-prophecies"}]}]}]}', NULL),
   ('rembrandt', 'Rembrandt: paintings, etchings and drawings', '{"version":1,"blocks":[{"type":"paragraph","content":[{"type":"text","text":"The 17 works by Rembrandt and his workshop that this site uses."}]}]}', '[{"image":"/assets/images/rembrandt/praise-from-childrens-mouths.jpg","title":"Christ Driving the Money Changers from the Temple","artist":"Rembrandt, 1626","medium":"Oil painting","label":"Used on the evidence record","verses":"Psalm 8:2 · Matthew 21:16","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/thirty-pieces-of-silver.jpg","title":"Judas Returning the Thirty Pieces of Silver","artist":"Rembrandt, 1629","medium":"Painting","label":"Used on the evidence record","verses":"Zechariah 11:12-13 · Matthew 27:9-10","credit":"Private collection. Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/the-righteous-shall-live-by-faith.jpg","title":"The Apostle Paul at his Writing Desk","artist":"Rembrandt, c. 1629–30","medium":"Oil painting","label":"Used on the evidence record","verses":"Habakkuk 2:3-4 · Hebrews 10:37-38","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/fear-not-your-god-will-come.jpg","title":"The Raising of Lazarus","artist":"Rembrandt, c. 1630–32","medium":"Oil painting","label":"Used on the evidence record","verses":"Zephaniah 3:15-16 · John 12:15","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/your-salvation-comes.jpg","title":"Simeon''s Song of Praise","artist":"Rembrandt, 1631","medium":"Oil painting","label":"Used on the evidence record","verses":"Isaiah 62:11 · Matthew 21:5","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/i-will-put-my-trust-in-him.jpg","title":"The Storm on the Sea of Galilee","artist":"Rembrandt, 1633","medium":"Oil painting","label":"Used on the evidence record","verses":"Isaiah 8:17 · Hebrews 2:13","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/cursed-is-everyone-hung-on-a-tree.jpg","title":"The Raising of the Cross","artist":"Rembrandt, c. 1633","medium":"Oil painting","label":"Used on the evidence record","verses":"Deuteronomy 21:23 · Galatians 3:13","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/nations-raging-against-the-lords-anointed.jpg","title":"Christ before Pilate (Ecce Homo)","artist":"Rembrandt, 1634","medium":"Oil sketch","label":"Used on the evidence record","verses":"Psalm 2:1-2 · Acts 4:25-26","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/the-deliverer-will-come-from-zion.jpg","title":"The Resurrection of Christ","artist":"Rembrandt, c. 1635–39","medium":"Oil painting","label":"Used on the evidence record","verses":"Isaiah 59:20-21 · Romans 11:26-27","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/his-feet-on-the-mount-of-olives.jpg","title":"The Ascension","artist":"Rembrandt, 1636","medium":"Oil painting","label":"Used on the evidence record","verses":"Zechariah 14:4","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/i-will-declare-your-name-to-my-brothers.jpg","title":"Christ and St Mary Magdalen at the Tomb","artist":"Rembrandt, 1638","medium":"Oil painting","label":"Used on the evidence record","verses":"Psalm 22:22 · Hebrews 2:12","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/he-took-up-our-infirmities.jpg","title":"Christ Healing the Sick (The Hundred Guilder Print)","artist":"Rembrandt, c. 1648","medium":"Etching","label":"Used on the evidence record","verses":"Isaiah 53:4 · Matthew 8:17","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/messianic-prophecies.jpg","title":"Christ with two disciples on the road to Emmaus","artist":"Workshop of Rembrandt, c. 1655","medium":"Pen and ink drawing","label":"Used on the blog post","verses":"Luke 24:13–27","credit":"University of Warsaw Library. Public domain, via Wikimedia Commons."},{"image":"/assets/images/rembrandt/the-sceptre-of-judah.jpg","title":"Jacob Blessing the Sons of Joseph","artist":"Rembrandt, 1656","medium":"Oil painting","label":"Used on the evidence record","verses":"Genesis 49:10","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/cut-off-from-the-people.jpg","title":"Peter and John Healing the Cripple at the Gate of the Temple","artist":"Rembrandt, 1659","medium":"Etching","label":"Used on the evidence record","verses":"Leviticus 23:29 · Acts 3:22-23","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/sanctify-the-lord-of-hosts.jpg","title":"The Denial of Peter","artist":"Rembrandt, 1660","medium":"Oil painting","label":"Used on the evidence record","verses":"Isaiah 8:12-13 · 1 Peter 3:14-15","credit":"Public domain. Source: Wikimedia Commons."},{"image":"/assets/images/rembrandt/when-i-take-away-their-sins.jpg","title":"The Return of the Prodigal Son","artist":"Rembrandt, c. 1668","medium":"Oil painting","label":"Used on the evidence record","verses":"Isaiah 27:9 · Romans 11:26-27","credit":"Public domain. Source: Wikimedia Commons."}]');
+
+-- The ordered contents of a collection. api/models/collection.model.js writes it.
+CREATE TABLE IF NOT EXISTS collection_items (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    collection_id INTEGER NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+    sort_order    INTEGER NOT NULL DEFAULT 0,
+    kind          TEXT NOT NULL CHECK (kind IN ('text', 'record', 'list', 'slide')),
+    record_type   TEXT CHECK (record_type IN ('evidence', 'witnesses', 'apologetics', 'world_events', 'blog_posts')),
+    record_id     INTEGER,
+    list_key      TEXT,
+    -- The item's own words as JSON: a text block, or the picture and words of a slide.
+    data          TEXT,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_collection_items_collection ON collection_items (collection_id, sort_order);
+
+-- The two collections that a new site starts with, made from the collection_pages
+-- seed above with the statements of migration 168.
+INSERT OR IGNORE INTO collections (slug, title, description, description_plain, summary, kind, published_draft)
+SELECT 'rembrandt', p.heading, p.above, s.words, s.words, 'slideshow', 1
+  FROM collection_pages p
+  JOIN (SELECT trim(replace(COALESCE(
+          (SELECT description FROM page_cards WHERE card_url = '/collections/rembrandt.html'),
+          'The 17 works by Rembrandt and his workshop that this site uses.'), '{count}', '')) AS words) s
+ WHERE p.page_key = 'rembrandt';
+
+INSERT OR IGNORE INTO collections (slug, title, description, description_plain, summary, kind, published_draft)
+SELECT 'old-testament-prophecies', p.heading, p.above, s.words, s.words, 'page', 1
+  FROM collection_pages p
+  JOIN (SELECT trim(replace(COALESCE(
+          (SELECT description FROM page_cards WHERE card_url = '/collections/old-testament-prophecies.html'),
+          'Old Testament verses that the New Testament quotes and applies to Jesus.'), '{count}', '')) AS words) s
+ WHERE p.page_key = 'old-testament-prophecies';
+
+WITH pictures(image, alt, width, height, record_type, record_slug) AS (VALUES
+    ('/assets/images/rembrandt/praise-from-childrens-mouths.jpg', 'Painting of Jesus raising a whip of cords as the money changers scramble over their overturned table', 594, 789, 'evidence', 'praise-from-childrens-mouths'),
+    ('/assets/images/rembrandt/thirty-pieces-of-silver.jpg', 'Painting of a kneeling Judas throwing down the silver before the priests', 1219, 960, 'evidence', 'thirty-pieces-of-silver'),
+    ('/assets/images/rembrandt/the-righteous-shall-live-by-faith.jpg', 'Painting of the elderly apostle Paul seated at his desk, deep in thought, with a book and a sword beside him', 602, 720, 'evidence', 'the-righteous-shall-live-by-faith'),
+    ('/assets/images/rembrandt/fear-not-your-god-will-come.jpg', 'Painting of Jesus raising his hand over the open tomb as the pale Lazarus rises and onlookers recoil in amazement', 805, 960, 'evidence', 'fear-not-your-god-will-come'),
+    ('/assets/images/rembrandt/your-salvation-comes.jpg', 'Painting of the aged Simeon holding the infant Jesus in a vast, dim temple, with Mary and Joseph kneeling in a pool of light', 757, 960, 'evidence', 'your-salvation-comes'),
+    ('/assets/images/rembrandt/i-will-put-my-trust-in-him.jpg', 'Painting of the disciples struggling to hold a small boat together in huge waves while Jesus wakes at the stern', 635, 789, 'evidence', 'i-will-put-my-trust-in-him'),
+    ('/assets/images/rembrandt/cursed-is-everyone-hung-on-a-tree.jpg', 'Painting of soldiers and labourers heaving the cross upright with Jesus nailed to it, against a dark sky', 591, 789, 'evidence', 'cursed-is-everyone-hung-on-a-tree'),
+    ('/assets/images/rembrandt/nations-raging-against-the-lords-anointed.jpg', 'Brown oil sketch of Jesus, bound, presented to the crowd by Pilate as people shout below', 632, 789, 'evidence', 'nations-raging-against-the-lords-anointed'),
+    ('/assets/images/rembrandt/the-deliverer-will-come-from-zion.jpg', 'Painting of an angel throwing open the lid of the tomb in a blaze of light as the soldiers tumble back and Christ rises', 580, 789, 'evidence', 'the-deliverer-will-come-from-zion'),
+    ('/assets/images/rembrandt/his-feet-on-the-mount-of-olives.jpg', 'Painting of Christ rising into the sky in a burst of light above the disciples gathered on the mountain', 708, 960, 'evidence', 'his-feet-on-the-mount-of-olives'),
+    ('/assets/images/rembrandt/i-will-declare-your-name-to-my-brothers.jpg', 'Painting of the risen Jesus, in a gardener''s hat, appearing to Mary Magdalene at dawn by the empty tomb', 653, 789, 'evidence', 'i-will-declare-your-name-to-my-brothers'),
+    ('/assets/images/rembrandt/he-took-up-our-infirmities.jpg', 'Etching of Christ standing in light among the sick and poor who are brought to him', 1280, 919, 'evidence', 'he-took-up-our-infirmities'),
+    ('/assets/images/rembrandt/messianic-prophecies.jpg', 'Pen and ink drawing of Jesus walking between two disciples on a country road, talking with them', 1233, 960, 'blog_posts', 'messianic-prophecies'),
+    ('/assets/images/rembrandt/the-sceptre-of-judah.jpg', 'Painting of the aged Jacob in bed blessing Joseph''s two young sons while Joseph and his wife look on', 959, 813, 'evidence', 'the-sceptre-of-judah'),
+    ('/assets/images/rembrandt/cut-off-from-the-people.jpg', 'Etching of Peter and John at the temple gate healing a lame man who sits begging before a crowd', 933, 789, 'evidence', 'cut-off-from-the-people'),
+    ('/assets/images/rembrandt/sanctify-the-lord-of-hosts.jpg', 'Painting of a servant girl holding a candle to Peter''s face as soldiers question him, with Jesus looking back in the distance', 862, 789, 'evidence', 'sanctify-the-lord-of-hosts'),
+    ('/assets/images/rembrandt/when-i-take-away-their-sins.jpg', 'Painting of a ragged son kneeling before his father, who lays his hands on his shoulders in welcome', 605, 789, 'evidence', 'when-i-take-away-their-sins')
+)
+INSERT INTO collection_items (collection_id, sort_order, kind, record_type, record_id, data)
+SELECT c.id, slide.key, 'slide',
+       CASE WHEN COALESCE(e.id, b.id) IS NULL THEN NULL ELSE pictures.record_type END,
+       COALESCE(e.id, b.id),
+       json_object(
+         'image', pictures.image, 'alt', pictures.alt, 'width', pictures.width, 'height', pictures.height,
+         'title', json_extract(slide.value, '$.title'), 'artist', json_extract(slide.value, '$.artist'),
+         'medium', json_extract(slide.value, '$.medium'), 'label', json_extract(slide.value, '$.label'),
+         'verses', json_extract(slide.value, '$.verses'), 'credit', json_extract(slide.value, '$.credit'))
+  FROM collections c
+  JOIN collection_pages p ON p.page_key = c.slug
+  JOIN json_each(p.slides) AS slide
+  JOIN pictures ON pictures.image = json_extract(slide.value, '$.image')
+  LEFT JOIN evidence e ON pictures.record_type = 'evidence' AND e.slug = pictures.record_slug
+  LEFT JOIN blog_posts b ON pictures.record_type = 'blog_posts' AND b.slug = pictures.record_slug
+ WHERE c.slug = 'rembrandt'
+   AND NOT EXISTS (SELECT 1 FROM collection_items i WHERE i.collection_id = c.id);
+
+INSERT INTO collection_items (collection_id, sort_order, kind, data)
+SELECT c.id, 1000, 'text', json_object('body', json(p.below))
+  FROM collections c
+  JOIN collection_pages p ON p.page_key = c.slug
+ WHERE c.slug = 'rembrandt' AND p.below IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM collection_items i WHERE i.collection_id = c.id AND i.kind = 'text');
+
+INSERT INTO collection_items (collection_id, sort_order, kind, list_key, data)
+SELECT c.id, part.sort_order, part.kind, part.list_key, part.data
+  FROM collections c
+  JOIN (
+    SELECT 0 AS sort_order, 'list' AS kind, 'ot-predictions' AS list_key, NULL AS data
+    UNION ALL
+    SELECT 1, 'text', NULL, json_object('body', json(below))
+      FROM collection_pages WHERE page_key = 'old-testament-prophecies' AND below IS NOT NULL
+  ) AS part
+ WHERE c.slug = 'old-testament-prophecies'
+   AND NOT EXISTS (SELECT 1 FROM collection_items i WHERE i.collection_id = c.id);

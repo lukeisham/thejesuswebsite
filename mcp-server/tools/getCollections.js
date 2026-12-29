@@ -1,14 +1,13 @@
 /**
  * MCP tool: getCollections
  *
- * Lists every published collection: the hand-written pages first, then those
- * made in the admin. server.js registers it and supplies apiRequest;
+ * Lists every published collection. server.js registers it and supplies apiRequest;
  * api/routes/collections.js answers it.
  */
 export const name = 'getCollections';
 
 export const description =
-  'List the collections of the site: sets of evidence about Jesus gathered around one question. Use it when a user asks for a themed set; to find one record, call searchEvidence. Returns the title, page URL and short description of each. Where one public API request returns the records behind a page, records_api holds its address.';
+  'List the collections of the site: sets of evidence about Jesus gathered around one question. Use it when a user asks for a themed set; to find one record, call searchEvidence. Returns the title, page URL and short description of each, and records_api, the address of its items.';
 
 export const inputSchema = {
   type: 'object',
@@ -39,28 +38,8 @@ export const outputSchema = {
 
 const SITE = 'https://thejesuswebsite.org';
 
-// The API does not list hand-written pages, so they are stated here. They must
-// name the same pages as the /collections/*.html entries of
-// api/scripts/generate-sitemap.js, and the descriptions follow the cards of
-// frontend/collections/index.html. The list_key of each records_api is the one
-// that frontend/assets/js/ot-prophecies.js requests.
-const HAND_WRITTEN = [
-  {
-    title: 'Old Testament prophecies fulfilled by Jesus',
-    url: 'https://thejesuswebsite.org/collections/old-testament-prophecies.html',
-    description: 'Old Testament verses that the New Testament quotes and applies to Jesus.',
-    records_api: 'https://thejesuswebsite.org/api/resources?list_key=ot-predictions&page=1&limit=100',
-    records_note: 'The page shows each item that is not a subheading. Read totalPages for more.',
-  },
-  {
-    title: 'Rembrandt: paintings, etchings and drawings',
-    url: 'https://thejesuswebsite.org/collections/rembrandt.html',
-    description: 'The 17 works by Rembrandt and his workshop that this site uses.',
-  },
-];
-
 /**
- * Join the hand-written collections with those published in the admin.
+ * List the published collections.
  *
  * @param {object}   args       - Not used: the tool takes no argument.
  * @param {Function} apiRequest - Shared fetch helper (injected for testability).
@@ -73,10 +52,11 @@ export async function handler(args, apiRequest) {
   const published = items.map((collection) => ({
     title: collection.title,
     url: `${SITE}/collections/${encodeURIComponent(collection.slug)}`,
-    description: collection.description_plain,
+    description: collection.summary || collection.description_plain,
+    records_api: `${SITE}/api/collections/${encodeURIComponent(collection.slug)}`,
   }));
 
-  const listing = { collections: [...HAND_WRITTEN, ...published] };
+  const listing = { collections: published };
   return {
     content: [{ type: 'text', text: JSON.stringify(listing, null, 2) }],
     structuredContent: listing,

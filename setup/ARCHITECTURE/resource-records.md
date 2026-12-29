@@ -33,7 +33,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `normalizeTechnicalName` | `export` | Resource records, Database |
 | `identifiersModel`, `resourceModel` | `export` | Publishing |
 | `GET /identifiers/admin` | `route` | Archaeological sites, Document records |
-| `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Evidence records |
+| `VALID_LIST_KEYS`, `getListKeysForEvidence`, `setEvidenceLists` | `export` | Evidence records, Collections |
 | `PEOPLE_GROUPS` | `export` | Evidence records |
 | `resource-lists-field` | `element` | Evidence records |
 | `LIST_LABELS` | `export` | Evidence records |

@@ -15,14 +15,6 @@ const BASE_URL = "https://thejesuswebsite.org";
 const CARD_PAGES = {
   resources: { label: "Resources", file: "resources/index.html", url: `${BASE_URL}/resources/` },
   debate: { label: "Debate", file: "debate/index.html", url: `${BASE_URL}/debate/` },
-  collections: { label: "Collections", file: "collections/index.html", url: `${BASE_URL}/collections/` },
-};
-
-// A live number that frontend/assets/js/collections-index.js writes into the
-// sentence, by the id of its holder. The admin sees and types it as {count}.
-const COUNT_TOKEN = "{count}";
-const COUNT_IDS = {
-  "/collections/old-testament-prophecies.html": "prophecies-count",
 };
 
 const CARD = /<a\b[^>]*\bclass="(?:[^"]*\s)?card(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/a>/g;
@@ -34,17 +26,9 @@ const addressOf = (card) => card.match(/\bhref="([^"]*)"/)?.[1];
 
 function toText(html) {
   return html
-    // The script puts its own space after the number, so the admin's text gets one.
-    .replace(/<span id="[\w-]+-count"><\/span>/, `${COUNT_TOKEN} `)
     .replace(/&(?:lt|gt|quot|#x27|#39|amp);/g, (entity) => ENTITIES[entity])
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function toHtml(text, cardUrl) {
-  const html = escapeHTML(text);
-  const id = COUNT_IDS[cardUrl];
-  return id ? html.replace(/\{count\} ?/, `<span id="${id}"></span>`) : html;
 }
 
 function cardsIn(page) {
@@ -65,7 +49,7 @@ function reworded(page, rows) {
     // Functions, because a string replacement reads `$&` in the text as a pattern.
     return card
       .replace(TITLE, (all, open, old, close) => `${open}${escapeHTML(row.title)}${close}`)
-      .replace(DESCRIPTION, (all, open, old, close) => `${open}${toHtml(row.description, url)}${close}`);
+      .replace(DESCRIPTION, (all, open, old, close) => `${open}${escapeHTML(row.description)}${close}`);
   });
 }
 

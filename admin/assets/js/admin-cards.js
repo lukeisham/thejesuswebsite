@@ -15,7 +15,7 @@ const PAGE_FIELDS = [
 
 // `detail`: the admin list leaves out a field, so the dialog reads the record first.
 const RECORD_GROUPS = [
-  { label: "Published collections", path: "/collections", fields: ["title", "description"], secondLabel: "Description", long: true },
+  { label: "Published collections", path: "/collections", fields: ["title", "summary"], secondLabel: "Description", long: true },
   { label: "Essays", path: "/essays", fields: ["essay_title", "essay_author"], secondLabel: "Author" },
   { label: "Responses", path: "/responses", fields: ["response_title", "response_author"], secondLabel: "Author", detail: true },
   { label: "Historiography", path: "/historiography", fields: ["essay_title", "essay_author"], secondLabel: "Author" },
@@ -107,9 +107,7 @@ function pageCard(card) {
     open: (show) =>
       openEditor({
         heading: "Edit card",
-        hint: card.description.includes("{count}")
-          ? "{count} stands for a number that the page counts itself. Keep it where the number belongs."
-          : "These words change on this card only.",
+        hint: "These words change on this card only.",
         fields: PAGE_FIELDS,
         values: card,
         save: async (entered) => {

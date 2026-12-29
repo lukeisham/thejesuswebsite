@@ -1,13 +1,11 @@
 /**
- * Contents page of the collections. The hand-written collections are cards in
- * frontend/collections/index.html; this adds their live counts and the
- * collections published in the admin.
+ * Contents page of the collections: a card for each published one, with its
+ * summary or, without one, the first paragraph of its introduction.
  *
  * @module collections-index
  */
 
-import { getCollections, getResources } from "./api.js";
-import { prophecies } from "./collection-items.js";
+import { getCollections } from "./api.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { renderCard, safeJoin } from "./utils/templates.js";
 import { showToast } from "./utils/toasts.js";
@@ -22,22 +20,10 @@ function firstTextParagraph(plain) {
 function collectionCard(collection) {
   return renderCard({
     title: collection.title,
-    description: firstTextParagraph(collection.description_plain),
+    description: collection.summary || firstTextParagraph(collection.description_plain?.replaceAll("{count} ", "")),
     url: `/collections/${encodeURIComponent(collection.slug)}`,
     badges: [collection.kind === "slideshow" ? "Slide show" : "Web page"],
   });
-}
-
-// A card reads correctly without its number, so a failed count shows no toast.
-async function fillCount($count, listKey, select) {
-  if (!$count) return;
-  const { data, error } = await getResources({ list_key: listKey });
-  if (error) {
-    console.warn(`collections-index: no count for the ${listKey} list`, error);
-    return;
-  }
-  // The trailing space parts the number from the next word of the sentence.
-  $count.textContent = `${select(data).length} `;
 }
 
 async function showPublished() {
@@ -54,5 +40,4 @@ async function showPublished() {
   $published.hidden = data.length === 0;
 }
 
-fillCount(requireNode("prophecies-count", "collections-index"), "ot-predictions", prophecies);
 showPublished();

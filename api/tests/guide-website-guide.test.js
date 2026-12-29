@@ -458,7 +458,6 @@ const INLINE_SCRIPT_PAGES = [
   "admin/auth/register.html",
   "admin/blog/edit-[id].html",
   "admin/blog/new.html",
-  "admin/collections/index.html",
   "admin/debate/edit-[id].html",
   "admin/debate/new.html",
   "admin/diagrams/arbor.html",

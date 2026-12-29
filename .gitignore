@@ -22,7 +22,6 @@ node_modules/
 /setup/scripts/*
 !/setup/scripts/check-architecture-docs.js
 !/setup/scripts/guide-drift.js
-!/setup/scripts/build-rembrandt-deck.js
 !/setup/scripts/backup-site.sh
 !/setup/plan_template.md
 /scratchpad.md
@@ -97,10 +96,10 @@ frontend/evidence/*.html
 !frontend/evidence/mmdd.html
 !frontend/evidence/search.html
 frontend/collections/*.html
+# Made from the slide shows by api/services/collection-deck-writer.js.
+frontend/collections/*.pptx
 !frontend/collections/\[slug\].html
 !frontend/collections/index.html
-!frontend/collections/old-testament-prophecies.html
-!frontend/collections/rembrandt.html
 frontend/contextual-essays/*.html
 !frontend/contextual-essays/\[slug\].html
 !frontend/contextual-essays/index.html

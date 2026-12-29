@@ -50,6 +50,8 @@ The home of every registered site picture: it registers each upload once, holds 
 | `creativecommons.org` | `service` | Outside (licence pages that credit lines link to) |
 | `sharp` | `service` | Outside (npm package, optional) |
 | `better-sqlite3` | `service` | Outside (npm package) |
+| `collections` | `table` | Collections |
+| `collection_items` | `table` | Collections |
 
 ## 4. Cross-module behaviour
 

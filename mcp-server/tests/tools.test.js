@@ -292,21 +292,20 @@ describe("getTimelineEvents", () => {
 // --- getCollections ----------------------------------------------------------
 
 describe("getCollections", () => {
-  it("lists the hand-written collections, then those of the admin", async () => {
+  it("lists the published collections with their summaries and item addresses", async () => {
     const apiRequest = mockApiRequest({
-      items: [{ slug: "invented-set", title: "Invented set", description_plain: "Invented text." }],
+      items: [{ slug: "invented-set", title: "Invented set", summary: "Invented text." }],
     });
     const result = await getCollections.handler({}, apiRequest);
     const { collections } = JSON.parse(result.content[0].text);
 
     assert.equal(apiRequest.recordedPath(), "/collections?page=1&limit=100");
-    assert.equal(collections.length, 3);
-    assert.equal(collections[0].url, "https://thejesuswebsite.org/collections/old-testament-prophecies.html");
-    assert.deepEqual(collections[2], {
+    assert.deepEqual(collections, [{
       title: "Invented set",
       url: "https://thejesuswebsite.org/collections/invented-set",
       description: "Invented text.",
-    });
+      records_api: "https://thejesuswebsite.org/api/collections/invented-set",
+    }]);
   });
 
   it("passes an API failure to the caller", async () => {

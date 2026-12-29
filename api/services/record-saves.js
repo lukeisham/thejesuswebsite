@@ -29,9 +29,6 @@ const RULES = [
   { method: "POST", path: /^\/arbor$/i, type: "arbor-edges", isNew: true },
   { method: "PUT", path: /^\/arbor\/(?<id>\d+)$/i, type: "arbor-edges" },
   { method: "PUT", path: /^\/arbor\/nodes\/(?<id>\d+)$/i, type: "arbor-nodes" },
-  // A collection's evidence list is part of the collection.
-  { method: "POST", path: /^\/collections\/(?<id>\d+)\/evidence(\/reorder)?$/i, type: "collections" },
-  { method: "DELETE", path: /^\/collections\/(?<id>\d+)\/evidence\/\d+$/i, type: "collections" },
   { method: "PUT", path: /^\/site-settings$/i, type: "site-settings", id: 1 },
   // An upload registers a picture, so it is the picture's creating save;
   // its id is in the response body, like any other new record.

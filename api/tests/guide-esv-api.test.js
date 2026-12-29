@@ -289,7 +289,7 @@ const LINK_CALLERS = [
   "frontend/assets/js/essay-detail.js",
   "frontend/assets/js/response-detail.js",
   "frontend/assets/js/historiography-detail.js",
-  "frontend/assets/js/collection-detail.js",
+  "frontend/assets/js/collection-item-render.js",
   "frontend/assets/js/manuscripts.js",
 ];
 

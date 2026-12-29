@@ -1,12 +1,9 @@
 /**
- * Shows slides one at a time. On a hand-written slide collection every slide
- * is already in the page, so without this script all of them show.
- * collection-detail.js calls startSlides() for a slide show made in the admin.
+ * Shows slides one at a time. collection-detail.js calls startSlides() for a
+ * slide show.
  *
  * @module slides
  */
-
-import { requireNode } from "./utils/template-nodes.js";
 
 /**
  * @param {Object} parts
@@ -39,16 +36,3 @@ export function startSlides({ slides, previous, next, position }) {
   show(0);
 }
 
-function init() {
-  const slides = [...document.querySelectorAll(".slide")];
-  const controls = requireNode("slide-controls", "slides");
-  const previous = requireNode("previous-slide", "slides");
-  const next = requireNode("next-slide", "slides");
-  const position = requireNode("slide-position", "slides");
-  if (!slides.length || !controls || !previous || !next || !position) return;
-
-  startSlides({ slides, previous, next, position });
-  controls.hidden = false;
-}
-
-if (typeof document !== "undefined") init();
