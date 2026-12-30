@@ -35,3 +35,10 @@ test("the identifier is sent only once the field is used", () => {
   assert.deepEqual(identifierChange(true, "isbn", " 123 "), { identifier: { kind: "isbn", value: "123" } });
   assert.deepEqual(identifierChange(true, "isbn", ""), { identifier: { kind: "isbn", value: "" } });
 });
+
+test("a witness sends where its original is held, and a button wording even when unset", () => {
+  const payload = recordPayload(RECORD_KINDS.witnesses, { ...values, original_url: " https://example.org/ms ", original_holder: "A library" }, { creating: false });
+  assert.equal(payload.original_url, "https://example.org/ms");
+  assert.equal(payload.original_holder, "A library");
+  assert.equal(payload.original_kind, "earliest-copy");
+});

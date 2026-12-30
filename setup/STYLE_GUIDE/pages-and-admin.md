@@ -50,6 +50,13 @@ The page scrolls smoothly to in-page anchors.
 
 ---
 
+### §10.7 Witness source buttons and hosted texts
+
+| Part | Rule |
+|---|---|
+| Buttons | Below the witness record, three across and one column on a phone: read the passage, read the full work, see the original or earliest copy. Each has a second line that says where it leads, with ↗ for another site. A button with nothing behind it is left out. Not printed |
+| About this text | Above every hosted text: its source, how it was formatted and, when the text has highlights, that the site owner chose them. The words say "I", never "we" |
+
 ## §11 Accessibility & Technical Notes
 
 ### §11.1 Accessibility
@@ -191,7 +198,7 @@ Record editors for essays, responses, historiography, blog posts, challenges and
 
 | Part | Rule |
 |---|---|
-| Toolbar | House toolbar in the author's words (Bold, Italic, Heading, Subheading, lists, Quote, Link, Table, Picture, Pull quote, Cite, Footnote, Undo, Redo), naming only the features that editor has. No library chrome, labels or shortcuts beyond the enabled set; highlight has no button |
+| Toolbar | House toolbar in the author's words (Bold, Italic, Heading, Subheading, lists, Quote, Link, Table, Picture, Pull quote, Cite, Footnote, Undo, Redo), naming only the features that editor has. No library chrome, labels or shortcuts beyond the enabled set; Highlight shows only in the witness text editors |
 | Surface | Typography matches the public body measure so editing is the preview. Browser spellcheck on, `lang="en-AU"`. Atomic citations, footnotes, identifiers, figures, pull quotes and videos show as chips or blocks that click to edit; a broken citation is visible as broken |
 | Table controls | Shown while the cursor is in a table: add and remove rows and columns, header row, column alignment. Existing spans and widths are locked-but-intact, with no merge, split or resize control |
 | Paste | Word, Google Docs and web paste is cleaned to the basic set, pasted pictures upload and insert, dropped meaning is named in a toast, and paste-as-plain-text is always available |

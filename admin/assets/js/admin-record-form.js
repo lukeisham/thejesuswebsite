@@ -24,7 +24,8 @@ function recordPayload(kind, values, { creating }) {
   const text = (name) => String(values[name] ?? "").trim() || null;
   const payload = { title: text("title"), slug: text("slug") };
   for (const field of kind.fields) {
-    const value = text(field.name);
+    // A select always holds one of its options, and the column takes no null.
+    const value = text(field.name) ?? field.options?.[0].value ?? null;
     const asNumber = field.year && value !== null && Number.isFinite(Number(value));
     payload[field.name] = asNumber ? Number(value) : value;
   }
@@ -125,10 +126,22 @@ function buildForm(main, kind, record) {
 
   const facts = card("Facts", sidebar);
   for (const field of kind.fields) {
+    if (field.options) {
+      Builder.addSelectField(facts, {
+        id: `record-${field.name}`, label: field.label, options: field.options, selected: record?.[field.name],
+      });
+      continue;
+    }
     Builder.addField(facts, {
       id: `record-${field.name}`, label: field.label, type: field.type, hint: field.hint,
       placeholder: field.placeholder, spellcheck: field.spellcheck, value: record?.[field.name],
     });
+  }
+
+  if (kind.texts) {
+    // A text is saved against a record id, so a new witness has nowhere to put one.
+    if (record) window.AdminWitnessTexts.mount(column, record.id);
+    else element("p", { textContent: "Save the witness first, then add its texts." }, card("Texts", column));
   }
 
   const picker = window.AdminImagePicker.mount(card("Picture", sidebar), {

@@ -41,7 +41,7 @@ before(async () => {
     "essays", "evidence", "responses", "historiography", "blog-posts", "news-articles",
     "wikipedia", "popular-challenges", "academic-challenges", "collections",
     "identifiers", "sources", "resources", "maps", "arbor", "site-settings", "manuscripts",
-    "publish", "record-saves", "footnote-notes",
+    "publish", "record-saves", "footnote-notes", "witnesses",
   ]) {
     app.use(`/${name}`, require(`../routes/${name}`));
   }
@@ -257,4 +257,16 @@ test("footnote note writes are recorded, and a reused id takes the new creator",
   const next = await call("POST", "/footnote-notes", { as: "john", body: { text: "Another note." } });
   assert.equal(next.body.id, made.body.id);
   assert.deepEqual([save().created_by, save().updated_by], ["john", "john"]);
+});
+
+test("saving a witness's text counts as a save of the witness", async () => {
+  const made = await call("POST", "/witnesses", { as: "mary", body: { witness_type: "external", slug: "w", title: "W" } });
+  testDb.exec("DELETE FROM record_saves");
+  const text = {
+    body: JSON.stringify({ version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words" }] }] }),
+    source_note: "A book",
+    format_note: "I added breaks.",
+  };
+  await call("PUT", `/witnesses/${made.body.id}/texts/passage`, { as: "john", body: text });
+  assert.deepEqual(rows().map((r) => [r.record_type, r.record_id, r.updated_by]), [["witnesses", made.body.id, "john"]]);
 });

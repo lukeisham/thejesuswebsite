@@ -19,3 +19,7 @@ test("a book shows its identifier and an event its location", () => {
   assert.deepEqual(labels(recordFacts({ author: "Nobody", numbers })), ["Author", "Unique identifier"]);
   assert.deepEqual(labels(recordFacts({ location: "Rome" })), ["Location"]);
 });
+
+test("a witness has no Text online fact, because a button carries that address", () => {
+  assert.deepEqual(recordFacts({ witness_type: "external", source_url: "https://example.org/text" }), []);
+});

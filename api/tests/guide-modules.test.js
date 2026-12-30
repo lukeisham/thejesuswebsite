@@ -208,7 +208,8 @@ function mountedRoutes(m) {
     // The record types register their routes through one factory, so a route
     // file that calls it has the factory's routes under its own mount.
     const text = code(file);
-    const source = text.includes('require("./record-router")') ? code("api/routes/record-router.js") : text;
+    // Such a file can add routes of its own to the router it gets back.
+    const source = text.includes('require("./record-router")') ? `${code("api/routes/record-router.js")}\n${text}` : text;
     return [...source.matchAll(/router\.(get|post|put|patch|delete)\(\s*["']([^"']*)["']/g)].map((r) => ({
       method: r[1].toUpperCase(),
       route: (mount + r[2]).replace(/\/$/, ""),

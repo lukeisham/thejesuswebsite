@@ -16,6 +16,17 @@
   const LANGUAGE = { name: "original_language", label: "Original language" };
   const REFERENCE = { name: "reference", label: "Reference", placeholder: "e.g. Antiquities 18.3.3" };
   const SOURCE_URL = { name: "source_url", label: "Text online", type: "url" };
+  // The three buttons of a witness page (frontend/assets/js/witness-links.js).
+  const WITNESS_SOURCE_FIELDS = [
+    { ...SOURCE_URL, label: "Full work online", hint: "Used when no full work is saved below." },
+    { name: "original_url", label: "Original or earliest copy: web address", type: "url" },
+    { name: "original_holder", label: "Held by", placeholder: "e.g. the library or museum" },
+    // The values of api/models/witness.model.js ORIGINAL_KINDS, the first the default.
+    {
+      name: "original_kind", label: "Button wording",
+      options: [{ value: "earliest-copy", label: "See the earliest copy" }, { value: "original", label: "See the original" }],
+    },
+  ];
 
   // The columns of api/lib/record-identifiers.js, for the "Unique identifier"
   // field that every kind has.
@@ -32,7 +43,9 @@
       noun: "witness", title: "Witness", plural: "Witnesses",
       // The values of api/models/witness.model.js CODE_PREFIXES.
       types: [{ value: "internal", label: "Internal" }, { value: "external", label: "External" }],
-      fields: [AUTHOR, ...DATE_FIELDS, LANGUAGE, REFERENCE, SOURCE_URL],
+      // Draws admin-witness-texts.js on the edit page.
+      texts: true,
+      fields: [AUTHOR, ...DATE_FIELDS, LANGUAGE, REFERENCE, ...WITNESS_SOURCE_FIELDS],
     },
     apologetics: {
       noun: "apologetic record", title: "Apologetic Record", plural: "Apologetics",

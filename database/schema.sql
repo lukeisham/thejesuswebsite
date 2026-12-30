@@ -602,10 +602,27 @@ CREATE TABLE IF NOT EXISTS witnesses (
     published_draft   INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    original_url      TEXT,
+    original_holder   TEXT,
+    original_kind     TEXT NOT NULL DEFAULT 'earliest-copy' CHECK (original_kind IN ('earliest-copy', 'original')),
     CHECK (date_from IS NULL OR date_to IS NULL OR date_to >= date_from)
 );
 
 CREATE INDEX IF NOT EXISTS idx_witnesses_list ON witnesses (witness_type, published_draft, date_from, title);
+
+-- The texts of a witness that this site hosts, one of each kind.
+CREATE TABLE IF NOT EXISTS witness_texts (
+    witness_id  INTEGER NOT NULL REFERENCES witnesses(id) ON DELETE CASCADE,
+    kind        TEXT NOT NULL CHECK (kind IN ('passage', 'full')),
+    body        TEXT NOT NULL,
+    body_plain  TEXT NOT NULL,
+    -- Both are shown above the text, so a hosted text always states them.
+    source_note TEXT NOT NULL,
+    format_note TEXT NOT NULL,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (witness_id, kind)
+);
 
 -- A counter, not MAX(), so the code of a deleted witness is never given again.
 CREATE TABLE IF NOT EXISTS witness_counters (

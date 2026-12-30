@@ -66,7 +66,7 @@ function createRecordRouter(config) {
     // There is no year 0 between 1 BC and AD 1.
     const badYear = YEAR_FIELDS.find((f) => isSet(body[f]) && !(Number.isInteger(body[f]) && body[f] !== 0));
     if (badYear) return invalid(badYear);
-    const badUrl = ["image", "source_url"].find((f) => body[f] && !isAllowedUrl(body[f]));
+    const badUrl = ["image", "source_url", "original_url"].find((f) => body[f] && !isAllowedUrl(body[f]));
     if (badUrl) return invalid(badUrl);
     if (![undefined, 0, 1].includes(body.published_draft)) return invalid("published_draft");
     const badIds = ID_ARRAY_FIELDS.find((f) => isSet(body[f]) && !isIdArray(body[f]));

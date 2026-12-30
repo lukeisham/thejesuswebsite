@@ -70,4 +70,34 @@ describe("/witnesses", () => {
     }
     assert.equal((await send("POST", "", { ...valid, mla_source_ids: [99] })).status, 409, "unknown source");
   });
+
+  test("a hosted text needs a session, a source and a published witness", async () => {
+    const { id } = await (await send("POST", "", { ...valid, slug: "texts" })).json();
+    const text = {
+      body: JSON.stringify({ version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text: "Words" }] }] }),
+      source_note: "An invented book",
+      format_note: "I added breaks.",
+    };
+    for (const [method, path] of [["GET", `/admin/${id}/texts`], ["PUT", `/${id}/texts/passage`], ["DELETE", `/${id}/texts/passage`]]) {
+      assert.equal((await send(method, path, undefined, false)).status, 401, `${method} ${path}`);
+    }
+    assert.equal((await send("PUT", `/${id}/texts/passage`, { ...text, source_note: " " })).status, 400);
+    const noted = JSON.stringify({ version: 1, blocks: [{ type: "paragraph", content: [
+      { type: "text", text: "Words" }, { type: "footnote", text: "A note" },
+    ] }] });
+    assert.equal((await send("PUT", `/${id}/texts/passage`, { ...text, body: noted })).status, 400, "footnote");
+    assert.equal((await send("PUT", `/${id}/texts/other`, text)).status, 400);
+    assert.equal((await send("PUT", "/999/texts/passage", text)).status, 404);
+    assert.equal((await send("PUT", `/${id}/texts/passage`, text)).status, 200);
+    assert.equal((await (await send("GET", `/admin/${id}/texts`)).json()).length, 1);
+    assert.equal((await send("GET", "/texts/texts/passage", undefined, false)).status, 404, "draft");
+    assert.equal((await send("PUT", `/${id}`, { published_draft: 1 })).status, 400);
+    require("../models/witness.model").update(id, { published_draft: 1 });
+    assert.equal((await send("GET", "/texts/texts/passage", undefined, false)).status, 200);
+    assert.equal((await send("PUT", `/${id}`, { original_url: "javascript:alert(1)" })).status, 400);
+    assert.equal((await send("PUT", `/${id}`, { original_kind: "copy" })).status, 400);
+    assert.equal((await send("PUT", `/${id}`, { original_url: "https://example.org/ms", original_holder: "A library" })).status, 200);
+    assert.equal((await send("DELETE", `/${id}/texts/passage`)).status, 204);
+    assert.equal((await send("DELETE", `/${id}/texts/passage`)).status, 404);
+  });
 });

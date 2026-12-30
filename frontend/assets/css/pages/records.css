@@ -100,6 +100,65 @@
 }
 
 /* -------------------------------------------------------------------------
+   Source buttons (witness-links.js)
+   ------------------------------------------------------------------------- */
+
+.record-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-sm);
+    margin-block: var(--space-xl);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.record-link {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    &:hover {
+        border-color: var(--accent);
+    }
+}
+
+.record-link-note {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   About this text (witness-text.html)
+   ------------------------------------------------------------------------- */
+
+.record-about {
+    padding: var(--space-md);
+    background: var(--bg-surface-alt);
+    border-left: 3px solid var(--accent-gold);
+    font-size: var(--text-small);
+
+    & h2 {
+        font-size: var(--text-h4);
+        margin-bottom: var(--space-sm);
+    }
+
+    & dt {
+        margin-top: var(--space-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    & .text-highlight {
+        background: color-mix(in srgb, var(--accent-gold) 30%, transparent);
+        border-radius: var(--radius-sm);
+    }
+}
+
+/* -------------------------------------------------------------------------
    Phone — screen only, because a printed page can be narrower than 768px
    ------------------------------------------------------------------------- */
 
@@ -116,6 +175,10 @@
     .record-title {
         font-size: var(--text-h2);
     }
+
+    .record-links {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -126,6 +189,10 @@
     .record-article {
         max-width: none;
         padding: 0;
+    }
+
+    .record-links {
+        display: none;
     }
 
     .record-body .text-highlight {

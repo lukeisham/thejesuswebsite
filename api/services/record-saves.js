@@ -24,6 +24,9 @@ const RULES = [
   { method: "DELETE", path: /^\/manuscripts\/(?<id>\d+)$/i, type: "manuscripts" },
   { method: "POST", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
   { method: "DELETE", path: /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i },
+  // A hosted text is part of its witness (routes/witnesses.js).
+  { method: "PUT", path: /^\/witnesses\/(?<id>\d+)\/texts\/(?:passage|full)$/i, type: "witnesses" },
+  { method: "DELETE", path: /^\/witnesses\/(?<id>\d+)\/texts\/(?:passage|full)$/i, type: "witnesses" },
   // A place pin is addressed by its evidence id.
   { method: "PUT", path: /^\/maps\/places\/(?<id>\d+)$/i, type: "map-pins" },
   { method: "POST", path: /^\/arbor$/i, type: "arbor-edges", isNew: true },

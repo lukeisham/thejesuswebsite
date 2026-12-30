@@ -25,6 +25,7 @@ const SCHEMA = "database/schema.sql";
 // Tables with a body shadow that the propagation leaves out, with the reason.
 const NO_FOOTNOTES = {
   collections: "admin-collection-editor.js turns footnotes off",
+  witness_texts: "api/routes/witnesses.js refuses a footnote node",
 };
 
 const keepsNoteId = (validator) =>
@@ -86,5 +87,6 @@ describe(`${GUIDE}: each scan can fail`, () => {
     assert.equal(rewritesPages(read(ROUTE).replace("regenerateRecordPages(changed)", "")), false);
     assert.deepEqual(looseWrites(read(MODEL).replaceAll("db.transaction(", "run(")), ["create", "update", "remove"]);
     assert.deepEqual(unlisted(read(SCHEMA), SOURCES.filter((s) => s.table !== "evidence")), ["evidence.description"]);
+    assert.match(read("api/routes/witnesses.js"), /REFUSED_NODE = \/"type":"\(footnote\|/, "NO_FOOTNOTES: the route no longer refuses them.");
   });
 });

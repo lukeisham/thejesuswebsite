@@ -2,6 +2,8 @@
  * Record page of witnesses, apologetics and world events: the three
  * frontend/resources/<kind>/[slug].html templates. The static head comes from
  * api/services/page-generator.js; this fills the body from GET /<kind>/:slug.
+ * A witness also gets the source buttons of witness-links.js, in the
+ * `record-links` element that all three templates carry.
  * Record fields are set as text; only renderRichText and formatMlaCitation,
  * which escape their input, give markup (JS-6).
  *
@@ -11,6 +13,7 @@
 import { getApologeticBySlug, getWitnessBySlug, getWorldEventBySlug } from "./api.js";
 import { getSegment } from "./utils/router.js";
 import { safeHref } from "./utils/safe-url.js";
+import { WITNESS_LISTS, renderWitnessLinks, witnessLinks } from "./witness-links.js";
 import {
   bodyFromRecord,
   hydrateRichTextVideos,
@@ -29,10 +32,8 @@ const KINDS = {
   witnesses: {
     noun: "witness",
     read: getWitnessBySlug,
-    list: (record) => ({
-      internal: { label: "Internal Witnesses", href: "/resources/internal-witnesses.html" },
-      external: { label: "External Witnesses", href: "/resources/external-witnesses.html" },
-    })[record.witness_type],
+    list: (record) => WITNESS_LISTS[record.witness_type],
+    links: witnessLinks,
   },
   apologetics: {
     noun: "apologetic record",
@@ -64,7 +65,8 @@ export function recordFacts(record) {
   add("Date", plain(record.date_label));
   add("Original language", plain(record.original_language));
   add("Reference", plain(record.reference));
-  const source = safeHref(record.source_url);
+  // A witness shows its address as the "Read the full work" button instead.
+  const source = record.witness_type ? "" : safeHref(record.source_url);
   if (source) add("Text online", { text: new URL(source, "https://thejesuswebsite.org").hostname.replace(/^www\./, ""), href: source });
   add("Unique identifier", ...(record.numbers ?? []).map(({ text, href, field, value }) => ({
     text,
@@ -145,6 +147,7 @@ function render(kind, record) {
   byId("record-facts").replaceChildren(...recordFacts(record).flatMap(factNodes));
   renderBody(record);
   renderBibliography(record);
+  if (kind.links) renderWitnessLinks(byId("record-links"), kind.links(record));
   renderCreatedEditedLine(record.created_at, record.updated_at);
 }
 

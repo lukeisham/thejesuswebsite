@@ -46,6 +46,7 @@ AdminRichTextEditor.MARK_TYPES = ["bold", "italic", "highlight", "link", "ai"];
 AdminRichTextEditor.TOOLBAR = [
   { id: "bold", label: "Bold", title: "Bold ({mod}+B)", feature: "bold" },
   { id: "italic", label: "Italic", title: "Italic ({mod}+I)", feature: "italic" },
+  { id: "highlight", label: "Highlight", title: "Highlight", feature: "highlight" },
   { id: "heading", label: "Heading", title: "Heading", feature: "heading" },
   { id: "subheading", label: "Subheading", title: "Subheading", feature: "heading" },
   { id: "bulletList", label: "• List", title: "Bulleted list", feature: "lists" },
@@ -104,6 +105,8 @@ var DEFAULT_FEATURES = {
   bold: true, italic: true, heading: true, lists: true, quote: true,
   link: true, table: true, picture: true, pullQuote: true, cite: true,
   footnote: true, identifier: true, video: true, history: true,
+  // Off unless a caller asks: admin-witness-texts.js is the one that marks key quotes.
+  highlight: false,
 };
 
 function normaliseFeatures(features) {
@@ -1769,6 +1772,7 @@ AdminRichTextEditor.mount = function (container, opts) {
     switch (id) {
       case "bold": return features.bold && run(toggleWholeMark(vendor, schema.marks.bold));
       case "italic": return features.italic && run(toggleWholeMark(vendor, schema.marks.italic));
+      case "highlight": return features.highlight && run(toggleWholeMark(vendor, schema.marks.highlight));
       case "heading": return features.heading && formatBlocks("heading", 1);
       case "subheading": return features.heading && formatBlocks("heading", 2);
       case "bulletList": return features.lists && formatBlocks("bulletList");
@@ -1858,6 +1862,7 @@ AdminRichTextEditor.mount = function (container, opts) {
     var active = {
       bold: markActive(schema.marks.bold),
       italic: markActive(schema.marks.italic),
+      highlight: markActive(schema.marks.highlight),
       heading: !!block && block.type.name === "heading" && block.attrs.level === 1,
       subheading: !!block && block.type.name === "heading" && block.attrs.level === 2,
       bulletList: inList("bulletList"),

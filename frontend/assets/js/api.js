@@ -344,6 +344,18 @@ export async function getWitnessBySlug(slug) {
 }
 
 /**
+ * One hosted text of a published witness.
+ *
+ * @param {string} slug
+ * @param {string} kind - "passage" or "full".
+ * @returns {Promise<ApiResult>}
+ */
+export async function getWitnessText(slug, kind) {
+  if (!slug || !kind) return { data: null, error: "Slug and kind are required" };
+  return request(`/witnesses/${encodeURIComponent(slug)}/texts/${encodeURIComponent(kind)}`);
+}
+
+/**
  * @param {string} slug
  * @returns {Promise<ApiResult>}
  */

@@ -19,7 +19,7 @@ Public pages reach the server in one way, so that a failed request never stops a
 | `getNewsArticles`, `getNewsArticleBySlug`, `getBlogPosts`, `getBlogPostBySlug` | `export` | News and blog pages |
 | `getCollections`, `getCollectionBySlug` | `export` | Collections |
 | `getSites`, `getSiteBySlug` | `export` | Archaeological sites |
-| `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug` | `export` | Document records |
+| `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug`, `getWitnessText` | `export` | Document records |
 | `getResources` | `export` | About and resources pages, Collections |
 | `getMapLabels` | `export` | Map labels |
 | `getManuscripts` | `export` | Evidence and challenge pages, Resource records |
@@ -49,7 +49,7 @@ Public pages reach the server in one way, so that a failed request never stops a
 | `GET /collections`, `GET /collections/:slug` | `route` | Collections |
 | `GET /sites`, `GET /sites/:slug` | `route` | Archaeological sites |
 | `GET /mmdd`, `GET /mmdd/record/:slug`, `GET /mmdd/:subfield` | `route` | MMDD |
-| `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug` | `route` | Document records |
+| `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug`, `GET /witnesses/:slug/texts/:kind` | `route` | Document records |
 | `GET /resources`, `GET /manuscripts` | `route` | Resource records |
 | `GET /map-labels` | `route` | Map labels |
 | `GET /timeline/nodes` | `route` | Timeline |

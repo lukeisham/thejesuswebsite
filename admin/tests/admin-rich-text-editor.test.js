@@ -246,9 +246,12 @@ test("schema holds only the basic set", () => {
     ["ai", "bold", "highlight", "italic", "link"]);
 });
 
-test("toolbar is the approved set, with no highlight button", () => {
+test("toolbar is the approved set, and Highlight is off unless a caller asks", () => {
+  assert.equal(Editor.normaliseFeatures().highlight, false);
+  assert.equal(Editor.normaliseFeatures({ cite: false }).highlight, false);
+  assert.equal(Editor.normaliseFeatures({ highlight: true }).highlight, true);
   assert.deepEqual(Editor.TOOLBAR.map((item) => item.label), [
-    "Bold", "Italic", "Heading", "Subheading", "• List", "1. List", "Quote",
+    "Bold", "Italic", "Highlight", "Heading", "Subheading", "• List", "1. List", "Quote",
     "Link", "Table", "Picture", "Pull quote", "Cite", "Footnote", "Undo", "Redo",
   ]);
 });

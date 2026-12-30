@@ -366,7 +366,10 @@ describe(`${GUIDE} row 14: pre-rendered record text`, () => {
   const pageText = (templatePath) => {
     const html = readTemplate(templatePath);
     const scripts = [...html.matchAll(/src="\/assets\/js\/([\w-]+\.js)"/g)].map((m) => m[1]).filter((file) => file !== "main.js");
-    return [html, ...scripts.map((file) => read(`frontend/assets/js/${file}`))].join("\n");
+    const sources = scripts.map((file) => read(`frontend/assets/js/${file}`));
+    // A page script can take its crumbs from a module beside it.
+    const beside = sources.flatMap((source) => [...source.matchAll(/from "\.\/([\w-]+\.js)"/g)].map((m) => m[1]));
+    return [html, ...sources, ...beside.map((file) => read(`frontend/assets/js/${file}`))].join("\n");
   };
 
   /** The crumbs a config names, for every kind of row its trail reads. */

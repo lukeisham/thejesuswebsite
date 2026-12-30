@@ -29,7 +29,7 @@ The basic formatting set, and nothing beyond it:
 
 | Kind | Rule |
 |---|---|
-| Marks | Bold, italic and a basic link (relative, `http:` or `https:` only). Highlight renders where a document carries it, with no toolbar button |
+| Marks | Bold, italic and a basic link (relative, `http:` or `https:` only). Highlight renders where a document carries it; only the witness text editors have a button for it |
 | Blocks | Paragraph, Heading and Subheading (the two body heading levels, rendered `h2` and `h3` under the page `h1`), block quote, flat bulleted and numbered lists, table, picture figure, pull quote in every body type, video where the type has it, and a forced line break |
 | Atomic inserts | MLA citation, footnote and identifier nodes inserted from their panels, never hand-typed markers |
 | Out | Colours, fonts, sizes, underline, strikethrough, alignment, code, horizontal rules, nested lists and deeper headings |

@@ -22,6 +22,27 @@ const missingIds = (script, html) =>
   [...new Set([...script.matchAll(/byId\("([\w-]+)"\)/g)].map((m) => m[1]))].filter((id) => !html.includes(`id="${id}"`));
 
 describe(`${GUIDE} cross-module behaviour`, () => {
+  test("row 10: the public text read keeps the published filter", () => {
+    must("api/models/witness-text.model.js", /function getPublished[\s\S]*?w\.published_draft = 1/, 10);
+  });
+
+  test("row 11: each side names the same two text kinds", () => {
+    must("database/schema.sql", /kind IN \('passage', 'full'\)/, 11);
+    must("api/models/witness-text.model.js", /TEXT_KINDS = \["passage", "full"\]/, 11);
+    must("admin/assets/js/admin-witness-texts.js", /kind: "passage"[\s\S]*kind: "full"/, 11);
+    must("frontend/assets/js/witness-text.js", /KIND_NAMES = \{ passage: [^}]*full: /, 11);
+  });
+
+  test("row 12: the route requires a source and a formatting statement", () => {
+    must("api/routes/witnesses.js", /TEXT_FIELDS = \["body", "source_note", "format_note"\]/, 12);
+  });
+
+  test("row 13: the text page has each id its script looks up", () => {
+    const script = read("frontend/assets/js/witness-text.js");
+    assert.match(script, /byId\("/, `no id found. Rule: ${GUIDE}, row 13.`);
+    assert.deepEqual(missingIds(script, read("frontend/resources/witness-text.html")), [], `Rule: ${GUIDE}, row 13.`);
+  });
+
   test("row 1: publish.js writes published_draft through each record model", () => {
     must("api/routes/publish.js", /witnesses: witnessModel/, 1);
     must("api/routes/publish.js", /apologetics: apologeticModel/, 1);

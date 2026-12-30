@@ -10,6 +10,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Save, publish and delete buttons | `user action` | Admin on the record pages |
 | Rows of each record type's `_identifiers` and `_mla_sources` link tables: the links of each record | `table` | The database |
+| `slug` and `text` in the address of the text page | `snapshot` | Browser address bar |
 | The slug in the page address | `snapshot` | Browser address bar |
 
 ## 2. Exposes
@@ -19,6 +20,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `api/routes/witnesses.js`, `api/routes/apologetics.js`, `api/routes/world-events.js` | `export` | API wiring |
 | `GET /witnesses/admin`, `GET /apologetics/admin`, `GET /world-events/admin` | `route` | Collections |
 | `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug` | `route` | Public data access, MCP server |
+| `GET /witnesses/:slug/texts/:kind` | `route` | Public data access |
 | `witnessModel`, `apologeticModel`, `worldEventModel`, `update` | `export` | Publishing |
 | `RECORD_TYPES`, `getPublishedByRecord`, `identifierNumbers` | `export` | Resource records |
 | `witnesses`, `apologetics`, `world_events` | `table` | Collections, Publishing, Resource records, Footnote notes |
@@ -32,7 +34,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement`, `validateSlug`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `numberSql`, `readNumber`, `saveNumber` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange`, `isAllowedUrl`, `isIdArray`, `validateBodyField`, `applyRichTextFields` | `export` | Server core |
-| `witness_counters`, `witness_identifiers`, `witness_mla_sources`, `record_counters`, `apologetic_identifiers`, `apologetic_mla_sources`, `world_event_identifiers`, `world_event_mla_sources` | `table` | Database |
+| `witness_counters`, `witness_identifiers`, `witness_mla_sources`, `record_counters`, `apologetic_identifiers`, `apologetic_mla_sources`, `world_event_identifiers`, `world_event_mla_sources`, `witness_texts` | `table` | Database |
 | `pictures` | `table` | Pictures |
 | `identifiers` | `table` | Resource records |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |
@@ -41,14 +43,15 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `AdminImagePicker`, `AdminImagePicker.mount` | `global` | Admin components |
 | `AdminPictureLibrary`, `AdminInsertImage` | `global` | Pictures |
 | `AdminMlaSources` | `global` | Sources |
-| `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug` | `export` | Public data access |
-| `getSegment` | `export` | Public routing |
+| `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug`, `getWitnessText` | `export` | Public data access |
+| `plainText` | `export` | Essay records |
+| `getSegment`, `getParams` | `export` | Public routing |
 | `safeHref`, `showToast`, `renderCredit` | `export` | Public DOM helpers |
 | `bodyFromRecord`, `renderRichText`, `hydrateRichTextVideos`, `renderFootnoteSection`, `formatMlaCitation`, `renderCreatedEditedLine`, `registryHref` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 9 by text scan.
+Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 11 and 13, and the route check of row 12, by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -61,3 +64,7 @@ Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 9 by tex
 | 7 | Each record has a hidden code, set once from its counter table. No route changes it, no public read or page shows it, and a deleted number is not used again | The database, Visitors and AI agents | An internal number is shown to readers |
 | 8 | No two apologetic records share an ISBN, in its ISBN-10 or ISBN-13 form. The shared `identifiers` table may hold one ISBN many times, so the apologetic model checks inside the save, with the 13-digit form of `api/lib/isbn.js` | The database | One book is recorded twice |
 | 9 | The admin's one "Unique identifier" field is a kind and a number. It is saved in the matching column of an `identifiers` row, linked to the record (a Pleiades number links to `pleiades.stoa.org`). The kinds in `admin-record-kinds.js` equal `IDENTIFIER_KINDS` in `api/lib/record-identifiers.js` | Resource records | A kind cannot be saved, or one book is recorded twice |
+| 10 | A hosted witness text is public only while its witness is published | Visitors and AI agents | A draft's text is read by anyone |
+| 11 | The text kinds `passage` and `full` are the same in `database/schema.sql`, `api/models/witness-text.model.js`, `admin/assets/js/admin-witness-texts.js` and `frontend/assets/js/witness-text.js` | The database, the admin | A text saves but has no editor, or its page shows not found |
+| 12 | A hosted text always has a source and a formatting statement, and the text page shows both above the text | Visitors and AI agents | A copied text is published with no attribution |
+| 13 | `frontend/resources/witness-text.html` has every element id that `witness-text.js` looks up | Document records' own page | A part of the page stays empty |
