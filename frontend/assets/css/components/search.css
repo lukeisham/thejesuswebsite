@@ -97,7 +97,10 @@ mark {
    Search Section Chips
    ------------------------------------------------------------------------- */
 
-.search-section .filter-bar__chips {
+/* Child selector: the mode chips in search.html are a direct child, but the
+   filter chips share the class inside .filter-bar, where a top margin drops
+   them out of line with the Filters button. */
+.search-section > .filter-bar__chips {
     margin-top: var(--space-lg);
 }
 
