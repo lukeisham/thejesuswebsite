@@ -50,7 +50,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/site-pages.js`, `api/routes/redirects.js` | `export` | Publishing |
 | `api/routes/page-cards.js` | `export` | Publishing |
 | `loadEnv`, `validateProdEnv` | `export` | Configuration |
-| `rateLimit`, `ERRORS`, `api/middleware/security-headers.js` | `export` | Server core |
+| `rateLimit`, `ERRORS`, `api/middleware/security-headers.js`, `reuseTerms` | `export` | Server core |
 | `startAnalyticsPruning` | `export` | Analytics |
 | `countAll` | `export` | Sign-in |
 | `startNewsArchiving` | `export` | News and blog records |

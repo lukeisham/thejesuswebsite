@@ -51,7 +51,7 @@ Email **luke@balaclavapc.org** to ask about becoming an editor, or about the arc
 
 ## 4. License
 
-[CC BY-NC 4.0](LICENSE). You can share and adapt this work for non-commercial use, with credit.
+[CC BY-NC 4.0](LICENSE). You can share and adapt this work for non-commercial use, with credit. The license does not cover ESV Bible text, or pictures, map data and quotations credited to other sources.
 
 ---
 

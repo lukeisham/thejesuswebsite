@@ -10,7 +10,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const RECORD = { id: 1, slug: "invented", title: "Invented" };
+const CREDITED = { ...RECORD, slug: "credited", reuse: { page_url: "https://example.org/credited" } };
 const REPLIES = {
+  "/evidence/credited": CREDITED,
   "/search": [{ ...RECORD, result_type: "evidence", snippet: "Words." }],
   "/timeline": [RECORD],
   "/maps/galilee": { map_key: "galilee", map_name: "Galilee", pins: [] },
@@ -65,7 +67,16 @@ describe("server", () => {
     for (const { name } of tools) {
       const result = await client.callTool({ name, arguments: CALLS[name] ?? { slug: "invented" } });
       assert.ok(result.structuredContent, name);
+      assert.equal(result.structuredContent.reuse.license, "CC BY-NC 4.0", name);
+      assert.ok(result.content.some(({ text }) => text.includes('"reuse"')), `${name}: no terms in the text`);
     }
+  });
+
+  it("keeps the page address that the API gave a record", async () => {
+    await client.listTools();
+    const result = await client.callTool({ name: "getItemBySlug", arguments: { slug: "credited" } });
+    assert.deepEqual(result.structuredContent.reuse, CREDITED.reuse);
+    assert.equal(result.content.length, 1);
   });
 
   it("answers a missing record with an error and no structured content", async () => {

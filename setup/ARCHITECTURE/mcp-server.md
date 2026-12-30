@@ -28,10 +28,11 @@ Lets AI assistants read published content through named tools, with the same pub
 | `GET /maps/:map_key` | `route` | Maps |
 | `GET /collections` | `route` | Collections |
 | `@modelcontextprotocol/sdk` | `service` | Outside (npm package) |
+| `creativecommons.org` | `service` | Outside (the license page that the reuse terms name) |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7 and 9 to 11 by text scan. Setup steps are in `mcp-server/README.md`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
+Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7 and 9 to 12 by text scan. Setup steps are in `mcp-server/README.md`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -46,3 +47,4 @@ Guide test: `api/tests/guide-mcp-server.test.js` covers rows 1, 2, 4 to 7 and 9 
 | 9 | `mcp-server/server.json` names the bare-domain endpoint `https://thejesuswebsite.org/mcp` as its one `streamable-http` remote, carries the `version` of `mcp-server/package.json`, and keeps `name` as `io.github.lukeisham/thejesuswebsite` (D-217) with a `description` of 100 characters or fewer. Its icon is a bare-domain URL of a file in `frontend/` | The MCP Registry, and the directories that copy it | The registry refuses the publish, or a listing sends agents to a dead URL, or a new name starts a second listing beside the old one |
 | 10 | `mcp-server/tools/getCollections.js` lists only what the public collection list returns and holds no list of its own. `records_api` is the address of the items of each collection | Collections | Agents miss a collection, or are sent to one that is gone |
 | 11 | Each tool is listed with annotations (read-only unless it exports its own) and exports an `outputSchema`, and a successful result sends `structuredContent` that fits it. A tool that takes a slug or key says in its description what a missing one returns | AI agents | A client rejects the result, asks before a safe read, or reads a missing record as a fault |
+| 12 | Each successful tool result carries `reuse`. A record keeps the one that the API gave it, and `mcp-server/reuse-terms.js` adds the site's to every other result. Its `REUSE_TERMS` equals the one in `api/middleware/reuse-terms.js`, and both `llms.txt` copies state the same license and explain `reuse` | Server core, AI agents | Agents read different terms from each source, or none |

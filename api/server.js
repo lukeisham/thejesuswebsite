@@ -22,6 +22,7 @@ const PORT = process.env.PORT || 3000;
 app.set("trust proxy", 1);
 
 app.use(require("./middleware/security-headers"));
+app.use(require("./middleware/reuse-terms").reuseTerms);
 
 // Before every content route: it sees each save that requireAuth let through.
 // It mounts ahead of the picture routers too, so an upload and a picture

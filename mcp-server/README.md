@@ -53,6 +53,8 @@ into a GET.
 
 All tools are **read-only**, say so in their MCP annotations, and return only published (public) content. Each declares an output schema. An unknown or unpublished slug or map key returns an error result.
 
+Each successful result carries a `reuse` object: the credit line, the page to link to, the license and what the license does not cover.
+
 ## 3. Discovery
 
 AI agents can discover this server through these channels:
