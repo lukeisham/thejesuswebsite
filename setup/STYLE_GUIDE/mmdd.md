@@ -134,6 +134,12 @@ All of these belong to the lamplight overlay, never to a drawing. The setting of
 | Outside | Ink edge: a dark ink line runs under the gold, and the whole drawing stays clear |
 | Inside | Lamp pool: the drawing is dimmed, and stays clear only around the line, as by a lamp at night |
 
+| Item | Rule |
+| :-- | :-- |
+| People and animals | The line passes beside them at Flick and Witness, and never over them. Place them clear of its course, ink edge and glow included. On a narrow road the line keeps to one side and they keep to the other |
+| Lamp pool width | Clear for 120 units on each side of the line, then an even fade to the full veil at 200 units |
+| Lamp pool reach | Every main character is in the clear part. Widen the pool there if the line does not pass close enough |
+
 ### §15.9 Adding a diagram
 
 A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then choose **Upload diagram** on the subfield's row. No deploy is needed.
@@ -411,6 +417,7 @@ These colours take the place of the dark-ground values in §15.2 to §15.4.
 | Item | Rule |
 | :-- | :-- |
 | Washes | Cover most of the drawing. See-through, so that hatching and paper show |
+| Under a wash | Each object has a solid paper shape under its wash, so that it hides what stands behind it |
 | Gold | Belongs to the pathway and record cards. A drawing uses no bright gold |
 | Labels | Ink with a paper edge around each letter, so that they read over hatching |
 
@@ -443,6 +450,12 @@ The upload check decides what a file can hold today (§15.2, §15.9). These rule
 | Section | Where height, floors or what lies below ground explain the record | Ink edge |
 
 An interior shares the walls, doors and windows of its outside diagram.
+
+| Room smaller than its tile | Rule |
+| :-- | :-- |
+| Size | True to the scale of the figures. Never enlarge a room or its people to fill the tile |
+| Place | Near the middle of the tile, with the way to its door in view |
+| Around it | The true surroundings of its outside diagram, such as ground, paths, yard walls and nearby houses. Lighter line and fewer details than the room |
 
 ### §15.33 Stitching neighbouring diagrams
 
@@ -586,6 +599,8 @@ At Survey, Flick and Witness the sun has a true place for the time of day, as se
 | :-- | :-- |
 | Drawn as | A see-through layer over the drawing, apart from it, for each time and view that a diagram needs |
 | Agreement | Every building, tree, wall and figure casts its shadow the same way |
+| Hidden shadows | A shadow that falls behind its object stays hidden, as most day shadows do in the south drawing. Never turn the sun to show one |
+| Foot shade | A small, soft shade where each figure and object meets the ground, in every view and at every time, so that nothing floats |
 | Length | In proportion to the height of the object and to the slope of the ground |
 | Interiors | Light comes through doors and windows from the sun's side |
 | Atlas | No sun position. Terrain shading stays the same at all times |
