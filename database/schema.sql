@@ -162,6 +162,9 @@ CREATE TABLE identifiers (
     -- builds each address, and api/routes/manuscripts.js checks each shape.
     manuscript_csntm_id TEXT,
     manuscript_dss_id TEXT,
+    -- Gregory-Aland number, stored as api/routes/manuscripts.js writes it (P52,
+    -- 01, 33, L5), so the unique index below compares like with like.
+    manuscript_ga_number TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL
@@ -1350,6 +1353,9 @@ CREATE INDEX idx_identifiers_published        ON identifiers (published_draft, i
 CREATE UNIQUE INDEX idx_identifiers_manuscript_number_key
     ON identifiers (manuscript_number_key)
     WHERE manuscript_number_key IS NOT NULL;
+CREATE UNIQUE INDEX idx_identifiers_manuscript_ga_number
+    ON identifiers (manuscript_ga_number)
+    WHERE manuscript_ga_number IS NOT NULL;
 CREATE INDEX idx_identifier_links_identifier_sort
     ON identifier_links (identifier_id, sort_order, id);
 -- Chronological order for published manuscripts: undated last, then start

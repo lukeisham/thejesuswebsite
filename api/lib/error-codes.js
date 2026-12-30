@@ -482,6 +482,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  DUPLICATE_GA_NUMBER: {
+    code: "E-INPUT-072",
+    category: 1,
+    httpStatus: 400,
+    message: "A manuscript with that Gregory-Aland number already exists.",
+    detail: "Each manuscript_ga_number belongs to one manuscript only.",
+    severity: "error",
+  },
+
   INVALID_MANUSCRIPT_LINK: {
     code: "E-INPUT-049",
     category: 1,

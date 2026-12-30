@@ -65,7 +65,8 @@ const PUBLIC_COLUMNS = `id, manuscript_title AS common_name,
   manuscript_description AS description,
   manuscript_type AS type,
   manuscript_csntm_id AS csntm_id,
-  manuscript_dss_id AS dss_id`;
+  manuscript_dss_id AS dss_id,
+  manuscript_ga_number AS ga_number`;
 
 const ADMIN_COLUMNS = `${PUBLIC_COLUMNS}, published_draft,
   ${LINKED_COUNT} AS linked_count, ${MENTION_COUNT} AS mention_count`;
@@ -218,7 +219,7 @@ function getPublishedManuscripts({ page, limit, type, fromYear, toYear, location
 /**
  * Every manuscript for the admin, drafts included, chronological like the
  * public list, with mention and linked counts. `filter` is one of
- * ADMIN_FILTERS; `search` matches name, location or description, and with
+ * ADMIN_FILTERS; `search` matches name, GA number, location or description, and with
  * `mode` "fuzzy" also forgives typos.
  */
 function getAdminManuscripts({ page, limit, filter = "all", search, mode } = {}) {
@@ -228,16 +229,17 @@ function getAdminManuscripts({ page, limit, filter = "all", search, mode } = {})
     registerFuzzyMatch(db);
     conditions.push(
       `fuzzy_match(concat_ws(' ', manuscript_title, manuscript_number,
-        manuscript_location, manuscript_description), ?) = 1`,
+        manuscript_location, manuscript_description, manuscript_ga_number), ?) = 1`,
     );
     params.push(search);
   } else if (typeof search === "string" && search.trim() !== "") {
     const pattern = `%${escapeLike(search.trim())}%`;
     conditions.push(
       `(manuscript_title LIKE ? ESCAPE '\\' OR manuscript_number LIKE ? ESCAPE '\\'
-        OR manuscript_location LIKE ? ESCAPE '\\' OR manuscript_description LIKE ? ESCAPE '\\')`,
+        OR manuscript_location LIKE ? ESCAPE '\\' OR manuscript_description LIKE ? ESCAPE '\\'
+        OR manuscript_ga_number LIKE ? ESCAPE '\\')`,
     );
-    params.push(pattern, pattern, pattern, pattern);
+    params.push(pattern, pattern, pattern, pattern, pattern);
   }
   return pagedManuscripts(ADMIN_COLUMNS, conditions.join(" AND "), params, { page, limit });
 }
@@ -291,6 +293,7 @@ function manuscriptRow(data) {
     manuscript_type: data.type ?? null,
     manuscript_csntm_id: data.csntm_id ?? null,
     manuscript_dss_id: data.dss_id ?? null,
+    manuscript_ga_number: data.ga_number ?? null,
     manuscript_number_key: normalizeTechnicalName(data.technical_name),
   };
 }
@@ -306,6 +309,10 @@ function replaceLinks(identifierId, links) {
 }
 
 function refuseDuplicate(data, excludeId) {
+  const taken =
+    data.ga_number &&
+    db.prepare("SELECT 1 FROM identifiers WHERE manuscript_ga_number = ? AND id IS NOT ?").get(data.ga_number, excludeId);
+  if (taken) throw codedError(ERRORS.DUPLICATE_GA_NUMBER, { field: "ga_number" });
   if (findDuplicateTechnicalName(data.technical_name, excludeId)) {
     throw codedError(ERRORS.DUPLICATE_MANUSCRIPT, { field: "technical_name" });
   }

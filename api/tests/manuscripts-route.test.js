@@ -102,6 +102,26 @@ describe("GET /manuscripts filters", () => {
   });
 });
 
+describe("Gregory-Aland numbers", () => {
+  const post = (body) =>
+    request(createApp(), { method: "POST", path: "/manuscripts", headers: { Cookie: adminCookie() }, body });
+
+  test("saved in one spelling and refused for a second manuscript", async () => {
+    const saved = await post({ technical_name: "Invented 1", ga_number: " \u{1D513} 52 " });
+    assert.equal(saved.body.ga_number, "P52");
+
+    const second = await post({ technical_name: "Invented 2", ga_number: "GA p52" });
+    assert.equal(second.status, 400);
+    assert.equal(second.body.error.context.field, "ga_number");
+  });
+
+  test("a number outside the four series is refused", async () => {
+    const refused = await post({ technical_name: "Invented 3", ga_number: "Sinaiticus" });
+    assert.equal(refused.status, 400);
+    assert.equal(refused.body.error.context.field, "ga_number");
+  });
+});
+
 describe("GET /manuscripts", () => {
   test("public list shape, chronological, drafts excluded, paginated", async () => {
     seedManuscript({ technical: "LATE", start: 300 });
@@ -120,7 +140,7 @@ describe("GET /manuscripts", () => {
     assert.deepStrictEqual(Object.keys(result.body.items[0]).sort(), [
       "common_name", "date_display", "date_end_year", "date_start_year",
       "description", "id", "links", "location", "technical_name", "type",
-      "csntm_id", "dss_id",
+      "csntm_id", "dss_id", "ga_number",
     ].sort());
     assert.deepStrictEqual(result.body.items[0].links, [
       { label: "Webpage", url: "https://example.com/early" },

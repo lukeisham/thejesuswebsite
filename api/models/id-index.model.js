@@ -11,12 +11,13 @@ const PAGE_SIZE = 1000;
 // Kinds that no `identifiers` record field offers, so IDENTIFIER_KINDS lacks them.
 const OTHER_KINDS = [
   { column: "manuscript_number", label: "Manuscript" },
+  { column: "manuscript_ga_number", label: "Gregory-Aland" },
   { column: "witness_code", label: "Witness code" },
   { column: "apologetic_code", label: "Apologetics code" },
   { column: "world_event_code", label: "World event code" },
 ];
 const ALL_KINDS = [...IDENTIFIER_KINDS, ...OTHER_KINDS];
-const IDENTIFIER_ROW_KINDS = [...IDENTIFIER_KINDS, OTHER_KINDS[0]];
+const IDENTIFIER_ROW_KINDS = [...IDENTIFIER_KINDS, ...OTHER_KINDS.slice(0, 2)];
 
 // Every value put into the SQL below is a literal of this file, of
 // IDENTIFIER_KINDS or of CONTENT_PAGES, never request input (SQL-4).
@@ -64,7 +65,7 @@ const BRANCHES = [
   ),
   `SELECT kind, value, name, external_url, 'Manuscript entry', name,
           '/resources/manuscripts.html#manuscript-' || identifier_id
-   FROM numbers WHERE kind = 'manuscript_number'`,
+   FROM numbers WHERE kind IN ('manuscript_number', 'manuscript_ga_number')`,
   `SELECT 'witness_code', witness_code, title, NULL, 'Witness', title, ${pagePath("witnesses")} || slug
    FROM witnesses WHERE published_draft = 1`,
   `SELECT 'apologetic_code', code, title, NULL, 'Apologetics', title, ${pagePath("apologetics")} || slug

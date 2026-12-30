@@ -11,7 +11,7 @@ const { parseIdParam, validatePageParams, refuseStateChange } = require("../lib/
 
 const router = express.Router();
 
-const TEXT_FIELDS = ["common_name", "technical_name", "location", "date_display", "description", "type", "csntm_id", "dss_id"];
+const TEXT_FIELDS = ["common_name", "technical_name", "location", "date_display", "description", "type", "csntm_id", "dss_id", "ga_number"];
 
 // The shapes REGISTRIES in frontend/assets/js/utils/rich-text.js links by. An ID
 // saved in another shape would show no link, so it is refused here.
@@ -19,6 +19,17 @@ const LIBRARY_ID_SHAPES = {
   csntm_id: /^MNTGRC[A-Z0-9]+(?:_\d+)?$/,
   dss_id: /^[A-Za-z0-9][A-Za-z0-9 ._]*-\d+$/,
 };
+
+// The four Gregory-Aland series: papyri (P52), majuscules (a leading zero, 01),
+// minuscules (33) and lectionaries (L5).
+const GA_NUMBER_SHAPE = /^(?:P[1-9]\d{0,2}|0[1-9]\d{0,3}|[1-9]\d{0,3}|L[1-9]\d{0,3})$/;
+
+// One stored spelling for each number, or uniqueness could be dodged by typing
+// "p 52" or "GA 01". NFKC turns the printed signs 𝔓 and ℓ into plain letters.
+function canonicalGaNumber(value) {
+  const text = cleanText(value);
+  return text && text.normalize("NFKC").replace(/\s+/g, "").toUpperCase().replace(/^GA/, "");
+}
 
 // Trimmed text, or null when absent or blank, so a blank name is no name.
 function cleanText(value) {
@@ -49,6 +60,7 @@ function validateManuscript(body) {
     type: cleanText(body.type),
     csntm_id: cleanText(body.csntm_id),
     dss_id: cleanText(body.dss_id),
+    ga_number: canonicalGaNumber(body.ga_number),
     date_start_year: body.date_start_year ?? null,
     date_end_year: body.date_end_year ?? null,
     links: body.links ?? [],
@@ -66,6 +78,10 @@ function validateManuscript(body) {
     if (data[field] !== null && !shape.test(data[field])) {
       return { field, error: ERRORS.INVALID_BODY_FIELD };
     }
+  }
+
+  if (data.ga_number !== null && !GA_NUMBER_SHAPE.test(data.ga_number)) {
+    return { field: "ga_number", error: ERRORS.INVALID_BODY_FIELD };
   }
 
   // Date is all-or-nothing: display text and start year together, end year
@@ -115,14 +131,21 @@ function validateManuscript(body) {
   return { data };
 }
 
-// Model refusals that name a field become that field's 400; the unique
-// index race lands here too, as a duplicate technical name.
+// Model refusals that name a field become that field's 400; a race that reaches
+// a unique index lands here too, as the same duplicate.
 function sendModelRefusal(res, error) {
   if (error.code === ERRORS.DUPLICATE_MANUSCRIPT.code) {
     return sendValidationError(res, "technical_name", ERRORS.DUPLICATE_MANUSCRIPT);
   }
   if (String(error.message).includes("idx_identifiers_manuscript_number_key")) {
     return sendValidationError(res, "technical_name", ERRORS.DUPLICATE_MANUSCRIPT);
+  }
+  // SQLite names the column, not the index, in a unique failure.
+  if (
+    error.code === ERRORS.DUPLICATE_GA_NUMBER.code ||
+    String(error.message).includes("identifiers.manuscript_ga_number")
+  ) {
+    return sendValidationError(res, "ga_number", ERRORS.DUPLICATE_GA_NUMBER);
   }
   if (error.code === ERRORS.MANUSCRIPT_IN_USE.code) {
     return sendError(res, ERRORS.MANUSCRIPT_IN_USE, {

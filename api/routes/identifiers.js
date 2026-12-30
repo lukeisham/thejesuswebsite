@@ -27,6 +27,7 @@ const MANUSCRIPT_FIELDS = [
   "manuscript_type",
   "manuscript_csntm_id",
   "manuscript_dss_id",
+  "manuscript_ga_number",
 ];
 
 function hasValue(value) {

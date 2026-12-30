@@ -238,6 +238,7 @@ function buildPayload(values) {
     type: trimmedOrNull(values.type),
     csntm_id: trimmedOrNull(values.csntm_id),
     dss_id: trimmedOrNull(values.dss_id),
+    ga_number: trimmedOrNull(values.ga_number),
     links: cleanLinks(values.links),
   };
 }
@@ -356,6 +357,12 @@ function buildRow(item) {
     technicalSpan.className = "manuscript-technical-name";
     technicalSpan.textContent = technical;
     tdName.appendChild(technicalSpan);
+  }
+  if (item.ga_number) {
+    var gaSpan = document.createElement("span");
+    gaSpan.className = "manuscript-technical-name";
+    gaSpan.textContent = "GA " + item.ga_number;
+    tdName.appendChild(gaSpan);
   }
   tr.appendChild(tdName);
 
@@ -573,6 +580,7 @@ function collectValues() {
     type: els.type.value,
     csntm_id: els.csntmId.value,
     dss_id: els.dssId.value,
+    ga_number: els.gaNumber.value,
     links: webpageRows,
   };
 }
@@ -715,6 +723,7 @@ function openEditor(item) {
   els.type.value = (item && item.type) || "";
   els.csntmId.value = (item && item.csntm_id) || "";
   els.dssId.value = (item && item.dss_id) || "";
+  els.gaNumber.value = (item && item.ga_number) || "";
 
   webpageRows = item && item.links && item.links.length
     ? item.links.map(function (link) {
@@ -872,6 +881,7 @@ AdminManuscripts.init = async function () {
     type: document.getElementById("ms-type"),
     csntmId: document.getElementById("ms-csntm-id"),
     dssId: document.getElementById("ms-dss-id"),
+    gaNumber: document.getElementById("ms-ga-number"),
     webpages: document.getElementById("ms-webpages"),
     preview: document.getElementById("ms-preview"),
     save: document.getElementById("btn-save-manuscript"),

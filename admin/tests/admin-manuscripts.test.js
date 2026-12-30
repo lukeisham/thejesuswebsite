@@ -87,6 +87,7 @@ function editorEls(values = {}) {
     type: field(values.type),
     csntmId: field(values.csntm_id),
     dssId: field(values.dss_id),
+    gaNumber: field(values.ga_number),
     preview: { textContent: "" },
     save: {},
     publish: {},

@@ -74,7 +74,7 @@ export function manuscriptDisplayName(item) {
 
 /**
  * The line under the name: the technical name when it adds to the common
- * name, then the date and location. An undated entry says so in words,
+ * name, then the GA number, date and location. An undated entry says so in words,
  * because colour alone must never carry the missing date.
  *
  * @param {object} item
@@ -85,6 +85,8 @@ export function formatManuscriptMeta(item) {
   const technical = text(item.technical_name);
   const parts = [];
   if (common && technical && technical !== common) parts.push(technical);
+  const gaNumber = text(item.ga_number);
+  if (gaNumber) parts.push(`GA ${gaNumber}`);
   parts.push(text(item.date_display) || "Date unknown");
   const location = text(item.location);
   if (location) parts.push(location);
