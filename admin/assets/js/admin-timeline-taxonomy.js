@@ -9,7 +9,7 @@
     { value: "OldTestament", label: "Old Testament" },
     { value: "EarlyLife", label: "Early Life" },
     { value: "Life", label: "Life" },
-    { value: "GalileeMinistry", label: "Galilee Ministry" },
+    { value: "GalileeMinistry", label: "Galilean Ministry" },
     { value: "JudeanMinistry", label: "Judean Ministry" },
     { value: "PassionWeek", label: "Passion Week" },
     { value: "Post-Passion", label: "Post-Passion" },

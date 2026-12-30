@@ -20,7 +20,7 @@ export const ERA_LABELS = {
   OldTestament: "Old Testament",
   EarlyLife: "Early Life",
   Life: "Life",
-  GalileeMinistry: "Galilee Ministry",
+  GalileeMinistry: "Galilean Ministry",
   JudeanMinistry: "Judean Ministry",
   PassionWeek: "Passion Week",
   "Post-Passion": "Post-Passion",

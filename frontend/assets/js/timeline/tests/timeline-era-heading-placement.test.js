@@ -15,7 +15,7 @@ const ERA_BOUNDARIES = {
   OldTestament: { start: 1, end: 10, label: "Old Testament" },
   EarlyLife: { start: 11, end: 14, label: "Early Life" },
   Life: { start: 15, end: 17, label: "Life" },
-  GalileeMinistry: { start: 18, end: 21, label: "Galilee Ministry" },
+  GalileeMinistry: { start: 18, end: 21, label: "Galilean Ministry" },
   JudeanMinistry: { start: 22, end: 26, label: "Judean Ministry" },
   PassionWeek: { start: 27, end: 42, label: "Passion Week" },
   "Post-Passion": { start: 43, end: 46, label: "Post-Passion" },

@@ -8,7 +8,7 @@
 const EVENT_GROUPS = [
     { key: "birth-and-childhood", title: "Birth and Childhood" },
     { key: "beginnings-of-ministry", title: "Beginnings of the Baptist’s and Christ’s Ministries" },
-    { key: "great-galilean-ministry", title: "The Great Galilean Ministry" },
+    { key: "great-galilean-ministry", title: "Galilean Ministry" },
     { key: "training-of-the-twelve", title: "The Special Training of the Twelve" },
     { key: "later-judean-and-perean", title: "The Later Judean and Perean Ministries" },
     { key: "last-ministry-in-jerusalem", title: "The Last Public Ministry in Jerusalem" },

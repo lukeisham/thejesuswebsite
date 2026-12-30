@@ -13,7 +13,7 @@
 const GROUP_LABELS = {
   "birth-and-childhood": "Birth and Childhood",
   "beginnings-of-ministry": "Beginnings of the Baptist’s and Christ’s Ministries",
-  "great-galilean-ministry": "The Great Galilean Ministry",
+  "great-galilean-ministry": "Galilean Ministry",
   "training-of-the-twelve": "The Special Training of the Twelve",
   "later-judean-and-perean": "The Later Judean and Perean Ministries",
   "last-ministry-in-jerusalem": "The Last Public Ministry in Jerusalem",

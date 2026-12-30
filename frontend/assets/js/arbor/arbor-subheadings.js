@@ -33,12 +33,12 @@ const BRANCH_SUBHEADINGS = new Map([
     ],
   ],
   [
-    // The nine event groups of D-268, from A.T. Robertson's harmony.
+    // The nine event groups, from A.T. Robertson's harmony.
     "the-pre-incarnation",
     [
       "Birth and childhood",
       "Beginnings of the ministries",
-      "Great Galilean ministry",
+      "Galilean ministry",
       "Training of the Twelve",
       "Later Judean and Perean",
       "Last ministry in Jerusalem",
