@@ -428,3 +428,21 @@ describe("ID numbers in article text", () => {
     assert.deepEqual(hrefs(await render("Q document, 423025, P52, (no Wikidata item), GA P0")), []);
   });
 });
+
+describe("utils/rich-text plain teaser without footnotes", () => {
+  test("footnotes:false leaves note text out of paragraphs, lists and tables", async () => {
+    const { richTextPlainText } = await import(MODULE);
+    const note = { type: "footnote", text: "A note." };
+    const body = doc(
+      para(text("Claim"), note),
+      { type: "bulletList", items: [[text("Item"), note]] },
+      { type: "table", rows: [{ cells: [{ content: [para(text("Cell"), note)] }] }] },
+    );
+    const withNotes = richTextPlainText(body);
+    assert.ok(withNotes.includes("A note."), withNotes);
+    const teaser = richTextPlainText(body, { footnotes: false });
+    assert.ok(!teaser.includes("A note."), teaser);
+    assert.ok(teaser.includes("Claim"), teaser);
+    assert.ok(teaser.includes("Cell"), teaser);
+  });
+});

@@ -970,28 +970,32 @@ export function extractRichTextFigures(document) {
   return { figures, document: { version: 1, blocks } };
 }
 
-function inlinePlainText(nodes) {
+// `footnotes` is false for a teaser, which must not show footnote text inline.
+function inlinePlainText(nodes, footnotes) {
   return asArray(nodes)
     .map((node) => {
       if (!node || typeof node !== "object") return "";
       if (node.type === "text") return textOf(node.text);
       if (node.type === "hardBreak" || node.type === "hard-break") return "\n";
-      if (node.type === "footnote") return footnoteText(node);
+      if (node.type === "footnote") return footnotes ? footnoteText(node) : "";
       return "";
     })
     .join("");
 }
 
-function blockPlainText(block) {
+function blockPlainText(block, footnotes) {
   if (!block || typeof block !== "object") return "";
   switch (block.type) {
     case "paragraph":
     case "heading":
     case "pullQuote":
     case "pull-quote":
-      return inlinePlainText(block.content);
+      return inlinePlainText(block.content, footnotes);
     case "blockquote":
-      return asArray(block.content).map(blockPlainText).filter(Boolean).join("\n\n");
+      return asArray(block.content)
+        .map((child) => blockPlainText(child, footnotes))
+        .filter(Boolean)
+        .join("\n\n");
     case "bulletList":
     case "bullet-list":
     case "orderedList":
@@ -1000,9 +1004,12 @@ function blockPlainText(block) {
         .map((item) => {
           const content = Array.isArray(item) ? item : item?.content;
           if (Array.isArray(content) && content.length && isBlockNode(content[0])) {
-            return content.map(blockPlainText).filter(Boolean).join("\n");
+            return content
+              .map((child) => blockPlainText(child, footnotes))
+              .filter(Boolean)
+              .join("\n");
           }
-          return inlinePlainText(content);
+          return inlinePlainText(content, footnotes);
         })
         .filter(Boolean)
         .join("\n");
@@ -1020,7 +1027,10 @@ function blockPlainText(block) {
         .map((row) =>
           row
             .map((cell) =>
-              asArray(cell?.content).map(blockPlainText).filter(Boolean).join(" "),
+              asArray(cell?.content)
+                .map((child) => blockPlainText(child, footnotes))
+                .filter(Boolean)
+                .join(" "),
             )
             .join(" | "),
         )
@@ -1037,13 +1047,18 @@ function blockPlainText(block) {
  * table cells, captions and footnote text, with no markup or syntax.
  * This is the text the plain-text shadow column carries; excerpts and
  * meta descriptions read that shadow, and this export covers a document
- * that arrives without one.
+ * that arrives without one. A teaser passes `{footnotes: false}`: the
+ * shadow holds footnote text inline, so a teaser must come from the document.
  *
  * @param {*} document
+ * @param {{footnotes?: boolean}} [options]
  * @returns {string}
  */
-export function richTextPlainText(document) {
+export function richTextPlainText(document, { footnotes = true } = {}) {
   const doc = parseRichTextDocument(document);
   if (!doc) return "";
-  return doc.blocks.map(blockPlainText).filter(Boolean).join("\n\n");
+  return doc.blocks
+    .map((block) => blockPlainText(block, footnotes))
+    .filter(Boolean)
+    .join("\n\n");
 }

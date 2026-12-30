@@ -53,3 +53,25 @@ describe("arbor public summary", () => {
     assert.equal(long.description_plain, undefined);
   });
 });
+
+describe("arbor public summary leaves footnote text out", () => {
+  test("a node excerpt holds the body text and not the note", () => {
+    const withNote = {
+      version: 1,
+      blocks: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "Pilate governed Judea." },
+            { type: "footnote", text: "Invented note text." },
+          ],
+        },
+      ],
+    };
+    const id = evidenceModel.create({ title: "Noted", slug: "noted-summary", published_draft: 1, description: withNote }).id;
+    const otherId = evidenceModel.create({ title: "Other", slug: "other-summary", published_draft: 1, description: doc("Other.") }).id;
+    arborModel.create({ source_id: id, target_id: otherId, relationship_type: "leads_to" });
+    const node = arborModel.getNodesAndEdges().nodes.find((n) => n.id === id);
+    assert.equal(node.description, "Pilate governed Judea.");
+  });
+});

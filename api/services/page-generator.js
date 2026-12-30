@@ -119,10 +119,11 @@ function renderImagePreload(image, row) {
 }
 
 /**
- * The meta description text for a row: the plain-text shadow the config
- * names, collapsed to one line. A row whose shadow is missing derives
- * it from the body document, so document JSON is never embedded in the
- * generated head.
+ * The meta description text for a row, collapsed to one line. When the
+ * description column is the shadow of a body document, the teaser is
+ * derived from that document without footnote text, since a meta
+ * description cannot show a note. Otherwise the column is used as it
+ * stands. Document JSON is never embedded in the generated head.
  *
  * @param {import('../config/content-pages').ContentPageConfig} config
  * @param {Object} row - The database row
@@ -131,17 +132,15 @@ function renderImagePreload(image, row) {
 function metaDescription(config, row) {
   if (!config.descriptionColumn) return "";
   let text = row[config.descriptionColumn] || "";
-  if (!text) {
-    const bodyField = (config.bodyFields || []).find(
-      (entry) => entry.plainColumn === config.descriptionColumn,
-    );
-    const body = bodyField ? row[bodyField.field] : null;
-    if (body) {
-      try {
-        text = plainText(body, bodyField.field);
-      } catch {
-        text = "";
-      }
+  const bodyField = (config.bodyFields || []).find(
+    (entry) => entry.plainColumn === config.descriptionColumn,
+  );
+  const body = bodyField ? row[bodyField.field] : null;
+  if (body) {
+    try {
+      text = plainText(body, bodyField.field, { footnotes: false });
+    } catch {
+      text = "";
     }
   }
   return text.replace(/\s+/g, " ").trim();

@@ -31,6 +31,8 @@ Arranges the website's existing records in bespoke ways, each around one questio
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db` | `export` | Configuration |
+| `plainText` | `export` | Essay records |
+| `richTextPlainText` | `export` | Public text helpers |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam`, `validatePageParams`, `refuseStateChange` | `export` | Server core |
 | `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin API client |

@@ -7,7 +7,7 @@
 // needs `update` to accept published_draft, or publishing has no effect.
 
 const db = require('../config');
-const { applyRichTextFields, parseDocument } = require('../lib/rich-text-document');
+const { applyRichTextFields, parseDocument, plainText } = require('../lib/rich-text-document');
 const { pickWritable, generateUniqueSlug, runUpdate, pagedOrBoundedList, cachedStatement } = require('./model-helpers');
 
 // Named columns, not SELECT * (SQL-9). A new column in database/schema.sql
@@ -22,7 +22,7 @@ const WRITABLE_COLUMNS = ['slug', 'title', 'summary', 'description', 'kind', 'pu
 const RECORD_TYPES = {
     evidence: {
         url: '/evidence/',
-        columns: 'id, title, slug, published_draft, NULL AS author, NULL AS location, NULL AS date_label, description_plain',
+        columns: 'id, title, slug, published_draft, NULL AS author, NULL AS location, NULL AS date_label, description',
     },
     witnesses: {
         url: '/resources/witnesses/',
@@ -44,6 +44,18 @@ const RECORD_TYPES = {
 
 const SLIDE_FIELDS = ['image', 'alt', 'width', 'height', 'title', 'artist', 'medium', 'label', 'verses', 'credit'];
 
+/**
+ * A linked record's excerpt is a teaser, so its footnote text is left out.
+ * The evidence row carries its description document, not a shadow, so the
+ * excerpt is derived here.
+ */
+function withTeaser(record) {
+    if (!('description' in record)) return record;
+    const { description, ...rest } = record;
+    const description_plain = description ? plainText(description, 'description', { footnotes: false }) : null;
+    return { ...rest, description_plain };
+}
+
 /** The records that the rows link to, as "type:id" → row, one query per type (SQL-9). */
 function linkedRecords(rows) {
     const found = new Map();
@@ -52,7 +64,7 @@ function linkedRecords(rows) {
         if (ids.length === 0) continue;
         const records = cachedStatement(db, `SELECT ${columns} FROM ${type} WHERE id IN (SELECT value FROM json_each(?))`)
             .all(JSON.stringify(ids));
-        for (const record of records) found.set(`${type}:${record.id}`, record);
+        for (const record of records) found.set(`${type}:${record.id}`, withTeaser(record));
     }
     return found;
 }

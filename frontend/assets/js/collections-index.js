@@ -8,6 +8,7 @@
 import { getCollections } from "./api.js";
 import { requireNode } from "./utils/template-nodes.js";
 import { renderCard, safeJoin } from "./utils/templates.js";
+import { richTextPlainText } from "./utils/rich-text.js";
 import { showToast } from "./utils/toasts.js";
 
 // A description can hold a [video] line, which only collection-detail.js turns
@@ -20,7 +21,7 @@ function firstTextParagraph(plain) {
 function collectionCard(collection) {
   return renderCard({
     title: collection.title,
-    description: collection.summary || firstTextParagraph(collection.description_plain?.replaceAll("{count} ", "")),
+    description: collection.summary || firstTextParagraph(richTextPlainText(collection.description, { footnotes: false }).replaceAll("{count} ", "")),
     url: `/collections/${encodeURIComponent(collection.slug)}`,
     badges: [collection.kind === "slideshow" ? "Slide show" : "Web page"],
   });

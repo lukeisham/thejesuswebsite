@@ -32,6 +32,7 @@ Holds the news links and the author's posts, so that visitors can follow what is
 | `isAiParts` | `export` | AI highlight |
 | `mountAiUses` | `export` | Admin editor parts |
 | `db` | `export` | Configuration |
+| `plainText` | `export` | Essay records |
 | `pickWritable`, `generateUniqueSlug`, `runUpdate`, `pagedOrBoundedList`, `cachedStatement` | `export` | Database access |
 | `getChildren`, `replaceChildren`, `getLinked`, `getLinkedMlaSources`, `getLinkedIdentifiers`, `replaceLinks` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `validatePageParams`, `isIdArray`, `refuseStateChange`, `isAllowedUrl` | `export` | Server core |
@@ -52,7 +53,7 @@ Guide test: `api/tests/guide-news-and-blog-records.test.js` covers rows 1 to 6, 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row, including a bounded prefix of `blog_content_plain` for the excerpt, and never the raw `blog_content` body | News and blog pages | A list shows no title, date, excerpt or picture |
+| 1 | `LIST_COLUMNS` in `api/models/blog-post.model.js` names each post column that `blog-list.js` and `news-and-blog.js` read from a list row, including `blog_content_plain` for the excerpt, derived from the body document without footnote text and cut to a bounded length, and never the raw `blog_content` body | News and blog pages | A list shows no title, date, excerpt or picture |
 | 2 | The public post detail supplies `mla_sources` and `identifiers` under these names, which `blog-detail.js` reads | News and blog pages | The bibliography or an identifier badge shows nothing |
 | 3 | `POST /news-articles` and `PUT /news-articles/:id` refuse a `news_article_url` that `isAllowedUrl` rejects. The shared URL rule and its equality with `safeHref` are Server core row 7 | News and blog pages | A stored javascript link runs when a reader clicks it |
 | 4 | A bare `GET /blog-posts` or `GET /news-articles` (no `page` or `limit`) returns the newest 100 rows as a flat array. `getAllPublished` in `api/models/blog-post.model.js` and `api/models/news-article.model.js` both call `pagedOrBoundedList()`, which caps the bare call at the same 100 that its paged read clamps `limit` to, in `api/models/model-helpers.js` | Public data access, visitors and AI agents | A bare request dumps every published post or article, and the two caps drift apart |

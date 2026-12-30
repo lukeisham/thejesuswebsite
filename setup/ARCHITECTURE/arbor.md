@@ -35,6 +35,7 @@ An admin links evidence items into a network. The editor and the public page dra
 | `showToast`, `revalidateInBackground` | `export` | Public DOM helpers, Public data access |
 | `Admin`, `AdminAuth`, `showToast`, `UpdateRecord` | `global` | Admin shell, Admin API client, Admin components, Admin editor parts |
 | `db`, `pickWritable`, `runUpdate`, `cachedStatement` | `export` | Configuration, Database access |
+| `plainText` | `export` | Essay records |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `parseIdParam` | `export` | Server core |
 
 ## 4. Cross-module behaviour

@@ -152,3 +152,27 @@ describe("blog-post model", () => {
     assert.equal(model.remove(99999), false);
   });
 });
+
+describe("blog-post list excerpt leaves footnote text out", () => {
+  test("the list excerpt is the body text without the note", () => {
+    model.create({
+      slug: "noted-post",
+      blog_title: "Noted",
+      blog_content: {
+        version: 1,
+        blocks: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "A post with a note." },
+              { type: "footnote", text: "Invented note text." },
+            ],
+          },
+        ],
+      },
+      published_draft: 1,
+    });
+    const [row] = model.getAllPublished();
+    assert.equal(row.blog_content_plain, "A post with a note.");
+  });
+});

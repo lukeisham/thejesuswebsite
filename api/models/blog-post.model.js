@@ -15,7 +15,7 @@ const {
   cachedStatement,
 } = require("./model-helpers");
 const { getChildren, replaceChildren } = require("./relations/child-rows");
-const { applyRichTextFields } = require("../lib/rich-text-document");
+const { applyRichTextFields, plainText } = require("../lib/rich-text-document");
 const { listAiUses } = require("./picture.model");
 const {
   getLinked,
@@ -68,11 +68,11 @@ const ALL_COLUMNS =
     .map((column) => `blog_posts.${column}`)
     .join(", ") + `, ${THUMBNAIL_COLUMNS}`;
 
-// Public list rows carry only what the list cards render. The excerpt
-// source is a bounded prefix of the plain-text shadow, never a truncated
-// raw body: a truncated document is invalid JSON and leaks syntax into
-// the card. The full body and the whole shadow are only on the detail
-// read (SR-3, API-8).
+// Public list rows carry only what the list cards render. The excerpt is
+// derived from the whole body document, never from the stored shadow, which
+// holds footnote text inline, and never from a truncated raw body: that is
+// invalid JSON and leaks syntax into the card. The full body is only on the
+// detail read (SR-3, API-8).
 const LIST_EXCERPT_SOURCE_CHARS = 1500;
 const LIST_COLUMNS = [
   ...[
@@ -81,7 +81,7 @@ const LIST_COLUMNS = [
     "blog_title",
     "blog_date",
   ].map((column) => `blog_posts.${column}`),
-  `SUBSTR(blog_posts.blog_content_plain, 1, ${LIST_EXCERPT_SOURCE_CHARS}) AS blog_content_plain`,
+  "blog_posts.blog_content",
   ...[
     "blog_thumbnail",
     "blog_thumbnail_alt",
@@ -127,7 +127,34 @@ function getAllPublished(filters = {}) {
   const itemsSql = `SELECT ${LIST_COLUMNS} FROM blog_posts ${PICTURE_JOIN} WHERE blog_posts.published_draft = 1 ORDER BY blog_posts.created_at DESC`;
   const countSql =
     "SELECT COUNT(*) AS total FROM blog_posts WHERE published_draft = 1";
-  return pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit });
+  return withListExcerpts(pagedOrBoundedList(db, itemsSql, countSql, [], { page, limit }));
+}
+
+/**
+ * Give each list row its excerpt in place of the body document, for the
+ * bare array and the paginated envelope alike.
+ *
+ * @param {object[]|{items: object[]}} result - The shared helper's answer.
+ * @returns {object[]|{items: object[]}}
+ */
+function withListExcerpts(result) {
+  if (Array.isArray(result)) return result.map(withListExcerpt);
+  return { ...result, items: result.items.map(withListExcerpt) };
+}
+
+/**
+ * Swap a list row's body document for its excerpt source: the teaser text
+ * without footnote text, cut to LIST_EXCERPT_SOURCE_CHARS.
+ *
+ * @param {object} row - A list row with the raw `blog_content` document.
+ * @returns {object}
+ */
+function withListExcerpt(row) {
+  const { blog_content: body, ...rest } = row;
+  const excerptSource = body
+    ? plainText(body, "blog_content", { footnotes: false }).slice(0, LIST_EXCERPT_SOURCE_CHARS)
+    : null;
+  return { ...rest, blog_content_plain: excerptSource };
 }
 
 /**

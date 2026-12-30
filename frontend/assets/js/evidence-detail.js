@@ -368,7 +368,7 @@ function applySEO(item) {
     : "Evidence Detail — The Jesus Website";
 
   const body = bodyFromRecord(item, "description");
-  const plain = body.plain ?? richTextPlainText(body.value);
+  const plain = richTextPlainText(body.value, { footnotes: false });
   const description = plain
     ? truncateText(plain, 160)
     : "Historical evidence for Jesus of Nazareth.";

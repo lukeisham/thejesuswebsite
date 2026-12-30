@@ -96,7 +96,7 @@ function documentExcerpt(doc, maxLength) {
   };
   walkBlocks(doc.blocks);
   if (!runs.some((run) => run.text.trim())) {
-    const plain = richTextPlainText(doc).replace(/\s+/g, " ").trim();
+    const plain = richTextPlainText(doc, { footnotes: false }).replace(/\s+/g, " ").trim();
     return plain ? escapeHTML(truncatePlain(plain, maxLength)) : "";
   }
 

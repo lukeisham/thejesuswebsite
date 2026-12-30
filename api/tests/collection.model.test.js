@@ -73,3 +73,40 @@ describe("model: collection.model", () => {
     assert.equal(collectionModel.update(made.id, { title: "gone" }), undefined);
   });
 });
+
+describe("collection record excerpt leaves footnote text out", () => {
+  test("an evidence record in a collection carries its body text without the note", () => {
+    testDb.prepare(
+      `INSERT INTO evidence (title, slug, description, description_plain, published_draft, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(
+      "Noted evidence",
+      "noted-evidence",
+      JSON.stringify({
+        version: 1,
+        blocks: [
+          {
+            type: "paragraph",
+            content: [
+              { type: "text", text: "The record says so." },
+              { type: "footnote", text: "Invented note text." },
+            ],
+          },
+        ],
+      }),
+      "The record says so. [Invented note text.]",
+      1,
+      "2026-01-01T00:00:00Z",
+    );
+    const evidenceId = testDb.prepare("SELECT id FROM evidence WHERE slug = ?").get("noted-evidence").id;
+    const made = collectionModel.create({
+      title: "With a note",
+      slug: "with-a-note",
+      published_draft: 1,
+      items: [record(evidenceId)],
+    });
+    const item = collectionModel.getBySlug("with-a-note").items[0];
+    assert.equal(made.items.length, 1);
+    assert.equal(item.record.description_plain, "The record says so.");
+  });
+});

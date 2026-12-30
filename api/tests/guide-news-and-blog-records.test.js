@@ -24,12 +24,21 @@ function listColumns(text) {
   return [...body.matchAll(/(?:"|AS )(\w+)["`],/g)].map((m) => m[1]);
 }
 
+/**
+ * Names the list read serves: its SELECT columns, plus the excerpt that
+ * withListExcerpt derives from the body document (never the raw body).
+ */
+function servedColumns(text) {
+  const derived = text.includes("blog_content_plain: excerptSource") ? ["blog_content_plain"] : [];
+  return [...listColumns(text), ...derived];
+}
+
 const readByLists = (scripts) => [
   ...new Set(scripts.flatMap((s) => [...s.matchAll(/\bpost\.(\w+)/g)].map((m) => m[1]))),
 ];
 
 const unsupplied = (modelText, scripts) => {
-  const columns = listColumns(modelText);
+  const columns = servedColumns(modelText);
   return readByLists(scripts).filter((name) => !columns.includes(name));
 };
 
@@ -37,17 +46,18 @@ describe(`${GUIDE} row 1: list columns`, () => {
   test("the list read supplies each column the list scripts read", () => {
     assert.ok(readByLists(listScripts).length > 0, "The scan found no post column in the list scripts.");
     assert.deepEqual(unsupplied(model, listScripts), [], `A list script reads a missing column. Rule: ${GUIDE}, row 1.`);
-    const columns = listColumns(model);
+    const columns = servedColumns(model);
     assert.ok(!columns.includes("blog_content_format"), `The list read serves a format marker. Rule: ${GUIDE}, row 1.`);
     assert.ok(columns.includes("blog_content_plain"), `The list read drops the blog_content_plain excerpt prefix. Rule: ${GUIDE}, row 1.`);
     assert.ok(!columns.includes("blog_content"), `The list read serves the raw blog_content body. Rule: ${GUIDE}, row 1.`);
+    assert.ok(model.includes("const { blog_content: body, ...rest } = row"), `The list read does not drop the raw blog_content body. Rule: ${GUIDE}, row 1.`);
   });
 
   test("a dropped column is rejected", () => {
     assert.deepEqual(unsupplied(model.replace('    "blog_thumbnail",\n    "blog_thumbnail_alt",', '    "blog_thumbnail_alt",'), listScripts), ["blog_thumbnail"]);
-    assert.deepEqual(unsupplied(model.replace("AS blog_content_plain", "AS excerpt"), listScripts), ["blog_content_plain"]);
+    assert.deepEqual(unsupplied(model.replace("blog_content_plain: excerptSource", "blog_content_excerpt: excerptSource"), listScripts), ["blog_content_plain"]);
     assert.ok(listColumns(model.replace('"blog_title",\n    "blog_date",', '"blog_title",\n    "blog_date",\n    "blog_content_format",')).includes("blog_content_format"));
-    assert.ok(listColumns(model.replace("AS blog_content_plain", "AS blog_content")).includes("blog_content"));
+    assert.ok(listColumns(model.replace('"blog_posts.blog_content",', '"blog_posts.blog_content AS blog_content_source",')).includes("blog_content_source"));
   });
 });
 
@@ -107,7 +117,7 @@ function bareStatement(helpersText) {
 /** A list model's getAllPublished hands both its bare and its paged read to the shared helper. */
 function usesSharedHelper(modelText) {
   const publicList = modelText.match(/function getAllPublished\([\s\S]*?\n}\n/)?.[0] ?? "";
-  return /\bpagedOrBoundedList,/.test(modelText) && /return pagedOrBoundedList\(/.test(publicList);
+  return /\bpagedOrBoundedList,/.test(modelText) && /return (?:withListExcerpts\()?pagedOrBoundedList\(/.test(publicList);
 }
 
 /** Row 4: each list model and the paginate clamp read the one shared cap. */

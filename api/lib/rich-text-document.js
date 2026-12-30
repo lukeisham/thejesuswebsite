@@ -532,7 +532,9 @@ function serialiseDocument(value, field = "body") {
   return JSON.stringify(parseDocument(value, field));
 }
 
-function inlinePlainText(items) {
+// `footnotes` is false for a teaser: the shadow keeps footnote text for search,
+// but a teaser must not show it inline in the sentence it hangs off.
+function inlinePlainText(items, footnotes) {
   let out = "";
   for (const item of items) {
     if (item.type === "text") out += item.text;
@@ -540,22 +542,25 @@ function inlinePlainText(items) {
     // Footnote text is part of the plain shadow so search finds it; the
     // brackets keep it apart from the sentence it hangs off. MLA and
     // identifier nodes hold only an id, so they add no text here.
-    else if (item.type === "footnote") out += ` [${item.text}]`;
+    else if (item.type === "footnote" && footnotes) out += ` [${item.text}]`;
   }
   return out;
 }
 
-function blockPlainText(block) {
+function blockPlainText(block, footnotes) {
   switch (block.type) {
     case "paragraph":
     case "heading":
     case "pullQuote":
-      return inlinePlainText(block.content);
+      return inlinePlainText(block.content, footnotes);
     case "blockquote":
-      return block.content.map(blockPlainText).filter(Boolean).join("\n\n");
+      return block.content
+        .map((child) => blockPlainText(child, footnotes))
+        .filter(Boolean)
+        .join("\n\n");
     case "bulletList":
     case "orderedList":
-      return block.items.map(inlinePlainText).join("\n");
+      return block.items.map((item) => inlinePlainText(item, footnotes)).join("\n");
     case "figure": {
       // lib/picture-details.js writes *title* for figures.js to draw in italics;
       // search and excerpts read this shadow, so only the words stay.
@@ -571,7 +576,12 @@ function blockPlainText(block) {
       return block.rows
         .map((row) =>
           row.cells
-            .map((cell) => cell.content.map(blockPlainText).filter(Boolean).join(" "))
+            .map((cell) =>
+              cell.content
+                .map((child) => blockPlainText(child, footnotes))
+                .filter(Boolean)
+                .join(" "),
+            )
             .join(" ")
             .replace(/ {2,}/g, " ")
             .trim(),
@@ -585,16 +595,18 @@ function blockPlainText(block) {
 /**
  * The plain-text shadow of a document: paragraphs, headings, list items,
  * table cells, figure captions and footnote text, for search, excerpts and
- * meta descriptions. Blocks are separated by a blank line.
+ * meta descriptions. Blocks are separated by a blank line. A teaser passes
+ * `{footnotes: false}` to leave footnote text out; the stored shadow never does.
  *
  * @param {*} value - The document object or its stored JSON text.
  * @param {string} [field]
+ * @param {{footnotes?: boolean}} [options]
  * @returns {string}
  */
-function plainText(value, field = "body") {
+function plainText(value, field = "body", { footnotes = true } = {}) {
   const document = parseDocument(value, field);
   return document.blocks
-    .map(blockPlainText)
+    .map((block) => blockPlainText(block, footnotes))
     .join("\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

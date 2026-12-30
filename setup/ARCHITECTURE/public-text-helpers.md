@@ -14,7 +14,7 @@ Readers see stored writing as clear pages, with its sources and Bible references
 | :-- | :-- | :-- |
 | `renderRichText`, `parseRichTextDocument` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public text helpers, Document records, Publishing, Collections |
 | `bodyFromRecord`, `hydrateRichTextVideos` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Document records |
-| `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages, Publishing |
+| `richTextPlainText`, `extractRichTextFigures`, `renderRichTextFigure` | `export` | Evidence and challenge pages, Publishing, Collections |
 | `collectRichTextFootnotes` | `export` | Essay and response pages, Historiography pages |
 | `EXTERNAL_LINK_ICON`, `getIdentifierLabel`, `isManuscriptIdentifier`, `manuscriptEntryHref` | `export` | Evidence and challenge pages, Document records, Archaeological sites |
 | `identifierHref` | `export` | Evidence and challenge pages, Archaeological sites |

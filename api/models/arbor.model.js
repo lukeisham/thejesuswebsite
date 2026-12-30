@@ -6,6 +6,7 @@
 const db = require("../config");
 const { pickWritable, runUpdate, cachedStatement } = require("./model-helpers");
 const ERRORS = require("../lib/error-codes");
+const { plainText } = require("../lib/rich-text-document");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -250,15 +251,26 @@ const PUBLIC_SUMMARY_LENGTH = 160;
  * The start of a plain-text description, cut at the last whole word within
  * PUBLIC_SUMMARY_LENGTH characters and ended with an ellipsis when cut.
  *
- * @param {string|null} plain - A description_plain value.
+ * @param {string} plain - Plain text with no footnote text.
  * @returns {string}
  */
 function shortSummary(plain) {
-  const text = String(plain || "").replace(/\s+/g, " ").trim();
+  const text = plain.replace(/\s+/g, " ").trim();
   if (text.length <= PUBLIC_SUMMARY_LENGTH) return text;
   const cut = text.slice(0, PUBLIC_SUMMARY_LENGTH);
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.]+$/, "")}…`;
+}
+
+/**
+ * Plain text of an evidence description document with footnote text left out,
+ * since a node excerpt cannot show a note.
+ *
+ * @param {string|null} body - The stored description document (JSON text).
+ * @returns {string}
+ */
+function teaserOf(body) {
+  return body ? plainText(body, "description", { footnotes: false }) : "";
 }
 
 /**
@@ -306,7 +318,7 @@ function getNodesAndEdges({ includeDrafts } = {}) {
   // The ids go in as one JSON value, so the statement text is fixed and cacheable.
   const rows = cachedStatement(
     db,
-    `SELECT e.id, e.title, e.slug, e.primary_verse, e.description, e.description_plain, e.published_draft, an.x, an.y
+    `SELECT e.id, e.title, e.slug, e.primary_verse, e.description, e.published_draft, an.x, an.y
        FROM evidence e
        LEFT JOIN arbor_nodes an ON an.evidence_id = e.id
       WHERE e.id IN (SELECT value FROM json_each(?))`,
@@ -317,8 +329,8 @@ function getNodesAndEdges({ includeDrafts } = {}) {
   const nodes = [...idSet]
     .map((id) => rowsById.get(id))
     .filter((row) => row && (includeDrafts || row.published_draft === 1))
-    .map(({ description_plain: plain, ...row }) =>
-      includeDrafts ? row : { ...row, description: shortSummary(plain) },
+    .map((row) =>
+      includeDrafts ? row : { ...row, description: shortSummary(teaserOf(row.description)) },
     );
 
   const nodeIds = new Set(nodes.map((n) => n.id));

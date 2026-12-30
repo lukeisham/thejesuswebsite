@@ -986,3 +986,38 @@ describe("a record published during a regeneration run", () => {
     }
   });
 });
+
+describe("meta description leaves footnote text out", () => {
+  test("the description is the body text without the note", () => {
+    clearAll();
+    const body = {
+      version: 1,
+      blocks: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "The stone names Pilate." },
+            { type: "footnote", text: "Invented note text." },
+          ],
+        },
+      ],
+    };
+    db.prepare(
+      `INSERT INTO evidence (title, slug, description, description_plain, published_draft, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(
+      "Note Stone",
+      "note-stone",
+      JSON.stringify(body),
+      "The stone names Pilate. [Invented note text.]",
+      1,
+      "2026-01-01T00:00:00Z",
+    );
+
+    const result = generatePage("evidence", "note-stone");
+    assert.ok(result.ok);
+    const output = fs.readFileSync(result.path, "utf8");
+    const [, content] = output.match(/<meta name="description" content="([^"]*)">/);
+    assert.equal(content, "The stone names Pilate.");
+  });
+});

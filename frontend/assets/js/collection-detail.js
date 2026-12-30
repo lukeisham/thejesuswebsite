@@ -17,6 +17,7 @@ import { showToast } from "./utils/toasts.js";
 import { embedVideos } from "./utils/video-embed.js";
 import { renderCreatedEditedLine } from "./utils/date-format.js";
 import { documentHtml, listRecords, liveListHtml, pictureSlideHtml, recordListHtml } from "./collection-item-render.js";
+import { richTextPlainText } from "./utils/rich-text.js";
 
 const SEO_DESCRIPTION_LENGTH = 160;
 // Typed in the introduction where the number of rows of the first live list goes.
@@ -150,7 +151,9 @@ function applySEO(collection) {
   const title = `${collection.title} — Collections — The Jesus Website`;
   // The first paragraph of the plain words that is not a [video] line.
   const firstParagraph =
-    (collection.description_plain ?? "").split("\n").find((line) => line.trim() && !line.trim().startsWith("[video")) ?? "";
+    richTextPlainText(collection.description, { footnotes: false })
+      .split("\n")
+      .find((line) => line.trim() && !line.trim().startsWith("[video")) ?? "";
   const description =
     firstParagraph.replace(/\s+/g, " ").slice(0, SEO_DESCRIPTION_LENGTH) ||
     "A collection of evidence from The Jesus Website.";
