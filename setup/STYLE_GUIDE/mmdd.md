@@ -78,6 +78,9 @@ The drawing, the animation and the pathway are separate but related, so that eac
 | §15.47 | Jerusalem |
 | §15.48 | Rome |
 | §15.49 | Close-ups |
+| §15.50 | Focus points |
+| §15.51 | Variety in towns |
+| §15.52 | Reference drawings |
 
 ### §15.1 Layers and depth cues
 
@@ -177,6 +180,11 @@ A diagram belongs to one subfield of the MMDD Editor. Write a JSON file, then ch
 | :-- | :-- |
 | Subjects | Maps, plans, sections and reconstructions share one manner |
 | Line and tone | Clean, controlled parallel hatching and cross-hatching that builds tone as a copperplate does |
+| Form | Every object is a solid with depth, drawn from its true shape. Never a flat box or outline with lines laid on top |
+| Direction of lines | Lines follow the surface: down a slope, along the folds of cloth, round a column, across a wall |
+| Weight of lines | Each line swells in the middle and thins at its ends. Lines stand close in shade and far apart in light, and bright surfaces stay bare |
+| Tone | From the form, and from how near other surfaces are, so that corners and joins darken softly |
+| Edges | Slightly uneven, as cut or built by hand. No ruled edges and no repeated copies |
 | Sharpness | Crisp at any size, for a single building and for a whole city |
 | Distance | Soft watercolour for distant features |
 | Colour | Plentiful, across the whole drawing, in the earth, plant, stone, sea and dye colours of the period. No neon or modern colours |
@@ -445,11 +453,19 @@ The upload check decides what a file can hold today (§15.2, §15.9). These rule
 | Kind | Use | Treatment |
 | :-- | :-- | :-- |
 | Reconstruction | The standard view of a place | Ink edge |
-| Interior | A separate inside diagram, drawn as a cutaway: the roof and the near walls are cut away | Lamp pool |
+| Interior | A separate inside diagram, drawn as a cutaway: the roof is cut away and the near walls are cut low | Lamp pool |
 | Plan | Where the layout of a building or city explains the record | Ink edge |
 | Section | Where height, floors or what lies below ground explain the record | Ink edge |
 
 An interior shares the walls, doors and windows of its outside diagram.
+
+| Cutaway | Rule |
+| :-- | :-- |
+| Angle | The building stands about 30 degrees off the line of view, in its ground plan, so that two far walls meet in a corner and give depth. Never straight on |
+| Walls | The two far walls stand full height. The two near walls are cut to about knee height. Each view of §15.13 cuts the walls nearest to it |
+| Cut faces | Dense cross-hatching (§15.16) and a heavier outline |
+| What was removed | Shown by what is left, such as sawn roof beams on a far wall |
+| Sight lines | No column, wall or person hides a main character, and the way in from the door stays open |
 
 | Room smaller than its tile | Rule |
 | :-- | :-- |
@@ -483,6 +499,7 @@ A visitor can tell what is known from what the artist supplied.
 | Default view | All grades are drawn alike |
 | Sources | Each diagram has a short note that names its sources |
 | Faces and likeness | No drawing claims to show how a person looked |
+| Invented places | Where the place, plan or view is invented, the source note says so, and names the real sites or building types that it follows |
 
 ### §15.35 Readable images
 
@@ -756,3 +773,50 @@ The fifth level. A close-up is a flat two-dimensional vignette of one key object
 | :-- | :-- |
 | Slot | Each close-up has its own slot (§15.36), so that several diagrams can open it |
 | Parts | `NNNN-C` is the still etching and `NNNN-A` its animation |
+
+### §15.50 Focus points
+
+A focus point is the thing that the record is about: a person, a group or a building. A visitor finds it at first look.
+
+| Item | Rule |
+| :-- | :-- |
+| Contrast | Pale against dark, or dark against pale, such as a pale robe on a dark seat |
+| Ground around it | Open and calm, with few lines and no loose details |
+| Outline | About one and a half times the weight of its neighbours |
+| Colour | The strongest garment tone or the clearest pale in the scene. Others near it stay quieter |
+| Pose | Reads from its outline alone. People in a group stand apart, so that their shapes do not merge |
+| Choice of moment | Where the account gives several moments, draw the one with the clearest outline at that level |
+| Flick | Figures carry flat colour and an outline, with no hatching inside them. A rider led on a donkey reads. Two people crouched together do not |
+| Number | One for each scene at Flick and Witness. At Survey, the city and its few landmarks |
+
+### §15.51 Variety in towns
+
+A town looks as if it grew over many years. It is never a pattern of one house.
+
+| Item | Rule |
+| :-- | :-- |
+| Quarters | Parts that differ in density, house size and wealth |
+| Landmarks | Three to five places that the eye goes to, such as a hall, a pool, a market or a great house |
+| Streets | One main street from the gate, with side lanes that bend with the ground and open into a market or court |
+| Houses | Mixed kinds: plain, with a roof room, with a walled court, with a wing, with an outside stair |
+| Size and turn | Mixed sizes and heights. Each house turns with the slope and its street, never on a grid unless the city had one |
+| Colour | Several plaster, stone and roof tones from §15.29, spread unevenly, with a few cloths and awnings |
+| Edge | The town wall follows the ground. Its towers differ in size and shape |
+| Green | Single trees and palms in courts and by water |
+| Limit | Only kinds and materials that §15.46 gives for the region and date |
+
+### §15.52 Reference drawings
+
+Three approved drawings set the look for every later one. Match their line, tone, colour and depth. They show the drawing only, with no pathway, scale or compass. All are in `setup/STYLE_GUIDE/mmdd-reference/`.
+
+| Level | Drawing | Shows | Source note |
+| :-- | :-- | :-- | :-- |
+| Survey | [survey-city-on-a-hill.jpg](mmdd-reference/survey-city-on-a-hill.jpg) | Terrain, a varied town, fields and distance | Matthew 5:14. The city is invented, and follows the hill towns of Galilee |
+| Flick | [flick-good-samaritan.jpg](mmdd-reference/flick-good-samaritan.jpg) | Rock, a road and small figures | Luke 10:30-34. The road is real. The bend and its hills are invented |
+| Witness | [witness-physician-heal-yourself.jpg](mmdd-reference/witness-physician-heal-yourself.jpg) | An angled cutaway, people and the template for Jesus | Luke 4:16-23. Nazareth is real. The hall is invented, and follows Gamla and Magdala |
+
+| File | Job |
+| :-- | :-- |
+| `engrave.mjs` | Turns a model of solids into washes, engraved lines and outlines |
+| `figures.mjs` | People in set poses, and a donkey |
+| `survey.mjs`, `flick.mjs`, `witness.mjs` | The model of each scene. `node setup/STYLE_GUIDE/mmdd-reference/survey.mjs <folder>` writes its drawing as an SVG |

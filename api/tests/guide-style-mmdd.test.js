@@ -49,3 +49,12 @@ test("§15.2 and §15.9: the style names and limits equal the upload check", () 
     `${GUIDE} §15.9: the limits differ from api/lib/mmdd-artwork.js.`,
   );
 });
+
+test("§15.52: the guide names each reference file, and each named file exists", () => {
+  const folder = "setup/STYLE_GUIDE/mmdd-reference";
+  const section = read(GUIDE).split("### §15.52")[1].split("\n### ")[0];
+  const named = new Set([...section.matchAll(/[\w-]+\.(?:jpg|mjs)/g)].map((m) => m[0]));
+  const present = fs.readdirSync(path.join(REPO, folder)).filter((f) => !f.startsWith("."));
+  assert.ok(present.length > 0, `the scan found no file in ${folder}`);
+  assert.deepEqual([...named].sort(), present.sort(), `${GUIDE} §15.52 and ${folder} name different files.`);
+});
