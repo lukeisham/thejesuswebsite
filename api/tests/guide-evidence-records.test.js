@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9 and 11 to 16).
+// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9, 11 to 16 and 19).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -319,5 +319,41 @@ describe(`${GUIDE} row 16: the category select stays behind the buttons`, () => 
     assert.ok(!keepsSelect(editPage.replaceAll("evidence-category-field", "")));
     assert.ok(!keepsSelect(editPage.replace('id: "ev-gospel-cat",', 'id: "ev-other",')));
     assert.ok(!keepsSelect(newPage.replace('id="evidence-gospel-category"', 'id="evidence-other"')));
+  });
+});
+
+// ── Row 19 ───────────────────────────────────────────────────────────────────
+
+const quotedStrings = (text) => [...text.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+const stopsBlock = (text) => text.match(/const STOP_PERIODS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+const stopKeys = (text) => [...stopsBlock(text).matchAll(/^\s*"([^"]+)":/gm)].map((match) => match[1]);
+const placedPeriods = (text) => {
+  const lists = [...stopsBlock(text).matchAll(/\[([\s\S]*?)\]/g)].map((match) => match[1]);
+  lists.push(text.match(/const OUTSIDE_PERIODS = \[([\s\S]*?)\];/)?.[1] ?? "");
+  return lists.flatMap(quotedStrings).sort();
+};
+const eraPeriods = (text) =>
+  [...(text.match(/const PERIODS_BY_ERA = \{([\s\S]*?)\n\};/)?.[1] ?? "").matchAll(/\[([\s\S]*?)\]/g)]
+    .flatMap((match) => quotedStrings(match[1]))
+    .sort();
+const groupKeys = (text) => [...text.matchAll(/key: "([^"]+)"/g)].map((match) => match[1]);
+
+const lifeStops = read("api/lib/life-stops.js");
+const rowNineteenHolds = (stopsText) => {
+  const periods = eraPeriods(read("api/lib/timeline-periods.js"));
+  const keys = groupKeys(read("api/lib/event-groups.js"));
+  return periods.length > 0 && keys.length > 0 &&
+    JSON.stringify(placedPeriods(stopsText)) === JSON.stringify(periods) &&
+    JSON.stringify(stopKeys(stopsText)) === JSON.stringify(keys);
+};
+
+describe(`${GUIDE} row 19: the stops of the site map`, () => {
+  test("every period is placed and every stop is an event group", () => {
+    assert.ok(rowNineteenHolds(lifeStops), `api/lib/life-stops.js misses a period or a stop key. Rule: ${GUIDE}, row 19.`);
+  });
+
+  test("a missing period or a renamed stop is rejected", () => {
+    assert.ok(!rowNineteenHolds(lifeStops.replace('"ReturnOfJesus",', "")));
+    assert.ok(!rowNineteenHolds(lifeStops.replace('"in-the-shadow":', '"shadow":')));
   });
 });

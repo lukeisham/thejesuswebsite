@@ -19,7 +19,7 @@ Look up how each kind of content page is laid out before you build or change one
 | 9.7 | Challenges (Ranked Lists) | 9.17 | Arbor Diagram |
 | 9.8 | Response Pages | 9.18 | Verse & Code Blocks |
 | 9.9 | Historiography Pages | 9.19 | Images |
-| 9.10 | Blog Posts |  |  |
+| 9.10 | Blog Posts | 9.20 | Evidence Site Map |
 
 ### §9.1 Body Formatting and Tables (body content)
 
@@ -382,3 +382,14 @@ Each image on the site is one of these kinds. There is no per-page image styling
 `api/tests/guide-style-content-patterns.test.js` checks the kinds, sizes and placeholder empty states in this section.
 
 These are not images in this sense: interface icons come from the SVG sprite, the arbor and timeline drawings are SVG, and the arbor and timeline backgrounds are CSS gradients.
+
+### §9.20 Evidence Site Map (`evidence/site-map.html`)
+
+| Part | Rule |
+|---|---|
+| Trunk | One line down the left, with a numbered round marker for each stop. A stop title is an `h2` at `--text-h4` |
+| Outside group | "Before and after", with no number and no trunk line |
+| Branches | Kind names are `h3`, uppercase, `--text-xs`, `--text-muted`. Four columns from 768px, joined by one line; below that an indented tree |
+| Records | Plain links, two shown in each branch |
+| More button | `+ N more` shows the rest in place and reads `− Show less`. `36px` tall, muted text |
+| Surface | No cards, fills or shadows: `--border` and `--border-strong` lines only |

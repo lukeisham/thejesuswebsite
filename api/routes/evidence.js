@@ -8,6 +8,7 @@ const ERRORS = require("../lib/error-codes");
 const { sendError, sendRichTextError, sendValidationError } = require("../lib/error-handler");
 const { parseIdParam, validatePageParams, refuseStateChange, isIdArray } = require("../lib/request-params");
 const { findBadField } = require("../lib/evidence-update-checks");
+const { buildSiteMap } = require("../lib/life-stops");
 
 const router = express.Router();
 
@@ -118,6 +119,17 @@ router.get("/categories", (req, res) => {
     res.json(evidenceModel.listPublishedCategories());
   } catch (error) {
     console.error("GET /evidence/categories failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
+// GET /evidence/site-map — every published record, grouped into the stops of
+// lib/life-stops.js. Registered before /:slug, like /categories (API-7).
+router.get("/site-map", (req, res) => {
+  try {
+    res.json(buildSiteMap(evidenceModel.listPublishedForSiteMap()));
+  } catch (error) {
+    console.error("GET /evidence/site-map failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });

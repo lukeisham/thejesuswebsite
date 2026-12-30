@@ -347,6 +347,7 @@
       "guide": "setup/ARCHITECTURE/evidence-and-challenge-pages.md",
       "files": [
         "frontend/assets/js/evidence-list.js",
+        "frontend/assets/js/evidence-site-map.js",
         "frontend/assets/js/evidence-detail.js",
         "frontend/assets/js/challenge-detail.js",
         "frontend/assets/js/debate.js"
@@ -467,10 +468,13 @@
         "frontend/assets/css/pages/evidence/evidence-list.css",
         "frontend/evidence/[slug].html",
         "frontend/evidence/index.html",
+        "frontend/evidence/site-map.html",
+        "frontend/assets/css/pages/evidence/evidence-site-map.css",
         "admin/assets/js/admin-timeline-taxonomy.js",
         "admin/assets/js/admin-trinity-field.js",
         "admin/assets/js/admin-event-group-field.js",
         "api/lib/event-groups.js",
+        "api/lib/life-stops.js",
         "admin/assets/css/admin-components/trinity-field.css"
       ]
     },

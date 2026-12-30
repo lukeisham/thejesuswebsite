@@ -12,13 +12,14 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | Evidence and challenge fields such as `primary_verse`, `description`, `mla_sources` and `identifiers` | `service` | Public data access |
 | The common and technical names of the published manuscripts | `service` | Public data access |
 | Response fields such as `slug`, `response_title`, `response_author`, `response_date` and `created_at` of one challenge | `service` | Public data access |
-| Filter chips | `user action` | Visitor |
+| The `stops` and `other` branches of the evidence site map | `service` | Public data access |
+| Filter chips and the "more" button of a site map branch | `user action` | Visitor |
 
 ## 2. Exposes
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `frontend/assets/js/evidence-list.js`, `frontend/assets/js/evidence-detail.js` | `export` | Evidence records |
+| `frontend/assets/js/evidence-list.js`, `frontend/assets/js/evidence-detail.js`, `frontend/assets/js/evidence-site-map.js` | `export` | Evidence records |
 | `frontend/assets/js/debate.js`, `frontend/assets/js/challenge-detail.js` | `export` | Debate and historiography records |
 | `buildChallengePictureHTML`, `renderPictures` | `export` | Evidence and challenge pages |
 
@@ -28,7 +29,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | :-- | :-- | :-- |
 | `renderAiLine`, `aiAttribute` | `export` | AI highlight |
 | `identifierHref` | `export` | Public text helpers |
-| `getEvidence`, `getEvidenceCategories`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
+| `getEvidence`, `getEvidenceCategories`, `getEvidenceSiteMap`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
 | `getParams`, `pushState`, `getSegment` | `export` | Public routing |
 | `html`, `raw`, `renderBadge`, `showToast`, `delegate`, `requireNode`, `safeHref` | `export` | Public DOM helpers |
 | `setSEO` | `export` | Site chrome scripts |

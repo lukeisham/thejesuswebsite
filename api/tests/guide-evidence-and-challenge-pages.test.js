@@ -11,7 +11,7 @@ const {
 } = require("./helpers/page-contract");
 
 const GUIDE = "setup/ARCHITECTURE/evidence-and-challenge-pages.md";
-const SCRIPTS = ["evidence-list.js", "evidence-detail.js", "challenge-detail.js", "debate.js"];
+const SCRIPTS = ["evidence-list.js", "evidence-site-map.js", "evidence-detail.js", "challenge-detail.js", "debate.js"];
 const source = (script) => read(`frontend/assets/js/${script}`);
 
 describe(`${GUIDE} row 1: page ids`, () => {
@@ -28,7 +28,7 @@ describe(`${GUIDE} row 1: page ids`, () => {
   });
 });
 
-const LINKING = ["evidence-list.js", "debate.js", "challenge-detail.js"];
+const LINKING = ["evidence-list.js", "evidence-site-map.js", "debate.js", "challenge-detail.js"];
 
 describe(`${GUIDE} row 2: detail links`, () => {
   test("each detail link uses the address prefix of a content type", () => {

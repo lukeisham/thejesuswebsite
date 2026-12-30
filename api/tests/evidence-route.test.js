@@ -415,6 +415,25 @@ describe("GET /evidence/categories", () => {
   });
 });
 
+describe("GET /evidence/site-map", () => {
+  beforeEach(() => testDb.prepare("DELETE FROM evidence").run());
+
+  test("groups a published record and never holds a draft", async () => {
+    const insert = testDb.prepare(
+      "INSERT INTO evidence (title, slug, gospel_category, timeline_period, published_draft) VALUES (?, ?, 'people', 'LifeBaptism', ?)",
+    );
+    insert.run("Shown", "shown", 1);
+    insert.run("Draft", "draft", 0);
+
+    const res = await request(createApp(), { method: "GET", path: "/evidence/site-map" });
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.stops.map((stop) => stop.key), ["beginnings-of-ministry"]);
+    assert.deepEqual(res.body.stops[0].branches, [{ title: "People", records: [{ title: "Shown", slug: "shown" }] }]);
+    assert.deepEqual(res.body.other, []);
+  });
+});
+
 describe("POST /evidence/batch", () => {
   const send = (path, body, headers = { cookie: authCookie() }) =>
     request(createApp(), { method: "POST", path, body, headers });

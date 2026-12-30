@@ -224,6 +224,22 @@ function listPublishedCategories() {
     .map((row) => row.gospel_category);
 }
 
+// A bound far above the size of the site map, which needs every published record
+// in one answer (API-8).
+const SITE_MAP_LIMIT = 5000;
+
+/**
+ * The fields of every published record that lib/life-stops.js groups.
+ *
+ * @returns {Array<Object>}
+ */
+function listPublishedForSiteMap() {
+  const rows = cachedStatement(db, "SELECT title, slug, gospel_category, timeline_period, event_group FROM evidence WHERE published_draft = 1 LIMIT ?")
+    .all(SITE_MAP_LIMIT);
+  if (rows.length === SITE_MAP_LIMIT) console.warn(`evidence site map: records beyond ${SITE_MAP_LIMIT} are left out`);
+  return rows;
+}
+
 /**
  * Public read by slug. Returns undefined for a draft as well as for a missing
  * row (API-5).
@@ -655,6 +671,7 @@ module.exports = {
   ALL_COLUMNS,
   getAllPublished,
   listPublishedCategories,
+  listPublishedForSiteMap,
   getBySlug,
   getById,
   getDetailBySlug,

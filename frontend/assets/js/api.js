@@ -107,6 +107,15 @@ export async function getEvidenceCategories() {
 }
 
 /**
+ * Every published record, grouped into the stops of the evidence site map.
+ *
+ * @returns {Promise<ApiResult>} `data` is `{ stops, other }`, as api/lib/life-stops.js builds it.
+ */
+export async function getEvidenceSiteMap() {
+  return request("/evidence/site-map");
+}
+
+/**
  * @param {string} slug
  * @returns {Promise<ApiResult>}
  */

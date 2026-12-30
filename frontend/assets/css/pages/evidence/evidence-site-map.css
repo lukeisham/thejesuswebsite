@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Evidence Site Map
+   The tree that assets/js/evidence-site-map.js draws in evidence/site-map.html:
+   a numbered trunk of stops, each with branches of records.
+   ========================================================================== */
+
+.site-map {
+    padding-bottom: var(--space-3xl);
+}
+
+.site-map__stops,
+.site-map__branches,
+.site-map__records {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Trunk
+   -------------------------------------------------------------------------- */
+
+.site-map__stops {
+    counter-reset: stop;
+}
+
+.site-map__stop {
+    position: relative;
+    counter-increment: stop;
+    padding: 0 0 var(--space-2xl) var(--space-2xl);
+
+    &::before {
+        content: counter(stop);
+        position: absolute;
+        inset: 0 auto auto 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: var(--space-lg);
+        height: var(--space-lg);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-round);
+        background: var(--bg-primary);
+        font-size: var(--text-2xs);
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 calc(var(--space-lg) / 2);
+        border-left: 1px solid var(--border-strong);
+    }
+
+    &:last-child::after {
+        bottom: auto;
+        height: var(--space-md);
+    }
+}
+
+.site-map__outside {
+    padding-left: var(--space-2xl);
+}
+
+.site-map__stop-title {
+    margin: 0;
+    font-size: var(--text-h4);
+}
+
+.site-map__kind {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Branches and records: elbows down the left
+   -------------------------------------------------------------------------- */
+
+.site-map__branches {
+    margin-top: var(--space-sm);
+}
+
+.site-map__branch,
+.site-map__record {
+    position: relative;
+    margin: 0;
+    padding-left: var(--space-lg);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-left: 1px solid var(--border);
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: var(--space-md);
+        border-top: 1px solid var(--border);
+    }
+}
+
+.site-map__branch {
+    padding-top: var(--space-sm);
+
+    &::after {
+        top: var(--space-lg);
+    }
+
+    &:last-child::before {
+        bottom: auto;
+        height: var(--space-lg);
+    }
+}
+
+.site-map__record {
+    &::after {
+        top: var(--space-md);
+    }
+
+    /* The last shown record ends the line, whether the rest are hidden or not. */
+    &:not([hidden]):not(:has(~ .site-map__record:not([hidden])))::before {
+        bottom: auto;
+        height: var(--space-md);
+    }
+}
+
+.site-map__link {
+    display: inline-block;
+    padding: var(--space-xs) 0;
+    font-size: var(--text-small);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+/* 36px: the small-button target of the style guide. */
+.site-map__more {
+    min-height: calc(var(--space-xl) + var(--space-xs));
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--accent);
+        text-decoration: underline;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Wide: the branches of a stop fan out from one line
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+    .site-map__branches {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: start;
+        margin-top: var(--space-md);
+    }
+
+    .site-map__branch {
+        padding: var(--space-lg) var(--space-md) 0 0;
+
+        &::before,
+        &:last-child::before {
+            bottom: auto;
+            height: var(--space-md);
+            border-color: var(--border-strong);
+        }
+
+        &::after {
+            top: 0;
+            width: 100%;
+            border-color: var(--border-strong);
+        }
+
+        /* No line runs on past the last branch of a row. */
+        &:last-child::after,
+        &:nth-child(4n)::after {
+            width: 0;
+        }
+
+        &:first-child::before {
+            top: calc(-1 * var(--space-md));
+            height: calc(var(--space-md) * 2);
+        }
+    }
+}

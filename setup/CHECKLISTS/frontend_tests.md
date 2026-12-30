@@ -449,3 +449,23 @@
 - [ ] MIG-4 — `schema.sql` matches the migration
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-ai-highlight.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Evidence site map
+**Plan:** evidence-site-map.md
+**Date:** 2026-12-30
+
+### Manual checks
+- [ ] `/evidence/site-map.html` shows nine stops in order, then "Before and after"
+- [ ] A branch shows two records; `+ N more` shows the rest, `Show less` hides them
+- [ ] Each link opens its evidence record
+- [ ] At 375px the branches stack and nothing scrolls sideways
+- [ ] The evidence list page links to the map
+
+### Code-review checks
+- [ ] API-7 — `/site-map` is registered before `/:slug`
+- [ ] API-8 — the site map query has a `LIMIT` and returns no draft
+- [ ] JS-6 — record titles go in with `textContent`
+- [ ] CSS-2 — the new stylesheet uses tokens only
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path
+- [ ] TEST-10 — `api/tests/guide-evidence-and-challenge-pages.test.js`: fails with the rule, file, line and guide path
