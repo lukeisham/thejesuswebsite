@@ -294,7 +294,8 @@ const BLOCKS_LEFT_TO_THE_SCRIPT = new Set(["figure", "video"]);
 
 /**
  * The plain text of a body document without the blocks the script draws
- * elsewhere, or null when the row has no readable document.
+ * elsewhere and without footnote text, which the script lists under the body
+ * instead of inline. Null when the row has no readable document.
  *
  * @param {import('../config/content-pages').ContentPageConfig} config
  * @param {Object} row - The database row
@@ -309,7 +310,7 @@ function documentText(config, row) {
     // falls back to the plain column.
     const document = typeof body === "string" ? JSON.parse(body) : body;
     const blocks = (document.blocks || []).filter((block) => !BLOCKS_LEFT_TO_THE_SCRIPT.has(block.type));
-    return plainText({ ...document, blocks }, bodyField.field);
+    return plainText({ ...document, blocks }, bodyField.field, { footnotes: false });
   } catch {
     return null;
   }

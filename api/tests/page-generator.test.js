@@ -533,6 +533,28 @@ describe("body pre-render", () => {
     assert.ok(body.includes("<p>Micah 5:2</p><p>Matthew 2:6</p>"), body);
   });
 
+  test("footnote text is left out of the pre-rendered body", () => {
+    seedEvidence({ slug: "noted-item" });
+    const document = {
+      version: 1,
+      blocks: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "A claim." },
+            { type: "footnote", text: "The note behind it." },
+          ],
+        },
+      ],
+    };
+    db.prepare("UPDATE evidence SET description = ? WHERE slug = ?").run(JSON.stringify(document), "noted-item");
+    const result = generatePage("evidence", "noted-item");
+    assert.ok(result.ok, result.error);
+    const body = bodyOf(fs.readFileSync(result.path, "utf8"));
+    assert.ok(body.includes("<p>A claim.</p>"), body);
+    assert.ok(!body.includes("The note behind it."), body);
+  });
+
   test("the breadcrumbs link home and to the section", () => {
     const body = bodyOf(seedPrerendered());
     assert.ok(body.includes('<a href="/evidence/">Evidence</a>'), body);
