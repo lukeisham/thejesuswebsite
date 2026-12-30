@@ -1,6 +1,6 @@
 // Reads every published ID on the site and what it belongs to, for
-// routes/id-index.js. An ID is an outside number on an `identifiers` row, or a
-// record's own code.
+// routes/id-index.js. An ID is a number on an `identifiers` row. A record's own
+// code is hidden from every public read, so it is never one.
 
 const db = require("../config");
 const { IDENTIFIER_KINDS } = require("../lib/record-identifiers");
@@ -12,12 +12,8 @@ const PAGE_SIZE = 1000;
 const OTHER_KINDS = [
   { column: "manuscript_number", label: "Manuscript" },
   { column: "manuscript_ga_number", label: "Gregory-Aland" },
-  { column: "witness_code", label: "Witness code" },
-  { column: "apologetic_code", label: "Apologetics code" },
-  { column: "world_event_code", label: "World event code" },
 ];
 const ALL_KINDS = [...IDENTIFIER_KINDS, ...OTHER_KINDS];
-const IDENTIFIER_ROW_KINDS = [...IDENTIFIER_KINDS, ...OTHER_KINDS.slice(0, 2)];
 
 // Every value put into the SQL below is a literal of this file, of
 // IDENTIFIER_KINDS or of CONTENT_PAGES, never request input (SQL-4).
@@ -47,7 +43,7 @@ const NAME_COLUMNS = [
 ];
 const rowName = `COALESCE(${NAME_COLUMNS.map((column) => `NULLIF(i.${column}, '')`).join(", ")})`;
 
-const identifierValues = IDENTIFIER_ROW_KINDS.map(
+const identifierValues = ALL_KINDS.map(
   ({ column }) =>
     `SELECT '${column}' AS kind, TRIM(i.${column}) AS value, i.id AS identifier_id, ${rowName} AS name, i.external_url
      FROM identifiers i WHERE i.published_draft = 1 AND TRIM(COALESCE(i.${column}, '')) <> ''`,
@@ -66,12 +62,6 @@ const BRANCHES = [
   `SELECT kind, value, name, external_url, 'Manuscript entry', name,
           '/resources/manuscripts.html#manuscript-' || identifier_id
    FROM numbers WHERE kind IN ('manuscript_number', 'manuscript_ga_number')`,
-  `SELECT 'witness_code', witness_code, title, NULL, 'Witness', title, ${pagePath("witnesses")} || slug
-   FROM witnesses WHERE published_draft = 1`,
-  `SELECT 'apologetic_code', code, title, NULL, 'Apologetics', title, ${pagePath("apologetics")} || slug
-   FROM apologetics WHERE published_draft = 1`,
-  `SELECT 'world_event_code', code, title, NULL, 'World event', title, ${pagePath("world-events")} || slug
-   FROM world_events WHERE published_draft = 1`,
   // Map labels have no publish state and no page of their own.
   `SELECT n.kind, n.value, n.name, n.external_url, 'Map label', l.popular_name, '/resources/map-labels.html'
    FROM numbers n JOIN map_label_identifiers j ON j.identifier_id = n.identifier_id

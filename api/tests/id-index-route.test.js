@@ -20,6 +20,9 @@ const draft = add("INSERT INTO evidence (title, slug, published_draft) VALUES ('
 const essay = add("INSERT INTO context_essays (essay_title, slug, published_draft) VALUES ('Invented essay', 'invented-essay', 1)");
 add(`INSERT INTO evidence_identifiers (evidence_id, identifier_id) VALUES (${stone}, ${published}), (${draft}, ${published})`);
 add(`INSERT INTO context_essay_identifiers (context_essay_id, identifier_id) VALUES (${essay}, ${doi})`);
+add("INSERT INTO witnesses (witness_type, witness_code, slug, title, published_draft) VALUES ('external', 'EW-999', 'invented-witness', 'Invented witness', 1)");
+add("INSERT INTO apologetics (code, slug, title, published_draft) VALUES ('AP-999', 'invented-defence', 'Invented defence', 1)");
+add("INSERT INTO world_events (code, slug, title, published_draft) VALUES ('WE-999', 'invented-event', 'Invented event', 1)");
 
 async function get(path) {
   const app = express();
@@ -51,6 +54,11 @@ test("lists published IDs with their records and registry pages, escaped", async
 test("leaves out drafts", async () => {
   const { body } = await everyPage();
   assert.doesNotMatch(body, /Q999002|draft-stone/);
+});
+
+test("leaves out the hidden record codes", async () => {
+  const { body } = await everyPage();
+  assert.doesNotMatch(body, /EW-999|AP-999|WE-999/);
 });
 
 test("refuses a page that is not a positive number", async () => {
