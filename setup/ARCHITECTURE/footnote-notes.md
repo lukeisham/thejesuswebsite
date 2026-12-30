@@ -33,7 +33,7 @@ Lets an editor write a footnote once and reuse it on many records, so that a cor
 
 ## 4. Cross-module behaviour
 
-A test that covers these rows does not exist yet. The rows are checked by review.
+`api/tests/guide-footnote-notes.test.js` covers rows 1 to 4. `admin/tests/admin-footnotes-panel.test.js` covers row 5.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
