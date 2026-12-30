@@ -112,6 +112,15 @@
     display: none;
 }
 
+/* A narrow screen has no room beside the Filters button and the lead, so an
+   open group's chips go under both. */
+@media (max-width: 767px) {
+    .filter-bar__chips:has(.filter-group > [aria-expanded="true"]),
+    .filter-group > [aria-expanded="true"] + .filter-group__items {
+        flex-basis: 100%;
+    }
+}
+
 .filter-group__lead {
     font-weight: var(--font-weight-semibold);
 

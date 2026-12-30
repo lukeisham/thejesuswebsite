@@ -185,7 +185,7 @@ Map pins keep their own look (§8.8). Category rules come after era rules (CSS-5
 
 ### §8.9 Filters
 
-- The filter bar (`.filter-bar`) sits below the page heading. Chips are grouped: a lead chip (`.filter-group__lead`, `▸` closed, `▾` open) shows its group, and a closed group with a chosen chip keeps the accent colour. The "Filters" button, `36px` high, opens or closes every group.
+- The filter bar (`.filter-bar`) sits below the page heading. Chips are grouped: a lead chip (`.filter-group__lead`, `▸` closed, `▾` open) shows its group, and a closed group with a chosen chip keeps the accent colour. The "Filters" button, `36px` high, opens or closes every group. Below `768px`, the chips of an open group take the full width, under the "Filters" button and the lead chip.
 - The Evidence list has an "All" chip, which clears the filter, and the groups Maps (`map_location`), Gospel Category (`gospel_category`) and Era (`timeline_era`).
 - The URL query holds the active filter, so a filtered view can be shared.
 - The Search page adds a Record Type group before those three (§10.1).
