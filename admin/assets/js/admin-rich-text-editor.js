@@ -154,6 +154,26 @@ function fail(path, message) {
   throw new Error("Rich text document " + path + ": " + message);
 }
 
+// A footnote's noteId links it to a shared note (api/routes/footnote-notes.js).
+// Absent or null means the footnote has its own text only.
+function isOptionalNoteId(value) {
+  return value === undefined || value === null || (Number.isInteger(value) && value > 0);
+}
+
+/**
+ * The attrs a footnote takes when its text is set to `text`. A changed text is
+ * now the footnote's own, so it drops the link; an unchanged text keeps it, so a
+ * save that only re-presses Save does not unshare the note.
+ *
+ * @param {{text: string, noteId: (number|null)}} current - The node's attrs.
+ * @param {string} text - The new text, already trimmed.
+ * @returns {{text: string, noteId: (number|null)}}
+ */
+AdminRichTextEditor.footnoteAttrsAfterEdit = function (current, text) {
+  var unchanged = current.text === text;
+  return { text: text, noteId: unchanged ? (current.noteId ?? null) : null };
+};
+
 function inlineToPm(items, path) {
   if (!Array.isArray(items)) fail(path, "content must be a list");
   var out = [];
@@ -196,7 +216,8 @@ function inlineToPm(items, path) {
       out.push({ type: "mla", attrs: { sourceId: item.sourceId } });
     } else if (item.type === "footnote") {
       if (typeof item.text !== "string") fail(here, "footnote text must be a string");
-      out.push({ type: "footnote", attrs: { text: item.text } });
+      if (!isOptionalNoteId(item.noteId)) fail(here, "noteId must be a positive integer");
+      out.push({ type: "footnote", attrs: { text: item.text, noteId: item.noteId ?? null } });
     } else if (item.type === "identifier") {
       if (!Number.isInteger(item.identifierId)) fail(here, "identifierId must be an integer");
       out.push({ type: "identifier", attrs: { identifierId: item.identifierId } });
@@ -366,7 +387,10 @@ function inlineFromPm(items, path) {
     } else if (item.type === "mla") {
       out.push({ type: "mla", sourceId: item.attrs.sourceId });
     } else if (item.type === "footnote") {
-      out.push({ type: "footnote", text: item.attrs.text });
+      // A plain footnote stores no noteId key, so an unshared body round-trips unchanged.
+      var note = { type: "footnote", text: item.attrs.text };
+      if (item.attrs.noteId != null) note.noteId = item.attrs.noteId;
+      out.push(note);
     } else if (item.type === "identifier") {
       out.push({ type: "identifier", identifierId: item.attrs.identifierId });
     } else if (item.type === "hardBreak") {
@@ -694,15 +718,21 @@ AdminRichTextEditor.createSchema = function (vendor) {
       },
       footnote: {
         group: "inline", inline: true, atom: true, selectable: true,
-        attrs: { text: {} },
+        attrs: { text: {}, noteId: { default: null } },
         parseDOM: [{
           tag: "span[data-rich-footnote]",
           getAttrs: function (dom) {
-            return { text: dom.getAttribute("data-rich-footnote") || "" };
+            var noteId = Number(dom.getAttribute("data-rich-footnote-note-id"));
+            return {
+              text: dom.getAttribute("data-rich-footnote") || "",
+              noteId: Number.isInteger(noteId) && noteId > 0 ? noteId : null,
+            };
           },
         }],
         toDOM: function (node) {
-          return ["span", { "data-rich-footnote": node.attrs.text }, "Footnote"];
+          var attrs = { "data-rich-footnote": node.attrs.text };
+          if (node.attrs.noteId != null) attrs["data-rich-footnote-note-id"] = String(node.attrs.noteId);
+          return ["span", attrs, "Footnote"];
         },
       },
       identifier: {
@@ -2156,11 +2186,19 @@ AdminRichTextEditor.mount = function (container, opts) {
       return insertInlineNode(schema.nodes.mla.create({ sourceId: sourceId }));
     },
 
-    /** @param {string} text @returns {boolean} */
-    insertFootnote: function (text) {
+    /**
+     * @param {string} text
+     * @param {number|null} [noteId] - Shared note the new footnote is linked to.
+     * @returns {boolean}
+     */
+    insertFootnote: function (text, noteId) {
       if (!features.footnote || !String(text || "").trim()) return false;
+      if (!isOptionalNoteId(noteId)) return false;
       restoreSelection();
-      return insertInlineNode(schema.nodes.footnote.create({ text: String(text).trim() }));
+      return insertInlineNode(schema.nodes.footnote.create({
+        text: String(text).trim(),
+        noteId: noteId ?? null,
+      }));
     },
 
     /** @param {number} identifierId @returns {boolean} */
@@ -2296,20 +2334,59 @@ AdminRichTextEditor.mount = function (container, opts) {
       return true;
     },
 
-    /** @returns {Array<{index: number, text: string}>} in document order */
+    /** @returns {Array<{index: number, text: string, noteId: (number|null)}>} in document order */
     listFootnotes: function () {
       return collectNodes("footnote").map(function (entry, index) {
-        return { index: index, text: entry.node.attrs.text };
+        return { index: index, text: entry.node.attrs.text, noteId: entry.node.attrs.noteId ?? null };
       });
     },
 
-    /** @param {number} index @param {string} text @returns {boolean} */
+    /**
+     * Set a footnote's text. A changed text makes the footnote its own, so it
+     * loses its noteId (see footnoteAttrsAfterEdit).
+     * @param {number} index @param {string} text @returns {boolean}
+     */
     updateFootnote: function (index, text) {
       var entry = collectNodes("footnote")[index];
       if (!entry || !String(text || "").trim()) return false;
-      view.dispatch(view.state.tr.setNodeMarkup(entry.pos, null,
-        { text: String(text).trim() }));
+      var attrs = AdminRichTextEditor.footnoteAttrsAfterEdit(entry.node.attrs, String(text).trim());
+      view.dispatch(view.state.tr.setNodeMarkup(entry.pos, null, attrs));
       return true;
+    },
+
+    /**
+     * Link a footnote to a shared note after it was saved as one. Refuses when
+     * the footnote's text is no longer the text that was shared, so a link never
+     * attaches to text the note does not hold.
+     * @param {number} index @param {number} noteId @param {string} sharedText
+     * @returns {boolean}
+     */
+    linkFootnote: function (index, noteId, sharedText) {
+      var entry = collectNodes("footnote")[index];
+      if (!entry || !Number.isInteger(noteId) || noteId < 1) return false;
+      if (entry.node.attrs.text !== String(sharedText || "").trim()) return false;
+      view.dispatch(view.state.tr.setNodeMarkup(entry.pos, null,
+        { text: entry.node.attrs.text, noteId: noteId }));
+      return true;
+    },
+
+    /**
+     * Give every footnote linked to a shared note the note's new text, in one
+     * transaction. Positions do not move because only attrs change.
+     * @param {number} noteId @param {string} text @returns {number} footnotes changed
+     */
+    setSharedFootnoteText: function (noteId, text) {
+      var clean = String(text || "").trim();
+      var linked = collectNodes("footnote").filter(function (entry) {
+        return entry.node.attrs.noteId === noteId;
+      });
+      if (!linked.length || !clean) return 0;
+      var tr = view.state.tr;
+      linked.forEach(function (entry) {
+        tr.setNodeMarkup(entry.pos, null, { text: clean, noteId: noteId });
+      });
+      view.dispatch(tr);
+      return linked.length;
     },
 
     /** @param {number} index @returns {boolean} */

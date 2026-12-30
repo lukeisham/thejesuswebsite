@@ -440,3 +440,47 @@ test("Enter beside a line break makes one paragraph break, with no blank line", 
   }
   assert.equal(Editor.breakToParagraphTransaction(at(2)), null);
 });
+
+test("a footnote with a noteId round-trips unchanged, beside a plain footnote", () => {
+  const stored = {
+    version: 1,
+    blocks: [{
+      type: "paragraph",
+      content: [
+        { type: "footnote", text: "Shared note.", noteId: 5 },
+        { type: "footnote", text: "Plain note." },
+      ],
+    }],
+  };
+  const schema = Editor.createSchemaWithTables(vendor);
+  const doc = schema.nodeFromJSON(Editor.documentToPmJson(stored));
+  assert.deepEqual(Editor.pmJsonToDocument(doc.toJSON()), stored);
+});
+
+test("a footnote noteId survives copy and paste through its DOM form", () => {
+  const schema = Editor.createSchemaWithTables(vendor);
+  const node = schema.nodes.footnote.create({ text: "Shared note.", noteId: 5 });
+  const [tag, attrs] = schema.nodes.footnote.spec.toDOM(node);
+  assert.equal(tag, "span");
+  assert.equal(attrs["data-rich-footnote-note-id"], "5");
+  assert.equal(attrs["data-rich-footnote"], "Shared note.");
+
+  const plain = schema.nodes.footnote.spec.toDOM(schema.nodes.footnote.create({ text: "Plain." }));
+  assert.equal("data-rich-footnote-note-id" in plain[1], false);
+});
+
+test("a footnote noteId that is not a positive integer is refused", () => {
+  for (const noteId of [0, -1, 1.5, "5"]) {
+    assert.throws(() => Editor.documentToPmJson({
+      version: 1,
+      blocks: [{ type: "paragraph", content: [{ type: "footnote", text: "x", noteId }] }],
+    }), /noteId must be a positive integer/);
+  }
+});
+
+test("editing a linked footnote's text drops its noteId; an unchanged text keeps it", () => {
+  const linked = { text: "Shared note.", noteId: 5 };
+  assert.deepEqual(Editor.footnoteAttrsAfterEdit(linked, "Shared note."), { text: "Shared note.", noteId: 5 });
+  assert.deepEqual(Editor.footnoteAttrsAfterEdit(linked, "Its own text."), { text: "Its own text.", noteId: null });
+  assert.deepEqual(Editor.footnoteAttrsAfterEdit({ text: "Plain.", noteId: null }, "Plain."), { text: "Plain.", noteId: null });
+});

@@ -65,6 +65,7 @@ An inline node can sit anywhere inside a paragraph, heading, list item, table ce
 
 - Inserted at the cursor with the Footnote button or the Footnotes panel; the node holds its `text` in the document, so numbering follows node order and updates itself when notes move. At most 100 notes, each at most 1000 characters.
 - Essays, responses, historiography, blog posts, challenge bodies and evidence descriptions. A superscript link to the notes list (`#fn-N`); the link carries `id="fnref-N"`, which the note's return arrow links to.
+- A footnote can be a shared note: its `noteId` links it to a saved note, and Edit everywhere changes the text in every record that uses it.
 - A challenge summary takes no footnotes, because no page has a notes list for it. The API refuses a footnote node in `challenge_summary`, at any depth, with E-INPUT-051 naming the field and path.
 
 #### §14.2.3 Identifier — `identifier` node
