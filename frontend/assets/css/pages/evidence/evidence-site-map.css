@@ -197,5 +197,11 @@
             top: calc(-1 * var(--space-md));
             height: calc(var(--space-md) * 2);
         }
+
+        /* A second row hangs from no heading, so it has no lines. */
+        &:nth-child(n + 5)::before,
+        &:nth-child(n + 5)::after {
+            display: none;
+        }
     }
 }

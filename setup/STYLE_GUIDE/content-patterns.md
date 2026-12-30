@@ -389,7 +389,7 @@ These are not images in this sense: interface icons come from the SVG sprite, th
 |---|---|
 | Trunk | One line down the left, with a numbered round marker for each stop. A stop title is an `h2` at `--text-h4` |
 | Outside group | "Before and after", with no number and no trunk line |
-| Branches | Kind names are `h3`, uppercase, `--text-xs`, `--text-muted`. Four columns from 768px, joined by one line; below that an indented tree |
+| Branches | Kind names are `h3`, uppercase, `--text-xs`, `--text-muted`. Four columns from 768px, the first row joined by one line; below that an indented tree |
 | Records | Plain links, two shown in each branch |
 | More button | `+ N more` shows the rest in place and reads `− Show less`. `36px` tall, muted text |
 | Surface | No cards, fills or shadows: `--border` and `--border-strong` lines only |
