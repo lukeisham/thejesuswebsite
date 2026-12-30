@@ -41,7 +41,12 @@ function rowTwoHolds(nginxText) {
   const root = blocks.find((block) => block.header === "/");
   if (!root) return false;
   const tryFiles = root.body.match(/^\s*try_files\s+(.+);/m);
-  const fallsThroughTo404 = Boolean(tryFiles && /\s=404$/.test(tryFiles[1]) && !tryFiles[1].includes("/404.html"));
+  const moved = blocks.find((block) => block.header === "@moved");
+  // The fallback may first ask the API for a redirect, if its misses end as 404.
+  const fallsThroughTo404 = Boolean(
+    tryFiles && /\s@moved$/.test(tryFiles[1]) && !tryFiles[1].includes("/404.html") &&
+    moved && /^\s*proxy_intercept_errors\s+on;/m.test(moved.body) && /^\s*error_page\s+404\b[^;]*=404\s+\/404\.html;/m.test(moved.body),
+  );
   const ownErrorPage = /^\s*error_page\s+404\s+\/404\.html;/m.test(root.body);
   const otherBlockTakesIt = blocks.some((block) => block !== root && locationMatches(block.header, NOT_FOUND_URI));
   return fallsThroughTo404 && ownErrorPage && !otherBlockTakesIt;
@@ -83,11 +88,11 @@ describe(`${GUIDE} cross-module behaviour: the about dates file has one name`, (
 });
 
 describe(`${GUIDE} cross-module behaviour: an unknown URL gets the 404 page with status 404`, () => {
-  test("row 2: location / ends try_files with =404 and sets error_page 404 /404.html, and no other location takes /404.html", () => {
+  test("row 2: location / ends try_files with @moved, which answers 404, and sets error_page 404 /404.html, and no other location takes /404.html", () => {
     const nginxText = read(NGINX);
     assert.ok(
       rowTwoHolds(nginxText),
-      `${NGINX}: "location /" must end try_files with "=404" and set "error_page 404 /404.html;" inside that location, and no other location may match /404.html. Otherwise an unknown URL returns status 200. Rule: ${GUIDE}, Cross-module behaviour row 2.`,
+      `${NGINX}: "location /" must end try_files with "@moved", which must turn a miss into status 404, and "location /" must set "error_page 404 /404.html;" inside that location, and no other location may match /404.html. Otherwise an unknown URL returns status 200. Rule: ${GUIDE}, Cross-module behaviour row 2.`,
     );
   });
 });
@@ -104,10 +109,11 @@ describe(`${GUIDE} each scan can fail`, () => {
   test("row 2: a config that falls back to /404.html, or lets another location take it, is rejected", () => {
     const nginxText = read(NGINX);
     assert.ok(rowTwoHolds(nginxText));
-    const fallsBack = nginxText.replace("try_files $uri $uri.html $uri/index.html =404;", "try_files $uri $uri.html $uri/index.html /404.html;");
+    const fallsBack = nginxText.replace("try_files $uri $uri.html $uri/index.html @moved;", "try_files $uri $uri.html $uri/index.html /404.html;");
     assert.ok(!rowTwoHolds(fallsBack), "The check accepted a try_files that falls back to /404.html.");
     const noErrorPage = nginxText.replace(/^\s*error_page 404 \/404\.html;\n/m, "");
     assert.ok(!rowTwoHolds(noErrorPage), "The check accepted a location / with no error_page 404.");
+    assert.ok(!rowTwoHolds(nginxText.replace("proxy_intercept_errors on;", "")), "The check accepted a fallback that passes the API answer on.");
     const takenByRegex = nginxText.replace("location /admin/ {", "location ~* ^/404 {\n        return 404;\n    }\n\n    location /admin/ {");
     assert.ok(!rowTwoHolds(takenByRegex), "The check accepted a regex location that takes /404.html.");
   });

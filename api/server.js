@@ -85,6 +85,8 @@ app.use("/id-index", publicReadLimit, require("./routes/id-index"));
 // public read limiter is load-bearing here, not incidental.
 app.use("/esv", publicReadLimit, require("./routes/esv"));
 app.use("/site-settings", publicReadLimit, require("./routes/site-settings"));
+// nginx calls this for each missing page address, bots included, so it is limited.
+app.use("/redirects", publicReadLimit, require("./routes/redirects"));
 app.use("/site-pages", require("./routes/site-pages"));
 app.use("/page-cards", require("./routes/page-cards"));
 

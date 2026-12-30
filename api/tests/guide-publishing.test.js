@@ -468,3 +468,29 @@ describe(`${GUIDE} row 19: a restart leaves no published record without a page`,
     assert.ok(!restartHolds(read(SERVER).replace("server.close(", "server.unref(")));
   });
 });
+
+/** Row 22: the content tables with no slug trigger in a SQL file. */
+const untriggered = (sql) =>
+  [...new Set(PAGES.map((page) => page.table))].filter(
+    (table) => !new RegExp(`AFTER UPDATE OF slug ON ${table}\\b[^;]*INSERT OR REPLACE INTO slug_redirects[^;]*VALUES \\('${table}'`).test(sql),
+  );
+
+const sendsMissingPages = (nginx) =>
+  nginx.includes("try_files $uri $uri.html $uri/index.html @moved;") &&
+  /location @moved \{[^}]*rewrite \^\(\.\*\)\$ \/redirects\$1 break;/.test(nginx);
+
+describe(`${GUIDE} row 22: an old address redirects to its record`, () => {
+  const schema = read("database/schema.sql");
+  const nginx = read("deploy/nginx.conf");
+
+  test("every content table records a changed slug, and nginx asks the API", () => {
+    assert.deepEqual(untriggered(schema), [], `database/schema.sql lacks a slug trigger. Rule: ${GUIDE}, row 22.`);
+    assert.ok(sendsMissingPages(nginx), `deploy/nginx.conf breaks ${GUIDE}, row 22.`);
+    assert.ok(read(SERVER).includes('require("./routes/redirects")'), `${SERVER} breaks ${GUIDE}, row 22.`);
+  });
+
+  test("a missing trigger or fallback is reported", () => {
+    assert.deepEqual(untriggered(schema.replace("AFTER UPDATE OF slug ON evidence", "AFTER UPDATE ON evidence")), ["evidence"]);
+    assert.ok(!sendsMissingPages(nginx.replace("$uri/index.html @moved;", "$uri/index.html =404;")));
+  });
+});

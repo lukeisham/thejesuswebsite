@@ -49,6 +49,8 @@ test("the migrated table, indexes and triggers match a new database", () => {
   const migrated = oldDb();
   applyMigration(migrated, FILE);
   applyMigration(migrated, "128_add_event_groups.sql");
+  // The 125 rebuild drops the slug trigger that 170 creates.
+  applyMigration(migrated, "170_add_slug_redirects.sql");
   // 139 also alters pictures, which this database already holds with the column.
   migrated.exec("ALTER TABLE evidence ADD COLUMN ai_parts TEXT");
   const fresh = new Database(":memory:");

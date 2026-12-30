@@ -12,6 +12,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | A press on a card and its new wording | `user action` | Admin on the Cards page |
 | Each `POST`, `PUT` and `DELETE` of a record with a page | `route` | Express, through `api/server.js` |
 | `NODE_ENV`, `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | `snapshot` | Process environment |
+| A page address that has no file | `route` | `deploy/nginx.conf` |
 | The dates in `about-dates.json`, which a save of the About page moves forward | `snapshot` | Public page shell |
 | Published rows of each content table | `table` | Evidence records, Essay records, Debate and historiography records, News and blog records, Collections, Document records |
 | Last commit date of each section page's file, from `git` | `snapshot` | The history of the deployed checkout |
@@ -32,12 +33,15 @@ Turns saved records and page text into public pages, so that visitors and search
 | `site_pages` | `table` | Database |
 | `api/routes/page-cards.js` | `export` | API wiring |
 | `page_cards` | `table` | Database |
+| `api/routes/redirects.js` | `export` | API wiring |
+| `slug_redirects` | `table` | Database |
 
 ## 3. Uses
 
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `db`, `CONTENT_PAGES` | `export` | Configuration |
+| `cachedStatement` | `export` | Database access |
 | `requireAuth`, `ERRORS`, `sendError`, `sendValidationError`, `sendRichTextError`, `parseIdParam`, `safeReadFile`, `safeWriteFile`, `safeMkdir`, `escapeHTML` | `export` | Server core |
 | `existingAvifPath` | `export` | Uploads and images |
 | `normalizePassageReference` | `export` | ESV verses |
@@ -76,7 +80,7 @@ Turns saved records and page text into public pages, so that visitors and search
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14 to 17 and 19 by text scan, and `api/tests/generate-sitemap.test.js` the dates that row 15 sets. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes and the structured data of rows 16 and 17, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. `api/tests/page-generator.test.js` also covers row 18. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14 to 17 and 19 by text scan, and `api/tests/generate-sitemap.test.js` the dates that row 15 sets. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes and the structured data of rows 16 and 17, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. `api/tests/page-generator.test.js` also covers row 18. `api/tests/guide-publishing.test.js` and `api/tests/redirects-route.test.js` cover row 22. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -101,3 +105,4 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14
 | 19 | At start-up in production, `api/server.js` calls `writeMissingPages()` in `api/services/page-sync.js`, which writes the page of each published record that has none. On `SIGINT` or `SIGTERM` the API finishes the requests in hand before it exits. Why: a deploy restarts the API, and a kill between a record's write and its page write left the record with a 404 page. `api/tests/page-sync.test.js` | API wiring, Deploy and server | A record published during a deploy has no page until someone publishes it again |
 | 20 | A save in `admin/pages/` and each deploy write the `site_pages` text into `frontend/index.html` and `frontend/about.html`, only between their `PAGE` and `HERO-PRELOAD` markers. A save goes live at once. The committed text of both files shows until the first write | Public page shell, Deploy and server | An edit is lost at the next deploy, or a save overwrites the menu and head |
 | 21 | A save in `admin/cards/` and each deploy write the `page_cards` rows into `frontend/resources/index.html`, `frontend/debate/index.html` and `frontend/collections/index.html`, only inside the title and description of each card link whose `href` is the row's `card_url`. A row wins over the committed wording. A card that shows a record is saved on the record instead. `api/tests/page-cards.test.js` | Collections, Deploy and server | A reworded card goes back at the next deploy, a changed `href` loses its wording, or a card shows the wrong words |
+| 22 | An old address redirects to its record. An `AFTER UPDATE OF slug` trigger on the table of each `CONTENT_PAGES` type writes `slug_redirects`, so every writer is covered. The fallback location of `deploy/nginx.conf` sends an address with no file to `api/routes/redirects.js`, which answers 301 to the current address of the published record, else 404. A slug changed before migration 170 has no row | Database, Deploy and server, every record module | A renamed record's old links answer 404 |

@@ -627,6 +627,8 @@
         "api/services/page-generator.js",
         "api/models/site-page.model.js",
         "api/routes/site-pages.js",
+        "api/models/redirect.model.js",
+        "api/routes/redirects.js",
         "api/services/site-page-writer.js",
         "api/lib/page-markers.js",
         "admin/pages/",
