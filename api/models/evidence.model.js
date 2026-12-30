@@ -229,12 +229,12 @@ function listPublishedCategories() {
 const SITE_MAP_LIMIT = 5000;
 
 /**
- * The fields of every published record that lib/life-stops.js groups.
+ * The fields of every published record that lib/site-map-eras.js groups.
  *
  * @returns {Array<Object>}
  */
 function listPublishedForSiteMap() {
-  const rows = cachedStatement(db, "SELECT title, slug, gospel_category, timeline_period, event_group FROM evidence WHERE published_draft = 1 LIMIT ?")
+  const rows = cachedStatement(db, "SELECT title, slug, gospel_category, timeline_era, timeline_period FROM evidence WHERE published_draft = 1 LIMIT ?")
     .all(SITE_MAP_LIMIT);
   if (rows.length === SITE_MAP_LIMIT) console.warn(`evidence site map: records beyond ${SITE_MAP_LIMIT} are left out`);
   return rows;

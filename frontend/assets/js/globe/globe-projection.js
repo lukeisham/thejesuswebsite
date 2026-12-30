@@ -18,6 +18,9 @@ export const RADIUS = CENTRE - 4;
 const EARTH_RADIUS_KM = 6371;
 const ARC_STEP = 0.05;
 const TAU = 2 * Math.PI;
+// Radians. Rounding can put an entry a hair behind the exit it equals, which
+// would read as a whole turn of the rim.
+const SAME_ANGLE = 1e-6;
 
 const radians = (degrees) => (degrees * Math.PI) / 180;
 const degrees = (angle) => (angle * 180) / Math.PI;
@@ -61,13 +64,24 @@ const closedPath = (points) => `M${points.map(pair).join("L")}Z`;
  */
 export function linePath(points, project) {
   let path = "";
-  let drawing = false;
+  let last = null;
   for (const [lat, lng] of points) {
     const vector = project(lat, lng);
-    if (vector[2] >= 0) path += `${drawing ? "L" : "M"}${pair(screenPoint(vector))}`;
-    drawing = vector[2] >= 0;
+    const near = vector[2] >= 0;
+    const wasNear = last !== null && last[2] >= 0;
+    // Carried to the rim, or the line's end jumps as the globe turns.
+    const edge = last !== null && near !== wasNear ? rimPoint(rimAngle(last, vector)) : null;
+    if (near) path += edge ? `M${pair(edge)}L${pair(screenPoint(vector))}` : `${wasNear ? "L" : "M"}${pair(screenPoint(vector))}`;
+    else if (edge) path += `L${pair(edge)}`;
+    last = vector;
   }
   return path;
+}
+
+// Where the edge from a to b, one on each side, meets the rim.
+function rimAngle(a, b) {
+  const f = a[2] / (a[2] - b[2]);
+  return Math.atan2(a[1] + f * (b[1] - a[1]), a[0] + f * (b[0] - a[0]));
 }
 
 // The parts of a ring on the near side, each from the rim angle where it comes
@@ -81,8 +95,7 @@ function nearChains(vectors) {
     const a = ring[i - 1];
     const b = ring[i % ring.length];
     if ((a[2] < 0) !== (b[2] < 0)) {
-      const f = a[2] / (a[2] - b[2]);
-      const angle = Math.atan2(a[1] + f * (b[1] - a[1]), a[0] + f * (b[0] - a[0]));
+      const angle = rimAngle(a, b);
       if (a[2] < 0) chain = { in: angle, points: [rimPoint(angle)] };
       else {
         chain.points.push(rimPoint(angle));
@@ -108,7 +121,7 @@ function joinAlongRim(chains) {
       left.delete(chain);
       points.push(...chain.points);
       const out = chain.out;
-      const gap = (next) => (next.in - out + 2 * TAU) % TAU;
+      const gap = (next) => (next.in - out + SAME_ANGLE + 2 * TAU) % TAU;
       chain = chains.reduce((best, next) => (gap(next) < gap(best) ? next : best));
       for (let a = ARC_STEP; a < gap(chain); a += ARC_STEP) points.push(rimPoint(out + a));
     }

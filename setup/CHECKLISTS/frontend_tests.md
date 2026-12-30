@@ -455,7 +455,7 @@
 **Date:** 2026-12-30
 
 ### Manual checks
-- [ ] `/evidence/site-map.html` shows nine stops in order, then "Before and after"
+- [ ] `/evidence/site-map.html` shows the Timeline's eight era headings in order
 - [ ] A branch shows two records; `+ N more` shows the rest, `Show less` hides them
 - [ ] Each link opens its evidence record
 - [ ] At 375px the branches stack and nothing scrolls sideways

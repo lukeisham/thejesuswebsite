@@ -67,4 +67,4 @@ function isPeriodInEra({ timeline_era: era, timeline_period: period }) {
   return Object.hasOwn(PERIODS_BY_ERA, era) && PERIODS_BY_ERA[era].includes(period);
 }
 
-module.exports = { ERA_ORDER, PERIOD_ORDER, isPeriodInEra };
+module.exports = { PERIODS_BY_ERA, ERA_ORDER, PERIOD_ORDER, isPeriodInEra };

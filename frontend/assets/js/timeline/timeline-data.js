@@ -13,6 +13,7 @@
  */
 
 import { getTimelineNodes } from "../api.js";
+import { ERA_LABELS } from "../utils/era-labels.js";
 
 /**
  * Canonical chronological order of timeline_period values as defined in schema.sql.
@@ -71,26 +72,7 @@ export const TIMELINE_PERIODS = [
   "ReturnOfJesus",
 ];
 
-/**
- * Mapping from timeline_era values to their display labels.
- *
- * A new era also needs an `--era-*` token in both variables.css files, an
- * `era--<kebab>` rule in each stylesheet that has them, a chip and a page in
- * frontend/evidence/timeline/, and the lists that setup/ARCHITECTURE/timeline.md
- * rows 9 and 16 name. Without them the era has no colour or no way in.
- *
- * @type {Object<string, string>}
- */
-export const ERA_LABELS = {
-  PreIncarnation: "Pre-Incarnation",
-  OldTestament: "Old Testament",
-  EarlyLife: "Early Life",
-  Life: "Life",
-  GalileeMinistry: "Galilee Ministry",
-  JudeanMinistry: "Judean Ministry",
-  PassionWeek: "Passion Week",
-  "Post-Passion": "Post-Passion",
-};
+export { ERA_LABELS };
 
 /**
  * Era boundaries: each era's first and last period index (inclusive) in TIMELINE_PERIODS.

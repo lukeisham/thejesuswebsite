@@ -61,15 +61,53 @@ function simplifyRing(ring, tolerance) {
 
 const isPacific = ([lng, lat]) => (lng > 150 || lng < -130) && Math.abs(lat) < 30;
 
+const unitVector = ([lng, lat]) => {
+  const [a, b] = [(lat * Math.PI) / 180, (lng * Math.PI) / 180];
+  return [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)];
+};
+const cross = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b * d];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// True when two great circle edges cross inside both.
+function arcsCross(a, b, c, d) {
+  const n = cross(a, b);
+  const m = cross(c, d);
+  if (dot(n, c) * dot(n, d) >= 0 || dot(m, a) * dot(m, b) >= 0) return false;
+  // Both straddle the other's circle; they must also do so on the same side of the globe.
+  return dot(n, c) * dot(m, a) < 0;
+}
+
+/**
+ * globe-projection.js closes a ring along the rim on the understanding that it
+ * never crosses itself. One that does can fill the whole disc.
+ *
+ * @param {number[][]} ring - [lng, lat] pairs.
+ * @returns {boolean}
+ */
+function crossesItself(ring) {
+  const v = ring.map(unitVector);
+  const next = (i) => v[(i + 1) % v.length];
+  return v.some((a, i) =>
+    v.some((c, j) => j > i + 1 && (i > 0 || j < v.length - 1) && arcsCross(a, next(i), c, next(j))));
+}
+
+const round = (ring, places) => ring
+  .map((point) => point.map((n) => Math.round(n * 10 ** places) / 10 ** places))
+  .filter(([x, y], i, all) => x !== all.at(i - 1)[0] || y !== all.at(i - 1)[1]);
+
 // Simplified, rounded and wound counterclockwise, the direction that
-// globe-projection.js closes a ring cut by the horizon. Null for a speck.
+// globe-projection.js closes a ring cut by the horizon. A ring that crosses
+// itself is simplified again less coarsely. Null for a speck.
 function prepareRing(ring) {
   const pacific = isPacific(ring[0]);
   if (Math.abs(signedArea(ring)) < (pacific ? MIN_PACIFIC_AREA : MIN_AREA)) return null;
-  const points = simplifyRing(ring, pacific ? TOLERANCE / 4 : TOLERANCE)
-    .map((point) => point.map((n) => Math.round(n * 10) / 10));
-  if (points.length < 3) return null;
-  return signedArea(points) < 0 ? points.reverse() : points;
+  const tolerance = pacific ? TOLERANCE / 4 : TOLERANCE;
+  for (const [share, places] of [[1, 1], [0.5, 1], [0.25, 1], [0.1, 2], [0.02, 2], [0, 3]]) {
+    const points = round(simplifyRing(ring, tolerance * share), places);
+    if (points.length < 3) return null;
+    if (!crossesItself(points)) return signedArea(points) < 0 ? points.reverse() : points;
+  }
+  throw new Error(`a ring at ${ring[0]} crosses itself in the source`);
 }
 
 /**
@@ -109,4 +147,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { buildRings };
+module.exports = { buildRings, crossesItself };

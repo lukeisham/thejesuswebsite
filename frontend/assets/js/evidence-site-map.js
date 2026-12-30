@@ -1,6 +1,6 @@
 /**
- * Evidence site map page: the stops of the life of Jesus, each with its
- * evidence branched by kind. api/lib/life-stops.js does the grouping, and
+ * Evidence site map page: the eras of the Timeline, each with its evidence
+ * branched by kind. api/lib/site-map-eras.js does the grouping, and
  * assets/css/pages/evidence/evidence-site-map.css draws the lines of the tree.
  * `evidence/site-map.html` holds the element ids that this module fills.
  *
@@ -8,6 +8,7 @@
  */
 
 import { getEvidenceSiteMap } from "./api.js";
+import { ERA_LABELS } from "./utils/era-labels.js";
 import { delegate } from "./utils/dom.js";
 import { showToast } from "./utils/toasts.js";
 
@@ -76,11 +77,12 @@ export function toggleBranch(button) {
   button.textContent = open ? SHOW_LESS : moreLabel(records.length - SHOWN);
 }
 
-function renderStop({ title, branches }) {
+// The era headings are the Timeline's own, so both pages name an era the same way.
+function renderEra({ era, branches }) {
   const list = element("ul", "site-map__branches");
   list.append(...branches.map(renderBranch));
   const node = element("li", "site-map__stop");
-  node.append(element("h2", "site-map__stop-title", title), list);
+  node.append(element("h2", "site-map__stop-title", ERA_LABELS[era] ?? era), list);
   return node;
 }
 
@@ -95,17 +97,15 @@ export async function loadSiteMap() {
 
   const { data, error } = await getEvidenceSiteMap();
   document.getElementById("loading-state").hidden = true;
-  if (error || !data?.stops) {
+  if (error || !data?.eras) {
     console.warn("evidence-site-map: could not read the site map", error);
     document.getElementById("error-state").hidden = false;
     showToast("Failed to load evidence", "error", { details: String(error?.message ?? error ?? "") });
     return;
   }
 
-  document.getElementById("site-map-stops").replaceChildren(...data.stops.map(renderStop));
-  document.getElementById("site-map-outside-branches").replaceChildren(...data.other.map(renderBranch));
-  document.getElementById("site-map-outside").hidden = data.other.length === 0;
-  document.getElementById("empty-state").hidden = data.stops.length + data.other.length > 0;
+  document.getElementById("site-map-stops").replaceChildren(...data.eras.map(renderEra));
+  document.getElementById("empty-state").hidden = data.eras.length > 0;
 }
 
 function init() {

@@ -218,6 +218,7 @@
         "frontend/assets/js/utils/mla.js",
         "frontend/assets/js/utils/format.js",
         "frontend/assets/js/utils/date-format.js",
+        "frontend/assets/js/utils/era-labels.js",
         "frontend/assets/js/utils/rich-text.js",
         "frontend/assets/js/utils/verse-links.js"
       ]
@@ -474,7 +475,7 @@
         "admin/assets/js/admin-trinity-field.js",
         "admin/assets/js/admin-event-group-field.js",
         "api/lib/event-groups.js",
-        "api/lib/life-stops.js",
+        "api/lib/site-map-eras.js",
         "admin/assets/css/admin-components/trinity-field.css"
       ]
     },

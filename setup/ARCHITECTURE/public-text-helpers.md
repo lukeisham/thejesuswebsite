@@ -33,6 +33,7 @@ Readers see stored writing as clear pages, with its sources and Bible references
 | `esvPassageUrl` | `export` | About and resources pages, Evidence and challenge pages, Timeline, Collections |
 | `BOOK_FORMS` | `export` | About and resources pages |
 | `ESV_ORIGIN` | `export` | ESV verses |
+| `ERA_LABELS` | `export` | Evidence and challenge pages, Timeline |
 
 ## 3. Uses
 

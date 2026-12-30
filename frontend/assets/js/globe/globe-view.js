@@ -91,9 +91,17 @@ export function mountGlobe(container, { lat, lng, radiusKm, label }) {
   const svg = shape("svg", "globe__drawing", container, { viewBox: `0 0 ${VIEW_SIZE} ${VIEW_SIZE}`, "aria-hidden": "true" });
   const redraw = drawing(svg, { lat, lng, radiusKm });
   let view = [clamp(lat * OPENING_TILT_SHARE, OPENING_TILT_MAX), lng];
+  let waiting = false;
+  // A pointer can report more often than the screen refreshes, so the moves of
+  // one frame are drawn once.
   const turn = (up, east) => {
     view = [clamp(view[0] + up, DRAG_TILT_MAX), ((view[1] + east + 540) % 360) - 180];
-    redraw(view);
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => {
+      waiting = false;
+      redraw(view);
+    });
   };
 
   container.tabIndex = 0;
@@ -102,13 +110,16 @@ export function mountGlobe(container, { lat, lng, radiusKm, label }) {
   container.setAttribute("aria-label", `${label} Drag or use the arrow keys to turn the globe.`);
 
   let last = null;
+  let pointer = null;
   container.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
+    // A second finger would otherwise take over and make the globe jump.
+    if (event.button !== 0 || last) return;
+    pointer = event.pointerId;
     last = [event.clientX, event.clientY];
     container.setPointerCapture(event.pointerId);
   });
   container.addEventListener("pointermove", (event) => {
-    if (!last) return;
+    if (!last || event.pointerId !== pointer) return;
     const perPixel = DRAG_DEGREES_ACROSS / container.clientWidth;
     const dx = event.clientX - last[0];
     // A finger's up and down movement scrolls the page (touch-action: pan-y).
@@ -116,9 +127,12 @@ export function mountGlobe(container, { lat, lng, radiusKm, label }) {
     last = [event.clientX, event.clientY];
     turn(dy * perPixel, -dx * perPixel);
   });
-  const stop = () => { last = null; };
+  const stop = (event) => {
+    if (event.pointerId === pointer) last = null;
+  };
   container.addEventListener("pointerup", stop);
   container.addEventListener("pointercancel", stop);
+  container.addEventListener("lostpointercapture", stop);
   container.addEventListener("keydown", (event) => {
     if (!Object.hasOwn(KEY_TURNS, event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();

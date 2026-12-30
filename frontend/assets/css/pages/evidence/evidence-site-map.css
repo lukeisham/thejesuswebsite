@@ -1,7 +1,7 @@
 /* ==========================================================================
    Evidence Site Map
    The tree that assets/js/evidence-site-map.js draws in evidence/site-map.html:
-   a numbered trunk of stops, each with branches of records.
+   a numbered trunk of eras, each with branches of records.
    ========================================================================== */
 
 .site-map {
@@ -55,10 +55,6 @@
         bottom: auto;
         height: var(--space-md);
     }
-}
-
-.site-map__outside {
-    padding-left: var(--space-2xl);
 }
 
 .site-map__stop-title {

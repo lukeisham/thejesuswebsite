@@ -17,6 +17,10 @@ function fakeNode() {
   };
 }
 globalThis.document = { createElementNS: fakeNode };
+// Frames wait here until a test draws them.
+const frames = [];
+globalThis.requestAnimationFrame = (frame) => frames.push(frame);
+const drawFrames = () => frames.splice(0).forEach((frame) => frame());
 
 function mount(place) {
   const holder = fakeNode();
@@ -48,12 +52,21 @@ test("an arrow key and a drag turn it, and a finger's vertical movement does not
   let prevented = false;
   holder.listeners.keydown({ key: "ArrowRight", preventDefault: () => { prevented = true; } });
   assert.ok(prevented);
+  drawFrames();
   const [x, y] = dot();
   assert.ok(x < 200);
   holder.listeners.pointerdown({ button: 0, clientX: 0, clientY: 0, pointerId: 1 });
-  holder.listeners.pointermove({ pointerType: "touch", clientX: 0, clientY: 50 });
+  holder.listeners.pointermove({ pointerType: "touch", pointerId: 1, clientX: 0, clientY: 50 });
+  drawFrames();
   assert.deepEqual(dot(), [x, y]);
-  holder.listeners.pointermove({ pointerType: "mouse", clientX: 30, clientY: 80 });
-  assert.ok(dot()[0] > x && dot()[1] > y);
-  holder.listeners.pointerup();
+  holder.listeners.pointermove({ pointerType: "mouse", pointerId: 1, clientX: 20, clientY: 60 });
+  holder.listeners.pointermove({ pointerType: "mouse", pointerId: 1, clientX: 30, clientY: 80 });
+  assert.equal(frames.length, 1, "two moves in one frame are drawn once");
+  drawFrames();
+  const moved = dot();
+  assert.ok(moved[0] > x && moved[1] > y);
+  holder.listeners.pointerdown({ button: 0, clientX: 200, clientY: 200, pointerId: 2 });
+  holder.listeners.pointermove({ pointerType: "touch", pointerId: 2, clientX: 90, clientY: 90 });
+  assert.equal(frames.length, 0, "a second finger does not turn the globe");
+  holder.listeners.pointerup({ pointerId: 1 });
 });

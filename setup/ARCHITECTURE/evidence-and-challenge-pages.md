@@ -12,7 +12,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | Evidence and challenge fields such as `primary_verse`, `description`, `mla_sources` and `identifiers` | `service` | Public data access |
 | The common and technical names of the published manuscripts | `service` | Public data access |
 | Response fields such as `slug`, `response_title`, `response_author`, `response_date` and `created_at` of one challenge | `service` | Public data access |
-| The `stops` and `other` branches of the evidence site map | `service` | Public data access |
+| The `eras` of the evidence site map | `service` | Public data access |
 | Filter chips and the "more" button of a site map branch | `user action` | Visitor |
 
 ## 2. Exposes
@@ -28,6 +28,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 | Name | Kind | Owner |
 | :-- | :-- | :-- |
 | `renderAiLine`, `aiAttribute` | `export` | AI highlight |
+| `ERA_LABELS` | `export` | Public text helpers |
 | `identifierHref` | `export` | Public text helpers |
 | `getEvidence`, `getEvidenceCategories`, `getEvidenceSiteMap`, `getEvidenceBySlug`, `getManuscripts`, `getPopularChallenges`, `getAcademicChallenges`, `getChallengeBySlug`, `getAcademicChallengeBySlug`, `getResponses`, `readEmbeddedData` | `export` | Public data access |
 | `getParams`, `pushState`, `getSegment` | `export` | Public routing |

@@ -428,9 +428,8 @@ describe("GET /evidence/site-map", () => {
     const res = await request(createApp(), { method: "GET", path: "/evidence/site-map" });
 
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.stops.map((stop) => stop.key), ["beginnings-of-ministry"]);
-    assert.deepEqual(res.body.stops[0].branches, [{ title: "People", records: [{ title: "Shown", slug: "shown" }] }]);
-    assert.deepEqual(res.body.other, []);
+    assert.deepEqual(res.body.eras.map((group) => group.era), ["Life"]);
+    assert.deepEqual(res.body.eras[0].branches, [{ title: "People", records: [{ title: "Shown", slug: "shown" }] }]);
   });
 });
 

@@ -324,36 +324,20 @@ describe(`${GUIDE} row 16: the category select stays behind the buttons`, () => 
 
 // ── Row 19 ───────────────────────────────────────────────────────────────────
 
-const quotedStrings = (text) => [...text.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-const stopsBlock = (text) => text.match(/const STOP_PERIODS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
-const stopKeys = (text) => [...stopsBlock(text).matchAll(/^\s*"([^"]+)":/gm)].map((match) => match[1]);
-const placedPeriods = (text) => {
-  const lists = [...stopsBlock(text).matchAll(/\[([\s\S]*?)\]/g)].map((match) => match[1]);
-  lists.push(text.match(/const OUTSIDE_PERIODS = \[([\s\S]*?)\];/)?.[1] ?? "");
-  return lists.flatMap(quotedStrings).sort();
-};
-const eraPeriods = (text) =>
-  [...(text.match(/const PERIODS_BY_ERA = \{([\s\S]*?)\n\};/)?.[1] ?? "").matchAll(/\[([\s\S]*?)\]/g)]
-    .flatMap((match) => quotedStrings(match[1]))
-    .sort();
-const groupKeys = (text) => [...text.matchAll(/key: "([^"]+)"/g)].map((match) => match[1]);
+const siteMapLib = read("api/lib/site-map-eras.js");
+const siteMapScript = read("frontend/assets/js/evidence-site-map.js");
+const rowNineteenHolds = (lib, script) =>
+  /require\("\.\/timeline-periods"\)/.test(lib) &&
+  /import \{ ERA_LABELS \} from "\.\/utils\/era-labels\.js"/.test(script) &&
+  script.includes("ERA_LABELS[era]");
 
-const lifeStops = read("api/lib/life-stops.js");
-const rowNineteenHolds = (stopsText) => {
-  const periods = eraPeriods(read("api/lib/timeline-periods.js"));
-  const keys = groupKeys(read("api/lib/event-groups.js"));
-  return periods.length > 0 && keys.length > 0 &&
-    JSON.stringify(placedPeriods(stopsText)) === JSON.stringify(periods) &&
-    JSON.stringify(stopKeys(stopsText)) === JSON.stringify(keys);
-};
-
-describe(`${GUIDE} row 19: the stops of the site map`, () => {
-  test("every period is placed and every stop is an event group", () => {
-    assert.ok(rowNineteenHolds(lifeStops), `api/lib/life-stops.js misses a period or a stop key. Rule: ${GUIDE}, row 19.`);
+describe(`${GUIDE} row 19: the headings of the site map are the Timeline's`, () => {
+  test("the eras and their names come from the Timeline", () => {
+    assert.ok(rowNineteenHolds(siteMapLib, siteMapScript), `The site map has headings of its own. Rule: ${GUIDE}, row 19.`);
   });
 
-  test("a missing period or a renamed stop is rejected", () => {
-    assert.ok(!rowNineteenHolds(lifeStops.replace('"ReturnOfJesus",', "")));
-    assert.ok(!rowNineteenHolds(lifeStops.replace('"in-the-shadow":', '"shadow":')));
+  test("a heading of its own is rejected", () => {
+    assert.ok(!rowNineteenHolds(siteMapLib, siteMapScript.replace("ERA_LABELS[era]", '"Before and after"')));
+    assert.ok(!rowNineteenHolds(siteMapLib.replace("./timeline-periods", "./own-periods"), siteMapScript));
   });
 });

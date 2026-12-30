@@ -30,3 +30,20 @@ test("a circle across the date line runs counterclockwise", () => {
   assert.ok(area > 0);
   assert.ok(ring.every(([lng]) => Math.abs(lng + 178) < 10), "longitudes do not jump at 180");
 });
+
+// Every view a reader can drag to. A ring closed the wrong way round the rim
+// fills nearly the whole disc, far more than the share that land ever covers.
+test("no view angle fills the disc with land", async () => {
+  const { LAND } = await import("../land.js");
+  const discArea = Math.PI * RADIUS ** 2;
+  const area = (path) => path.split("Z").filter(Boolean).reduce((sum, ring) => {
+    const p = points(ring);
+    return sum + p.reduce((s, [x, y], i) => s + p.at(i - 1)[0] * y - x * p.at(i - 1)[1], 0) / 2;
+  }, 0);
+  for (let lat = -80; lat <= 80; lat += 5)
+    for (let lng = -180; lng < 180; lng += 3)
+      for (const ring of LAND) {
+        const share = Math.abs(area(areaPath([ring], projector(lat, lng)))) / discArea;
+        assert.ok(share < 0.75, `ring at ${ring[0]} seen from ${lat},${lng} covers ${share.toFixed(2)}`);
+      }
+});
