@@ -24,8 +24,9 @@ function recordPayload(kind, values, { creating }) {
   const text = (name) => String(values[name] ?? "").trim() || null;
   const payload = { title: text("title"), slug: text("slug") };
   for (const field of kind.fields) {
-    // A select always holds one of its options, and the column takes no null.
-    const value = text(field.name) ?? field.options?.[0].value ?? null;
+    // A select falls back to its first option. An empty first option, "None",
+    // is sent as null.
+    const value = text(field.name) ?? (field.options?.[0].value || null);
     const asNumber = (field.year || field.number) && value !== null && Number.isFinite(Number(value));
     payload[field.name] = asNumber ? Number(value) : value;
   }

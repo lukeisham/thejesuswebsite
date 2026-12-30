@@ -7,7 +7,12 @@ const { createRecordRouter } = require("./record-router");
 // The limits of the CHECKs on world_events in database/schema.sql.
 const POSITION_LIMITS = { map_lat: [-90, 90], map_lng: [-180, 180], map_radius_km: [0, 5000] };
 
-function findBadPosition(body) {
+// The values of the CHECK on world_events.category in database/schema.sql.
+const CATEGORIES = ["war", "empire", "religion", "thought", "society"];
+
+function findBadValue(body) {
+  const { category } = body;
+  if (category !== undefined && category !== null && !CATEGORIES.includes(category)) return "category";
   return Object.keys(POSITION_LIMITS).find((field) => {
     const value = body[field];
     if (value === undefined || value === null) return false;
@@ -22,6 +27,6 @@ module.exports = createRecordRouter({
   path: "/world-events",
   entity: "world event",
   textFields: ["title", "location", "date_label", "reference", "source_url", "image", "image_alt", "encyclopedia_url"],
-  findExtraProblem: findBadPosition,
+  findExtraProblem: findBadValue,
   fixedFields: ["code"],
 });

@@ -48,3 +48,12 @@ test("filterList limits world events to one region", () => {
   ];
   assert.deepEqual(filterList(rows, { region: "Judea" }).map((row) => row.resource_title), ["Quake"]);
 });
+
+test("filterList limits world events to one category", () => {
+  const rows = [
+    { item_type: "item", resource_title: "Siege", category: "war" },
+    { item_type: "item", resource_title: "Untagged", category: null },
+  ];
+  assert.deepEqual(filterList(rows, { category: "war" }).map((row) => row.resource_title), ["Siege"]);
+  assert.equal(filterList(rows, { category: "" }).length, 2);
+});

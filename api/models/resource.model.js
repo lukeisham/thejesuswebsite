@@ -161,7 +161,7 @@ const RECORD_LIST_SQL = Object.fromEntries(RECORD_TYPES.map(({ type, table, byli
     SELECT
         r.id,
         r.title AS resource_title,
-        r.${byline},${type === 'apologetics' ? `\n        ${numberSql('apologetic', 'isbn', 'r.id')},` : ''}
+        r.${byline},${type === 'world-events' ? '\n        r.category,' : ''}${type === 'apologetics' ? `\n        ${numberSql('apologetic', 'isbn', 'r.id')},` : ''}
         r.date_from,
         '/resources/${type}/' || r.slug AS resource_url,
         NULLIF(concat_ws(' · ', NULLIF(r.${byline}, ''), NULLIF(r.date_label, '')), '') AS resource_description,

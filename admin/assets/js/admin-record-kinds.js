@@ -28,6 +28,19 @@
     },
   ];
 
+  // The subject choice of the public World Events list.
+  const CATEGORY = {
+    name: "category", label: "Category",
+    options: [
+      { value: "", label: "None" },
+      { value: "war", label: "War" },
+      { value: "empire", label: "Empire" },
+      { value: "religion", label: "Religion" },
+      { value: "thought", label: "Thought and literature" },
+      { value: "society", label: "Society and culture" },
+    ],
+  };
+
   // The globe and "Read more" link of a world event page.
   const PLACE_FIELDS = [
     { name: "encyclopedia_url", label: "Read more link", type: "url", hint: "The Britannica article. If there is none, Encyclopedia.com, then Wikipedia." },
@@ -64,7 +77,7 @@
     },
     "world-events": {
       noun: "world event", title: "World Event", plural: "World Events",
-      fields: [{ name: "location", label: "Location", spellcheck: true }, ...DATE_FIELDS, REFERENCE, SOURCE_URL, ...PLACE_FIELDS],
+      fields: [CATEGORY, { name: "location", label: "Location", spellcheck: true }, ...DATE_FIELDS, REFERENCE, SOURCE_URL, ...PLACE_FIELDS],
     },
   };
 

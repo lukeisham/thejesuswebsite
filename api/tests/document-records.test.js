@@ -166,3 +166,12 @@ test("a world event saves its place and link, and a latitude off the globe is re
   assert.equal(refused.status, 400);
   assert.equal(refused.body.error.context.field, "map_lat");
 });
+
+test("a world event shows its category in the list, and an unknown one is refused by name", async () => {
+  assert.equal((await send("/world-events", book("sorted", { category: "war", published_draft: 1 }))).status, 201);
+  assert.equal((await send("/world-events/sorted")).body.category, "war");
+  const resources = require("../models/resource.model");
+  assert.equal(resources.getByListKey("world-events").find((row) => row.resource_url.endsWith("/sorted")).category, "war");
+  const refused = await send("/world-events", book("odd", { category: "sport" }));
+  assert.equal(refused.body.error.context.field, "category");
+});

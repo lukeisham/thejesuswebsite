@@ -793,6 +793,8 @@ CREATE TABLE IF NOT EXISTS world_events (
     map_lng           REAL CHECK (map_lng BETWEEN -180 AND 180),
     map_radius_km     INTEGER CHECK (map_radius_km BETWEEN 0 AND 5000),
     encyclopedia_url  TEXT,
+    -- The subject choice of the World Events list.
+    category          TEXT CHECK (category IN ('war', 'empire', 'religion', 'thought', 'society')),
     CHECK (date_from IS NULL OR date_to IS NULL OR date_to >= date_from)
 );
 

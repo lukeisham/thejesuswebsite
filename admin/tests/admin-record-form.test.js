@@ -28,6 +28,7 @@ test("each kind sends its own fields and no witness type", () => {
   const event = recordPayload(RECORD_KINDS["world-events"], { ...values, location: "Rome" }, { creating: true });
   assert.equal(event.location, "Rome");
   assert.equal("author" in event, false);
+  assert.equal(event.category, null);
 });
 
 test("the identifier is sent only once the field is used", () => {

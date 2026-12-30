@@ -6,7 +6,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Record fields (a world event also takes `map_lat`, `map_lng`, `map_radius_km` and `encyclopedia_url`), `identifier`, `identifier_ids` and `mla_source_ids` in a `req` body | `route` | Signed-in admin |
+| Record fields (a world event also takes `map_lat`, `map_lng`, `map_radius_km`, `encyclopedia_url` and `category`), `identifier`, `identifier_ids` and `mla_source_ids` in a `req` body | `route` | Signed-in admin |
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Save, publish and delete buttons | `user action` | Admin on the record pages |
 | Rows of each record type's `_identifiers` and `_mla_sources` link tables: the links of each record | `table` | The database |
@@ -71,3 +71,4 @@ Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 11, 13 a
 | 13 | `frontend/resources/witness-text.html` has every element id that `witness-text.js` looks up | Document records' own page | A part of the page stays empty |
 | 14 | A world event page shows a globe only when it has both `map_lat` and `map_lng` | Event globe | A globe points at the wrong place, or an empty square shows |
 | 15 | `map_lat`, `map_lng`, `map_radius_km` and `encyclopedia_url` have the same names in `database/schema.sql`, `api/models/world-event.model.js`, `api/routes/world-events.js`, `admin-record-kinds.js` and `record-detail.js` | The database, the admin | A save drops a value, or the page ignores it |
+| 16 | The world event categories are the same in `database/schema.sql`, `api/routes/world-events.js`, `admin-record-kinds.js` and `frontend/assets/js/list-search.js` | Database, Resource records | A save fails, or a choice in the list matches nothing |

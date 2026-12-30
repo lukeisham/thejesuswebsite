@@ -117,6 +117,16 @@ describe(`${GUIDE} cross-module behaviour`, () => {
         must(file, new RegExp(`\\b${field}\\b`), 15);
   });
 
+  test("row 16: the categories are one set in the schema, API, admin and list", () => {
+    const admin = require("../../admin/assets/js/admin-record-kinds.js").RECORD_KINDS["world-events"].fields
+      .find((field) => field.name === "category").options.slice(1).map((option) => option.value);
+    const quoted = (values, mark) => values.map((value) => `${mark}${value}${mark}`).join(", ");
+    for (const file of ["database/schema.sql", "database/migrations/175_add_world_event_category.sql"])
+      must(file, new RegExp(`category IN \\(${quoted(admin, "'")}\\)`), 16);
+    must("api/routes/world-events.js", new RegExp(`CATEGORIES = \\[${quoted(admin, '"')}\\]`), 16);
+    for (const value of admin) must("frontend/assets/js/list-search.js", new RegExp(`\\["${value}", "`), 16);
+  });
+
   test("row 8: a save checks that the ISBN is on one record only", () => {
     must("api/models/apologetic.model.js", /isbnKey\(other\) === isbnKey\(own\)/, 8);
     must("api/models/apologetic.model.js", /check: checkOneRecordToABook/, 8);
