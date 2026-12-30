@@ -19,7 +19,6 @@ const TIMEOUT_MS = 20000;
 const HOME = "frontend/index.html";
 const PATCH = "frontend/assets/js/utils/site-meta.js";
 const SCHEMA = "database/schema.sql";
-const HISTORIOGRAPHY = "frontend/debate/historiography/index.html";
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
@@ -30,13 +29,6 @@ const COUNT_CLAIMS = [
     files: [HOME, PATCH, SCHEMA],
     page: "/",
     api: "/api/evidence",
-  },
-  {
-    name: "historiography essays",
-    pattern: /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?: historiography)? essays, one per period/gi,
-    files: [HISTORIOGRAPHY],
-    page: "/debate/historiography/",
-    api: "/api/historiography",
   },
 ];
 

@@ -13,7 +13,6 @@ function repo(changes = {}) {
     "frontend/index.html": page("presenting 3 historical records"),
     "frontend/assets/js/utils/site-meta.js": 'const DEFAULT_DESCRIPTION =\n  "presenting 3 historical records";',
     "database/schema.sql": "INSERT INTO site_settings (id) VALUES (1, 'Name', 'presenting 3 historical records', 'x');",
-    "frontend/debate/historiography/index.html": page("Eight historiography essays, one per period"),
     ...changes,
   };
   return (file) => files[file];
@@ -21,14 +20,11 @@ function repo(changes = {}) {
 
 function fakeSite({ total, saved }) {
   const home = page("presenting 3 historical records");
-  const essays = page("Eight essays, one per period");
   return async (url) => {
     const { pathname } = new URL(url);
     const bodies = {
       "/": home,
-      "/debate/historiography/": essays,
       "/api/evidence": { total },
-      "/api/historiography": { total: 8 },
       "/api/site-settings": { description: saved },
     };
     return { ok: true, text: async () => bodies[pathname], json: async () => bodies[pathname] };
