@@ -23,6 +23,25 @@
 }
 
 /* -------------------------------------------------------------------------
+   Space Held For Late Content
+   ------------------------------------------------------------------------- */
+
+/* maps/maps-render.js builds the trail of a region page after first paint.
+   One line is held for it, or everything below moves down. */
+.breadcrumbs {
+    min-height: calc(1lh + 2 * var(--space-md));
+}
+
+/* maps/maps-interactions.js reveals the zoom toolbar late. Unseen, it still
+   takes its width, or the footer's copyright line wraps when it appears
+   (layout/footer.css gives the hidden toolbar no box). */
+[data-map-key] .diagram-controls[hidden] {
+    display: flex;
+    gap: var(--space-sm);
+    visibility: hidden;
+}
+
+/* -------------------------------------------------------------------------
    Overview Grid
    ------------------------------------------------------------------------- */
 

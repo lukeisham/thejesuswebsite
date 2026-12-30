@@ -634,3 +634,25 @@ describe(`${GUIDE} row 18: each map page can hide its evidence pins`, () => {
     assert.match(styles, /\.map-pins-off \.map-pins-layer\s*\{\s*display:\s*none/, `${GUIDE} row 18: maps-pins.css does not hide the pins.`);
   });
 });
+
+// ── Row 19: late content has its space held ─────────────────────────────────
+
+describe(`${GUIDE} row 19: a map region page does not move as it loads`, () => {
+  const css = (rel) => blankComments(read(`frontend/assets/css/${rel}`));
+
+  test("maps.css holds the breadcrumb line and the hidden toolbar", () => {
+    const styles = css("pages/maps.css");
+    assert.match(styles, /\.breadcrumbs\s*\{\s*min-height:/, `${GUIDE} row 19: maps.css holds no breadcrumb line.`);
+    assert.match(styles, /\.diagram-controls\[hidden\]\s*\{[^}]*visibility:\s*hidden/, `${GUIDE} row 19: maps.css gives the hidden toolbar no width.`);
+  });
+
+  test("footer.css holds the width of the year", () => {
+    assert.match(css("layout/footer.css"), /\[id="footer-year"\]\s*\{[^}]*min-width:/, `${GUIDE} row 19: footer.css holds no width for the year.`);
+  });
+
+  test("renderRegion() hides the pins until the picture loads", () => {
+    const code = blankComments(read("frontend/assets/js/maps/maps-render.js"));
+    assert.match(code, /pinsLayer\.style\.visibility\s*=\s*mapImageEl\.complete/, `${GUIDE} row 19: maps-render.js shows pins before the picture has a height.`);
+    assert.match(code, /addEventListener\("load",\s*showPins\)/, `${GUIDE} row 19: nothing shows the pins again.`);
+  });
+});

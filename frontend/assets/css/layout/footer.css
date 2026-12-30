@@ -46,6 +46,13 @@ body > footer {
   height: var(--icon-xl);
 }
 
+/* A page script writes the year after first paint. Its width is held, or the
+   copyright line can wrap late and make the footer taller. */
+.footer__left [id="footer-year"] {
+  display: inline-block;
+  min-width: 4ch;
+}
+
 /* -------------------------------------------------------------------------
    Footer Actions (right)
    ------------------------------------------------------------------------- */

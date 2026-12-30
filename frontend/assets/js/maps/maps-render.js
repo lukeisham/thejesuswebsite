@@ -111,6 +111,14 @@ export function initRegion() {
   pinsLayer = document.getElementById("map-pins");
   loadingEl = document.getElementById("loading-state");
   emptyEl = document.getElementById("empty-state");
+
+  // Pairs with renderRegion(), which hides the pins while the picture loads.
+  // A failed picture shows them too, so the places are still listed.
+  const showPins = () => {
+    if (pinsLayer) pinsLayer.style.visibility = "";
+  };
+  mapImageEl?.addEventListener("load", showPins);
+  mapImageEl?.addEventListener("error", showPins);
 }
 
 /**
@@ -178,6 +186,11 @@ export function renderRegion(map) {
       : map.map_key === "jerusalem"
         ? "First-century plan of Jerusalem showing the Temple Mount, walls, valleys, and districts"
         : `Map of ${map.map_name}`;
+
+    // Until the picture loads it has no height, so visible pins would sit in a
+    // flat strip and then jump: a layout shift that breaks the CLS budget
+    // (api/scripts/performance-budget.json).
+    pinsLayer.style.visibility = mapImageEl.complete ? "" : "hidden";
 
     document.getElementById("map-page-title").textContent =
       map.map_name || "Map";
