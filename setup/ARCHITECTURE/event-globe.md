@@ -22,9 +22,10 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-event-globe.test.js` covers rows 1 and 2 by text scan.
+Guide test: `api/tests/guide-event-globe.test.js` covers rows 1 and 2 by text scan, and row 3 on the committed rings.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | `record-detail.js` reaches the globe only through `import()`, never a static import | Document records | Every record page downloads the coastline, and `api/scripts/preload-modules.js` preloads it |
 | 2 | The holder has the class `globe`, and the page template that can show it links `components/globe.css` | Document records | The globe has no size or colours |
+| 3 | No ring of `land.js` crosses itself. `api/scripts/build-globe-land.js` cuts the twists that simplifying leaves | `globe-projection.js`, which closes a ring cut by the horizon along the rim | At some view angles the whole disc fills with land |

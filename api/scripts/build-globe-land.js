@@ -77,6 +77,19 @@ function arcsCross(a, b, c, d) {
   return dot(n, c) * dot(m, a) < 0;
 }
 
+// The first two edges that cross, as [i, j] with i < j, or null. Edge i runs
+// from point i to the next.
+function firstCrossing(ring) {
+  const v = ring.map(unitVector);
+  const next = (i) => v[(i + 1) % v.length];
+  for (let i = 0; i < v.length; i++) {
+    for (let j = i + 2; j < v.length; j++) {
+      if ((i > 0 || j < v.length - 1) && arcsCross(v[i], next(i), v[j], next(j))) return [i, j];
+    }
+  }
+  return null;
+}
+
 /**
  * globe-projection.js closes a ring along the rim on the understanding that it
  * never crosses itself. One that does can fill the whole disc.
@@ -84,11 +97,19 @@ function arcsCross(a, b, c, d) {
  * @param {number[][]} ring - [lng, lat] pairs.
  * @returns {boolean}
  */
-function crossesItself(ring) {
-  const v = ring.map(unitVector);
-  const next = (i) => v[(i + 1) % v.length];
-  return v.some((a, i) =>
-    v.some((c, j) => j > i + 1 && (i > 0 || j < v.length - 1) && arcsCross(a, next(i), c, next(j))));
+const crossesItself = (ring) => firstCrossing(ring) !== null;
+
+// Simplifying leaves a few small twists. Each is cut off by dropping the points
+// of its shorter loop, which keeps the rest of the coast as coarse as it was.
+function untwist(ring) {
+  let points = ring;
+  for (let found = firstCrossing(points); found; found = firstCrossing(points)) {
+    const [i, j] = found;
+    points = j - i <= points.length / 2
+      ? [...points.slice(0, i + 1), ...points.slice(j + 1)]
+      : points.slice(i + 1, j + 1);
+  }
+  return points;
 }
 
 const round = (ring, places) => ring
@@ -96,18 +117,14 @@ const round = (ring, places) => ring
   .filter(([x, y], i, all) => x !== all.at(i - 1)[0] || y !== all.at(i - 1)[1]);
 
 // Simplified, rounded and wound counterclockwise, the direction that
-// globe-projection.js closes a ring cut by the horizon. A ring that crosses
-// itself is simplified again less coarsely. Null for a speck.
+// globe-projection.js closes a ring cut by the horizon. Null for a speck.
 function prepareRing(ring) {
   const pacific = isPacific(ring[0]);
   if (Math.abs(signedArea(ring)) < (pacific ? MIN_PACIFIC_AREA : MIN_AREA)) return null;
   const tolerance = pacific ? TOLERANCE / 4 : TOLERANCE;
-  for (const [share, places] of [[1, 1], [0.5, 1], [0.25, 1], [0.1, 2], [0.02, 2], [0, 3]]) {
-    const points = round(simplifyRing(ring, tolerance * share), places);
-    if (points.length < 3) return null;
-    if (!crossesItself(points)) return signedArea(points) < 0 ? points.reverse() : points;
-  }
-  throw new Error(`a ring at ${ring[0]} crosses itself in the source`);
+  const points = untwist(round(simplifyRing(ring, tolerance), 1));
+  if (points.length < 3) return null;
+  return signedArea(points) < 0 ? points.reverse() : points;
 }
 
 /**
