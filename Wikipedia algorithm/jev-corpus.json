@@ -78702,6 +78702,1846 @@
         "data": 0.74,
         "interpretation": 0.26
       }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 0,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 1,
+      "label": "data",
+      "confidence": 0.06,
+      "probabilities": {
+        "data": 0.53,
+        "interpretation": 0.47
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 2,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 3,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 4,
+      "label": "data",
+      "confidence": 0.42,
+      "probabilities": {
+        "data": 0.71,
+        "interpretation": 0.29
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 5,
+      "label": "data",
+      "confidence": 0.66,
+      "probabilities": {
+        "data": 0.83,
+        "interpretation": 0.17
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 6,
+      "label": "interpretation",
+      "confidence": 0.2,
+      "probabilities": {
+        "data": 0.4,
+        "interpretation": 0.6
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 7,
+      "label": "data",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.95,
+        "interpretation": 0.05
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 8,
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 9,
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 10,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 11,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 12,
+      "label": "data",
+      "confidence": 0.08,
+      "probabilities": {
+        "data": 0.54,
+        "interpretation": 0.46
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 13,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 14,
+      "label": "data",
+      "confidence": 0.7,
+      "probabilities": {
+        "data": 0.85,
+        "interpretation": 0.15
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 15,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 16,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 17,
+      "label": "data",
+      "confidence": 0.52,
+      "probabilities": {
+        "data": 0.76,
+        "interpretation": 0.24
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 18,
+      "label": "interpretation",
+      "confidence": 0.08,
+      "probabilities": {
+        "data": 0.46,
+        "interpretation": 0.54
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 19,
+      "label": "data",
+      "confidence": 0.58,
+      "probabilities": {
+        "data": 0.79,
+        "interpretation": 0.21
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 20,
+      "label": "data",
+      "confidence": 0.86,
+      "probabilities": {
+        "data": 0.93,
+        "interpretation": 0.07
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 21,
+      "label": "data",
+      "confidence": 0.74,
+      "probabilities": {
+        "data": 0.87,
+        "interpretation": 0.13
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 22,
+      "label": "data",
+      "confidence": 0.52,
+      "probabilities": {
+        "data": 0.76,
+        "interpretation": 0.24
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 23,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 24,
+      "label": "data",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.95,
+        "interpretation": 0.05
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 25,
+      "label": "data",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.95,
+        "interpretation": 0.05
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 26,
+      "label": "data",
+      "confidence": 0.88,
+      "probabilities": {
+        "data": 0.94,
+        "interpretation": 0.06
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 27,
+      "label": "data",
+      "confidence": 0.84,
+      "probabilities": {
+        "data": 0.92,
+        "interpretation": 0.08
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 28,
+      "label": "data",
+      "confidence": 0.88,
+      "probabilities": {
+        "data": 0.94,
+        "interpretation": 0.06
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 29,
+      "label": "data",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.96,
+        "interpretation": 0.04
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 30,
+      "label": "data",
+      "confidence": 0.88,
+      "probabilities": {
+        "data": 0.94,
+        "interpretation": 0.06
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 31,
+      "label": "data",
+      "confidence": 0.84,
+      "probabilities": {
+        "data": 0.92,
+        "interpretation": 0.08
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 32,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 33,
+      "label": "data",
+      "confidence": 0.86,
+      "probabilities": {
+        "data": 0.93,
+        "interpretation": 0.07
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 34,
+      "label": "data",
+      "confidence": 0.68,
+      "probabilities": {
+        "data": 0.84,
+        "interpretation": 0.16
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 35,
+      "label": "data",
+      "confidence": 0.64,
+      "probabilities": {
+        "data": 0.82,
+        "interpretation": 0.18
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 36,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 37,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 38,
+      "label": "data",
+      "confidence": 0.54,
+      "probabilities": {
+        "data": 0.77,
+        "interpretation": 0.23
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 39,
+      "label": "data",
+      "confidence": 0.86,
+      "probabilities": {
+        "data": 0.93,
+        "interpretation": 0.07
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 40,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 41,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 42,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 43,
+      "label": "interpretation",
+      "confidence": 0.06,
+      "probabilities": {
+        "data": 0.47,
+        "interpretation": 0.53
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 44,
+      "label": "data",
+      "confidence": 0.84,
+      "probabilities": {
+        "data": 0.92,
+        "interpretation": 0.08
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 45,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 46,
+      "label": "data",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.95,
+        "interpretation": 0.05
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 47,
+      "label": "data",
+      "confidence": 0.74,
+      "probabilities": {
+        "data": 0.87,
+        "interpretation": 0.13
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 48,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Caesarea Philippi",
+      "paragraph_index": 49,
+      "label": "data",
+      "confidence": 0.78,
+      "probabilities": {
+        "data": 0.89,
+        "interpretation": 0.11
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 0,
+      "label": "interpretation",
+      "confidence": 0.78,
+      "probabilities": {
+        "data": 0.11,
+        "interpretation": 0.89
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 1,
+      "label": "interpretation",
+      "confidence": 0.86,
+      "probabilities": {
+        "data": 0.07,
+        "interpretation": 0.93
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 2,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 3,
+      "label": "data",
+      "confidence": 0.44,
+      "probabilities": {
+        "data": 0.72,
+        "interpretation": 0.28
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 4,
+      "label": "interpretation",
+      "confidence": 0.7,
+      "probabilities": {
+        "data": 0.15,
+        "interpretation": 0.85
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 5,
+      "label": "interpretation",
+      "confidence": 0.14,
+      "probabilities": {
+        "data": 0.43,
+        "interpretation": 0.57
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 6,
+      "label": "interpretation",
+      "confidence": 0.32,
+      "probabilities": {
+        "data": 0.34,
+        "interpretation": 0.66
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 7,
+      "label": "interpretation",
+      "confidence": 0.54,
+      "probabilities": {
+        "data": 0.23,
+        "interpretation": 0.77
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 8,
+      "label": "interpretation",
+      "confidence": 0.74,
+      "probabilities": {
+        "data": 0.13,
+        "interpretation": 0.87
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 9,
+      "label": "data",
+      "confidence": 0.48,
+      "probabilities": {
+        "data": 0.74,
+        "interpretation": 0.26
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 10,
+      "label": "interpretation",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.09,
+        "interpretation": 0.91
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 11,
+      "label": "interpretation",
+      "confidence": 0.76,
+      "probabilities": {
+        "data": 0.12,
+        "interpretation": 0.88
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 12,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 13,
+      "label": "interpretation",
+      "confidence": 0.74,
+      "probabilities": {
+        "data": 0.13,
+        "interpretation": 0.87
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 14,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 15,
+      "label": "interpretation",
+      "confidence": 0.64,
+      "probabilities": {
+        "data": 0.18,
+        "interpretation": 0.82
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 16,
+      "label": "interpretation",
+      "confidence": 0.8,
+      "probabilities": {
+        "data": 0.1,
+        "interpretation": 0.9
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 17,
+      "label": "interpretation",
+      "confidence": 0.42,
+      "probabilities": {
+        "data": 0.29,
+        "interpretation": 0.71
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 18,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 19,
+      "label": "data",
+      "confidence": 0.68,
+      "probabilities": {
+        "data": 0.84,
+        "interpretation": 0.16
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 20,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 21,
+      "label": "interpretation",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.09,
+        "interpretation": 0.91
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 22,
+      "label": "data",
+      "confidence": 0.8,
+      "probabilities": {
+        "data": 0.9,
+        "interpretation": 0.1
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 23,
+      "label": "data",
+      "confidence": 0.04,
+      "probabilities": {
+        "data": 0.52,
+        "interpretation": 0.48
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 24,
+      "label": "interpretation",
+      "confidence": 0.8,
+      "probabilities": {
+        "data": 0.1,
+        "interpretation": 0.9
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 25,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 26,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 27,
+      "label": "data",
+      "confidence": 0.46,
+      "probabilities": {
+        "data": 0.73,
+        "interpretation": 0.27
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 28,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 29,
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 30,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 31,
+      "label": "data",
+      "confidence": 0.36,
+      "probabilities": {
+        "data": 0.68,
+        "interpretation": 0.32
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 32,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 33,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 34,
+      "label": "interpretation",
+      "confidence": 0.54,
+      "probabilities": {
+        "data": 0.23,
+        "interpretation": 0.77
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 35,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 36,
+      "label": "interpretation",
+      "confidence": 0.3,
+      "probabilities": {
+        "data": 0.35,
+        "interpretation": 0.65
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 37,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 38,
+      "label": "data",
+      "confidence": 0.64,
+      "probabilities": {
+        "data": 0.82,
+        "interpretation": 0.18
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 39,
+      "label": "interpretation",
+      "confidence": 0.22,
+      "probabilities": {
+        "data": 0.39,
+        "interpretation": 0.61
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 40,
+      "label": "interpretation",
+      "confidence": 0.8,
+      "probabilities": {
+        "data": 0.1,
+        "interpretation": 0.9
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 41,
+      "label": "interpretation",
+      "confidence": 0.68,
+      "probabilities": {
+        "data": 0.16,
+        "interpretation": 0.84
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 42,
+      "label": "data",
+      "confidence": 0.56,
+      "probabilities": {
+        "data": 0.78,
+        "interpretation": 0.22
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 43,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 44,
+      "label": "interpretation",
+      "confidence": 0.72,
+      "probabilities": {
+        "data": 0.14,
+        "interpretation": 0.86
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 45,
+      "label": "interpretation",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.09,
+        "interpretation": 0.91
+      }
+    },
+    {
+      "article_title": "The Garden Tomb",
+      "paragraph_index": 46,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 0,
+      "label": "interpretation",
+      "confidence": 0.84,
+      "probabilities": {
+        "data": 0.08,
+        "interpretation": 0.92
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 1,
+      "label": "interpretation",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.05,
+        "interpretation": 0.95
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 2,
+      "label": "interpretation",
+      "confidence": 0.8,
+      "probabilities": {
+        "data": 0.1,
+        "interpretation": 0.9
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 3,
+      "label": "data",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.95,
+        "interpretation": 0.05
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 4,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 5,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 6,
+      "label": "interpretation",
+      "confidence": 0.74,
+      "probabilities": {
+        "data": 0.13,
+        "interpretation": 0.87
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 7,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 8,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 9,
+      "label": "interpretation",
+      "confidence": 0.7,
+      "probabilities": {
+        "data": 0.15,
+        "interpretation": 0.85
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 10,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 11,
+      "label": "interpretation",
+      "confidence": 0.58,
+      "probabilities": {
+        "data": 0.21,
+        "interpretation": 0.79
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 12,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 13,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 14,
+      "label": "interpretation",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.05,
+        "interpretation": 0.95
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 15,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 16,
+      "label": "data",
+      "confidence": 0.12,
+      "probabilities": {
+        "data": 0.56,
+        "interpretation": 0.44
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 17,
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 18,
+      "label": "data",
+      "confidence": 0.02,
+      "probabilities": {
+        "data": 0.51,
+        "interpretation": 0.49
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 19,
+      "label": "interpretation",
+      "confidence": 0.58,
+      "probabilities": {
+        "data": 0.21,
+        "interpretation": 0.79
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 20,
+      "label": "interpretation",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.05,
+        "interpretation": 0.95
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 21,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 22,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 23,
+      "label": "data",
+      "confidence": 0.88,
+      "probabilities": {
+        "data": 0.94,
+        "interpretation": 0.06
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 24,
+      "label": "interpretation",
+      "confidence": 0.86,
+      "probabilities": {
+        "data": 0.07,
+        "interpretation": 0.93
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 25,
+      "label": "interpretation",
+      "confidence": 0.88,
+      "probabilities": {
+        "data": 0.06,
+        "interpretation": 0.94
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 26,
+      "label": "data",
+      "confidence": 0.2,
+      "probabilities": {
+        "data": 0.6,
+        "interpretation": 0.4
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 27,
+      "label": "interpretation",
+      "confidence": 0.78,
+      "probabilities": {
+        "data": 0.11,
+        "interpretation": 0.89
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 28,
+      "label": "data",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.96,
+        "interpretation": 0.04
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 29,
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 30,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 31,
+      "label": "data",
+      "confidence": 0.04,
+      "probabilities": {
+        "data": 0.52,
+        "interpretation": 0.48
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 32,
+      "label": "interpretation",
+      "confidence": 0.34,
+      "probabilities": {
+        "data": 0.33,
+        "interpretation": 0.67
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 33,
+      "label": "interpretation",
+      "confidence": 0.78,
+      "probabilities": {
+        "data": 0.11,
+        "interpretation": 0.89
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 34,
+      "label": "interpretation",
+      "confidence": 0.54,
+      "probabilities": {
+        "data": 0.23,
+        "interpretation": 0.77
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 35,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 36,
+      "label": "interpretation",
+      "confidence": 0.42,
+      "probabilities": {
+        "data": 0.29,
+        "interpretation": 0.71
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 37,
+      "label": "data",
+      "confidence": 0.28,
+      "probabilities": {
+        "data": 0.64,
+        "interpretation": 0.36
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 38,
+      "label": "data",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.91,
+        "interpretation": 0.09
+      }
+    },
+    {
+      "article_title": "Jude Thaddeus the Apostle",
+      "paragraph_index": 39,
+      "label": "interpretation",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.09,
+        "interpretation": 0.91
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 0,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 1,
+      "label": "interpretation",
+      "confidence": 0.3,
+      "probabilities": {
+        "data": 0.35,
+        "interpretation": 0.65
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 2,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 3,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 4,
+      "label": "data",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.91,
+        "interpretation": 0.09
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 5,
+      "label": "interpretation",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.04,
+        "interpretation": 0.96
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 6,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 7,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 8,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 9,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 10,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 11,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 12,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 13,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 14,
+      "label": "interpretation",
+      "confidence": 0.54,
+      "probabilities": {
+        "data": 0.23,
+        "interpretation": 0.77
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 15,
+      "label": "interpretation",
+      "confidence": 0.7,
+      "probabilities": {
+        "data": 0.15,
+        "interpretation": 0.85
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 16,
+      "label": "interpretation",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.09,
+        "interpretation": 0.91
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 17,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 18,
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 19,
+      "label": "interpretation",
+      "confidence": 0.8,
+      "probabilities": {
+        "data": 0.1,
+        "interpretation": 0.9
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 20,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 21,
+      "label": "interpretation",
+      "confidence": 0.48,
+      "probabilities": {
+        "data": 0.26,
+        "interpretation": 0.74
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 22,
+      "label": "data",
+      "confidence": 0.26,
+      "probabilities": {
+        "data": 0.63,
+        "interpretation": 0.37
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 23,
+      "label": "data",
+      "confidence": 0.82,
+      "probabilities": {
+        "data": 0.91,
+        "interpretation": 0.09
+      }
+    },
+    {
+      "article_title": "Marriage at Cana",
+      "paragraph_index": 24,
+      "label": "interpretation",
+      "confidence": 0.84,
+      "probabilities": {
+        "data": 0.08,
+        "interpretation": 0.92
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 0,
+      "label": "interpretation",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.04,
+        "interpretation": 0.96
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 1,
+      "label": "interpretation",
+      "confidence": 0.46,
+      "probabilities": {
+        "data": 0.27,
+        "interpretation": 0.73
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 2,
+      "label": "interpretation",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.03,
+        "interpretation": 0.97
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 3,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 4,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 5,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 6,
+      "label": "interpretation",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.02,
+        "interpretation": 0.98
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 7,
+      "label": "interpretation",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 0.0,
+        "interpretation": 1.0
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 8,
+      "label": "data",
+      "confidence": 0.7,
+      "probabilities": {
+        "data": 0.85,
+        "interpretation": 0.15
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 9,
+      "label": "interpretation",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.04,
+        "interpretation": 0.96
+      }
+    },
+    {
+      "article_title": "Water of Life Discourse",
+      "paragraph_index": 10,
+      "label": "interpretation",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.01,
+        "interpretation": 0.99
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 0,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 1,
+      "label": "data",
+      "confidence": 0.92,
+      "probabilities": {
+        "data": 0.96,
+        "interpretation": 0.04
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 2,
+      "label": "interpretation",
+      "confidence": 0.9,
+      "probabilities": {
+        "data": 0.05,
+        "interpretation": 0.95
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 3,
+      "label": "data",
+      "confidence": 0.32,
+      "probabilities": {
+        "data": 0.66,
+        "interpretation": 0.34
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 4,
+      "label": "data",
+      "confidence": 0.96,
+      "probabilities": {
+        "data": 0.98,
+        "interpretation": 0.02
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 5,
+      "label": "data",
+      "confidence": 0.98,
+      "probabilities": {
+        "data": 0.99,
+        "interpretation": 0.01
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 6,
+      "label": "data",
+      "confidence": 0.94,
+      "probabilities": {
+        "data": 0.97,
+        "interpretation": 0.03
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 7,
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 8,
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 9,
+      "label": "data",
+      "confidence": 1.0,
+      "probabilities": {
+        "data": 1.0,
+        "interpretation": 0.0
+      }
+    },
+    {
+      "article_title": "Nain, Israel",
+      "paragraph_index": 10,
+      "label": "data",
+      "confidence": 0.42,
+      "probabilities": {
+        "data": 0.71,
+        "interpretation": 0.29
+      }
     }
   ]
 }
