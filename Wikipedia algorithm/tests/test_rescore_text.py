@@ -146,6 +146,21 @@ class TestChangedLabel(RescoreTextTestCase):
             self.assertEqual(row1[column], row2[column], column)
 
 
+class TestNewTier(RescoreTextTestCase):
+    def test_tier_in_the_label_file_replaces_the_stored_tier(self) -> None:
+        stored = _stored_row("Article A", URL_A, dataInterpPending=True)
+        row = rank_engine.rescore_text_row(
+            stored, PARAS_A,
+            {"Article A": {"paragraphs": ["data", "interpretation"], "tier_state": "clear_split"}}, None)
+        self.assertEqual(row["data_interp_tier"], "clear_split")
+        self.assertEqual(row["data_interp_split_contribution"], 10)
+        self.assertFalse(row["data_interp_pending"])
+        without_tier = rank_engine.rescore_text_row(
+            stored, PARAS_A, {"Article A": {"paragraphs": ["data", "interpretation"]}}, None)
+        self.assertEqual(without_tier["data_interp_tier"], "unclassifiable")
+        self.assertEqual(row["net_score"], without_tier["net_score"] + 10)
+
+
 class TestDryRun(RescoreTextTestCase):
     def test_dry_run_reports_changes_and_writes_nothing(self) -> None:
         _standard_fixture(self)

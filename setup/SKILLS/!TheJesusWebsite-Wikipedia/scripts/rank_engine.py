@@ -19,7 +19,7 @@ Modes:
                            come back.
   rescore-text [--dry-run] Recompute only the paragraph-derived columns (keyword hits, placement
                            multipliers, label-guard) from the stored paragraph text and section
-                           labels. No harvest, no network; DOM/network columns are kept. Articles
+                           labels, including the row-3 tier. No harvest, no network; DOM/network columns are kept. Articles
                            with no stored text keep their row. --dry-run prints the changes and
                            writes nothing.
   rescore                  Full re-harvest of every CURRENTLY-PRESENT article under the current
@@ -40,7 +40,7 @@ from urllib.parse import unquote
 _SCRIPT_DIR = Path(__file__).resolve().parent
 ALGORITHM_DIR = _SCRIPT_DIR.parents[3] / "Wikipedia algorithm"
 
-# Headless Chrome browser skill path (Dropbox — external tool, not a deliverable).
+# The browser tool lives outside the repo, so a harvest works only on a machine that has it.
 BROWSER = "/Users/lukeishammacbookair/Library/CloudStorage/Dropbox/_Lukeatron/.claude/skills/!HeadlessChromeBrowser/scripts/browser.py"
 EXTRACT_JS = _SCRIPT_DIR / "extract.js"
 
@@ -161,8 +161,8 @@ def merge_upstream_signals(
             # classifier/scorer.py's _tier_state_name() and is unambiguous
             # (clear_split/muddled/one_sided/unclassifiable) — use it directly
             # rather than reconstructing state from the bare tier integer, which
-            # silently breaks (see setup/issues.md) whenever the tier weight
-            # scheme in classifier/config.py changes.
+            # silently breaks whenever the tier weight scheme in classifier/config.py
+            # changes.
             sig["dataInterpTier"] = bucket_entry.get("tier_state", "unclassifiable")
 
     if family_scores is not None:
@@ -268,8 +268,8 @@ def _any_hit_in_labels(
 
 # The set of keys row_from_signals() actually produces (DETAIL_FIELDS minus "ranking" and
 # "no_bible_verse" — derived later, not stored on the row itself; plus "url" which isn't a
-# DETAIL_FIELD but is stored). Used to detect a schema-stale resume/progress entry from before a
-# weight-table change added new fields, so it never gets silently treated as "done".
+# DETAIL_FIELD but is stored). A resume entry whose keys differ was written under another weight
+# table, so rescore must not treat it as done.
 ROW_KEYS = (set(DETAIL_FIELDS) - {"ranking", "no_bible_verse"}) | {"url"}
 
 
@@ -284,14 +284,12 @@ def load_main() -> list[dict]:
             title, url, rank = line.rsplit(",", 2)
             # Reverse to_output_title()'s comma -> " -" encoding (write_files/write_bulk_paste_file)
             # so main_rows carries the real title, matching every other in-memory title (detail
-            # CSV, export, harvest) — an unreversed title here silently forked into two spellings
-            # of the same article wherever a title contains a comma (e.g. "Mary, mother of Jesus").
+            # CSV, export, harvest) — an unreversed title gives two spellings of one article
+            # wherever a title contains a comma (e.g. "Mary, mother of Jesus").
             # The URL is intentionally left %2C-encoded (NOT decoded to a literal comma): it must
             # match to_output_url()'s encoding exactly, because api/scripts/import-wikipedia-
-            # scoring.js matches existing DB rows by url string, and every previously-imported
-            # comma-titled article has its url stored in the encoded form. Decoding here would
-            # silently break that match for every such row (update -> spurious insert -> UNIQUE
-            # constraint on slug, since the un-updated existing row already holds that slug).
+            # scoring.js matches DB rows by url string and holds comma-titled urls in the
+            # encoded form. A decoded url matches no row, so the import makes a new record.
             title = title.replace(" -", ",") if " -" in title else title
             rows.append({"title": title, "url": url, "ranking": int(rank)})
     return rows
@@ -399,11 +397,11 @@ def net_score_from_signals(sig: dict) -> float:
     s += min(sig.get("manuscriptCount", 0) * 2, manuscript_cap)
 
     # Row 7: Archaeological site/artefact — +2 flat; +8 for location-category articles with a hit.
-    # Absorbs the old location_bonus key; no parable exception (row 7 scores +2 for parables too).
+    # No parable exception: row 7 scores +2 for parables too.
     if sig.get("archSiteHit"):
         s += 8 if sig.get("isLocation") else 2
 
-    # Row 12: Journal/book citations — merged single signal, +1 per citation capped +2 per type
+    # Row 12: Journal/book citations — one signal, +1 per citation capped +2 per type
     s += min(sig.get("journalCount", 0), 2) + min(sig.get("bookCount", 0), 2)
 
     # Row 11: Primary-source quotes — +1 per, capped +4
@@ -431,7 +429,7 @@ def net_score_from_signals(sig: dict) -> float:
     # Row 10: Literary analysis — vector (§3.1.9), no dormant fallback (genuinely new signal)
     s += vec(sig, "literary_analysis", 0)
 
-    # Row 13: Maps and diagrams — +1 per, capped +2 (unchanged plain lookup, §3.8)
+    # Row 13: Maps and diagrams — +1 per, capped +2 (plain lookup, §3.8)
     s += min(sig.get("mapsAndDiagramsCount", 0), 2)
 
     # Row 14: Wikipedia Good/Featured Article — +1 flat
@@ -449,14 +447,12 @@ def net_score_from_signals(sig: dict) -> float:
 
     # Row 16: Gnostic over-emphasis — vector (§2.8), -2/-4 tiered. Dormant fallback
     # reads the boolean gnostic_quoted hit conservatively as the -2 "contextualised"
-    # tier. Paragraph placement was considered but deferred: (a) the vector path is
-    # the intended long-term mechanism for this signal and (b) the fallback is already
-    # conservative (reads the boolean hit at -2, never the -4 privileged tier).
+    # tier, never the -4 privileged tier, because a boolean cannot show privilege.
     gnostic_fallback = -2 if sig.get("gnosticSourceHit") else 0
     s += vec(sig, "gnostic_over_emphasis", gnostic_fallback)
 
     # Row 17: Confessional balance — uses pre-computed _critical_outside_interp flag
-    # when paragraph placement is available; falls back to the old logic otherwise.
+    # when paragraph placement is available; falls back to the hit counts otherwise.
     if sig.get("_critical_outside_interp", False):
         confessional_fallback = -3
     elif sig.get("criticalScholarCount", 0) > 0 or any(
@@ -527,12 +523,12 @@ def net_score_from_signals(sig: dict) -> float:
 
     # Row 23: Secular-materialist presuppositions — −2 per term, capped −8. Miracle- and
     # Passion-scoped like row 22, but no placement multiplier. Vector (§3.1.7); the registry's
-    # fallback for this family is the supernatural_criticism keyword detector (no legacy
-    # secular-materialist detector exists on its own).
+    # fallback for this family is the supernatural_criticism keyword detector (it has no
+    # detector of its own).
     s += vec(sig, "secular_materialist", supernatural_fallback)
 
-    # Row 24: Referencing quality — tiered on ref_count, absorbing the former no_references,
-    # poor_referencing, and niche_bonus signals; plus an independent −1 for poor referencing.
+    # Row 24: Referencing quality — tiered on ref_count, plus an independent −1 for poor
+    # referencing.
     s += _ref_quality_weight(sig["refCount"])
     if sig.get("hasCitationNeeded"):
         s += -1
@@ -622,8 +618,7 @@ def row_from_signals(title: str, url: str, sig: dict) -> dict:
         "arch_site": sig["archSiteHit"],
         "manuscript_hits": sig.get("manuscriptCount", 0),
         "primary_source_quotes": sig.get("primarySourceQuoteCount", 0),
-        # extract.js only ever emits hasCitationNeeded — poorReferencingHit was never a real
-        # field (pre-existing dead mapping fixed while consolidating row 24 here).
+        # extract.js names this field hasCitationNeeded; a rename there zeroes the −1.
         "poor_referencing": sig.get("hasCitationNeeded", False),
         "wiki_quality": sig.get("wikiQualityHit", False),
         "ancient_historian_hits": sig.get("ancientHistorianCount", 0),
@@ -676,9 +671,9 @@ def row_from_signals(title: str, url: str, sig: dict) -> dict:
     }
 
 
-# --- Paragraph extraction for placement-aware scoring (Plan 4 — paragraph-label reuse) -----
-# Reuses the same parse-API fetch pattern as calibrate.py's fetch_article_paragraphs()
-# (SR-2: no new HTTP client) but is self-contained here to avoid a cross-package import.
+# --- Paragraph extraction for placement-aware scoring ------------------------------------
+# Must split paragraphs as calibrate.py's fetch_article_paragraphs() does, or labels misalign.
+# A separate copy, to avoid a cross-package import.
 
 class _ParagraphExtractor(HTMLParser):
     """Extract and clean <p> tag text from Wikipedia rendered HTML."""
@@ -1013,7 +1008,7 @@ def write_bulk_paste_file(rows: list[dict]) -> None:
     """rows must already be sorted/ranked (index+1 == final ranking).
     A complete, always-current plain-text view of the same data — "title, url, rank" per line,
     comma-space delimited. Uses the same hyphen/percent-encoding convention as the main CSV, so
-    every one of the 195(+) rows is included here; nothing needs splitting out into a separate file.
+    every row is included here; nothing needs splitting out into a separate file.
     This is the final end point of the pipeline and must be regenerated every time the data changes.
     """
     with open(BULK_PASTE_TXT, "w", encoding="utf-8", newline="\n") as f:
@@ -1235,9 +1230,7 @@ def write_export(rows: list[dict]) -> bool:
         "meta": {
             "generated": datetime.datetime.now().isoformat(timespec="seconds"),
             "article_count": len(articles),
-            # No known consumer references meta.ceiling anywhere in frontend/, api/routes/, or
-            # admin/ (confirmed by search at v2 migration time) — it always equals article_count,
-            # the actual size of the ranked list (currently 255, not a fixed 250 or 255).
+            # Nothing on the site reads meta.ceiling; it equals article_count.
             "ceiling": len(articles),
             "source": "Lukeatron !TheJesusWebsite-Wikipedia rank_engine.py",
             "note": "contributions are capped/conditional POINTS per signal (they sum to net_score); "
@@ -1281,9 +1274,7 @@ def detail_row_to_internal(d: dict, url_lookup: dict[str, str]) -> dict:
         "journal_hits": int(d["journal_hits"]), "book_hits": int(d["book_hits"]),
         "commentary_hits": int(d.get("commentary_hits", 0)),
         "arch_site": d.get("arch_site", d.get("iaa_or_arch", "False")) == "True",
-        # manuscript/jesus_seminar were flat booleans before per-instance counting was added;
-        # a pre-upgrade detail row (not yet rescored) has the old column, not the new one —
-        # fall back to reading it as a count of 1 rather than silently zeroing it out.
+        # A detail row may hold a flag column in place of a count; read it as a count of 1, not zero.
         "manuscript_hits": int(d["manuscript_hits"]) if "manuscript_hits" in d else (1 if d.get("manuscript") == "True" else 0),
         "primary_source_quotes": int(d.get("primary_source_quotes", 0)),
         "poor_referencing": d.get("poor_referencing", "False") == "True",
@@ -1295,7 +1286,7 @@ def detail_row_to_internal(d: dict, url_lookup: dict[str, str]) -> dict:
         "data_interp_split_contribution": int(d.get("data_interp_split_contribution", 0)),
         "data_interp_pending": d.get("data_interp_pending", "False") == "True",
         "jesus_seminar_hits": int(d["jesus_seminar_hits"]) if "jesus_seminar_hits" in d else (1 if d.get("jesus_seminar_cited") == "True" else 0),
-        # Placement multipliers (2026-07-17): pre-rescore rows lack the columns — default x1.
+        # A detail row may lack the placement multiplier columns; x1 is neutral.
         "jesus_seminar_mult": float(d.get("jesus_seminar_mult") or 1.0),
         "jesus_seminar_contribution": int(d.get("jesus_seminar_contribution", 0)),
         "mythicist_mult": float(d.get("mythicist_mult") or 1.0),
@@ -1317,8 +1308,7 @@ def detail_row_to_internal(d: dict, url_lookup: dict[str, str]) -> dict:
         "has_picture_wide": d.get("has_picture_wide", "False") == "True",
         "has_picture_narrow": d.get("has_picture_narrow", "False") == "True",
         "has_diagram_or_map": d.get("has_diagram_or_map", "False") == "True",
-        # Renamed from islamic_mormon_hit (2026-07-17, list expanded to other religions) — a
-        # pre-rescore detail row still has the old column name; read it as the same signal.
+        # A detail row may name this signal islamic_mormon_hit.
         "other_religion_hit": (d.get("other_religion_hit") or d.get("islamic_mormon_hit", "False")) == "True",
         "is_passion": d.get("is_passion", "False") == "True",
         "is_miracle": d.get("is_miracle", "False") == "True",
@@ -1493,13 +1483,14 @@ def cmd_rescore() -> None:
 
 # Columns that rescore-text may change. Each one is computed from the article's paragraph text,
 # its section labels or the vector-family file. Every other stored column is a DOM or network
-# signal or the classifier's row-3 tier, and is carried over unchanged.
+# signal and is carried over unchanged.
 TEXT_DERIVED_COLUMNS = frozenset({
     "jesus_seminar_hits", "jesus_seminar_mult", "jesus_seminar_contribution",
     "mythicist_hits", "mythicist_mult", "mythicist_contribution",
     "critical_scholar_hits", "critical_outside_interp", "evangelical_contrast",
     "ot_nt_criticism_contribution", "supernatural_criticism_contribution",
     "secular_materialist_contribution", "confessional_balance_contribution",
+    "data_interp_tier", "data_interp_split_contribution", "data_interp_pending",
 })
 
 # Vector signals with no paragraph-text input. Their stored contribution is passed through
@@ -1513,7 +1504,8 @@ COMPARED_COLUMNS = tuple(f for f in DETAIL_FIELDS if f not in ("ranking", "title
 
 def _sig_from_stored_row(row: dict) -> dict:
     """Rebuild the harvest-shaped signal dict from a stored internal row, for the DOM, network
-    and tier fields. Paragraph-derived counts start at zero so the paragraph detectors decide
+    and tier fields. The tier here is only the fallback for an article with no tier in the
+    label file. Paragraph-derived counts start at zero so the paragraph detectors decide
     them; extract.js page-text counts are dormant, so zero is the value a fresh harvest gives."""
     return {
         "verseCount": row["verse_count"], "refCount": row["ref_count"],
@@ -1560,13 +1552,19 @@ def _paragraph_hits_for_labels(title: str, paragraphs: list[str], labels: list[s
 def rescore_text_row(
     row: dict, paragraphs: list[str], bucket_labels: dict, family_scores: dict | None
 ) -> dict:
-    """Return `row` with its paragraph-derived columns recomputed from `paragraphs` and the
-    section labels in `bucket_labels`. The DOM, network and tier values are carried over.
+    """Return `row` with its paragraph-derived columns recomputed from `paragraphs` and its
+    row-3 tier read from `bucket_labels`. The DOM and network values
+    are carried over.
     The article must have a bucket_labels entry."""
     title = row["title"]
     sig = _sig_from_stored_row(row)
-    # The stored tier is kept, so the bucket lookup gets the stored value, not the current file.
-    merge_upstream_signals(title, sig, {title: {"tier_state": row["data_interp_tier"]}}, family_scores)
+    merge_upstream_signals(title, sig, bucket_labels, family_scores)
+    if "tier_state" in bucket_labels[title]:
+        sig["dataInterpPending"] = False
+    else:
+        # merge_upstream_signals() reads a missing tier as "unclassifiable", which would
+        # erase the stored one.
+        sig["dataInterpTier"] = row["data_interp_tier"]
     _keep_stored_vectors(sig, row)
     labels = bucket_labels[title].get("paragraphs", [])
     sig["paragraph_hits"] = _paragraph_hits_for_labels(title, paragraphs, labels)
