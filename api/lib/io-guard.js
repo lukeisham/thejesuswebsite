@@ -1,7 +1,11 @@
 // File-system wrappers that return `{ ok, ... }` outcomes instead of throwing.
-// Callers: routes/uploads.js and services/page-generator.js. A caller picks its
-// own E-* code or message instead of forwarding the code from here, which keeps
-// raw errno values and file paths out of client responses.
+// Callers: lib/image-intake.js, the page, page-card, site-page and slide-deck
+// writers in services/, and two scripts. A caller picks its own E-* code or
+// message instead of forwarding the code from here, which keeps raw errno
+// values and file paths out of client responses.
+//
+// A path can hold a slug, so it goes to console.error as a "%s" value and never
+// inside the format string, where a "%" in it would take the next argument.
 //
 // safeWriteFile writes to a sibling temp file and renames it over the target,
 // so a crash mid-write never leaves a half-written file at the target path.
@@ -25,7 +29,7 @@ function safeReadFile(filePath) {
     const data = fs.readFileSync(filePath, "utf8");
     return { ok: true, data };
   } catch (err) {
-    console.error(`Failed to read "${filePath}":`, err.message);
+    console.error('Failed to read "%s":', filePath, err.message);
     return { ok: false, code: mapFsError(err) };
   }
 }
@@ -61,10 +65,10 @@ function safeWriteFile(filePath, data) {
     try {
       if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
     } catch (cleanupErr) {
-      console.error(`Failed to remove temp file "${tmpPath}":`, cleanupErr.message);
+      console.error('Failed to remove temp file "%s":', tmpPath, cleanupErr.message);
     }
 
-    console.error(`Failed to write "${filePath}":`, err.message);
+    console.error('Failed to write "%s":', filePath, err.message);
     return { ok: false, code: mapFsError(err) };
   }
 }
@@ -84,7 +88,7 @@ function safeMkdir(dirPath) {
     fs.mkdirSync(dirPath, { recursive: true });
     return { ok: true };
   } catch (err) {
-    console.error(`Failed to create directory "${dirPath}":`, err.message);
+    console.error('Failed to create directory "%s":', dirPath, err.message);
     return { ok: false, code: mapFsError(err) };
   }
 }

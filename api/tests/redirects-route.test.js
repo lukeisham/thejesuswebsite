@@ -1,5 +1,6 @@
 const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { format } = require("node:util");
 const express = require("express");
 const { createTestDb } = require("./helpers/db");
 
@@ -69,6 +70,16 @@ describe("/redirects", () => {
     db.prepare("UPDATE challenges SET slug = 'new' WHERE id = ?").run(id);
     assert.equal((await ask("/debate/popular-challenges/old")).headers.get("location"), "/debate/popular-challenges/new");
     assert.equal((await ask("/debate/academic-challenges/old")).status, 404);
+  });
+
+  test("a failure is logged whole when the address holds format characters", async (t) => {
+    const log = t.mock.method(console, "error", () => {});
+    t.mock.method(require("../models/redirect.model"), "findNewAddress", () => {
+      throw new Error("disk gone");
+    });
+    assert.equal((await ask("/evidence/caf%c3%a9")).status, 500);
+    const line = format(...log.mock.calls[0].arguments);
+    assert.match(line, /^GET \/redirects\/evidence\/caf%c3%a9 failed: Error: disk gone/);
   });
 
   test("an unknown or malformed address answers 404", async () => {

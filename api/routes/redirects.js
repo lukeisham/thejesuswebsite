@@ -18,7 +18,9 @@ router.get(/.*/, (req, res) => {
   } catch (error) {
     // A malformed escape such as "%zz" is an address that cannot exist.
     if (error instanceof URIError) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "page" });
-    console.error(`GET /redirects${req.path} failed:`, error);
+    // The path is the caller's text, so it is never part of the format string:
+    // an escape such as "%c3" there would swallow the error.
+    console.error("GET /redirects%s failed:", req.path, error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);
   }
 });
