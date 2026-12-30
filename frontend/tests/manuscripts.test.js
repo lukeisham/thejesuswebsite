@@ -5,7 +5,6 @@ import {
   findManuscriptPage,
   formatManuscriptMeta,
   parseManuscriptAnchor,
-  shouldOpenPrimaryWebpage,
   manuscriptFilterParams,
   validManuscriptLinks,
 } from "../assets/js/manuscripts.js";
@@ -77,11 +76,6 @@ describe("manuscript row building", () => {
     assert.equal(html.match(/target="_blank"/g).length, 2);
     assert.equal(html.match(/rel="noopener noreferrer"/g).length, 2);
     assert.ok(html.includes("British Library</a"), html);
-    assert.ok(
-      html.includes('data-primary-url="https://codexsinaiticus.org/"'),
-      html,
-    );
-    assert.ok(html.includes("manuscript-item--clickable"), html);
   });
 
   test("technical name stands alone when there is no common name", () => {
@@ -122,7 +116,7 @@ describe("manuscript row building", () => {
     );
   });
 
-  test("only http and https webpages render, and the first valid one is primary", () => {
+  test("only http and https webpages render", () => {
     const html = buildManuscriptItemHtml(
       {
         ...entry,
@@ -136,17 +130,19 @@ describe("manuscript row building", () => {
     );
     assert.ok(!html.includes("javascript:"), html);
     assert.ok(!html.includes("Relative"), html);
-    assert.ok(
-      html.includes('data-primary-url="https://example.org/good"'),
-      html,
-    );
+    assert.ok(html.includes('href="https://example.org/good"'), html);
   });
 
-  test("an entry with no webpage is not clickable", () => {
+  test("an entry with no webpage has no link", () => {
     const html = buildManuscriptItemHtml({ ...entry, links: [] }, 1);
+    assert.ok(!html.includes("<a "), html);
+  });
+
+  test("the GA number links to its register, and the entry itself is not clickable", () => {
+    const html = buildManuscriptItemHtml({ ...entry, ga_number: "01" }, 1);
+    assert.match(html, /<a href="https:\/\/ntvmr\.uni-muenster\.de\/manuscript-workspace\?docID=20001"[^>]*>GA 01<\/a>/);
     assert.ok(!html.includes("data-primary-url"), html);
     assert.ok(!html.includes("manuscript-item--clickable"), html);
-    assert.ok(!html.includes("<a "), html);
   });
 
   test("stored text is escaped", () => {
@@ -179,44 +175,6 @@ describe("library ID links", () => {
 
   test("a value in another shape gives no link", () => {
     assert.deepEqual(validManuscriptLinks({ csntm_id: "javascript:alert(1)", dss_id: "4Q521" }), []);
-  });
-});
-
-describe("whole-entry click", () => {
-  const primaryUrl = "https://example.org/";
-
-  test("a plain click on the entry opens the primary webpage", () => {
-    assert.equal(
-      shouldOpenPrimaryWebpage({ primaryUrl, clickedLink: false }),
-      true,
-    );
-  });
-
-  test("clicking a labelled link, selecting text, or no webpage does not", () => {
-    assert.equal(
-      shouldOpenPrimaryWebpage({ primaryUrl, clickedLink: true }),
-      false,
-    );
-    assert.equal(
-      shouldOpenPrimaryWebpage({
-        primaryUrl,
-        clickedLink: false,
-        selectionText: "Sinaiticus",
-      }),
-      false,
-    );
-    assert.equal(
-      shouldOpenPrimaryWebpage({ primaryUrl: "", clickedLink: false }),
-      false,
-    );
-    assert.equal(
-      shouldOpenPrimaryWebpage({
-        primaryUrl,
-        clickedLink: false,
-        button: 1,
-      }),
-      false,
-    );
   });
 });
 

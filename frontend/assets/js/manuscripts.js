@@ -96,8 +96,8 @@ export function formatManuscriptMeta(item) {
 }
 
 /**
- * The webpage links that may render, typed webpages first so a click on the
- * entry keeps opening one, then the library ID links. A typed URL must be
+ * The webpage links that may render, typed webpages first, then the library ID
+ * links. A typed URL must be
  * `http:`/`https:`, through the same protocol check as every other stored URL.
  *
  * @param {object} item
@@ -118,19 +118,23 @@ export function validManuscriptLinks(item) {
 }
 
 /**
- * The first rendered webpage, which a click anywhere on the entry opens.
+ * The meta line as markup, with the Gregory-Aland number as its own link.
  *
  * @param {object} item
- * @returns {string} The URL, or "" when the entry has no webpage.
+ * @returns {string}
  */
-export function primaryManuscriptUrl(item) {
-  return validManuscriptLinks(item)[0]?.url || "";
+function manuscriptMetaHtml(item) {
+  const meta = escapeHTML(formatManuscriptMeta(item));
+  const gaNumber = text(item.ga_number);
+  const url = registryHref("manuscript_ga_number", gaNumber);
+  if (!url) return meta;
+  const label = `GA ${gaNumber}`;
+  return meta.replace(label, String(html`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`));
 }
 
 /**
- * One entry as an `<li>` string. The primary webpage stays a real
- * keyboard-focusable labelled link; the whole-entry click is a convenience
- * layered over it, never the only path.
+ * One entry as an `<li>` string. The entry itself is not clickable: each link
+ * in it has its own target.
  *
  * @param {object} item
  * @param {number} ordinal - Chronological position, continuing across batches.
@@ -138,10 +142,8 @@ export function primaryManuscriptUrl(item) {
  */
 export function buildManuscriptItemHtml(item, ordinal) {
   const links = validManuscriptLinks(item);
-  const primary = links[0]?.url || "";
 
-  // Plain text: escape first, then link verses (ESV guide row 10). The entry
-  // click handler below skips links, so a verse link opens only its passage.
+  // Plain text: escape first, then link verses (ESV guide row 10).
   const descriptionHTML = text(item.description)
     ? html`<p class="resource-description manuscript-description">
         ${raw(linkVerseReferences(escapeHTML(text(item.description))))}
@@ -165,17 +167,14 @@ export function buildManuscriptItemHtml(item, ordinal) {
 
   return String(html`<li
     id="${manuscriptEntryId(item)}"
-    class="resource-item manuscript-item${primary
-      ? " manuscript-item--clickable"
-      : ""}${TYPE_CLASSES.get(item.type) ?? ""}"
-    ${primary ? html`data-primary-url="${primary}"` : ""}
+    class="resource-item manuscript-item${TYPE_CLASSES.get(item.type) ?? ""}"
   >
     <span class="resource-ordinal">${ordinal}</span>
     <div class="resource-content">
       <div class="resource-title manuscript-name">
         <span class="manuscript-name__text">${manuscriptDisplayName(item)}</span>
       </div>
-      <p class="manuscript-meta">${formatManuscriptMeta(item)}</p>
+      <p class="manuscript-meta">${raw(manuscriptMetaHtml(item))}</p>
       ${descriptionHTML}${linksHTML}
     </div>
   </li>`);
@@ -191,32 +190,6 @@ export function buildManuscriptItemHtml(item, ordinal) {
 export function parseManuscriptAnchor(hash) {
   const match = /^#manuscript-(\d+)$/.exec(hash || "");
   return match ? Number(match[1]) : null;
-}
-
-/**
- * Whether a click on an entry opens its primary webpage. Selecting text and
- * clicking a labelled webpage link keep their own behaviour; an entry with
- * no webpage is not clickable.
- *
- * @param {object} click
- * @param {string} click.primaryUrl
- * @param {boolean} click.clickedLink - The click landed on a link in the entry.
- * @param {string} [click.selectionText] - The reader's current text selection.
- * @param {number} [click.button] - Mouse button; only the primary button acts.
- * @param {boolean} [click.defaultPrevented]
- * @returns {boolean}
- */
-export function shouldOpenPrimaryWebpage({
-  primaryUrl,
-  clickedLink,
-  selectionText = "",
-  button = 0,
-  defaultPrevented = false,
-}) {
-  if (!primaryUrl || clickedLink || defaultPrevented || button !== 0) {
-    return false;
-  }
-  return !selectionText.trim();
 }
 
 /**
@@ -365,20 +338,6 @@ if (typeof document !== "undefined") {
       seekAnchor(id);
       return true;
     }
-
-    $list.addEventListener("click", (event) => {
-      const entry = event.target.closest(".manuscript-item");
-      if (!entry || !$list.contains(entry)) return;
-      const primaryUrl = entry.dataset.primaryUrl || "";
-      const open = shouldOpenPrimaryWebpage({
-        primaryUrl,
-        clickedLink: Boolean(event.target.closest("a")),
-        selectionText: window.getSelection()?.toString() || "",
-        button: event.button,
-        defaultPrevented: event.defaultPrevented,
-      });
-      if (open) window.open(primaryUrl, "_blank", "noopener,noreferrer");
-    });
 
     if (hasFilter) {
       $filter.addEventListener("submit", (event) => {

@@ -295,7 +295,7 @@ Supplementary information inside long-form content.
 
 Used on every public list: Evidence, Essays, Responses, Historiography, Challenges, Blog, News, Resources, Sites, Places, Map Labels, Manuscripts and Wikipedia.
 
-- A page shows 25 rows. A centered "Next 25" link below them opens the next page. The last page has no link.
+- A page shows 25 rows. Centered links below them open the pages beside it: "Previous 25" above "Next 25". The first page has no "Previous 25", and the last has no "Next 25".
 - The page number is in the address as `?page=`. Back returns to the earlier page.
 - Ordinal numbers continue from page to page.
 - A single centered spinner shows while loading.

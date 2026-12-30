@@ -308,10 +308,10 @@ Each list item:
 | Part | Rule |
 |---|---|
 | Name | The first line, in `.resource-title`: the common name, or the technical name when there is no common name |
-| Technical name, date and location | The second line, in `.manuscript-meta`: the technical name when it differs from the common name, then `date_display` and the location, joined by ` · `. Location is where the manuscript is held now, written `(Thing, City, Country)` in that order where known, always in brackets, capitalised, in English; an unknown part is omitted, never guessed. A missing location is omitted with no dangling separator, and a missing date says `Date unknown`; both are plain text, never colour alone |
+| Technical name, date and location | The second line, in `.manuscript-meta`: the technical name when it differs from the common name, then `GA` and the Gregory-Aland number (a link to its register) when stored, then `date_display` and the location, joined by ` · `. Location is where the manuscript is held now, written `(Thing, City, Country)` in that order where known, always in brackets, capitalised, in English; an unknown part is omitted, never guessed. A missing location is omitted with no dangling separator, and a missing date says `Date unknown`; both are plain text, never colour alone |
 | Description | The third line, when present |
 | Webpage links | Labelled external links in a row, `target="_blank"` with `rel="noopener noreferrer"`, `http:`/`https:` only |
-| Whole entry | Clicking anywhere on the entry opens its primary (first) webpage in a new tab, except when selecting text or clicking a different labelled webpage link, which opens that link. An entry with no webpage is not clickable. The primary webpage is also a real keyboard-focusable link |
+| Entry clicks | The entry itself is not clickable, and has no hover fill. The GA number and each labelled webpage link open their own target in a new tab |
 | Anchor | Arriving at `#manuscript-<id>` opens the page that holds that entry, then scrolls it into view with a `:target` highlight and `scroll-margin-top` so the header does not hide it. An unknown, draft or deleted anchor stops after the last batch and shows a plain not-found notice above the list |
 
 ### §9.16 About Page

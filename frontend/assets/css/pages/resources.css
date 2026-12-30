@@ -190,18 +190,6 @@
   outline-offset: -2px;
 }
 
-.manuscript-item--clickable {
-  cursor: pointer;
-}
-
-.manuscript-item--clickable:hover {
-  background: var(--bg-hover-subtle);
-}
-
-.manuscript-item:target:hover {
-  background: var(--bg-surface-alt);
-}
-
 /* Name Colour by Type
    ------------------------------------------------------------------------- */
 

@@ -23,6 +23,7 @@ class FakeElement {
   _html = "";
   constructor(tag = "div") { this.tag = tag; }
   appendChild(child) { this.children.push(child); return child; }
+  before() {}
   setAttribute(name, value) { this.attrs[name] = value; }
   listeners = {};
   addEventListener(type, listener) { this.listeners[type] = listener; }
@@ -176,7 +177,7 @@ const SERVER_PAGED = [
 ];
 
 for (const [file, listId] of SERVER_PAGED) {
-  test(`${file} shows 25 rows and a link that opens the next 25`, async () => {
+  test(`${file} shows 25 rows, with links to the next 25 and back`, async () => {
     servePages(manyItems(30));
     await loadPage(file);
     await settle();
@@ -187,6 +188,12 @@ for (const [file, listId] of SERVER_PAGED) {
     assert.equal(elements.get(listId).children.length, 5);
     assert.equal(elements.get("next-page").hidden, true);
     assert.equal(new URLSearchParams(rowsUrls().at(-1).split("?")[1]).get("page"), "2");
+    const previous = createdElements.find((element) => element.className === "next-page previous-page");
+    assert.equal(previous.hidden, false);
+    previous.listeners.click({ button: 0, preventDefault() {} });
+    await settle();
+    assert.equal(elements.get(listId).children.length, 25);
+    assert.equal(previous.hidden, true);
   });
 }
 

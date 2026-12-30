@@ -278,7 +278,7 @@ describe("wikipedia.js page script", () => {
   }));
 
   function fakeElement() {
-    return { hidden: false, textContent: "", addEventListener() {}, setAttribute() {} };
+    return { hidden: false, textContent: "", addEventListener() {}, setAttribute() {}, before() {} };
   }
 
   before(async () => {
@@ -306,7 +306,7 @@ describe("wikipedia.js page script", () => {
         if (id === "wikipedia-revised-line") return revisedLine;
         return fakeElement();
       },
-      createElement: () => ({ setAttribute() {}, innerHTML: "" }),
+      createElement: () => ({ setAttribute() {}, addEventListener() {}, innerHTML: "" }),
       addEventListener() {},
     };
     nextLink.addEventListener = (type, listener) => {

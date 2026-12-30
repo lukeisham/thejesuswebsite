@@ -1,6 +1,6 @@
 /* ==========================================================================
    Paged Lists
-   Loading spinner and next-page link for list pages.
+   Loading spinner and page links for list pages.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -20,7 +20,7 @@
 }
 
 /* -------------------------------------------------------------------------
-   Next Page Link
+   Page Links
    ------------------------------------------------------------------------- */
 
 .next-page {
@@ -31,4 +31,9 @@
   &[hidden] {
     display: none;
   }
+}
+
+/* The two links read as one pair when both show. */
+.previous-page:has(+ .next-page:not([hidden])) {
+  padding-bottom: 0;
 }

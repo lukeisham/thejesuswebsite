@@ -14,7 +14,7 @@ Every public page behaves the same way, so that a reader always knows where they
 | `breadcrumb_trails` and `breadcrumb_menu_target` keys in browser session storage | `snapshot` | Browser session storage |
 | `cookie_consent` key in browser storage | `snapshot` | Browser storage |
 | `cookie_consent_seen` key in browser session storage | `snapshot` | Browser session storage |
-| `next-page` and `retry-load` clicks, and the `page` value of the address | `user action` | Visitor |
+| `next-page`, `previous-page` and `retry-load` clicks, and the `page` value of the address | `user action` | Visitor |
 | The scroll position under `list_scroll`, read only on a Back or Forward visit | `snapshot` | Browser session storage |
 
 ## 2. Exposes

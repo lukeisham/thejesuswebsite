@@ -1,10 +1,11 @@
 /**
- * One page of a public list at a time, with a link to the next page. Every
+ * One page of a public list at a time, with links to the pages beside it. Every
  * list page script uses it (style guide §8.17), so the page size, the `page`
  * address value and the loading, empty and error states stay the same.
  *
  * The page markup supplies `loading-state`, `empty-state`, `error-state`,
- * `retry-load` and the `next-page` link.
+ * `retry-load` and the `next-page` link. The previous-page link is added here,
+ * so no list page can lack it. `components/infinite-scroll.css` styles both.
  *
  * @module utils/paged-list
  */
@@ -62,6 +63,15 @@ function addressOfPage(page) {
   return url.pathname + url.search;
 }
 
+function addPreviousLink($next) {
+  const $previous = document.createElement("a");
+  $previous.className = "next-page previous-page";
+  $previous.textContent = `Previous ${PAGE_SIZE}`;
+  $previous.hidden = true;
+  $next.before($previous);
+  return $previous;
+}
+
 const byId = (id) => document.getElementById(id);
 const scrollKey = () => `list_scroll:${window.location.pathname}${window.location.search}`;
 
@@ -78,6 +88,7 @@ const scrollKey = () => `list_scroll:${window.location.pathname}${window.locatio
  */
 export function createPagedList({ fetchRows, draw, failMessage = "Failed to load the list", readAddress }) {
   const $next = byId("next-page");
+  const $previous = $next && addPreviousLink($next);
   let page = pageFromSearch(window.location.search);
   // Compared on popstate, which a change of the #fragment also fires.
   let shownSearch = window.location.search;
@@ -97,6 +108,7 @@ export function createPagedList({ fetchRows, draw, failMessage = "Failed to load
     if (!quiet) {
       setState("loading");
       if ($next) $next.hidden = true;
+      if ($previous) $previous.hidden = true;
       draw([], 0, 0);
     }
     const { data, error } = await fetchRows({ page, limit: PAGE_SIZE });
@@ -116,6 +128,10 @@ export function createPagedList({ fetchRows, draw, failMessage = "Failed to load
       $next.hidden = page >= data.totalPages;
       $next.href = addressOfPage(page + 1);
     }
+    if ($previous) {
+      $previous.hidden = page <= 1 || data.total === 0;
+      $previous.href = addressOfPage(page - 1);
+    }
     if (restoreScroll) {
       restoreScroll = false;
       const y = Number(sessionStorage.getItem(scrollKey()));
@@ -130,17 +146,21 @@ export function createPagedList({ fetchRows, draw, failMessage = "Failed to load
     return show();
   }
 
-  // The link is a real address, so a new tab works; a plain click stays on the
+  // Each link is a real address, so a new tab works; a plain click stays on the
   // page and keeps the choices of a sentence search.
-  $next?.addEventListener("click", (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    page++;
-    history.pushState(null, "", addressOfPage(page));
-    shownSearch = window.location.search;
-    window.scrollTo(0, 0);
-    show();
-  });
+  function turnOnClick($link, step) {
+    $link?.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      page += step;
+      history.pushState(null, "", addressOfPage(page));
+      shownSearch = window.location.search;
+      window.scrollTo(0, 0);
+      show();
+    });
+  }
+  turnOnClick($next, 1);
+  turnOnClick($previous, -1);
 
   window.addEventListener("popstate", () => {
     if (window.location.search === shownSearch) return;
