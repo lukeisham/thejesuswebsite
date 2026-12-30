@@ -42,6 +42,13 @@ test("an event group wins over the period", () => {
     assert.deepEqual(stops.map((stop) => stop.key), ["in-the-shadow"]);
 });
 
+test("the grouping runs on a Node without Map.groupBy", (t) => {
+    const { groupBy } = Map;
+    delete Map.groupBy;
+    t.after(() => (Map.groupBy = groupBy));
+    assert.equal(buildSiteMap([row("a", { timeline_period: "LifeBaptism" })]).stops.length, 1);
+});
+
 test("no rows give an empty map", () => {
     assert.deepEqual(buildSiteMap([]), { stops: [], other: [] });
 });

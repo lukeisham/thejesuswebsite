@@ -84,9 +84,20 @@ const periodRank = (row) => {
     return rank === -1 ? PERIOD_ORDER.length : rank;
 };
 
+// Not Map.groupBy: package.json allows Node versions that lack it.
+function groupBy(rows, keyOf) {
+    const groups = new Map();
+    for (const row of rows) {
+        const key = keyOf(row);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+    }
+    return groups;
+}
+
 /** The branches that hold at least one of the rows, in BRANCH_TITLES order. */
 function toBranches(rows) {
-    const byTitle = Map.groupBy(rows, (row) => BRANCH_OF_CATEGORY.get(row.gospel_category) ?? UNCATEGORISED);
+    const byTitle = groupBy(rows, (row) => BRANCH_OF_CATEGORY.get(row.gospel_category) ?? UNCATEGORISED);
     return BRANCH_TITLES.filter((title) => byTitle.has(title)).map((title) => ({
         title,
         records: byTitle.get(title).map((row) => ({ title: row.title, slug: row.slug })),
@@ -102,7 +113,7 @@ function toBranches(rows) {
  */
 function buildSiteMap(rows) {
     const sorted = rows.toSorted((a, b) => periodRank(a) - periodRank(b) || a.title.localeCompare(b.title));
-    const byStop = Map.groupBy(sorted, (row) => row.event_group ?? STOP_OF_PERIOD.get(row.timeline_period) ?? null);
+    const byStop = groupBy(sorted, (row) => row.event_group ?? STOP_OF_PERIOD.get(row.timeline_period) ?? null);
     const stops = EVENT_GROUPS.filter(({ key }) => byStop.has(key)).map(({ key, title }) => ({
         key,
         title,
