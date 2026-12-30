@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         searchInput.className = "admin-input";
         searchInput.id = "filter-search";
         searchInput.spellcheck = false;
-        searchInput.placeholder = "Search by title…";
+        searchInput.placeholder = "Title or unique ID…";
         searchDiv.appendChild(searchLabel);
         searchDiv.appendChild(searchInput);
         filterBar.appendChild(searchDiv);
@@ -298,8 +298,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         main.appendChild(wrapper);
 
 
-        // The "type:id" of each title that the server matched; null shows all.
-        // The API matches, so this box and the site search forgive the same typos.
+        // The "type:id" of each record that the server matched; null shows all.
+        // The API does the matching, so titles here forgive the same typos as the
+        // site search.
         var matches = null;
         var latestSearch = 0;
         var searchTimer = null;

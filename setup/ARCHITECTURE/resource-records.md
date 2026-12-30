@@ -38,7 +38,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `resource-lists-field` | `element` | Evidence records |
 | `LIST_LABELS` | `export` | Evidence records |
 | `resources` | `table` | Content index, Search, Save records |
-| `identifiers` | `table` | Database access, Debate and historiography records, Document records, Save records |
+| `identifiers` | `table` | Content index, Database access, Debate and historiography records, Document records, Save records |
 | `identifier_links` | `table` | Database access |
 
 ## 3. Uses

@@ -12,7 +12,7 @@ const { sendError } = require("../lib/error-handler");
 const router = express.Router();
 
 // GET /content?search=term&mode=fuzzy — every content item across all entities
-// (admin only). Both values are optional.
+// (admin only). Both values are optional. `search` takes a title or a unique ID.
 router.get("/", requireAuth, (req, res) => {
   try {
     res.json(contentModel.getAllContent(req.query));

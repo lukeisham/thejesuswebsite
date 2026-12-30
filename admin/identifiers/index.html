@@ -47,6 +47,46 @@
       </div>
     </section>
 
+    <!-- One row for each register that issues a number held here or on the
+         Manuscripts and Sources pages. A new number field in FIELD_GROUPS
+         (admin-identifiers.js) needs its row here. These are home pages; the
+         address of one record is built by registryHref
+         (frontend/assets/js/utils/rich-text.js). -->
+    <details class="admin-card" style="margin-bottom:var(--space-lg)">
+      <summary class="admin-section-title">Identifier types and their websites</summary>
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Identifies</th>
+              <th scope="col">Website</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ISBN</td><td>A book edition</td><td><a class="identifier-url" href="https://www.isbn-international.org" target="_blank" rel="noopener noreferrer">International ISBN Agency</a></td></tr>
+            <tr><td>DOI</td><td>A publication or other digital object</td><td><a class="identifier-url" href="https://www.doi.org" target="_blank" rel="noopener noreferrer">DOI Foundation</a></td></tr>
+            <tr><td>LCCN</td><td>A Library of Congress name or book record</td><td><a class="identifier-url" href="https://lccn.loc.gov" target="_blank" rel="noopener noreferrer">Library of Congress</a></td></tr>
+            <tr><td>VIAF</td><td>An author or other name in library catalogues</td><td><a class="identifier-url" href="https://viaf.org" target="_blank" rel="noopener noreferrer">Virtual International Authority File</a></td></tr>
+            <tr><td>ORCID</td><td>A living or recent researcher</td><td><a class="identifier-url" href="https://orcid.org" target="_blank" rel="noopener noreferrer">ORCID</a></td></tr>
+            <tr><td>Wikidata</td><td>Any person, place or thing</td><td><a class="identifier-url" href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a></td></tr>
+            <tr><td>Pleiades</td><td>An ancient place</td><td><a class="identifier-url" href="https://pleiades.stoa.org" target="_blank" rel="noopener noreferrer">Pleiades gazetteer</a></td></tr>
+            <tr><td>IAA site number</td><td>An archaeological site in Israel</td><td><a class="identifier-url" href="https://www.iaa.org.il" target="_blank" rel="noopener noreferrer">Israel Antiquities Authority</a></td></tr>
+            <tr><td>MEGA-Jordan</td><td>An archaeological site in Jordan</td><td><a class="identifier-url" href="http://www.megajordan.org" target="_blank" rel="noopener noreferrer">MEGA-Jordan</a></td></tr>
+            <tr><td>EAMENA</td><td>A heritage site in the Middle East or North Africa</td><td><a class="identifier-url" href="https://eamena.org" target="_blank" rel="noopener noreferrer">EAMENA project</a></td></tr>
+            <tr><td>Trismegistos</td><td>An ancient text</td><td><a class="identifier-url" href="https://www.trismegistos.org" target="_blank" rel="noopener noreferrer">Trismegistos</a></td></tr>
+            <tr><td>Trismegistos People</td><td>A person named in ancient texts</td><td><a class="identifier-url" href="https://www.trismegistos.org" target="_blank" rel="noopener noreferrer">Trismegistos</a></td></tr>
+            <tr><td>LGPN</td><td>An ancient Greek personal name</td><td><a class="identifier-url" href="https://www.lgpn.ox.ac.uk" target="_blank" rel="noopener noreferrer">Lexicon of Greek Personal Names</a></td></tr>
+            <tr><td>PIR</td><td>A notable person of the Roman Empire</td><td><a class="identifier-url" href="https://pir.bbaw.de" target="_blank" rel="noopener noreferrer">Prosopographia Imperii Romani</a></td></tr>
+            <tr><td>Gregory-Aland number</td><td>A Greek New Testament manuscript</td><td><a class="identifier-url" href="https://ntvmr.uni-muenster.de/liste" target="_blank" rel="noopener noreferrer">INTF Liste</a></td></tr>
+            <tr><td>CSNTM ID</td><td>A manuscript in the CSNTM image library</td><td><a class="identifier-url" href="https://www.csntm.org" target="_blank" rel="noopener noreferrer">Center for the Study of New Testament Manuscripts</a></td></tr>
+            <tr><td>Dead Sea Scrolls ID</td><td>A manuscript in the Dead Sea Scrolls library</td><td><a class="identifier-url" href="https://www.deadseascrolls.org.il" target="_blank" rel="noopener noreferrer">Leon Levy Dead Sea Scrolls Digital Library</a></td></tr>
+            <tr><td>Chinese historical number</td><td>An author, text or scholar in a Chinese register</td><td>None recorded</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
     <div class="admin-empty" id="identifiers-empty" role="status" style="display:none">No identifiers yet.</div>
 
     <div class="admin-table-wrapper" id="identifiers-table-wrapper" style="display:none">
