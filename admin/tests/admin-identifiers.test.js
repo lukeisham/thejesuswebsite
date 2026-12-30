@@ -96,6 +96,13 @@ describe("AdminIdentifiers Edit in Manuscripts link", () => {
   });
 });
 
+describe("AdminIdentifiers GA number", () => {
+  test("a manuscript's number shows under its title", () => {
+    const row = loadBuildRow()({ id: 1, external_url: "", manuscript_number: "Invented", manuscript_ga_number: "P52" });
+    assert.equal(row.children[1].children[1].textContent, "GA P52");
+  });
+});
+
 describe("AdminIdentifiers form actions", () => {
   async function run(editingId, publish) {
     const calls = [];

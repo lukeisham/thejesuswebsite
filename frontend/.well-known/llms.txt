@@ -220,7 +220,7 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
   external numbers (ISBN, DOI, Pleiades, Wikidata and more), and manuscript names,
   each with the records and registry pages it links to.
   1000 IDs a page; `?page=2` and on.
-- `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.). With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`. Manuscript identifiers also carry `manuscript_date_display`, `manuscript_date_start_year`, `manuscript_date_end_year` and `manuscript_description`.
+- `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.). With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`. Manuscript identifiers also carry `manuscript_date_display`, `manuscript_date_start_year`, `manuscript_date_end_year`, `manuscript_description` and `manuscript_ga_number`.
 
 ### Wikipedia
 

@@ -436,6 +436,13 @@ function buildRow(item) {
   var strong = document.createElement("strong");
   strong.textContent = item.title || "(untitled)";
   tdTitle.appendChild(strong);
+  // Read only here: /identifiers refuses manuscript fields, so the number is
+  // typed on the Manuscripts page (admin-manuscripts.js).
+  if (hasValue(item.manuscript_ga_number)) {
+    var gaNumber = document.createElement("div");
+    gaNumber.textContent = "GA " + item.manuscript_ga_number;
+    tdTitle.appendChild(gaNumber);
+  }
   tr.appendChild(tdTitle);
 
   var tdUrl = document.createElement("td");
