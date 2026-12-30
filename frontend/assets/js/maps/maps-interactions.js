@@ -66,8 +66,8 @@ let openingZoom = 1.0;
 let isFullscreen = false;
 
 /**
- * Read the current zoom level. Used by maps-render.js to scale cluster
- * fan-out spacing to match what's currently on screen.
+ * Read the current zoom level. tests/maps-interactions.test.js reads the
+ * opening zoom through it.
  *
  * @returns {number}
  */
@@ -280,7 +280,7 @@ export function setupInteractions(container) {
       limits,
       onGestureStart: hideTooltip,
       onChange: ({ scale }) => {
-        // maps-fullscreen.css cancels the zoom on each pin with this.
+        // maps-canvas.css and maps-fullscreen.css cancel the zoom on each pin with this.
         worldEl.style.setProperty("--map-pin-unzoom", String(1 / scale));
       },
     });

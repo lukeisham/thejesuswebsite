@@ -92,6 +92,20 @@
   transform: translate(-50%, -50%) scale(1.3);
 }
 
+/* maps-interactions.js sets --map-pin-unzoom to 1 / zoom. Pins keep one screen
+   size, so zooming in separates neighbours. Screen only: print drops the zoom
+   but keeps the property. */
+@media screen {
+  .map-pin {
+    transform: translate(-50%, -50%) scale(var(--map-pin-unzoom, 1));
+  }
+
+  .map-pin:hover {
+    transform: translate(-50%, -50%)
+      scale(calc(1.3 * var(--map-pin-unzoom, 1)));
+  }
+}
+
 /* -------------------------------------------------------------------------
    Pin Label
    ------------------------------------------------------------------------- */

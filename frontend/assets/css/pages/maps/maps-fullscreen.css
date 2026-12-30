@@ -52,8 +52,8 @@
     width: min(100vw, 100dvh * var(--map-aspect, 1));
   }
 
-  /* A small dot of one size at every zoom, so a crowd of pins does not cover
-     the places they mark and zooming in opens room between them. */
+  /* A smaller dot than on the page, so a crowd of pins does not cover the
+     places they mark. It keeps the zoom cancel of maps-canvas.css. */
   .map-fullscreen .map-pin {
     transform: translate(-50%, -50%)
       scale(calc(var(--map-pin-fullscreen-scale) * var(--map-pin-unzoom, 1)));

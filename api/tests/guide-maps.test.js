@@ -23,15 +23,22 @@ function blankComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/\/\/[^\n]*/g, blank);
 }
 
-// ── Row 1: both sides fan pins with computePinOffsets ────────────────────────
+// ── Row 1: true positions in public, fanned pins in the editor ──────────────
 
-describe(`${GUIDE} row 1: pins are fanned by computePinOffsets`, () => {
-  test("the public renderer imports computePinOffsets from cluster-map-pins.js", () => {
+describe(`${GUIDE} row 1: public pins are exact, editor pins are fanned`, () => {
+  test("the public renderer does not fan pins", () => {
     const rel = "frontend/assets/js/maps/maps-render.js";
+    const code = blankComments(read(rel));
+    assert.match(code, /left:\$\{position\.x\}%;top:\$\{position\.y\}%/, `${GUIDE} row 1: ${rel} does not draw a marker at its true x and y.`);
+    assert.doesNotMatch(code, /cluster-map-pins|computePinOffsets/, `${GUIDE} row 1: ${rel} fans pins. A public pin must stay on its true position.`);
+  });
+
+  test("public pins cancel the map zoom", () => {
+    const rel = "frontend/assets/css/pages/maps/maps-canvas.css";
     assert.match(
       blankComments(read(rel)),
-      /import\s*\{[^}]*\bcomputePinOffsets\b[^}]*\}\s*from\s*["']\.\.\/cluster-logic\/cluster-map-pins\.js["']/,
-      `${GUIDE} row 1: ${rel} does not import computePinOffsets from cluster-logic/cluster-map-pins.js. Both sides must fan pins with the one module.`,
+      /\.map-pin \{\s*transform: translate\(-50%, -50%\) scale\(var\(--map-pin-unzoom, 1\)\);/,
+      `${GUIDE} row 1: ${rel} does not hold .map-pin at one screen size, so close pins never come apart.`,
     );
   });
 

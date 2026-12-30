@@ -48,7 +48,7 @@ Guide tests: `api/tests/guide-maps.test.js` covers these rows, by number. `api/t
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | The public `maps-render.js` and the admin `maps-pins.js` fan overlapping pins with `computePinOffsets` from `cluster-map-pins.js`. The public page fans pins and sites together; the editor draws no sites. The admin calls it through `window.AdminMapsClusterPins`, with no zoom argument | Visual placement | Pins that the editor shows in one place are spread differently on the public page |
+| 1 | The public `maps-render.js` draws each pin and site at its true `x` and `y`, and pins keep one screen size at every zoom (`--map-pin-unzoom`), so zooming in separates neighbours. Only the editor `maps-pins.js` fans overlapping pins, with `computePinOffsets` through `window.AdminMapsClusterPins`, with no zoom argument | Visual placement | A public pin shows away from its place, or close pins never come apart |
 | 2 | Each live map SVG has the `viewBox` that `MAP_VIEWBOXES` in `api/lib/map-geo.js` gives, and the pre-commit hook reads the same export (checked by `api/tests/guide-maps.test.js`) | Tooling | The map image is distorted or pins drift |
 | 3 | Each pin and site in the `map-data` block has every field that `maps-render.js` reads from it | Publishing | A pin has no era colour or category mark until the live data arrives |
 | 4 | `/assets/images/maps/` revalidates and uses `?v=`. After any change to a map SVG, a new migration bumps `?v=` on `maps.image_path` (checked by `api/tests/guide-maps.test.js`) | Deploy and server, Database | Returning browsers keep the old map artwork |

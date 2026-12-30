@@ -13,12 +13,10 @@ import { fetchMapByKey } from "./maps-data.js";
 import { readEmbeddedData } from "../api.js";
 import {
   setupInteractions,
-  getZoomLevel,
   setInitialZoom,
 } from "./maps-interactions.js";
 import { showToast } from "../utils/toasts.js";
 import { revalidateInBackground } from "../utils/data-revalidation.js";
-import { computePinOffsets } from "../cluster-logic/cluster-map-pins.js";
 
 // ─── Overview render ──────────────────────────────────────────────────────────
 
@@ -197,29 +195,16 @@ export function renderRegion(map) {
       map.map_name || "Map";
     renderBreadcrumbs(map.map_name || "Map");
 
-    // Render pins, fanning out any that cluster at near-identical coordinates.
-    // Offsets are computed in the same percentage-space as pin.x/pin.y, so
-    // they need no knowledge of the image's rendered pixel size (which may
-    // not be known yet — mapImageEl.src above loads asynchronously). The
-    // pins sit in the same .map-world as the picture, so the gesture
-    // controller's transform moves and scales both together, and pins
-    // grow with the map zoom.
+    // Each marker sits at its true position, so markers close together overlap
+    // until the reader zooms in (maps-canvas.css holds their screen size).
     pinsLayer.innerHTML = "";
-    const pins = map.pins || [];
-    const sites = map.sites || [];
-    // One fan for both kinds, or a site hides under the pins of its own town.
-    const markers = [...pins, ...sites];
-    let offsets = [];
-    try {
-      offsets = computePinOffsets(markers, getZoomLevel());
-    } catch (err) {
-      // Overlapping markers still show the map.
-      console.warn("maps-render: could not fan out the pins", err);
+    for (const pin of map.pins || []) {
+      pinsLayer.appendChild(createPinElement(pin));
     }
-    markers.forEach((marker, i) => {
-      const build = i < pins.length ? createPinElement : createSiteElement;
-      pinsLayer.appendChild(build(marker, offsets[i]));
-    });
+    // Sites go last, or a site hides under the pins of its own town.
+    for (const site of map.sites || []) {
+      pinsLayer.appendChild(createSiteElement(site));
+    }
 
     renderRegionNav(map.map_key);
 
@@ -252,19 +237,14 @@ const SITE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
  * data attributes for the card and the click.
  *
  * @param {string} className
- * @param {{x: number, y: number}} position - the true anchor, never changed
- * @param {{xOffset: number, yOffset: number}|undefined} offset - fan-out offset
- *   in percentage-space units, for drawing only
+ * @param {{x: number, y: number}} position - percentages of the map picture
  * @param {Object<string, string>} dataset - `label` also names the button
  * @returns {HTMLElement}
  */
-function createMarker(className, position, offset, dataset) {
-  const left = offset ? position.x + offset.xOffset : position.x;
-  const top = offset ? position.y + offset.yOffset : position.y;
-
+function createMarker(className, position, dataset) {
   return createElement("button", {
     className,
-    style: `left:${left}%;top:${top}%`,
+    style: `left:${position.x}%;top:${position.y}%`,
     "aria-label": dataset.label || "Map pin",
     dataset,
   });
@@ -279,10 +259,9 @@ function appendPrintLabel(el, text) {
 
 /**
  * @param {Object} pin - an evidence pin
- * @param {{xOffset: number, yOffset: number}} [offset]
  * @returns {HTMLElement}
  */
-function createPinElement(pin, offset) {
+function createPinElement(pin) {
   let className = "map-pin";
   if (pin.timeline_era) {
     className += " era--" + eraToKebab(pin.timeline_era);
@@ -296,7 +275,7 @@ function createPinElement(pin, offset) {
     className += " dot-cat--object";
   }
 
-  const el = createMarker(className, pin, offset, {
+  const el = createMarker(className, pin, {
     label: pin.label || "",
     location: pin.map_location || "",
     category,
@@ -311,11 +290,10 @@ function createPinElement(pin, offset) {
 
 /**
  * @param {{slug: string, title: string, location: ?string, x: number, y: number}} site
- * @param {{xOffset: number, yOffset: number}} [offset]
  * @returns {HTMLElement}
  */
-function createSiteElement(site, offset) {
-  const el = createMarker("map-pin map-pin--site", site, offset, {
+function createSiteElement(site) {
+  const el = createMarker("map-pin map-pin--site", site, {
     label: site.title,
     location: site.location || "",
     category: "Archaeological site",

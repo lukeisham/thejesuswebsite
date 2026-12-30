@@ -4,9 +4,9 @@
  * Pure, DOM-free module that detects pins sharing identical or
  * near-identical coordinates (in percentage-space, 0-100 on x/y) and fans
  * them outward in rings from their shared anchor point, so overlapping pins
- * remain distinguishable and clickable. Spacing scales with the public
- * frontend's zoom level (tighter when zoomed in, wider when zoomed out);
- * admin has no zoom concept and calls with the default zoomLevel of 1.0.
+ * remain distinguishable and clickable. Only the admin map editor fans pins,
+ * through cluster-map-pins-bridge.js. It has no zoom, so it uses the default
+ * zoomLevel of 1.0. The public maps draw true positions (maps-render.js).
  *
  * Mirrors the timeline's cluster-density.js and
  * cluster-labels.js pattern, but fans radially (angle + radius) instead of
