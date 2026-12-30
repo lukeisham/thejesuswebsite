@@ -1,4 +1,5 @@
 // Guide test for setup/ARCHITECTURE/site-settings.md ("Cross-module behaviour", rows 1 to 6).
+// api/tests/check-site-claims.test.js covers the linter that rows 7 and 8 name.
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -139,16 +140,13 @@ describe(`${GUIDE} each scan can fail`, () => {
 
 // ── Row 6: one evidence record total ────────────────────────────
 
-const HOME = "frontend/index.html";
-const COUNT = /present(?:s|ing) (\d+) historical/g;
+// A column DEFAULT in the schema says "about", so the shared pattern skips it.
+const { statedCounts } = require("../scripts/check-site-claims");
 
-/** Each total stated in the current text of a file. A column DEFAULT says "about" and is not matched. */
-function statedCounts(text) {
-  return [...text.matchAll(COUNT)].map((match) => match[1]);
-}
+const HOME = "frontend/index.html";
 
 function rowSixHolds(texts) {
-  const perFile = texts.map(statedCounts);
+  const perFile = texts.map((text) => statedCounts(text));
   return perFile.every((counts) => counts.length > 0) && new Set(perFile.flat()).size === 1;
 }
 
@@ -162,6 +160,6 @@ describe(`${GUIDE} row 6: one evidence record total`, () => {
 
   test("a different total on one page is rejected", () => {
     const [home, ...rest] = texts();
-    assert.ok(!rowSixHolds([home.replace(COUNT, "presents 1 historical"), ...rest]));
+    assert.ok(!rowSixHolds([home.replace(/presents \d+ historical/, "presents 1 historical"), ...rest]));
   });
 });

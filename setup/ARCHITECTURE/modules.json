@@ -942,7 +942,8 @@
         "admin/assets/css/settings.css",
         "admin/settings/index.html",
         "api/models/site-settings.model.js",
-        "api/routes/site-settings.js"
+        "api/routes/site-settings.js",
+        "api/scripts/check-site-claims.js"
       ]
     },
     {
