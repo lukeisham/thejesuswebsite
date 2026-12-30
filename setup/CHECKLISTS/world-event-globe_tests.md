@@ -3,19 +3,19 @@
 **Date:** 2026-12-30
 
 ### Manual checks
-Ticked checks were run on this computer with an invented event, not on the live site.
+Ticked checks passed on this computer or on the live site.
 
 - [x] A world event page shows the globe beside the facts, with the event facing the reader
 - [x] A single place shows a dot and ring; a region shows a shaded circle
-- [ ] The globe has no buttons and no caption, and the Jerusalem diamond shows when the globe faces it
-- [ ] An event near Jerusalem shows the event mark on top of the diamond
+- [x] The globe has no buttons and no caption, and the Jerusalem diamond shows when the globe faces it
+- [x] An event near Jerusalem shows the event mark on top of the diamond
 - [x] A mouse drag turns the globe every way
 - [ ] On a phone, a sideways swipe turns the globe and an upward swipe scrolls the page
 - [x] With the globe focused, the arrow keys turn it and the focus ring shows
 - [x] "Read more" sits under the date and names Britannica, Encyclopedia.com or Wikipedia
 - [x] At 375px the globe sits above the facts and nothing scrolls sideways
 - [ ] An event with no position shows no empty space
-- [ ] Witness and apologetics pages look as before and do not request the globe files
+- [x] Witness and apologetics pages look as before and do not request the globe files
 - [ ] The admin saves latitude 0 and shows it again; latitude 100 is refused by name
 
 ### Code-review checks
