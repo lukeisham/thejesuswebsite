@@ -172,8 +172,11 @@ class Validator {
         return { type: node.type, [idField]: node[idField] };
       }
       case "footnote": {
-        const extra = unknownKeys(node, ["type", "text"]);
+        const extra = unknownKeys(node, ["type", "text", "noteId"]);
         if (extra.length) return this.fail(`${path}.${extra[0]}`, "unknown attribute");
+        if (node.noteId !== undefined && (!Number.isInteger(node.noteId) || node.noteId < 1)) {
+          return this.fail(`${path}.noteId`, "noteId must be a positive integer");
+        }
         if (!this.footnotesAllowed) {
           return this.fail(path, `footnote is not allowed in ${this.field}`);
         }
@@ -187,7 +190,9 @@ class Validator {
         if (this.footnotes > MAX_FOOTNOTES) {
           return this.fail(path, `document holds more than ${MAX_FOOTNOTES} footnotes`);
         }
-        return { type: "footnote", text: node.text };
+        const out = { type: "footnote", text: node.text };
+        if (node.noteId !== undefined) out.noteId = node.noteId;
+        return out;
       }
       case "hardBreak": {
         const extra = unknownKeys(node, ["type"]);
@@ -746,6 +751,7 @@ module.exports = {
   INLINE_TYPES,
   MARK_TYPES,
   MAX_DOCUMENT_BYTES,
+  MAX_FOOTNOTE_CHARS,
   emptyDocument,
   isSafeLinkHref,
   validateDocument,

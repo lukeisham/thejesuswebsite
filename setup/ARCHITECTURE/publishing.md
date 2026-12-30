@@ -22,6 +22,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `api/routes/publish.js`, `api/services/page-sync.js`, `writeMissingPages` | `export` | API wiring |
+| `regenerateRecordPages`, `FAILED_HEADER` | `export` | Footnote notes |
 | `POST /publish/:type/:id`, `DELETE /publish/:type/:id` | `route` | Admin shell |
 | `api/scripts/generate-sitemap.js`, `api/scripts/regenerate-pages.js`, `api/scripts/embed-initial-data.js` | `service` | Deploy and server |
 | `evidence-list-data` | `snapshot` | Evidence and challenge pages |

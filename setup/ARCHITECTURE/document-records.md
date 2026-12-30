@@ -21,7 +21,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug` | `route` | Public data access, MCP server |
 | `witnessModel`, `apologeticModel`, `worldEventModel`, `update` | `export` | Publishing |
 | `RECORD_TYPES`, `getPublishedByRecord`, `identifierNumbers` | `export` | Resource records |
-| `witnesses`, `apologetics`, `world_events` | `table` | Collections, Publishing, Resource records |
+| `witnesses`, `apologetics`, `world_events` | `table` | Collections, Publishing, Resource records, Footnote notes |
 | `IDENTIFIER_KINDS` | `export` | Resource records |
 
 ## 3. Uses

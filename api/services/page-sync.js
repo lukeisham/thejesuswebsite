@@ -292,5 +292,38 @@ function pageSync(req, res, next) {
   next();
 }
 
+/**
+ * Rewrite the public page of each stored record that a shared change touched,
+ * as a save of that record would. A record of a type with no page is skipped,
+ * and a draft gets no page. Used by routes that change bodies they do not own
+ * (api/models/footnote-note.model.js), so the page step stays in one place.
+ *
+ * @param {Array<{table: string, id: number}>} changed - Records by table name.
+ * @returns {boolean} False when a page step failed or the pages could not be read.
+ */
+function regenerateRecordPages(changed) {
+  try {
+    const byType = new Map();
+    for (const { table, id } of changed) {
+      for (const type of Object.keys(CONTENT_PAGES)) {
+        if (CONTENT_PAGES[type].table !== table) continue;
+        const record = readRecord(type, id);
+        if (!record) continue;
+        byType.set(type, [...(byType.get(type) ?? []), { before: record, after: record }]);
+      }
+    }
+    let ok = true;
+    for (const [type, records] of byType) {
+      if (!syncPages({ type, isRemoval: false }, records, [], [])) ok = false;
+    }
+    return ok;
+  } catch (error) {
+    console.error("Shared-change pages were not updated:", error);
+    return false;
+  }
+}
+
 module.exports = pageSync;
 module.exports.writeMissingPages = writeMissingPages;
+module.exports.regenerateRecordPages = regenerateRecordPages;
+module.exports.FAILED_HEADER = FAILED_HEADER;

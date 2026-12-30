@@ -23,6 +23,7 @@ None.
 | :-- | :-- | :-- |
 | `normalizeTechnicalName` | `export` | Resource records |
 | `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics` | `export` | Essay records |
+| `SOURCES` | `export` | Footnote notes |
 | `db` | `export` | Configuration |
 | `evidence` | `table` | Evidence records |
 | `DB_PATH`, or the file `thejesuswebsite.db` when it is not set, which `api/scripts/check-rich-text.js` opens read-only and `api/scripts/rebuild-plain-text.js` opens for writing only with `--apply` | `snapshot` | Configuration |

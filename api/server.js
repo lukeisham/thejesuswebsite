@@ -100,6 +100,7 @@ app.use("/passkey", require("./routes/passkey"));
 app.use("/editors", require("./routes/editors"));
 app.use("/agent-network", require("./routes/agent-network"));
 app.use("/record-saves", require("./routes/record-saves"));
+app.use("/footnote-notes", require("./routes/footnote-notes"));
 app.use(
   "/deploy-webhook",
   rateLimit({ maxAttempts: 5, windowMs: 60_000 }),

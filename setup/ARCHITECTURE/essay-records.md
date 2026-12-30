@@ -20,8 +20,9 @@ Holds each contextual essay and sets the limits on long articles, so that a mist
 | `GET /essays/admin/:id`, `PUT /essays/:id` | `route` | Admin editor parts, Publishing |
 | `essayModel` | `export` | Publishing |
 | `validateJournalFields`, `HISTORIOGRAPHY_COLUMNS`, `RESPONSE_COLUMNS` | `export` | Debate and historiography records |
-| `applyRichTextFields`, `validateBodyField`, `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics`, `serialiseDocument` | `export` | Debate and historiography records, Evidence records, News and blog records, Publishing, Resource records, Database, Collections, Arbor |
-| `context_essays` | `table` | Content index, Pictures, Publishing, Search, Save records, Resource records |
+| `applyRichTextFields`, `validateBodyField`, `validateDocument`, `plainText`, `emptyDocument`, `findBrokenAtomics`, `serialiseDocument` | `export` | Debate and historiography records, Evidence records, News and blog records, Publishing, Resource records, Database, Collections, Arbor, Footnote notes |
+| `MAX_FOOTNOTE_CHARS` | `export` | Footnote notes |
+| `context_essays` | `table` | Content index, Pictures, Publishing, Search, Save records, Resource records, Footnote notes |
 | `isAiUses` | `export` | Evidence records, News and blog records |
 | `DEFAULT_AI_USES` | `export` | News and blog records |
 | `parseDocument` | `export` | Collections |

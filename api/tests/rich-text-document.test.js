@@ -488,3 +488,27 @@ describe("AI marks", () => {
     assert.equal(validateDocument(stored([], ["invented"])).ok, false);
   });
 });
+
+describe("footnote noteId", () => {
+  const paragraphWith = (node) => ({ version: 1, blocks: [{ type: "paragraph", content: [node] }] });
+
+  test("a footnote with a positive integer noteId validates and keeps the noteId", () => {
+    const result = validateDocument(paragraphWith({ type: "footnote", text: "Shared.", noteId: 3 }), "essay_content");
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.document.blocks[0].content[0], { type: "footnote", text: "Shared.", noteId: 3 });
+  });
+
+  test("a footnote without noteId validates and gains no noteId key", () => {
+    const result = validateDocument(paragraphWith({ type: "footnote", text: "Own." }), "essay_content");
+    assert.equal(result.ok, true);
+    assert.equal("noteId" in result.document.blocks[0].content[0], false);
+  });
+
+  test("a noteId that is not a positive integer is refused, naming noteId", () => {
+    for (const noteId of [0, -2, 1.5, "3", null]) {
+      const result = validateDocument(paragraphWith({ type: "footnote", text: "Bad.", noteId }), "essay_content");
+      assert.equal(result.ok, false, `noteId ${JSON.stringify(noteId)} must be refused`);
+      assert.match(result.path, /\.noteId$/);
+    }
+  });
+});

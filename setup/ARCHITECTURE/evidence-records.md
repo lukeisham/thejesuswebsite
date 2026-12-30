@@ -25,7 +25,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `POST /evidence/batch` | `route` | Agent tool |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD |
+| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD, Footnote notes |
 
 ## 3. Uses
 

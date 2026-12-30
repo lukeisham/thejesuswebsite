@@ -997,6 +997,16 @@
       ]
     },
     {
+      "name": "Footnote notes",
+      "layer": 3,
+      "guide": "setup/ARCHITECTURE/footnote-notes.md",
+      "files": [
+        "api/models/footnote-note.model.js",
+        "api/routes/footnote-notes.js",
+        "api/lib/rich-text-sources.js"
+      ]
+    },
+    {
       "name": "Collections",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/collections.md",
@@ -1027,7 +1037,7 @@
         "api/lib/record-identifiers.js",
         "api/models/record-number.model.js",
         "admin/assets/js/admin-record-form.js",
-                "admin/assets/js/admin-record-kinds.js",
+        "admin/assets/js/admin-record-kinds.js",
         "admin/witnesses/",
         "admin/apologetics/",
         "admin/world-events/",

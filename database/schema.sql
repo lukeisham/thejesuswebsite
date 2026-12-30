@@ -2599,6 +2599,16 @@ SELECT c.id, part.sort_order, part.kind, part.list_key, part.data
  WHERE c.slug = 'old-testament-prophecies'
    AND NOT EXISTS (SELECT 1 FROM collection_items i WHERE i.collection_id = c.id);
 
+-- ── Shared footnotes ───────────────────────────────────────────────────────
+-- A note reused by many records. Footnote nodes hold its id as noteId; the
+-- model api/models/footnote-note.model.js rewrites those nodes in one transaction.
+CREATE TABLE IF NOT EXISTS footnote_notes (
+    id         INTEGER PRIMARY KEY,
+    text       TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 1000),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ── Old addresses ───────────────────────────────────────────────────────────
 -- api/models/redirect.model.js reads this when nginx finds no page file. The
 -- triggers catch every writer, including scripts. A table rebuild drops its
