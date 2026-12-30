@@ -131,6 +131,21 @@
     --sidebar-toggle-size: 44px;
     --figure-float-width: 320px;
 
+    /* World event globe (components/globe.css). */
+    --globe-size: 260px;
+    --globe-sea: var(--bg-surface-alt);
+    --globe-land: var(--border-strong);
+    --globe-grid: var(--border);
+    --globe-rim: var(--border-strong);
+    --globe-mark: var(--error);
+    --globe-city-fill: var(--bg-surface);
+    --globe-city-line: var(--text-primary);
+    --globe-grid-width: 0.5px;
+    --globe-line-width: 1px;
+    --globe-mark-width: 1.2px;
+    --globe-area-opacity: 0.22;
+    --globe-focus-width: 2px;
+
     /* Figure standard box (Evidence module — see Style Guide §8) */
     --figure-standard-width: 720px;
     --figure-standard-height: 480px;

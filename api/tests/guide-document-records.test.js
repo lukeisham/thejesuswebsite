@@ -109,6 +109,14 @@ describe(`${GUIDE} cross-module behaviour`, () => {
       `admin/assets/js/admin-record-kinds.js. Rule: ${GUIDE}, row 9.`);
   });
 
+  test("row 15: the place and link fields have one name everywhere", () => {
+    const places = ["database/schema.sql", "api/models/world-event.model.js", "api/routes/world-events.js",
+      "admin/assets/js/admin-record-kinds.js", PAGE];
+    for (const file of places)
+      for (const field of ["map_lat", "map_lng", "map_radius_km", "encyclopedia_url"])
+        must(file, new RegExp(`\\b${field}\\b`), 15);
+  });
+
   test("row 8: a save checks that the ISBN is on one record only", () => {
     must("api/models/apologetic.model.js", /isbnKey\(other\) === isbnKey\(own\)/, 8);
     must("api/models/apologetic.model.js", /check: checkOneRecordToABook/, 8);

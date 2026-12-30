@@ -18,7 +18,7 @@
  * @param {{fields: object[], types?: object[]}} kind - An entry of RECORD_KINDS.
  * @param {Object<string, string>} values - Raw input values by field name.
  * @param {{creating: boolean}} options
- * @returns {Object} A year that is not a number is sent as text, so the API refuses it by name.
+ * @returns {Object} A year or position that is not a number is sent as text, so the API refuses it by name.
  */
 function recordPayload(kind, values, { creating }) {
   const text = (name) => String(values[name] ?? "").trim() || null;
@@ -26,7 +26,7 @@ function recordPayload(kind, values, { creating }) {
   for (const field of kind.fields) {
     // A select always holds one of its options, and the column takes no null.
     const value = text(field.name) ?? field.options?.[0].value ?? null;
-    const asNumber = field.year && value !== null && Number.isFinite(Number(value));
+    const asNumber = (field.year || field.number) && value !== null && Number.isFinite(Number(value));
     payload[field.name] = asNumber ? Number(value) : value;
   }
   if (creating && kind.types) payload.witness_type = values.witness_type;

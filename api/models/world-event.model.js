@@ -10,6 +10,7 @@ const { type, table, link, codePrefix } = RECORD_TYPES.find((record) => record.t
 const WRITABLE_COLUMNS = [
   "slug", "title", "description", "location", "date_from", "date_to", "date_label",
   "reference", "source_url", "image", "image_alt", "published_draft",
+  "map_lat", "map_lng", "map_radius_km", "encyclopedia_url",
 ];
 
 module.exports = createRecordModel({

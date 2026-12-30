@@ -84,15 +84,24 @@ function stampHtml(html, version) {
 // the links it writes name exactly the files that this stamp versions.
 const JS_IMPORT_RE = /\bfrom\s+(['"])([^'"]+\.js)(?:\?[^'"]*)?\1/g;
 
+// Matches `import("path.js")`, the on-demand load of record-detail.js.
+// preload-modules.js does not read it, so such a module is not preloaded.
+const JS_DYNAMIC_IMPORT_RE = /\bimport\(\s*(['"])([^'"]+\.js)(?:\?[^'"]*)?\1/g;
+
 /**
- * Rewrite every local `from "...js"` import/export specifier in a JS source
- * string to carry `?v=<version>`, replacing any existing query string.
+ * Rewrite every local `from "...js"` and `import("...js")` specifier in a JS
+ * source string to carry `?v=<version>`, replacing any existing query string.
  */
 function stampJs(js, version) {
-  return js.replace(JS_IMPORT_RE, (match, quote, refPath) => {
-    if (isExternal(refPath)) return match;
-    return `from ${quote}${refPath}?v=${version}${quote}`;
-  });
+  return js
+    .replace(JS_IMPORT_RE, (match, quote, refPath) => {
+      if (isExternal(refPath)) return match;
+      return `from ${quote}${refPath}?v=${version}${quote}`;
+    })
+    .replace(JS_DYNAMIC_IMPORT_RE, (match, quote, refPath) => {
+      if (isExternal(refPath)) return match;
+      return `import(${quote}${refPath}?v=${version}${quote}`;
+    });
 }
 
 /**

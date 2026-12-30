@@ -162,6 +162,16 @@
       ]
     },
     {
+      "name": "Event globe",
+      "layer": 1,
+      "guide": "setup/ARCHITECTURE/event-globe.md",
+      "files": [
+        "frontend/assets/js/globe/",
+        "frontend/assets/css/components/globe.css",
+        "api/scripts/build-globe-land.js"
+      ]
+    },
+    {
       "name": "Diagram gestures",
       "layer": 1,
       "guide": "setup/ARCHITECTURE/diagram-gestures.md",

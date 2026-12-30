@@ -150,6 +150,13 @@ describe("stampJs", () => {
     assert.equal(once, twice);
   });
 
+  test("stamps an on-demand import", () => {
+    assert.equal(
+      stampJs('const m = await import("./globe/globe-view.js");', "abc123"),
+      'const m = await import("./globe/globe-view.js?v=abc123");',
+    );
+  });
+
   test("leaves external https:// import specifiers untouched", () => {
     const js = 'import lib from "https://example.com/lib.js";';
     const out = stampJs(js, "abc123");

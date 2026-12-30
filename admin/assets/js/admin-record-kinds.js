@@ -28,6 +28,14 @@
     },
   ];
 
+  // The globe and "Read more" link of a world event page.
+  const PLACE_FIELDS = [
+    { name: "encyclopedia_url", label: "Read more link", type: "url", hint: "The Britannica article. If there is none, Encyclopedia.com, then Wikipedia." },
+    { name: "map_lat", label: "Latitude", number: true },
+    { name: "map_lng", label: "Longitude", number: true },
+    { name: "map_radius_km", label: "Area radius (km)", number: true, hint: "Leave blank for a single place." },
+  ];
+
   // The columns of api/lib/record-identifiers.js, for the "Unique identifier"
   // field that every kind has.
   const IDENTIFIER_KINDS = [
@@ -56,7 +64,7 @@
     },
     "world-events": {
       noun: "world event", title: "World Event", plural: "World Events",
-      fields: [{ name: "location", label: "Location", spellcheck: true }, ...DATE_FIELDS, REFERENCE, SOURCE_URL],
+      fields: [{ name: "location", label: "Location", spellcheck: true }, ...DATE_FIELDS, REFERENCE, SOURCE_URL, ...PLACE_FIELDS],
     },
   };
 

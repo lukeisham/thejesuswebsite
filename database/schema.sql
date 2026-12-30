@@ -788,6 +788,11 @@ CREATE TABLE IF NOT EXISTS world_events (
     published_draft   INTEGER DEFAULT 0 CHECK (published_draft IN (0, 1)),
     created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    -- The globe on the public page. A radius shades a region; none marks a place.
+    map_lat           REAL CHECK (map_lat BETWEEN -90 AND 90),
+    map_lng           REAL CHECK (map_lng BETWEEN -180 AND 180),
+    map_radius_km     INTEGER CHECK (map_radius_km BETWEEN 0 AND 5000),
+    encyclopedia_url  TEXT,
     CHECK (date_from IS NULL OR date_to IS NULL OR date_to >= date_from)
 );
 

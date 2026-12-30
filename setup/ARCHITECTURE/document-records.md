@@ -6,7 +6,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 
 | Input | Kind | From |
 | :-- | :-- | :-- |
-| Record fields, `identifier`, `identifier_ids` and `mla_source_ids` in a `req` body | `route` | Signed-in admin |
+| Record fields (a world event also takes `map_lat`, `map_lng`, `map_radius_km` and `encyclopedia_url`), `identifier`, `identifier_ids` and `mla_source_ids` in a `req` body | `route` | Signed-in admin |
 | `page` and `limit` in `req.query` | `route` | Visitors and AI agents |
 | Save, publish and delete buttons | `user action` | Admin on the record pages |
 | Rows of each record type's `_identifiers` and `_mla_sources` link tables: the links of each record | `table` | The database |
@@ -46,12 +46,13 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug`, `getWitnessText` | `export` | Public data access |
 | `plainText` | `export` | Essay records |
 | `getSegment`, `getParams` | `export` | Public routing |
+| `mountGlobe` | `export` | Event globe |
 | `safeHref`, `showToast`, `renderCredit` | `export` | Public DOM helpers |
 | `bodyFromRecord`, `renderRichText`, `hydrateRichTextVideos`, `renderFootnoteSection`, `formatMlaCitation`, `renderCreatedEditedLine`, `registryHref` | `export` | Public text helpers |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 11 and 13, and the route check of row 12, by text scan.
+Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 11, 13 and 15, and the route check of row 12, by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -68,3 +69,5 @@ Guide test: `api/tests/guide-document-records.test.js` covers rows 1 to 11 and 1
 | 11 | The text kinds `passage` and `full` are the same in `database/schema.sql`, `api/models/witness-text.model.js`, `admin/assets/js/admin-witness-texts.js` and `frontend/assets/js/witness-text.js` | The database, the admin | A text saves but has no editor, or its page shows not found |
 | 12 | A hosted text always has a source and a formatting statement, and the text page shows both above the text | Visitors and AI agents | A copied text is published with no attribution |
 | 13 | `frontend/resources/witness-text.html` has every element id that `witness-text.js` looks up | Document records' own page | A part of the page stays empty |
+| 14 | A world event page shows a globe only when it has both `map_lat` and `map_lng` | Event globe | A globe points at the wrong place, or an empty square shows |
+| 15 | `map_lat`, `map_lng`, `map_radius_km` and `encyclopedia_url` have the same names in `database/schema.sql`, `api/models/world-event.model.js`, `api/routes/world-events.js`, `admin-record-kinds.js` and `record-detail.js` | The database, the admin | A save drops a value, or the page ignores it |

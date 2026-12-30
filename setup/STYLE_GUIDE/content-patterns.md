@@ -301,7 +301,13 @@ Each list item:
 
 **World event entry variant** (`/resources/world-events.html`). The item shape and order of the witness variant above. The title links to the world event page, and the description is the date and location joined by ` · `.
 
-**World event page** (`/resources/world-events/<slug>`). The witness page above, with the location among its facts.
+**World event page** (`/resources/world-events/<slug>`). The witness page above, with the location among its facts and these parts.
+
+| Part | Rule |
+|---|---|
+| Globe | Only when the event has a position. A `--globe-size` circle at the inline end beside the facts, and centred above them on a phone. No buttons and no caption. Drag or arrow keys turn it |
+| Globe marks | Jerusalem is a diamond with no caption. The event is drawn on top: a dot and ring for one place, a shaded circle for a region |
+| Read more | A fact under "Date" that opens in a new tab. It names Encyclopaedia Britannica, Encyclopedia.com, Wikipedia or else the host |
 
 **Manuscript entry variant** (`/resources/manuscripts.html`, rendered by `frontend/assets/js/manuscripts.js` from `GET /manuscripts`, never by the generic list renderer). Entries are chronological, oldest to newest, with undated manuscripts last; there are no subheadings and no manual order. Each entry has three text lines: the name, then the technical name with the date and location, then the description. Each entry is an `li` with `id="manuscript-<id>"` in the item shape above (`.resource-item`, number column, `--measure-list`, `1px solid var(--border)` separator), and ordinal numbering continues across batches.
 

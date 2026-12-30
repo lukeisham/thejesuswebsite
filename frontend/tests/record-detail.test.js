@@ -23,3 +23,14 @@ test("a book shows its identifier and an event its location", () => {
 test("a witness has no Text online fact, because a button carries that address", () => {
   assert.deepEqual(recordFacts({ witness_type: "external", source_url: "https://example.org/text" }), []);
 });
+
+test("the read more link is named for its encyclopedia and opens a new tab", () => {
+  const more = (encyclopedia_url) => recordFacts({ date_label: "AD 1", encyclopedia_url });
+  const [date, link] = more("https://www.britannica.com/topic/Nobody");
+  assert.deepEqual([date.label, link.label], ["Date", "Read more"]);
+  assert.deepEqual(link.items[0], { text: "Encyclopaedia Britannica", href: "https://www.britannica.com/topic/Nobody", newTab: true });
+  assert.equal(more("https://www.encyclopedia.com/history/nobody")[1].items[0].text, "Encyclopedia.com");
+  assert.equal(more("https://en.wikipedia.org/wiki/Nobody")[1].items[0].text, "Wikipedia");
+  assert.equal(more("https://notwikipedia.org/a")[1].items[0].text, "notwikipedia.org");
+  assert.deepEqual(labels(more(null)), ["Date"]);
+});

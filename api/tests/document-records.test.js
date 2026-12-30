@@ -156,3 +156,13 @@ test("a hand row is refused on the World Events list", () => {
   const resources = require("../models/resource.model");
   assert.throws(() => resources.create({ list_key: "world-events", resource_title: "Hand row" }));
 });
+
+test("a world event saves its place and link, and a latitude off the globe is refused by name", async () => {
+  const place = { map_lat: 0, map_lng: 33.75, map_radius_km: 600, encyclopedia_url: "https://en.wikipedia.org/wiki/Rome" };
+  assert.equal((await send("/world-events", book("placed", place))).status, 201);
+  const shown = (await send("/world-events/placed")).body;
+  assert.deepEqual(Object.fromEntries(Object.keys(place).map((key) => [key, shown[key]])), place);
+  const refused = await send("/world-events", book("off", { map_lat: 100 }));
+  assert.equal(refused.status, 400);
+  assert.equal(refused.body.error.context.field, "map_lat");
+});

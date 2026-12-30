@@ -42,3 +42,8 @@ test("a witness sends where its original is held, and a button wording even when
   assert.equal(payload.original_holder, "A library");
   assert.equal(payload.original_kind, "earliest-copy");
 });
+
+test("a position is sent as a number, and zero is kept", () => {
+  const event = recordPayload(RECORD_KINDS["world-events"], { ...values, map_lat: "0", map_lng: "-83.5", map_radius_km: "" }, { creating: true });
+  assert.deepEqual([event.map_lat, event.map_lng, event.map_radius_km], [0, -83.5, null]);
+});
