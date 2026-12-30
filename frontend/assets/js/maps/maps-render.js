@@ -2,7 +2,8 @@
  * Maps render module.
  *
  * Renders the overview grid and the single dynamic map region page.
- * Uses createElement from dom.js (JS-6).
+ * Uses createElement from dom.js (JS-6). A map carries `pins` (evidence) and
+ * `sites` (archaeological), both from api/models/map.model.js.
  *
  * @module maps/maps-render
  */
@@ -167,7 +168,7 @@ function renderBreadcrumbs(mapName) {
 }
 
 /**
- * Render a single map region: background image + pins.
+ * Render a single map region: background image + pins and sites.
  *
  * @param {Object} map - The map object from the API with embedded pins.
  */
@@ -205,18 +206,20 @@ export function renderRegion(map) {
     // grow with the map zoom.
     pinsLayer.innerHTML = "";
     const pins = map.pins || [];
+    const sites = map.sites || [];
+    // One fan for both kinds, or a site hides under the pins of its own town.
+    const markers = [...pins, ...sites];
     let offsets = [];
     try {
-      offsets = computePinOffsets(pins, getZoomLevel());
+      offsets = computePinOffsets(markers, getZoomLevel());
     } catch (err) {
-      // Degrade to unclustered pins rather than blocking the render:
-      // overlapping pins still show the map.
-      offsets = [];
+      // Overlapping markers still show the map.
+      console.warn("maps-render: could not fan out the pins", err);
     }
-    for (let i = 0; i < pins.length; i++) {
-      const pinEl = createPinElement(pins[i], offsets[i]);
-      pinsLayer.appendChild(pinEl);
-    }
+    markers.forEach((marker, i) => {
+      const build = i < pins.length ? createPinElement : createSiteElement;
+      pinsLayer.appendChild(build(marker, offsets[i]));
+    });
 
     renderRegionNav(map.map_key);
 
@@ -240,13 +243,43 @@ function eraToKebab(era) {
     .toLowerCase();
 }
 
+// An amphora. A static literal with no data, so innerHTML is safe (JS-6). The
+// map-sites-toggle button of each map page draws the same shape.
+const SITE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v3c-3 2-4 4-4 6 0 4 3 6 5 9h2c2-3 5-5 5-9 0-2-1-4-4-6V3M10 6C7 5 6 7 6.5 10M14 6c3-1 4 1 3.5 4"/></svg>`;
+
 /**
- * Create a single pin element.
+ * The button that both kinds of marker share. maps-interactions.js reads the
+ * data attributes for the card and the click.
  *
- * @param {Object} pin
- * @param {{xOffset: number, yOffset: number}} [offset] - fan-out offset in
- *   percentage-space units, from computePinOffsets(). Rendering-only —
- *   never affects pin.x/pin.y, which remain the true anchor coordinate.
+ * @param {string} className
+ * @param {{x: number, y: number}} position - the true anchor, never changed
+ * @param {{xOffset: number, yOffset: number}|undefined} offset - fan-out offset
+ *   in percentage-space units, for drawing only
+ * @param {Object<string, string>} dataset - `label` also names the button
+ * @returns {HTMLElement}
+ */
+function createMarker(className, position, offset, dataset) {
+  const left = offset ? position.x + offset.xOffset : position.x;
+  const top = offset ? position.y + offset.yOffset : position.y;
+
+  return createElement("button", {
+    className,
+    style: `left:${left}%;top:${top}%`,
+    "aria-label": dataset.label || "Map pin",
+    dataset,
+  });
+}
+
+// Only print shows this name (maps-responsive.css).
+function appendPrintLabel(el, text) {
+  if (text) {
+    el.appendChild(createElement("span", { className: "map-pin-label" }, [text]));
+  }
+}
+
+/**
+ * @param {Object} pin - an evidence pin
+ * @param {{xOffset: number, yOffset: number}} [offset]
  * @returns {HTMLElement}
  */
 function createPinElement(pin, offset) {
@@ -263,31 +296,34 @@ function createPinElement(pin, offset) {
     className += " dot-cat--object";
   }
 
-  const left = offset ? pin.x + offset.xOffset : pin.x;
-  const top = offset ? pin.y + offset.yOffset : pin.y;
-
-  const el = createElement("button", {
-    className: className,
-    style: `left:${left}%;top:${top}%`,
-    "aria-label": pin.label || "Map pin",
-    dataset: {
-      pinId: String(pin.id),
-      evidenceSlug: pin.evidence_slug || "",
-      label: pin.label || "",
-    },
+  const el = createMarker(className, pin, offset, {
+    label: pin.label || "",
+    location: pin.map_location || "",
+    category,
+    verse: pin.primary_verse || "",
+    href: pin.evidence_slug
+      ? `/evidence/${encodeURIComponent(pin.evidence_slug)}`
+      : "",
   });
+  appendPrintLabel(el, pin.label);
+  return el;
+}
 
-  if (pin.label) {
-    const labelEl = createElement(
-      "span",
-      {
-        className: "map-pin-label",
-      },
-      [pin.label],
-    );
-    el.appendChild(labelEl);
-  }
-
+/**
+ * @param {{slug: string, title: string, location: ?string, x: number, y: number}} site
+ * @param {{xOffset: number, yOffset: number}} [offset]
+ * @returns {HTMLElement}
+ */
+function createSiteElement(site, offset) {
+  const el = createMarker("map-pin map-pin--site", site, offset, {
+    label: site.title,
+    location: site.location || "",
+    category: "Archaeological site",
+    verse: "",
+    href: `/evidence/sites/${encodeURIComponent(site.slug)}`,
+  });
+  el.innerHTML = SITE_ICON;
+  appendPrintLabel(el, site.title);
   return el;
 }
 

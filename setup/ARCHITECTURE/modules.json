@@ -59,6 +59,7 @@
       "layer": 2,
       "guide": "setup/ARCHITECTURE/timeline.md",
       "files": [
+        "frontend/assets/js/timeline/timeline-card.js",
         "frontend/assets/js/timeline/timeline-data.js",
         "frontend/assets/js/timeline/timeline-dates.js",
         "frontend/assets/js/timeline/timeline-dot-category.js",

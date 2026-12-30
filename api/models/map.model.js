@@ -7,7 +7,9 @@
 
 const db = require("../config");
 const { pickWritable, runUpdate, cachedStatement } = require("./model-helpers");
-const { latLngToPercent } = require("../lib/map-geo");
+const { latLngToPercent, isInBounds } = require("../lib/map-geo");
+// Sites belong to the Archaeological sites module, so its model reads them.
+const { getPlacedSites } = require("./site.model");
 
 // Columns the admin is allowed to write for map creation/updates.
 // Named columns, not SELECT * (SQL-9). A new column in
@@ -33,7 +35,8 @@ const IS_PINNABLE = `e.gospel_category IN (${PINNABLE_CATEGORIES.map((category) 
 // without pins loses its marker without losing its position.
 const PINS_SQL = `
     SELECT pp.evidence_id, pp.lat, pp.lng, pp.map_keys,
-           e.title, e.slug, e.timeline_era, e.gospel_category, e.published_draft
+           e.title, e.slug, e.timeline_era, e.gospel_category, e.published_draft,
+           e.map_location, e.primary_verse
     FROM place_pins pp
     JOIN evidence e ON e.id = pp.evidence_id
     WHERE ${IS_PINNABLE}
@@ -61,6 +64,8 @@ function toMapPin(row, map) {
     evidence_slug: row.slug,
     timeline_era: row.timeline_era,
     gospel_category: row.gospel_category,
+    map_location: row.map_location,
+    primary_verse: row.primary_verse,
     evidence_published: row.published_draft,
   };
 }
@@ -71,6 +76,20 @@ function getMapPins(map, includeDrafts) {
   return cachedStatement(db, PINS_SQL)
     .all(map.map_key, includeDrafts ? 1 : 0)
     .map((row) => toMapPin(row, map));
+}
+
+// Published sites inside the map's bounds, with the fields that the public
+// maps-render.js reads. A site has no map_keys: its position alone decides.
+function getMapSites(map) {
+  return getPlacedSites()
+    .filter((site) => isInBounds(map.map_key, site.latitude, site.longitude))
+    .map((site) => ({
+      id: site.id,
+      slug: site.slug,
+      title: site.title,
+      location: site.location || site.modern_name,
+      ...latLngToPercent(map.map_key, site.latitude, site.longitude),
+    }));
 }
 
 /**
@@ -114,7 +133,8 @@ function getMapById(id, { includeDrafts } = {}) {
 /**
  * Get a map by its unique key (e.g., 'galilee', 'jerusalem').
  * When `includeDrafts` is false (the default), pins linked to draft evidence
- * are excluded from the result.
+ * are excluded from the result. `sites` holds published sites only, whatever
+ * `includeDrafts` says.
  *
  * @param {string} mapKey
  * @param {Object} [opts]
@@ -125,7 +145,7 @@ function getMapByKey(mapKey, { includeDrafts } = {}) {
   const map = cachedStatement(db, "SELECT " + ALL_COLUMNS + " FROM maps WHERE map_key = ?").get(mapKey);
   if (!map) return undefined;
 
-  return { ...map, pins: getMapPins(map, includeDrafts) };
+  return { ...map, pins: getMapPins(map, includeDrafts), sites: getMapSites(map) };
 }
 
 /**

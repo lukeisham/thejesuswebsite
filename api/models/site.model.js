@@ -75,6 +75,21 @@ function getAllPublished(filters = {}) {
   return Array.isArray(list) ? withNumbers(list) : { ...list, items: withNumbers(list.items) };
 }
 
+/**
+ * The published sites that have coordinates, for the public maps (map.model.js).
+ *
+ * @returns {Array<{id: number, slug: string, title: string, location: ?string, modern_name: ?string, latitude: number, longitude: number}>}
+ */
+function getPlacedSites() {
+  return cachedStatement(db, `
+    SELECT id, slug, title, location, modern_name, latitude, longitude
+    FROM archaeological_sites
+    WHERE published_draft = 1 AND latitude IS NOT NULL AND longitude IS NOT NULL
+    ORDER BY title COLLATE NOCASE, id
+    LIMIT 1000
+  `).all();
+}
+
 /** @returns {object[]} Every site, drafts included, for signed-in routes only. */
 function getAllAdmin() {
   return cachedStatement(db, `SELECT ${ALL_COLUMNS} ${FROM} ORDER BY s.title COLLATE NOCASE, s.id`).all();
@@ -188,6 +203,6 @@ function remove(id) {
 
 module.exports = {
   COUNTRIES, PERIODS, FIND_TYPES,
-  getAllPublished, getAllAdmin, getById, getAdminById, getBySlug,
+  getAllPublished, getPlacedSites, getAllAdmin, getById, getAdminById, getBySlug,
   isPlaceRecord, identifiersExist, create, update, remove,
 };

@@ -430,3 +430,22 @@ describe("maps routes: map metadata", () => {
     assert.equal(res.status, 401);
   });
 });
+
+describe("map model: archaeological sites", () => {
+  test("a map carries the published sites inside its bounds, and no others", () => {
+    seedMap({ map_key: "galilee", map_name: "Galilee" });
+    const insert = db.prepare(
+      "INSERT INTO archaeological_sites (slug, title, modern_name, latitude, longitude, published_draft) VALUES (?, ?, ?, ?, ?, ?)",
+    );
+    insert.run("inside", "Inside", "Tel Inside", 32.8, 35.5, 1);
+    insert.run("draft", "Draft", null, 32.8, 35.5, 0);
+    insert.run("outside", "Outside", null, 31.0, 34.5, 1);
+    insert.run("unplaced", "Unplaced", null, null, null, 1);
+
+    const sites = mapModel.getMapByKey("galilee", { includeDrafts: true }).sites;
+    assert.deepEqual(sites.map((site) => site.slug), ["inside"]);
+    assert.equal(sites[0].location, "Tel Inside");
+    assert.ok(sites[0].x > 0 && sites[0].x < 100 && sites[0].y > 0 && sites[0].y < 100);
+    db.exec("DELETE FROM archaeological_sites; DELETE FROM maps");
+  });
+});

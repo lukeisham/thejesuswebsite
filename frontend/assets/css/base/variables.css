@@ -346,6 +346,9 @@
     --timeline-panel-width: 320px;
     --timeline-rule-width: 2px;
 
+    /* Maps */
+    --map-site-pin-size: 22px;
+
     /* -------------------------------------------------------------------------
         Timeline Layers
         Low to high: dot, heading band, heading text,

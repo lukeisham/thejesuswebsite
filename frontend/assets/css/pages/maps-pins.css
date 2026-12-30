@@ -53,12 +53,37 @@
     background: var(--text-muted);
 }
 
-/* ── Evidence Toggle ────────────────────────────────────────────────────────
-   maps/maps-evidence-toggle.js sets `map-pins-off` on <body>. Not limited to
-   screen, so a print leaves out the pins the reader hid. */
+/* ── Archaeological sites ───────────────────────────────────────────────────
+   A square with an amphora, so a site never reads as an evidence dot. */
 
-.map-pins-off .map-pins-layer {
+.map-pin.map-pin--site {
+    display: grid;
+    place-items: center;
+    width: var(--map-site-pin-size);
+    height: var(--map-site-pin-size);
+    padding: 0;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-color: var(--text-primary);
+    border-radius: var(--radius-sm);
+}
+
+.map-pin--site svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ── Layer Toggles ──────────────────────────────────────────────────────────
+   maps/maps-layer-toggle.js sets `map-pins-off` or `map-sites-off` on <body>.
+   Not limited to screen, so a print leaves out what the reader hid. */
+
+.map-pins-off .map-pin:not(.map-pin--site),
+.map-sites-off .map-pin.map-pin--site {
     display: none;
+}
+
+.map-sites-toggle[aria-pressed="false"] {
+    opacity: var(--opacity-muted);
 }
 
 .map-evidence-toggle[aria-pressed="false"] .map-evidence__on,
@@ -79,5 +104,16 @@
     /* Browsers leave backgrounds off paper by default, and a pin is one. */
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .map-pin.map-pin--site {
+    display: grid;
+    color: var(--color-white);
+  }
+
+  /* The rules above show every pin, so hiding is restated for paper. */
+  .map-pins-off .map-pin:not(.map-pin--site),
+  .map-sites-off .map-pin.map-pin--site {
+    display: none;
   }
 }

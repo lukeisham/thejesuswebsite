@@ -117,6 +117,17 @@ describe(`${GUIDE} row 3: the map-data block has each pin field that the rendere
       `${GUIDE} row 3: ${embed} queryMapForKey and ${renderer} disagree. Add the field to toMapPin, or remove a fixed field from SNAPSHOT_KNOWN_GAPS.`,
     );
   });
+
+  test("getMapSites gives each site field that the renderer reads", () => {
+    const fields = [...new Set([...blankComments(read(renderer)).matchAll(/\bsite\.(\w+)/g)].map((m) => m[1]))];
+    const body = blankComments(read(model)).match(/function getMapSites\([\s\S]*?\n}/)?.[0] ?? "";
+    assert.ok(fields.length > 0 && body, `${GUIDE} row 3: found no site field or no getMapSites.`);
+    for (const field of fields) {
+      // x and y come from the latLngToPercent spread.
+      const given = ["x", "y"].includes(field) ? /\.\.\.latLngToPercent/ : new RegExp(`\\b${field}:`);
+      assert.match(body, given, `${GUIDE} row 3: ${model} getMapSites gives no ${field}.`);
+    }
+  });
 });
 
 const crypto = require("crypto");
@@ -621,17 +632,47 @@ describe(`${GUIDE} row 18: each map page can hide its evidence pins`, () => {
     assert.ok(pages.length > 0, `${GUIDE} row 18: found no map page under ${root}/.`);
   });
 
-  test("each page has the button", () => {
+  test("each page has both buttons", () => {
     for (const { name, html } of pages) {
-      assert.ok(html.includes('id="map-evidence-toggle"'), `${GUIDE} row 18: ${root}/${name}:1 lacks the button.`);
+      for (const id of ["map-evidence-toggle", "map-sites-toggle"]) {
+        assert.ok(html.includes(`id="${id}"`), `${GUIDE} row 18: ${root}/${name}:1 lacks #${id}.`);
+      }
     }
   });
 
-  test("the script and the stylesheet share the class", () => {
-    const script = read("frontend/assets/js/maps/maps-evidence-toggle.js");
+  test("the script and the stylesheet share the classes", () => {
+    const script = read("frontend/assets/js/maps/maps-interactions.js");
     const styles = read("frontend/assets/css/pages/maps-pins.css");
-    assert.ok(script.includes('"map-pins-off"'), `${GUIDE} row 18: the script does not set map-pins-off.`);
-    assert.match(styles, /\.map-pins-off \.map-pins-layer\s*\{\s*display:\s*none/, `${GUIDE} row 18: maps-pins.css does not hide the pins.`);
+    for (const name of ["map-pins-off", "map-sites-off"]) {
+      assert.ok(script.includes(`"${name}"`), `${GUIDE} row 18: the script does not set ${name}.`);
+      assert.ok(styles.includes(`.${name} .map-pin`), `${GUIDE} row 18: maps-pins.css does not hide anything for ${name}.`);
+    }
+  });
+});
+
+describe(`${GUIDE} row 15: the card has its category style`, () => {
+  const root = "frontend/evidence/maps";
+  test("each map page links badges.css", () => {
+    const pages = fs.readdirSync(path.join(REPO, root), { recursive: true })
+      .filter((name) => name.endsWith(".html") && read(`${root}/${name}`).includes('id="map-viewport"'));
+    assert.ok(pages.length > 0, `${GUIDE} row 15: found no map page under ${root}/.`);
+    for (const name of pages) {
+      assert.ok(read(`${root}/${name}`).includes("/components/badges.css"), `${GUIDE} row 15: ${root}/${name}:1 lacks badges.css.`);
+    }
+  });
+});
+
+describe(`${GUIDE} row 20: the site marker and its button draw one amphora`, () => {
+  const root = "frontend/evidence/maps";
+  test("the path is the same in the script and on each page", () => {
+    const icon = read("frontend/assets/js/maps/maps-render.js").match(/const SITE_ICON = `.*?<path d="([^"]+)"/)?.[1];
+    assert.ok(icon, `${GUIDE} row 20: maps-render.js has no SITE_ICON path.`);
+    const pages = fs.readdirSync(path.join(REPO, root), { recursive: true })
+      .filter((name) => name.endsWith(".html") && read(`${root}/${name}`).includes('id="map-viewport"'));
+    assert.ok(pages.length > 0, `${GUIDE} row 20: found no map page under ${root}/.`);
+    for (const name of pages) {
+      assert.ok(read(`${root}/${name}`).includes(icon), `${GUIDE} row 20: ${root}/${name}:1 draws another icon.`);
+    }
   });
 });
 

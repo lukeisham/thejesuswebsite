@@ -1,17 +1,17 @@
-// Evidence toggle tests — node:test + node:assert, with a small fake DOM.
+// Layer toggle tests — node:test + node:assert, with a small fake DOM.
 
 const { test, describe, before, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
-let setupEvidenceToggle;
+let setupLayerToggle;
 let classes;
 let button;
 
 before(async () => {
-  const moduleUrl = pathToFileURL(path.join(__dirname, "..", "maps-evidence-toggle.js"));
-  ({ setupEvidenceToggle } = await import(moduleUrl.href));
+  const moduleUrl = pathToFileURL(path.join(__dirname, "..", "maps-layer-toggle.js"));
+  ({ setupLayerToggle } = await import(moduleUrl.href));
 });
 
 beforeEach(() => {
@@ -32,10 +32,10 @@ beforeEach(() => {
   };
 });
 
-describe("setupEvidenceToggle", () => {
-  test("a press hides the pins and a second press shows them", () => {
+describe("setupLayerToggle", () => {
+  test("a press hides the layer and a second press shows it", () => {
     let changes = 0;
-    setupEvidenceToggle({ button, onChange: () => changes++ });
+    setupLayerToggle({ button, hiddenClass: "map-pins-off", onChange: () => changes++ });
 
     button.click();
     assert.ok(classes.has("map-pins-off"));
@@ -47,8 +47,8 @@ describe("setupEvidenceToggle", () => {
     assert.equal(changes, 2);
   });
 
-  test("teardown shows the pins and drops the listener", () => {
-    const teardown = setupEvidenceToggle({ button, onChange: () => {} });
+  test("teardown shows the layer and drops the listener", () => {
+    const teardown = setupLayerToggle({ button, hiddenClass: "map-pins-off", onChange: () => {} });
     button.click();
     teardown();
     button.click();

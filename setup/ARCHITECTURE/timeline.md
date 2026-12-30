@@ -21,6 +21,7 @@ Events from the life of Jesus appear in order, so a reader sees what happened wh
 | `getTimelineNodes` | `export` | Publishing (era snapshots) |
 | `AdminEraUtils` | `global` | Maps |
 | `isMousePointer` | `export` | Maps |
+| `recordCardHTML` | `export` | Maps |
 
 ## 3. Uses
 
@@ -67,7 +68,7 @@ Guide tests: `api/tests/guide-timeline.test.js` covers these rows, by number. `a
 | 18 | The public page gets events only through `getTimelineNodes`. `GET /timeline` is for AI agents and keeps `description` | Public data access, MCP server | The page downloads text that it never draws, or an agent loses `description` |
 | 19 | Only `period-layout.js` turns a period index into a position along the time axis, because periods differ in width. Both pages count only published records for the widths | Visual placement | A node, era bar or era jump lands where an equal-width period would be, or the editor's periods differ from the public ones |
 | 20 | `placeNode` clamps each drawn x offset with `clampToPeriod`. The stored value does not change | Visual placement | A node saved in a period that later narrows is drawn in a neighbouring period |
-| 21 | The public tooltip and the admin `timeline-tooltip.js` show title, location, category and verse, in that order | None | An admin checks one set of facts and a visitor reads another |
+| 21 | The public tooltip and the admin `timeline-tooltip.js` show title, location, category and verse, in that order. The public map card is the same `recordCardHTML` | Maps | An admin checks one set of facts and a visitor reads another |
 | 22 | `timeline-render.js` and the admin `timeline-events.js` draw the period caption strip with `computePeriodCaptionLayout` and the names in `PERIOD_LABELS`, both from `timeline-period-captions.js` (the admin through `window.AdminTimelinePeriodCaptions`); no other script declares `PERIOD_LABELS`, and `timeline-period-captions.js` uses no `document` or `window`. The dates on captions and era headings come only from `ERA_DATES` and `PERIOD_DATES` in `timeline-dates.js` (the admin through `window.AdminTimelineDates`). The strip has a name line and a date line. `--timeline-period-band-height` and `--timeline-period-date-height` are equal in the public and admin token files, the name line is shorter than `--space-xl` in each, and both heading stylesheets put the strip at `top: var(--timeline-heading-band-height)` | Visual placement | The editor and the public page show different names or dates, or the strip covers the era bar or the top row of dots |
 | 23 | A mouse over a dot lights every dot of its period and rings that dot alone, on both pages: `timeline-dot--cluster-glow` on the public page, `admin-timeline-event--cluster-glow` in the editor | None | One page lights a period and the other does not, or the hovered dot is lost among the lit ones |
 | 24 | `timeline-render.js` and the admin `timeline-events.js` take the dot's shape class from `dotCategoryClass` in `timeline-dot-category.js` (the admin through `window.AdminTimelineDotCategory`), and no other script names a dot shape class | None | A record is a diamond on one page and a circle on the other |

@@ -22,7 +22,7 @@ import { delegate, batchWrite } from "../utils/dom.js";
 import { escapeHTML } from "../utils/escape-html.js";
 import { formatVerse } from "../utils/format.js";
 import { esvPassageUrl } from "../utils/verse-links.js";
-import { renderBadge } from "../utils/templates.js";
+import { recordCardHTML } from "./timeline-card.js";
 import {
   init as renderInit,
   showLoading,
@@ -118,18 +118,12 @@ function crossesDotBoundary(e, dot) {
 function showTooltip(e, dot) {
   if (!tooltipEl) return;
 
-  const title = dot.dataset.title || "";
-  const location = dot.dataset.location || "";
-  const category = dot.dataset.category || "";
-  const verse = dot.dataset.verse ? formatVerse(dot.dataset.verse) : "";
-
-  const parts = [];
-  if (title) parts.push(`<strong>${escapeHTML(title)}</strong>`);
-  if (location) parts.push(escapeHTML(location));
-  if (category) parts.push(renderBadge(category));
-  if (verse) parts.push(`<em>${escapeHTML(verse)}</em>`);
-
-  tooltipEl.innerHTML = parts.join("<br>");
+  tooltipEl.innerHTML = recordCardHTML({
+    title: dot.dataset.title,
+    location: dot.dataset.location,
+    category: dot.dataset.category,
+    verse: dot.dataset.verse,
+  });
   tooltipEl.hidden = false;
   positionTooltip(e);
 }

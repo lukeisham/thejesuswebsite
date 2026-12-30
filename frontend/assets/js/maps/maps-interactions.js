@@ -1,7 +1,8 @@
 /**
  * Maps interactions module.
  *
- * Handles pin hover → tooltip and pin click → open evidence detail.
+ * Handles pin hover → the record card (timeline/timeline-card.js) and pin click →
+ * open the evidence record or site page.
  * Drag, pinch, wheel and keys belong to the shared gesture controller
  * (diagram-gestures/pan-zoom.js), mounted here on `#map-viewport` with
  * the picture and the pins together in one `.map-world`, so the picture
@@ -9,8 +10,9 @@
  * the threshold stays a click, and a keyboard-focused pin is panned into
  * view by the controller. Uses event delegation on the pins layer (JS-6).
  * maps-fullscreen.js owns the full-screen button; this module gives it the
- * closer zoom limit and the whole-map view. maps-evidence-toggle.js owns the
- * button that hides the pins; this module closes the tooltip with them.
+ * closer zoom limit and the whole-map view. maps-layer-toggle.js owns the
+ * buttons that hide evidence pins and sites; this module closes the tooltip
+ * with them.
  *
  * @module maps/maps-interactions
  */
@@ -21,7 +23,8 @@ import { isMousePointer } from "../timeline/timeline-input-guards.js";
 import { eventPoint, placeTooltip } from "./maps-tooltip-position.js";
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
 import { setupFullscreen } from "./maps-fullscreen.js";
-import { setupEvidenceToggle } from "./maps-evidence-toggle.js";
+import { setupLayerToggle } from "./maps-layer-toggle.js";
+import { recordCardHTML } from "../timeline/timeline-card.js";
 
 // ─── DOM references ────────────────────────────────────────────────────────────
 
@@ -138,17 +141,15 @@ function showTooltip(e, pinEl) {
   const point = eventPoint(e);
   if (!point) return;
 
-  // A pin's label is its record's title (map.model.js), so one line names both.
-  const label = pinEl.dataset.label || "";
+  // A pin's label is its record's title (map.model.js). maps-render.js sets
+  // these data attributes.
+  const { label, location, category, verse } = pinEl.dataset;
   if (!label) {
     hideTooltip();
     return;
   }
 
-  const strong = document.createElement("strong");
-  strong.className = "map-tooltip-title";
-  strong.textContent = label;
-  tooltipEl.replaceChildren(strong);
+  tooltipEl.innerHTML = recordCardHTML({ title: label, location, category, verse });
   tooltipEl.hidden = false;
 
   // `.map-tooltip` is `position: fixed` (maps-canvas.css) and sits
@@ -224,24 +225,28 @@ export function setupInteractions(container) {
       }),
     );
 
-    // ── Pin click → open evidence detail ───────────────────────────────────
+    // ── Pin click → open the record ────────────────────────────────────────
     teardowns.push(
       delegate(pinsLayer, ".map-pin", "click", (_e, pinEl) => {
-        const slug = pinEl.dataset.evidenceSlug;
-        if (slug) {
-          window.open(`/evidence/${encodeURIComponent(slug)}`, "_blank");
-        }
+        const { href } = pinEl.dataset;
+        if (href) window.open(href, "_blank");
       }),
     );
   }
 
-  const evidenceBtn = document.getElementById("map-evidence-toggle");
-  if (evidenceBtn) {
-    teardowns.push(
-      setupEvidenceToggle({ button: evidenceBtn, onChange: hideTooltip }),
-    );
-  } else {
-    console.warn("maps-interactions: no #map-evidence-toggle in the footer");
+  const layers = [
+    ["map-evidence-toggle", "map-pins-off"],
+    ["map-sites-toggle", "map-sites-off"],
+  ];
+  for (const [id, hiddenClass] of layers) {
+    const button = document.getElementById(id);
+    if (button) {
+      teardowns.push(
+        setupLayerToggle({ button, hiddenClass, onChange: hideTooltip }),
+      );
+    } else {
+      console.warn(`maps-interactions: no #${id} in the footer`);
+    }
   }
 
   // ── Gesture controller ───────────────────────────────────────────────────
