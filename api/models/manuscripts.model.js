@@ -115,8 +115,10 @@ const ADMIN_FILTERS = {
   draft: "published_draft = 0",
   "missing-date": "manuscript_date_start_year IS NULL",
   "missing-location": "(manuscript_location IS NULL OR trim(manuscript_location) = '')",
-  // A library ID renders as a webpage link on the public page, so it counts.
+  // A library ID or GA number renders as a webpage link on the public page
+  // (LIBRARY_LINKS in frontend/assets/js/manuscripts.js), so it counts.
   "no-webpage": `manuscript_csntm_id IS NULL AND manuscript_dss_id IS NULL
+    AND manuscript_ga_number IS NULL
     AND NOT EXISTS (SELECT 1 FROM identifier_links WHERE identifier_id = identifiers.id)`,
   "never-mentioned": `${MENTION_COUNT} = 0`,
 };

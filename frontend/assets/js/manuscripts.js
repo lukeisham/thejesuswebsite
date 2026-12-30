@@ -38,10 +38,12 @@ const TYPE_CLASSES = new Map([
   ["scroll", " manuscript-item--scroll"],
 ]);
 
-// The library ID fields of a list item. registryHref builds each address.
+// The list item fields that link to an outside record: the field, the link
+// text and the kind that registryHref builds the address from.
 const LIBRARY_LINKS = [
-  ["csntm_id", "CSNTM"],
-  ["dss_id", "Dead Sea Scrolls Library"],
+  ["csntm_id", "CSNTM", "csntm_id"],
+  ["dss_id", "Dead Sea Scrolls Library", "dss_id"],
+  ["ga_number", "INTF Virtual Manuscript Room", "manuscript_ga_number"],
 ];
 
 // ─── Pure row building (exported for tests) ─────────────────────────────────
@@ -110,7 +112,7 @@ export function validManuscriptLinks(item) {
       return { label: text(link.label) || url, url };
     })
     .filter(Boolean);
-  const library = LIBRARY_LINKS.map(([field, label]) => ({ label, url: registryHref(field, item[field]) }))
+  const library = LIBRARY_LINKS.map(([field, label, kind]) => ({ label, url: registryHref(kind, item[field]) }))
     .filter((link) => link.url && !typed.some((own) => own.url === link.url));
   return [...typed, ...library];
 }

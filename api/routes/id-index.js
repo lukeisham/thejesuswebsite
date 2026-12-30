@@ -23,6 +23,13 @@ const REGISTRIES = {
   trismegistos_number: [/^\d+$/, (v) => `https://www.trismegistos.org/text/${v}`],
   trismegistos_person_number: [/^\d+$/, (v) => `https://www.trismegistos.org/person/${v}`],
   isbn: [/^(?:[\d -]{9,}[\dXx])$/, (v) => `https://search.worldcat.org/isbn/${v.replace(/[ -]/g, "")}`],
+  manuscript_ga_number: [
+    /^(?:P[1-9]\d{0,2}|0[1-9]\d{0,3}|[1-9]\d{0,3}|L[1-9]\d{0,3})$/,
+    (v) => {
+      const group = v.startsWith("P") ? 1 : v.startsWith("L") ? 4 : v.startsWith("0") ? 2 : 3;
+      return `https://ntvmr.uni-muenster.de/manuscript-workspace?docID=${group}${String(Number(v.replace(/^[PL]/, ""))).padStart(4, "0")}`;
+    },
+  ],
   doi: [
     /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i,
     (v) => `https://doi.org/${v.slice(v.indexOf("10.")).split("/").map(encodeURIComponent).join("/")}`,

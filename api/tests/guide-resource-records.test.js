@@ -309,7 +309,7 @@ test("row 19: the ID index is hidden from readers, named to agents and links lik
     const samples = {
         pleiades_number: "1", viaf_number: "1", orcid_id: "0000-0000-0000-0001", wikidata_id: "Q1",
         trismegistos_number: "1", trismegistos_person_number: "1", isbn: "978-0-00-000000-2", doi: "10.1234/a b",
-        eamena_number: "1", lgpn_id: "1", pir_reference: "1",
+        eamena_number: "1", lgpn_id: "1", pir_reference: "1", manuscript_ga_number: "L5",
     };
     for (const [kind, value] of Object.entries(samples)) {
         assert.strictEqual(registryAddress(kind, value), registryHref(kind, value), `${rule}: ${kind}`);

@@ -4,7 +4,8 @@
  * between the admin editor and this public renderer: no editor library,
  * library HTML or library model reaches the frontend. The detail pages
  * call it for their bodies, footnotes.js reads its footnote list,
- * verse-links.js links the verses in each text node, and the names of the
+ * verse-links.js links the verses in each text node, ID numbers written with
+ * their register's name link to that register, and the names of the
  * published manuscripts a caller passes in link to their Manuscripts page
  * entries.
  *
@@ -321,6 +322,34 @@ function normaliseMarks(node) {
   return marks;
 }
 
+// The ID numbers that article text writes out, each after the name of its
+// register. The name is required, so a bare number is never read as an ID.
+const TEXT_IDS = [
+  ["wikidata_id", "Wikidata (?:item )?Q\\d+"],
+  ["pleiades_number", "Pleiades \\d+"],
+  ["lccn", "(?:Library of Congress|LCCN) [a-z]{0,3}\\d{8,10}"],
+  ["manuscript_ga_number", "GA (?:[PL]\\d+|\\d+)"],
+];
+const TEXT_ID_PATTERN = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${TEXT_IDS.map(([, pattern]) => `(${pattern})`).join("|")})(?![\\p{L}\\p{N}])`,
+  "gu",
+);
+
+// The links already in the text are left alone: a link inside a link is invalid HTML.
+function linkTextIds(html) {
+  return html
+    .split(/(<a\b[^>]*>.*?<\/a>)/s)
+    .map((part, index) => (index % 2 ? part : part.replace(TEXT_ID_PATTERN, textIdLink)))
+    .join("");
+}
+
+function textIdLink(match, ...groups) {
+  const [field] = TEXT_IDS[groups.findIndex(Boolean)];
+  const href = registryHref(field, match.slice(match.lastIndexOf(" ") + 1));
+  if (!href) return match;
+  return `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${match}</a>`;
+}
+
 function renderTextNode(node, context) {
   let html = escapeHTML(textOf(node.text));
   // Wrap inside-out in a fixed order so output is stable whatever order
@@ -332,7 +361,7 @@ function renderTextNode(node, context) {
   // linked alone. Manuscript names link first, so verse-links.js leaves the
   // text inside those links alone.
   if (!has("link")) {
-    html = linkVerseReferences(linkManuscriptNames(html, context.manuscriptNames));
+    html = linkTextIds(linkVerseReferences(linkManuscriptNames(html, context.manuscriptNames)));
   }
   for (const mark of marks) {
     if (!["bold", "italic", "highlight", "link", "ai"].includes(mark.type)) {
@@ -491,6 +520,17 @@ const REGISTRIES = {
     /^[A-Za-z0-9][A-Za-z0-9 ._]*-\d+$/,
     (v) => `https://www.deadseascrolls.org.il/explore-the-archive/manuscript/${encodeURIComponent(v)}`,
   ],
+  // The INTF document ID is a digit for the class (1 papyrus, 2 majuscule,
+  // 3 minuscule, 4 lectionary) and the number in four digits.
+  manuscript_ga_number: [
+    /^(?:P[1-9]\d{0,2}|0[1-9]\d{0,3}|[1-9]\d{0,3}|L[1-9]\d{0,3})$/,
+    (v) => {
+      const group = v.startsWith("P") ? 1 : v.startsWith("L") ? 4 : v.startsWith("0") ? 2 : 3;
+      return `https://ntvmr.uni-muenster.de/manuscript-workspace?docID=${group}${String(Number(v.replace(/^[PL]/, ""))).padStart(4, "0")}`;
+    },
+  ],
+  // Library of Congress control numbers, of a name or a book.
+  lccn: [/^(?:[a-z]{1,3})?(?:\d{8}|\d{10})$/, (v) => `https://lccn.loc.gov/${v}`],
   iaa_number: PLACEHOLDER,
   mega_jordan_number: PLACEHOLDER,
   chinese_historical_number: PLACEHOLDER,

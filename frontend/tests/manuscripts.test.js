@@ -167,12 +167,13 @@ describe("manuscript row building", () => {
 
 describe("library ID links", () => {
   test("typed webpages come first, then a link for each good ID", () => {
-    const urls = validManuscriptLinks({ ...entry, csntm_id: "MNTGRCGA01", dss_id: "Mas 1h-1" }).map((l) => l.url);
+    const urls = validManuscriptLinks({ ...entry, csntm_id: "MNTGRCGA01", dss_id: "Mas 1h-1", ga_number: "01" }).map((l) => l.url);
     assert.deepEqual(urls, [
       "https://codexsinaiticus.org/",
       "https://www.bl.uk/",
       "https://collections.csntm.org/manuscripts/MNTGRCGA01",
       "https://www.deadseascrolls.org.il/explore-the-archive/manuscript/Mas%201h-1",
+      "https://ntvmr.uni-muenster.de/manuscript-workspace?docID=20001",
     ]);
   });
 

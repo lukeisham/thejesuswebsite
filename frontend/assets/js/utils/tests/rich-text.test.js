@@ -371,6 +371,11 @@ describe("utils/rich-text identifier links", () => {
     assert.equal(registryHref("trismegistos_person_number", "12"), "https://www.trismegistos.org/person/12");
     assert.equal(registryHref("isbn", "978-0-00-000000-2"), "https://search.worldcat.org/isbn/9780000000002");
     assert.equal(registryHref("doi", "doi: 10.1000/abc(1)"), "https://doi.org/10.1000/abc(1)");
+    const ntvmr = "https://ntvmr.uni-muenster.de/manuscript-workspace?docID=";
+    for (const [ga, docId] of [["P52", "10052"], ["01", "20001"], ["33", "30033"], ["L5", "40005"]]) {
+      assert.equal(registryHref("manuscript_ga_number", ga), ntvmr + docId);
+    }
+    assert.equal(registryHref("manuscript_ga_number", "P0"), "");
     assert.equal(registryHref("iaa_number", "7"), "about:blank");
     assert.equal(registryHref("mega_jordan_number", "2743"), "about:blank");
     assert.equal(registryHref("chinese_historical_number", "1"), "about:blank");
@@ -400,4 +405,26 @@ test("a marked run and a marked picture carry data-ai", async () => {
   );
   assert.ok(html.includes('<span data-ai="generation">Made.</span>'), html);
   assert.ok(/<figure[^>]* data-ai="analysis"/.test(html), html);
+});
+
+describe("ID numbers in article text", () => {
+  const render = async (text) => {
+    const { renderRichText } = await import("../rich-text.js");
+    return renderRichText({ version: 1, blocks: [{ type: "paragraph", content: [{ type: "text", text }] }] });
+  };
+  const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+
+  test("each named number links to its register", async () => {
+    const html = await render("Rome (Wikidata Q18287233, Pleiades 423025; Library of Congress n94001605; GA P52)");
+    assert.deepEqual(hrefs(html), [
+      "https://www.wikidata.org/wiki/Q18287233",
+      "https://pleiades.stoa.org/places/423025",
+      "https://lccn.loc.gov/n94001605",
+      "https://ntvmr.uni-muenster.de/manuscript-workspace?docID=10052",
+    ]);
+  });
+
+  test("a bare number or a missing item stays plain", async () => {
+    assert.deepEqual(hrefs(await render("Q document, 423025, P52, (no Wikidata item), GA P0")), []);
+  });
 });
