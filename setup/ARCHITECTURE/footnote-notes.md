@@ -18,7 +18,7 @@ Lets an editor write a footnote once and reuse it on many records, so that a cor
 | `api/models/footnote-note.model.js` | `export` | API wiring |
 | `api/routes/footnote-notes.js` | `export` | API wiring |
 | `api/lib/rich-text-sources.js`, `SOURCES` | `export` | Database |
-| `footnote_notes` | `table` | Database |
+| `footnote_notes` | `table` | Database, Save records |
 
 ## 3. Uses
 

@@ -33,6 +33,10 @@ const RULES = [
   // An upload registers a picture, so it is the picture's creating save;
   // its id is in the response body, like any other new record.
   { method: "POST", path: /^\/uploads$/i, type: "pictures", isNew: true },
+  // Only the note is recorded, not the record bodies the write also rewrites.
+  { method: "POST", path: /^\/footnote-notes$/i, type: "footnote-notes", isNew: true },
+  { method: "PUT", path: /^\/footnote-notes\/(?<id>\d+)$/i, type: "footnote-notes" },
+  { method: "DELETE", path: /^\/footnote-notes\/(?<id>\d+)$/i, type: "footnote-notes" },
   { method: "PUT", path: /^\/pictures\/(?<id>\d+)$/i, type: "pictures" },
   // A picture delete is recorded too, so who removed it stays traceable
   // after the row is gone, as with a manuscript delete.

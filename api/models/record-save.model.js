@@ -53,6 +53,9 @@ const SOURCES = {
     key: "t.evidence_id",
   },
   "site-settings": { from: "site_settings t", title: "'Site settings'" },
+  // footnote_notes can give a deleted id to a new note (no AUTOINCREMENT), so
+  // the new note must not keep the creator stored for the old one.
+  "footnote-notes": { from: "footnote_notes t", title: "substr(t.text, 1, 80)", reusesIds: true },
   pictures: { from: "pictures t", title: "COALESCE(t.alt, t.caption, t.image_path)" },
 };
 
@@ -65,17 +68,19 @@ const LIST_SQL = `${Object.entries(SOURCES)
   .join(" UNION ALL ")} ORDER BY updated_at DESC, record_type, record_id DESC LIMIT ?`;
 
 /**
- * Store who saved a record. The creator is kept from the first save that had one.
+ * Store who saved a record. The creator is kept from the first save that had
+ * one, except when a type that reuses ids creates a record.
  *
  * @param {{ type: string, id: number, handle: string, isNew: boolean }} save
  * @returns {void}
  */
 function record({ type, id, handle, isNew }) {
+  const creator = isNew && SOURCES[type]?.reusesIds ? "created_by = excluded.created_by, " : "";
   db.prepare(
     `INSERT INTO record_saves (record_type, record_id, created_by, updated_by)
      VALUES (?, ?, ?, ?)
      ON CONFLICT (record_type, record_id)
-     DO UPDATE SET updated_by = excluded.updated_by, updated_at = datetime('now')`,
+     DO UPDATE SET ${creator}updated_by = excluded.updated_by, updated_at = datetime('now')`,
   ).run(type, id, isNew ? handle : null, handle);
 }
 

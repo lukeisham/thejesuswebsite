@@ -41,7 +41,7 @@ before(async () => {
     "essays", "evidence", "responses", "historiography", "blog-posts", "news-articles",
     "wikipedia", "popular-challenges", "academic-challenges", "collections",
     "identifiers", "sources", "resources", "maps", "arbor", "site-settings", "manuscripts",
-    "publish", "record-saves",
+    "publish", "record-saves", "footnote-notes",
   ]) {
     app.use(`/${name}`, require(`../routes/${name}`));
   }
@@ -237,4 +237,24 @@ test("a batch records each saved record, and a preview records none", async () =
 
   await call("POST", "/evidence/batch", { as: "mary", body: { changes } });
   assert.deepEqual(rows().map((row) => [row.record_type, row.record_id, row.updated_by]), ids.map((id) => ["evidence", id, "mary"]));
+});
+
+test("footnote note writes are recorded, and a reused id takes the new creator", async () => {
+  const save = () => rows().find((row) => row.record_type === "footnote-notes");
+
+  const made = await call("POST", "/footnote-notes", { as: "mary", body: { text: "A shared note." } });
+  assert.equal(made.status, 201);
+  assert.equal(save().created_by, "mary");
+
+  await call("PUT", `/footnote-notes/${made.body.id}`, { as: "john", body: { text: "A changed note." } });
+  assert.deepEqual([save().created_by, save().updated_by], ["mary", "john"]);
+  const listed = (await call("GET", "/record-saves/admin", { as: "admin" })).body;
+  assert.ok(listed.some((row) => row.record_type === "footnote-notes" && row.title === "A changed note."));
+
+  assert.equal((await call("DELETE", `/footnote-notes/${made.body.id}`, { as: "admin" })).status, 200);
+  assert.equal(save().updated_by, "admin");
+
+  const next = await call("POST", "/footnote-notes", { as: "john", body: { text: "Another note." } });
+  assert.equal(next.body.id, made.body.id);
+  assert.deepEqual([save().created_by, save().updated_by], ["john", "john"]);
 });

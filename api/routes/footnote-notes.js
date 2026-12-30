@@ -45,7 +45,8 @@ router.post("/", requireAuth, (req, res) => {
     const text = readText(req, res);
     if (text === null) return;
     const { note, changed } = footnoteNoteModel.create(text);
-    res.status(201).json({ note, recordsChanged: changed.length });
+    // services/record-saves.js reads the top-level id to name the creator.
+    res.status(201).json({ id: note.id, note, recordsChanged: changed.length });
   } catch (error) {
     console.error("POST /footnote-notes failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

@@ -38,10 +38,11 @@ Shows the people who edit the site who made and last changed each record, so tha
 | `arbor_edges`, `arbor_nodes` | `table` | Arbor |
 | `site_settings` | `table` | Site settings |
 | `pictures` | `table` | Pictures |
+| `footnote_notes` | `table` | Footnote notes |
 
 ## 4. Cross-module behaviour
 
-`api/tests/record-saves.test.js` covers rows 1, 2 and 5. `api/tests/guide-save-records.test.js` covers row 4 by text scan.
+`api/tests/record-saves.test.js` covers rows 1, 2, 5 and 6. `api/tests/guide-save-records.test.js` covers row 4 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -50,3 +51,4 @@ Shows the people who edit the site who made and last changed each record, so tha
 | 3 | Sign-in names are only in `record_saves`, never in a content table | The record modules | A public read can return the name of an editor |
 | 4 | Manuscripts writes record creator and last saver like identifiers: `manuscripts` is in the `CONTENT_TYPES` rules of `api/services/record-saves.js` (create, update, delete and publish-adjacent writes) and has a type entry in `api/models/record-save.model.js` reading the `identifiers` table, so a manuscript save shows in the list under its common or technical name | Resource records | A manuscript edit is never traced to a person |
 | 5 | Picture writes record creator and last saver like every other content write: The upload, picture update and picture delete routes have `pictures` rules in `api/services/record-saves.js`, and the type entry in `api/models/record-save.model.js` reads the `pictures` table, so an upload, a metadata edit and a delete each show in the list | Pictures | A picture change is never traced to a person |
+| 6 | `footnote_notes` can give a deleted id to a new note, so its type entry in `api/models/record-save.model.js` sets `reusesIds`, and the create of a note answers with a top-level `id` | Footnote notes | A new note shows the creator of a deleted one, or has none |
