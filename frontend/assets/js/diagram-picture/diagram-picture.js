@@ -2,8 +2,8 @@
  * The diagram picture pages. It gives each one pan, zoom and full screen, and
  * gives a data diagram (an inline SVG with `data-diagram-slug`, on
  * frontend/evidence/dating-diagram.html, birth-diagram.html and
- * death-diagram.html) its layers, labels, record links and
- * copy buttons, and gives a visual diagram (with `data-diagram-views`, on
+ * death-diagram.html) its layers, labels, saved parts, record
+ * links and copy buttons, and gives a visual diagram (with `data-diagram-views`, on
  * frontend/evidence/jerusalem-diagram.html) its views, labels and copy button.
  *
  * The picture moves only through `mountPanZoom` (diagram-gestures.md row 1);
@@ -20,7 +20,7 @@ import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
 import { setupDiagramFullscreen } from "./diagram-picture-fullscreen.js";
 import { setupLayerSwitch } from "./diagram-layers.js";
 import { setupDiagramLabels } from "./diagram-tooltip.js";
-import { linkDiagramRecords } from "./diagram-records.js";
+import { showSavedDiagram } from "./diagram-parts.js";
 import { setupDiagramCopy } from "./diagram-copy-image.js";
 import { setupDiagramViews } from "./diagram-views.js";
 
@@ -53,7 +53,7 @@ function mountDataDiagram(svg) {
   setupDiagramLabels(svg, key);
   setupDiagramCopy(tools, svg, status);
   tools.hidden = false;
-  linkDiagramRecords(svg, status);
+  showSavedDiagram(svg, key, status);
 }
 
 function mountDiagramPicture() {

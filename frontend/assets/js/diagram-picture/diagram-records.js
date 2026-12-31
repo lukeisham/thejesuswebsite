@@ -1,30 +1,21 @@
 /**
- * The records layer of a data diagram: each element with `data-record` that has
- * a published record becomes a link to it. The links come from
- * GET /diagrams/:slug (api/models/diagram.model.js); a marker with no link stays
- * hidden by diagram-data.css.
+ * The records layer of a data diagram: each part with a published record
+ * becomes a link to it. diagram-parts.js passes the links it read from
+ * GET /diagrams/:slug (api/models/diagram.model.js). A record marker with no
+ * link stays hidden by diagram-data.css.
  *
  * @module diagram-picture/diagram-records
  */
-import { getDiagram } from "../api.js";
-
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /**
- * @param {SVGSVGElement} svg - the drawing, with `data-diagram-slug`
- * @param {HTMLElement} status - where a failed load is reported
- * @returns {Promise<void>}
+ * @param {SVGSVGElement} svg - the drawing
+ * @param {Array<{element_key: string, title: string, url: string}>} records
+ * @returns {void}
  */
-export async function linkDiagramRecords(svg, status) {
-  status.textContent = "Loading record links…";
-  const { data, error } = await getDiagram(svg.getAttribute("data-diagram-slug"));
-  if (error) {
-    status.textContent = "Record links could not load.";
-    return;
-  }
-  status.textContent = "";
-  for (const record of data.records) {
-    const marker = svg.querySelector(`[data-record="${record.element_key}"]`);
+export function linkDiagramRecords(svg, records) {
+  for (const record of records) {
+    const marker = svg.querySelector(`[data-record="${record.element_key}"], [data-key="${record.element_key}"]`);
     if (!marker) {
       console.warn("diagram-records: the drawing has no element", record.element_key);
       continue;

@@ -1,0 +1,257 @@
+/**
+ * The diagram dashboard, admin/diagrams/pictures.html: the choice of diagram,
+ * the preview, the list of its parts and the form for one part. A save is live
+ * on the public page at once.
+ *
+ * It reads the classic-script globals `AdminLayout` and `AdminAuth`, and relies
+ * on admin-toasts.js for `showToast`.
+ *
+ * @module admin-diagrams/diagram-dashboard-page
+ */
+
+import * as api from "./diagram-dashboard-data.js";
+import { mountPreview } from "./diagram-dashboard-preview.js";
+
+const COORDINATES = { box: ["x", "y", "width", "height"], pin: ["x", "y"], drawn: [] };
+const HIGHLIGHTS = [["", "As drawn"], ["1", "On"], ["0", "Off"]];
+const RECORD_LIMIT = 50;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function button(className, text, onClick) {
+  const node = element("button", `admin-btn admin-btn--sm ${className}`, text);
+  node.type = "button";
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+function option(value, text) {
+  const node = element("option", "", text);
+  node.value = value;
+  return node;
+}
+
+function field(text, control) {
+  const node = element("label", "admin-form-group");
+  node.append(element("span", "admin-form-group__label", text), control);
+  return node;
+}
+
+// The two diagrams this page cannot edit. The site answers the Jerusalem page
+// with a 404 while it is a draft (deploy/nginx.conf), so there is nothing to
+// preview. The thematic diagram is the Arbor tree, which has its own editor.
+function otherDiagrams() {
+  const jerusalem = button("admin-btn--secondary", "Jerusalem, AD 30 (draft, not editable yet)", () => {});
+  jerusalem.disabled = true;
+  const thematic = element("a", "admin-btn admin-btn--sm admin-btn--secondary", "Thematic (opens Arbor)");
+  thematic.href = "arbor.html";
+  return [jerusalem, thematic];
+}
+
+/**
+ * Build the dashboard in `main`.
+ *
+ * @param {HTMLElement} main
+ * @param {{data?: typeof api, preview?: typeof mountPreview, toast?: Function}} [parts] - Replaced by tests.
+ * @returns {Promise<void>}
+ */
+export async function startDashboard(main, { data = api, preview = mountPreview, toast = (...args) => window.showToast?.(...args) } = {}) {
+  let diagram = null;
+  let records = [];
+  let keys = [];
+  // The part in the form: its key, and the shape and place when it is new.
+  let chosen = null;
+
+  const chooser = element("div", "admin-diagram-dash__toolbar");
+  const tools = element("div", "admin-diagram-dash__toolbar");
+  const frame = element("iframe", "admin-diagram-dash__frame");
+  frame.title = "Diagram preview";
+  const partList = element("div", "admin-diagram-dash__parts");
+  const form = element("div", "admin-form-card");
+  const side = element("div", "admin-diagram-dash__side");
+  side.append(partList, form);
+  const columns = element("div", "admin-diagram-dash__columns");
+  columns.append(frame, side);
+  main.replaceChildren(chooser, tools, columns);
+
+  const attempt = async (action, failure) => {
+    try {
+      await action();
+    } catch (error) {
+      console.warn(`diagram-dashboard: ${failure}`, error);
+      toast(`${failure}: ${error.message}`, "error", { details: error.message });
+    }
+  };
+
+  const savedPart = (key) => diagram.parts.find((part) => part.element_key === key);
+
+  const drawForm = () => {
+    if (!chosen) {
+      form.replaceChildren(element("p", "", "Select a part, or draw a box or place a pin."));
+      return;
+    }
+    const saved = savedPart(chosen.key);
+    const shape = chosen.shape ?? saved?.shape ?? "drawn";
+    const link = diagram.records.find((record) => record.element_key === chosen.key);
+
+    const search = element("input", "admin-input");
+    search.type = "search";
+    const record = element("select", "admin-select");
+    const fillRecords = () => {
+      const wanted = search.value?.trim().toLowerCase() ?? "";
+      const current = record.value || String(link?.evidence_id ?? "");
+      const matches = records.filter((item) => item.title.toLowerCase().includes(wanted)).slice(0, RECORD_LIMIT);
+      const linked = records.find((item) => String(item.id) === current);
+      if (linked && !matches.includes(linked)) matches.unshift(linked);
+      record.replaceChildren(
+        option("", "No record"),
+        ...matches.map((item) => option(String(item.id), item.published_draft ? item.title : `${item.title} (draft)`)),
+      );
+      record.value = current;
+    };
+    search.addEventListener("input", fillRecords);
+    fillRecords();
+
+    const title = element("input", "admin-input");
+    title.maxLength = 80;
+    title.value = saved?.label_title ?? "";
+    const text = element("textarea", "admin-textarea");
+    text.maxLength = 600;
+    text.rows = 4;
+    text.value = saved?.label_text ?? "";
+    const highlight = element("select", "admin-select");
+    highlight.replaceChildren(...HIGHLIGHTS.map(([value, label]) => option(value, label)));
+    highlight.value = String(saved?.highlight ?? "");
+
+    const boxes = Object.fromEntries(
+      COORDINATES[shape].map((name) => {
+        const box = element("input", "admin-input");
+        box.type = "number";
+        box.value = String(chosen[name] ?? saved?.[name] ?? "");
+        return [name, box];
+      }),
+    );
+    const place = element("div", "admin-diagram-dash__place");
+    place.append(...Object.entries(boxes).map(([name, box]) => field(name, box)));
+
+    const save = () =>
+      attempt(async () => {
+        diagram = await data.savePart(diagram.slug, chosen.key, {
+          shape,
+          ...Object.fromEntries(Object.entries(boxes).map(([name, box]) => [name, Number(box.value)])),
+          label_title: title.value,
+          label_text: text.value,
+          highlight: highlight.value === "" ? null : Number(highlight.value),
+          evidence_id: record.value ? Number(record.value) : null,
+        });
+        chosen = { key: chosen.key };
+        toast("Saved. The public page shows it now.", "success");
+        await refresh();
+      }, "The part was not saved");
+
+    const reset = () =>
+      attempt(async () => {
+        diagram = await data.resetPart(diagram.slug, chosen.key);
+        chosen = shape === "drawn" ? { key: chosen.key } : null;
+        toast(shape === "drawn" ? "Back to the page's own words." : "Deleted.", "success");
+        await refresh();
+      }, "The part was not changed");
+
+    const actions = element("div", "admin-diagram-dash__toolbar");
+    actions.append(button("admin-btn--primary", "Save", save));
+    if (saved) actions.append(button("admin-btn--danger", shape === "drawn" ? "Reset words and highlight" : "Delete", reset));
+    form.replaceChildren(
+      element("div", "admin-form-card__title", chosen.key),
+      field("Find a record", search),
+      field("Record", record),
+      field("Label title (empty keeps the page's words)", title),
+      field("Label text", text),
+      field("Highlight", highlight),
+      place,
+      actions,
+    );
+  };
+
+  const drawParts = () => {
+    partList.replaceChildren(
+      ...keys.map((key) => {
+        const item = button("admin-btn--ghost", savedPart(key) ? `${key} • changed` : key, () => select({ key }));
+        item.setAttribute("aria-pressed", String(chosen?.key === key));
+        return item;
+      }),
+    );
+  };
+
+  function select(part) {
+    chosen = part;
+    view.select(part?.key ?? null);
+    drawParts();
+    drawForm();
+  }
+
+  const view = preview(frame, {
+    onParts: (found) => {
+      keys = found;
+      if (diagram) drawParts();
+    },
+    onSelect: (key) => select({ key }),
+    onDraw: (part) => {
+      draw(null);
+      select({ key: `part-${Date.now().toString(36)}`, ...part });
+    },
+  });
+
+  // Draw box and Place pin are one-shot modes, shown by aria-pressed.
+  const modes = [["box", "Draw box"], ["pin", "Place pin"]].map(([mode, text]) => {
+    const node = button("admin-btn--secondary", text, () => draw(node.getAttribute("aria-pressed") === "true" ? null : mode));
+    node.setAttribute("data-mode", mode);
+    node.setAttribute("aria-pressed", "false");
+    return node;
+  });
+  function draw(mode) {
+    view.setMode(mode);
+    for (const node of modes) node.setAttribute("aria-pressed", String(node.getAttribute("data-mode") === mode));
+  }
+  tools.append(...modes);
+
+  async function refresh() {
+    view.show(await data.loadPage(diagram.slug));
+    drawParts();
+    drawForm();
+  }
+
+  const open = (slug) =>
+    attempt(async () => {
+      diagram = await data.loadDiagram(slug);
+      chosen = null;
+      keys = [];
+      view.select(null);
+      await refresh();
+    }, "The diagram did not load");
+
+  await attempt(async () => {
+    const [diagrams, allRecords] = await Promise.all([data.listDiagrams(), data.listRecords()]);
+    records = allRecords;
+    chooser.replaceChildren(
+      ...diagrams.map(({ slug, title }) => button("admin-btn--secondary", title, () => open(slug))),
+      ...otherDiagrams(),
+    );
+    if (diagrams.length > 0) await open(diagrams[0].slug);
+  }, "The diagrams did not load");
+}
+
+const main = document.getElementById("diagram-dashboard");
+if (main) {
+  const shell = document.getElementById("admin-shell");
+  AdminLayout.injectSidebar(shell, "diagrams");
+  AdminLayout.injectTopbar(shell, "Diagrams", null, null);
+  AdminAuth.requireSession().then((ok) => {
+    if (ok) startDashboard(main);
+    else main.textContent = "Session required. Please sign in.";
+  });
+}

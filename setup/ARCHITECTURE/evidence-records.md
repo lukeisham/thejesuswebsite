@@ -22,7 +22,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence/site-map` | `route` | Public data access |
 | `GET /evidence/:slug` | `route` | Public data access, MCP server |
 | `PUT /evidence/:id` | `route` | Admin editor parts |
-| `GET /evidence/admin` | `route` | Collections, Archaeological sites, Agent tool |
+| `GET /evidence/admin` | `route` | Collections, Archaeological sites, Agent tool, Diagram pictures |
 | `POST /evidence/batch` | `route` | Agent tool |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `evidencePurl`, `PURL_PATH` | `export` | Publishing |

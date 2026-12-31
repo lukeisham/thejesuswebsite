@@ -94,10 +94,11 @@ const server = http.createServer((req, res) => {
     });
   };
   // Mirror nginx: /assets/* always resolves against frontend/, even when the
-  // static root is admin/ (see deploy/nginx.conf).
+  // static root is admin/ (see deploy/nginx.conf). /evidence/* falls back to it
+  // too, because the admin diagram dashboard loads those pages for its preview.
   serveFile(
     filePath,
-    urlPath.startsWith("/assets/")
+    urlPath.startsWith("/assets/") || urlPath.startsWith("/evidence/")
       ? resolveInside(FRONTEND_ROOT, urlPath)
       : null,
   );

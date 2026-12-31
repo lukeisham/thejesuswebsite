@@ -16,7 +16,7 @@ const DIAGRAM_DIR = path.join(__dirname, "..", "diagrams");
 /**
  * All diagram editor pages that must load the core admin scripts.
  */
-const PAGES = ["timeline.html", "arbor.html", "maps.html"];
+const PAGES = ["timeline.html", "arbor.html", "maps.html", "pictures.html"];
 
 /**
  * The two core scripts that every diagram editor page must include via a

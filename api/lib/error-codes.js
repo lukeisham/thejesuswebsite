@@ -636,6 +636,24 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  INVALID_DIAGRAM_PART: {
+    code: "E-INPUT-074",
+    category: 1,
+    httpStatus: 400,
+    message: "That part of the diagram cannot be saved as it is.",
+    detail: "A diagram part field is missing, too long or of the wrong kind.",
+    severity: "error",
+  },
+
+  UNKNOWN_DIAGRAM_RECORD: {
+    code: "E-INPUT-075",
+    category: 1,
+    httpStatus: 400,
+    message: "The record to link does not exist.",
+    detail: "evidence_id names no evidence record.",
+    severity: "error",
+  },
+
   MISSING_MAP_LABEL_NAME: {
     code: "E-INPUT-064",
     category: 1,

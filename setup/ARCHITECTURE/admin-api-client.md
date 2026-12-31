@@ -10,8 +10,8 @@ None.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `AdminHttp`, `AdminHttp.request`, `AdminHttp.postJson` | `global` | Admin shell, Pictures, Sign-in, Evidence records, Admin editor parts |
-| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin shell, Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD, Performance and caching, Publishing |
+| `AdminHttp`, `AdminHttp.request`, `AdminHttp.postJson` | `global` | Admin shell, Pictures, Sign-in, Evidence records, Admin editor parts, Diagram pictures |
+| `AdminAuth`, `AdminAuth.requireSession` | `global` | Admin shell, Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD, Performance and caching, Publishing, Diagram pictures |
 
 ## 3. Uses
 

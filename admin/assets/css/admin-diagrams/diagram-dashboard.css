@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Diagram Dashboard
+   admin/diagrams/pictures.html: the preview frame beside the part list and the
+   part form.
+   ========================================================================== */
+
+.admin-diagram-dash__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+
+    & [aria-pressed="true"] {
+        background: var(--admin-accent);
+        color: var(--admin-accent-text);
+    }
+}
+
+.admin-diagram-dash__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: var(--space-md);
+}
+
+.admin-diagram-dash__frame {
+    width: 100%;
+    height: 80vh;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface);
+}
+
+.admin-diagram-dash__parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    max-height: 30vh;
+    overflow-y: auto;
+    margin-bottom: var(--space-md);
+
+    & [aria-pressed="true"] {
+        background: var(--admin-accent);
+        color: var(--admin-accent-text);
+    }
+}
+
+.admin-diagram-dash__place {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs);
+}
+
+/* ── Narrow Screens ───────────────────────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+    .admin-diagram-dash__columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

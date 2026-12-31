@@ -1,6 +1,6 @@
 # Diagram pictures
 
-A reader explores a diagram of one subject, such as the dating of the life of Jesus, with the same gestures as the other diagrams, a key in text, and links to the records behind it.
+A reader explores a diagram of one subject, such as the dating of the life of Jesus, with a key in text and links to records, which the admin can improve without a code change.
 
 ## 1. Receives
 
@@ -8,15 +8,17 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | :-- | :-- | :-- |
 | Pointer, keyboard and zoom | `user action` | Visitor |
 | Layer switch, view switch, label and copy | `user action` | Visitor |
+| Record links, label words, highlight and drawn parts | `user action` | The admin |
 
 ## 2. Exposes
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `/evidence/dating-diagram.html`, `/evidence/birth-diagram.html`, `/evidence/death-diagram.html`, `/evidence/jerusalem-diagram.html` | `element` | Arbor, Publishing |
-| `diagrams`, `diagram_records` | `table` | Database |
+| `diagrams`, `diagram_records`, `diagram_parts` | `table` | Database |
 | `GET /diagrams/:slug` | `route` | Public data access |
 | `api/routes/diagrams.js` | `export` | API wiring |
+| `/admin/diagrams/pictures.html` | `element` | Admin shell |
 
 ## 3. Uses
 
@@ -29,12 +31,16 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | `getDiagram` | `export` | Public data access |
 | `db` | `export` | Configuration |
 | `cachedStatement` | `export` | Database access |
-| `ERRORS`, `sendError` | `export` | Server core |
+| `ERRORS`, `sendError`, `sendValidationError`, `requireAuth` | `export` | Server core |
 | `evidence` | `table` | Evidence records |
+| `GET /evidence/admin` | `route` | Evidence records |
+| `Admin`, `AdminLayout` | `global` | Admin shell |
+| `AdminHttp`, `AdminAuth` | `global` | Admin API client |
+| `showToast` | `global` | Admin components |
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 7.
+Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -45,3 +51,6 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 7.
 | 5 | `diagram-copy-image.js` writes the computed colours onto the copy, so a data drawing names its colours by class in `diagram-data.css` and by no other stylesheet, and the callouts of a visual diagram take theirs from `diagram-visual.css` | Public design tokens | A copied picture is black or loses a part |
 | 6 | The `data-diagram-class` of each diagram picture page is the `diagram_class` that `database/schema.sql` gives its slug | Database | A diagram takes the look and layers of the wrong class |
 | 7 | Each direction and state that a visual diagram page offers has its picture, and one label point in `jerusalem-labels.js` for each key item. `api/scripts/diagrams/build-jerusalem.js` writes both, and its `FRAME` leaves the label columns that `diagram-views.js` draws in | None. | A view is blank, or its labels point to the wrong places |
+| 8 | A saved label or highlight replaces what the page draws, and the page keeps its own when the read fails or a field is empty (checked by `frontend/assets/js/diagram-picture/tests/diagram-parts.test.js`) | None. | A reader sees old or empty words |
+| 9 | The part shapes of `database/schema.sql` are those of `api/routes/diagrams.js`, and each highlight band of a data drawing has its own `data-band`, the key that the dashboard saves | Database | A band cannot be switched off, or a drawn part cannot be saved |
+| 10 | Each diagram route under `/admin` and each diagram write mounts `requireAuth` | Server core | Anyone can change what readers see |

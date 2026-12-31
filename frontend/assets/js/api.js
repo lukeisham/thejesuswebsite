@@ -147,7 +147,7 @@ export async function getCollectionBySlug(slug) {
 // ─── Diagrams ────────────────────────────────────────────────────────────────
 
 /**
- * A diagram's class and record links, for diagram-picture/diagram-records.js.
+ * A diagram's class, saved parts and record links, for diagram-picture/diagram-parts.js.
  *
  * @param {string} slug
  * @returns {Promise<ApiResult>}

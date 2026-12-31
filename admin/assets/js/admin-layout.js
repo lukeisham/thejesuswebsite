@@ -22,6 +22,7 @@ var NAV_ITEMS = [
       { key: "timeline", icon: "⏳", label: "Timeline", path: "diagrams/timeline.html" },
       { key: "maps", icon: "🗺️", label: "Maps", path: "diagrams/maps.html" },
       { key: "mmdd", icon: "🧭", label: "MMDD", path: "diagrams/mmdd.html" },
+      { key: "diagrams", icon: "📐", label: "Diagrams", path: "diagrams/pictures.html" },
     ],
   },
   { key: "essays", icon: "✍️", label: "Essays", path: "essays/index.html" },

@@ -1,7 +1,7 @@
 /**
  * Labels of a data diagram. An element with `data-key` takes its words from the
  * key item with the same `data-key` in the page's text, so each fact is written
- * once. The label opens on hover, focus and tap, and Escape closes it.
+ * once. diagram-parts.js writes saved words into that item. The label opens on hover, focus and tap, and Escape closes it.
  *
  * diagram-picture.js calls this before the full-screen set-up, so that the first
  * Escape closes an open label and does not also leave full screen.
@@ -15,10 +15,11 @@
  * @returns {void}
  */
 export function setupDiagramLabels(svg, key) {
-  const words = new Map();
-  for (const item of key.querySelectorAll("[data-key]")) {
-    words.set(item.getAttribute("data-key"), item.textContent.replace(/\s+/g, " ").trim());
-  }
+  // Read at each use: diagram-parts.js changes and adds key items after this.
+  const wordsFor = (name) =>
+    [...key.querySelectorAll("[data-key]")]
+      .find((item) => item.getAttribute("data-key") === name)
+      ?.textContent.replace(/\s+/g, " ").trim();
 
   const label = document.createElement("div");
   label.className = "diagram-label";
@@ -26,7 +27,7 @@ export function setupDiagramLabels(svg, key) {
   document.body.append(label);
 
   for (const element of svg.querySelectorAll("[data-key]")) {
-    const text = words.get(element.getAttribute("data-key"));
+    const text = wordsFor(element.getAttribute("data-key"));
     if (text) element.setAttribute("aria-label", text);
     else console.warn("diagram-tooltip: no key item for", element.getAttribute("data-key"));
   }
@@ -36,7 +37,7 @@ export function setupDiagramLabels(svg, key) {
   };
   const show = (event) => {
     const element = event.target.closest?.("[data-key]");
-    const text = element && words.get(element.getAttribute("data-key"));
+    const text = element && wordsFor(element.getAttribute("data-key"));
     if (!text) return;
     label.textContent = text;
     label.hidden = false;

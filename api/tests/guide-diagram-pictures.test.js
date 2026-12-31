@@ -146,3 +146,42 @@ describe(`${GUIDE} row 7: each view has its picture and labels`, () => {
     assert.ok(broken("nowhere-enclosed"));
   });
 });
+
+// ── Rows 9 and 10: the saved parts ──────────────────────────────────────────
+
+describe(`${GUIDE} row 9: shapes and highlight bands`, () => {
+  const names = (text) => [...text.matchAll(/[a-z]+/g)].map((m) => m[0]).sort();
+
+  test("the schema and the route name the same shapes", () => {
+    const schema = read("database/schema.sql").match(/shape\s+TEXT NOT NULL CHECK \(shape IN \(([^)]*)\)/)?.[1] ?? "";
+    const route = read("api/routes/diagrams.js").match(/const GEOMETRY = \{([^;]*)\};/)?.[1] ?? "";
+    const routeShapes = [...route.matchAll(/([a-z]+): \[/g)].map((m) => m[1]).sort();
+    assert.ok(routeShapes.length > 0, `${GUIDE} row 9: api/routes/diagrams.js:1 names no shape.`);
+    assert.deepEqual(routeShapes, names(schema), `${GUIDE} row 9: database/schema.sql:1`);
+  });
+
+  test("each highlight band has its own data-band", () => {
+    const unnamed = (html) => [...html.matchAll(/<g data-layer="explain"[^>]*>((?:<rect[^>]*\/>)+)<\/g>/g)]
+      .flatMap((m) => m[1].match(/<rect[^>]*>/g))
+      .filter((rect) => !rect.includes('data-band="'));
+    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      const html = read(`frontend/evidence/${slug}.html`);
+      const bands = [...html.matchAll(/data-band="([^"]+)"/g)].map((m) => m[1]);
+      assert.ok(bands.length > 0, `${GUIDE} row 9: frontend/evidence/${slug}.html:1 has no band.`);
+      assert.equal(new Set(bands).size, bands.length, `${GUIDE} row 9: frontend/evidence/${slug}.html:1 repeats a band key.`);
+      assert.deepEqual(unnamed(html), [], `${GUIDE} row 9: frontend/evidence/${slug}.html:1`);
+    }
+    assert.equal(unnamed('<g data-layer="explain"><rect x="1"/></g>').length, 1);
+  });
+});
+
+describe(`${GUIDE} row 10: the gated diagram routes`, () => {
+  const open = (source) => [...source.matchAll(/router\.(get|put|post|patch|delete)\('([^']+)', (\w+)/g)]
+    .filter(([, method, route, first]) => (method !== "get" || route.startsWith("/admin")) && first !== "requireAuth")
+    .map(([, method, route]) => `${method} ${route}`);
+
+  test("each admin read and each write mounts requireAuth", () => {
+    assert.deepEqual(open(read("api/routes/diagrams.js")), [], `${GUIDE} row 10: api/routes/diagrams.js:1`);
+    assert.deepEqual(open("router.put('/x', handle())"), ["put /x"]);
+  });
+});

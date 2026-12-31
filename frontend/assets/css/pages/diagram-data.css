@@ -49,6 +49,7 @@
 }
 
 /* Hidden until diagram-records.js wraps the marker in a link. */
+/* admin/assets/js/admin-diagrams/diagram-dashboard-preview.js shows them all. */
 .diagram-data .d-record {
     display: none;
 }
@@ -65,6 +66,29 @@
 .diagram-data a:focus-visible .d-record__area {
     stroke: var(--diagram-accent);
     stroke-width: 3;
+}
+
+/* -------------------------------------------------------------------------
+   Saved Parts and Highlight
+   ------------------------------------------------------------------------- */
+
+/* Transparent, not none, so that an unmarked box still takes the pointer. */
+.diagram-data .d-part__area {
+    fill: transparent;
+}
+
+.diagram-data .d-part.is-highlighted .d-part__area {
+    fill: var(--diagram-accent-soft);
+    opacity: 0.45;
+}
+
+.diagram-data .d-record.is-highlighted {
+    display: inline;
+}
+
+/* A dot means "opens a record", so a highlighted marker with no link has none. */
+.diagram-data :not(a) > .d-record.is-highlighted .d-record__dot {
+    display: none;
 }
 
 /* -------------------------------------------------------------------------

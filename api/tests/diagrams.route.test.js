@@ -23,12 +23,16 @@ function addRecord(slug, published) {
 addRecord("shown", 1);
 addRecord("draft", 0);
 
-async function get(reqPath) {
+const auth = require("../middleware/auth");
+const session = () => ({ cookie: `${auth.SESSION_COOKIE}=${auth.createSession("tester")}` });
+
+async function get(reqPath, options) {
   const app = express();
+  app.use(express.json());
   app.use("/diagrams", require("../routes/diagrams"));
   const { server, port } = await createTestServer(app);
   try {
-    const res = await fetch(`http://127.0.0.1:${port}${reqPath}`);
+    const res = await fetch(`http://127.0.0.1:${port}${reqPath}`, options);
     return { status: res.status, body: await res.json() };
   } finally {
     await closeTestServer(server);
@@ -45,4 +49,41 @@ test("GET /diagrams/:slug answers 404 for an unknown slug", async () => {
   const { status, body } = await get("/diagrams/no-such-diagram");
   assert.equal(status, 404);
   assert.equal(body.error.code, "E-PERSIST-004");
+});
+
+const GATED = [
+  ["GET", "/diagrams/admin"],
+  ["GET", "/diagrams/admin/dating-diagram"],
+  ["PUT", "/diagrams/dating-diagram/parts/fixed-1"],
+  ["DELETE", "/diagrams/dating-diagram/parts/fixed-1"],
+];
+const put = (body) => ({
+  method: "PUT",
+  headers: { ...session(), "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+for (const [method, route] of GATED) {
+  test(`${method} ${route} answers 401 without a session`, async () => {
+    assert.equal((await get(route, { method })).status, 401);
+  });
+}
+
+test("each gated route lets a session through", async () => {
+  assert.equal((await get("/diagrams/admin", { headers: session() })).status, 200);
+  assert.equal((await get("/diagrams/admin/dating-diagram", { headers: session() })).status, 200);
+  const saved = await get("/diagrams/dating-diagram/parts/fixed-1", put({ shape: "drawn", label_title: " New " }));
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.parts[0].label_title, "New");
+  const removed = await get("/diagrams/dating-diagram/parts/fixed-1", { method: "DELETE", headers: session() });
+  assert.equal(removed.status, 200);
+  assert.deepEqual(removed.body.parts, []);
+});
+
+test("PUT refuses a box with no size and a record that does not exist", async () => {
+  const box = await get("/diagrams/dating-diagram/parts/part-b", put({ shape: "box", x: 1, y: 1, width: 0, height: 5 }));
+  assert.equal(box.status, 400);
+  assert.equal(box.body.error.code, "E-INPUT-074");
+  const link = await get("/diagrams/dating-diagram/parts/fixed-1", put({ shape: "drawn", evidence_id: 999999 }));
+  assert.equal(link.body.error.code, "E-INPUT-075");
 });

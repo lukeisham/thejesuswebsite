@@ -28,10 +28,31 @@ test("getBySlug returns the class and the published records only", () => {
     slug: "dating-diagram",
     title: "Dating the Life of Jesus",
     diagram_class: "data",
+    parts: [],
     records: [{ element_key: "shown", title: "Invented shown", url: "/evidence/shown" }],
   });
 });
 
 test("getBySlug returns null for an unknown slug", () => {
   assert.equal(diagramModel.getBySlug("no-such-diagram"), null);
+});
+
+const PIN = { shape: "pin", x: 1, y: 2, width: null, height: null, label_title: "Invented", label_text: null, highlight: null };
+
+test("savePart stores a part and its link, and deletePart removes both of a drawn pin", () => {
+  const { id } = testDb.prepare("SELECT id FROM evidence WHERE slug = 'draft'").get();
+  assert.equal(diagramModel.savePart("dating-diagram", "part-a", { ...PIN, evidence_id: id }), true);
+  const admin = diagramModel.getAdmin("dating-diagram");
+  assert.deepEqual(admin.parts, [{ element_key: "part-a", ...PIN }]);
+  assert.equal(admin.records.find((r) => r.element_key === "part-a").published, 0);
+  assert.ok(!diagramModel.getBySlug("dating-diagram").records.some((r) => r.element_key === "part-a"));
+  assert.equal(diagramModel.deletePart("dating-diagram", "part-a"), true);
+  assert.ok(!diagramModel.getAdmin("dating-diagram").records.some((r) => r.element_key === "part-a"));
+});
+
+test("deletePart keeps the record link of a part of the page's drawing", () => {
+  const { id } = testDb.prepare("SELECT id FROM evidence WHERE slug = 'shown'").get();
+  diagramModel.savePart("dating-diagram", "shown", { ...PIN, shape: "drawn", x: null, y: null, evidence_id: id });
+  diagramModel.deletePart("dating-diagram", "shown");
+  assert.ok(diagramModel.getAdmin("dating-diagram").records.some((r) => r.element_key === "shown"));
 });

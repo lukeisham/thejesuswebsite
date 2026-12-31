@@ -1,0 +1,146 @@
+/**
+ * The preview of the diagram dashboard: the public diagram page in a frame, so
+ * that the admin sees what a reader sees. The page's HTML goes into `srcdoc`,
+ * because the site refuses to be framed by address (deploy/nginx.conf); its own
+ * scripts and styles then run as on the public page.
+ *
+ * It relies on the drawing's `data-key`, `data-record` and `data-band` values,
+ * and on `data-diagram-ready`, which diagram-picture/diagram-parts.js sets when
+ * the saved parts are drawn.
+ *
+ * @module admin-diagrams/diagram-dashboard-preview
+ */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const PART_SELECTOR = "[data-key], [data-record], [data-band]";
+const SMALLEST_BOX = 4;
+
+// For the frame's document only. The site's menu and cookie notice are
+// in the way here. A record marker with no link is hidden from readers, and the
+// admin must be able to select it.
+const FRAME_CSS = `
+  .sidebar, .sidebar__toggle, .cookie-consent { display: none; }
+  .diagram-data .d-record { display: inline; }
+  .diagram-data .d-record__area { stroke: var(--diagram-accent); stroke-dasharray: 4 4; }
+  [data-admin-selected] { filter: drop-shadow(0 0 6px var(--diagram-accent)); }
+  .diagram-data [data-part-draft] { fill: var(--diagram-accent-soft); stroke: var(--diagram-accent); opacity: 0.6; }
+`;
+
+/**
+ * @param {Element} element - a part of the drawing
+ * @returns {string} The key that the database stores for it.
+ */
+export function partKey(element) {
+  return element.getAttribute("data-band") ?? element.getAttribute("data-record") ?? element.getAttribute("data-key");
+}
+
+/**
+ * The box between two corners, in either order.
+ *
+ * @param {{x: number, y: number}} from
+ * @param {{x: number, y: number}} to
+ * @returns {{x: number, y: number, width: number, height: number}}
+ */
+export function boxBetween(from, to) {
+  // One decimal, so that the form does not show floating-point noise.
+  const tidy = (value) => Math.round(value * 10) / 10;
+  return {
+    x: Math.min(from.x, to.x),
+    y: Math.min(from.y, to.y),
+    width: tidy(Math.abs(to.x - from.x)),
+    height: tidy(Math.abs(to.y - from.y)),
+  };
+}
+
+/**
+ * @param {HTMLIFrameElement} frame
+ * @param {{onParts: (keys: string[]) => void, onSelect: (key: string) => void,
+ *   onDraw: (part: {shape: 'box'|'pin', x: number, y: number, width?: number, height?: number}) => void}} handlers
+ * @returns {{show: (html: string) => void, select: (key: string) => void, setMode: (mode: 'box'|'pin'|null) => void}}
+ */
+export function mountPreview(frame, { onParts, onSelect, onDraw }) {
+  let mode = null;
+  let selected = null;
+  let svg = null;
+
+  const mark = () => {
+    for (const element of svg?.querySelectorAll(PART_SELECTOR) ?? []) {
+      element.toggleAttribute("data-admin-selected", partKey(element) === selected);
+    }
+  };
+  const list = () => {
+    onParts([...new Set([...svg.querySelectorAll(PART_SELECTOR)].map(partKey))]);
+    mark();
+  };
+
+  const pointAt = (event) => {
+    const point = new frame.contentWindow.DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const tidy = (value) => Math.max(0, Math.round(value * 10) / 10);
+    return { x: tidy(point.x), y: tidy(point.y) };
+  };
+
+  // Capture phase and stopPropagation, so that drawing does not also pan.
+  const startShape = (event) => {
+    if (!mode || !svg.contains(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const start = pointAt(event);
+    if (mode === "pin") {
+      onDraw({ shape: "pin", ...start });
+      return;
+    }
+    const doc = frame.contentDocument;
+    svg.querySelector("[data-part-draft]")?.remove();
+    const draft = doc.createElementNS(SVG_NS, "rect");
+    draft.setAttribute("data-part-draft", "");
+    svg.append(draft);
+    let box = boxBetween(start, start);
+    const move = (moved) => {
+      box = boxBetween(start, pointAt(moved));
+      for (const [name, value] of Object.entries(box)) draft.setAttribute(name, String(value));
+    };
+    const end = () => {
+      doc.removeEventListener("pointermove", move);
+      if (box.width >= SMALLEST_BOX && box.height >= SMALLEST_BOX) onDraw({ shape: "box", ...box });
+      else draft.remove();
+    };
+    doc.addEventListener("pointermove", move);
+    doc.addEventListener("pointerup", end, { once: true });
+  };
+
+  const choose = (event) => {
+    // A record link would replace the preview with the record's page.
+    if (event.target.closest?.("a")) event.preventDefault();
+    if (mode) return;
+    const element = event.target.closest?.(PART_SELECTOR);
+    if (element && svg.contains(element)) onSelect(partKey(element));
+  };
+
+  frame.addEventListener("load", () => {
+    const doc = frame.contentDocument;
+    svg = doc?.querySelector("svg[data-diagram-slug]") ?? null;
+    if (!svg) return;
+    const style = doc.createElement("style");
+    style.textContent = FRAME_CSS;
+    doc.head.append(style);
+    doc.addEventListener("pointerdown", startShape, true);
+    doc.addEventListener("click", choose, true);
+    new frame.contentWindow.MutationObserver(list).observe(svg, { attributeFilter: ["data-diagram-ready"] });
+    list();
+    svg.scrollIntoView({ block: "start" });
+  });
+
+  return {
+    show(html) {
+      svg = null;
+      frame.srcdoc = html;
+    },
+    select(key) {
+      selected = key;
+      mark();
+    },
+    setMode(next) {
+      mode = next;
+    },
+  };
+}

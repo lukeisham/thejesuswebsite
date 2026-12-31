@@ -71,7 +71,10 @@
         "api/models/diagram.model.js",
         "api/routes/diagrams.js",
         "api/scripts/diagrams/",
-        "frontend/assets/css/pages/diagram-visual.css"
+        "frontend/assets/css/pages/diagram-visual.css",
+        "admin/diagrams/pictures.html",
+        "admin/assets/js/admin-diagrams/",
+        "admin/assets/css/admin-diagrams/diagram-dashboard.css"
       ]
     },
     {
