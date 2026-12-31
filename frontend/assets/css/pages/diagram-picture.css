@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Diagram Picture
+   A diagram drawn as one picture (frontend/evidence/jerusalem-diagram.html):
+   the .diagram-viewport box (diagram-viewport.css) holding the picture in its
+   .diagram-world, and the key below. diagram-picture.js does the zooming.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Picture
+   ------------------------------------------------------------------------- */
+
+.diagram-picture-canvas {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-alt);
+}
+
+/* In normal flow at full width, so the picture sets the box height and
+   scale 1 shows the whole diagram. */
+.diagram-picture-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* -------------------------------------------------------------------------
+   Key
+   ------------------------------------------------------------------------- */
+
+.diagram-picture-key {
+    margin-top: var(--space-lg);
+}
+
+.diagram-picture-key ol {
+    columns: 2;
+    column-gap: var(--space-xl);
+    padding-left: var(--space-lg);
+}
+
+.diagram-picture-key li {
+    break-inside: avoid;
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-small);
+    color: var(--text-secondary);
+}
+
+.diagram-picture-key strong {
+    color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------
+   Phone
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .diagram-picture-header,
+    .diagram-picture-key {
+        padding-inline: var(--page-gutter-mobile);
+    }
+
+    .diagram-picture-key ol {
+        columns: 1;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Print Styles
+   ------------------------------------------------------------------------- */
+
+@media print {
+    .diagram-picture-canvas {
+        overflow: visible;
+        cursor: auto;
+        page-break-inside: avoid;
+    }
+}
