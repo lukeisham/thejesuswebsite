@@ -38,3 +38,9 @@ test("row 3: no committed ring crosses itself", async () => {
   assert.ok(LAND.length > 100);
   assert.deepEqual([...LAND, ...LAKES].filter(crossesItself).map((ring) => ring[0]), [], `land.js. Rule: ${GUIDE}, row 3.`);
 });
+
+test("row 4: the globe takes the wheel from the page, as pan-zoom.js does", () => {
+  for (const file of ["frontend/assets/js/globe/globe-view.js", "frontend/assets/js/diagram-gestures/pan-zoom.js"]) {
+    assert.match(read(file), /addEventListener\("wheel",[\s\S]*?\{ passive: false \}/, `${file}. Rule: ${GUIDE}, row 4.`);
+  }
+});

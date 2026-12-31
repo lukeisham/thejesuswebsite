@@ -1,5 +1,5 @@
 /**
- * The globe of one place, turned by drag or arrow keys. record-detail.js loads
+ * The globe of one place, turned by drag, wheel or arrow keys. record-detail.js loads
  * this module with import() for a record that has a position, and styles the
  * holder through components/globe.css, which reads the globe__ classes set here.
  *
@@ -18,6 +18,8 @@ const OPENING_TILT_MAX = 35;
 const DRAG_TILT_MAX = 80;
 const DRAG_DEGREES_ACROSS = 180;
 const KEY_STEP = 10;
+// Pixels in one line, for a mouse that reports its wheel in lines.
+const LINE_PX = 16;
 const KEY_TURNS = {
   ArrowLeft: [0, -KEY_STEP],
   ArrowRight: [0, KEY_STEP],
@@ -133,6 +135,19 @@ export function mountGlobe(container, { lat, lng, radiusKm, label }) {
   container.addEventListener("pointerup", stop);
   container.addEventListener("pointercancel", stop);
   container.addEventListener("lostpointercapture", stop);
+  // The wheel moves what the pointer is over, as on the maps and diagrams
+  // (diagram-gestures/pan-zoom.js): inside the box the globe, outside it the
+  // page. Ctrl or Cmd stays with the browser, since the globe has no zoom.
+  container.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? LINE_PX : event.deltaMode === 2 ? container.clientWidth : 1;
+    const perPixel = (DRAG_DEGREES_ACROSS / container.clientWidth) * unit;
+    const sideways = event.shiftKey && !event.deltaX;
+    const dx = sideways ? event.deltaY : event.deltaX;
+    const dy = sideways ? 0 : event.deltaY;
+    turn(-dy * perPixel, dx * perPixel);
+  }, { passive: false });
   container.addEventListener("keydown", (event) => {
     if (!Object.hasOwn(KEY_TURNS, event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();

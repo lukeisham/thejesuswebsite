@@ -70,3 +70,17 @@ test("an arrow key and a drag turn it, and a finger's vertical movement does not
   assert.equal(frames.length, 0, "a second finger does not turn the globe");
   holder.listeners.pointerup({ pointerId: 1 });
 });
+
+test("the wheel turns the globe and keeps the page still, unless Ctrl is held", () => {
+  const { holder, find } = mount({ lat: 0, lng: 0, radiusKm: null });
+  const dot = () => [find("globe__dot").attributes.cx, find("globe__dot").attributes.cy].map(Number);
+  const before = dot();
+  let prevented = 0;
+  const wheel = (keys) => holder.listeners.wheel({ deltaX: 0, deltaY: 30, deltaMode: 0, preventDefault: () => { prevented += 1; }, ...keys });
+  wheel({ ctrlKey: true });
+  assert.deepEqual([prevented, frames.length], [0, 0]);
+  wheel({});
+  assert.equal(prevented, 1);
+  drawFrames();
+  assert.ok(dot()[1] < before[1], "scrolling down moves the surface up, as on a map");
+});
