@@ -57,6 +57,21 @@
     ["chinese_historical_number", "Chinese historical"], ["trismegistos_number", "Trismegistos"],
     ["orcid_id", "ORCID"], ["wikidata_id", "Wikidata"],
     ["trismegistos_person_number", "Trismegistos People"], ["lgpn_id", "LGPN"], ["pir_reference", "PIR"],
+    ["edh_id", "EDH"],
+    ["edcs_id", "EDCS"],
+    ["phi_number", "PHI"],
+    ["edr_id", "EDR"],
+    ["edb_number", "EDB"],
+    ["cil_reference", "CIL"],
+    ["ig_reference", "IG"],
+    ["seg_reference", "SEG"],
+    ["ae_reference", "AE"],
+    ["ldab_number", "LDAB"],
+    ["hgv_number", "HGV"],
+    ["ddbdp_id", "DDbDP"],
+    ["rpc_number", "RPC"],
+    ["ric_reference", "RIC"],
+    ["diktyon_id", "Diktyon"],
   ].map(([value, label]) => ({ value, label }));
 
   const RECORD_KINDS = {

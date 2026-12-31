@@ -17,6 +17,7 @@ const NUMBER_COLUMNS = [
   "doi", "isbn", "iaa_number", "pleiades_number", "mega_jordan_number", "eamena_number", "viaf_number",
   "chinese_historical_number", "trismegistos_number", "orcid_id", "wikidata_id",
   "trismegistos_person_number", "lgpn_id", "pir_reference",
+  "edh_id", "edcs_id", "phi_number", "edr_id", "edb_number", "cil_reference", "ig_reference", "seg_reference", "ae_reference", "ldab_number", "hgv_number", "ddbdp_id", "rpc_number", "ric_reference", "diktyon_id",
 ];
 
 function assertNames(link, column) {

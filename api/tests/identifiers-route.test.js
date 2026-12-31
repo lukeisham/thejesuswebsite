@@ -288,3 +288,20 @@ describe("manuscript identifiers on the generic route", () => {
     testDb.exec("DELETE FROM evidence");
   });
 });
+
+describe("GET /identifiers/admin?has=", () => {
+  test("pages the rows of one type, drafts included, and refuses an unknown column", async () => {
+    testDb.exec("DELETE FROM identifiers");
+    testDb.exec("INSERT INTO identifiers (viaf_number, published_draft) VALUES ('900001', 0), ('900002', 1)");
+    testDb.exec("INSERT INTO identifiers (wikidata_id) VALUES ('Q999002')");
+    const get = (query) =>
+      request(createApp(), { method: "GET", path: `/identifiers/admin?${query}`, headers: { Cookie: adminCookie() } });
+
+    const page = await get("has=viaf_number&limit=1&page=2");
+    assert.equal(page.status, 200);
+    assert.equal(page.body.total, 2);
+    assert.deepEqual(page.body.items.map((row) => row.viaf_number), ["900001"]);
+    assert.equal((await get("has=viaf_number&published=1")).body.total, 1);
+    assert.equal((await get("has=viaf_number;DROP")).status, 400);
+  });
+});

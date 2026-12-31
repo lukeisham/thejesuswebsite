@@ -1,12 +1,12 @@
 // Data access for the `identifiers` table, called by api/routes/identifiers.js.
 
 const db = require('../config');
-const { pickWritable, runUpdate, pagedOrBoundedList } = require('./model-helpers');
+const { MAX_PAGE_LIMIT, pickWritable, runUpdate, pagedOrBoundedList } = require('./model-helpers');
 const { normalizeTechnicalName } = require('./manuscripts.model');
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
-const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, manuscript_date_display, manuscript_date_start_year, manuscript_date_end_year, manuscript_description, manuscript_ga_number, title, external_url, published_draft, mega_jordan_number, eamena_number, viaf_number, chinese_historical_number, trismegistos_number, orcid_id, wikidata_id, trismegistos_person_number, lgpn_id, pir_reference, doi';
+const ALL_COLUMNS = 'id, isbn, isbn_book_title, isbn_book_author, iaa_number, iaa_location, pleiades_number, pleiades_name, event_name, event_date, event_location, source_title, source_location, source_author, source_date, individual, individual_location, manuscript_number, manuscript_title, manuscript_location, manuscript_date_display, manuscript_date_start_year, manuscript_date_end_year, manuscript_description, manuscript_ga_number, title, external_url, published_draft, mega_jordan_number, eamena_number, viaf_number, chinese_historical_number, trismegistos_number, orcid_id, wikidata_id, trismegistos_person_number, lgpn_id, pir_reference, doi, edh_id, edcs_id, phi_number, edr_id, edb_number, cil_reference, ig_reference, seg_reference, ae_reference, ldab_number, hgv_number, ddbdp_id, rpc_number, ric_reference, diktyon_id';
 
 // A whitelist, so a stray field in the request body never reaches the SQL (SQL-3).
 const WRITABLE_COLUMNS = [
@@ -47,6 +47,21 @@ const WRITABLE_COLUMNS = [
     'lgpn_id',
     'pir_reference',
     'doi',
+    'edh_id',
+    'edcs_id',
+    'phi_number',
+    'edr_id',
+    'edb_number',
+    'cil_reference',
+    'ig_reference',
+    'seg_reference',
+    'ae_reference',
+    'ldab_number',
+    'hgv_number',
+    'ddbdp_id',
+    'rpc_number',
+    'ric_reference',
+    'diktyon_id',
 ];
 
 /**
@@ -65,6 +80,39 @@ function getAllPublished(filters = {}) {
 
 function getAllAdmin() {
     return db.prepare('SELECT ' + ALL_COLUMNS + ' FROM identifiers ORDER BY id DESC').all();
+}
+
+const READABLE_COLUMNS = new Set(ALL_COLUMNS.split(', '));
+
+/**
+ * One page of the rows that hold a value in any of `columns`, newest first,
+ * drafts included. The admin page sends the columns of the chosen type.
+ *
+ * @param {object} query
+ * @param {string[]} query.columns - Each one passes isColumn().
+ * @param {0|1} [query.publishedDraft] - Omit for both states.
+ * @param {number} [query.page] - From 1.
+ * @param {number} [query.limit] - Capped at MAX_PAGE_LIMIT.
+ * @returns {{items: object[], total: number, page: number, limit: number, totalPages: number}}
+ */
+function getAdminPage({ columns, publishedDraft, page = 1, limit = MAX_PAGE_LIMIT }) {
+    // Column names go into the SQL, so each one must be a literal of this file (SQL-4).
+    if (!columns.every(isColumn)) throw new Error(`Unknown identifier column in: ${columns}`);
+    const anyFilled = columns.map((column) => `COALESCE(${column}, '') <> ''`).join(' OR ');
+    const state = publishedDraft === undefined ? '' : ' AND published_draft = ?';
+    const where = `FROM identifiers WHERE (${anyFilled})${state}`;
+    const params = publishedDraft === undefined ? [] : [publishedDraft];
+    const size = Math.min(limit, MAX_PAGE_LIMIT);
+    // Not cachedStatement(): the caller picks the columns, so the cache would have no bound.
+    const { total } = db.prepare(`SELECT COUNT(*) AS total ${where}`).get(...params);
+    const items = db
+        .prepare(`SELECT ${ALL_COLUMNS} ${where} ORDER BY id DESC LIMIT ? OFFSET ?`)
+        .all(...params, size, (page - 1) * size);
+    return { items, total, page, limit: size, totalPages: Math.max(1, Math.ceil(total / size)) };
+}
+
+function isColumn(name) {
+    return READABLE_COLUMNS.has(name);
 }
 
 function getById(id) {
@@ -132,4 +180,4 @@ function remove(id) {
     return result.changes > 0;
 }
 
-module.exports = { getAllPublished, getAllAdmin, getById, findWrongTypeField, hasWritableField, create, update, remove };
+module.exports = { getAllPublished, getAllAdmin, getAdminPage, isColumn, getById, findWrongTypeField, hasWritableField, create, update, remove };

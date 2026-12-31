@@ -19,7 +19,7 @@
 
   <main class="admin-main">
     <div class="admin-error" id="identifiers-error" role="alert" aria-live="assertive" style="display:none"></div>
-    <div class="admin-loading" id="identifiers-loading" role="status">Loading identifiers…</div>
+    <div class="admin-loading" id="identifiers-loading" role="status" style="display:none">Loading identifiers…</div>
 
     <!-- Create/edit form — one form reused for both operations. -->
     <section class="admin-card" id="identifier-form" style="display:none;margin-bottom:var(--space-lg)" aria-labelledby="identifier-form-title">
@@ -81,13 +81,46 @@
             <tr><td>Gregory-Aland number</td><td>A Greek New Testament manuscript</td><td><a class="identifier-url" href="https://ntvmr.uni-muenster.de/liste" target="_blank" rel="noopener noreferrer">INTF Liste</a></td></tr>
             <tr><td>CSNTM ID</td><td>A manuscript in the CSNTM image library</td><td><a class="identifier-url" href="https://www.csntm.org" target="_blank" rel="noopener noreferrer">Center for the Study of New Testament Manuscripts</a></td></tr>
             <tr><td>Dead Sea Scrolls ID</td><td>A manuscript in the Dead Sea Scrolls library</td><td><a class="identifier-url" href="https://www.deadseascrolls.org.il" target="_blank" rel="noopener noreferrer">Leon Levy Dead Sea Scrolls Digital Library</a></td></tr>
+            <tr><td>EDH</td><td>A Latin or bilingual inscription of the Roman Empire</td><td><a class="identifier-url" href="https://edh.ub.uni-heidelberg.de" target="_blank" rel="noopener noreferrer">Epigraphic Database Heidelberg</a></td></tr>
+            <tr><td>EDCS</td><td>A Latin inscription</td><td><a class="identifier-url" href="https://edcs.hist.uzh.ch/" target="_blank" rel="noopener noreferrer">Epigraphik-Datenbank Clauss-Slaby</a></td></tr>
+            <tr><td>PHI</td><td>A Greek inscription</td><td><a class="identifier-url" href="https://inscriptions.packhum.org" target="_blank" rel="noopener noreferrer">PHI Greek Inscriptions</a></td></tr>
+            <tr><td>EDR</td><td>An inscription of Italy</td><td><a class="identifier-url" href="http://www.edr-edr.it" target="_blank" rel="noopener noreferrer">Epigraphic Database Roma</a></td></tr>
+            <tr><td>EDB</td><td>A Christian inscription of Rome</td><td><a class="identifier-url" href="https://www.edb.uniba.it" target="_blank" rel="noopener noreferrer">Epigraphic Database Bari</a></td></tr>
+            <tr><td>CIL</td><td>A Latin inscription in the printed corpus</td><td><a class="identifier-url" href="https://cil.bbaw.de" target="_blank" rel="noopener noreferrer">Corpus Inscriptionum Latinarum</a></td></tr>
+            <tr><td>IG</td><td>A Greek inscription in the printed corpus</td><td><a class="identifier-url" href="https://ig.bbaw.de" target="_blank" rel="noopener noreferrer">Inscriptiones Graecae</a></td></tr>
+            <tr><td>SEG</td><td>A newly published Greek inscription</td><td><a class="identifier-url" href="https://scholarlyeditions.brill.com/sego/" target="_blank" rel="noopener noreferrer">Supplementum Epigraphicum Graecum</a></td></tr>
+            <tr><td>AE</td><td>A newly published Latin inscription</td><td>L'Année épigraphique (printed only)</td></tr>
+            <tr><td>LDAB</td><td>An ancient literary book on papyrus or parchment</td><td><a class="identifier-url" href="https://www.trismegistos.org/ldab/" target="_blank" rel="noopener noreferrer">Leuven Database of Ancient Books</a></td></tr>
+            <tr><td>HGV</td><td>A Greek documentary papyrus from Egypt</td><td><a class="identifier-url" href="https://aquila.zaw.uni-heidelberg.de" target="_blank" rel="noopener noreferrer">Heidelberger Gesamtverzeichnis</a></td></tr>
+            <tr><td>DDbDP</td><td>A digital edition of a documentary papyrus</td><td><a class="identifier-url" href="https://papyri.info" target="_blank" rel="noopener noreferrer">Papyri.info</a></td></tr>
+            <tr><td>RPC</td><td>A Roman provincial coin type</td><td><a class="identifier-url" href="https://rpc.ashmus.ox.ac.uk" target="_blank" rel="noopener noreferrer">Roman Provincial Coinage Online</a></td></tr>
+            <tr><td>RIC</td><td>A Roman imperial coin type</td><td><a class="identifier-url" href="https://numismatics.org/ocre/" target="_blank" rel="noopener noreferrer">Online Coins of the Roman Empire</a></td></tr>
+            <tr><td>Diktyon</td><td>A Greek manuscript</td><td><a class="identifier-url" href="https://pinakes.irht.cnrs.fr" target="_blank" rel="noopener noreferrer">Pinakes</a></td></tr>
             <tr><td>Chinese historical number</td><td>An author, text or scholar in a Chinese register</td><td>None recorded</td></tr>
           </tbody>
         </table>
       </div>
     </details>
 
-    <div class="admin-empty" id="identifiers-empty" role="status" style="display:none">No identifiers yet.</div>
+    <!-- No record loads until a type is chosen: the whole table is too large to draw at once. -->
+    <div class="admin-record-filters">
+      <div class="admin-form-group">
+        <label class="admin-form-group__label" for="filter-identifier-type">Identifier type</label>
+        <select class="admin-select" id="filter-identifier-type">
+          <option value="">Choose a type…</option>
+        </select>
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-group__label" for="filter-identifier-status">Status</label>
+        <select class="admin-select" id="filter-identifier-status">
+          <option value="">All</option>
+          <option value="1">Published</option>
+          <option value="0">Draft</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="admin-empty" id="identifiers-empty" role="status">Choose a type to see its records.</div>
 
     <div class="admin-table-wrapper" id="identifiers-table-wrapper" style="display:none">
       <table class="admin-table">
@@ -104,6 +137,12 @@
         <tbody id="identifiers-tbody"></tbody>
       </table>
     </div>
+
+    <nav class="identifier-pager" id="identifiers-pager" aria-label="Pages of records" style="display:none">
+      <button class="admin-btn admin-btn--sm admin-btn--secondary" id="btn-identifiers-previous" type="button">Previous</button>
+      <span id="identifiers-page-label" role="status"></span>
+      <button class="admin-btn admin-btn--sm admin-btn--secondary" id="btn-identifiers-next" type="button">Next</button>
+    </nav>
   </main>
 
 </div>

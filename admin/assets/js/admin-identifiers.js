@@ -1,8 +1,8 @@
 /**
  * Central identifiers admin page (admin/identifiers/index.html).
  *
- * One table listing every identifier, plus a single create/edit form that is
- * reused for both operations. All rows come from GET /identifiers/admin;
+ * A table of the identifiers of one chosen type, a page at a time, plus a single
+ * create/edit form. Rows come from GET /identifiers/admin?has=<columns>;
  * writes go through POST/PUT/DELETE /identifiers/:id. An existing record
  * changes state only through /publish/identifiers/:id.
  *
@@ -100,6 +100,81 @@ var FIELD_GROUPS = [
     fields: [{ name: "doi", label: "DOI" }],
   },
   {
+    key: "edh",
+    label: "EDH",
+    fields: [{ name: "edh_id", label: "EDH number (HD000001)" }],
+  },
+  {
+    key: "edcs",
+    label: "EDCS",
+    fields: [{ name: "edcs_id", label: "EDCS-ID" }],
+  },
+  {
+    key: "phi",
+    label: "PHI",
+    fields: [{ name: "phi_number", label: "PHI number" }],
+  },
+  {
+    key: "edr",
+    label: "EDR",
+    fields: [{ name: "edr_id", label: "EDR number (EDR000001)" }],
+  },
+  {
+    key: "edb",
+    label: "EDB",
+    fields: [{ name: "edb_number", label: "EDB number" }],
+  },
+  {
+    key: "cil",
+    label: "CIL",
+    fields: [{ name: "cil_reference", label: "CIL reference" }],
+  },
+  {
+    key: "ig",
+    label: "IG",
+    fields: [{ name: "ig_reference", label: "IG reference" }],
+  },
+  {
+    key: "seg",
+    label: "SEG",
+    fields: [{ name: "seg_reference", label: "SEG reference" }],
+  },
+  {
+    key: "ae",
+    label: "AE",
+    fields: [{ name: "ae_reference", label: "AE reference" }],
+  },
+  {
+    key: "ldab",
+    label: "LDAB",
+    fields: [{ name: "ldab_number", label: "LDAB number" }],
+  },
+  {
+    key: "hgv",
+    label: "HGV",
+    fields: [{ name: "hgv_number", label: "HGV number" }],
+  },
+  {
+    key: "ddbdp",
+    label: "DDbDP",
+    fields: [{ name: "ddbdp_id", label: "DDbDP identifier (series;volume;number)" }],
+  },
+  {
+    key: "rpc",
+    label: "RPC",
+    fields: [{ name: "rpc_number", label: "RPC number (volume/number)" }],
+  },
+  {
+    key: "ric",
+    label: "RIC",
+    fields: [{ name: "ric_reference", label: "RIC reference" }],
+  },
+  {
+    key: "diktyon",
+    label: "Diktyon",
+    fields: [{ name: "diktyon_id", label: "Diktyon ID" }],
+  },
+  {
     key: "event",
     label: "Event",
     fields: [
@@ -138,8 +213,12 @@ var FIELD_GROUPS = [
 ];
 
 var EM_DASH = "—";
+var PAGE_SIZE = 50;
 
-var identifiers = [];
+var identifiers = []; // the rows of the page on screen
+var currentPage = 1;
+var totalPages = 1;
+var latestLoad = 0; // an older reply must not overwrite a newer choice
 var editingId = null; // null = the form is in "create" mode
 var els = {};
 
@@ -188,6 +267,12 @@ function isManuscript(item) {
     hasValue(item.manuscript_title) ||
     hasValue(item.manuscript_location)
   );
+}
+
+function chosenGroup() {
+  return FIELD_GROUPS.find(function (group) {
+    return group.key === els.typeFilter.value;
+  });
 }
 
 function fieldInputId(name) {
@@ -321,8 +406,8 @@ async function submitForm(publish) {
       notify("Identifier updated.", "success");
     }
     closeForm();
-    await loadIdentifiers();
-    renderTable();
+    showTypeOf(payload);
+    await refresh();
   } catch (err) {
     showError("Failed to save identifier: " + err.message);
   } finally {
@@ -400,8 +485,7 @@ function confirmDelete(item) {
       backdrop.remove();
       if (editingId === item.id) closeForm();
       notify("Identifier deleted.", "success");
-      await loadIdentifiers();
-      renderTable();
+      await refresh();
     } catch (err) {
       backdrop.remove();
       showError("Failed to delete identifier: " + err.message);
@@ -504,7 +588,14 @@ function buildRow(item) {
 
 function renderTable() {
   els.tbody.textContent = "";
+  els.empty.textContent = chosenGroup()
+    ? "No records of this type."
+    : "Choose a type to see its records.";
   els.empty.style.display = identifiers.length ? "none" : "block";
+  els.pager.style.display = totalPages > 1 ? "" : "none";
+  els.pageLabel.textContent = "Page " + currentPage + " of " + totalPages;
+  els.previous.disabled = currentPage <= 1;
+  els.next.disabled = currentPage >= totalPages;
   els.tableWrapper.style.display = identifiers.length ? "" : "none";
   identifiers.forEach(function (item) {
     els.tbody.appendChild(buildRow(item));
@@ -530,7 +621,66 @@ function onTableClick(event) {
 /* ── boot ──────────────────────────────────────────────────────────────── */
 
 async function loadIdentifiers() {
-  identifiers = await Admin.api.get("/identifiers/admin");
+  var request = ++latestLoad;
+  var group = chosenGroup();
+  if (!group) {
+    identifiers = [];
+    currentPage = totalPages = 1;
+    return;
+  }
+  var params = new URLSearchParams({
+    has: group.fields.map(function (field) { return field.name; }).join(","),
+    page: currentPage,
+    limit: PAGE_SIZE,
+  });
+  if (els.statusFilter.value) params.set("published", els.statusFilter.value);
+  var reply = await Admin.api.get("/identifiers/admin?" + params);
+  if (request !== latestLoad) return;
+  identifiers = reply.items;
+  totalPages = reply.totalPages;
+  // A delete can empty the last page.
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+    return loadIdentifiers();
+  }
+}
+
+async function refresh() {
+  await loadIdentifiers();
+  renderTable();
+}
+
+/** Load and draw a page on the admin's request, with its loading and error states. */
+async function showPage(page) {
+  currentPage = page;
+  clearError();
+  closeForm();
+  // Old rows must not stand under the new choice while it loads or if it fails.
+  identifiers = [];
+  totalPages = 1;
+  renderTable();
+  if (!chosenGroup()) return;
+  els.empty.style.display = "none";
+  els.loading.style.display = "";
+  var request = latestLoad + 1;
+  try {
+    await refresh();
+  } catch (err) {
+    showError("Failed to load identifiers: " + err.message);
+  } finally {
+    if (request >= latestLoad) els.loading.style.display = "none";
+  }
+}
+
+// So a saved record is in the list the admin then sees.
+function showTypeOf(payload) {
+  var group = FIELD_GROUPS.find(function (candidate) {
+    return candidate.fields.some(function (field) { return hasValue(payload[field.name]); });
+  });
+  if (!group || group.key === els.typeFilter.value) return;
+  els.typeFilter.value = group.key;
+  els.statusFilter.value = "";
+  currentPage = 1;
 }
 
 AdminIdentifiers.init = async function () {
@@ -548,6 +698,12 @@ AdminIdentifiers.init = async function () {
     publish: document.getElementById("btn-publish-identifier"),
     state: document.getElementById("identifier-state"),
     save: document.getElementById("btn-save-identifier"),
+    typeFilter: document.getElementById("filter-identifier-type"),
+    statusFilter: document.getElementById("filter-identifier-status"),
+    pager: document.getElementById("identifiers-pager"),
+    pageLabel: document.getElementById("identifiers-page-label"),
+    previous: document.getElementById("btn-identifiers-previous"),
+    next: document.getElementById("btn-identifiers-next"),
   };
 
   buildTypeSections(els.fieldSections);
@@ -561,22 +717,19 @@ AdminIdentifiers.init = async function () {
   els.save.addEventListener("click", function () { return submitForm(false); });
   els.publish.addEventListener("click", togglePublished);
   els.tbody.addEventListener("click", onTableClick);
+  FIELD_GROUPS.forEach(function (group) {
+    var option = document.createElement("option");
+    option.value = group.key;
+    option.textContent = group.label;
+    els.typeFilter.appendChild(option);
+  });
+  els.typeFilter.addEventListener("change", function () { return showPage(1); });
+  els.statusFilter.addEventListener("change", function () { return showPage(1); });
+  els.previous.addEventListener("click", function () { return showPage(currentPage - 1); });
+  els.next.addEventListener("click", function () { return showPage(currentPage + 1); });
 
   var ok = await AdminAuth.requireSession();
-  if (!ok) {
-    els.loading.remove();
-    showError("Unable to verify session.");
-    return;
-  }
-
-  try {
-    await loadIdentifiers();
-    renderTable();
-  } catch (err) {
-    showError("Failed to load identifiers: " + err.message);
-  } finally {
-    els.loading.remove();
-  }
+  if (!ok) showError("Unable to verify session.");
 };
 
 // The page has no inline script, so its frame is built here, from

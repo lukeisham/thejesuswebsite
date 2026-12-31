@@ -129,6 +129,8 @@ describe("AdminIdentifiers form actions", () => {
     sandbox.els = {
       title: { value: "T" }, externalUrl: { value: "" }, error: { style: {} },
       save: {}, publish: {}, form: { style: {} }, tbody: {}, empty: { style: {} }, tableWrapper: { style: {} },
+      typeFilter: { value: "" }, statusFilter: { value: "" }, pager: { style: {} },
+      pageLabel: {}, previous: {}, next: {},
     };
     await sandbox.submitForm(publish);
     return calls;
@@ -158,5 +160,32 @@ describe("AdminIdentifiers type column", () => {
     assert.equal(typeLabel({ id: 9, chinese_historical_number: "1" }), "Chinese historical");
     assert.equal(typeLabel({ id: 10, trismegistos_number: "1" }), "Trismegistos");
     assert.equal(typeLabel({ id: 11, orcid_id: "1" }), "ORCID");
+  });
+});
+
+describe("AdminIdentifiers loading on request", () => {
+  async function load(type, status) {
+    const urls = [];
+    const sandbox = {
+      window: {},
+      document: { addEventListener() {} },
+      Admin: { api: { get: async (url) => { urls.push(url); return { items: [], totalPages: 1 }; } } },
+      URLSearchParams,
+      console,
+    };
+    vm.runInNewContext(source, sandbox);
+    sandbox.els = { typeFilter: { value: type }, statusFilter: { value: status } };
+    await sandbox.loadIdentifiers();
+    return urls;
+  }
+
+  test("no type chosen asks for nothing", async () => {
+    assert.deepEqual(await load("", ""), []);
+  });
+
+  test("a chosen type asks for one page of its columns", async () => {
+    assert.deepEqual(await load("pleiades", "0"), [
+      "/identifiers/admin?has=pleiades_number%2Cpleiades_name&page=1&limit=50&published=0",
+    ]);
   });
 });

@@ -27,7 +27,7 @@ AdminEditorUtils.identifierName = function (identifier) {
   var key = [
     "title", "manuscript_title", "manuscript_number", "iaa_number", "pleiades_name",
     "pleiades_number", "mega_jordan_number", "eamena_number", "viaf_number",
-    "chinese_historical_number", "trismegistos_number", "orcid_id", "wikidata_id", "trismegistos_person_number", "lgpn_id", "pir_reference", "doi", "source_title", "event_name", "individual", "isbn_book_title", "isbn",
+    "chinese_historical_number", "trismegistos_number", "orcid_id", "wikidata_id", "trismegistos_person_number", "lgpn_id", "pir_reference", "doi", "edh_id", "edcs_id", "phi_number", "edr_id", "edb_number", "cil_reference", "ig_reference", "seg_reference", "ae_reference", "ldab_number", "hgv_number", "ddbdp_id", "rpc_number", "ric_reference", "diktyon_id", "source_title", "event_name", "individual", "isbn_book_title", "isbn",
   ].find(function (name) { return identifier[name]; });
   return key ? String(identifier[key]) : "Identifier " + identifier.id;
 };
