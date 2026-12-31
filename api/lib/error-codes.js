@@ -543,6 +543,15 @@ const CATEGORY_1 = {
 
   // ── Pictures ─────────────────────────────────────────────────────────────
 
+  ID_INDEX_PAGE_NOT_FOUND: {
+    code: "E-INPUT-073",
+    category: 1,
+    httpStatus: 404,
+    message: "That page of the ID index does not exist.",
+    detail: "The page query value of GET /id-index is past the last page.",
+    severity: "error",
+  },
+
   PICTURE_NOT_FOUND: {
     code: "E-INPUT-054",
     category: 1,

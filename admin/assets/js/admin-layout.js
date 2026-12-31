@@ -269,4 +269,10 @@ AdminLayout.pinEditorActions = function (saveBtn, messages = []) {
     main.prepend(box);
   }
   box.append(...messages.filter((message) => message && message.parentElement !== box));
+
+  // Other sticky bars in the form (rich-text-editor.css) stop below the
+  // messages by reading this height, or they cover the start of an error.
+  new ResizeObserver(([entry]) => {
+    main.style.setProperty("--admin-form-messages-height", `${entry.borderBoxSize[0].blockSize}px`);
+  }).observe(box);
 };

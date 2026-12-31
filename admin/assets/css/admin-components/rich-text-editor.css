@@ -63,7 +63,10 @@
 
 .rich-text-editor__toolbar {
     position: sticky;
-    top: 0;
+    /* Below the pinned save messages, which start one --space-lg above this
+       edge (.admin-form-messages, admin-layout/grid.css). AdminLayout sets
+       the height. */
+    top: max(0px, calc(var(--admin-form-messages-height, 0px) - var(--space-lg)));
     z-index: var(--admin-z-controls);
     border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
 }

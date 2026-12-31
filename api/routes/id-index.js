@@ -128,7 +128,9 @@ router.get("/", (req, res) => {
   try {
     if (!validatePageParams(req, res)) return;
     res.set("X-Robots-Tag", "noindex");
-    res.type("html").send(document(getIdIndex(Number(req.query.page ?? 1))));
+    const index = getIdIndex(Number(req.query.page ?? 1));
+    if (index.page > index.totalPages) return sendError(res, ERRORS.ID_INDEX_PAGE_NOT_FOUND);
+    res.type("html").send(document(index));
   } catch (error) {
     console.error("GET /id-index failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

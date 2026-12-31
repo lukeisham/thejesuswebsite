@@ -65,6 +65,15 @@ test("refuses a page that is not a positive number", async () => {
   assert.equal((await get("/id-index?page=0")).status, 400);
 });
 
+test("answers 404 past the last page", async () => {
+  assert.equal((await get("/id-index?page=2")).status, 404);
+});
+
+test("names an unnamed ID after the records that link it", async () => {
+  const { body } = await everyPage();
+  assert.match(body, /10\.1234\/abc<\/td><td>Invented essay<\/td>/);
+});
+
 test("lookup answers one ID as JSON, ignoring case, with published records only", async () => {
   const found = JSON.parse((await get("/id-index/lookup?id=q999001")).body).matches;
   assert.equal(found.length, 1);

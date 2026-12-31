@@ -203,3 +203,21 @@ describe(`${GUIDE} row 5: Manuscripts navigation`, () => {
     });
   });
 }
+
+{
+  const readRow9 = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
+  const PROPERTY = "--admin-form-messages-height";
+  const CSS_FILE = "admin/assets/css/admin-components/rich-text-editor.css";
+  const holds = (layout, css) =>
+    layout.includes(`setProperty("${PROPERTY}"`) && css.includes(`var(${PROPERTY}`);
+  describe(`${GUIDE} row 9: the editor toolbar sticks below the save messages`, () => {
+    test("the layout sets the height and the toolbar reads it", () => {
+      assert.ok(holds(readRow9(LAYOUT_FILE), readRow9(CSS_FILE)),
+        `${CSS_FILE}:1 or ${LAYOUT_FILE}:1 lost ${PROPERTY}. Rule: ${GUIDE}, row 9.`);
+    });
+    test("a broken copy is rejected", () => {
+      assert.ok(!holds(readRow9(LAYOUT_FILE), readRow9(CSS_FILE).replaceAll(PROPERTY, "--other")),
+        `The check accepted a broken ${CSS_FILE}. Rule: ${GUIDE}, row 9.`);
+    });
+  });
+}

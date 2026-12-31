@@ -75,6 +75,9 @@ function makeSandbox(root = "/admin/") {
     window: {},
     URL: URL,
     document: fakeDocument,
+    ResizeObserver: class {
+      observe() {}
+    },
     console: {
       warn: function (msg) {
         warnings.push(msg);
@@ -83,7 +86,7 @@ function makeSandbox(root = "/admin/") {
     },
   };
   vm.runInNewContext(layoutSource, sandbox);
-  return { AdminLayout: sandbox.window.AdminLayout, warnings };
+  return { AdminLayout: sandbox.window.AdminLayout, warnings, sandbox };
 }
 
 // Flatten a built <a> element's rendered text (icon span text + trailing
@@ -281,6 +284,23 @@ function makeEditor() {
 }
 
 describe("AdminLayout.pinEditorActions", () => {
+  test("publishes the height of the messages for the sticky bars below them", () => {
+    const { AdminLayout, sandbox } = makeSandbox();
+    let report;
+    let observed;
+    sandbox.ResizeObserver = class {
+      constructor(callback) { report = callback; }
+      observe(target) { observed = target; }
+    };
+    const e = makeEditor();
+    const set = [];
+    e.main.style = { setProperty: (name, value) => set.push([name, value]) };
+    AdminLayout.pinEditorActions(e.save, [e.error]);
+    report([{ borderBoxSize: [{ blockSize: 70 }] }]);
+    assert.equal(observed, e.main.children[0]);
+    assert.deepEqual(set, [["--admin-form-messages-height", "70px"]]);
+  });
+
   test("moves the buttons to the top bar and the messages above the form", () => {
     const { AdminLayout } = makeSandbox();
     const e = makeEditor();

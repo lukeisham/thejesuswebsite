@@ -130,6 +130,11 @@ function toItems(rows) {
     const linked = item.links.some((link) => link.path === row.link_path && link.title === row.link_title);
     if (row.link_path && !linked) item.links.push({ type: row.link_type, title: row.link_title, path: row.link_path });
   }
+  // Map labels, sites and witnesses often keep their name on the record only,
+  // so an unnamed number takes the titles of what links to it.
+  for (const item of items.values()) {
+    if (!item.names.length) item.names = [...new Set(item.links.map((link) => link.title).filter(Boolean))];
+  }
   return [...items.values()];
 }
 
