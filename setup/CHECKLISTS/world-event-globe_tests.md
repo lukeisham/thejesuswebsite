@@ -22,6 +22,6 @@ Ticked checks passed on this computer or on the live site.
 - [x] MIG-4 — the migration and `schema.sql` have the same columns and checks
 - [x] CSS-2 — `globe.css` uses tokens only
 - [x] JS-6 — the globe view sets no `innerHTML`
-- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [x] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [x] TEST-10 — `api/tests/guide-event-globe.test.js`: fails with the rule, file, line and guide path
 - [x] TEST-10 — `api/tests/guide-document-records.test.js`: fails with the rule, file, line and guide path
