@@ -36,6 +36,7 @@ The look follows Mark Barry's Visual Unit (visualunit.me). Take the style only, 
 | Colour | Calm and soft: charcoal ink, one muted brick accent for Jesus, purples for Rome, sea greens for the Herods, slate for the priests |
 | Year bars | On a year-by-year timeline, a faint bar for each year, with alternate years a shade darker |
 | Keys | Numbered or lettered discs that match the key in text |
+| Lines of words | One element with its own `data-text` for each line. No automatic wrapping |
 | Below the drawing | Only footnotes and references show, on every diagram page. The key stays in the page for labels and screen readers |
 
 Colours come from the `--diagram-*` tokens in `variables.css`.
@@ -56,7 +57,7 @@ A clear educational illustration: crisp, precise line work with soft, natural co
 | Class | Layer | Holds |
 | :-- | :-- | :-- |
 | Data | Base | The drawing itself. Always shown |
-| Data | Records | A marker on each element that opens a published record |
+| Data | Records | An element that opens a published record outlines on hover and focus. It has no marker |
 | Data | Explain | Highlighted key elements, numbered discs and their labels |
 | Visual | View | North, South, East or West |
 | Visual | State | Enclosed or Cutaway |

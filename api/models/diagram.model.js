@@ -1,4 +1,4 @@
-// All SQL for `diagrams`, `diagram_records` and `diagram_parts`.
+// All SQL for `diagrams`, `diagram_records`, `diagram_parts` and `diagram_texts`.
 // routes/diagrams.js calls it. frontend/assets/js/diagram-picture/diagram-parts.js
 // draws the public read, and admin/assets/js/admin-diagrams/ edits the admin one.
 
@@ -15,11 +15,15 @@ const findDiagram = (slug) =>
 const partsOf = (id) =>
     cachedStatement(db, `SELECT ${PART_COLUMNS} FROM diagram_parts WHERE diagram_id = ? ORDER BY element_key`).all(id);
 
+const textsOf = (id) =>
+    cachedStatement(db, 'SELECT text_key, body FROM diagram_texts WHERE diagram_id = ? ORDER BY text_key').all(id);
+
 /**
- * A diagram with its changed parts and the links of its parts to records.
+ * A diagram with its changed parts and words, and the links of its parts to records.
  *
  * @param {string} slug - The page name under /evidence/ without `.html`.
  * @returns {{slug: string, title: string, diagram_class: 'data'|'visual', parts: object[],
+ *   texts: Array<{text_key: string, body: string}>,
  *   records: Array<{element_key: string, title: string, url: string}>}|null}
  */
 function getBySlug(slug) {
@@ -34,7 +38,7 @@ function getBySlug(slug) {
         WHERE r.diagram_id = ?
         ORDER BY r.element_key
     `).all(id);
-    return { ...fields, parts: partsOf(id), records };
+    return { ...fields, parts: partsOf(id), texts: textsOf(id), records };
 }
 
 /**
@@ -52,6 +56,7 @@ function listEditable() {
  *
  * @param {string} slug
  * @returns {{slug: string, title: string, parts: object[],
+ *   texts: Array<{text_key: string, body: string}>,
  *   records: Array<{element_key: string, evidence_id: number, title: string, published: 0|1}>}|null}
  */
 function getAdmin(slug) {
@@ -64,7 +69,7 @@ function getAdmin(slug) {
         WHERE r.diagram_id = ?
         ORDER BY r.element_key
     `).all(diagram.id);
-    return { slug: diagram.slug, title: diagram.title, parts: partsOf(diagram.id), records };
+    return { slug: diagram.slug, title: diagram.title, parts: partsOf(diagram.id), texts: textsOf(diagram.id), records };
 }
 
 /**
@@ -166,4 +171,27 @@ function saveSequence(slug, keys) {
     return true;
 }
 
-module.exports = { getBySlug, listEditable, getAdmin, recordExists, savePart, deletePart, saveSequence };
+/**
+ * Replace the words of one line. An empty body forgets the change, so the page's
+ * own words show again.
+ *
+ * @param {string} slug
+ * @param {string} textKey - The `data-text` of the line.
+ * @param {string} body - Trimmed words, or ''.
+ * @returns {boolean} False when there is no such diagram.
+ */
+function saveText(slug, textKey, body) {
+    const diagram = findDiagram(slug);
+    if (!diagram) return false;
+    if (body === '') {
+        cachedStatement(db, 'DELETE FROM diagram_texts WHERE diagram_id = ? AND text_key = ?').run(diagram.id, textKey);
+    } else {
+        cachedStatement(db, `
+            INSERT INTO diagram_texts (diagram_id, text_key, body) VALUES (?, ?, ?)
+            ON CONFLICT (diagram_id, text_key) DO UPDATE SET body = excluded.body
+        `).run(diagram.id, textKey, body);
+    }
+    return true;
+}
+
+module.exports = { getBySlug, listEditable, getAdmin, recordExists, savePart, deletePart, saveSequence, saveText };

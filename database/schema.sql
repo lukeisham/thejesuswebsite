@@ -2846,3 +2846,12 @@ CREATE TABLE IF NOT EXISTS diagram_parts (
     step_number INTEGER CHECK (step_number >= 1),
     PRIMARY KEY (diagram_id, element_key)
 );
+
+-- One line of words that the admin changed. text_key is the data-text of the
+-- line in the page, so a renamed key leaves its row with no line.
+CREATE TABLE IF NOT EXISTS diagram_texts (
+    diagram_id  INTEGER NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+    text_key    TEXT NOT NULL,
+    body        TEXT NOT NULL,
+    PRIMARY KEY (diagram_id, text_key)
+);

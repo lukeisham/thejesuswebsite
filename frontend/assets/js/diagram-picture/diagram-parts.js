@@ -1,7 +1,7 @@
 /**
  * What the admin saved about a data diagram: words, highlight, drawn boxes and
  * pins, and the highlight sequence. It reads GET /diagrams/:slug once, changes the drawing and its key,
- * hands the record links to diagram-records.js and the sequence, ordered by
+ * hands the edited lines to diagram-text.js, the record links to diagram-records.js and the sequence, ordered by
  * `step_number`, to diagram-sequence.js. When the read fails, the
  * page keeps its own drawing and words.
  *
@@ -13,6 +13,7 @@
 import { getDiagram } from "../api.js";
 import { linkDiagramRecords } from "./diagram-records.js";
 import { setupSequence } from "./diagram-sequence.js";
+import { showSavedTexts } from "./diagram-text.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PIN_RADIUS = 12;
@@ -118,6 +119,8 @@ export async function showSavedDiagram(svg, key, status) {
     return;
   }
   status.textContent = "";
+  // Before highlight() measures its boxes, which must fit the saved words.
+  showSavedTexts(document, data.texts);
   const linked = new Set(data.records.map((record) => record.element_key));
   const found = [];
   for (const part of data.parts) {

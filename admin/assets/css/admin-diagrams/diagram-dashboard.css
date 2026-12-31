@@ -1,7 +1,8 @@
 /* ==========================================================================
    Diagram Dashboard
-   admin/diagrams/pictures.html: the preview frame beside the highlight sequence,
-   the part list and the part form.
+   admin/diagrams/pictures.html: the preview frame beside the words card, the
+   highlight sequence, the part list and the part form. The class names are set
+   by admin/assets/js/admin-diagrams/.
    ========================================================================== */
 
 .admin-diagram-dash__toolbar {
@@ -37,6 +38,24 @@
     max-height: 30vh;
     overflow-y: auto;
     margin-bottom: var(--space-md);
+
+    & [aria-pressed="true"] {
+        background: var(--admin-accent);
+        color: var(--admin-accent-text);
+    }
+}
+
+.admin-diagram-dash__lines {
+    display: flex;
+    flex-direction: column;
+    max-height: 30vh;
+    overflow-y: auto;
+    margin-block: var(--space-xs);
+
+    & > * {
+        flex-shrink: 0;
+        text-align: start;
+    }
 
     & [aria-pressed="true"] {
         background: var(--admin-accent);

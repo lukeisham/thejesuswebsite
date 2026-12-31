@@ -1,6 +1,7 @@
 /**
  * The data layer of the diagram dashboard: every request that
- * diagram-dashboard-page.js and diagram-dashboard-preview.js make. It reads the
+ * diagram-dashboard-page.js, diagram-dashboard-words.js and
+ * diagram-dashboard-preview.js make. It reads the
  * classic-script globals `Admin` and `AdminHttp`, so the page loads them first.
  *
  * @module admin-diagrams/diagram-dashboard-data
@@ -52,6 +53,16 @@ export function resetPart(slug, key) {
  */
 export function saveSequence(slug, steps) {
   return Admin.api.put(`/diagrams/${encodeURIComponent(slug)}/sequence`, { steps });
+}
+
+/**
+ * @param {string} slug
+ * @param {string} key - The `data-text` of the line.
+ * @param {string} body - Its words, or '' for the page's own.
+ * @returns {Promise<object>} The diagram after the save.
+ */
+export function saveText(slug, key, body) {
+  return Admin.api.put(`/diagrams/${encodeURIComponent(slug)}/texts/${encodeURIComponent(key)}`, { body });
 }
 
 /**

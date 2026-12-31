@@ -654,6 +654,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  INVALID_DIAGRAM_TEXT: {
+    code: "E-INPUT-077",
+    category: 1,
+    httpStatus: 400,
+    message: "That line of the diagram cannot be saved as it is.",
+    detail: "A diagram line has a malformed key, or words that are not text or are too long.",
+    severity: "error",
+  },
+
   INVALID_DIAGRAM_SEQUENCE: {
     code: "E-INPUT-076",
     category: 1,

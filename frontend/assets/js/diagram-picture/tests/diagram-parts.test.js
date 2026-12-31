@@ -33,6 +33,7 @@ test("a saved label replaces the page's words", async () => {
   const { svg, element, item, key, status } = page();
   answer(200, {
     records: [],
+    texts: [],
     parts: [{ element_key: "fixed-1", shape: "drawn", label_title: "Saved.", label_text: "New words", highlight: null }],
   });
   await showSavedDiagram(svg, key, status);

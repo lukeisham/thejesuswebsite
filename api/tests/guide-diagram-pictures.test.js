@@ -185,3 +185,54 @@ describe(`${GUIDE} row 10: the gated diagram routes`, () => {
     assert.deepEqual(open("router.put('/x', handle())"), ["put /x"]);
   });
 });
+
+// ── Row 13: every line of a data diagram can be reworded ────────────────────
+
+describe(`${GUIDE} row 13: each line has its own data-text`, () => {
+  // Walks the tags, so that words are judged by the element that holds them.
+  const faults = (markup) => {
+    const found = [];
+    const open = [];
+    const seen = new Set();
+    const source = markup.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, " "));
+    for (const match of source.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>([^<]*)/g)) {
+      const [, closing, name, attributes, selfClosing, words] = match;
+      const line = source.slice(0, match.index).split("\n").length;
+      if (closing) open.pop();
+      else {
+        const key = attributes.match(/\sdata-text="([^"]*)"/)?.[1];
+        if (open.at(-1)?.key !== undefined) found.push({ line, fault: `<${name}> is nested in ${open.at(-1).key}` });
+        if (key !== undefined) {
+          if (seen.has(key)) found.push({ line, fault: `${key} is repeated` });
+          seen.add(key);
+        }
+        if (!selfClosing) open.push({ name, key });
+      }
+      const holder = open.at(-1);
+      if (words.trim() && (holder?.name === "text" || holder?.name === "tspan") && holder.key === undefined) {
+        found.push({ line, fault: `"${words.trim()}" has no data-text` });
+      }
+    }
+    return { found, keys: seen.size };
+  };
+  const PROSE = ["heading", "intro", "footnote"];
+
+  test("each data diagram page keys its words", () => {
+    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      const rel = `frontend/evidence/${slug}.html`;
+      const main = read(rel).match(/<main[\s\S]*<\/main>/)?.[0].replace(/<(meta|input|br|img)\b[^>]*>/g, "") ?? "";
+      const before = read(rel).split("<main")[0].split("\n").length - 1;
+      const { found, keys } = faults(main);
+      assert.ok(keys > PROSE.length, `${GUIDE} row 13: ${rel}:1 has no keyed line.`);
+      assert.deepEqual(found.map(({ line, fault }) => `${rel}:${line + before} ${fault}`), [], `${GUIDE} row 13`);
+      for (const key of PROSE) assert.ok(main.includes(`data-text="${key}"`), `${GUIDE} row 13: ${rel}:1 lacks ${key}.`);
+    }
+  });
+
+  test("bare words, a repeated key and a nested element are found", () => {
+    assert.equal(faults("<text>Bare</text>").found.length, 1);
+    assert.equal(faults('<text data-text="a">A</text><text data-text="a">B</text>').found.length, 1);
+    assert.equal(faults('<text data-text="a">A<tspan data-text="b">B</tspan></text>').found.length, 1);
+    assert.equal(faults('<text><tspan data-text="a">A</tspan> <tspan data-text="b">B</tspan></text>').found.length, 0);
+  });
+});

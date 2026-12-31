@@ -5,7 +5,7 @@
  * scripts and styles then run as on the public page.
  *
  * It relies on the drawing's `data-key`, `data-record` and `data-band` values,
- * and on `data-diagram-ready`, which diagram-picture/diagram-parts.js sets when
+ * on the page's `data-text` values, and on `data-diagram-ready`, which diagram-picture/diagram-parts.js sets when
  * the saved parts are drawn.
  *
  * @module admin-diagrams/diagram-dashboard-preview
@@ -22,7 +22,7 @@ const FRAME_CSS = `
   .sidebar, .sidebar__toggle, .cookie-consent { display: none; }
   .diagram-data .d-record { display: inline; }
   .diagram-data .d-record__area { stroke: var(--diagram-accent); stroke-dasharray: 4 4; }
-  [data-admin-selected] { filter: drop-shadow(0 0 6px var(--diagram-accent)); }
+  [data-admin-selected], [data-admin-line] { filter: drop-shadow(0 0 6px var(--diagram-accent)); }
   .diagram-data [data-part-draft] { fill: var(--diagram-accent-soft); stroke: var(--diagram-accent); opacity: 0.6; }
 `;
 
@@ -55,21 +55,34 @@ export function boxBetween(from, to) {
 /**
  * @param {HTMLIFrameElement} frame
  * @param {{onParts: (keys: string[]) => void, onSelect: (key: string) => void,
+ *   onLines: (lines: Array<{key: string, words: string}>) => void, onLine: (key: string) => void,
  *   onDraw: (part: {shape: 'box'|'pin', x: number, y: number, width?: number, height?: number}) => void}} handlers
- * @returns {{show: (html: string) => void, select: (key: string) => void, setMode: (mode: 'box'|'pin'|null) => void}}
+ * @returns {{show: (html: string) => void, select: (key: string) => void, selectLine: (key: string|null) => void,
+ *   setMode: (mode: 'box'|'pin'|'words'|null) => void}}
  */
-export function mountPreview(frame, { onParts, onSelect, onDraw }) {
+export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine }) {
   let mode = null;
   let selected = null;
+  let line = null;
   let svg = null;
 
   const mark = () => {
     for (const element of svg?.querySelectorAll(PART_SELECTOR) ?? []) {
       element.toggleAttribute("data-admin-selected", partKey(element) === selected);
     }
+    // Lines are sought in the whole page: the heading and footnote are outside the drawing.
+    for (const element of svg ? frame.contentDocument.querySelectorAll("[data-text]") : []) {
+      element.toggleAttribute("data-admin-line", element.getAttribute("data-text") === line);
+    }
   };
   const list = () => {
     onParts([...new Set([...svg.querySelectorAll(PART_SELECTOR)].map(partKey))]);
+    onLines(
+      [...frame.contentDocument.querySelectorAll("[data-text]")].map((element) => ({
+        key: element.getAttribute("data-text"),
+        words: element.textContent.replace(/\s+/g, " ").trim(),
+      })),
+    );
     mark();
   };
 
@@ -81,7 +94,7 @@ export function mountPreview(frame, { onParts, onSelect, onDraw }) {
 
   // Capture phase and stopPropagation, so that drawing does not also pan.
   const startShape = (event) => {
-    if (!mode || !svg.contains(event.target)) return;
+    if ((mode !== "box" && mode !== "pin") || !svg.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
     const start = pointAt(event);
@@ -111,6 +124,15 @@ export function mountPreview(frame, { onParts, onSelect, onDraw }) {
   const choose = (event) => {
     // A record link would replace the preview with the record's page.
     if (event.target.closest?.("a")) event.preventDefault();
+    if (mode === "words") {
+      // A record box lies over its words, so look through everything at the point.
+      const hit = frame.contentDocument
+        .elementsFromPoint(event.clientX, event.clientY)
+        .map((node) => node.closest("[data-text]"))
+        .find(Boolean);
+      if (hit) onLine(hit.getAttribute("data-text"));
+      return;
+    }
     if (mode) return;
     const element = event.target.closest?.(PART_SELECTOR);
     if (element && svg.contains(element)) onSelect(partKey(element));
@@ -137,6 +159,10 @@ export function mountPreview(frame, { onParts, onSelect, onDraw }) {
     },
     select(key) {
       selected = key;
+      mark();
+    },
+    selectLine(key) {
+      line = key;
       mark();
     },
     setMode(next) {

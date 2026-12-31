@@ -29,6 +29,7 @@ test("getBySlug returns the class and the published records only", () => {
     title: "Dating the Life of Jesus",
     diagram_class: "data",
     parts: [],
+    texts: [],
     records: [{ element_key: "shown", title: "Invented shown", url: "/evidence/shown" }],
   });
 });
@@ -70,4 +71,15 @@ test("saveSequence orders the parts, and saving or resetting a part keeps its st
   diagramModel.saveSequence("dating-diagram", []);
   assert.deepEqual(diagramModel.getBySlug("dating-diagram").parts, []);
   assert.equal(diagramModel.saveSequence("no-such-diagram", []), false);
+});
+
+test("saveText shows in both reads, and an empty body removes the row", () => {
+  assert.equal(diagramModel.saveText("dating-diagram", "title", "Invented"), true);
+  diagramModel.saveText("dating-diagram", "title", "Invented again");
+  const saved = [{ text_key: "title", body: "Invented again" }];
+  assert.deepEqual(diagramModel.getBySlug("dating-diagram").texts, saved);
+  assert.deepEqual(diagramModel.getAdmin("dating-diagram").texts, saved);
+  diagramModel.saveText("dating-diagram", "title", "");
+  assert.deepEqual(diagramModel.getBySlug("dating-diagram").texts, []);
+  assert.equal(diagramModel.saveText("no-such-diagram", "title", "Invented"), false);
 });

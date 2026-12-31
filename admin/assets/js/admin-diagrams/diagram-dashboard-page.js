@@ -1,7 +1,7 @@
 /**
  * The diagram dashboard, admin/diagrams/pictures.html: the choice of diagram,
- * the preview, the highlight sequence, the list of its parts and the form for one
- * part. A save is live on the public page at once. The sequence is what
+ * the preview, the highlight sequence, the list of its parts, the form for one
+ * part and the words card (diagram-dashboard-words.js). A save is live on the public page at once. The sequence is what
  * frontend/assets/js/diagram-picture/diagram-sequence.js steps through.
  *
  * It reads the classic-script globals `AdminLayout` and `AdminAuth`, and relies
@@ -12,6 +12,7 @@
 
 import * as api from "./diagram-dashboard-data.js";
 import { mountPreview } from "./diagram-dashboard-preview.js";
+import { mountWordsCard } from "./diagram-dashboard-words.js";
 
 const COORDINATES = { box: ["x", "y", "width", "height"], pin: ["x", "y"], drawn: [] };
 const HIGHLIGHTS = [["", "As drawn"], ["1", "On"], ["0", "Off"]];
@@ -78,7 +79,15 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
   const partList = element("div", "admin-diagram-dash__parts");
   const form = element("div", "admin-form-card");
   const side = element("div", "admin-diagram-dash__side");
-  side.append(sequence, partList, form);
+  const words = mountWordsCard({
+    toast,
+    onChoose: (key) => view.selectLine(key),
+    save: async (key, body) => {
+      diagram = await data.saveText(diagram.slug, key, body);
+      await refresh();
+    },
+  });
+  side.append(words.card, sequence, partList, form);
   const columns = element("div", "admin-diagram-dash__columns");
   columns.append(frame, side);
   main.replaceChildren(chooser, tools, columns);
@@ -259,14 +268,17 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
       if (diagram) drawParts();
     },
     onSelect: (key) => select({ key }),
+    onLines: (lines) => words.show(lines),
+    onLine: (key) => words.choose(key),
     onDraw: (part) => {
       draw(null);
       select({ key: `part-${Date.now().toString(36)}`, ...part });
     },
   });
 
-  // Draw box and Place pin are one-shot modes, shown by aria-pressed.
-  const modes = [["box", "Draw box"], ["pin", "Place pin"]].map(([mode, text]) => {
+  // A mode is shown by aria-pressed. Draw box and Place pin end after one shape;
+  // Words stays on, and a click then selects a line, not a part.
+  const modes = [["box", "Draw box"], ["pin", "Place pin"], ["words", "Words"]].map(([mode, text]) => {
     const node = button("admin-btn--secondary", text, () => draw(node.getAttribute("aria-pressed") === "true" ? null : mode));
     node.setAttribute("data-mode", mode);
     node.setAttribute("aria-pressed", "false");
@@ -291,6 +303,7 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
       chosen = null;
       keys = [];
       view.select(null);
+      words.choose(null);
       await refresh();
     }, "The diagram did not load");
 

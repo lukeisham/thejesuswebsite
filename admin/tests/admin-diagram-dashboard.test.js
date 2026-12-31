@@ -1,5 +1,5 @@
-// The diagram dashboard: a selected part is saved as the form shows it, and a
-// refused save is reported.
+// The diagram dashboard: a selected part or line is saved as the form shows it,
+// and a refused save is reported.
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -26,9 +26,10 @@ function fakeElement(tag) {
 
 const walk = (node) => [node, ...(node.children ?? []).flatMap(walk)];
 const find = (root, text) => walk(root).find((node) => node.textContent === text);
+const partSave = (root) => walk(root).filter((node) => node.textContent === "Save").at(-1);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-async function dashboard(savePart, saveSequence, parts = []) {
+async function dashboard(savePart, saveSequence, parts = [], saveText) {
   globalThis.document = { createElement: fakeElement, getElementById: () => null };
   const { startDashboard } = await load("diagram-dashboard-page.js");
   const toasts = [];
@@ -38,7 +39,15 @@ async function dashboard(savePart, saveSequence, parts = []) {
     toast: (message, type) => toasts.push([message, type]),
     preview: (frame, given) => {
       handlers = given;
-      return { show: () => handlers.onParts(["fixed-1"]), select: () => {}, setMode: () => {} };
+      return {
+        show: () => {
+          handlers.onParts(["fixed-1"]);
+          handlers.onLines([{ key: "title", words: "Invented title" }]);
+        },
+        select: () => {},
+        selectLine: () => {},
+        setMode: () => {},
+      };
     },
     data: {
       listDiagrams: async () => [{ slug: "dating-diagram", title: "Invented diagram" }],
@@ -47,10 +56,11 @@ async function dashboard(savePart, saveSequence, parts = []) {
       loadPage: async () => "<html></html>",
       savePart,
       saveSequence,
+      saveText,
     },
   });
   handlers.onSelect("fixed-1");
-  return { main, toasts };
+  return { main, toasts, handlers };
 }
 
 test("Save sends the selected part with its linked record", async () => {
@@ -62,7 +72,7 @@ test("Save sends the selected part with its linked record", async () => {
   assert.ok(find(main, "Invented record (draft)"));
   assert.equal(find(main, "Jerusalem, AD 30 (draft, not editable yet)").disabled, true);
   assert.equal(find(main, "Thematic (opens Arbor)").href, "arbor.html");
-  find(main, "Save").listeners.click();
+  partSave(main).listeners.click();
   await settle();
   assert.deepEqual(sent, [["dating-diagram", "fixed-1", { shape: "drawn", label_title: "", label_text: "", highlight: null, evidence_id: 7 }]]);
   assert.equal(toasts.at(-1)[1], "success");
@@ -72,9 +82,37 @@ test("a refused save shows the server's message", async () => {
   const { main, toasts } = await dashboard(async () => {
     throw new Error("Invented refusal");
   });
-  find(main, "Save").listeners.click();
+  partSave(main).listeners.click();
   await settle();
   assert.deepEqual(toasts.at(-1), ["The part was not saved: Invented refusal", "error"]);
+});
+
+test("the words card saves the chosen line, and Reset sends an empty body", async () => {
+  const sent = [];
+  const { main, handlers } = await dashboard(null, null, [], async (...args) => {
+    sent.push(args);
+    return { slug: "dating-diagram", parts: [], records: [] };
+  });
+  handlers.onLine("title");
+  const box = walk(main).find((node) => node.attributes?.["aria-label"] === "Words of the line");
+  assert.equal(box.value, "Invented title");
+  box.value = "New words";
+  // The part form has a Save of its own, after the words card.
+  find(main, "Save").listeners.click();
+  await settle();
+  find(main, "Reset to the page's words").listeners.click();
+  await settle();
+  assert.deepEqual(sent, [["dating-diagram", "title", "New words"], ["dating-diagram", "title", ""]]);
+});
+
+test("a refused line shows the server's message", async () => {
+  const { main, handlers, toasts } = await dashboard(null, null, [], async () => {
+    throw new Error("Invented refusal");
+  });
+  handlers.onLine("title");
+  find(main, "Save").listeners.click();
+  await settle();
+  assert.deepEqual(toasts.at(-1), ["The line was not saved: Invented refusal", "error"]);
 });
 
 test("Add to sequence puts the selected part after the saved steps", async () => {

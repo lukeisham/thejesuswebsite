@@ -57,6 +57,7 @@ const GATED = [
   ["PUT", "/diagrams/dating-diagram/parts/fixed-1"],
   ["DELETE", "/diagrams/dating-diagram/parts/fixed-1"],
   ["PUT", "/diagrams/dating-diagram/sequence"],
+  ["PUT", "/diagrams/dating-diagram/texts/title"],
 ];
 const put = (body) => ({
   method: "PUT",
@@ -96,4 +97,14 @@ test("PUT sequence lets a session through and refuses a key named twice", async 
   const twice = await get("/diagrams/dating-diagram/sequence", put({ steps: ["fixed-1", "fixed-1"] }));
   assert.equal(twice.status, 400);
   assert.equal(twice.body.error.code, "E-INPUT-076");
+});
+
+test("PUT text lets a session through, and refuses long words and an unknown slug", async () => {
+  const saved = await get("/diagrams/dating-diagram/texts/title", put({ body: " Invented " }));
+  assert.deepEqual(saved.body.texts, [{ text_key: "title", body: "Invented" }]);
+  const long = await get("/diagrams/dating-diagram/texts/title", put({ body: "a".repeat(601) }));
+  assert.equal(long.status, 400);
+  assert.equal(long.body.error.code, "E-INPUT-077");
+  const unknown = await get("/diagrams/no-such-diagram/texts/title", put({ body: "Invented" }));
+  assert.equal(unknown.body.error.code, "E-PERSIST-004");
 });

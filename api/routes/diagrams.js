@@ -16,6 +16,8 @@ const LABEL_LIMITS = { label_title: 80, label_text: 600 };
 const KEY = /^[a-z0-9-]{1,60}$/;
 const COORDINATE_LIMIT = 100000;
 const STEP_LIMIT = 100;
+// The words card in admin/assets/js/admin-diagrams/ sets the same limit.
+const TEXT_LIMIT = 600;
 
 function readPart(req, res) {
     const refuse = (field, error = ERRORS.INVALID_DIAGRAM_PART) => {
@@ -92,6 +94,17 @@ router.put('/:slug/parts/:key', requireAuth, handle('PUT /diagrams/:slug/parts/:
     const part = readPart(req, res);
     if (!part) return;
     if (!diagramModel.savePart(req.params.slug, req.params.key, part)) return notFound(req, res);
+    res.json(diagramModel.getAdmin(req.params.slug));
+}));
+
+// PUT /diagrams/:slug/texts/:key — the words of one line; '' restores the page's
+router.put('/:slug/texts/:key', requireAuth, handle('PUT /diagrams/:slug/texts/:key', (req, res) => {
+    if (!KEY.test(req.params.key)) return sendValidationError(res, 'key', ERRORS.INVALID_DIAGRAM_TEXT);
+    const body = req.body?.body;
+    if (typeof body !== 'string' || body.trim().length > TEXT_LIMIT) {
+        return sendValidationError(res, 'body', ERRORS.INVALID_DIAGRAM_TEXT);
+    }
+    if (!diagramModel.saveText(req.params.slug, req.params.key, body.trim())) return notFound(req, res);
     res.json(diagramModel.getAdmin(req.params.slug));
 }));
 

@@ -88,21 +88,12 @@
     display: inline;
 }
 
-/* A dot means "opens a record", so a highlighted marker with no link has none. */
-.diagram-data :not(a) > .d-record.is-highlighted .d-record__dot {
-    display: none;
-}
-
 /* -------------------------------------------------------------------------
    Highlight Sequence
    ------------------------------------------------------------------------- */
 
 .diagram-data .d-record.is-current {
     display: inline;
-}
-
-.diagram-data :not(a) > .d-record.is-current .d-record__dot {
-    display: none;
 }
 
 .diagram-data .d-sequence__shade {
