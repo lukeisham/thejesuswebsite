@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Admin Shell & Grid Layouts
-   CSS-5: Grid shell, topbar, main area, form grid
+   Grid shell, topbar, main area, form grid. admin-layout.js adds
+   .admin-shell--pinned and .admin-form-messages in pinEditorActions.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
@@ -67,7 +68,7 @@
     position: sticky;
     /* The main area's padding is above this point, and text would show in it. */
     top: calc(-1 * var(--space-lg));
-    z-index: var(--admin-z-controls);
+    z-index: var(--admin-z-messages);
     background: var(--admin-bg);
     text-align: center;
 }

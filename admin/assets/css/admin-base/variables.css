@@ -138,8 +138,11 @@
     --admin-z-timeline-dot-active: 3;
     --admin-z-timeline-heading: 4;
     --admin-z-timeline-controls: 10;
-    /* Sticky editor toolbars and messages. */
+    /* Sticky editor toolbars. */
     --admin-z-controls: 10;
+    /* Above the toolbars, which come later in the page and would cover a save
+       error on an equal layer. */
+    --admin-z-messages: 20;
     --admin-z-panel-backdrop: 99;
     --admin-z-panel: 100;
     --admin-z-toast: 500;
