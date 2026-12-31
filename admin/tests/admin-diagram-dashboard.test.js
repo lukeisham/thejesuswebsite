@@ -42,7 +42,11 @@ async function dashboard(savePart, saveSequence, parts = [], saveText) {
       return {
         show: () => {
           handlers.onParts(["fixed-1"]);
-          handlers.onLines([{ key: "title", words: "Invented title" }]);
+          handlers.onLines([
+            { key: "title", words: "Invented title", parts: [] },
+            { key: "line-a", words: "Invented first", parts: ["fixed-1"] },
+            { key: "line-b", words: "Invented second", parts: ["fixed-1"] },
+          ]);
         },
         select: () => {},
         selectLine: () => {},
@@ -113,6 +117,19 @@ test("a refused line shows the server's message", async () => {
   find(main, "Save").listeners.click();
   await settle();
   assert.deepEqual(toasts.at(-1), ["The line was not saved: Invented refusal", "error"]);
+});
+
+test("a selected part offers its drawn lines, and saves only the changed one", async () => {
+  const sent = [];
+  const { main } = await dashboard(null, null, [], async (...args) => {
+    sent.push(args);
+    return { slug: "dating-diagram", parts: [], records: [] };
+  });
+  const box = walk(main).find((node) => node.tag === "input" && node.value === "Invented second");
+  box.value = "New words";
+  find(main, "Save words").listeners.click();
+  await settle();
+  assert.deepEqual(sent, [["dating-diagram", "line-b", "New words"]]);
 });
 
 test("Add to sequence puts the selected part after the saved steps", async () => {

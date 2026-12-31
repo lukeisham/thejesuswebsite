@@ -1,7 +1,8 @@
 /**
  * The diagram dashboard, admin/diagrams/pictures.html: the choice of diagram,
  * the preview, the highlight sequence, the list of its parts, the form for one
- * part and the words card (diagram-dashboard-words.js). A save is live on the public page at once. The sequence is what
+ * part and the words card (diagram-dashboard-words.js). The part form also holds
+ * the drawn lines of its part, as the preview reports them. A save is live on the public page at once. The sequence is what
  * frontend/assets/js/diagram-picture/diagram-sequence.js steps through.
  *
  * It reads the classic-script globals `AdminLayout` and `AdminAuth`, and relies
@@ -66,6 +67,8 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
   let diagram = null;
   let records = [];
   let keys = [];
+  // Every line of the page, with the parts that hold it.
+  let pageLines = [];
   // The part in the form: its key, and the shape and place when it is new.
   let chosen = null;
 
@@ -78,6 +81,8 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
   sequence.append(element("div", "admin-form-card__title", "Highlight sequence"), sequenceList);
   const partList = element("div", "admin-diagram-dash__parts");
   const form = element("div", "admin-form-card");
+  // Filled apart from the form, because the lines arrive after the frame loads.
+  const lineFields = element("div");
   const side = element("div", "admin-diagram-dash__side");
   const words = mountWordsCard({
     toast,
@@ -148,6 +153,39 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
         );
         return item;
       }),
+    );
+  };
+
+  const drawLines = () => {
+    const boxes = pageLines
+      .filter((line) => line.parts.includes(chosen?.key))
+      .map((line) => {
+        const box = element("input", "admin-input");
+        // api/routes/diagrams.js sets the same limit.
+        box.maxLength = 600;
+        box.value = line.words;
+        return [line, box];
+      });
+    if (boxes.length === 0) {
+      lineFields.replaceChildren(element("p", "", "No drawn words in this part. Use Words for other lines."));
+      return;
+    }
+    const saveWords = () =>
+      attempt(async () => {
+        const changed = boxes.filter(([line, box]) => box.value.trim() !== line.words);
+        if (changed.length === 0) return toast("No line was changed.", "info");
+        // An empty body restores the page's words, which only Reset may ask for.
+        if (changed.some(([, box]) => !box.value.trim())) {
+          return toast("A line cannot be empty. To restore it, use Reset in the Words card.", "error");
+        }
+        for (const [line, box] of changed) diagram = await data.saveText(diagram.slug, line.key, box.value);
+        toast("Saved. The public page shows it now.", "success");
+        await refresh();
+      }, "The words were not saved");
+    lineFields.replaceChildren(
+      element("div", "admin-form-group__label", "Words on the drawing"),
+      ...boxes.map(([, box], index) => field(`Line ${index + 1}`, box)),
+      button("admin-btn--primary", "Save words", saveWords),
     );
   };
 
@@ -235,6 +273,7 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
     if (saved) actions.append(button("admin-btn--danger", shape === "drawn" ? "Reset words and highlight" : "Delete", reset));
     form.replaceChildren(
       element("div", "admin-form-card__title", chosen.key),
+      lineFields,
       field("Find a record", search),
       field("Record", record),
       field("Label title (empty keeps the page's words)", title),
@@ -243,6 +282,7 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
       place,
       actions,
     );
+    drawLines();
   };
 
   const drawParts = () => {
@@ -268,7 +308,11 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
       if (diagram) drawParts();
     },
     onSelect: (key) => select({ key }),
-    onLines: (lines) => words.show(lines),
+    onLines: (lines) => {
+      pageLines = lines;
+      words.show(lines);
+      if (chosen) drawLines();
+    },
     onLine: (key) => words.choose(key),
     onDraw: (part) => {
       draw(null);
@@ -302,6 +346,7 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
       diagram = await data.loadDiagram(slug);
       chosen = null;
       keys = [];
+      pageLines = [];
       view.select(null);
       words.choose(null);
       await refresh();

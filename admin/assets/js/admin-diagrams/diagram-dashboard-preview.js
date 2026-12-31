@@ -34,6 +34,16 @@ export function partKey(element) {
   return element.getAttribute("data-band") ?? element.getAttribute("data-record") ?? element.getAttribute("data-key");
 }
 
+// A grouped part holds its words. A record marker is an empty box laid over
+// them, so its words are those whose centre it covers.
+function partsHolding(line, parts) {
+  const { x, y, width, height } = line.getBoundingClientRect();
+  const covers = (box) =>
+    x + width / 2 >= box.left && x + width / 2 <= box.right && y + height / 2 >= box.top && y + height / 2 <= box.bottom;
+  const holds = (part) => part.contains(line) || (part.hasAttribute("data-record") && covers(part.getBoundingClientRect()));
+  return [...new Set(parts.filter(holds).map(partKey))];
+}
+
 /**
  * The box between two corners, in either order.
  *
@@ -55,7 +65,7 @@ export function boxBetween(from, to) {
 /**
  * @param {HTMLIFrameElement} frame
  * @param {{onParts: (keys: string[]) => void, onSelect: (key: string) => void,
- *   onLines: (lines: Array<{key: string, words: string}>) => void, onLine: (key: string) => void,
+ *   onLines: (lines: Array<{key: string, words: string, parts: string[]}>) => void, onLine: (key: string) => void,
  *   onDraw: (part: {shape: 'box'|'pin', x: number, y: number, width?: number, height?: number}) => void}} handlers
  * @returns {{show: (html: string) => void, select: (key: string) => void, selectLine: (key: string|null) => void,
  *   setMode: (mode: 'box'|'pin'|'words'|null) => void}}
@@ -76,11 +86,13 @@ export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine
     }
   };
   const list = () => {
-    onParts([...new Set([...svg.querySelectorAll(PART_SELECTOR)].map(partKey))]);
+    const parts = [...svg.querySelectorAll(PART_SELECTOR)];
+    onParts([...new Set(parts.map(partKey))]);
     onLines(
       [...frame.contentDocument.querySelectorAll("[data-text]")].map((element) => ({
         key: element.getAttribute("data-text"),
         words: element.textContent.replace(/\s+/g, " ").trim(),
+        parts: partsHolding(element, parts),
       })),
     );
     mark();
