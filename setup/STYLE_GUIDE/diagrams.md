@@ -32,7 +32,8 @@ The look follows Mark Barry's Visual Unit (visualunit.me). Take the style only, 
 | Type | Heavy sans capitals title, with a light subtitle after a vertical bar |
 | Rules | Thick black rule under the title and each section heading. Dotted guides |
 | Lines | Flat ruling bars with round ends, and ring nodes where one ruler follows another |
-| Colour | Black, one red accent, and one muted colour for each ruling line |
+| Colour | Calm and soft: charcoal ink, one muted brick accent for Jesus, purples for Rome, sea greens for the Herods, slate for the priests |
+| Year bars | On a year-by-year timeline, a faint bar for each year, with alternate years a shade darker |
 | Keys | Numbered or lettered discs that match the key in text |
 
 Colours come from the `--diagram-*` tokens in `variables.css`.

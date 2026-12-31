@@ -428,19 +428,21 @@
 
     --diagram-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
     --diagram-paper: #ffffff;
-    --diagram-ink: #111111;
-    --diagram-muted: #595959;
-    --diagram-rule: #c4c4c4;
-    --diagram-accent: #c4262b;
-    --diagram-accent-soft: #f2c4c0;
-    --diagram-rome: #6a4c8a;
-    --diagram-rome-mid: #ae98c8;
-    --diagram-rome-soft: #d3c6e3;
-    --diagram-herod: #c9a227;
-    --diagram-herod-soft: #ecdfab;
-    --diagram-prefect: #4d6275;
-    --diagram-prefect-soft: #c3ced7;
-    --diagram-priest: #5f7080;
+    --diagram-ink: #2b2e36;
+    --diagram-muted: #5a5e68;
+    --diagram-rule: #cdced6;
+    --diagram-accent: #a4524b;
+    --diagram-accent-soft: #efd6d1;
+    --diagram-rome: #6e5c8e;
+    --diagram-rome-mid: #bcaed3;
+    --diagram-rome-soft: #ddd6ea;
+    --diagram-herod: #8fbcae;
+    --diagram-herod-soft: #d3e6df;
+    --diagram-prefect: #7a5075;
+    --diagram-prefect-soft: #e4d5e2;
+    --diagram-priest: #5d6d7c;
+    --diagram-year: #f7f7fa;
+    --diagram-year-alt: #ededf3;
     /* A full-screen pin's size, as a share of the normal 16px pin. */
     --map-pin-fullscreen-scale: 0.625;
 

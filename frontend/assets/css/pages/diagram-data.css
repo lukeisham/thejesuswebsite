@@ -27,6 +27,8 @@
     & .f-prefect { fill: var(--diagram-prefect); }
     & .f-prefect-soft { fill: var(--diagram-prefect-soft); }
     & .f-priest { fill: var(--diagram-priest); }
+    & .f-year { fill: var(--diagram-year); }
+    & .f-year-alt { fill: var(--diagram-year-alt); }
     & .s-paper { stroke: var(--diagram-paper); }
     & .s-ink { stroke: var(--diagram-ink); }
     & .s-muted { stroke: var(--diagram-muted); }

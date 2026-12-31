@@ -139,6 +139,7 @@
      role="group" data-diagram-class="data" data-diagram-slug="dating-diagram"
      aria-label="Timeline from 20 BC to AD 40 of the rulers of Rome, Syria and Judaea, the fixed points for dating Jesus, and his birth, ministry and death. The key below gives the same points in text.">
 <defs>
+<pattern id="dating-years" x="300" width="48" height="8" patternUnits="userSpaceOnUse"><rect class="f-year-alt" width="23" height="8"/><rect class="f-year" x="24" width="23" height="8"/></pattern>
 <pattern class="f-paper s-rome" id="dating-hatch-rome" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern>
 <pattern class="f-paper s-herod" id="dating-hatch-herod" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern>
 <pattern class="f-paper s-accent" id="dating-hatch-jesus" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern>
@@ -147,8 +148,9 @@
 </defs>
 <g data-layer="base">
 <rect class="f-paper" x="0" y="0" width="1800" height="1258"/>
+<rect x="300" y="175" width="1440" height="919" fill="url(#dating-years)"/>
 </g>
-<g data-layer="explain"><rect data-band="band-herod-dies" class="f-accent-soft" x="684" y="175" width="10" height="919" opacity="0.7"/><rect data-band="band-ministry" class="f-accent-soft" x="1428" y="584" width="127" height="510" opacity="0.45"/></g>
+<g data-layer="explain"><rect data-band="band-herod-dies" class="f-herod-soft" x="684" y="175" width="10" height="919" opacity="0.7"/><rect data-band="band-ministry" class="f-accent-soft" x="1428" y="584" width="127" height="510" opacity="0.45"/></g>
 <g data-layer="base">
 <text class="f-ink" x="60.0" y="78.0" font-size="40" font-weight="800" text-anchor="start" letter-spacing="1.5">DATING THE LIFE OF JESUS</text>
 <text class="f-ink" x="668" y="78" font-size="38" font-weight="300">| two fixed points</text>
