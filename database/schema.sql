@@ -2831,6 +2831,7 @@ JOIN diagrams d ON d.slug = l.diagram;
 -- A row holds what the admin changed about one part of a diagram. A NULL label
 -- or highlight means "as the page has it". element_key is a data-record,
 -- data-key or data-band value of the drawing, or the key of a drawn part.
+-- step_number places the part in the highlight sequence; NULL leaves it out.
 CREATE TABLE IF NOT EXISTS diagram_parts (
     diagram_id  INTEGER NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
     element_key TEXT NOT NULL,
@@ -2842,5 +2843,6 @@ CREATE TABLE IF NOT EXISTS diagram_parts (
     label_title TEXT,
     label_text  TEXT,
     highlight   INTEGER CHECK (highlight IN (0, 1)),
+    step_number INTEGER CHECK (step_number >= 1),
     PRIMARY KEY (diagram_id, element_key)
 );

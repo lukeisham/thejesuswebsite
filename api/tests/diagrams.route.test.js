@@ -56,6 +56,7 @@ const GATED = [
   ["GET", "/diagrams/admin/dating-diagram"],
   ["PUT", "/diagrams/dating-diagram/parts/fixed-1"],
   ["DELETE", "/diagrams/dating-diagram/parts/fixed-1"],
+  ["PUT", "/diagrams/dating-diagram/sequence"],
 ];
 const put = (body) => ({
   method: "PUT",
@@ -86,4 +87,13 @@ test("PUT refuses a box with no size and a record that does not exist", async ()
   assert.equal(box.body.error.code, "E-INPUT-074");
   const link = await get("/diagrams/dating-diagram/parts/fixed-1", put({ shape: "drawn", evidence_id: 999999 }));
   assert.equal(link.body.error.code, "E-INPUT-075");
+});
+
+test("PUT sequence lets a session through and refuses a key named twice", async () => {
+  const saved = await get("/diagrams/dating-diagram/sequence", put({ steps: ["fixed-1"] }));
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.parts.find((part) => part.element_key === "fixed-1").step_number, 1);
+  const twice = await get("/diagrams/dating-diagram/sequence", put({ steps: ["fixed-1", "fixed-1"] }));
+  assert.equal(twice.status, 400);
+  assert.equal(twice.body.error.code, "E-INPUT-076");
 });

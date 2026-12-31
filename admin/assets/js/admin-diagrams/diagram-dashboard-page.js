@@ -1,7 +1,8 @@
 /**
  * The diagram dashboard, admin/diagrams/pictures.html: the choice of diagram,
- * the preview, the list of its parts and the form for one part. A save is live
- * on the public page at once.
+ * the preview, the highlight sequence, the list of its parts and the form for one
+ * part. A save is live on the public page at once. The sequence is what
+ * frontend/assets/js/diagram-picture/diagram-sequence.js steps through.
  *
  * It reads the classic-script globals `AdminLayout` and `AdminAuth`, and relies
  * on admin-toasts.js for `showToast`.
@@ -71,10 +72,13 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
   const tools = element("div", "admin-diagram-dash__toolbar");
   const frame = element("iframe", "admin-diagram-dash__frame");
   frame.title = "Diagram preview";
+  const sequenceList = element("ol", "admin-diagram-dash__steps");
+  const sequence = element("div", "admin-form-card");
+  sequence.append(element("div", "admin-form-card__title", "Highlight sequence"), sequenceList);
   const partList = element("div", "admin-diagram-dash__parts");
   const form = element("div", "admin-form-card");
   const side = element("div", "admin-diagram-dash__side");
-  side.append(partList, form);
+  side.append(sequence, partList, form);
   const columns = element("div", "admin-diagram-dash__columns");
   columns.append(frame, side);
   main.replaceChildren(chooser, tools, columns);
@@ -89,6 +93,54 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
   };
 
   const savedPart = (key) => diagram.parts.find((part) => part.element_key === key);
+
+  const stepKeys = () =>
+    diagram.parts
+      .filter((part) => part.step_number !== null && part.step_number !== undefined)
+      .sort((a, b) => a.step_number - b.step_number)
+      .map((part) => part.element_key);
+
+  const saveSteps = (keys) =>
+    attempt(async () => {
+      diagram = await data.saveSequence(diagram.slug, keys);
+      toast("Sequence saved. The public page shows it now.", "success");
+      await refresh();
+    }, "The sequence was not saved");
+
+  const moved = (keys, from, to) => {
+    const next = [...keys];
+    next.splice(to, 0, ...next.splice(from, 1));
+    return next;
+  };
+
+  const drawSequence = () => {
+    const keys = stepKeys();
+    if (keys.length === 0) {
+      sequenceList.replaceChildren(element("li", "", "No steps. Select a part, then add it."));
+      return;
+    }
+    sequenceList.replaceChildren(
+      ...keys.map((key, index) => {
+        const name = savedPart(key)?.label_title;
+        const up = button("admin-btn--ghost", "↑", () => saveSteps(moved(keys, index, index - 1)));
+        up.setAttribute("aria-label", `Move ${key} earlier`);
+        up.disabled = index === 0;
+        const down = button("admin-btn--ghost", "↓", () => saveSteps(moved(keys, index, index + 1)));
+        down.setAttribute("aria-label", `Move ${key} later`);
+        down.disabled = index === keys.length - 1;
+        const remove = button("admin-btn--ghost", "✕", () => saveSteps(keys.filter((other) => other !== key)));
+        remove.setAttribute("aria-label", `Remove ${key} from the sequence`);
+        const item = element("li", "admin-diagram-dash__step");
+        item.append(
+          button("admin-btn--ghost", `${index + 1}. ${name ? `${name} (${key})` : key}`, () => select({ key })),
+          up,
+          down,
+          remove,
+        );
+        return item;
+      }),
+    );
+  };
 
   const drawForm = () => {
     if (!chosen) {
@@ -164,6 +216,13 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
 
     const actions = element("div", "admin-diagram-dash__toolbar");
     actions.append(button("admin-btn--primary", "Save", save));
+    // A new box or pin has no place in the sequence until it is saved.
+    if (saved || !chosen.shape) {
+      const steps = stepKeys();
+      const inSequence = steps.includes(chosen.key);
+      const next = inSequence ? steps.filter((key) => key !== chosen.key) : [...steps, chosen.key];
+      actions.append(button("admin-btn--secondary", inSequence ? "Remove from sequence" : "Add to sequence", () => saveSteps(next)));
+    }
     if (saved) actions.append(button("admin-btn--danger", shape === "drawn" ? "Reset words and highlight" : "Delete", reset));
     form.replaceChildren(
       element("div", "admin-form-card__title", chosen.key),
@@ -221,6 +280,7 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
 
   async function refresh() {
     view.show(await data.loadPage(diagram.slug));
+    drawSequence();
     drawParts();
     drawForm();
   }

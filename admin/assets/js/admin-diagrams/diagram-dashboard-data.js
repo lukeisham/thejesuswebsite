@@ -46,6 +46,15 @@ export function resetPart(slug, key) {
 }
 
 /**
+ * @param {string} slug
+ * @param {string[]} steps - Element keys, in the order a reader sees them.
+ * @returns {Promise<object>} The diagram after the save.
+ */
+export function saveSequence(slug, steps) {
+  return Admin.api.put(`/diagrams/${encodeURIComponent(slug)}/sequence`, { steps });
+}
+
+/**
  * The public page itself, for the preview frame.
  *
  * @param {string} slug

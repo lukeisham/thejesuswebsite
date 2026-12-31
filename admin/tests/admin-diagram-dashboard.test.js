@@ -28,7 +28,7 @@ const walk = (node) => [node, ...(node.children ?? []).flatMap(walk)];
 const find = (root, text) => walk(root).find((node) => node.textContent === text);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-async function dashboard(savePart) {
+async function dashboard(savePart, saveSequence, parts = []) {
   globalThis.document = { createElement: fakeElement, getElementById: () => null };
   const { startDashboard } = await load("diagram-dashboard-page.js");
   const toasts = [];
@@ -43,9 +43,10 @@ async function dashboard(savePart) {
     data: {
       listDiagrams: async () => [{ slug: "dating-diagram", title: "Invented diagram" }],
       listRecords: async () => [{ id: 7, title: "Invented record", published_draft: 0 }],
-      loadDiagram: async () => ({ slug: "dating-diagram", parts: [], records: [{ element_key: "fixed-1", evidence_id: 7 }] }),
+      loadDiagram: async () => ({ slug: "dating-diagram", parts, records: [{ element_key: "fixed-1", evidence_id: 7 }] }),
       loadPage: async () => "<html></html>",
       savePart,
+      saveSequence,
     },
   });
   handlers.onSelect("fixed-1");
@@ -74,6 +75,21 @@ test("a refused save shows the server's message", async () => {
   find(main, "Save").listeners.click();
   await settle();
   assert.deepEqual(toasts.at(-1), ["The part was not saved: Invented refusal", "error"]);
+});
+
+test("Add to sequence puts the selected part after the saved steps", async () => {
+  const sent = [];
+  const parts = [
+    { element_key: "second", shape: "drawn", step_number: 2 },
+    { element_key: "first", shape: "drawn", step_number: 1 },
+  ];
+  const { main } = await dashboard(null, async (slug, steps) => {
+    sent.push([slug, steps]);
+    return { slug, parts, records: [] };
+  }, parts);
+  find(main, "Add to sequence").listeners.click();
+  await settle();
+  assert.deepEqual(sent, [["dating-diagram", ["first", "second", "fixed-1"]]]);
 });
 
 test("the preview names a part by its band, record or key, and boxes either way", async () => {

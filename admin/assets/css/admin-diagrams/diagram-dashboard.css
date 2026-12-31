@@ -1,7 +1,7 @@
 /* ==========================================================================
    Diagram Dashboard
-   admin/diagrams/pictures.html: the preview frame beside the part list and the
-   part form.
+   admin/diagrams/pictures.html: the preview frame beside the highlight sequence,
+   the part list and the part form.
    ========================================================================== */
 
 .admin-diagram-dash__toolbar {
@@ -41,6 +41,24 @@
     & [aria-pressed="true"] {
         background: var(--admin-accent);
         color: var(--admin-accent-text);
+    }
+}
+
+.admin-diagram-dash__steps {
+    max-height: 30vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-diagram-dash__step {
+    display: flex;
+    gap: var(--space-xs);
+
+    & > :first-child {
+        flex: 1;
+        text-align: start;
     }
 }
 

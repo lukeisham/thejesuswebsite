@@ -1,7 +1,8 @@
 /**
- * What the admin saved about a data diagram: words, highlight, and drawn boxes
- * and pins. It reads GET /diagrams/:slug once, changes the drawing and its key,
- * and hands the record links to diagram-records.js. When the read fails, the
+ * What the admin saved about a data diagram: words, highlight, drawn boxes and
+ * pins, and the highlight sequence. It reads GET /diagrams/:slug once, changes the drawing and its key,
+ * hands the record links to diagram-records.js and the sequence, ordered by
+ * `step_number`, to diagram-sequence.js. When the read fails, the
  * page keeps its own drawing and words.
  *
  * diagram-picture.js calls it. admin/assets/js/admin-diagrams/ shows this page
@@ -11,6 +12,7 @@
  */
 import { getDiagram } from "../api.js";
 import { linkDiagramRecords } from "./diagram-records.js";
+import { setupSequence } from "./diagram-sequence.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PIN_RADIUS = 12;
@@ -130,5 +132,7 @@ export async function showSavedDiagram(svg, key, status) {
   linkDiagramRecords(svg, data.records);
   // After the links, because an unlinked record marker is not displayed and has no box.
   for (const [element, part] of found) highlight(svg, element, part);
+  const steps = found.filter(([, part]) => part.step_number != null).sort(([, a], [, b]) => a.step_number - b.step_number);
+  setupSequence(svg, steps.map(([element]) => element));
   svg.setAttribute("data-diagram-ready", "");
 }

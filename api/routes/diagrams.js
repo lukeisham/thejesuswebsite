@@ -15,6 +15,7 @@ const GEOMETRY = { drawn: [], box: ['x', 'y', 'width', 'height'], pin: ['x', 'y'
 const LABEL_LIMITS = { label_title: 80, label_text: 600 };
 const KEY = /^[a-z0-9-]{1,60}$/;
 const COORDINATE_LIMIT = 100000;
+const STEP_LIMIT = 100;
 
 function readPart(req, res) {
     const refuse = (field, error = ERRORS.INVALID_DIAGRAM_PART) => {
@@ -73,6 +74,17 @@ router.get('/admin/:slug', requireAuth, handle('GET /diagrams/admin/:slug', (req
     const diagram = diagramModel.getAdmin(req.params.slug);
     if (!diagram) return notFound(req, res);
     res.json(diagram);
+}));
+
+// PUT /diagrams/:slug/sequence — the parts to highlight, in order
+router.put('/:slug/sequence', requireAuth, handle('PUT /diagrams/:slug/sequence', (req, res) => {
+    const steps = req.body?.steps;
+    const valid = Array.isArray(steps) && steps.length <= STEP_LIMIT
+        && steps.every((key) => typeof key === 'string' && KEY.test(key))
+        && new Set(steps).size === steps.length;
+    if (!valid) return sendValidationError(res, 'steps', ERRORS.INVALID_DIAGRAM_SEQUENCE);
+    if (!diagramModel.saveSequence(req.params.slug, steps)) return notFound(req, res);
+    res.json(diagramModel.getAdmin(req.params.slug));
 }));
 
 // PUT /diagrams/:slug/parts/:key — save a part and its record link

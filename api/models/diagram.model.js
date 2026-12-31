@@ -5,7 +5,9 @@
 const db = require('../config');
 const { cachedStatement } = require('./model-helpers');
 
-const PART_COLUMNS = 'element_key, shape, x, y, width, height, label_title, label_text, highlight';
+// The columns that one part's save writes. saveSequence alone writes step_number.
+const EDIT_COLUMNS = ['element_key', 'shape', 'x', 'y', 'width', 'height', 'label_title', 'label_text', 'highlight'];
+const PART_COLUMNS = [...EDIT_COLUMNS, 'step_number'].join(', ');
 
 const findDiagram = (slug) =>
     cachedStatement(db, 'SELECT id, slug, title, diagram_class FROM diagrams WHERE slug = ?').get(slug);
@@ -87,8 +89,10 @@ function savePart(slug, elementKey, part) {
     const { evidence_id: evidenceId, ...columns } = part;
     db.transaction(() => {
         cachedStatement(db, `
-            INSERT OR REPLACE INTO diagram_parts (diagram_id, ${PART_COLUMNS})
-            VALUES (@diagram_id, @element_key, @shape, @x, @y, @width, @height, @label_title, @label_text, @highlight)
+            INSERT INTO diagram_parts (diagram_id, ${EDIT_COLUMNS.join(', ')})
+            VALUES (@diagram_id, ${EDIT_COLUMNS.map((name) => `@${name}`).join(', ')})
+            ON CONFLICT (diagram_id, element_key) DO UPDATE
+            SET ${EDIT_COLUMNS.slice(1).map((name) => `${name} = excluded.${name}`).join(', ')}
         `).run({ ...columns, diagram_id: diagram.id, element_key: elementKey });
         if (evidenceId === null) {
             cachedStatement(db, 'DELETE FROM diagram_records WHERE diagram_id = ? AND element_key = ?').run(diagram.id, elementKey);
@@ -102,7 +106,8 @@ function savePart(slug, elementKey, part) {
 
 /**
  * Forget the changes to one part. A part of the page's drawing keeps its record
- * link; a drawn box or pin is gone, so its link goes with it.
+ * link and its place in the sequence; a drawn box or pin is gone, so both go
+ * with it.
  *
  * @param {string} slug
  * @param {string} elementKey
@@ -115,12 +120,50 @@ function deletePart(slug, elementKey) {
     const part = cachedStatement(db, 'SELECT shape FROM diagram_parts WHERE diagram_id = ? AND element_key = ?').get(...key);
     if (!part) return false;
     db.transaction(() => {
-        cachedStatement(db, 'DELETE FROM diagram_parts WHERE diagram_id = ? AND element_key = ?').run(...key);
-        if (part.shape !== 'drawn') {
+        if (part.shape === 'drawn') {
+            cachedStatement(db, `
+                UPDATE diagram_parts SET label_title = NULL, label_text = NULL, highlight = NULL
+                WHERE diagram_id = ? AND element_key = ?
+            `).run(...key);
+            dropEmptyParts(diagram.id);
+        } else {
+            cachedStatement(db, 'DELETE FROM diagram_parts WHERE diagram_id = ? AND element_key = ?').run(...key);
             cachedStatement(db, 'DELETE FROM diagram_records WHERE diagram_id = ? AND element_key = ?').run(...key);
         }
     })();
     return true;
 }
 
-module.exports = { getBySlug, listEditable, getAdmin, recordExists, savePart, deletePart };
+// A part of the page's drawing that changes nothing needs no row.
+function dropEmptyParts(diagramId) {
+    cachedStatement(db, `
+        DELETE FROM diagram_parts
+        WHERE diagram_id = ? AND shape = 'drawn' AND label_title IS NULL AND label_text IS NULL
+          AND highlight IS NULL AND step_number IS NULL
+    `).run(diagramId);
+}
+
+/**
+ * Replace the highlight sequence of a diagram. A part with no saved change gets
+ * a row of its own to hold its step.
+ *
+ * @param {string} slug
+ * @param {string[]} keys - Element keys in the order a reader sees them, each once.
+ * @returns {boolean} False when there is no such diagram.
+ */
+function saveSequence(slug, keys) {
+    const diagram = findDiagram(slug);
+    if (!diagram) return false;
+    db.transaction(() => {
+        cachedStatement(db, 'UPDATE diagram_parts SET step_number = NULL WHERE diagram_id = ?').run(diagram.id);
+        const place = cachedStatement(db, `
+            INSERT INTO diagram_parts (diagram_id, element_key, shape, step_number) VALUES (?, ?, 'drawn', ?)
+            ON CONFLICT (diagram_id, element_key) DO UPDATE SET step_number = excluded.step_number
+        `);
+        keys.forEach((key, index) => place.run(diagram.id, key, index + 1));
+        dropEmptyParts(diagram.id);
+    })();
+    return true;
+}
+
+module.exports = { getBySlug, listEditable, getAdmin, recordExists, savePart, deletePart, saveSequence };

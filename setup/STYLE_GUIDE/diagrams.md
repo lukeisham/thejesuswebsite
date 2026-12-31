@@ -14,6 +14,7 @@ This file covers diagrams that explain data or places. Pathways diagrams follow 
 | 16.4 | Layers |
 | 16.5 | Labels |
 | 16.6 | The copied image |
+| 16.7 | The highlight sequence |
 
 ### §16.1 Classes
 
@@ -35,6 +36,7 @@ The look follows Mark Barry's Visual Unit (visualunit.me). Take the style only, 
 | Colour | Calm and soft: charcoal ink, one muted brick accent for Jesus, purples for Rome, sea greens for the Herods, slate for the priests |
 | Year bars | On a year-by-year timeline, a faint bar for each year, with alternate years a shade darker |
 | Keys | Numbered or lettered discs that match the key in text |
+| Below the drawing | Only footnotes and references show, on every diagram page. The key stays in the page for labels and screen readers |
 
 Colours come from the `--diagram-*` tokens in `variables.css`.
 
@@ -67,3 +69,16 @@ A label opens on hover, keyboard focus and tap, and `Escape` closes it. Its word
 ### §16.6 Copied image
 
 The copy holds the layers on screen, on a white ground. A diagram with panels gets one copy button for each panel, so that text stays readable in an uploaded picture.
+
+### §16.7 Highlight sequence
+
+A data diagram with saved steps shows one part at a time, in the order the admin chooses.
+
+| Part | Rule |
+| :-- | :-- |
+| Spotlight | The rest of the drawing is shaded with the diagram paper. The current part has an accent outline |
+| Count | A dark pill with a path icon and `x / y` |
+| Controls | Back and Next above the drawing. Once started, a click on the drawing also goes forward |
+| Start and end | Position 0 shows the whole drawing. The step after the last returns to it |
+| Track | One mark for each step, filled to the current one |
+| Caption | The words of the current part |

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Data Diagram
    The inline drawings of frontend/evidence/dating-diagram.html,
-   birth-diagram.html and death-diagram.html, and their layer bar (setup/STYLE_GUIDE/diagrams.md §16.2). The drawing names colours by
+   birth-diagram.html and death-diagram.html, their layer bar and highlight sequence (setup/STYLE_GUIDE/diagrams.md §16.2). The drawing names colours by
    class, so that every colour is a token. diagram-copy-image.js bakes these
    computed colours into the copied picture.
    ========================================================================== */
@@ -94,6 +94,77 @@
 }
 
 /* -------------------------------------------------------------------------
+   Highlight Sequence
+   ------------------------------------------------------------------------- */
+
+.diagram-data .d-record.is-current {
+    display: inline;
+}
+
+.diagram-data :not(a) > .d-record.is-current .d-record__dot {
+    display: none;
+}
+
+.diagram-data .d-sequence__shade {
+    opacity: 0.8;
+}
+
+.diagram-sequence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+}
+
+.diagram-sequence__count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-lg);
+    background: var(--diagram-ink);
+    color: var(--diagram-paper);
+    font-variant-numeric: tabular-nums;
+}
+
+.diagram-sequence__track {
+    display: flex;
+    flex-basis: 100%;
+    gap: var(--space-xs);
+
+    & span {
+        flex: 1;
+        block-size: var(--space-xs);
+        background: var(--diagram-rule);
+    }
+
+    & .is-reached {
+        background: var(--diagram-accent);
+    }
+}
+
+.diagram-sequence__caption {
+    flex-basis: 100%;
+    min-block-size: 1lh;
+    margin: 0;
+    font-size: var(--text-small);
+}
+
+/* Full screen keeps the controls over the picture. */
+.diagram-fullscreen .diagram-sequence {
+    position: fixed;
+    inset-block-start: var(--space-sm);
+    inset-inline: var(--space-sm);
+    z-index: var(--z-map-fullscreen-controls);
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
+    background: var(--diagram-paper);
+}
+
+/* -------------------------------------------------------------------------
    Layer Bar and Label
    ------------------------------------------------------------------------- */
 
@@ -137,14 +208,17 @@
    ------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
-    .diagram-tools {
+    .diagram-tools,
+    .diagram-sequence {
         padding-inline: var(--page-gutter-mobile);
     }
 }
 
 @media print {
     .diagram-tools,
-    .diagram-label {
+    .diagram-label,
+    .diagram-sequence,
+    .diagram-data .d-sequence {
         display: none;
     }
 

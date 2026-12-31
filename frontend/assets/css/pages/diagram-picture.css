@@ -2,7 +2,7 @@
    Diagram Picture
    A diagram drawn as one picture (frontend/evidence/dating-diagram.html,
    birth-diagram.html, death-diagram.html, jerusalem-diagram.html): the .diagram-viewport box (diagram-viewport.css)
-   holding the picture in its .diagram-world, and the key below it. diagram-picture.js does the zooming.
+   holding the picture in its .diagram-world, and the footnotes below it. diagram-picture.js does the zooming.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -26,27 +26,26 @@
 
 /* -------------------------------------------------------------------------
    Key
+   Only footnotes and references show below the picture. The rest of the key
+   stays in the page unseen: diagram-picture/diagram-tooltip.js and
+   diagram-views.js take each label's words from it, and screen readers read it.
    ------------------------------------------------------------------------- */
 
 .diagram-picture-key {
-    margin-top: var(--space-lg);
-}
-
-.diagram-picture-key ol {
-    columns: 2;
-    column-gap: var(--space-xl);
-    padding-left: var(--space-lg);
-}
-
-.diagram-picture-key li {
-    break-inside: avoid;
-    margin-bottom: var(--space-sm);
+    position: relative;
+    margin-top: var(--space-md);
     font-size: var(--text-small);
     color: var(--text-secondary);
 }
 
-.diagram-picture-key strong {
-    color: var(--text-primary);
+.diagram-picture-key > :not(.diagram-picture-footnote, .diagram-picture-references) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* -------------------------------------------------------------------------
@@ -57,10 +56,6 @@
     .diagram-picture-header,
     .diagram-picture-key {
         padding-inline: var(--page-gutter-mobile);
-    }
-
-    .diagram-picture-key ol {
-        columns: 1;
     }
 
     .diagram-picture-layout .diagram-picture-key {

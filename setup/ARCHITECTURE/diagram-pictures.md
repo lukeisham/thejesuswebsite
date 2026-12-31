@@ -8,7 +8,8 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | :-- | :-- | :-- |
 | Pointer, keyboard and zoom | `user action` | Visitor |
 | Layer switch, view switch, label and copy | `user action` | Visitor |
-| Record links, label words, highlight and drawn parts | `user action` | The admin |
+| Record links, label words, highlight, drawn parts and highlight sequence | `user action` | The admin |
+| Steps through the highlight sequence | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -40,7 +41,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10.
+Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10 and 12.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -54,3 +55,4 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10.
 | 8 | A saved label or highlight replaces what the page draws, and the page keeps its own when the read fails or a field is empty (checked by `frontend/assets/js/diagram-picture/tests/diagram-parts.test.js`) | None. | A reader sees old or empty words |
 | 9 | The part shapes of `database/schema.sql` are those of `api/routes/diagrams.js`, and each highlight band of a data drawing has its own `data-band`, the key that the dashboard saves | Database | A band cannot be switched off, or a drawn part cannot be saved |
 | 10 | Each diagram route under `/admin` and each diagram write mounts `requireAuth` | Server core | Anyone can change what readers see |
+| 11 | The reader steps through the parts in `step_number` order, which only `PUT /diagrams/:slug/sequence` writes, so saving or resetting one part keeps its place (checked by `api/tests/diagram.model.test.js`) | None. | An edit to a label silently drops a step from the sequence |

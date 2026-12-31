@@ -43,7 +43,7 @@ test("savePart stores a part and its link, and deletePart removes both of a draw
   const { id } = testDb.prepare("SELECT id FROM evidence WHERE slug = 'draft'").get();
   assert.equal(diagramModel.savePart("dating-diagram", "part-a", { ...PIN, evidence_id: id }), true);
   const admin = diagramModel.getAdmin("dating-diagram");
-  assert.deepEqual(admin.parts, [{ element_key: "part-a", ...PIN }]);
+  assert.deepEqual(admin.parts, [{ element_key: "part-a", ...PIN, step_number: null }]);
   assert.equal(admin.records.find((r) => r.element_key === "part-a").published, 0);
   assert.ok(!diagramModel.getBySlug("dating-diagram").records.some((r) => r.element_key === "part-a"));
   assert.equal(diagramModel.deletePart("dating-diagram", "part-a"), true);
@@ -55,4 +55,19 @@ test("deletePart keeps the record link of a part of the page's drawing", () => {
   diagramModel.savePart("dating-diagram", "shown", { ...PIN, shape: "drawn", x: null, y: null, evidence_id: id });
   diagramModel.deletePart("dating-diagram", "shown");
   assert.ok(diagramModel.getAdmin("dating-diagram").records.some((r) => r.element_key === "shown"));
+});
+
+test("saveSequence orders the parts, and saving or resetting a part keeps its step", () => {
+  const steps = () => diagramModel.getBySlug("dating-diagram").parts
+    .filter((part) => part.step_number !== null)
+    .sort((a, b) => a.step_number - b.step_number)
+    .map((part) => part.element_key);
+  assert.equal(diagramModel.saveSequence("dating-diagram", ["fixed-2", "birth"]), true);
+  assert.deepEqual(steps(), ["fixed-2", "birth"]);
+  diagramModel.savePart("dating-diagram", "birth", { ...PIN, shape: "drawn", x: null, y: null, evidence_id: null });
+  diagramModel.deletePart("dating-diagram", "birth");
+  assert.deepEqual(steps(), ["fixed-2", "birth"]);
+  diagramModel.saveSequence("dating-diagram", []);
+  assert.deepEqual(diagramModel.getBySlug("dating-diagram").parts, []);
+  assert.equal(diagramModel.saveSequence("no-such-diagram", []), false);
 });

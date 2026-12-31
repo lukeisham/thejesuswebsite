@@ -654,6 +654,15 @@ const CATEGORY_1 = {
     severity: "error",
   },
 
+  INVALID_DIAGRAM_SEQUENCE: {
+    code: "E-INPUT-076",
+    category: 1,
+    httpStatus: 400,
+    message: "The highlight sequence cannot be saved as it is.",
+    detail: "steps is not a short list of element keys, each named once.",
+    severity: "error",
+  },
+
   MISSING_MAP_LABEL_NAME: {
     code: "E-INPUT-064",
     category: 1,
