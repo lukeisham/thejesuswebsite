@@ -60,6 +60,8 @@
       "guide": "setup/ARCHITECTURE/diagram-pictures.md",
       "files": [
         "frontend/evidence/dating-diagram.html",
+        "frontend/evidence/birth-diagram.html",
+        "frontend/evidence/death-diagram.html",
         "frontend/evidence/jerusalem-diagram.html",
         "frontend/assets/js/diagram-picture/",
         "frontend/assets/css/pages/diagram-picture.css",

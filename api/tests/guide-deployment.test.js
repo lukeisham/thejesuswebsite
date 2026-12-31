@@ -951,3 +951,30 @@ describe(`${GUIDE} row 42: old evidence addresses redirect`, () => {
     assert.ok(!redirectsHold(read("deploy/nginx.conf").replace("|map_location", ""), filterKeys()));
   });
 });
+
+// ── Row 43: a draft page is closed and unlisted ───────────────────────────────
+
+describe(`${GUIDE} row 43: a draft page is closed and unlisted`, () => {
+  const DRAFTS = ["jerusalem-diagram"];
+  const others = () => fs.readdirSync(path.join(REPO, "frontend/evidence"))
+    .filter((name) => name.endsWith(".html") && !DRAFTS.includes(name.replace(".html", "")))
+    .map((name) => `frontend/evidence/${name}`);
+  const closed = (conf, slug) => ["", "\\.html"].every((end) =>
+    new RegExp(`location = /evidence/${slug}${end} \\{[^}]*return 404;`).test(withoutHashComments(conf)));
+  const listed = (page, slug) => new RegExp(`class="view-switch__item" href="/evidence/${slug}\\.html"`).test(page);
+
+  test("nginx answers each draft with a 404", () => {
+    for (const slug of DRAFTS) assert.ok(closed(read("deploy/nginx.conf"), slug), `deploy/nginx.conf serves ${slug}. Rule: ${GUIDE}, row 43.`);
+    assert.ok(!closed("", DRAFTS[0]));
+  });
+
+  test("no published page or sitemap lists a draft", () => {
+    for (const slug of DRAFTS) {
+      assert.deepEqual(others().filter((rel) => listed(read(rel), slug)), [], `a switch lists ${slug}. Rule: ${GUIDE}, row 43.`);
+      for (const rel of ["api/scripts/generate-sitemap.js", "frontend/sitemap.xml"]) {
+        assert.ok(!read(rel).includes(`/evidence/${slug}`), `${rel} lists ${slug}. Rule: ${GUIDE}, row 43.`);
+      }
+    }
+    assert.ok(listed(`<a class="view-switch__item" href="/evidence/${DRAFTS[0]}.html">`, DRAFTS[0]));
+  });
+});

@@ -63,25 +63,36 @@ describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
   const unkeyed = (drawn, listed) => drawn.filter((key) => listed.filter((item) => item === key).length !== 1);
   const db = createSchemaDb();
   const diagrams = db.prepare("SELECT slug, diagram_class FROM diagrams").all();
-  // schema.sql has no records, so the links are read from the text of each migration.
-  const linked = fs
+  const data = diagrams.filter(({ diagram_class }) => diagram_class === "data").map(({ slug }) => slug);
+  // schema.sql has no records, so each slug a migration names gets an invented
+  // one, and the migrations then make their links.
+  const migrations = fs
     .readdirSync(path.join(REPO, "database/migrations"))
     .map((name) => read(`database/migrations/${name}`))
-    .filter((sql) => sql.includes("INSERT OR IGNORE INTO diagram_records"))
-    .flatMap((sql) => [...sql.matchAll(/^\s+\('([a-z0-9-]+)', '[a-z0-9-]+'\),?$/gm)].map((m) => m[1]))
-    .filter((key) => !diagrams.some(({ slug }) => slug === key));
+    .filter((sql) => sql.includes("INSERT OR IGNORE INTO diagram_records"));
+  const addRecord = db.prepare("INSERT OR IGNORE INTO evidence (title, slug, published_draft) VALUES (?, ?, 1)");
+  for (const sql of migrations) {
+    for (const [, slug] of sql.matchAll(/'([a-z0-9-]+)'\),?$/gm)) addRecord.run(`Invented ${slug}`, slug);
+  }
+  for (const sql of migrations) db.exec(sql);
+  const linked = db.prepare("SELECT d.slug, r.element_key FROM diagram_records r JOIN diagrams d ON d.id = r.diagram_id").all();
 
   test("row 2: each labelled element has one key item", () => {
-    const drawn = values(drawing("dating-diagram"), "data-key");
-    assert.ok(drawn.length > 0, `${GUIDE} row 2: found no data-key in the dating drawing.`);
-    assert.deepEqual(unkeyed(drawn, keyItems("dating-diagram")), [], `${GUIDE} row 2: frontend/evidence/dating-diagram.html:1`);
+    for (const slug of data) {
+      const drawn = values(drawing(slug), "data-key");
+      assert.ok(drawn.length > 0, `${GUIDE} row 2: found no data-key in the ${slug} drawing.`);
+      assert.deepEqual(unkeyed(drawn, keyItems(slug)), [], `${GUIDE} row 2: frontend/evidence/${slug}.html:1`);
+    }
     assert.deepEqual(unkeyed(["a"], []), ["a"]);
   });
 
   test("row 4: each linked element is in the drawing", () => {
-    const drawn = new Set(values(drawing("dating-diagram"), "data-record"));
-    assert.ok(linked.length > 0, `${GUIDE} row 4: found no link in database/migrations/.`);
-    assert.deepEqual(linked.filter((key) => !drawn.has(key)), [], `${GUIDE} row 4: frontend/evidence/dating-diagram.html:1`);
+    for (const slug of data) {
+      const drawn = new Set(values(drawing(slug), "data-record"));
+      const keys = linked.filter((link) => link.slug === slug).map((link) => link.element_key);
+      assert.ok(keys.length > 0, `${GUIDE} row 4: found no link for ${slug} in database/migrations/.`);
+      assert.deepEqual(keys.filter((key) => !drawn.has(key)), [], `${GUIDE} row 4: frontend/evidence/${slug}.html:1`);
+    }
   });
 
   test("row 6: each page has the class that the database gives it", () => {
@@ -104,9 +115,11 @@ describe(`${GUIDE} row 5: one stylesheet colours the drawing`, () => {
     assert.ok(colours(".diagram-data { fill: red; }"));
   });
 
-  test("the drawing holds no literal colour", () => {
-    const svg = read("frontend/evidence/dating-diagram.html").match(/<svg class="diagram-picture-image[\s\S]*?\n<\/svg>/)[0];
-    assert.doesNotMatch(svg, /(fill|stroke)="#/, `${GUIDE} row 5: frontend/evidence/dating-diagram.html:1`);
+  test("the drawings hold no literal colour", () => {
+    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      const svg = read(`frontend/evidence/${slug}.html`).match(/<svg class="diagram-picture-image[\s\S]*?\n<\/svg>/)[0];
+      assert.doesNotMatch(svg, /(fill|stroke)="#/, `${GUIDE} row 5: frontend/evidence/${slug}.html:1`);
+    }
   });
 });
 

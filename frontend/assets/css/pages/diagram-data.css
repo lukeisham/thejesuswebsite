@@ -1,7 +1,7 @@
 /* ==========================================================================
    Data Diagram
-   The inline drawing of frontend/evidence/dating-diagram.html and its layer
-   bar (setup/STYLE_GUIDE/diagrams.md §16.2). The drawing names colours by
+   The inline drawings of frontend/evidence/dating-diagram.html,
+   birth-diagram.html and death-diagram.html, and their layer bar (setup/STYLE_GUIDE/diagrams.md §16.2). The drawing names colours by
    class, so that every colour is a token. diagram-copy-image.js bakes these
    computed colours into the copied picture.
    ========================================================================== */

@@ -1134,3 +1134,22 @@ Sign in at `https://thejesuswebsite.org/admin/` with your passkey first. Save no
 - [ ] JS-6 — the bulk script puts record text on the page with `textContent`
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Diagram dashboard
+**Plan:** diagram-dashboard.md
+**Date:** 2027-01-01
+
+### Manual checks
+- [ ] Admin → Diagrams lists all five diagrams (Life, Birth, Death, Jerusalem marked draft, Thematic); each picture preview shows its drawing, and Thematic opens its own editor
+- [ ] Click a marked part, link a record, Save: the public part opens that record
+- [ ] Change a label: the hover label and the key show the new words; Reset brings back the page's words
+- [ ] Highlight on and off changes the public drawing
+- [ ] Draw a box and a pin: each shows on the public page and in Copy image; Delete removes it
+- [ ] A link to a draft record is marked in the dashboard and absent on the public page
+- [ ] Signed out, `/api/diagrams/admin` answers 401
+
+### Code-review checks
+- [ ] API-5 / TEST-7 — each gated diagram route has both tests
+- [ ] JS-6 — no saved text reaches `innerHTML`
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Diagram Picture
    A diagram drawn as one picture (frontend/evidence/dating-diagram.html,
-   jerusalem-diagram.html): the .diagram-viewport box (diagram-viewport.css)
+   birth-diagram.html, death-diagram.html, jerusalem-diagram.html): the .diagram-viewport box (diagram-viewport.css)
    holding the picture in its .diagram-world, and the key below it. diagram-picture.js does the zooming.
    ========================================================================== */
 

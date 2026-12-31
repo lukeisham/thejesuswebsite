@@ -204,6 +204,14 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
     {
+      rel: "frontend/evidence/birth-diagram.html",
+      box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
+    },
+    {
+      rel: "frontend/evidence/death-diagram.html",
+      box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
+    },
+    {
       rel: "frontend/evidence/jerusalem-diagram.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
@@ -215,11 +223,11 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       })),
   ];
 
-  test("there are 9 timeline pages, the arbor, Pathways, dating and Jerusalem diagram pages and 11 map detail pages", () => {
+  test("there are 9 timeline pages, the arbor, Pathways, three dating and one Jerusalem diagram pages and 11 map detail pages", () => {
     assert.equal(
       PAGES.length,
-      24,
-      `${GUIDE} row 3: found ${PAGES.length} diagram pages, not 24. Update this test and the guide together.`,
+      26,
+      `${GUIDE} row 3: found ${PAGES.length} diagram pages, not 26. Update this test and the guide together.`,
     );
   });
 
