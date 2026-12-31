@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Diagram Picture Full Screen
+   The picture fills the window and only the zoom controls stay over it.
+   diagram-picture/diagram-picture-fullscreen.js sets `diagram-fullscreen` on
+   <body>. Screen only, so a print from full screen still prints the page.
+   The z-index tokens are the map pages' own, so both full-screen views sit
+   at the same height above the page.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Toggle Button
+   ------------------------------------------------------------------------- */
+
+.diagram-fullscreen-toggle[aria-pressed="false"] .diagram-fullscreen__exit,
+.diagram-fullscreen-toggle[aria-pressed="true"] .diagram-fullscreen__enter {
+    display: none;
+}
+
+@media screen {
+    /* -----------------------------------------------------------------------
+       Page Parts Put Away
+       ----------------------------------------------------------------------- */
+
+    body.diagram-fullscreen {
+        overflow: hidden;
+
+        & .sidebar,
+        & .sidebar__toggle,
+        & .sidebar-backdrop,
+        & .breadcrumbs,
+        & .view-switch,
+        & .diagram-picture-header,
+        & .diagram-picture-key,
+        & .footer__left,
+        & .footer__right {
+            display: none;
+        }
+    }
+
+    /* -----------------------------------------------------------------------
+       Picture
+       ----------------------------------------------------------------------- */
+
+    .diagram-fullscreen .diagram-picture-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-map-fullscreen);
+        border: 0;
+        border-radius: 0;
+    }
+
+    /* As wide as lets the whole picture fit. diagram-picture.js centres it
+       through the view, because a CSS margin would move the pan limits. */
+    .diagram-fullscreen .diagram-world {
+        width: min(100vw, 100dvh * var(--diagram-aspect, 1));
+    }
+
+    /* -----------------------------------------------------------------------
+       Floating Controls
+       ----------------------------------------------------------------------- */
+
+    /* Outranks the diagram footer grid of layout/footer.css. */
+    body.diagram-fullscreen > footer:has(.footer__center) {
+        display: flex;
+        position: fixed;
+        bottom: var(--space-md);
+        right: var(--space-md);
+        left: auto;
+        z-index: var(--z-map-fullscreen-controls);
+        width: max-content;
+        min-height: 0;
+        margin: 0;
+        padding: var(--space-xs);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+    }
+}

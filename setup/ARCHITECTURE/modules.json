@@ -63,6 +63,7 @@
         "frontend/evidence/jerusalem-diagram.html",
         "frontend/assets/js/diagram-picture/",
         "frontend/assets/css/pages/diagram-picture.css",
+        "frontend/assets/css/pages/diagram-picture-fullscreen.css",
         "frontend/assets/images/diagrams/"
       ]
     },
