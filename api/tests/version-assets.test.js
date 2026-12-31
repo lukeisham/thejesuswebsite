@@ -1,8 +1,7 @@
 // version-assets tests — verifies the deploy-time asset cache-busting
 // stamper: plain references get `?v=<version>`, existing `?v=...` busters
-// are replaced (not doubled), inline-script imports are stamped, external
-// references are untouched,
-// both frontend/ and admin/ are covered, and ASSET_VERSION overrides the
+// are replaced (not doubled), inline-script and on-demand imports are stamped,
+// external references are untouched, both frontend/ and admin/ are covered, and ASSET_VERSION overrides the
 // git-derived default.
 //
 // Run:  node --test api/tests/version-assets.test.js

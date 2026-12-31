@@ -3,20 +3,20 @@
 //
 // Walks every .html file under frontend/ and admin/, and rewrites local
 // <script src="...js">, <link href="...css"> and inline-script import
-// references to carry `?v=<version>` — a stable per-deploy query string that busts both the
-// browser cache and Cloudflare's edge cache (whose default cache key
+// references to carry `?v=<version>` — a stable per-deploy query string that
+// busts both the browser cache and Cloudflare's edge cache (whose default cache key
 // includes the query string) the instant a new commit lands.
 //
 // It also walks every .js file under frontend/ and admin/ and stamps local
-// `from "...js"` import/export specifiers the same way. HTML stamping alone
+// `from "...js"` and `import("...js")` specifiers the same way. HTML stamping alone
 // only busts the *entry* script's URL — any module it imports (e.g.
 // rich-text.js) keeps an unversioned URL forever, and under the
 // immutable, max-age=1yr header of deploy/nginx.conf a browser or Cloudflare
 // never refetches it, even after the entry script changes. Stamping the
 // import specifier itself changes that URL too, so every deploy forces a
 // fresh fetch of the whole dependency graph, not just the entry point.
-// Test files (`*.test.js`) are skipped — they run under Node via
-// `require()`, never served to a browser.
+// Test files (`*.test.js`) are skipped — they run under Node and are never
+// served to a browser.
 //
 // version defaults to `git rev-parse --short HEAD`, overridable via
 // ASSET_VERSION (useful for local testing without a git commit).
@@ -41,6 +41,9 @@ const ASSET_REF_RE = /(src|href)="([^"]+\.(?:js|css))(\?[^"]*)?"/g;
 
 /**
  * True if a reference path points off-site — never stamped.
+ *
+ * @param {string} refPath
+ * @returns {boolean}
  */
 function isExternal(refPath) {
   return (
@@ -54,6 +57,9 @@ function isExternal(refPath) {
 /**
  * Resolve the version string to stamp with: ASSET_VERSION env var if set,
  * otherwise the short git commit hash of the working tree.
+ *
+ * @param {string} [cwd]
+ * @returns {string}
  */
 function resolveVersion(cwd = ROOT_DIR) {
   if (process.env.ASSET_VERSION) return process.env.ASSET_VERSION;
@@ -67,6 +73,10 @@ const SCRIPT_BLOCK_RE = /<script\b[^>]*>[\s\S]*?<\/script>/g;
  * every import inside its inline scripts, to carry `?v=<version>`, replacing
  * any existing query string. Map pages start from an inline import: left
  * unversioned, it pins the whole module graph to a cached copy.
+ *
+ * @param {string} html
+ * @param {string} version
+ * @returns {string}
  */
 function stampHtml(html, version) {
   return html
@@ -78,7 +88,7 @@ function stampHtml(html, version) {
 }
 
 // Matches `from "path.js"` / `from 'path.js'` in `import ... from "..."`
-// and `export ... from "..."` statements — the only import form used in
+// and `export ... from "..."` statements — the only static import form used in
 // this codebase (no bare side-effect imports, no bundler-style specifiers).
 // preload-modules.js reads the same pattern to find a page's import chain, so
 // the links it writes name exactly the files that this stamp versions.
@@ -91,6 +101,10 @@ const JS_DYNAMIC_IMPORT_RE = /\bimport\(\s*(['"])([^'"]+\.js)(?:\?[^'"]*)?\1/g;
 /**
  * Rewrite every local `from "...js"` and `import("...js")` specifier in a JS
  * source string to carry `?v=<version>`, replacing any existing query string.
+ *
+ * @param {string} js
+ * @param {string} version
+ * @returns {string}
  */
 function stampJs(js, version) {
   return js
@@ -107,8 +121,12 @@ function stampJs(js, version) {
 /**
  * List every file under a directory, recursively, whose name ends with
  * `suffix` — used for both `.html` and `.js` file discovery. `.test.js`
- * files are always skipped regardless of suffix: they run under Node via
- * `require()` and are never served to a browser.
+ * files are always skipped regardless of suffix: they run under Node and are
+ * never served to a browser. preload-modules.js calls it too.
+ *
+ * @param {string} dir
+ * @param {string} suffix
+ * @returns {string[]}
  */
 function listFiles(dir, suffix) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -170,6 +188,11 @@ function stampDirectory(dir, version, suffix, stampFn) {
 /**
  * Stamp every target directory (frontend/, admin/) under rootDir: HTML
  * script/link references, then JS import/export specifiers.
+ *
+ * @param {string} rootDir
+ * @param {string} version
+ * @param {string[]} [targetDirs]
+ * @returns {{ scanned: number, stamped: number }}
  */
 function run(rootDir, version, targetDirs = TARGET_DIRS) {
   let totalScanned = 0;

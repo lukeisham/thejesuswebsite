@@ -1,7 +1,9 @@
 /**
- * What differs between the three record types that admin-record-form.js edits. A page names its kind in data-record-kind. The
- * keys are the API paths and publish types; each field name is a column the
- * API reads.
+ * What differs between the three record types that admin-record-form.js edits.
+ * A page names its kind in data-record-kind. The keys are the API paths and
+ * publish types; each field name is a column the API reads. A name or value
+ * that differs from the API's is dropped or refused on save
+ * (setup/ARCHITECTURE/document-records.md section 4).
  */
 
 "use strict";

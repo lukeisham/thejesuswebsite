@@ -1,5 +1,6 @@
 // Smoke tests for the apologetic and world event records (TEST-2): codes, the
-// shared ISBN, the publish filter, the derived lists and the write gate.
+// shared ISBN, the publish filter, the derived lists, the write gate, and a
+// world event's place and category.
 
 const { test, describe, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
