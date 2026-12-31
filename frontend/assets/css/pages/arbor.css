@@ -82,10 +82,16 @@
 /* -------------------------------------------------------------------------
    Phone
    The same draggable diagram as a desktop, in a box tall enough to drag
-   in.
+   in. The heading takes the gutter of the breadcrumbs and the view switch
+   above it (components/breadcrumbs.css, components/view-switch.css); the
+   canvas stays full width.
    ------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
+    .arbor-header {
+        padding-inline: var(--page-gutter-mobile);
+    }
+
     .arbor-canvas {
         height: var(--diagram-viewport-height);
         min-height: 0;
