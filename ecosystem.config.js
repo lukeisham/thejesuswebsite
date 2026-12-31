@@ -4,8 +4,7 @@
 // deploy.sh, api/routes/deploy-webhook.js and scripts/sync-vector-sidecar.sh.
 // Do not start these processes by hand with other flags. Settings that live
 // only on the server drift: after the sidecar code moved, its old pm2 process
-// kept a stale cwd and pm2 restarted it about 3 times a second for 11 weeks
-// (issue #249).
+// kept a stale cwd and pm2 restarted it about 3 times a second for 11 weeks.
 //
 // The paths are absolute VPS paths, so this file is for the VPS only.
 //
@@ -37,6 +36,10 @@ const apps = [
     name: "thejesuswebsite-api",
     script: `${PROJECT_DIR}/api/server.js`,
     cwd: `${PROJECT_DIR}/api`,
+    // Every deploy stops the API. stopCleanly() in api/server.js finishes the
+    // requests in hand, but pm2 kills after 1.6s by default, and a picture
+    // upload takes longer than that, so the caller got a 502.
+    kill_timeout: 30000,
     ...CRASH_LIMITS,
   },
   {

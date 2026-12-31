@@ -102,6 +102,11 @@ describe("ecosystem.config.js", () => {
     }
   });
 
+  test("the API gets time to finish an upload before pm2 kills it", () => {
+    const api = apps.find((a) => a.name === "thejesuswebsite-api");
+    assert.equal(api.kill_timeout, 30000);
+  });
+
   test("every process has the crash limits", () => {
     for (const app of apps) {
       assert.equal(app.min_uptime, "10s", app.name);

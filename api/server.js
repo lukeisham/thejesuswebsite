@@ -316,7 +316,8 @@ const server = app.listen(PORT, () => {
 // pm2 sends SIGINT on every deploy. With no handler Node dies at once, even
 // between a route's database write and the page write of services/page-sync.js.
 // A handler runs only between synchronous tasks, and close() lets the requests
-// in hand finish. pm2 kills the process if that takes more than 1.6 seconds.
+// in hand finish. pm2 kills the process if that takes longer than the
+// kill_timeout that ecosystem.config.js gives the API.
 function stopCleanly() {
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.once(signal, () => server.close(() => process.exit(0)));

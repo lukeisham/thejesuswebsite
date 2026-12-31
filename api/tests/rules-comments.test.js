@@ -12,7 +12,6 @@ const KNOWN_HISTORY = {
   "scripts/sync-vector-stores.sh": [1, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/embedder.py": [1, "issue 510"],
   "Wikipedia algorithm/vector-sidecar/store.py": [1, "issue 510"],
-  "ecosystem.config.js": [1, "issue 510"],
   "scripts/pm2-apply.js": [1, "issue 510"],
   "scripts/sync-vector-sidecar.sh": [1, "issue 510"],
 };
