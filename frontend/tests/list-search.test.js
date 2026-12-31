@@ -41,14 +41,6 @@ test("centuries count BC backwards and leave undated rows out", () => {
   assert.equal(centuryLabel(2), "the 2nd century");
 });
 
-test("filterList limits world events to one region", () => {
-  const rows = [
-    { item_type: "item", resource_title: "Fire", location: "Rome" },
-    { item_type: "item", resource_title: "Quake", location: "Judea" },
-  ];
-  assert.deepEqual(filterList(rows, { region: "Judea" }).map((row) => row.resource_title), ["Quake"]);
-});
-
 test("filterList limits world events to one category", () => {
   const rows = [
     { item_type: "item", resource_title: "Siege", category: "war" },

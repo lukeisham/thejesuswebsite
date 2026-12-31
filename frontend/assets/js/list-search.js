@@ -29,10 +29,6 @@ const CATEGORIES = [
   ["society", "society and culture"],
 ];
 
-// Their sentence offers a region and a century even while no row holds one, so
-// that it says what the list is searched by. A region is a row's `location`.
-const BY_REGION = ["world-events"];
-
 // Their sentence also offers the stored subheadings, as sub-sections.
 const SECTIONED = ["events"];
 
@@ -89,11 +85,11 @@ export function sectionsIn(rows) {
  *
  * @param {object[]} rows - In list order, because a row's sub-section is the
  *   subheading above it.
- * @param {{word?: string, book?: string, fulfilled?: string, century?: string, region?: string, category?: string, author?: string, section?: string}} choice
+ * @param {{word?: string, book?: string, fulfilled?: string, century?: string, category?: string, author?: string, section?: string}} choice
  *   An empty value means no limit.
  * @returns {object[]}
  */
-export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", region = "", category = "", author = "", section = "" }) {
+export function filterList(rows, { word = "", book = "", fulfilled = "", century = "", category = "", author = "", section = "" }) {
   const needle = word.trim().toLowerCase();
   let heading = "";
   return rows.filter((row) => {
@@ -106,7 +102,6 @@ export function filterList(rows, { word = "", book = "", fulfilled = "", century
       (!book || bookOf(row.primary_verse) === book) &&
       (!fulfilled || bookOf(row.secondary_verse) === fulfilled) &&
       (!century || centuryOf(row.date_from) === Number(century)) &&
-      (!region || row.location === region) &&
       (!category || row.category === category) &&
       (!author || row.author === author) &&
       (!needle ||
@@ -143,11 +138,9 @@ function clausesFor(listKey, rows) {
     return clauses;
   }
 
-  const byRegion = BY_REGION.includes(listKey);
-  if (byRegion) {
-    clauses.push(" about ", buildSelect("category", "Subject", [["", "any subject"], ...CATEGORIES]));
-    const regions = [...new Set(rows.map((row) => row.location).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    clauses.push(" in ", buildSelect("region", "Region", [["", "any region"], ...regions.map((name) => [name, name])]));
+  // Subject is its only choice, and shows on an empty list too.
+  if (listKey === "world-events") {
+    return [" about ", buildSelect("category", "Subject", [["", "any subject"], ...CATEGORIES])];
   }
 
   if (books.length) {
@@ -155,7 +148,7 @@ function clausesFor(listKey, rows) {
   }
 
   const centuries = [...new Set(rows.map((row) => centuryOf(row.date_from)).filter(Boolean))].sort((a, b) => a - b);
-  if (centuries.length || byRegion) {
+  if (centuries.length) {
     clauses.push(" from ", buildSelect("century", "Century", [
       ["", "any century"],
       ...centuries.map((century) => [String(century), centuryLabel(century)]),
