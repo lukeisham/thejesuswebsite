@@ -148,9 +148,9 @@ const crypto = require("crypto");
 // alone: update the version in the same edit.
 const MAP_STAMPS = {
   galilee: { sha: "6e14332ae5aa6b8f", v: 10 },
-  jerusalem: { sha: "fa35221535e88a36", v: 13 },
+  jerusalem: { sha: "7148c13824233a1c", v: 14 },
   judea: { sha: "4adac589aa279119", v: 11 },
-  levant: { sha: "89ca428e915f499e", v: 11 },
+  levant: { sha: "5b632f8cf3b47b06", v: 12 },
   "roman-empire": { sha: "16fb9bd9f10d167e", v: 9 },
 };
 const MAPS_DIR = "frontend/assets/images/maps";

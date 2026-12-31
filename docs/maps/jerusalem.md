@@ -33,3 +33,7 @@ SVG viewBox: 2000 × 2000
 | Height lines | Every 10 m, every 50 m bolder with its height | Ordnance Survey of Jerusalem (Wilson, 1864–65) spot heights, Copernicus GLO-30 between them |
 | Spot heights | Dot and height in metres | Ordnance Survey of Jerusalem (Wilson, 1864–65), converted from feet |
 | Mount of Olives summit | 812 m, at the east edge (x ≈ 1980) | Ordnance Survey of Jerusalem: summit, 2664.8 ft |
+| Hill shading | `#relief-shading`: a JPEG inside the SVG, lit from the north-west with heights × 2.2; the height tint is baked into it | The same surface as the height lines |
+| Hachures | `#hachures`: short strokes down the fall line on slopes steeper than about 1 in 8, darker on slopes facing away from the light | The same surface, in the manner of the 1865 survey sheets |
+| Shadows | `#temple-shadow`, `#walls-shadow`, `#towers-shadow`: the same shapes offset 4,5 units at 16% | Drawn |
+

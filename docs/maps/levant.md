@@ -29,3 +29,12 @@ SVG viewBox: 1258 × 2000
 |---|---|---|---|
 | Mt. Gerizim | 696, 1223.4 | 55.3%, 61.2% | L13 |
 | Mt. Ebal | 696, 1183.4 | 55.3%, 59.2% | L12 |
+
+## 3. Villages and other sites
+
+| Part | Drawn as | Source |
+|---|---|---|
+| Villages and other sites | `#villages` layer: dot r 1.6, name 8.8 units with a pale halo, small enough to read only when zoomed in | Pleiades settlements attested in both the Hellenistic and Roman periods, plus Sepphoris, Gamala, Gischala, Archelais, Phasaelis, Aenon, En-gedi, Gibeon and Apollonia; usual English names where the Bible or Josephus gives one |
+| Placement | Each name sits in the first of ten spots round its dot that covers no other name; a place with no free spot is left off | `site-maps/levant/detail-2026-12/lev_detail.py` in the project files |
+| Coast, rivers, seasonal streams, smaller lakes | Coast stroke, solid rivers, dashed seasonal streams | AWMC geodata (ODbL); Sea of Galilee, Lake Huleh and Dead Sea shores copied from the Galilee and Judea maps |
+
