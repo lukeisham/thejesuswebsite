@@ -35,3 +35,4 @@
 - [ ] API-5 / TEST-7 — the text route has both tests
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+- [ ] No red ring shows on a linked part, on screen or in the copied image; hover and Tab still outline it
