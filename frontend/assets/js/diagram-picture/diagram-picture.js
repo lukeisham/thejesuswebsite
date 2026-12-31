@@ -2,7 +2,8 @@
  * The diagram picture pages. It gives each one pan, zoom and full screen, and
  * gives a data diagram (an inline SVG with `data-diagram-slug`, on
  * frontend/evidence/dating-diagram.html) its layers, labels, record links and
- * copy buttons.
+ * copy buttons, and gives a visual diagram (with `data-diagram-views`, on
+ * frontend/evidence/jerusalem-diagram.html) its views, labels and copy button.
  *
  * The picture moves only through `mountPanZoom` (diagram-gestures.md row 1);
  * the page supplies the `.diagram-viewport` box, the `.diagram-world` holding
@@ -20,10 +21,24 @@ import { setupLayerSwitch } from "./diagram-layers.js";
 import { setupDiagramLabels } from "./diagram-tooltip.js";
 import { linkDiagramRecords } from "./diagram-records.js";
 import { setupDiagramCopy } from "./diagram-copy-image.js";
+import { setupDiagramViews } from "./diagram-views.js";
 
 const ZOOM_MIN = 1.0;
 const ZOOM_MAX = 6.0;
 const ZOOM_FACTOR = 1.25;
+
+function mountVisualDiagram(svg) {
+  const tools = document.getElementById("diagram-tools");
+  const key = document.querySelector(".diagram-picture-key");
+  if (!tools || !key) {
+    console.warn("diagram-picture: a visual diagram needs #diagram-tools and .diagram-picture-key");
+    return;
+  }
+  setupLayerSwitch(tools, svg);
+  setupDiagramViews(tools, svg, key);
+  setupDiagramCopy(tools, svg, tools.querySelector('[role="status"]'));
+  tools.hidden = false;
+}
 
 function mountDataDiagram(svg) {
   const tools = document.getElementById("diagram-tools");
@@ -67,6 +82,8 @@ function mountDiagramPicture() {
   // Before the full-screen set-up: see diagram-tooltip.js.
   const svg = world.querySelector("svg[data-diagram-slug]");
   if (svg) mountDataDiagram(svg);
+  const views = world.querySelector("svg[data-diagram-views]");
+  if (views) mountVisualDiagram(views);
 
   const fullscreenButton = document.getElementById("diagram-fullscreen-toggle");
   const image = world.querySelector("img, svg");

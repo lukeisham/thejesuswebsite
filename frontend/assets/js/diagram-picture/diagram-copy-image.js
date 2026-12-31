@@ -1,13 +1,18 @@
 /**
- * Copy one panel of a data diagram as a PNG (setup/STYLE_GUIDE/diagrams.md
+ * Copy a diagram, or one panel of it, as a PNG (setup/STYLE_GUIDE/diagrams.md
  * §16.6). The drawing takes its colours from diagram-data.css, which a picture
  * of the SVG alone does not have, so the computed styles are written onto a
- * copy first. The layers that are switched off are left out.
+ * copy first. The layers that are switched off are left out. A visual diagram
+ * holds its picture in an `<image>`, which an SVG drawn as an image does not
+ * load, so that picture is drawn onto the canvas first.
  *
  * @module diagram-picture/diagram-copy-image
  */
 
-const STYLES = ["fill", "stroke", "opacity", "font-family"];
+const STYLES = [
+  "fill", "stroke", "stroke-width", "stroke-dasharray", "opacity",
+  "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "text-anchor",
+];
 const SCALE = 2;
 
 /**
@@ -36,20 +41,31 @@ export function standaloneCopy(svg, viewBox) {
   return copy;
 }
 
-function toPng(copy) {
+function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = Number(copy.getAttribute("width"));
-      canvas.height = Number(copy.getAttribute("height"));
-      const context = canvas.getContext("2d");
-      context.drawImage(image, 0, 0);
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The canvas gave no image"))), "image/png");
-    };
+    image.onload = () => resolve(image);
     image.onerror = () => reject(new Error("The drawing did not load as an image"));
-    // A data: address, because the page's policy allows no blob: image.
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
+    image.src = source;
+  });
+}
+
+async function toPng(copy) {
+  const width = Number(copy.getAttribute("width"));
+  const height = Number(copy.getAttribute("height"));
+  const picture = copy.querySelector("image");
+  const source = picture?.getAttribute("href");
+  picture?.remove();
+  // A data: address, because the page's policy allows no blob: image.
+  const drawing = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
+  const layers = await Promise.all((source ? [source, drawing] : [drawing]).map(loadImage));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  for (const layer of layers) context.drawImage(layer, 0, 0, width, height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The canvas gave no image"))), "image/png");
   });
 }
 

@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Visual Diagram
+   The leader lines and callouts that diagram-views.js draws over the pictures
+   on frontend/evidence/jerusalem-diagram.html (setup/STYLE_GUIDE/diagrams.md
+   §16.3). The layer bar shares diagram-data.css.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Leader Lines and Pins
+   ------------------------------------------------------------------------- */
+
+.diagram-visual {
+    font-family: var(--diagram-font);
+
+    & .diagram-leader { fill: none; stroke: var(--diagram-muted); stroke-width: 1.2; }
+    & .diagram-pin { fill: var(--diagram-ink); stroke: var(--diagram-paper); stroke-width: 2; }
+}
+
+/* -------------------------------------------------------------------------
+   Callout Words
+   ------------------------------------------------------------------------- */
+
+.diagram-visual {
+    & .diagram-pin__number { fill: var(--diagram-paper); font-size: 14px; font-weight: var(--font-weight-bold); text-anchor: middle; }
+    & .diagram-callout { fill: var(--diagram-ink); font-size: 25px; font-weight: var(--font-weight-semibold); }
+    & .diagram-callout__note { fill: var(--diagram-muted); font-size: 20px; }
+}

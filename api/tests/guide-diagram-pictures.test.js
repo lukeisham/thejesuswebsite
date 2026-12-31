@@ -109,3 +109,27 @@ describe(`${GUIDE} row 5: one stylesheet colours the drawing`, () => {
     assert.doesNotMatch(svg, /(fill|stroke)="#/, `${GUIDE} row 5: frontend/evidence/dating-diagram.html:1`);
   });
 });
+
+// ── Row 7: each view offered has its picture and its label points ───────────
+
+describe(`${GUIDE} row 7: each view has its picture and labels`, () => {
+  const page = read("frontend/evidence/jerusalem-diagram.html");
+  const offered = (part) => [...page.matchAll(new RegExp(`data-view-${part}="([a-z]+)"`, "g"))].map((m) => m[1]);
+  const views = offered("direction").flatMap((direction) => offered("state").map((state) => `${direction}-${state}`));
+  const labels = read("frontend/assets/js/diagram-picture/jerusalem-labels.js");
+  const items = (page.match(/<li data-note=/g) ?? []).length;
+  const broken = (view) => {
+    const points = labels.match(new RegExp(`"${view}": (\\[\\[.*\\]\\]),`))?.[1];
+    const picture = path.join(REPO, "frontend/assets/images/diagrams/jerusalem", `${view}.svg`);
+    return !fs.existsSync(picture) || !points || JSON.parse(points).length !== items;
+  };
+
+  test("the scan finds the views and the key", () => {
+    assert.ok(views.length > 0 && items > 0, `${GUIDE} row 7: frontend/evidence/jerusalem-diagram.html:1`);
+  });
+
+  test("each view is complete", () => {
+    assert.deepEqual(views.filter(broken), [], `${GUIDE} row 7: frontend/assets/js/diagram-picture/jerusalem-labels.js:1`);
+    assert.ok(broken("nowhere-enclosed"));
+  });
+});

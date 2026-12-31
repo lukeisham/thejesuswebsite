@@ -42,6 +42,8 @@
         <link rel="stylesheet" href="/assets/css/components/view-switch.css" />
         <link rel="stylesheet" href="/assets/css/pages/diagram-picture.css" />
         <link rel="stylesheet" href="/assets/css/pages/diagram-picture-fullscreen.css" />
+        <link rel="stylesheet" href="/assets/css/pages/diagram-data.css" />
+        <link rel="stylesheet" href="/assets/css/pages/diagram-visual.css" />
 
         <link
             rel="preload"
@@ -114,62 +116,82 @@
             <div class="diagram-picture-header">
                 <h2>Jerusalem in the Time of Jesus</h2>
                 <p class="diagram-picture-description">
-                    The city in about AD 30, seen from the south-east. The
-                    numbers match the key beside the picture.
+                    The city in about AD 30, seen from four sides, with its main
+                    buildings closed or cut open. Heights are drawn larger than
+                    life and houses are placed for effect.
+                    Buildings follow Josephus and modern reconstructions. The
+                    numbers match the key.
                 </p>
             </div>
 
-            <div class="diagram-picture-layout">
+            <div class="diagram-tools" id="diagram-tools" role="toolbar" aria-label="Views, labels and copying" hidden>
+                <span class="diagram-tools__label">From the</span>
+                <button type="button" class="btn btn--secondary" data-view-direction="north" aria-pressed="false">North</button>
+                <button type="button" class="btn btn--secondary" data-view-direction="south" aria-pressed="true">South</button>
+                <button type="button" class="btn btn--secondary" data-view-direction="east" aria-pressed="false">East</button>
+                <button type="button" class="btn btn--secondary" data-view-direction="west" aria-pressed="false">West</button>
+                <span class="diagram-tools__label">Buildings</span>
+                <button type="button" class="btn btn--secondary" data-view-state="enclosed" aria-pressed="true">Enclosed</button>
+                <button type="button" class="btn btn--secondary" data-view-state="cutaway" aria-pressed="false">Cutaway</button>
+                <button type="button" class="btn btn--secondary" data-layer-toggle="labels" aria-pressed="true">Labels</button>
+                <button type="button" class="btn btn--secondary" data-copy="0 0 2000 1300">Copy image</button>
+                <span class="diagram-tools__status" role="status"></span>
+            </div>
+
             <div class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport" tabindex="0">
                 <div class="diagram-world" id="diagram-picture-world">
-                    <img
-                        class="diagram-picture-image"
+                    <svg
+                        class="diagram-picture-image diagram-visual"
                         id="diagram-picture-image"
                         data-diagram-class="visual"
-                        src="/assets/images/diagrams/jerusalem-ad30.svg?v=1"
-                        alt="Bird's-eye diagram of Jerusalem in about AD 30, with numbered places that match the key beside it"
-                        width="2460"
-                        height="1706"
-                        fetchpriority="high"
-                    />
+                        data-diagram-views="jerusalem"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 2000 1300"
+                        width="2000"
+                        height="1300"
+                        role="img"
+                        aria-label="Bird's-eye diagram of Jerusalem in about AD 30, with labelled places that match the key"
+                    >
+                        <image href="/assets/images/diagrams/jerusalem/south-enclosed.svg?v=1" width="2000" height="1300" />
+                        <g data-layer="labels"></g>
+                    </svg>
                 </div>
             </div>
 
             <section class="diagram-picture-key" aria-labelledby="diagram-picture-key-heading">
                 <h3 id="diagram-picture-key-heading">Key</h3>
                 <ol>
-                    <li><strong>The Temple</strong> Rebuilt by Herod from 20 BC. Its gold-trimmed porch, about 50 m high, faced east.</li>
-                    <li><strong>Temple Mount</strong> Herod&#x27;s platform, about 480 m long. Its outer court was open to everyone.</li>
-                    <li><strong>Royal Stoa</strong> Herod&#x27;s great hall along the south side of the platform.</li>
-                    <li><strong>Solomon&#x27;s Porch</strong> East colonnade, where Jesus walked at the winter feast (John 10:23).</li>
-                    <li><strong>Huldah Gates</strong> Main way up into the Temple from the south.</li>
-                    <li><strong>Antonia Fortress</strong> Roman barracks overlooking the Temple courts (Acts 21:31-37).</li>
-                    <li><strong>Pool of Bethesda</strong> Pool with five porches, where Jesus healed a lame man (John 5:2-9).</li>
-                    <li><strong>Second Quarter</strong> Newer district inside the Second Wall.</li>
-                    <li><strong>Second Wall</strong> Its course is debated; drawn as on the site&#x27;s map.</li>
-                    <li><strong>Golgotha (traditional)</strong> Place of the crucifixion, just outside the wall, near a garden with a tomb (John 19:17-20, 41).</li>
-                    <li><strong>Pool of the Towers</strong> Also called Hezekiah&#x27;s Pool.</li>
-                    <li><strong>Herod&#x27;s three towers</strong> Hippicus, Phasael and Mariamne guarded the palace.</li>
-                    <li><strong>Herod&#x27;s Palace</strong> Royal palace in the Upper City; possibly where Pilate judged Jesus (Mark 15:16).</li>
-                    <li><strong>First Wall</strong> The old north wall of the Upper City.</li>
-                    <li><strong>Upper City</strong> Wealthy quarter of priestly and noble families.</li>
-                    <li><strong>Hasmonean Palace</strong> Older royal palace; possibly where Herod Antipas questioned Jesus (Luke 23:7-11).</li>
-                    <li><strong>Tyropoeon Valley</strong> Central valley, with a main street along it.</li>
-                    <li><strong>Upper Room (traditional)</strong> Traditional site of the Last Supper (Mark 14:15).</li>
-                    <li><strong>Serpents&#x27; Pool (?)</strong> Named by Josephus; this site is uncertain.</li>
-                    <li><strong>Lower City</strong> Crowded houses, most of one or two storeys.</li>
-                    <li><strong>City of David</strong> The oldest part of the city.</li>
-                    <li><strong>Gihon Spring</strong> The city&#x27;s spring, led by Hezekiah&#x27;s Tunnel to the Pool of Siloam.</li>
-                    <li><strong>Pool of Siloam</strong> Where the man born blind washed (John 9:7).</li>
-                    <li><strong>Valley of Hinnom</strong> Gehenna, along the south and west of the city.</li>
-                    <li><strong>Akeldama (traditional)</strong> The Field of Blood (Acts 1:18-19).</li>
-                    <li><strong>Kidron Valley</strong> Jesus crossed it on the way to the garden (John 18:1).</li>
-                    <li><strong>Kidron tombs</strong> Monumental tombs of the 1st centuries BC and AD.</li>
-                    <li><strong>Gethsemane</strong> Olive grove on the lower slope of the Mount of Olives (Mark 14:32).</li>
-                    <li><strong>Mount of Olives</strong> Rises east of the city to 812 m.</li>
+                    <li data-note="Herod&#x27;s sanctuary"><strong>The Temple</strong> Rebuilt by Herod from 20 BC. Its gold-trimmed porch, about 50 m high, faced east.</li>
+                    <li data-note="Herod&#x27;s great platform"><strong>Temple Mount</strong> Herod&#x27;s platform, about 480 m long. Its outer court was open to everyone.</li>
+                    <li data-note="Hall on the south side"><strong>Royal Stoa</strong> Herod&#x27;s great hall along the south side of the platform.</li>
+                    <li data-note="Where Jesus walked"><strong>Solomon&#x27;s Porch</strong> East colonnade, where Jesus walked at the winter feast (John 10:23).</li>
+                    <li data-note="Main way up"><strong>Huldah Gates</strong> Main way up into the Temple from the south.</li>
+                    <li data-note="Roman barracks"><strong>Antonia Fortress</strong> Roman barracks overlooking the Temple courts (Acts 21:31-37).</li>
+                    <li data-note="Five porches"><strong>Pool of Bethesda</strong> Pool with five porches, where Jesus healed a lame man (John 5:2-9).</li>
+                    <li data-note="Newer district"><strong>Second Quarter</strong> Newer district inside the Second Wall.</li>
+                    <li data-note="Course debated"><strong>Second Wall</strong> Its course is debated; drawn as on the site&#x27;s map.</li>
+                    <li data-note="Traditional site"><strong>Golgotha (traditional)</strong> Place of the crucifixion, just outside the wall, near a garden with a tomb (John 19:17-20, 41).</li>
+                    <li data-note="Hezekiah&#x27;s Pool"><strong>Pool of the Towers</strong> Also called Hezekiah&#x27;s Pool.</li>
+                    <li data-note="Guarded the palace"><strong>Herod&#x27;s three towers</strong> Hippicus, Phasael and Mariamne guarded the palace.</li>
+                    <li data-note="Pilate&#x27;s likely court"><strong>Herod&#x27;s Palace</strong> Royal palace in the Upper City; possibly where Pilate judged Jesus (Mark 15:16).</li>
+                    <li data-note="Old north wall"><strong>First Wall</strong> The old north wall of the Upper City.</li>
+                    <li data-note="Wealthy quarter"><strong>Upper City</strong> Wealthy quarter of priestly and noble families.</li>
+                    <li data-note="Older royal palace"><strong>Hasmonean Palace</strong> Older royal palace; possibly where Herod Antipas questioned Jesus (Luke 23:7-11).</li>
+                    <li data-note="Central valley"><strong>Tyropoeon Valley</strong> Central valley, with a main street along it.</li>
+                    <li data-note="Last Supper (trad.)"><strong>Upper Room (traditional)</strong> Traditional site of the Last Supper (Mark 14:15).</li>
+                    <li data-note="Site uncertain"><strong>Serpents&#x27; Pool (?)</strong> Named by Josephus; this site is uncertain.</li>
+                    <li data-note="Crowded houses"><strong>Lower City</strong> Crowded houses, most of one or two storeys.</li>
+                    <li data-note="Oldest part"><strong>City of David</strong> The oldest part of the city.</li>
+                    <li data-note="City spring"><strong>Gihon Spring</strong> The city&#x27;s spring, led by Hezekiah&#x27;s Tunnel to the Pool of Siloam.</li>
+                    <li data-note="The blind man washed"><strong>Pool of Siloam</strong> Where the man born blind washed (John 9:7).</li>
+                    <li data-note="Gehenna"><strong>Valley of Hinnom</strong> Gehenna, along the south and west of the city.</li>
+                    <li data-note="Field of Blood"><strong>Akeldama (traditional)</strong> The Field of Blood (Acts 1:18-19).</li>
+                    <li data-note="Crossed to the garden"><strong>Kidron Valley</strong> Jesus crossed it on the way to the garden (John 18:1).</li>
+                    <li data-note="Monumental tombs"><strong>Kidron tombs</strong> Monumental tombs of the 1st centuries BC and AD.</li>
+                    <li data-note="Olive grove"><strong>Gethsemane</strong> Olive grove on the lower slope of the Mount of Olives (Mark 14:32).</li>
+                    <li data-note="East of the city"><strong>Mount of Olives</strong> Rises east of the city to 812 m.</li>
                 </ol>
             </section>
-            </div>
         </main>
 
         <footer>

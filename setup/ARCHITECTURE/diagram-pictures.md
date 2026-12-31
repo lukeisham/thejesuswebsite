@@ -7,7 +7,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | Pointer, keyboard and zoom | `user action` | Visitor |
-| Layer switch, label and copy | `user action` | Visitor |
+| Layer switch, view switch, label and copy | `user action` | Visitor |
 
 ## 2. Exposes
 
@@ -34,7 +34,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 6.
+Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 7.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -42,5 +42,6 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 6.
 | 2 | Each `data-key` in a drawing has one key item with the same `data-key`, and a number drawn there has the same place in the key list | None. | An element has no label, or a number points the reader to the wrong place |
 | 3 | Each diagram picture page has the `diagram-fullscreen-toggle` button in the footer toolbar and links `diagram-picture-fullscreen.css`. `diagram-picture-fullscreen.js` sets the class `diagram-fullscreen` on the body, and that stylesheet hides the sidebar, headings, key and footer text by their class names and keeps the zoom controls over the picture. `Escape` leaves full screen and does not reach the sidebar's own `Escape` listener (checked by `api/tests/guide-diagram-pictures.test.js`) | Public page shell, Public components | A page has no full-screen view, or the sidebar or footer stays over the picture |
 | 4 | Each `element_key` that `database/schema.sql` or a migration links is a `data-record` in that diagram's drawing | Database | A record link never appears, with no error |
-| 5 | `diagram-copy-image.js` writes the computed colours onto the copy, so a drawing names its colours by class in `diagram-data.css` and by no other stylesheet | Public design tokens | A copied picture is black or loses a part |
+| 5 | `diagram-copy-image.js` writes the computed colours onto the copy, so a data drawing names its colours by class in `diagram-data.css` and by no other stylesheet, and the callouts of a visual diagram take theirs from `diagram-visual.css` | Public design tokens | A copied picture is black or loses a part |
 | 6 | The `data-diagram-class` of each diagram picture page is the `diagram_class` that `database/schema.sql` gives its slug | Database | A diagram takes the look and layers of the wrong class |
+| 7 | Each direction and state that a visual diagram page offers has its picture, and one label point in `jerusalem-labels.js` for each key item. `api/scripts/diagrams/build-jerusalem.js` writes both, and its `FRAME` leaves the label columns that `diagram-views.js` draws in | None. | A view is blank, or its labels point to the wrong places |

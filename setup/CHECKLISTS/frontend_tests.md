@@ -536,3 +536,15 @@
 - [ ] JS-6 — label text goes in with `textContent`
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Jerusalem visual diagram
+**Plan:** diagram-classes-and-layers.md
+**Date:** 2027-01-01
+
+### Manual checks
+- [ ] Each of the four directions, enclosed and cutaway, shows its picture, and each label points to its place
+- [ ] Labels hides and shows the leader lines; zoom and full screen work
+- [ ] Copy image, then paste: the paste shows the chosen view with its labels
+
+### Code-review checks
+- [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js` row 7 fails when a view has no picture or label points
