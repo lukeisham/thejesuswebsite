@@ -1,4 +1,5 @@
-// Guide test for setup/STYLE_GUIDE/components.md §8.3 (pictures and figures).
+// Guide test for setup/STYLE_GUIDE/components.md §8.3 (pictures and figures),
+// §8.15 (breadcrumbs) and §8.23 (view switch).
 //
 // This file does not test behaviour. It reads the style guide, stylesheets
 // and markup as text; the "is rejected" tests feed each check a broken copy.
@@ -110,5 +111,34 @@ describe(`${GUIDE} §8.15: breadcrumbs`, () => {
   });
   test("a page without a trail is rejected", () => {
     assert.equal(hasTrail("<main></main>"), false);
+  });
+});
+
+// §8.23: each view of a section marks itself and loads the shared style.
+const switchPages = () =>
+  fs.readdirSync(path.join(REPO, "frontend"), { recursive: true })
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => [`frontend/${name}`, read(`frontend/${name}`)])
+    .filter(([, html]) => html.includes('class="view-switch"'));
+
+const switchHolds = (html) => {
+  const blocks = html.match(/<nav class="view-switch"[\s\S]*?<\/nav>/g) ?? [];
+  return html.includes("components/view-switch.css") &&
+    blocks.length === 1 &&
+    blocks[0].split('aria-current="page"').length === 2;
+};
+
+describe(`${GUIDE} §8.23: view switch`, () => {
+  test("every page with a switch links its stylesheet and marks one view", () => {
+    const pages = switchPages();
+    assert.ok(pages.length > 0, "no page with a view switch found");
+    for (const [page, html] of pages) {
+      assert.ok(switchHolds(html), `${page} breaks the view switch. Rule: ${GUIDE} §8.23.`);
+    }
+  });
+  test("a switch with no current view, or no stylesheet, is rejected", () => {
+    const [, html] = switchPages()[0];
+    assert.ok(!switchHolds(html.replace(/(class="view-switch__item"[^>]*) aria-current="page"/, "$1")));
+    assert.ok(!switchHolds(html.replace("components/view-switch.css", "")));
   });
 });

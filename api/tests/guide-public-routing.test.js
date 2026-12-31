@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/public-routing.md ("Cross-module behaviour", rows 1 and 2).
+// Guide test for setup/ARCHITECTURE/public-routing.md ("Cross-module behaviour", rows 1 to 3).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -88,7 +88,30 @@ describe(`${GUIDE} cross-module behaviour: only the sidebar script holds the Adm
   });
 });
 
+/** Row 3: every data-nav value that is no link of its page's sidebar, as file:value. */
+function navMissesIn(pages) {
+  return pages.flatMap(([file, text]) => {
+    const value = text.match(/<body[^>]*\sdata-nav="([^"]*)"/)?.[1];
+    if (value === undefined) return [];
+    const sidebar = text.match(/<nav class="sidebar"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    return sidebar.includes(`href="${value}"`) ? [] : [`${file}: ${value}`];
+  });
+}
+
+describe(`${GUIDE} cross-module behaviour: data-nav names a menu link`, () => {
+  test("row 3: each data-nav value is a link in that page's sidebar", () => {
+    const pages = publicPages();
+    assert.ok(pages.some(([, text]) => /<body[^>]*\sdata-nav=/.test(text)), "The scan found no data-nav page.");
+    assert.deepEqual(navMissesIn(pages), [], `${GUIDE} row 3: data-nav must equal an href in the sidebar.`);
+  });
+});
+
 describe(`${GUIDE} each scan can fail`, () => {
+  test("row 3: a data-nav value that is no menu link is rejected", () => {
+    const page = ["frontend/x.html", '<body data-nav="/nowhere">\n<nav class="sidebar"><a href="/">Home</a></nav>'];
+    assert.deepEqual(navMissesIn([page]), ["frontend/x.html: /nowhere"]);
+  });
+
   test("row 2: a page with the link, and a script without the item, are rejected", () => {
     const page = ["frontend/x.html", `<li>\n<a ${ADMIN_LINK}>Admin</a>\n</li>`];
     assert.deepEqual(adminLinksIn([page]), ["frontend/x.html:2"]);

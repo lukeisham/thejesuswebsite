@@ -346,6 +346,7 @@ A warm information page with no article structure.
 | Click | Opens the evidence page |
 | Zoom | Three icon buttons (zoom out, Back to start, zoom in) in the footer middle (§5.2). Range `0.05×` to `1.0×`, step `1.25×` about the middle of the view. Drag or wheel to pan; pinch or Ctrl/Cmd wheel to zoom; Back to start centres the root node near the top, which is also the opening view. These bounds differ from the Timeline's (`0.3×`–`3.0×`) |
 | Mobile (<768px) | The same diagram in a `70svh` box (`--diagram-viewport-height`), with Back to start in the footer |
+| Diagrams switch | A View Switch (§8.23) above the heading: Arbor, current, and TBC as text. The menu item and the last crumb read Diagrams |
 
 Node types:
 
@@ -383,7 +384,7 @@ Each image on the site is one of these kinds. There is no per-page image styling
 
 These are not images in this sense: interface icons come from the SVG sprite, the arbor and timeline drawings are SVG, and the arbor and timeline backgrounds are CSS gradients.
 
-### §9.20 Evidence Site Map (`evidence/site-map.html`)
+### §9.20 Evidence Site Map (`evidence/index.html`)
 
 | Part | Rule |
 |---|---|

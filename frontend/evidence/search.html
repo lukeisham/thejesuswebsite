@@ -45,6 +45,7 @@
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
         <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
+        <link rel="stylesheet" href="/assets/css/components/view-switch.css" />
         <link rel="stylesheet" href="/assets/css/pages/evidence.css" />
         <link rel="stylesheet" href="/assets/css/pages/evidence/evidence-list.css" />
 
@@ -80,7 +81,7 @@
                     <a href="/evidence/search.html">Search</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/evidence/arbor.html">Arbor Diagram</a>
+                    <a href="/evidence/arbor.html">Diagrams</a>
                 </li>
                 <li class="nav-item">
                     <a href="/evidence/timeline/">Timeline</a>
@@ -105,6 +106,12 @@
                     <span class="breadcrumb-item"><a href="/evidence/">Evidence</a></span>
                     <span class="breadcrumb-separator">/</span>
                     <span class="breadcrumb-item current">Search</span>
+                </nav>
+
+                <nav class="view-switch" aria-label="Evidence views">
+                    <a class="view-switch__item" href="/evidence/list.html">List</a>
+                    <span class="view-switch__separator" aria-hidden="true">·</span>
+                    <a class="view-switch__item" href="/evidence/search.html" aria-current="page">Search</a>
                 </nav>
 
                 <section class="search-section" aria-label="Search evidence">

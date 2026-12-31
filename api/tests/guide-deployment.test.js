@@ -926,3 +926,28 @@ describe(`${GUIDE} row 41: the old blog address redirects`, () => {
     assert.equal(blogSlugRedirectBreaks("", "").length, 3);
   });
 });
+
+// ── Row 42: the old evidence addresses redirect ───────────────────────────────
+
+describe(`${GUIDE} row 42: old evidence addresses redirect`, () => {
+  const MODEL = "api/models/evidence.model.js";
+  const filterKeys = () => [...read(MODEL).match(/const VALID_FILTERS = \[([\s\S]*?)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+
+  const redirectsHold = (conf, keys) => {
+    const text = withoutHashComments(conf);
+    const listed = text.match(/\$request_uri ~ "\^\/evidence\/\\\?\(\.\*&\)\?\(([\w|]+)\)="/)?.[1].split("|") ?? [];
+    return text.includes("rewrite ^/evidence/site-map(\\.html)?$ https://thejesuswebsite.org/evidence/ permanent;") &&
+      text.includes("return 301 /evidence/list.html$is_args$args;") &&
+      keys.length > 0 &&
+      [...keys, "page"].sort().join() === listed.sort().join();
+  };
+
+  test("deploy/nginx.conf holds both redirects, with every filter key", () => {
+    assert.ok(redirectsHold(read("deploy/nginx.conf"), filterKeys()),
+      `deploy/nginx.conf lacks a redirect or a filter key of ${MODEL}. Rule: ${GUIDE}, row 42.`);
+  });
+
+  test("a missing filter key is rejected", () => {
+    assert.ok(!redirectsHold(read("deploy/nginx.conf").replace("|map_location", ""), filterKeys()));
+  });
+});

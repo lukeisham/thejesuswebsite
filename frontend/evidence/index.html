@@ -3,18 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Evidence — The Jesus Website</title>
+        <title>Evidence Map — The Jesus Website</title>
         <meta
             name="description"
-            content="Browse the complete catalogue of historical evidence for Jesus of Nazareth."
+            content="See the historical evidence for Jesus, era by era along the Timeline."
         />
         <link rel="canonical" href="https://thejesuswebsite.org/evidence/" />
         <meta name="robots" content="index, follow" />
 
-        <meta property="og:title" content="Evidence — The Jesus Website" />
+        <meta property="og:title" content="Evidence Map — The Jesus Website" />
         <meta
             property="og:description"
-            content="Browse the complete catalogue of historical evidence for Jesus of Nazareth."
+            content="See the historical evidence for Jesus, era by era along the Timeline."
         />
         <meta property="og:type" content="website" />
         <meta
@@ -27,10 +27,10 @@
             content="https://thejesuswebsite.org/assets/images/favicon.png"
         />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Evidence — The Jesus Website" />
+        <meta name="twitter:title" content="Evidence Map — The Jesus Website" />
         <meta
             name="twitter:description"
-            content="Browse the complete catalogue of historical evidence for Jesus of Nazareth."
+            content="See the historical evidence for Jesus, era by era along the Timeline."
         />
         <meta
             name="twitter:image"
@@ -41,8 +41,8 @@
             {
                 "@context": "https://schema.org",
                 "@type": "CollectionPage",
-                "name": "Evidence — The Jesus Website",
-                "description": "Browse the complete catalogue of historical evidence for Jesus of Nazareth.",
+                "name": "Evidence Map — The Jesus Website",
+                "description": "See the historical evidence for Jesus, era by era along the Timeline.",
                 "url": "https://thejesuswebsite.org/evidence/",
                 "isPartOf": {
                     "@type": "WebSite",
@@ -77,19 +77,12 @@
         />
         <link rel="stylesheet" href="/assets/css/components/buttons.css" />
         <link rel="stylesheet" href="/assets/css/components/cards.css" />
-        <link rel="stylesheet" href="/assets/css/components/badges.css" />
-        <link rel="stylesheet" href="/assets/css/components/filters.css" />
-        <link rel="stylesheet" href="/assets/css/components/filters/filter-chips.css" />
-        <link
-            rel="stylesheet"
-            href="/assets/css/components/infinite-scroll.css"
-        />
         <link rel="stylesheet" href="/assets/css/components/loading.css" />
+        <link rel="stylesheet" href="/assets/css/components/empty-states.css" />
         <link rel="stylesheet" href="/assets/css/components/toasts.css" />
         <link rel="stylesheet" href="/assets/css/components/verse-tooltip.css" />
         <link rel="stylesheet" href="/assets/css/components/breadcrumbs.css" />
-        <link rel="stylesheet" href="/assets/css/pages/evidence.css" />
-        <link rel="stylesheet" href="/assets/css/pages/evidence/evidence-list.css" />
+        <link rel="stylesheet" href="/assets/css/pages/evidence/evidence-site-map.css" />
 
         <link
             rel="preload"
@@ -101,7 +94,7 @@
     <body>
         <header class="sr-only">
             <a class="skip-link" href="#main-content">Skip to content</a>
-            <h1>Evidence — The Jesus Website</h1>
+            <h1>Evidence Map — The Jesus Website</h1>
         </header>
 
         <div class="sidebar-backdrop" hidden></div>
@@ -125,7 +118,7 @@
                     <a href="/evidence/search.html">Search</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/evidence/arbor.html">Arbor Diagram</a>
+                    <a href="/evidence/arbor.html">Diagrams</a>
                 </li>
                 <li class="nav-item">
                     <a href="/evidence/timeline/">Timeline</a>
@@ -143,118 +136,31 @@
         </nav>
 
         <main id="main-content">
-            <div class="container">
+            <div class="container site-map">
                 <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
                     <span class="breadcrumb-item"><a href="/">Home</a></span>
                     <span class="breadcrumb-separator">/</span>
                     <span class="breadcrumb-item current">Evidence</span>
                 </nav>
 
-                <a class="btn btn--ghost" href="/evidence/site-map.html">See the evidence as a map</a>
+                <!-- assets/js/evidence-site-map.js fills the two elements below. -->
+                <ol class="site-map__stops" id="site-map-stops" aria-label="Timeline eras"></ol>
 
-                <section
-                    class="filter-bar"
-                    id="filter-bar"
-                    aria-label="Filter evidence"
-                >
-                    <button
-                        class="filter-bar__toggle"
-                        id="filter-toggle"
-                        type="button"
-                        data-action="filter-toggle"
-                        aria-expanded="false"
-                        aria-controls="filter-chips"
-                        aria-label="Show or hide all filters"
-                    >
-                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                            <use href="/assets/images/feather-sprite.svg#icon-filter" />
-                        </svg>
-                        <span class="filter-bar__toggle-label">Filters</span>
-                    </button>
-                    <div class="filter-bar__chips" id="filter-chips">
-                        <button class="filter-chip filter-chip--active" type="button" data-filter="all">All</button>
-                        <div class="filter-group">
-                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="filter-group-maps">Maps</button>
-                            <div class="filter-group__items" id="filter-group-maps" hidden>
-                                <button class="filter-chip" type="button" data-filter="map_location" data-value="Galilee">Galilee</button>
-                                <button class="filter-chip" type="button" data-filter="map_location" data-value="Judea">Judea</button>
-                                <button class="filter-chip" type="button" data-filter="map_location" data-value="Jerusalem">Jerusalem</button>
-                            </div>
-                        </div>
-                        <div class="filter-group">
-                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="filter-group-category">Gospel Category</button>
-                            <div class="filter-group__items" id="filter-group-category" hidden>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="theme">Theme</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="events">Events</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="parables">Parables</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="sermons">Sermons</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="aphorisms">Aphorisms</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="discourses">Discourses</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="people">People</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="objects">Objects</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="places">Places</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="miracles">Miracles</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="ot-predictions">OT Predictions</button>
-                                <button class="filter-chip" type="button" data-filter="gospel_category" data-value="spiritual-entities">Spiritual Entities</button>
-                            </div>
-                        </div>
-                        <div class="filter-group">
-                            <button class="filter-chip filter-group__lead" type="button" aria-expanded="false" aria-controls="filter-group-era">Era</button>
-                            <div class="filter-group__items" id="filter-group-era" hidden>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="PreIncarnation">Pre-Incarnation</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="OldTestament">Old Testament</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="EarlyLife">Early Life</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="Life">Life</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="GalileeMinistry">Galilean Ministry</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="JudeanMinistry">Judean Ministry</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="PassionWeek">Passion Week</button>
-                                <button class="filter-chip" type="button" data-filter="timeline_era" data-value="Post-Passion">Post-Passion</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <ul
-                    class="evidence-list"
-                    id="evidence-list"
-                    aria-label="Evidence items"
-                >
-                    <!-- Rows are rendered here by evidence-list.js -->
-                </ul>
-
-                <div class="loading" id="loading-state" hidden>
-                    <svg
-                        viewBox="0 0 24 24"
-                        class="loading__spinner"
-                        width="24"
-                        height="24"
-                        aria-hidden="true"
-                    >
-                        <use
-                            href="/assets/images/feather-sprite.svg#icon-loader"
-                        />
+                <div class="content-spinner" id="loading-state">
+                    <svg viewBox="0 0 24 24" class="icon" width="24" height="24" aria-hidden="true">
+                        <use href="/assets/images/feather-sprite.svg#icon-loader" />
                     </svg>
-                    <span class="loading__text">Loading evidence…</span>
+                    <span>Loading evidence…</span>
                 </div>
 
                 <div class="empty-state" id="empty-state" hidden>
-                    <p class="empty-state__message">
-                        No evidence items match the current filters.
-                    </p>
-                    <button class="btn btn--ghost" id="clear-filters">
-                        Clear filters
-                    </button>
+                    <p class="empty-state__message">No evidence is published yet.</p>
                 </div>
 
                 <div class="error-state" id="error-state" hidden>
                     <p class="error-state__message">Failed to load evidence.</p>
-                    <button class="btn btn--secondary" id="retry-load">
-                        Try again
-                    </button>
+                    <button class="btn btn--secondary" id="retry-load" type="button">Try again</button>
                 </div>
-
-                <a class="next-page" id="next-page" href="?page=2" hidden>Next 25</a>
-
             </div>
         </main>
 
@@ -314,10 +220,7 @@
             </div>
         </footer>
 
-        <script type="application/json" id="evidence-list-data">
-[]
-</script>
-<script type="module" src="/assets/js/evidence-list.js" defer></script>
+        <script type="module" src="/assets/js/evidence-site-map.js" defer></script>
         <script type="module" src="/assets/js/main.js" defer></script>
         <script type="module" src="/assets/js/utils/site-meta.js" defer></script>
     </body>

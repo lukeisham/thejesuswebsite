@@ -65,7 +65,7 @@ const SECTION_PAGES = [
   { loc: "/", priority: "1.0", changefreq: "weekly" },
   { loc: "/evidence/", priority: "0.9", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/search.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
-  { loc: "/evidence/site-map.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
+  { loc: "/evidence/list.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/arbor.html", priority: "0.7", changefreq: "monthly" },
   // Pathways stays out until the admin switches it on in the MMDD Editor.
   { loc: "/evidence/mmdd.html", priority: "0.7", changefreq: "monthly", listedWhen: () => mmddModel.isPublic(db) },

@@ -1,0 +1,50 @@
+/* ==========================================================================
+   View Switch
+   Text links between the views of one section, on the evidence list, search
+   and diagram pages. The current view is the link with aria-current="page".
+   ========================================================================== */
+
+.view-switch {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.view-switch__item {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--text-secondary);
+    text-decoration: none;
+
+    &[aria-current="page"] {
+        color: var(--accent);
+        /* The underline, so that colour is not the only mark. */
+        text-decoration: underline;
+    }
+}
+
+a.view-switch__item:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+}
+
+/* A view that is not built yet: text, not a link. */
+.view-switch__item--unbuilt,
+.view-switch__separator {
+    color: var(--text-muted);
+}
+
+/* The same gutter as the breadcrumbs above it (components/breadcrumbs.css). */
+@media screen and (max-width: 767px) {
+    .view-switch {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}
+
+@media print {
+    .view-switch {
+        display: none;
+    }
+}

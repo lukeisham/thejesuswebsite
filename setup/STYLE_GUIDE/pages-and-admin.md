@@ -10,7 +10,7 @@ _Part of the [Style Guide](INDEX.md) — §10–13: UX patterns, accessibility &
 
 ### §10.1 Search
 
-`/evidence/search.html`, linked in the sidebar.
+`/evidence/search.html`, linked in the sidebar. A View Switch (§8.23) at the top offers List (`/evidence/list.html`) and Search.
 
 | Part | Rule |
 |---|---|
@@ -24,7 +24,7 @@ _Part of the [Style Guide](INDEX.md) — §10–13: UX patterns, accessibility &
 
 ### §10.2 Filtering
 
-The Evidence list writes its active filter to the URL query, so a filtered view can be shared (§8.9).
+The Evidence list (`/evidence/list.html`, with the same View Switch as Search) writes its active filter to the URL query, so a filtered view can be shared (§8.9).
 
 ### §10.3 Loading states
 

@@ -28,7 +28,7 @@ const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "frontend");
 const PAGES = [
   // ── Evidence list ───────────────────────────────────────────────────────────
   {
-    file: "evidence/index.html",
+    file: "evidence/list.html",
     scriptId: "evidence-list-data",
     // frontend/assets/js/evidence-list.js paints these rows first. A field that it
     // shows but this SELECT omits is blank until its live fetch ends. The order

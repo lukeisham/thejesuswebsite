@@ -469,3 +469,50 @@
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path
 - [ ] TEST-10 — `api/tests/guide-evidence-and-challenge-pages.test.js`: fails with the rule, file, line and guide path
+
+## Validation: Evidence navigation
+**Plan:** evidence-navigation.md
+**Date:** 2026-12-31
+
+### Manual checks
+- [ ] Evidence in the menu opens the map at `/evidence/`
+- [ ] Search in the menu opens Search, with "List · Search" at the top and Search selected
+- [ ] List opens the old evidence list; filters, paging and Back work; the menu marks Search
+- [ ] The menu reads Diagrams on every page, and the page shows "Arbor · TBC"; TBC is not a link
+- [ ] `/evidence/site-map.html` and `/evidence/?gospel_category=miracles` redirect to the right page
+- [ ] At 375px the switch fits on one line and nothing scrolls sideways
+
+### Code-review checks
+- [ ] CSS-2 — `view-switch.css` uses tokens only
+- [ ] SR-4 — the three pages share one switch style
+- [ ] CORE-4 — the decisions log has the new row, and D-376 is superseded
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-public-routing.test.js`: fails with the rule, file, line and guide path
+- [ ] TEST-10 — `api/tests/guide-deployment.test.js`: fails with the rule, file, line and guide path
+- [ ] TEST-10 — `api/tests/guide-style-components.test.js`: fails with the rule, file, line and guide path
+
+
+## Validation: Evidence record number and PURL
+**Plan:** evidence-purl.md
+**Date:** 2026-12-31
+
+### Manual checks
+- [ ] An evidence page shows "Record number: <number>, PURL: <address>" directly under the Created and Modified line, in the same style
+- [ ] The PURL link opens the same record
+- [ ] `/id/evidence/862` answers 302, and an unknown number shows the 404 page
+- [ ] At 375px the address wraps and nothing scrolls sideways
+- [ ] A printed page shows the line
+- [ ] The structured data of an evidence page holds `identifier`; an essay page does not
+
+### Code-review checks
+- [ ] SR-4 — only `api/lib/evidence-purl.js` builds the address
+- [ ] API-5 — a draft answers 404 at its PURL
+- [ ] API-7 — the PURL route is registered before the catch-all route
+- [ ] JS-6 — the link goes in through `html` and `safeHref()`
+- [ ] CSS-2 — `.evidence-record` uses tokens only
+- [ ] CORE-4 — the decisions log has the PURL row
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-evidence-records.test.js`: fails with the rule, file, line and guide path
+- [ ] TEST-10 — `api/tests/guide-publishing.test.js`: fails with the rule, file, line and guide path
+- [ ] TEST-10 — `api/tests/guide-evidence-and-challenge-pages.test.js`: fails with the rule, file, line and guide path
+- [ ] TEST-10 — `api/tests/guide-style-foundations.test.js`: fails with the rule, file, line and guide path

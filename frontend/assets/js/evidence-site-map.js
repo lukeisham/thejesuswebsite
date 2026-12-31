@@ -2,7 +2,7 @@
  * Evidence site map page: the eras of the Timeline, each with its evidence
  * branched by kind. api/lib/site-map-eras.js does the grouping, and
  * assets/css/pages/evidence/evidence-site-map.css draws the lines of the tree.
- * `evidence/site-map.html` holds the element ids that this module fills.
+ * `evidence/index.html` holds the element ids that this module fills.
  *
  * @module evidence-site-map
  */

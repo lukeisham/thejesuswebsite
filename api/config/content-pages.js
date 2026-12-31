@@ -67,7 +67,7 @@ const WITNESS_LISTS = {
 const CONTENT_PAGES = {
   evidence: {
     type: "evidence",
-    reservedSlugs: [...RESERVED_SLUGS, "arbor", "search", "site-map", "sites"],
+    reservedSlugs: [...RESERVED_SLUGS, "arbor", "list", "search", "site-map", "sites"],
     templatePath: path.join(FRONTEND_DIR, "evidence", "[slug].html"),
     outputDir: path.join(FRONTEND_DIR, "evidence"),
     urlPattern: "/evidence/",

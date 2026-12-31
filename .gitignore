@@ -94,8 +94,8 @@ frontend/evidence/*.html
 !frontend/evidence/arbor.html
 !frontend/evidence/index.html
 !frontend/evidence/mmdd.html
+!frontend/evidence/list.html
 !frontend/evidence/search.html
-!frontend/evidence/site-map.html
 frontend/collections/*.html
 # Made from the slide shows by api/services/collection-deck-writer.js.
 frontend/collections/*.pptx

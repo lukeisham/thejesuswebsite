@@ -382,6 +382,8 @@ describe("sitemap lastmod dates", () => {
     db.prepare("UPDATE evidence SET updated_at = '2099-05-06 10:00:00' WHERE slug = 'draft-even-later'").run();
 
     assert.equal(entry("/evidence/").lastmod, "2099-03-04");
+    assert.equal(entry("/evidence/list.html").lastmod, "2099-03-04");
+    assert.equal(entry("/evidence/site-map.html"), undefined);
     assert.notEqual(entry("/about.html").lastmod, "2099-03-04");
   });
 

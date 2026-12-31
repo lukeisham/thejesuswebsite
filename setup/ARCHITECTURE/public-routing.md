@@ -24,9 +24,10 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-public-routing.test.js` covers rows 1 and 2 by text scan.
+Guide test: `api/tests/guide-public-routing.test.js` covers rows 1 to 3 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
 | 1 | The sidebar marks the current page with `nav-item--active`, and the mobile menu opens with `sidebar--open`. From 768px the stylesheet shows the menu open unless it has `sidebar--closed`, so the first paint has the final layout. The stylesheets under `frontend/assets/css/` define these class names | Public components (navigation styles) | The current page is not highlighted, or the menu never opens on a phone |
 | 2 | `initSidebar` adds the Admin menu item (`nav-item--admin`), and no public HTML file holds it. Why: AI tools that read raw HTML list it as a section of the site | Public page shell (the HTML files) | AI tools list Admin as a section of the site, or visitors lose the Admin link |
+| 3 | A page whose menu item is not its parent path names it in the data-nav attribute of `<body>` (`dataset.nav`), and the value is the `href` of a link in that page's sidebar. `frontend/evidence/list.html` names Search | Public page shell (the HTML files), Evidence records | The menu marks Evidence, or nothing, instead of the item the page belongs to |

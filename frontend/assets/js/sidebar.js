@@ -19,7 +19,10 @@ export function initSidebar() {
   // Before the matching below, so the Admin link can be marked too.
   addAdminItem();
 
-  const currentPath = window.location.pathname;
+  // A page whose menu item is not its parent path names it in data-nav on
+  // <body> (evidence/list.html sits under Search). The value must equal a menu
+  // href, or nothing matches it exactly.
+  const currentPath = document.body?.dataset.nav ?? window.location.pathname;
 
   const navItems = document.querySelectorAll(NAV_ITEM_SELECTOR);
 

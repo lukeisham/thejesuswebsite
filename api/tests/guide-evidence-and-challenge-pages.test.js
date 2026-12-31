@@ -74,7 +74,7 @@ function rowFourHolds(embedText, scriptText, pageTexts) {
     scriptText.includes('readEmbeddedData("evidence-list-data")') &&
     ROW_FIELDS.every((field) => new RegExp(`\\b${field}\\b`).test(entry)) &&
     pageTexts.length > 0 &&
-    /file: "evidence\/index\.html",\s*scriptId: "evidence-list-data"/.test(embedText)
+    /file: "evidence\/list\.html",\s*scriptId: "evidence-list-data"/.test(embedText)
   );
 }
 

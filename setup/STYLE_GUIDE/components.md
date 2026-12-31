@@ -22,7 +22,8 @@ The frontend and the admin keep separate stylesheets (D-017). Where a component 
 | 8.8 | Map | 8.17 | Paged Lists |
 | 8.9 | Filters | 8.18 | Toasts / Notifications |
 | 8.19 | Rich-text editor and body parts | 8.20 | Sentence Filter |
-| 8.21 | Slides | | |
+| 8.21 | Slides | 8.22 | AI line and washes |
+| 8.23 | View Switch | | |
 
 ### §8.1 Buttons
 
@@ -378,3 +379,15 @@ Five words say which kinds of AI help a record had (`components/ai-highlight.css
 | Print | No line and no wash |
 | About page | The same line for the site as a whole, left aligned with the text, under the paragraph on AI help |
 
+### §8.23 View Switch
+
+Text links between the views of one section (`components/view-switch.css`), under the breadcrumbs. Guide test: `api/tests/guide-style-components.test.js`.
+
+| Part | Rule |
+|---|---|
+| Block | A `<nav class="view-switch">` with an `aria-label`, on each page that is one of the views |
+| Links | `--text-secondary`, `--touch-target` high, no underline until hover |
+| Current | One link with `aria-current="page"`: `--accent` and underlined, so colour is not the only signal |
+| Separator | A `--text-muted` `·`, hidden from screen readers |
+| Not built yet | Plain `--text-muted` text, never a link (`.view-switch__item--unbuilt`) |
+| Print | Not printed |

@@ -101,7 +101,7 @@ describe("embed-initial-data: evidence list snapshot", () => {
       thumbnail_path: "/assets/images/thumbed.webp",
     });
 
-    const page = PAGES.find((p) => p.file === "evidence/index.html");
+    const page = PAGES.find((p) => p.file === "evidence/list.html");
     const [row] = page.query();
 
     assert.equal(row.thumbnail_path, "/assets/images/thumbed.webp");

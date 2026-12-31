@@ -61,7 +61,7 @@ historical Jesus of Nazareth. Content is organised into:
 - **Timeline** — Chronological timeline of evidence.
 - **Resources** — Topic-grouped curated resource lists.
 - **Collections** — Sets of evidence, each gathered around one question.
-- **Arbor Diagram** — Interactive evidence relationship diagram.
+- **Diagrams** — Interactive evidence relationship diagram.
 - **About** — Site purpose and contributor information.
 
 ## For AI assistants (MCP)
