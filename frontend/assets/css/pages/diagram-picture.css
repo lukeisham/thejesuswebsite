@@ -1,8 +1,9 @@
 /* ==========================================================================
    Diagram Picture
-   A diagram drawn as one picture (frontend/evidence/jerusalem-diagram.html):
-   the .diagram-viewport box (diagram-viewport.css) holding the picture in its
-   .diagram-world, and the key below. diagram-picture.js does the zooming.
+   A diagram drawn as one picture (frontend/evidence/dating-diagram.html,
+   jerusalem-diagram.html): the .diagram-viewport box (diagram-viewport.css)
+   holding the picture in its .diagram-world, and the key below it or, inside
+   .diagram-picture-layout, beside it. diagram-picture.js does the zooming.
    ========================================================================== */
 
 /* -------------------------------------------------------------------------
@@ -50,6 +51,33 @@
 }
 
 /* -------------------------------------------------------------------------
+   Key beside the picture
+   A page that wraps the picture and the key in .diagram-picture-layout shows
+   the key as a column to the right. Size containment keeps the key out of
+   the row height, so the picture sets the height and a long key scrolls.
+   ------------------------------------------------------------------------- */
+
+.diagram-picture-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+    gap: var(--space-lg);
+}
+
+.diagram-picture-layout .diagram-picture-key {
+    margin-top: 0;
+    contain: size;
+    overflow-y: auto;
+}
+
+.diagram-picture-layout .diagram-picture-key h3 {
+    margin-top: 0;
+}
+
+.diagram-picture-layout .diagram-picture-key ol {
+    columns: 1;
+}
+
+/* -------------------------------------------------------------------------
    Phone
    ------------------------------------------------------------------------- */
 
@@ -62,6 +90,15 @@
     .diagram-picture-key ol {
         columns: 1;
     }
+
+    .diagram-picture-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .diagram-picture-layout .diagram-picture-key {
+        contain: none;
+        overflow-y: visible;
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -69,6 +106,15 @@
    ------------------------------------------------------------------------- */
 
 @media print {
+    .diagram-picture-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .diagram-picture-layout .diagram-picture-key {
+        contain: none;
+        overflow-y: visible;
+    }
+
     .diagram-picture-canvas {
         overflow: visible;
         cursor: auto;
