@@ -144,6 +144,18 @@ export async function getCollectionBySlug(slug) {
   return request(`/collections/${encodeURIComponent(slug)}`);
 }
 
+// ─── Diagrams ────────────────────────────────────────────────────────────────
+
+/**
+ * A diagram's class and record links, for diagram-picture/diagram-records.js.
+ *
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getDiagram(slug) {
+  return request(`/diagrams/${encodeURIComponent(slug)}`);
+}
+
 // ─── Essays / Contextual ─────────────────────────────────────────────────────
 
 /**

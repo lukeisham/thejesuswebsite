@@ -2756,3 +2756,28 @@ BEGIN
     INSERT OR REPLACE INTO slug_redirects (record_table, old_slug, record_id)
     VALUES ('challenges', OLD.slug, OLD.id);
 END;
+
+-- =====================
+-- DIAGRAMS
+-- =====================
+
+-- api/models/diagram.model.js reads these tables. A new link is a migration.
+CREATE TABLE IF NOT EXISTS diagrams (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug          TEXT UNIQUE NOT NULL,
+    title         TEXT NOT NULL,
+    diagram_class TEXT NOT NULL CHECK (diagram_class IN ('data', 'visual'))
+);
+
+-- element_key is the data-record value of an element in the page's drawing.
+CREATE TABLE IF NOT EXISTS diagram_records (
+    diagram_id  INTEGER NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+    element_key TEXT NOT NULL,
+    evidence_id INTEGER NOT NULL REFERENCES evidence(id) ON DELETE CASCADE,
+    PRIMARY KEY (diagram_id, element_key)
+);
+CREATE INDEX IF NOT EXISTS idx_diagram_records_evidence ON diagram_records (evidence_id);
+
+INSERT OR IGNORE INTO diagrams (slug, title, diagram_class) VALUES
+    ('dating-diagram', 'Dating the Life of Jesus', 'data'),
+    ('jerusalem-diagram', 'Jerusalem in the Time of Jesus', 'visual');

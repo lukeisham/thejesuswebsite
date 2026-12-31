@@ -27,7 +27,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `evidencePurl`, `PURL_PATH` | `export` | Publishing |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD, Footnote notes |
+| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD, Footnote notes, Diagram pictures |
 
 ## 3. Uses
 

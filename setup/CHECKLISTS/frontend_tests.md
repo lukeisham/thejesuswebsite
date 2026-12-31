@@ -516,3 +516,23 @@
 - [ ] TEST-10 — `api/tests/guide-publishing.test.js`: fails with the rule, file, line and guide path
 - [ ] TEST-10 — `api/tests/guide-evidence-and-challenge-pages.test.js`: fails with the rule, file, line and guide path
 - [ ] TEST-10 — `api/tests/guide-style-foundations.test.js`: fails with the rule, file, line and guide path
+
+## Validation: Diagram classes and layers
+**Plan:** diagram-classes-and-layers.md
+**Date:** 2027-01-01
+
+### Manual checks
+- [ ] Dating diagram: Records and Explain switch off and on; Base stays
+- [ ] A label shows on hover, keyboard focus and phone tap; Escape closes it
+- [ ] A record element opens its published record
+- [ ] Copy image pastes the layers shown, with the right colours, in Chrome and Safari
+- [ ] Every fact in the old picture is in the new drawing
+- [ ] Jerusalem: four directions, Enclosed and Cutaway, Labels on and off; no label covers another
+- [ ] Full screen, print and phone width work on both pages
+
+### Code-review checks
+- [ ] CSS-2 — no literal colour in the inline SVG or the diagram stylesheets
+- [ ] API-5 — `GET /diagrams/:slug` leaves out unpublished records
+- [ ] JS-6 — label text goes in with `textContent`
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason

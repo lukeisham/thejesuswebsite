@@ -72,6 +72,7 @@ app.use("/map-labels", publicReadLimit, require("./routes/map-labels"));
 app.use("/blog-posts", publicReadLimit, require("./routes/blog-posts"));
 app.use("/news-articles", publicReadLimit, require("./routes/news-articles"));
 app.use("/collections", publicReadLimit, require("./routes/collections"));
+app.use("/diagrams", publicReadLimit, require("./routes/diagrams"));
 app.use("/resources", publicReadLimit, require("./routes/resources"));
 app.use("/manuscripts", publicReadLimit, require("./routes/manuscripts"));
 app.use("/timeline", publicReadLimit, require("./routes/timeline"));

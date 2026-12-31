@@ -1,10 +1,12 @@
 /**
- * Pan and zoom for a diagram drawn as one picture, such as the Jerusalem
- * diagram on frontend/evidence/jerusalem-diagram.html.
+ * The diagram picture pages. It gives each one pan, zoom and full screen, and
+ * gives a data diagram (an inline SVG with `data-diagram-slug`, on
+ * frontend/evidence/dating-diagram.html) its layers, labels, record links and
+ * copy buttons.
  *
  * The picture moves only through `mountPanZoom` (diagram-gestures.md row 1);
  * the page supplies the `.diagram-viewport` box, the `.diagram-world` holding
- * the <img>, and the footer zoom toolbar `#diagram-controls`. The picture is
+ * the <img> or <svg>, and the footer zoom toolbar `#diagram-controls`. The picture is
  * in normal flow at full width, so at scale 1 it fills the box and sets its
  * height; that is the home view Back to start returns to. In full screen
  * (diagram-picture-fullscreen.js) the picture is narrower or shorter than the
@@ -14,10 +16,29 @@
  */
 import { mountPanZoom } from "../diagram-gestures/pan-zoom.js";
 import { setupDiagramFullscreen } from "./diagram-picture-fullscreen.js";
+import { setupLayerSwitch } from "./diagram-layers.js";
+import { setupDiagramLabels } from "./diagram-tooltip.js";
+import { linkDiagramRecords } from "./diagram-records.js";
+import { setupDiagramCopy } from "./diagram-copy-image.js";
 
 const ZOOM_MIN = 1.0;
 const ZOOM_MAX = 6.0;
 const ZOOM_FACTOR = 1.25;
+
+function mountDataDiagram(svg) {
+  const tools = document.getElementById("diagram-tools");
+  const key = document.querySelector(".diagram-picture-key");
+  if (!tools || !key) {
+    console.warn("diagram-picture: a data diagram needs #diagram-tools and .diagram-picture-key");
+    return;
+  }
+  const status = tools.querySelector('[role="status"]');
+  setupLayerSwitch(tools, svg);
+  setupDiagramLabels(svg, key);
+  setupDiagramCopy(tools, svg, status);
+  tools.hidden = false;
+  linkDiagramRecords(svg, status);
+}
 
 function mountDiagramPicture() {
   const viewport = document.getElementById("diagram-picture-viewport");
@@ -43,8 +64,12 @@ function mountDiagramPicture() {
   document.getElementById("zoom-reset")?.addEventListener("click", () => controller.goHome());
   if (controls) controls.hidden = false;
 
+  // Before the full-screen set-up: see diagram-tooltip.js.
+  const svg = world.querySelector("svg[data-diagram-slug]");
+  if (svg) mountDataDiagram(svg);
+
   const fullscreenButton = document.getElementById("diagram-fullscreen-toggle");
-  const image = world.querySelector("img");
+  const image = world.querySelector("img, svg");
   if (fullscreenButton && image) {
     setupDiagramFullscreen({
       button: fullscreenButton,

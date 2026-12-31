@@ -23,7 +23,7 @@ Each principle has a rule you can check.
 
 ## How this guide is organized
 
-The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-level section numbers (**§1–§15**) are stable across files. A citation like "§9" always means the same section, and "§9.14" is the fourteenth subsection of §9. Numbers do not run in file order: `foundations.md` holds §1–5 and §7, `animation.md` holds §6, the shortcodes file holds §14, and `mmdd.md` holds §15. Use the table below to find the right file. Open only the file whose sections your task touches.
+The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-level section numbers (**§1–§16**) are stable across files. A citation like "§9" always means the same section, and "§9.14" is the fourteenth subsection of §9. Numbers do not run in file order: `foundations.md` holds §1–5 and §7, `animation.md` holds §6, the shortcodes file holds §14, `mmdd.md` holds §15, and `diagrams.md` holds §16. Use the table below to find the right file. Open only the file whose sections your task touches.
 
 | File | Sections | Covers | Read when... |
 |---|---|---|---|
@@ -34,6 +34,7 @@ The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-le
 | [pages-and-admin.md](pages-and-admin.md) | §10–13 | Search and loading/error patterns, accessibility and technical notes, print styles, admin shell and page layouts | Working on UX flows, a11y, print CSS, or any admin page |
 | [content_shortcodes.md](content_shortcodes.md) | §14 | Document nodes for body text: `figure`, `mla`, `footnote`, `identifier`, `pullQuote` — node contract, junction tables, rendering per content type | Authoring body content, or changing the editor, validator or renderer |
 | [mmdd.md](mmdd.md) | §15 | Making the Pathways images and animations: look, people, subjects, detail levels, views, palette, stitching, slot numbers, scale and compass, viewpoint, Jesus template, miracles, suffering, sun and shadows, variations, figure test, content by level, architecture by region, Jerusalem, Rome, close-ups, focus points, variety in towns, reference drawings | Making or checking a diagram or its animation |
+| [diagrams.md](diagrams.md) | §16 | Diagram classes (data and visual), layers, labels, the copied image | Drawing or changing a diagram page |
 
 ## Section map
 
@@ -54,6 +55,7 @@ The guide is split across files in this directory (`setup/STYLE_GUIDE/`). Top-le
 | 13 | Admin Page Layouts | pages-and-admin.md |
 | 14 | Document Nodes | content_shortcodes.md |
 | 15 | Depth Diagrams | mmdd.md |
+| 16 | Diagrams | diagrams.md |
 
 ## Numbering and heading rules
 

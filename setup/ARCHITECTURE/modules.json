@@ -64,7 +64,10 @@
         "frontend/assets/js/diagram-picture/",
         "frontend/assets/css/pages/diagram-picture.css",
         "frontend/assets/css/pages/diagram-picture-fullscreen.css",
-        "frontend/assets/images/diagrams/"
+        "frontend/assets/css/pages/diagram-data.css",
+        "frontend/assets/images/diagrams/",
+        "api/models/diagram.model.js",
+        "api/routes/diagrams.js"
       ]
     },
     {

@@ -419,6 +419,28 @@
        --z-timeline-tooltip's value, which .map-tooltip matches. */
     --z-map-fullscreen: 40;
     --z-map-fullscreen-controls: 50;
+
+    /* -------------------------------------------------------------------------
+        Data Diagrams (setup/STYLE_GUIDE/diagrams.md §16.2). diagram-data.css
+        reads them, and diagram-picture/diagram-copy-image.js bakes them into the
+        copied picture.
+        ------------------------------------------------------------------------- */
+
+    --diagram-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --diagram-paper: #ffffff;
+    --diagram-ink: #111111;
+    --diagram-muted: #595959;
+    --diagram-rule: #c4c4c4;
+    --diagram-accent: #c4262b;
+    --diagram-accent-soft: #f2c4c0;
+    --diagram-rome: #6a4c8a;
+    --diagram-rome-mid: #ae98c8;
+    --diagram-rome-soft: #d3c6e3;
+    --diagram-herod: #c9a227;
+    --diagram-herod-soft: #ecdfab;
+    --diagram-prefect: #4d6275;
+    --diagram-prefect-soft: #c3ced7;
+    --diagram-priest: #5f7080;
     /* A full-screen pin's size, as a share of the normal 16px pin. */
     --map-pin-fullscreen-scale: 0.625;
 

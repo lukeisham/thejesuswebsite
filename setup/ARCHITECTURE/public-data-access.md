@@ -33,6 +33,7 @@ Public pages reach the server in one way, so that a failed request never stops a
 | `probeEsvOrigin` | `export` | ESV verses |
 | `getSiteSettings`, `recordPageView`, `recordWebVitals` | `export` | Site chrome scripts |
 | `getAboutDates` | `export` | About and resources pages |
+| `getDiagram` | `export` | Diagram pictures |
 | `readEmbeddedData` | `export` | Arbor, Evidence and challenge pages, Maps, Timeline |
 | `revalidateInBackground` | `export` | Arbor, Maps, Timeline |
 | `get`, `set` | `export` | Site chrome scripts |
@@ -47,6 +48,7 @@ Public pages reach the server in one way, so that a failed request never stops a
 | `GET /popular-challenges`, `GET /popular-challenges/:slug`, `GET /academic-challenges`, `GET /academic-challenges/:slug`, `GET /responses`, `GET /responses/:slug`, `GET /historiography`, `GET /historiography/:slug` | `route` | Debate and historiography records |
 | `GET /blog-posts`, `GET /blog-posts/:slug`, `GET /news-articles`, `GET /news-articles/:slug` | `route` | News and blog records |
 | `GET /collections`, `GET /collections/:slug` | `route` | Collections |
+| `GET /diagrams/:slug` | `route` | Diagram pictures |
 | `GET /sites`, `GET /sites/:slug` | `route` | Archaeological sites |
 | `GET /mmdd`, `GET /mmdd/record/:slug`, `GET /mmdd/:subfield` | `route` | MMDD |
 | `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug`, `GET /witnesses/:slug/texts/:kind` | `route` | Document records |

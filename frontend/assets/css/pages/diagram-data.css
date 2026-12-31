@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Data Diagram
+   The inline drawing of frontend/evidence/dating-diagram.html and its layer
+   bar (setup/STYLE_GUIDE/diagrams.md §16.2). The drawing names colours by
+   class, so that every colour is a token. diagram-copy-image.js bakes these
+   computed colours into the copied picture.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Drawing Colours
+   ------------------------------------------------------------------------- */
+
+.diagram-data {
+    font-family: var(--diagram-font);
+
+    & .f-paper { fill: var(--diagram-paper); }
+    & .f-ink { fill: var(--diagram-ink); }
+    & .f-muted { fill: var(--diagram-muted); }
+    & .f-rule { fill: var(--diagram-rule); }
+    & .f-accent { fill: var(--diagram-accent); }
+    & .f-accent-soft { fill: var(--diagram-accent-soft); }
+    & .f-rome { fill: var(--diagram-rome); }
+    & .f-rome-mid { fill: var(--diagram-rome-mid); }
+    & .f-rome-soft { fill: var(--diagram-rome-soft); }
+    & .f-herod { fill: var(--diagram-herod); }
+    & .f-herod-soft { fill: var(--diagram-herod-soft); }
+    & .f-prefect { fill: var(--diagram-prefect); }
+    & .f-prefect-soft { fill: var(--diagram-prefect-soft); }
+    & .f-priest { fill: var(--diagram-priest); }
+    & .s-paper { stroke: var(--diagram-paper); }
+    & .s-ink { stroke: var(--diagram-ink); }
+    & .s-muted { stroke: var(--diagram-muted); }
+    & .s-rule { stroke: var(--diagram-rule); }
+    & .s-accent { stroke: var(--diagram-accent); }
+    & .s-rome { stroke: var(--diagram-rome); }
+    & .s-rome-mid { stroke: var(--diagram-rome-mid); }
+}
+
+/* -------------------------------------------------------------------------
+   Labelled Elements and Record Links
+   ------------------------------------------------------------------------- */
+
+.diagram-data .d-key {
+    cursor: help;
+
+    &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--diagram-accent);
+    }
+}
+
+/* Hidden until diagram-records.js wraps the marker in a link. */
+.diagram-data .d-record {
+    display: none;
+}
+
+.diagram-data a .d-record {
+    display: inline;
+}
+
+.diagram-data .d-record__area {
+    fill: transparent;
+}
+
+.diagram-data a:hover .d-record__area,
+.diagram-data a:focus-visible .d-record__area {
+    stroke: var(--diagram-accent);
+    stroke-width: 3;
+}
+
+/* -------------------------------------------------------------------------
+   Layer Bar and Label
+   ------------------------------------------------------------------------- */
+
+.diagram-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.diagram-tools [aria-pressed="true"] {
+    background: var(--diagram-ink);
+    color: var(--diagram-paper);
+}
+
+.diagram-tools__label,
+.diagram-tools__status {
+    font-size: var(--text-small);
+    color: var(--text-secondary);
+}
+
+.diagram-label {
+    position: fixed;
+    z-index: var(--z-map-fullscreen-controls);
+    max-width: min(20rem, calc(100vw - 2 * var(--space-sm)));
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-md);
+    background: var(--diagram-ink);
+    color: var(--diagram-paper);
+    font-size: var(--text-small);
+    pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+   Phone and Print
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .diagram-tools {
+        padding-inline: var(--page-gutter-mobile);
+    }
+}
+
+@media print {
+    .diagram-tools,
+    .diagram-label {
+        display: none;
+    }
+
+    .diagram-data .d-record {
+        display: none;
+    }
+}

@@ -17,7 +17,7 @@ const BODY_CLASS = "diagram-fullscreen";
  *
  * @param {Object} options
  * @param {HTMLElement} options.button - the toggle in the footer toolbar
- * @param {HTMLImageElement} options.image - the diagram picture, for its shape
+ * @param {HTMLImageElement|SVGSVGElement} options.image - the diagram picture, for its shape
  * @param {(active:boolean) => void} options.onChange - runs once the class is
  *   set or removed, so the caller measures the new layout
  * @returns {void}
@@ -26,9 +26,12 @@ export function setupDiagramFullscreen({ button, image, onChange }) {
   let active = false;
 
   const setAspect = () => {
-    const { naturalWidth, naturalHeight } = image;
-    if (naturalWidth && naturalHeight) {
-      document.body.style.setProperty("--diagram-aspect", String(naturalWidth / naturalHeight));
+    // An inline drawing has a viewBox and no natural size.
+    const box = image.viewBox?.baseVal;
+    const width = box ? box.width : image.naturalWidth;
+    const height = box ? box.height : image.naturalHeight;
+    if (width && height) {
+      document.body.style.setProperty("--diagram-aspect", String(width / height));
     }
   };
 

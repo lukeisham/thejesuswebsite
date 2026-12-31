@@ -36,6 +36,7 @@ Assembles the server from the feature modules, so that every request meets the s
 | `api/routes/analytics.js` | `export` | Analytics |
 | `api/routes/performance.js` | `export` | Performance and caching |
 | `api/routes/collections.js` | `export` | Collections |
+| `api/routes/diagrams.js` | `export` | Diagram pictures |
 | `api/routes/sources.js` | `export` | Sources |
 | `api/routes/footnote-notes.js` | `export` | Footnote notes |
 | `api/routes/site-settings.js` | `export` | Site settings |

@@ -1,0 +1,68 @@
+# Diagrams
+
+Someone drawing a diagram for the site picks its class and gets that class's look and layers, so that diagrams read as one set.
+
+This file covers diagrams that explain data or places. Pathways diagrams follow [mmdd.md](mmdd.md) (§15).
+
+## §16 Diagrams
+
+| § | Covers |
+| :-- | :-- |
+| 16.1 | The two classes |
+| 16.2 | Data diagrams |
+| 16.3 | Visual diagrams |
+| 16.4 | Layers |
+| 16.5 | Labels |
+| 16.6 | The copied image |
+
+### §16.1 Classes
+
+| Class | Shows | Example |
+| :-- | :-- | :-- |
+| Data diagram | Dates, people, sources and how they connect | Dating the Life of Jesus |
+| Visual diagram | A place or a thing, drawn | Jerusalem, AD 30 |
+
+### §16.2 Data diagram
+
+The look follows Mark Barry's Visual Unit (visualunit.me). Take the style only, never the artwork.
+
+| Part | Rule |
+| :-- | :-- |
+| Ground | White, with wide white space |
+| Type | Heavy sans capitals title, with a light subtitle after a vertical bar |
+| Rules | Thick black rule under the title and each section heading. Dotted guides |
+| Lines | Flat ruling bars with round ends, and ring nodes where one ruler follows another |
+| Colour | Black, one red accent, and one muted colour for each ruling line |
+| Keys | Numbered or lettered discs that match the key in text |
+
+Colours come from the `--diagram-*` tokens in `variables.css`.
+
+### §16.3 Visual diagram
+
+A clear educational illustration: crisp, precise line work with soft, natural colour.
+
+| Part | Rule |
+| :-- | :-- |
+| Subject | A clean cutaway, cross-section or exploded view |
+| Ground | Pure white or very lightly textured |
+| Callouts | Thin leader lines to well-spaced labels, each a name and a short explanation |
+| Feel | Uncluttered and calm, dense with information. Clarity before decoration |
+
+### §16.4 Layers
+
+| Class | Layer | Holds |
+| :-- | :-- | :-- |
+| Data | Base | The drawing itself. Always shown |
+| Data | Records | A marker on each element that opens a published record |
+| Data | Explain | Highlighted key elements, numbered discs and their labels |
+| Visual | View | North, South, East or West |
+| Visual | State | Enclosed or Cutaway |
+| Visual | Labels | Leader lines and callouts |
+
+### §16.5 Labels
+
+A label opens on hover, keyboard focus and tap, and `Escape` closes it. Its words are the words of the key in the page's text.
+
+### §16.6 Copied image
+
+The copy holds the layers on screen, on a white ground. A diagram with panels gets one copy button for each panel, so that text stays readable in an uploaded picture.
