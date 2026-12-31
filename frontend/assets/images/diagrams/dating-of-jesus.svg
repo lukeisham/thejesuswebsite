@@ -1,0 +1,383 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2326" viewBox="0 0 1800 2326">
+<defs>
+<pattern id="hatch-rome" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#7A5C99" stroke-width="3"/></pattern>
+<pattern id="hatch-herod" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#C9A227" stroke-width="3"/></pattern>
+<pattern id="hatch-jesus" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#C8553D" stroke-width="3"/></pattern>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D7A"/></marker>
+<marker id="arrj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C8553D"/></marker>
+</defs>
+<rect width="1800" height="2326" fill="#F8F5F0"/>
+<text x="60.0" y="78.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="800" fill="#1F2A36" text-anchor="start" letter-spacing="1.5">DATING THE LIFE OF JESUS</text>
+<text x="60.0" y="112.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#6B7280" text-anchor="start">Two fixed points hold the dates in place: the death of Herod the Great and the reign of Tiberius Caesar.</text>
+<rect x="60" y="128" width="120" height="5" fill="#C8553D"/>
+<line x1="300.0" y1="175.0" x2="300.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="300.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">20 BC</text>
+<text x="300.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">20 BC</text>
+<line x1="420.0" y1="175.0" x2="420.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="420.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">15 BC</text>
+<text x="420.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">15 BC</text>
+<line x1="540.0" y1="175.0" x2="540.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="540.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">10 BC</text>
+<text x="540.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">10 BC</text>
+<line x1="660.0" y1="175.0" x2="660.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="660.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">5 BC</text>
+<text x="660.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">5 BC</text>
+<line x1="780.0" y1="175.0" x2="780.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="780.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 1</text>
+<text x="780.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 1</text>
+<line x1="876.0" y1="175.0" x2="876.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="876.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 5</text>
+<text x="876.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 5</text>
+<line x1="996.0" y1="175.0" x2="996.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="996.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 10</text>
+<text x="996.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 10</text>
+<line x1="1116.0" y1="175.0" x2="1116.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1116.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 15</text>
+<text x="1116.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 15</text>
+<line x1="1236.0" y1="175.0" x2="1236.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1236.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 20</text>
+<text x="1236.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 20</text>
+<line x1="1356.0" y1="175.0" x2="1356.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1356.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 25</text>
+<text x="1356.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 25</text>
+<line x1="1476.0" y1="175.0" x2="1476.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1476.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 30</text>
+<text x="1476.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 30</text>
+<line x1="1596.0" y1="175.0" x2="1596.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1596.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 35</text>
+<text x="1596.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 35</text>
+<line x1="1716.0" y1="175.0" x2="1716.0" y2="1094.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1716.0" y="165.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 40</text>
+<text x="1716.0" y="1116.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">AD 40</text>
+<line x1="780.0" y1="175" x2="780.0" y2="554" stroke="#A89F90" stroke-width="1.5"/>
+<line x1="780.0" y1="844" x2="780.0" y2="1094" stroke="#A89F90" stroke-width="1.5"/>
+<text x="784.0" y="1134.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start" font-style="italic">No year 0: 1 BC is followed by AD 1</text>
+<text x="60.0" y="205.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#6B7280" text-anchor="start" letter-spacing="2">WHO RULED</text>
+<line x1="60" y1="213" x2="1740" y2="213" stroke="#D9D2C5" stroke-width="1"/>
+<text x="280.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Emperor</text>
+<rect x="300.0" y="228.0" width="807.1" height="26" rx="4" fill="#7A5C99"/>
+<text x="308.0" y="245.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#fff" text-anchor="start">Augustus  ·  27 BC – AD 14</text>
+<rect x="1107.1" y="228.0" width="541.9" height="26" rx="4" fill="#7A5C99"/>
+<text x="1115.1" y="245.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#fff" text-anchor="start">Tiberius  ·  AD 14 – 37</text>
+<rect x="1044.0" y="260.0" width="63.1" height="14" rx="2" fill="url(#hatch-rome)"/>
+<text x="1038.0" y="271.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#7A5C99" text-anchor="end">shared rule with Augustus from AD 12 (Velleius 2.121)</text>
+<text x="280.0" y="309.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Legate of Syria</text>
+<text x="280.0" y="327.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">the emperor's governor</text>
+<rect x="300.5" y="296" width="167.0" height="26" rx="3" fill="#C9B8DC"/>
+<text x="306.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Agrippa (Eastern Command)</text>
+<rect x="468.5" y="296" width="71.0" height="26" rx="3" fill="#AE98C8"/>
+<text x="474.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Titius</text>
+<rect x="564.5" y="296" width="83.0" height="26" rx="3" fill="#C9B8DC"/>
+<text x="570.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Saturninus</text>
+<rect x="648.5" y="296" width="41.0" height="26" rx="3" fill="#AE98C8"/>
+<text x="654.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Varus</text>
+<rect x="691.0" y="297" width="88.0" height="24" rx="4" fill="none" stroke="#A89F90" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="696.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start" font-style="italic">not known</text>
+<rect x="780.5" y="296" width="71.0" height="26" rx="3" fill="#C9B8DC"/>
+<line x1="816.0" y1="322" x2="816.0" y2="326" stroke="#AE98C8" stroke-width="1"/>
+<text x="816.0" y="336.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="middle">Gaius Caesar</text>
+<text x="816.0" y="349.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="middle">(Eastern Command)</text>
+<rect x="852.5" y="296" width="47.0" height="26" rx="3" fill="#AE98C8"/>
+<line x1="876.0" y1="322" x2="876.0" y2="326" stroke="#AE98C8" stroke-width="1"/>
+<text x="872.0" y="336.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Volusius Saturninus</text>
+<rect x="900.5" y="296" width="143.0" height="26" rx="3" fill="#C9B8DC"/>
+<text x="906.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Quirinius</text>
+<rect x="1044.5" y="296" width="119.0" height="26" rx="3" fill="#AE98C8"/>
+<text x="1050.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Creticus Silanus</text>
+<rect x="1164.5" y="296" width="47.0" height="26" rx="3" fill="#C9B8DC"/>
+<text x="1170.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Piso</text>
+<rect x="1212.5" y="296" width="47.0" height="26" rx="3" fill="#AE98C8"/>
+<line x1="1236.0" y1="322" x2="1236.0" y2="326" stroke="#AE98C8" stroke-width="1"/>
+<text x="1236.0" y="336.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="middle">Sentius Saturninus</text>
+<rect x="1284.5" y="296" width="239.0" height="26" rx="3" fill="#C9B8DC"/>
+<text x="1290.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Aelius Lamia (governed from Rome)</text>
+<rect x="1524.5" y="296" width="71.0" height="26" rx="3" fill="#AE98C8"/>
+<line x1="1560.0" y1="322" x2="1560.0" y2="340" stroke="#AE98C8" stroke-width="1"/>
+<text x="1560.0" y="350.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="middle">Pomponius Flaccus</text>
+<rect x="1596.5" y="296" width="95.0" height="26" rx="3" fill="#C9B8DC"/>
+<text x="1602.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Vitellius</text>
+<rect x="1692.5" y="296" width="47.0" height="26" rx="3" fill="#AE98C8"/>
+<line x1="1716.0" y1="322" x2="1716.0" y2="326" stroke="#AE98C8" stroke-width="1"/>
+<text x="1716.0" y="336.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="middle">Petronius</text>
+<g transform="translate(0,84)">
+<text x="280.0" y="313.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Herod the Great</text>
+<text x="280.0" y="331.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">king of Judaea¹ from 37 BC</text>
+<rect x="300.0" y="300.0" width="390.0" height="26" rx="4" fill="#C9A227"/>
+<text x="308.0" y="317.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F2A36" text-anchor="start">Herod  ·  died spring 4 BC</text>
+<text x="280.0" y="361.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Herod's sons</text>
+<rect x="690.0" y="342.0" width="222.0" height="26" rx="4" fill="#E9D9A0"/>
+<text x="698.0" y="359.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2A36" text-anchor="start">Archelaus · Judaea</text>
+<rect x="912.0" y="342.0" width="792.0" height="26" rx="4" fill="#E9D9A0"/>
+<text x="920.0" y="360.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2A36" text-anchor="start">Herod Antipas · Galilee &amp; Perea  (4 BC – AD 39)</text>
+<text x="280.0" y="397.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Roman Judaea¹</text>
+<text x="280.0" y="415.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">province from AD 6</text>
+<rect x="912.0" y="384.0" width="468.0" height="26" rx="4" fill="#B8C4CE"/>
+<text x="920.0" y="401.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2A36" text-anchor="start">prefects</text>
+<rect x="1380.0" y="384.0" width="261.6" height="26" rx="4" fill="#5B7083"/>
+<text x="1388.0" y="401.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#fff" text-anchor="start">Pontius Pilate  ·  AD 26 – 36</text>
+<rect x="1641.6" y="384.0" width="98.4" height="26" rx="4" fill="#B8C4CE"/>
+<text x="280.0" y="445.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">High priest</text>
+<rect x="1188.0" y="426.0" width="453.6" height="26" rx="4" fill="#8C9BA8"/>
+<text x="1196.0" y="443.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#fff" text-anchor="start">Caiaphas  ·  AD 18 – 36  ·  Matt 26:3, 57; Luke 3:2; John 11:49; 18:13, 24</text>
+<text x="1180.0" y="444.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">Annas AD 6 – 15</text>
+<text x="60.0" y="490.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#6B7280" text-anchor="start" letter-spacing="2">THE FIXED POINTS</text>
+<line x1="60" y1="498" x2="1740" y2="498" stroke="#D9D2C5" stroke-width="1"/>
+<circle cx="312.0" cy="540.0" r="13" fill="#2E7D7A"/>
+<text x="312.0" y="545.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="332.0" y="545.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">Temple rebuilding begins</text>
+<text x="332.0" y="563.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Herod's 18th year, 20/19 BC</text>
+<text x="332.0" y="581.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Josephus, Ant. 15.380</text>
+<circle cx="688.8" cy="540.0" r="13" fill="#2E7D7A"/>
+<text x="688.8" y="545.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<line x1="688.8" y1="607.0" x2="688.8" y2="1010.0" stroke="#2E7D7A" stroke-width="1.5" stroke-dasharray="3,3"/>
+<text x="708.8" y="545.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">Eclipse, then Herod dies</text>
+<text x="708.8" y="563.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">eclipse 13 March 4 BC; Herod dies</text>
+<text x="708.8" y="581.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">before Passover (Ant. 17.167, 17.213)</text>
+<circle cx="912.0" cy="632.0" r="13" fill="#2E7D7A"/>
+<text x="912.0" y="637.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="932.0" y="637.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">Census under Quirinius</text>
+<text x="932.0" y="655.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">AD 6, when Judaea¹ became</text>
+<text x="932.0" y="673.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">a province (Ant. 18.1–2).</text>
+<text x="932.0" y="691.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Luke 2:2 links it to the</text>
+<text x="932.0" y="709.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">birth; how is debated.</text>
+<circle cx="1443.1" cy="540.0" r="13" fill="#2E7D7A"/>
+<text x="1443.1" y="545.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<line x1="1443.1" y1="625.0" x2="1443.1" y2="958.0" stroke="#2E7D7A" stroke-width="1.5" stroke-dasharray="3,3"/>
+<text x="1463.1" y="545.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">15th year of Tiberius</text>
+<text x="1463.1" y="563.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Luke 3:1: AD 28/29 counted from AD 14</text>
+<text x="1463.1" y="581.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">(AD 26/27 if counted from AD 12)</text>
+<text x="1463.1" y="599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">John the Baptist begins to preach</text>
+<line x1="1467.1" y1="625.0" x2="1467.1" y2="958.0" stroke="#2E7D7A" stroke-width="1.5" stroke-dasharray="3,3"/>
+<circle cx="1418.4" cy="632.0" r="13" fill="#2E7D7A"/>
+<text x="1418.4" y="637.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1398.4" y="637.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="end">“46 years” building the temple</text>
+<text x="1398.4" y="655.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">John 2:20, Jesus' first Passover:</text>
+<text x="1398.4" y="673.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">20/19 BC + 46 = AD 27/28</text>
+<text x="1398.4" y="691.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">(AD 29/30 if counted from</text>
+<text x="1398.4" y="709.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">the sanctuary (naos) was finished)</text>
+<circle cx="1554.2" cy="632.0" r="13" fill="#2E7D7A"/>
+<text x="1554.2" y="637.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1574.2" y="637.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">Passover on a Friday</text>
+<text x="1574.2" y="655.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">7 Apr AD 30 or 3 Apr AD 33</text>
+<text x="1574.2" y="673.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">both fit Pilate's term</text>
+<text x="1574.2" y="691.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">(Humphreys &amp; Waddington)</text>
+<line x1="312.0" y1="750" x2="1418.4" y2="750" stroke="#2E7D7A" stroke-width="2" marker-end="url(#arr)"/>
+<circle cx="312.0" cy="750" r="4" fill="#2E7D7A"/>
+<text x="1056.0" y="742.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#2E7D7A" text-anchor="middle">46 years of building (John 2:20)</text>
+<text x="60.0" y="790.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#6B7280" text-anchor="start" letter-spacing="2">JESUS</text>
+<line x1="60" y1="798" x2="1740" y2="798" stroke="#D9D2C5" stroke-width="1"/>
+<text x="280.0" y="833.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Birth</text>
+<text x="280.0" y="851.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">Matthew 2: before Herod died</text>
+<rect x="612.0" y="820.0" width="78.0" height="26" rx="4" fill="#C8553D"/>
+<text x="620.0" y="837.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="start">c. 6 – 4 BC</text>
+<text x="280.0" y="885.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Ministry: AD 30 view</text>
+<text x="280.0" y="903.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">Tiberius counted from AD 12</text>
+<rect x="1380.0" y="872.0" width="48.0" height="26" rx="4" fill="url(#hatch-jesus)"/>
+<rect x="1428.0" y="872.0" width="54.5" height="26" rx="4" fill="#EDB7A9"/>
+<text x="1372.0" y="890.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">about 30 years old (Luke 3:23)</text>
+<path d="M1481.5,868 l0,34" stroke="#C8553D" stroke-width="4"/>
+<text x="1492.5" y="890.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#C8553D" text-anchor="start">† Friday 7 April AD 30</text>
+<text x="280.0" y="937.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">Ministry: AD 33 view</text>
+<text x="280.0" y="955.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">Tiberius counted from AD 14</text>
+<rect x="1452.0" y="924.0" width="102.2" height="26" rx="4" fill="#EDB7A9"/>
+<text x="1435.1" y="942.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end" font-style="italic">close-up below</text>
+<path d="M1553.2,920 l0,34" stroke="#C8553D" stroke-width="4"/>
+<text x="1564.2" y="942.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#C8553D" text-anchor="start">† Friday 3 April AD 33</text>
+<rect x="1560.0" y="972.0" width="84.0" height="14" rx="2" fill="#8C9BA8"/>
+<text x="1552.0" y="984.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="end">Paul's conversion c. AD 33–36 sets the latest date (Gal 1–2; Gallio inscription, AD 51/52)</text>
+<rect x="60" y="1075" width="1680" height="450" rx="10" fill="#FFFFFF" stroke="#D9D2C5"/>
+<text x="90.0" y="1111.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#6B7280" text-anchor="start" letter-spacing="2">CLOSE-UP, 10 BC – AD 15: THE CENSUS AND THE BIRTH OF JESUS (LUKE 2:1–2)</text>
+<line x1="360.0" y1="1135.0" x2="360.0" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="413.6" y1="1135.0" x2="413.6" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="467.2" y1="1135.0" x2="467.2" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="520.8" y1="1135.0" x2="520.8" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="574.4" y1="1135.0" x2="574.4" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="628.0" y1="1135.0" x2="628.0" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="681.6" y1="1135.0" x2="681.6" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="735.2" y1="1135.0" x2="735.2" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="788.8" y1="1135.0" x2="788.8" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="842.4" y1="1135.0" x2="842.4" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="896.0" y1="1135.0" x2="896.0" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="949.6" y1="1135.0" x2="949.6" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1003.2" y1="1135.0" x2="1003.2" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1056.8" y1="1135.0" x2="1056.8" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1110.4" y1="1135.0" x2="1110.4" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1164.0" y1="1135.0" x2="1164.0" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1217.6" y1="1135.0" x2="1217.6" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1271.2" y1="1135.0" x2="1271.2" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1324.8" y1="1135.0" x2="1324.8" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1378.4" y1="1135.0" x2="1378.4" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1432.0" y1="1135.0" x2="1432.0" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1485.6" y1="1135.0" x2="1485.6" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1539.2" y1="1135.0" x2="1539.2" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1592.8" y1="1135.0" x2="1592.8" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1646.4" y1="1135.0" x2="1646.4" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<line x1="1700.0" y1="1135.0" x2="1700.0" y2="1479.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="386.8" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">10 BC</text>
+<text x="494.0" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">8 BC</text>
+<text x="601.2" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">6 BC</text>
+<text x="708.4" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">4 BC</text>
+<text x="815.6" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">2 BC</text>
+<text x="922.8" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 1</text>
+<text x="1083.6" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 4</text>
+<text x="1190.8" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 6</text>
+<text x="1298.0" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 8</text>
+<text x="1405.2" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 10</text>
+<text x="1512.4" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 12</text>
+<text x="1619.6" y="1131.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">AD 14</text>
+<line x1="896.0" y1="1135" x2="896.0" y2="1479" stroke="#A89F90" stroke-width="1.5"/>
+<text x="340.0" y="1161.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#1F2A36" text-anchor="end">Rulers</text>
+<rect x="360.5" y="1147" width="334.0" height="18" rx="3" fill="#C9A227"/>
+<text x="366.0" y="1160.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Herod the Great, dies spring 4 BC</text>
+<rect x="695.5" y="1147" width="494.8" height="18" rx="3" fill="#E9D9A0"/>
+<text x="701.0" y="1160.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Archelaus, Judaea¹</text>
+<rect x="1191.3" y="1147" width="508.2" height="18" rx="3" fill="#B8C4CE"/>
+<text x="1196.8" y="1160.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Roman province of Judaea¹ (prefects)</text>
+<text x="340.0" y="1185.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#1F2A36" text-anchor="end">Legate of Syria</text>
+<rect x="360.5" y="1171" width="52.6" height="18" rx="3" fill="#AE98C8"/>
+<text x="366.0" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Titius</text>
+<rect x="414.1" y="1171" width="186.6" height="18" rx="3" fill="#C9B8DC"/>
+<text x="419.6" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Sentius Saturninus</text>
+<rect x="601.7" y="1171" width="92.8" height="18" rx="3" fill="#AE98C8"/>
+<text x="607.2" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Varus</text>
+<rect x="896.5" y="1171" width="159.8" height="18" rx="3" fill="#C9B8DC"/>
+<text x="902.0" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Gaius Caesar</text>
+<rect x="1057.3" y="1171" width="106.2" height="18" rx="3" fill="#AE98C8"/>
+<text x="1062.8" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Volusius</text>
+<rect x="1164.5" y="1171" width="320.6" height="18" rx="3" fill="#C9B8DC"/>
+<text x="1170.0" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Quirinius</text>
+<rect x="1486.1" y="1171" width="213.4" height="18" rx="3" fill="#AE98C8"/>
+<text x="1491.6" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1F2A36" text-anchor="start">Creticus Silanus</text>
+<rect x="696.0" y="1172" width="199.0" height="16" rx="3" fill="none" stroke="#A89F90" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="701.0" y="1184.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#6B7280" text-anchor="start">not known</text>
+<text x="340.0" y="1223.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#1F2A36" text-anchor="end">Roman censuses</text>
+<text x="340.0" y="1239.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="end">dates in the sources</text>
+<path d="M494.0,1215 l8,8 l-8,8 l-8,-8 z" fill="#2E7D7A" stroke="#2E7D7A" stroke-width="1.8"/>
+<text x="506.0" y="1227.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Census of Roman citizens</text>
+<text x="506.0" y="1240.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Res Gestae 8 (also 28 BC, AD 14)</text>
+<path d="M1190.8,1215 l8,8 l-8,8 l-8,-8 z" fill="#2E7D7A" stroke="#2E7D7A" stroke-width="1.8"/>
+<text x="1202.8" y="1227.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Census of Judaea¹ under Quirinius</text>
+<text x="1202.8" y="1240.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Ant. 18.1–2; Apamea inscription; Acts 5:37</text>
+<path d="M1619.6,1215 l8,8 l-8,8 l-8,-8 z" fill="#2E7D7A" stroke="#2E7D7A" stroke-width="1.8"/>
+<text x="1607.6" y="1227.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="end">Census of citizens</text>
+<text x="1607.6" y="1240.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="end">Res Gestae 8</text>
+<path d="M547.6,1249 l8,8 l-8,8 l-8,-8 z" fill="#fff" stroke="#6B7280" stroke-width="1.8"/>
+<text x="559.6" y="1261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Tertullian, c. AD 207: census in Judaea¹</text>
+<text x="559.6" y="1274.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">under Sentius Saturninus (Against Marcion 4.19)</text>
+<circle cx="110.0" cy="1321.0" r="13" fill="#C8553D"/>
+<text x="110.0" y="1326.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+<text x="132.0" y="1326.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">Quirinius governed earlier</text>
+<text x="132.0" y="1344.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">An inscription (Lapis Tiburtinus, name lost) names</text>
+<text x="132.0" y="1358.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">a legate who held Syria “again”.</text>
+<rect x="696.0" y="1312" width="199.0" height="20" rx="3" fill="none" stroke="#7A5C99" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="701.0" y="1326.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#7A5C99" text-anchor="start">Quirinius?</text>
+<rect x="1164.5" y="1311" width="320.6" height="22" rx="3" fill="#C9B8DC"/>
+<text x="1170.0" y="1326.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#1F2A36" text-anchor="start">Quirinius again, AD 6–12</text>
+<rect x="521.3" y="1341" width="173.2" height="18" rx="3" fill="#C8553D"/>
+<text x="526.8" y="1354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#fff" text-anchor="start">birth c. 6–4 BC</text>
+<text x="902.0" y="1351.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">The open slot is after Herod died, so this view has the census begun under Herod</text>
+<text x="902.0" y="1365.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">(and Saturninus, as Tertullian says) and finished under Quirinius.</text>
+<circle cx="110.0" cy="1415.0" r="13" fill="#C8553D"/>
+<text x="110.0" y="1420.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">B</text>
+<text x="132.0" y="1420.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2A36" text-anchor="start">Luke 2:2 read as “before”</text>
+<text x="132.0" y="1438.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">prōtē can mean “prior to”: “this census took place</text>
+<text x="132.0" y="1452.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">before Quirinius governed Syria”.</text>
+<rect x="521.3" y="1405" width="173.2" height="22" rx="3" fill="#C8553D"/>
+<text x="526.8" y="1420.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#fff" text-anchor="start">census + birth under Herod</text>
+<line x1="701.0" y1="1416" x2="1180.8" y2="1416" stroke="#C8553D" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrj)"/>
+<text x="942.9" y="1410.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">“before” the census under Quirinius</text>
+<path d="M1190.8,1408 l8,8 l-8,8 l-8,-8 z" fill="#2E7D7A"/>
+<text x="1204.8" y="1420.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">AD 6 census, the one Luke's readers knew (Acts 5:37)</text>
+<rect x="60" y="1545" width="1680" height="352" rx="10" fill="#FFFFFF" stroke="#D9D2C5"/>
+<text x="90.0" y="1581.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#6B7280" text-anchor="start" letter-spacing="2">CLOSE-UP, AD 26 – 34: HOW THE COUNTING DECIDES THE YEAR</text>
+<line x1="360.0" y1="1603.0" x2="360.0" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="434.4" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 26</text>
+<line x1="508.9" y1="1603.0" x2="508.9" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="583.3" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 27</text>
+<line x1="657.8" y1="1603.0" x2="657.8" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="732.2" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 28</text>
+<line x1="806.7" y1="1603.0" x2="806.7" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="881.1" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 29</text>
+<line x1="955.6" y1="1603.0" x2="955.6" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1030.0" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 30</text>
+<line x1="1104.4" y1="1603.0" x2="1104.4" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1178.9" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 31</text>
+<line x1="1253.3" y1="1603.0" x2="1253.3" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1327.8" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 32</text>
+<line x1="1402.2" y1="1603.0" x2="1402.2" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1476.7" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 33</text>
+<line x1="1551.1" y1="1603.0" x2="1551.1" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<text x="1625.6" y="1599.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="middle">AD 34</text>
+<line x1="1700.0" y1="1603.0" x2="1700.0" y2="1873.0" stroke="#D9D2C5" stroke-width="1"/>
+<rect x="360.0" y="1613" width="1340.0" height="14" rx="3" fill="#5B7083" opacity="0.85"/>
+<text x="368.0" y="1624.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#fff" text-anchor="start">Pontius Pilate, prefect of Judaea¹ (AD 26 – 36)</text>
+<text x="340.0" y="1687.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">AD 30 view</text>
+<text x="340.0" y="1705.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">Tiberius counted from AD 12</text>
+<rect x="360.0" y="1665" width="297.8" height="10" rx="2" fill="#2E7D7A"/>
+<text x="364.0" y="1660.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#2E7D7A" text-anchor="start">Luke 3:1: 15th year from AD 12 = AD 26/27</text>
+<rect x="598.2" y="1681" width="397.5" height="24" rx="4" fill="#EDB7A9"/>
+<path d="M598.2,1678 l0,30" stroke="#C8553D" stroke-width="2"/>
+<text x="592.2" y="1697.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="end">baptism</text>
+<circle cx="698.0" cy="1693" r="6" fill="#fff" stroke="#C8553D" stroke-width="2"/>
+<text x="698.0" y="1723.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">Passover</text>
+<text x="698.0" y="1737.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">John 2:13</text>
+<text x="698.0" y="1751.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#2E7D7A" text-anchor="middle">“46 years” fits: AD 27/28</text>
+<circle cx="846.9" cy="1693" r="6" fill="#fff" stroke="#C8553D" stroke-width="2"/>
+<text x="846.9" y="1723.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">Passover</text>
+<text x="846.9" y="1737.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">John 6:4</text>
+<circle cx="995.8" cy="1693" r="6" fill="#fff" stroke="#C8553D" stroke-width="2"/>
+<text x="985.8" y="1723.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="end">Passover</text>
+<text x="985.8" y="1737.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="end">John 11:55</text>
+<path d="M995.8,1676 l0,34" stroke="#C8553D" stroke-width="4"/>
+<text x="1005.8" y="1698.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#C8553D" text-anchor="start">† Friday 7 April AD 30</text>
+<text x="1005.8" y="1715.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">3 Passovers, ministry about 2½ years</text>
+<text x="340.0" y="1815.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1F2A36" text-anchor="end">AD 33 view</text>
+<text x="340.0" y="1833.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="end">Tiberius counted from AD 14</text>
+<rect x="751.6" y="1793" width="148.9" height="10" rx="2" fill="#2E7D7A"/>
+<text x="755.6" y="1788.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#2E7D7A" text-anchor="start">Luke 3:1: 15th year from AD 14 = Aug AD 28 – Aug AD 29</text>
+<rect x="918.3" y="1809" width="522.6" height="24" rx="4" fill="#EDB7A9"/>
+<path d="M918.3,1806 l0,30" stroke="#C8553D" stroke-width="2"/>
+<text x="912.3" y="1825.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="end">baptism</text>
+<circle cx="995.8" cy="1821" r="6" fill="#fff" stroke="#C8553D" stroke-width="2"/>
+<text x="995.8" y="1851.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">Passover</text>
+<text x="995.8" y="1865.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">John 2:13</text>
+<circle cx="1144.6" cy="1821" r="6" fill="#fff" stroke="#C8553D" stroke-width="1.5" stroke-dasharray="2,2"/>
+<text x="1144.6" y="1851.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle" font-style="italic">a feast, perhaps Passover</text>
+<text x="1144.6" y="1865.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle" font-style="italic">John 5:1</text>
+<circle cx="1293.5" cy="1821" r="6" fill="#fff" stroke="#C8553D" stroke-width="2"/>
+<text x="1293.5" y="1851.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">Passover</text>
+<text x="1293.5" y="1865.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="middle">John 6:4</text>
+<circle cx="1440.9" cy="1821" r="6" fill="#fff" stroke="#C8553D" stroke-width="2"/>
+<text x="1430.9" y="1851.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="end">Passover</text>
+<text x="1430.9" y="1865.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#C8553D" text-anchor="end">John 11:55</text>
+<path d="M1440.9,1804 l0,34" stroke="#C8553D" stroke-width="4"/>
+<text x="1450.9" y="1826.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#C8553D" text-anchor="start">† Friday 3 April AD 33</text>
+<text x="1450.9" y="1843.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">4 Passovers, ministry about 3½ years</text>
+<rect x="60" y="1917" width="1680" height="200" rx="10" fill="#FFFFFF" stroke="#D9D2C5"/>
+<rect x="90.0" y="1945" width="36" height="5" fill="#C9A227"/>
+<text x="90.0" y="1975.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="800" fill="#1F2A36" text-anchor="start" letter-spacing="1.5">HEROD'S DEATH</text>
+<text x="90.0" y="2001.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Matthew 2 puts the birth before</text>
+<text x="90.0" y="2022.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Herod died. Josephus ties his death</text>
+<text x="90.0" y="2043.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">to an eclipse and the next Passover:</text>
+<text x="90.0" y="2064.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">spring 4 BC, so Jesus was</text>
+<text x="90.0" y="2085.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">born c. 6–4 BC.</text>
+<rect x="650.0" y="1945" width="36" height="5" fill="#7A5C99"/>
+<text x="650.0" y="1975.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="800" fill="#1F2A36" text-anchor="start" letter-spacing="1.5">TIBERIUS'S REIGN</text>
+<text x="650.0" y="2001.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Luke 3:1 dates John the Baptist to</text>
+<text x="650.0" y="2022.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Tiberius's 15th year: AD 28/29 by the</text>
+<text x="650.0" y="2043.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">usual count from AD 14. Jesus is</text>
+<text x="650.0" y="2064.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">“about thirty” at his baptism</text>
+<text x="650.0" y="2085.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">(Luke 3:23).</text>
+<rect x="1210.0" y="1945" width="36" height="5" fill="#5B7083"/>
+<text x="1210.0" y="1975.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="800" fill="#1F2A36" text-anchor="start" letter-spacing="1.5">PILATE &amp; PASSOVER</text>
+<text x="1210.0" y="2001.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Jesus died under Pilate (AD 26–36)</text>
+<text x="1210.0" y="2022.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">on a Friday at Passover: AD 30 or 33.</text>
+<text x="1210.0" y="2043.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Count Tiberius from AD 12 with three</text>
+<text x="1210.0" y="2064.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">Passovers in John, and you reach AD 30;</text>
+<text x="1210.0" y="2085.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2A36" text-anchor="start">count from AD 14 with four, AD 33.</text>
+</g>
+<text x="60.0" y="2234.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Sources: Josephus, Antiquities 15.380; 17.167, 191, 213; 18.1–2, 35, 89. Tacitus, Annals 1.5–7, 15.44. Suetonius, Tiberius 21. Velleius Paterculus 2.121. Tacitus, Annals 6.27 (Lamia). Matthew 2; Luke 2:1–2; 3:1, 23; John 2:13, 20; 6:4; 11:55; Galatians 1–2.</text>
+<text x="60.0" y="2254.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">C. J. Humphreys &amp; W. G. Waddington, “Dating the Crucifixion,” Nature 306 (1983): 743–46. H. W. Hoehner, Chronological Aspects of the Life of Christ (1977). Res Gestae 8. Tertullian, Against Marcion 4.19. Lapis Tiburtinus (CIL XIV 3613). Apamea inscription (CIL III 6687).</text>
+<text x="60.0" y="2282.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start" font-style="italic">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</text>
+<text x="1740.0" y="2282.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1F2A36" text-anchor="end">thejesuswebsite.org</text>
+</svg>

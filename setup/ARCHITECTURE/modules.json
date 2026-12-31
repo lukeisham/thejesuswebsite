@@ -55,6 +55,17 @@
       ]
     },
     {
+      "name": "Diagram pictures",
+      "layer": 2,
+      "guide": "setup/ARCHITECTURE/diagram-pictures.md",
+      "files": [
+        "frontend/evidence/dating-diagram.html",
+        "frontend/assets/js/diagram-picture/",
+        "frontend/assets/css/pages/diagram-picture.css",
+        "frontend/assets/images/diagrams/"
+      ]
+    },
+    {
       "name": "Timeline",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/timeline.md",

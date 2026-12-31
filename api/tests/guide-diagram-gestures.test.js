@@ -199,6 +199,10 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       rel: "frontend/evidence/mmdd.html",
       box: /class="mmdd-box diagram-viewport" id="mmdd-box"/,
     },
+    {
+      rel: "frontend/evidence/dating-diagram.html",
+      box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
+    },
     ...filesUnder("frontend/evidence/maps", ".html")
       .filter((rel) => read(rel).includes('id="map-viewport"'))
       .map((rel) => ({
@@ -207,11 +211,11 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       })),
   ];
 
-  test("there are 9 timeline pages, the arbor and Pathways pages and 11 map detail pages", () => {
+  test("there are 9 timeline pages, the arbor, Pathways and dating diagram pages and 11 map detail pages", () => {
     assert.equal(
       PAGES.length,
-      22,
-      `${GUIDE} row 3: found ${PAGES.length} diagram pages, not 22. Update this test and the guide together.`,
+      23,
+      `${GUIDE} row 3: found ${PAGES.length} diagram pages, not 23. Update this test and the guide together.`,
     );
   });
 
