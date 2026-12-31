@@ -10,7 +10,7 @@ Ticked checks passed on this computer or on the live site.
 - [x] The globe has no buttons and no caption, and the Jerusalem diamond shows when the globe faces it
 - [x] An event near Jerusalem shows the event mark on top of the diamond
 - [x] A mouse drag turns the globe every way
-- [ ] On a phone, a sideways swipe turns the globe and an upward swipe scrolls the page
+- [ ] On a phone, a sideways swipe turns the globe and an upward swipe scrolls the page. Skipped at Luke's request, not tested
 - [x] With the globe focused, the arrow keys turn it and the focus ring shows
 - [x] "Read more" sits under the date and names Britannica, Encyclopedia.com or Wikipedia
 - [x] At 375px the globe sits above the facts and nothing scrolls sideways
