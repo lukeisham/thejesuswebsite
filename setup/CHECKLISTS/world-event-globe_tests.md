@@ -16,7 +16,7 @@ Ticked checks passed on this computer or on the live site.
 - [x] At 375px the globe sits above the facts and nothing scrolls sideways
 - [ ] An event with no position shows no empty space
 - [x] Witness and apologetics pages look as before and do not request the globe files
-- [ ] The admin saves latitude 0 and shows it again; latitude 100 is refused by name
+- [x] The admin saves latitude 0 and shows it again; latitude 100 is refused by name
 
 ### Code-review checks
 - [x] MIG-4 — the migration and `schema.sql` have the same columns and checks
