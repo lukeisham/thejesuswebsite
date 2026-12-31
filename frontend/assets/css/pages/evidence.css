@@ -1,6 +1,6 @@
 /* ==========================================================================
    Evidence Detail Page
-   Hero, content sections, and dates.
+   Hero, content sections, dates and record number.
    Markup: frontend/evidence/[slug].html. frontend/assets/js/evidence-detail.js
    fills it and toggles `hidden` on the section ids used below.
    ========================================================================== */
@@ -70,6 +70,25 @@
     padding: var(--space-md) var(--space-md) var(--space-xl);
 }
 
+/* Record number line. The address has no spaces, so it must break anywhere to
+   fit a phone. */
+.evidence-record {
+    font-style: italic;
+    font-size: var(--text-small);
+    color: var(--text-muted);
+    padding: var(--space-md) var(--space-md) var(--space-xl);
+    overflow-wrap: anywhere;
+}
+
+/* The large space below belongs to whichever of the two lines shows last. */
+.evidence-dates:has(+ .evidence-record:not([hidden])) {
+    padding-bottom: 0;
+}
+
+.evidence-dates:not([hidden]) + .evidence-record {
+    padding-top: 0;
+}
+
 /* Page info row (Style Guide §9, "Evidence Detail Page") — full-width
    metadata row above the footer. Background/border span the full
    main-content width; the inner wrapper aligns content with the article's
@@ -114,7 +133,8 @@
     .evidence-hero,
     .evidence-section,
     .evidence-detail > .ai-line,
-    .evidence-dates {
+    .evidence-dates,
+    .evidence-record {
         padding-inline: var(--page-gutter-mobile);
     }
 }

@@ -65,6 +65,24 @@ describe("/redirects", () => {
     assert.equal((await ask("/evidence/away")).headers.get("location"), "/evidence/home");
   });
 
+  test("an evidence PURL answers 302 to the present address, also after a rename", async () => {
+    const id = addEvidence("purl-first", 1);
+    assert.equal((await ask(`/id/evidence/${id}`)).headers.get("location"), "/evidence/purl-first");
+    rename(id, "purl-second");
+    const res = await ask(`/id/evidence/${id}`);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "/evidence/purl-second");
+  });
+
+  test("a PURL of a draft, a deleted or an impossible number answers 404", async () => {
+    const draft = addEvidence("purl-draft", 0);
+    const gone = addEvidence("purl-gone", 1);
+    db.prepare("DELETE FROM evidence WHERE id = ?").run(gone);
+    for (const number of [draft, gone, 99999999, 0, "abc", "1.5"]) {
+      assert.equal((await ask(`/id/evidence/${number}`)).status, 404, String(number));
+    }
+  });
+
   test("each challenge type redirects only under its own prefix", async () => {
     const id = db.prepare("INSERT INTO challenges (challenge_title, slug, academic_popular, published_draft) VALUES ('t', 'old', 'popular', 1)").run().lastInsertRowid;
     db.prepare("UPDATE challenges SET slug = 'new' WHERE id = ?").run(id);

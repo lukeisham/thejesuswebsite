@@ -570,6 +570,7 @@ describe(`${GUIDE} §5.2: created and edited dates lines are italic`, () => {
     for (const [file, selector] of [
         ["frontend/assets/css/layout/footer.css", ".created-edited-line"],
         ["frontend/assets/css/pages/evidence.css", ".evidence-dates"],
+        ["frontend/assets/css/pages/evidence.css", ".evidence-record"],
     ]) {
         test(`${file} sets ${selector} in italic`, () => {
             const css = stripped(file);

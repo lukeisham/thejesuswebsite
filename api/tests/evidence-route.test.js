@@ -523,3 +523,15 @@ test("PUT /evidence/:id stores ai_parts and refuses an unknown use", async () =>
   assert.equal((await put('{"sources":["search"]}')).body.ai_parts, '{"sources":["search"]}');
   assert.equal((await put('{"sources":["invented"]}')).status, 400);
 });
+
+test("only the public evidence detail carries the PURL", async () => {
+  const headers = { cookie: authCookie() };
+  const made = await request(createApp(), { method: "POST", path: "/evidence", body: { title: "Cited", slug: "cited" }, headers });
+  testDb.prepare("UPDATE evidence SET published_draft = 1 WHERE id = ?").run(made.body.id);
+
+  const shown = await request(createApp(), { method: "GET", path: "/evidence/cited" });
+  assert.equal(shown.body.purl, `https://thejesuswebsite.org/id/evidence/${made.body.id}`);
+  const admin = await request(createApp(), { method: "GET", path: `/evidence/admin/${made.body.id}`, headers });
+  assert.equal(admin.status, 200);
+  assert.ok(!("purl" in admin.body));
+});

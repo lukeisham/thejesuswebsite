@@ -1,5 +1,6 @@
-// Finds where the record of an old page address lives now. The triggers of
-// slug_redirects in database/schema.sql write the rows.
+// Finds where a record lives now, for routes/redirects.js: by an old page
+// address, or by the record number of an evidence PURL. The triggers of
+// slug_redirects in database/schema.sql write the old-address rows.
 
 const db = require("../config");
 const { CONTENT_PAGES } = require("../config/content-pages");
@@ -36,4 +37,15 @@ function findNewAddress(path) {
   return `${prefix}${encodeURIComponent(row.slug)}`;
 }
 
-module.exports = { findNewAddress };
+/**
+ * The current address of the published evidence record with this number.
+ *
+ * @param {number} id - `evidence.id`.
+ * @returns {string | null} Null for a draft or a missing record.
+ */
+function findEvidenceAddress(id) {
+  const row = cachedStatement(db, "SELECT slug FROM evidence WHERE id = ? AND published_draft = 1").get(id);
+  return row ? `${CONTENT_PAGES.evidence.urlPattern}${encodeURIComponent(row.slug)}` : null;
+}
+
+module.exports = { findNewAddress, findEvidenceAddress };

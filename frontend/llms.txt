@@ -122,6 +122,8 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
   `?gospel_category=event|parable|...` filter), newest first.
 - `GET /api/evidence/:slug` — Full detail for one evidence item,
   including pictures, sources, related links, and identifiers.
+  `id` is the permanent record number. `purl` is the permanent
+  address to cite.
   Example: `GET /api/evidence/pilate-stone`
 
 ### Contextual Essays

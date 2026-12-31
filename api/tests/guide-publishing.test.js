@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12, 14 to 17 and 19).
+// Guide test for setup/ARCHITECTURE/publishing.md ("Cross-module behaviour", rows 1 to 5, 7 to 12, 14 to 17, 19 and 23).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -497,3 +497,31 @@ describe(`${GUIDE} row 22: an old address redirects to its record`, () => {
     assert.ok(!sendsMissingPages(nginx.replace("$uri/index.html @moved;", "$uri/index.html =404;")));
   });
 });
+
+// ── Row 23: evidence PURL ────────────────────────────────────────────────────
+{
+  const path = require("path");
+  const { PURL_PATH } = require("../lib/evidence-purl");
+  const ROUTE = "api/routes/redirects.js";
+  const route = read(ROUTE);
+  const frontendId = path.resolve(__dirname, "..", "..", "frontend", "id");
+
+  function purlRouteHolds(text) {
+    const at = text.indexOf(`router.get("${PURL_PATH}:id"`);
+    const catchAll = text.indexOf("router.get(/.*/");
+    return at !== -1 && at < catchAll && text.slice(at, catchAll).includes("res.redirect(302, address)");
+  }
+
+  describe(`${GUIDE} row 23: an evidence PURL`, () => {
+    test("the route matches PURL_PATH, answers 302 and stands before the catch-all", () => {
+      assert.ok(purlRouteHolds(route), `${ROUTE} breaks ${GUIDE}, row 23.`);
+      assert.ok(!fs.existsSync(frontendId), `frontend/id exists, so nginx serves it before the PURL route. Rule: ${GUIDE}, row 23.`);
+    });
+
+    test("another path, another status or a late route is rejected", () => {
+      assert.ok(!purlRouteHolds(route.replace(`"${PURL_PATH}:id"`, '"/purl/:id"')));
+      assert.ok(!purlRouteHolds(route.replace("res.redirect(302, address)", "res.redirect(301, address)")));
+      assert.ok(!purlRouteHolds(`router.get(/.*/, () => {});\n${route}`));
+    });
+  });
+}

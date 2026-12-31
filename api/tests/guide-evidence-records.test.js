@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9, 11 to 16 and 19).
+// Guide test for setup/ARCHITECTURE/evidence-records.md ("Cross-module behaviour", rows 1 to 5, 9, 11 to 16, 19 and 20).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" tests
@@ -339,5 +339,43 @@ describe(`${GUIDE} row 19: the headings of the site map are the Timeline's`, () 
   test("a heading of its own is rejected", () => {
     assert.ok(!rowNineteenHolds(siteMapLib, siteMapScript.replace("ERA_LABELS[era]", '"Before and after"')));
     assert.ok(!rowNineteenHolds(siteMapLib.replace("./timeline-periods", "./own-periods"), siteMapScript));
+  });
+});
+
+// ── Row 20 ───────────────────────────────────────────────────────────────────
+
+// Migrations up to this number ran before record numbers were public (MIG-2).
+const LAST_BEFORE_PURL = 176;
+
+/** Row 20: the later migrations that rebuild `evidence` and drop its id counter. */
+const counterLosers = (migrations) =>
+  migrations
+    .filter(([file, sql]) => {
+      const code = sql.replace(/--.*$/gm, "");
+      return (
+        parseInt(file, 10) > LAST_BEFORE_PURL &&
+        /RENAME\s+TO\s+["'`]?evidence["'`]?\s*;/i.test(code) &&
+        !/sqlite_sequence/i.test(code)
+      );
+    })
+    .map(([file]) => file);
+
+describe(`${GUIDE} row 20: a record number is permanent`, () => {
+  const fs = require("fs");
+  const path = require("path");
+  const dir = path.resolve(__dirname, "..", "..", "database", "migrations");
+  const migrations = fs.readdirSync(dir).filter((file) => file.endsWith(".sql")).map((file) => [file, fs.readFileSync(path.join(dir, file), "utf8")]);
+
+  test("no later rebuild of evidence restarts its numbers", () => {
+    assert.ok(migrations.length > 0, "The scan found no migration.");
+    assert.deepEqual(counterLosers(migrations), [], `These migrations do not carry the sqlite_sequence counter over. Rule: ${GUIDE}, row 20.`);
+    assert.match(schema, /CREATE TABLE evidence \(\s*id\s+INTEGER PRIMARY KEY AUTOINCREMENT/, `database/schema.sql: a deleted number can be given again. Rule: ${GUIDE}, row 20.`);
+  });
+
+  test("a rebuild without the counter is reported", () => {
+    const rebuild = "-- sqlite_sequence\nALTER TABLE evidence_new RENAME TO evidence;";
+    assert.deepEqual(counterLosers([["177_rebuild.sql", rebuild]]), ["177_rebuild.sql"]);
+    assert.deepEqual(counterLosers([["176_old.sql", rebuild]]), []);
+    assert.deepEqual(counterLosers([["177_kept.sql", `${rebuild}\nUPDATE sqlite_sequence SET seq = 9;`]]), []);
   });
 });

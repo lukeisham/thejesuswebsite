@@ -34,6 +34,7 @@ The site presents historical evidence about Jesus, so that visitors and AI agent
 | `GET /search`, `GET /timeline`, `GET /maps`, `GET /maps/:map_key`, `GET /arbor` | `route` | AI agents |
 | `GET /resources`, `GET /map-labels`, `GET /identifiers`, `GET /manuscripts`, `GET /wikipedia`, `GET /collections`, `GET /sources`, `GET /id-index`, `GET /id-index/lookup` | `route` | AI agents |
 | `GET /witnesses`, `GET /witnesses/:slug` | `route` | AI agents |
+| `GET /redirects/id/evidence/:id` | `route` | Readers, scholars and AI agents, at the public address `/id/evidence/<number>` |
 | `GET /apologetics`, `GET /apologetics/:slug`, `GET /world-events`, `GET /world-events/:slug` | `route` | AI agents |
 | `frontend/.well-known/apple-app-site-association` | `service` | Apple devices (passkey fill) |
 | `admin/index.html` | `service` | The admin (`/admin/`) |
@@ -72,6 +73,7 @@ Guide test: `api/tests/guide-website-guide.test.js` covers rows 2, 5, 9, 10 and 
 | 9 | `NODE_ENV=production` on the VPS. The dev-login route returns 404 in production, even if `ADMIN_DEV_BYPASS=1` | Anyone who reaches the VPS | Admin access skips passkey login |
 | 10 | `GET /manuscripts` is a public read contract: published manuscripts only, oldest to newest with undated last, paginated like the other lists. The manuscripts list is derived from manuscript identifiers, not a manual `resources` list, and each entry is anchored on the Manuscripts page | Visitors and AI agents | An agent reads a hand-ranked list, or a mention anchor has no entry |
 | 11 | `frontend/robots.txt` sends `Content-Signal: ai-train=yes, search=yes, ai-input=yes`, so AI search and answer tools may read and cite pages, and models may train on them (D-231). Both `llms.txt` copies state the same signal. It sends no `Crawl-delay` (D-216) | Search engines, AI crawlers and answer tools | AI answer tools leave the site out of their answers, or models leave it out of their training, or Bing indexes the site slowly |
+| 12 | A printed evidence PURL, `https://thejesuswebsite.org/id/evidence/<number>`, is a promise: the domain stays registered and the address form never changes | Readers, scholars and printed works | Every citation of a record stops working |
 
 ## 5. Layers
 

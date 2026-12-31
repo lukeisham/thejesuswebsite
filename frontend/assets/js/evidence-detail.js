@@ -59,6 +59,7 @@ const $picturesSection = requireNode("evidence-pictures-section", "evidence-deta
 const $pictures = requireNode("evidence-pictures", "evidence-detail");
 
 const $dates = requireNode("evidence-dates", "evidence-detail");
+const $record = requireNode("evidence-record", "evidence-detail");
 
 const $infoRow = requireNode("evidence-info-row", "evidence-detail");
 const $identifiersPanel = requireNode("evidence-identifiers-panel", "evidence-detail");
@@ -279,6 +280,22 @@ function renderDates(item) {
   $dates.innerHTML = parts.join("");
 }
 
+/**
+ * The line a reader cites. It has its own element because renderDates() hides
+ * the dates line for a record with no created date. Exported for the page test.
+ *
+ * @param {{id?: number, purl?: string}} item - The public evidence detail.
+ *   `purl` comes from api/lib/evidence-purl.js. A cached API answer can lack it,
+ *   and then the line stays hidden.
+ * @returns {void}
+ */
+export function renderRecordNumber(item) {
+  if (!$record) return;
+  $record.hidden = !item.purl;
+  if (!item.purl) return;
+  $record.innerHTML = String(html`Record number: ${item.id}, PURL: <a href="${safeHref(item.purl)}">${item.purl}</a>`);
+}
+
 function renderSources(mlaSources) {
   if (!mlaSources || mlaSources.length === 0) {
     if ($sourcesSection) $sourcesSection.hidden = true;
@@ -383,6 +400,7 @@ function applySEO(item) {
       description: plain || undefined,
       dateCreated: item.created_at,
       dateModified: item.updated_at || item.created_at,
+      identifier: item.purl,
       author: {
         "@type": "Person",
         name: "Luke Isham",
@@ -472,6 +490,7 @@ async function init() {
   renderDescription({ ...data, description: cleanDescription }, manuscripts);
   renderSources(data.mla_sources);
   renderDates(data);
+  renderRecordNumber(data);
   renderAiLine($content, {
     uses: data.ai_uses,
     parts: data.ai_parts,

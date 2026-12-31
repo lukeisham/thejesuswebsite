@@ -456,6 +456,7 @@
         "api/models/evidence.model.js",
         "api/lib/timeline-periods.js",
         "api/lib/evidence-update-checks.js",
+        "api/lib/evidence-purl.js",
         "admin/evidence/",
         "admin/assets/js/admin-evidence-pin-field.js",
         "admin/assets/js/admin-evidence-category-field.js",

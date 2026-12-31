@@ -194,6 +194,18 @@ describe("generatePage", () => {
     }
   });
 
+  test("the structured data of an evidence page, and of no other type, names the PURL", () => {
+    const { lastInsertRowid } = seedEvidence({ slug: "cited" });
+    db.prepare("INSERT INTO blog_posts (blog_title, slug, published_draft) VALUES ('Post', 'post', 1)").run();
+    const record = (type, slug) => {
+      const output = fs.readFileSync(generatePage(type, slug).path, "utf8");
+      return JSON.parse(output.match(/<script type="application\/ld\+json">\s*(.*)\s*<\/script>/)[1]);
+    };
+
+    assert.equal(record("evidence", "cited").identifier, `https://thejesuswebsite.org/id/evidence/${lastInsertRowid}`);
+    assert.ok(!("identifier" in record("blog-posts", "post")));
+  });
+
   test("includes escaped OG tags", () => {
     seedEvidence({
       slug: "test-item",

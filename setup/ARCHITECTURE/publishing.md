@@ -35,6 +35,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `api/routes/page-cards.js` | `export` | API wiring |
 | `page_cards` | `table` | Database |
 | `api/routes/redirects.js` | `export` | API wiring |
+| `GET /redirects/id/evidence/:id` | `route` | Deploy and server |
 | `slug_redirects` | `table` | Database |
 
 ## 3. Uses
@@ -47,6 +48,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `existingAvifPath` | `export` | Uploads and images |
 | `normalizePassageReference` | `export` | ESV verses |
 | `evidenceModel` | `export` | Evidence records |
+| `evidencePurl`, `PURL_PATH` | `export` | Evidence records |
 | `getTimelineNodes` | `export` | Timeline |
 | `essayModel`, `plainText`, `serialiseDocument`, `validateBodyField` | `export` | Essay records |
 | `isAiUses`, `isAiParts`, `mountAiUses`, `mountAiHighlight` | `export` | AI highlight |
@@ -81,7 +83,7 @@ Turns saved records and page text into public pages, so that visitors and search
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14 to 17 and 19 by text scan, and `api/tests/generate-sitemap.test.js` the dates that row 15 sets. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes and the structured data of rows 16 and 17, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. `api/tests/page-generator.test.js` also covers row 18. `api/tests/guide-publishing.test.js` and `api/tests/redirects-route.test.js` cover row 22. The steps to add a content type are at the top of `api/config/content-pages.js`.
+Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14 to 17 and 19 by text scan, and `api/tests/generate-sitemap.test.js` the dates that row 15 sets. Row 13 is covered by `api/tests/guide-admin-editor-parts.test.js`. `api/tests/page-generator.test.js` covers the preload that row 8 writes and the text that row 14 writes and the structured data of rows 16 and 17, and `api/tests/page-sync.test.js` the behaviour of rows 1 and 9. `api/tests/page-generator.test.js` also covers row 18. `api/tests/guide-publishing.test.js` and `api/tests/redirects-route.test.js` cover rows 22 and 23. The steps to add a content type are at the top of `api/config/content-pages.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -106,4 +108,5 @@ Guide test: `api/tests/guide-publishing.test.js` covers rows 1 to 5, 7 to 12, 14
 | 19 | At start-up in production, `api/server.js` calls `writeMissingPages()` in `api/services/page-sync.js`, which writes the page of each published record that has none. On `SIGINT` or `SIGTERM` the API finishes the requests in hand before it exits. Why: a deploy restarts the API, and a kill between a record's write and its page write left the record with a 404 page. `api/tests/page-sync.test.js` | API wiring, Deploy and server | A record published during a deploy has no page until someone publishes it again |
 | 20 | A save in `admin/pages/` and each deploy write the `site_pages` text into `frontend/index.html` and `frontend/about.html`, only between their `PAGE` and `HERO-PRELOAD` markers. A save goes live at once. The committed text of both files shows until the first write | Public page shell, Deploy and server | An edit is lost at the next deploy, or a save overwrites the menu and head |
 | 21 | A save in `admin/cards/` and each deploy write the `page_cards` rows into `frontend/resources/index.html`, `frontend/debate/index.html` and `frontend/collections/index.html`, only inside the title and description of each card link whose `href` is the row's `card_url`. A row wins over the committed wording. A card that shows a record is saved on the record instead. `api/tests/page-cards.test.js` | Collections, Deploy and server | A reworded card goes back at the next deploy, a changed `href` loses its wording, or a card shows the wrong words |
-| 22 | An old address redirects to its record. An `AFTER UPDATE OF slug` trigger on the table of each `CONTENT_PAGES` type writes `slug_redirects`, so every writer is covered. The fallback location of `deploy/nginx.conf` sends an address with no file to `api/routes/redirects.js`, which answers 301 to the current address of the published record, else 404. A slug changed before migration 170 has no row | Database, Deploy and server, every record module | A renamed record's old links answer 404 |
+| 22 | An old address redirects to its record. An `AFTER UPDATE OF slug` trigger on the table of each `CONTENT_PAGES` type writes `slug_redirects`, so every writer is covered. The fallback location of `deploy/nginx.conf` sends an address with no file to `api/routes/redirects.js`, which answers such an address with 301 to the current address of the published record, else 404 | Database, Deploy and server, every record module | A renamed record's old links answer 404 |
+| 23 | The evidence PURL, `PURL_PATH` followed by the record number, answers 302 to the present address of the published record, else 404. It reaches `api/routes/redirects.js` through the nginx fallback of row 22, and the address form never changes. The public root holds no file or folder named `id`, because nginx serves it first. The structured data of each evidence page names the PURL as `identifier` | Evidence records, Deploy and server | A printed citation opens nothing |

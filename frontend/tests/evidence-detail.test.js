@@ -73,6 +73,19 @@ describe("evidence-detail.js verse block", () => {
 
   after(() => Object.assign(globalThis, saved));
 
+  test("the record line shows the number and links the PURL, and hides without one", async () => {
+    const { renderRecordNumber } = await import(
+      `file://${path.join(__dirname, "../assets/js/evidence-detail.js")}`
+    );
+    const purl = "https://example.test/id/evidence/862";
+    renderRecordNumber({ id: 862, purl });
+    assert.equal(node("evidence-record").hidden, false);
+    assert.equal(node("evidence-record").innerHTML, `Record number: 862, PURL: <a href="${purl}">${purl}</a>`);
+
+    renderRecordNumber({ id: 862 });
+    assert.equal(node("evidence-record").hidden, true);
+  });
+
   test("a published manuscript panel item links same-tab to its entry", async () => {
     const { buildIdentifierItem } = await import(
       `file://${path.join(__dirname, "../assets/js/evidence-detail.js")}`

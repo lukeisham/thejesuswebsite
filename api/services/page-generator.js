@@ -15,6 +15,7 @@ const { escapeHTML } = require("../lib/escape-html");
 const { existingAvifPath } = require("../lib/image-display-copy");
 const { plainText } = require("../lib/rich-text-document");
 const { normalizePassageReference } = require("../lib/passage-reference");
+const { evidencePurl } = require("../lib/evidence-purl");
 const evidenceModel = require("../models/evidence.model");
 const siteModel = require("../models/site.model");
 
@@ -265,6 +266,9 @@ function renderSeoBlock(config, row) {
     jsonLd.author = { "@type": "Person", name: "Luke Isham" };
   }
   jsonLd.publisher = { "@id": PUBLISHER["@id"] };
+  // applySEO() in frontend/assets/js/evidence-detail.js replaces this block, so
+  // it names the same identifier.
+  if (config.type === "evidence") jsonLd.identifier = evidencePurl(row.id);
   html += `  <script type="application/ld+json">\n  ${scriptJson(jsonLd)}\n  </script>\n`;
 
   // A second block, which setSEO() in frontend/assets/js/seo.js leaves in

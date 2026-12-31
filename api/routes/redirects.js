@@ -1,5 +1,6 @@
 // Mounted at /redirects by api/server.js. The @moved location of
-// deploy/nginx.conf sends here each page address that has no file.
+// deploy/nginx.conf sends here each page address that has no file, which
+// includes each evidence PURL (lib/evidence-purl.js).
 
 const express = require("express");
 const ERRORS = require("../lib/error-codes");
@@ -7,6 +8,21 @@ const { sendError } = require("../lib/error-handler");
 const redirectModel = require("../models/redirect.model");
 
 const router = express.Router();
+
+// Before the catch-all, which would take this path (API-7). A 302, because a
+// 301 tells a client to replace the PURL with the slug address.
+router.get("/id/evidence/:id", (req, res) => {
+  try {
+    // Not parseIdParam: it answers 400, and an address that cannot exist is a 404.
+    const id = /^[1-9]\d*$/.test(req.params.id) ? Number(req.params.id) : null;
+    const address = id && redirectModel.findEvidenceAddress(id);
+    if (!address) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "page" });
+    res.redirect(302, address);
+  } catch (error) {
+    console.error("GET /redirects/id/evidence/:id failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
 
 router.get(/.*/, (req, res) => {
   try {

@@ -29,6 +29,7 @@ const resourceModel = require("./resource.model");
 const { listAiUses } = require("./picture.model");
 const { applyRichTextFields } = require("../lib/rich-text-document");
 const { existingAvifPath } = require("../lib/image-display-copy");
+const { evidencePurl } = require("../lib/evidence-purl");
 
 // Named columns, not SELECT * (SQL-9). A new column in
 // database/schema.sql reaches a response only after it is added here.
@@ -263,12 +264,13 @@ function getById(id) {
 
 /**
  * Published row plus its sources, identifiers and internal links, so that the
- * public detail page needs one request.
+ * public detail page needs one request. `purl` is on this read only: a draft
+ * has no page for the address to reach.
  */
 function getDetailBySlug(slug) {
   const evidence = getBySlug(slug);
   if (!evidence) return undefined;
-  return assembleDetail(evidence);
+  return { ...assembleDetail(evidence), purl: evidencePurl(evidence.id) };
 }
 
 /**

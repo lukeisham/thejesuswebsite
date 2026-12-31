@@ -43,7 +43,7 @@ Lets visitors browse the evidence, read one record with its pictures and sources
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 8 by text scan. `frontend/tests/evidence-detail.test.js` covers the behaviour of row 9, and `api/tests/evidence-route.test.js` the route of row 10.
+Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1 to 8 and 11 by text scan. `frontend/tests/evidence-detail.test.js` covers the behaviour of rows 9 and 11, and `api/tests/evidence-route.test.js` the route of row 10.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -57,3 +57,4 @@ Guide test: `api/tests/guide-evidence-and-challenge-pages.test.js` covers rows 1
 | 8 | The verse in an evidence list row is a link built by `esvPassageUrl`, outside the stretched title link, so the whole row opens the record and the verse opens esv.org | Public text helpers, Public components | A link sits inside another link, or the verse is not linked |
 | 9 | On an evidence page marked `data-prerendered`, `frontend/assets/js/evidence-detail.js` shows no skeleton, keeps the text through a failed read (an error toast only) and replaces each element's content when it draws, so nothing shows twice. A record that is gone still shows the error state | Publishing (row 14) | The text that crawlers read flickers away, or shows twice |
 | 10 | A category chip of the evidence list page shows only when `getEvidenceCategories` returns its category, or its filter is active. The route names the categories of published records only. A failed read leaves every chip | Evidence records | A chip finds nothing, or a category with records has no chip |
+| 11 | The record line of the evidence page shows the `purl` of the API and never builds it. It stays hidden if `purl` is absent | Evidence records | The page cites an address that the API and the redirect do not share, or shows an empty link |

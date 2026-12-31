@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/evidence-and-challenge-pages.md ("Cross-module behaviour", rows 1 to 8).
+// Guide test for setup/ARCHITECTURE/evidence-and-challenge-pages.md ("Cross-module behaviour", rows 1 to 8 and 11).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. The "each scan can fail" block
@@ -205,5 +205,15 @@ describe(`${GUIDE} row 7: the full-size link`, () => {
   });
   test("an unlinked picture is rejected", () => {
     assert.equal(linked(source("evidence-detail.js").replace("figure-full", "other")), false);
+  });
+});
+
+describe(`${GUIDE} row 11: the PURL comes from the API`, () => {
+  const builds = (js) => js.includes("/id/evidence/");
+  test("the evidence page script never builds the address", () => {
+    assert.ok(!builds(source("evidence-detail.js")), `frontend/assets/js/evidence-detail.js builds a PURL. Rule: ${GUIDE}, row 11.`);
+  });
+  test("a script that builds one is rejected", () => {
+    assert.ok(builds(source("evidence-detail.js") + "\nconst purl = `/id/evidence/${item.id}`;"));
   });
 });

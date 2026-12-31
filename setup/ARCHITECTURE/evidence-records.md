@@ -25,6 +25,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `GET /evidence/admin` | `route` | Collections, Archaeological sites, Agent tool |
 | `POST /evidence/batch` | `route` | Agent tool |
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
+| `evidencePurl`, `PURL_PATH` | `export` | Publishing |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
 | `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD, Footnote notes |
 
@@ -62,7 +63,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11 to 14 and 16, and the agent key of row 15, by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 18 is covered by `admin/tests/admin-evidence-bulk.test.js`. Row 17 is covered by the admin tests of the two fields and the scaffold. Row 15 is covered by `api/tests/evidence-route.test.js`, `page-sync.test.js` and `record-saves.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`. Row 19 is covered by `api/tests/guide-evidence-records.test.js` and `api/tests/site-map-eras.test.js`.
+Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11 to 14 and 16, and the agent key of row 15, by text scan. Rows 6, 7 and 10 are behaviour rules, covered by `api/tests/evidence-route.test.js`, which also covers the God rule of row 11. Row 18 is covered by `admin/tests/admin-evidence-bulk.test.js`. Row 17 is covered by the admin tests of the two fields and the scaffold. Row 15 is covered by `api/tests/evidence-route.test.js`, `page-sync.test.js` and `record-saves.test.js`. Row 8 is covered by `api/tests/guide-public-text-helpers.test.js`. Row 19 is covered by `api/tests/guide-evidence-records.test.js` and `api/tests/site-map-eras.test.js`, and row 20 by `api/tests/guide-evidence-records.test.js`.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -85,3 +86,4 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11
 | 17 | "Save all" saves the record, then the map pin and the MMDD card if `dirty` is true. Each `save()` answers false when it fails, and a record with a failed part is not published | Maps, MMDD, Admin editor parts | A typed pin or position is lost with a "Saved" message |
 | 18 | The bulk screen saves record fields only after a preview, through `POST /evidence/batch`. Pin changes are outside that transaction and are saved one by one. "Export selected (JSON)" downloads `evidence-changes.json` | Maps | A change reaches the live site unchecked, or a half-saved import looks complete |
 | 19 | The public site map groups records under the Timeline eras only, through `PERIODS_BY_ERA` in `api/lib/site-map-eras.js`, and names each era with the Timeline's `ERA_LABELS`. It has no heading of its own | Timeline, Evidence and challenge pages | The map and the Timeline name or place a record differently |
+| 20 | A record number (`evidence.id`) is permanent and public: a rename keeps it, and it is never given to a second record. A migration that rebuilds the `evidence` table carries the ids and the `sqlite_sequence` counter over, as migration 156 does for the Wikipedia article table | Database, Publishing | A deleted record's number goes to a new record, and an old citation opens the wrong one |
