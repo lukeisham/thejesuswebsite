@@ -4,10 +4,10 @@
 // each request, so a save in the admin shows at once with no page rebuild.
 
 const express = require("express");
-const { getIdIndex } = require("../models/id-index.model");
+const { getIdIndex, lookupId } = require("../models/id-index.model");
 const { escapeHTML } = require("../lib/escape-html");
 const ERRORS = require("../lib/error-codes");
-const { sendError } = require("../lib/error-handler");
+const { sendError, sendValidationError } = require("../lib/error-handler");
 const { validatePageParams } = require("../lib/request-params");
 
 const router = express.Router();
@@ -99,6 +99,30 @@ ${items.map(tableRow).join("\n")}
 </html>
 `;
 }
+
+const SITE = "https://thejesuswebsite.org";
+const MAX_ID_LENGTH = 200;
+
+// JSON for one ID, read by mcp-server/tools/lookupId.js, whose outputSchema
+// names these fields.
+router.get("/lookup", (req, res) => {
+  try {
+    const id = typeof req.query.id === "string" ? req.query.id.trim() : "";
+    if (!id || id.length > MAX_ID_LENGTH) return sendValidationError(res, "id", ERRORS.INVALID_URL_PARAM);
+    const matches = lookupId(id).map(({ kind, label, value, names, externalUrl, links }) => ({
+      label,
+      value,
+      names,
+      registry_url: registryAddress(kind, value) || (/^https?:\/\//i.test(externalUrl ?? "") ? externalUrl : null),
+      records: links.map(({ type, title, path }) => ({ type, title, url: `${SITE}${encodeURI(path)}` })),
+    }));
+    res.set("X-Robots-Tag", "noindex");
+    res.json({ matches });
+  } catch (error) {
+    console.error("GET /id-index/lookup failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
 
 router.get("/", (req, res) => {
   try {

@@ -64,3 +64,12 @@ test("leaves out the hidden record codes", async () => {
 test("refuses a page that is not a positive number", async () => {
   assert.equal((await get("/id-index?page=0")).status, 400);
 });
+
+test("lookup answers one ID as JSON, ignoring case, with published records only", async () => {
+  const found = JSON.parse((await get("/id-index/lookup?id=q999001")).body).matches;
+  assert.equal(found.length, 1);
+  assert.equal(found[0].registry_url, "https://www.wikidata.org/wiki/Q999001");
+  assert.deepEqual(found[0].records.map((r) => r.url), ["https://thejesuswebsite.org/evidence/invented-stone"]);
+  assert.deepEqual(JSON.parse((await get("/id-index/lookup?id=Q999002")).body).matches, []);
+  assert.equal((await get("/id-index/lookup")).status, 400);
+});

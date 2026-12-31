@@ -17,12 +17,14 @@ const REPLIES = {
   "/timeline": [RECORD],
   "/maps/galilee": { map_key: "galilee", map_name: "Galilee", pins: [] },
   "/collections": { items: [] },
+  "/id-index/lookup": { matches: [] },
 };
 const CALLS = {
   searchEvidence: { query: "invented" },
   getTimelineEvents: {},
   getMapData: { mapKey: "galilee" },
   getCollections: {},
+  lookupId: { id: "Q0" },
 };
 
 let api;
@@ -54,7 +56,7 @@ after(async () => {
 describe("server", () => {
   it("lists every tool as read-only with an output schema", async () => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 11);
+    assert.equal(tools.length, 12);
     for (const tool of tools) {
       assert.equal(tool.annotations.readOnlyHint, true, tool.name);
       assert.equal(tool.outputSchema.type, "object", tool.name);

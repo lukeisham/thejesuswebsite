@@ -27,6 +27,7 @@ Lets AI assistants read published content through named tools, with the same pub
 | `GET /timeline` | `route` | Timeline |
 | `GET /maps/:map_key` | `route` | Maps |
 | `GET /collections` | `route` | Collections |
+| `GET /id-index/lookup` | `route` | Resource records |
 | `@modelcontextprotocol/sdk` | `service` | Outside (npm package) |
 | `creativecommons.org` | `service` | Outside (the license page that the reuse terms name) |
 

@@ -44,6 +44,7 @@ const toolModules = [
   await import("./tools/getTimelineEvents.js"),
   await import("./tools/getMapData.js"),
   await import("./tools/getCollections.js"),
+  await import("./tools/lookupId.js"),
 ];
 
 // Every tool here only reads. A tool that writes must export its own

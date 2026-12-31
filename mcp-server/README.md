@@ -50,6 +50,7 @@ into a GET.
 | `getTimelineEvents` | Fetch the narrative timeline, optionally filtered by era. |
 | `getMapData` | Fetch a map and its pins by unique map key. |
 | `getCollections` | List every published collection with its page URL. |
+| `lookupId` | Find the published records that cite one ID (Pleiades, Wikidata, EDH and more). |
 
 All tools are **read-only**, say so in their MCP annotations, and return only published (public) content. Each declares an output schema. An unknown or unpublished slug or map key returns an error result.
 
@@ -309,7 +310,8 @@ mcp-server/
 │   ├── getWorldEventBySlug.js
 │   ├── getTimelineEvents.js
 │   ├── getMapData.js
-│   └── getCollections.js
+│   ├── getCollections.js
+│   └── lookupId.js
 ├── tests/
 │   ├── tools.test.js  # Offline tests for every tool + health endpoint
 │   ├── server.test.js # What a real client sees: annotations and schemas

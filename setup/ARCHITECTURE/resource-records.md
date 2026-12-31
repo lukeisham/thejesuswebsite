@@ -9,6 +9,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | Resource and identifier fields in a `req` body, such as `list_key`, `item_type`, `in_holding_pen`, and `external_url` | `route` | Signed-in admin |
 | The `list_key`, `page` and `limit` query values | `route` | Visitor and AI agents |
 | The `page` query value of `GET /id-index` | `route` | AI agents |
+| The `id` query value of `GET /id-index/lookup` | `route` | AI agents, through MCP server |
 | The `has`, `published`, `page` and `limit` query values of `GET /identifiers/admin` | `route` | Signed-in admin |
 | The `type`, `location`, `from_year`, `to_year` and `min_citations` query values of `GET /manuscripts` | `route` | Visitor and AI agents |
 | The add, paste, publish-all, move, drag, delete and save controls of the resource and identifier pages | `user action` | Admin |
@@ -29,6 +30,7 @@ Holds the curated reading lists and the reference numbers of sources and objects
 | `GET /resources` Sources fields: the MLA columns and `author` | `export` | About and resources pages |
 | `GET /manuscripts` | `route` | Public data access, AI agents |
 | `GET /id-index` | `route` | API wiring, AI agents |
+| `GET /id-index/lookup` | `route` | MCP server, AI agents |
 | `GET /manuscripts/admin`, `POST /manuscripts`, `PUT /manuscripts/:id`, `DELETE /manuscripts/:id` | `route` | Resource records |
 | `api/scripts/check-manuscripts.js` | `service` | Deploy and server |
 | `normalizeTechnicalName` | `export` | Resource records, Database |
@@ -121,3 +123,4 @@ Guide test: `api/tests/guide-resource-records.test.js` covers rows 1 to 3, 5 to 
 | 20 | A manuscript holds one record ID for each image library: `csntm_id` and `dss_id`. The shapes in `LIBRARY_ID_SHAPES` of `api/routes/manuscripts.js` equal those of `csntm_id` and `dss_id` in `registryHref`, which builds the addresses. The Manuscripts page shows typed webpages first, then the ID links. A manuscript with an ID or a Gregory-Aland number is not under "No webpage" | Public text helpers | A saved ID shows no link, or an entry opens the wrong page |
 | 21 | A Gregory-Aland number belongs to one manuscript only. `canonicalGaNumber` in `api/routes/manuscripts.js` gives it one spelling before the unique index of `manuscript_ga_number` compares it. It is apart from the technical name, so article text never links it. The Manuscripts page and the ID index link it to the INTF Virtual Manuscript Room | Database, Public text helpers | Two manuscripts share a number, or every bare number in an article becomes a link |
 | 22 | Each number column in `IDENTIFIER_KINDS` has a field in `FIELD_GROUPS` of `admin-identifiers.js` and a row in the types table of `admin/identifiers/index.html`. The lists offer it too: `admin-record-kinds.js`, `api/models/relations/linked-number.js`, the label order in `rich-text.js` and `admin-editor-utils.js` | Document records, Public text helpers, Admin editor parts | A number can be saved but not typed, listed or shown |
+| 23 | `GET /id-index/lookup` sends the fields that the `outputSchema` of `mcp-server/tools/lookupId.js` names, from the same published entries as `GET /id-index` | MCP server | An MCP client rejects the result |
