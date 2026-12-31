@@ -92,6 +92,7 @@ Desktop.ini
 frontend/evidence/*.html
 !frontend/evidence/\[slug\].html
 !frontend/evidence/arbor.html
+!frontend/evidence/jerusalem-diagram.html
 !frontend/evidence/index.html
 !frontend/evidence/mmdd.html
 !frontend/evidence/list.html
