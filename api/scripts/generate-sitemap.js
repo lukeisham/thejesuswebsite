@@ -68,6 +68,7 @@ const SECTION_PAGES = [
   { loc: "/evidence/list.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/arbor.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/evidence/dating-diagram.html", priority: "0.7", changefreq: "monthly" },
+  { loc: "/evidence/jerusalem-diagram.html", priority: "0.7", changefreq: "monthly" },
   // Pathways stays out until the admin switches it on in the MMDD Editor.
   { loc: "/evidence/mmdd.html", priority: "0.7", changefreq: "monthly", listedWhen: () => mmddModel.isPublic(db) },
   { loc: "/evidence/timeline/", priority: "0.7", changefreq: "monthly", lists: ["evidence"] },

@@ -12,7 +12,7 @@ A reader explores a diagram that is drawn once as a picture, such as the dating 
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `/evidence/dating-diagram.html` | `element` | Arbor, Publishing |
+| `/evidence/dating-diagram.html`, `/evidence/jerusalem-diagram.html` | `element` | Arbor, Publishing |
 
 ## 3. Uses
 
