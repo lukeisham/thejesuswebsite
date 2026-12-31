@@ -19,6 +19,7 @@ import * as getNewsArticleBySlug from "../tools/getNewsArticleBySlug.js";
 import * as getTimelineEvents from "../tools/getTimelineEvents.js";
 import * as getMapData from "../tools/getMapData.js";
 import * as getCollections from "../tools/getCollections.js";
+import * as lookupId from "../tools/lookupId.js";
 
 // --- Mock helper -------------------------------------------------------------
 
@@ -543,5 +544,22 @@ describe("HTTP server", () => {
 
     assert.equal(res.status, 400);
     assert.equal(body.error.code, -32700);
+  });
+});
+
+// --- lookupId ----------------------------------------------------------------
+
+describe("lookupId", () => {
+  it("encodes the ID into the request", async () => {
+    const apiRequest = mockApiRequest({ matches: [] });
+    const result = await lookupId.handler({ id: " 10.1000/a&b " }, apiRequest);
+    assert.equal(apiRequest.recordedPath(), "/id-index/lookup?id=10.1000%2Fa%26b");
+    assert.deepEqual(result.structuredContent, { matches: [] });
+  });
+
+  it("refuses a blank ID without a request", async () => {
+    const apiRequest = mockApiRequest(null);
+    assert.equal((await lookupId.handler({ id: " " }, apiRequest)).isError, true);
+    assert.equal(apiRequest.recordedPath(), null);
   });
 });

@@ -321,7 +321,7 @@ Items, in order: The Jesus Website (`/`), Evidence, Search, Arbor Diagram, Timel
 
 | Part | Content |
 |---|---|
-| Left | 20px favicon, "© year The Jesus Website.", link "CC BY-NC" |
+| Left | 20px favicon, "© year The Jesus Website.", link "CC BY-NC", then "except" and the link "ESV text" to the ESV notice on the About page |
 | Centre | Arbor, map and timeline pages only: the zoom controls (`.footer__center`, `.diagram-controls`), in the true middle of the footer |
 | Right | Print, Copy Contents and Copy URL ghost buttons. Copy Contents and Copy URL show a toast |
 | Sticky | A footer with a centre slot stays at the bottom of the screen (`--z-diagram-footer`). The timeline detail panel, toasts and the cookie banner cover it. Other footers end the page |

@@ -191,3 +191,28 @@ describe("copies of evidence records", () => {
     assert.deepEqual(rows.sort(), ["evidence:Mustard seed", "resources:A Person"]);
   });
 });
+
+// ── Search by unique ID ─────────────────────────────────────────────────────
+
+describe("search by unique ID", () => {
+  beforeEach(() => {
+    clearAll();
+    db.exec("DELETE FROM identifiers");
+    db.exec("DELETE FROM apologetics");
+  });
+
+  test("a number on a linked identifier finds the record, drafts included", () => {
+    const record = db.prepare("INSERT INTO evidence (title, slug, published_draft) VALUES ('Invented', 'invented', 0)").run();
+    const identifier = db.prepare("INSERT INTO identifiers (wikidata_id) VALUES ('Q999001')").run();
+    db.prepare("INSERT INTO evidence_identifiers (evidence_id, identifier_id) VALUES (?, ?)")
+      .run(record.lastInsertRowid, identifier.lastInsertRowid);
+
+    assert.deepEqual(contentModel.getAllContent({ search: "q999001" }).map((r) => r.title), ["Invented"]);
+    assert.equal(contentModel.getAllContent({ search: "Q99900" }).length, 0);
+  });
+
+  test("a record's own code finds it", () => {
+    db.prepare("INSERT INTO apologetics (code, slug, title) VALUES ('AP-901', 'made-up', 'Made up')").run();
+    assert.deepEqual(contentModel.getAllContent({ search: "ap-901" }).map((r) => r.title), ["Made up"]);
+  });
+});

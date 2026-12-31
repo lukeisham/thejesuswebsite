@@ -165,6 +165,22 @@ CREATE TABLE identifiers (
     -- Gregory-Aland number, stored as api/routes/manuscripts.js writes it (P52,
     -- 01, 33, L5), so the unique index below compares like with like.
     manuscript_ga_number TEXT,
+    -- Numbers of inscriptions, papyri, coin types and Greek manuscripts.
+    edh_id TEXT,
+    edcs_id TEXT,
+    phi_number TEXT,
+    edr_id TEXT,
+    edb_number TEXT,
+    cil_reference TEXT,
+    ig_reference TEXT,
+    seg_reference TEXT,
+    ae_reference TEXT,
+    ldab_number TEXT,
+    hgv_number TEXT,
+    ddbdp_id TEXT,
+    rpc_number TEXT,
+    ric_reference TEXT,
+    diktyon_id TEXT,
     CHECK ((manuscript_date_display IS NULL) = (manuscript_date_start_year IS NULL)),
     CHECK (manuscript_date_end_year IS NULL OR manuscript_date_start_year IS NOT NULL),
     CHECK (manuscript_date_end_year IS NULL

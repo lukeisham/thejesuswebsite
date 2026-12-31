@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2, 4 to 7 and 9 to 11).
+// Guide test for setup/ARCHITECTURE/mcp-server.md ("Cross-module behaviour", rows 1, 2, 4 to 7 and 9 to 12).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -292,5 +292,37 @@ describe(`${GUIDE} row 11: what each tool declares`, () => {
     assert.equal(toolBreaks(source.replace("const outputSchema", "const resultSchema")).length, 1);
     assert.equal(toolBreaks(source.replace("not found for", "absent for")).length, 1);
     assert.ok(!listsAnnotations(read(SERVER).replace("readOnlyHint: true", "readOnlyHint: false")));
+  });
+});
+
+// ── Row 12: one set of reuse terms ────────────────────────────────────────────
+
+const TERMS_FILES = ["api/middleware/reuse-terms.js", "mcp-server/reuse-terms.js"];
+const LLMS_FILES = ["frontend/llms.txt", "frontend/.well-known/llms.txt"];
+
+// The API file builds terms_url from BASE_URL, so the name is replaced first.
+const termsOf = (source) =>
+  Object.fromEntries(
+    [...(source.match(/const REUSE_TERMS = \{([\s\S]*?)\n\};/)?.[1] ?? "").matchAll(/(\w+): ["`]([^"`]+)["`]/g)]
+      .map(([, key, value]) => [key, value.replace("${BASE_URL}", "https://thejesuswebsite.org")]),
+  );
+
+const statesTerms = (llms, terms) => [terms.license, terms.license_url, "`reuse`"].every((text) => llms.includes(text));
+
+describe(`${GUIDE} row 12: one set of reuse terms`, () => {
+  const [apiTerms, mcpTerms] = TERMS_FILES.map((file) => termsOf(read(file)));
+
+  test("the API and the MCP server hold equal terms", () => {
+    assert.equal(Object.keys(apiTerms).length, 4, `${TERMS_FILES[0]}: the scan did not find the four terms.`);
+    assert.deepEqual(mcpTerms, apiTerms, `${TERMS_FILES.join(" and ")} differ. Rule: ${GUIDE}, row 12.`);
+  });
+
+  test("both llms.txt copies state the license and explain reuse", () => {
+    for (const file of LLMS_FILES) assert.ok(statesTerms(read(file), apiTerms), `${file} lacks a term. Rule: ${GUIDE}, row 12.`);
+  });
+
+  test("a changed term and a silent llms.txt are reported", () => {
+    assert.notDeepEqual(termsOf(read(TERMS_FILES[1]).replace("BY-NC 4.0", "BY 4.0")), apiTerms);
+    assert.ok(!statesTerms(read(LLMS_FILES[0]).replaceAll("`reuse`", ""), apiTerms));
   });
 });

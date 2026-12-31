@@ -37,6 +37,7 @@ Every API route is guarded and fails in the same way, so that a weakness is fixe
 | `fuzzyMatch` | `export` | Content index |
 | `registerFuzzyMatch` | `export` | Pictures, Resource records |
 | `api/middleware/security-headers.js` | `export` | API wiring |
+| `reuseTerms` | `export` | API wiring |
 
 ## 3. Uses
 
@@ -47,6 +48,7 @@ Every API route is guarded and fails in the same way, so that a weakness is fixe
 | `agent_network` | `table` | Database |
 | `https://www.youtube-nocookie.com` | `service` | Outside (the video player that the page policy allows) |
 | `https://www.esv.org` | `service` | Outside (ESV), probed by the ESV link guard under the page policy |
+| `creativecommons.org` | `service` | Outside (the license page that the reuse terms name) |
 
 ## 4. Cross-module behaviour
 
@@ -64,3 +66,4 @@ Guide test: `api/tests/guide-server-core.test.js` covers rows 1, 3, 5, 6, 7 and 
 | 8 | A sign-in session is a row in `admin_sessions`, so a restart, and so a deploy, keeps the admin signed in. The row holds the SHA-256 of the cookie token, never the token, and a session ends 12 hours after sign-in. `api/scripts/reset-credentials.js` empties the table. Why: a deploy during a bulk publish signed the admin out part way through (D-259). `api/tests/auth.test.js` | Sign-in, Deploy and server | A deploy signs the admin out, or a copy of the database signs a stranger in |
 | 9 | A request with `AGENT_KEY` reaches only the routes that `api/middleware/agent-key.js` lists: no delete but unpublish, and no passkey, editor, site settings or agent network route | Agent tool, Sign-in | A leaked key deletes records or changes who can sign in |
 | 10 | The key works only through nginx on this machine, from a network in `agent_network`. An IPv6 network is its /64 | Deploy and server, Sign-in | A copy of the key works from anywhere |
+| 11 | Each public read sends a `terms-of-service` link to `llms.txt`, and each single public record carries `reuse`: the credit line, `page_url` and the license. The page folders in `PAGE_PREFIXES` equal the sitemap's. `api/tests/reuse-terms.test.js` covers this row | MCP server, Publishing, AI agents | An agent copies a record with no credit, or cites a page that does not exist |

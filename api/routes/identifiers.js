@@ -63,10 +63,25 @@ router.get("/", (req, res) => {
 });
 
 // Registered before /:id, or the parameter swallows this path (API-7).
+// With `has` (comma-separated columns) it answers one page of the rows of that
+// type, for admin-identifiers.js. Without it, every row: the Sites editor
+// (admin-sites.js) builds its identifier list from that.
 router.get("/admin", requireAuth, (req, res) => {
   try {
-    const items = identifiersModel.getAllAdmin();
-    res.json(items);
+    const { has, published, page, limit } = req.query;
+    if (has === undefined) return res.json(identifiersModel.getAllAdmin());
+    if (!validatePageParams(req, res)) return;
+    const columns = typeof has === "string" ? has.split(",") : [];
+    if (!columns.length || !columns.every(identifiersModel.isColumn))
+      return sendValidationError(res, "has", ERRORS.INVALID_URL_PARAM);
+    if (published !== undefined && published !== "0" && published !== "1")
+      return sendValidationError(res, "published", ERRORS.INVALID_URL_PARAM);
+    res.json(identifiersModel.getAdminPage({
+      columns,
+      publishedDraft: published === undefined ? undefined : Number(published),
+      page: page === undefined ? undefined : Number(page),
+      limit: limit === undefined ? undefined : Number(limit),
+    }));
   } catch (error) {
     console.error("GET /identifiers/admin failed:", error);
     sendError(res, ERRORS.SQL_QUERY_FAILURE);

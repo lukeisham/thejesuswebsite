@@ -1,5 +1,5 @@
-// Reads every published ID on the site and what it belongs to, for
-// routes/id-index.js. An ID is a number on an `identifiers` row. A record's own
+// Reads the published IDs on the site and what they belong to, for
+// routes/id-index.js: a page of all of them, or the ones equal to one value. An ID is a number on an `identifiers` row. A record's own
 // code is hidden from every public read, so it is never one.
 
 const db = require("../config");
@@ -79,6 +79,9 @@ function prepare() {
       chosen AS (SELECT DISTINCT kind, value FROM entries ORDER BY kind, value LIMIT ? OFFSET ?)
       SELECT e.kind, e.value, e.name, e.external_url, e.link_type, e.link_title, e.link_path FROM entries e JOIN chosen c ON c.kind = e.kind AND c.value = e.value
       ORDER BY e.kind, e.value, e.link_type, e.link_title`),
+    // Bounded (API-8): one number is cited by far fewer records than this.
+    lookup: db.prepare(`${ENTRIES} SELECT kind, value, name, external_url, link_type, link_title, link_path FROM entries
+      WHERE value = ? COLLATE NOCASE ORDER BY kind, value, link_type, link_title LIMIT 500`),
   };
   return statements;
 }
@@ -93,8 +96,25 @@ function prepare() {
 function getIdIndex(page = 1) {
   const { count, page: select } = prepare();
   const { total } = count.get();
+  const items = toItems(select.all(PAGE_SIZE, (page - 1) * PAGE_SIZE));
+  return { items, total, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+/**
+ * The published IDs equal to `value`, ignoring case. One number can be in two
+ * registers, so there can be more than one item.
+ *
+ * @param {string} value - A whole ID.
+ * @returns {ReturnType<typeof getIdIndex>["items"]}
+ */
+function lookupId(value) {
+  return toItems(prepare().lookup.all(value));
+}
+
+// One item for each kind and value of the joined rows.
+function toItems(rows) {
   const items = new Map();
-  for (const row of select.all(PAGE_SIZE, (page - 1) * PAGE_SIZE)) {
+  for (const row of rows) {
     const key = `${row.kind}\n${row.value}`;
     const item = items.get(key) ?? {
       kind: row.kind,
@@ -110,7 +130,7 @@ function getIdIndex(page = 1) {
     const linked = item.links.some((link) => link.path === row.link_path && link.title === row.link_title);
     if (row.link_path && !linked) item.links.push({ type: row.link_type, title: row.link_title, path: row.link_path });
   }
-  return { items: [...items.values()], total, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return [...items.values()];
 }
 
-module.exports = { getIdIndex, ALL_KINDS };
+module.exports = { getIdIndex, lookupId, ALL_KINDS };

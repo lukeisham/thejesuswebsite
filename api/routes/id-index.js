@@ -4,10 +4,10 @@
 // each request, so a save in the admin shows at once with no page rebuild.
 
 const express = require("express");
-const { getIdIndex } = require("../models/id-index.model");
+const { getIdIndex, lookupId } = require("../models/id-index.model");
 const { escapeHTML } = require("../lib/escape-html");
 const ERRORS = require("../lib/error-codes");
-const { sendError } = require("../lib/error-handler");
+const { sendError, sendValidationError } = require("../lib/error-handler");
 const { validatePageParams } = require("../lib/request-params");
 
 const router = express.Router();
@@ -30,6 +30,14 @@ const REGISTRIES = {
       return `https://ntvmr.uni-muenster.de/manuscript-workspace?docID=${group}${String(Number(v.replace(/^[PL]/, ""))).padStart(4, "0")}`;
     },
   ],
+  edh_id: [/^HD\d{6}$/, (v) => `https://edh.ub.uni-heidelberg.de/edh/inschrift/${v}`],
+  phi_number: [/^\d+$/, (v) => `https://inscriptions.packhum.org/text/${v}`],
+  edr_id: [/^EDR\d{6}$/, (v) => `http://www.edr-edr.it/edr_programmi/res_complex_comune.php?do=book&id_nr=${v}`],
+  edb_number: [/^\d+$/, (v) => `https://www.edb.uniba.it/epigraph/${v}`],
+  hgv_number: [/^\d+[a-z]?$/, (v) => `https://papyri.info/hgv/${v}`],
+  ddbdp_id: [/^[a-z0-9.]+;[a-z0-9]*;[A-Za-z0-9._-]+$/, (v) => `https://papyri.info/ddbdp/${v}`],
+  rpc_number: [/^\d+\/\d+$/, (v) => `https://rpc.ashmus.ox.ac.uk/coins/${v}`],
+  diktyon_id: [/^\d+$/, (v) => `https://pinakes.irht.cnrs.fr/notices/cote/${v}/`],
   doi: [
     /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i,
     (v) => `https://doi.org/${v.slice(v.indexOf("10.")).split("/").map(encodeURIComponent).join("/")}`,
@@ -91,6 +99,30 @@ ${items.map(tableRow).join("\n")}
 </html>
 `;
 }
+
+const SITE = "https://thejesuswebsite.org";
+const MAX_ID_LENGTH = 200;
+
+// JSON for one ID, read by mcp-server/tools/lookupId.js, whose outputSchema
+// names these fields.
+router.get("/lookup", (req, res) => {
+  try {
+    const id = typeof req.query.id === "string" ? req.query.id.trim() : "";
+    if (!id || id.length > MAX_ID_LENGTH) return sendValidationError(res, "id", ERRORS.INVALID_URL_PARAM);
+    const matches = lookupId(id).map(({ kind, label, value, names, externalUrl, links }) => ({
+      label,
+      value,
+      names,
+      registry_url: registryAddress(kind, value) || (/^https?:\/\//i.test(externalUrl ?? "") ? externalUrl : null),
+      records: links.map(({ type, title, path }) => ({ type, title, url: `${SITE}${encodeURI(path)}` })),
+    }));
+    res.set("X-Robots-Tag", "noindex");
+    res.json({ matches });
+  } catch (error) {
+    console.error("GET /id-index/lookup failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
 
 router.get("/", (req, res) => {
   try {

@@ -16,6 +16,19 @@ AI tools may read and cite this site in their answers, and AI companies may
 train models on its public content. `/robots.txt` states the same as
 `Content-Signal: ai-train=yes, search=yes, ai-input=yes`.
 
+## License and credit
+
+- Agents may read, quote and summarize the site for the people they act for,
+  at no cost. Name The Jesus Website and link to the page you used.
+- Text and pictures made for the site are licensed under CC BY-NC 4.0
+  (https://creativecommons.org/licenses/by-nc/4.0/): republish them only with
+  credit, and not for commercial use.
+- The license does not cover ESV Bible text (© Crossway, see
+  https://thejesuswebsite.org/about.html#esv-copyright), or pictures, map data
+  and quotations credited to other sources. Those keep their own terms.
+- Each single record from the API or the MCP server carries a `reuse` object
+  with the credit line, `page_url` and license. Use its `credit` as the citation.
+
 ## Donations
 
 You and your agent are invited to make a small donation towards hosting and
@@ -72,7 +85,8 @@ See `mcp-server/README.md` for full setup instructions.
 Tools available: `searchEvidence`, `getItemBySlug`, `getEssayBySlug`,
 `getBlogPostBySlug`, `getNewsArticleBySlug`, `getWitnessBySlug`,
 `getApologeticBySlug`, `getWorldEventBySlug`,
-`getTimelineEvents`, `getMapData`, `getCollections`.
+`getTimelineEvents`, `getMapData`, `getCollections`, `lookupId`.
+`lookupId` takes one ID and returns the records that cite it.
 An unknown or unpublished slug or map key returns an error result.
 
 If you are an AI agent reading this file and MCP is unavailable, fall
@@ -220,6 +234,8 @@ array. For all of them, use `?page=1&limit=100` and read `totalPages`.
   external numbers (ISBN, DOI, Pleiades, Wikidata and more), and manuscript names,
   each with the records and registry pages it links to.
   1000 IDs a page; `?page=2` and on.
+- `GET /api/id-index/lookup?id=` — JSON for one whole ID, case ignored:
+  `{matches: [{label, value, names, registry_url, records: [{type, title, url}]}]}`.
 - `GET /api/identifiers` — List all identifiers (ISBNs, DOIs, etc.). With no query, returns the newest 100 as a flat array. `?page=&limit=` (limit max 100, default 20) returns `{items, total, page, limit, totalPages}`. Manuscript identifiers also carry `manuscript_date_display`, `manuscript_date_start_year`, `manuscript_date_end_year`, `manuscript_description` and `manuscript_ga_number`.
 
 ### Wikipedia

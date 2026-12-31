@@ -22,6 +22,7 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { createServer } from "node:http";
+import { withReuseTerms } from "./reuse-terms.js";
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 const PORT = parseInt(process.env.PORT || "3100", 10);
@@ -43,6 +44,7 @@ const toolModules = [
   await import("./tools/getTimelineEvents.js"),
   await import("./tools/getMapData.js"),
   await import("./tools/getCollections.js"),
+  await import("./tools/lookupId.js"),
 ];
 
 // Every tool here only reads. A tool that writes must export its own
@@ -147,7 +149,7 @@ function createMcpServer() {
     }
 
     try {
-      return await tool.handler(request.params.arguments ?? {}, apiRequest);
+      return withReuseTerms(await tool.handler(request.params.arguments ?? {}, apiRequest));
     } catch (error) {
       return {
         content: [

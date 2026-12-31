@@ -531,6 +531,14 @@ const REGISTRIES = {
   ],
   // Library of Congress control numbers, of a name or a book.
   lccn: [/^(?:[a-z]{1,3})?(?:\d{8}|\d{10})$/, (v) => `https://lccn.loc.gov/${v}`],
+  edh_id: [/^HD\d{6}$/, (v) => `https://edh.ub.uni-heidelberg.de/edh/inschrift/${v}`],
+  phi_number: [/^\d+$/, (v) => `https://inscriptions.packhum.org/text/${v}`],
+  edr_id: [/^EDR\d{6}$/, (v) => `http://www.edr-edr.it/edr_programmi/res_complex_comune.php?do=book&id_nr=${v}`],
+  edb_number: [/^\d+$/, (v) => `https://www.edb.uniba.it/epigraph/${v}`],
+  hgv_number: [/^\d+[a-z]?$/, (v) => `https://papyri.info/hgv/${v}`],
+  ddbdp_id: [/^[a-z0-9.]+;[a-z0-9]*;[A-Za-z0-9._-]+$/, (v) => `https://papyri.info/ddbdp/${v}`],
+  rpc_number: [/^\d+\/\d+$/, (v) => `https://rpc.ashmus.ox.ac.uk/coins/${v}`],
+  diktyon_id: [/^\d+$/, (v) => `https://pinakes.irht.cnrs.fr/notices/cote/${v}/`],
   iaa_number: PLACEHOLDER,
   mega_jordan_number: PLACEHOLDER,
   chinese_historical_number: PLACEHOLDER,
@@ -553,7 +561,10 @@ export function registryHref(field, value) {
 
 // Numbers that can label a badge and have no registry page yet. A badge that
 // shows one must not link to another number's registry.
-const UNLINKED_NUMBERS = ["eamena_number", "lgpn_id", "pir_reference"];
+const UNLINKED_NUMBERS = [
+  "eamena_number", "lgpn_id", "pir_reference",
+  "edcs_id", "cil_reference", "ig_reference", "seg_reference", "ae_reference", "ldab_number", "ric_reference",
+];
 
 /**
  * Where an identifier links: the webpage the admin typed, else the registry of
@@ -629,6 +640,21 @@ export function getIdentifierLabel(identifier) {
     identifier.trismegistos_person_number ||
     identifier.lgpn_id ||
     identifier.pir_reference ||
+    identifier.edh_id ||
+    identifier.edcs_id ||
+    identifier.phi_number ||
+    identifier.edr_id ||
+    identifier.edb_number ||
+    identifier.cil_reference ||
+    identifier.ig_reference ||
+    identifier.seg_reference ||
+    identifier.ae_reference ||
+    identifier.ldab_number ||
+    identifier.hgv_number ||
+    identifier.ddbdp_id ||
+    identifier.rpc_number ||
+    identifier.ric_reference ||
+    identifier.diktyon_id ||
     identifier.doi ||
     identifier.source_title ||
     identifier.event_name ||

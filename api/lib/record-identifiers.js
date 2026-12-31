@@ -22,6 +22,21 @@ const IDENTIFIER_KINDS = [
   { column: "trismegistos_person_number", label: "Trismegistos People" },
   { column: "lgpn_id", label: "LGPN" },
   { column: "pir_reference", label: "PIR" },
+  { column: "edh_id", label: "EDH" },
+  { column: "edcs_id", label: "EDCS" },
+  { column: "phi_number", label: "PHI" },
+  { column: "edr_id", label: "EDR" },
+  { column: "edb_number", label: "EDB" },
+  { column: "cil_reference", label: "CIL" },
+  { column: "ig_reference", label: "IG" },
+  { column: "seg_reference", label: "SEG" },
+  { column: "ae_reference", label: "AE" },
+  { column: "ldab_number", label: "LDAB" },
+  { column: "hgv_number", label: "HGV" },
+  { column: "ddbdp_id", label: "DDbDP" },
+  { column: "rpc_number", label: "RPC" },
+  { column: "ric_reference", label: "RIC" },
+  { column: "diktyon_id", label: "Diktyon" },
 ];
 
 const kindsIn = (row) => IDENTIFIER_KINDS.filter(({ column }) => String(row[column] ?? "").trim() !== "");

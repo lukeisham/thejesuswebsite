@@ -23,8 +23,8 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `GET /witnesses/:slug/texts/:kind` | `route` | Public data access |
 | `witnessModel`, `apologeticModel`, `worldEventModel`, `update` | `export` | Publishing |
 | `RECORD_TYPES`, `getPublishedByRecord`, `identifierNumbers` | `export` | Resource records |
-| `witnesses`, `apologetics`, `world_events` | `table` | Collections, Publishing, Resource records, Footnote notes |
-| `IDENTIFIER_KINDS` | `export` | Resource records |
+| `witnesses`, `apologetics`, `world_events` | `table` | Collections, Publishing, Resource records, Footnote notes, Content index |
+| `IDENTIFIER_KINDS` | `export` | Resource records, Content index |
 
 ## 3. Uses
 

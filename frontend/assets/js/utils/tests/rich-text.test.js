@@ -376,6 +376,10 @@ describe("utils/rich-text identifier links", () => {
       assert.equal(registryHref("manuscript_ga_number", ga), ntvmr + docId);
     }
     assert.equal(registryHref("manuscript_ga_number", "P0"), "");
+    assert.equal(registryHref("phi_number", "7"), "https://inscriptions.packhum.org/text/7");
+    assert.equal(registryHref("edh_id", "HD000001"), "https://edh.ub.uni-heidelberg.de/edh/inschrift/HD000001");
+    assert.equal(registryHref("rpc_number", "1/2"), "https://rpc.ashmus.ox.ac.uk/coins/1/2");
+    assert.equal(registryHref("cil_reference", "X 1"), "");
     assert.equal(registryHref("iaa_number", "7"), "about:blank");
     assert.equal(registryHref("mega_jordan_number", "2743"), "about:blank");
     assert.equal(registryHref("chinese_historical_number", "1"), "about:blank");
