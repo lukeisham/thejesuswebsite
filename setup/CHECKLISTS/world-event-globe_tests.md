@@ -14,7 +14,7 @@ Ticked checks passed on this computer or on the live site.
 - [x] With the globe focused, the arrow keys turn it and the focus ring shows
 - [x] "Read more" sits under the date and names Britannica, Encyclopedia.com or Wikipedia
 - [x] At 375px the globe sits above the facts and nothing scrolls sideways
-- [ ] An event with no position shows no empty space
+- [ ] An event with no position shows no empty space. Not tested: every live event has a position
 - [x] Witness and apologetics pages look as before and do not request the globe files
 - [x] The admin saves latitude 0 and shows it again; latitude 100 is refused by name
 
