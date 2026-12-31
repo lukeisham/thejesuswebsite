@@ -254,7 +254,7 @@ list:
 - https://thejesuswebsite.org/collections/old-testament-prophecies
 - https://thejesuswebsite.org/collections/rembrandt
 
-### Arbor Diagram
+### Thematic Diagram
 
 - `GET /api/arbor` — Evidence relationship graph for the
-  interactive arbor diagram.
+  interactive thematic diagram.

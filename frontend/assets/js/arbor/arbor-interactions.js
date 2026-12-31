@@ -187,7 +187,7 @@ async function init() {
     const { data, error } = await fetchArborGraph();
 
     if (error) {
-      showToast("Failed to load arbor diagram. Please try again.", "error");
+      showToast("Failed to load the thematic diagram. Please try again.", "error");
       showEmpty();
       return;
     }
