@@ -24,6 +24,7 @@ function page() {
   const element = node({ "data-key": "fixed-1" });
   const item = node({ "data-key": "fixed-1" }, "Page words");
   const svg = node({ "data-diagram-slug": "dating-diagram" });
+  svg.querySelectorAll = () => [element];
   svg.querySelector = (selector) => (selector.includes('"fixed-1"') ? element : null);
   globalThis.document = { createElement: () => node() };
   return { svg, element, item, key: { querySelectorAll: () => [item] }, status: node() };

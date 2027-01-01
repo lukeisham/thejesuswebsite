@@ -121,6 +121,13 @@ export async function showSavedDiagram(svg, key, status) {
   status.textContent = "";
   // Before highlight() measures its boxes, which must fit the saved words.
   showSavedTexts(document, data.texts);
+  // diagram-tooltip.js named each part from the page's words, before these.
+  for (const element of svg.querySelectorAll("[data-key]")) {
+    const words = [...key.querySelectorAll("[data-key]")]
+      .find((item) => item.getAttribute("data-key") === element.getAttribute("data-key"))
+      ?.textContent.replace(/\s+/g, " ").trim();
+    if (words) element.setAttribute("aria-label", words);
+  }
   const linked = new Set(data.records.map((record) => record.element_key));
   const found = [];
   for (const part of data.parts) {

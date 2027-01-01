@@ -206,10 +206,12 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
           if (seen.has(key)) found.push({ line, fault: `${key} is repeated` });
           seen.add(key);
         }
-        if (!selfClosing) open.push({ name, key });
+        const inKey = attributes.includes('class="diagram-picture-key') || Boolean(open.at(-1)?.inKey);
+        if (!selfClosing) open.push({ name, key, inKey });
       }
       const holder = open.at(-1);
-      if (words.trim() && (holder?.name === "text" || holder?.name === "tspan") && holder.key === undefined) {
+      const judged = holder?.name === "text" || holder?.name === "tspan" || holder?.inKey;
+      if (words.trim() && judged && holder.key === undefined) {
         found.push({ line, fault: `"${words.trim()}" has no data-text` });
       }
     }
@@ -231,6 +233,7 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
 
   test("bare words, a repeated key and a nested element are found", () => {
     assert.equal(faults("<text>Bare</text>").found.length, 1);
+    assert.equal(faults('<section class="diagram-picture-key"><li>Bare</li></section>').found.length, 1);
     assert.equal(faults('<text data-text="a">A</text><text data-text="a">B</text>').found.length, 1);
     assert.equal(faults('<text data-text="a">A<tspan data-text="b">B</tspan></text>').found.length, 1);
     assert.equal(faults('<text><tspan data-text="a">A</tspan> <tspan data-text="b">B</tspan></text>').found.length, 0);

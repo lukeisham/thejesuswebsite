@@ -2,7 +2,7 @@
  * The diagram dashboard, admin/diagrams/pictures.html: the choice of diagram,
  * the preview, the highlight sequence, the list of its parts, the form for one
  * part and the words card (diagram-dashboard-words.js). The part form also holds
- * the drawn lines of its part, as the preview reports them. A save is live on the public page at once. The sequence is what
+ * the drawn and key lines of its part, as the preview reports them. A save is live on the public page at once. The sequence is what
  * frontend/assets/js/diagram-picture/diagram-sequence.js steps through.
  *
  * It reads the classic-script globals `AdminLayout` and `AdminAuth`, and relies
@@ -160,14 +160,15 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
     const boxes = pageLines
       .filter((line) => line.parts.includes(chosen?.key))
       .map((line) => {
-        const box = element("input", "admin-input");
+        // A key line is a sentence or more.
+        const box = line.inKey ? element("textarea", "admin-textarea") : element("input", "admin-input");
         // api/routes/diagrams.js sets the same limit.
         box.maxLength = 600;
         box.value = line.words;
         return [line, box];
       });
     if (boxes.length === 0) {
-      lineFields.replaceChildren(element("p", "", "No drawn words in this part. Use Words for other lines."));
+      lineFields.replaceChildren(element("p", "", "No words in this part. Use Words for other lines."));
       return;
     }
     const saveWords = () =>
@@ -183,8 +184,8 @@ export async function startDashboard(main, { data = api, preview = mountPreview,
         await refresh();
       }, "The words were not saved");
     lineFields.replaceChildren(
-      element("div", "admin-form-group__label", "Words on the drawing"),
-      ...boxes.map(([, box], index) => field(`Line ${index + 1}`, box)),
+      element("div", "admin-form-group__label", "Words on the drawing and in the key"),
+      ...boxes.map(([line, box], index) => field(line.inKey ? "Key line" : `Line ${index + 1}`, box)),
       button("admin-btn--primary", "Save words", saveWords),
     );
   };

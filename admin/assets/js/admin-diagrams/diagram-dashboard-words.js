@@ -29,7 +29,7 @@ function button(className, text, onClick) {
  * @param {{save: (key: string, body: string) => Promise<void>,
  *   toast: (message: string, type: string, options?: object) => void,
  *   onChoose: (key: string|null) => void}} handlers - `save` rejects with the server's message.
- * @returns {{card: HTMLElement, show: (lines: Array<{key: string, words: string}>) => void,
+ * @returns {{card: HTMLElement, show: (lines: Array<{key: string, words: string, inKey: boolean}>) => void,
  *   choose: (key: string|null) => void}}
  */
 export function mountWordsCard({ save, toast, onChoose }) {
@@ -72,8 +72,9 @@ export function mountWordsCard({ save, toast, onChoose }) {
     list.replaceChildren(
       ...lines
         .filter(({ words }) => words.toLowerCase().includes(wanted))
-        .map(({ key, words }) => {
-          const item = button("admin-btn--ghost", words, () => choose(key));
+        .map(({ key, words, inKey }) => {
+          // A key line is hidden from sighted readers, so it cannot be clicked.
+          const item = button("admin-btn--ghost", inKey ? `Key · ${words}` : words, () => choose(key));
           item.setAttribute("aria-pressed", String(key === chosen));
           return item;
         }),
