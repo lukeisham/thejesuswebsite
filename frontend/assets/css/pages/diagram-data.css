@@ -236,6 +236,10 @@
     filter: drop-shadow(0 0 var(--space-xs) var(--diagram-accent));
 }
 
+.diagram-impact__caption:empty {
+    display: none;
+}
+
 .diagram-impact__caption {
     min-block-size: 1lh;
     margin: 0 0 var(--space-sm);

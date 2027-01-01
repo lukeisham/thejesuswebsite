@@ -16,6 +16,7 @@ import { boxOf } from "./diagram-sequence.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const HINT = "Right-click a ruler or a marker to see the years it affects. Click a year to light its column.";
 
+// `data-bare` on a drawing asks for no words above it until a part is asked about.
 const numbers = (text) => text.trim().split(/\s+/).map(Number);
 
 function rect(name, box) {
@@ -41,7 +42,8 @@ export function setupImpact(svg) {
   const caption = document.createElement("p");
   caption.className = "diagram-impact__caption";
   caption.setAttribute("aria-live", "polite");
-  caption.textContent = HINT;
+  const hint = svg.getAttribute("data-bare") === null ? HINT : "";
+  caption.textContent = hint;
   viewport.before(caption);
 
   const column = document.createElementNS(SVG_NS, "g");
@@ -55,7 +57,7 @@ export function setupImpact(svg) {
 
   const clearImpact = () => {
     impact.replaceChildren();
-    caption.textContent = HINT;
+    caption.textContent = hint;
   };
   const toggleColumn = (target) => {
     const year = target.getAttribute("data-column");
@@ -76,7 +78,7 @@ export function setupImpact(svg) {
     const note = part.getAttribute("data-impact-note");
     const words = document.querySelector(`[data-text="${note}"]`)?.textContent;
     if (!words) console.warn("diagram-impact: the page has no line", note);
-    caption.textContent = words ?? HINT;
+    caption.textContent = words ?? hint;
   };
 
   svg.addEventListener("contextmenu", (event) => {

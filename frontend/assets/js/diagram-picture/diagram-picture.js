@@ -43,20 +43,24 @@ function mountVisualDiagram(svg) {
   tools.hidden = false;
 }
 
+// The layer and copy bar is optional: a page that shows only its drawing has none.
 function mountDataDiagram(svg) {
   const tools = document.getElementById("diagram-tools");
   const key = document.querySelector(".diagram-picture-key");
-  if (!tools || !key) {
-    console.warn("diagram-picture: a data diagram needs #diagram-tools and .diagram-picture-key");
+  if (!key) {
+    console.warn("diagram-picture: a data diagram needs .diagram-picture-key");
     return;
   }
-  const status = tools.querySelector('[role="status"]');
-  setupLayerSwitch(tools, svg);
+  // With no bar, the load state has nowhere to show, so it goes to a detached node.
+  const status = tools?.querySelector('[role="status"]') ?? document.createElement("span");
+  if (tools) setupLayerSwitch(tools, svg);
   setupDiagramLabels(svg, key);
   setupSelect(svg);
   setupImpact(svg);
-  setupDiagramCopy(tools, svg, status);
-  tools.hidden = false;
+  if (tools) {
+    setupDiagramCopy(tools, svg, status);
+    tools.hidden = false;
+  }
   showSavedDiagram(svg, key, status);
 }
 

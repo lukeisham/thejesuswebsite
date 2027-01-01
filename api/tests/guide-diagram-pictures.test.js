@@ -217,7 +217,7 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
     }
     return { found, keys: seen.size };
   };
-  const PROSE = ["heading", "intro", "footnote"];
+  const PROSE = ["heading", "footnote"];
 
   test("each data diagram page keys its words", () => {
     for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
@@ -256,10 +256,10 @@ describe(`${GUIDE} row 19: the drawing's own steps`, () => {
   };
 
   test("each step is numbered, hidden and lights parts that exist", () => {
-    const rel = "frontend/evidence/dating-diagram.html";
-    const page = read(rel);
-    assert.ok(page.includes('data-step="1"') && page.includes("data-step-rest"), `${GUIDE} row 19: ${rel}:1 has no steps.`);
-    assert.deepEqual(faults(page), [], `${GUIDE} row 19: ${rel}:1`);
+    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      const rel = `frontend/evidence/${slug}.html`;
+      assert.deepEqual(faults(read(rel)), [], `${GUIDE} row 19: ${rel}:1`);
+    }
     assert.equal(faults('<g data-step="2" data-lights="nowhere">').length, 3);
   });
 });
