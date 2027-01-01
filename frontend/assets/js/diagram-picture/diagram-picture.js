@@ -3,7 +3,7 @@
  * gives a data diagram (an inline SVG with `data-diagram-slug`, on
  * frontend/evidence/dating-diagram.html, birth-diagram.html and
  * death-diagram.html) its layers, labels, saved parts, highlight
- * sequence, record links and copy buttons, and gives a visual diagram (with `data-diagram-views`, on
+ * sequence, record links, year columns, impact light and copy buttons, and gives a visual diagram (with `data-diagram-views`, on
  * frontend/evidence/jerusalem-diagram.html) its views, labels and copy button.
  *
  * The picture moves only through `mountPanZoom` (diagram-gestures.md row 1);
@@ -23,6 +23,7 @@ import { setupDiagramLabels } from "./diagram-tooltip.js";
 import { showSavedDiagram } from "./diagram-parts.js";
 import { setupDiagramCopy } from "./diagram-copy-image.js";
 import { setupDiagramViews } from "./diagram-views.js";
+import { setupImpact } from "./diagram-impact.js";
 
 const ZOOM_MIN = 1.0;
 const ZOOM_MAX = 6.0;
@@ -51,6 +52,7 @@ function mountDataDiagram(svg) {
   const status = tools.querySelector('[role="status"]');
   setupLayerSwitch(tools, svg);
   setupDiagramLabels(svg, key);
+  setupImpact(svg);
   setupDiagramCopy(tools, svg, status);
   tools.hidden = false;
   showSavedDiagram(svg, key, status);

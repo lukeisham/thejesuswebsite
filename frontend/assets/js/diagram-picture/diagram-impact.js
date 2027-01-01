@@ -1,0 +1,108 @@
+/**
+ * Two ways to ask a data diagram about its years. A click on a year at the top
+ * (`data-column`) lights that year's column. A right-click on an element with
+ * `data-impact` lights the years that it bears on, in the area that the
+ * drawing's `data-impact-area` names, and says why.
+ *
+ * diagram-picture.js calls this before the full-screen set-up, so that the first
+ * Escape clears the light and does not also leave full screen. The words come
+ * from the `data-text` line that `data-impact-note` names, so a saved edit
+ * (diagram-text.js) shows here too.
+ *
+ * @module diagram-picture/diagram-impact
+ */
+import { boxOf } from "./diagram-sequence.js";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const HINT = "Right-click a ruler or a marker to see the years it affects. Click the top of a year to light its column.";
+
+const numbers = (text) => text.trim().split(/\s+/).map(Number);
+
+function rect(name, box) {
+  const node = document.createElementNS(SVG_NS, "rect");
+  for (const [attribute, value] of Object.entries({ class: name, ...box })) node.setAttribute(attribute, String(value));
+  return node;
+}
+
+// A record link can lie over the part, so the parts under the pointer are searched too.
+function partAt(svg, event) {
+  const under = [event.target, ...document.elementsFromPoint(event.clientX, event.clientY)];
+  return under.map((element) => element.closest?.("[data-impact]")).find((part) => part && svg.contains(part));
+}
+
+/**
+ * @param {SVGSVGElement} svg - the drawing, inside its `.diagram-viewport`
+ * @returns {void}
+ */
+export function setupImpact(svg) {
+  const viewport = svg.closest(".diagram-viewport");
+  if (!viewport || !svg.querySelector("[data-impact], [data-column]")) return;
+
+  const caption = document.createElement("p");
+  caption.className = "diagram-impact__caption";
+  caption.setAttribute("aria-live", "polite");
+  caption.textContent = HINT;
+  viewport.before(caption);
+
+  const column = document.createElementNS(SVG_NS, "g");
+  const impact = document.createElementNS(SVG_NS, "g");
+  for (const group of [column, impact]) {
+    group.setAttribute("pointer-events", "none");
+    svg.append(group);
+  }
+  let year = null;
+
+  const clearImpact = () => {
+    impact.replaceChildren();
+    caption.textContent = HINT;
+  };
+  const toggleColumn = (target) => {
+    year = year === target ? null : target;
+    if (!year) return column.replaceChildren();
+    const [x, width, top, height] = numbers(year.getAttribute("data-column"));
+    column.replaceChildren(rect("d-column", { x, y: top, width, height }));
+  };
+  const showImpact = (part) => {
+    const [top, height] = numbers(svg.getAttribute("data-impact-area"));
+    const glows = part.getAttribute("data-impact").split(";").map((range) => {
+      const [from, to] = numbers(range);
+      return rect("d-glow", { x: from, y: top, width: to - from, height, rx: 6 });
+    });
+    const box = boxOf(svg, part);
+    impact.replaceChildren(...glows, ...(box ? [rect("d-impact-outline", box)] : []));
+    const note = part.getAttribute("data-impact-note");
+    const words = document.querySelector(`[data-text="${note}"]`)?.textContent;
+    if (!words) console.warn("diagram-impact: the page has no line", note);
+    caption.textContent = words ?? HINT;
+  };
+
+  svg.addEventListener("contextmenu", (event) => {
+    const part = partAt(svg, event);
+    // Anywhere else keeps the browser's own menu.
+    if (!part) return;
+    event.preventDefault();
+    showImpact(part);
+  });
+  svg.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-column]");
+    if (target) toggleColumn(target);
+    else clearImpact();
+  });
+  svg.addEventListener("keydown", (event) => {
+    const target = event.target.closest("[data-column]");
+    if (!target || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    toggleColumn(target);
+  });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || (!year && impact.childNodes.length === 0)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      clearImpact();
+      toggleColumn(year);
+    },
+    true,
+  );
+}

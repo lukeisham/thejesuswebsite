@@ -156,6 +156,53 @@
 }
 
 /* -------------------------------------------------------------------------
+   Year Column and Impact
+   ------------------------------------------------------------------------- */
+
+.diagram-data .d-column-hit,
+.diagram-data .d-impact-hit {
+    fill: transparent;
+}
+
+.diagram-data .d-column-hit {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        stroke: var(--diagram-accent);
+    }
+}
+
+.diagram-data [data-impact] {
+    cursor: context-menu;
+}
+
+.diagram-data .d-column {
+    fill: var(--diagram-accent);
+    opacity: 0.14;
+}
+
+.diagram-data .d-glow {
+    fill: var(--diagram-accent);
+    opacity: 0.2;
+    filter: drop-shadow(0 0 var(--space-xs) var(--diagram-accent));
+}
+
+.diagram-data .d-impact-outline {
+    fill: none;
+    stroke: var(--diagram-accent);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 var(--space-xs) var(--diagram-accent));
+}
+
+.diagram-impact__caption {
+    min-block-size: 1lh;
+    margin: 0 0 var(--space-sm);
+    font-size: var(--text-small);
+    color: var(--text-secondary);
+}
+
+/* -------------------------------------------------------------------------
    Layer Bar and Label
    ------------------------------------------------------------------------- */
 
@@ -200,7 +247,8 @@
 
 @media (max-width: 767px) {
     .diagram-tools,
-    .diagram-sequence {
+    .diagram-sequence,
+    .diagram-impact__caption {
         padding-inline: var(--page-gutter-mobile);
     }
 }
@@ -209,6 +257,7 @@
     .diagram-tools,
     .diagram-label,
     .diagram-sequence,
+    .diagram-impact__caption,
     .diagram-data .d-sequence {
         display: none;
     }

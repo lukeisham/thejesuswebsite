@@ -15,6 +15,7 @@ This file covers diagrams that explain data or places. Pathways diagrams follow 
 | 16.5 | Labels |
 | 16.6 | The copied image |
 | 16.7 | The highlight sequence |
+| 16.8 | Year columns and impact light |
 
 ### §16.1 Classes
 
@@ -83,3 +84,14 @@ A data diagram shows one part at a time, in the order the admin chooses. With no
 | Start and end | Position 0 shows the whole drawing. The step after the last returns to it |
 | Track | One mark for each step, filled to the current one |
 | Caption | The words of the current part |
+
+### §16.8 Year columns and impact light
+
+A data diagram on a year scale can answer what one year, or one part, bears on.
+
+| Part | Rule |
+| :-- | :-- |
+| Year column | A click on the top of a year lights the whole column lightly. A second click clears it |
+| Impact | A right-click on a ruler or marker lights the years that it affects, with a soft accent glow, and outlines the part |
+| Reason | One line above the drawing says why those years |
+| Clearing | A click elsewhere clears the impact, and `Escape` clears both |

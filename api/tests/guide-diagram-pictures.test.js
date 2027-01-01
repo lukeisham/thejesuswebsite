@@ -264,6 +264,26 @@ describe(`${GUIDE} row 19: the drawing's own steps`, () => {
   });
 });
 
+// ── Row 20: each impact has its reason ──────────────────────────────────────
+
+describe(`${GUIDE} row 20: each impact has its ranges and its reason`, () => {
+  const faults = (markup) => {
+    const lines = new Set([...markup.matchAll(/data-text="([^"]+)"/g)].map((m) => m[1]));
+    return [...markup.matchAll(/data-impact="([^"]*)" data-impact-note="([^"]*)"/g)].flatMap(([, ranges, note]) => [
+      ...(/^[\d.]+ [\d.]+(;[\d.]+ [\d.]+)*$/.test(ranges) ? [] : [`${note} has the ranges "${ranges}"`]),
+      ...(lines.has(note) ? [] : [`${note} names no line`]),
+    ]);
+  };
+
+  test("each part with an impact can light it and say why", () => {
+    const rel = "frontend/evidence/dating-diagram.html";
+    const page = read(rel);
+    assert.ok(page.includes("data-impact=") && page.includes("data-impact-area="), `${GUIDE} row 20: ${rel}:1 has no impact.`);
+    assert.deepEqual(faults(page), [], `${GUIDE} row 20: ${rel}:1`);
+    assert.equal(faults('<g data-impact="x" data-impact-note="nowhere">').length, 2);
+  });
+});
+
 // ── Rows 15 to 17: the dashboard agrees with the page and the route ─────────
 
 describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the route`, () => {

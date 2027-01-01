@@ -28,8 +28,15 @@ function shapeNode(name, attributes) {
   return node;
 }
 
-// The part's box in the units of the drawing, whatever transforms it sits under.
-function boxOf(svg, element) {
+/**
+ * The part's box in the units of the drawing, whatever transforms it sits under.
+ * diagram-impact.js draws its outline from this too.
+ *
+ * @param {SVGSVGElement} svg
+ * @param {SVGGraphicsElement} element
+ * @returns {{x: number, y: number, width: number, height: number, rx: number} | null}
+ */
+export function boxOf(svg, element) {
   const box = element.getBBox();
   // A part on a layer that is switched off has no box.
   if (!box.width && !box.height) return null;
@@ -137,9 +144,9 @@ export function setupSequence(svg, steps) {
     event.preventDefault();
   });
   // Only once started, so that a reader can tap a label on the whole drawing.
-  // A record link keeps its own click.
+  // A record link keeps its own click, and a year lights its column (diagram-impact.js).
   svg.addEventListener("click", (event) => {
-    if (at > 0 && !event.target.closest("a")) go(at + 1);
+    if (at > 0 && !event.target.closest("a, [data-column]")) go(at + 1);
   });
   viewport.before(bar);
   go(0);
