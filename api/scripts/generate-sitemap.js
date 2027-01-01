@@ -20,7 +20,6 @@
 const path = require("path");
 const { execFileSync } = require("child_process");
 const db = require("../config");
-const mmddModel = require("../models/mmdd.model");
 const { safeWriteFile } = require("../lib/io-guard");
 
 const BASE_URL = "https://thejesuswebsite.org";
@@ -70,8 +69,6 @@ const SECTION_PAGES = [
   { loc: "/evidence/dating-diagram.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/evidence/birth-diagram.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/evidence/death-diagram.html", priority: "0.7", changefreq: "monthly" },
-  // Pathways stays out until the admin switches it on in the MMDD Editor.
-  { loc: "/evidence/mmdd.html", priority: "0.7", changefreq: "monthly", listedWhen: () => mmddModel.isPublic(db) },
   { loc: "/evidence/timeline/", priority: "0.7", changefreq: "monthly", lists: ["evidence"] },
   { loc: "/evidence/maps/", priority: "0.7", changefreq: "monthly" },
   {

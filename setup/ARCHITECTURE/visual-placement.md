@@ -28,7 +28,7 @@ Guide test: `api/tests/guide-visual-placement.test.js` covers rows 1 to 4 and 7 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | A bridge in `admin/assets/js/cluster-logic-bridge/` imports names and publishes them. It holds no function, no constant and no renamed export. Its only statements are imports and assignments to a global whose name starts with Admin | Arbor, Maps, Timeline and MMDD bridge owners | A bridge with logic is a second copy of a rule, so the editor shows a different layout with no error |
+| 1 | A bridge in `admin/assets/js/cluster-logic-bridge/` imports names and publishes them. It holds no function, no constant and no renamed export. Its only statements are imports and assignments to a global whose name starts with Admin | Arbor, Maps and Timeline bridge owners | A bridge with logic is a second copy of a rule, so the editor shows a different layout with no error |
 | 2 | In each admin diagram page, a bridge script tag comes before every script that reads its global, because classic scripts run in document order | Admin diagram pages | The reader sees an undefined global, so the editor places items differently with no error |
 | 3 | A script reads only the names that its bridge exports. A name that no bridge exports is undefined | Admin editor scripts under `admin/assets/js/` | The editor places items differently from the public page with no error |
 | 4 | A cluster-logic module uses no document or window, so the bridges and the node tests load it with no page. It takes data in and returns data | Bridges and node tests | A module that touches the page cannot load in a test or a bridge |

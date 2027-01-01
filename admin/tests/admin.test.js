@@ -268,7 +268,7 @@ test("an error message gains the route's reason, but not a code", async function
     delete global.AdminHttp;
   });
 
-  await assert.rejects(Admin.api.put("/mmdd/2", {}), {
+  await assert.rejects(Admin.api.put("/arbor/2", {}), {
     message: "That position is taken. Record 1 is at 0, 0, 0 in miracles.",
   });
   reason = "challenge_mismatch";

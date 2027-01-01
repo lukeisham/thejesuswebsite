@@ -196,10 +196,6 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       box: /class="arbor-canvas diagram-viewport" id="arbor-canvas"/,
     },
     {
-      rel: "frontend/evidence/mmdd.html",
-      box: /class="mmdd-box diagram-viewport" id="mmdd-box"/,
-    },
-    {
       rel: "frontend/evidence/dating-diagram.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
@@ -223,11 +219,11 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       })),
   ];
 
-  test("there are 9 timeline pages, the arbor, Pathways, three dating and one Jerusalem diagram pages and 11 map detail pages", () => {
+  test("there are 9 timeline pages, the arbor, three dating and one Jerusalem diagram pages and 11 map detail pages", () => {
     assert.equal(
       PAGES.length,
-      26,
-      `${GUIDE} row 3: found ${PAGES.length} diagram pages, not 26. Update this test and the guide together.`,
+      25,
+      `${GUIDE} row 3: found ${PAGES.length} diagram pages, not 25. Update this test and the guide together.`,
     );
   });
 
@@ -264,7 +260,6 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
 describe(`${GUIDE} rows 4 and 6: diagram controls sit in the footer`, () => {
   const STATIC_PAGES = [
     "frontend/evidence/arbor.html",
-    "frontend/evidence/mmdd.html",
     ...filesUnder("frontend/evidence/maps", ".html").filter((rel) =>
       read(rel).includes('id="map-viewport"'),
     ),
@@ -273,8 +268,8 @@ describe(`${GUIDE} rows 4 and 6: diagram controls sit in the footer`, () => {
   const CSS = "frontend/assets/css/layout/footer.css";
   const ZOOM_JS = "frontend/assets/js/timeline/timeline-zoom.js";
 
-  test("all 22 diagram pages have the footer centre slot", () => {
-    assert.equal(PAGES.length, 22, `${GUIDE} row 6: found ${PAGES.length} diagram pages, not 22.`);
+  test("all 21 diagram pages have the footer centre slot", () => {
+    assert.equal(PAGES.length, 21, `${GUIDE} row 6: found ${PAGES.length} diagram pages, not 21.`);
     const missing = PAGES.filter((rel) => !/class="footer__center"/.test(read(rel)));
     assert.deepEqual(missing, [], `${GUIDE} row 6: no .footer__center in ${missing.join(", ")}.`);
   });

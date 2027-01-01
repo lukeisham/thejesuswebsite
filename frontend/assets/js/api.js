@@ -221,30 +221,6 @@ export async function getArbor(params) {
   return request(`/arbor${qs}`);
 }
 
-// ─── Pathways (MMDD) ──────────────────────────────────────────────────────────
-// Every one of these answers 404 while the admin has the public diagram off.
-
-/** @returns {Promise<ApiResult>} `data.subfields`: each diagram's key, title and place. */
-export async function getMmddSubfields() {
-  return request("/mmdd");
-}
-
-/**
- * @param {string} key
- * @returns {Promise<ApiResult>} One diagram: artwork, records and links.
- */
-export async function getMmddDiagram(key) {
-  return request(`/mmdd/${encodeURIComponent(key)}`);
-}
-
-/**
- * @param {string} slug
- * @returns {Promise<ApiResult>} `data.positions`: where the record sits.
- */
-export async function getMmddRecord(slug) {
-  return request(`/mmdd/record/${encodeURIComponent(slug)}`);
-}
-
 // ─── Search ───────────────────────────────────────────────────────────────────
 
 /**

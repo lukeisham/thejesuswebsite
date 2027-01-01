@@ -28,7 +28,6 @@ Public pages reach the server in one way, so that a failed request never stops a
 | `getTimelineNodes` | `export` | Timeline |
 | `getMaps`, `getMapByKey` | `export` | Maps |
 | `getArbor` | `export` | Arbor |
-| `getMmddSubfields`, `getMmddDiagram`, `getMmddRecord` | `export` | MMDD viewer |
 | `getEsvPassage` | `export` | ESV verses |
 | `probeEsvOrigin` | `export` | ESV verses |
 | `getSiteSettings`, `recordPageView`, `recordWebVitals` | `export` | Site chrome scripts |
@@ -50,7 +49,6 @@ Public pages reach the server in one way, so that a failed request never stops a
 | `GET /collections`, `GET /collections/:slug` | `route` | Collections |
 | `GET /diagrams/:slug` | `route` | Diagram pictures |
 | `GET /sites`, `GET /sites/:slug` | `route` | Archaeological sites |
-| `GET /mmdd`, `GET /mmdd/record/:slug`, `GET /mmdd/:subfield` | `route` | MMDD |
 | `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug`, `GET /witnesses/:slug/texts/:kind` | `route` | Document records |
 | `GET /resources`, `GET /manuscripts` | `route` | Resource records |
 | `GET /map-labels` | `route` | Map labels |

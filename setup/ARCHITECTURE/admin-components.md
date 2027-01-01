@@ -10,7 +10,7 @@ None.
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `showToast` | `global` | Admin editor parts, Admin shell, Arbor, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list, Map labels, MMDD, Diagram pictures |
+| `showToast` | `global` | Admin editor parts, Admin shell, Arbor, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Timeline, Wikipedia list, Map labels, Diagram pictures |
 | `noteFailedRequest`, `admin-toasts-ready` | `global` | Admin API client |
 | `.admin-form-card--stacked` | `class` | Admin editor parts |
 

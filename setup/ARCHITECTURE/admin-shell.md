@@ -14,11 +14,11 @@ Every admin page looks and works the same way, so that the owner can manage the 
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Document records, Archaeological sites, MMDD, Performance and caching, Publishing, Diagram pictures |
+| `Admin` | `global` | Admin editor parts, Analytics, Arbor, Collections, Debate and historiography records, Essay records, Evidence records, Maps, News and blog records, Pictures, Resource records, Sign-in, Site settings, Sources, Timeline, Wikipedia list, Map labels, Save records, Document records, Archaeological sites, Performance and caching, Publishing, Diagram pictures |
 | `AdminLayout.pinEditorActions` | `global` | Admin editor parts, Essay records, Evidence records, News and blog records, Debate and historiography records |
 | `.admin-form-messages` | `class` | Evidence records |
 | `AdminRecordList` | `global` | Evidence records |
-| `AdminLayout` | `global` | Admin editor parts, Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites, MMDD, Performance and caching, Publishing, Diagram pictures |
+| `AdminLayout` | `global` | Admin editor parts, Analytics, Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Pictures, Resource records, Site settings, Wikipedia list, Map labels, Document records, Archaeological sites, Performance and caching, Publishing, Diagram pictures |
 
 ## 3. Uses
 

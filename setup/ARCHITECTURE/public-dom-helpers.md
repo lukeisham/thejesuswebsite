@@ -17,7 +17,7 @@ None.
 | `createElement`, `batchWrite` | `export` | Arbor, Maps, Timeline |
 | `delegate` | `export` | About and resources pages, Arbor, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Timeline, Wikipedia list |
 | `debounce`, `throttle` | `export` | Arbor, Public search page, Timeline |
-| `announce` | `export` | Timeline, MMDD viewer |
+| `announce` | `export` | Timeline |
 | `initLazyLoad` | `export` | Site chrome scripts |
 | `noteFailedRequest` | `export` | Admin components, Public data access |
 | `requireNode` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Collections |
@@ -26,7 +26,7 @@ None.
 | `renderSnippet` | `export` | Public search page |
 | `renderCard` | `export` | Essay and response pages, Historiography pages, Collections |
 | `renderBadge` | `export` | Essay and response pages, Evidence and challenge pages, Historiography pages, News and blog pages, Public search page, Timeline |
-| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections, Map labels, Resource records, Document records, Archaeological sites, MMDD viewer |
+| `showToast` | `export` | About and resources pages, Admin components, Arbor, ESV verses, Essay and response pages, Evidence and challenge pages, Historiography pages, Maps, News and blog pages, Public search page, Site chrome scripts, Timeline, Wikipedia list, Collections, Map labels, Resource records, Document records, Archaeological sites |
 
 ## 3. Uses
 

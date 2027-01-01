@@ -105,7 +105,6 @@ const COLOUR_FILES = {
   "admin/assets/css/admin-diagrams/timeline-tokens.css": "Frontend-named tokens for the timeline editor (D-057).",
   "admin/assets/css/admin-diagrams/maps-tokens.css": "Frontend-named tokens for the maps editor (D-057).",
   "admin/assets/css/admin-diagrams/arbor-tokens.css": "Frontend-named tokens for the arbor editor (D-080).",
-  "admin/assets/css/admin-diagrams/mmdd-tokens.css": "Frontend-named tokens for the MMDD editor (D-306).",
 };
 
 // Breakpoints that variables.css documents (px).

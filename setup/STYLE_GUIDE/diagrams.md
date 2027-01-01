@@ -2,7 +2,7 @@
 
 Someone drawing a diagram for the site picks its class and gets that class's look and layers, so that diagrams read as one set.
 
-This file covers diagrams that explain data or places. Pathways diagrams follow [mmdd.md](mmdd.md) (§15).
+This file covers diagrams that explain data or places.
 
 ## §16 Diagrams
 

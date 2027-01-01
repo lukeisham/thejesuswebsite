@@ -27,7 +27,7 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `evidenceModel`, `getById` | `export` | Publishing, Maps |
 | `evidencePurl`, `PURL_PATH` | `export` | Publishing |
 | `ALL_COLUMNS`, `ERA_ORDER`, `PERIOD_ORDER` | `export` | Timeline |
-| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, MMDD, Footnote notes, Diagram pictures |
+| `evidence` | `table` | Arbor, Collections, Maps, Pictures, Publishing, Resource records, Timeline, Content index, Search, Save records, Archaeological sites, Database, Footnote notes, Diagram pictures |
 
 ## 3. Uses
 
@@ -58,7 +58,6 @@ Holds each piece of evidence with its picture, place, time and sources, so that 
 | `pictures` | `table` | Pictures |
 | `existingAvifPath` | `export` | Uploads and images |
 | `AdminMlaSources` | `global` | Sources |
-| `mmdd-field` | `element` | MMDD |
 | `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId`, `DELETE /maps/places/:evidenceId` | `route` | Maps |
 
 ## 4. Cross-module behaviour
@@ -83,7 +82,7 @@ Guide test: `api/tests/guide-evidence-records.test.js` covers rows 1 to 5, 9, 11
 | 14 | `event_group` is the subcategory of an `events` record. A save of any other category clears it. `api/lib/event-groups.js`, the `event_group` `CHECK` and `GROUP_LABELS` in `admin-event-group-field.js` hold the same keys in the same order | Database | A save is refused, or a record of another category counts as an event |
 | 15 | `POST /evidence/batch` saves every change or none, at most 100 records. `dry_run` makes the same writes and rolls them back. It takes the field rules of `api/lib/evidence-update-checks.js`, as a single save does, and answers the saved ids in `saved`. The agent key may send it | Publishing (`api/services/page-sync.js`), Save records, Server core, Agent tool | A batch is half saved, a preview changes data, or a changed record keeps its old page |
 | 16 | Each evidence editor keeps its gospel category select control, hidden. `evidence-category-field` sets it and fires its `change` event, which the event group, Trinity and map pin fields follow | Admin editor parts, Resource records | A category choice saves, but the fields for it do not show |
-| 17 | "Save all" saves the record, then the map pin and the MMDD card if `dirty` is true. Each `save()` answers false when it fails, and a record with a failed part is not published | Maps, MMDD, Admin editor parts | A typed pin or position is lost with a "Saved" message |
+| 17 | "Save all" saves the record, then the map pin if `dirty` is true. Each `save()` answers false when it fails, and a record with a failed part is not published | Maps, Admin editor parts | A typed pin or position is lost with a "Saved" message |
 | 18 | The bulk screen saves record fields only after a preview, through `POST /evidence/batch`. Pin changes are outside that transaction and are saved one by one. "Export selected (JSON)" downloads `evidence-changes.json` | Maps | A change reaches the live site unchecked, or a half-saved import looks complete |
 | 19 | The public site map groups records under the Timeline eras only, through `PERIODS_BY_ERA` in `api/lib/site-map-eras.js`, and names each era with the Timeline's `ERA_LABELS`. It has no heading of its own | Timeline, Evidence and challenge pages | The map and the Timeline name or place a record differently |
 | 20 | A record number (`evidence.id`) is permanent and public: a rename keeps it, and it is never given to a second record. A migration that rebuilds the `evidence` table carries the ids and the `sqlite_sequence` counter over, as migration 156 does for the Wikipedia article table | Database, Publishing | A deleted record's number goes to a new record, and an old citation opens the wrong one |

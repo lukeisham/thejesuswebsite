@@ -12,7 +12,6 @@
         <link rel="stylesheet" href="../assets/css/admin-components/toasts.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/admin-editor-shared-forms.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor-relations.css" />
-        <link rel="stylesheet" href="../assets/css/admin-components/mmdd-field.css" />
         <link rel="stylesheet" href="../assets/css/admin-components/evidence-editor.css" />
         <script defer src="../assets/js/admin-http.js"></script>
         <script defer src="../assets/js/auth.js"></script>
@@ -38,7 +37,6 @@
         <script type="module" src="../assets/js/admin-resource-lists-field.js"></script>
         <script type="module" src="../assets/js/admin-event-group-field.js"></script>
         <script type="module" src="../assets/js/admin-trinity-field.js"></script>
-        <script type="module" src="../assets/js/admin-mmdd-field.js"></script>
         <script type="module" src="../assets/js/admin-evidence-pin-field.js"></script>
         <script type="module" src="../assets/js/admin-evidence-category-field.js"></script>
         <script type="module" src="../assets/js/admin-evidence-glance.js"></script>
@@ -354,10 +352,6 @@
                             rightCol.appendChild(details);
                             return details;
                         }
-                        // Saved by "Save all", so buildPayload leaves it out.
-                        var mmddField = document.createElement("mmdd-field");
-                        mmddField.show(evidenceId);
-                        closedSection("MMDD").appendChild(mmddField);
                         AdminShortcodeHelp.mountFormattingReference(closedSection("Formatting help"));
 
                         // The notes live in the body document; this card only lists them, so the save sends no footnotes key.
@@ -659,7 +653,6 @@
                             onSaveSuccess: async function () {
                                 var saved = true;
                                 if (pinField.dirty) saved = await pinField.save();
-                                if (mmddField.dirty) saved = (await mmddField.save()) && saved;
                                 return saved;
                             },
                             delete: {

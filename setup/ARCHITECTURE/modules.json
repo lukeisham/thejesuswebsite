@@ -433,44 +433,6 @@
       ]
     },
     {
-      "name": "MMDD",
-      "layer": 2,
-      "guide": "setup/ARCHITECTURE/mmdd.md",
-      "files": [
-        "api/routes/mmdd.js",
-        "api/models/mmdd.model.js",
-        "admin/assets/js/admin-mmdd-field.js",
-        "admin/assets/js/admin-mmdd-data.js",
-        "admin/assets/js/admin-mmdd-page.js",
-        "admin/diagrams/mmdd.html",
-        "admin/assets/css/admin-components/mmdd-field.css",
-        "api/lib/mmdd-artwork.js",
-        "admin/assets/js/cluster-logic-bridge/mmdd-bridge.js",
-        "admin/assets/js/admin-mmdd-canvas.js",
-        "admin/assets/css/admin-diagrams/mmdd-tokens.css",
-        "admin/assets/css/admin-diagrams/mmdd-canvas.css"
-      ]
-    },
-    {
-      "name": "MMDD scene",
-      "layer": 1,
-      "guide": "setup/ARCHITECTURE/mmdd-scene.md",
-      "files": [
-        "frontend/assets/js/mmdd/scene/",
-        "frontend/assets/css/pages/mmdd/"
-      ]
-    },
-    {
-      "name": "MMDD viewer",
-      "layer": 2,
-      "guide": "setup/ARCHITECTURE/mmdd-viewer.md",
-      "files": [
-        "frontend/assets/js/mmdd/viewer/",
-        "frontend/evidence/mmdd.html",
-        "frontend/assets/css/pages/mmdd.css"
-      ]
-    },
-    {
       "name": "Evidence records",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/evidence-records.md",

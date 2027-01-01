@@ -114,7 +114,7 @@ describe("AdminLayout.injectSidebar", () => {
     "historiography", "blog", "identifiers", "news", "settings",
     "dashboard", "analytics", "performance", "popular-challenges", "academic-challenges",
     "sites", "witnesses", "apologetics", "world-events", "manuscripts", "arbor", "timeline",
-    "maps", "mmdd", "pages",
+    "maps", "pages",
   ];
 
   SECTIONS.forEach(function (section) {
