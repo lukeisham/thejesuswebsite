@@ -64,3 +64,18 @@ Manual checks that show each diagram change reads and works for a visitor and th
 - [ ] MIG-4 — migration and `schema.sql` hold the same links
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
+
+## Validation: Dating arguments as tests and weights
+**Plan:** dating-arguments.md
+**Date:** 2027-01-02
+
+### Manual checks
+- [ ] The Life diagram looks the same as before with every weight at 1
+- [ ] Raise a weight so another date wins: the bar, key, text file and JSON all move together
+- [ ] Ask an agent for the diagram as text, as a picture and as reasoning: it picks the right file each time
+
+### Code-review checks
+- [ ] AG-3 — a rule is only `min`, `max` or `in` on one value
+- [ ] SR-4 — no copy of the tests or weights outside `dating-argument.json`
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
