@@ -3,14 +3,16 @@
  *
  * Each page script or template draws its own default trail. This module then
  * puts the trail of the page the reader came from in its place. A direct visit,
- * a visit from another site and a click in the sidebar or footer keep the
- * default, which the BreadcrumbList in the page head also names.
+ * a visit from another site, a reload and a click in the sidebar, the footer or
+ * a view switch keep the default, which the BreadcrumbList in the page head
+ * also names. A view switch moves between sibling views, so it adds no step.
  *
  * @module breadcrumb-trail
  */
 
 const TRAILS_KEY = "breadcrumb_trails";
 const MENU_KEY = "breadcrumb_menu_target";
+const DEFAULT_TRAIL_LINKS = ".sidebar, footer, .view-switch";
 // A long chain of record-to-record links would push the page down on a phone.
 const MAX_ANCESTORS = 6;
 
@@ -22,11 +24,14 @@ const MAX_ANCESTORS = 6;
  * @param {string} visit.origin - Origin of this page.
  * @param {string} visit.referrer - `document.referrer`, or an empty string.
  * @param {string} visit.navigation - Navigation type: navigate, reload or back_forward.
- * @param {boolean} visit.fromMenu - The reader came by a sidebar or footer link.
+ * @param {boolean} visit.fromMenu - The reader came by a sidebar, footer or
+ *   view switch link.
  * @param {Object} visit.trails - Saved trails by path.
  * @returns {{label: string, href: string}[] | null}
  */
 export function ancestorsFor({ pathname, origin, referrer, navigation, fromMenu, trails }) {
+  // A reload is how a reader clears a long trail.
+  if (navigation === "reload") return null;
   if (navigation !== "navigate") return trails[pathname]?.adopted ?? null;
   if (fromMenu || !referrer) return null;
 
@@ -107,7 +112,7 @@ export function initBreadcrumbTrail() {
     const link = event.target.closest?.("a[href]");
     if (!link) return;
     keepTrailInNewTab(link, window.location.origin);
-    if (link.closest(".sidebar, footer")) writeStorage(MENU_KEY, link.pathname);
+    if (link.closest(DEFAULT_TRAIL_LINKS)) writeStorage(MENU_KEY, link.pathname);
   };
   // auxclick is the middle button, which also opens a tab.
   document.addEventListener("click", onClick);

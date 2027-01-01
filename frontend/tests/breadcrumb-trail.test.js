@@ -40,6 +40,12 @@ test("Back shows the trail that the page had before", () => {
   assert.deepEqual(ancestorsFor({ ...visit, navigation: "back_forward", trails: saved }), adopted);
 });
 
+test("a reload goes back to the default, even with a saved trail", () => {
+  const adopted = [home, { label: "Search", href: "/search" }];
+  const saved = { [visit.pathname]: { label: "A record", ancestors: adopted, adopted } };
+  assert.equal(ancestorsFor({ ...visit, navigation: "reload", trails: saved }), null);
+});
+
 test("a long path keeps Home and the latest pages", () => {
   const ancestors = [home, ..."abcdefg".split("").map((name) => ({ label: name, href: `/${name}` }))];
   const long = { "/essays/an-essay": { label: "An essay", ancestors } };
