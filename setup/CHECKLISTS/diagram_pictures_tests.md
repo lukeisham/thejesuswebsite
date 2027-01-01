@@ -1,8 +1,12 @@
-## Validation: Jerusalem renders and dashboard editing
+# Diagram picture checks
+
+Manual checks that show each diagram change reads and works for a visitor and the admin.
+
+## 1. Validation: Jerusalem renders and dashboard editing
 **Plan:** jerusalem-renders-and-editing.md
 **Date:** 2027-01-01
 
-### Manual checks
+### 1.1 Manual checks
 - [ ] Each of the eight views loads; zoom swaps in the sharp picture without a jump
 - [ ] Each pin and leader sits on its place in each view
 - [ ] Callouts are readable over roofs, shadows and open ground
@@ -12,17 +16,17 @@
 - [ ] Dashboard: Draw box and Place pin are absent for Jerusalem
 - [ ] The live public Jerusalem page answers 404; signed out, the preview route answers 401
 
-### Code-review checks
+### 1.2 Code-review checks
 - [ ] API-5 / TEST-7 — the preview route has both tests
 - [ ] SR-5 — no downloaded texture or model in the repo
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 
-## Validation: Editable diagram text
+## 2. Validation: Editable diagram text
 **Plan:** diagram-editable-text.md
 **Date:** 2027-01-01
 
-### Manual checks
+### 2.1 Manual checks
 - [ ] Words mode: a click on a drawn line selects that line; Save changes it on the public page
 - [ ] Heading, introduction and footnote can be found in the list and saved
 - [ ] Reset brings back the page's words
@@ -30,9 +34,29 @@
 - [ ] With the API off, the page shows its own words
 - [ ] Signed out, the text write answers 401
 
-### Code-review checks
+### 2.2 Code-review checks
 - [ ] JS-6 — saved words go in with `textContent`
 - [ ] API-5 / TEST-7 — the text route has both tests
 - [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
 - [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
 - [ ] No red ring shows on a linked part, on screen or in the copied image; hover and Tab still outline it
+
+## 3. Validation: Life of Jesus, one consensus dating
+**Plan:** life-of-jesus-consensus.md
+**Date:** 2027-01-01
+
+### 3.1 Manual checks
+- [ ] No diagram draws four options, an AD 33 view or a 4 BC birth track
+- [ ] Each diagram shows Biblical, manuscript and artefact tracks; coin, inscription and core icons are readable at start zoom
+- [ ] Life: Start walks the 13 steps; the census step shows readings A and B and one birth date
+- [ ] Birth: the Herod's death block comes first; broom star and Magi sit at 5 BC, after the birth
+- [ ] Death: three Passovers are clear; the sediment marker says it does not choose the year
+- [ ] Each dot and icon sits on its year; year columns and right-click impact light the right years
+- [ ] Copy image keeps the icon colours
+- [ ] Live: no old saved line shows; each record link opens its record; the dashboard preview draws all three
+
+### 3.2 Code-review checks
+- [ ] CSS-2 — no literal colour in the drawings or `diagram-data.css`
+- [ ] MIG-4 — migration and `schema.sql` hold the same links
+- [ ] Touch rule + CORE-5 — each `modified` file in the plan: comments give the why and the links, the guide matches the file
+- [ ] TEST-10 — `api/tests/guide-diagram-pictures.test.js`: fails with the rule, file, line and guide path; exceptions are named with a reason
