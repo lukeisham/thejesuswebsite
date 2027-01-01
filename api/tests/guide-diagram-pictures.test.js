@@ -69,7 +69,7 @@ describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
   const migrations = fs
     .readdirSync(path.join(REPO, "database/migrations"))
     .map((name) => read(`database/migrations/${name}`))
-    .filter((sql) => /INSERT OR IGNORE INTO diagram_(records|witnesses)/.test(sql));
+    .filter((sql) => /INSERT OR IGNORE INTO diagram_(records|witnesses)|UPDATE diagrams SET slug/.test(sql));
   const addRecord = db.prepare("INSERT OR IGNORE INTO evidence (title, slug, published_draft) VALUES (?, ?, 1)");
   const addWitness = db.prepare("INSERT OR IGNORE INTO witnesses (witness_type, witness_code, title, slug) VALUES ('external', ?, ?, ?)");
   for (const sql of migrations) {
@@ -78,6 +78,9 @@ describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
   for (const sql of migrations) {
     for (const [, slug] of sql.matchAll(/'([a-z0-9-]+)'\),?$/gm)) addRecord.run(`Invented ${slug}`, slug);
   }
+  // The link migrations run as they did on the live database: under the old
+  // slug, until migration 192 renames it.
+  db.prepare("UPDATE diagrams SET slug = 'dating-diagram' WHERE slug = 'life-diagram'").run();
   for (const sql of migrations) db.exec(sql);
   const linked = ["diagram_records", "diagram_witnesses"].flatMap((table) =>
     db.prepare(`SELECT d.slug, r.element_key FROM ${table} r JOIN diagrams d ON d.id = r.diagram_id`).all());
@@ -121,7 +124,7 @@ describe(`${GUIDE} row 5: one stylesheet colours the drawing`, () => {
   });
 
   test("the drawings hold no literal colour", () => {
-    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+    for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
       const svg = read(`frontend/evidence/${slug}.html`).match(/<svg class="diagram-picture-image[\s\S]*?\n<\/svg>/)[0];
       assert.doesNotMatch(svg, /(fill|stroke)="#/, `${GUIDE} row 5: frontend/evidence/${slug}.html:1`);
     }
@@ -169,7 +172,7 @@ describe(`${GUIDE} row 9: shapes and highlight bands`, () => {
     const unnamed = (html) => [...html.matchAll(/<g data-layer="explain"[^>]*>((?:<rect[^>]*\/>)+)<\/g>/g)]
       .flatMap((m) => m[1].match(/<rect[^>]*>/g))
       .filter((rect) => !rect.includes('data-band="'));
-    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+    for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
       const html = read(`frontend/evidence/${slug}.html`);
       const bands = [...html.matchAll(/data-band="([^"]+)"/g)].map((m) => m[1]);
       assert.ok(bands.length > 0, `${GUIDE} row 9: frontend/evidence/${slug}.html:1 has no band.`);
@@ -225,7 +228,7 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
   const PROSE = ["heading", "footnote"];
 
   test("each data diagram page keys its words", () => {
-    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+    for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
       const rel = `frontend/evidence/${slug}.html`;
       const main = read(rel).match(/<main[\s\S]*<\/main>/)?.[0].replace(/<(meta|input|br|img)\b[^>]*>/g, "") ?? "";
       const before = read(rel).split("<main")[0].split("\n").length - 1;
@@ -261,7 +264,7 @@ describe(`${GUIDE} row 19: the drawing's own steps`, () => {
   };
 
   test("each step is numbered, hidden and lights parts that exist", () => {
-    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+    for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
       const rel = `frontend/evidence/${slug}.html`;
       assert.deepEqual(faults(read(rel)), [], `${GUIDE} row 19: ${rel}:1`);
     }
@@ -281,7 +284,7 @@ describe(`${GUIDE} row 20: each impact has its ranges and its reason`, () => {
   };
 
   test("each part with an impact can light it and say why", () => {
-    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+    for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
       const rel = `frontend/evidence/${slug}.html`;
       const page = read(rel);
       assert.ok(page.includes("data-impact=") && page.includes("data-impact-area="), `${GUIDE} row 20: ${rel}:1 has no impact.`);
@@ -325,7 +328,7 @@ describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the rou
     const script = read("frontend/assets/js/diagram-picture/diagram-parts.js");
     for (const name of ["data-diagram-ready", "diagram-picture-key", "diagram-picture-footnote"]) {
       assert.ok(preview.includes(name), `${GUIDE} row 17: diagram-dashboard-preview.js:1 no longer uses ${name}.`);
-      for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
         const page = read(`frontend/evidence/${slug}.html`);
         assert.ok(page.includes(name) || script.includes(name), `${GUIDE} row 17: frontend/evidence/${slug}.html:1 lacks ${name}.`);
       }
@@ -380,7 +383,7 @@ describe(`${GUIDE} row 21: the life bar draws the winning span`, () => {
   });
 
   test("the Life diagram draws it", () => {
-    const rel = "frontend/evidence/dating-diagram.html";
+    const rel = "frontend/evidence/life-diagram.html";
     const drawn = read(rel).match(/data-born="(-?\d+)" data-died="(\d+)"/);
     assert.ok(drawn, `${GUIDE} row 21: ${rel}:1 has no life bar.`);
     assert.deepEqual([Number(drawn[1]), Number(drawn[2])], [ranked[0].born, ranked[0].died], `${GUIDE} row 21: ${rel}:1`);
@@ -398,7 +401,7 @@ describe(`${GUIDE} row 22: evidence names a drawn marker`, () => {
   };
 
   test("each data-marks name is a Biblical marker's", () => {
-    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+    for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
       const rel = `frontend/evidence/${slug}.html`;
       const page = read(rel);
       assert.ok(page.includes('data-marks="'), `${GUIDE} row 22: ${rel}:1 has no data-marks.`);

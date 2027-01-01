@@ -66,7 +66,7 @@ const SECTION_PAGES = [
   { loc: "/evidence/search.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/list.html", priority: "0.8", changefreq: "weekly", lists: ["evidence"] },
   { loc: "/evidence/arbor.html", priority: "0.7", changefreq: "monthly" },
-  { loc: "/evidence/dating-diagram.html", priority: "0.7", changefreq: "monthly" },
+  { loc: "/evidence/life-diagram.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/evidence/birth-diagram.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/evidence/death-diagram.html", priority: "0.7", changefreq: "monthly" },
   { loc: "/evidence/timeline/", priority: "0.7", changefreq: "monthly", lists: ["evidence"] },

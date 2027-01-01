@@ -2779,7 +2779,7 @@ CREATE TABLE IF NOT EXISTS diagram_records (
 CREATE INDEX IF NOT EXISTS idx_diagram_records_evidence ON diagram_records (evidence_id);
 
 INSERT OR IGNORE INTO diagrams (slug, title, diagram_class) VALUES
-    ('dating-diagram', 'Dating the Life of Jesus', 'data'),
+    ('life-diagram', 'Dating the Life of Jesus', 'data'),
     ('jerusalem-diagram', 'Jerusalem in the Time of Jesus', 'visual');
 
 INSERT OR IGNORE INTO diagram_records (diagram_id, element_key, evidence_id)
@@ -2822,7 +2822,7 @@ FROM (
     )
 ) l
 JOIN evidence e ON e.slug = l.slug
-JOIN diagrams d ON d.slug = 'dating-diagram';
+JOIN diagrams d ON d.slug = 'life-diagram';
 
 INSERT OR IGNORE INTO diagrams (slug, title, diagram_class) VALUES
     ('birth-diagram', 'Dating the Birth of Jesus', 'data'),
@@ -2924,7 +2924,7 @@ FROM (
     )
 ) l
 JOIN witnesses s ON s.slug = l.slug
-JOIN diagrams d ON d.slug = 'dating-diagram';
+JOIN diagrams d ON d.slug = 'life-diagram';
 
 INSERT OR IGNORE INTO diagram_records (diagram_id, element_key, evidence_id)
 SELECT d.id, l.element_key, s.id

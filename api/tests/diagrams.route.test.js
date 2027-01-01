@@ -17,7 +17,7 @@ function addRecord(slug, published) {
     .prepare("INSERT INTO evidence (title, slug, published_draft) VALUES (?, ?, ?)")
     .run(`Invented ${slug}`, slug, published);
   testDb
-    .prepare("INSERT INTO diagram_records SELECT id, ?, ? FROM diagrams WHERE slug = 'dating-diagram'")
+    .prepare("INSERT INTO diagram_records SELECT id, ?, ? FROM diagrams WHERE slug = 'life-diagram'")
     .run(slug, lastInsertRowid);
 }
 addRecord("shown", 1);
@@ -40,7 +40,7 @@ async function get(reqPath, options) {
 }
 
 test("GET /diagrams/:slug answers 200 with the published records", async () => {
-  const { status, body } = await get("/diagrams/dating-diagram");
+  const { status, body } = await get("/diagrams/life-diagram");
   assert.equal(status, 200);
   assert.deepEqual(body.records.map((r) => r.element_key), ["shown"]);
 });
@@ -53,11 +53,11 @@ test("GET /diagrams/:slug answers 404 for an unknown slug", async () => {
 
 const GATED = [
   ["GET", "/diagrams/admin"],
-  ["GET", "/diagrams/admin/dating-diagram"],
-  ["PUT", "/diagrams/dating-diagram/parts/fixed-1"],
-  ["DELETE", "/diagrams/dating-diagram/parts/fixed-1"],
-  ["PUT", "/diagrams/dating-diagram/sequence"],
-  ["PUT", "/diagrams/dating-diagram/texts/title"],
+  ["GET", "/diagrams/admin/life-diagram"],
+  ["PUT", "/diagrams/life-diagram/parts/fixed-1"],
+  ["DELETE", "/diagrams/life-diagram/parts/fixed-1"],
+  ["PUT", "/diagrams/life-diagram/sequence"],
+  ["PUT", "/diagrams/life-diagram/texts/title"],
 ];
 const put = (body) => ({
   method: "PUT",
@@ -73,36 +73,36 @@ for (const [method, route] of GATED) {
 
 test("each gated route lets a session through", async () => {
   assert.equal((await get("/diagrams/admin", { headers: session() })).status, 200);
-  assert.equal((await get("/diagrams/admin/dating-diagram", { headers: session() })).status, 200);
-  const saved = await get("/diagrams/dating-diagram/parts/fixed-1", put({ shape: "drawn", label_title: " New " }));
+  assert.equal((await get("/diagrams/admin/life-diagram", { headers: session() })).status, 200);
+  const saved = await get("/diagrams/life-diagram/parts/fixed-1", put({ shape: "drawn", label_title: " New " }));
   assert.equal(saved.status, 200);
   assert.equal(saved.body.parts[0].label_title, "New");
-  const removed = await get("/diagrams/dating-diagram/parts/fixed-1", { method: "DELETE", headers: session() });
+  const removed = await get("/diagrams/life-diagram/parts/fixed-1", { method: "DELETE", headers: session() });
   assert.equal(removed.status, 200);
   assert.deepEqual(removed.body.parts, []);
 });
 
 test("PUT refuses a box with no size and a record that does not exist", async () => {
-  const box = await get("/diagrams/dating-diagram/parts/part-b", put({ shape: "box", x: 1, y: 1, width: 0, height: 5 }));
+  const box = await get("/diagrams/life-diagram/parts/part-b", put({ shape: "box", x: 1, y: 1, width: 0, height: 5 }));
   assert.equal(box.status, 400);
   assert.equal(box.body.error.code, "E-INPUT-074");
-  const link = await get("/diagrams/dating-diagram/parts/fixed-1", put({ shape: "drawn", evidence_id: 999999 }));
+  const link = await get("/diagrams/life-diagram/parts/fixed-1", put({ shape: "drawn", evidence_id: 999999 }));
   assert.equal(link.body.error.code, "E-INPUT-075");
 });
 
 test("PUT sequence lets a session through and refuses a key named twice", async () => {
-  const saved = await get("/diagrams/dating-diagram/sequence", put({ steps: ["fixed-1"] }));
+  const saved = await get("/diagrams/life-diagram/sequence", put({ steps: ["fixed-1"] }));
   assert.equal(saved.status, 200);
   assert.equal(saved.body.parts.find((part) => part.element_key === "fixed-1").step_number, 1);
-  const twice = await get("/diagrams/dating-diagram/sequence", put({ steps: ["fixed-1", "fixed-1"] }));
+  const twice = await get("/diagrams/life-diagram/sequence", put({ steps: ["fixed-1", "fixed-1"] }));
   assert.equal(twice.status, 400);
   assert.equal(twice.body.error.code, "E-INPUT-076");
 });
 
 test("PUT text lets a session through, and refuses long words and an unknown slug", async () => {
-  const saved = await get("/diagrams/dating-diagram/texts/title", put({ body: " Invented " }));
+  const saved = await get("/diagrams/life-diagram/texts/title", put({ body: " Invented " }));
   assert.deepEqual(saved.body.texts, [{ text_key: "title", body: "Invented" }]);
-  const long = await get("/diagrams/dating-diagram/texts/title", put({ body: "a".repeat(601) }));
+  const long = await get("/diagrams/life-diagram/texts/title", put({ body: "a".repeat(601) }));
   assert.equal(long.status, 400);
   assert.equal(long.body.error.code, "E-INPUT-077");
   const unknown = await get("/diagrams/no-such-diagram/texts/title", put({ body: "Invented" }));

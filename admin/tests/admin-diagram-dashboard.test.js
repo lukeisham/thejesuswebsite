@@ -54,7 +54,7 @@ async function dashboard({ parts = [], ask = () => true, ...requests } = {}) {
   const toasts = [];
   let handlers;
   const main = fakeElement("main");
-  const answer = { slug: "dating-diagram", parts, records: [{ element_key: "a-bar", evidence_id: 7 }] };
+  const answer = { slug: "life-diagram", parts, records: [{ element_key: "a-bar", evidence_id: 7 }] };
   await startDashboard(main, {
     toast: (message, kind) => toasts.push([message, kind]),
     ask,
@@ -70,7 +70,7 @@ async function dashboard({ parts = [], ask = () => true, ...requests } = {}) {
       };
     },
     data: {
-      listDiagrams: async () => [{ slug: "dating-diagram", title: "Invented diagram" }],
+      listDiagrams: async () => [{ slug: "life-diagram", title: "Invented diagram" }],
       listRecords: async () => [{ id: 7, title: "Invented record", published_draft: 0 }],
       loadDiagram: async () => answer,
       loadPage: async () => "<html></html>",
@@ -96,7 +96,7 @@ test("a selected part is named by its words, and its pop-up is edited once", asy
 test("Save sends only the changed lines, and no part when no setting changed", async () => {
   const sent = [];
   const { main, handlers } = await dashboard({
-    saveText: async (...args) => sent.push(args) && { slug: "dating-diagram", parts: [], records: [] },
+    saveText: async (...args) => sent.push(args) && { slug: "life-diagram", parts: [], records: [] },
     savePart: async () => assert.fail("no setting changed"),
   });
   handlers.onSelect("fixed-1", "key-text");
@@ -104,20 +104,20 @@ test("Save sends only the changed lines, and no part when no setting changed", a
   type(control(main, "Pop-up text"), "New words");
   assert.equal(find(main, "Save changes").disabled, false);
   await click(main, "Save changes");
-  assert.deepEqual(sent, [["dating-diagram", "key-text", "New words"]]);
+  assert.deepEqual(sent, [["life-diagram", "key-text", "New words"]]);
 });
 
 test("a part with no key words takes a pop-up, saved with its record", async () => {
   const sent = [];
   const { main, handlers, toasts } = await dashboard({
-    savePart: async (...args) => sent.push(args) && { slug: "dating-diagram", parts: [], records: [] },
+    savePart: async (...args) => sent.push(args) && { slug: "life-diagram", parts: [], records: [] },
   });
   handlers.onSelect("a-bar", null);
   assert.ok(find(main, "Invented record (draft)"));
   type(control(main, "Pop-up title"), "Invented title");
   await click(main, "Save changes");
   assert.deepEqual(sent, [
-    ["dating-diagram", "a-bar", { shape: "drawn", label_title: "Invented title", label_text: "", highlight: null, evidence_id: 7 }],
+    ["life-diagram", "a-bar", { shape: "drawn", label_title: "Invented title", label_text: "", highlight: null, evidence_id: 7 }],
   ]);
   assert.equal(toasts.at(-1)[1], "success");
 });
@@ -125,13 +125,13 @@ test("a part with no key words takes a pop-up, saved with its record", async () 
 test("a loose line is saved and restored on its own", async () => {
   const sent = [];
   const { main, handlers } = await dashboard({
-    saveText: async (...args) => sent.push(args) && { slug: "dating-diagram", parts: [], records: [] },
+    saveText: async (...args) => sent.push(args) && { slug: "life-diagram", parts: [], records: [] },
   });
   handlers.onLine("heading");
   type(control(main, "Words"), "New heading");
   await click(main, "Save changes");
   await click(main, "Restore");
-  assert.deepEqual(sent, [["dating-diagram", "heading", "New heading"], ["dating-diagram", "heading", ""]]);
+  assert.deepEqual(sent, [["life-diagram", "heading", "New heading"], ["life-diagram", "heading", ""]]);
 });
 
 test("a refused save shows the server's message", async () => {
@@ -179,7 +179,7 @@ test("Add to sequence puts the selected part after the saved steps", async () =>
   });
   handlers.onSelect("fixed-1", null);
   await click(main, "Add to sequence");
-  assert.deepEqual(sent, [["dating-diagram", ["first", "second", "fixed-1"]]]);
+  assert.deepEqual(sent, [["life-diagram", ["first", "second", "fixed-1"]]]);
 });
 
 test("the preview names a part by its band, record or key, and boxes either way", async () => {

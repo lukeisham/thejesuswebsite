@@ -59,7 +59,7 @@
       "layer": 2,
       "guide": "setup/ARCHITECTURE/diagram-pictures.md",
       "files": [
-        "frontend/evidence/dating-diagram.html",
+        "frontend/evidence/life-diagram.html",
         "frontend/evidence/birth-diagram.html",
         "frontend/evidence/death-diagram.html",
         "frontend/evidence/jerusalem-diagram.html",

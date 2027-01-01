@@ -9,7 +9,7 @@ const path = require("node:path");
 const GUIDE = "setup/STYLE_GUIDE/diagrams.md";
 const DIR = path.resolve(__dirname, "../../frontend/evidence");
 const ROW = 52;
-const CASCADING = ["dating-diagram.html", "death-diagram.html"];
+const CASCADING = ["life-diagram.html", "death-diagram.html"];
 
 const markersIn = (html) =>
     [...html.matchAll(/<g data-marks="([^"]+)">(.*?)<\/g><\/g>/gs)].flatMap(([, name, body]) => {
@@ -73,9 +73,9 @@ test("the Birth diagram links each source to a witness and each Biblical marker 
 });
 
 test("the Life diagram links each marker to a record and each evidence item to a witness", () => {
-    const html = fs.readFileSync(path.join(DIR, "dating-diagram.html"), "utf8");
+    const html = fs.readFileSync(path.join(DIR, "life-diagram.html"), "utf8");
     const seed = fs.readFileSync(path.resolve(DIR, "../../database/schema.sql"), "utf8");
-    const rule = `Links (${GUIDE} §16.5): frontend/evidence/dating-diagram.html`;
+    const rule = `Links (${GUIDE} §16.5): frontend/evidence/life-diagram.html`;
 
     const markers = [...html.matchAll(/<g class="(d-key[^"]*)"([^>]*?) data-key="b-([a-z0-9]+)"/g)];
     assert.ok(markers.length > 0, "no markers, so the scan is broken");

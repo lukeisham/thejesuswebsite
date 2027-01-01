@@ -23,7 +23,7 @@ function answer(status, body) {
 function page() {
   const element = node({ "data-key": "fixed-1" });
   const item = node({ "data-key": "fixed-1" }, "Page words");
-  const svg = node({ "data-diagram-slug": "dating-diagram" });
+  const svg = node({ "data-diagram-slug": "life-diagram" });
   svg.querySelectorAll = (selector) => (selector === "[data-key]" ? [element] : []);
   svg.querySelector = (selector) => (selector.includes('"fixed-1"') ? element : null);
   globalThis.document = { createElement: () => node() };

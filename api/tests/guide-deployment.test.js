@@ -978,3 +978,13 @@ describe(`${GUIDE} row 43: a draft page is closed and unlisted`, () => {
     assert.ok(listed(`<a class="view-switch__item" href="/evidence/${DRAFTS[0]}.html">`, DRAFTS[0]));
   });
 });
+
+// ── Row 44: the renamed diagram keeps its old address ────────────────────────
+
+test(`${GUIDE} row 44: the old address of the Life of Jesus diagram redirects`, () => {
+  const conf = withoutHashComments(read("deploy/nginx.conf"));
+  for (const end of ["", "\\.html"]) {
+    assert.match(conf, new RegExp(`location = /evidence/dating-diagram${end} \\{\\s*return 301 /evidence/life-diagram\\.html;`), `Rule: ${GUIDE}, row 44.`);
+  }
+  assert.ok(fs.existsSync(path.join(REPO, "frontend/evidence/life-diagram.html")), `Rule: ${GUIDE}, row 44.`);
+});

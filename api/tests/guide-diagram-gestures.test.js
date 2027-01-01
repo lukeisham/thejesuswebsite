@@ -196,7 +196,7 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       box: /class="arbor-canvas diagram-viewport" id="arbor-canvas"/,
     },
     {
-      rel: "frontend/evidence/dating-diagram.html",
+      rel: "frontend/evidence/life-diagram.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
     {
