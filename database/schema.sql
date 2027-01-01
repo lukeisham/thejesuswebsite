@@ -2829,10 +2829,16 @@ FROM (
         ('birth-diagram', 'quirinius', 'quirinius'),
         ('birth-diagram', 'birth', 'the-birth-of-jesus'),
         ('death-diagram', 'pontius-pilate', 'pontius-pilate'),
+        ('death-diagram', 'tiberius', 'tiberius'),
+        ('death-diagram', 'herod-antipas', 'herod-antipas'),
+        ('death-diagram', 'caiaphas', 'caiaphas'),
+        ('death-diagram', 'john-preaches', 'john-the-baptist-and-his-message'),
         ('death-diagram', 'baptism', 'the-baptism-of-jesus'),
         ('death-diagram', 'temple-46-years', 'the-first-cleansing-of-the-temple'),
+        ('death-diagram', 'first-passover', 'the-first-cleansing-of-the-temple'),
+        ('death-diagram', 'second-passover', 'the-feeding-of-the-five-thousand'),
         ('death-diagram', 'crucifixion-30', 'the-darkness-and-death-of-jesus'),
-        ('death-diagram', 'crucifixion-33', 'the-darkness-and-death-of-jesus')
+        ('death-diagram', 'earthquake', 'the-signs-at-the-death-of-jesus')
     )
 ) l
 JOIN evidence e ON e.slug = l.slug
