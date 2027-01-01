@@ -276,10 +276,12 @@ describe(`${GUIDE} row 20: each impact has its ranges and its reason`, () => {
   };
 
   test("each part with an impact can light it and say why", () => {
-    const rel = "frontend/evidence/dating-diagram.html";
-    const page = read(rel);
-    assert.ok(page.includes("data-impact=") && page.includes("data-impact-area="), `${GUIDE} row 20: ${rel}:1 has no impact.`);
-    assert.deepEqual(faults(page), [], `${GUIDE} row 20: ${rel}:1`);
+    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      const rel = `frontend/evidence/${slug}.html`;
+      const page = read(rel);
+      assert.ok(page.includes("data-impact=") && page.includes("data-impact-area="), `${GUIDE} row 20: ${rel}:1 has no impact.`);
+      assert.deepEqual(faults(page), [], `${GUIDE} row 20: ${rel}:1`);
+    }
     assert.equal(faults('<g data-impact="x" data-impact-note="nowhere">').length, 2);
   });
 });

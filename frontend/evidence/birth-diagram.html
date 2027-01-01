@@ -129,9 +129,9 @@
                 <button type="button" class="btn btn--secondary" data-layer-toggle="records" aria-pressed="true">Records</button>
                 <button type="button" class="btn btn--secondary" data-layer-toggle="explain" aria-pressed="true">Explain</button>
                 <span class="diagram-tools__label">Copy image</span>
-                <button type="button" class="btn btn--secondary" data-copy="40 145 1720 420">Census</button>
-                <button type="button" class="btn btn--secondary" data-copy="0 575 1800 340">Four options</button>
-                <button type="button" class="btn btn--secondary" data-copy="0 915 1800 275">Summary</button>
+                <button type="button" class="btn btn--secondary" data-copy="0 0 2160 1409">Whole diagram</button>
+                <button type="button" class="btn btn--secondary" data-copy="0 757 2160 150">Census</button>
+                <button type="button" class="btn btn--secondary" data-copy="0 907 2160 272">Four options</button>
                 <span class="diagram-tools__status" role="status"></span>
             </div>
 
@@ -139,221 +139,334 @@
                 <div class="diagram-world" id="diagram-picture-world">
                     <!-- Each data-text names a line that the admin can reword (diagram_texts, applied by
                          diagram-picture/diagram-text.js). Renaming one loses its saved words. -->
-                    <svg class="diagram-picture-image diagram-data" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1190" width="1800" height="1190"
-     role="group" data-diagram-class="data" data-diagram-slug="birth-diagram"
-     aria-label="Close-up from 10 BC to AD 15 of the rulers of Judaea and Syria, the Roman censuses and the birth of Jesus, with two readings of Luke 2:2. The key below gives the same points in text.">
+                    <svg class="diagram-picture-image diagram-data" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1409" width="2160" height="1409"
+     role="group" data-diagram-class="data" data-diagram-slug="birth-diagram" data-impact-area="947 212"
+     aria-label="Rulers, Biblical and external markers, two readings of Luke 2:2 and four dating options, from 10 BC to AD 39 on one year scale. The key below gives the same points in text.">
 <defs>
 <marker class="f-accent" id="dating-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
 <marker class="f-accent" id="dating-arrj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>
 </defs>
 <g data-layer="base">
-<rect class="f-paper" x="0" y="0" width="1800" height="1190"/>
+<rect class="f-paper" x="0" y="0" width="2160" height="1409"/>
 </g>
-<g data-layer="explain" transform="translate(0,-936)"><rect data-band="band-birth-years" class="f-accent-soft" x="521.3" y="1139" width="173.2" height="340" opacity="0.45"/></g>
+<g data-layer="explain"><rect data-band="band-birth-years" class="f-accent-soft" x="444" y="175" width="72" height="984" opacity="0.45"/></g>
 <g data-layer="base">
-<text class="f-ink" x="60" y="78" font-size="40" font-weight="800" letter-spacing="1.5"><tspan data-text="title">DATING THE BIRTH OF JESUS</tspan> <tspan data-text="subtitle" font-size="38" font-weight="300" letter-spacing="0">| Herod and the census</tspan></text>
-<text class="f-muted" x="60" y="112" font-size="18" font-weight="400" text-anchor="start" data-text="matthew-2-places-the-birth-before-herod">Matthew 2 places the birth before Herod the Great died. Luke 2:1–2 links it to a census.</text>
-<rect class="f-ink" x="60" y="130" width="1680" height="5"/>
+<text class="f-ink" x="60" y="78" font-size="40" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="title">DATING THE BIRTH OF JESUS</text>
+<text class="f-ink" x="735" y="78" font-size="34" font-weight="300" text-anchor="start" data-text="subtitle">| Herod and the census</text>
+<text class="f-muted" x="60" y="112" font-size="18" font-weight="400" text-anchor="start" data-text="lead">Matthew 2 places the birth before Herod the Great died. Luke 2:1–2 links it to a census.</text>
+<rect class="f-ink" x="60" y="130" width="2040" height="5"/>
+<text class="f-muted" x="300" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="10-bc">10 BC</text>
+<text class="f-muted" x="300" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="10-bc-2">10 BC</text>
+<line class="s-rule" x1="300" y1="175" x2="300" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="372" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="8-bc">8 BC</text>
+<text class="f-muted" x="372" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="8-bc-2">8 BC</text>
+<line class="s-rule" x1="372" y1="175" x2="372" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="444" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="6-bc">6 BC</text>
+<text class="f-muted" x="444" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="6-bc-2">6 BC</text>
+<line class="s-rule" x1="444" y1="175" x2="444" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="516" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="4-bc">4 BC</text>
+<text class="f-muted" x="516" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="4-bc-2">4 BC</text>
+<line class="s-rule" x1="516" y1="175" x2="516" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="588" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="2-bc">2 BC</text>
+<text class="f-muted" x="588" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="2-bc-2">2 BC</text>
+<line class="s-rule" x1="588" y1="175" x2="588" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="660" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-1">AD 1</text>
+<text class="f-muted" x="660" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-1-2">AD 1</text>
+<line class="s-rule" x1="660" y1="175" x2="660" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<line class="s-rule" x1="696" y1="175" x2="696" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="768" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-4">AD 4</text>
+<text class="f-muted" x="768" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-4-2">AD 4</text>
+<line class="s-rule" x1="768" y1="175" x2="768" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="840" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-6">AD 6</text>
+<text class="f-muted" x="840" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-6-2">AD 6</text>
+<line class="s-rule" x1="840" y1="175" x2="840" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="912" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-8">AD 8</text>
+<text class="f-muted" x="912" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-8-2">AD 8</text>
+<line class="s-rule" x1="912" y1="175" x2="912" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="984" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-10">AD 10</text>
+<text class="f-muted" x="984" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-10-2">AD 10</text>
+<line class="s-rule" x1="984" y1="175" x2="984" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1056" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-12">AD 12</text>
+<text class="f-muted" x="1056" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-12-2">AD 12</text>
+<line class="s-rule" x1="1056" y1="175" x2="1056" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1128" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-14">AD 14</text>
+<text class="f-muted" x="1128" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-14-2">AD 14</text>
+<line class="s-rule" x1="1128" y1="175" x2="1128" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1200" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-16">AD 16</text>
+<text class="f-muted" x="1200" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-16-2">AD 16</text>
+<line class="s-rule" x1="1200" y1="175" x2="1200" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1272" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-18">AD 18</text>
+<text class="f-muted" x="1272" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-18-2">AD 18</text>
+<line class="s-rule" x1="1272" y1="175" x2="1272" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1344" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-20">AD 20</text>
+<text class="f-muted" x="1344" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-20-2">AD 20</text>
+<line class="s-rule" x1="1344" y1="175" x2="1344" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1416" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-22">AD 22</text>
+<text class="f-muted" x="1416" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-22-2">AD 22</text>
+<line class="s-rule" x1="1416" y1="175" x2="1416" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1488" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-24">AD 24</text>
+<text class="f-muted" x="1488" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-24-2">AD 24</text>
+<line class="s-rule" x1="1488" y1="175" x2="1488" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1560" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-26">AD 26</text>
+<text class="f-muted" x="1560" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-26-2">AD 26</text>
+<line class="s-rule" x1="1560" y1="175" x2="1560" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1632" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-28">AD 28</text>
+<text class="f-muted" x="1632" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-28-2">AD 28</text>
+<line class="s-rule" x1="1632" y1="175" x2="1632" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1704" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-30">AD 30</text>
+<text class="f-muted" x="1704" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-30-2">AD 30</text>
+<line class="s-rule" x1="1704" y1="175" x2="1704" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1776" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-32">AD 32</text>
+<text class="f-muted" x="1776" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-32-2">AD 32</text>
+<line class="s-rule" x1="1776" y1="175" x2="1776" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1848" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-34">AD 34</text>
+<text class="f-muted" x="1848" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-34-2">AD 34</text>
+<line class="s-rule" x1="1848" y1="175" x2="1848" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1920" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-36">AD 36</text>
+<text class="f-muted" x="1920" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-36-2">AD 36</text>
+<line class="s-rule" x1="1920" y1="175" x2="1920" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="1992" y="165" font-size="11" font-weight="600" text-anchor="start" data-text="ad-38">AD 38</text>
+<text class="f-muted" x="1992" y="1175" font-size="11" font-weight="600" text-anchor="start" data-text="ad-38-2">AD 38</text>
+<line class="s-rule" x1="1992" y1="175" x2="1992" y2="1159" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text class="f-muted" x="60" y="205" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="roman-and-local-rulers">ROMAN AND LOCAL RULERS</text>
+<line class="s-ink" x1="60" y1="213" x2="2100" y2="213" stroke-width="3"/>
+<text class="f-ink" x="280" y="245" font-size="14" font-weight="600" text-anchor="end" data-text="emperor">Emperor</text>
+<rect class="f-rome" x="300" y="228" width="849.6" height="24" rx="12"/>
+<text class="f-paper" x="307" y="244" font-size="11" font-weight="600" text-anchor="start" data-text="augustus-27-bc-ad-14">Augustus  ·  27 BC – AD 14</text>
+<rect class="f-rome" x="1149.6" y="228" width="813.6" height="24" rx="12"/>
+<text class="f-paper" x="1156.6" y="244" font-size="11" font-weight="600" text-anchor="start" data-text="tiberius-ad-14-37">Tiberius  ·  AD 14 – 37</text>
+<text class="f-ink" x="280" y="287" font-size="14" font-weight="600" text-anchor="end" data-text="legate-of-syria">Legate of Syria</text>
+<rect class="f-rome-mid" x="300" y="270" width="35" height="24" rx="12"/>
+<text class="f-ink" x="307" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="titius">Titius</text>
+<rect class="f-rome-soft" x="336" y="270" width="107" height="24" rx="12"/>
+<text class="f-ink" x="343" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="sentius-saturninus">Sentius Saturninus</text>
+<rect class="f-rome-mid" x="444" y="270" width="71" height="24" rx="12"/>
+<text class="f-ink" x="451" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="varus">Varus</text>
+<rect class="f-rome-soft" x="660" y="270" width="107" height="24" rx="12"/>
+<text class="f-ink" x="667" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="gaius-caesar">Gaius Caesar</text>
+<rect class="f-rome-mid" x="768" y="270" width="71" height="24" rx="12"/>
+<text class="f-ink" x="775" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="volusius">Volusius</text>
+<rect class="f-rome-soft" x="840" y="270" width="215" height="24" rx="12"/>
+<text class="f-ink" x="847" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="quirinius-ad-6-12">Quirinius  ·  AD 6 – 12</text>
+<rect class="f-rome-mid" x="1056" y="270" width="179" height="24" rx="12"/>
+<text class="f-ink" x="1063" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="creticus-silanus">Creticus Silanus</text>
+<rect class="s-muted" x="516" y="271" width="142" height="22" rx="4" fill="none" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text class="f-muted" x="523" y="286" font-size="11" font-weight="600" text-anchor="start" data-text="not-known">not known</text>
+<text class="f-ink" x="280" y="329" font-size="14" font-weight="600" text-anchor="end" data-text="judaea">Judaea¹</text>
+<rect class="f-herod" x="300" y="312" width="222" height="24" rx="12"/>
+<text class="f-ink" x="307" y="328" font-size="11" font-weight="600" text-anchor="start" data-text="herod-the-great-dies-spring-4-bc">Herod the Great, dies spring 4 BC</text>
+<rect class="f-herod-soft" x="523" y="312" width="317" height="24" rx="12"/>
+<text class="f-ink" x="530" y="328" font-size="11" font-weight="600" text-anchor="start" data-text="archelaus">Archelaus</text>
+<rect class="f-prefect-soft" x="841" y="312" width="1259" height="24" rx="12"/>
+<text class="f-ink" x="848" y="328" font-size="11" font-weight="600" text-anchor="start" data-text="roman-province-of-judaea-prefects">Roman province of Judaea¹ (prefects)</text>
+<text class="f-muted" x="60" y="368" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="biblical-markers">BIBLICAL MARKERS</text>
+<line class="s-ink" x1="60" y1="376" x2="2100" y2="376" stroke-width="3"/>
+<line class="s-rule" x1="300" y1="400" x2="2100" y2="400" stroke-width="2"/>
+<g class="d-key" data-key="b-thirty" data-impact="1452 1632" data-impact-note="impact-thirty" tabindex="0" role="button">
+<line class="s-muted" x1="1614.0" y1="400" x2="1614.0" y2="446" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="1614.0" cy="400" r="6" stroke-width="3"/>
+<text class="f-ink" x="1620.0" y="430" font-size="13" font-weight="700" text-anchor="start" data-text="about-30-years-old">About 30 years old</text>
+<text class="f-muted" x="1620.0" y="445" font-size="11" font-weight="400" text-anchor="start" data-text="at-his-baptism-luke-3-23">at his baptism (Luke 3:23)</text>
 </g>
-<g data-layer="base" transform="translate(0,-936)">
-<text class="f-muted" x="90.0" y="1111.0" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="close-up-10-bc-ad-15-the-census-and-the">CLOSE-UP, 10 BC – AD 15: THE CENSUS AND THE BIRTH OF JESUS (LUKE 2:1–2)</text>
-<line class="s-rule" x1="360.0" y1="1135.0" x2="360.0" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="413.6" y1="1135.0" x2="413.6" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="467.2" y1="1135.0" x2="467.2" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="520.8" y1="1135.0" x2="520.8" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="574.4" y1="1135.0" x2="574.4" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="628.0" y1="1135.0" x2="628.0" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="681.6" y1="1135.0" x2="681.6" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="735.2" y1="1135.0" x2="735.2" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="788.8" y1="1135.0" x2="788.8" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="842.4" y1="1135.0" x2="842.4" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="896.0" y1="1135.0" x2="896.0" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="949.6" y1="1135.0" x2="949.6" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1003.2" y1="1135.0" x2="1003.2" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1056.8" y1="1135.0" x2="1056.8" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1110.4" y1="1135.0" x2="1110.4" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1164.0" y1="1135.0" x2="1164.0" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1217.6" y1="1135.0" x2="1217.6" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1271.2" y1="1135.0" x2="1271.2" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1324.8" y1="1135.0" x2="1324.8" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1378.4" y1="1135.0" x2="1378.4" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1432.0" y1="1135.0" x2="1432.0" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1485.6" y1="1135.0" x2="1485.6" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1539.2" y1="1135.0" x2="1539.2" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1592.8" y1="1135.0" x2="1592.8" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1646.4" y1="1135.0" x2="1646.4" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<line class="s-rule" x1="1700.0" y1="1135.0" x2="1700.0" y2="1479.0" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="386.8" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="10-bc">10 BC</text>
-<text class="f-muted" x="494.0" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="8-bc">8 BC</text>
-<text class="f-muted" x="601.2" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="6-bc">6 BC</text>
-<text class="f-muted" x="708.4" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="4-bc">4 BC</text>
-<text class="f-muted" x="815.6" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="2-bc">2 BC</text>
-<text class="f-muted" x="922.8" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-1">AD 1</text>
-<text class="f-muted" x="1083.6" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-4">AD 4</text>
-<text class="f-muted" x="1190.8" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-6">AD 6</text>
-<text class="f-muted" x="1298.0" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-8">AD 8</text>
-<text class="f-muted" x="1405.2" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-10">AD 10</text>
-<text class="f-muted" x="1512.4" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-12">AD 12</text>
-<text class="f-muted" x="1619.6" y="1131.0" font-size="11" font-weight="600" text-anchor="middle" data-text="ad-14">AD 14</text>
-<line class="s-muted" x1="896.0" y1="1135" x2="896.0" y2="1479" stroke-width="1.5"/>
-<text class="f-ink" x="340.0" y="1161.0" font-size="14" font-weight="600" text-anchor="end" data-text="rulers">Rulers</text>
-<rect class="f-herod" x="360.5" y="1147" width="334.0" height="18" rx="3"/>
-<text class="f-ink" x="366.0" y="1160.0" font-size="11" font-weight="600" text-anchor="start" data-text="herod-the-great-dies-spring-4-bc">Herod the Great, dies spring 4 BC</text>
-<rect class="f-herod-soft" x="695.5" y="1147" width="494.8" height="18" rx="3"/>
-<text class="f-ink" x="701.0" y="1160.0" font-size="11" font-weight="600" text-anchor="start" data-text="archelaus-judaea">Archelaus, Judaea¹</text>
-<rect class="f-prefect-soft" x="1191.3" y="1147" width="508.2" height="18" rx="3"/>
-<text class="f-ink" x="1196.8" y="1160.0" font-size="11" font-weight="600" text-anchor="start" data-text="roman-province-of-judaea-prefects">Roman province of Judaea¹ (prefects)</text>
-<text class="f-ink" x="340.0" y="1185.0" font-size="14" font-weight="600" text-anchor="end" data-text="legate-of-syria">Legate of Syria</text>
-<rect class="f-rome-mid" x="360.5" y="1171" width="52.6" height="18" rx="3"/>
-<text class="f-ink" x="366.0" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="titius">Titius</text>
-<rect class="f-rome-soft" x="414.1" y="1171" width="186.6" height="18" rx="3"/>
-<text class="f-ink" x="419.6" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="sentius-saturninus">Sentius Saturninus</text>
-<rect class="f-rome-mid" x="601.7" y="1171" width="92.8" height="18" rx="3"/>
-<text class="f-ink" x="607.2" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="varus">Varus</text>
-<rect class="f-rome-soft" x="896.5" y="1171" width="159.8" height="18" rx="3"/>
-<text class="f-ink" x="902.0" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="gaius-caesar">Gaius Caesar</text>
-<rect class="f-rome-mid" x="1057.3" y="1171" width="106.2" height="18" rx="3"/>
-<text class="f-ink" x="1062.8" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="volusius">Volusius</text>
-<rect class="f-rome-soft" x="1164.5" y="1171" width="320.6" height="18" rx="3"/>
-<text class="f-ink" x="1170.0" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="quirinius">Quirinius</text>
-<rect class="f-rome-mid" x="1486.1" y="1171" width="213.4" height="18" rx="3"/>
-<text class="f-ink" x="1491.6" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="creticus-silanus">Creticus Silanus</text>
-<rect class="s-muted" x="696.0" y="1172" width="199.0" height="16" rx="3" fill="none" stroke-width="1.8" stroke-dasharray="5,3"/>
-<text class="f-muted" x="701.0" y="1184.0" font-size="10" font-weight="600" text-anchor="start" data-text="not-known">not known</text>
-<text class="f-ink" x="340.0" y="1223.0" font-size="14" font-weight="600" text-anchor="end" data-text="roman-censuses">Roman censuses</text>
-<text class="f-muted" x="340.0" y="1239.0" font-size="11" font-weight="400" text-anchor="end" data-text="dates-in-the-sources">dates in the sources</text>
-<path class="f-ink s-ink" d="M494.0,1215 l8,8 l-8,8 l-8,-8 z" stroke-width="1.8"/>
-<text class="f-ink" x="506.0" y="1227.0" font-size="11" font-weight="600" text-anchor="start" data-text="census-of-roman-citizens">Census of Roman citizens</text>
-<text class="f-muted" x="506.0" y="1240.0" font-size="11" font-weight="400" text-anchor="start" data-text="res-gestae-8-also-28-bc-ad-14">Res Gestae 8 (also 28 BC, AD 14)</text>
-<path class="f-ink s-ink" d="M1190.8,1215 l8,8 l-8,8 l-8,-8 z" stroke-width="1.8"/>
-<text class="f-ink" x="1202.8" y="1227.0" font-size="11" font-weight="600" text-anchor="start" data-text="census-of-judaea-under-quirinius">Census of Judaea¹ under Quirinius</text>
-<text class="f-muted" x="1202.8" y="1240.0" font-size="11" font-weight="400" text-anchor="start" data-text="ant-18-1-2-apamea-inscription-acts-5-37">Ant. 18.1–2; Apamea inscription; Acts 5:37</text>
-<path class="f-ink s-ink" d="M1619.6,1215 l8,8 l-8,8 l-8,-8 z" stroke-width="1.8"/>
-<text class="f-ink" x="1607.6" y="1227.0" font-size="11" font-weight="600" text-anchor="end" data-text="census-of-citizens">Census of citizens</text>
-<text class="f-muted" x="1607.6" y="1240.0" font-size="11" font-weight="400" text-anchor="end" data-text="res-gestae-8">Res Gestae 8</text>
-<path class="f-paper s-muted" d="M547.6,1249 l8,8 l-8,8 l-8,-8 z" stroke-width="1.8"/>
-<text class="f-muted" x="559.6" y="1261.0" font-size="11" font-weight="400" text-anchor="start" data-text="tertullian-c-ad-207-census-in-judaea">Tertullian, c. AD 207: census in Judaea¹</text>
-<text class="f-muted" x="559.6" y="1274.0" font-size="11" font-weight="400" text-anchor="start" data-text="under-sentius-saturninus-against-marcion">under Sentius Saturninus (Against Marcion 4.19)</text>
-<text class="f-ink" x="340" y="1289" font-size="14" font-weight="600" text-anchor="end" data-text="birth-of-jesus">Birth of Jesus</text>
-<text class="f-muted" x="340" y="1301" font-size="11" font-weight="400" text-anchor="end" data-text="matthew-2-before-herod-died">Matthew 2: before Herod died</text>
-<rect class="f-accent" x="521.3" y="1280" width="173.2" height="16" rx="8"/>
-<text class="f-paper" x="529" y="1292" font-size="11" font-weight="600" text-anchor="start" data-text="c-6-4-bc">c. 6 – 4 BC</text>
+<g class="d-key" data-key="herod-dies" data-impact="372 516" data-impact-note="impact-herod-death" tabindex="0" role="button">
+<line class="s-muted" x1="521.4" y1="400" x2="521.4" y2="446" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="521.4" cy="400" r="6" stroke-width="3"/>
+<text class="f-ink" x="527.4" y="430" font-size="13" font-weight="700" text-anchor="start" data-text="death-of-herod">Death of Herod</text>
+<text class="f-muted" x="527.4" y="445" font-size="11" font-weight="400" text-anchor="start" data-text="born-before-it-matthew-2">born before it (Matthew 2)</text>
 </g>
-<g data-layer="explain" transform="translate(0,-936)">
-<g class="d-key" data-key="herod-dies" tabindex="0" role="button">
-<circle class="f-accent" cx="676" cy="1156" r="12"/>
-<text class="f-paper" x="676" y="1161" font-size="13" font-weight="700" text-anchor="middle" data-text="number-1">1</text>
+<g class="d-key" data-key="b-presentation" data-impact="444 480" data-impact-note="impact-birth-6" tabindex="0" role="button">
+<line class="s-muted" x1="458.4" y1="400" x2="458.4" y2="484" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="458.4" cy="400" r="6" stroke-width="3"/>
+<text class="f-ink" x="464.4" y="468" font-size="13" font-weight="700" text-anchor="start" data-text="presented-at-the-temple">Presented at the temple</text>
+<text class="f-muted" x="464.4" y="483" font-size="11" font-weight="400" text-anchor="start" data-text="about-40-days-after-birth-luke-2-22">about 40 days after birth (Luke 2:22)</text>
 </g>
-<g class="d-key" data-key="census" tabindex="0" role="button">
-<circle class="f-accent" cx="1170" cy="1223" r="12"/>
-<text class="f-paper" x="1170" y="1228" font-size="13" font-weight="700" text-anchor="middle" data-text="number-2">2</text>
+<text class="f-muted" x="60" y="518" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="external-markers">EXTERNAL MARKERS</text>
+<line class="s-ink" x1="60" y1="526" x2="2100" y2="526" stroke-width="3"/>
+<line class="s-rule" x1="300" y1="550" x2="2100" y2="550" stroke-width="2"/>
+<g class="d-key" data-key="x-citizens" tabindex="0" role="button">
+<line class="s-muted" x1="1128" y1="550" x2="1128" y2="596" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="1128" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="1134" y="580" font-size="13" font-weight="700" text-anchor="start" data-text="census-of-citizens">Census of citizens</text>
+<text class="f-muted" x="1134" y="595" font-size="11" font-weight="400" text-anchor="start" data-text="ad-14-also-28-bc-res-gestae-8">AD 14, also 28 BC (Res Gestae 8)</text>
 </g>
+<g class="d-key" data-key="x-venetus" data-impact="840 876" data-impact-note="impact-quirinius" tabindex="0" role="button">
+<line class="s-muted" x1="876" y1="550" x2="876" y2="596" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="876" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="882" y="580" font-size="13" font-weight="700" text-anchor="start" data-text="lapis-venetus-venice">Lapis Venetus (Venice)</text>
+<text class="f-muted" x="882" y="595" font-size="11" font-weight="400" text-anchor="start" data-text="a-census-done-for-quirinius-cil-iii-6687">a census done for Quirinius (CIL III 6687)</text>
+</g>
+<g class="d-key" data-key="census" data-impact="840 876" data-impact-note="impact-quirinius" tabindex="0" role="button">
+<line class="s-muted" x1="854.4" y1="550" x2="854.4" y2="596" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="854.4" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="848.4" y="580" font-size="13" font-weight="700" text-anchor="end" data-text="census-under-quirinius">Census under Quirinius</text>
+<text class="f-muted" x="848.4" y="595" font-size="11" font-weight="400" text-anchor="end" data-text="ad-6-ant-18-1-2-acts-5-37-luke-2-2">AD 6 (Ant. 18.1–2; Acts 5:37); Luke 2:2</text>
+</g>
+<g class="d-key" data-key="x-twice" data-impact="444 516" data-impact-note="impact-quirinius-early" tabindex="0" role="button">
+<line class="s-muted" x1="588" y1="550" x2="588" y2="596" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="588" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="582" y="580" font-size="13" font-weight="700" text-anchor="end" data-text="double-reign-inscription">Double reign inscription</text>
+<text class="f-muted" x="582" y="595" font-size="11" font-weight="400" text-anchor="end" data-text="a-legate-holds-syria-again-lapis-tiburti">a legate holds Syria “again” (Lapis Tiburtinus)</text>
+</g>
+<g class="d-key" data-key="x-eclipse" data-impact="372 516" data-impact-note="impact-herod-death" tabindex="0" role="button">
+<line class="s-muted" x1="516" y1="550" x2="516" y2="634" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="516" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="522" y="618" font-size="13" font-weight="700" text-anchor="start" data-text="josephus-eclipse">Josephus: eclipse</text>
+<text class="f-muted" x="522" y="633" font-size="11" font-weight="400" text-anchor="start" data-text="13-march-4-bc-ant-17-167">13 March 4 BC (Ant. 17.167)</text>
+</g>
+<g class="d-key" data-key="x-tertullian" data-impact="336 480" data-impact-note="impact-saturninus" tabindex="0" role="button">
+<line class="s-muted" x1="426.0" y1="550" x2="426.0" y2="672" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="426.0" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="432.0" y="656" font-size="13" font-weight="700" text-anchor="start" data-text="tertullian-s-census">Tertullian’s census</text>
+<text class="f-muted" x="432.0" y="671" font-size="11" font-weight="400" text-anchor="start" data-text="under-sentius-saturninus-against-marcion">under Sentius Saturninus (Against Marcion 4.19)</text>
+</g>
+<g class="d-key" data-key="x-antioch" data-impact="444 516" data-impact-note="impact-quirinius-early" tabindex="0" role="button">
+<line class="s-muted" x1="408" y1="550" x2="408" y2="710" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="408" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="414" y="694" font-size="13" font-weight="700" text-anchor="start" data-text="antioch-inscription">Antioch inscription</text>
+<text class="f-muted" x="414" y="709" font-size="11" font-weight="400" text-anchor="start" data-text="quirinius-in-the-east-ils-9502">Quirinius in the East (ILS 9502)</text>
+</g>
+<g class="d-key" data-key="x-census-8" data-impact="372 516" data-impact-note="impact-census-8" tabindex="0" role="button">
+<line class="s-muted" x1="372" y1="550" x2="372" y2="748" stroke-width="1"/>
+<circle class="f-paper s-ink" cx="372" cy="550" r="6" stroke-width="3"/>
+<text class="f-ink" x="378" y="732" font-size="13" font-weight="700" text-anchor="start" data-text="augustus-second-census">Augustus’ second census</text>
+<text class="f-muted" x="378" y="747" font-size="11" font-weight="400" text-anchor="start" data-text="8-bc-res-gestae-8">8 BC (Res Gestae 8)</text>
+</g>
+<text class="f-muted" x="60" y="782" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="the-census-and-luke-2-2">THE CENSUS AND LUKE 2:2</text>
+<line class="s-ink" x1="60" y1="790" x2="2100" y2="790" stroke-width="3"/>
 <g class="d-key" data-key="view-a" tabindex="0" role="button">
-<circle class="f-accent" cx="110.0" cy="1321.0" r="13"/>
-<text class="f-paper" x="110.0" y="1326.0" font-size="14" font-weight="700" text-anchor="middle" data-text="a">A</text>
-<text class="f-ink" x="132.0" y="1326.0" font-size="14" font-weight="700" text-anchor="start" data-text="quirinius-governed-earlier">Quirinius governed earlier</text>
-<text class="f-muted" x="132.0" y="1344.0" font-size="11" font-weight="400" text-anchor="start" data-text="an-inscription-lapis-tiburtinus-name-los">An inscription (Lapis Tiburtinus, name lost) names</text>
-<text class="f-muted" x="132.0" y="1358.0" font-size="11" font-weight="400" text-anchor="start" data-text="a-legate-who-held-syria-again">a legate who held Syria “again”.</text>
-<rect class="s-rome" x="696.0" y="1312" width="199.0" height="20" rx="3" fill="none" stroke-width="1.8" stroke-dasharray="5,3"/>
-<text class="f-rome" x="701.0" y="1326.0" font-size="11" font-weight="600" text-anchor="start" data-text="quirinius-2">Quirinius?</text>
-<rect class="f-rome-soft" x="1164.5" y="1311" width="320.6" height="22" rx="3"/>
-<text class="f-ink" x="1170.0" y="1326.0" font-size="11" font-weight="600" text-anchor="start" data-text="quirinius-again-ad-6-12">Quirinius again, AD 6–12</text>
-<rect class="f-accent" x="521.3" y="1341" width="173.2" height="18" rx="3"/>
-<text class="f-paper" x="526.8" y="1354.0" font-size="10" font-weight="600" text-anchor="start" data-text="birth-c-6-4-bc">birth c. 6–4 BC</text>
-<text class="f-muted" x="902.0" y="1351.0" font-size="11" font-weight="400" text-anchor="start" data-text="the-open-slot-is-after-herod-died-so-thi">The open slot is after Herod died, so this view has the census begun under Herod</text>
-<text class="f-muted" x="902.0" y="1365.0" font-size="11" font-weight="400" text-anchor="start" data-text="and-saturninus-as-tertullian-says-and-fi">(and Saturninus, as Tertullian says) and finished under Quirinius.</text>
+<text class="f-ink" x="280" y="832" font-size="14" font-weight="600" text-anchor="end" data-text="a-governed-earlier">A · governed earlier</text>
+<text class="f-muted" x="280" y="847" font-size="11" font-weight="400" text-anchor="end" data-text="quirinius-twice">Quirinius twice</text>
+<rect class="s-rome" x="516" y="817" width="144" height="24" rx="4" fill="none" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text class="f-rome" x="523" y="833" font-size="11" font-weight="600" text-anchor="start" data-text="quirinius">Quirinius?</text>
+<rect class="f-accent" x="444" y="817" width="72" height="24" rx="4"/>
+<text class="f-paper" x="451" y="833" font-size="11" font-weight="600" text-anchor="start" data-text="birth">birth</text>
+<rect class="f-rome-soft" x="840" y="817" width="216" height="24" rx="4"/>
+<text class="f-ink" x="847" y="833" font-size="11" font-weight="600" text-anchor="start" data-text="quirinius-again-ad-6-12">Quirinius again, AD 6–12</text>
 </g>
 <g class="d-key" data-key="view-b" tabindex="0" role="button">
-<circle class="f-accent" cx="110.0" cy="1415.0" r="13"/>
-<text class="f-paper" x="110.0" y="1420.0" font-size="14" font-weight="700" text-anchor="middle" data-text="b">B</text>
-<text class="f-ink" x="132.0" y="1420.0" font-size="14" font-weight="700" text-anchor="start" data-text="luke-2-2-read-as-before">Luke 2:2 read as “before”</text>
-<text class="f-muted" x="132.0" y="1438.0" font-size="11" font-weight="400" text-anchor="start" data-text="pr-t-can-mean-prior-to-this-census-took">prōtē can mean “prior to”: “this census took place</text>
-<text class="f-muted" x="132.0" y="1452.0" font-size="11" font-weight="400" text-anchor="start" data-text="before-quirinius-governed-syria">before Quirinius governed Syria”.</text>
-<rect class="f-accent" x="521.3" y="1405" width="173.2" height="22" rx="3"/>
-<text class="f-paper" x="526.8" y="1420.0" font-size="10" font-weight="600" text-anchor="start" data-text="census-birth-under-herod">census + birth under Herod</text>
-<line class="s-accent" x1="701.0" y1="1416" x2="1180.8" y2="1416" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#dating-arrj)"/>
-<text class="f-accent" x="942.9" y="1410.0" font-size="11" font-weight="600" text-anchor="middle" data-text="before-the-census-under-quirinius">“before” the census under Quirinius</text>
-<path class="f-accent" d="M1190.8,1408 l8,8 l-8,8 l-8,-8 z"/>
-<text class="f-muted" x="1204.8" y="1420.0" font-size="11" font-weight="400" text-anchor="start" data-text="ad-6-census-the-one-luke-s-readers-knew">AD 6 census, the one Luke's readers knew (Acts 5:37)</text>
+<text class="f-ink" x="280" y="882" font-size="14" font-weight="600" text-anchor="end" data-text="b-read-as-before">B · read as “before”</text>
+<text class="f-muted" x="280" y="897" font-size="11" font-weight="400" text-anchor="end" data-text="pr-t-prior-to">prōtē = prior to</text>
+<rect class="f-accent" x="444" y="867" width="72" height="24" rx="4"/>
+<line class="s-accent" x1="520" y1="879" x2="832" y2="879" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#dating-arrj)"/>
+<text class="f-accent" x="678.0" y="873" font-size="11" font-weight="600" text-anchor="middle" data-text="before-the-census-under-quirinius">“before” the census under Quirinius</text>
+<path class="f-accent" d="M840,871 l8,8 l-8,8 l-8,-8 z"/>
+<text class="f-muted" x="856" y="883" font-size="11" font-weight="400" text-anchor="start" data-text="ad-6-census-the-one-luke-s-readers-knew">AD 6 census, the one Luke’s readers knew</text>
 </g>
+<text class="f-muted" x="60" y="927" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="four-options">FOUR OPTIONS</text>
+<line class="s-ink" x1="60" y1="935" x2="2100" y2="935" stroke-width="3"/>
+<text class="f-muted" x="2100" y="927" font-size="11" font-weight="400" text-anchor="end" data-text="each-outline-is-pilate-s-term-ad-26-36-c">Each outline is Pilate’s term, AD 26–36. Caiaphas was high priest.</text>
+<g class="d-key" data-key="opt-a" tabindex="0" role="button">
+<text class="f-ink" x="280" y="970" font-size="14" font-weight="600" text-anchor="end" data-text="1-born-6-bc">1 · born 6 BC</text>
+<text class="f-muted" x="280" y="985" font-size="11" font-weight="400" text-anchor="end" data-text="from-end-of-co-reign-ad-14">from end of co-reign, AD 14</text>
+</g>
+<rect class="s-muted" x="1560" y="955" width="392.4" height="32" rx="8" fill="none" stroke-width="1.5"/>
+<rect class="f-accent-soft" x="444" y="959" width="1269.0" height="24" rx="6"/>
+<rect class="f-accent" x="444" y="959" width="36" height="24" rx="6"/>
+<rect class="f-accent" x="1623.0" y="959" width="90.0" height="24" rx="6"/>
+<path class="s-ink" d="M1713.0,955 l0,32" stroke-width="4"/>
+<text class="f-ink" x="1960.4" y="975" font-size="12" font-weight="600" text-anchor="start" data-text="ad-30-aged-about-34">† AD 30, aged about 34</text>
+<g class="d-key" data-key="opt-b" tabindex="0" role="button">
+<text class="f-ink" x="280" y="1020" font-size="14" font-weight="600" text-anchor="end" data-text="2-born-6-bc">2 · born 6 BC</text>
+<text class="f-muted" x="280" y="1035" font-size="11" font-weight="400" text-anchor="end" data-text="from-start-of-co-reign-ad-12">from start of co-reign, AD 12</text>
+</g>
+<rect class="s-muted" x="1560" y="1005" width="392.4" height="32" rx="8" fill="none" stroke-width="1.5"/>
+<rect class="f-accent-soft" x="444" y="1009" width="1269.0" height="24" rx="6"/>
+<rect class="f-prefect" x="444" y="1009" width="36" height="24" rx="6"/>
+<rect class="f-prefect" x="1587.0" y="1009" width="126.0" height="24" rx="6"/>
+<path class="s-ink" d="M1713.0,1005 l0,32" stroke-width="4"/>
+<text class="f-ink" x="1960.4" y="1025" font-size="12" font-weight="600" text-anchor="start" data-text="ad-30-aged-about-34-2">† AD 30, aged about 34</text>
+<g class="d-key" data-key="opt-c" tabindex="0" role="button">
+<text class="f-ink" x="280" y="1070" font-size="14" font-weight="600" text-anchor="end" data-text="3-born-4-bc">3 · born 4 BC</text>
+<text class="f-muted" x="280" y="1085" font-size="11" font-weight="400" text-anchor="end" data-text="from-end-of-co-reign-ad-14-2">from end of co-reign, AD 14</text>
+</g>
+<rect class="s-muted" x="1560" y="1055" width="392.4" height="32" rx="8" fill="none" stroke-width="1.5"/>
+<rect class="f-accent-soft" x="516" y="1059" width="1197.0" height="24" rx="6"/>
+<rect class="f-herod" x="516" y="1059" width="36" height="24" rx="6"/>
+<rect class="f-herod" x="1623.0" y="1059" width="90.0" height="24" rx="6"/>
+<path class="s-ink" d="M1713.0,1055 l0,32" stroke-width="4"/>
+<text class="f-ink" x="1960.4" y="1075" font-size="12" font-weight="600" text-anchor="start" data-text="ad-30-aged-about-33">† AD 30, aged about 33</text>
+<g class="d-key" data-key="opt-d" tabindex="0" role="button">
+<text class="f-ink" x="280" y="1120" font-size="14" font-weight="600" text-anchor="end" data-text="4-born-4-bc">4 · born 4 BC</text>
+<text class="f-muted" x="280" y="1135" font-size="11" font-weight="400" text-anchor="end" data-text="from-start-of-co-reign-ad-12-2">from start of co-reign, AD 12</text>
+</g>
+<rect class="s-muted" x="1560" y="1105" width="392.4" height="32" rx="8" fill="none" stroke-width="1.5"/>
+<rect class="f-accent-soft" x="516" y="1109" width="1197.0" height="24" rx="6"/>
+<rect class="f-rome" x="516" y="1109" width="36" height="24" rx="6"/>
+<rect class="f-rome" x="1587.0" y="1109" width="126.0" height="24" rx="6"/>
+<path class="s-ink" d="M1713.0,1105 l0,32" stroke-width="4"/>
+<text class="f-ink" x="1960.4" y="1125" font-size="12" font-weight="600" text-anchor="start" data-text="ad-30-aged-about-33-2">† AD 30, aged about 33</text>
+<rect class="f-herod" x="90" y="1199" width="36" height="5"/>
+<text class="f-ink" x="90" y="1229" font-size="14" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="herod-s-death">HEROD'S DEATH</text>
+<text class="f-ink" x="90" y="1255" font-size="14" font-weight="400" text-anchor="start" data-text="matthew-2-puts-the-birth-before-herod-di">Matthew 2 puts the birth before Herod died. Josephus ties his death</text>
+<text class="f-ink" x="90" y="1276" font-size="14" font-weight="400" text-anchor="start" data-text="to-an-eclipse-and-the-next-passover-spri">to an eclipse and the next Passover: spring 4 BC, so Jesus was born c. 6–4 BC.</text>
+<rect class="f-ink" x="60" y="1309" width="2040" height="5"/>
+<text class="f-muted" x="60" y="1335" font-size="12" font-weight="400" text-anchor="start" data-text="sources-josephus-antiquities-17-167-191">Sources: Josephus, Antiquities 17.167, 191, 213; 18.1–2. Matthew 2; Luke 2:1–2, 22; Acts 5:37. Res Gestae 8. Tertullian, Against Marcion 4.19.</text>
+<text class="f-muted" x="60" y="1355" font-size="12" font-weight="400" text-anchor="start" data-text="lapis-tiburtinus-cil-xiv-3613-lapis-vene">Lapis Tiburtinus (CIL XIV 3613). Lapis Venetus (CIL III 6687). ILS 9502. H. W. Hoehner, Chronological Aspects of the Life of Christ (1977).</text>
+<text class="f-muted" x="60" y="1381" font-size="12" font-weight="400" text-anchor="start" font-style="italic" data-text="judaea-rome-renamed-the-province-syria-p">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</text>
+<text class="f-ink" x="2100" y="1381" font-size="13" font-weight="700" text-anchor="end" data-text="thejesuswebsite-org">thejesuswebsite.org</text>
 </g>
 <g data-layer="base">
-<rect class="f-ink" x="60" y="575" width="1680" height="5"/>
-<text class="f-muted" x="90" y="612" font-size="13" font-weight="700" text-anchor="start" data-text="four-options">FOUR OPTIONS, FROM BIRTH TO THE FRIDAY PASSOVER</text>
-<text class="f-muted" x="1740" y="612" font-size="11" font-weight="400" text-anchor="end" data-text="four-options-note">Each outline is Pilate’s term, AD 26–36. Caiaphas was high priest.</text>
-<line class="s-rule" x1="420.8" y1="636" x2="420.8" y2="880" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="420.8" y="632" font-size="11" font-weight="600" text-anchor="middle" data-text="option-year-6-bc">6 BC</text>
-<line class="s-rule" x1="481.6" y1="636" x2="481.6" y2="880" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="481.6" y="632" font-size="11" font-weight="600" text-anchor="middle" data-text="option-year-4-bc">4 BC</text>
-<line class="s-rule" x1="603.2" y1="636" x2="603.2" y2="880" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="603.2" y="632" font-size="11" font-weight="600" text-anchor="middle" data-text="option-year-ad-1">AD 1</text>
-<line class="s-rule" x1="876.8" y1="636" x2="876.8" y2="880" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="876.8" y="632" font-size="11" font-weight="600" text-anchor="middle" data-text="option-year-ad-10">AD 10</text>
-<line class="s-rule" x1="1180.8" y1="636" x2="1180.8" y2="880" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1180.8" y="632" font-size="11" font-weight="600" text-anchor="middle" data-text="option-year-ad-20">AD 20</text>
-<line class="s-rule" x1="1484.8" y1="636" x2="1484.8" y2="880" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1484.8" y="632" font-size="11" font-weight="600" text-anchor="middle" data-text="option-year-ad-30">AD 30</text>
-<g class="d-key" data-key="opt-a" tabindex="0" role="button">
-<text class="f-ink" x="340" y="663" font-size="14" font-weight="600" text-anchor="end" data-text="opt-a-name">1 · born 6 BC</text>
-<text class="f-muted" x="340" y="678" font-size="11" font-weight="400" text-anchor="end" data-text="opt-a-sub">from end of co-reign, AD 14</text>
+<rect class="d-column-hit" data-column="300 36 175 984" x="300" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 10 BC"><title>10 BC</title></rect>
+<rect class="d-column-hit" data-column="336 36 175 984" x="336" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 9 BC"><title>9 BC</title></rect>
+<rect class="d-column-hit" data-column="372 36 175 984" x="372" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 8 BC"><title>8 BC</title></rect>
+<rect class="d-column-hit" data-column="408 36 175 984" x="408" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 7 BC"><title>7 BC</title></rect>
+<rect class="d-column-hit" data-column="444 36 175 984" x="444" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 6 BC"><title>6 BC</title></rect>
+<rect class="d-column-hit" data-column="480 36 175 984" x="480" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 5 BC"><title>5 BC</title></rect>
+<rect class="d-column-hit" data-column="516 36 175 984" x="516" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 4 BC"><title>4 BC</title></rect>
+<rect class="d-column-hit" data-column="552 36 175 984" x="552" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 3 BC"><title>3 BC</title></rect>
+<rect class="d-column-hit" data-column="588 36 175 984" x="588" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 2 BC"><title>2 BC</title></rect>
+<rect class="d-column-hit" data-column="624 36 175 984" x="624" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 1 BC"><title>1 BC</title></rect>
+<rect class="d-column-hit" data-column="660 36 175 984" x="660" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 1"><title>AD 1</title></rect>
+<rect class="d-column-hit" data-column="696 36 175 984" x="696" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 2"><title>AD 2</title></rect>
+<rect class="d-column-hit" data-column="732 36 175 984" x="732" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 3"><title>AD 3</title></rect>
+<rect class="d-column-hit" data-column="768 36 175 984" x="768" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 4"><title>AD 4</title></rect>
+<rect class="d-column-hit" data-column="804 36 175 984" x="804" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 5"><title>AD 5</title></rect>
+<rect class="d-column-hit" data-column="840 36 175 984" x="840" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 6"><title>AD 6</title></rect>
+<rect class="d-column-hit" data-column="876 36 175 984" x="876" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 7"><title>AD 7</title></rect>
+<rect class="d-column-hit" data-column="912 36 175 984" x="912" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 8"><title>AD 8</title></rect>
+<rect class="d-column-hit" data-column="948 36 175 984" x="948" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 9"><title>AD 9</title></rect>
+<rect class="d-column-hit" data-column="984 36 175 984" x="984" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 10"><title>AD 10</title></rect>
+<rect class="d-column-hit" data-column="1020 36 175 984" x="1020" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 11"><title>AD 11</title></rect>
+<rect class="d-column-hit" data-column="1056 36 175 984" x="1056" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 12"><title>AD 12</title></rect>
+<rect class="d-column-hit" data-column="1092 36 175 984" x="1092" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 13"><title>AD 13</title></rect>
+<rect class="d-column-hit" data-column="1128 36 175 984" x="1128" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 14"><title>AD 14</title></rect>
+<rect class="d-column-hit" data-column="1164 36 175 984" x="1164" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 15"><title>AD 15</title></rect>
+<rect class="d-column-hit" data-column="1200 36 175 984" x="1200" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 16"><title>AD 16</title></rect>
+<rect class="d-column-hit" data-column="1236 36 175 984" x="1236" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 17"><title>AD 17</title></rect>
+<rect class="d-column-hit" data-column="1272 36 175 984" x="1272" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 18"><title>AD 18</title></rect>
+<rect class="d-column-hit" data-column="1308 36 175 984" x="1308" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 19"><title>AD 19</title></rect>
+<rect class="d-column-hit" data-column="1344 36 175 984" x="1344" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 20"><title>AD 20</title></rect>
+<rect class="d-column-hit" data-column="1380 36 175 984" x="1380" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 21"><title>AD 21</title></rect>
+<rect class="d-column-hit" data-column="1416 36 175 984" x="1416" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 22"><title>AD 22</title></rect>
+<rect class="d-column-hit" data-column="1452 36 175 984" x="1452" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 23"><title>AD 23</title></rect>
+<rect class="d-column-hit" data-column="1488 36 175 984" x="1488" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 24"><title>AD 24</title></rect>
+<rect class="d-column-hit" data-column="1524 36 175 984" x="1524" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 25"><title>AD 25</title></rect>
+<rect class="d-column-hit" data-column="1560 36 175 984" x="1560" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 26"><title>AD 26</title></rect>
+<rect class="d-column-hit" data-column="1596 36 175 984" x="1596" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 27"><title>AD 27</title></rect>
+<rect class="d-column-hit" data-column="1632 36 175 984" x="1632" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 28"><title>AD 28</title></rect>
+<rect class="d-column-hit" data-column="1668 36 175 984" x="1668" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 29"><title>AD 29</title></rect>
+<rect class="d-column-hit" data-column="1704 36 175 984" x="1704" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 30"><title>AD 30</title></rect>
+<rect class="d-column-hit" data-column="1740 36 175 984" x="1740" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 31"><title>AD 31</title></rect>
+<rect class="d-column-hit" data-column="1776 36 175 984" x="1776" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 32"><title>AD 32</title></rect>
+<rect class="d-column-hit" data-column="1812 36 175 984" x="1812" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 33"><title>AD 33</title></rect>
+<rect class="d-column-hit" data-column="1848 36 175 984" x="1848" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 34"><title>AD 34</title></rect>
+<rect class="d-column-hit" data-column="1884 36 175 984" x="1884" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 35"><title>AD 35</title></rect>
+<rect class="d-column-hit" data-column="1920 36 175 984" x="1920" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 36"><title>AD 36</title></rect>
+<rect class="d-column-hit" data-column="1956 36 175 984" x="1956" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 37"><title>AD 37</title></rect>
+<rect class="d-column-hit" data-column="1992 36 175 984" x="1992" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 38"><title>AD 38</title></rect>
+<rect class="d-column-hit" data-column="2028 36 175 984" x="2028" y="150" width="36" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 39"><title>AD 39</title></rect>
+<rect class="d-impact-hit" data-impact="372 516" data-impact-note="impact-augustus" x="300" y="228" width="849.6" height="24"/>
+<rect class="d-impact-hit" data-impact="336 480" data-impact-note="impact-saturninus" x="336" y="270" width="107" height="24"/>
+<rect class="d-impact-hit" data-impact="444 516" data-impact-note="impact-varus" x="444" y="270" width="71" height="24"/>
+<rect class="d-impact-hit" data-impact="840 876" data-impact-note="impact-quirinius" x="840" y="270" width="215" height="24"/>
+<rect class="d-impact-hit" data-impact="372 516" data-impact-note="impact-herod" x="300" y="312" width="222" height="24"/>
+<rect class="d-impact-hit" data-impact="516 840" data-impact-note="impact-archelaus" x="523" y="312" width="317" height="24"/>
 </g>
-<rect class="s-muted" x="1363.2" y="648" width="331.4" height="30" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="420.8" y="652" width="1071.6" height="22" rx="6"/>
-<rect class="f-accent" x="420.8" y="652" width="30" height="22" rx="6"/>
-<rect class="f-accent" x="1416.4" y="652" width="76.0" height="22" rx="6"/>
-<path class="s-ink" d="M1492.4,646 l0,34" stroke-width="4"/>
-<text class="f-muted" x="460.8" y="667" font-size="11" font-weight="400" text-anchor="start" data-text="opt-a-ministry">ministry from AD 27/28</text>
-<text class="f-ink" x="1504.4" y="667" font-size="12" font-weight="600" text-anchor="start" data-text="opt-a-end">† 7 April AD 30, aged about 34</text>
-<g class="d-key" data-key="opt-b" tabindex="0" role="button">
-<text class="f-ink" x="340" y="721" font-size="14" font-weight="600" text-anchor="end" data-text="opt-b-name">2 · born 6 BC</text>
-<text class="f-muted" x="340" y="736" font-size="11" font-weight="400" text-anchor="end" data-text="opt-b-sub">from start of co-reign, AD 12</text>
-</g>
-<rect class="s-muted" x="1363.2" y="706" width="331.4" height="30" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="420.8" y="710" width="1071.6" height="22" rx="6"/>
-<rect class="f-prefect" x="420.8" y="710" width="30" height="22" rx="6"/>
-<rect class="f-prefect" x="1386.0" y="710" width="106.4" height="22" rx="6"/>
-<path class="s-ink" d="M1492.4,704 l0,34" stroke-width="4"/>
-<text class="f-muted" x="460.8" y="725" font-size="11" font-weight="400" text-anchor="start" data-text="opt-b-ministry">ministry from AD 26/27</text>
-<text class="f-ink" x="1504.4" y="725" font-size="12" font-weight="600" text-anchor="start" data-text="opt-b-end">† 7 April AD 30, aged about 34</text>
-<g class="d-key" data-key="opt-c" tabindex="0" role="button">
-<text class="f-ink" x="340" y="779" font-size="14" font-weight="600" text-anchor="end" data-text="opt-c-name">3 · born 4 BC</text>
-<text class="f-muted" x="340" y="794" font-size="11" font-weight="400" text-anchor="end" data-text="opt-c-sub">from end of co-reign, AD 14</text>
-</g>
-<rect class="s-muted" x="1363.2" y="764" width="331.4" height="30" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="481.6" y="768" width="1010.8" height="22" rx="6"/>
-<rect class="f-herod" x="481.6" y="768" width="30" height="22" rx="6"/>
-<rect class="f-herod" x="1416.4" y="768" width="76.0" height="22" rx="6"/>
-<path class="s-ink" d="M1492.4,762 l0,34" stroke-width="4"/>
-<text class="f-muted" x="521.6" y="783" font-size="11" font-weight="400" text-anchor="start" data-text="opt-c-ministry">ministry from AD 27/28</text>
-<text class="f-ink" x="1504.4" y="783" font-size="12" font-weight="600" text-anchor="start" data-text="opt-c-end">† 7 April AD 30, aged about 33</text>
-<g class="d-key" data-key="opt-d" tabindex="0" role="button">
-<text class="f-ink" x="340" y="837" font-size="14" font-weight="600" text-anchor="end" data-text="opt-d-name">4 · born 4 BC</text>
-<text class="f-muted" x="340" y="852" font-size="11" font-weight="400" text-anchor="end" data-text="opt-d-sub">from start of co-reign, AD 12</text>
-</g>
-<rect class="s-muted" x="1363.2" y="822" width="331.4" height="30" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="481.6" y="826" width="1010.8" height="22" rx="6"/>
-<rect class="f-rome" x="481.6" y="826" width="30" height="22" rx="6"/>
-<rect class="f-rome" x="1386.0" y="826" width="106.4" height="22" rx="6"/>
-<path class="s-ink" d="M1492.4,820 l0,34" stroke-width="4"/>
-<text class="f-muted" x="521.6" y="841" font-size="11" font-weight="400" text-anchor="start" data-text="opt-d-ministry">ministry from AD 26/27</text>
-<text class="f-ink" x="1504.4" y="841" font-size="12" font-weight="600" text-anchor="start" data-text="opt-d-end">† 7 April AD 30, aged about 33</text>
-</g>
-<g data-layer="base" transform="translate(0,340)">
-<rect class="f-ink" x="60" y="575" width="1680" height="5"/>
-<rect class="f-herod" x="90" y="605" width="36" height="5"/>
-<text class="f-ink" x="90" y="635" font-size="14" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="herod-s-death">HEROD'S DEATH</text>
-<text class="f-ink" x="90" y="661" font-size="14" font-weight="400" text-anchor="start" data-text="matthew-2-puts-the-birth-before-herod-di">Matthew 2 puts the birth before Herod died. Josephus ties his death</text>
-<text class="f-ink" x="90" y="682" font-size="14" font-weight="400" text-anchor="start" data-text="to-an-eclipse-and-the-next-passover-spri">to an eclipse and the next Passover: spring 4 BC, so Jesus was born c. 6–4 BC.</text>
-<text class="f-muted" x="60" y="778" font-size="12" font-weight="400" text-anchor="start" data-text="sources-josephus-antiquities-17-167-191">Sources: Josephus, Antiquities 17.167, 191, 213; 18.1–2. Matthew 2; Luke 2:1–2; Acts 5:37. Res Gestae 8. Tertullian, Against Marcion 4.19.</text>
-<text class="f-muted" x="60" y="798" font-size="12" font-weight="400" text-anchor="start" data-text="lapis-tiburtinus-cil-xiv-3613-apamea-ins">Lapis Tiburtinus (CIL XIV 3613). Apamea inscription (CIL III 6687). H. W. Hoehner, Chronological Aspects of the Life of Christ (1977).</text>
-<text class="f-muted" x="60" y="826" font-size="12" font-weight="400" text-anchor="start" font-style="italic" data-text="judaea-rome-renamed-the-province-syria-p">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</text>
-<text class="f-ink" x="1740" y="826" font-size="13" font-weight="700" text-anchor="end" data-text="thejesuswebsite-org">thejesuswebsite.org</text>
-</g>
-<g data-layer="records" transform="translate(0,-936)">
-<g class="d-record" data-record="herod-the-great"><rect class="d-record__area" x="360.5" y="1147" width="334" height="18" rx="9"/></g>
-<g class="d-record" data-record="archelaus"><rect class="d-record__area" x="695.5" y="1147" width="494.8" height="18" rx="9"/></g>
-<g class="d-record" data-record="quirinius"><rect class="d-record__area" x="1164.5" y="1171" width="320.6" height="18" rx="9"/></g>
-<g class="d-record" data-record="birth"><rect class="d-record__area" x="521.3" y="1280" width="173.2" height="16" rx="8"/></g>
+<g data-layer="records">
+<g class="d-record" data-record="quirinius"><rect class="d-record__area" x="840" y="270" width="216" height="24" rx="12"/></g>
+<g class="d-record" data-record="herod-the-great"><rect class="d-record__area" x="300" y="312" width="222" height="24" rx="12"/></g>
+<g class="d-record" data-record="archelaus"><rect class="d-record__area" x="523" y="312" width="317" height="24" rx="12"/></g>
+<g class="d-record" data-record="birth"><rect class="d-record__area" x="444" y="959" width="36" height="24" rx="12"/></g>
 </g>
 </svg>
                 </div>
@@ -379,6 +492,34 @@
                     <li data-key="opt-b"><strong data-text="key-opt-b-title">2. Born 6 BC, from the start of co-reign.</strong> <span data-text="key-opt-b-text">Counted from AD 12: ministry from AD 26/27, and death on Friday 7 April AD 30, aged about 34.</span></li>
                     <li data-key="opt-c"><strong data-text="key-opt-c-title">3. Born 4 BC, from the end of co-reign.</strong> <span data-text="key-opt-c-text">Ministry from AD 27/28, death aged about 33. The birth must fall in the first weeks of 4 BC, before Herod dies.</span></li>
                     <li data-key="opt-d"><strong data-text="key-opt-d-title">4. Born 4 BC, from the start of co-reign.</strong> <span data-text="key-opt-d-text">Ministry from AD 26/27, death aged about 33. The same tight birth date as option 3.</span></li>
+                </ul>
+
+                <h3 data-text="key-the-other-markers">The other markers</h3>
+                <ul>
+                    <li data-key="b-presentation"><strong data-text="key-b-presentation-title">Presented at the temple.</strong> <span data-text="key-b-presentation-text">About 40 days after the birth (Luke 2:22).</span></li>
+                    <li data-key="b-thirty"><strong data-text="key-b-thirty-title">About 30 years old.</strong> <span data-text="key-b-thirty-text">Luke 3:23, at the baptism.</span></li>
+                    <li data-key="x-census-8"><strong data-text="key-x-census-8-title">Augustus’ second census.</strong> <span data-text="key-x-census-8-text">8 BC (Res Gestae 8).</span></li>
+                    <li data-key="x-antioch"><strong data-text="key-x-antioch-title">Antioch inscription.</strong> <span data-text="key-x-antioch-text">Names Quirinius in Pisidian Antioch, and is used to argue for an early command in the East (ILS 9502).</span></li>
+                    <li data-key="x-tertullian"><strong data-text="key-x-tertullian-title">Tertullian’s census.</strong> <span data-text="key-x-tertullian-text">Tertullian, c. AD 207, reports a census in Judaea¹ under Sentius Saturninus (Against Marcion 4.19).</span></li>
+                    <li data-key="x-eclipse"><strong data-text="key-x-eclipse-title">Josephus: eclipse.</strong> <span data-text="key-x-eclipse-text">13 March 4 BC, shortly before Herod died (Antiquities 17.167).</span></li>
+                    <li data-key="x-twice"><strong data-text="key-x-twice-title">Double reign inscription.</strong> <span data-text="key-x-twice-text">The Lapis Tiburtinus names a legate who held Syria “again”. The name is lost.</span></li>
+                    <li data-key="x-venetus"><strong data-text="key-x-venetus-title">Lapis Venetus.</strong> <span data-text="key-x-venetus-text">Found at Venice: an officer held a census at Apamea for Quirinius (CIL III 6687).</span></li>
+                    <li data-key="x-citizens"><strong data-text="key-x-citizens-title">Census of citizens.</strong> <span data-text="key-x-citizens-text">AD 14, as in 28 BC and 8 BC (Res Gestae 8).</span></li>
+                </ul>
+
+                <h3 data-text="key-what-each-element-affects">What each element affects</h3>
+                <ul>
+                    <li><span data-text="impact-augustus">Augustus: his census of 8 BC and Herod's death in 4 BC bound the birth (Luke 2:1).</span></li>
+                    <li><span data-text="impact-saturninus">Saturninus: Tertullian puts a census in Judaea¹ under him.</span></li>
+                    <li><span data-text="impact-varus">Varus: legate when Herod died, in the last years for the birth.</span></li>
+                    <li><span data-text="impact-quirinius">Quirinius: his census of AD 6. If Luke 2:2 means this one, the birth is here.</span></li>
+                    <li><span data-text="impact-herod">Herod the Great: Jesus was born before Herod died in spring 4 BC (Matthew 2).</span></li>
+                    <li><span data-text="impact-archelaus">Archelaus: the family returns from Egypt while he rules (Matthew 2:22).</span></li>
+                    <li><span data-text="impact-thirty">About 30: counted from a birth c. 6 BC, the ministry starts c. AD 23–28.</span></li>
+                    <li><span data-text="impact-herod-death">Herod dies in spring 4 BC, after an eclipse: the birth is before this.</span></li>
+                    <li><span data-text="impact-birth-6">Presentation: 40 days after a birth c. 6 BC, while Herod lives.</span></li>
+                    <li><span data-text="impact-quirinius-early">An earlier role for Quirinius would fit his census to a birth c. 6–4 BC.</span></li>
+                    <li><span data-text="impact-census-8">Augustus' census of 8 BC: the birth is no earlier than this.</span></li>
                 </ul>
 
                 <p class="diagram-picture-footnote" data-text="footnote">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</p>
