@@ -63,6 +63,11 @@
     display: inline;
 }
 
+/* A labelled part that is itself the link shows the hand, not the question mark. */
+.diagram-data a .d-key {
+    cursor: pointer;
+}
+
 .diagram-data .d-record__area {
     fill: transparent;
 }

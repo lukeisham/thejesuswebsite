@@ -55,6 +55,23 @@ test("each part has the cursor for what a pointer does", () => {
     }
 });
 
+test("the Birth diagram links each source to a witness and each Biblical marker to a record", () => {
+    const html = fs.readFileSync(path.join(DIR, "birth-diagram.html"), "utf8");
+    const seed = fs.readFileSync(path.resolve(DIR, "../../database/schema.sql"), "utf8");
+    const rule = `Links (${GUIDE} §16.5): frontend/evidence/birth-diagram.html`;
+
+    const sources = [...html.matchAll(/data-record="(source-[a-z]+)"/g)].map((m) => m[1]);
+    assert.ok(sources.length > 0, "no sources, so the scan is broken");
+    for (const key of sources) assert.ok(seed.includes(`('${key}', `), `${rule} ${key}`);
+
+    const markers = [...html.matchAll(/<g data-marks="([a-z-]+)">\s*<line[^>]*\/>\s*<g class="([^"]*)"/g)];
+    assert.ok(markers.length > 0, "no markers, so the scan is broken");
+    for (const [, name, classes] of markers) {
+        const key = name === "herod-dies" ? "death-of-herod" : name;
+        assert.ok(classes.includes("d-unlinked") || html.includes(`data-record="${key}"`), `${rule} marker ${name}`);
+    }
+});
+
 test("the Life diagram links each marker to a record and each evidence item to a witness", () => {
     const html = fs.readFileSync(path.join(DIR, "dating-diagram.html"), "utf8");
     const seed = fs.readFileSync(path.resolve(DIR, "../../database/schema.sql"), "utf8");
