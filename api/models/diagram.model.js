@@ -1,4 +1,4 @@
-// All SQL for `diagrams`, `diagram_records`, `diagram_parts` and `diagram_texts`.
+// All SQL for `diagrams`, `diagram_records`, `diagram_witnesses`, `diagram_parts` and `diagram_texts`.
 // routes/diagrams.js calls it. frontend/assets/js/diagram-picture/diagram-parts.js
 // draws the public read, and admin/assets/js/admin-diagrams/ edits the admin one.
 
@@ -35,9 +35,17 @@ function getBySlug(slug) {
         SELECT r.element_key, e.title, '/evidence/' || e.slug AS url
         FROM diagram_records r
         JOIN evidence e ON e.id = r.evidence_id AND e.published_draft = 1
-        WHERE r.diagram_id = ?
-        ORDER BY r.element_key
-    `).all(id);
+        WHERE r.diagram_id = @id
+        UNION ALL
+        -- The address is witnessHref of frontend/assets/js/witness-links.js.
+        -- A record link on the same part wins, or the page would nest two links.
+        SELECT w.element_key, s.title, '/resources/witnesses/' || s.slug
+        FROM diagram_witnesses w
+        JOIN witnesses s ON s.id = w.witness_id AND s.published_draft = 1
+        WHERE w.diagram_id = @id AND NOT EXISTS (
+            SELECT 1 FROM diagram_records r WHERE r.diagram_id = w.diagram_id AND r.element_key = w.element_key)
+        ORDER BY element_key
+    `).all({ id });
     return { ...fields, parts: partsOf(id), texts: textsOf(id), records };
 }
 

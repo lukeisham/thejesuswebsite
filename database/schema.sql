@@ -2811,7 +2811,14 @@ FROM (
         ('first-passover', 'the-first-cleansing-of-the-temple'),
         ('second-passover', 'the-feeding-of-the-five-thousand'),
         ('earthquake', 'the-signs-at-the-death-of-jesus'),
-        ('philip-the-tetrarch', 'philip-the-tetrarch')
+        ('philip-the-tetrarch', 'philip-the-tetrarch'),
+        ('mark-zechariah', 'the-birth-of-john-the-baptist-announced-to-zacharias'),
+        ('mark-gabriel', 'the-birth-of-jesus-announced-to-mary'),
+        ('mark-caiaphas', 'caiaphas'),
+        ('mark-pilate', 'pontius-pilate'),
+        ('mark-lysanias', 'lysanias'),
+        ('mark-thirty', 'the-baptism-of-jesus'),
+        ('mark-johndies', 'herods-fears-and-the-death-of-john-the-baptist')
     )
 ) l
 JOIN evidence e ON e.slug = l.slug
@@ -2853,6 +2860,71 @@ FROM (
 ) l
 JOIN evidence e ON e.slug = l.slug
 JOIN diagrams d ON d.slug = l.diagram;
+
+INSERT OR IGNORE INTO diagram_records (diagram_id, element_key, evidence_id)
+SELECT d.id, l.element_key, s.id
+FROM (
+    SELECT column1 AS element_key, column2 AS slug FROM (VALUES
+        ('thirty', 'the-baptism-of-jesus'),
+        ('caesar-flag', 'the-second-appearance-before-pilate'),
+        ('ministry-pass1', 'the-first-cleansing-of-the-temple'),
+        ('ministry-pass2', 'the-feeding-of-the-five-thousand'),
+        ('ministry-death', 'the-darkness-and-death-of-jesus')
+    )
+) l
+JOIN evidence s ON s.slug = l.slug
+JOIN diagrams d ON d.slug = 'death-diagram';
+
+-- A link from a part of a diagram to a witness, the source behind a data point.
+CREATE TABLE IF NOT EXISTS diagram_witnesses (
+    diagram_id  INTEGER NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+    element_key TEXT NOT NULL,
+    witness_id  INTEGER NOT NULL REFERENCES witnesses(id) ON DELETE CASCADE,
+    PRIMARY KEY (diagram_id, element_key)
+);
+CREATE INDEX IF NOT EXISTS idx_diagram_witnesses_witness ON diagram_witnesses (witness_id);
+
+INSERT OR IGNORE INTO diagram_witnesses (diagram_id, element_key, witness_id)
+SELECT d.id, l.element_key, s.id
+FROM (
+    SELECT column1 AS element_key, column2 AS slug FROM (VALUES
+        ('source-temple', 'antiquities-of-the-jews'),
+        ('source-tiberius', 'annals-1-5-7'),
+        ('source-josephus-pilate', 'antiquities-of-the-jews'),
+        ('source-caiaphas', 'antiquities-of-the-jews'),
+        ('source-tacitus', 'annals-15-44'),
+        ('source-sediment', 'an-early-first-century-earthquake-in-the-dead-sea')
+    )
+) l
+JOIN witnesses s ON s.slug = l.slug
+JOIN diagrams d ON d.slug = 'death-diagram';
+
+INSERT OR IGNORE INTO diagram_witnesses (diagram_id, element_key, witness_id)
+SELECT d.id, l.element_key, s.id
+FROM (
+    SELECT column1 AS element_key, column2 AS slug FROM (VALUES
+        ('source-eclipse', 'antiquities-of-the-jews'),
+        ('source-archelaus', 'antiquities-of-the-jews'),
+        ('source-temple', 'antiquities-of-the-jews'),
+        ('source-judas', 'antiquities-of-the-jews'),
+        ('source-caiaphas', 'antiquities-of-the-jews'),
+        ('source-agrippa', 'antiquities-of-the-jews'),
+        ('source-josephus-john', 'antiquities-of-the-jews'),
+        ('source-tertullian', 'apologeticus-against-marcion-and-on-the-flesh-of-christ'),
+        ('source-hanshu', 'han-shu-book-of-han'),
+        ('source-tiberius', 'roman-history-velleius-paterculus'),
+        ('source-tacitus', 'annals-15-44'),
+        ('source-suetonius', 'the-twelve-caesars-life-of-claudius'),
+        ('source-resgestae', 'res-gestae-divi-augusti'),
+        ('source-coin', 'coin-of-herod-antipas-year-43'),
+        ('source-sediment', 'an-early-first-century-earthquake-in-the-dead-sea'),
+        ('source-gallio', 'gallio-inscription'),
+        ('source-nasa', 'five-millennium-catalog-of-lunar-eclipses'),
+        ('source-lysanias', 'abila-inscription-of-lysanias')
+    )
+) l
+JOIN witnesses s ON s.slug = l.slug
+JOIN diagrams d ON d.slug = 'dating-diagram';
 
 -- A row holds what the admin changed about one part of a diagram. A NULL label
 -- or highlight means "as the page has it". element_key is a data-record,

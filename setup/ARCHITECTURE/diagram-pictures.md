@@ -16,7 +16,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
 | `/evidence/dating-diagram.html`, `/evidence/birth-diagram.html`, `/evidence/death-diagram.html`, `/evidence/jerusalem-diagram.html` | `element` | Arbor, Publishing |
-| `diagrams`, `diagram_records`, `diagram_parts`, `diagram_texts` | `table` | Database |
+| `diagrams`, `diagram_records`, `diagram_witnesses`, `diagram_parts`, `diagram_texts` | `table` | Database |
 | `GET /diagrams/:slug` | `route` | Public data access |
 | `api/routes/diagrams.js` | `export` | API wiring |
 | `/admin/diagrams/pictures.html` | `element` | Admin shell |
@@ -34,6 +34,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | `cachedStatement` | `export` | Database access |
 | `ERRORS`, `sendError`, `sendValidationError`, `requireAuth` | `export` | Server core |
 | `evidence` | `table` | Evidence records |
+| `witnesses` | `table` | Document records |
 | `GET /evidence/admin` | `route` | Evidence records |
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminHttp`, `AdminAuth` | `global` | Admin API client |

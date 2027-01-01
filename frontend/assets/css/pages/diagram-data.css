@@ -170,6 +170,12 @@
     cursor: pointer;
 }
 
+/* A marker with no record keeps the question mark, on its words and its line. */
+.diagram-data [data-marks]:has(.d-unlinked),
+.diagram-data [data-marks] .d-unlinked {
+    cursor: help;
+}
+
 .diagram-data .d-mark-line {
     stroke: var(--diagram-muted);
     stroke-width: 1;
@@ -218,10 +224,6 @@
     &:focus-visible {
         stroke: var(--diagram-accent);
     }
-}
-
-.diagram-data [data-impact] {
-    cursor: context-menu;
 }
 
 .diagram-data .d-column {

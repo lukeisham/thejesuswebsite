@@ -83,3 +83,16 @@ test("saveText shows in both reads, and an empty body removes the row", () => {
   assert.deepEqual(diagramModel.getBySlug("dating-diagram").texts, []);
   assert.equal(diagramModel.saveText("no-such-diagram", "title", "Invented"), false);
 });
+
+test("getBySlug links a part to a published witness, and a record link on the part wins", () => {
+  const witness = testDb.prepare("INSERT INTO witnesses (witness_type, witness_code, title, slug, published_draft) VALUES ('external', ?, ?, ?, ?)");
+  const link = testDb.prepare("INSERT INTO diagram_witnesses SELECT id, ?, ? FROM diagrams WHERE slug = 'birth-diagram'");
+  link.run("source", witness.run("EW-1", "Invented source", "invented-source", 1).lastInsertRowid);
+  link.run("hidden", witness.run("EW-2", "Invented draft", "invented-draft", 0).lastInsertRowid);
+  assert.deepEqual(diagramModel.getBySlug("birth-diagram").records, [
+    { element_key: "source", title: "Invented source", url: "/resources/witnesses/invented-source" },
+  ]);
+  const { id } = testDb.prepare("SELECT id FROM evidence WHERE slug = 'shown'").get();
+  testDb.prepare("INSERT INTO diagram_records SELECT id, 'source', ? FROM diagrams WHERE slug = 'birth-diagram'").run(id);
+  assert.deepEqual(diagramModel.getBySlug("birth-diagram").records.map((r) => r.url), ["/evidence/shown"]);
+});

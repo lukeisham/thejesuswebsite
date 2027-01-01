@@ -49,8 +49,29 @@ test("each part has the cursor for what a pointer does", () => {
         [".diagram-data [data-marks]", "pointer"],
         [".diagram-data [data-marks] .d-key", "pointer"],
         [".diagram-data .d-key", "help"],
-        [".diagram-data [data-impact]", "context-menu"],
+        [".diagram-data [data-marks] .d-unlinked", "help"],
     ]) {
         assert.equal(cursorOf(selector), cursor, `Cursor (${GUIDE} §16.5): diagram-data.css ${selector}`);
+    }
+});
+
+test("the Life diagram links each marker to a record and each evidence item to a witness", () => {
+    const html = fs.readFileSync(path.join(DIR, "dating-diagram.html"), "utf8");
+    const seed = fs.readFileSync(path.resolve(DIR, "../../database/schema.sql"), "utf8");
+    const rule = `Links (${GUIDE} §16.5): frontend/evidence/dating-diagram.html`;
+
+    const markers = [...html.matchAll(/<g class="(d-key[^"]*)"([^>]*?) data-key="b-([a-z0-9]+)"/g)];
+    assert.ok(markers.length > 0, "no markers, so the scan is broken");
+    for (const [, classes, attributes, name] of markers) {
+        if (classes.includes("d-unlinked")) continue;
+        const key = attributes.match(/data-link="([^"]+)"/)?.[1];
+        assert.ok(key && html.includes(`data-record="${key}"`) && seed.includes(`'${key}'`), `${rule} marker ${name}`);
+    }
+
+    const evidence = [...html.matchAll(/data-key="(x-[a-z-]+)" data-marks/g)].map((m) => m[1]);
+    assert.ok(evidence.length > 0, "no evidence, so the scan is broken");
+    for (const key of evidence) {
+        const source = key.replace(/^x-/, "source-");
+        assert.ok(html.includes(`data-record="${source}"`) && seed.includes(`('${source}', `), `${rule} ${key}`);
     }
 });

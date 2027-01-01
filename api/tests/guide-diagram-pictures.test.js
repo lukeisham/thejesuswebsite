@@ -69,13 +69,18 @@ describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
   const migrations = fs
     .readdirSync(path.join(REPO, "database/migrations"))
     .map((name) => read(`database/migrations/${name}`))
-    .filter((sql) => sql.includes("INSERT OR IGNORE INTO diagram_records"));
+    .filter((sql) => /INSERT OR IGNORE INTO diagram_(records|witnesses)/.test(sql));
   const addRecord = db.prepare("INSERT OR IGNORE INTO evidence (title, slug, published_draft) VALUES (?, ?, 1)");
+  const addWitness = db.prepare("INSERT OR IGNORE INTO witnesses (witness_type, witness_code, title, slug) VALUES ('external', ?, ?, ?)");
+  for (const sql of migrations) {
+    for (const [, slug] of sql.matchAll(/'([a-z0-9-]+)'\),?$/gm)) addWitness.run(`EW-${slug}`, `Invented ${slug}`, slug);
+  }
   for (const sql of migrations) {
     for (const [, slug] of sql.matchAll(/'([a-z0-9-]+)'\),?$/gm)) addRecord.run(`Invented ${slug}`, slug);
   }
   for (const sql of migrations) db.exec(sql);
-  const linked = db.prepare("SELECT d.slug, r.element_key FROM diagram_records r JOIN diagrams d ON d.id = r.diagram_id").all();
+  const linked = ["diagram_records", "diagram_witnesses"].flatMap((table) =>
+    db.prepare(`SELECT d.slug, r.element_key FROM ${table} r JOIN diagrams d ON d.id = r.diagram_id`).all());
 
   test("row 2: each labelled element has one key item", () => {
     for (const slug of data) {

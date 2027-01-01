@@ -73,10 +73,11 @@ The cursor says what a pointer does. Guide test: `api/tests/guide-style-diagrams
 
 | Cursor | On |
 | :-- | :-- |
-| Hand | A marker, its evidence or a year that a click lights |
-| Question mark | A part that only shows its label |
-| Menu arrow | A ruler with years that a right-click lights |
+| Hand | A link to a record or witness, and a linked marker or a year that a click lights |
+| Question mark | Every other part, such as a Biblical marker with no record |
 | Open hand | The ground, which drags |
+
+On the Life diagram, each piece of external evidence links to a witness page. Each Biblical marker links to an evidence record, or carries `d-unlinked` until one exists.
 
 ### §16.6 Copied image
 
