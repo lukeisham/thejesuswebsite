@@ -48,7 +48,8 @@ Manual checks that show each diagram change reads and works for a visitor and th
 ### 3.1 Manual checks
 - [ ] No diagram draws four options, an AD 33 view or a 4 BC birth track
 - [ ] Source lines name authors who support the dating, each checked at its page, and none of Dickin, Humphreys and Waddington, or Steinmann and Young
-- [ ] Each diagram shows, top to bottom: rulers, Biblical, manuscripts, inscriptions and coins, Life of Jesus
+- [ ] Each diagram shows, top to bottom: Biblical, rulers, manuscripts, inscriptions and coins, Life of Jesus
+- [ ] Local ruler bars show on Birth and Death only; the overview draws Roman rulers only
 - [ ] Coin, inscription and core icons are readable at start zoom
 - [ ] Life: the Biblical track draws every marker in section 1.5 of the plan, with no overlapping labels
 - [ ] Life: Start walks the 13 steps; the census step shows readings A and B and one birth date
