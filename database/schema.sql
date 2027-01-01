@@ -2810,7 +2810,8 @@ FROM (
         ('boy-in-temple', 'the-boy-jesus-visits-jerusalem'),
         ('first-passover', 'the-first-cleansing-of-the-temple'),
         ('second-passover', 'the-feeding-of-the-five-thousand'),
-        ('earthquake', 'the-signs-at-the-death-of-jesus')
+        ('earthquake', 'the-signs-at-the-death-of-jesus'),
+        ('philip-the-tetrarch', 'philip-the-tetrarch')
     )
 ) l
 JOIN evidence e ON e.slug = l.slug
@@ -2846,7 +2847,8 @@ FROM (
         ('death-diagram', 'first-passover', 'the-first-cleansing-of-the-temple'),
         ('death-diagram', 'second-passover', 'the-feeding-of-the-five-thousand'),
         ('death-diagram', 'crucifixion-30', 'the-darkness-and-death-of-jesus'),
-        ('death-diagram', 'earthquake', 'the-signs-at-the-death-of-jesus')
+        ('death-diagram', 'earthquake', 'the-signs-at-the-death-of-jesus'),
+        ('death-diagram', 'philip-the-tetrarch', 'philip-the-tetrarch')
     )
 ) l
 JOIN evidence e ON e.slug = l.slug
