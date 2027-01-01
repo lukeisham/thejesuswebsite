@@ -37,6 +37,7 @@ The look follows Mark Barry's Visual Unit (visualunit.me). Take the style only, 
 | Colour | Calm and soft: charcoal ink, one muted brick accent for Jesus, purples for Rome, sea greens for the Herods, slate for the priests, amber for a rival date |
 | Year bars | On a year-by-year timeline, a faint bar for each year, with alternate years a shade darker |
 | Keys | Numbered or lettered discs that match the key in text |
+| Cascade | On the Life and Death diagrams, Biblical markers that crowd together step rightward in date order, each one row lower than the last. A move back up starts a new cascade. Guide test: `api/tests/guide-style-diagrams.test.js` |
 | Lines of words | One element with its own `data-text` for each line. No automatic wrapping |
 | Below the drawing | Only footnotes and references show, on every diagram page. The key stays in the page for labels and screen readers |
 
