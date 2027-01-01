@@ -28,6 +28,18 @@ test("a link from another section carries nothing over", () => {
   assert.equal(ancestorsFor({ ...visit, pathname: "/resources/manuscripts.html" }), null);
 });
 
+test("diagrams, maps, timeline and search are sections apart from evidence", () => {
+  const carried = (from, to) => ancestorsFor({
+    ...visit, pathname: to, referrer: `${origin}${from}`,
+    trails: { [from]: { label: "From", ancestors: [home] } },
+  }) !== null;
+  assert.ok(carried("/evidence/birth-diagram.html", "/evidence/arbor.html"));
+  assert.ok(carried("/evidence/maps/", "/evidence/maps/galilee.html"));
+  for (const from of ["/evidence/dating-diagram.html", "/evidence/maps/galilee.html", "/evidence/timeline/", "/evidence/search.html"]) {
+    assert.equal(carried(from, "/evidence/the-logos"), false, from);
+  }
+});
+
 test("two crumbs never open the same page", () => {
   const section = { label: "Essays", href: "/essays/an-essay" };
   const doubled = { "/essays/an-essay": { label: "An essay", ancestors: [home, section] } };

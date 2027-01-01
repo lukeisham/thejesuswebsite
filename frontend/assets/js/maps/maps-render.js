@@ -157,8 +157,6 @@ function renderBreadcrumbs(mapName) {
   nav.replaceChildren(
     link("Home", "/"),
     separator(),
-    link("Evidence", "/evidence/"),
-    separator(),
     link("Maps", "/evidence/maps/"),
     separator(),
     createElement("span", { className: "breadcrumb-item current" }, [mapName]),

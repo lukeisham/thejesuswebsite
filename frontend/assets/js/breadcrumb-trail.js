@@ -3,7 +3,7 @@
  *
  * Each page script or template draws its own default trail. This module then
  * puts the trail of the page the reader came from in its place, when both pages
- * are in one section of the site (the first folder of the path). A direct visit,
+ * are in one section of the site, as the sidebar and the default trails divide it. A direct visit,
  * a link from another section,
  * a visit from another site, a reload and a click in the sidebar, the footer or
  * a view switch keep the default, which the BreadcrumbList in the page head
@@ -18,7 +18,15 @@ const DEFAULT_TRAIL_LINKS = ".sidebar, footer, .view-switch";
 // A long chain of record-to-record links would push the page down on a phone.
 const MAX_ANCESTORS = 6;
 
-const sectionOf = (path) => path.split("/")[1];
+// Diagrams, Maps, Timeline and Search have their own sidebar entries, though
+// their files sit under /evidence/. Any other page takes its first folder.
+const SECTIONS = [
+  ["diagrams", /^\/evidence\/(arbor|[\w-]+-diagram)(\.html)?$/],
+  ["maps", /^\/evidence\/maps\//],
+  ["timeline", /^\/evidence\/timeline\//],
+  ["search", /^\/evidence\/(search|list)(\.html)?$/],
+];
+const sectionOf = (path) => SECTIONS.find(([, pattern]) => pattern.test(path))?.[0] ?? path.split("/")[1];
 
 /**
  * The crumbs to show before the current one, or null to keep the default.
