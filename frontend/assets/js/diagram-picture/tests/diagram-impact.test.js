@@ -47,6 +47,10 @@ test("a right-click lights the years, and a year click toggles its column", () =
   const year = node({ "data-column": "300 24 175 1000" });
   svg.listeners.click({ target: year });
   assert.equal(column.childNodes[0].attributes.x, "300");
+  const other = node({ "data-column": "400 24 175 1000" });
+  svg.listeners.click({ target: other });
+  assert.equal(column.childNodes.length, 2);
+  svg.listeners.click({ target: other });
   svg.listeners.click({ target: year });
   assert.equal(column.childNodes.length, 0);
 

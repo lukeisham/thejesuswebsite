@@ -2800,7 +2800,17 @@ FROM (
         ('john-preaches', 'john-the-baptist-and-his-message'),
         ('baptism', 'the-baptism-of-jesus'),
         ('crucifixion-30', 'the-darkness-and-death-of-jesus'),
-        ('crucifixion-33', 'the-darkness-and-death-of-jesus')
+        ('census-journey', 'the-birth-of-jesus'),
+        ('magi', 'the-visit-of-the-magi'),
+        ('star', 'star'),
+        ('boys', 'the-flight-to-egypt-and-the-slaughter-at-bethlehem'),
+        ('presentation', 'the-presentation-in-the-temple'),
+        ('death-of-herod', 'herod-the-great'),
+        ('return-home', 'the-return-from-egypt-to-nazareth'),
+        ('boy-in-temple', 'the-boy-jesus-visits-jerusalem'),
+        ('first-passover', 'the-first-cleansing-of-the-temple'),
+        ('second-passover', 'the-feeding-of-the-five-thousand'),
+        ('earthquake', 'the-signs-at-the-death-of-jesus')
     )
 ) l
 JOIN evidence e ON e.slug = l.slug

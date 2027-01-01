@@ -91,7 +91,9 @@ A data diagram on a year scale can answer what one year, or one part, bears on.
 
 | Part | Rule |
 | :-- | :-- |
-| Year column | A click on the top of a year lights the whole column lightly. A second click clears it |
+| Year column | A click on a year lights the whole column in the selection colour. Several can be lit. A second click clears one |
+| Marker | A click on a marker or its evidence keeps that set clear, with its line in the selection colour, and fades the rest |
+| Selection colour | `--diagram-select`, never the accent that draws the life of Jesus |
 | Impact | A right-click on a ruler or marker lights the years that it affects, with a soft accent glow, and outlines the part |
 | Reason | One line above the drawing says why those years |
-| Clearing | A click elsewhere clears the impact, and `Escape` clears both |
+| Clearing | A click elsewhere clears the impact and the marker, and `Escape` clears all |

@@ -156,6 +156,47 @@
 }
 
 /* -------------------------------------------------------------------------
+   Markers and Selection
+   ------------------------------------------------------------------------- */
+
+.diagram-data .d-year,
+.diagram-data [data-marks] {
+    cursor: pointer;
+}
+
+.diagram-data .d-mark-line {
+    stroke: var(--diagram-muted);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+    opacity: 0.6;
+}
+
+.diagram-data .d-count {
+    fill: none;
+    stroke: var(--diagram-priest);
+    stroke-width: 1.5;
+}
+
+/* Keeps words readable where a marker line crosses them. */
+.diagram-data .d-halo {
+    paint-order: stroke;
+    stroke: var(--diagram-paper);
+    stroke-width: 4;
+    stroke-linejoin: round;
+}
+
+.diagram-data.is-picking [data-marks]:not(.is-lit) {
+    opacity: 0.14;
+}
+
+.diagram-data .is-lit :is(.d-mark-line, .d-count) {
+    stroke: var(--diagram-select);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+    opacity: 1;
+}
+
+/* -------------------------------------------------------------------------
    Year Column and Impact
    ------------------------------------------------------------------------- */
 
@@ -178,8 +219,8 @@
 }
 
 .diagram-data .d-column {
-    fill: var(--diagram-accent);
-    opacity: 0.14;
+    fill: var(--diagram-select);
+    opacity: 0.2;
 }
 
 .diagram-data .d-glow {

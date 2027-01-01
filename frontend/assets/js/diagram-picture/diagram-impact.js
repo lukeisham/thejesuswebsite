@@ -1,6 +1,6 @@
 /**
- * Two ways to ask a data diagram about its years. A click on a year at the top
- * (`data-column`) lights that year's column. A right-click on an element with
+ * Two ways to ask a data diagram about its years. A click on a year
+ * (`data-column`) lights that year's column, and several can be lit at once. A right-click on an element with
  * `data-impact` lights the years that it bears on, in the area that the
  * drawing's `data-impact-area` names, and says why.
  *
@@ -14,7 +14,7 @@
 import { boxOf } from "./diagram-sequence.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const HINT = "Right-click a ruler or a marker to see the years it affects. Click the top of a year to light its column.";
+const HINT = "Right-click a ruler or a marker to see the years it affects. Click a year to light its column.";
 
 const numbers = (text) => text.trim().split(/\s+/).map(Number);
 
@@ -50,17 +50,20 @@ export function setupImpact(svg) {
     group.setAttribute("pointer-events", "none");
     svg.append(group);
   }
-  let year = null;
+  // Keyed by `data-column`, which the several targets of one year share.
+  const years = new Map();
 
   const clearImpact = () => {
     impact.replaceChildren();
     caption.textContent = HINT;
   };
   const toggleColumn = (target) => {
-    year = year === target ? null : target;
-    if (!year) return column.replaceChildren();
-    const [x, width, top, height] = numbers(year.getAttribute("data-column"));
-    column.replaceChildren(rect("d-column", { x, y: top, width, height }));
+    const year = target.getAttribute("data-column");
+    if (!years.delete(year)) {
+      const [x, width, top, height] = numbers(year);
+      years.set(year, rect("d-column", { x, y: top, width, height }));
+    }
+    column.replaceChildren(...years.values());
   };
   const showImpact = (part) => {
     const [top, height] = numbers(svg.getAttribute("data-impact-area"));
@@ -97,11 +100,12 @@ export function setupImpact(svg) {
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key !== "Escape" || (!year && impact.childNodes.length === 0)) return;
+      if (event.key !== "Escape" || (years.size === 0 && impact.childNodes.length === 0)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       clearImpact();
-      toggleColumn(year);
+      years.clear();
+      column.replaceChildren();
     },
     true,
   );

@@ -6,7 +6,7 @@
         <title>Dating the Life of Jesus — The Jesus Website</title>
         <meta
             name="description"
-            content="A timeline diagram that dates the life of Jesus step by step, from Roman and local rulers, markers in the Bible and evidence outside it."
+            content="A timeline diagram that dates the life of Jesus: markers in the Bible, the rulers, and the manuscripts, inscriptions and coins that support them."
         />
         <link rel="canonical" href="https://thejesuswebsite.org/evidence/dating-diagram.html" />
 
@@ -119,7 +119,7 @@
             <div class="diagram-picture-header">
                 <h2 data-text="heading">Dating the Life of Jesus</h2>
                 <p data-text="intro">
-                    Rulers, markers and the possible ranges for the life of Jesus.
+                    Follow a line down from a Biblical marker to the evidence that supports its year.
                     Use Start to follow the dating step by step.
                 </p>
             </div>
@@ -129,579 +129,743 @@
                 <button type="button" class="btn btn--secondary" data-layer-toggle="records" aria-pressed="true">Records</button>
                 <button type="button" class="btn btn--secondary" data-layer-toggle="explain" aria-pressed="true">Explain</button>
                 <span class="diagram-tools__label">Copy image</span>
-                <button type="button" class="btn btn--secondary" data-copy="0 0 2160 1440">Timeline</button>
+                <button type="button" class="btn btn--secondary" data-copy="0 0 2520 1480">Timeline</button>
                 <span class="diagram-tools__status" role="status"></span>
             </div>
 
             <div class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport" tabindex="0">
                 <div class="diagram-world" id="diagram-picture-world">
                     <!-- Each data-text names a line that the admin can reword (diagram_texts, applied by
-                         diagram-picture/diagram-text.js). Renaming one loses its saved words. -->
-                    <svg class="diagram-picture-image diagram-data" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1590" width="2160" height="1590"
-     role="group" data-diagram-class="data" data-diagram-slug="dating-diagram" data-impact-area="1170 245"
-     aria-label="Timeline from 20 BC to AD 55 of Roman and local rulers, Biblical and external markers, and possible ranges for the life of Jesus. The key below gives the same points in text.">
-<defs>
-<pattern id="dating-years" x="300" width="48" height="8" patternUnits="userSpaceOnUse"><rect class="f-year-alt" width="23" height="8"/><rect class="f-year" x="24" width="23" height="8"/></pattern>
-<pattern class="f-paper s-rome" id="dating-hatch-rome" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern>
-<pattern class="f-paper s-herod" id="dating-hatch-herod" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern>
-<pattern class="f-paper s-accent" id="dating-hatch-jesus" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" opacity="0.6"/><line x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern>
-<marker class="f-accent" id="dating-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
-<marker class="f-accent" id="dating-arrj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>
-</defs>
+     diagram-picture/diagram-text.js). Renaming one loses its saved words. Each data-record
+     is linked to an evidence record by database/migrations/, and data-marks joins a
+     Biblical marker to its evidence (diagram-picture/diagram-select.js). -->
+<svg class="diagram-picture-image diagram-data" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2520 1480" width="2520" height="1480"
+     role="group" data-diagram-class="data" data-diagram-slug="dating-diagram" data-impact-area="150 1135"
+     aria-label="Timeline from 20 BC to AD 55. Biblical markers run down to the rulers, manuscripts, inscriptions and coins that support them, above the life of Jesus. The key below gives the same points in text.">
 <g data-layer="base">
-<rect class="f-paper" x="0" y="0" width="2160" height="1590"/>
-<rect x="300" y="175" width="1800" height="1285" fill="url(#dating-years)"/>
+<rect class="f-paper" x="0" y="0" width="2520" height="1480"/>
+<rect class="f-year d-year" x="230" y="80" width="29" height="1210" data-column="230 29 80 1210"/>
+<rect class="f-year-alt d-year" x="260" y="80" width="29" height="1210" data-column="260 29 80 1210"/>
+<rect class="f-year d-year" x="290" y="80" width="29" height="1210" data-column="290 29 80 1210"/>
+<rect class="f-year-alt d-year" x="320" y="80" width="29" height="1210" data-column="320 29 80 1210"/>
+<rect class="f-year d-year" x="350" y="80" width="29" height="1210" data-column="350 29 80 1210"/>
+<rect class="f-year-alt d-year" x="380" y="80" width="29" height="1210" data-column="380 29 80 1210"/>
+<rect class="f-year d-year" x="410" y="80" width="29" height="1210" data-column="410 29 80 1210"/>
+<rect class="f-year-alt d-year" x="440" y="80" width="29" height="1210" data-column="440 29 80 1210"/>
+<rect class="f-year d-year" x="470" y="80" width="29" height="1210" data-column="470 29 80 1210"/>
+<rect class="f-year-alt d-year" x="500" y="80" width="29" height="1210" data-column="500 29 80 1210"/>
+<rect class="f-year d-year" x="530" y="80" width="29" height="1210" data-column="530 29 80 1210"/>
+<rect class="f-year-alt d-year" x="560" y="80" width="29" height="1210" data-column="560 29 80 1210"/>
+<rect class="f-year d-year" x="590" y="80" width="29" height="1210" data-column="590 29 80 1210"/>
+<rect class="f-year-alt d-year" x="620" y="80" width="29" height="1210" data-column="620 29 80 1210"/>
+<rect class="f-year d-year" x="650" y="80" width="29" height="1210" data-column="650 29 80 1210"/>
+<rect class="f-year-alt d-year" x="680" y="80" width="29" height="1210" data-column="680 29 80 1210"/>
+<rect class="f-year d-year" x="710" y="80" width="29" height="1210" data-column="710 29 80 1210"/>
+<rect class="f-year-alt d-year" x="740" y="80" width="29" height="1210" data-column="740 29 80 1210"/>
+<rect class="f-year d-year" x="770" y="80" width="29" height="1210" data-column="770 29 80 1210"/>
+<rect class="f-year-alt d-year" x="800" y="80" width="29" height="1210" data-column="800 29 80 1210"/>
+<rect class="f-year d-year" x="830" y="80" width="29" height="1210" data-column="830 29 80 1210"/>
+<rect class="f-year-alt d-year" x="860" y="80" width="29" height="1210" data-column="860 29 80 1210"/>
+<rect class="f-year d-year" x="890" y="80" width="29" height="1210" data-column="890 29 80 1210"/>
+<rect class="f-year-alt d-year" x="920" y="80" width="29" height="1210" data-column="920 29 80 1210"/>
+<rect class="f-year d-year" x="950" y="80" width="29" height="1210" data-column="950 29 80 1210"/>
+<rect class="f-year-alt d-year" x="980" y="80" width="29" height="1210" data-column="980 29 80 1210"/>
+<rect class="f-year d-year" x="1010" y="80" width="29" height="1210" data-column="1010 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1040" y="80" width="29" height="1210" data-column="1040 29 80 1210"/>
+<rect class="f-year d-year" x="1070" y="80" width="29" height="1210" data-column="1070 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1100" y="80" width="29" height="1210" data-column="1100 29 80 1210"/>
+<rect class="f-year d-year" x="1130" y="80" width="29" height="1210" data-column="1130 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1160" y="80" width="29" height="1210" data-column="1160 29 80 1210"/>
+<rect class="f-year d-year" x="1190" y="80" width="29" height="1210" data-column="1190 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1220" y="80" width="29" height="1210" data-column="1220 29 80 1210"/>
+<rect class="f-year d-year" x="1250" y="80" width="29" height="1210" data-column="1250 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1280" y="80" width="29" height="1210" data-column="1280 29 80 1210"/>
+<rect class="f-year d-year" x="1310" y="80" width="29" height="1210" data-column="1310 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1340" y="80" width="29" height="1210" data-column="1340 29 80 1210"/>
+<rect class="f-year d-year" x="1370" y="80" width="29" height="1210" data-column="1370 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1400" y="80" width="29" height="1210" data-column="1400 29 80 1210"/>
+<rect class="f-year d-year" x="1430" y="80" width="29" height="1210" data-column="1430 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1460" y="80" width="29" height="1210" data-column="1460 29 80 1210"/>
+<rect class="f-year d-year" x="1490" y="80" width="29" height="1210" data-column="1490 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1520" y="80" width="29" height="1210" data-column="1520 29 80 1210"/>
+<rect class="f-year d-year" x="1550" y="80" width="29" height="1210" data-column="1550 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1580" y="80" width="29" height="1210" data-column="1580 29 80 1210"/>
+<rect class="f-year d-year" x="1610" y="80" width="29" height="1210" data-column="1610 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1640" y="80" width="29" height="1210" data-column="1640 29 80 1210"/>
+<rect class="f-year d-year" x="1670" y="80" width="29" height="1210" data-column="1670 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1700" y="80" width="29" height="1210" data-column="1700 29 80 1210"/>
+<rect class="f-year d-year" x="1730" y="80" width="29" height="1210" data-column="1730 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1760" y="80" width="29" height="1210" data-column="1760 29 80 1210"/>
+<rect class="f-year d-year" x="1790" y="80" width="29" height="1210" data-column="1790 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1820" y="80" width="29" height="1210" data-column="1820 29 80 1210"/>
+<rect class="f-year d-year" x="1850" y="80" width="29" height="1210" data-column="1850 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1880" y="80" width="29" height="1210" data-column="1880 29 80 1210"/>
+<rect class="f-year d-year" x="1910" y="80" width="29" height="1210" data-column="1910 29 80 1210"/>
+<rect class="f-year-alt d-year" x="1940" y="80" width="29" height="1210" data-column="1940 29 80 1210"/>
+<rect class="f-year d-year" x="1970" y="80" width="29" height="1210" data-column="1970 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2000" y="80" width="29" height="1210" data-column="2000 29 80 1210"/>
+<rect class="f-year d-year" x="2030" y="80" width="29" height="1210" data-column="2030 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2060" y="80" width="29" height="1210" data-column="2060 29 80 1210"/>
+<rect class="f-year d-year" x="2090" y="80" width="29" height="1210" data-column="2090 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2120" y="80" width="29" height="1210" data-column="2120 29 80 1210"/>
+<rect class="f-year d-year" x="2150" y="80" width="29" height="1210" data-column="2150 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2180" y="80" width="29" height="1210" data-column="2180 29 80 1210"/>
+<rect class="f-year d-year" x="2210" y="80" width="29" height="1210" data-column="2210 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2240" y="80" width="29" height="1210" data-column="2240 29 80 1210"/>
+<rect class="f-year d-year" x="2270" y="80" width="29" height="1210" data-column="2270 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2300" y="80" width="29" height="1210" data-column="2300 29 80 1210"/>
+<rect class="f-year d-year" x="2330" y="80" width="29" height="1210" data-column="2330 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2360" y="80" width="29" height="1210" data-column="2360 29 80 1210"/>
+<rect class="f-year d-year" x="2390" y="80" width="29" height="1210" data-column="2390 29 80 1210"/>
+<rect class="f-year-alt d-year" x="2420" y="80" width="29" height="1210" data-column="2420 29 80 1210"/>
+<rect class="f-year d-year" x="2450" y="80" width="29" height="1210" data-column="2450 29 80 1210"/>
+<text class="f-ink" x="60" y="52" font-size="36" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="title-overview">DATING THE LIFE OF JESUS</text>
+<text class="f-ink" x="245.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-bc-20">20</text>
+<rect class="d-column-hit" x="230" y="80" width="29" height="50" data-column="230 29 80 1210" tabindex="0" role="button" aria-label="Light 20 BC"/>
+<text class="f-muted" x="275.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-19">19</text>
+<rect class="d-column-hit" x="260" y="80" width="29" height="50" data-column="260 29 80 1210" tabindex="0" role="button" aria-label="Light 19 BC"/>
+<text class="f-muted" x="305.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-18">18</text>
+<rect class="d-column-hit" x="290" y="80" width="29" height="50" data-column="290 29 80 1210" tabindex="0" role="button" aria-label="Light 18 BC"/>
+<text class="f-muted" x="335.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-17">17</text>
+<rect class="d-column-hit" x="320" y="80" width="29" height="50" data-column="320 29 80 1210" tabindex="0" role="button" aria-label="Light 17 BC"/>
+<text class="f-muted" x="365.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-16">16</text>
+<rect class="d-column-hit" x="350" y="80" width="29" height="50" data-column="350 29 80 1210" tabindex="0" role="button" aria-label="Light 16 BC"/>
+<text class="f-ink" x="395.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-bc-15">15</text>
+<rect class="d-column-hit" x="380" y="80" width="29" height="50" data-column="380 29 80 1210" tabindex="0" role="button" aria-label="Light 15 BC"/>
+<text class="f-muted" x="425.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-14">14</text>
+<rect class="d-column-hit" x="410" y="80" width="29" height="50" data-column="410 29 80 1210" tabindex="0" role="button" aria-label="Light 14 BC"/>
+<text class="f-muted" x="455.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-13">13</text>
+<rect class="d-column-hit" x="440" y="80" width="29" height="50" data-column="440 29 80 1210" tabindex="0" role="button" aria-label="Light 13 BC"/>
+<text class="f-muted" x="485.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-12">12</text>
+<rect class="d-column-hit" x="470" y="80" width="29" height="50" data-column="470 29 80 1210" tabindex="0" role="button" aria-label="Light 12 BC"/>
+<text class="f-muted" x="515.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-11">11</text>
+<rect class="d-column-hit" x="500" y="80" width="29" height="50" data-column="500 29 80 1210" tabindex="0" role="button" aria-label="Light 11 BC"/>
+<text class="f-ink" x="545.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-bc-10">10</text>
+<rect class="d-column-hit" x="530" y="80" width="29" height="50" data-column="530 29 80 1210" tabindex="0" role="button" aria-label="Light 10 BC"/>
+<text class="f-muted" x="575.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-9">9</text>
+<rect class="d-column-hit" x="560" y="80" width="29" height="50" data-column="560 29 80 1210" tabindex="0" role="button" aria-label="Light 9 BC"/>
+<text class="f-muted" x="605.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-8">8</text>
+<rect class="d-column-hit" x="590" y="80" width="29" height="50" data-column="590 29 80 1210" tabindex="0" role="button" aria-label="Light 8 BC"/>
+<text class="f-muted" x="635.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-7">7</text>
+<rect class="d-column-hit" x="620" y="80" width="29" height="50" data-column="620 29 80 1210" tabindex="0" role="button" aria-label="Light 7 BC"/>
+<text class="f-muted" x="665.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-6">6</text>
+<rect class="d-column-hit" x="650" y="80" width="29" height="50" data-column="650 29 80 1210" tabindex="0" role="button" aria-label="Light 6 BC"/>
+<text class="f-ink" x="695.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-bc-5">5</text>
+<rect class="d-column-hit" x="680" y="80" width="29" height="50" data-column="680 29 80 1210" tabindex="0" role="button" aria-label="Light 5 BC"/>
+<text class="f-muted" x="725.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-4">4</text>
+<rect class="d-column-hit" x="710" y="80" width="29" height="50" data-column="710 29 80 1210" tabindex="0" role="button" aria-label="Light 4 BC"/>
+<text class="f-muted" x="755.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-3">3</text>
+<rect class="d-column-hit" x="740" y="80" width="29" height="50" data-column="740 29 80 1210" tabindex="0" role="button" aria-label="Light 3 BC"/>
+<text class="f-muted" x="785.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-2">2</text>
+<rect class="d-column-hit" x="770" y="80" width="29" height="50" data-column="770 29 80 1210" tabindex="0" role="button" aria-label="Light 2 BC"/>
+<text class="f-muted" x="815.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-bc-1">1</text>
+<rect class="d-column-hit" x="800" y="80" width="29" height="50" data-column="800 29 80 1210" tabindex="0" role="button" aria-label="Light 1 BC"/>
+<text class="f-muted" x="845.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-1">1</text>
+<rect class="d-column-hit" x="830" y="80" width="29" height="50" data-column="830 29 80 1210" tabindex="0" role="button" aria-label="Light AD 1"/>
+<text class="f-muted" x="875.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-2">2</text>
+<rect class="d-column-hit" x="860" y="80" width="29" height="50" data-column="860 29 80 1210" tabindex="0" role="button" aria-label="Light AD 2"/>
+<text class="f-muted" x="905.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-3">3</text>
+<rect class="d-column-hit" x="890" y="80" width="29" height="50" data-column="890 29 80 1210" tabindex="0" role="button" aria-label="Light AD 3"/>
+<text class="f-muted" x="935.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-4">4</text>
+<rect class="d-column-hit" x="920" y="80" width="29" height="50" data-column="920 29 80 1210" tabindex="0" role="button" aria-label="Light AD 4"/>
+<text class="f-ink" x="965.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-5">5</text>
+<rect class="d-column-hit" x="950" y="80" width="29" height="50" data-column="950 29 80 1210" tabindex="0" role="button" aria-label="Light AD 5"/>
+<text class="f-muted" x="995.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-6">6</text>
+<rect class="d-column-hit" x="980" y="80" width="29" height="50" data-column="980 29 80 1210" tabindex="0" role="button" aria-label="Light AD 6"/>
+<text class="f-muted" x="1025.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-7">7</text>
+<rect class="d-column-hit" x="1010" y="80" width="29" height="50" data-column="1010 29 80 1210" tabindex="0" role="button" aria-label="Light AD 7"/>
+<text class="f-muted" x="1055.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-8">8</text>
+<rect class="d-column-hit" x="1040" y="80" width="29" height="50" data-column="1040 29 80 1210" tabindex="0" role="button" aria-label="Light AD 8"/>
+<text class="f-muted" x="1085.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-9">9</text>
+<rect class="d-column-hit" x="1070" y="80" width="29" height="50" data-column="1070 29 80 1210" tabindex="0" role="button" aria-label="Light AD 9"/>
+<text class="f-ink" x="1115.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-10">10</text>
+<rect class="d-column-hit" x="1100" y="80" width="29" height="50" data-column="1100 29 80 1210" tabindex="0" role="button" aria-label="Light AD 10"/>
+<text class="f-muted" x="1145.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-11">11</text>
+<rect class="d-column-hit" x="1130" y="80" width="29" height="50" data-column="1130 29 80 1210" tabindex="0" role="button" aria-label="Light AD 11"/>
+<text class="f-muted" x="1175.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-12">12</text>
+<rect class="d-column-hit" x="1160" y="80" width="29" height="50" data-column="1160 29 80 1210" tabindex="0" role="button" aria-label="Light AD 12"/>
+<text class="f-muted" x="1205.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-13">13</text>
+<rect class="d-column-hit" x="1190" y="80" width="29" height="50" data-column="1190 29 80 1210" tabindex="0" role="button" aria-label="Light AD 13"/>
+<text class="f-muted" x="1235.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-14">14</text>
+<rect class="d-column-hit" x="1220" y="80" width="29" height="50" data-column="1220 29 80 1210" tabindex="0" role="button" aria-label="Light AD 14"/>
+<text class="f-ink" x="1265.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-15">15</text>
+<rect class="d-column-hit" x="1250" y="80" width="29" height="50" data-column="1250 29 80 1210" tabindex="0" role="button" aria-label="Light AD 15"/>
+<text class="f-muted" x="1295.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-16">16</text>
+<rect class="d-column-hit" x="1280" y="80" width="29" height="50" data-column="1280 29 80 1210" tabindex="0" role="button" aria-label="Light AD 16"/>
+<text class="f-muted" x="1325.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-17">17</text>
+<rect class="d-column-hit" x="1310" y="80" width="29" height="50" data-column="1310 29 80 1210" tabindex="0" role="button" aria-label="Light AD 17"/>
+<text class="f-muted" x="1355.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-18">18</text>
+<rect class="d-column-hit" x="1340" y="80" width="29" height="50" data-column="1340 29 80 1210" tabindex="0" role="button" aria-label="Light AD 18"/>
+<text class="f-muted" x="1385.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-19">19</text>
+<rect class="d-column-hit" x="1370" y="80" width="29" height="50" data-column="1370 29 80 1210" tabindex="0" role="button" aria-label="Light AD 19"/>
+<text class="f-ink" x="1415.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-20">20</text>
+<rect class="d-column-hit" x="1400" y="80" width="29" height="50" data-column="1400 29 80 1210" tabindex="0" role="button" aria-label="Light AD 20"/>
+<text class="f-muted" x="1445.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-21">21</text>
+<rect class="d-column-hit" x="1430" y="80" width="29" height="50" data-column="1430 29 80 1210" tabindex="0" role="button" aria-label="Light AD 21"/>
+<text class="f-muted" x="1475.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-22">22</text>
+<rect class="d-column-hit" x="1460" y="80" width="29" height="50" data-column="1460 29 80 1210" tabindex="0" role="button" aria-label="Light AD 22"/>
+<text class="f-muted" x="1505.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-23">23</text>
+<rect class="d-column-hit" x="1490" y="80" width="29" height="50" data-column="1490 29 80 1210" tabindex="0" role="button" aria-label="Light AD 23"/>
+<text class="f-muted" x="1535.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-24">24</text>
+<rect class="d-column-hit" x="1520" y="80" width="29" height="50" data-column="1520 29 80 1210" tabindex="0" role="button" aria-label="Light AD 24"/>
+<text class="f-ink" x="1565.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-25">25</text>
+<rect class="d-column-hit" x="1550" y="80" width="29" height="50" data-column="1550 29 80 1210" tabindex="0" role="button" aria-label="Light AD 25"/>
+<text class="f-muted" x="1595.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-26">26</text>
+<rect class="d-column-hit" x="1580" y="80" width="29" height="50" data-column="1580 29 80 1210" tabindex="0" role="button" aria-label="Light AD 26"/>
+<text class="f-muted" x="1625.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-27">27</text>
+<rect class="d-column-hit" x="1610" y="80" width="29" height="50" data-column="1610 29 80 1210" tabindex="0" role="button" aria-label="Light AD 27"/>
+<text class="f-muted" x="1655.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-28">28</text>
+<rect class="d-column-hit" x="1640" y="80" width="29" height="50" data-column="1640 29 80 1210" tabindex="0" role="button" aria-label="Light AD 28"/>
+<text class="f-muted" x="1685.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-29">29</text>
+<rect class="d-column-hit" x="1670" y="80" width="29" height="50" data-column="1670 29 80 1210" tabindex="0" role="button" aria-label="Light AD 29"/>
+<text class="f-ink" x="1715.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-30">30</text>
+<rect class="d-column-hit" x="1700" y="80" width="29" height="50" data-column="1700 29 80 1210" tabindex="0" role="button" aria-label="Light AD 30"/>
+<text class="f-muted" x="1745.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-31">31</text>
+<rect class="d-column-hit" x="1730" y="80" width="29" height="50" data-column="1730 29 80 1210" tabindex="0" role="button" aria-label="Light AD 31"/>
+<text class="f-muted" x="1775.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-32">32</text>
+<rect class="d-column-hit" x="1760" y="80" width="29" height="50" data-column="1760 29 80 1210" tabindex="0" role="button" aria-label="Light AD 32"/>
+<text class="f-muted" x="1805.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-33">33</text>
+<rect class="d-column-hit" x="1790" y="80" width="29" height="50" data-column="1790 29 80 1210" tabindex="0" role="button" aria-label="Light AD 33"/>
+<text class="f-muted" x="1835.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-34">34</text>
+<rect class="d-column-hit" x="1820" y="80" width="29" height="50" data-column="1820 29 80 1210" tabindex="0" role="button" aria-label="Light AD 34"/>
+<text class="f-ink" x="1865.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-35">35</text>
+<rect class="d-column-hit" x="1850" y="80" width="29" height="50" data-column="1850 29 80 1210" tabindex="0" role="button" aria-label="Light AD 35"/>
+<text class="f-muted" x="1895.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-36">36</text>
+<rect class="d-column-hit" x="1880" y="80" width="29" height="50" data-column="1880 29 80 1210" tabindex="0" role="button" aria-label="Light AD 36"/>
+<text class="f-muted" x="1925.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-37">37</text>
+<rect class="d-column-hit" x="1910" y="80" width="29" height="50" data-column="1910 29 80 1210" tabindex="0" role="button" aria-label="Light AD 37"/>
+<text class="f-muted" x="1955.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-38">38</text>
+<rect class="d-column-hit" x="1940" y="80" width="29" height="50" data-column="1940 29 80 1210" tabindex="0" role="button" aria-label="Light AD 38"/>
+<text class="f-muted" x="1985.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-39">39</text>
+<rect class="d-column-hit" x="1970" y="80" width="29" height="50" data-column="1970 29 80 1210" tabindex="0" role="button" aria-label="Light AD 39"/>
+<text class="f-ink" x="2015.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-40">40</text>
+<rect class="d-column-hit" x="2000" y="80" width="29" height="50" data-column="2000 29 80 1210" tabindex="0" role="button" aria-label="Light AD 40"/>
+<text class="f-muted" x="2045.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-41">41</text>
+<rect class="d-column-hit" x="2030" y="80" width="29" height="50" data-column="2030 29 80 1210" tabindex="0" role="button" aria-label="Light AD 41"/>
+<text class="f-muted" x="2075.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-42">42</text>
+<rect class="d-column-hit" x="2060" y="80" width="29" height="50" data-column="2060 29 80 1210" tabindex="0" role="button" aria-label="Light AD 42"/>
+<text class="f-muted" x="2105.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-43">43</text>
+<rect class="d-column-hit" x="2090" y="80" width="29" height="50" data-column="2090 29 80 1210" tabindex="0" role="button" aria-label="Light AD 43"/>
+<text class="f-muted" x="2135.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-44">44</text>
+<rect class="d-column-hit" x="2120" y="80" width="29" height="50" data-column="2120 29 80 1210" tabindex="0" role="button" aria-label="Light AD 44"/>
+<text class="f-ink" x="2165.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-45">45</text>
+<rect class="d-column-hit" x="2150" y="80" width="29" height="50" data-column="2150 29 80 1210" tabindex="0" role="button" aria-label="Light AD 45"/>
+<text class="f-muted" x="2195.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-46">46</text>
+<rect class="d-column-hit" x="2180" y="80" width="29" height="50" data-column="2180 29 80 1210" tabindex="0" role="button" aria-label="Light AD 46"/>
+<text class="f-muted" x="2225.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-47">47</text>
+<rect class="d-column-hit" x="2210" y="80" width="29" height="50" data-column="2210 29 80 1210" tabindex="0" role="button" aria-label="Light AD 47"/>
+<text class="f-muted" x="2255.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-48">48</text>
+<rect class="d-column-hit" x="2240" y="80" width="29" height="50" data-column="2240 29 80 1210" tabindex="0" role="button" aria-label="Light AD 48"/>
+<text class="f-muted" x="2285.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-49">49</text>
+<rect class="d-column-hit" x="2270" y="80" width="29" height="50" data-column="2270 29 80 1210" tabindex="0" role="button" aria-label="Light AD 49"/>
+<text class="f-ink" x="2315.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-50">50</text>
+<rect class="d-column-hit" x="2300" y="80" width="29" height="50" data-column="2300 29 80 1210" tabindex="0" role="button" aria-label="Light AD 50"/>
+<text class="f-muted" x="2345.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-51">51</text>
+<rect class="d-column-hit" x="2330" y="80" width="29" height="50" data-column="2330 29 80 1210" tabindex="0" role="button" aria-label="Light AD 51"/>
+<text class="f-muted" x="2375.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-52">52</text>
+<rect class="d-column-hit" x="2360" y="80" width="29" height="50" data-column="2360 29 80 1210" tabindex="0" role="button" aria-label="Light AD 52"/>
+<text class="f-muted" x="2405.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-53">53</text>
+<rect class="d-column-hit" x="2390" y="80" width="29" height="50" data-column="2390 29 80 1210" tabindex="0" role="button" aria-label="Light AD 53"/>
+<text class="f-muted" x="2435.0" y="124" font-size="11" font-weight="400" text-anchor="middle" pointer-events="none" data-text="year-ad-54">54</text>
+<rect class="d-column-hit" x="2420" y="80" width="29" height="50" data-column="2420 29 80 1210" tabindex="0" role="button" aria-label="Light AD 54"/>
+<text class="f-ink" x="2465.0" y="106" font-size="20" font-weight="800" text-anchor="middle" pointer-events="none" data-text="year-ad-55">55</text>
+<rect class="d-column-hit" x="2450" y="80" width="29" height="50" data-column="2450 29 80 1210" tabindex="0" role="button" aria-label="Light AD 55"/>
+<text class="f-muted" x="230" y="142" font-size="12" font-weight="700" text-anchor="start" data-text="axis-bc">BC ◂</text>
+<text class="f-muted" x="832" y="142" font-size="12" font-weight="700" text-anchor="start" data-text="axis-ad">▸ AD</text>
+<line class="s-ink" x1="830" y1="80" x2="830" y2="1290" stroke-width="2"/>
+<rect class="f-ink" x="20" y="150" width="2480" height="3"/>
+<text class="f-ink d-halo" x="20" y="172" font-size="13" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="biblical">BIBLICAL</text>
+<rect class="f-ink" x="20" y="530" width="2480" height="3"/>
+<text class="f-ink d-halo" x="20" y="552" font-size="13" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="rulers">RULERS</text>
+<rect class="f-ink" x="20" y="800" width="2480" height="3"/>
+<text class="f-ink d-halo" x="20" y="822" font-size="13" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="manuscripts">MANUSCRIPTS</text>
+<rect class="f-ink" x="20" y="1035" width="2480" height="3"/>
+<text class="f-ink d-halo" x="20" y="1057" font-size="13" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="inscriptions-coins">INSCRIPTIONS, COINS</text>
+<text class="f-ink d-halo" x="20" y="1073" font-size="13" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="and-physical-data">AND PHYSICAL DATA</text>
+<rect class="f-ink" x="20" y="1285" width="2480" height="3"/>
+<text class="f-ink d-halo" x="20" y="1307" font-size="13" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="life-of-jesus">LIFE OF JESUS</text>
 </g>
-<g data-layer="explain"><rect data-band="band-herod-dies" class="f-herod-soft" x="684" y="175" width="10" height="1285" opacity="0.7"/><rect data-band="band-ministry" class="f-accent-soft" x="1423" y="636" width="60" height="824" opacity="0.45"/></g>
+<g data-layer="explain"><rect data-band="band-herod-dies" class="f-herod-soft" x="714.0" y="150" width="10" height="1135" opacity="0.7"/><rect data-band="band-ministry" class="f-accent-soft" x="1637.0" y="150" width="71.1" height="1135" opacity="0.4"/></g>
 <g data-layer="base">
-<text class="f-ink" x="60" y="78" font-size="40" font-weight="800" text-anchor="start" letter-spacing="1.5" data-text="title">DATING THE LIFE OF JESUS</text>
-<text class="f-ink" x="668" y="78" font-size="38" font-weight="300" text-anchor="start" data-text="subtitle">| four options</text>
-<text class="f-muted" x="60" y="112" font-size="18" font-weight="400" text-anchor="start" data-text="two-fixed-points-hold-the-dates-in-place">Rulers, markers in the Bible and outside it, and four options for the life of Jesus.</text>
-<rect class="f-ink" x="60" y="130" width="2040" height="5"/>
-<line class="s-rule" x1="300" y1="175" x2="300" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="300" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="20-bc">20 BC</text>
-<text class="f-muted" x="300" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="20-bc-2">20 BC</text>
-<line class="s-rule" x1="420" y1="175" x2="420" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="420" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="15-bc">15 BC</text>
-<text class="f-muted" x="420" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="15-bc-2">15 BC</text>
-<line class="s-rule" x1="540" y1="175" x2="540" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="540" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="10-bc">10 BC</text>
-<text class="f-muted" x="540" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="10-bc-2">10 BC</text>
-<line class="s-rule" x1="660" y1="175" x2="660" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="660" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="5-bc">5 BC</text>
-<text class="f-muted" x="660" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="5-bc-2">5 BC</text>
-<line class="s-rule" x1="780" y1="175" x2="780" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="780" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-1">AD 1</text>
-<text class="f-muted" x="780" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-1-2">AD 1</text>
-<line class="s-rule" x1="876" y1="175" x2="876" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="876" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-5">AD 5</text>
-<text class="f-muted" x="876" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-5-2">AD 5</text>
-<line class="s-rule" x1="996" y1="175" x2="996" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="996" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-10">AD 10</text>
-<text class="f-muted" x="996" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-10-2">AD 10</text>
-<line class="s-rule" x1="1116" y1="175" x2="1116" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1116" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-15">AD 15</text>
-<text class="f-muted" x="1116" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-15-2">AD 15</text>
-<line class="s-rule" x1="1236" y1="175" x2="1236" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1236" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-20">AD 20</text>
-<text class="f-muted" x="1236" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-20-2">AD 20</text>
-<line class="s-rule" x1="1356" y1="175" x2="1356" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1356" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-25">AD 25</text>
-<text class="f-muted" x="1356" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-25-2">AD 25</text>
-<line class="s-rule" x1="1476" y1="175" x2="1476" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1476" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-30">AD 30</text>
-<text class="f-muted" x="1476" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-30-2">AD 30</text>
-<line class="s-rule" x1="1596" y1="175" x2="1596" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1596" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-35">AD 35</text>
-<text class="f-muted" x="1596" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-35-2">AD 35</text>
-<line class="s-rule" x1="1716" y1="175" x2="1716" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1716" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-40">AD 40</text>
-<text class="f-muted" x="1716" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-40-2">AD 40</text>
-<line class="s-rule" x1="1836" y1="175" x2="1836" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1836" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-45">AD 45</text>
-<text class="f-muted" x="1836" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-45-2">AD 45</text>
-<line class="s-rule" x1="1956" y1="175" x2="1956" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="1956" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-50">AD 50</text>
-<text class="f-muted" x="1956" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-50-2">AD 50</text>
-<line class="s-rule" x1="2076" y1="175" x2="2076" y2="1460" stroke-width="1.5" stroke-dasharray="2 5"/>
-<text class="f-muted" x="2076" y="165" font-size="12" font-weight="600" text-anchor="start" data-text="ad-55">AD 55</text>
-<text class="f-muted" x="2076" y="1476" font-size="12" font-weight="600" text-anchor="start" data-text="ad-55-2">AD 55</text>
-<text class="f-muted" x="784" y="1492" font-size="11" font-weight="400" text-anchor="start" font-style="italic" data-text="no-year-0-1-bc-is-followed-by-ad-1">No year 0: 1 BC is followed by AD 1</text>
-<text class="f-muted" x="60" y="205" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="who-ruled">ROMAN RULERS</text>
-<line class="s-ink" x1="60" y1="213" x2="2100" y2="213" stroke-width="3"/>
-<text class="f-ink" x="280" y="247" font-size="15" font-weight="600" text-anchor="end" data-text="emperor">Emperor</text>
-<rect class="f-rome" x="300" y="228" width="806.4" height="26" rx="13"/>
-<text class="f-paper" x="308" y="245.7" font-size="13" font-weight="600" text-anchor="start" data-text="augustus-27-bc-ad-14">Augustus  ·  27 BC – AD 14</text>
-<rect class="f-rome" x="1106.4" y="228" width="542.4" height="26" rx="13"/>
-<text class="f-paper" x="1115" y="245.7" font-size="13" font-weight="600" text-anchor="start" data-text="tiberius-ad-14-37">Tiberius  ·  AD 14 – 37</text>
-<rect class="f-rome-mid" x="1648.8" y="228" width="91.2" height="26" rx="13"/>
-<text class="f-ink" x="1654.8" y="245.7" font-size="12" font-weight="600" text-anchor="start" data-text="caligula">Caligula</text>
-<rect class="f-rome" x="1740" y="228" width="331.2" height="26" rx="13"/>
-<text class="f-paper" x="1748" y="245.7" font-size="13" font-weight="600" text-anchor="start" data-text="claudius-ad-41-54">Claudius  ·  AD 41 – 54</text>
-<rect class="f-rome-mid" x="2071.2" y="228" width="28.8" height="26" rx="13"/>
-<circle class="f-paper s-ink" cx="1106.4" cy="241" r="7" stroke-width="4"/>
-<rect x="1044" y="260" width="62.4" height="14" rx="2" fill="url(#dating-hatch-rome)"/>
-<text class="f-rome" x="1038" y="271" font-size="11" font-weight="400" text-anchor="end" data-text="shared-rule-with-augustus-from-ad-12-vel">shared rule with Augustus from AD 12 (Velleius 2.121)</text>
-<text class="f-ink" x="280" y="309" font-size="15" font-weight="600" text-anchor="end" data-text="legate-of-syria">Legate of Syria</text>
-<text class="f-muted" x="280" y="327" font-size="12" font-weight="400" text-anchor="end" data-text="the-emperor-s-governor">the emperor's governor</text>
-<rect class="f-rome-soft" x="300.5" y="296" width="167.0" height="26" rx="13"/>
-<text class="f-ink" x="306.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="agrippa-eastern-command">Agrippa (Eastern Command)</text>
-<rect class="f-rome-mid" x="468.5" y="296" width="71.0" height="26" rx="13"/>
-<text class="f-ink" x="474.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="titius">Titius</text>
-<rect class="f-rome-soft" x="564.5" y="296" width="83.0" height="26" rx="13"/>
-<text class="f-ink" x="570.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="saturninus">Saturninus</text>
-<rect class="f-rome-mid" x="648.5" y="296" width="41.0" height="26" rx="13"/>
-<text class="f-ink" x="654.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="varus">Varus</text>
-<rect class="s-muted" x="691" y="297" width="88" height="24" rx="4" fill="none" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-muted" x="696" y="313" font-size="11" font-weight="600" text-anchor="start" font-style="italic" data-text="not-known">not known</text>
-<rect class="f-rome-soft" x="780.5" y="296" width="71.0" height="26" rx="13"/>
-<line class="s-rome-mid" x1="816.0" y1="322" x2="816.0" y2="326" stroke-width="1"/>
-<text class="f-ink" x="816.0" y="336" font-size="11" font-weight="600" text-anchor="middle" data-text="gaius-caesar">Gaius Caesar</text>
-<rect class="f-rome-mid" x="852.5" y="296" width="47.0" height="26" rx="13"/>
-<line class="s-rome-mid" x1="876.0" y1="322" x2="876.0" y2="340" stroke-width="1"/>
-<text class="f-ink" x="876.0" y="350" font-size="11" font-weight="600" text-anchor="middle" data-text="volusius-saturninus">Volusius Saturninus</text>
-<rect class="f-rome-mid" x="1212.5" y="296" width="47.0" height="26" rx="13"/>
-<line class="s-rome-mid" x1="1236.0" y1="322" x2="1236.0" y2="326" stroke-width="1"/>
-<text class="f-ink" x="1236.0" y="336" font-size="11" font-weight="600" text-anchor="middle" data-text="sentius-saturninus">Sentius Saturninus</text>
-<rect class="f-rome-mid" x="1524.5" y="296" width="71.0" height="26" rx="13"/>
-<line class="s-rome-mid" x1="1560.0" y1="322" x2="1560.0" y2="340" stroke-width="1"/>
-<text class="f-ink" x="1560.0" y="350" font-size="11" font-weight="600" text-anchor="middle" data-text="pomponius-flaccus">Pomponius Flaccus</text>
-<rect class="f-rome-mid" x="1692.5" y="296" width="47.0" height="26" rx="13"/>
-<line class="s-rome-mid" x1="1716.0" y1="322" x2="1716.0" y2="326" stroke-width="1"/>
-<text class="f-ink" x="1716.0" y="336" font-size="11" font-weight="600" text-anchor="middle" data-text="petronius">Petronius</text>
-<rect class="f-rome-soft" x="1764" y="296" width="72" height="26" rx="13"/>
-<line class="s-rome-mid" x1="1800.0" y1="322" x2="1800.0" y2="340" stroke-width="1"/>
-<text class="f-ink" x="1800.0" y="350" font-size="11" font-weight="600" text-anchor="middle" data-text="marsus">Marsus</text>
-<rect class="f-rome-mid" x="1836" y="296" width="120" height="26" rx="13"/>
-<line class="s-rome-mid" x1="1896.0" y1="322" x2="1896.0" y2="326" stroke-width="1"/>
-<text class="f-ink" x="1896.0" y="336" font-size="11" font-weight="600" text-anchor="middle" data-text="cassius-longinus">Cassius Longinus</text>
-<rect class="f-rome-soft" x="1956" y="296" width="144" height="26" rx="13"/>
-<line class="s-rome-mid" x1="2028.0" y1="322" x2="2028.0" y2="340" stroke-width="1"/>
-<text class="f-ink" x="2028.0" y="350" font-size="11" font-weight="600" text-anchor="middle" data-text="ummidius-quadratus">Ummidius Quadratus</text>
-<rect class="f-rome-soft" x="900.5" y="296" width="143.0" height="26" rx="13"/>
-<text class="f-ink" x="906.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="quirinius">Quirinius</text>
-<rect class="f-rome-mid" x="1044.5" y="296" width="119.0" height="26" rx="13"/>
-<text class="f-ink" x="1050.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="creticus-silanus">Creticus Silanus</text>
-<rect class="f-rome-soft" x="1164.5" y="296" width="47.0" height="26" rx="13"/>
-<text class="f-ink" x="1170.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="piso">Piso</text>
-<rect class="f-rome-soft" x="1284.5" y="296" width="239.0" height="26" rx="13"/>
-<text class="f-ink" x="1290.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="aelius-lamia-governed-from-rome">Aelius Lamia (governed from Rome)</text>
-<rect class="f-rome-soft" x="1596.5" y="296" width="95.0" height="26" rx="13"/>
-<text class="f-ink" x="1602.0" y="313" font-size="11" font-weight="600" text-anchor="start" data-text="vitellius">Vitellius</text>
-<text class="f-ink" x="280" y="385" font-size="15" font-weight="600" text-anchor="end" data-text="roman-judaea">Roman Judaea¹</text>
-<text class="f-muted" x="280" y="403" font-size="12" font-weight="400" text-anchor="end" data-text="province-from-ad-6">province from AD 6</text>
-<rect class="f-prefect-soft" x="912" y="368" width="468" height="26" rx="13"/>
-<text class="f-ink" x="920" y="385.3" font-size="12" font-weight="600" text-anchor="start" data-text="prefects">prefects</text>
-<rect class="f-prefect" x="1380" y="368" width="261.6" height="26" rx="13"/>
-<text class="f-paper" x="1388" y="385.7" font-size="13" font-weight="600" text-anchor="start" data-text="pontius-pilate-ad-26-36">Pontius Pilate  ·  AD 26 – 36</text>
-<rect class="f-prefect-soft" x="1641.6" y="368" width="98.4" height="26" rx="13"/>
-<rect class="s-muted" x="1740" y="369" width="72" height="24" rx="4" fill="none" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-prefect-soft" x="1812" y="368" width="288" height="26" rx="13"/>
-<text class="f-ink" x="1820" y="385.3" font-size="12" font-weight="600" text-anchor="start" data-text="procurators">procurators</text>
-<text class="f-muted" x="60" y="425" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="local-rulers">LOCAL RULERS</text>
-<line class="s-ink" x1="60" y1="433" x2="2100" y2="433" stroke-width="3"/>
-<text class="f-ink" x="280" y="461" font-size="15" font-weight="600" text-anchor="end" data-text="herod-the-great">Herod the Great</text>
-<text class="f-muted" x="280" y="479" font-size="12" font-weight="400" text-anchor="end" data-text="king-of-judaea-from-37-bc">king of Judaea¹ from 37 BC</text>
-<rect class="f-herod" x="300" y="444" width="390" height="26" rx="13"/>
-<text class="f-ink" x="308" y="461.7" font-size="13" font-weight="600" text-anchor="start" data-text="herod-died-spring-4-bc">Herod  ·  died spring 4 BC</text>
-<circle class="f-paper s-ink" cx="690" cy="457" r="9" stroke-width="4"/>
-<text class="f-ink" x="280" y="505" font-size="15" font-weight="600" text-anchor="end" data-text="herod-s-sons">Herod's sons</text>
-<rect class="f-herod-soft" x="690" y="488" width="222" height="26" rx="13"/>
-<text class="f-ink" x="698" y="505.3" font-size="12" font-weight="600" text-anchor="start" data-text="archelaus-judaea">Archelaus · Judaea</text>
-<rect class="f-herod-soft" x="912" y="488" width="792.0" height="26" rx="13"/>
-<text class="f-ink" x="920" y="506" font-size="12" font-weight="600" text-anchor="start" data-text="herod-antipas-galilee-perea-4-bc-ad-39">Herod Antipas · Galilee &amp; Perea  (4 BC – AD 39)</text>
-<text class="f-ink" x="280" y="549" font-size="15" font-weight="600" text-anchor="end" data-text="herod-agrippa-i">Herod Agrippa I</text>
-<rect class="f-herod-soft" x="1651.2" y="532" width="88.8" height="26" rx="13"/>
-<rect class="f-herod" x="1740" y="532" width="76.8" height="26" rx="13"/>
-<text class="f-ink" x="1643.2" y="549" font-size="12" font-weight="600" text-anchor="end" data-text="lands-from-ad-37-judaea-ad-41-44-acts-12">lands from AD 37, Judaea¹ AD 41–44 (Acts 12)</text>
-<text class="f-ink" x="280" y="593" font-size="15" font-weight="600" text-anchor="end" data-text="high-priest">High priest</text>
-<text class="f-muted" x="1180" y="592" font-size="12" font-weight="400" text-anchor="end" data-text="annas-ad-6-15">Annas AD 6 – 15</text>
-<rect class="f-priest" x="1188" y="576" width="453.6" height="26" rx="13"/>
-<text class="f-paper" x="1196" y="593.7" font-size="13" font-weight="600" text-anchor="start" data-text="caiaphas-ad-18-36-matt-26-3-57-luke-3-2">Caiaphas  ·  AD 18 – 36  ·  Matt 26:3, 57; Luke 3:2; John 11:49; 18:13, 24</text>
-</g>
-<g data-layer="base">
-<text class="f-muted" x="60" y="645" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="biblical-markers">BIBLICAL MARKERS</text>
-<line class="s-ink" x1="60" y1="653" x2="2100" y2="653" stroke-width="3"/>
-<line class="s-rule" x1="300" y1="680" x2="2100" y2="680" stroke-width="2"/>
-<g class="d-key" data-key="b-presentation" data-impact="636 660" data-impact-note="impact-birth-6" tabindex="0" role="button">
-<polyline class="s-muted" points="645.6,680 645.6,696 641,707" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="645.6" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="636" y="712" font-size="13" font-weight="700" text-anchor="end" data-text="presented-at-the-temple">Presented at the temple</text>
-<text class="f-muted" x="636" y="728" font-size="11" font-weight="400" text-anchor="end" data-text="about-40-days-after-birth-luke-2-22">about 40 days after birth (Luke 2:22)</text>
-</g>
-<g class="d-key" data-key="b-herod" data-impact="588 684" data-impact-note="impact-herod-death" tabindex="0" role="button">
-<polyline class="s-muted" points="689,680 689,696 707,707" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="689" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="712" y="712" font-size="13" font-weight="700" text-anchor="start" data-text="death-of-herod">Death of Herod</text>
-<text class="f-muted" x="712" y="728" font-size="11" font-weight="400" text-anchor="start" data-text="born-before-it-matthew-2">born before it (Matthew 2)</text>
-</g>
-<g class="d-key" data-key="b-thirty" data-impact="1308 1428" data-impact-note="impact-thirty" tabindex="0" role="button">
-<polyline class="s-muted" points="1404,680 1404,696 1355,707" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1404" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1350" y="712" font-size="13" font-weight="700" text-anchor="end" data-text="about-30-years-old">About 30 years old</text>
-<text class="f-muted" x="1350" y="728" font-size="11" font-weight="400" text-anchor="end" data-text="at-his-baptism-luke-3-23">at his baptism (Luke 3:23)</text>
-</g>
-<g class="d-key" data-key="b-tiberius" data-impact="1396.8 1444.8" data-impact-note="impact-fifteenth" tabindex="0" role="button">
-<polyline class="s-muted" points="1423,680 1423,736 1355,747" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1423" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1350" y="752" font-size="13" font-weight="700" text-anchor="end" data-text="15th-year-of-tiberius">15th year of Tiberius</text>
-<text class="f-muted" x="1350" y="768" font-size="11" font-weight="400" text-anchor="end" data-text="john-the-baptist-preaches-luke-3-1">John the Baptist preaches (Luke 3:1)</text>
-</g>
-<g class="d-key" data-key="b-temple" data-impact="1422.0 1444.8" data-impact-note="impact-temple" tabindex="0" role="button">
-<polyline class="s-muted" points="1437,680 1437,776 1355,787" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1437" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1350" y="792" font-size="13" font-weight="700" text-anchor="end" data-text="46-years-of-building">“46 years” of building</text>
-<text class="f-muted" x="1350" y="808" font-size="11" font-weight="400" text-anchor="end" data-text="first-passover-of-the-ministry-john-2-20">first Passover of the ministry (John 2:20)</text>
-</g>
-<g class="d-key" data-key="b-passovers" data-impact="1434.0 1488.0" data-impact-note="impact-passovers" tabindex="0" role="button">
-<polyline class="s-muted" points="1459,680 1459,816 1355,827" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1459" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1350" y="832" font-size="13" font-weight="700" text-anchor="end" data-text="passovers-of-the-ministry">Passovers of the ministry</text>
-<text class="f-muted" x="1350" y="848" font-size="11" font-weight="400" text-anchor="end" data-text="ad-28-29-30-john-2-13-6-4-11-55">AD 28, 29, 30 (John 2:13; 6:4; 11:55)</text>
-</g>
-<g class="d-key" data-key="b-friday" data-impact="1482.0 1491.6;1554.0 1563.6" data-impact-note="impact-friday" tabindex="0" role="button">
-<polyline class="s-muted" points="1483,680 1483,696 1580,707" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1483" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1585" y="712" font-size="13" font-weight="700" text-anchor="start" data-text="passover-on-a-friday">Passover on a Friday</text>
-<text class="f-muted" x="1585" y="728" font-size="11" font-weight="400" text-anchor="start" data-text="7-april-ad-30-or-3-april-ad-33">7 April AD 30 or 3 April AD 33</text>
-</g>
-<g class="d-key" data-key="b-paul" data-impact="1380 1572" data-impact-note="impact-paul" tabindex="0" role="button">
-<polyline class="s-muted" points="1572,680 1572,736 1580,747" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1572" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1585" y="752" font-size="13" font-weight="700" text-anchor="start" data-text="paul-s-conversion">Paul's conversion</text>
-<text class="f-muted" x="1585" y="768" font-size="11" font-weight="400" text-anchor="start" data-text="c-ad-33-36-galatians-1-2">c. AD 33–36 (Galatians 1–2)</text>
-</g>
-<g class="d-key" data-key="b-gallio" data-impact="1380 1572" data-impact-note="impact-paul" tabindex="0" role="button">
-<line class="s-muted" x1="1992.0" y1="680" x2="1992.0" y2="706" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1992.0" cy="680" r="6" stroke-width="3"/>
-<text class="f-ink" x="1992.0" y="720" font-size="13" font-weight="700" text-anchor="middle" data-text="gallio-inscription">Gallio inscription</text>
-<text class="f-muted" x="1992.0" y="736" font-size="11" font-weight="400" text-anchor="middle" data-text="paul-in-corinth-ad-51-52-acts-18-12">Paul in Corinth, AD 51/52 (Acts 18:12)</text>
-</g>
-<g class="d-key" data-key="b-caiaphas" data-impact="1188 1641.6" data-impact-note="impact-caiaphas" tabindex="0" role="button">
-<path class="s-rome" d="M1188,861 v5 H1641.6 v-5" fill="none" stroke-width="2"/>
-<text class="f-ink" x="1180" y="866" font-size="11" font-weight="600" text-anchor="end" data-text="reign-of-caiaphas-ad-18-36">Reign of Caiaphas  AD 18–36</text>
-</g>
-<g class="d-key" data-key="b-pilate" data-impact="1380 1641.6" data-impact-note="impact-pilate" tabindex="0" role="button">
-<path class="s-rome" d="M1380,885 v5 H1641.6 v-5" fill="none" stroke-width="2"/>
-<text class="f-ink" x="1372" y="890" font-size="11" font-weight="600" text-anchor="end" data-text="reign-of-pilate-ad-26-36">Reign of Pilate  AD 26–36</text>
-</g>
+<g data-marks="census">
+<line class="d-mark-line" x1="665.0" y1="190" x2="665.0" y2="1285"/>
+<g class="d-key" data-key="b-census" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="665.0" cy="190" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="653.0" y="191" font-size="13" font-weight="700" text-anchor="end" data-text="travel-to-bethlehem-quirinius-census">Travel to Bethlehem (Quirinius census)</text>
+<text class="f-muted d-halo" x="653.0" y="206" font-size="11" font-weight="400" text-anchor="end" data-text="ref-census">Luke 2:1–7</text>
+</g></g>
+<g data-marks="magi">
+<line class="d-mark-line" x1="695.0" y1="242" x2="695.0" y2="1285"/>
+<g class="d-key" data-key="b-magi" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="695.0" cy="242" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="683.0" y="243" font-size="13" font-weight="700" text-anchor="end" data-text="magi-visit-bethlehem">Magi visit Bethlehem</text>
+<text class="f-muted d-halo" x="683.0" y="258" font-size="11" font-weight="400" text-anchor="end" data-text="ref-magi">Matthew 2:1–12</text>
+</g></g>
+<g data-marks="boys">
+<line class="d-mark-line" x1="704.0" y1="294" x2="704.0" y2="1285"/>
+<g class="d-key" data-key="b-boys" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="704.0" cy="294" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="692.0" y="295" font-size="13" font-weight="700" text-anchor="end" data-text="boys-of-two-and-under-killed">Boys of two and under killed</text>
+<text class="f-muted d-halo" x="692.0" y="310" font-size="11" font-weight="400" text-anchor="end" data-text="ref-boys">Matthew 2:16</text>
+</g></g>
+<g data-marks="presentation">
+<line class="d-mark-line" x1="677.0" y1="346" x2="677.0" y2="1285"/>
+<g class="d-key" data-key="b-presentation" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="677.0" cy="346" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="665.0" y="347" font-size="13" font-weight="700" text-anchor="end" data-text="presentation-in-the-temple">Presentation in the temple</text>
+<text class="f-muted d-halo" x="665.0" y="362" font-size="11" font-weight="400" text-anchor="end" data-text="ref-presentation">Luke 2:22</text>
+</g></g>
+<g data-marks="herod">
+<line class="d-mark-line" x1="719.0" y1="190" x2="719.0" y2="1285"/>
+<g class="d-key" data-key="b-herod" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="719.0" cy="190" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="731.0" y="191" font-size="13" font-weight="700" text-anchor="start" data-text="death-of-herod">Death of Herod</text>
+<text class="f-muted d-halo" x="731.0" y="206" font-size="11" font-weight="400" text-anchor="start" data-text="ref-herod">Matthew 2:19</text>
+</g></g>
+<g data-marks="home">
+<line class="d-mark-line" x1="734.0" y1="242" x2="734.0" y2="1285"/>
+<g class="d-key" data-key="b-home" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="734.0" cy="242" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="746.0" y="243" font-size="13" font-weight="700" text-anchor="start" data-text="return-to-nazareth-archelaus-rules">Return to Nazareth (Archelaus rules)</text>
+<text class="f-muted d-halo" x="746.0" y="258" font-size="11" font-weight="400" text-anchor="start" data-text="ref-home">Matthew 2:22</text>
+</g></g>
+<g data-marks="judas">
+<line class="d-mark-line" x1="995.0" y1="294" x2="995.0" y2="1285"/>
+<g class="d-key" data-key="b-judas" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="995.0" cy="294" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1007.0" y="295" font-size="13" font-weight="700" text-anchor="start" data-text="revolt-of-judas-the-galilean">Revolt of Judas the Galilean</text>
+<text class="f-muted d-halo" x="1007.0" y="310" font-size="11" font-weight="400" text-anchor="start" data-text="ref-judas">Acts 5:37</text>
+</g></g>
+<g data-marks="boy">
+<line class="d-mark-line" x1="1025.0" y1="346" x2="1025.0" y2="1285"/>
+<g class="d-key" data-key="b-boy" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="1025.0" cy="346" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1037.0" y="347" font-size="13" font-weight="700" text-anchor="start" data-text="in-the-temple-aged-twelve">In the temple, aged twelve</text>
+<text class="f-muted d-halo" x="1037.0" y="362" font-size="11" font-weight="400" text-anchor="start" data-text="ref-boy">Luke 2:41–52</text>
+</g></g>
+<g data-marks="caiaphas">
+<line class="d-mark-line" x1="1355.0" y1="190" x2="1355.0" y2="1285"/>
+<g class="d-key" data-key="b-caiaphas" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1355.0" cy="190" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1367.0" y="191" font-size="13" font-weight="700" text-anchor="start" data-text="caiaphas-high-priest">Caiaphas high priest</text>
+<text class="f-muted d-halo" x="1367.0" y="206" font-size="11" font-weight="400" text-anchor="start" data-text="ref-caiaphas">John 18:13</text>
+</g></g>
+<g data-marks="pilate">
+<line class="d-mark-line" x1="1595.0" y1="242" x2="1595.0" y2="1285"/>
+<g class="d-key" data-key="b-pilate" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1595.0" cy="242" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1607.0" y="243" font-size="13" font-weight="700" text-anchor="start" data-text="pilate-governs">Pilate governs</text>
+<text class="f-muted d-halo" x="1607.0" y="258" font-size="11" font-weight="400" text-anchor="start" data-text="ref-pilate">Luke 3:1</text>
+</g></g>
+<g data-marks="fifteenth">
+<line class="d-mark-line" x1="1634.0" y1="294" x2="1634.0" y2="1285"/>
+<g class="d-key" data-key="b-fifteenth" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1634.0" cy="294" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1622.0" y="295" font-size="13" font-weight="700" text-anchor="end" data-text="15th-year-of-tiberius">15th year of Tiberius</text>
+<text class="f-muted d-halo" x="1622.0" y="310" font-size="11" font-weight="400" text-anchor="end" data-text="ref-fifteenth">Luke 3:1</text>
+</g></g>
+<g data-marks="thirty">
+<line class="d-mark-line" x1="1639.4" y1="346" x2="1639.4" y2="1285"/>
+<g class="d-key" data-key="b-thirty" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="1639.4" cy="346" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1627.4" y="347" font-size="13" font-weight="700" text-anchor="end" data-text="about-thirty-years-old">About thirty years old</text>
+<text class="f-muted d-halo" x="1627.4" y="362" font-size="11" font-weight="400" text-anchor="end" data-text="ref-thirty">Luke 3:23</text>
+</g></g>
+<g data-marks="fortysix">
+<line class="d-mark-line" x1="1647.5" y1="398" x2="1647.5" y2="1285"/>
+<g class="d-key" data-key="b-fortysix" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1647.5" cy="398" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1635.5" y="399" font-size="13" font-weight="700" text-anchor="end" data-text="46-years-of-building">“46 years” of building</text>
+<text class="f-muted d-halo" x="1635.5" y="414" font-size="11" font-weight="400" text-anchor="end" data-text="ref-fortysix">John 2:20</text>
+</g></g>
+<g data-marks="pass1">
+<line class="d-mark-line" x1="1652.0" y1="450" x2="1652.0" y2="1285"/>
+<g class="d-key" data-key="b-pass1" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="1652.0" cy="450" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1640.0" y="451" font-size="13" font-weight="700" text-anchor="end" data-text="first-passover">First Passover</text>
+<text class="f-muted d-halo" x="1640.0" y="466" font-size="11" font-weight="400" text-anchor="end" data-text="ref-pass1">John 2:13</text>
+</g></g>
+<g data-marks="pass2">
+<line class="d-mark-line" x1="1679.0" y1="502" x2="1679.0" y2="1285"/>
+<g class="d-key" data-key="b-pass2" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="1679.0" cy="502" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1667.0" y="503" font-size="13" font-weight="700" text-anchor="end" data-text="second-passover">Second Passover</text>
+<text class="f-muted d-halo" x="1667.0" y="518" font-size="11" font-weight="400" text-anchor="end" data-text="ref-pass2">John 6:4</text>
+</g></g>
+<g data-marks="friday">
+<line class="d-mark-line" x1="1708.1" y1="398" x2="1708.1" y2="1285"/>
+<g class="d-key" data-key="b-friday" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1708.1" cy="398" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1720.1" y="399" font-size="13" font-weight="700" text-anchor="start" data-text="third-passover-friday-7-april">Third Passover: Friday 7 April</text>
+<text class="f-muted d-halo" x="1720.1" y="414" font-size="11" font-weight="400" text-anchor="start" data-text="ref-friday">John 19:14</text>
+</g></g>
+<g data-marks="quake">
+<line class="d-mark-line" x1="1713.5" y1="450" x2="1713.5" y2="1285"/>
+<g class="d-key" data-key="b-quake" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1713.5" cy="450" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1725.5" y="451" font-size="13" font-weight="700" text-anchor="start" data-text="earthquake">Earthquake</text>
+<text class="f-muted d-halo" x="1725.5" y="466" font-size="11" font-weight="400" text-anchor="start" data-text="ref-quake">Matthew 27:51</text>
+</g></g>
+<g data-marks="paul">
+<line class="d-mark-line" x1="1835.0" y1="502" x2="1835.0" y2="1285"/>
+<g class="d-key" data-key="b-paul" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="1835.0" cy="502" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="1847.0" y="503" font-size="13" font-weight="700" text-anchor="start" data-text="conversion-of-paul">Conversion of Paul</text>
+<text class="f-muted d-halo" x="1847.0" y="518" font-size="11" font-weight="400" text-anchor="start" data-text="ref-paul">Galatians 1–2</text>
+</g></g>
+<g data-marks="agrippa">
+<line class="d-mark-line" x1="2135.0" y1="190" x2="2135.0" y2="1285"/>
 <g class="d-key" data-key="b-agrippa" tabindex="0" role="button">
-<path class="s-rome" d="M1740,861 v5 H1816.8 v-5" fill="none" stroke-width="2"/>
-<text class="f-ink" x="1824.8" y="866" font-size="11" font-weight="600" text-anchor="start" data-text="reign-of-herod-agrippa-ad-41-44">Reign of Herod Agrippa  AD 41–44</text>
+<circle class="f-ink s-ink" cx="2135.0" cy="190" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="2147.0" y="191" font-size="13" font-weight="700" text-anchor="start" data-text="death-of-herod-agrippa">Death of Herod Agrippa</text>
+<text class="f-muted d-halo" x="2147.0" y="206" font-size="11" font-weight="400" text-anchor="start" data-text="ref-agrippa">Acts 12:23</text>
+</g></g>
+<g data-marks="claudius">
+<line class="d-mark-line" x1="2285.0" y1="242" x2="2285.0" y2="1285"/>
+<g class="d-key" data-key="b-claudius" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="2285.0" cy="242" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="2297.0" y="243" font-size="13" font-weight="700" text-anchor="start" data-text="claudius-expels-the-jews">Claudius expels the Jews</text>
+<text class="f-muted d-halo" x="2297.0" y="258" font-size="11" font-weight="400" text-anchor="start" data-text="ref-claudius">Acts 18:2</text>
+</g></g>
+<g data-marks="gallio">
+<line class="d-mark-line" x1="2345.0" y1="294" x2="2345.0" y2="1285"/>
+<g class="d-key" data-key="b-gallio" tabindex="0" role="button">
+<circle class="f-ink s-ink" cx="2345.0" cy="294" r="6" stroke-width="2.5"/>
+<text class="f-ink d-halo" x="2357.0" y="295" font-size="13" font-weight="700" text-anchor="start" data-text="paul-before-gallio">Paul before Gallio</text>
+<text class="f-muted d-halo" x="2357.0" y="310" font-size="11" font-weight="400" text-anchor="start" data-text="ref-gallio">Acts 18:12</text>
+</g></g>
+<g class="d-key" data-key="x-eclipse" data-marks="herod" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="709.0" y="831" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M706.0 831h20M706.0 849h20" stroke-width="3"/><path class="f-paper s-ink" d="M713.0 836h6M713.0 840h6M713.0 844h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="730.0" y="833" font-size="13" font-weight="400" text-anchor="start" data-text="x-eclipse-name">Josephus: eclipse, Herod dies</text>
 </g>
+<g class="d-key" data-key="x-tertullian" data-marks="census" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="649.0" y="871" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M646.0 871h20M646.0 889h20" stroke-width="3"/><path class="f-paper s-ink" d="M653.0 876h6M653.0 880h6M653.0 884h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="670.0" y="873" font-size="13" font-weight="400" text-anchor="start" data-text="x-tertullian-name">Tertullian: census under Saturninus</text>
 </g>
-<g data-layer="base" transform="translate(0,50)">
-<text class="f-muted" x="60" y="882" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="external-markers">EXTERNAL MARKERS</text>
-<line class="s-ink" x1="60" y1="890" x2="2100" y2="890" stroke-width="3"/>
-<line class="s-rule" x1="300" y1="916" x2="2100" y2="916" stroke-width="2"/>
-<g class="d-key" data-key="x-josephus" data-impact="1422.0 1444.8" data-impact-note="impact-temple" tabindex="0" role="button">
-<polyline class="s-muted" points="312.0,916 312.0,934 307,945" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="312.0" cy="916" r="6" stroke-width="3"/>
-<text class="f-ink" x="312" y="950" font-size="13" font-weight="700" text-anchor="start" data-text="josephus-temple-begun">Josephus: temple begun</text>
-<text class="f-muted" x="312" y="966" font-size="11" font-weight="400" text-anchor="start" data-text="herod-s-18th-year-20-19-bc-ant-15-380">Herod's 18th year, 20/19 BC (Ant. 15.380)</text>
+<g class="d-key" data-key="x-hanshu" data-marks="magi" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="688.0" y="911" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M685.0 911h20M685.0 929h20" stroke-width="3"/><path class="f-paper s-ink" d="M692.0 916h6M692.0 920h6M692.0 924h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="709.0" y="913" font-size="13" font-weight="400" text-anchor="start" data-text="x-hanshu-name">Han shu: broom star</text>
 </g>
-<g class="d-key" data-key="x-census-8" data-impact="588 684" data-impact-note="impact-census-8" tabindex="0" role="button">
-<polyline class="s-muted" points="588,916 588,974 579,985" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="588" cy="916" r="6" stroke-width="3"/>
-<text class="f-ink" x="574" y="990" font-size="13" font-weight="700" text-anchor="end" data-text="augustus-second-census">Augustus' second census</text>
-<text class="f-muted" x="574" y="1006" font-size="11" font-weight="400" text-anchor="end" data-text="8-bc-res-gestae-8">8 BC (Res Gestae 8)</text>
+<g class="d-key" data-key="x-archelaus" data-marks="home" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="727.0" y="951" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M724.0 951h20M724.0 969h20" stroke-width="3"/><path class="f-paper s-ink" d="M731.0 956h6M731.0 960h6M731.0 964h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="748.0" y="953" font-size="13" font-weight="400" text-anchor="start" data-text="x-archelaus-name">Josephus: Archelaus</text>
 </g>
-<g class="d-key" data-key="x-tertullian" data-impact="564 660" data-impact-note="impact-saturninus" tabindex="0" role="button">
-<polyline class="s-muted" points="624.0,916 624.0,1024 707,1035" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="624.0" cy="916" r="6" stroke-width="3"/>
-<text class="f-ink" x="712" y="1040" font-size="13" font-weight="700" text-anchor="start" data-text="tertullian-s-census">Tertullian’s census</text>
-<text class="f-muted" x="712" y="1056" font-size="11" font-weight="400" text-anchor="start" data-text="in-judaea-under-sentius-saturninus-again">in Judaea¹ under Sentius Saturninus (Against Marcion 4.19)</text>
+<g class="d-key" data-key="x-temple" data-marks="fortysix" tabindex="0" role="button">
+<path class="d-count" d="M275.0 1000H1647.5"/><path class="f-priest" d="M1647.5 1000l-9 -5v10Z"/>
+<rect class="f-paper s-ink" x="268.0" y="991" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M265.0 991h20M265.0 1009h20" stroke-width="3"/><path class="f-paper s-ink" d="M272.0 996h6M272.0 1000h6M272.0 1004h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="289.0" y="993" font-size="13" font-weight="400" text-anchor="start" data-text="x-temple-name">Josephus: temple begun</text>
+<text class="f-muted d-halo" x="965.0" y="994" font-size="11" font-weight="400" text-anchor="middle" data-text="x-temple-count">46 years</text>
 </g>
-<g class="d-key" data-key="x-eclipse" data-impact="588 684" data-impact-note="impact-herod-death" tabindex="0" role="button">
-<polyline class="s-muted" points="684,916 684,1054 669,1065" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="684" cy="916" r="6" stroke-width="3"/>
-<text class="f-ink" x="664" y="1070" font-size="13" font-weight="700" text-anchor="end" data-text="josephus-eclipse">Josephus: eclipse</text>
-<text class="f-muted" x="664" y="1086" font-size="11" font-weight="400" text-anchor="end" data-text="13-march-4-bc-ant-17-167">13 March 4 BC (Ant. 17.167)</text>
+<g class="d-key" data-key="x-judas" data-marks="judas" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="988.0" y="831" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M985.0 831h20M985.0 849h20" stroke-width="3"/><path class="f-paper s-ink" d="M992.0 836h6M992.0 840h6M992.0 844h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="1009.0" y="833" font-size="13" font-weight="400" text-anchor="start" data-text="x-judas-name">Josephus: census and Judas</text>
 </g>
-<g class="d-key" data-key="x-census-6" data-impact="900 924" data-impact-note="impact-quirinius" tabindex="0" role="button">
-<polyline class="s-muted" points="909.6,916 909.6,1000 995,1011" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="909.6" cy="916" r="6" stroke-width="3"/>
-<text class="f-ink" x="1000" y="1016" font-size="13" font-weight="700" text-anchor="start" data-text="census-under-quirinius">Census under Quirinius</text>
-<text class="f-muted" x="1000" y="1032" font-size="11" font-weight="400" text-anchor="start" data-text="ad-6-when-judaea-became">AD 6, when Judaea¹ became a</text>
-<text class="f-muted" x="1000" y="1048" font-size="11" font-weight="400" text-anchor="start" data-text="a-province-ant-18-1-2">province (Ant. 18.1–2). Luke 2:2</text>
-<text class="f-muted" x="1000" y="1064" font-size="11" font-weight="400" text-anchor="start" data-text="luke-2-2-links-it-to-the">links it or an earlier census to</text>
-<text class="f-muted" x="1000" y="1080" font-size="11" font-weight="400" text-anchor="start" data-text="birth-how-is-debated">the birth; this is debated.</text>
+<g class="d-key" data-key="x-tiberius" data-marks="fifteenth" tabindex="0" role="button">
+<path class="d-count" d="M1238.0 880H1634.0"/><path class="f-priest" d="M1634.0 880l-9 -5v10Z"/>
+<rect class="f-paper s-ink" x="1231.0" y="871" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M1228.0 871h20M1228.0 889h20" stroke-width="3"/><path class="f-paper s-ink" d="M1235.0 876h6M1235.0 880h6M1235.0 884h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="1252.0" y="873" font-size="13" font-weight="400" text-anchor="start" data-text="x-tiberius-name">Velleius, Tacitus: Tiberius rules</text>
+<text class="f-muted d-halo" x="1505.0" y="874" font-size="11" font-weight="400" text-anchor="middle" data-text="x-tiberius-count">15th year</text>
 </g>
-<g class="d-key" data-key="x-overlap" data-impact="1396.8 1444.8" data-impact-note="impact-fifteenth" tabindex="0" role="button">
-<polyline class="s-muted" points="1044,916 1044,934 1255,945" fill="none" stroke-width="1"/>
-<circle class="f-paper s-ink" cx="1044" cy="916" r="6" stroke-width="3"/>
-<text class="f-ink" x="1260" y="950" font-size="13" font-weight="700" text-anchor="start" data-text="augustus-and-tiberius-overlap">Augustus and Tiberius overlap</text>
-<text class="f-muted" x="1260" y="966" font-size="11" font-weight="400" text-anchor="start" data-text="shared-rule-from-ad-12-velleius-2-121">shared rule from AD 12 (Velleius 2.121)</text>
+<g class="d-key" data-key="x-caiaphas" data-marks="caiaphas" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="1348.0" y="911" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M1345.0 911h20M1345.0 929h20" stroke-width="3"/><path class="f-paper s-ink" d="M1352.0 916h6M1352.0 920h6M1352.0 924h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="1369.0" y="913" font-size="13" font-weight="400" text-anchor="start" data-text="x-caiaphas-name">Josephus: Caiaphas</text>
 </g>
-<text class="f-muted" x="60" y="1108" font-size="13" font-weight="700" text-anchor="start" letter-spacing="2" data-text="jesus">LIFE OF JESUS · FOUR OPTIONS</text>
-<line class="s-ink" x1="60" y1="1116" x2="2100" y2="1116" stroke-width="3"/>
-<text class="f-muted" x="2100" y="1108" font-size="12" font-weight="400" text-anchor="end" data-text="four-options-note">Each outline is Pilate’s term, AD 26–36. Each option ends on Passover Friday, 7 April AD 30, under Caiaphas and Antipas.</text>
-<g class="d-key" data-key="opt-a" tabindex="0" role="button">
-<text class="f-ink" x="280" y="1151" font-size="15" font-weight="600" text-anchor="end" data-text="opt-a-name">1 · born 6 BC</text>
-<text class="f-muted" x="280" y="1167" font-size="12" font-weight="400" text-anchor="end" data-text="opt-a-sub">from end of co-reign, AD 14</text>
+<g class="d-key" data-key="x-tacitus" data-marks="friday pilate" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="1701.1" y="951" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M1698.1 951h20M1698.1 969h20" stroke-width="3"/><path class="f-paper s-ink" d="M1705.1 956h6M1705.1 960h6M1705.1 964h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="1722.1" y="953" font-size="13" font-weight="400" text-anchor="start" data-text="x-tacitus-name">Tacitus, Annals 15.44</text>
 </g>
-<rect class="s-muted" x="1380" y="1130" width="261.6" height="32" rx="8" fill="none" stroke-width="1.5"/>
-<g class="d-key" data-key="step-1" data-step="1" data-lights="x-census-8" display="none">
-<rect class="f-accent-soft s-accent" x="588" y="1134" width="312" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="588" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-1-range">born no earlier than 8 BC</text>
+<g class="d-key" data-key="x-agrippa" data-marks="agrippa" tabindex="0" role="button">
+<path class="d-count" d="M2045.0 840H2135.0"/><path class="f-priest" d="M2135.0 840l-9 -5v10Z"/>
+<rect class="f-paper s-ink" x="2038.0" y="831" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M2035.0 831h20M2035.0 849h20" stroke-width="3"/><path class="f-paper s-ink" d="M2042.0 836h6M2042.0 840h6M2042.0 844h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="2031.0" y="833" font-size="13" font-weight="400" text-anchor="end" data-text="x-agrippa-name">Josephus: Agrippa reigns from AD 41</text>
+<text class="f-muted d-halo" x="2143.0" y="844" font-size="11" font-weight="400" text-anchor="start" data-text="agrippa-count">3 years, dies AD 44</text>
 </g>
-<g class="d-key" data-key="step-2" data-step="2" data-lights="b-herod x-eclipse" display="none">
-<rect class="f-accent-soft s-accent" x="588" y="1134" width="101" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="588" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-2-range">born 8 BC to spring 4 BC</text>
+<g class="d-key" data-key="x-suetonius" data-marks="claudius" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="2278.0" y="871" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M2275.0 871h20M2275.0 889h20" stroke-width="3"/><path class="f-paper s-ink" d="M2282.0 876h6M2282.0 880h6M2282.0 884h6" stroke-width="1"/>
+<text class="f-ink d-halo" x="2271.0" y="873" font-size="13" font-weight="400" text-anchor="end" data-text="x-suetonius-name">Suetonius, Claudius 25</text>
+<path class="d-count" d="M2285.0 880H2345.0"/><path class="f-priest" d="M2345.0 880l-9 -5v10Z"/>
+<text class="f-muted d-halo" x="2353.0" y="884" font-size="11" font-weight="400" text-anchor="start" data-text="corinth-count">Paul in Corinth by AD 51</text>
 </g>
-<g class="d-key" data-key="step-3" data-step="3" data-lights="x-tertullian x-census-8 b-herod" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="636" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-3-range">local census under Saturninus, 6 BC: born c. 6 BC</text>
+<g class="d-key" data-key="x-resgestae" data-marks="census" tabindex="0" role="button">
+<path class="d-count" d="M605.0 1095H665.0"/><path class="f-priest" d="M665.0 1095l-9 -5v10Z"/>
+<path class="f-paper s-ink" d="M597.0 1105V1091a8 8 0 0 1 16 0V1105Z" stroke-width="2"/><path class="f-paper s-ink" d="M601.0 1094h8M601.0 1099h8" stroke-width="1"/>
+<text class="f-ink d-halo" x="619.0" y="1088" font-size="13" font-weight="400" text-anchor="start" data-text="x-resgestae-name">Res Gestae: census of 8 BC</text>
 </g>
-<g class="d-key" data-key="step-4" data-step="4" data-lights="x-census-6" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="636" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-4-range">A or B: the birth stays c. 6 BC</text>
+<g class="d-key" data-key="x-coin" data-marks="herod" tabindex="0" role="button">
+<path class="d-count" d="M1985.0 1135H719.0"/><path class="f-priest" d="M719.0 1135l9 -5v10Z"/>
+<circle class="f-paper s-ink" cx="1985.0" cy="1135" r="10" stroke-width="2"/><circle class="f-paper s-ink" cx="1985.0" cy="1135" r="5" stroke-width="1"/>
+<text class="f-ink d-halo" x="1999.0" y="1128" font-size="13" font-weight="400" text-anchor="start" data-text="x-coin-name">Antipas coin, year 43</text>
+<text class="f-muted d-halo" x="1325.0" y="1129" font-size="11" font-weight="400" text-anchor="middle" data-text="x-coin-count">43 years, counted back to 4 BC</text>
 </g>
-<g class="d-key" data-key="step-5" data-step="5" data-lights="b-presentation" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="636" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-5-range">presented about 40 days later, while Herod lives</text>
+<g class="d-key" data-key="x-sediment" data-marks="quake" tabindex="0" role="button">
+<rect class="f-paper s-ink" x="1708.5" y="1164" width="10" height="22" rx="5" stroke-width="2"/><path class="f-paper s-ink" d="M1708.5 1171h10M1708.5 1178l10 2" stroke-width="1"/>
+<text class="f-ink d-halo" x="1727.5" y="1168" font-size="13" font-weight="400" text-anchor="start" data-text="x-sediment-name">Dead Sea sediment, AD 26–36</text>
 </g>
-<g class="d-key" data-key="step-6" data-step="6" data-lights="b-thirty" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-accent-soft s-accent" x="1308" y="1134" width="120" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="1300" y="1178" font-size="13" font-weight="700" text-anchor="end" data-text="step-6-range">born c. 6 BC, so “about 30” is c. AD 23–28</text>
+<g class="d-key" data-key="x-gallio" data-marks="paul gallio" tabindex="0" role="button">
+<path class="d-count" d="M2345.0 1215H1835.0"/><path class="f-priest" d="M1835.0 1215l9 -5v10Z"/>
+<path class="f-paper s-ink" d="M2337.0 1225V1211a8 8 0 0 1 16 0V1225Z" stroke-width="2"/><path class="f-paper s-ink" d="M2341.0 1214h8M2341.0 1219h8" stroke-width="1"/>
+<text class="f-ink d-halo" x="2331.0" y="1208" font-size="13" font-weight="400" text-anchor="end" data-text="x-gallio-name">Gallio inscription</text>
+<text class="f-muted d-halo" x="2075.0" y="1209" font-size="11" font-weight="400" text-anchor="middle" data-text="x-gallio-count">14 + 3 years, counted back (Galatians 1–2)</text>
 </g>
-<g class="d-key" data-key="step-7" data-step="7" data-lights="b-tiberius x-overlap" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-accent-soft s-accent" x="1380" y="1134" width="28.8" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="1372" y="1178" font-size="13" font-weight="700" text-anchor="end" data-text="step-7-range">first option, co-rule from AD 12: AD 26/27</text>
+<g class="d-key" data-key="x-nasa" data-marks="herod" tabindex="0" role="button">
+<circle class="f-paper s-ink" cx="716.0" cy="1255" r="10" stroke-width="2"/><path class="f-ink" d="M716.0 1245a10 10 0 0 1 0 20a16 16 0 0 0 0-20Z"/>
+<text class="f-ink d-halo" x="730.0" y="1248" font-size="13" font-weight="400" text-anchor="start" data-text="x-nasa-name">NASA: lunar eclipse, 13 March 4 BC</text>
 </g>
-<g class="d-key" data-key="step-8" data-step="8" data-lights="b-tiberius b-temple" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-accent-soft s-accent" x="1422.0" y="1134" width="22.8" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="1414.0" y="1178" font-size="13" font-weight="700" text-anchor="end" data-text="step-8-range">sole rule from AD 14, 14 years on: AD 27/28</text>
+<text class="f-ink d-halo" x="20" y="564" font-size="12" font-weight="400" text-anchor="start" data-text="row-emperor">Emperor</text>
+<text class="f-ink d-halo" x="20" y="594" font-size="12" font-weight="400" text-anchor="start" data-text="row-legate-of-syria">Legate of Syria</text>
+<text class="f-ink d-halo" x="20" y="624" font-size="12" font-weight="400" text-anchor="start" data-text="row-prefect-of-judaea">Prefect of Judaea</text>
+<text class="f-ink d-halo" x="20" y="654" font-size="12" font-weight="400" text-anchor="start" data-text="row-king">King</text>
+<text class="f-ink d-halo" x="20" y="684" font-size="12" font-weight="400" text-anchor="start" data-text="row-judaea">Judaea</text>
+<text class="f-ink d-halo" x="20" y="714" font-size="12" font-weight="400" text-anchor="start" data-text="row-galilee">Galilee</text>
+<text class="f-ink d-halo" x="20" y="744" font-size="12" font-weight="400" text-anchor="start" data-text="row-iturea-and-trachonitis">Iturea and Trachonitis</text>
+<text class="f-ink d-halo" x="20" y="774" font-size="12" font-weight="400" text-anchor="start" data-text="row-high-priest">High priest</text>
+<g class="d-key" data-key="r-augustus" data-impact="230 1235.0" data-impact-note="impact-augustus" tabindex="0" role="button">
+<rect class="f-rome" x="230" y="548" width="1003.0" height="24" rx="12"/>
+<text class="f-paper" x="238" y="564" font-size="11" font-weight="600" text-anchor="start" data-text="reign-augustus">Augustus</text>
 </g>
-<g class="d-key" data-key="step-9" data-step="9" data-lights="b-passovers b-pilate" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-accent-soft s-accent" x="1482.0" y="1134" width="159.6" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="1482.0" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-9-range">three Passovers: died AD 30 at the earliest, AD 36 at the latest</text>
+<g class="d-key" data-key="r-tiberius" data-impact="1235.0 1925.0" data-impact-note="impact-tiberius" tabindex="0" role="button">
+<rect class="f-rome" x="1235.0" y="548" width="688.0" height="24" rx="12"/>
+<text class="f-paper" x="1243.0" y="564" font-size="11" font-weight="600" text-anchor="start" data-text="reign-tiberius">Tiberius</text>
 </g>
-<g class="d-key" data-key="step-10" data-step="10" data-lights="b-friday" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-accent" x="1482.0" y="1134" width="10.0" height="24" rx="6"/>
-<rect class="f-accent-soft s-accent" x="1554.0" y="1134" width="10.0" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="1482.0" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-10-range">Friday options AD 30 or 33: AD 30 chosen, aged about 34</text>
+<g class="d-key" data-key="r-gaius" tabindex="0" role="button">
+<rect class="f-rome-mid" x="1925.0" y="548" width="118.0" height="24" rx="12"/>
+<text class="f-ink" x="1933.0" y="564" font-size="11" font-weight="600" text-anchor="start" data-text="reign-gaius">Gaius</text>
 </g>
-<g class="d-key" data-key="step-11" data-step="11" data-lights="b-paul b-gallio" display="none">
-<rect class="f-accent-soft s-accent" x="636" y="1134" width="24" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect class="f-accent-soft s-accent" x="1482.0" y="1134" width="90.0" height="24" rx="6" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text class="f-accent" x="1482.0" y="1178" font-size="13" font-weight="700" text-anchor="start" data-text="step-11-range">back from Gallio: Paul converted c. AD 33–36, so AD 30 holds</text>
+<g class="d-key" data-key="r-claudius" tabindex="0" role="button">
+<rect class="f-rome" x="2045.0" y="548" width="388.0" height="24" rx="12"/>
+<text class="f-paper" x="2053.0" y="564" font-size="11" font-weight="600" text-anchor="start" data-text="reign-claudius">Claudius</text>
 </g>
-<g data-step-rest="">
-<rect class="f-accent-soft" x="636" y="1134" width="847" height="24" rx="6"/>
-<rect class="f-accent" x="636" y="1134" width="24" height="24" rx="6"/>
-<rect class="f-accent" x="1422.0" y="1134" width="61.0" height="24" rx="6"/>
-<line class="s-paper" x1="1434.5" y1="1138" x2="1434.5" y2="1154" stroke-width="2"/>
-<line class="s-paper" x1="1458.5" y1="1138" x2="1458.5" y2="1154" stroke-width="2"/>
-<path class="s-ink" d="M1483,1130 l0,32" stroke-width="4"/>
-<text class="f-ink" x="636" y="1126" font-size="12" font-weight="600" text-anchor="start" data-text="born-c-6-bc">born c. 6 BC</text>
-<text class="f-ink" x="1372" y="1126" font-size="12" font-weight="600" text-anchor="end" data-text="ministry-from-ad-27-28">ministry from AD 27/28</text>
-<text class="f-accent" x="1650" y="1151" font-size="13" font-weight="700" text-anchor="start" data-text="friday-7-april-ad-30">† Fri 7 April AD 30 · about 32 at baptism, 34 at death</text>
+<g class="d-key" data-key="r-saturninus" data-impact="560 650" data-impact-note="impact-saturninus" tabindex="0" role="button">
+<rect class="f-rome-soft" x="560" y="578" width="88" height="24" rx="12"/>
+<text class="f-ink" x="568" y="594" font-size="11" font-weight="600" text-anchor="start" data-text="reign-saturninus">Saturninus</text>
 </g>
-<g class="d-key" data-key="opt-b" tabindex="0" role="button">
-<text class="f-ink" x="280" y="1221" font-size="15" font-weight="600" text-anchor="end" data-text="opt-b-name">2 · born 6 BC</text>
-<text class="f-muted" x="280" y="1237" font-size="12" font-weight="400" text-anchor="end" data-text="opt-b-sub">from start of co-reign, AD 12</text>
+<g class="d-key" data-key="r-varus" data-impact="650 755.0" data-impact-note="impact-varus" tabindex="0" role="button">
+<rect class="f-rome-mid" x="650" y="578" width="103.0" height="24" rx="12"/>
+<text class="f-ink" x="658" y="594" font-size="11" font-weight="600" text-anchor="start" data-text="reign-varus">Varus</text>
 </g>
-<rect class="s-muted" x="1380" y="1200" width="261.6" height="32" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="636" y="1204" width="847" height="24" rx="6"/>
-<rect class="f-prefect" x="636" y="1204" width="24" height="24" rx="6"/>
-<rect class="f-prefect" x="1398.0" y="1204" width="85.0" height="24" rx="6"/>
-<line class="s-paper" x1="1434.5" y1="1208" x2="1434.5" y2="1224" stroke-width="2"/>
-<line class="s-paper" x1="1458.5" y1="1208" x2="1458.5" y2="1224" stroke-width="2"/>
-<path class="s-ink" d="M1483,1200 l0,32" stroke-width="4"/>
-<text class="f-ink" x="1650" y="1221" font-size="12" font-weight="600" text-anchor="start" data-text="opt-b-end">† Fri 7 April AD 30 · about 31 at baptism, 34 at death</text>
-<g class="d-key" data-key="opt-c" tabindex="0" role="button">
-<text class="f-ink" x="280" y="1283" font-size="15" font-weight="600" text-anchor="end" data-text="opt-c-name">3 · born 4 BC</text>
-<text class="f-muted" x="280" y="1299" font-size="12" font-weight="400" text-anchor="end" data-text="opt-c-sub">from end of co-reign, AD 14</text>
+<g class="d-key" data-key="r-quirinius" data-impact="980 1175.0" data-impact-note="impact-quirinius" tabindex="0" role="button">
+<rect class="f-rome-soft" x="980" y="578" width="193.0" height="24" rx="12"/>
+<text class="f-ink" x="988" y="594" font-size="11" font-weight="600" text-anchor="start" data-text="reign-quirinius">Quirinius</text>
 </g>
-<rect class="s-muted" x="1380" y="1262" width="261.6" height="32" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="684" y="1266" width="799" height="24" rx="6"/>
-<rect class="f-herod" x="684" y="1266" width="24" height="24" rx="6"/>
-<rect class="f-herod" x="1422.0" y="1266" width="61.0" height="24" rx="6"/>
-<line class="s-paper" x1="1434.5" y1="1270" x2="1434.5" y2="1286" stroke-width="2"/>
-<line class="s-paper" x1="1458.5" y1="1270" x2="1458.5" y2="1286" stroke-width="2"/>
-<path class="s-ink" d="M1483,1262 l0,32" stroke-width="4"/>
-<text class="f-ink" x="1650" y="1283" font-size="12" font-weight="600" text-anchor="start" data-text="opt-c-end">† Fri 7 April AD 30 · about 30 at baptism, 33 at death</text>
-<g class="d-key" data-key="opt-d" tabindex="0" role="button">
-<text class="f-ink" x="280" y="1345" font-size="15" font-weight="600" text-anchor="end" data-text="opt-d-name">4 · born 4 BC</text>
-<text class="f-muted" x="280" y="1361" font-size="12" font-weight="400" text-anchor="end" data-text="opt-d-sub">from start of co-reign, AD 12</text>
+<g class="d-key" data-key="r-pilate" data-impact="1580 1907.0" data-impact-note="impact-pilate" tabindex="0" role="button">
+<rect class="f-prefect" x="1580" y="608" width="325.0" height="24" rx="12"/>
+<text class="f-paper" x="1588" y="624" font-size="11" font-weight="600" text-anchor="start" data-text="reign-pilate">Pontius Pilate</text>
 </g>
-<rect class="s-muted" x="1380" y="1324" width="261.6" height="32" rx="8" fill="none" stroke-width="1.5"/>
-<rect class="f-accent-soft" x="684" y="1328" width="799" height="24" rx="6"/>
-<rect class="f-rome" x="684" y="1328" width="24" height="24" rx="6"/>
-<rect class="f-rome" x="1398.0" y="1328" width="85.0" height="24" rx="6"/>
-<line class="s-paper" x1="1434.5" y1="1332" x2="1434.5" y2="1348" stroke-width="2"/>
-<line class="s-paper" x1="1458.5" y1="1332" x2="1458.5" y2="1348" stroke-width="2"/>
-<path class="s-ink" d="M1483,1324 l0,32" stroke-width="4"/>
-<text class="f-ink" x="1650" y="1345" font-size="12" font-weight="600" text-anchor="start" data-text="opt-d-end">† Fri 7 April AD 30 · about 29 at baptism, 33 at death</text>
+<g class="d-key" data-key="r-herod" data-impact="230 719.0" data-impact-note="impact-herod" tabindex="0" role="button">
+<rect class="f-herod" x="230" y="638" width="487.0" height="24" rx="12"/>
+<text class="f-ink" x="238" y="654" font-size="11" font-weight="600" text-anchor="start" data-text="reign-herod">Herod the Great, from 37 BC</text>
 </g>
-<g data-layer="base">
-<rect class="f-ink" x="60" y="1506" width="2040" height="5"/>
-<text class="f-muted" x="60" y="1532" font-size="12" font-weight="400" text-anchor="start" data-text="sources-josephus-antiquities-15-380-17-1">Sources: Josephus, Antiquities 15.380; 17.167, 191, 213; 18.1–2, 35, 89. Tertullian, Against Marcion 4.19. Tacitus, Annals 1.5–7, 6.27, 15.44. Suetonius, Tiberius 21. Velleius Paterculus 2.121. Res Gestae 8. Matthew 2; Luke 2:1–2, 22, 41–52; 3:1, 23; John 2:13, 20; 6:4; 11:55; Acts 12; 18:12; Galatians 1–2.</text>
-<text class="f-muted" x="60" y="1552" font-size="12" font-weight="400" text-anchor="start" data-text="c-j-humphreys-w-g-waddington-dating-the">C. J. Humphreys &amp; W. G. Waddington, “Dating the Crucifixion,” Nature 306 (1983): 743–46. H. W. Hoehner, Chronological Aspects of the Life of Christ (1977). Lapis Tiburtinus (CIL XIV 3613). Gallio inscription (SIG³ 801).</text>
-<text class="f-muted" x="60" y="1574" font-size="12" font-weight="400" text-anchor="start" font-style="italic" data-text="judaea-rome-renamed-the-province-syria-p">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</text>
-<text class="f-ink" x="2100" y="1574" font-size="13" font-weight="700" text-anchor="end" data-text="thejesuswebsite-org">thejesuswebsite.org</text>
+<g class="d-key" data-key="r-agrippa" tabindex="0" role="button">
+<rect class="f-herod" x="2030" y="638" width="97.0" height="24" rx="12"/>
+<text class="f-ink" x="2038" y="654" font-size="11" font-weight="600" text-anchor="start" data-text="reign-agrippa">Agrippa</text>
 </g>
-<g data-layer="base">
-<rect class="d-column-hit" data-column="300 24 175 1285" x="300" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 20 BC"><title>20 BC</title></rect>
-<rect class="d-column-hit" data-column="324 24 175 1285" x="324" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 19 BC"><title>19 BC</title></rect>
-<rect class="d-column-hit" data-column="348 24 175 1285" x="348" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 18 BC"><title>18 BC</title></rect>
-<rect class="d-column-hit" data-column="372 24 175 1285" x="372" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 17 BC"><title>17 BC</title></rect>
-<rect class="d-column-hit" data-column="396 24 175 1285" x="396" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 16 BC"><title>16 BC</title></rect>
-<rect class="d-column-hit" data-column="420 24 175 1285" x="420" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 15 BC"><title>15 BC</title></rect>
-<rect class="d-column-hit" data-column="444 24 175 1285" x="444" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 14 BC"><title>14 BC</title></rect>
-<rect class="d-column-hit" data-column="468 24 175 1285" x="468" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 13 BC"><title>13 BC</title></rect>
-<rect class="d-column-hit" data-column="492 24 175 1285" x="492" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 12 BC"><title>12 BC</title></rect>
-<rect class="d-column-hit" data-column="516 24 175 1285" x="516" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 11 BC"><title>11 BC</title></rect>
-<rect class="d-column-hit" data-column="540 24 175 1285" x="540" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 10 BC"><title>10 BC</title></rect>
-<rect class="d-column-hit" data-column="564 24 175 1285" x="564" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 9 BC"><title>9 BC</title></rect>
-<rect class="d-column-hit" data-column="588 24 175 1285" x="588" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 8 BC"><title>8 BC</title></rect>
-<rect class="d-column-hit" data-column="612 24 175 1285" x="612" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 7 BC"><title>7 BC</title></rect>
-<rect class="d-column-hit" data-column="636 24 175 1285" x="636" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 6 BC"><title>6 BC</title></rect>
-<rect class="d-column-hit" data-column="660 24 175 1285" x="660" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 5 BC"><title>5 BC</title></rect>
-<rect class="d-column-hit" data-column="684 24 175 1285" x="684" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 4 BC"><title>4 BC</title></rect>
-<rect class="d-column-hit" data-column="708 24 175 1285" x="708" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 3 BC"><title>3 BC</title></rect>
-<rect class="d-column-hit" data-column="732 24 175 1285" x="732" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 2 BC"><title>2 BC</title></rect>
-<rect class="d-column-hit" data-column="756 24 175 1285" x="756" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of 1 BC"><title>1 BC</title></rect>
-<rect class="d-column-hit" data-column="780 24 175 1285" x="780" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 1"><title>AD 1</title></rect>
-<rect class="d-column-hit" data-column="804 24 175 1285" x="804" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 2"><title>AD 2</title></rect>
-<rect class="d-column-hit" data-column="828 24 175 1285" x="828" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 3"><title>AD 3</title></rect>
-<rect class="d-column-hit" data-column="852 24 175 1285" x="852" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 4"><title>AD 4</title></rect>
-<rect class="d-column-hit" data-column="876 24 175 1285" x="876" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 5"><title>AD 5</title></rect>
-<rect class="d-column-hit" data-column="900 24 175 1285" x="900" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 6"><title>AD 6</title></rect>
-<rect class="d-column-hit" data-column="924 24 175 1285" x="924" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 7"><title>AD 7</title></rect>
-<rect class="d-column-hit" data-column="948 24 175 1285" x="948" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 8"><title>AD 8</title></rect>
-<rect class="d-column-hit" data-column="972 24 175 1285" x="972" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 9"><title>AD 9</title></rect>
-<rect class="d-column-hit" data-column="996 24 175 1285" x="996" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 10"><title>AD 10</title></rect>
-<rect class="d-column-hit" data-column="1020 24 175 1285" x="1020" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 11"><title>AD 11</title></rect>
-<rect class="d-column-hit" data-column="1044 24 175 1285" x="1044" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 12"><title>AD 12</title></rect>
-<rect class="d-column-hit" data-column="1068 24 175 1285" x="1068" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 13"><title>AD 13</title></rect>
-<rect class="d-column-hit" data-column="1092 24 175 1285" x="1092" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 14"><title>AD 14</title></rect>
-<rect class="d-column-hit" data-column="1116 24 175 1285" x="1116" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 15"><title>AD 15</title></rect>
-<rect class="d-column-hit" data-column="1140 24 175 1285" x="1140" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 16"><title>AD 16</title></rect>
-<rect class="d-column-hit" data-column="1164 24 175 1285" x="1164" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 17"><title>AD 17</title></rect>
-<rect class="d-column-hit" data-column="1188 24 175 1285" x="1188" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 18"><title>AD 18</title></rect>
-<rect class="d-column-hit" data-column="1212 24 175 1285" x="1212" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 19"><title>AD 19</title></rect>
-<rect class="d-column-hit" data-column="1236 24 175 1285" x="1236" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 20"><title>AD 20</title></rect>
-<rect class="d-column-hit" data-column="1260 24 175 1285" x="1260" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 21"><title>AD 21</title></rect>
-<rect class="d-column-hit" data-column="1284 24 175 1285" x="1284" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 22"><title>AD 22</title></rect>
-<rect class="d-column-hit" data-column="1308 24 175 1285" x="1308" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 23"><title>AD 23</title></rect>
-<rect class="d-column-hit" data-column="1332 24 175 1285" x="1332" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 24"><title>AD 24</title></rect>
-<rect class="d-column-hit" data-column="1356 24 175 1285" x="1356" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 25"><title>AD 25</title></rect>
-<rect class="d-column-hit" data-column="1380 24 175 1285" x="1380" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 26"><title>AD 26</title></rect>
-<rect class="d-column-hit" data-column="1404 24 175 1285" x="1404" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 27"><title>AD 27</title></rect>
-<rect class="d-column-hit" data-column="1428 24 175 1285" x="1428" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 28"><title>AD 28</title></rect>
-<rect class="d-column-hit" data-column="1452 24 175 1285" x="1452" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 29"><title>AD 29</title></rect>
-<rect class="d-column-hit" data-column="1476 24 175 1285" x="1476" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 30"><title>AD 30</title></rect>
-<rect class="d-column-hit" data-column="1500 24 175 1285" x="1500" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 31"><title>AD 31</title></rect>
-<rect class="d-column-hit" data-column="1524 24 175 1285" x="1524" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 32"><title>AD 32</title></rect>
-<rect class="d-column-hit" data-column="1548 24 175 1285" x="1548" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 33"><title>AD 33</title></rect>
-<rect class="d-column-hit" data-column="1572 24 175 1285" x="1572" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 34"><title>AD 34</title></rect>
-<rect class="d-column-hit" data-column="1596 24 175 1285" x="1596" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 35"><title>AD 35</title></rect>
-<rect class="d-column-hit" data-column="1620 24 175 1285" x="1620" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 36"><title>AD 36</title></rect>
-<rect class="d-column-hit" data-column="1644 24 175 1285" x="1644" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 37"><title>AD 37</title></rect>
-<rect class="d-column-hit" data-column="1668 24 175 1285" x="1668" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 38"><title>AD 38</title></rect>
-<rect class="d-column-hit" data-column="1692 24 175 1285" x="1692" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 39"><title>AD 39</title></rect>
-<rect class="d-column-hit" data-column="1716 24 175 1285" x="1716" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 40"><title>AD 40</title></rect>
-<rect class="d-column-hit" data-column="1740 24 175 1285" x="1740" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 41"><title>AD 41</title></rect>
-<rect class="d-column-hit" data-column="1764 24 175 1285" x="1764" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 42"><title>AD 42</title></rect>
-<rect class="d-column-hit" data-column="1788 24 175 1285" x="1788" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 43"><title>AD 43</title></rect>
-<rect class="d-column-hit" data-column="1812 24 175 1285" x="1812" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 44"><title>AD 44</title></rect>
-<rect class="d-column-hit" data-column="1836 24 175 1285" x="1836" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 45"><title>AD 45</title></rect>
-<rect class="d-column-hit" data-column="1860 24 175 1285" x="1860" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 46"><title>AD 46</title></rect>
-<rect class="d-column-hit" data-column="1884 24 175 1285" x="1884" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 47"><title>AD 47</title></rect>
-<rect class="d-column-hit" data-column="1908 24 175 1285" x="1908" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 48"><title>AD 48</title></rect>
-<rect class="d-column-hit" data-column="1932 24 175 1285" x="1932" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 49"><title>AD 49</title></rect>
-<rect class="d-column-hit" data-column="1956 24 175 1285" x="1956" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 50"><title>AD 50</title></rect>
-<rect class="d-column-hit" data-column="1980 24 175 1285" x="1980" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 51"><title>AD 51</title></rect>
-<rect class="d-column-hit" data-column="2004 24 175 1285" x="2004" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 52"><title>AD 52</title></rect>
-<rect class="d-column-hit" data-column="2028 24 175 1285" x="2028" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 53"><title>AD 53</title></rect>
-<rect class="d-column-hit" data-column="2052 24 175 1285" x="2052" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 54"><title>AD 54</title></rect>
-<rect class="d-column-hit" data-column="2076 24 175 1285" x="2076" y="150" width="24" height="25" rx="3" role="button" tabindex="0" aria-label="Light the column of AD 55"><title>AD 55</title></rect>
-<rect class="d-impact-hit" data-impact="588 684" data-impact-note="impact-augustus" x="300" y="228" width="806.4" height="26"/>
-<rect class="d-impact-hit" data-impact="1396.8 1444.8" data-impact-note="impact-tiberius" x="1106.4" y="228" width="542.4" height="26"/>
-<rect class="d-impact-hit" data-impact="564 660" data-impact-note="impact-saturninus" x="564.5" y="296" width="83.0" height="26"/>
-<rect class="d-impact-hit" data-impact="636 684" data-impact-note="impact-varus" x="648.5" y="296" width="41.0" height="26"/>
-<rect class="d-impact-hit" data-impact="900 924" data-impact-note="impact-quirinius" x="900.5" y="296" width="143.0" height="26"/>
-<rect class="d-impact-hit" data-impact="1380 1641.6" data-impact-note="impact-pilate" x="1380" y="368" width="261.6" height="26"/>
-<rect class="d-impact-hit" data-impact="588 684" data-impact-note="impact-herod" x="300" y="444" width="390" height="26"/>
-<rect class="d-impact-hit" data-impact="684 900" data-impact-note="impact-archelaus" x="690" y="488" width="222" height="26"/>
-<rect class="d-impact-hit" data-impact="684 1704.0" data-impact-note="impact-antipas" x="912" y="488" width="792.0" height="26"/>
-<rect class="d-impact-hit" data-impact="1188 1641.6" data-impact-note="impact-caiaphas" x="1188" y="576" width="453.6" height="26"/>
+<g class="d-key" data-key="r-archelaus" data-impact="719.0 995.0" data-impact-note="impact-archelaus" tabindex="0" role="button">
+<rect class="f-herod-soft" x="719.0" y="668" width="274.0" height="24" rx="12"/>
+<text class="f-ink" x="727.0" y="684" font-size="11" font-weight="600" text-anchor="start" data-text="reign-archelaus">Archelaus</text>
+</g>
+<g class="d-key" data-key="r-antipas" data-impact="719.0 1988.0" data-impact-note="impact-antipas" tabindex="0" role="button">
+<rect class="f-herod" x="719.0" y="698" width="1267.0" height="24" rx="12"/>
+<text class="f-ink" x="727.0" y="714" font-size="11" font-weight="600" text-anchor="start" data-text="reign-antipas">Herod Antipas</text>
+</g>
+<g class="d-key" data-key="r-philip" tabindex="0" role="button">
+<rect class="f-herod-soft" x="719.0" y="728" width="1105.0" height="24" rx="12"/>
+<text class="f-ink" x="727.0" y="744" font-size="11" font-weight="600" text-anchor="start" data-text="reign-philip">Herod Philip</text>
+</g>
+<g class="d-key" data-key="r-annas" tabindex="0" role="button">
+<rect class="f-priest" x="995.0" y="758" width="268.0" height="24" rx="12"/>
+<text class="f-paper" x="1003.0" y="774" font-size="11" font-weight="600" text-anchor="start" data-text="reign-annas">Annas</text>
+</g>
+<g class="d-key" data-key="r-caiaphas" data-impact="1340 1907.0" data-impact-note="impact-caiaphas" tabindex="0" role="button">
+<rect class="f-priest" x="1340" y="758" width="565.0" height="24" rx="12"/>
+<text class="f-paper" x="1348" y="774" font-size="11" font-weight="600" text-anchor="start" data-text="reign-caiaphas">Caiaphas</text>
+</g>
+<g data-born="-6" data-died="30">
+<rect class="f-accent-soft" x="665.0" y="1320" width="1043.1" height="30" rx="8"/>
+<rect class="f-accent" x="665.0" y="1320" width="30" height="30" rx="8"/>
+<rect class="f-accent" x="1637.0" y="1320" width="71.1" height="30" rx="8"/>
+<text class="f-ink" x="665.0" y="1370" font-size="13" font-weight="700" text-anchor="start" data-text="born-c-6-bc">Born c. 6 BC</text>
+<text class="f-ink" x="1637.0" y="1370" font-size="13" font-weight="700" text-anchor="end" data-text="ministry-from-ad-27">Ministry from AD 27</text>
+<text class="f-ink" x="1718.1" y="1340" font-size="13" font-weight="800" text-anchor="start" data-text="friday-7-april-ad-30">† Friday 7 April AD 30</text>
+</g>
 </g>
 <g data-layer="records">
-<g class="d-record" data-record="augustus"><rect class="d-record__area" x="300" y="228" width="807" height="26" rx="13"/></g>
-<g class="d-record" data-record="tiberius"><rect class="d-record__area" x="1107" y="228" width="542" height="26" rx="13"/></g>
-<g class="d-record" data-record="quirinius"><rect class="d-record__area" x="900" y="296" width="143" height="26" rx="13"/></g>
-<g class="d-record" data-record="pontius-pilate"><rect class="d-record__area" x="1380" y="368" width="262" height="26" rx="13"/></g>
-<g class="d-record" data-record="herod-the-great"><rect class="d-record__area" x="300" y="444" width="390" height="26" rx="13"/></g>
-<g class="d-record" data-record="archelaus"><rect class="d-record__area" x="690" y="488" width="222" height="26" rx="13"/></g>
-<g class="d-record" data-record="herod-antipas"><rect class="d-record__area" x="912" y="488" width="792" height="26" rx="13"/></g>
-<g class="d-record" data-record="annas"><rect class="d-record__area" x="1088" y="576" width="94" height="26" rx="13"/></g>
-<g class="d-record" data-record="caiaphas"><rect class="d-record__area" x="1188" y="576" width="454" height="26" rx="13"/></g>
-<g class="d-record" data-record="temple-46-years"><rect class="d-record__area" x="1150" y="778" width="206" height="34" rx="17"/></g>
-<g class="d-record" data-record="john-preaches"><rect class="d-record__area" x="1150" y="738" width="206" height="34" rx="17"/></g>
-<g class="d-record" data-record="birth"><rect class="d-record__area" x="636" y="1184" width="24" height="24" rx="12"/></g>
-<g class="d-record" data-record="baptism"><rect class="d-record__area" x="1423" y="1184" width="20" height="24" rx="12"/></g>
-<g class="d-record" data-record="crucifixion-30"><rect class="d-record__area" x="1650" y="1184" width="330" height="24" rx="12"/></g>
-<g class="d-record" data-record="crucifixion-33"><rect class="d-record__area" x="1546.0" y="700" width="20" height="20" rx="10"/></g>
+<g class="d-record" data-record="census-journey"><rect class="d-record__area" x="390.8" y="178" width="266.2" height="17" rx="6"/></g>
+<g class="d-record" data-record="magi"><rect class="d-record__area" x="545.0" y="230" width="142.0" height="17" rx="6"/></g>
+<g class="d-record" data-record="boys"><rect class="d-record__area" x="498.8" y="282" width="197.2" height="17" rx="6"/></g>
+<g class="d-record" data-record="presentation"><rect class="d-record__area" x="485.6" y="334" width="183.4" height="17" rx="6"/></g>
+<g class="d-record" data-record="death-of-herod"><rect class="d-record__area" x="729.0" y="178" width="100.6" height="17" rx="6"/></g>
+<g class="d-record" data-record="return-home"><rect class="d-record__area" x="744.0" y="230" width="252.4" height="17" rx="6"/></g>
+<g class="d-record" data-record="boy-in-temple"><rect class="d-record__area" x="1035.0" y="334" width="183.4" height="17" rx="6"/></g>
+<g class="d-record" data-record="john-preaches"><rect class="d-record__area" x="1477.1" y="282" width="148.9" height="17" rx="6"/></g>
+<g class="d-record" data-record="temple-46-years"><rect class="d-record__area" x="1483.7" y="386" width="155.8" height="17" rx="6"/></g>
+<g class="d-record" data-record="first-passover"><rect class="d-record__area" x="1543.4" y="438" width="100.6" height="17" rx="6"/></g>
+<g class="d-record" data-record="second-passover"><rect class="d-record__area" x="1563.5" y="490" width="107.5" height="17" rx="6"/></g>
+<g class="d-record" data-record="crucifixion-30"><rect class="d-record__area" x="1718.1" y="386" width="211.0" height="17" rx="6"/></g>
+<g class="d-record" data-record="earthquake"><rect class="d-record__area" x="1723.5" y="438" width="73.0" height="17" rx="6"/></g>
+<g class="d-record" data-record="augustus"><rect class="d-record__area" x="230" y="548" width="1003.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="tiberius"><rect class="d-record__area" x="1235.0" y="548" width="688.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="quirinius"><rect class="d-record__area" x="980" y="578" width="193.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="pontius-pilate"><rect class="d-record__area" x="1580" y="608" width="325.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="herod-the-great"><rect class="d-record__area" x="230" y="638" width="487.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="archelaus"><rect class="d-record__area" x="719.0" y="668" width="274.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="herod-antipas"><rect class="d-record__area" x="719.0" y="698" width="1267.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="annas"><rect class="d-record__area" x="995.0" y="758" width="268.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="caiaphas"><rect class="d-record__area" x="1340" y="758" width="565.0" height="24" rx="6"/></g>
+<g class="d-record" data-record="birth"><rect class="d-record__area" x="665.0" y="1320" width="30" height="30" rx="6"/></g>
+<g class="d-record" data-record="baptism"><rect class="d-record__area" x="1637.0" y="1320" width="71.1" height="30" rx="6"/></g>
+<g class="d-record" data-record="star"><rect class="d-record__area" x="707.0" y="901" width="128" height="17" rx="6"/></g>
+</g>
+<g data-layer="explain">
+<g class="d-key" data-key="step-1" data-step="1" data-lights="x-resgestae b-census" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-1-drawn">1. Augustus’ census of 8 BC: the birth is no earlier.</text>
+</g>
+<g class="d-key" data-key="step-2" data-step="2" data-lights="b-herod x-eclipse x-nasa" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-2-drawn">2. Herod dies after an eclipse and before Passover, spring 4 BC.</text>
+</g>
+<g class="d-key" data-key="step-3" data-step="3" data-lights="x-coin b-herod" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-3-drawn">3. Antipas’ year 43 coin counts his reign back to 4 BC.</text>
+</g>
+<g class="d-key" data-key="step-4" data-step="4" data-lights="x-hanshu b-magi" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-4-drawn">4. A broom star in 5 BC, and the Magi after the birth.</text>
+</g>
+<g class="d-key" data-key="step-5" data-step="5" data-lights="b-census x-tertullian r-quirinius" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-5-drawn">5. The pivot, Quirinius: an earlier command, or “before Quirinius governed”.</text>
+</g>
+<g class="d-key" data-key="step-6" data-step="6" data-lights="b-presentation r-herod" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-6-drawn">6. Born c. 6 BC, and presented in the temple 40 days later.</text>
+</g>
+<g class="d-key" data-key="step-7" data-step="7" data-lights="b-thirty" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-7-drawn">7. About thirty years old at the start.</text>
+</g>
+<g class="d-key" data-key="step-8" data-step="8" data-lights="b-fifteenth x-tiberius r-tiberius" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-8-drawn">8. The 15th year of Tiberius: AD 27–28.</text>
+</g>
+<g class="d-key" data-key="step-9" data-step="9" data-lights="b-fortysix x-temple" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-9-drawn">9. 46 years of building: Passover AD 28.</text>
+</g>
+<g class="d-key" data-key="step-10" data-step="10" data-lights="b-pass1 b-pass2 b-friday" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-10-drawn">10. Three Passovers: AD 28, 29 and 30.</text>
+</g>
+<g class="d-key" data-key="step-11" data-step="11" data-lights="b-friday x-tacitus r-pilate r-caiaphas" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-11-drawn">11. Friday 7 April AD 30, under Pilate and Caiaphas.</text>
+</g>
+<g class="d-key" data-key="step-12" data-step="12" data-lights="b-quake x-sediment" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-12-drawn">12. The earthquake report and the Dead Sea sediment.</text>
+</g>
+<g class="d-key" data-key="step-13" data-step="13" data-lights="b-paul x-gallio b-gallio" display="none">
+<text class="f-accent" x="230" y="1460" font-size="16" font-weight="700" text-anchor="start" data-text="step-13-drawn">13. A check: Paul and Gallio leave room for AD 30.</text>
+</g>
+</g>
+<g data-step-rest="">
+<circle class="f-ink s-ink" cx="230" cy="1455" r="6" stroke-width="2.5"/>
+<text class="f-ink" x="248" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-filled">Biblical marker with outside support</text>
+<circle class="f-paper s-ink" cx="530" cy="1455" r="6" stroke-width="2.5"/>
+<text class="f-ink" x="548" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-hollow">Biblical text alone</text>
+<rect class="f-paper s-ink" x="723" y="1446" width="14" height="18" stroke-width="1.5"/><path class="f-paper s-ink" d="M720 1446h20M720 1464h20" stroke-width="3"/><path class="f-paper s-ink" d="M727 1451h6M727 1455h6M727 1459h6" stroke-width="1"/>
+<text class="f-ink" x="748" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-scroll">Manuscript</text>
+<path class="f-paper s-ink" d="M882 1465V1451a8 8 0 0 1 16 0V1465Z" stroke-width="2"/><path class="f-paper s-ink" d="M886 1454h8M886 1459h8" stroke-width="1"/>
+<text class="f-ink" x="908" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-tablet">Inscription</text>
+<circle class="f-paper s-ink" cx="1050" cy="1455" r="10" stroke-width="2"/><circle class="f-paper s-ink" cx="1050" cy="1455" r="5" stroke-width="1"/>
+<text class="f-ink" x="1068" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-coin">Coin</text>
+<rect class="f-paper s-ink" x="1175" y="1444" width="10" height="22" rx="5" stroke-width="2"/><path class="f-paper s-ink" d="M1175 1451h10M1175 1458l10 2" stroke-width="1"/>
+<text class="f-ink" x="1198" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-core">Sediment core</text>
+<circle class="f-paper s-ink" cx="1380" cy="1455" r="10" stroke-width="2"/><path class="f-ink" d="M1380 1445a10 10 0 0 1 0 20a16 16 0 0 0 0-20Z"/>
+<text class="f-ink" x="1398" y="1460" font-size="13" font-weight="400" text-anchor="start" data-text="legend-eclipse">Eclipse, as calculated</text>
 </g>
 </svg>
                 </div>
             </div>
 
                 <section class="diagram-picture-key" aria-labelledby="dating-key-heading">
-                    <h3 id="dating-key-heading" data-text="key-steps-of-my-explanation">Steps of my explanation</h3>
+                    <h3 id="dating-key-heading" data-text="key-steps-of-my-explanation">Steps of the dating</h3>
                     <ul>
-                        <li data-key="step-1"><strong data-text="key-step-1-title">1. Augustus' second census.</strong> <span data-text="key-step-1-text">8 BC (Res Gestae 8). Luke 2:1 has a decree from Augustus, so the birth is no earlier than this.</span></li>
-                        <li data-key="step-2"><strong data-text="key-step-2-title">2. Death of Herod.</strong> <span data-text="key-step-2-text">An eclipse on 13 March 4 BC, then Herod dies before Passover. Matthew 2 puts the birth before this.</span></li>
-                        <li data-key="step-3"><strong data-text="key-step-3-title">3. A local census.</strong> <span data-text="key-step-3-text">Tertullian reports a census in Judaea¹ under Sentius Saturninus (Against Marcion 4.19). This explanation dates it to 6 BC.</span></li>
-                        <li data-key="step-4"><strong data-text="key-step-4-title">4. Quirinius' first rule.</strong> <span data-text="key-step-4-text">A: Quirinius governed twice, and the first term covers the census. B: Luke 2:2 reads “before Quirinius governed”. The birth date is the same. The Birth of Jesus diagram sets out the inscriptions.</span></li>
-                        <li data-key="step-5"><strong data-text="key-step-5-title">5. Presentation at the temple.</strong> <span data-text="key-step-5-text">About 40 days after the birth (Luke 2:22), before the flight from Herod.</span></li>
-                        <li data-key="step-6"><strong data-text="key-step-6-title">6. About 30 years old.</strong> <span data-text="key-step-6-text">Luke 3:23. Counting on from 6 BC gives c. AD 23–28.</span></li>
-                        <li data-key="step-7"><strong data-text="key-step-7-title">7. First option: co-rule.</strong> <span data-text="key-step-7-text">Counted from AD 12, Tiberius' 15th year is AD 26/27.</span></li>
-                        <li data-key="step-8"><strong data-text="key-step-8-title">8. Chosen: sole rule.</strong> <span data-text="key-step-8-text">14 years on from AD 14 is the 15th year, AD 27/28 by the Syrian count of regnal years. The 46 years of John 2:20 agree.</span></li>
-                        <li data-key="step-9"><strong data-text="key-step-9-title">9. Passovers.</strong> <span data-text="key-step-9-text">John names three: AD 28, 29 and 30. Pilate leaves in AD 36.</span></li>
-                        <li data-key="step-10"><strong data-text="key-step-10-title">10. The Friday Passover.</strong> <span data-text="key-step-10-text">7 April AD 30 or 3 April AD 33. AD 30 is chosen. Jesus is about 34.</span></li>
-                        <li data-key="step-11"><strong data-text="key-step-11-title">11. Paul's conversion.</strong> <span data-text="key-step-11-text">Gallio puts Paul in Corinth in AD 51/52. Counting back through Galatians 1–2 puts his conversion c. AD 33–36, and the death comes before it. This supports AD 30 and leaves little or no room for AD 33. It favours none of the four options, as all end in AD 30.</span></li>
+                        <li data-key="step-1"><strong data-text="key-step-1-title">Step 1.</strong> <span data-text="key-step-1-text">Augustus’ census of 8 BC: the birth is no earlier.</span></li>
+                        <li data-key="step-2"><strong data-text="key-step-2-title">Step 2.</strong> <span data-text="key-step-2-text">Herod dies after an eclipse and before Passover, spring 4 BC.</span></li>
+                        <li data-key="step-3"><strong data-text="key-step-3-title">Step 3.</strong> <span data-text="key-step-3-text">Antipas’ year 43 coin counts his reign back to 4 BC.</span></li>
+                        <li data-key="step-4"><strong data-text="key-step-4-title">Step 4.</strong> <span data-text="key-step-4-text">A broom star in 5 BC, and the Magi after the birth.</span></li>
+                        <li data-key="step-5"><strong data-text="key-step-5-title">Step 5.</strong> <span data-text="key-step-5-text">The pivot, Quirinius: an earlier command, or “before Quirinius governed”.</span></li>
+                        <li data-key="step-6"><strong data-text="key-step-6-title">Step 6.</strong> <span data-text="key-step-6-text">Born c. 6 BC, and presented in the temple 40 days later.</span></li>
+                        <li data-key="step-7"><strong data-text="key-step-7-title">Step 7.</strong> <span data-text="key-step-7-text">About thirty years old at the start.</span></li>
+                        <li data-key="step-8"><strong data-text="key-step-8-title">Step 8.</strong> <span data-text="key-step-8-text">The 15th year of Tiberius: AD 27–28.</span></li>
+                        <li data-key="step-9"><strong data-text="key-step-9-title">Step 9.</strong> <span data-text="key-step-9-text">46 years of building: Passover AD 28.</span></li>
+                        <li data-key="step-10"><strong data-text="key-step-10-title">Step 10.</strong> <span data-text="key-step-10-text">Three Passovers: AD 28, 29 and 30.</span></li>
+                        <li data-key="step-11"><strong data-text="key-step-11-title">Step 11.</strong> <span data-text="key-step-11-text">Friday 7 April AD 30, under Pilate and Caiaphas.</span></li>
+                        <li data-key="step-12"><strong data-text="key-step-12-title">Step 12.</strong> <span data-text="key-step-12-text">The earthquake report and the Dead Sea sediment.</span></li>
+                        <li data-key="step-13"><strong data-text="key-step-13-title">Step 13.</strong> <span data-text="key-step-13-text">A check: Paul and Gallio leave room for AD 30.</span></li>
                     </ul>
                     <h3 data-text="key-biblical-markers">Biblical markers</h3>
                     <ul>
-                        <li data-key="b-herod"><strong data-text="key-b-herod-title">Death of Herod.</strong> <span data-text="key-b-herod-text">Spring 4 BC. Jesus is born before it (Matthew 2).</span></li>
-                        <li data-key="b-presentation"><strong data-text="key-b-presentation-title">Presented at the temple.</strong> <span data-text="key-b-presentation-text">About 40 days after the birth (Luke 2:22).</span></li>
-                        <li data-key="b-thirty"><strong data-text="key-b-thirty-title">About 30 years old.</strong> <span data-text="key-b-thirty-text">Luke 3:23, at the baptism.</span></li>
-                        <li data-key="b-tiberius"><strong data-text="key-b-tiberius-title">15th year of Tiberius.</strong> <span data-text="key-b-tiberius-text">John the Baptist begins to preach (Luke 3:1).</span></li>
-                        <li data-key="b-temple"><strong data-text="key-b-temple-title">“46 years” of building.</strong> <span data-text="key-b-temple-text">John 2:20: 20/19 BC + 46 = AD 27/28.</span></li>
-                        <li data-key="b-passovers"><strong data-text="key-b-passovers-title">Passovers of the ministry.</strong> <span data-text="key-b-passovers-text">John 2:13, 6:4 and 11:55.</span></li>
-                        <li data-key="b-friday"><strong data-text="key-b-friday-title">Passover on a Friday.</strong> <span data-text="key-b-friday-text">7 April AD 30 or 3 April AD 33 (Humphreys and Waddington).</span></li>
-                        <li data-key="b-paul"><strong data-text="key-b-paul-title">Paul's conversion.</strong> <span data-text="key-b-paul-text">c. AD 33–36 (Galatians 1–2).</span></li>
-                        <li data-key="b-gallio"><strong data-text="key-b-gallio-title">Gallio inscription.</strong> <span data-text="key-b-gallio-text">Dates Paul's stay in Corinth to AD 51/52 (Acts 18:12).</span></li>
-                        <li data-key="b-caiaphas"><strong data-text="key-b-caiaphas-title">Reign of Caiaphas.</strong> <span data-text="key-b-caiaphas-text">High priest AD 18–36.</span></li>
-                        <li data-key="b-pilate"><strong data-text="key-b-pilate-title">Reign of Pilate.</strong> <span data-text="key-b-pilate-text">Prefect of Judaea¹ AD 26–36.</span></li>
-                        <li data-key="b-agrippa"><strong data-text="key-b-agrippa-title">Reign of Herod Agrippa.</strong> <span data-text="key-b-agrippa-text">King of Judaea¹ AD 41–44 (Acts 12).</span></li>
+                        <li data-key="b-census"><strong data-text="key-b-census-title">Travel to Bethlehem (Quirinius census).</strong> <span data-text="key-b-census-text">Luke 2:1–7. The pivot. Either Quirinius held an earlier command, or the Greek reads “before Quirinius governed”. The birth date is the same.</span></li>
+                        <li data-key="b-magi"><strong data-text="key-b-magi-title">Magi visit Bethlehem.</strong> <span data-text="key-b-magi-text">Matthew 2:1–12. A broom star is recorded in 5 BC, after the birth.</span></li>
+                        <li data-key="b-boys"><strong data-text="key-b-boys-title">Boys of two and under killed.</strong> <span data-text="key-b-boys-text">Matthew 2:16. No external record of the killing is drawn here.</span></li>
+                        <li data-key="b-presentation"><strong data-text="key-b-presentation-title">Presentation in the temple.</strong> <span data-text="key-b-presentation-text">Luke 2:22. About 40 days after the birth.</span></li>
+                        <li data-key="b-herod"><strong data-text="key-b-herod-title">Death of Herod.</strong> <span data-text="key-b-herod-text">Matthew 2:19. Josephus puts an eclipse and then a Passover at his death. Antipas’ year 43 coin counts back to 4 BC.</span></li>
+                        <li data-key="b-home"><strong data-text="key-b-home-title">Return to Nazareth (Archelaus rules).</strong> <span data-text="key-b-home-text">Matthew 2:22. Josephus records that Archelaus succeeded Herod.</span></li>
+                        <li data-key="b-judas"><strong data-text="key-b-judas-title">Revolt of Judas the Galilean.</strong> <span data-text="key-b-judas-text">Acts 5:37. Josephus dates it to the census of AD 6.</span></li>
+                        <li data-key="b-boy"><strong data-text="key-b-boy-title">In the temple, aged twelve.</strong> <span data-text="key-b-boy-text">Luke 2:41–52. Counted from a birth c. 6 BC.</span></li>
+                        <li data-key="b-caiaphas"><strong data-text="key-b-caiaphas-title">Caiaphas high priest.</strong> <span data-text="key-b-caiaphas-text">John 18:13. Josephus names Caiaphas, AD 18–36.</span></li>
+                        <li data-key="b-pilate"><strong data-text="key-b-pilate-title">Pilate governs.</strong> <span data-text="key-b-pilate-text">Luke 3:1. Tacitus names Pilate.</span></li>
+                        <li data-key="b-fifteenth"><strong data-text="key-b-fifteenth-title">15th year of Tiberius.</strong> <span data-text="key-b-fifteenth-text">Luke 3:1. Counted from August AD 14 the Syrian way: autumn AD 27 to autumn AD 28.</span></li>
+                        <li data-key="b-thirty"><strong data-text="key-b-thirty-title">About thirty years old.</strong> <span data-text="key-b-thirty-text">Luke 3:23. About 32, counted from a birth c. 6 BC.</span></li>
+                        <li data-key="b-fortysix"><strong data-text="key-b-fortysix-title">“46 years” of building.</strong> <span data-text="key-b-fortysix-text">John 2:20. 46 years from Herod’s start in 20/19 BC gives Passover AD 28.</span></li>
+                        <li data-key="b-pass1"><strong data-text="key-b-pass1-title">First Passover.</strong> <span data-text="key-b-pass1-text">John 2:13. Passover AD 28.</span></li>
+                        <li data-key="b-pass2"><strong data-text="key-b-pass2-title">Second Passover.</strong> <span data-text="key-b-pass2-text">John 6:4. Passover AD 29.</span></li>
+                        <li data-key="b-friday"><strong data-text="key-b-friday-title">Third Passover: Friday 7 April.</strong> <span data-text="key-b-friday-text">John 19:14. Tacitus records an execution under Pilate, in Tiberius’ reign.</span></li>
+                        <li data-key="b-quake"><strong data-text="key-b-quake-title">Earthquake.</strong> <span data-text="key-b-quake-text">Matthew 27:51. Sediment shows a quake in AD 26–36. It does not choose the year.</span></li>
+                        <li data-key="b-paul"><strong data-text="key-b-paul-title">Conversion of Paul.</strong> <span data-text="key-b-paul-text">Galatians 1–2. Counted back from Corinth through Galatians 1–2.</span></li>
+                        <li data-key="b-agrippa"><strong data-text="key-b-agrippa-title">Death of Herod Agrippa.</strong> <span data-text="key-b-agrippa-text">Acts 12:23. A three-year reign from AD 41, so James’ death and Peter’s arrest are by AD 44.</span></li>
+                        <li data-key="b-claudius"><strong data-text="key-b-claudius-title">Claudius expels the Jews.</strong> <span data-text="key-b-claudius-text">Acts 18:2. Aquila has just arrived (AD 49), so Paul reaches Corinth c. AD 50. The year is debated.</span></li>
+                        <li data-key="b-gallio"><strong data-text="key-b-gallio-title">Paul before Gallio.</strong> <span data-text="key-b-gallio-text">Acts 18:12. The Gallio inscription dates the governor.</span></li>
                     </ul>
-                    <h3 data-text="key-external-markers">External markers</h3>
+                    <h3 data-text="key-external-markers">External evidence</h3>
                     <ul>
-                        <li data-key="x-josephus"><strong data-text="key-x-josephus-title">Josephus: temple begun.</strong> <span data-text="key-x-josephus-text">Herod's 18th year, 20/19 BC (Antiquities 15.380).</span></li>
-                        <li data-key="x-census-8"><strong data-text="key-x-census-8-title">Augustus' second census.</strong> <span data-text="key-x-census-8-text">8 BC (Res Gestae 8).</span></li>
-                        <li data-key="x-tertullian"><strong data-text="key-x-tertullian-title">Tertullian’s census.</strong> <span data-text="key-x-tertullian-text">Tertullian, c. AD 207, reports a census in Judaea¹ under Sentius Saturninus (Against Marcion 4.19).</span></li>
-                        <li data-key="x-eclipse"><strong data-text="key-x-eclipse-title">Josephus: eclipse.</strong> <span data-text="key-x-eclipse-text">13 March 4 BC, shortly before Herod died (Antiquities 17.167).</span></li>
-                        <li data-key="x-census-6"><strong data-text="key-x-census-6-title">Census under Quirinius.</strong> <span data-text="key-x-census-6-text">AD 6 (Antiquities 18.1–2; Acts 5:37).</span></li>
-                        <li data-key="x-overlap"><strong data-text="key-x-overlap-title">Augustus and Tiberius overlap.</strong> <span data-text="key-x-overlap-text">Shared rule from AD 12 (Velleius Paterculus 2.121).</span></li>
+                        <li data-key="x-eclipse"><strong data-text="key-x-eclipse-title">Josephus: eclipse, Herod dies.</strong> <span data-text="key-x-eclipse-text">Antiquities 17.167: a lunar eclipse, then Passover.</span></li>
+                        <li data-key="x-tertullian"><strong data-text="key-x-tertullian-title">Tertullian: census under Saturninus.</strong> <span data-text="key-x-tertullian-text">Against Marcion 4.19 reports a census in Judaea¹ under Sentius Saturninus.</span></li>
+                        <li data-key="x-hanshu"><strong data-text="key-x-hanshu-title">Han shu: broom star.</strong> <span data-text="key-x-hanshu-text">A Chinese record of a new star in 5 BC.</span></li>
+                        <li data-key="x-archelaus"><strong data-text="key-x-archelaus-title">Josephus: Archelaus.</strong> <span data-text="key-x-archelaus-text">Josephus records the succession of Archelaus.</span></li>
+                        <li data-key="x-temple"><strong data-text="key-x-temple-title">Josephus: temple begun.</strong> <span data-text="key-x-temple-text">Antiquities 15.380: Herod’s 18th year, 20/19 BC.</span></li>
+                        <li data-key="x-judas"><strong data-text="key-x-judas-title">Josephus: census and Judas.</strong> <span data-text="key-x-judas-text">Antiquities 18.1–10: the census of AD 6 and Judas.</span></li>
+                        <li data-key="x-tiberius"><strong data-text="key-x-tiberius-title">Velleius, Tacitus: Tiberius rules.</strong> <span data-text="key-x-tiberius-text">Tiberius rules alone from August AD 14.</span></li>
+                        <li data-key="x-caiaphas"><strong data-text="key-x-caiaphas-title">Josephus: Caiaphas.</strong> <span data-text="key-x-caiaphas-text">Antiquities 18.35 and 18.95.</span></li>
+                        <li data-key="x-tacitus"><strong data-text="key-x-tacitus-title">Tacitus, Annals 15.44.</strong> <span data-text="key-x-tacitus-text">Christ was executed under Pilate.</span></li>
+                        <li data-key="x-agrippa"><strong data-text="key-x-agrippa-title">Josephus: Agrippa reigns from AD 41.</strong> <span data-text="key-x-agrippa-text">Antiquities 19.343–352: his reign and death.</span></li>
+                        <li data-key="x-suetonius"><strong data-text="key-x-suetonius-title">Suetonius, Claudius 25.</strong> <span data-text="key-x-suetonius-text">Claudius expelled the Jews from Rome.</span></li>
+                        <li data-key="x-resgestae"><strong data-text="key-x-resgestae-title">Res Gestae: census of 8 BC.</strong> <span data-text="key-x-resgestae-text">Augustus records his second census.</span></li>
+                        <li data-key="x-coin"><strong data-text="key-x-coin-title">Antipas coin, year 43.</strong> <span data-text="key-x-coin-text">Year 43 is AD 39/40, so the reign counts from 4 BC.</span></li>
+                        <li data-key="x-sediment"><strong data-text="key-x-sediment-title">Dead Sea sediment, AD 26–36.</strong> <span data-text="key-x-sediment-text">A disturbed layer shows an earthquake.</span></li>
+                        <li data-key="x-gallio"><strong data-text="key-x-gallio-title">Gallio inscription.</strong> <span data-text="key-x-gallio-text">It dates Gallio to AD 51/52.</span></li>
+                        <li data-key="x-nasa"><strong data-text="key-x-nasa-title">NASA: lunar eclipse, 13 March 4 BC.</strong> <span data-text="key-x-nasa-text">NASA’s Five Millennium Catalog of Lunar Eclipses: a partial eclipse, 13 March 4 BC (Julian calendar), 36% of the Moon’s width in the Earth’s full shadow, in the night sky over Judaea.</span></li>
                     </ul>
-                    <h3 data-text="key-the-four-options">The four options</h3>
+                    <h3 data-text="key-rulers">Rulers</h3>
                     <ul>
-                        <li data-key="opt-a"><strong data-text="key-opt-a-title">1. Born 6 BC, from the end of co-reign.</strong> <span data-text="key-opt-a-text">15th year of Tiberius counted from AD 14 by the Syrian count: AD 27/28. About 32 at baptism. Died Friday 7 April AD 30, aged about 34.</span></li>
-                        <li data-key="opt-b"><strong data-text="key-opt-b-title">2. Born 6 BC, from the start of co-reign.</strong> <span data-text="key-opt-b-text">Counted from AD 12: AD 26/27. About 31 at baptism. Died Friday 7 April AD 30, aged about 34.</span></li>
-                        <li data-key="opt-c"><strong data-text="key-opt-c-title">3. Born 4 BC, from the end of co-reign.</strong> <span data-text="key-opt-c-text">AD 27/28. About 30 at baptism. Died Friday 7 April AD 30, aged about 33. The birth must fall in the first weeks of 4 BC, before Herod dies.</span></li>
-                        <li data-key="opt-d"><strong data-text="key-opt-d-title">4. Born 4 BC, from the start of co-reign.</strong> <span data-text="key-opt-d-text">AD 26/27. About 29 at baptism. Died Friday 7 April AD 30, aged about 33. The same tight birth date as option 3.</span></li>
+                        <li data-key="r-augustus"><strong data-text="key-r-augustus-title">Augustus.</strong> <span data-text="key-r-augustus-text">Emperor to AD 14.</span></li>
+                        <li data-key="r-tiberius"><strong data-text="key-r-tiberius-title">Tiberius.</strong> <span data-text="key-r-tiberius-text">Emperor AD 14–37.</span></li>
+                        <li data-key="r-gaius"><strong data-text="key-r-gaius-title">Gaius.</strong> <span data-text="key-r-gaius-text">Emperor AD 37–41.</span></li>
+                        <li data-key="r-claudius"><strong data-text="key-r-claudius-title">Claudius.</strong> <span data-text="key-r-claudius-text">Emperor AD 41–54.</span></li>
+                        <li data-key="r-saturninus"><strong data-text="key-r-saturninus-title">Saturninus.</strong> <span data-text="key-r-saturninus-text">Legate of Syria c. 9–6 BC.</span></li>
+                        <li data-key="r-varus"><strong data-text="key-r-varus-title">Varus.</strong> <span data-text="key-r-varus-text">Legate of Syria c. 6–4 BC.</span></li>
+                        <li data-key="r-quirinius"><strong data-text="key-r-quirinius-title">Quirinius.</strong> <span data-text="key-r-quirinius-text">Legate of Syria from AD 6.</span></li>
+                        <li data-key="r-pilate"><strong data-text="key-r-pilate-title">Pontius Pilate.</strong> <span data-text="key-r-pilate-text">Prefect of Judaea AD 26–36.</span></li>
+                        <li data-key="r-herod"><strong data-text="key-r-herod-title">Herod the Great.</strong> <span data-text="key-r-herod-text">King 37–4 BC.</span></li>
+                        <li data-key="r-agrippa"><strong data-text="key-r-agrippa-title">Agrippa.</strong> <span data-text="key-r-agrippa-text">King of Judaea AD 41–44.</span></li>
+                        <li data-key="r-archelaus"><strong data-text="key-r-archelaus-title">Archelaus.</strong> <span data-text="key-r-archelaus-text">Ruler of Judaea 4 BC–AD 6.</span></li>
+                        <li data-key="r-antipas"><strong data-text="key-r-antipas-title">Herod Antipas.</strong> <span data-text="key-r-antipas-text">Ruler of Galilee 4 BC–AD 39.</span></li>
+                        <li data-key="r-philip"><strong data-text="key-r-philip-title">Herod Philip.</strong> <span data-text="key-r-philip-text">Ruler of Iturea and Trachonitis 4 BC–AD 34.</span></li>
+                        <li data-key="r-annas"><strong data-text="key-r-annas-title">Annas.</strong> <span data-text="key-r-annas-text">High priest AD 6–15.</span></li>
+                        <li data-key="r-caiaphas"><strong data-text="key-r-caiaphas-title">Caiaphas.</strong> <span data-text="key-r-caiaphas-text">High priest AD 18–36.</span></li>
                     </ul>
                     <h3 data-text="key-what-each-element-affects">What each element affects</h3>
                     <ul>
-                        <li><span data-text="impact-augustus">Augustus: his census of 8 BC and Herod's death in 4 BC bound the birth (Luke 2:1).</span></li>
-                        <li><span data-text="impact-tiberius">Tiberius: his 15th year starts the ministry, AD 26/27 counted from AD 12 or AD 27/28 counted from AD 14.</span></li>
-                        <li><span data-text="impact-saturninus">Saturninus: Tertullian puts a census in Judaea¹ under him, so a birth in these years.</span></li>
-                        <li><span data-text="impact-varus">Varus: legate of Syria when Herod died, in the last years for the birth.</span></li>
-                        <li><span data-text="impact-quirinius">Quirinius: his census of AD 6. If Luke 2:2 means this one, the birth is here.</span></li>
-                        <li><span data-text="impact-herod">Herod the Great: Jesus was born before Herod died in spring 4 BC (Matthew 2).</span></li>
+                        <li><span data-text="impact-augustus">Augustus: his census of 8 BC bounds the birth (Luke 2:1).</span></li>
+                        <li><span data-text="impact-tiberius">Tiberius: his 15th year starts the ministry, AD 27–28.</span></li>
+                        <li><span data-text="impact-saturninus">Saturninus: Tertullian puts a census in Judaea under him.</span></li>
+                        <li><span data-text="impact-varus">Varus: legate of Syria when Herod died.</span></li>
+                        <li><span data-text="impact-quirinius">Quirinius: his census of AD 6, the pivot for Luke 2:2.</span></li>
+                        <li><span data-text="impact-herod">Herod the Great: Jesus was born before he died in spring 4 BC.</span></li>
                         <li><span data-text="impact-archelaus">Archelaus: the family returns from Egypt while he rules (Matthew 2:22).</span></li>
-                        <li><span data-text="impact-antipas">Herod Antipas: ruler of Galilee through the whole life, and at the trial (Luke 23:7).</span></li>
-                        <li><span data-text="impact-caiaphas">Caiaphas: high priest at the trial, so the death falls in these years.</span></li>
+                        <li><span data-text="impact-antipas">Herod Antipas: ruler of Galilee through the life, and at the trial (Luke 23:7).</span></li>
                         <li><span data-text="impact-pilate">Pilate: prefect at the trial, so the death falls in these years.</span></li>
-                        <li><span data-text="impact-birth-6">Presentation and census: a birth c. 6 BC, with the temple visit 40 days later.</span></li>
-                        <li><span data-text="impact-herod-death">Herod dies in spring 4 BC, after an eclipse: the birth is before this.</span></li>
-                        <li><span data-text="impact-thirty">About 30 years old: counted from a birth c. 6 BC, the ministry starts c. AD 23–28.</span></li>
-                        <li><span data-text="impact-fifteenth">15th year of Tiberius: the ministry starts AD 26/27 or AD 27/28.</span></li>
-                        <li><span data-text="impact-temple">46 years after 20/19 BC: the first Passover of the ministry, AD 27/28.</span></li>
-                        <li><span data-text="impact-passovers">Three Passovers in John: AD 28, 29 and 30.</span></li>
-                        <li><span data-text="impact-friday">A Friday Passover in Pilate's term: April AD 30 or April AD 33.</span></li>
-                        <li><span data-text="impact-paul">Paul: Gallio (AD 51/52) and Galatians 1–2 put his conversion c. AD 33–36, and the death comes before it. This supports AD 30 over AD 33, but none of the four options over another.</span></li>
-                        <li><span data-text="impact-census-8">Augustus' census of 8 BC: the birth is no earlier than this.</span></li>
+                        <li><span data-text="impact-caiaphas">Caiaphas: high priest at the trial, so the death falls in these years.</span></li>
                     </ul>
 
                     <p class="diagram-picture-footnote" data-text="footnote">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</p>

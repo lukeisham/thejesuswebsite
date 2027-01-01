@@ -327,3 +327,76 @@ describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the rou
     }
   });
 });
+
+// ── Row 21: the drawn life span is the one that the Biblical data allows ─────
+
+// A span is a birth year (a BC year is negative), and the years of the first
+// and last Passovers of the ministry. Each range in the rules is a choice: it
+// decides which span wins, so it changes only when the dating does.
+const SPANS = [
+  { born: -7, first: 28, died: 30 },
+  { born: -6, first: 28, died: 30 },
+  { born: -5, first: 28, died: 30 },
+  { born: -4, first: 28, died: 30 },
+  { born: -2, first: 28, died: 30 },
+  { born: -6, first: 30, died: 33 },
+];
+const ageAtStart = (span) => span.first - span.born - 2;
+const BIBLICAL = [
+  ["born before Herod died (Matthew 2:19)", (s) => s.born <= -4],
+  ["two or under while Herod lived (Matthew 2:16)", (s) => s.born >= -6],
+  ["about thirty at the start, read as 27 to 33 (Luke 3:23)", (s) => ageAtStart(s) >= 27 && ageAtStart(s) <= 33],
+  ["the ministry begins in the 15th year, AD 27/28 (Luke 3:1)", (s) => s.first === 28],
+  ["the first Passover is 46 years into the building (John 2:20)", (s) => s.first === 28],
+  ["the third Passover is the last (John 2, 6, 11)", (s) => s.died - s.first === 2],
+  ["Passover falls on a Friday (John 19:14)", (s) => s.died === 30 || s.died === 33],
+  ["the death is under Pilate and Caiaphas", (s) => s.died >= 26 && s.died <= 36],
+  ["the death comes before Paul's conversion (Galatians 1 and 2)", (s) => s.died <= 34],
+];
+const EXTERNAL = [
+  ["Josephus: eclipse before Herod died", (s) => s.born <= -4],
+  ["Antipas coin: reign from 4 BC", (s) => s.born <= -4],
+  ["Res Gestae: born after the census of 8 BC", (s) => s.born >= -8],
+  ["Tertullian: born under Saturninus, to 6 BC", (s) => s.born <= -6 && s.born >= -9],
+  ["Han shu: broom star of 5 BC, after the birth", (s) => s.born <= -5 && s.born >= -7],
+  ["Josephus: temple begun 20/19 BC", (s) => s.first === 28],
+  ["Velleius and Tacitus: Tiberius from AD 14", (s) => s.first === 28],
+  ["Tacitus: died under Pilate", (s) => s.died >= 26 && s.died <= 36],
+  ["sediment: an earthquake in AD 26 to 36", (s) => s.died >= 26 && s.died <= 36],
+  ["Gallio: death before about AD 34", (s) => s.died <= 34],
+];
+
+describe(`${GUIDE} row 21: the life bar draws the winning span`, () => {
+  const support = (span) => EXTERNAL.filter(([, agrees]) => agrees(span)).length;
+  const ranked = SPANS.filter((span) => BIBLICAL.every(([, passes]) => passes(span))).sort((a, b) => support(b) - support(a));
+
+  test("one span passes every Biblical test and agrees with the most evidence", () => {
+    assert.ok(ranked.length > 1 && support(ranked[0]) > support(ranked[1]), `${GUIDE} row 21: no single span wins.`);
+  });
+
+  test("the Life diagram draws it", () => {
+    const rel = "frontend/evidence/dating-diagram.html";
+    const drawn = read(rel).match(/data-born="(-?\d+)" data-died="(\d+)"/);
+    assert.ok(drawn, `${GUIDE} row 21: ${rel}:1 has no life bar.`);
+    assert.deepEqual([Number(drawn[1]), Number(drawn[2])], [ranked[0].born, ranked[0].died], `${GUIDE} row 21: ${rel}:1`);
+  });
+});
+
+// ── Row 22: each piece of evidence is joined to a marker that is drawn ───────
+
+describe(`${GUIDE} row 22: evidence names a drawn marker`, () => {
+  const named = (html, pattern) => [...html.matchAll(pattern)].flatMap((m) => m[1].split(" "));
+  // A marker is the marked group that holds a line down the page.
+  const orphans = (html) => {
+    const markers = new Set(named(html, /data-marks="([^"]+)">\s*<line class="d-mark-line"/g));
+    return named(html, /data-marks="([^"]+)"/g).filter((name) => !markers.has(name));
+  };
+
+  test("each data-marks name is a Biblical marker's", () => {
+    const rel = "frontend/evidence/dating-diagram.html";
+    const page = read(rel);
+    assert.ok(page.includes('data-marks="'), `${GUIDE} row 22: ${rel}:1 has no data-marks.`);
+    assert.deepEqual(orphans(page), [], `${GUIDE} row 22: ${rel}:1`);
+    assert.deepEqual(orphans('<g data-marks="b">'), ["b"]);
+  });
+});

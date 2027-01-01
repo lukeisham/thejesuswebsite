@@ -144,9 +144,10 @@ export function setupSequence(svg, steps) {
     event.preventDefault();
   });
   // Only once started, so that a reader can tap a label on the whole drawing.
-  // A record link keeps its own click, and a year lights its column (diagram-impact.js).
+  // A record link keeps its own click, a year lights its column (diagram-impact.js)
+  // and a marker is followed (diagram-select.js).
   svg.addEventListener("click", (event) => {
-    if (at > 0 && !event.target.closest("a, [data-column]")) go(at + 1);
+    if (at > 0 && !event.target.closest("a, [data-column], [data-marks]")) go(at + 1);
   });
   viewport.before(bar);
   go(0);

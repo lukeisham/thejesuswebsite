@@ -7,7 +7,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | Input | Kind | From |
 | :-- | :-- | :-- |
 | Pointer, keyboard and zoom | `user action` | Visitor |
-| Layer switch, view switch, label and copy | `user action` | Visitor |
+| Layer switch, view switch, label, copy, marker selection and year columns | `user action` | Visitor |
 | Record links, label words, highlight, drawn parts, highlight sequence and edited lines of words | `user action` | The admin |
 | Steps through the highlight sequence | `user action` | Visitor |
 
@@ -41,7 +41,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 15 to 17, 19 and 20.
+Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 15 to 17 and 19 to 22.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -64,3 +64,5 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 
 | 18 | One selection has one set of boxes and one Save, and a part with lines in the key edits its pop-up through those lines. Typing that is not saved is dropped only after the admin agrees (checked by `admin/tests/admin-diagram-dashboard.test.js`) | None. | Two boxes change the same words, or a click loses an edit |
 | 19 | A drawing's own steps are its `data-step` parts, numbered 1 upward in page order, each with `display="none"`, and each name in `data-lights` is a `data-key` of that drawing. A saved sequence replaces them, and `data-step-rest` shows when no step is current (also checked by `frontend/assets/js/diagram-picture/tests/diagram-sequence.test.js`) | None. | A step lights nothing, or every step's words are drawn on top of each other |
 | 20 | Each `data-impact` part names in `data-impact-note` a `data-text` line of its page, its ranges are lengths along the drawing, and the drawing gives `data-impact-area`, where they are lit (also checked by `frontend/assets/js/diagram-picture/tests/diagram-impact.test.js`) | None. | A right-click lights nothing, or gives no reason |
+| 21 | The life bar of the Life diagram draws the span that passes every Biblical test and agrees with the most external evidence. The spans, tests and ranges are in the guide test | None. | The drawn dates drift from the Biblical data that the page shows |
+| 22 | Each `data-marks` name on a piece of evidence is the name of a drawn Biblical marker (also checked by `frontend/assets/js/diagram-picture/tests/diagram-select.test.js`) | None. | A piece of evidence never lights with any marker |
