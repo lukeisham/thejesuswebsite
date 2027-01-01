@@ -114,12 +114,22 @@ async function handlePrint() {
 }
 
 /**
- * Handler for the "Copy Contents" button.
- * Copies the page body text excluding nav and footer.
+ * Handler for the "Copy Contents" button. A page whose text is not its body
+ * text (diagram-picture.js) listens for `copy:prepare` and passes `supply` the
+ * text to copy. Every other page copies its body without nav and footer.
  */
 function handleCopyContents() {
-  const text = getStrippedBodyText();
-  copyToClipboard(text, "Page contents copied");
+  let supplied = null;
+  document.dispatchEvent(
+    new CustomEvent("copy:prepare", {
+      detail: {
+        supply: (text) => {
+          supplied = text;
+        },
+      },
+    }),
+  );
+  copyToClipboard(supplied ?? getStrippedBodyText(), "Page contents copied");
 }
 
 /**

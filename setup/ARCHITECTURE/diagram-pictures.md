@@ -39,6 +39,8 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | `Admin`, `AdminLayout` | `global` | Admin shell |
 | `AdminHttp`, `AdminAuth` | `global` | Admin API client |
 | `showToast` | `global` | Admin components |
+| `copy:prepare` | `global` | Site chrome scripts |
+| `creativecommons.org` | `service` | Outside (Creative Commons), linked in the credit of a copied list |
 
 ## 4. Cross-module behaviour
 
@@ -67,3 +69,4 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 
 | 20 | Each `data-impact` part names in `data-impact-note` a `data-text` line of its page, its ranges are lengths along the drawing, and the drawing gives `data-impact-area`, where they are lit (also checked by `frontend/assets/js/diagram-picture/tests/diagram-impact.test.js`) | None. | A right-click lights nothing, or gives no reason |
 | 21 | The life bar of the Life diagram draws the span that passes every Biblical test and agrees with the most external evidence. The spans, tests and ranges are in the guide test | None. | The drawn dates drift from the Biblical data that the page shows |
 | 22 | Each `data-marks` name on a piece of evidence is the name of a drawn Biblical marker (also checked by `frontend/assets/js/diagram-picture/tests/diagram-select.test.js`) | None. | A piece of evidence never lights with any marker |
+| 23 | Each data diagram and visual diagram page prints as one landscape A4 sheet, from the `@page` rule and print styles of `diagram-picture.css`, and answers `copy:prepare` with the key below the drawing as a list that ends with the credit (checked by `frontend/assets/js/diagram-picture/tests/diagram-copy-text.test.js`) | Site chrome scripts | A print runs to several sheets, or a copied list has no credit |

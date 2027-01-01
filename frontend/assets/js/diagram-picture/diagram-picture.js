@@ -25,6 +25,7 @@ import { setupDiagramCopy } from "./diagram-copy-image.js";
 import { setupDiagramViews } from "./diagram-views.js";
 import { setupImpact } from "./diagram-impact.js";
 import { setupSelect } from "./diagram-select.js";
+import { diagramText } from "./diagram-copy-text.js";
 
 const ZOOM_MIN = 1.0;
 const ZOOM_MAX = 6.0;
@@ -106,6 +107,16 @@ function mountDiagramPicture() {
       },
     });
   }
+
+  // Paper shows the whole drawing. The transform is cleared directly because
+  // goHome writes on the next animation frame, which print does not wait for.
+  window.addEventListener("beforeprint", () => {
+    world.style.transform = "";
+  });
+  window.addEventListener("afterprint", () => controller.refresh());
+
+  // footer.js asks with this event what "Copy page contents" gives.
+  document.addEventListener("copy:prepare", (event) => event.detail.supply(diagramText(document, location.href)));
 
   // The box is as tall as the picture, so a resize changes the content box.
   window.addEventListener("resize", () => controller.refresh());

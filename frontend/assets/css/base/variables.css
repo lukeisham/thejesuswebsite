@@ -464,6 +464,7 @@
     --print-space: 12pt;
     /* A share of the sheet, so it holds for any paper and orientation; the
        rest is for the map title (pages/maps/maps-responsive.css). */
+    --print-diagram-height: 165mm; /* leaves room for the heading and footnote on A4 landscape */
     --print-map-max-height: 70vh;
     /* Picture height on an overview card: three rows of cards fit a sheet. */
     --print-map-card-height: 18vh;

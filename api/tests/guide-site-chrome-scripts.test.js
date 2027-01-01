@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", rows 1 to 4).
+// Guide test for setup/ARCHITECTURE/site-chrome-scripts.md ("Cross-module behaviour", rows 1 to 4 and 5).
 //
 // This file does not test behaviour. It reads source files as text and fails
 // when code breaks a rule that the guide states. Each check is a pure function
@@ -146,4 +146,9 @@ test(`${GUIDE} row 4: the view switch of the diagram pages adds no step to the t
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", "..", file), "utf8");
   assert.match(read("frontend/assets/js/breadcrumb-trail.js"), /DEFAULT_TRAIL_LINKS = "[^"]*\.view-switch/, `${GUIDE} row 4`);
   assert.match(read("frontend/evidence/death-diagram.html"), /class="view-switch"/, `${GUIDE} row 4`);
+});
+
+test(`${GUIDE} row 5: a page can give the copied text`, () => {
+  assert.match(read("frontend/assets/js/footer.js"), /new CustomEvent\("copy:prepare"/, `${GUIDE} row 5: frontend/assets/js/footer.js:1`);
+  assert.match(read("frontend/assets/js/diagram-picture/diagram-picture.js"), /addEventListener\("copy:prepare"/, `${GUIDE} row 5: frontend/assets/js/diagram-picture/diagram-picture.js:1`);
 });

@@ -68,10 +68,56 @@
    Print Styles
    ------------------------------------------------------------------------- */
 
+/* One landscape A4 sheet. The margin is a literal because @page cannot read a
+   custom property. Only diagram picture pages link this file, so no other
+   page turns landscape. */
+@page {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
 @media print {
+    /* Outweighs the body margin of base/typography.css, which would push the
+       drawing onto a second sheet. */
+    body:not(.print-manuscript):has(.diagram-picture-canvas) {
+        margin: 0;
+    }
+
+    main:has(.diagram-picture-canvas) {
+        margin: 0;
+        padding: 0;
+
+        & > :not(.diagram-picture-header, .diagram-picture-canvas, .diagram-picture-key) {
+            display: none;
+        }
+    }
+
+    .diagram-picture-header h2 {
+        margin: 0;
+    }
+
     .diagram-picture-canvas {
         overflow: visible;
-        cursor: auto;
+        border: 0;
         page-break-inside: avoid;
+    }
+
+    /* The viewBox keeps the shape, so the whole drawing fits the fixed box. */
+    .diagram-picture-image {
+        height: var(--print-diagram-height);
+    }
+
+    /* diagram-picture.js clears the zoom for print; a transition would print
+       the old position. */
+    .diagram-picture-canvas .diagram-world {
+        transition: none;
+    }
+
+    .diagram-picture-key {
+        margin: 0;
+
+        & > :not(.diagram-picture-footnote) {
+            display: none;
+        }
     }
 }
