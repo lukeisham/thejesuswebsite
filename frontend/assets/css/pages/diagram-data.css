@@ -162,8 +162,11 @@
    Markers and Selection
    ------------------------------------------------------------------------- */
 
+/* A marker's words carry .d-key inside its data-marks group, so they are named
+   here to outrank the help cursor above. */
 .diagram-data .d-year,
-.diagram-data [data-marks] {
+.diagram-data [data-marks],
+.diagram-data [data-marks] .d-key {
     cursor: pointer;
 }
 

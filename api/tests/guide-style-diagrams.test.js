@@ -1,5 +1,6 @@
-// Guards the Cascade row of setup/STYLE_GUIDE/diagrams.md (TEST-10). It reads the
-// marker groups that diagram-picture/diagram-select.js also uses (data-marks).
+// Guards the cascade and cursor rules of setup/STYLE_GUIDE/diagrams.md (TEST-10).
+// It reads the marker groups that diagram-picture/diagram-select.js also uses
+// (data-marks).
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -33,5 +34,23 @@ test("Biblical markers cascade rightward, one row at a time", () => {
         const markers = markersIn(fs.readFileSync(path.join(DIR, file), "utf8"));
         assert.ok(markers.length > 0, `no markers in ${file}, so the scan is broken`);
         assert.deepEqual(breaksIn(markers), [], `Cascade (${GUIDE}): frontend/evidence/${file}`);
+    }
+});
+
+test("each part has the cursor for what a pointer does", () => {
+    const css = fs.readFileSync(path.resolve(DIR, "../assets/css/pages/diagram-data.css"), "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+    const cursorOf = (selector) => {
+        const rule = [...css.matchAll(/([^{};]+)\{\s*cursor: ([a-z-]+);/g)]
+            .find(([, selectors]) => selectors.split(",").map((one) => one.trim()).includes(selector));
+        return rule?.[2];
+    };
+    for (const [selector, cursor] of [
+        [".diagram-data [data-marks]", "pointer"],
+        [".diagram-data [data-marks] .d-key", "pointer"],
+        [".diagram-data .d-key", "help"],
+        [".diagram-data [data-impact]", "context-menu"],
+    ]) {
+        assert.equal(cursorOf(selector), cursor, `Cursor (${GUIDE} §16.5): diagram-data.css ${selector}`);
     }
 });

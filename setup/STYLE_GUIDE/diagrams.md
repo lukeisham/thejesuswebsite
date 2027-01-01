@@ -69,6 +69,15 @@ A clear educational illustration: crisp, precise line work with soft, natural co
 
 A label opens on hover, keyboard focus and tap, and `Escape` closes it. Its words are the words of the key in the page's text.
 
+The cursor says what a pointer does. Guide test: `api/tests/guide-style-diagrams.test.js`
+
+| Cursor | On |
+| :-- | :-- |
+| Hand | A marker, its evidence or a year that a click lights |
+| Question mark | A part that only shows its label |
+| Menu arrow | A ruler with years that a right-click lights |
+| Open hand | The ground, which drags |
+
 ### §16.6 Copied image
 
 The copy holds the layers on screen, on a white ground. A diagram with panels gets one copy button for each panel, so that text stays readable in an uploaded picture.
