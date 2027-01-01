@@ -2,8 +2,9 @@
  * What the admin saved about a data diagram: words, highlight, drawn boxes and
  * pins, and the highlight sequence. It reads GET /diagrams/:slug once, changes the drawing and its key,
  * hands the edited lines to diagram-text.js, the record links to diagram-records.js and the sequence, ordered by
- * `step_number`, to diagram-sequence.js. When the read fails, the
- * page keeps its own drawing and words.
+ * `step_number`, to diagram-sequence.js. With no saved sequence, and when the
+ * read fails, the steps are the drawing's own `data-step` parts, in page order.
+ * When the read fails, the page keeps its own drawing and words.
  *
  * diagram-picture.js calls it. admin/assets/js/admin-diagrams/ shows this page
  * in a frame and waits for `data-diagram-ready` on the drawing.
@@ -105,6 +106,8 @@ function highlight(svg, element, part) {
   })));
 }
 
+const pageSteps = (svg) => [...svg.querySelectorAll("[data-step]")];
+
 /**
  * @param {SVGSVGElement} svg - the drawing, with `data-diagram-slug`
  * @param {HTMLElement} key - the key section
@@ -116,6 +119,7 @@ export async function showSavedDiagram(svg, key, status) {
   const { data, error } = await getDiagram(svg.getAttribute("data-diagram-slug"));
   if (error) {
     status.textContent = "Record links could not load.";
+    setupSequence(svg, pageSteps(svg));
     return;
   }
   status.textContent = "";
@@ -143,6 +147,6 @@ export async function showSavedDiagram(svg, key, status) {
   // After the links, because an unlinked record marker is not displayed and has no box.
   for (const [element, part] of found) highlight(svg, element, part);
   const steps = found.filter(([, part]) => part.step_number != null).sort(([, a], [, b]) => a.step_number - b.step_number);
-  setupSequence(svg, steps.map(([element]) => element));
+  setupSequence(svg, steps.length ? steps.map(([element]) => element) : pageSteps(svg));
   svg.setAttribute("data-diagram-ready", "");
 }

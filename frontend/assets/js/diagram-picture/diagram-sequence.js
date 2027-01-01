@@ -2,8 +2,13 @@
  * The highlight sequence of a data diagram (setup/STYLE_GUIDE/diagrams.md
  * §16.7): one part at a time stays clear and the rest of the drawing is shaded,
  * with an `x / y` count. diagram-parts.js passes the parts in the order that the
- * admin saved. Position 0 is the whole drawing, before the start and after the
- * last step.
+ * admin saved, or else the page's own steps. Position 0 is the whole drawing,
+ * before the start and after the last step.
+ *
+ * A step of the page's own (`data-step`) is drawn only while it is current, and
+ * stays clear together with the parts whose `data-key` its `data-lights` names.
+ * `data-step-rest` is what the whole drawing shows in place of the steps. The
+ * `display` attribute is used because diagram-copy-image.js leaves those out.
  *
  * The bar sits before the `.diagram-viewport`, not in `#diagram-tools`, which
  * full screen puts away. Its arrow keys are heard on the bar alone, because the
@@ -34,15 +39,20 @@ function boxOf(svg, element) {
   return { x: from.x - PAD, y: from.y - PAD, width: to.x - from.x + 2 * PAD, height: to.y - from.y + 2 * PAD, rx: PAD };
 }
 
-function shade(svg, box) {
+function show(element, shown) {
+  if (shown) element.removeAttribute("display");
+  else element.setAttribute("display", "none");
+}
+
+function shade(svg, boxes) {
   const { x, y, width, height } = svg.viewBox.baseVal;
   const whole = { x, y, width, height };
   const mask = shapeNode("mask", { id: MASK_ID, maskUnits: "userSpaceOnUse", ...whole });
-  mask.append(shapeNode("rect", { ...whole, fill: "white" }), shapeNode("rect", { ...box, fill: "black" }));
+  mask.append(shapeNode("rect", { ...whole, fill: "white" }), ...boxes.map((box) => shapeNode("rect", { ...box, fill: "black" })));
   return [
     mask,
     shapeNode("rect", { ...whole, class: "f-paper d-sequence__shade", mask: `url(#${MASK_ID})` }),
-    shapeNode("rect", { ...box, class: "s-accent", fill: "none", "stroke-width": 4 }),
+    ...boxes.map((box) => shapeNode("rect", { ...box, class: "s-accent", fill: "none", "stroke-width": 4 })),
   ];
 }
 
@@ -95,14 +105,22 @@ export function setupSequence(svg, steps) {
   svg.append(overlay);
   let at = 0;
 
+  const drawn = steps.filter((step) => step.getAttribute("data-step") !== null);
+  const rest = [...svg.querySelectorAll("[data-step-rest]")];
+  const litBy = (step) =>
+    (step.getAttribute("data-lights")?.split(" ") ?? []).map((key) => svg.querySelector(`[data-key="${key}"]`)).filter(Boolean);
+
   const go = (position) => {
     steps[at - 1]?.classList.remove("is-current");
     at = (position + steps.length + 1) % (steps.length + 1);
     const current = steps[at - 1];
     // Shows a record marker that has no link, which has no box until it is shown.
     current?.classList.add("is-current");
-    const box = current && boxOf(svg, current);
-    overlay.replaceChildren(...(box ? shade(svg, box) : []));
+    // Before the boxes are measured: a part that is not displayed has none.
+    for (const step of drawn) show(step, step === current);
+    for (const element of rest) show(element, !drawn.includes(current));
+    const boxes = current ? [current, ...litBy(current)].map((part) => boxOf(svg, part)).filter(Boolean) : [];
+    overlay.replaceChildren(...(boxes.length ? shade(svg, boxes) : []));
     count.textContent = `${at} / ${steps.length}`;
     caption.textContent = current ? wordsFor(current) : "";
     back.disabled = at === 0;

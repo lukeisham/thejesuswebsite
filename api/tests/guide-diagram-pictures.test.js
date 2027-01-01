@@ -240,6 +240,30 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
   });
 });
 
+// ── Row 19: the drawing's own steps ─────────────────────────────────────────
+
+describe(`${GUIDE} row 19: the drawing's own steps`, () => {
+  const faults = (markup) => {
+    const keys = new Set([...markup.matchAll(/data-key="([^"]+)"/g)].map((m) => m[1]));
+    return [...markup.matchAll(/<g [^>]*data-step="(\d+)"[^>]*>/g)].flatMap(([tag, number], index) => {
+      const lights = tag.match(/data-lights="([^"]*)"/)?.[1].split(" ") ?? [];
+      return [
+        ...(Number(number) === index + 1 ? [] : [`step ${number} is out of order`]),
+        ...(tag.includes('display="none"') ? [] : [`step ${number} is drawn at rest`]),
+        ...lights.filter((key) => !keys.has(key)).map((key) => `step ${number} lights no ${key}`),
+      ];
+    });
+  };
+
+  test("each step is numbered, hidden and lights parts that exist", () => {
+    const rel = "frontend/evidence/dating-diagram.html";
+    const page = read(rel);
+    assert.ok(page.includes('data-step="1"') && page.includes("data-step-rest"), `${GUIDE} row 19: ${rel}:1 has no steps.`);
+    assert.deepEqual(faults(page), [], `${GUIDE} row 19: ${rel}:1`);
+    assert.equal(faults('<g data-step="2" data-lights="nowhere">').length, 3);
+  });
+});
+
 // ── Rows 15 to 17: the dashboard agrees with the page and the route ─────────
 
 describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the route`, () => {

@@ -41,7 +41,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13 and 15 to 17.
+Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 15 to 17 and 19.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -62,3 +62,4 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13 a
 | 16 | The boxes of the dashboard take the lengths that `api/routes/diagrams.js` accepts for a label title, a label text and a line | None. | The admin types words that the save refuses |
 | 17 | The preview relies on what the public page sets and names: `data-diagram-ready`, `.diagram-picture-key` and `.diagram-picture-footnote` | None. | The dashboard shows the page's old words, or treats hidden lines as drawn ones |
 | 18 | One selection has one set of boxes and one Save, and a part with lines in the key edits its pop-up through those lines. Typing that is not saved is dropped only after the admin agrees (checked by `admin/tests/admin-diagram-dashboard.test.js`) | None. | Two boxes change the same words, or a click loses an edit |
+| 19 | A drawing's own steps are its `data-step` parts, numbered 1 upward in page order, each with `display="none"`, and each name in `data-lights` is a `data-key` of that drawing. A saved sequence replaces them, and `data-step-rest` shows when no step is current (also checked by `frontend/assets/js/diagram-picture/tests/diagram-sequence.test.js`) | None. | A step lights nothing, or every step's words are drawn on top of each other |

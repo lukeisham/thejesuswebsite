@@ -25,6 +25,9 @@ function node(tag) {
     replaceChildren(...nodes) { this.children = nodes; },
     addEventListener(type, listener) { this.listeners[type] = listener; },
     closest: () => null,
+    removeAttribute(name) { delete this.attributes[name]; },
+    querySelectorAll: () => [],
+    querySelector: () => null,
     getBBox: () => ({ x: 0, y: 0, width: 0, height: 0 }),
   };
 }
@@ -60,6 +63,19 @@ test("Next walks every step, then returns to the whole drawing", () => {
   seen.push(count.textContent);
   assert.deepEqual(seen, ["0 / 2", "1 / 2", "2 / 2", "0 / 2"]);
   assert.ok(!steps[1].classList.contains("is-current"));
+});
+
+test("a step of the page's own is drawn only while it is current", () => {
+  const { svg, bars } = page();
+  const steps = [node("g"), node("g")];
+  steps.forEach((step, index) => step.setAttribute("data-step", String(index + 1)));
+  const rest = node("g");
+  svg.querySelectorAll = () => [rest];
+  setupSequence(svg, steps);
+  const shown = () => [rest, ...steps].map((element) => element.getAttribute("display") !== "none");
+  assert.deepEqual(shown(), [true, false, false]);
+  byClass(bars[0], "diagram-sequence__next").listeners.click();
+  assert.deepEqual(shown(), [false, true, false]);
 });
 
 test("a diagram with no steps gets no controls", () => {

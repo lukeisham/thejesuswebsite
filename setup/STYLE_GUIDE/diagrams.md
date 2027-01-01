@@ -73,11 +73,11 @@ The copy holds the layers on screen, on a white ground. A diagram with panels ge
 
 ### §16.7 Highlight sequence
 
-A data diagram with saved steps shows one part at a time, in the order the admin chooses.
+A data diagram shows one part at a time, in the order the admin chooses. With no saved order, it follows the steps drawn in its own page, if it has any.
 
 | Part | Rule |
 | :-- | :-- |
-| Spotlight | The rest of the drawing is shaded with the diagram paper. The current part has an accent outline |
+| Spotlight | The rest of the drawing is shaded with the diagram paper. The current part, and each part that it names, has an accent outline |
 | Count | A dark pill with a path icon and `x / y` |
 | Controls | Back and Next above the drawing. Once started, a click on the drawing also goes forward |
 | Start and end | Position 0 shows the whole drawing. The step after the last returns to it |
