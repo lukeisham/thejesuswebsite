@@ -2,7 +2,9 @@
  * Breadcrumbs that follow the pages the reader clicked through.
  *
  * Each page script or template draws its own default trail. This module then
- * puts the trail of the page the reader came from in its place. A direct visit,
+ * puts the trail of the page the reader came from in its place, when both pages
+ * are in one section of the site (the first folder of the path). A direct visit,
+ * a link from another section,
  * a visit from another site, a reload and a click in the sidebar, the footer or
  * a view switch keep the default, which the BreadcrumbList in the page head
  * also names. A view switch moves between sibling views, so it adds no step.
@@ -15,6 +17,8 @@ const MENU_KEY = "breadcrumb_menu_target";
 const DEFAULT_TRAIL_LINKS = ".sidebar, footer, .view-switch";
 // A long chain of record-to-record links would push the page down on a phone.
 const MAX_ANCESTORS = 6;
+
+const sectionOf = (path) => path.split("/")[1];
 
 /**
  * The crumbs to show before the current one, or null to keep the default.
@@ -37,11 +41,14 @@ export function ancestorsFor({ pathname, origin, referrer, navigation, fromMenu,
 
   const from = new URL(referrer);
   const previous = from.origin === origin ? trails[from.pathname] : undefined;
-  if (!previous) return null;
+  if (!previous || sectionOf(from.pathname) !== sectionOf(pathname)) return null;
 
-  const chain = [...previous.ancestors, { label: previous.label, href: from.pathname + from.search }];
+  const pathOf = (crumb) => new URL(crumb.href, origin).pathname;
+  // A section crumb can open the same page as the crumb of that page itself.
+  const chain = [...previous.ancestors, { label: previous.label, href: from.pathname + from.search }]
+    .filter((crumb, index, all) => all.findIndex((other) => pathOf(other) === pathOf(crumb)) === index);
   // Going to a page that is already in the trail steps back to it.
-  const seen = chain.findIndex((crumb) => new URL(crumb.href, origin).pathname === pathname);
+  const seen = chain.findIndex((crumb) => pathOf(crumb) === pathname);
   const ancestors = seen === -1 ? chain : chain.slice(0, seen);
   if (ancestors.length === 0) return null;
   if (ancestors.length <= MAX_ANCESTORS) return ancestors;

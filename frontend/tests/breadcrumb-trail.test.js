@@ -8,7 +8,7 @@ const trails = {
   "/essays/an-essay": { label: "An essay", ancestors: [home, { label: "Context", href: "/essays/" }] },
 };
 const visit = {
-  pathname: "/evidence/a-record",
+  pathname: "/essays/another-essay",
   origin,
   referrer: `${origin}/essays/an-essay?q=1`,
   navigation: "navigate",
@@ -22,6 +22,16 @@ test("a link from another page carries that page's trail", () => {
     { label: "Context", href: "/essays/" },
     { label: "An essay", href: "/essays/an-essay?q=1" },
   ]);
+});
+
+test("a link from another section carries nothing over", () => {
+  assert.equal(ancestorsFor({ ...visit, pathname: "/resources/manuscripts.html" }), null);
+});
+
+test("two crumbs never open the same page", () => {
+  const section = { label: "Essays", href: "/essays/an-essay" };
+  const doubled = { "/essays/an-essay": { label: "An essay", ancestors: [home, section] } };
+  assert.deepEqual(ancestorsFor({ ...visit, referrer: `${origin}/essays/an-essay`, trails: doubled }), [home, section]);
 });
 
 test("a page already in the trail cuts the trail there", () => {
