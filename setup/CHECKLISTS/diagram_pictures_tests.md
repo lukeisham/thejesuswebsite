@@ -47,6 +47,7 @@ Manual checks that show each diagram change reads and works for a visitor and th
 
 ### 3.1 Manual checks
 - [ ] No diagram draws four options, an AD 33 view or a 4 BC birth track
+- [ ] Source lines name authors who support the dating, each checked at its page, and none of Dickin, Humphreys and Waddington, or Steinmann and Young
 - [ ] Each diagram shows Biblical, manuscript and artefact tracks; coin, inscription and core icons are readable at start zoom
 - [ ] Life: Start walks the 13 steps; the census step shows readings A and B and one birth date
 - [ ] Birth: the Herod's death block comes first; broom star and Magi sit at 5 BC, after the birth
