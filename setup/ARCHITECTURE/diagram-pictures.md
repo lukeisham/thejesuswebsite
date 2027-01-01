@@ -41,7 +41,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10 and 13.
+Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13 and 15 to 17.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -58,3 +58,7 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10 and 1
 | 11 | The reader steps through the parts in `step_number` order, which only `PUT /diagrams/:slug/sequence` writes, so saving or resetting one part keeps its place (checked by `api/tests/diagram.model.test.js`) | None. | An edit to a label silently drops a step from the sequence |
 | 13 | Every drawn word of a data diagram, each line of its key, and its heading, introduction and footnote, sits in an element with a `data-text` key that is unique in its page. A keyed element holds plain text only | None. | A line cannot be reworded, two lines take the same words, or a save wipes what is nested in a line |
 | 14 | A saved line replaces the page's words, which stay when the read fails (checked by `frontend/assets/js/diagram-picture/tests/diagram-text.test.js` and `frontend/assets/js/diagram-picture/tests/diagram-parts.test.js`) | None. | A reader sees old or empty words |
+| 15 | The dashboard selects a part by the attributes that `frontend/assets/js/diagram-picture/diagram-parts.js` finds it by (`data-key`, `data-record`, `data-band`), and a line by `data-text` | None. | A click in the preview selects nothing, or a saved part is not drawn |
+| 16 | The boxes of the dashboard take the lengths that `api/routes/diagrams.js` accepts for a label title, a label text and a line | None. | The admin types words that the save refuses |
+| 17 | The preview relies on what the public page sets and names: `data-diagram-ready`, `.diagram-picture-key` and `.diagram-picture-footnote` | None. | The dashboard shows the page's old words, or treats hidden lines as drawn ones |
+| 18 | One selection has one set of boxes and one Save, and a part with lines in the key edits its pop-up through those lines. Typing that is not saved is dropped only after the admin agrees (checked by `admin/tests/admin-diagram-dashboard.test.js`) | None. | Two boxes change the same words, or a click loses an edit |

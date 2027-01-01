@@ -239,3 +239,45 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
     assert.equal(faults('<text><tspan data-text="a">A</tspan> <tspan data-text="b">B</tspan></text>').found.length, 0);
   });
 });
+
+// ── Rows 15 to 17: the dashboard agrees with the page and the route ─────────
+
+describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the route`, () => {
+  const admin = (name) => read(`admin/assets/js/admin-diagrams/${name}.js`);
+  const attributes = (text) => [...new Set(text.match(/data-[a-z]+/g) ?? [])].sort();
+
+  test("row 15: the preview selects parts by the attributes the page finds them by", () => {
+    const page = read("frontend/assets/js/diagram-picture/diagram-parts.js").match(/const partElement = .*$/m)?.[0] ?? "";
+    const preview = admin("diagram-dashboard-preview").match(/const PART_SELECTOR = .*$/m)?.[0] ?? "";
+    assert.ok(attributes(page).length > 0, `${GUIDE} row 15: diagram-parts.js:1 names no attribute.`);
+    assert.deepEqual(attributes(preview), attributes(page), `${GUIDE} row 15: admin/assets/js/admin-diagrams/diagram-dashboard-preview.js:1`);
+    assert.match(admin("diagram-dashboard-preview"), /\[data-text\]/, `${GUIDE} row 15: diagram-dashboard-preview.js:1`);
+  });
+
+  test("row 16: the panel and the route allow the same lengths", () => {
+    const route = read("api/routes/diagrams.js");
+    const panel = admin("diagram-dashboard-panel");
+    const number = (text, pattern) => Number(text.match(pattern)?.[1]);
+    const limits = [
+      number(route, /label_title: (\d+)/),
+      number(route, /label_text: (\d+)/),
+      number(route, /const TEXT_LIMIT = (\d+)/),
+    ];
+    assert.ok(limits.every((limit) => limit > 0), `${GUIDE} row 16: api/routes/diagrams.js:1 names no limit.`);
+    const title = number(panel, /const TITLE_LIMIT = (\d+)/);
+    const text = number(panel, /const TEXT_LIMIT = (\d+)/);
+    assert.deepEqual([title, text, text], limits, `${GUIDE} row 16: admin/assets/js/admin-diagrams/diagram-dashboard-panel.js:1`);
+  });
+
+  test("row 17: each name the preview relies on is set by the public page", () => {
+    const preview = admin("diagram-dashboard-preview");
+    const script = read("frontend/assets/js/diagram-picture/diagram-parts.js");
+    for (const name of ["data-diagram-ready", "diagram-picture-key", "diagram-picture-footnote"]) {
+      assert.ok(preview.includes(name), `${GUIDE} row 17: diagram-dashboard-preview.js:1 no longer uses ${name}.`);
+      for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+        const page = read(`frontend/evidence/${slug}.html`);
+        assert.ok(page.includes(name) || script.includes(name), `${GUIDE} row 17: frontend/evidence/${slug}.html:1 lacks ${name}.`);
+      }
+    }
+  });
+});

@@ -20,9 +20,14 @@ const SMALLEST_BOX = 4;
 // admin must be able to select it.
 const FRAME_CSS = `
   .sidebar, .sidebar__toggle, .cookie-consent { display: none; }
+  /* navigation.css keeps room for the menu; the same specificity takes it back. */
+  .sidebar:not(.sidebar--closed) ~ main, .sidebar:not(.sidebar--closed) ~ footer { margin-left: 0; }
   .diagram-data .d-record { display: inline; }
   .diagram-data .d-record__area { stroke: var(--diagram-accent); stroke-dasharray: 4 4; }
-  [data-admin-selected], [data-admin-line] { filter: drop-shadow(0 0 6px var(--diagram-accent)); }
+  [data-key]:hover, [data-record]:hover, [data-band]:hover, [data-text]:hover {
+    outline: 2px dashed var(--diagram-accent); outline-offset: 3px; cursor: pointer; }
+  [data-admin-selected], [data-admin-line] {
+    outline: 3px solid var(--diagram-accent); outline-offset: 4px; filter: drop-shadow(0 0 6px var(--diagram-accent)); }
   .diagram-data [data-part-draft] { fill: var(--diagram-accent-soft); stroke: var(--diagram-accent); opacity: 0.6; }
 `;
 
@@ -69,11 +74,12 @@ export function boxBetween(from, to) {
 
 /**
  * @param {HTMLIFrameElement} frame
- * @param {{onParts: (keys: string[]) => void, onSelect: (key: string) => void,
- *   onLines: (lines: Array<{key: string, words: string, parts: string[], inKey: boolean}>) => void, onLine: (key: string) => void,
+ * @param {{onParts: (keys: string[]) => void, onSelect: (key: string, line: string|null) => void,
+ *   onLines: (lines: Array<{key: string, words: string, parts: string[], inKey: boolean}>) => void,
+ *   onLine: (key: string) => void,
  *   onDraw: (part: {shape: 'box'|'pin', x: number, y: number, width?: number, height?: number}) => void}} handlers
- * @returns {{show: (html: string) => void, select: (key: string) => void, selectLine: (key: string|null) => void,
- *   setMode: (mode: 'box'|'pin'|'words'|null) => void}}
+ * @returns {{show: (html: string) => void, select: (part: string|null, line: string|null, reveal?: boolean) => void,
+ *   setMode: (mode: 'box'|'pin'|null) => void}}
  */
 export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine }) {
   let mode = null;
@@ -90,8 +96,16 @@ export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine
       element.toggleAttribute("data-admin-line", element.getAttribute("data-text") === line);
     }
   };
+  // The window alone is scrolled: scrollIntoView would also shift the pan and zoom box.
+  const reveal = () => {
+    const target = frame.contentDocument?.querySelector("[data-admin-selected], [data-admin-line]");
+    if (!target) return;
+    const { top, height } = target.getBoundingClientRect();
+    frame.contentWindow.scrollBy(0, top + height / 2 - frame.contentWindow.innerHeight / 2);
+  };
+  const partsNow = () => [...svg.querySelectorAll(PART_SELECTOR)];
   const list = () => {
-    const parts = [...svg.querySelectorAll(PART_SELECTOR)];
+    const parts = partsNow();
     onParts([...new Set(parts.map(partKey))]);
     onLines(
       [...frame.contentDocument.querySelectorAll("[data-text]")].map((element) => ({
@@ -103,6 +117,8 @@ export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine
       })),
     );
     mark();
+    // After a save the page reloads at its top.
+    if (svg.hasAttribute("data-diagram-ready")) reveal();
   };
 
   const pointAt = (event) => {
@@ -113,7 +129,7 @@ export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine
 
   // Capture phase and stopPropagation, so that drawing does not also pan.
   const startShape = (event) => {
-    if ((mode !== "box" && mode !== "pin") || !svg.contains(event.target)) return;
+    if (!mode || !svg.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
     const start = pointAt(event);
@@ -143,18 +159,22 @@ export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine
   const choose = (event) => {
     // A record link would replace the preview with the record's page.
     if (event.target.closest?.("a")) event.preventDefault();
-    if (mode === "words") {
-      // A record box lies over its words, so look through everything at the point.
-      const hit = frame.contentDocument
-        .elementsFromPoint(event.clientX, event.clientY)
-        .map((node) => node.closest("[data-text]"))
-        .find(Boolean);
-      if (hit) onLine(hit.getAttribute("data-text"));
-      return;
-    }
     if (mode) return;
     const element = event.target.closest?.(PART_SELECTOR);
-    if (element && svg.contains(element)) onSelect(partKey(element));
+    const under = element && svg.contains(element) ? partKey(element) : null;
+    // A record box lies over its words, so look through everything at the point.
+    const text = frame.contentDocument
+      .elementsFromPoint(event.clientX, event.clientY)
+      .map((node) => node.closest("[data-text]"))
+      .find(Boolean);
+    if (!text) {
+      if (under) onSelect(under, null);
+      return;
+    }
+    const line = text.getAttribute("data-text");
+    const holders = partsHolding(text, partsNow());
+    if (holders.length === 0) onLine(line);
+    else onSelect(holders.includes(under) ? under : holders[0], line);
   };
 
   frame.addEventListener("load", () => {
@@ -176,13 +196,11 @@ export function mountPreview(frame, { onParts, onSelect, onDraw, onLines, onLine
       svg = null;
       frame.srcdoc = html;
     },
-    select(key) {
-      selected = key;
+    select(part, lineKey, scroll = false) {
+      selected = part;
+      line = lineKey;
       mark();
-    },
-    selectLine(key) {
-      line = key;
-      mark();
+      if (scroll) reveal();
     },
     setMode(next) {
       mode = next;

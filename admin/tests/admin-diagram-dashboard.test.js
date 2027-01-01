@@ -1,5 +1,5 @@
-// The diagram dashboard: a selected part or line is saved as the form shows it,
-// and a refused save is reported.
+// The diagram dashboard: the selected part or line is saved as the panel shows
+// it, with one Save, and a refused save is reported.
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -26,110 +26,145 @@ function fakeElement(tag) {
 
 const walk = (node) => [node, ...(node.children ?? []).flatMap(walk)];
 const find = (root, text) => walk(root).find((node) => node.textContent === text);
-const partSave = (root) => walk(root).filter((node) => node.textContent === "Save").at(-1);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-async function dashboard(savePart, saveSequence, parts = [], saveText) {
+// The control inside the label whose words are `text`.
+const control = (root, text) =>
+  walk(root).find((node) => node.tag === "label" && node.children[0].textContent === text)?.children[1];
+const type = (box, value) => {
+  box.value = value;
+  box.listeners.input();
+};
+const click = async (root, text) => {
+  find(root, text).listeners.click();
+  await settle();
+};
+
+const LINES = [
+  { key: "heading", words: "Invented heading", parts: [], inKey: false },
+  { key: "bar", words: "Invented bar", parts: ["a-bar"], inKey: false },
+  { key: "point", words: "Invented point", parts: ["fixed-1"], inKey: false },
+  { key: "key-title", words: "Invented census.", parts: ["fixed-1"], inKey: true },
+  { key: "key-text", words: "Invented account", parts: ["fixed-1"], inKey: true },
+];
+
+async function dashboard({ parts = [], ask = () => true, ...requests } = {}) {
   globalThis.document = { createElement: fakeElement, getElementById: () => null };
   const { startDashboard } = await load("diagram-dashboard-page.js");
   const toasts = [];
   let handlers;
   const main = fakeElement("main");
+  const answer = { slug: "dating-diagram", parts, records: [{ element_key: "a-bar", evidence_id: 7 }] };
   await startDashboard(main, {
-    toast: (message, type) => toasts.push([message, type]),
+    toast: (message, kind) => toasts.push([message, kind]),
+    ask,
     preview: (frame, given) => {
       handlers = given;
       return {
         show: () => {
-          handlers.onParts(["fixed-1"]);
-          handlers.onLines([
-            { key: "title", words: "Invented title", parts: [] },
-            { key: "line-a", words: "Invented first", parts: ["fixed-1"] },
-            { key: "line-b", words: "Invented second", parts: ["fixed-1"] },
-          ]);
+          handlers.onParts(["a-bar", "fixed-1", "band-ministry"]);
+          handlers.onLines(LINES);
         },
         select: () => {},
-        selectLine: () => {},
         setMode: () => {},
       };
     },
     data: {
       listDiagrams: async () => [{ slug: "dating-diagram", title: "Invented diagram" }],
       listRecords: async () => [{ id: 7, title: "Invented record", published_draft: 0 }],
-      loadDiagram: async () => ({ slug: "dating-diagram", parts, records: [{ element_key: "fixed-1", evidence_id: 7 }] }),
+      loadDiagram: async () => answer,
       loadPage: async () => "<html></html>",
-      savePart,
-      saveSequence,
-      saveText,
+      ...requests,
     },
   });
-  handlers.onSelect("fixed-1");
   return { main, toasts, handlers };
 }
 
-test("Save sends the selected part with its linked record", async () => {
+test("a selected part is named by its words, and its pop-up is edited once", async () => {
+  const { main, handlers } = await dashboard();
+  handlers.onSelect("fixed-1", null);
+  assert.ok(find(main, "You are editing"));
+  assert.ok(find(main, "Part of the drawing · fixed-1"));
+  assert.ok(find(main, "Invented census"));
+  assert.equal(control(main, "Line 1").value, "Invented point");
+  assert.equal(control(main, "Pop-up title").value, "Invented census.");
+  assert.equal(control(main, "Pop-up text").value, "Invented account");
+  assert.equal(walk(main).filter((node) => node.textContent === "Pop-up title").length, 1);
+  assert.ok(find(main, "Shading: ministry"), "a part with no words is named by its key");
+});
+
+test("Save sends only the changed lines, and no part when no setting changed", async () => {
   const sent = [];
-  const { main, toasts } = await dashboard(async (...args) => {
-    sent.push(args);
-    return { slug: "dating-diagram", parts: [], records: [] };
+  const { main, handlers } = await dashboard({
+    saveText: async (...args) => sent.push(args) && { slug: "dating-diagram", parts: [], records: [] },
+    savePart: async () => assert.fail("no setting changed"),
   });
+  handlers.onSelect("fixed-1", "key-text");
+  assert.equal(find(main, "Save changes").disabled, true);
+  type(control(main, "Pop-up text"), "New words");
+  assert.equal(find(main, "Save changes").disabled, false);
+  await click(main, "Save changes");
+  assert.deepEqual(sent, [["dating-diagram", "key-text", "New words"]]);
+});
+
+test("a part with no key words takes a pop-up, saved with its record", async () => {
+  const sent = [];
+  const { main, handlers, toasts } = await dashboard({
+    savePart: async (...args) => sent.push(args) && { slug: "dating-diagram", parts: [], records: [] },
+  });
+  handlers.onSelect("a-bar", null);
   assert.ok(find(main, "Invented record (draft)"));
-  assert.equal(find(main, "Jerusalem, AD 30 (draft, not editable yet)").disabled, true);
-  assert.equal(find(main, "Thematic (opens Arbor)").href, "arbor.html");
-  partSave(main).listeners.click();
-  await settle();
-  assert.deepEqual(sent, [["dating-diagram", "fixed-1", { shape: "drawn", label_title: "", label_text: "", highlight: null, evidence_id: 7 }]]);
+  type(control(main, "Pop-up title"), "Invented title");
+  await click(main, "Save changes");
+  assert.deepEqual(sent, [
+    ["dating-diagram", "a-bar", { shape: "drawn", label_title: "Invented title", label_text: "", highlight: null, evidence_id: 7 }],
+  ]);
   assert.equal(toasts.at(-1)[1], "success");
 });
 
+test("a loose line is saved and restored on its own", async () => {
+  const sent = [];
+  const { main, handlers } = await dashboard({
+    saveText: async (...args) => sent.push(args) && { slug: "dating-diagram", parts: [], records: [] },
+  });
+  handlers.onLine("heading");
+  type(control(main, "Words"), "New heading");
+  await click(main, "Save changes");
+  await click(main, "Restore");
+  assert.deepEqual(sent, [["dating-diagram", "heading", "New heading"], ["dating-diagram", "heading", ""]]);
+});
+
 test("a refused save shows the server's message", async () => {
-  const { main, toasts } = await dashboard(async () => {
-    throw new Error("Invented refusal");
+  const { main, handlers, toasts } = await dashboard({
+    saveText: async () => {
+      throw new Error("Invented refusal");
+    },
   });
-  partSave(main).listeners.click();
-  await settle();
-  assert.deepEqual(toasts.at(-1), ["The part was not saved: Invented refusal", "error"]);
+  handlers.onLine("heading");
+  type(control(main, "Words"), "New heading");
+  await click(main, "Save changes");
+  assert.deepEqual(toasts.at(-1), ["The change was not saved: Invented refusal", "error"]);
 });
 
-test("the words card saves the chosen line, and Reset sends an empty body", async () => {
-  const sent = [];
-  const { main, handlers } = await dashboard(null, null, [], async (...args) => {
-    sent.push(args);
-    return { slug: "dating-diagram", parts: [], records: [] };
-  });
-  handlers.onLine("title");
-  const box = walk(main).find((node) => node.attributes?.["aria-label"] === "Words of the line");
-  assert.equal(box.value, "Invented title");
-  box.value = "New words";
-  // The part form has a Save of its own, after the words card.
-  find(main, "Save").listeners.click();
-  await settle();
-  find(main, "Reset to the page's words").listeners.click();
-  await settle();
-  assert.deepEqual(sent, [["dating-diagram", "title", "New words"], ["dating-diagram", "title", ""]]);
+test("unsaved typing is kept unless the admin agrees to discard it", async () => {
+  let agree = false;
+  const { main, handlers } = await dashboard({ ask: () => agree });
+  handlers.onLine("heading");
+  type(control(main, "Words"), "Half typed");
+  handlers.onSelect("fixed-1", null);
+  handlers.onLines(LINES);
+  assert.equal(control(main, "Words").value, "Half typed");
+  agree = true;
+  handlers.onSelect("fixed-1", null);
+  assert.equal(control(main, "Line 1").value, "Invented point");
 });
 
-test("a refused line shows the server's message", async () => {
-  const { main, handlers, toasts } = await dashboard(null, null, [], async () => {
-    throw new Error("Invented refusal");
-  });
-  handlers.onLine("title");
-  find(main, "Save").listeners.click();
-  await settle();
-  assert.deepEqual(toasts.at(-1), ["The line was not saved: Invented refusal", "error"]);
-});
-
-test("a selected part offers its drawn lines, and saves only the changed one", async () => {
-  const sent = [];
-  const { main } = await dashboard(null, null, [], async (...args) => {
-    sent.push(args);
-    return { slug: "dating-diagram", parts: [], records: [] };
-  });
-  const box = walk(main).find((node) => node.tag === "input" && node.value === "Invented second");
-  box.value = "New words";
-  find(main, "Save words").listeners.click();
-  await settle();
-  assert.deepEqual(sent, [["dating-diagram", "line-b", "New words"]]);
+test("the finder searches the names and words of parts and loose lines", async () => {
+  const { main } = await dashboard();
+  const search = walk(main).find((node) => node.attributes?.["aria-label"] === "Search parts and words");
+  type(search, "account");
+  assert.ok(find(main, "Invented census"));
+  assert.equal(find(main, "Invented heading"), undefined);
 });
 
 test("Add to sequence puts the selected part after the saved steps", async () => {
@@ -138,12 +173,12 @@ test("Add to sequence puts the selected part after the saved steps", async () =>
     { element_key: "second", shape: "drawn", step_number: 2 },
     { element_key: "first", shape: "drawn", step_number: 1 },
   ];
-  const { main } = await dashboard(null, async (slug, steps) => {
-    sent.push([slug, steps]);
-    return { slug, parts, records: [] };
-  }, parts);
-  find(main, "Add to sequence").listeners.click();
-  await settle();
+  const { main, handlers } = await dashboard({
+    parts,
+    saveSequence: async (slug, steps) => sent.push([slug, steps]) && { slug, parts, records: [] },
+  });
+  handlers.onSelect("fixed-1", null);
+  await click(main, "Add to sequence");
   assert.deepEqual(sent, [["dating-diagram", ["first", "second", "fixed-1"]]]);
 });
 

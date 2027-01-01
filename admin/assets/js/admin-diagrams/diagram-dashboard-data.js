@@ -1,6 +1,6 @@
 /**
  * The data layer of the diagram dashboard: every request that
- * diagram-dashboard-page.js, diagram-dashboard-words.js and
+ * diagram-dashboard-page.js and
  * diagram-dashboard-preview.js make. It reads the
  * classic-script globals `Admin` and `AdminHttp`, so the page loads them first.
  *
