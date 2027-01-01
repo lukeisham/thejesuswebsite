@@ -444,6 +444,8 @@
     --diagram-year: #f7f7fa;
     --diagram-year-alt: #ededf3;
     --diagram-select: #1f6fb2;
+    /* A rival date, never support or selection. */
+    --diagram-caution: #8a5a0c;
     /* A full-screen pin's size, as a share of the normal 16px pin. */
     --map-pin-fullscreen-scale: 0.625;
 

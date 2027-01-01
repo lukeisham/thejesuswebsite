@@ -393,10 +393,12 @@ describe(`${GUIDE} row 22: evidence names a drawn marker`, () => {
   };
 
   test("each data-marks name is a Biblical marker's", () => {
-    const rel = "frontend/evidence/dating-diagram.html";
-    const page = read(rel);
-    assert.ok(page.includes('data-marks="'), `${GUIDE} row 22: ${rel}:1 has no data-marks.`);
-    assert.deepEqual(orphans(page), [], `${GUIDE} row 22: ${rel}:1`);
+    for (const slug of ["dating-diagram", "birth-diagram", "death-diagram"]) {
+      const rel = `frontend/evidence/${slug}.html`;
+      const page = read(rel);
+      assert.ok(page.includes('data-marks="'), `${GUIDE} row 22: ${rel}:1 has no data-marks.`);
+      assert.deepEqual(orphans(page), [], `${GUIDE} row 22: ${rel}:1`);
+    }
     assert.deepEqual(orphans('<g data-marks="b">'), ["b"]);
   });
 });

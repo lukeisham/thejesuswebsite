@@ -27,6 +27,7 @@
     & .f-prefect { fill: var(--diagram-prefect); }
     & .f-prefect-soft { fill: var(--diagram-prefect-soft); }
     & .f-priest { fill: var(--diagram-priest); }
+    & .f-caution { fill: var(--diagram-caution); }
     & .f-year { fill: var(--diagram-year); }
     & .f-year-alt { fill: var(--diagram-year-alt); }
     & .s-paper { stroke: var(--diagram-paper); }
@@ -36,6 +37,8 @@
     & .s-accent { stroke: var(--diagram-accent); }
     & .s-rome { stroke: var(--diagram-rome); }
     & .s-rome-mid { stroke: var(--diagram-rome-mid); }
+    & .s-herod { stroke: var(--diagram-herod); }
+    & .s-caution { stroke: var(--diagram-caution); }
 }
 
 /* -------------------------------------------------------------------------
