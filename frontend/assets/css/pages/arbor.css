@@ -9,6 +9,18 @@
    Canvas Container
    ------------------------------------------------------------------------- */
 
+/* The site address stays at the bottom right while the diagram moves under it. */
+.arbor-site {
+    position: absolute;
+    inset-block-end: var(--space-sm);
+    inset-inline-end: var(--space-md);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    pointer-events: none;
+}
+
 .arbor-canvas {
     position: relative;
     width: 100%;

@@ -25,3 +25,10 @@
     & .diagram-callout { fill: var(--diagram-ink); font-size: 25px; font-weight: var(--font-weight-semibold); }
     & .diagram-callout__note { fill: var(--diagram-muted); font-size: 20px; }
 }
+
+/* The site address, bottom right of the Jerusalem drawing. */
+.diagram-visual__site {
+    fill: var(--text-primary);
+    font-size: var(--text-diagram-site);
+    font-weight: var(--font-weight-bold);
+}

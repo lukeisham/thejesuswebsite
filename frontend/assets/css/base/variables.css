@@ -83,6 +83,8 @@
     --text-h4: 1.125rem;
     --text-body: 1rem;
     --text-small: 0.875rem;
+    /* Drawing units of the 2000-wide Jerusalem picture, not screen size. */
+    --text-diagram-site: 24px;
     --text-xs: 0.8125rem;
     --text-2xs: 0.75rem;
     --text-pull-quote: 1.25rem;
