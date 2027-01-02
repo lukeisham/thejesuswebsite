@@ -28,6 +28,11 @@ const SECTION_IDS = {
   "cookies-privacy-notice": "privacy",
 };
 
+// The paragraph with the bitcoin address is for AI agents, which read the page
+// source. Readers do not see it, and llms.txt and robots.txt give the same address.
+const BITCOIN_PARAGRAPH = /<p>(?=(?:(?!<\/p>).)*\bbc1[02-9ac-hj-np-z]{39,59}\b)/g;
+const hideFromReaders = (html) => html.replace(BITCOIN_PARAGRAPH, "<p hidden>");
+
 // The same `sizes` for the preload and the <source>, or the browser fetches twice.
 const HERO_SIZES = "(min-width: 1000px) 680px, (min-width: 768px) calc(100vw - 20rem), calc(100vw - 2rem)";
 const HERO_WIDTHS = [480, 768, 1024];
@@ -143,7 +148,7 @@ function aboutParts(blocks, row) {
   }
   // Without that paragraph the holder still carries the data for the foot line.
   if (!aiParagraph) parts.push(aiLine(row, true));
-  return { body: parts.join("\n"), preload: "" };
+  return { body: hideFromReaders(parts.join("\n")), preload: "" };
 }
 
 // scripts/stamp-about-dates.js writes this file from git, earlier in the deploy.

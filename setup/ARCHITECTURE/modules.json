@@ -397,7 +397,6 @@
       "files": [
         "frontend/about.html",
         "frontend/assets/js/about.js",
-        "frontend/assets/js/donation-bitcoin.js",
         "frontend/assets/js/resources.js",
         "frontend/assets/js/list-search.js",
         "frontend/assets/js/people-search.js",

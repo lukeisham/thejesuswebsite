@@ -85,6 +85,12 @@ describe("site pages", () => {
     assert.doesNotMatch(page, /\nold\n<!-- PAGE:END/);
   });
 
+  test("the paragraph with the bitcoin address is in the About page but hidden", async () => {
+    const address = `bc1q${"x".repeat(38)}`;
+    await put("about", { page_content: documentOf(heading("About"), heading("Give"), paragraph("Shown"), paragraph(`Send to ${address}`)) });
+    assert.match(written("about.html"), new RegExp(`<p>Shown</p><p hidden>Send to ${address}</p>`));
+  });
+
   test("the About AI line sits under the AI paragraph, else its holder is hidden", async () => {
     await put("about", { page_content: documentOf(heading("About"), heading("Method"), paragraph("AI assistance: some"), paragraph("After")) });
     assert.match(written("about.html"), /AI assistance: some<\/p><div class="ai-key" id="ai-declaration"[^>]*><\/div><p>After/);

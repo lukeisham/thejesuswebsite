@@ -165,68 +165,10 @@
 }
 
 /* -------------------------------------------------------------------------
-   Bitcoin Address Box (donation-bitcoin.js sets these classes)
-   ------------------------------------------------------------------------- */
-
-.donate-address {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    padding: var(--space-sm) var(--space-md);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--space-2xl);
-
-    &::before {
-        content: "";
-        flex: none;
-        width: var(--icon-xl);
-        height: var(--icon-xl);
-        background: url("/assets/images/favicon.svg") center / contain no-repeat;
-        border-radius: var(--radius-round);
-    }
-}
-
-/* The box also sits under the Ko-fi pill inside the boxed notice, whose
-   paragraphs have no margin of their own. */
-.about-section blockquote .donate-address {
-    margin-top: var(--space-md);
-}
-
-/* One line where there is room. A phone is too narrow for it at a readable size. */
-.donate-address__minimum {
-    display: block;
-    white-space: nowrap;
-}
-
-/* The address is one long word, which would push the box off a phone screen. */
-.donate-address__text {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.donate-address__copy {
-    flex: none;
-}
-
-/* -------------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
-    /* Stacked, so that the text gets the full width and not a narrow column. */
-    .donate-address {
-        flex-direction: column;
-        border-radius: var(--radius-lg);
-        padding: var(--space-md);
-        text-align: center;
-    }
-
-    .donate-address__minimum {
-        white-space: normal;
-    }
-
     .about-title {
         font-size: var(--text-h2);
     }
