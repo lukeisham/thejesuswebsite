@@ -9,6 +9,10 @@
             content="A timeline diagram that dates the life of Jesus: markers in the Bible, the rulers, and the manuscripts, inscriptions and coins that support them."
         />
         <link rel="canonical" href="https://thejesuswebsite.org/diagrams/life.html" />
+        <!-- The three forms for agents, written by api/scripts/diagrams/build-dating.js. -->
+        <link rel="alternate" type="application/json" href="/diagrams/life-argument.json" title="Tests, weights and dates" />
+        <link rel="alternate" type="text/plain" href="/diagrams/life-argument.txt" title="Plain text" />
+        <link rel="alternate" type="application/pdf" href="/diagrams/life.pdf" title="The diagram" />
 
         <link
             rel="icon"
@@ -657,7 +661,7 @@
 <rect class="f-rome" x="230" y="548" width="1003.0" height="24" rx="12"/>
 <text class="f-paper" x="238" y="564" font-size="11" font-weight="600" text-anchor="start" data-text="reign-augustus">Augustus</text>
 </g>
-<g class="d-key" data-key="r-tiberius" data-impact="1235.0 1925.0" data-impact-note="impact-tiberius" tabindex="0" role="button">
+<g class="d-key" data-key="r-tiberius" data-reign="tiberius-start" data-year="14" data-impact="1235.0 1925.0" data-impact-note="impact-tiberius" tabindex="0" role="button">
 <rect class="f-rome" x="1235.0" y="548" width="688.0" height="24" rx="12"/>
 <text class="f-paper" x="1243.0" y="564" font-size="11" font-weight="600" text-anchor="start" data-text="reign-tiberius">Tiberius</text>
 </g>
@@ -681,11 +685,11 @@
 <rect class="f-rome-soft" x="980" y="578" width="193.0" height="24" rx="12"/>
 <text class="f-ink" x="988" y="594" font-size="11" font-weight="600" text-anchor="start" data-text="reign-quirinius">Quirinius</text>
 </g>
-<g class="d-key" data-key="r-pilate" data-impact="1580 1907.0" data-impact-note="impact-pilate" tabindex="0" role="button">
+<g class="d-key" data-key="r-pilate" data-reign="pilate-start" data-year="26" data-impact="1580 1907.0" data-impact-note="impact-pilate" tabindex="0" role="button">
 <rect class="f-prefect" x="1580" y="608" width="325.0" height="24" rx="12"/>
 <text class="f-paper" x="1588" y="624" font-size="11" font-weight="600" text-anchor="start" data-text="reign-pilate">Pontius Pilate</text>
 </g>
-<g class="d-key" data-key="r-herod" data-impact="230 719.0" data-impact-note="impact-herod" tabindex="0" role="button">
+<g class="d-key" data-key="r-herod" data-reign="herod-end" data-year="-4" data-impact="230 719.0" data-impact-note="impact-herod" tabindex="0" role="button">
 <rect class="f-herod" x="230" y="638" width="487.0" height="24" rx="12"/>
 <text class="f-ink" x="238" y="654" font-size="11" font-weight="600" text-anchor="start" data-text="reign-herod">Herod the Great, from 37 BC</text>
 </g>
@@ -880,6 +884,65 @@
                         <li><span data-text="impact-pilate">Pilate: prefect at the trial, so the death falls in these years.</span></li>
                         <li><span data-text="impact-caiaphas">Caiaphas: high priest at the trial, so the death falls in these years.</span></li>
                     </ul>
+
+                    <!-- generated:argument start -->
+                    <h3 data-text="gen-tests">Tests: a date must pass every one</h3>
+                    <ul>
+                        <li><span data-text="gen-test-before-herod">Born before Herod died (Matthew 2:19). The birth year is no later than the year of Herod&#x27;s death. Passes when the birth year is 4 BC or earlier.</span></li>
+                        <li><span data-text="gen-test-two-or-under">Two or under while Herod lived (Matthew 2:16). Born no more than two years before Herod died. Passes when the birth year is 6 BC or later.</span></li>
+                        <li><span data-text="gen-test-about-thirty">About thirty at the start (Luke 3:23). &quot;About thirty&quot; is read as 27 to 33. Passes when the age at the start is 27 to 33.</span></li>
+                        <li><span data-text="gen-test-fifteenth-year">The ministry follows the 15th year of Tiberius (Luke 3:1). The first Passover is 14 years after the year Tiberius is counted from. Passes when the first Passover is AD 28.</span></li>
+                        <li><span data-text="gen-test-forty-six-years">46 years of building at the first Passover (John 2:20). Herod began the temple in 20/19 BC, so the first Passover is AD 28. Passes when the first Passover is AD 28.</span></li>
+                        <li><span data-text="gen-test-third-passover">The third Passover is the last (John 2:13; 6:4; 11:55). The ministry holds three Passovers. Passes when the years from the first Passover to the last is 2.</span></li>
+                        <li><span data-text="gen-test-friday">Passover falls on a Friday (John 19:14). Only AD 30 and AD 33 give a Friday in these years. Passes when the year of death is AD 30 or AD 33.</span></li>
+                        <li><span data-text="gen-test-under-pilate">The death is under Pilate and Caiaphas (John 18:13; 19:16). The death falls while Pilate is in office. Passes when the year of death is AD 26 to AD 36.</span></li>
+                        <li><span data-text="gen-test-before-paul">The death comes before Paul&#x27;s conversion (Galatians 1 and 2). Counting back from Paul&#x27;s letters puts the death no later than AD 34. Passes when the year of death is AD 34 or earlier.</span></li>
+                    </ul>
+                    <h3 data-text="gen-reigns">Reigns: chosen by weights</h3>
+                    <ul>
+                        <li><span data-text="gen-reign-herod-end">Herod the Great dies: 4 BC.</span></li>
+                        <li><span data-text="gen-reign-tiberius-start">Tiberius&#x27; reign is counted from: AD 14.</span></li>
+                        <li><span data-text="gen-reign-pilate-start">Pilate takes office: AD 26.</span></li>
+                        <li><span data-text="gen-reign-pilate-end">Pilate leaves office: AD 36.</span></li>
+                        <li><span data-text="gen-weight-herod-josephus">For, weight 1, 4 BC: Josephus, Antiquities 17.167. An eclipse, then Passover, at Herod&#x27;s death.</span></li>
+                        <li><span data-text="gen-weight-herod-nasa">For, weight 1, 4 BC: NASA eclipse catalogue. A partial lunar eclipse on 13 March 4 BC.</span></li>
+                        <li><span data-text="gen-weight-herod-coin">For, weight 1, 4 BC: Antipas coin, year 43. His son&#x27;s reign counts from 4 BC.</span></li>
+                        <li><span data-text="gen-weight-herod-1bc">For, weight 1, 1 BC: Lunar eclipse of January 1 BC. It could be the eclipse that Josephus names.</span></li>
+                        <li><span data-text="gen-weight-tiberius-writers">For, weight 1, AD 14: Velleius and Tacitus. Tiberius rules alone from August AD 14.</span></li>
+                        <li><span data-text="gen-weight-tiberius-coins">For, weight 1, AD 14: Coins of Antioch in Syria. The years of Tiberius are counted from AD 14.</span></li>
+                        <li><span data-text="gen-weight-tiberius-joint">For, weight 1, AD 12: Suetonius, Tiberius 21. Tiberius shared rule of the provinces before Augustus died.</span></li>
+                        <li><span data-text="gen-weight-pilate-took-office">For, weight 1, AD 26: Josephus, Antiquities 18.89. Pilate served ten years.</span></li>
+                        <li><span data-text="gen-weight-pilate-left-office">For, weight 1, AD 36: Josephus, Antiquities 18.89. Pilate was sent to Rome at the end of AD 36.</span></li>
+                    </ul>
+                    <h3 data-text="gen-weights">Weights: for and against</h3>
+                    <ul>
+                        <li><span data-text="gen-weight-res-gestae">For, weight 1: Res Gestae. Born after the census of 8 BC. Applies when the birth year is 8 BC or later.</span></li>
+                        <li><span data-text="gen-weight-tertullian">For, weight 1: Tertullian, Against Marcion 4.19. Born under Saturninus, 9 to 6 BC. Applies when the birth year is 9 BC to 6 BC.</span></li>
+                        <li><span data-text="gen-weight-han-shu">For, weight 1: Han shu. A broom star in 5 BC, after the birth. Applies when the birth year is 7 BC to 5 BC.</span></li>
+                        <li><span data-text="gen-weight-temple">For, weight 1: Josephus, Antiquities 15.380. The temple was begun in 20/19 BC. Applies when the first Passover is AD 28.</span></li>
+                        <li><span data-text="gen-weight-tacitus">For, weight 1: Tacitus, Annals 15.44. Christ was executed under Pilate. Applies when the year of death is AD 26 to AD 36.</span></li>
+                        <li><span data-text="gen-weight-sediment">For, weight 1: Dead Sea sediment. An earthquake in AD 26 to 36. Applies when the year of death is AD 26 to AD 36.</span></li>
+                        <li><span data-text="gen-weight-gallio">For, weight 1: Gallio inscription. Counting back from Gallio, death by about AD 34. Applies when the year of death is AD 34 or earlier.</span></li>
+                        <li><span data-text="gen-weight-quirinius">Against, weight 1: Josephus, Antiquities 18.1-2. Quirinius&#x27; census is in AD 6, which challenges a birth before it (Luke 2:2). Applies when the birth year is AD 5 or earlier.</span></li>
+                    </ul>
+                    <h3 data-text="gen-result">Result: the dates that pass, by weight</h3>
+                    <ul>
+                        <li><span data-text="gen-rank-1">Chosen: born 6 BC, first Passover AD 28, died AD 30. Weight 6.</span></li>
+                        <li><span data-text="gen-rank-2">Next: born 5 BC, first Passover AD 28, died AD 30. Weight 5.</span></li>
+                        <li><span data-text="gen-rank-3">Next: born 4 BC, first Passover AD 28, died AD 30. Weight 4.</span></li>
+                    </ul>
+                    <h3 data-text="gen-others">Other dates and the tests they fail</h3>
+                    <ul>
+                        <li><span data-text="gen-rival-born-4bc">Born 4 BC (born 4 BC, first Passover AD 28, died AD 30). Weight 4; passes every test, but has less weight.</span></li>
+                        <li><span data-text="gen-rival-death-ad33">Crucified in AD 33 (born 4 BC, first Passover AD 31, died AD 33). Weight 3; fails: The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover.</span></li>
+                        <li><span data-text="gen-rival-co-reign">Ministry counted from the joint rule of AD 12 (born 6 BC, first Passover AD 26, died AD 28). Weight 5; fails: The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover; Passover falls on a Friday.</span></li>
+                        <li><span data-text="gen-rival-census-ad6">Born at the census of AD 6 (born AD 6, first Passover AD 34, died AD 36). Weight 3; fails: Born before Herod died; The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover; Passover falls on a Friday; The death comes before Paul&#x27;s conversion.</span></li>
+                        <li><span data-text="gen-miss-1">Near miss (born 7 BC, first Passover AD 28, died AD 30). Weight 6; fails: Two or under while Herod lived.</span></li>
+                        <li><span data-text="gen-miss-2">Near miss (born 6 BC, first Passover AD 28, died AD 33). Weight 6; fails: The third Passover is the last.</span></li>
+                        <li><span data-text="gen-miss-3">Near miss (born 5 BC, first Passover AD 28, died AD 33). Weight 5; fails: The third Passover is the last.</span></li>
+                        <li><span data-text="gen-miss-4">Near miss (born 4 BC, first Passover AD 28, died AD 33). Weight 4; fails: The third Passover is the last.</span></li>
+                    </ul>
+                    <!-- generated:argument end -->
 
                     <p class="diagram-picture-footnote" data-text="footnote">¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).</p>
                 </section>

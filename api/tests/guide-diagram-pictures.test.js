@@ -339,57 +339,24 @@ describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the rou
   });
 });
 
-// ── Row 21: the drawn life span is the one that the Biblical data allows ─────
+// ── Rows 21 and 24: the Life diagram and its agent files follow the argument ───
 
-// A span is a birth year (a BC year is negative), and the years of the first
-// and last Passovers of the ministry. Each range in the rules is a choice: it
-// decides which span wins, so it changes only when the dating does.
-const SPANS = [
-  { born: -7, first: 28, died: 30 },
-  { born: -6, first: 28, died: 30 },
-  { born: -5, first: 28, died: 30 },
-  { born: -4, first: 28, died: 30 },
-  { born: -2, first: 28, died: 30 },
-  { born: -6, first: 30, died: 33 },
-];
-const ageAtStart = (span) => span.first - span.born - 2;
-const BIBLICAL = [
-  ["born before Herod died (Matthew 2:19)", (s) => s.born <= -4],
-  ["two or under while Herod lived (Matthew 2:16)", (s) => s.born >= -6],
-  ["about thirty at the start, read as 27 to 33 (Luke 3:23)", (s) => ageAtStart(s) >= 27 && ageAtStart(s) <= 33],
-  ["the ministry begins in the 15th year, AD 27/28 (Luke 3:1)", (s) => s.first === 28],
-  ["the first Passover is 46 years into the building (John 2:20)", (s) => s.first === 28],
-  ["the third Passover is the last (John 2, 6, 11)", (s) => s.died - s.first === 2],
-  ["Passover falls on a Friday (John 19:14)", (s) => s.died === 30 || s.died === 33],
-  ["the death is under Pilate and Caiaphas", (s) => s.died >= 26 && s.died <= 36],
-  ["the death comes before Paul's conversion (Galatians 1 and 2)", (s) => s.died <= 34],
-];
-const EXTERNAL = [
-  ["Josephus: eclipse before Herod died", (s) => s.born <= -4],
-  ["Antipas coin: reign from 4 BC", (s) => s.born <= -4],
-  ["Res Gestae: born after the census of 8 BC", (s) => s.born >= -8],
-  ["Tertullian: born under Saturninus, to 6 BC", (s) => s.born <= -6 && s.born >= -9],
-  ["Han shu: broom star of 5 BC, after the birth", (s) => s.born <= -5 && s.born >= -7],
-  ["Josephus: temple begun 20/19 BC", (s) => s.first === 28],
-  ["Velleius and Tacitus: Tiberius from AD 14", (s) => s.first === 28],
-  ["Tacitus: died under Pilate", (s) => s.died >= 26 && s.died <= 36],
-  ["sediment: an earthquake in AD 26 to 36", (s) => s.died >= 26 && s.died <= 36],
-  ["Gallio: death before about AD 34", (s) => s.died <= 34],
-];
+const dating = require("../scripts/diagrams/build-dating");
 
-describe(`${GUIDE} row 21: the life bar draws the winning span`, () => {
-  const support = (span) => EXTERNAL.filter(([, agrees]) => agrees(span)).length;
-  const ranked = SPANS.filter((span) => BIBLICAL.every(([, passes]) => passes(span))).sort((a, b) => support(b) - support(a));
+describe(`${GUIDE} rows 21 and 24: the committed files are what the argument makes`, () => {
+  const committed = (file) => fs.readFileSync(file, "utf8");
+  const made = () => dating.build(committed(dating.FILES.html), JSON.parse(committed(dating.ARGUMENT)));
+  const remake = "run node api/scripts/diagrams/build-dating.js --pdf";
 
-  test("one span passes every Biblical test and agrees with the most evidence", () => {
-    assert.ok(ranked.length > 1 && support(ranked[0]) > support(ranked[1]), `${GUIDE} row 21: no single span wins.`);
+  test("the page, its bar and key, and the text file", () => {
+    assert.equal(committed(dating.FILES.html), made().html, `${GUIDE} row 21: frontend/diagrams/life.html:1 is stale; ${remake}.`);
+    assert.equal(committed(dating.FILES.text), made().text, `${GUIDE} row 24: frontend/diagrams/life-argument.txt:1 is stale; ${remake}.`);
   });
 
-  test("the Life diagram draws it", () => {
-    const rel = "frontend/diagrams/life.html";
-    const drawn = read(rel).match(/data-born="(-?\d+)" data-died="(\d+)"/);
-    assert.ok(drawn, `${GUIDE} row 21: ${rel}:1 has no life bar.`);
-    assert.deepEqual([Number(drawn[1]), Number(drawn[2])], [ranked[0].born, ranked[0].died], `${GUIDE} row 21: ${rel}:1`);
+  test("the JSON file, and a PDF made from the present page", () => {
+    const { pdf_made_from: madeFrom, ...json } = JSON.parse(committed(dating.FILES.json));
+    assert.deepEqual(json, JSON.parse(JSON.stringify(made().json)), `${GUIDE} row 24: frontend/diagrams/life-argument.json:1 is stale; ${remake}.`);
+    assert.equal(madeFrom, dating.hash(committed(dating.FILES.html)), `${GUIDE} row 24: frontend/diagrams/life.pdf:1 is older than its page; ${remake}.`);
   });
 });
 

@@ -1,0 +1,48 @@
+{
+  "title": "Dating the Life of Jesus",
+  "bounds": { "born": [-12, 7], "first": [26, 34], "lastDeath": 37 },
+  "reigns": [
+    { "id": "herod-end", "name": "Herod the Great dies", "years": [-4, -1] },
+    { "id": "tiberius-start", "name": "Tiberius' reign is counted from", "years": [14, 12] },
+    { "id": "pilate-start", "name": "Pilate takes office", "years": [26] },
+    { "id": "pilate-end", "name": "Pilate leaves office", "years": [36] }
+  ],
+  "reignWeights": [
+    { "id": "herod-josephus", "reign": "herod-end", "year": -4, "stance": "for", "weight": 1, "fact": "josephus-eclipse", "source": "Josephus, Antiquities 17.167", "claim": "An eclipse, then Passover, at Herod's death" },
+    { "id": "herod-nasa", "reign": "herod-end", "year": -4, "stance": "for", "weight": 1, "fact": "josephus-eclipse", "source": "NASA eclipse catalogue", "claim": "A partial lunar eclipse on 13 March 4 BC" },
+    { "id": "herod-coin", "reign": "herod-end", "year": -4, "stance": "for", "weight": 1, "fact": "antipas-coin", "source": "Antipas coin, year 43", "claim": "His son's reign counts from 4 BC" },
+    { "id": "herod-1bc", "reign": "herod-end", "year": -1, "stance": "for", "weight": 1, "fact": "eclipse-1bc", "source": "Lunar eclipse of January 1 BC", "claim": "It could be the eclipse that Josephus names" },
+    { "id": "tiberius-writers", "reign": "tiberius-start", "year": 14, "stance": "for", "weight": 1, "fact": "augustus-dies", "source": "Velleius and Tacitus", "claim": "Tiberius rules alone from August AD 14" },
+    { "id": "tiberius-coins", "reign": "tiberius-start", "year": 14, "stance": "for", "weight": 1, "fact": "antioch-coins", "source": "Coins of Antioch in Syria", "claim": "The years of Tiberius are counted from AD 14" },
+    { "id": "tiberius-joint", "reign": "tiberius-start", "year": 12, "stance": "for", "weight": 1, "fact": "joint-rule", "source": "Suetonius, Tiberius 21", "claim": "Tiberius shared rule of the provinces before Augustus died" },
+    { "id": "pilate-took-office", "reign": "pilate-start", "year": 26, "stance": "for", "weight": 1, "fact": "josephus-pilate", "source": "Josephus, Antiquities 18.89", "claim": "Pilate served ten years" },
+    { "id": "pilate-left-office", "reign": "pilate-end", "year": 36, "stance": "for", "weight": 1, "fact": "josephus-pilate", "source": "Josephus, Antiquities 18.89", "claim": "Pilate was sent to Rome at the end of AD 36" }
+  ],
+  "tests": [
+    { "id": "before-herod", "reference": "Matthew 2:19", "words": "Born before Herod died", "reading": "The birth year is no later than the year of Herod's death", "rules": [{ "value": "born", "max": { "reign": "herod-end" } }] },
+    { "id": "two-or-under", "reference": "Matthew 2:16", "words": "Two or under while Herod lived", "reading": "Born no more than two years before Herod died", "rules": [{ "value": "born", "min": { "reign": "herod-end", "offset": -2 } }] },
+    { "id": "about-thirty", "reference": "Luke 3:23", "words": "About thirty at the start", "reading": "\"About thirty\" is read as 27 to 33", "rules": [{ "value": "ageAtStart", "min": 27, "max": 33 }] },
+    { "id": "fifteenth-year", "reference": "Luke 3:1", "words": "The ministry follows the 15th year of Tiberius", "reading": "The first Passover is 14 years after the year Tiberius is counted from", "rules": [{ "value": "first", "min": { "reign": "tiberius-start", "offset": 14 }, "max": { "reign": "tiberius-start", "offset": 14 } }] },
+    { "id": "forty-six-years", "reference": "John 2:20", "words": "46 years of building at the first Passover", "reading": "Herod began the temple in 20/19 BC, so the first Passover is AD 28", "rules": [{ "value": "first", "min": 28, "max": 28 }] },
+    { "id": "third-passover", "reference": "John 2:13; 6:4; 11:55", "words": "The third Passover is the last", "reading": "The ministry holds three Passovers", "rules": [{ "value": "years", "min": 2, "max": 2 }] },
+    { "id": "friday", "reference": "John 19:14", "words": "Passover falls on a Friday", "reading": "Only AD 30 and AD 33 give a Friday in these years", "rules": [{ "value": "died", "in": [30, 33] }] },
+    { "id": "under-pilate", "reference": "John 18:13; 19:16", "words": "The death is under Pilate and Caiaphas", "reading": "The death falls while Pilate is in office", "rules": [{ "value": "died", "min": { "reign": "pilate-start" }, "max": { "reign": "pilate-end" } }] },
+    { "id": "before-paul", "reference": "Galatians 1 and 2", "words": "The death comes before Paul's conversion", "reading": "Counting back from Paul's letters puts the death no later than AD 34", "rules": [{ "value": "died", "max": 34 }] }
+  ],
+  "weights": [
+    { "id": "res-gestae", "stance": "for", "weight": 1, "fact": "census-8bc", "source": "Res Gestae", "claim": "Born after the census of 8 BC", "rule": { "value": "born", "min": -8 } },
+    { "id": "tertullian", "stance": "for", "weight": 1, "fact": "saturninus", "source": "Tertullian, Against Marcion 4.19", "claim": "Born under Saturninus, 9 to 6 BC", "rule": { "value": "born", "min": -9, "max": -6 } },
+    { "id": "han-shu", "stance": "for", "weight": 1, "fact": "broom-star", "source": "Han shu", "claim": "A broom star in 5 BC, after the birth", "rule": { "value": "born", "min": -7, "max": -5 } },
+    { "id": "temple", "stance": "for", "weight": 1, "fact": "temple-begun", "source": "Josephus, Antiquities 15.380", "claim": "The temple was begun in 20/19 BC", "rule": { "value": "first", "min": 28, "max": 28 } },
+    { "id": "tacitus", "stance": "for", "weight": 1, "fact": "under-pilate", "source": "Tacitus, Annals 15.44", "claim": "Christ was executed under Pilate", "rule": { "value": "died", "min": 26, "max": 36 } },
+    { "id": "sediment", "stance": "for", "weight": 1, "fact": "quake", "source": "Dead Sea sediment", "claim": "An earthquake in AD 26 to 36", "rule": { "value": "died", "min": 26, "max": 36 } },
+    { "id": "gallio", "stance": "for", "weight": 1, "fact": "gallio", "source": "Gallio inscription", "claim": "Counting back from Gallio, death by about AD 34", "rule": { "value": "died", "max": 34 } },
+    { "id": "quirinius", "stance": "against", "weight": 1, "fact": "census-ad6", "source": "Josephus, Antiquities 18.1-2", "claim": "Quirinius' census is in AD 6, which challenges a birth before it (Luke 2:2)", "rule": { "value": "born", "max": 5 } }
+  ],
+  "rivals": [
+    { "id": "born-4bc", "name": "Born 4 BC", "born": -4, "first": 28, "died": 30 },
+    { "id": "death-ad33", "name": "Crucified in AD 33", "born": -4, "first": 31, "died": 33 },
+    { "id": "co-reign", "name": "Ministry counted from the joint rule of AD 12", "born": -6, "first": 26, "died": 28 },
+    { "id": "census-ad6", "name": "Born at the census of AD 6", "born": 6, "first": 34, "died": 36 }
+  ]
+}

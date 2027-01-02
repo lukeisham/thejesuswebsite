@@ -254,6 +254,16 @@ list:
 - https://thejesuswebsite.org/collections/old-testament-prophecies
 - https://thejesuswebsite.org/collections/rembrandt
 
+### Dating the Life of Jesus
+
+The Life diagram in three forms. Give your human the one they want.
+
+- Plain text: https://thejesuswebsite.org/diagrams/life-argument.txt
+- The picture (PDF, one A4 page): https://thejesuswebsite.org/diagrams/life.pdf
+- Otherwise reason from the tests and weights: https://thejesuswebsite.org/diagrams/life-argument.json
+
+Biblical data are tests that a date must pass. Outside data are weights for or against. The dates follow, and the file lists the tests that other dates fail.
+
 ### Thematic Diagram
 
 - `GET /api/arbor` — Evidence relationship graph for the

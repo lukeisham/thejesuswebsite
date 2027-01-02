@@ -32,7 +32,8 @@ Every API route is guarded and fails in the same way, so that a weakness is fixe
 | `isAllowedUrl` | `export` | News and blog records, Resource records, Document records, Archaeological sites |
 | `refuseStateChange` | `export` | Collections, Debate and historiography records, Essay records, Evidence records, News and blog records, Resource records, Wikipedia list, Document records, Archaeological sites |
 | `safeReadFile`, `safeWriteFile`, `safeMkdir` | `export` | Publishing, Uploads and images, Pictures |
-| `escapeHTML` | `export` | Maps, Publishing, Resource records |
+| `escapeHTML` | `export` | Maps, Publishing, Resource records, Diagram pictures |
+| `REUSE_TERMS` | `export` | Diagram pictures |
 | `words`, `typoDistance` | `export` | Search |
 | `fuzzyMatch` | `export` | Content index |
 | `registerFuzzyMatch` | `export` | Pictures, Resource records |

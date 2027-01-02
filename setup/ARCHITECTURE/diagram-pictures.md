@@ -17,6 +17,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | :-- | :-- | :-- |
 | `/diagrams/life.html`, `/diagrams/birth.html`, `/diagrams/death.html`, `/diagrams/jerusalem.html` | `element` | Arbor, Publishing |
 | `diagrams`, `diagram_records`, `diagram_witnesses`, `diagram_parts`, `diagram_texts` | `table` | Database |
+| `/diagrams/life-argument.json`, `/diagrams/life-argument.txt`, `/diagrams/life.pdf` | `element` | Publishing |
 | `GET /diagrams/:slug` | `route` | Public data access |
 | `api/routes/diagrams.js` | `export` | API wiring |
 | `/admin/diagrams/pictures.html` | `element` | Admin shell |
@@ -41,6 +42,8 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 | `showToast` | `global` | Admin components |
 | `copy:prepare` | `global` | Site chrome scripts |
 | `creativecommons.org` | `service` | Outside (Creative Commons), linked in the credit of a copied list |
+| `REUSE_TERMS` | `export` | Server core |
+| `escapeHTML` | `export` | Server core |
 
 ## 4. Cross-module behaviour
 
@@ -67,6 +70,7 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 
 | 18 | One selection has one set of boxes and one Save, and a part with lines in the key edits its pop-up through those lines. Typing that is not saved is dropped only after the admin agrees (checked by `admin/tests/admin-diagram-dashboard.test.js`) | None. | Two boxes change the same words, or a click loses an edit |
 | 19 | A drawing's own steps are its `data-step` parts, numbered 1 upward in page order, each with `display="none"`, and each name in `data-lights` is a `data-key` of that drawing. A saved sequence replaces them, and `data-step-rest` shows when no step is current (also checked by `frontend/assets/js/diagram-picture/tests/diagram-sequence.test.js`) | None. | A step lights nothing, or every step's words are drawn on top of each other |
 | 20 | Each `data-impact` part names in `data-impact-note` a `data-text` line of its page, its ranges are lengths along the drawing, and the drawing gives `data-impact-area`, where they are lit (also checked by `frontend/assets/js/diagram-picture/tests/diagram-impact.test.js`) | None. | A right-click lights nothing, or gives no reason |
-| 21 | The life bar of the Life diagram draws the span that passes every Biblical test and agrees with the most external evidence. The spans, tests and ranges are in the guide test | None. | The drawn dates drift from the Biblical data that the page shows |
+| 21 | The life bar of the Life diagram and the key between its generated comments come from `api/scripts/diagrams/dating-argument.json` through the generator beside it: Biblical data are tests, outside data are weights, and the dates follow. Its ruler bars give `data-reign` and `data-year`, and a reign that the weights change stops the run | None. | The drawn dates drift from the tests and weights that an agent reads |
 | 22 | Each `data-marks` name on a piece of evidence is the name of a drawn Biblical marker (also checked by `frontend/assets/js/diagram-picture/tests/diagram-select.test.js`) | None. | A piece of evidence never lights with any marker |
 | 23 | Each data diagram and visual diagram page prints as one landscape A4 sheet, from the `@page` rule and print styles of `diagram-picture.css`, and answers `copy:prepare` with the key below the drawing as a list that ends with the credit (checked by `frontend/assets/js/diagram-picture/tests/diagram-copy-text.test.js`) | Site chrome scripts | A print runs to several sheets, or a copied list has no credit |
+| 24 | `life-argument.json`, `life-argument.txt` and `life.pdf` are made from the same argument and page, and both `llms.txt` copies and the page head name them. An admin's saved words change what a reader sees, not these files (checked by `api/tests/guide-diagram-pictures.test.js`) | Publishing | An agent gives its human an old date or picture |
