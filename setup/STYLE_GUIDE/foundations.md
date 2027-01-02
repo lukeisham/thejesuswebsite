@@ -323,9 +323,12 @@ Items, in order: The Jesus Website (`/`), Evidence, Search, Diagrams, Timeline, 
 |---|---|
 | Left | 20px favicon, "© year The Jesus Website.", link "CC BY-NC", then "except" and the link "ESV text" to the ESV notice on the About page |
 | Centre | Arbor, map and timeline pages only: the zoom controls (`.footer__center`, `.diagram-controls`), in the true middle of the footer |
-| Right | Print, Copy Contents and Copy URL ghost buttons. Copy Contents and Copy URL show a toast |
+| Right | Print, Copy Contents and Copy URL buttons. Copy Contents and Copy URL show a toast |
+| Buttons | Zoom and page actions share one borderless look: `--text-secondary`, a `--icon-md` icon, `--bg-surface-alt` on hover, at least `--touch-target` square |
+| Text size | `--footer-text`: grows with the screen width, from `--text-xs` to `--text-body` |
+| Narrow (`≤1279px`) | Two rows on the diagram pages: the copyright with the controls, then the page actions |
 | Sticky | A footer with a centre slot stays at the bottom of the screen (`--z-diagram-footer`). The timeline detail panel, toasts and the cookie banner cover it. Other footers end the page |
-| Phone (`≤767px`) | Two rows on the diagram pages: the copyright with Back to start beside it (a 20px icon in a 44px square, `--touch-target`), then the three page actions. Only Back to start shows (`[data-zoom-step]` buttons hide). A pinch zooms |
+| Phone (`≤767px`) | Two rows on the diagram pages: the copyright with Back to start beside it, then the three page actions across the width. Only Back to start shows (`[data-zoom-step]` buttons hide). A pinch zooms |
 | Print | The footer does not print (§12.1) |
 | Date line | Essay, response, blog and About pages show an italic `--text-xs` `--text-muted` line directly above the footer: `Created: <date>[, Edited: <date>]`. "Edited" appears only when the update day is later than the creation day. Every created and edited dates line is italic, including the Evidence page's own line (§9.3). The record number line under it has the same italic style. Guide test: `api/tests/guide-style-foundations.test.js` |
 
