@@ -2900,6 +2900,24 @@ JOIN witnesses s ON s.slug = l.slug
 JOIN diagrams d ON d.slug = 'death-diagram';
 
 INSERT OR IGNORE INTO diagram_witnesses (diagram_id, element_key, witness_id)
+SELECT d.id, 'source-eclipse-1bc', s.id
+FROM witnesses s
+JOIN diagrams d ON d.slug = 'birth-diagram'
+WHERE s.slug = 'lunar-eclipse-of-10-january-1-bc';
+
+INSERT OR IGNORE INTO diagram_witnesses (diagram_id, element_key, witness_id)
+SELECT d.id, 'source-suetonius', s.id
+FROM witnesses s
+JOIN diagrams d ON d.slug = 'death-diagram'
+WHERE s.slug = 'the-twelve-caesars-life-of-tiberius';
+
+INSERT OR IGNORE INTO diagram_witnesses (diagram_id, element_key, witness_id)
+SELECT d.id, 'source-antioch-coins', s.id
+FROM witnesses s
+JOIN diagrams d ON d.slug = 'death-diagram'
+WHERE s.slug = 'coins-of-antioch-in-the-time-of-tiberius';
+
+INSERT OR IGNORE INTO diagram_witnesses (diagram_id, element_key, witness_id)
 SELECT d.id, l.element_key, s.id
 FROM (
     SELECT column1 AS element_key, column2 AS slug FROM (VALUES
@@ -2912,7 +2930,7 @@ FROM (
         ('source-josephus-john', 'antiquities-of-the-jews'),
         ('source-tertullian', 'apologeticus-against-marcion-and-on-the-flesh-of-christ'),
         ('source-hanshu', 'han-shu-book-of-han'),
-        ('source-tiberius', 'roman-history-velleius-paterculus'),
+        ('source-tiberius', 'annals-1-5-7'),
         ('source-tacitus', 'annals-15-44'),
         ('source-suetonius', 'the-twelve-caesars-life-of-claudius'),
         ('source-resgestae', 'res-gestae-divi-augusti'),
