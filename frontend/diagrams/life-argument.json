@@ -104,18 +104,18 @@
       "stance": "for",
       "weight": 1,
       "fact": "augustus-dies",
-      "source": "Velleius and Tacitus",
-      "claim": "Tiberius rules alone from August AD 14"
+      "source": "Tacitus, Annals 1.5-7",
+      "claim": "Augustus dies and Tiberius rules from August AD 14"
     },
     {
-      "id": "tiberius-coins",
+      "id": "tiberius-josephus",
       "reign": "tiberius-start",
       "year": 14,
       "stance": "for",
       "weight": 1,
-      "fact": "antioch-coins",
-      "source": "Coins of Antioch in Syria",
-      "claim": "The years of Tiberius are counted from AD 14"
+      "fact": "josephus-count",
+      "source": "Josephus, Antiquities 18.224",
+      "claim": "Tiberius reigned 22 years, 5 months and 3 days, which counts from AD 14"
     },
     {
       "id": "tiberius-joint",
@@ -124,8 +124,8 @@
       "stance": "for",
       "weight": 1,
       "fact": "joint-rule",
-      "source": "Suetonius, Tiberius 21",
-      "claim": "Tiberius shared rule of the provinces before Augustus died"
+      "source": "Suetonius, Tiberius 21, and Velleius 2.121",
+      "claim": "Tiberius was given joint rule of the provinces before Augustus died"
     },
     {
       "id": "pilate-took-office",
@@ -370,18 +370,6 @@
         "value": "died",
         "max": 34
       }
-    },
-    {
-      "id": "quirinius",
-      "stance": "against",
-      "weight": 1,
-      "fact": "census-ad6",
-      "source": "Josephus, Antiquities 18.1-2",
-      "claim": "Quirinius' census is in AD 6, which challenges a birth before it (Luke 2:2)",
-      "rule": {
-        "value": "born",
-        "max": 5
-      }
     }
   ],
   "result": {
@@ -390,7 +378,7 @@
       "first": 28,
       "died": 30,
       "failed": [],
-      "score": 6
+      "score": 7
     },
     "passing": [
       {
@@ -398,21 +386,21 @@
         "first": 28,
         "died": 30,
         "failed": [],
-        "score": 6
+        "score": 7
       },
       {
         "born": -5,
         "first": 28,
         "died": 30,
         "failed": [],
-        "score": 5
+        "score": 6
       },
       {
         "born": -4,
         "first": 28,
         "died": 30,
         "failed": [],
-        "score": 4
+        "score": 5
       }
     ]
   },
@@ -425,7 +413,7 @@
         "first": 28,
         "died": 30,
         "failed": [],
-        "score": 4
+        "score": 5
       },
       {
         "id": "death-ad33",
@@ -437,7 +425,7 @@
           "fifteenth-year",
           "forty-six-years"
         ],
-        "score": 3
+        "score": 4
       },
       {
         "id": "co-reign",
@@ -450,22 +438,19 @@
           "forty-six-years",
           "friday"
         ],
-        "score": 5
+        "score": 6
       },
       {
         "id": "census-ad6",
-        "name": "Born at the census of AD 6",
+        "name": "Luke 2:2 read as the census of AD 6 (Josephus, Antiquities 18.1-2)",
         "born": 6,
-        "first": 34,
-        "died": 36,
+        "first": 28,
+        "died": 30,
         "failed": [
           "before-herod",
-          "fifteenth-year",
-          "forty-six-years",
-          "friday",
-          "before-paul"
+          "about-thirty"
         ],
-        "score": 3
+        "score": 5
       }
     ],
     "failOneTest": [
@@ -476,7 +461,7 @@
         "failed": [
           "two-or-under"
         ],
-        "score": 6
+        "score": 7
       },
       {
         "born": -6,
@@ -485,7 +470,7 @@
         "failed": [
           "third-passover"
         ],
-        "score": 6
+        "score": 7
       },
       {
         "born": -5,
@@ -494,7 +479,7 @@
         "failed": [
           "third-passover"
         ],
-        "score": 5
+        "score": 6
       },
       {
         "born": -4,
@@ -503,7 +488,7 @@
         "failed": [
           "third-passover"
         ],
-        "score": 4
+        "score": 5
       },
       {
         "born": -3,
@@ -512,7 +497,7 @@
         "failed": [
           "before-herod"
         ],
-        "score": 4
+        "score": 5
       },
       {
         "born": -2,
@@ -521,7 +506,7 @@
         "failed": [
           "before-herod"
         ],
-        "score": 4
+        "score": 5
       },
       {
         "born": -1,
@@ -530,9 +515,9 @@
         "failed": [
           "before-herod"
         ],
-        "score": 4
+        "score": 5
       }
     ]
   },
-  "pdf_made_from": "dc531581411b4840"
+  "pdf_made_from": "3f76ad43cb3b53fb"
 }

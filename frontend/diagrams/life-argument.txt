@@ -98,9 +98,9 @@ Reigns: chosen by weights
 - For, weight 1, 4 BC: NASA eclipse catalogue. A partial lunar eclipse on 13 March 4 BC.
 - For, weight 1, 4 BC: Antipas coin, year 43. His son's reign counts from 4 BC.
 - For, weight 1, 1 BC: Lunar eclipse of January 1 BC. It could be the eclipse that Josephus names.
-- For, weight 1, AD 14: Velleius and Tacitus. Tiberius rules alone from August AD 14.
-- For, weight 1, AD 14: Coins of Antioch in Syria. The years of Tiberius are counted from AD 14.
-- For, weight 1, AD 12: Suetonius, Tiberius 21. Tiberius shared rule of the provinces before Augustus died.
+- For, weight 1, AD 14: Tacitus, Annals 1.5-7. Augustus dies and Tiberius rules from August AD 14.
+- For, weight 1, AD 14: Josephus, Antiquities 18.224. Tiberius reigned 22 years, 5 months and 3 days, which counts from AD 14.
+- For, weight 1, AD 12: Suetonius, Tiberius 21, and Velleius 2.121. Tiberius was given joint rule of the provinces before Augustus died.
 - For, weight 1, AD 26: Josephus, Antiquities 18.89. Pilate served ten years.
 - For, weight 1, AD 36: Josephus, Antiquities 18.89. Pilate was sent to Rome at the end of AD 36.
 
@@ -112,22 +112,21 @@ Weights: for and against
 - For, weight 1: Tacitus, Annals 15.44. Christ was executed under Pilate. Applies when the year of death is AD 26 to AD 36.
 - For, weight 1: Dead Sea sediment. An earthquake in AD 26 to 36. Applies when the year of death is AD 26 to AD 36.
 - For, weight 1: Gallio inscription. Counting back from Gallio, death by about AD 34. Applies when the year of death is AD 34 or earlier.
-- Against, weight 1: Josephus, Antiquities 18.1-2. Quirinius' census is in AD 6, which challenges a birth before it (Luke 2:2). Applies when the birth year is AD 5 or earlier.
 
 Result: the dates that pass, by weight
-- Chosen: born 6 BC, first Passover AD 28, died AD 30. Weight 6.
-- Next: born 5 BC, first Passover AD 28, died AD 30. Weight 5.
-- Next: born 4 BC, first Passover AD 28, died AD 30. Weight 4.
+- Chosen: born 6 BC, first Passover AD 28, died AD 30. Weight 7.
+- Next: born 5 BC, first Passover AD 28, died AD 30. Weight 6.
+- Next: born 4 BC, first Passover AD 28, died AD 30. Weight 5.
 
 Other dates and the tests they fail
-- Born 4 BC (born 4 BC, first Passover AD 28, died AD 30). Weight 4; passes every test, but has less weight.
-- Crucified in AD 33 (born 4 BC, first Passover AD 31, died AD 33). Weight 3; fails: The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover.
-- Ministry counted from the joint rule of AD 12 (born 6 BC, first Passover AD 26, died AD 28). Weight 5; fails: The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover; Passover falls on a Friday.
-- Born at the census of AD 6 (born AD 6, first Passover AD 34, died AD 36). Weight 3; fails: Born before Herod died; The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover; Passover falls on a Friday; The death comes before Paul's conversion.
-- Near miss (born 7 BC, first Passover AD 28, died AD 30). Weight 6; fails: Two or under while Herod lived.
-- Near miss (born 6 BC, first Passover AD 28, died AD 33). Weight 6; fails: The third Passover is the last.
-- Near miss (born 5 BC, first Passover AD 28, died AD 33). Weight 5; fails: The third Passover is the last.
-- Near miss (born 4 BC, first Passover AD 28, died AD 33). Weight 4; fails: The third Passover is the last.
+- Born 4 BC (born 4 BC, first Passover AD 28, died AD 30). Weight 5; passes every test, but has less weight.
+- Crucified in AD 33 (born 4 BC, first Passover AD 31, died AD 33). Weight 4; fails: The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover.
+- Ministry counted from the joint rule of AD 12 (born 6 BC, first Passover AD 26, died AD 28). Weight 6; fails: The ministry follows the 15th year of Tiberius; 46 years of building at the first Passover; Passover falls on a Friday.
+- Luke 2:2 read as the census of AD 6 (Josephus, Antiquities 18.1-2) (born AD 6, first Passover AD 28, died AD 30). Weight 5; fails: Born before Herod died; About thirty at the start.
+- Near miss (born 7 BC, first Passover AD 28, died AD 30). Weight 7; fails: Two or under while Herod lived.
+- Near miss (born 6 BC, first Passover AD 28, died AD 33). Weight 7; fails: The third Passover is the last.
+- Near miss (born 5 BC, first Passover AD 28, died AD 33). Weight 6; fails: The third Passover is the last.
+- Near miss (born 4 BC, first Passover AD 28, died AD 33). Weight 5; fails: The third Passover is the last.
 
 ¹ Judaea: Rome renamed the province Syria Palaestina after the Bar Kokhba revolt (AD 132–135).
 
