@@ -8,6 +8,7 @@ Readers can see which parts of a page had AI help, and what kind, so that they c
 | :-- | :-- | :-- |
 | A click or key press on a bold word of a record's line | `user action` | Visitor |
 | A highlighter word, "Erase" or a "Sources" tick in an editor | `user action` | Admin |
+| A selection or a cursor move in an editor's body | `user action` | Admin |
 
 ## 2. Exposes
 
@@ -26,7 +27,7 @@ None.
 
 ## 4. Cross-module behaviour
 
-Guide test: `api/tests/guide-ai-highlight.test.js` covers rows 1 to 4 and 6 by text scan.
+Guide test: `api/tests/guide-ai-highlight.test.js` covers rows 1 to 4, 6 and 7 by text scan.
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
@@ -36,3 +37,4 @@ Guide test: `api/tests/guide-ai-highlight.test.js` covers rows 1 to 4 and 6 by t
 | 4 | `index.html` and `about.html` load `frontend/assets/js/site-page.js`, which draws each page's line with `renderAiLine` from the data on `ai-declaration`, and on About a second time into `ai-declaration-foot` above the date line, under the paragraph that starts "AI assistance" or "A.I. declaration", and the declared keys are those of `api/lib/ai-uses.js` | Publishing, Public page shell | A page shows no declaration, or names a type that no record shows |
 | 5 | A mark is stored as the `ai` mark on text and as `aiUses` on a figure, table or video. A picture's own uses are its `ai_uses`, and a record's list of sources is its `ai_parts` | Public text helpers, Admin editor parts, Pictures | A mark saves, and no page shows it |
 | 6 | The editor shows each use of a marked part: the rich-text editor sets the bands of each part, and the admin highlighter stylesheet draws them | Admin editor parts | A marked part shows no colour, or hides a use |
+| 7 | A highlighter word is pressed while the selected or clicked content holds its use, and pressing it again removes the use: the highlighter reads `aiUses` and hears `addSelectionListener` of the editor handle | Admin editor parts | A word stays switched off over marked content |

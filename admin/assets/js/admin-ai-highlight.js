@@ -2,7 +2,8 @@
  * The highlighter of the evidence, essay, response and blog editors: one word
  * for each AI use, Erase, a tick that shows the washes, and a tick for each use
  * on the list of sources. The words mark the selection through the rich-text
- * editor's markAi(); the source ticks become the record's ai_parts, which the
+ * editor's markAi(), and are pressed while its aiUses() holds their use; the
+ * source ticks become the record's ai_parts, which the
  * page sends on save. Colours are in admin-components/ai-highlight.css.
  *
  * @module admin-ai-highlight
@@ -55,6 +56,11 @@ export function mountAiHighlight(container, { parts = null, editor }) {
 
   const show = addCheckbox(group, "ai-highlight-show", "Show highlights", true);
   const showWashes = () => editor()?.showAi(show.checked);
+  const toggles = [];
+  const pressWords = () => {
+    const held = editor()?.aiUses() ?? [];
+    toggles.forEach(([key, word]) => word.setAttribute("aria-pressed", String(held.includes(key))));
+  };
   show.addEventListener("change", showWashes);
 
   const mark = (use) => {
@@ -62,14 +68,23 @@ export function mountAiHighlight(container, { parts = null, editor }) {
     status.textContent = marked ? "" : "Select text, or click a picture or table, then press a word.";
     showWashes();
   };
-  for (const [key, label] of AI_USE_TYPES) words.append(button(label, ` ai-highlighter__word--${key}`, () => mark(key)));
+  for (const [key, label] of AI_USE_TYPES) {
+    const word = button(label, ` ai-highlighter__word--${key}`, () => mark(key));
+    word.setAttribute("aria-pressed", "false");
+    toggles.push([key, word]);
+    words.append(word);
+  }
   words.append(button("Erase", "", () => mark(null)));
 
   const stored = storedSources(parts);
   const boxes = AI_USE_TYPES.map(([key, label]) =>
     [key, addCheckbox(group, `ai-sources-${key}`, `Sources: ${label}`, stored.includes(key))]);
-  // The editor mounts after this call, so the washes start on the next turn.
-  setTimeout(showWashes, 0);
+  // The editor mounts after this call, so it is first reached on the next turn.
+  setTimeout(() => {
+    showWashes();
+    editor()?.addSelectionListener(pressWords);
+    pressWords();
+  }, 0);
 
   return {
     getParts: () => {

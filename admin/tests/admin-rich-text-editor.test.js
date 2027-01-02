@@ -36,6 +36,19 @@ test("AI marks and block uses survive a round trip and toggle on a selection", (
   assert.equal(Editor.pmJsonToDocument(cleared).blocks[0].content[0].marks, undefined);
 });
 
+test("a cursor in marked text shows its use and removes the whole stretch", () => {
+  const schema = Editor.createSchema(vendor);
+  const ai = schema.marks.ai.create({ uses: ["search"] });
+  const doc = schema.node("doc", null, [schema.node("paragraph", null, [
+    schema.text("ab", [ai]), schema.text("cd", [schema.marks.bold.create(), ai]), schema.text("ef"),
+  ])]);
+  const at = (pos) => vendor.EditorState.create({ doc, selection: vendor.TextSelection.create(doc, pos) });
+  assert.deepEqual(Editor.aiUsesAt(at(2)), ["search"]);
+  assert.equal(Editor.aiTransaction(at(2), "search").doc.rangeHasMark(1, 7, schema.marks.ai), false);
+  assert.deepEqual(Editor.aiUsesAt(at(6)), []);
+  assert.equal(Editor.aiTransaction(at(6), "search"), null);
+});
+
 test("a part with two AI uses gets one colour band for each", () => {
   const mark = Editor.createSchema(vendor).marks.ai.create({ uses: ["search", "analysis"] });
   const attrs = mark.type.spec.toDOM(mark)[1];

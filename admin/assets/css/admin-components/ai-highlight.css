@@ -25,6 +25,11 @@
     cursor: pointer;
 }
 
+.ai-highlighter__word[aria-pressed="true"] {
+    font-weight: var(--admin-font-weight-bold);
+    box-shadow: inset 0 0 0 var(--admin-ring-focus) currentColor;
+}
+
 .ai-highlighter__word--brainstorming { background: var(--ai-brainstorming); }
 .ai-highlighter__word--search { background: var(--ai-search); }
 .ai-highlighter__word--analysis { background: var(--ai-analysis); }

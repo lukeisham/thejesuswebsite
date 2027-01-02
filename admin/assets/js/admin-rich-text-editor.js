@@ -844,15 +844,6 @@ function aiBlockAt(selection) {
 }
 
 /**
- * The change that the highlighter makes to the selection: the selected figure,
- * video or table, or else the selected text. A use that the whole selection
- * already has is removed, otherwise it is added.
- *
- * @param {object} state  editor state
- * @param {?string} use  an AI-use key, or null to remove every mark
- * @returns {?object} a transaction, or null when nothing is selected
- */
-/**
  * Enter beside a line break (Shift+Enter or a plain-text paste) turns that
  * break into the paragraph break. A plain split would keep it and the page
  * would show a blank line as well. Only for paragraphs of the body itself.
@@ -872,6 +863,77 @@ AdminRichTextEditor.breakToParagraphTransaction = function (state) {
   return state.tr.delete(from, to).split(from).scrollIntoView();
 };
 
+// The selected text, one run for each text node, with the uses that it holds.
+function aiRuns(state, from, to) {
+  var runs = [];
+  state.doc.nodesBetween(from, to, function (node, pos) {
+    if (!node.isText) return true;
+    var start = Math.max(from, pos);
+    var end = Math.min(to, pos + node.nodeSize);
+    if (end > start) runs.push({ from: start, to: end, uses: aiUsesOf(state, node) });
+    return false;
+  });
+  return runs;
+}
+
+function aiUsesOf(state, node) {
+  var mark = node && state.schema.marks.ai.isInSet(node.marks);
+  return mark ? mark.attrs.uses : [];
+}
+
+// The unbroken marked text round the cursor that holds the use, or any use for
+// null. Neighbouring text nodes differ in other marks, so one node is too few.
+function aiStretchAt(state, use) {
+  var $from = state.selection.$from;
+  var stretches = [];
+  var open = null;
+  $from.parent.forEach(function (child, offset) {
+    var uses = aiUsesOf(state, child);
+    if (use === null ? !uses.length : uses.indexOf(use) === -1) {
+      open = null;
+      return;
+    }
+    if (!open) stretches.push(open = { from: $from.start() + offset });
+    open.to = $from.start() + offset + child.nodeSize;
+  });
+  return stretches.filter(function (stretch) {
+    return stretch.from <= $from.pos && stretch.to >= $from.pos;
+  })[0] || null;
+}
+
+/**
+ * The uses that the highlighter shows as switched on: those of the selected
+ * figure, video or table, of the text at the cursor, or of all the selected
+ * text.
+ *
+ * @param {object} state  editor state
+ * @returns {string[]}
+ */
+AdminRichTextEditor.aiUsesAt = function (state) {
+  var block = aiBlockAt(state.selection);
+  if (block) return block.node.attrs.aiUses || [];
+  var selection = state.selection;
+  if (selection.empty) {
+    return aiUsesOf(state, selection.$from.nodeBefore).concat(aiUsesOf(state, selection.$from.nodeAfter))
+      .filter(function (use, index, all) { return all.indexOf(use) === index; });
+  }
+  var runs = aiRuns(state, selection.from, selection.to);
+  if (!runs.length) return [];
+  return runs[0].uses.filter(function (use) {
+    return runs.every(function (run) { return run.uses.indexOf(use) !== -1; });
+  });
+};
+
+/**
+ * The change that the highlighter makes to the selection: the selected figure,
+ * video or table, or else the selected text. A use that the whole selection
+ * already has is removed, otherwise it is added. A cursor inside marked text
+ * stands for the whole marked stretch, so it can only remove.
+ *
+ * @param {object} state  editor state
+ * @param {?string} use  an AI-use key, or null to remove every mark
+ * @returns {?object} a transaction, or null when there is nothing to change
+ */
 AdminRichTextEditor.aiTransaction = function (state, use) {
   var toggle = function (uses, add) {
     var rest = uses.filter(function (key) { return key !== use; });
@@ -884,18 +946,10 @@ AdminRichTextEditor.aiTransaction = function (state, use) {
     return state.tr.setNodeMarkup(block.pos, null,
       Object.assign({}, block.node.attrs, { aiUses: next.length ? next : null }));
   }
-  var from = state.selection.from;
-  var to = state.selection.to;
+  var range = state.selection.empty ? aiStretchAt(state, use) : state.selection;
+  if (!range) return null;
   var type = state.schema.marks.ai;
-  var runs = [];
-  state.doc.nodesBetween(from, to, function (node, pos) {
-    if (!node.isText) return true;
-    var mark = node.marks.filter(function (entry) { return entry.type === type; })[0];
-    var start = Math.max(from, pos);
-    var end = Math.min(to, pos + node.nodeSize);
-    if (end > start) runs.push({ from: start, to: end, uses: mark ? mark.attrs.uses : [] });
-    return false;
-  });
+  var runs = aiRuns(state, range.from, range.to);
   if (!runs.length) return null;
   var add = use !== null && !runs.every(function (run) { return run.uses.indexOf(use) !== -1; });
   return runs.reduce(function (tr, run) {
@@ -1224,6 +1278,7 @@ AdminRichTextEditor.mount = function (container, opts) {
     citationLabel: opts.citationLabel || null,
   };
   var changeListeners = [];
+  var selectionListeners = [];
   if (opts.onChange) changeListeners.push(opts.onChange);
   var savedSelection = null;
   var pastePlainArmed = false;
@@ -2075,6 +2130,7 @@ AdminRichTextEditor.mount = function (container, opts) {
       }
       updateToolbar();
       refreshChips();
+      selectionListeners.forEach(function (listener) { listener(); });
     },
   });
   view.dom.id = uid + "-surface";
@@ -2153,8 +2209,8 @@ AdminRichTextEditor.mount = function (container, opts) {
 
     /**
      * Add or remove an AI use on the selection; null removes every mark.
-     * admin-ai-highlight.js calls both this and showAi.
-     * @param {?string} use @returns {boolean} false when nothing is selected
+     * admin-ai-highlight.js calls this, aiUses, addSelectionListener and showAi.
+     * @param {?string} use @returns {boolean} false when there is nothing to change
      */
     markAi: function (use) {
       var tr = AdminRichTextEditor.aiTransaction(view.state, use);
@@ -2162,6 +2218,12 @@ AdminRichTextEditor.mount = function (container, opts) {
       view.dispatch(tr);
       return true;
     },
+
+    /** @returns {string[]} the uses of the selection or of the text at the cursor */
+    aiUses: function () { return AdminRichTextEditor.aiUsesAt(view.state); },
+
+    /** @param {function(): void} listener  called after each edit or cursor move */
+    addSelectionListener: function (listener) { selectionListeners.push(listener); },
 
     /** @param {boolean} on  show or hide the washes in the editor */
     showAi: function (on) { root.classList.toggle("rich-text-editor--ai", Boolean(on)); },
@@ -2409,6 +2471,7 @@ AdminRichTextEditor.mount = function (container, opts) {
       view.destroy();
       root.remove();
       changeListeners = [];
+      selectionListeners = [];
     },
   };
 

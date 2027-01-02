@@ -1,4 +1,4 @@
-// Guide test for setup/ARCHITECTURE/ai-highlight.md ("Cross-module behaviour", rows 1 to 4 and 6).
+// Guide test for setup/ARCHITECTURE/ai-highlight.md ("Cross-module behaviour", rows 1 to 4, 6 and 7).
 // Reads source files as text; no behaviour is run.
 
 const { test } = require("node:test");
@@ -61,4 +61,13 @@ test("row 4: the Home and About pages draw their own line", () => {
 test("row 6: the editor sets the bands that its stylesheet draws", () => {
   assert.match(read("admin/assets/js/admin-rich-text-editor.js"), /--ai-bands: linear-gradient/, `${GUIDE} row 6: the editor sets no bands.`);
   assert.match(read("admin/assets/css/admin-components/ai-highlight.css"), /var\(--ai-bands\)/, `${GUIDE} row 6: the stylesheet draws no bands.`);
+});
+
+test("row 7: the highlighter and the editor handle share the selection names", () => {
+  const editor = read("admin/assets/js/admin-rich-text-editor.js");
+  const highlighter = read("admin/assets/js/admin-ai-highlight.js");
+  for (const name of ["aiUses", "addSelectionListener"]) {
+    assert.match(editor, new RegExp(`^    ${name}: function`, "m"), `${GUIDE} row 7: the editor handle has no ${name}.`);
+    assert.match(highlighter, new RegExp(`\\.${name}\\(`), `${GUIDE} row 7: the highlighter does not call ${name}.`);
+  }
 });
