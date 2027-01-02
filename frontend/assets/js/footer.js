@@ -161,6 +161,8 @@ export function initFooter() {
   footer.querySelectorAll("[data-action]").forEach((btn) => {
     const action = btn.getAttribute("data-action");
     if (handlers[action]) {
+      // footer.css shows the icon alone, so a pointer user gets the name here.
+      btn.title = btn.getAttribute("aria-label");
       btn.addEventListener("click", handlers[action]);
     }
   });
