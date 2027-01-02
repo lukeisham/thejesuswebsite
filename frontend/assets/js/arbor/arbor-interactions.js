@@ -210,7 +210,7 @@ async function init() {
   // persists across re-renders, so one mount serves the page; a re-render
   // with new data calls refresh(), keeping the reader's view.
   if (canvasEl && diagramEl) {
-    // The footer toolbar of arbor.html starts hidden, so no button shows
+    // The footer toolbar of diagrams/thematic.html starts hidden, so no button shows
     // while the diagram loads or on the empty state.
     const controlsEl = document.getElementById("diagram-controls");
     if (!controlsEl) {

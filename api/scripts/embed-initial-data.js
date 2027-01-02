@@ -56,7 +56,7 @@ const PAGES = [
 
   // ── Arbor ───────────────────────────────────────────────────────────────────
   {
-    file: "evidence/arbor.html",
+    file: "diagrams/thematic.html",
     scriptId: "arbor-data",
     // The same rows as GET /arbor (api/routes/arbor.js), so the first paint
     // draws the same lanes as the live view. Every other published record

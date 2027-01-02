@@ -66,13 +66,14 @@ export function saveText(slug, key, body) {
 }
 
 /**
- * The public page itself, for the preview frame.
+ * The public page itself, for the preview frame. The page in frontend/diagrams/
+ * is named by the slug without its "-diagram" end.
  *
  * @param {string} slug
  * @returns {Promise<string>} Its HTML.
  */
 export async function loadPage(slug) {
-  const response = await AdminHttp.request(`/evidence/${encodeURIComponent(slug)}.html`);
+  const response = await AdminHttp.request(`/diagrams/${encodeURIComponent(slug.replace(/-diagram$/, ""))}.html`);
   if (!response.ok) throw new Error(`The page answered ${response.status}`);
   return response.text();
 }

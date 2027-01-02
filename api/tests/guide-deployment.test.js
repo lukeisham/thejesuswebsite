@@ -568,7 +568,7 @@ const NOT_PRELOADED = {
   "frontend/index.html": "Home: 2406 against 2405 ms.",
   "frontend/news-and-blog/news/index.html": "List page: 2709 against 2557 ms, so it is slower with the preload.",
   "frontend/evidence/timeline/index.html": "Timeline: 3757 against 3766 ms, and first paint 600 ms later.",
-  "frontend/evidence/arbor.html": "Arbor: 2258 against 2409 ms. The gain is at the noise floor and first paint is 375 ms later.",
+  "frontend/diagrams/thematic.html": "Arbor: 2258 against 2409 ms. The gain is at the noise floor and first paint is 375 ms later.",
   "frontend/evidence/maps/galilee.html": "Maps: 2708 against 2708 ms, and first paint 150 ms later.",
   "frontend/debate/index.html": "Debate: 1806 against 1957 ms. The gain is at the noise floor and the page already passes.",
   "frontend/resources/index.html": "Resources: 2032 against 2032 ms.",
@@ -955,13 +955,13 @@ describe(`${GUIDE} row 42: old evidence addresses redirect`, () => {
 // ── Row 43: a draft page is closed and unlisted ───────────────────────────────
 
 describe(`${GUIDE} row 43: a draft page is closed and unlisted`, () => {
-  const DRAFTS = ["jerusalem-diagram"];
-  const others = () => fs.readdirSync(path.join(REPO, "frontend/evidence"))
+  const DRAFTS = ["jerusalem"];
+  const others = () => fs.readdirSync(path.join(REPO, "frontend/diagrams"))
     .filter((name) => name.endsWith(".html") && !DRAFTS.includes(name.replace(".html", "")))
-    .map((name) => `frontend/evidence/${name}`);
+    .map((name) => `frontend/diagrams/${name}`);
   const closed = (conf, slug) => ["", "\\.html"].every((end) =>
-    new RegExp(`location = /evidence/${slug}${end} \\{[^}]*return 404;`).test(withoutHashComments(conf)));
-  const listed = (page, slug) => new RegExp(`class="view-switch__item" href="/evidence/${slug}\\.html"`).test(page);
+    new RegExp(`location = /diagrams/${slug}${end} \\{[^}]*return 404;`).test(withoutHashComments(conf)));
+  const listed = (page, slug) => new RegExp(`class="view-switch__item" href="/diagrams/${slug}\\.html"`).test(page);
 
   test("nginx answers each draft with a 404", () => {
     for (const slug of DRAFTS) assert.ok(closed(read("deploy/nginx.conf"), slug), `deploy/nginx.conf serves ${slug}. Rule: ${GUIDE}, row 43.`);
@@ -972,19 +972,22 @@ describe(`${GUIDE} row 43: a draft page is closed and unlisted`, () => {
     for (const slug of DRAFTS) {
       assert.deepEqual(others().filter((rel) => listed(read(rel), slug)), [], `a switch lists ${slug}. Rule: ${GUIDE}, row 43.`);
       for (const rel of ["api/scripts/generate-sitemap.js", "frontend/sitemap.xml"]) {
-        assert.ok(!read(rel).includes(`/evidence/${slug}`), `${rel} lists ${slug}. Rule: ${GUIDE}, row 43.`);
+        assert.ok(!read(rel).includes(`/diagrams/${slug}`), `${rel} lists ${slug}. Rule: ${GUIDE}, row 43.`);
       }
     }
-    assert.ok(listed(`<a class="view-switch__item" href="/evidence/${DRAFTS[0]}.html">`, DRAFTS[0]));
+    assert.ok(listed(`<a class="view-switch__item" href="/diagrams/${DRAFTS[0]}.html">`, DRAFTS[0]));
   });
 });
 
-// ── Row 44: the renamed diagram keeps its old address ────────────────────────
+// ── Row 44: a moved diagram keeps its old address ───────────────────────────
 
-test(`${GUIDE} row 44: the old address of the Life of Jesus diagram redirects`, () => {
+test(`${GUIDE} row 44: each old diagram address redirects`, () => {
   const conf = withoutHashComments(read("deploy/nginx.conf"));
-  for (const end of ["", "\\.html"]) {
-    assert.match(conf, new RegExp(`location = /evidence/dating-diagram${end} \\{\\s*return 301 /evidence/life-diagram\\.html;`), `Rule: ${GUIDE}, row 44.`);
+  const moved = { "dating-diagram": "life", "life-diagram": "life", "birth-diagram": "birth", "death-diagram": "death", arbor: "thematic" };
+  for (const [from, to] of Object.entries(moved)) {
+    for (const end of ["", "\\.html"]) {
+      assert.match(conf, new RegExp(`location = /evidence/${from}${end} \\{\\s*return 301 /diagrams/${to}\\.html;`), `Rule: ${GUIDE}, row 44.`);
+    }
+    assert.ok(fs.existsSync(path.join(REPO, `frontend/diagrams/${to}.html`)), `Rule: ${GUIDE}, row 44.`);
   }
-  assert.ok(fs.existsSync(path.join(REPO, "frontend/evidence/life-diagram.html")), `Rule: ${GUIDE}, row 44.`);
 });

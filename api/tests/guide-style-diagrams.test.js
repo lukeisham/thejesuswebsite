@@ -7,9 +7,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const GUIDE = "setup/STYLE_GUIDE/diagrams.md";
-const DIR = path.resolve(__dirname, "../../frontend/evidence");
+const DIR = path.resolve(__dirname, "../../frontend/diagrams");
 const ROW = 52;
-const CASCADING = ["life-diagram.html", "death-diagram.html"];
+const CASCADING = ["life.html", "death.html"];
 
 const markersIn = (html) =>
     [...html.matchAll(/<g data-marks="([^"]+)">(.*?)<\/g><\/g>/gs)].flatMap(([, name, body]) => {
@@ -33,7 +33,7 @@ test("Biblical markers cascade rightward, one row at a time", () => {
     for (const file of CASCADING) {
         const markers = markersIn(fs.readFileSync(path.join(DIR, file), "utf8"));
         assert.ok(markers.length > 0, `no markers in ${file}, so the scan is broken`);
-        assert.deepEqual(breaksIn(markers), [], `Cascade (${GUIDE}): frontend/evidence/${file}`);
+        assert.deepEqual(breaksIn(markers), [], `Cascade (${GUIDE}): frontend/diagrams/${file}`);
     }
 });
 
@@ -56,9 +56,9 @@ test("each part has the cursor for what a pointer does", () => {
 });
 
 test("the Birth diagram links each source to a witness and each Biblical marker to a record", () => {
-    const html = fs.readFileSync(path.join(DIR, "birth-diagram.html"), "utf8");
+    const html = fs.readFileSync(path.join(DIR, "birth.html"), "utf8");
     const seed = fs.readFileSync(path.resolve(DIR, "../../database/schema.sql"), "utf8");
-    const rule = `Links (${GUIDE} §16.5): frontend/evidence/birth-diagram.html`;
+    const rule = `Links (${GUIDE} §16.5): frontend/diagrams/birth.html`;
 
     const sources = [...html.matchAll(/data-record="(source-[a-z]+)"/g)].map((m) => m[1]);
     assert.ok(sources.length > 0, "no sources, so the scan is broken");
@@ -73,9 +73,9 @@ test("the Birth diagram links each source to a witness and each Biblical marker 
 });
 
 test("the Life diagram links each marker to a record and each evidence item to a witness", () => {
-    const html = fs.readFileSync(path.join(DIR, "life-diagram.html"), "utf8");
+    const html = fs.readFileSync(path.join(DIR, "life.html"), "utf8");
     const seed = fs.readFileSync(path.resolve(DIR, "../../database/schema.sql"), "utf8");
-    const rule = `Links (${GUIDE} §16.5): frontend/evidence/life-diagram.html`;
+    const rule = `Links (${GUIDE} §16.5): frontend/diagrams/life.html`;
 
     const markers = [...html.matchAll(/<g class="(d-key[^"]*)"([^>]*?) data-key="b-([a-z0-9]+)"/g)];
     assert.ok(markers.length > 0, "no markers, so the scan is broken");

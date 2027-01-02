@@ -18,10 +18,9 @@ const DEFAULT_TRAIL_LINKS = ".sidebar, footer, .view-switch";
 // A long chain of record-to-record links would push the page down on a phone.
 const MAX_ANCESTORS = 6;
 
-// Diagrams, Maps, Timeline and Search have their own sidebar entries, though
-// their files sit under /evidence/. Any other page takes its first folder.
+// Maps, Timeline and Search have their own sidebar entries, though their files
+// sit under /evidence/. Any other page takes its first folder.
 const SECTIONS = [
-  ["diagrams", /^\/evidence\/(arbor|[\w-]+-diagram)(\.html)?$/],
   ["maps", /^\/evidence\/maps\//],
   ["timeline", /^\/evidence\/timeline\//],
   ["search", /^\/evidence\/(search|list)(\.html)?$/],

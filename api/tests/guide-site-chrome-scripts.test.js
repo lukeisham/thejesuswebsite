@@ -145,7 +145,7 @@ describe(`${GUIDE} row 4: every page with a breadcrumb trail can follow the clic
 test(`${GUIDE} row 4: the view switch of the diagram pages adds no step to the trail`, () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", "..", file), "utf8");
   assert.match(read("frontend/assets/js/breadcrumb-trail.js"), /DEFAULT_TRAIL_LINKS = "[^"]*\.view-switch/, `${GUIDE} row 4`);
-  assert.match(read("frontend/evidence/death-diagram.html"), /class="view-switch"/, `${GUIDE} row 4`);
+  assert.match(read("frontend/diagrams/death.html"), /class="view-switch"/, `${GUIDE} row 4`);
 });
 
 test(`${GUIDE} row 5: a page can give the copied text`, () => {

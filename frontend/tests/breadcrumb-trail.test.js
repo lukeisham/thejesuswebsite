@@ -33,9 +33,9 @@ test("diagrams, maps, timeline and search are sections apart from evidence", () 
     ...visit, pathname: to, referrer: `${origin}${from}`,
     trails: { [from]: { label: "From", ancestors: [home] } },
   }) !== null;
-  assert.ok(carried("/evidence/birth-diagram.html", "/evidence/arbor.html"));
+  assert.ok(carried("/diagrams/birth.html", "/diagrams/thematic.html"));
   assert.ok(carried("/evidence/maps/", "/evidence/maps/galilee.html"));
-  for (const from of ["/evidence/life-diagram.html", "/evidence/maps/galilee.html", "/evidence/timeline/", "/evidence/search.html"]) {
+  for (const from of ["/diagrams/life.html", "/evidence/maps/galilee.html", "/evidence/timeline/", "/evidence/search.html"]) {
     assert.equal(carried(from, "/evidence/the-logos"), false, from);
   }
 });

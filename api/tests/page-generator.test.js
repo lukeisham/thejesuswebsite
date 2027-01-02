@@ -872,7 +872,7 @@ describe("git-tracked file guard (regenerate-pages)", () => {
     );
     const tracked = gitTrackedHtml(realEvidenceDir);
     assert.ok(tracked instanceof Set);
-    assert.ok(tracked.has("arbor.html"), "arbor.html should be git-tracked");
+    assert.ok(tracked.has("list.html"), "list.html should be git-tracked");
     assert.ok(tracked.has("search.html"), "search.html should be git-tracked");
     assert.ok(
       tracked.has("[slug].html"),

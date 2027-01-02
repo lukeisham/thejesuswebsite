@@ -15,7 +15,7 @@ A reader explores a diagram of one subject, such as the dating of the life of Je
 
 | Name | Kind | Used by |
 | :-- | :-- | :-- |
-| `/evidence/life-diagram.html`, `/evidence/birth-diagram.html`, `/evidence/death-diagram.html`, `/evidence/jerusalem-diagram.html` | `element` | Arbor, Publishing |
+| `/diagrams/life.html`, `/diagrams/birth.html`, `/diagrams/death.html`, `/diagrams/jerusalem.html` | `element` | Arbor, Publishing |
 | `diagrams`, `diagram_records`, `diagram_witnesses`, `diagram_parts`, `diagram_texts` | `table` | Database |
 | `GET /diagrams/:slug` | `route` | Public data access |
 | `api/routes/diagrams.js` | `export` | API wiring |
@@ -48,7 +48,7 @@ Guide test: `api/tests/guide-diagram-pictures.test.js` covers rows 2 to 10, 13, 
 
 | # | Must hold | Other side | Breaks silently if violated |
 | :-- | :-- | :-- | :-- |
-| 1 | The Diagrams switch lists the same published diagrams, in the same order, on `frontend/evidence/arbor.html` and on each diagram picture page. A draft page lists itself too | Arbor | A reader on one diagram cannot reach another |
+| 1 | The Diagrams switch lists the same published diagrams, in the same order, on `frontend/diagrams/thematic.html` and on each diagram picture page. A draft page lists itself too | Arbor | A reader on one diagram cannot reach another |
 | 2 | Each `data-key` in a drawing has one key item with the same `data-key`, and a number drawn there has the same place in the key list | None. | An element has no label, or a number points the reader to the wrong place |
 | 3 | Each diagram picture page has the `diagram-fullscreen-toggle` button in the footer toolbar and links `diagram-picture-fullscreen.css`. `diagram-picture-fullscreen.js` sets the class `diagram-fullscreen` on the body, and that stylesheet hides the sidebar, headings, key and footer text by their class names and keeps the zoom controls over the picture. `Escape` leaves full screen and does not reach the sidebar's own `Escape` listener (checked by `api/tests/guide-diagram-pictures.test.js`) | Public page shell, Public components | A page has no full-screen view, or the sidebar or footer stays over the picture |
 | 4 | Each `element_key` that `database/schema.sql` or a migration links is a `data-record` in that diagram's drawing | Database | A record link never appears, with no error |

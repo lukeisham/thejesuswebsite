@@ -1,10 +1,10 @@
 /**
  * The diagram picture pages. It gives each one pan, zoom and full screen, and
  * gives a data diagram (an inline SVG with `data-diagram-slug`, on
- * frontend/evidence/life-diagram.html, birth-diagram.html and
- * death-diagram.html) its layers, labels, saved parts, highlight
+ * frontend/diagrams/life.html, birth.html and
+ * death.html) its layers, labels, saved parts, highlight
  * sequence, record links, marker selection, year columns, impact light and copy buttons, and gives a visual diagram (with `data-diagram-views`, on
- * frontend/evidence/jerusalem-diagram.html) its views, labels and copy button.
+ * frontend/diagrams/jerusalem.html) its views, labels and copy button.
  *
  * The picture moves only through `mountPanZoom` (diagram-gestures.md row 1);
  * the page supplies the `.diagram-viewport` box, the `.diagram-world` holding

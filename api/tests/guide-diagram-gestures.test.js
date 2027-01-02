@@ -192,23 +192,23 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
       box: /class="timeline-container diagram-viewport[\w -]*" id="timeline-container"/,
     })),
     {
-      rel: "frontend/evidence/arbor.html",
+      rel: "frontend/diagrams/thematic.html",
       box: /class="arbor-canvas diagram-viewport" id="arbor-canvas"/,
     },
     {
-      rel: "frontend/evidence/life-diagram.html",
+      rel: "frontend/diagrams/life.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
     {
-      rel: "frontend/evidence/birth-diagram.html",
+      rel: "frontend/diagrams/birth.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
     {
-      rel: "frontend/evidence/death-diagram.html",
+      rel: "frontend/diagrams/death.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
     {
-      rel: "frontend/evidence/jerusalem-diagram.html",
+      rel: "frontend/diagrams/jerusalem.html",
       box: /class="diagram-picture-canvas diagram-viewport" id="diagram-picture-viewport"/,
     },
     ...filesUnder("frontend/evidence/maps", ".html")
@@ -244,7 +244,7 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
   }
 
   test("no other page links the sheet", () => {
-    const linked = filesUnder("frontend/evidence", ".html").filter((rel) =>
+    const linked = [...filesUnder("frontend/diagrams", ".html"), ...filesUnder("frontend/evidence", ".html")].filter((rel) =>
       read(rel).includes("diagram-viewport.css"),
     );
     assert.deepEqual(
@@ -259,7 +259,7 @@ describe(`${GUIDE} row 3: diagram pages link diagram-viewport.css`, () => {
 
 describe(`${GUIDE} rows 4 and 6: diagram controls sit in the footer`, () => {
   const STATIC_PAGES = [
-    "frontend/evidence/arbor.html",
+    "frontend/diagrams/thematic.html",
     ...filesUnder("frontend/evidence/maps", ".html").filter((rel) =>
       read(rel).includes('id="map-viewport"'),
     ),

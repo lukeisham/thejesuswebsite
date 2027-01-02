@@ -91,14 +91,9 @@ Desktop.ini
 # un-ignore pattern then matches no template file.
 frontend/evidence/*.html
 !frontend/evidence/\[slug\].html
-!frontend/evidence/arbor.html
 !frontend/evidence/index.html
 !frontend/evidence/list.html
 !frontend/evidence/search.html
-!frontend/evidence/life-diagram.html
-!frontend/evidence/birth-diagram.html
-!frontend/evidence/death-diagram.html
-!frontend/evidence/jerusalem-diagram.html
 frontend/collections/*.html
 # Made from the slide shows by api/services/collection-deck-writer.js.
 frontend/collections/*.pptx

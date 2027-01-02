@@ -20,7 +20,7 @@ function read(relPath) {
 // ── Row 3: each diagram picture page offers the full-screen view ────────────
 
 describe(`${GUIDE} row 3: each diagram picture page offers the full-screen view`, () => {
-  const root = "frontend/evidence";
+  const root = "frontend/diagrams";
   const pages = fs
     .readdirSync(path.join(REPO, root))
     .filter((name) => name.endsWith(".html"))
@@ -53,10 +53,13 @@ describe(`${GUIDE} row 3: each diagram picture page offers the full-screen view`
   });
 });
 
+// A page is named by its diagram's slug without the "-diagram" end.
+const pageOf = (slug) => `frontend/diagrams/${slug.replace(/-diagram$/, "")}.html`;
+
 // ── Rows 2, 4 and 6: the drawing, its key and its database rows agree ───────
 
 describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
-  const html = (slug) => read(`frontend/evidence/${slug}.html`);
+  const html = (slug) => read(pageOf(slug));
   const values = (text, attr) => [...text.matchAll(new RegExp(`${attr}="([^"]+)"`, "g"))].map((m) => m[1]);
   const drawing = (slug) => html(slug).match(/<svg class="diagram-picture-image[\s\S]*?\n<\/svg>/)?.[0] ?? "";
   const keyItems = (slug) => values(html(slug).split('class="diagram-picture-key')[1] ?? "", "data-key");
@@ -89,7 +92,7 @@ describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
     for (const slug of data) {
       const drawn = values(drawing(slug), "data-key");
       assert.ok(drawn.length > 0, `${GUIDE} row 2: found no data-key in the ${slug} drawing.`);
-      assert.deepEqual(unkeyed(drawn, keyItems(slug)), [], `${GUIDE} row 2: frontend/evidence/${slug}.html:1`);
+      assert.deepEqual(unkeyed(drawn, keyItems(slug)), [], `${GUIDE} row 2: ${pageOf(slug)}:1`);
     }
     assert.deepEqual(unkeyed(["a"], []), ["a"]);
   });
@@ -99,14 +102,14 @@ describe(`${GUIDE} rows 2, 4 and 6: drawing, key and database agree`, () => {
       const drawn = new Set(values(drawing(slug), "data-record"));
       const keys = linked.filter((link) => link.slug === slug).map((link) => link.element_key);
       assert.ok(keys.length > 0, `${GUIDE} row 4: found no link for ${slug} in database/migrations/.`);
-      assert.deepEqual(keys.filter((key) => !drawn.has(key)), [], `${GUIDE} row 4: frontend/evidence/${slug}.html:1`);
+      assert.deepEqual(keys.filter((key) => !drawn.has(key)), [], `${GUIDE} row 4: ${pageOf(slug)}:1`);
     }
   });
 
   test("row 6: each page has the class that the database gives it", () => {
     assert.ok(diagrams.length > 0, `${GUIDE} row 6: database/schema.sql seeds no diagram.`);
     for (const { slug, diagram_class } of diagrams) {
-      assert.deepEqual(values(html(slug), "data-diagram-class"), [diagram_class], `${GUIDE} row 6: frontend/evidence/${slug}.html:1`);
+      assert.deepEqual(values(html(slug), "data-diagram-class"), [diagram_class], `${GUIDE} row 6: ${pageOf(slug)}:1`);
     }
   });
 });
@@ -125,8 +128,8 @@ describe(`${GUIDE} row 5: one stylesheet colours the drawing`, () => {
 
   test("the drawings hold no literal colour", () => {
     for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-      const svg = read(`frontend/evidence/${slug}.html`).match(/<svg class="diagram-picture-image[\s\S]*?\n<\/svg>/)[0];
-      assert.doesNotMatch(svg, /(fill|stroke)="#/, `${GUIDE} row 5: frontend/evidence/${slug}.html:1`);
+      const svg = read(pageOf(slug)).match(/<svg class="diagram-picture-image[\s\S]*?\n<\/svg>/)[0];
+      assert.doesNotMatch(svg, /(fill|stroke)="#/, `${GUIDE} row 5: ${pageOf(slug)}:1`);
     }
   });
 });
@@ -134,7 +137,7 @@ describe(`${GUIDE} row 5: one stylesheet colours the drawing`, () => {
 // ── Row 7: each view offered has its picture and its label points ───────────
 
 describe(`${GUIDE} row 7: each view has its picture and labels`, () => {
-  const page = read("frontend/evidence/jerusalem-diagram.html");
+  const page = read("frontend/diagrams/jerusalem.html");
   const offered = (part) => [...page.matchAll(new RegExp(`data-view-${part}="([a-z]+)"`, "g"))].map((m) => m[1]);
   const views = offered("direction").flatMap((direction) => offered("state").map((state) => `${direction}-${state}`));
   const labels = read("frontend/assets/js/diagram-picture/jerusalem-labels.js");
@@ -146,7 +149,7 @@ describe(`${GUIDE} row 7: each view has its picture and labels`, () => {
   };
 
   test("the scan finds the views and the key", () => {
-    assert.ok(views.length > 0 && items > 0, `${GUIDE} row 7: frontend/evidence/jerusalem-diagram.html:1`);
+    assert.ok(views.length > 0 && items > 0, `${GUIDE} row 7: frontend/diagrams/jerusalem.html:1`);
   });
 
   test("each view is complete", () => {
@@ -173,11 +176,11 @@ describe(`${GUIDE} row 9: shapes and highlight bands`, () => {
       .flatMap((m) => m[1].match(/<rect[^>]*>/g))
       .filter((rect) => !rect.includes('data-band="'));
     for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-      const html = read(`frontend/evidence/${slug}.html`);
+      const html = read(pageOf(slug));
       const bands = [...html.matchAll(/data-band="([^"]+)"/g)].map((m) => m[1]);
-      assert.ok(bands.length > 0, `${GUIDE} row 9: frontend/evidence/${slug}.html:1 has no band.`);
-      assert.equal(new Set(bands).size, bands.length, `${GUIDE} row 9: frontend/evidence/${slug}.html:1 repeats a band key.`);
-      assert.deepEqual(unnamed(html), [], `${GUIDE} row 9: frontend/evidence/${slug}.html:1`);
+      assert.ok(bands.length > 0, `${GUIDE} row 9: ${pageOf(slug)}:1 has no band.`);
+      assert.equal(new Set(bands).size, bands.length, `${GUIDE} row 9: ${pageOf(slug)}:1 repeats a band key.`);
+      assert.deepEqual(unnamed(html), [], `${GUIDE} row 9: ${pageOf(slug)}:1`);
     }
     assert.equal(unnamed('<g data-layer="explain"><rect x="1"/></g>').length, 1);
   });
@@ -229,7 +232,7 @@ describe(`${GUIDE} row 13: each line has its own data-text`, () => {
 
   test("each data diagram page keys its words", () => {
     for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-      const rel = `frontend/evidence/${slug}.html`;
+      const rel = pageOf(slug);
       const main = read(rel).match(/<main[\s\S]*<\/main>/)?.[0].replace(/<(meta|input|br|img)\b[^>]*>/g, "") ?? "";
       const before = read(rel).split("<main")[0].split("\n").length - 1;
       const { found, keys } = faults(main);
@@ -265,7 +268,7 @@ describe(`${GUIDE} row 19: the drawing's own steps`, () => {
 
   test("each step is numbered, hidden and lights parts that exist", () => {
     for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-      const rel = `frontend/evidence/${slug}.html`;
+      const rel = pageOf(slug);
       assert.deepEqual(faults(read(rel)), [], `${GUIDE} row 19: ${rel}:1`);
     }
     assert.equal(faults('<g data-step="2" data-lights="nowhere">').length, 3);
@@ -285,7 +288,7 @@ describe(`${GUIDE} row 20: each impact has its ranges and its reason`, () => {
 
   test("each part with an impact can light it and say why", () => {
     for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-      const rel = `frontend/evidence/${slug}.html`;
+      const rel = pageOf(slug);
       const page = read(rel);
       assert.ok(page.includes("data-impact=") && page.includes("data-impact-area="), `${GUIDE} row 20: ${rel}:1 has no impact.`);
       assert.deepEqual(faults(page), [], `${GUIDE} row 20: ${rel}:1`);
@@ -329,8 +332,8 @@ describe(`${GUIDE} rows 15 to 17: the dashboard agrees with the page and the rou
     for (const name of ["data-diagram-ready", "diagram-picture-key", "diagram-picture-footnote"]) {
       assert.ok(preview.includes(name), `${GUIDE} row 17: diagram-dashboard-preview.js:1 no longer uses ${name}.`);
       for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-        const page = read(`frontend/evidence/${slug}.html`);
-        assert.ok(page.includes(name) || script.includes(name), `${GUIDE} row 17: frontend/evidence/${slug}.html:1 lacks ${name}.`);
+        const page = read(pageOf(slug));
+        assert.ok(page.includes(name) || script.includes(name), `${GUIDE} row 17: ${pageOf(slug)}:1 lacks ${name}.`);
       }
     }
   });
@@ -383,7 +386,7 @@ describe(`${GUIDE} row 21: the life bar draws the winning span`, () => {
   });
 
   test("the Life diagram draws it", () => {
-    const rel = "frontend/evidence/life-diagram.html";
+    const rel = "frontend/diagrams/life.html";
     const drawn = read(rel).match(/data-born="(-?\d+)" data-died="(\d+)"/);
     assert.ok(drawn, `${GUIDE} row 21: ${rel}:1 has no life bar.`);
     assert.deepEqual([Number(drawn[1]), Number(drawn[2])], [ranked[0].born, ranked[0].died], `${GUIDE} row 21: ${rel}:1`);
@@ -402,7 +405,7 @@ describe(`${GUIDE} row 22: evidence names a drawn marker`, () => {
 
   test("each data-marks name is a Biblical marker's", () => {
     for (const slug of ["life-diagram", "birth-diagram", "death-diagram"]) {
-      const rel = `frontend/evidence/${slug}.html`;
+      const rel = pageOf(slug);
       const page = read(rel);
       assert.ok(page.includes('data-marks="'), `${GUIDE} row 22: ${rel}:1 has no data-marks.`);
       assert.deepEqual(orphans(page), [], `${GUIDE} row 22: ${rel}:1`);

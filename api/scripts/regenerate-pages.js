@@ -21,7 +21,7 @@ const { CARD_PAGES, writeCardPage } = require("../services/page-card-writer");
 
 /**
  * List git-tracked .html files in a directory (non-recursive basenames).
- * Static pages (arbor.html, search.html, ...) are tracked in git; generated
+ * Static pages (list.html, search.html, ...) are tracked in git; generated
  * per-slug pages are not — so tracked files must never be treated as orphans.
  * Returns null if git is unavailable, so the caller can fail safe.
  */

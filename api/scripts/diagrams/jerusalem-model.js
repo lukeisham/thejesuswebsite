@@ -1,5 +1,5 @@
 // The geometry of Jerusalem in about AD 30, as data. build-jerusalem.js draws
-// the views of frontend/evidence/jerusalem-diagram.html from it.
+// the views of frontend/diagrams/jerusalem.html from it.
 //
 // Plan units are those of frontend/assets/images/maps/jerusalem.svg: x runs
 // east, y runs south, and one unit is about 1.3 m. Walls, pools and buildings

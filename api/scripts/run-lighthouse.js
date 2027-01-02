@@ -45,7 +45,7 @@ const PAGES = [
   { name: "detail", path: "/contextual-essays/census-of-quirinius" },
   { name: "evidence", path: "/evidence/the-logos" },
   { name: "timeline", path: "/evidence/timeline/" },
-  { name: "arbor", path: "/evidence/arbor.html" },
+  { name: "arbor", path: "/diagrams/thematic.html" },
   { name: "maps", path: "/evidence/maps/galilee.html" },
   { name: "debate", path: "/debate/" },
   { name: "resources", path: "/resources/" },
