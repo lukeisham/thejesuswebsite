@@ -1,5 +1,5 @@
 // Finds where a record lives now, for routes/redirects.js: by an old page
-// address, or by the record number of an evidence PURL. The triggers of
+// address, or by the record number of an evidence or timeline-data PURL. The triggers of
 // slug_redirects in database/schema.sql write the old-address rows.
 
 const db = require("../config");
@@ -48,4 +48,15 @@ function findEvidenceAddress(id) {
   return row ? `${CONTENT_PAGES.evidence.urlPattern}${encodeURIComponent(row.slug)}` : null;
 }
 
-module.exports = { findNewAddress, findEvidenceAddress };
+/**
+ * The current address of the published timeline-data record with this number.
+ *
+ * @param {number} id - `timeline_data.id`.
+ * @returns {string | null} Null for a draft or a missing record.
+ */
+function findTimelineDataAddress(id) {
+  const row = cachedStatement(db, "SELECT slug FROM timeline_data WHERE id = ? AND published_draft = 1").get(id);
+  return row ? `${CONTENT_PAGES["timeline-data"].urlPattern}${encodeURIComponent(row.slug)}` : null;
+}
+
+module.exports = { findNewAddress, findEvidenceAddress, findTimelineDataAddress };

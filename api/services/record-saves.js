@@ -9,15 +9,18 @@ const CONTENT_TYPES = [
   "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
   "wikipedia", "popular-challenges", "academic-challenges", "collections",
   "identifiers", "sources", "resources", "maps", "manuscripts", "map-labels",
-  "sites", "witnesses", "apologetics", "world-events",
+  "sites", "witnesses", "apologetics", "world-events", "timeline-data",
 ].join("|");
 
 // A rule with no `id` group and no fixed `id` makes a new record, whose id is
 // in the response body. A reorder has no rule: it moves rows and edits none.
 const RULES = [
   { method: "POST", path: new RegExp(`^/(?<type>${CONTENT_TYPES})$`, "i"), isNew: true },
-  // The ids of a batch are in the answer, and a preview answers with none.
-  { method: "POST", path: /^\/evidence\/batch$/i, type: "evidence", isBatch: true },
+  // The ids of a batch are in the answer, and a preview answers with none. A
+  // batch that also makes records names those in `created`.
+  { method: "POST", path: /^\/(?<type>evidence|timeline-data)\/batch$/i, isBatch: true },
+  // Promotion answers with the new witness (routes/timeline-data.js).
+  { method: "POST", path: /^\/timeline-data\/\d+\/promote$/i, type: "witnesses", isNew: true },
   { method: "PUT", path: new RegExp(`^/(?<type>${CONTENT_TYPES})/(?<id>\\d+)$`, "i") },
   // A manuscript delete is recorded too, so who removed it stays traceable
   // after the row (and its list entry) is gone.
@@ -94,7 +97,8 @@ function recordSaves(req, res, next) {
       try {
         for (const id of ids.map(Number)) {
           if (!Number.isInteger(id)) throw new Error("the response has no record id");
-          recordSaveModel.record({ type: save.type, id, handle: req.user.handle, isNew: save.isNew });
+          const isNew = save.isNew || Boolean(responseBody?.created?.includes(id));
+          recordSaveModel.record({ type: save.type, id, handle: req.user.handle, isNew });
         }
       } catch (error) {
         console.error(`${req.method} ${req.path}: the save was not recorded:`, error);

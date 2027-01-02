@@ -11,6 +11,7 @@ const TOOL = "api/scripts/agent.js";
 const read = (file) => fs.readFileSync(path.resolve(__dirname, "..", "..", file), "utf8");
 const text = read(TOOL);
 const model = read("api/models/evidence.model.js");
+const timelineModel = read("api/models/timeline-data.model.js");
 
 /** Each send() call as [method, path], with an example for each variable. */
 const calls = (source) =>
@@ -30,18 +31,24 @@ test(`${GUIDE} row 1: a closed route is found`, () => {
   assert.equal(refused('send("DELETE", `/evidence/${id}`)').length, 1);
 });
 
+test(`${GUIDE} row 1: the key allows the timeline-data batch`, () => {
+  assert.match(text, /sendBatch\("timeline-data"/);
+  assert.ok(isAgentAllowed("POST", "/timeline-data/batch"), `Rule: ${GUIDE}, row 1.`);
+});
+
 // The flag passes through three places, and a preview saves if any one drops it.
-const previewHolds = (tool, modelText) =>
+const previewHolds = (tool, modelText, command = "preview", type = "evidence") =>
   /\{ \.\.\.readJson\(file\), dry_run: dryRun \}/.test(tool) &&
-  /preview: \{[^}]*sendBatch\(file, true\)/.test(tool) &&
+  new RegExp(`${command}"?: \\{[^}]*sendBatch\\("${type}", file, true\\)`).test(tool) &&
   /if \(dryRun\) throw rollback;/.test(modelText);
 
 test(`${GUIDE} row 4: a preview writes nothing`, () => {
   assert.ok(previewHolds(text, model), `A preview can save. Rule: ${GUIDE}, row 4.`);
+  assert.ok(previewHolds(text, timelineModel, "td-preview", "timeline-data"), `td-preview can save. Rule: ${GUIDE}, row 4.`);
 });
 
 test(`${GUIDE} row 4: a preview that can save is found`, () => {
-  assert.ok(!previewHolds(text.replace("sendBatch(file, true)", "sendBatch(file, false)"), model));
+  assert.ok(!previewHolds(text.replace('sendBatch("evidence", file, true)', 'sendBatch("evidence", file, false)'), model));
   assert.ok(!previewHolds(text.replace("...readJson(file), dry_run: dryRun", "dry_run: dryRun, ...readJson(file)"), model));
   assert.ok(!previewHolds(text, model.replace("if (dryRun) throw rollback;", "")));
 });

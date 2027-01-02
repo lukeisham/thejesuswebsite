@@ -1,5 +1,5 @@
 // The `identifiers` rows behind the "Unique identifier" field of a witness,
-// apologetic record or world event. document-record.model.js writes through it,
+// apologetic record, world event or timeline-data record. document-record.model.js writes through it,
 // and models/resource.model.js reads it for the derived lists. The shared table
 // has one column for each kind of number, listed in lib/record-identifiers.js.
 
@@ -7,7 +7,7 @@ const db = require("../config");
 const { IDENTIFIER_KINDS } = require("../lib/record-identifiers");
 
 // Each record table's link table is `<link>_identifiers` (SQL-4).
-const RECORD_LINKS = ["witness", "apologetic", "world_event"];
+const RECORD_LINKS = ["witness", "apologetic", "world_event", "timeline_data"];
 
 /**
  * The id of a published row that holds this number and no other kind, made if

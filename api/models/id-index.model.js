@@ -34,6 +34,7 @@ const LINKED_RECORDS = [
   { junction: "witness_identifiers", key: "witness_id", table: "witnesses", type: "'Witness'", path: pagePath("witnesses") },
   { junction: "apologetic_identifiers", key: "apologetic_id", table: "apologetics", type: "'Apologetics'", path: pagePath("apologetics") },
   { junction: "world_event_identifiers", key: "world_event_id", table: "world_events", type: "'World event'", path: pagePath("world-events") },
+  { junction: "timeline_data_identifiers", key: "timeline_data_id", table: "timeline_data", type: "'Timeline data'", path: pagePath("timeline-data") },
   { junction: "site_identifiers", key: "site_id", table: "archaeological_sites", type: "'Site'", path: pagePath("sites") },
 ];
 

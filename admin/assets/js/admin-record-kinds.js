@@ -1,5 +1,5 @@
 /**
- * What differs between the three record types that admin-record-form.js edits.
+ * What differs between the record types that admin-record-form.js edits.
  * A page names its kind in data-record-kind. The keys are the API paths and
  * publish types; each field name is a column the API reads. A name or value
  * that differs from the API's is dropped or refused on save
@@ -76,6 +76,18 @@
     ["diktyon_id", "Diktyon"],
   ].map(([value, label]) => ({ value, label }));
 
+  // The year range that a timeline-data record supports, and the fact that it
+  // belongs to. A title follows one rule, which the hint states.
+  const TIMELINE_FIELDS = [
+    { name: "year_from", label: "Supports years from", year: true, hint: "A year before AD 1 is negative." },
+    { name: "year_to", label: "Supports years to", year: true },
+    {
+      name: "fact_key", label: "Fact", suggest: true,
+      hint: "Records of one fact share this name. Choose one from the list, or type a new one.",
+    },
+    { name: "note", label: "Note", spellcheck: true, hint: "Explains what the data point is, if the title is unclear." },
+  ];
+
   const RECORD_KINDS = {
     witnesses: {
       noun: "witness", title: "Witness", plural: "Witnesses",
@@ -84,6 +96,15 @@
       // Draws admin-witness-texts.js on the edit page.
       texts: true,
       fields: [AUTHOR, ...DATE_FIELDS, LANGUAGE, REFERENCE, ...WITNESS_SOURCE_FIELDS],
+    },
+    "timeline-data": {
+      noun: "timeline-data record", title: "Timeline-Data Record", plural: "Timeline Data",
+      // Timeline data stores no picture; a picture goes on the promoted witness.
+      picture: false,
+      // The types of the witness that a promotion makes.
+      promoteTypes: [{ value: "external", label: "External witness" }, { value: "internal", label: "Internal witness" }],
+      titleHint: "The most popular name, else the common technical name, else the most common identifier. Use the consensus one.",
+      fields: [AUTHOR, ...TIMELINE_FIELDS, ...DATE_FIELDS, LANGUAGE, REFERENCE, ...WITNESS_SOURCE_FIELDS],
     },
     apologetics: {
       noun: "apologetic record", title: "Apologetic Record", plural: "Apologetics",

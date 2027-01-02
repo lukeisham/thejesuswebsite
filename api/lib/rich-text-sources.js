@@ -79,6 +79,15 @@ const SOURCES = [
     idColumn: "world_event_id",
   },
   {
+    type: "timeline data",
+    table: "timeline_data",
+    fields: ["description"],
+    mlaJunction: "timeline_data_mla_sources",
+    mlaColumn: "timeline_data_id",
+    idJunction: "timeline_data_identifiers",
+    idColumn: "timeline_data_id",
+  },
+  {
     type: "evidence",
     table: "evidence",
     fields: ["description"],

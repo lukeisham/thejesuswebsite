@@ -21,6 +21,7 @@ const PAGE_PREFIXES = {
   "witnesses": "/resources/witnesses/",
   "apologetics": "/resources/apologetics/",
   "world-events": "/resources/world-events/",
+  "timeline-data": "/resources/timeline-data/",
   "essays": "/contextual-essays/",
   "responses": "/debate/responses/",
   "blog-posts": "/news-and-blog/blog/",

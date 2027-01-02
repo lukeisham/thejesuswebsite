@@ -79,6 +79,7 @@ app.use("/sites", publicReadLimit, require("./routes/sites"));
 app.use("/witnesses", publicReadLimit, require("./routes/witnesses"));
 app.use("/apologetics", publicReadLimit, require("./routes/apologetics"));
 app.use("/world-events", publicReadLimit, require("./routes/world-events"));
+app.use("/timeline-data", publicReadLimit, require("./routes/timeline-data"));
 app.use("/search", publicReadLimit, require("./routes/search"));
 app.use("/sources", publicReadLimit, require("./routes/sources"));
 app.use("/id-index", publicReadLimit, require("./routes/id-index"));

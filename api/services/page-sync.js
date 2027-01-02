@@ -22,7 +22,7 @@ const BASE_URL = "https://thejesuswebsite.org";
 const FAILED_HEADER = "X-Public-Page";
 
 const RECORD_PATH = /^\/(?<type>[a-z-]+)(?:\/(?<id>\d+))?$/i;
-const BATCH_PATH = /^\/evidence\/batch\/?$/i;
+const BATCH_PATH = /^\/(?<type>evidence|timeline-data)\/batch\/?$/i;
 const PUBLISH_PATH = /^\/publish\/(?<type>[a-z-]+)\/(?<id>\d+)$/i;
 
 // A type with no page of its own. Its writes still change the pages that cite it.
@@ -204,9 +204,10 @@ function refreshPublicCopies(urls) {
   edgePurge.purgePages(urls);
 }
 
-// routes/evidence.js bounds a batch and names the saved records in `saved`.
+// routes/evidence.js and routes/timeline-data.js bound a batch and name the
+// saved records in `saved`.
 function syncBatch(req, res, next) {
-  const type = "evidence";
+  const type = BATCH_PATH.exec(req.path).groups.type.toLowerCase();
   const before = new Map();
   try {
     const changes = Array.isArray(req.body?.changes) ? req.body.changes.slice(0, 100) : [];

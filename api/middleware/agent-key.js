@@ -19,13 +19,13 @@ const RECORD_TYPES = [
   "evidence", "essays", "responses", "historiography", "blog-posts", "news-articles",
   "popular-challenges", "academic-challenges", "collections", "identifiers", "sources",
   "resources", "sites", "witnesses", "apologetics", "world-events", "manuscripts", "maps", "map-labels",
-  "wikipedia",
+  "wikipedia", "timeline-data",
 ].join("|");
 
 const ALLOWED_WRITES = {
   POST: [
     new RegExp(`^/(${RECORD_TYPES})$`),
-    /^\/(uploads|arbor|resources\/reorder|evidence\/batch)$/,
+    /^\/(uploads|arbor|resources\/reorder|evidence\/batch|timeline-data\/batch)$/,
     /^\/collections\/\d+\/(evidence|witnesses|apologetics|world-events)(\/reorder)?$/,
     /^\/publish\/[a-z-]+\/\d+$/,
   ],

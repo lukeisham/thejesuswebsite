@@ -90,9 +90,17 @@ describe("the agent key", () => {
   });
 });
 
-test("the key may post an evidence batch, and no other batch", () => {
+test("the key may post an evidence or timeline-data batch, and no other batch", () => {
   assert.ok(isAgentAllowed("POST", "/evidence/batch"));
+  assert.ok(isAgentAllowed("POST", "/timeline-data/batch"));
   assert.ok(!isAgentAllowed("POST", "/essays/batch"));
+});
+
+test("the key may save a timeline-data record, and may not delete or promote one", () => {
+  assert.ok(isAgentAllowed("POST", "/timeline-data"));
+  assert.ok(isAgentAllowed("PUT", "/timeline-data/1"));
+  assert.ok(!isAgentAllowed("DELETE", "/timeline-data/1"));
+  assert.ok(!isAgentAllowed("POST", "/timeline-data/1/promote"));
 });
 
 test("no delete route of any file is open to the key, but unpublish", () => {

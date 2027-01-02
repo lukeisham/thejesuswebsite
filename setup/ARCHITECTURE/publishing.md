@@ -35,7 +35,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `api/routes/page-cards.js` | `export` | API wiring |
 | `page_cards` | `table` | Database |
 | `api/routes/redirects.js` | `export` | API wiring |
-| `GET /redirects/id/evidence/:id` | `route` | Deploy and server |
+| `GET /redirects/id/evidence/:id`, `GET /redirects/id/timeline-data/:id` | `route` | Deploy and server |
 | `slug_redirects` | `table` | Database |
 
 ## 3. Uses
@@ -63,6 +63,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `collectionModel` | `export` | Collections |
 | `siteModel` | `export` | Archaeological sites |
 | `witnessModel`, `apologeticModel`, `worldEventModel` | `export` | Document records |
+| `timelineDataModel` | `export` | Timeline-data records |
 | `identifiersModel`, `resourceModel` | `export` | Resource records |
 | `evidence` | `table` | Evidence records |
 | `context_essays` | `table` | Essay records |
@@ -75,6 +76,7 @@ Turns saved records and page text into public pages, so that visitors and search
 | `GET /responses/admin`, `PUT /responses/:id`, `GET /historiography/admin`, `PUT /historiography/:id` | `route` | Debate and historiography records |
 | `archaeological_sites` | `table` | Archaeological sites |
 | `witnesses`, `apologetics`, `world_events` | `table` | Document records |
+| `timeline_data` | `table` | Timeline-data records |
 | `getNodesAndEdges` | `export` | Arbor |
 | `getMapByKey` | `export` | Maps |
 | `site_settings` | `table` | Site settings |

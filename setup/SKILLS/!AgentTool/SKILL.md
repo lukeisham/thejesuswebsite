@@ -27,6 +27,8 @@ description: >
 | `gaps` | List the evidence records with no era, pin, source or alt text |
 | `preview <json-file>` | Show what a batch changes. It saves nothing |
 | `batch <json-file>` | Change up to 100 evidence records. All save, or none |
+| `td-preview <json-file>` | Show what a timeline-data batch makes and changes. It saves nothing |
+| `td-batch <json-file>` | Make and change up to 100 timeline-data records. All save, or none |
 | `pin <evidence-id> <json-file>` | Set a map pin: `{"lat": 32.88, "lng": 35.57, "map_keys": ["galilee"]}` |
 | `upload <picture-file>` | Add a picture. Set alt text, caption and credit with `update pictures <id> <json-file>` |
 | `set-picture <evidence-id> <picture-id>` | Put a picture on an evidence record |
@@ -42,6 +44,14 @@ description: >
 
 ```json
 {"changes": [{"id": 12, "version_update": 3, "set": {"timeline_era": "Life"}, "add": {"mla_source_ids": [4]}}]}
+```
+
+### 3.1 Timeline-data batch file
+
+A change with an `id` edits that record, and sends only the fields to change. A change with no `id` makes a draft, and needs `title` and `slug`. A bad change is named by its place in the list, counted from 0.
+
+```json
+{"changes": [{"id": 3, "note": "The Tiberius tribute penny"}, {"title": "Lapis Tiburtinus", "slug": "lapis-tiburtinus", "year_from": -6, "year_to": 14, "fact_key": "quirinius-twice-legate"}]}
 ```
 
 ## 4. AI marks
@@ -62,5 +72,7 @@ When Luke says "mark the second paragraph as generated", run `ai-list`, find tha
 1. Read the record with `get` before you change it. Run `preview` before each `batch`. An edit has no undo.
 2. An array in `update` replaces the whole set, so send every item that must stay.
 3. Make new records as drafts. Ask Luke before you publish.
-4. The key cannot delete. Ask Luke to delete in the admin.
-5. The key works only from Luke's home network. On error `E-INPUT-069`, tell Luke the address in the error, and ask Luke to open admin Settings, then "Agent access", then "Allow". Never try to get round it.
+4. The key cannot delete, and cannot promote timeline data to a witness. Ask Luke to do these in the admin.
+5. Timeline data takes the most conservative, consensus date, description and title. Research it and upload it that way.
+6. A timeline-data `note` only explains what an unclear title means. No doubts, no debate, no comment on who agrees.
+7. The key works only from Luke's home network. On error `E-INPUT-069`, tell Luke the address in the error, and ask Luke to open admin Settings, then "Agent access", then "Allow". Never try to get round it.

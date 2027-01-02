@@ -329,7 +329,7 @@ export async function getSiteBySlug(slug) {
   return request(`/sites/${encodeURIComponent(slug)}`);
 }
 
-// ─── Witnesses, apologetics and world events ─────────────────────────────────
+// ─── Witnesses, apologetics, world events and timeline data ──────────────────
 
 /**
  * @param {string} slug
@@ -350,6 +350,15 @@ export async function getWitnessBySlug(slug) {
 export async function getWitnessText(slug, kind) {
   if (!slug || !kind) return { data: null, error: "Slug and kind are required" };
   return request(`/witnesses/${encodeURIComponent(slug)}/texts/${encodeURIComponent(kind)}`);
+}
+
+/**
+ * @param {string} slug
+ * @returns {Promise<ApiResult>}
+ */
+export async function getTimelineDataBySlug(slug) {
+  if (!slug) return { data: null, error: "Slug is required" };
+  return request(`/timeline-data/${encodeURIComponent(slug)}`);
 }
 
 /**

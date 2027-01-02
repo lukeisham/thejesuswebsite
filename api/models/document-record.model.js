@@ -1,7 +1,7 @@
-// The data access shared by witnesses, apologetics and world events: every write
-// to a record, its code counter and its source and identifier links.
-// witness.model.js, apologetic.model.js and world-event.model.js each call
-// createRecordModel with their own tables. The public reads must keep their
+// The data access shared by witnesses, apologetics, world events and timeline
+// data: every write to a record, its code counter and its source and identifier
+// links. witness.model.js, apologetic.model.js, world-event.model.js and
+// timeline-data.model.js each call createRecordModel with their own tables. The public reads must keep their
 // published_draft filters (API-5). The derived lists are read by
 // models/resource.model.js.
 
@@ -31,6 +31,9 @@ const {
  * @property {(data: object) => {key: string, prefix: string}} counter
  * @property {string[]} [linkedNumbers] - Fields held in `identifiers` (relations/linked-number.js).
  * @property {(id: number) => void} [check] - Throws to undo a save.
+ * @property {boolean} [hasPicture] - False when the table has no image columns.
+ * @property {string[]} [readColumns] - Read, but set only by the type's own model.
+ * @property {string[]} [adminListColumns] - Extra columns of getAllAdmin.
  */
 
 /**
@@ -38,18 +41,18 @@ const {
  * @returns {object} getAllPublished, getAllAdmin, getById, getAdminById, getBySlug, create, update, remove.
  */
 function createRecordModel(config) {
-  const { table, link, codeColumn, fixedColumns, writableColumns, listColumns, counterSql, counter, linkedNumbers = [], check } = config;
+  const { table, link, codeColumn, fixedColumns, writableColumns, listColumns, counterSql, counter, linkedNumbers = [], check, hasPicture = true, readColumns = [], adminListColumns = [] } = config;
 
   // Named columns, not SELECT * (SQL-9). A new column in database/schema.sql
   // reaches a response only after a model names it.
   const allColumns =
-    ["id", ...fixedColumns, ...writableColumns, "description_plain", "created_at", "updated_at"]
+    ["id", ...fixedColumns, ...writableColumns, ...readColumns, "description_plain", "created_at", "updated_at"]
       .map((column) => `r.${column}`)
       .join(", ") +
-    ", p.thumb_path AS image_thumb_path, COALESCE(r.image_alt, p.alt) AS image_effective_alt, p.credit AS image_credit" +
+    (hasPicture ? ", p.thumb_path AS image_thumb_path, COALESCE(r.image_alt, p.alt) AS image_effective_alt, p.credit AS image_credit" : "") +
     linkedNumbers.map((column) => `, ${numberSql(link, column, "r.id")}`).join("");
-  const from = `FROM ${table} r LEFT JOIN pictures p ON p.image_path = r.image`;
-  const adminColumns = ["id", ...fixedColumns, "slug", "title", "published_draft"].join(", ");
+  const from = hasPicture ? `FROM ${table} r LEFT JOIN pictures p ON p.image_path = r.image` : `FROM ${table} r`;
+  const adminColumns = ["id", ...fixedColumns, "slug", "title", "published_draft", ...adminListColumns].join(", ");
 
   /**
    * Published records, oldest first, undated last. Flat and capped with no page
@@ -59,12 +62,12 @@ function createRecordModel(config) {
     const { page, limit } = filters;
     // The code is a hidden number: only the signed-in reads return it.
     const publicColumns = fixedColumns.filter((column) => column !== codeColumn);
-    const columns = ["id", ...publicColumns, "slug", "title", ...listColumns, "date_from", "date_to", "date_label", "image"]
+    const columns = ["id", ...publicColumns, "slug", "title", ...listColumns, "date_from", "date_to", "date_label", ...(hasPicture ? ["image"] : [])]
       .map((column) => (linkedNumbers.includes(column) ? numberSql(link, column, "r.id") : `r.${column}`))
       .join(", ");
     return pagedOrBoundedList(
       db,
-      `SELECT ${columns}, p.thumb_path AS image_thumb_path ${from}
+      `SELECT ${columns}${hasPicture ? ", p.thumb_path AS image_thumb_path" : ""} ${from}
        WHERE r.published_draft = 1
        ORDER BY r.date_from IS NULL, r.date_from, r.title COLLATE NOCASE, r.id`,
       `SELECT COUNT(*) AS total FROM ${table} WHERE published_draft = 1`,

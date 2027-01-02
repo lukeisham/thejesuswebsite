@@ -104,6 +104,8 @@ const BODY_SOURCES = [
     fields: ["description"] },
   { type: "world-events", table: "world_events", title: "title", slug: "slug",
     fields: ["description"] },
+  { type: "timeline-data", table: "timeline_data", title: "title", slug: "slug",
+    fields: ["description"] },
   { type: "collections", table: "collections", title: "title", slug: "slug",
     fields: ["description"] },
 ];

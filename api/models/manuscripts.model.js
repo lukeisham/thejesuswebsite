@@ -26,6 +26,7 @@ const BODY_SOURCES = [
   { table: "witnesses", column: "description", junction: "witness_identifiers", sourceColumn: "witness_id" },
   { table: "apologetics", column: "description", junction: "apologetic_identifiers", sourceColumn: "apologetic_id" },
   { table: "world_events", column: "description", junction: "world_event_identifiers", sourceColumn: "world_event_id" },
+  { table: "timeline_data", column: "description", junction: "timeline_data_identifiers", sourceColumn: "timeline_data_id" },
 ];
 
 const JUNCTION_TABLES = BODY_SOURCES.map((source) => source.junction);

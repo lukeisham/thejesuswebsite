@@ -230,6 +230,13 @@ const CONTENT_TYPES = [
     priority: "0.7",
   },
   {
+    table: "timeline_data",
+    urlPrefix: "/resources/timeline-data/",
+    slugColumn: "slug",
+    dateColumn: "updated_at",
+    priority: "0.5",
+  },
+  {
     table: "context_essays",
     urlPrefix: "/contextual-essays/",
     slugColumn: "slug",

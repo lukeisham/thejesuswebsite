@@ -216,3 +216,13 @@ describe("search by unique ID", () => {
     assert.deepEqual(contentModel.getAllContent({ search: "ap-901" }).map((r) => r.title), ["Made up"]);
   });
 });
+
+describe("timeline-data records", () => {
+  test("a draft is found by title and by its TD code", () => {
+    db.prepare("INSERT INTO timeline_data (td_code, slug, title) VALUES ('TD-007', 'a-coin', 'A coin')").run();
+    for (const search of ["a coin", "td-007"]) {
+      const found = contentModel.getAllContent({ search }).filter((row) => row.type === "timeline-data");
+      assert.equal(found.length, 1, search);
+    }
+  });
+});

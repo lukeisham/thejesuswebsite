@@ -1,6 +1,6 @@
 /**
  * The record form, shared by the new.html and edit-[id].html pages of
- * admin/witnesses, admin/apologetics and admin/world-events. The page names its
+ * admin/witnesses, admin/apologetics, admin/world-events and admin/timeline-data. The page names its
  * mode in data-mode and its kind in data-record-kind on #record-form, and
  * admin-record-kinds.js, loaded first, says what that kind holds. The
  * description is a rich-text document, so footnotes, pictures and citations are
@@ -78,8 +78,54 @@ function identifierField(parent, stored) {
   return () => identifierChange(touched, byId("record-identifier-kind").value, byId("record-identifier").value);
 }
 
+// Offers the values that other records of this kind hold. A failed read leaves
+// a plain text box, which still saves.
+async function suggestStored(kindKey, name, input) {
+  try {
+    const records = await window.Admin.api.get(`/${kindKey}/admin`);
+    const values = [...new Set(records.map((record) => record[name]).filter(Boolean))].sort();
+    const list = element("datalist", { id: `${input.id}-list` }, input.parentElement);
+    for (const value of values) element("option", { value }, list);
+    input.setAttribute("list", list.id);
+  } catch (error) {
+    console.warn(`record form: no suggestions for ${name}`, error);
+  }
+}
+
+// POST /<kind>/:id/promote copies the saved record, not the open form, into a
+// draft witness (api/routes/timeline-data.js).
+function promoteCard(main, kindKey, kind, record) {
+  const box = card("Witness", main);
+  const showWitness = (witnessId) => {
+    box.replaceChildren(box.firstChild);
+    const line = element("p", { textContent: "This record is promoted. " }, box);
+    element("a", { href: `../witnesses/edit-[id].html?id=${witnessId}`, textContent: "Open the witness" }, line);
+  };
+  if (record.witness_id) return showWitness(record.witness_id);
+
+  window.AdminFormBuilder.addSelectField(box, {
+    id: "record-promote-type", label: "Witness type", options: kind.promoteTypes,
+    hint: "Makes a draft witness from the saved record. Add its picture there.",
+  });
+  const button = element("button", { type: "button", className: "admin-btn admin-btn--secondary", textContent: "Promote to witness" }, box);
+  button.addEventListener("click", async () => {
+    if (!confirm(`Promote "${record.title}" to a witness? Save your changes first.`)) return;
+    button.disabled = true;
+    try {
+      const witness = await window.Admin.api.post(`/${kindKey}/${record.id}/promote`, {
+        witness_type: document.getElementById("record-promote-type").value,
+      });
+      window.showToast?.("Witness created", "success");
+      showWitness(witness.id);
+    } catch (error) {
+      button.disabled = false;
+      window.showToast?.("Failed to promote the record", "error", { details: error.message });
+    }
+  });
+}
+
 // Builds the form into `main` and returns what the page actions read from it.
-function buildForm(main, kind, record) {
+function buildForm(main, kindKey, kind, record) {
   const Builder = window.AdminFormBuilder;
   const formError = element("div", { className: "admin-error", role: "alert" }, main);
   formError.style.display = "none";
@@ -96,7 +142,9 @@ function buildForm(main, kind, record) {
     });
     document.getElementById("record-type").disabled = Boolean(record);
   }
-  Builder.addField(content, { id: "record-title", label: "Title", required: true, spellcheck: true, value: record?.title });
+  Builder.addField(content, {
+    id: "record-title", label: "Title", required: true, spellcheck: true, value: record?.title, hint: kind.titleHint,
+  });
   Builder.addField(content, { id: "record-slug", label: "Slug", required: true, value: record?.slug });
 
   let body = null;
@@ -137,6 +185,7 @@ function buildForm(main, kind, record) {
       id: `record-${field.name}`, label: field.label, type: field.type, hint: field.hint,
       placeholder: field.placeholder, spellcheck: field.spellcheck, value: record?.[field.name],
     });
+    if (field.suggest) suggestStored(kindKey, field.name, document.getElementById(`record-${field.name}`));
   }
 
   if (kind.texts) {
@@ -145,11 +194,13 @@ function buildForm(main, kind, record) {
     else element("p", { textContent: "Save the witness first, then add its texts." }, card("Texts", column));
   }
 
-  const picker = window.AdminImagePicker.mount(card("Picture", sidebar), {
-    initialPath: record?.image ?? "",
-    initialAlt: record?.image_alt ?? null,
-    initialThumb: record?.image_thumb_path ?? "",
-  });
+  const picker = kind.picture === false
+    ? null
+    : window.AdminImagePicker.mount(card("Picture", sidebar), {
+      initialPath: record?.image ?? "",
+      initialAlt: record?.image_alt ?? null,
+      initialThumb: record?.image_thumb_path ?? "",
+    });
   const sources = window.AdminEditorUtils.mountMlaPanel(sidebar, record?.mla_sources, {
     sourcesPanel: window.AdminMlaSources, editor: () => editor,
   });
@@ -180,12 +231,11 @@ function buildForm(main, kind, record) {
         ["title", "slug", ...kind.fields.map((f) => f.name)].map((name) => [name, byName(name).value]),
       );
       if (kind.types) values.witness_type = byName("type").value;
-      const picture = picker.getValue();
+      const picture = picker?.getValue();
       return {
         ...recordPayload(kind, values, { creating: !record }),
         description: editor.isEmpty?.() ? null : JSON.stringify(editor.getValue()),
-        image: picture.image_path || null,
-        image_alt: picture.image_path ? picture.alt : null,
+        ...(picture && { image: picture.image_path || null, image_alt: picture.image_path ? picture.alt : null }),
         mla_source_ids: sources.getSelectedIds(),
         ...identifier(),
       };
@@ -205,7 +255,7 @@ function actionBar(main) {
 }
 
 function wireNew(main, kindKey, kind) {
-  const form = buildForm(main, kind, null);
+  const form = buildForm(main, kindKey, kind, null);
   window.AdminEditorScaffold.wireCreateHandlers({
     ...actionBar(main),
     formError: form.formError,
@@ -217,8 +267,9 @@ function wireNew(main, kindKey, kind) {
 }
 
 function wireEdit(main, kindKey, kind, record, id) {
-  const form = buildForm(main, kind, record);
+  const form = buildForm(main, kindKey, kind, record);
   const bar = actionBar(main);
+  if (kind.promoteTypes) promoteCard(main, kindKey, kind, record);
   const section = element("div", { className: "admin-delete-section" }, main);
   const deleteBtn = element("button", { type: "button", className: "admin-btn admin-btn--danger", textContent: `Delete ${kind.title}` }, section);
   window.AdminEditorScaffold.wireFormHandlers({

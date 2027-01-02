@@ -1,9 +1,9 @@
 /**
- * Record page of witnesses, apologetics and world events: the three
+ * Record page of witnesses, apologetics, world events and timeline data: the
  * frontend/resources/<kind>/[slug].html templates. The static head comes from
  * api/services/page-generator.js; this fills the body from GET /<kind>/:slug.
  * A witness also gets the source buttons of witness-links.js, in the
- * `record-links` element that all three templates carry.
+ * `record-links` element that each template carries.
  * Record fields are set as text; only renderRichText and formatMlaCitation,
  * which escape their input, give markup (JS-6). A record with a position also
  * gets a globe from globe/globe-view.js, which only the world event template
@@ -12,7 +12,7 @@
  * @module record-detail
  */
 
-import { getApologeticBySlug, getWitnessBySlug, getWorldEventBySlug } from "./api.js";
+import { getApologeticBySlug, getTimelineDataBySlug, getWitnessBySlug, getWorldEventBySlug } from "./api.js";
 import { getSegment } from "./utils/router.js";
 import { safeHref } from "./utils/safe-url.js";
 import { WITNESS_LISTS, renderWitnessLinks, witnessLinks } from "./witness-links.js";
@@ -62,7 +62,20 @@ const KINDS = {
     read: getWorldEventBySlug,
     list: () => ({ label: "World Events", href: "/resources/world-events.html" }),
   },
+  // Timeline data has no list page, so its trail stops at Resources.
+  "timeline-data": {
+    noun: "timeline-data record",
+    read: getTimelineDataBySlug,
+    list: () => null,
+  },
 };
+
+// Years are signed, and there is no year 0.
+const yearText = (year) => (year < 0 ? `${-year} BC` : `AD ${year}`);
+
+/** The years that a timeline-data record supports, or "". */
+const yearRange = ({ year_from: from, year_to: to }) =>
+  [...new Set([from, to].filter(Number.isInteger).map(yearText))].join(" to ");
 
 /**
  * The fact rows that have a value, in page order.
@@ -80,6 +93,8 @@ export function recordFacts(record) {
   add("Author", plain(record.author));
   add("Location", plain(record.location));
   add("Date", plain(record.date_label));
+  add("Supports", plain(yearRange(record)));
+  add("Note", plain(record.note));
   const more = safeHref(record.encyclopedia_url);
   if (more) add("Read more", { text: encyclopediaName(more), href: more, newTab: true });
   add("Original language", plain(record.original_language));

@@ -21,6 +21,7 @@ None.
 | `loadEnv` | `export` | Configuration |
 | `POST /evidence/batch`, `GET /evidence/admin` | `route` | Evidence records |
 | `GET /maps/places/:evidenceId`, `PUT /maps/places/:evidenceId` | `route` | Maps |
+| `POST /timeline-data/batch` | `route` | Timeline-data records |
 
 ## 4. Cross-module behaviour
 
@@ -31,4 +32,4 @@ Guide test: `api/tests/guide-agent-tool.test.js` covers rows 1 and 4.
 | 1 | Each call of `api/scripts/agent.js` is one that the key is allowed to make | Server core | A command answers 403 |
 | 2 | `text` replaces a body only if it holds paragraphs and level 2 headings of unmarked text | Essay records, Evidence records | Footnotes, pictures or formatting are erased |
 | 3 | `set-picture` writes the same picture fields as `admin/evidence/edit-[id].html` | Evidence records, Pictures | A record shows a picture with no size, thumbnail or alt text |
-| 4 | `preview` writes nothing: it sends `dry_run` as true over any value in the file, and the route keeps no write of a dry run | Evidence records | A preview changes the live site |
+| 4 | `preview` and `td-preview` write nothing: it sends `dry_run` as true over any value in the file, and the route keeps no write of a dry run | Evidence records, Timeline-data records | A preview changes the live site |

@@ -1229,6 +1229,15 @@ const CATEGORY_3 = {
     severity: "warn",
   },
 
+  ALREADY_PROMOTED: {
+    code: "E-PERSIST-034",
+    category: 3,
+    httpStatus: 409,
+    message: "This record is already promoted to a witness.",
+    detail: "timeline_data.witness_id is set, so a second witness would split the record.",
+    severity: "warn",
+  },
+
   PICTURE_REGISTRY_FAILURE: {
     code: "E-PERSIST-032",
     category: 3,

@@ -1,6 +1,6 @@
 // Mounted at /redirects by api/server.js. The @moved location of
 // deploy/nginx.conf sends here each page address that has no file, which
-// includes each evidence PURL (lib/evidence-purl.js).
+// includes each evidence PURL (lib/evidence-purl.js) and timeline-data PURL.
 
 const express = require("express");
 const ERRORS = require("../lib/error-codes");
@@ -9,8 +9,21 @@ const redirectModel = require("../models/redirect.model");
 
 const router = express.Router();
 
-// Before the catch-all, which would take this path (API-7). A 302, because a
+// Before the catch-all, which would take these paths (API-7). A 302, because a
 // 301 tells a client to replace the PURL with the slug address.
+router.get("/id/timeline-data/:id", (req, res) => {
+  try {
+    // Not parseIdParam: it answers 400, and an address that cannot exist is a 404.
+    const id = /^[1-9]\d*$/.test(req.params.id) ? Number(req.params.id) : null;
+    const target = id && redirectModel.findTimelineDataAddress(id);
+    if (!target) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity: "page" });
+    res.redirect(302, target);
+  } catch (error) {
+    console.error("GET /redirects/id/timeline-data/:id failed:", error);
+    sendError(res, ERRORS.SQL_QUERY_FAILURE);
+  }
+});
+
 router.get("/id/evidence/:id", (req, res) => {
   try {
     // Not parseIdParam: it answers 400, and an address that cannot exist is a 404.

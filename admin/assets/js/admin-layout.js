@@ -43,6 +43,7 @@ var NAV_ITEMS = [
       { key: "witnesses", icon: "📜", label: "Witnesses", path: "witnesses/index.html" },
       { key: "apologetics", icon: "📚", label: "Apologetics", path: "apologetics/index.html" },
       { key: "world-events", icon: "🌍", label: "World Events", path: "world-events/index.html" },
+      { key: "timeline-data", icon: "⏳", label: "Timeline Data", path: "timeline-data/index.html" },
       { key: "manuscripts", icon: "📜", label: "Manuscripts", path: "manuscripts/index.html" },
       { key: "identifiers", icon: "🏷️", label: "Identifiers", path: "identifiers/index.html" },
     ],

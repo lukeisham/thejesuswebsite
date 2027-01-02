@@ -46,6 +46,7 @@ const CITATIONS = [
   ['witness_mla_sources', 'witnesses', 'witness_id'],
   ['apologetic_mla_sources', 'apologetics', 'apologetic_id'],
   ['world_event_mla_sources', 'world_events', 'world_event_id'],
+  ['timeline_data_mla_sources', 'timeline_data', 'timeline_data_id'],
 ];
 
 /**

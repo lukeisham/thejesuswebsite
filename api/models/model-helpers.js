@@ -26,6 +26,7 @@ const SLUG_UNIQUE_TABLES = new Set([
   "apologetics",
   "world_events",
   "challenges",
+  "timeline_data",
 ]);
 
 // One statement cache per database object. Keying on the db means a test (or

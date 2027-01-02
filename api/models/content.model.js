@@ -37,6 +37,7 @@ const CONTENT_ENTITIES = [
     { type: 'witnesses',           table: 'witnesses',      title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false, link: 'witness', code: 'witness_code' },
     { type: 'apologetics',         table: 'apologetics',    title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false, link: 'apologetic', code: 'code' },
     { type: 'world-events',        table: 'world_events',   title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false, link: 'world_event', code: 'code' },
+    { type: 'timeline-data',       table: 'timeline_data',  title: 'title',               hasSlug: true,  hasUpdated: true,  hasListKey: false, link: 'timeline_data', code: 'td_code' },
     { type: 'resources',           table: 'resources',      title: 'resource_title',      hasSlug: false, hasUpdated: false, hasListKey: true,  filter: 'evidence_id IS NULL' },
     { type: 'popular-challenges',  table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'popular'", link: 'challenge' },
     { type: 'academic-challenges', table: 'challenges',     title: 'challenge_title',     hasSlug: true,  hasUpdated: false, hasListKey: false, filter: "academic_popular = 'academic'", link: 'challenge' },

@@ -75,7 +75,7 @@ async function replaceText(type, id, field, file) {
 }
 
 // The command sets dry_run, so a file cannot turn a preview into a save.
-const sendBatch = (file, dryRun) => send("POST", "/evidence/batch", { json: { ...readJson(file), dry_run: dryRun } });
+const sendBatch = (type, file, dryRun) => send("POST", `/${type}/batch`, { json: { ...readJson(file), dry_run: dryRun } });
 
 /** The evidence records that lack something a reader would see. */
 async function findGaps() {
@@ -181,8 +181,11 @@ const COMMANDS = {
   },
   text: { params: ["type", "id", "field", "text-file"], run: replaceText },
   // Both call POST /evidence/batch of routes/evidence.js with {changes: [...]}.
-  preview: { params: ["json-file"], run: (file) => sendBatch(file, true) },
-  batch: { params: ["json-file"], run: (file) => sendBatch(file, false) },
+  preview: { params: ["json-file"], run: (file) => sendBatch("evidence", file, true) },
+  batch: { params: ["json-file"], run: (file) => sendBatch("evidence", file, false) },
+  // The same for POST /timeline-data/batch of routes/timeline-data.js.
+  "td-preview": { params: ["json-file"], run: (file) => sendBatch("timeline-data", file, true) },
+  "td-batch": { params: ["json-file"], run: (file) => sendBatch("timeline-data", file, false) },
   gaps: { params: [], run: findGaps },
   pin: {
     params: ["evidence-id", "json-file"],

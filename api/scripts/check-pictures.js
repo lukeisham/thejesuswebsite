@@ -60,6 +60,7 @@ const BODY_SOURCES = [
   { type: "witnesses", table: "witnesses", fields: ["description"] },
   { type: "apologetics", table: "apologetics", fields: ["description"] },
   { type: "world-events", table: "world_events", fields: ["description"] },
+  { type: "timeline-data", table: "timeline_data", fields: ["description"] },
 ];
 
 const THUMBNAIL_FIELDS = new Set([

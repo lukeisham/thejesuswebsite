@@ -46,6 +46,8 @@ const JUNCTION_TABLES = new Set([
   "apologetic_identifiers",
   "world_event_mla_sources",
   "world_event_identifiers",
+  "timeline_data_mla_sources",
+  "timeline_data_identifiers",
 ]);
 
 const JUNCTION_SOURCE_COLUMNS = new Set([
@@ -64,6 +66,7 @@ const JUNCTION_SOURCE_COLUMNS = new Set([
   "witness_id",
   "apologetic_id",
   "world_event_id",
+  "timeline_data_id",
 ]);
 
 const JUNCTION_TARGET_COLUMNS = new Set([

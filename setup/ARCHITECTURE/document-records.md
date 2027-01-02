@@ -21,7 +21,8 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `GET /witnesses/admin`, `GET /apologetics/admin`, `GET /world-events/admin` | `route` | Collections |
 | `GET /witnesses/:slug`, `GET /apologetics/:slug`, `GET /world-events/:slug` | `route` | Public data access, MCP server |
 | `GET /witnesses/:slug/texts/:kind` | `route` | Public data access |
-| `witnessModel`, `apologeticModel`, `worldEventModel`, `update` | `export` | Publishing |
+| `witnessModel`, `apologeticModel`, `worldEventModel`, `update` | `export` | Publishing, Timeline-data records |
+| `createRecordModel`, `createRecordRouter` | `export` | Timeline-data records |
 | `RECORD_TYPES`, `getPublishedByRecord`, `identifierNumbers` | `export` | Resource records |
 | `witnesses`, `apologetics`, `world_events` | `table` | Diagram pictures, Collections, Publishing, Resource records, Footnote notes, Content index |
 | `IDENTIFIER_KINDS` | `export` | Resource records, Content index |
@@ -43,7 +44,7 @@ Gives each witness, apologetic work and world event its own record and page, so 
 | `AdminImagePicker`, `AdminImagePicker.mount` | `global` | Admin components |
 | `AdminPictureLibrary`, `AdminInsertImage` | `global` | Pictures |
 | `AdminMlaSources` | `global` | Sources |
-| `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug`, `getWitnessText` | `export` | Public data access |
+| `getWitnessBySlug`, `getApologeticBySlug`, `getWorldEventBySlug`, `getTimelineDataBySlug`, `getWitnessText` | `export` | Public data access |
 | `plainText` | `export` | Essay records |
 | `getSegment`, `getParams` | `export` | Public routing |
 | `mountGlobe` | `export` | Event globe |

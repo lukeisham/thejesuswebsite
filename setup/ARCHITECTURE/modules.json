@@ -1071,6 +1071,17 @@
       ]
     },
     {
+      "name": "Timeline-data records",
+      "layer": 2,
+      "guide": "setup/ARCHITECTURE/timeline-data-records.md",
+      "files": [
+        "api/models/timeline-data.model.js",
+        "api/routes/timeline-data.js",
+        "frontend/resources/timeline-data/[slug].html",
+        "admin/timeline-data/"
+      ]
+    },
+    {
       "name": "Archaeological sites",
       "layer": 2,
       "guide": "setup/ARCHITECTURE/archaeological-sites.md",

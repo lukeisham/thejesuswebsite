@@ -94,6 +94,10 @@
     },
     apologetics: { ...documents("apologetic record", "Apologetics", "Apologetic Record"), nav: "apologetics" },
     "world-events": { ...documents("world event", "World Events", "World Event"), nav: "world-events" },
+    "timeline-data": {
+      ...documents("timeline-data record", "Timeline Data", "Timeline-Data Record"), nav: "timeline-data",
+      columns: [{ label: "Fact", value: (record) => record.fact_key }],
+    },
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = { LIST_KINDS };

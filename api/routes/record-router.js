@@ -1,6 +1,6 @@
 // The HTTP routes of one record type: parse, validate, call the model, respond.
-// routes/witnesses.js, routes/apologetics.js and routes/world-events.js each
-// call createRecordRouter. admin/assets/js/admin-records.js and
+// routes/witnesses.js, routes/apologetics.js, routes/world-events.js and
+// routes/timeline-data.js each call createRecordRouter. admin/assets/js/admin-records.js and
 // admin-record-form.js call the signed-in routes; frontend/assets/js/api.js and
 // the MCP record tools call the public ones. services/page-sync.js writes each
 // page after a save.
@@ -41,10 +41,12 @@ function isBadIdentifier({ kind, value }) {
  * @param {string[]} config.fixedFields - Set on create only, and refused on update.
  * @param {string[]} [config.createRequired] - Required on create beside title and slug.
  * @param {(body: object) => (string|null)} [config.findExtraProblem] - Names a bad field of this type.
- * @returns {import("express").Router}
+ * @param {string[]} [config.yearFields] - Further columns that hold a year.
+ * @returns {import("express").Router} With `findNewProblem` and `findChangeProblem`,
+ *   the checks of a single save, which routes/timeline-data.js runs on a batch.
  */
 function createRecordRouter(config) {
-  const { model, path, entity, textFields, fixedFields, createRequired = [], findExtraProblem } = config;
+  const { model, path, entity, textFields, fixedFields, createRequired = [], findExtraProblem, yearFields = [] } = config;
   const router = express.Router();
 
   // Returns { field, errorDef } for the first value the table cannot store, or
@@ -64,7 +66,7 @@ function createRecordRouter(config) {
       }
     }
     // There is no year 0 between 1 BC and AD 1.
-    const badYear = YEAR_FIELDS.find((f) => isSet(body[f]) && !(Number.isInteger(body[f]) && body[f] !== 0));
+    const badYear = [...YEAR_FIELDS, ...yearFields].find((f) => isSet(body[f]) && !(Number.isInteger(body[f]) && body[f] !== 0));
     if (badYear) return invalid(badYear);
     const badUrl = ["image", "source_url", "original_url", "encyclopedia_url"].find((f) => body[f] && !isAllowedUrl(body[f]));
     if (badUrl) return invalid(badUrl);
@@ -80,6 +82,28 @@ function createRecordRouter(config) {
   // the stored other one and fail on the table's CHECK.
   function yearsCross(from, to) {
     return isSet(from) && isSet(to) && to < from;
+  }
+
+  // The first refusal of a new record or of a change, or null. One function for
+  // each, so a single save and a batch cannot differ.
+  function findNewProblem(body) {
+    const missing = ["title", "slug", ...createRequired].filter((f) => isBlank(body[f]));
+    if (missing.length) return { field: missing[0], missing, errorDef: ERRORS.MISSING_BODY_FIELD };
+    const problem = findBodyProblem(body);
+    if (problem) return problem;
+    return crossedYears(body);
+  }
+
+  function findChangeProblem(body, stored) {
+    const fixed = fixedFields.find((f) => body[f] !== undefined);
+    if (fixed) return { field: fixed, errorDef: ERRORS.INVALID_BODY_FIELD };
+    return findBodyProblem(body) ?? crossedYears({ ...stored, ...body });
+  }
+
+  function crossedYears(record) {
+    const pairs = [["date_from", "date_to"], yearFields].filter(([from, to]) => from && to);
+    const crossed = pairs.find(([from, to]) => yearsCross(record[from], record[to]));
+    return crossed ? { field: crossed[1], errorDef: ERRORS.INVALID_BODY_FIELD } : null;
   }
 
   function sendSaveError(res, error, route) {
@@ -138,12 +162,9 @@ function createRecordRouter(config) {
 
   router.post("/", requireAuth, (req, res) => {
     try {
-      const missing = ["title", "slug", ...createRequired].filter((f) => isBlank(req.body[f]));
-      if (missing.length) return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: missing });
-      const problem = findBodyProblem(req.body);
+      const problem = findNewProblem(req.body);
+      if (problem?.missing) return sendError(res, ERRORS.MISSING_BODY_FIELD, { fields: problem.missing });
       if (problem) return sendValidationError(res, problem.field, problem.errorDef);
-      if (yearsCross(req.body.date_from, req.body.date_to))
-        return sendValidationError(res, "date_to", ERRORS.INVALID_BODY_FIELD);
       res.status(201).json(model.create(req.body));
     } catch (error) {
       sendSaveError(res, error, `POST ${path}`);
@@ -155,15 +176,10 @@ function createRecordRouter(config) {
       const id = parseIdParam(req, res);
       if (id === null) return;
       if (refuseStateChange(req, res)) return;
-      const fixed = fixedFields.find((f) => req.body[f] !== undefined);
-      if (fixed) return sendValidationError(res, fixed, ERRORS.INVALID_BODY_FIELD);
-      const problem = findBodyProblem(req.body);
-      if (problem) return sendValidationError(res, problem.field, problem.errorDef);
       const stored = model.getById(id);
+      const problem = findChangeProblem(req.body, stored);
+      if (problem) return sendValidationError(res, problem.field, problem.errorDef);
       if (!stored) return sendError(res, ERRORS.SQL_RECORD_NOT_FOUND, { entity, id });
-      const merged = { ...stored, ...req.body };
-      if (yearsCross(merged.date_from, merged.date_to))
-        return sendValidationError(res, "date_to", ERRORS.INVALID_BODY_FIELD);
       res.json(model.update(id, req.body));
     } catch (error) {
       sendSaveError(res, error, `PUT ${path}/:id`);
@@ -182,7 +198,7 @@ function createRecordRouter(config) {
     }
   });
 
-  return router;
+  return Object.assign(router, { findNewProblem, findChangeProblem });
 }
 
 module.exports = { createRecordRouter };

@@ -18,6 +18,7 @@ var TYPE_LABELS = {
     witnesses: "Witness",
     apologetics: "Apologetics",
     "world-events": "World Event",
+    "timeline-data": "Timeline Data",
     resources: "Resource",
     "popular-challenges": "Popular Challenge",
     "academic-challenges": "Academic Challenge",
@@ -46,6 +47,7 @@ function contentItemUrl(item) {
         case "witnesses":
         case "apologetics":
         case "world-events":
+        case "timeline-data":
             return item.type + "/edit-[id].html?id=" + item.id;
         case "sites":
             return "sites/index.html";
